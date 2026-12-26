@@ -3,6 +3,8 @@
 // cap. Loads straight after app.js: later scripts name these functions at
 // load (a widget table's `render`, a listener), so the stand-ins must exist.
 Object.assign(LAZY_MODULES, {
+  //: The one way to choose a colour (colour-picker.js); the listener at the foot of this file opens it.
+  colourPicker: ["/css/colour-picker-lazy.css", "/js/colour-picker.js"],
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
@@ -450,7 +452,7 @@ installStandIns({
   libraryAdd: ["addLibraryFiles"],
 });
 //: On their way before the first picture is pasted, as app.js's own list of these is.
-whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles"].forEach(ensureModule), 3000));
+whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles", "vault"].forEach(ensureModule), 3000));
 //: A lone Alt is nobody's (INBOX 1422): its release hands focus to the window's
 //: own menu, which stays until blur. Cancelled; Alt+key is untouched.
 document.addEventListener("keydown", (e) => { document.altAlone = e.key === "Alt"; }, true);
@@ -691,7 +693,7 @@ LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js
 //: The file pointed at, beside the Files list in a wide window: once the list is up (library-docs-images.js).
 LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/picture-name.js", "/js/side-pane.js", "/js/file-preview.js"];
 //: The chosen bookmark's page, beside its list or as a sheet: once the list is up (library-selectbars.js).
-LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/pick-row.js", "/js/library-bookmark-page.js"];
+LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/picture-name.js", "/js/pick-row.js", "/js/library-bookmark-page.js"];
 //: A note or a document read beside the page (beside.js).
 LAZY_MODULES.beside = ["/css/beside-lazy.css", "/js/beside.js"];
 installStandIns({ beside: ["openBeside"] });
@@ -745,6 +747,31 @@ ensureModule.hold = (() => {
   };
 })();
 
+//: **A lazy file that is a real ES module** (L-general-3708; how to add one: docs/ARCHITECTURE.md). `import()` with the
+//: file's own stamp, the URL a script tag would have had; its exports go on `window`, where the classic scripts and the
+//: stand-ins look. Kept in `lazyFileLoads` like any file. A failed `import()` stays failed for its URL (the browser's
+//: module map), so a retry asks for another. A module loads through its bundle (`lazyFiles`), never `lazyScript`.
+lazyScript.modules = new Set(["/js/edit-conflict.js"]);
+lazyBundleRuns.modules = lazyScript.modules; //: never joined into a run of classic scripts
+lazyScript.failed = {};
+lazyScript.module = (file) => {
+  if (!lazyFileLoads.has(file)) {
+    const again = lazyScript.failed[file] ? `&retry=${lazyScript.failed[file]}` : "";
+    lazyFileLoads.set(
+      file,
+      import(file + lazyAssetStamp(file) + again).then(
+        (exports) => (Object.assign(window, exports), ensureModule.hold?.(), true),
+        (error) => {
+          console.warn(`${file} did not load`, error);
+          lazyScript.failed[file] = (lazyScript.failed[file] || 0) + 1;
+          return !lazyFileLoads.delete(file);
+        }
+      )
+    );
+  }
+  return lazyFileLoads.get(file);
+};
+
 //: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
 //: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the
 //: run) naming the files and a hash of their stamps (the cache key); one already loaded stays out of it.
@@ -755,7 +782,7 @@ function lazyBundleRuns(files) {
   const LAZY_RUN_MAX = 8;
   let cur = [];
   for (const f of [...files, ""]) {
-    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f)) {
+    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f) && !lazyBundleRuns.modules?.has(f)) {
       cur.push(f);
       if (cur.length === LAZY_RUN_MAX) (runs.push(cur), (cur = []));
     } else if (cur.length) (runs.push(cur), (cur = []));
@@ -783,9 +810,18 @@ function lazyFiles(files) {
       for (const g of run.js) lazyFileLoads.set(g, one);
       one.then((ok) => ok || run.js.forEach((g) => lazyFileLoads.get(g) == one && lazyFileLoads.delete(g)));
     }
-    return lazyScript(f);
+    return lazyScript.modules?.has(f) ? lazyScript.module(f) : lazyScript(f);
   });
 }
 //: A low-priority warm fetch, kept on `lazyFiles.warm` while in flight so `lazyFiles` can wait for it.
 lazyFiles.warm = new Map();
 lazyFiles.fetchWarm = (file) => lazyFiles.warm.set(file, fetch(file, { priority: "low" }).catch(() => 0).finally(() => lazyFiles.warm.delete(file))).get(file);
+
+//: **Every colour field opens the app's own picker** (L-ui-modernisation-8501): one listener, so a field added later has
+//: it too. The browser's dialog is only for a bundle that will not load (`data-native` lets that press through).
+document.addEventListener?.("click", (e) => {
+  const field = e.target;
+  if (!field.matches?.('input[type="color"]:not([data-native])') || field.disabled) return;
+  e.preventDefault();
+  ensureModule("colourPicker").then((ok) => (ok ? ColourPicker.forField(field) : ((field.dataset.native = "1"), field.showPicker())));
+}, true);

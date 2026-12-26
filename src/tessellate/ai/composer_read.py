@@ -702,14 +702,33 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
     return view
 
 
+#: "Bread", "Rye bread": one or two bare words, with no stop, mark or label.
+_ADDED = lazy_compile(r"^[^\W\d_][\w'’-]*(?: [\w'’-]+)?$")
+
+
+def _added_from(lines: list[str]) -> int:
+    """Where the short lines a note ends on begin. "Add a line to the groceries note: bread" writes one, and
+    it is an entry of the note, not the noise a short fragment in prose is (L-chat-1907). A short line with
+    more under it is a heading of its own, and is read as it was."""
+    at = len(lines)
+    while at and (not lines[at - 1].strip() or _ADDED.match(lines[at - 1].strip())):
+        at -= 1
+    return at
+
+
 def _read_lines(view: NoteView, content: str, body_start: int) -> None:
     in_fence = False
     in_pictures = False
     item_open: tuple[int, int, str, bool | None] | None = None
     offset = 0
     lines = content.splitlines(keepends=True)
+    added = _added_from(lines)
     for at, line in enumerate(lines):
         line_start, offset = offset, offset + len(line)
+        if at >= added and line.strip() and line_start >= body_start and view.sentences:
+            unit = _unit(view, content, line_start, line_start + len(line), "item", None)
+            view.sentences += [unit] if unit else []
+            continue
         if line_start < body_start:
             continue
         stripped = line.strip()

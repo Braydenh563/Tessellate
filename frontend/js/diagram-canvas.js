@@ -97,7 +97,6 @@
 
   function wire(S, h) {
     const fig = S?.fig;
-    const stage = fig?.parentElement;
     const layer = fig?.querySelector(":scope > .dgm-overlay");
     if (!layer || S.k || fig.dataset.canvas) return;
     fig.dataset.canvas = "1";

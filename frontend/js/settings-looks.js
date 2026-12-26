@@ -287,7 +287,7 @@
 
     async function copyLook() {
       const { values, preset } = currentLookValues();
-      if (await copyToClipboard(lookText(values, preset))) toast("Copied your look as one line of text.");
+      if (await copyToClipboard(lookText(values, preset))) toast(voiceLine("done", "Copied your look as one line of text"));
     }
 
     //: What a pasted line holds, said before it is applied.

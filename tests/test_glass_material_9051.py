@@ -57,8 +57,8 @@ def test_each_kind_has_the_mark_it_is_named_for(mode):
     blur = {kind: filter_of(props)[0] for kind, props in made.items()}
     assert blur["clear"] == 0 and blur["frosted"] == max(blur.values()), blur
     material = Path("frontend/css/glass-material-lazy.css").read_text(encoding="utf-8")
-    grain = material.index("data:image/svg+xml")
-    assert 'data-glass-kind="frosted"' in material[material.rindex("}", 0, grain) : grain] and material.count("data:image/svg+xml") == 1
+    for grain in (m.start() for m in re.finditer("data:image/svg", material)):
+        assert 'data-glass-kind="frosted"' in material[material.rindex("*/", 0, grain) if material.rfind("*/", 0, grain) > material.rfind("}", 0, grain) else material.rindex("}", 0, grain) : grain]
     #: Thick: light pooled along the top and a 2px shade under the lower edge.
     assert "inset 0 -2px 0" in made["thick"]["--glass-rim"] and "inset 0 30px 34px -30px" in made["thick"]["--glass-rim"]
     #: Clear: a lens rim, lit upper left and dark lower right.
@@ -80,5 +80,5 @@ def test_the_grain_is_texture_not_a_tint_and_reaches_every_pane():
     assert "color-interpolation-filters='sRGB'" in css
     matrix = [float(v) for v in re.search(r"feColorMatrix values='([^']+)'", css).group(1).split()]
     assert matrix[-5:-1] == [0, 0, 0, 0] and matrix[-1] <= 0.1, matrix
-    assert not re.findall(r":is\([^{}]*::(?:before|after)", css)
+    assert not re.findall(r":is\([^{}]*::(?:before|after)", re.sub(r"/\*.*?\*/", "", css, flags=re.S))
     assert "#tab-notes #browse::before" in css

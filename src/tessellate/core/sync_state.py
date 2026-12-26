@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from tessellate.core.atomic_io import atomic_write_text
+from tessellate.core.jsontext import json_file_dict
 
 FILE_NAME = "sync-state.json"
 
@@ -46,11 +47,7 @@ def _path(data_dir: Path) -> Path:
 
 
 def _read(data_dir: Path) -> dict:
-    try:
-        raw = json.loads(_path(data_dir).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return raw if isinstance(raw, dict) else {}
+    return json_file_dict(_path(data_dir))
 
 
 def _write(data_dir: Path, state: dict) -> None:

@@ -449,6 +449,12 @@
   border-top: 0;
 }
 
+/* The Chat welcome's offer is words under the starter cards; its press is still a target's height (L-chat-3664). */
+.chat-empty > .help-atlas > .linklike {
+  min-height: var(--target-min);
+  margin-block: 0;
+}
+
 /* The welcome on a short pane (`fitChatEmpty`, app.js): a smaller emblem,
    tighter rhythm, the questions closer to the line above them. Only when the
    pane is shorter than the welcome's own height, so a tall window keeps the
@@ -2072,11 +2078,6 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 .accent-preview-text {
   color: var(--accent-text);
 }
-.accent-offer {
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-}
 /* The background cards (Brief 95): the palette card's recipe, a still frame
    of the style as its preview (over the page, as the art sits), and the
    cost as a status label beside the name. */
@@ -2108,12 +2109,6 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 }
 .bg-style-facts > .chip {
   flex: none;
-}
-.accent-offer-dot {
-  width: 0.9rem;
-  aspect-ratio: 1;
-  border-radius: var(--radius-pill);
-  background: var(--swatch);
 }
 /* --- Wave K: empty states, mobile tap targets, high-contrast -------------------- */
 .empty-state {

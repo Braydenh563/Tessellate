@@ -7,20 +7,24 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 
 from __future__ import annotations
 
+from tessellate.entry.board_tree import _record_map_creation
+
 import logging
 
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
-from tessellate.core.database import Entry, WhiteboardObject
+from tessellate.core.database import Entry
 from sqlalchemy.orm import Session
-from tessellate.core import deps, events
+from tessellate.core import deps
 from tessellate.core.deps import get_session
 from tessellate.repo import whiteboard as wb_repo
-from tessellate.api.wb_board import BoardOut, _store_board_numbered, _store_board_settings
-from tessellate.api.wb_model import DEFAULT_MAP_LAYOUT
-from tessellate.core.events import object_state as _object_state
-from tessellate.api.wb_tree import MAX_IMPORT_CHARS
-from tessellate.api.wb_import import MapImport, _flatten_parsed, _mermaid_mindmap_outline, _parse_freemind, _parse_markdown_outline, _parse_opml, _parse_xmind, _place_map_nodes, _restore_import_links
+from tessellate.entry.board_state import BoardOut, _store_board_numbered, _store_board_settings
+from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
+from tessellate.entry.board_tree import MAX_IMPORT_CHARS
+from tessellate.api.wb_import import (
+    MapImport, _flatten_parsed, _mermaid_mindmap_outline, _parse_freemind, _parse_markdown_outline, _parse_opml, _parse_xmind, _restore_import_links,
+)
+from tessellate.entry.board_tree import _place_map_nodes
 from tessellate.api.wb_map import _outline_from_paste
 from tessellate.api.wb_preview import _preview_fields
 from tessellate.api.wb_export import _strip_outline_numbers
@@ -202,53 +206,6 @@ class MapGenerate(BaseModel):
     note_ids: list[int] = Field(default_factory=list, max_length=MAP_PROPOSAL_MAX_NOTES)
 
 
-def _record_map_creation(
-    db: Session,
-    board_id: int,
-    name: str,
-    detail: str,
-    extra: dict,
-    created: list[WhiteboardObject],
-) -> None:
-    """The board event, then one event per node it was built with.
-
-    Both map doors used to record a single `board`/`created` event whose
-    payload held the outline and a node *count*, so `events.replay` rebuilt
-    the board and nothing on it: a generated or imported map replayed empty
-    (Brief 7, open item 4). The AI's own `generate_diagram` already records
-    one event per item, which is the shape decision 4 asks for; these two
-    predate it and now match.
-
-    Written here rather than inside `_place_map_nodes` because of how
-    `events.writes` nests: "the outermost write wins", so a decorated helper
-    called from inside a decorated route opens no scope of its own and its
-    event would be folded into the board's. Both routes therefore drop the
-    decorator and record explicitly, in the order replay needs, the board
-    first and its objects after.
-    """
-    events.record(
-        db,
-        "created",
-        "board",
-        board_id,
-        detail,
-        payload={
-            "after": events.board_state(name, "map", DEFAULT_MAP_LAYOUT),
-            "nodes": len(created),
-            **extra,
-        },
-    )
-    for obj in created:
-        events.record(
-            db,
-            "created",
-            "whiteboard_object",
-            obj.id,
-            f"{obj.kind} on board {board_id}",
-            payload={"after": _object_state(obj)},
-        )
-
-
 _Box = tuple[float, float, float, float, str]
 
 
@@ -314,7 +271,7 @@ def draft_board_document(board_id: int, db: Session = Depends(get_session)) -> d
     heading per frame, a paragraph per sticky, text box or note card in it, then
     whatever is outside every frame. The client makes the document, so one undo
     removes it."""
-    from tessellate.api.wb_board import _board_entry
+    from tessellate.entry.board_state import _board_entry
     from tessellate.entry import manager_text
 
     entry = _board_entry(db, board_id)

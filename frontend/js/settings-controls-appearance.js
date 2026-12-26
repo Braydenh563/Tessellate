@@ -317,44 +317,32 @@
     $("shadow-intensity-value").textContent = `${value}%`;
   });
   // Custom accent + page background.
-  // A pick whose button words would read under 4.5:1 in the mode showing is
-  // refused, not quietly altered: the row says the ratio and offers the
-  // nearest shade that reads, one press to take it (Brief 95).
+  // A pick whose button words would read under 4.5:1 is shown toned (`accentTone`), and the colour popover says the
+  // ratio and offers the nearest shade that reads (`colourJudge`, Brief 95).
   function setCustomAccent(hex) {
-    $("accent-offer").classList.add("hidden");
-    prefs.set("accent-custom", hex);
+    if (hex) prefs.set("accent-custom", hex);
+    else prefs.remove("accent-custom");
     applyEffectiveAccent();
     renderAppearance();
     if (bgArtOn()) startBgArt();
     renderBrandLogo();
   }
-  wire("accent-custom").addEventListener("input", (e) => {
-    const pick = e.target.value;
-    const dark = resolvedTheme() === "dark";
-    const tone = accentTone(pick, dark);
-    if (tone === pick) return setCustomAccent(pick);
-    const ratio = hexRatio(pick, accentInk(dark)).toFixed(1);
-    $("accent-offer-text").textContent =
-      `Words on ${pick} read at ${ratio}:1 in ${dark ? "dark" : "light"} mode, under the 4.5:1 they need.`;
-    $("accent-offer-dot").style.setProperty("--swatch", tone);
-    $("accent-offer-label").textContent = `Use ${tone} (${hexRatio(tone, accentInk(dark)).toFixed(1)}:1)`;
-    $("accent-offer-use").dataset.tone = tone;
-    $("accent-offer").classList.remove("hidden");
-  });
-  wire("accent-offer-use").addEventListener("click", (e) => {
-    const tone = e.currentTarget.dataset.tone;
-    if (!tone) return;
-    $("accent-custom").value = tone;
-    setCustomAccent(tone);
-  });
-  wire("accent-custom-clear").addEventListener("click", () => {
-    $("accent-offer").classList.add("hidden");
-    prefs.remove("accent-custom");
-    applyEffectiveAccent();
-    renderAppearance();
-    if (bgArtOn()) startBgArt();
-    renderBrandLogo();
-  });
+  //: What Escape in the popover puts back: the stored choice, none included.
+  const storedColour = (key, show) => () => {
+    const before = prefs.get(key, null);
+    return () => {
+      if (before === null) prefs.remove(key);
+      else prefs.set(key, before);
+      show(before);
+    };
+  };
+  const accent = wire("accent-custom");
+  accent.addEventListener("input", () => applyCustomAccent(accent.value));
+  accent.addEventListener("change", () => setCustomAccent(accent.value));
+  accent.colourSnapshot = storedColour("accent-custom", setCustomAccent);
+  //: Words sit on the accent: the ink of the mode showing (it is toned for each mode on its own).
+  accent.colourJudge = { kind: "words", on: { light: accentInk(false), dark: accentInk(true) } };
+  wire("accent-custom-clear").addEventListener("click", () => setCustomAccent(null));
   //: **Accent per tab** (L-ui-modernisation-508): one colour input and a Clear for each tab, stored as `accent-tabs`.
   function renderAccentTabs() {
     const holder = $("accent-tabs");
@@ -393,7 +381,17 @@
       clear.textContent = "Clear";
       clear.setAttribute("aria-label", `Clear the ${label} accent`);
       clear.hidden = !chosen[tab];
-      input.addEventListener("input", () => { clear.hidden = false; save(tab, input.value); });
+      //: Previewed while the popover is dragged, written when it settles.
+      input.addEventListener("input", () => { if (prefs.get("activeTab", null) === tab) applyCustomAccent(input.value); });
+      input.addEventListener("change", () => { clear.hidden = false; save(tab, input.value); });
+      input.colourJudge = accent.colourJudge;
+      input.colourSnapshot = () => {
+        const before = prefs.json("accent-tabs", {})[tab];
+        return () => {
+          clear.hidden = !before;
+          save(tab, before);
+        };
+      };
       clear.addEventListener("click", () => { clear.hidden = true; save(tab, null); input.value = own(); });
       row.append(input, name, clear);
       return row;
@@ -401,10 +399,15 @@
   }
   document.addEventListener("appearance-rendered", renderAccentTabs);
   renderAccentTabs();
-  wire("page-bg-custom").addEventListener("input", (e) => {
-    prefs.set("page-bg", e.target.value);
-    applyPageBackground(e.target.value);
+  const pageBg = wire("page-bg-custom");
+  pageBg.addEventListener("input", () => applyPageBackground(pageBg.value));
+  pageBg.addEventListener("change", () => {
+    prefs.set("page-bg", pageBg.value);
+    applyPageBackground(pageBg.value);
   });
+  pageBg.colourSnapshot = storedColour("page-bg", applyPageBackground);
+  //: One colour for both themes, with the words of each written on it.
+  pageBg.colourJudge = { kind: "page", mode: "both" };
   wire("page-bg-clear").addEventListener("click", () => {
     prefs.remove("page-bg");
     prefs.remove("page-bg-dark");

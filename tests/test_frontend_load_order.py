@@ -207,6 +207,8 @@ def test_every_lazy_name_app_js_reads_at_load_has_a_stand_in():
         source = (FRONTEND / "js" / name).read_text(encoding="utf-8")
         for function in re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)\(", source, re.M):
             lazy_functions.setdefault(function, name)
+        for function in _js_scope.global_names(source) if _js_scope.is_module(source) else ():
+            lazy_functions.setdefault(function, name)
 
     #: "app.js" is the app's code, every piece of it (tests/_app_js.py): the
     #: split into files did not change which names are read at load, only
@@ -247,6 +249,7 @@ def test_the_stand_ins_name_functions_that_exist():
         source = (FRONTEND / "js" / name).read_text(encoding="utf-8")
         lazy_functions.update(re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)\(", source, re.M))
         lazy_functions.update(_js_scope.exported(source))  # a wrapped file's surface (row 37a)
+        lazy_functions.update(_js_scope.global_names(source) if _js_scope.is_module(source) else ())  # an ES module's exports
     orphans = sorted(_stand_ins() - lazy_functions)
     assert not orphans, (
         "LAZY_ENTRY_POINTS names these, which no lazily-loaded file defines: " + ", ".join(orphans)

@@ -194,6 +194,8 @@ async function box(page, sel) {
   return page.evaluate((sel) => { const root = document.documentElement; const carried = root.classList.contains('obj-dragging'); root.classList.add('obj-dragging'); const r = document.querySelector(sel).getBoundingClientRect(); root.classList.toggle('obj-dragging', carried); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
 }
 async function carry(page) {
+  //: The tray's script comes behind obj-ref.js, which drag-edge.js brings after boot (L-general-8152).
+  await page.waitForFunction(() => window.OBJ_RENDERERS?.tray?.sweep);
   const notes = SURFACES.notes;
   await page.evaluate(() => { sessionStorage.removeItem('obj-tray'); OBJ_RENDERERS.tray.sweep.clear(); attachedNoteIds.length = 0; });
   await notes.tab(page); await page.waitForTimeout(2000);

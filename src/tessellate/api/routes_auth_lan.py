@@ -1,6 +1,6 @@
 """The sign-in routes for the local network: LAN access, trusted networks and devices, the address names and the watch stream.
 
-Moved out of `routes_auth.py` whole (L-world-class-914, a pure move); the routes keep their paths (`routes_auth.router` includes this module's router, whose paths take the `/auth` prefix there). Names tests patch on `routes_auth` are read through it (`_base`).
+The routes keep their paths (`routes_auth.router` includes this module's router, whose paths take the `/auth` prefix there). Names tests patch on `routes_auth` are read through it (`_base`).
 """
 
 from __future__ import annotations

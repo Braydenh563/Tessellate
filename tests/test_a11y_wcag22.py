@@ -494,8 +494,10 @@ def test_the_skills_panel_hands_the_focus_back_to_its_trigger():
 # flex row it shrank to 22.5 px (the custom accent picker), under the 24 px
 # floor in one dimension (a11ysurfaces.js). A swatch does not shrink.
 def test_a_colour_input_does_not_shrink_under_the_target_floor():
-    lazy = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    assert re.search(r'\.setting-row input\[type="color"\] \{\s*flex: none;\s*min-width: var\(--target-min\);', lazy)
+    #: One well for every colour field since L-ui-modernisation-8501, settings rows included.
+    well = (CSS / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    rule = re.search(r'(?m)^input\[type="color"\]:not\([^)]*\) \{([^}]*)\}', well).group(1)
+    assert "flex: none;" in rule and "width: var(--control-h);" in rule
 
 
 def test_the_tag_popover_gives_focus_back_after_a_list_re_render():

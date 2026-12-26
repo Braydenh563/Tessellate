@@ -1115,22 +1115,34 @@ function accentInk(dark) {
   return dark ? "#0d1017" : "#ffffff";
 }
 
-function accentTone(hex, dark) {
-  const ink = accentInk(dark);
-  if (hexRatio(hex, ink) >= ACCENT_MIN_RATIO) return hex;
-  const hsl = hexToHsl(hex);
+//: The nearest shade of `hex` (same hue and saturation, least lightness change) that clears `min` against every ground;
+//: `hex` itself when it already does, or when no shade can. The colour picker's judge asks it too.
+function readableTone(hex, grounds, min = ACCENT_MIN_RATIO) {
+  const reads = (tone) => grounds.every((ground) => hexRatio(tone, ground) >= min);
+  const hsl = !reads(hex) && hexToHsl(hex);
   if (!hsl) return hex;
   const [h, s, l] = hsl;
-  // Binary search on lightness between the pick and the end that passes
-  // (black's side in light, white's in dark): twelve halvings is under a
-  // hundredth of a percent, once per pick, never per frame.
-  let pass = dark ? 100 : 0, fail = l;
-  for (let i = 0; i < 12; i++) {
-    const mid = (pass + fail) / 2;
-    if (hexRatio(hslToHex(h, s, mid), ink) >= ACCENT_MIN_RATIO) pass = mid;
-    else fail = mid;
+  const at = (x) => reads(hslToHex(h, s, x));
+  let best = hex, moved = 101;
+  for (const end of [0, 100]) {
+    // An end that reads is searched straight to (black's side in light, white's in dark); between two grounds neither
+    // does, so the first step on the way that reads is found first. Then twelve halvings.
+    let pass = end, fail = l;
+    for (let i = 1; !at(pass) && i <= 100; i++) pass = l + ((end - l) * i) / 100;
+    if (!at(pass)) continue;
+    for (let i = 0; i < 12; i++) {
+      const mid = (pass + fail) / 2;
+      if (at(mid)) pass = mid;
+      else fail = mid;
+    }
+    const far = Math.abs(pass - l);
+    if (far < moved) [best, moved] = [hslToHex(h, s, pass), far];
   }
-  return hslToHex(h, s, pass);
+  return best;
+}
+
+function accentTone(hex, dark) {
+  return readableTone(hex, [accentInk(dark)]);
 }
 
 // A user-chosen accent overrides the preset palette via inline custom

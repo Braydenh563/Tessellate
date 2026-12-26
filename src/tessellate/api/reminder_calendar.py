@@ -23,18 +23,6 @@ from tessellate.entry.manager_text import readable_content
 from tessellate.repo import reminders as reminder_repo
 
 
-def reject_if_off_the_calendar(due_at: datetime | None) -> None:
-    """Refuse a due time whose UTC instant is past year 9999, before the store fails on it."""
-    if due_at is None or due_at.tzinfo is None:
-        return
-    try:
-        due_at.astimezone(timezone.utc)
-    except OverflowError as exc:
-        raise HTTPException(
-            status_code=422, detail="That date is past the end of the calendar. Pick an earlier one."
-        ) from exc
-
-
 def complete_or_refuse(session: Session, reminder, tz_offset_minutes: int) -> None:
     """`reminder_repo.complete`, with a next time in year 10000 refused and the reminder left as it was."""
     try:

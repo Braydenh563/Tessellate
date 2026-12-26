@@ -1,4 +1,6 @@
 {
+ "colour-picker.js::mutation-observer": 1,
+ "colour-picker.js::raf": 1,
  "account-recovery.js::mutation-observer": 1,
  "answer-foot.js::mutation-observer": 1,
  "answer-kit.js::interval": 1,
@@ -155,7 +157,6 @@
  "whiteboard-boards.js::raf": 1,
  "whiteboard-clipboard.js::raf": 1,
  "whiteboard-ctxmenu.js::raf": 1,
- "whiteboard-format-colour.js::mutation-observer": 1,
  "whiteboard-format.js::raf": 1,
  "whiteboard-thumbs.js::mutation-observer": 1,
  "whiteboard-items.js::raf": 1,

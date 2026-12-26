@@ -887,29 +887,34 @@
   //: "No highlight" as the worded choice (INBOX 589).
   const categoryColourName = (key, none = "Automatic") => (key ? key[0].toUpperCase() + key.slice(1) : none);
 
-  function swatchPicker({ label, value, onChange, onChoose, palette = CATEGORY_PALETTE, none = "Automatic" }) {
+  //: `custom` (a place that can store any hex): a last "More colours" swatch opens the colour popover, and a hex the
+  //: swatches lack stands as its own checked one. `judge` is the popover's "would it read" line.
+  function swatchPicker({ label, value, onChange, onChoose, palette = CATEGORY_PALETTE, none = "Automatic", custom = false, judge }) {
     const group = document.createElement("div");
     group.className = "swatch-picker";
     group.setAttribute("role", "radiogroup");
     group.setAttribute("aria-label", label);
     //: `none: null` leaves the worded choice out: a row of colours only (the
     //: board's Recent row, which has nothing to clear).
-    const keys = none === null ? Object.keys(palette) : [...Object.keys(palette), null];
-    const radios = keys.map((key) => {
+    const own = custom && String(value).startsWith("#") && !Object.hasOwn(palette, value) ? value : null;
+    const shades = own ? { ...palette, [own]: own } : { ...palette };
+    const keys = none === null ? Object.keys(shades) : [...Object.keys(shades), null];
+    const swatch = (key) => {
       const radio = document.createElement("button");
       radio.type = "button";
       radio.className = key ? "swatch-option" : "swatch-option swatch-auto";
       radio.setAttribute("role", "radio");
       radio.setAttribute("aria-label", categoryColourName(key, none));
       radio.title = categoryColourName(key, none);
-      if (key) radio.style.setProperty("--swatch", palette[key]);
+      if (key) radio.style.setProperty("--swatch", shades[key]);
       else radio.textContent = none;
       radio.addEventListener("click", () => {
-        mark(key);
-        onChoose(key);
+        mark(radio.dataset.key || key);
+        onChoose(radio.dataset.key || key);
       });
       return radio;
-    });
+    };
+    const radios = keys.map(swatch);
     //: Only the checked swatch is a Tab stop; a stored hex the swatches do not
     //: include leaves none checked, so the first is the stop instead.
     const mark = (key) => {
@@ -927,9 +932,60 @@
       if (at < 0 || to === undefined) return;
       event.preventDefault();
       radios[to].focus();
-      mark(keys[to]);
+      //: Arriving on "More colours" chooses nothing.
+      if (keys[to] !== undefined) mark(keys[to]);
     });
     group.append(...radios);
+    if (custom) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "swatch-option swatch-more";
+      more.setAttribute("role", "radio");
+      more.setAttribute("aria-checked", "false");
+      more.setAttribute("aria-haspopup", "dialog");
+      more.setAttribute("aria-label", "More colours");
+      //: Set here, not in a stylesheet: the rows are drawn by a lazy file and start-up CSS must not grow for them.
+      Object.assign(more.style, { display: "grid", placeItems: "center", color: "var(--text)" });
+      more.style.setProperty("--swatch", "var(--input-bg)");
+      more.title = "More colours";
+      more.tabIndex = -1;
+      more.innerHTML = '<i class="ph ph-plus" aria-hidden="true"></i>';
+      //: Among the swatches, ahead of the full-width Automatic pill; `keys` holds `undefined` in its place.
+      const end = none === null ? radios.length : radios.length - 1;
+      group.insertBefore(more, radios[end] || null);
+      radios.splice(end, 0, more);
+      keys.splice(end, 0, undefined);
+      //: The person's own colour takes a swatch of its own, one for all of them, just before "More colours".
+      let mine = own ? radios[keys.indexOf(own)] : null;
+      const take = (hex) => {
+        if (!mine) {
+          mine = swatch(hex);
+          const at = radios.indexOf(more);
+          radios.splice(at, 0, mine);
+          keys.splice(at, 0, hex);
+          more.before(mine);
+        }
+        keys[radios.indexOf(mine)] = hex;
+        mine.dataset.key = hex;
+        mine.title = hex;
+        mine.setAttribute("aria-label", hex);
+        mine.style.setProperty("--swatch", hex);
+        mark(hex);
+        onChoose(hex);
+      };
+      if (mine) mine.dataset.key = own;
+      more.addEventListener("click", async () => {
+        if (!(await ensureModule("colourPicker"))) return;
+        const on = group.querySelector('[aria-checked="true"]');
+        ColourPicker.open(more, {
+          title: label,
+          value: on?.style.getPropertyValue("--swatch") || "#387fe3",
+          judge,
+          onInput: (hex) => onChange?.(hex),
+          onChange: take,
+        });
+      });
+    }
     if (radios.length) mark(keys.includes(value) ? value : undefined);
     return group;
   }

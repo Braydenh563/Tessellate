@@ -19,6 +19,10 @@
   const mine = new Map(); // slot -> Set of the keys this window put in or took back: only those are ever removed
   const by = `w-${Math.random().toString(36).slice(2, 10)}`; // this window, for `uploads` still on their way
   let ring = null; // the server's last answer about keys
+  //: Over plain http from another device the browser gives a page no `crypto.subtle`. Files and private drafts stay in the
+  //: window there. The words typed when a tab is locked do not: they are sealed with this library's AES-GCM, so the page
+  //: can be loaded afresh, which alone takes the notes out of its memory (L-general-7650).
+  const TAB_SEAL = "/vendor/noble-ciphers/noble-gcm.min.js";
   let stale = false; // the space changed since: asked again, and the old answer serves only while the server is gone
   let chain = Promise.resolve();
   let order = 0;
@@ -68,11 +72,16 @@
     stale = false;
     const open = async (text) => {
       if (!text || !crypto.subtle) return null;
-      return crypto.subtle.importKey("raw", Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), "AES-GCM", false, ["encrypt", "decrypt"]);
+      return crypto.subtle.importKey("raw", toBytes(text), "AES-GCM", false, ["encrypt", "decrypt"]);
     };
     ring = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
     //: From before the vault was given a new key: they open what was sealed with them, and seal nothing.
     for (const one of told.older || []) ring.older.push({ vault: await open(one.vault), space: await open(one.space) });
+    //: Ready before a lock, for then the key is gone: `tab`, the keys as the library in place of the browser's reads them.
+    if (!crypto.subtle && told.needed && (await lazyScript(TAB_SEAL)) && ring) {
+      const bytes = (one) => ({ vault: one.vault && toBytes(one.vault), space: one.space && toBytes(one.space) });
+      ring.tab = [told, ...(told.older || [])].map(bytes);
+    }
     return ring;
   }
 
@@ -127,7 +136,36 @@
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
     const use = scope || held.use, key = held[use];
-    if (!key) return null;
+    return key ? sealWith(key, use, text) : null;
+  }
+
+  //: The seal for a tab that is being locked under it (vault-unlock.js `leaveTyped`): bound now to the keys in memory,
+  //: which go as soon as the lock screen is up. Null when there are none: then nothing can be sealed here.
+  //: `scope`: the lock the words are under already, where they are sealed again.
+  function sealer(scope = null) {
+    const held = ring, use = scope || lockHere() || held?.use, key = held?.[use], bare = held?.tab?.[0][use];
+    if (bare) return async (text) => tabSealed(bare, use, text);
+    return key ? (text) => sealWith(key, use, text) : null;
+  }
+
+  function tabSealed(key, use, text) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    return { scope: use, iv: toText(iv), box: toText(window.tabSeal.seal(key, iv, new TextEncoder().encode(text))) };
+  }
+
+  //: `decrypted`, with the library's keys.
+  function tabOpened(held, scope, { iv, box }) {
+    for (const one of held?.tab || []) {
+      try {
+        if (one[scope]) return window.tabSeal.open(one[scope], iv, box);
+      } catch {
+        /* sealed with an older key: the next one */
+      }
+    }
+    return null;
+  }
+
+  async function sealWith(key, use, text) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
     return { scope: use, iv: toText(iv), box: toText(new Uint8Array(box)) };
@@ -138,7 +176,8 @@
     if (!sealed.scope) return sealed.text;
     const shut = { iv: toBytes(sealed.iv), box: toBytes(sealed.box) };
     //: The keys in memory first; then the server's, which may have a newer one.
-    const plain = (ring && (await decrypted(ring, sealed.scope, shut))) || (await decrypted(await keys(), sealed.scope, shut));
+    const opened = async (held) => tabOpened(held, sealed.scope, shut) || decrypted(held, sealed.scope, shut);
+    const plain = (ring && (await opened(ring))) || (await opened(await keys()));
     return plain && new TextDecoder().decode(plain);
   }
 
@@ -431,12 +470,14 @@
   document.addEventListener("spaceleave", left);
   document.addEventListener("private-spaces-closed", () => {
     if (ring) ring.space = null;
+    for (const one of ring?.tab || []) one.space = null;
     stale = true;
     inTurn(keys);
   });
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
+  Object.assign(heldFilesKeep, { sealer, here: lockHere, onlyHere: () => stranded.size > 0 });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

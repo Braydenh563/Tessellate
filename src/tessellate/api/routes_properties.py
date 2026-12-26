@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_entries
-from tessellate.api.schemas import EntryOut, EntryUpdate
+from tessellate.entry.schemas import EntryOut, EntryUpdate
 from tessellate.core.database import NOTE_FIELD_KINDS, NoteType
 from tessellate.core import deps
 from tessellate.api import bounds

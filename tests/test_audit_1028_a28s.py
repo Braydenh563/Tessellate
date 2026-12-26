@@ -72,7 +72,7 @@ def test_b28_a_picture_pasted_as_markup_or_an_address_is_placed_or_refused_with_
     assert "text/uri-list" in helper and "img[src]" in helper
     # The L-whiteboard-78 carve put wbPlaceUploadedImage above it; the paste handler follows it now.
     place = _between(source, "async function wbPlacePastedAddress(", 'document.addEventListener("paste"')
-    assert "works offline" in place  # a web address is refused with the reason, not dropped
+    assert "is not downloaded. Save it first" in place  # a web address is refused with the reason, not dropped
 
 
 def test_b34_an_empty_board_keeps_one_line_after_its_card_is_put_away():

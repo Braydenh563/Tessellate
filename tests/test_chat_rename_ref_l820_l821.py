@@ -28,7 +28,7 @@ FRAME = {"note_ids": [], "subject": "sam", "refs": [{"kind": "reminder", "id": 5
 
 
 def test_refs_survive_the_chat_request_echo():
-    from tessellate.api.schemas import TurnFrame
+    from tessellate.entry.schemas import TurnFrame
 
     assert TurnFrame(**FRAME).model_dump()["refs"] == FRAME["refs"]
 
@@ -36,7 +36,7 @@ def test_refs_survive_the_chat_request_echo():
 def test_a_bad_ref_is_dropped_and_refs_are_bounded():
     from pydantic import ValidationError
 
-    from tessellate.api.schemas import TurnFrame
+    from tessellate.entry.schemas import TurnFrame
 
     frame = TurnFrame(refs=[{"kind": "reminder", "id": 1}, {"kind": "evil", "id": 2}, {"kind": "goal", "id": "x"}])
     assert frame.refs == [{"kind": "reminder", "id": 1}]

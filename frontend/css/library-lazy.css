@@ -204,6 +204,12 @@
     opacity: 1;
   }
 }
+/* Over a picture the dots were the page's grey on whatever the picture held (1.0:1 on a dusk sky): the card's own ground
+   is under them there. */
+.library-card-thumb ~ .library-card-menu {
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
 
 .library-card-icon {
   flex: 0 0 auto;
@@ -6704,6 +6710,8 @@ textarea.has-gutter {
 }
 
 .doc-item-meta {
+  /* The row's width, as its title is: at its own words' width the fade for the menu fell on "25 min ago", clear of it. */
+  align-self: stretch;
   font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6776,7 +6784,9 @@ textarea.has-gutter {
 }
 
 @media (hover: none) {
-.doc-item-menu {
+/* Both classes: alone it lost to the resting `opacity: 0` above, so on a touch screen a document's Rename and Delete
+   were a blank 44px the row's words faded under. */
+.menu-wrap.doc-item-menu {
     opacity: 1;
   }
 }
@@ -9314,6 +9324,15 @@ Every other embed in this editor draws an *object* through the renderer
   border-radius: var(--radius-sm);
 }
 
+.wb-map-node[data-look="calm"][data-body="picture"][data-level] {
+  padding: var(--space-2);
+}
+
+.wb-map-node[data-look="calm"] .wb-map-node-picture {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+}
+
 .wb-map-node-icon {
   flex: 0 0 auto;
   /* Part ink: the branch colour alone was 1.63 to 2.42:1 on the topic (L-ui-modernisation-3064, 3:1). */
@@ -11678,13 +11697,11 @@ sheet-host.doc-history-dialog {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
-.outline-row {
-  --tree-depth: 0;
-  padding-left: calc(var(--tree-depth) * 0.8rem); /* the outline's even step (05-sidebars-themes.css, depth is what moves an entry) */
-}
-.outline-h2 { --tree-depth: 1; }
-.outline-h3 { --tree-depth: 2; }
-.outline-h4 { --tree-depth: 3; }
+/* The outline's even step: depth is what moves an entry (05-sidebars-themes.css). */
+.outline-row { padding-left: 0; }
+.outline-h2 { padding-left: var(--space-5); }
+.outline-h3 { padding-left: calc(var(--space-5) * 2); }
+.outline-h4 { padding-left: calc(var(--space-5) * 3); }
 /* A row's count is its own column: one width, the numbers right-aligned, so
    "1/4" and "0/1" end on one edge down the whole list. */
 .outline-link .outline-tasks {
@@ -13072,7 +13089,7 @@ sheet-host.doc-history-dialog {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 1.6em;
+  min-height: max(1.6em, 24px);
   padding: 0 var(--space-2);
   border: 1px solid color-mix(in srgb, var(--wb-branch) 45%, transparent);
   border-radius: var(--radius-md);
@@ -13091,29 +13108,9 @@ sheet-host.doc-history-dialog {
   background: color-mix(in srgb, var(--wb-branch) 18%, var(--card));
 }
 
-/* A stamp is a toggle per person and has a menu (INBOX 1493): the chip, then
-   the shared ⋯ (`kebabMenu`), squared to the chip's own height. Yours is the
-   filled chip. */
-.wb-map-stamp-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-
+/* A stamp is a toggle per person; its options open from the chip (right-click, hold, Shift+F10). Yours is the filled chip. */
 .wb-map-stamp[aria-pressed="true"] {
   background: color-mix(in srgb, var(--wb-branch) 24%, var(--card));
-}
-
-.wb-map-stamp-wrap .menu-wrap {
-  display: inline-flex;
-}
-
-.wb-map-stamp-wrap .kebab-opener {
-  width: 1.6em;
-  min-width: 0;
-  height: 1.6em;
-  min-height: 0;
-  padding: 0;
-  font-size: 0.75em;
 }
 
 .wb-map-stamp .ph {
@@ -13121,8 +13118,7 @@ sheet-host.doc-history-dialog {
 }
 
 @media (pointer: coarse) {
-  .wb-map-stamp,
-  .wb-map-stamp-wrap .kebab-opener {
+  .wb-map-stamp {
     min-height: var(--target-min);
     min-width: var(--target-min);
   }
@@ -13290,9 +13286,7 @@ sheet-host.doc-history-dialog {
   }
 }
 
-/* The colour well (DESIGN.md "A colour on a board"): every board colour
-   field opens this one popover. Recent sits over the palette; a shape's
-   fill and border are two labelled halves of one segmented control. */
+/* The text style popover's shell, and the board's own rows in the colour popover (colour-picker-lazy.css). */
 .wb-colour-menu {
   display: flex;
   flex-direction: column;
@@ -13306,23 +13300,22 @@ sheet-host.doc-history-dialog {
   font-weight: 600;
   font-size: var(--text-sm);
 }
-.wb-colour-section {
+.wb-colour-section,
+.wb-colour-label {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--muted);
 }
-.wb-colour-menu .swatch-picker {
-  /* Eight to a row where there is room; a definite width lets a phone wrap
-     to fewer instead of overflowing the popover (no width query needed). */
+.wb-colour-menu:not(.colour-picker) .swatch-picker {
+  /* Eight to a row where there is room; a definite width lets a phone wrap. */
   grid-template-columns: repeat(auto-fill, var(--target-min));
   width: min(calc(8 * var(--target-min) + 7 * var(--space-2) + 2 * var(--space-1)), calc(100vw - 8 * var(--space-4)));
   gap: var(--space-2);
   padding: var(--space-1);
 }
-.wb-colour-menu .swatch-option {
+.wb-colour-menu:not(.colour-picker) .swatch-option {
   width: var(--target-min);
   height: var(--target-min);
-  /* White and near-white swatches need an edge on a light card. */
   border: 1px solid var(--divider);
 }
 .wb-colour-pair [role="tab"] {
@@ -13337,62 +13330,6 @@ sheet-host.doc-history-dialog {
   /* The swatch recipe's own colour token, set on each dot by script. */
   background: var(--swatch);
   box-shadow: inset 0 0 0 1px var(--muted);
-}
-.wb-colour-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.wb-colour-actions [aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-/* The custom colour (INBOX 1685): a chip, a hex box and R, G, B on one line,
-   then Opacity, each on the glass menu's own tokens. The chip sits on a
-   checker so a see-through colour reads as see-through. */
-.wb-colour-fields {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
-  align-items: center;
-  gap: var(--space-2);
-}
-.wb-colour-chip {
-  width: var(--target-min);
-  height: var(--target-min);
-  border-radius: var(--radius-sm);
-  background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--divider) 0 25%, transparent 0 50%) 0 0 / var(--space-2) var(--space-2);
-  box-shadow: inset 0 0 0 1px var(--muted);
-}
-.wb-colour-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.wb-colour-hex {
-  grid-column: span 1;
-}
-.wb-colour-label {
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-.wb-colour-fields input,
-.wb-colour-opacity input[type="number"] {
-  width: 100%;
-  min-width: 0;
-  height: var(--target-min);
-  margin: 0;
-  padding-block: 0;
-  padding-inline: var(--space-2);
-  font-variant-numeric: tabular-nums;
-}
-.wb-colour-fields input[aria-invalid="true"] {
-  border-color: var(--error);
-}
-.wb-colour-hint {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--error);
 }
 .wb-colour-opacity {
   display: grid;
@@ -15879,6 +15816,11 @@ textarea.field-lines,
     z-index: -2;
   }
 }
+@media (pointer: coarse) {
+  .wb-map-node[data-look="calm"].wb-map-chosen-parent > .wb-map-collapse {
+    visibility: visible;
+  }
+}
 .wb-map-node[data-look="calm"].wb-map-collapsed > .wb-map-collapse {
   display: none;
 }
@@ -17303,6 +17245,7 @@ textarea.field-lines,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-resize-grip,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-plus-layer,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-edge-handle,
+#library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-map-edge-end,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-sketch-handle-group,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-multi-handle-group,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) .wb-sketch-selection-box,
@@ -17635,7 +17578,6 @@ textarea.field-lines,
 
 /* L-documents-1556: the headings row of the properties (the styles themselves are written on the headings by documents-columns.js). */
 .doc-prop-headings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.doc-prop-headings .doc-prop-colour { width: var(--space-8); height: var(--space-6); padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; }
 
 /* The page break in Live: a labelled dashed rule where `\newpage` is, while the caret is elsewhere. */
 .cm-page-break-rule {
@@ -18948,4 +18890,11 @@ button.library-image-text:is(:hover, :focus-visible) {
 [data-same-fact] .library-image-age,
 [data-same-fact] .library-image-age + .library-file-meta-sep {
   display: none;
+}
+
+/* A chosen topic's strip stands where the tool bar is on a phone (L-mindmap-6401). */
+@media (max-width: 599.98px) {
+  #library-view-whiteboard:has(#wb-map-strip:not(.hidden)) #wb-tool-group {
+    visibility: hidden;
+  }
 }

@@ -40,9 +40,12 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core import clock
+from pydantic import BaseModel, Field
+
+from tessellate.core import clock, config, deps
 from tessellate.entry import meetings_cues
 from tessellate.entry import properties as note_properties
+from tessellate.entry.schemas import EntryCreate
 
 MEETING_TYPE = "Meeting"
 #: The tag the Library's Meetings chip and the Notes sidebar's Meetings row
@@ -155,6 +158,36 @@ def compose(
     )
     props: dict[str, object] = {"type": MEETING_TYPE, "date": _clean(when, 20), "attendees": people[:MAX_ATTENDEES]}
     return note_properties.write(body, props)
+
+
+class MeetingCreate(BaseModel):
+    title: str = Field(default="", max_length=MAX_TITLE)
+    #: `YYYY-MM-DDTHH:MM` from a datetime field, or a date, or nothing: the
+    #: writer's own clock, written into the note as they read it.
+    when: str = Field(default="", max_length=20, pattern=r"^$|^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?$")
+    attendees: list[str] = Field(default_factory=list, max_length=MAX_ATTENDEES)
+    agenda: list[str] = Field(default_factory=list, max_length=50)
+    notes: str = Field(default="", max_length=200_000)
+    #: A category picked by hand; none lets filing decide, as Capture does.
+    category: str | None = Field(default=None, max_length=120)
+
+
+def as_note(body: MeetingCreate) -> EntryCreate:
+    """A new meeting note in the one shape, tagged `meeting` and typed Meeting."""
+    when = body.when.replace("T", " ")
+    #: No title is named by its date, the writer's or today's (L-world-class-948): several plain "Meeting"s could
+    #: not be told apart, and the recorder already names a take "Recording <date>".
+    title = body.title.strip() or f"{MEETING_TYPE} {when or f'{config.user_now(deps.get_config()):%Y-%m-%d %H:%M}'}"
+    content = compose(title, when, body.attendees, body.agenda, body.notes)
+    return EntryCreate(
+        content=content,
+        tags=[MEETING_TAG],
+        #: Not `note_type`: that writes the type's other fields empty into
+        #: the block ("project –" on every card), and the Properties sheet
+        #: offers a type's fields as rows whether or not they are written.
+        category=body.category or None,
+        defer_filing=not body.category,
+    )
 
 
 def is_meeting(content: str, tags: list[str] | None = None) -> bool:

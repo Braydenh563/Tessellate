@@ -311,6 +311,8 @@ def _find_by_head(text: str) -> dict | None:
             listed = _listing(text, head, rest)
             if listed is not None:
                 return listed or None
+        elif note_recency.counted_listing(rest):
+            return None  # "pull up my last 12 notes": rows to list, not a note called "last 12" (L-general-720)
         return _found_object(intent, head, rest)
     return None
 

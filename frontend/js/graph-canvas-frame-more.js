@@ -505,7 +505,8 @@
       //: made from older inputs, is dropped.
       if (!over && !s.paintMode && s.size === "full") {
         s.seatJob = null;
-        s.seatKept = { sig: gcSeatSig(job), nodes: s.nodes, k, at: job.at, placed: placedLabels, wanted: book.labelsWanted, priority: book.labelsPriority };
+        const { labelsWanted: wanted, labelsPriority: priority } = book;
+        s.seatKept = { sig: gcSeatSig(job), nodes: s.nodes, k, t, walls: blocked, frame, at: job.at, placed: placedLabels, wanted, priority };
       }
     }
     return { book, placedLabels };
@@ -608,12 +609,31 @@
   function gcSeatNear(kept, job, sig) {
     const { s } = job;
     if (!kept || kept.nodes !== s.nodes || s.layoutRunning || s.dragNode) return false;
-    return Math.abs(job.f.k / kept.k - 1) < 0.01 && gcSeatLoose(kept.sig) === gcSeatLoose(sig);
+    return Math.abs(job.f.k / kept.k - 1) < 0.01 && gcSeatLoose(kept.sig) === gcSeatLoose(sig) && gcSeatClear(kept, job);
   }
 
-  //: A seating's inputs without the camera (zoom, pan) and the dot sum, whose radii follow the zoom.
+  //: Whether the kept names may stay under the camera as it is now: what no name may cover is still there,
+  //: and no name, carried to where its dot is, has come under it or past the canvas's edge. A panel keeps its place
+  //: on the screen and a topic's plate its place on the map, so each is looked for in both: held to the map's units
+  //: alone, a nudge of 4 px moved every panel and seated every name again, a second whole paint of a map
+  //: just shown (L-general-3214).
+  function gcSeatClear(kept, job) {
+    const { frame, blocked, f } = job;
+    const at = (t, k, b) => [b.left * k + t.x, b.top * k + t.y, b.right * k + t.x, b.bottom * k + t.y].map(Math.round).join();
+    const plain = { x: 0, y: 0 };
+    const [onScreen, onMap] = [new Set(blocked.map((b) => at(f.t, f.k, b))), new Set(blocked.map((b) => at(plain, 1, b)))];
+    if (!kept.walls.every((b) => onScreen.has(at(kept.t, kept.k, b)) || onMap.has(at(plain, 1, b)))) return false;
+    const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const free = (n, box, walls) => n.left >= box.left && n.right <= box.right && n.top >= box.top && n.bottom <= box.bottom && !walls.some((b) => meets(n, b));
+    //: A name seated in the way (one always named) is no worse off there now.
+    const held = new Set(kept.placed.filter((n) => !free(n, kept.frame, kept.walls)).map((n) => n.id));
+    return gcSeatMoved(kept, job.s, f.k).every((n) => held.has(n.id) || free(n, frame, blocked));
+  }
+
+  //: A seating's inputs without the camera (zoom, pan), the dot sum, whose radii follow the zoom, and the
+  //: walls, which move with the camera (`gcSeatClear` reads those).
   function gcSeatLoose(sig) {
-    return sig.split("|").filter((_, i) => i > 2 && i !== 10).join("|");
+    return sig.split("|").filter((_, i) => i > 2 && i !== 10 && i !== 14).join("|");
   }
 
   function gcSeatStart(job, sig) {
@@ -630,7 +650,8 @@
         return;
       }
       s.seatJob = null;
-      s.seatKept = { sig, nodes: job.nodes, k: job.f.k, at: job.at, placed: job.placed, wanted: job.book.labelsWanted, priority: job.book.labelsPriority };
+      const { nodes, f: { k, t }, blocked: walls, frame, at, placed, book: { labelsWanted: wanted, labelsPriority: priority } } = job;
+      s.seatKept = { sig, nodes, k, t, walls, frame, at, placed, wanted, priority };
       //: A fit waiting on these names moves first, so one frame draws both (L-graph-2601).
       GC.gcFitWhenSeated(s, job.placed);
       gcRequestDraw(s);

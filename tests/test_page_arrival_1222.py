@@ -337,7 +337,7 @@ def test_a_page_drawn_before_comes_back_with_the_same_fade():
 
 def test_a_space_switch_draws_the_page_on_screen_and_makes_the_others_arrive_again():
     """The Timeline on screen kept the old space's 94 rows, and the Dashboard filled itself a widget at a time on return."""
-    active = frontend_text("js/app.js").split("async function refreshActiveTab(", 1)[1].split("\n}\n", 1)[0]
+    active = frontend_text("js/settings-wiring.js").split("async function refreshActiveTab(", 1)[1].split("\n}\n", 1)[0]
     assert 'if (name === "timeline") return openTimelineTab();' in active
     swap = frontend_text("js/space-swap.js").split("async function spaceFlip(id, from, heard, seen) {", 1)[1].split("\n}\n", 1)[0]
     assert "return spaceHeld((seen) => spaceFlip(id, from, heard, seen));" in frontend_text("js/space-swap.js"), "the old page until the new"

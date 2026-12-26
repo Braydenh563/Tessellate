@@ -214,3 +214,16 @@ def test_a_licence_gated_choice_is_refused_by_the_server(ai_client):
 def test_switching_to_the_model_in_use_does_nothing(ai_client):
     body = ai_client.post("/embedding-models/use", json={"id": "bge-small"}).json()
     assert body["started"] is False and "already" in body["message"]
+
+
+@pytest.mark.parametrize("on_disk", [False, True])
+def test_a_model_is_never_in_use_and_not_downloaded(ai_client, monkeypatch, on_disk):
+    """L-general-6555: the row said "In use" and "Not downloaded" at once. In use means its files are here; the
+    model search is set to without them is "chosen"."""
+    monkeypatch.setattr(embedmodels, "cache_health", lambda repo: {"state": "complete" if on_disk else "absent", "missing": []})
+    monkeypatch.setattr(embedmodels, "bundled_copy", lambda repo: None)
+    rows = ai_client.get("/embedding-models/choices").json()["choices"]
+    set_to = [row for row in rows if row["chosen"]]
+    assert len(set_to) == 1
+    assert [row["in_use"] for row in set_to] == [on_disk]
+    assert not [row for row in rows if row["in_use"] and not (row["downloaded"] or row["bundled"])]

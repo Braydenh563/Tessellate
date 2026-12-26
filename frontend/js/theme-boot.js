@@ -72,6 +72,7 @@ MOTION.query.addEventListener?.("change", () => {
 //: before first paint; `applyPalette` (ai-tools.js) keeps that copy current.
 const LOOK = {
   sheet: null,
+  text: null,
   //: The flat looks' themes, spread into the table below.
   themes: {
     fjord: { palette: "fjord", glass: "off", radius: "10" },
@@ -91,10 +92,29 @@ const LOOK = {
   lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,
   wear(palette, css) {
     const flat = LOOK.lazy.test(palette) || /^(utilitarian|paper|mono)$/.test(palette);
-    document.documentElement.toggleAttribute("data-flat", flat);
+    const root = document.documentElement.dataset;
+    if (flat) root.flat = "";
+    else delete root.flat;
     if (!css || !css.includes(`="${palette}"]`)) return;
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
     LOOK.sheet.replaceSync(css);
+  },
+  //: The rules of a palette that is not boot CSS: the lazy sheet's, or your own made from its seed. Kept for the
+  //: next first paint (`wear`) and worn now.
+  async fetch(id) {
+    let css = "";
+    if (id === "own") {
+      await ensureModule("ownPalette");
+      css = LOOK.own.css(appearancePref("palette-own"));
+    } else {
+      LOOK.text ||= fetch(LAZY_MODULES.paletteSheet[0]).then((r) => (r.ok ? r.text() : ""));
+      css = await LOOK.text;
+      if (!css) LOOK.text = null;
+    }
+    if (!css || document.documentElement.dataset.palette !== id) return;
+    if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
+    LOOK.wear(id, css);
+    if (bgArtOn()) startBgArt();
   },
 };
 

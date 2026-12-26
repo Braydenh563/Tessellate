@@ -230,7 +230,7 @@
       //: Who wrote it (INBOX 1300 C14), as a badge beside the name in the head.
       const head = bubble.querySelector(".msg-role");
       const model = t.stats?.model || t.meta?.answered_by;
-      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped, clipped: t.stats?.composition?.question_clipped });
+      finishReply(answerEls, { composed: t.meta?.composed, source: t.source, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped, clipped: t.stats?.composition?.question_clipped });
       //: An answer's one acting offer, the Ask box's (`digestOffer`): a place's link.
       if (t.chatOffer) ensureModule("askCompose").then(() => digestOffer([...bubble.querySelectorAll(".bubble-answer")].pop(), t.chatOffer)).catch(() => {});
       const answerRaw = timeline.text();
@@ -457,7 +457,7 @@
       return false;
     },
     // The turn as the open conversation keeps it, and as the next question's history sends it.
-    record: ({ turnSources, ...t }) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
+    record: ({ turnSources, ...t }) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}), ...(t.source ? { used: t.source.used } : {}) }),
     //: A private chat is never stored: what Copy and Save need stays on the turn (chat-copy.js).
     keepInMemory(t, turnRecord, payload) {
       Object.assign(turnRecord, { kept: { ...payload, at: new Date().toISOString() }, cards: t.userBubble?.sent?.attachmentCards });

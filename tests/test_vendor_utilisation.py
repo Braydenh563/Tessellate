@@ -91,6 +91,8 @@ CALLED_FLOOR = {
     "docx": 12,
     #: The whiteboard pen and marker: getStroke (whiteboard-ink-more.js).
     "perfectfreehand": 1,
+    #: L-general-7650: the bundle's entry offers AES-GCM's two calls and nothing else.
+    "nobleciphers": 2,
     #: Brief 83: the Translate worker, a download extra (its WASM engine is not vendored).
     "translate": 11,
 }
@@ -99,6 +101,7 @@ CALLED_FLOOR = {
 #: Libraries whose every counted capability is in use, each with why that is
 #: real rather than a reader counting everything as called.
 FULLY_USED = {
+    "nobleciphers": "bundled by build.sh with the two calls held-files.js makes",
     "stencils": "every board-library set is offered in the shape library",
     "jsbeautify": "its three formatters and the selection are all reached from Format",
     "atkinson": "only the four faces the Readable font draws were vendored",
