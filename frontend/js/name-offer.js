@@ -11,8 +11,12 @@
 
   function close() {
     if (!offer) return;
-    offer.bar.remove();
+    const { bar, surface } = offer;
+    //: The keyboard goes back to the box, or a board's text would be left open with nothing to end it.
+    const held = bar.contains(document.activeElement);
     offer = null;
+    if (held) surface.focus();
+    bar.remove();
   }
 
   const boxOf = (surface) => surface.el;
@@ -34,7 +38,27 @@
     if (surface.value.slice(found.start, found.end) !== found.words) return back(surface);
     const tail = caret - found.end;
     close();
-    editorSplice(surface, found.start, found.end, found.link, { from: found.link.length + tail, to: found.link.length + tail });
+    linkIn(surface, found, tail);
+  }
+
+  //: Its own undo step: one Ctrl+Z takes the link away and leaves the words. A textarea forgets its history when
+  //: `value` is assigned (editorSplice), so there the browser's own insert does it.
+  function linkIn(surface, found, tail) {
+    const caret = found.link.length + tail;
+    if (surface.kind === "codemirror") window.docUndoBreak?.();
+    else {
+      surface.focus();
+      surface.setSelectionRange(found.start, found.end);
+      editorSplice.writing = true;
+      let done = false;
+      try {
+        done = document.execCommand("insertText", false, found.link);
+      } finally {
+        editorSplice.writing = false;
+      }
+      if (done) return surface.setSelectionRange(found.start + caret, found.start + caret);
+    }
+    editorSplice(surface, found.start, found.end, found.link, { from: caret, to: caret });
   }
 
   function stop() {
@@ -106,6 +130,8 @@
     if (!inside && event.target !== box && !box.contains(event.target)) return close();
     const claim = () => (event.preventDefault(), event.stopImmediatePropagation());
     if (event.key === "Escape") return claim(), dismiss();
+    //: Pressed here, or a map reads Enter as "new topic" and the button never hears it.
+    if (inside && (event.key === "Enter" || event.key === " ")) return claim(), event.target.click();
     if (event.key === "Tab") {
       const buttons = [...offer.bar.children];
       const next = inside ? buttons.indexOf(event.target) + (event.shiftKey ? -1 : 1) : event.shiftKey ? -1 : 0;

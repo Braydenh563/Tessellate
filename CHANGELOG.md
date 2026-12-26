@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Contacts: taking a typed-name link is one Ctrl+Z to undo and keeps your words, and it can now be taken by keyboard on a board and a mind map.
 - Contacts: "Named in" runs the full width of a contact's page and shows the words around their name in each note.
 - Contacts: type a contact's name without @ and a link to them is offered; Stop offering turns it off, and Settings, Search and index turns it on again.
 - Contacts: two contacts can be linked by hand (partner, parent, child, sibling, friend, colleague, manager and more), shown on both pages, on the Graph and in the exported contacts file.

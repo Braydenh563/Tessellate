@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 93 | 1 | 6 | 17 | 94 |
-| all | 0 | 227 | 4 | 8 | 66 | 231 |
+| general | 0 | 92 | 1 | 6 | 17 | 93 |
+| all | 0 | 226 | 4 | 8 | 66 | 230 |
 
 ## Dispatch
 
@@ -194,7 +194,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8401** `general` open, S: A document's plain-text export has no way in from the app. From slop audit 2026-12-26 (L-general-6364). Evidence: GET /documents/{id}/export.txt (api/routes_documents.py:1095) is named by its own tests only (tests/test_doc_export_formats_l316.py): no menu item, page script or help line. Give plain text a place in the document's export menu, or ask the owner before removing the route: someone's own tool may call it.
 - [ ] **L-general-7550** `general` open, S: Contact links (L-general-6352) do not travel by sync, come back from a backup's Look inside, or import from a .vcf's RELATED. From w-contacts-1226. Evidence: src/tessellate/entry/sync_people.py:47, record() has no relations
 - [ ] **L-general-7551** `general` open, S: A saved link with no fetched text, note or mention leaves its page two thirds blank at 1440x900. From w-contacts-1226. Evidence: detail ends y459, pane y828; nothing real to fill it with
-- [ ] **L-general-7552** `general` open, S: Ctrl+Z right after taking the typed-name offer in a document can undo the typed words with the link. From w-contacts-1226.
 - [ ] **L-general-7553** `general` open, S: A contact's Named in passage is marked only by the words: make the name itself stand out, and open the note at that place. From w-contacts-1226.
 
 ## Owner calls

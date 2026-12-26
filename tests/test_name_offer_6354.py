@@ -9,6 +9,7 @@ from pathlib import Path
 
 from tests._app_js import app_js_text
 
+
 ROOT = Path(__file__).resolve().parents[1]
 MENTION = (ROOT / "frontend/js/mention.js").read_text(encoding="utf-8")
 
@@ -74,3 +75,16 @@ def test_the_offer_is_one_press_to_take_and_one_to_stop():
     assert 'id: "pref-name-offer"' in (ROOT / "frontend/js/settings-rows.js").read_text(encoding="utf-8")
     html = (ROOT / "frontend/surfaces/settings.html").read_text(encoding="utf-8")
     assert 'id="pref-name-offer"' in html
+
+
+def test_taking_the_offer_is_an_undo_step_of_its_own():
+    """Source text: Ctrl+Z is the browser's and CodeMirror's, pressed in the app (CLAUDE.md 5); this keeps both ways in."""
+    offer = (ROOT / "frontend/js/name-offer.js").read_text(encoding="utf-8").split("function linkIn", 1)[1].split("function stop", 1)[0]
+    assert "docUndoBreak" in offer and 'execCommand("insertText"' in offer
+    assert offer.index("execCommand") < offer.index("editorSplice(surface")
+
+
+def test_a_board_keeps_its_box_open_while_the_offer_has_the_keyboard():
+    """Source text: a blur handler, driven in the app (CLAUDE.md 5): without it Tab ended the edit and Enter did nothing."""
+    hold = (ROOT / "frontend/js/whiteboard-undo.js").read_text(encoding="utf-8").split("function wbHoldEdit", 1)[1][:900]
+    assert hold.count(".name-offer") == 1 and hold.count("closest?.(holds)") == 2
