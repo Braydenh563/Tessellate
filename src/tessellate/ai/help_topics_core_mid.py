@@ -73,11 +73,11 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Account & security sets a password, typed twice the first time.\n"
-            "## Lock and sessions\n- The lock button in the top bar locks it now, and it locks itself after the idle time you choose there.\n"
+            "## Lock and sessions\n- The lock button in the top bar locks it now; it locks itself after the idle time you choose.\n"
             "- Sessions lists each open one with an End button.\n"
             "- After a few wrong passwords the lock screen counts down the wait.\n"
-            "- While it is locked, an open dialog or popover is put away and comes back after you unlock.\n"
-            "- Every open tab locks together. Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
+            "- An open dialog or popover is put away meanwhile and comes back.\n"
+            "- Every open tab locks together. Unsaved words are sealed with your password and put back after you unlock.\n"
             "- If the lock screen says they are only in this window, unlock there before you close it.\n"
             "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"
             "- Waiting marks sealed words whose box holds others: press to add them.\n"
@@ -87,15 +87,14 @@ MID_TOPICS: list[dict] = [
             "## Forgot the password\n- Press Forgot your password? on the lock screen, on this computer.\n"
             "- With a recovery key you set a new one and keep private notes.\n"
             "- Without it, a reset keeps everything else and leaves private notes sealed.\n"
-            "## Taken for another device\n- An ad blocker or VPN can make this computer look like another one: "
-            "open Tessellate from its icon or start file.\n"
+            "## Taken for another device\n- An ad blocker or VPN can do that: open Tessellate from its icon or start file.\n"
             "## PIN and Windows Hello\n- Set up a PIN for this computer takes your password, then 4 to 12 digits twice.\n"
             "- The lock screen then takes the PIN or password, on this computer only; phones need the password.\n"
             "- The computer's own protected store keeps it, never the notebook or a backup.\n"
             "- Five wrong PINs, a password change or Forget PIN remove it.\n"
             "- Unlock with Windows Hello, under the PIN, takes face, finger or Windows PIN on this computer only.\n"
             "- A password change, re-encrypting or a restore turns it off; your password always works.\n"
-            "- Windows keeps its key, so nothing in your notebook or backups gets easier to open.\n"
+            "- Windows keeps its key: your notebook and backups get no easier to open.\n"
             "- The switch shows only in a browser that supports it, at a localhost address."
         ),
         "badge": {"label": "Account & security", "section": "account"},

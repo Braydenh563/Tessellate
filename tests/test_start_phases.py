@@ -1,4 +1,6 @@
-"""What the start window says is the step that is running, and its bar is counted (L-general-8502)."""
+"""Source text: one test reads where the phases are set, because a whole start takes seconds.
+
+What the start window says is the step that is running, and its bar is counted (L-general-8502)."""
 
 from __future__ import annotations
 

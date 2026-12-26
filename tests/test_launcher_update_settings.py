@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -143,25 +144,26 @@ class TestStartShHonoursThePlan:
         assert guard in text, "the self-update block is not gated on the setting"
         # The gate has to sit on the block that pulls, not somewhere later.
         # `rindex`, because the header comment above it quotes the old command
-        # while explaining what changed.
-        assert text.index(guard) < text.rindex("pull --ff-only")
+        # while explaining what changed. The pull is a fetch and a merge of its
+        # own since L-general-8502: the merge is what changes the checkout.
+        assert text.index(guard) < text.rindex("merge --ff-only")
         ask = '[ "$MM_UPDATE_PLAN" != "ask" ]'
         assert ask in text, "the self-update block is not gated on the question"
-        assert text.index(ask) < text.rindex("pull --ff-only")
+        assert text.index(ask) < text.rindex("merge --ff-only")
 
     def test_the_stable_channel_moves_to_a_tag_and_not_to_the_branch(self):
         text = self._text()
         assert 'if [ "$MM_UPDATE_PLAN" = "stable" ]; then' in text
         assert "fetch --tags --quiet origin" in text
         assert "git tag -l 'v*' --sort=-v:refname" in text
-        assert 'git merge --ff-only "$MM_LATEST_TAG"' in text
+        assert 'merge --ff-only --no-stat "$MM_LATEST_TAG"' in text
 
     def test_neither_channel_can_rewrite_local_work(self):
         """Both paths are --ff-only, so a diverged checkout is left alone."""
         text = self._text()
         for line in text.splitlines():
             stripped = line.strip()
-            if stripped.startswith(("git merge", "git pull")) or "pull --ff-only" in stripped:
+            if re.search(r"\bgit (-c \S+ )*(merge|pull)\b", stripped) and not stripped.startswith("#"):
                 assert "--ff-only" in stripped, stripped
 
     def test_off_is_a_ticked_step_rather_than_silence(self):
@@ -221,9 +223,9 @@ class TestStartBatMatchesStartSh:
     def test_the_block_is_gated_on_the_setting(self):
         text = self._text()
         assert 'if "!MM_UPDATE_PLAN!"=="off" goto :updates_off' in text
-        assert text.index("goto :updates_off") < text.rindex("pull --ff-only")
+        assert text.index("goto :updates_off") < text.rindex("merge --ff-only")
         assert 'if "!MM_UPDATE_PLAN!"=="ask" goto :updates_ask' in text
-        assert text.index("goto :updates_ask") < text.rindex("pull --ff-only")
+        assert text.index("goto :updates_ask") < text.rindex("merge --ff-only")
 
     def test_the_doctor_reads_the_same_plan_before_reaching_the_remote(self):
         text = self._text().replace("\r\n", "\n")
@@ -237,7 +239,7 @@ class TestStartBatMatchesStartSh:
         assert 'if not "!MM_UPDATE_PLAN!"=="stable" call :pull_main' in text
         assert ":pull_stable" in text and ":pull_main" in text
         assert "fetch --tags --quiet origin" in text
-        assert 'git merge --ff-only "!MM_LATEST_TAG!"' in text
+        assert 'merge --ff-only --no-stat "!MM_LATEST_TAG!"' in text
 
     def test_off_is_a_ticked_step_rather_than_silence(self):
         assert '"Update" "Off in Settings" "done"' in self._text()

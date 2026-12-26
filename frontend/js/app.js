@@ -463,7 +463,7 @@ function showLockScreen(setupMode) {
   $("lock-submit").textContent = setupMode ? "Set password and start" : "Unlock";
   $("lock-overlay").dataset.mode = setupMode ? "setup" : "unlock";
   screensaverArm(); // the companion's home after a while locked (lazy-entries.js)
-  lockFieldForPin(setupMode ? false : pinHere);
+  lockFieldForPin();
   // One field in two modes (no separate setup form), autocomplete has to
   // switch with it, or a password manager offers to fill an *existing*
   // saved password into a first-run "choose a new one" field.
@@ -475,9 +475,7 @@ function showLockScreen(setupMode) {
   if (!setupMode) {
     apiJson("/auth/status", { silent: true, cacheMs: 3e3 })
       .then((status) => {
-        pinHere = !!status?.pin_here;
-        lockFieldForPin.marked = status?.marked;
-        if ($("lock-overlay").dataset.mode === "unlock") lockFieldForPin(pinHere);
+        lockFieldForPin(status);
         //: Windows Hello's button (hello-unlock.js, in the private spaces' lazy bundle).
         if (status?.hello_here || $("lock-hello")) privateSpaces("hello", "lock", status?.hello_here);
       })
@@ -490,16 +488,16 @@ function showLockScreen(setupMode) {
 //: other device). One field takes either; the server tries the password
 //: first and the PIN only from this computer.
 let pinHere = false;
-function lockFieldForPin(pin) {
-  const label = pin ? "PIN or password" : "Password";
-  $("lock-password").placeholder = label;
-  $("lock-password").setAttribute("aria-label", label);
-  if ($("lock-overlay").dataset.mode === "unlock") {
-    $("lock-message").textContent = lockFieldForPin.marked || (pin
-      ? "Enter your PIN or password to unlock your notebook."
-      : "Enter your password to unlock your notebook.");
-    $("lock-message").textContent += lockNow.kept?.() || "";
+function lockFieldForPin(status) {
+  if (status) {
+    pinHere = !!status.pin_here;
+    lockFieldForPin.marked = status.marked; // an ad blocker made this page look like another device: said before anything is typed
   }
+  const field = $("lock-password");
+  if ($("lock-overlay").dataset.mode !== "unlock") return;
+  field.placeholder = field.ariaLabel = pinHere ? "PIN or password" : "Password";
+  $("lock-message").textContent = (lockFieldForPin.marked || `Enter your ${pinHere ? "PIN or password" : "password"} to unlock your notebook.`)
+    + (lockNow.kept?.() || "");
 }
 
 //: **The containers that hold the user's own words**, cleared when the notebook locks. Enumerated explicitly rather than derived, because this is a privacy boundary and a reviewer should be able to read exactly what is purged without running anything. Static UI text (the Settings panels, the capture form's own labels) is deliberately not here: it belongs to the app, not to the user, and clearing markup that `startApp()` does not rebuild would break the app on unlock.
@@ -612,8 +610,7 @@ async function initAuth() {
     return;
   }
   $("lock-btn").classList.remove("hidden");
-  pinHere = !!status.pin_here;
-  lockFieldForPin.marked = status.marked; // an ad blocker made this page look like another device: said before anything is typed
+  lockFieldForPin(status);
   // Sign-in off, on this computer: straight in, no lock screen. A token
   // still live is kept by the server; a stale one is replaced.
   autoSessionOffered = !!status.auto_session;

@@ -295,7 +295,7 @@ lockNow.gone = async function () {
   if (!lockedByHand) return; // unlocked meanwhile
   purgeLockedContent();
   lockNow.waits = !sealed;
-  lockFieldForPin(pinHere);
+  lockFieldForPin();
   if (sealed && !recordingLive()) return typedWords("afresh");
   //: The page stays, so what its surfaces hold in memory is let go one by one (space-swap.js has the list).
   if ((await ensureModule("spaceSwap")) && lockedByHand) swapSpace.forget();
@@ -470,8 +470,8 @@ async function lockRequest(mode, password, errorLine) {
         throw error;
       }
       //: At localhost there is no other computer to wait for: the server's line names what marked this page.
-      errorLine.textContent = /localhost$|^127\.|^\[::1\]$/.test(location.hostname) ? error.message
-        : "Waiting for the computer Tessellate runs on. Sign in there, then choose Allow in its notice.";
+      errorLine.textContent = lockFieldForPin.marked
+        || "Waiting for the computer Tessellate runs on. Sign in there, then choose Allow in its notice.";
       setBusy($("lock-submit"), true, "Waiting…");
       //: A full wait queue answers at once; a pause keeps that from spinning.
       await new Promise((resolve) => setTimeout(resolve, 3000));

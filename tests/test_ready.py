@@ -1,4 +1,6 @@
-"""scripts/ready.py: what a start asks before it runs pip at all (L-general-8502)."""
+"""Source text: what the two start scripts do with the answer is read, because start.bat runs only on Windows.
+
+scripts/ready.py: what a start asks before it runs pip at all (L-general-8502)."""
 
 from __future__ import annotations
 

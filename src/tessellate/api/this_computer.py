@@ -34,22 +34,6 @@ Said = TypeVar("Said")
 REFUSAL = "Not available on this device. Do it on the computer Tessellate runs on."
 
 
-def marked_by_a_filter(request: Request) -> bool:
-    """A page of this computer that a program on it (a VPN, a web shield, an extension) marked as passed on.
-
-    Such a program connects from loopback and names this computer's own address in `X-Forwarded-For`; uvicorn then
-    gives that address, with port 0, as the caller, so the owner's own PC waited for itself (2026-12-26). A tunnel or
-    proxy adds the address of whoever is asking, so every address named must be this computer's, and nothing else be
-    said. With `FORWARDED_ALLOW_IPS` a real proxy is set up, and its word stands.
-    """
-    said = [name for name in netbind.FORWARDING_HEADERS if name in request.headers]
-    if not said or not set(said) <= {netbind.FORWARDED_FOR, netbind.REAL_IP} or os.environ.get("FORWARDED_ALLOW_IPS"):
-        return False
-    if request.client is None or not (netbind.is_loopback(request.client.host) or request.client.port == 0):
-        return False
-    return _all_this_computers([one.strip() for name in said for line in request.headers.getlist(name) for one in line.split(",")])
-
-
 def here_cookie(request: Request) -> str:
     """The proof's cookie. A browser sends one host's cookies to every port, so each running copy names its own."""
     server = request.scope.get("server") or ("", 0)
@@ -88,19 +72,9 @@ def holds_proof(request: Request) -> bool:
 
 
 def marked_yet_here(request: Request) -> bool:
-    """A forwarding header is on it, and it is this computer's own page all the same."""
-    if not any(name in request.headers for name in netbind.FORWARDING_HEADERS):
-        return False
-    return holds_proof(request) or marked_by_a_filter(request)
-
-
-def _all_this_computers(named: list[str]) -> bool:
-    """Every address in `named` is loopback or one this computer has now; a word that is no address is not."""
-    try:
-        mine = {ipaddress.ip_address(one.strip("[]").split("%", 1)[0]) for one in netbind.lan_addresses(include_v6=True)}
-        return all(netbind.is_loopback(one) or ipaddress.ip_address(one) in mine for one in named)
-    except (ValueError, OSError):
-        return False
+    """A forwarding header is on it, and the page proves to be this launch's own all the same. What the header says is
+    never the proof: a proxy here behind a tunnel names 127.0.0.1 for whoever is asking."""
+    return any(name in request.headers for name in netbind.FORWARDING_HEADERS) and holds_proof(request)
 
 
 def is_another_device(request: Request) -> bool:

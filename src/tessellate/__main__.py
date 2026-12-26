@@ -1845,27 +1845,7 @@ def main() -> None:
     from tessellate.core import extras
 
     extras.activate_frozen_extras()
-    if args.install_extras:
-        _close_bootloader_splash()
-        ids = [part.strip() for part in args.install_extras.split(",") if part.strip()]
-        raise SystemExit(1 if extras.install_blocking(ids) else 0)
-    # Only the desktop window takes the bootloader splash down when it shows;
-    # every other mode of a packaged build closes it here, or it would stay on
-    # screen for as long as the process runs.
-    if args.open_tab:
-        raise SystemExit(_open_tab(args.open_tab))
-    if args.capture:
-        _close_bootloader_splash()
-        raise SystemExit(_capture())
-    if args.mcp:
-        _close_bootloader_splash()
-        raise SystemExit(_run_mcp(print_config=args.print_config))
-    if args.export:
-        _close_bootloader_splash()
-        raise SystemExit(_export_markdown(args.export, args.leave_private))
-    if args.reset_password:
-        _close_bootloader_splash()
-        raise SystemExit(_reset_password())
+    _one_job(args)
     if args.reinstall:
         _repair_unless_open()
     if args.in_background:
@@ -1882,6 +1862,26 @@ def main() -> None:
             print(f"Tessellate is already running on this notebook: http://{window_host(running.port)}:{running.port}")
             return
         _run_server_holding_lock()
+
+
+def _one_job(args: argparse.Namespace) -> None:
+    """The flags that do one thing and end, with its exit code: no server and no window. Returns when none was given."""
+    from tessellate.core import extras
+
+    jobs_by_flag = (
+        (args.install_extras, lambda: int(bool(extras.install_blocking([p.strip() for p in args.install_extras.split(",") if p.strip()])))),
+        (args.open_tab, lambda: _open_tab(args.open_tab)),
+        (args.capture, _capture),
+        (args.mcp, lambda: _run_mcp(print_config=args.print_config)),
+        (args.export, lambda: _export_markdown(args.export, args.leave_private)),
+        (args.reset_password, _reset_password),
+    )
+    for given, run in jobs_by_flag:
+        if given:
+            # Only the desktop window takes the bootloader splash down when it shows; every other mode of a
+            # packaged build closes it, or it would stay on screen for as long as the process runs.
+            _close_bootloader_splash()
+            raise SystemExit(run())
 
 
 def _repair_unless_open() -> None:

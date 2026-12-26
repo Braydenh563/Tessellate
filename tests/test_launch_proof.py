@@ -1,4 +1,6 @@
-"""The page this launch opened proves it is on this computer (L-general-8503, core/launch_proof.py).
+"""Source text: one test reads the start files, which run on other systems than this one.
+
+The page this launch opened proves it is on this computer (L-general-8503, core/launch_proof.py).
 
 The owner, 2026-12-26: AdGuard's "Hide your IP address" put a made-up public address in `X-Forwarded-For` and
 `X-Real-IP` on every request, the app's own window included, and the owner could not sign in on their own PC. The proof
