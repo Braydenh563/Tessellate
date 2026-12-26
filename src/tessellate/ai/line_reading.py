@@ -140,7 +140,7 @@ def _standing(word: str, book: _Notebook) -> float | None:
         return None
     if common or book.holds(word):
         return 0.0
-    if len(word) > 3 and word in spelling._recognised():
+    if (len(word) > 3 or word in spelling._SHORT) and word in spelling._recognised():
         return _UNREAD if _run_together(word) else 0.0
     listed = word in spelling.short_english() or word in spelling.KNOWN_SHORT or spelling.is_word(word)
     return _HARDLY if listed else _UNREAD + _A_LETTER * len(word)

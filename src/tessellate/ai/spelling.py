@@ -791,6 +791,8 @@ _ONE_LETTER = lazy_compile(r"\d*[a-z]", re.I)
 
 
 def _letter_pair(before: str, a: str, b: str) -> bool:
+    if len(a) == 1 and before[-1:].isdigit():  # "250 g in ounces": a unit after its figure, not half of "gin"
+        return True
     return len(b) == 1 and a in ("to", "in", "into", "or", "and", "vs") and bool(_ONE_LETTER.fullmatch(before))
 
 

@@ -86,7 +86,8 @@ def test_unreadable_pages_fall_back_to_the_result_snippets(client, session, monk
 
     monkeypatch.setattr(websearch, "fetch_readable_cached", unreadable)
     deps.get_config().set_preference("web_search_enabled", True)
-    out = _ask(client, "what causes spring tides", use_tools=True)
+    #: A named place: what causes tides anywhere is built into the app, so only this one still needs the web.
+    out = _ask(client, "what causes the double tides in the Solent", use_tools=True)
     assert "pull of the moon" in out["text"]
     assert out["web_sources"][0]["sources"][0]["url"] == "https://example.org/tides"
 

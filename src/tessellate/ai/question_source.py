@@ -147,7 +147,7 @@ def _a_line_for_chat(text: str) -> bool:
     return not (ASKS.match(text) or setting_asks.names_one(text) or _APP_BY_NAME.search(text))
 
 
-def _of_the_notebook_itself(text: str) -> bool:
+def of_the_notebook_itself(text: str) -> bool:
     """Chat's own readers count it: "what is new" is this notebook's news there, and the app's in the Guide."""
     shown = _SHOW_ME.sub("", text)
     return activity_new.read(text) is not None or (shown != text and notebook_stats.stats_is_subject(shown))
@@ -155,7 +155,7 @@ def _of_the_notebook_itself(text: str) -> bool:
 
 def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
-    if lean == NOTES and (_a_line_for_chat(text) or _of_the_notebook_itself(text)):
+    if lean == NOTES and (_a_line_for_chat(text) or of_the_notebook_itself(text)):
         return Choice(NOTES)
     if _names_the_app(text):
         return Choice(APP)

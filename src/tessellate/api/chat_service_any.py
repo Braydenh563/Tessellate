@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_registry, acts, app_howto, composer_general, parity_reads, personal, task_acts
+from tessellate.ai import act_registry, acts, app_howto, composer_general, find_it, intent, parity_reads, personal, question_source, said_where, task_acts
 from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -36,7 +36,7 @@ def _own_notes(session, general: composer_general.General) -> tuple[bool, list]:
         held += rows
         #: A pair is theirs when one note weighs both: a note called "Coffee" does not settle tea or coffee.
         both = {w for side in sides for w in side} if general.kind == "sides" else set(words)
-        if any(_settles(row.content or "", words, both, general) for row in rows):
+        if any(_settles(row.content or "", words, both, general) or len(sides) > 1 and _weighs(row.content or "", both) for row in rows):
             return True, held[:2]
     return general.loose and any(named) or _each_a_note(sides, held), held[:2]
 
@@ -65,6 +65,12 @@ def _settles(text: str, words: list[str], both: set[str], general: composer_gene
     if general.kind == "advice" and len(words) == 1:  # "Pancakes" is how they make them; "Rice and beans to buy on Friday" is not
         return words[0] in name and len(name) < 3
     return set(words) <= set(name) or _tells(text, words, general)
+
+
+def _weighs(text: str, both: set[str]) -> bool:
+    """A sentence of the note has both sides in it, and is a sentence: "tea, coffee, milk" is a shopping list."""
+    said = re.split(r"(?<=[.!?])\s|\n", text)
+    return any(both <= set(words := composer_general.note_words(line)) and len(words) > len(both) + 2 and line.count(",") * 3 < len(line.split()) for line in said)
 
 
 def _tells(text: str, words: list[str], general: composer_general.General) -> bool:
@@ -109,6 +115,8 @@ def _about_the_app(req, at_once: bool) -> list[dict] | None:  # noqa: ANN001
     question = req.body.question or req.question or ""
     if not at_once or _attached(req.body) or (held := composer_general.about_the_app(question)) is None:
         return None
+    if app_howto.answer(question) is not None or find_it.answer(question) is not None or question_source.of_the_notebook_itself(question):
+        return None  # steps with buttons that run them, the place itself, or the figures: each says more than the topic
     found, subject = held
     if _own_notes(req.session, composer_general.General("", "app", subject))[0] or parity_reads.answer(req.session, question) is not None:
         return None
@@ -143,7 +151,9 @@ def _to_make(general: composer_general.General, question: str, now) -> bool:  # 
     "make a sheet called Budget" name the thing to make."""
     if general.kind == "reword" and task_acts.read_checklist_note(question) is not None or _ITS_SHAPE.match(question):
         return True
-    return general.kind in ("draft", "advice", "article") and (acts.parse(question, now) or {}).get("intent") in _MADE_HERE
+    asked = (acts.parse(question, now) or {}).get("intent")
+    #: "edit the wifi note: the network is ..." names one of theirs before the text.
+    return general.kind == "reword" and asked == "edit_text" or general.kind in ("draft", "advice", "article") and asked in _MADE_HERE
 
 
 _MADE_HERE = act_registry.BOARD_INTENTS | {"create_category"}
@@ -193,7 +203,9 @@ def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once:
         return None
     if at_once and general.kind in _LATER or _elsewhere(req, general, follow, web) or _to_make(general, question, now):
         return None
-    return _unless_theirs(req, general, question, held)
+    if general.kind in _NOTES_COULD and intent.classify(question) == intent.SMALLTALK:  # "tell me about yourself" is said to it, not to an interviewer
+        return None
+    return _unless_theirs(req, general, question, held, now)
 
 
 #: "tell me a quote": one they kept comes before one of the app's.
@@ -227,13 +239,15 @@ def _on_their_own(session, question: str, kind: str) -> bool:  # noqa: ANN001
     return bool(found) and _named_after(session, composer_general.note_words(found["x"] or found["y"]))
 
 
-def _unless_theirs(req, general: composer_general.General, question: str, held: str) -> list[dict] | None:  # noqa: ANN001
+def _unless_theirs(req, general: composer_general.General, question: str, held: str, now) -> list[dict] | None:  # noqa: ANN001
     """The general answer, or None when a note of theirs answers it better."""
     if _INTERESTING.match(question) and chat_pool_repo.containing_text(req.session, "", 1) or _on_their_own(req.session, question, general.kind):
         return None
     about, mentioned = _own_notes(req.session, general)
     if about or general.kind == "advice" and _own_choice(req.session, question) or _A_QUOTE.search(question) and any(chat_pool_repo.category_note_ids(req.session, name, 1) for name in ("quote", "quotes")):
         return None
+    if general.kind == "advice" and (due := said_where.to_do(question, now, False)):  # "I need to renew my passport" is to be done, and here is how
+        return _said(f"{general.text}\n\n{due[0]['delta']}", general.asks)
     asks = general.kind == "feeling" and chat_extra.felt_about(req.session, question) or general.asks
     return _said(general.text + held + _mentions(mentioned), asks)
 

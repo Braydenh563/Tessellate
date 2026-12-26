@@ -374,7 +374,7 @@ _VAGUE: tuple[tuple[re.Pattern, tuple[str, ...], tuple[str, ...]], ...] = tuple(
     (r"^(?:ok |okay |please |can you |could you |now )*(?:do|say|write|try|give me|make) (?:that|it|this) (?:again|one more time|over)(?:,? (?:but|and|only|just))?(?: (?:a bit |much |make it )?[a-z]+){0,3}$", ("There is nothing before this for me to redo. Paste the text, like “make this shorter: ...”, or ask the question again and say how long you want it.",), ("Fix the grammar in a sentence",)),
     (r"^(?:teach me|say|tell me) (?:something|anything|smth)(?: new| cool| interesting| random| fun)?$", (), ()),
     (r"^(?:can you |could you |do you )?translate(?: (?:it|this|that|something|things|text|stuff))?$", ("Common phrases, yes. Put one in the same message, like “translate good morning to French”. Whole sentences need “Translate offline” from Settings, [Packages](#/settings/packages) or a model from " + MODEL + ".",), ("Translate good morning to French",)),
-    (r"^(?:explain|define|summari[sz]e|solve|calculate|convert|compare|write|draft|rewrite|proofread)(?: (?:it|this|that|something))?$", ("What would you like me to {act}? Put it in the same message, like “{example}”.",), ()),
+    (r"^(?:explain|define|solve|calculate|convert|compare|write|draft|rewrite|proofread)(?: (?:it|this|that|something))?$|^summari[sz]e(?: something)?$", ("What would you like me to {act}? Put it in the same message, like “{example}”.",), ()),
 ))
 _EXAMPLE = {"explain": "explain how volcanoes form", "define": "define serendipity", "translate": "translate good morning to French", "solve": "solve x + 4 = 9", "calculate": "calculate 15% of 80", "convert": "convert 5 miles to km",
             "compare": "compare tea and coffee", "write": "write an email to my landlord", "draft": "draft an email to my landlord", "rewrite": "rewrite this politely: send it now", "proofread": "proofread: I recieved it", "summarise": "summarise this: then your text"}
@@ -652,7 +652,7 @@ def not_held(request: Request) -> str:
     return f"{first} Two ways on: turn on {WEB} and I'll look it up, or connect a model in {MODEL} to talk it through."
 
 
-NEAREST_BELOW = " The nearest things I can answer are below."
+NEAREST_BELOW = " Close to it, I can answer these."
 
 
 def one_of_theirs(question: str) -> bool:

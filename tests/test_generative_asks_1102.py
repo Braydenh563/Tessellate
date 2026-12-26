@@ -76,11 +76,19 @@ def test_a_note_command_or_a_notes_question_is_not_generative(ask):
     assert utilities.kind_of(ask) != "generate", ask
 
 
-#: "make a study plan" with no model lays out the notes' dated items instead (g45-1110 F13 g,
-#: CHANGELOG), so a study plan ask left this list when that decision landed.
-@pytest.mark.parametrize("ask", ["write me an essay intro on WW1", "make a timetable for revision", "write me a poem about the alliances"])
-def test_through_the_route_with_no_model_the_reply_is_the_needs_a_model_line(client, session, ask):
+#: The reply was "that needs a model" until the app could write these itself (L-chat-8402). What the test holds is the
+#: same: the ask is not answered with the notes that share its words. Each piece is now looked at for what makes it one.
+@pytest.mark.parametrize(
+    ("ask", "holds"),
+    [
+        ("write me an essay intro on WW1", r"(?is)first world war|\bww1\b"),
+        ("make a timetable for revision", r"(?is)(?:monday|day 1|week 1).*(?:tuesday|day 2|week 2)"),
+        ("write me a poem about the alliances", r"(?s)(?:[^\n]+\n){3}[^\n]+"),
+    ],
+)
+def test_through_the_route_with_no_model_the_piece_is_written_and_no_note_is_quoted(client, session, ask, holds):
     import json
+    import re
 
     from tessellate.entry import manager
 
@@ -89,7 +97,8 @@ def test_through_the_route_with_no_model_the_reply_is_the_needs_a_model_line(cli
     with client.stream("POST", "/chat/stream", json={"question": ask, "use_tools": False}) as response:
         events = [json.loads(line) for line in response.iter_lines() if line.strip()]
     said = "".join(e.get("delta", "") for e in events if e["type"] == "answer")
-    assert "needs a model" in said and "alliances" not in said, said
+    assert re.search(holds, said) and len(said.split()) > 25, said
+    assert "needs a model" not in said and "timetable of battles" not in said and "Causes of the war, the" not in said, said
 
 
 def test_with_a_model_running_a_generative_ask_goes_to_chat(monkeypatch):
