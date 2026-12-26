@@ -16,6 +16,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import note_recency
 from tessellate.core.request_words import ACT_LEAD
 
 INTENTS = frozenset({"open_object"})
@@ -73,6 +74,8 @@ def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str =
         return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons
     if kind is not None or quoted:
         return not rest
+    if note_recency.counted_listing(rest):
+        return True  # "pull up the dozen notes I wrote most recently": rows to list, not a title (L-general-720)
     if _OWN_TITLE.match(rest) and verb in _OPEN_VERBS:
         return False  # "open my resume": a title said with "my", looked up in documents and notes before any note's words (L-chat-947)
     return not rest or verb in ("find", "show me") or bool(_TOPIC.match(rest))
