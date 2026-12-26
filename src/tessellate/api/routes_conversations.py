@@ -816,11 +816,20 @@ def _entry_cards(session: Session, note_ids: set, board_ids: set) -> tuple[dict,
     return notes, maps
 
 
+_UNLOCK_FIRST = "Unlock your private notes and spaces first."
+
+
+def _not_lose(session: Session, messages: list) -> None:
+    """Refuses to write over or cut off an answer this request cannot read: it would be gone for good."""
+    if private_answers.unreadable(session, messages):
+        raise HTTPException(status_code=423, detail=_UNLOCK_FIRST)
+
+
 def _change(session: Session, reply: dict, how: Callable[[dict], None]) -> None:
     try:
         private_answers.change(session, reply, how)
     except private_answers.StillHeld as exc:
-        raise HTTPException(status_code=423, detail="Unlock your private notes and spaces first.") from exc
+        raise HTTPException(status_code=423, detail=_UNLOCK_FIRST) from exc
 
 
 @router.get("/{conversation_id}")
@@ -933,6 +942,7 @@ def replace_last_turn(
     replaced = []
     if len(messages) >= 2:
         messages, replaced = messages[:-2], messages[-2:]  # drop the last user+assistant pair
+    _not_lose(session, replaced)
     fresh = _turn_messages(body)
     private_answers.carry(session, replaced, fresh[-1])
     messages.extend(fresh)
@@ -1020,6 +1030,7 @@ def truncate_conversation(
     if len(keep) == len(messages):
         return {**_summary(conversation), "removed": 0}
 
+    _not_lose(session, messages[len(keep):])
     removed = (len(messages) - len(keep)) // 2
     #: What Undo sends back (INBOX 898): the cut-off messages, or the whole row
     #: when the cut took the chat with it.

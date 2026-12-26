@@ -9,7 +9,7 @@ import json
 import pytest
 
 from tessellate.core import deps, spacelock, vault
-from tessellate.entry import private_answers
+from tessellate.entry import private_answers, sync_chats
 
 PASSWORD = "first-pass"
 WORDS = "The spare key hangs behind the blue gate at Quokkatown station."
@@ -103,3 +103,52 @@ def test_a_write_with_the_vault_shut_is_looked_at_on_the_next_unlock(client, mov
     _lock(client)
     assert _messages(client, late)[1]["content"] == private_answers.HELD
     assert json.dumps(_messages(client, late)).count("Quokkatown") == 0
+
+
+@pytest.fixture
+def two_turns(client, moved):
+    """The held turn first, an ordinary one after it, and the private space shut."""
+    note, chat = moved
+    assert client.post(f"/conversations/{chat}/turns", json=_turn("and bread", "A long proof.")).status_code == 200
+    _lock(client)
+    return note, chat
+
+
+def _still_whole(client, chat):
+    _unlock(client)
+    assert _messages(client, chat)[1]["content"] == ANSWER
+
+
+def test_asking_again_over_an_answer_that_cannot_be_read_is_refused(client, moved):
+    _note, chat = moved
+    _lock(client)
+    refused = _regenerate(client, chat, "I could not find that.")
+    assert (refused.status_code, refused.json()["detail"]) == (423, "Unlock your private notes and spaces first.")
+    _still_whole(client, chat)
+
+
+@pytest.mark.parametrize("from_turn", [0, 1])
+def test_editing_a_question_cuts_no_answer_that_cannot_be_read(client, two_turns, from_turn):
+    _note, chat = two_turns
+    cut = client.post(f"/conversations/{chat}/truncate", json={"from_turn": from_turn})
+    #: A cut after the held turn loses nothing that is held.
+    assert cut.status_code == (423 if from_turn == 0 else 200)
+    _still_whole(client, chat)
+
+
+def test_a_copy_and_a_deleted_chat_undone_keep_the_held_answer(client, two_turns):
+    _note, chat = two_turns
+    fork = client.post(f"/conversations/{chat}/fork", json={}).json()["id"]
+    gone = client.delete(f"/conversations/{chat}").json()["restore"]
+    assert client.post("/conversations/restore", json=gone).status_code == 201
+    _still_whole(client, fork)
+    assert _messages(client, chat)[1]["content"] == ANSWER
+
+
+def test_a_sync_clash_keeps_this_computers_held_answer_as_a_copy():
+    """Two held answers read alike, so only what is sealed tells them apart."""
+    reply = {"role": "assistant", "content": private_answers.HELD, private_answers.SEALED: "mmenc1:here"}
+    mine = {"title": "keys", "messages": [reply]}
+    theirs = {"messages": [{**reply, private_answers.SEALED: "mmenc1:there"}]}
+    assert sync_chats.Chats().spare(None, mine, theirs) is not None
+    assert sync_chats.Chats().spare(None, mine, mine) is None

@@ -70,8 +70,9 @@ def _turns(value: object) -> list[dict]:
     return value
 
 
-def _words(messages: list) -> set[tuple[str, str]]:
-    return {(str(m.get("role")), str(m.get("content") or "").strip()) for m in messages if isinstance(m, dict)}
+def _words(messages: list) -> set[tuple[str, str, str]]:
+    """What each turn says, a held one by what is sealed: two held answers read alike."""
+    return {(str(m.get("role")), str(m.get("content") or "").strip(), str(m.get("sealed") or "")) for m in messages if isinstance(m, dict)}
 
 
 class Chats(Kind):

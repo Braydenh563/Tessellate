@@ -254,6 +254,11 @@ def _shut_here(session: Session, refs: set[Ref]) -> bool:
     return not shut.isdisjoint(homes)
 
 
+def unreadable(session: Session, messages: list) -> bool:
+    """Whether one of these holds an answer this request may not read. One no key opens any more has nothing to lose."""
+    return any(_readable(session, m[SEALED]) is None for m in _held(messages))
+
+
 class StillHeld(RuntimeError):
     """A change to a reply whose words this request may not read."""
 
@@ -489,15 +494,18 @@ def _on_flush(session, flush_context, instances):  # noqa: ANN001, ANN202
     session.info.pop(_OWN, None)
 
 
+def _words_of(chats: list, turns: list) -> list[str]:
+    said = [json.dumps(json_list(c.messages), ensure_ascii=False) for c in chats] + [c.title or "" for c in chats]
+    return said + [" ".join(getattr(t, name) or "" for name in ("answer", "grounding", "match_info")) for t in turns]
+
+
 def _hold_written(session: Session, chats: list, turns: list, key: bytes) -> None:
     sealed_spaces = set(session.scalars(select(Space.id).where(Space.is_private.is_(True))))
     chats = [c for c in chats if (c.workspace_id or "default") not in sealed_spaces]
     turns = [t for t in turns if (t.workspace_id or "default") not in sealed_spaces]
     if not (chats or turns):
         return
-    texts = [json.dumps(json_list(c.messages), ensure_ascii=False) for c in chats] + [c.title or "" for c in chats]
-    texts += [" ".join(getattr(t, name) or "" for name in ("answer", "grounding", "match_info")) for t in turns]
-    shut = private_now(session, texts)
+    shut = private_now(session, _words_of(chats, turns))
     if not shut.refs:
         return
     for turn in turns:
