@@ -17,6 +17,7 @@
 //   BASE=http://127.0.0.1:8781 [THEME=dark] [W=1440,390] [TEXT=200] [SHARD=1/4] node scratchpad/ui-sweeps/gaps.js
 //   ONLY=settings narrows the views by name; STATES=rest,empty,error,busy picks the states; DEEP=0 presses no
 //   openers; JSON=<file> writes the findings with every place; TRACE=1 prints each opener pressed.
+//   PROBE=<module> hands every place opened to that module's `measure(page, name)` instead (samecss.js keeps the DOM).
 const fs = require('fs');
 const { boot, newBoard } = require('./lib.js');
 
@@ -26,6 +27,7 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const STATES = (process.env.STATES || 'rest,empty,error,busy').split(',');
 const DEEP = process.env.DEEP !== '0';
 const TRACE = !!process.env.TRACE;
+const PROBE = process.env.PROBE ? require(process.env.PROBE) : null;
 const [SHARD, SHARDS] = (process.env.SHARD || '1/1').split('/').map(Number);
 
 //: **Joined on purpose**, one line per recipe: a pair inside one of these, or a thing at the edge of one, may touch.
@@ -358,6 +360,7 @@ async function sweep(W) {
   };
   //: A fault still there after a settle: a page mid-arrival is measured again.
   const measure = async (at, handle = null, rings = state === 'rest') => {
+    if (PROBE) { measured += 1; return PROBE.measure(page, `${W} ${state}/${at}`); }
     const t = Date.now();
     const run = () => page.evaluate(([root, too]) => { const r = root || document.body; return [...window.__gaps.audit(r), ...(too ? window.__gaps.rings(r) : [])]; }, [handle, rings]);
     let list = await run();
