@@ -4,8 +4,11 @@ The reader is run in node against mention.js's own code; the offer itself was dr
 """
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
+
+import pytest
 
 from tests._app_js import app_js_text
 
@@ -166,3 +169,32 @@ def test_a_press_on_the_offer_reaches_nothing_that_closes_on_an_outside_press():
     """Source text: pressed in the app on a board comment (CLAUDE.md 5); only the listener's place is kept here."""
     offer = (ROOT / "frontend/js/name-offer.js").read_text(encoding="utf-8")
     assert 'window.addEventListener("pointerdown"' in offer and "offer.bar.contains(event.target) ? event.stopPropagation() : close()" in offer
+
+
+def test_a_key_the_mention_menu_took_is_not_the_name_dialogs_too():
+    """Enter on a row of the "@" list picks it and Escape puts the list away; neither ends the "Rename it" dialog."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    dialogs = str(Path(__file__).resolve().parents[1] / "frontend" / "js" / "dialogs.js")
+    script = """
+const vm = require("vm"), fs = require("fs");
+const el = () => ({ dataset: {}, value: "Visit", setAttribute() {}, append() {}, appendChild() {}, focus() {}, select() {},
+  addEventListener() {}, classList: { add() {} }, checkValidity: () => true, setCustomValidity() {} });
+const inert = new Proxy(function () {}, { get: () => inert, apply: () => inert });
+const box = vm.createContext({ window: inert, document: { createElement: el, addEventListener() {} }, smallButton: el, console });
+for (const name of ["confirmDialog", "promptDialog"]) box[name] = undefined;
+vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), box);
+let keys; const answers = [];
+box.dialogLife = (overlay, done, opts) => { keys = opts.keys; return { close: (a) => answers.push(a), open() {} }; };
+box.confirmDialog.host = () => null;
+box.promptDialog("Rename it", "Visit", { mention: true });
+for (const key of ["Enter", "Escape"]) {
+  const taken = keys({ key, defaultPrevented: true, target: el(), preventDefault() {}, stopPropagation() {} });
+  if (!taken) answers.push("dialog took " + key);
+}
+process.stdout.write(JSON.stringify(answers));
+"""
+    done = subprocess.run([node, "-e", script, dialogs], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == []

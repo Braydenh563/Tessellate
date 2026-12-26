@@ -173,6 +173,8 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
         //: unchanged day before ai/when answered, took the Enter that picks a day or opens the calendar, and an Escape
         //: that only meant to shut the calendar cancelled the whole dialog.
         const inPanel = !!event.target.closest?.(".timeline-monthpop");
+        //: Already taken (the "@" list's Enter and Escape, editor-selection-bar.js, which answers first).
+        if (event.defaultPrevented) return true;
         if (event.key !== "Enter") return inPanel;
         if (inPanel || event.target.closest?.("button")) return true;
         // preventDefault, not just stopPropagation: close() hands focus back to
