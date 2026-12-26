@@ -50,6 +50,13 @@ def _by_retake(session: Session, topic: str) -> Document | None:
     return next((d for d in repo.marked_rows(session) if str((marked(d) or {}).get("retake", "")).casefold() == line), None)
 
 
+def _moved_on(kept: dict, record: dict) -> dict:
+    """A scored quiz or a deck run to the end moves the set's review on (L-chat-3668)."""
+    if record.get("answered") or record.get("reviewed"):
+        kept["review"] = study_review.scheduled(kept.get("review"), study_review.passed(record), clock.today())
+    return kept
+
+
 def _save(session: Session, record: dict) -> Document | None:
     """Write the record; the document when it was made new by this call (L-chat-501), else None."""
     kind, name = record["kind"], record["name"]
@@ -69,9 +76,7 @@ def _save(session: Session, record: dict) -> Document | None:
         kept = dict(marked(doc) or {})
     else:
         return None
-    if record.get("answered") or record.get("reviewed"):
-        kept["review"] = study_review.scheduled(kept.get("review"), study_review.passed(record), clock.today())
-    doc.properties = json.dumps({**json.loads(doc.properties or "{}"), "study": kept})
+    doc.properties = json.dumps({**json.loads(doc.properties or "{}"), "study": _moved_on(kept, record)})
     doc.updated_at = stamp()
     session.flush()
     return made

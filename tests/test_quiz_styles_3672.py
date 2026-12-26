@@ -1,0 +1,86 @@
+"""Multiple choice and true or false quizzes from notes, and "make it multiple choice" as a follow-up
+(L-chat-3672). No model; fixed clock."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from tessellate.ai import composer_decks, study
+from tessellate.ai import composer_quiz_set as quiz_set
+from tests.test_chat_quiz_route_l283 import _chat
+
+NOTE = ("Kyoto ideas\nThe Fushimi shrine is a row of red gates on a hill. A ryokan is a traditional inn with mats. "
+        "Gion is the district known for tea houses. The bamboo grove is in Arashiyama. Kinkaku-ji is the golden pavilion.")
+
+
+@pytest.fixture
+def say(client):
+    client.post("/entries", json={"content": NOTE})
+    history: list[dict] = []
+
+    def ask(question):
+        reply = _chat(client, question, history)
+        history.append({"question": question, "answer": reply["text"]})
+        return reply["text"], [a for e in reply.get("offer", []) for a in e["offer"].get("asks", [])]
+
+    return ask
+
+
+@pytest.mark.parametrize(("ask", "style"), [
+    ("make me a multiple choice quiz on Kyoto ideas", "mc"),
+    ("quiz me on Kyoto ideas, multiple choice", "mc"),
+    ("test me on Kyoto ideas with true or false questions", "tf"),
+    ("true/false quiz on Kyoto ideas", "tf"),
+])
+def test_a_style_is_read_out_of_the_ask(ask, style):
+    rest, got = quiz_set.style_of(ask)
+    assert got == style and not re.search(r"choice|true|false", rest, re.I), rest
+
+
+@pytest.mark.parametrize(("ask", "style"), [("make it multiple choice", "mc"), ("can you make it true or false instead", "tf"), ("no multiple choice", "plain")])
+def test_a_style_follow_on_is_understood(ask, style):
+    assert quiz_set.parse(ask).style == style
+
+
+def _options(text):
+    return re.findall(r"^\d\. (.+)$", text, re.M)
+
+
+def test_multiple_choice_gives_options_and_grades_the_number(say):
+    text, chips = say("make me a multiple choice quiz on the Kyoto ideas note")
+    assert "set mc" in text and len(_options(text)) >= 2, text
+    assert chips[:2] == ["1", "2"] and "Stop the quiz" in chips, chips
+    after, _ = say("1")
+    assert "question 2 of" in after and len(_options(after)) >= 2, after
+
+
+@pytest.mark.parametrize(("spec", "reply", "verdict"), [("mc", "1", None), ("tf", "true", None), ("tf", "Gion", None), ("", "1", None)])
+def test_only_a_pick_in_the_runs_style_is_graded_as_a_pick(spec, reply, verdict):
+    cards = [study.Card("What is Gion?", "The tea district", "define"), study.Card("What is a ryokan?", "A traditional inn", "define")]
+    got = composer_decks._picked(reply, cards[0], cards, spec)
+    if spec and reply in ("1", "true"):
+        first = composer_decks._options(cards[0], cards)[0] if spec == "mc" else composer_decks._claim(cards[0], cards)
+        assert got == ("right" if first == cards[0].a else "wrong")
+    else:
+        assert got is verdict
+
+
+def test_make_it_true_or_false_keeps_the_place_and_grades_true(say):
+    first, _ = say("quiz me on the Kyoto ideas note")
+    say("skip")
+    text, chips = say("make it true or false")
+    assert text.startswith("Switched to true or false.") and "question 2 of" in text and "True or false: the answer is" in text, text
+    assert chips == ["True", "False", "Skip", "Stop the quiz"]
+    after, _ = say("true")
+    assert "question 3 of" in after and "True or false" in after, after
+    back, chips = say("no true or false")
+    assert "question 3 of" in back, back
+
+
+def test_a_finished_quiz_made_multiple_choice_starts_again_with_options(say):
+    say("quiz me on the Kyoto ideas note")
+    say("stop")
+    text, _ = say("make it multiple choice")
+    assert "question 1 of" in text and len(_options(text)) >= 2, text

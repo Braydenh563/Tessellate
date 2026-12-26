@@ -65,7 +65,7 @@ def owns(question: str, history: list[dict]) -> bool:
     decision 82, L-chat-283): a quiz or flashcard ask, or a reply to a quiz
     question still running. Ahead of a count, a list and a note search: the
     owner's "quiz me" was once answered "Counted your notes"."""
-    found = match(question)
+    found = match(quiz_set.style_of(question)[0])
     if (found is not None and found[0] in ("quiz", "flash")) or composer_cards.owns(question, history):
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
@@ -92,7 +92,7 @@ def _answer(ctx: Ctx) -> Reply | None:
         return _save_quiz(ctx)
     if got := settings(ctx, match):
         return got
-    found = None if _retrying(ctx, question) else match(question)
+    found, style = (None, "") if _retrying(ctx, question) else _styled(question)
     if found:
         kind, topic, count = found
         if kind.startswith("summary"):
@@ -102,8 +102,15 @@ def _answer(ctx: Ctx) -> Reply | None:
             return _terms(ctx, topic, more=ctx.follow_kind == "more")
         if kind == "flash":
             return replace(_flashcards(ctx, topic), study=None)  # kept only on "save them" (L-chat-758)
-        return _start_quiz(ctx, topic, count)
+        return _start_quiz(ctx, topic, count, style)
     return _retry_quiz(ctx) if _retrying(ctx, question) else _continue_quiz(ctx)
+
+
+def _styled(question: str) -> tuple[tuple | None, str]:
+    """What the ask matches and the quiz style it names; cards asked for with a style are a quiz (they have no choices)."""
+    asked, style = quiz_set.style_of(question)
+    found = match(asked)
+    return (("quiz", *found[1:]) if found and style and found[0] == "flash" else found), style
 
 
 def _length_ask(ctx: Ctx) -> tuple[str, bool, bool]:

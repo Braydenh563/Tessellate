@@ -11,14 +11,39 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import study
+from tessellate.ai import study, study_say
 from tessellate.core.lazyre import lazy_compile
 
 #: What each wording asks for, as the study.Card kinds it keeps.
 KINDS = {"gap": ("gap",), "list": ("list",), "define": ("define", "term", "about", "pair")}
 HARD = ("gap", "list")
 #: Question styles this app does not write; said plainly instead of ignored.
-UNSUPPORTED = lazy_compile(r"\b(multiple choice|true or false|true/false|short essay)\b", re.I)
+UNSUPPORTED = lazy_compile(r"\b(short essay)\b", re.I)
+#: The two ways to put a question besides in your own words, kept in the header's `set` as `mc` or `tf`.
+_MC = r"multiple[- ]?choice|mcqs?"
+_TF = r"true[- ]or[- ]false|true\s*/\s*false|t\s*/\s*f"
+_STYLE = rf"(?:{_MC}|{_TF})"
+STYLE_NAMES = {"mc": "multiple choice", "tf": "true or false"}
+_STYLE_PHRASE = lazy_compile(rf"[,;]?\s+(?:with|as|using|in)\s+(?:an?\s+)?(?P<a>{_STYLE})(?:\s+(?:style|format|questions?|quiz))?|\b(?P<b>{_STYLE})(?:\s+(?:style|format))?\b", re.I)
+
+
+def _style_word(said: str) -> str:
+    return "mc" if re.fullmatch(_MC, said, re.I) else "tf"
+
+
+def style_of(question: str) -> tuple[str, str]:
+    """A quiz ask naming a style ("a true or false quiz on Kyoto"): the ask less the style, and "mc", "tf" or ""."""
+    said = " ".join((question or "").split())
+    found = _STYLE_PHRASE.search(said)
+    if not found:
+        return question, ""
+    rest = " ".join((said[: found.start()] + " " + said[found.end():]).split())
+    rest = re.sub(r"(?:[,;]\s*)?(?:\b(?:but|and)\s*)?[,;.!?]*$", "", rest).strip()
+    return study_say.restate(rest), _style_word(found.group("a") or found.group("b"))
+
+
+def style_in(spec: str) -> str:
+    return next((t for t in tokens(spec) if t in STYLE_NAMES), "")
 _LEAD = r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you[, ]+|could you[, ]+|now[, ]+|and[, ]+)*"
 _MORE = lazy_compile(_LEAD + r"(?P<n>\d{1,2}) more(?: questions?| cards?)?\W*$", re.I)
 _COUNT = lazy_compile(_LEAD + r"(?:make it|change it to|switch to|use|do|give me|only|just|set it to)?\s*(?P<n>\d{1,2}) (?:questions?|cards?|flash\s?cards?)\W*$", re.I)
@@ -26,7 +51,10 @@ _FEWER = lazy_compile(_LEAD + r"(?:make it )?(?P<w>fewer|shorter|longer)(?: ques
 _LEVEL = lazy_compile(_LEAD + r"(?:make (?:it|them) )?(?:a (?:bit|little) )?(?P<w>harder|easier|tougher)\W*$", re.I)
 _ORDER = lazy_compile(_LEAD + r"(?:(?:put them )?in (?:the )?(?P<seq>order|note order)|(?P<mix>shuffle(?:d)?|random(?: order)?|mix them up|mixed up))\W*$", re.I)
 _KIND = lazy_compile(_LEAD + r"(?P<no>no|without|skip the|skip)?(?:only|just|use)?\s*(?:the\s+)?(?P<k>fill (?:in )?the (?:gap|blank)s?|gaps?|blanks?|lists?|definitions?|short answers?|terms?)(?:\s+(?:ones|questions?|cards?))?\W*$", re.I)
-_NOT = lazy_compile(_LEAD + r"(?:no|without|skip)\s+(?:the\s+)?(?P<s>multiple choice|true or false|true/false|short essay)(?:\s+(?:ones|questions?|cards?))?\W*$", re.I)
+_NOT = lazy_compile(_LEAD + rf"(?:no|without|skip|stop)\s+(?:the\s+)?(?P<s>{_STYLE}|short essay)(?:\s+(?:ones|questions?|cards?))?\W*$", re.I)
+_AS = lazy_compile(
+    _LEAD + r"(?:(?:can|could|would) you )?(?:please )?(?:make (?:it|them|this)|switch (?:it )?to|change (?:it )?to|turn (?:it|them|this) into|give me|do|use|as|i want)?\s*"
+    rf"(?:an? )?(?P<s>{_STYLE})(?:\s+(?:style|format|ones|questions?|quiz|cards?))?(?: (?:instead|please))*\W*$", re.I)
 _ONLY = lazy_compile(_LEAD + r"(?:only|just|switch to|change (?:it )?to|use)\s+(?P<t>.+?)\W*$", re.I)
 
 
@@ -40,6 +68,7 @@ class Change:
     seq: str = ""  # "seq" in note order, "mix" shuffled
     topic: str = ""
     unsupported: str = ""
+    style: str = ""  # mc | tf | plain
 
 
 def _kind_change(m: re.Match) -> Change:
@@ -49,6 +78,8 @@ def _kind_change(m: re.Match) -> Change:
 
 
 def _only(m: re.Match) -> Change | None:
+    if re.fullmatch(rf"(?:an? )?{_STYLE}(?:\s+(?:ones|questions?))?", m.group("t").strip(), re.I):
+        return Change(style=_style_word(re.search(_STYLE, m.group("t"), re.I).group(0)))
     said = UNSUPPORTED.search(m.group("t"))
     return Change(unsupported=said.group(1).lower()) if said else Change(topic=m.group("t").strip())
 
@@ -60,7 +91,8 @@ _RULES = (
     (_FEWER, lambda m: Change(step=-3 if m.group("w").lower() in ("fewer", "shorter") else 3)),
     (_LEVEL, lambda m: Change(level="easier" if m.group("w").lower() == "easier" else "harder")),
     (_ORDER, lambda m: Change(seq="seq" if m.group("seq") else "mix")),
-    (_NOT, lambda m: Change(unsupported=m.group("s").lower())),
+    (_AS, lambda m: Change(style=_style_word(m.group("s")))),
+    (_NOT, lambda m: Change(unsupported="short essay") if "essay" in m.group("s").lower() else Change(style="plain")),
     (_KIND, _kind_change),
     (_ONLY, _only),
 )
@@ -111,6 +143,8 @@ def merged(spec: str, change: Change) -> str:
         toks += kind.split(",")
     if change.seq:
         toks = [t for t in toks if t != "seq"] + (["seq"] if change.seq == "seq" else [])
+    if change.style:
+        toks = [t for t in toks if t not in STYLE_NAMES] + ([] if change.style == "plain" else [change.style])
     return ",".join(toks)
 
 
@@ -122,4 +156,6 @@ def say(change: Change, topic: str, total: int, spec: str) -> str:
         bits.append("only " + " and ".join(names[k] for k in kinds))
     if "seq" in tokens(spec):
         bits.append("in note order")
+    if style := style_in(spec):
+        bits.append(STYLE_NAMES[style])
     return "Rebuilt: " + ", ".join(bits) + "."

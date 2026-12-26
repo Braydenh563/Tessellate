@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: multiple choice and true or false quizzes from your notes, also by saying "make it multiple choice" mid-quiz or after it.
+- Chat: per week, per tag and per category tables get count cards under them.
 - Chat: saved quizzes and flashcard decks come back for review on a spaced schedule; ask "what is due for review" for the due sets, each with a chip that starts it.
 - Chat: "list my workout stuff" and "everything about workout" name documents, boards, files and reminders beside notes.
 - Compare two models: each model has its own answer length and instruction.

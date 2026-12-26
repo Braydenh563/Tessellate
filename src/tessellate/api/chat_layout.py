@@ -175,6 +175,33 @@ def _groups_table(result: dict, groups: list[dict]) -> dict:
     return answer_layout.table(str(result.get("sentence") or "").rstrip(":"), columns, [{"key": g.get("key"), "count": g.get("count")} for g in groups])
 
 
+#: A grouped table's groups, as its count cards name them.
+_GROUP_SAID = {"week": "Weeks", "month": "Months", "tags": "Tags", "category": "Categories"}
+
+
+def _group_tiles(result: dict) -> dict | None:
+    """The count cards under a per week, month, tag or category table (L-chat-3672): how much, how many groups,
+    and the biggest one; the average a week or month over the groups that hold something."""
+    by = str(result.get("group") or "")
+    groups = [g for g in result.get("groups") or [] if isinstance(g, dict) and isinstance(g.get("count"), int)]
+    if by not in _GROUP_SAID or len(groups) < _AT_LEAST:
+        return None
+    noun = (result.get("noun") or ["", "Count"])[-1].capitalize()
+    top = max(groups, key=lambda g: g["count"])
+    #: A note can carry several tags, so only the records' own total counts them once.
+    total = result.get("total") if isinstance(result.get("total"), int) else sum(g["count"] for g in groups)
+    items = [{"label": noun, "value": total}, {"label": _GROUP_SAID[by], "value": len(groups)},
+             {"label": f"Most in one {by.removesuffix('s')}", "value": top["count"], "line": str(top.get("key"))}]
+    if by in ("week", "month"):
+        items.append({"label": f"Average a {by}", "value": f"{sum(g['count'] for g in groups) / len(groups):.1f}".removesuffix(".0")})
+    return answer_layout.tiles("", items)
+
+
+def _blocks(result: dict, layout: dict | None) -> list[dict]:
+    """The records answer's `panel` events: its block, and under a grouped table the count cards."""
+    return [answer_layout.event(b) for b in map(answer_layout.clean, (layout, _group_tiles(result))) if b]
+
+
 def _row_id(row: dict) -> dict:
     return {"id": row["_note"]} if isinstance(row.get("_note"), int) else {}
 
@@ -200,9 +227,11 @@ def layout_for(session: Session, prepared: dict, answer_text: str, *, named: boo
 
 
 def layout_events(session: Session, prepared: dict, answer_text: str, *, named: bool = True) -> list[dict]:
-    """The stream's `panel` event for the block, sent as the turn settles."""
-    block = answer_layout.clean(layout_for(session, prepared, answer_text, named=named))
-    return [answer_layout.event(block)] if block else []
+    """The stream's `panel` events for the block, sent as the turn settles."""
+    found = _result(prepared)
+    if found and sent(prepared):
+        return []  # the records reader's own events carry the block and its count cards
+    return _blocks(found[0] if found else {}, layout_for(session, prepared, answer_text, named=named))
 
 
 _BULLET = re.compile(r"^- \[[^\]]*\]\(#/notes/(\d+)\)[^\n]*$")
@@ -234,9 +263,8 @@ def _cell(value: object, kind: str) -> object:
 
 
 def records_events(session: Session, result: dict, answer_text: str) -> list[dict]:
-    """The `panel` event for a records answer's block, or none."""
-    block = answer_layout.clean(_records(session, result, answer_text))
-    return [answer_layout.event(block)] if block else []
+    """The `panel` events for a records answer's block, or none."""
+    return _blocks(result, _records(session, result, answer_text))
 
 
 def settle(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
