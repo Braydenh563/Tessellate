@@ -95,7 +95,8 @@
     const title = make("span", "finder-row-title");
     //: `setNoteLabel`, not `setLabel`: a hit's title is the thing's own text and can begin with anything, a `#` or a
     //: `1.` included, so it must not go through the markdown renderer joined to an app-written icon token.
-    setNoteLabel(title, names[hit.kind]?.icon || "ph:dot", hit.title || "(untitled)", 70, hit.matched);
+    const words = hit.matched?.length ? hit.matched : finderQuery.trim().split(/\s+/).filter((word) => word.length > 2);
+    setNoteLabel(title, names[hit.kind]?.icon || "ph:dot", findOrder.title(hit.title || "(untitled)", words), 70, hit.matched);
     head.appendChild(title);
     //: **A kind chip on every row** (decision 46). The display chip, not a control: the row is the control.
     const kindWord = finderState.kinds.kindWord(hit, names);

@@ -74,6 +74,17 @@ const findOrder = (() => {
     return { lead: late ? "Was due" : "Due", late };
   };
 
+  //: A row's title as drawn: where the words that matched are far into it, it starts a few words before them, so they
+  //: are not past the cut ("Seed library: p…" for "sign maker", m-12).
+  findOrder.title = (title, words = [], far = 40, lead = 16) => {
+    const low = title.toLowerCase();
+    const found = words.map((word) => low.indexOf(String(word).toLowerCase())).filter((at) => at >= 0);
+    const at = found.length ? Math.min(...found) : 0;
+    if (at <= far) return title;
+    const from = title.lastIndexOf(" ", at - lead) + 1;
+    return from ? `…${title.slice(from)}` : title;
+  };
+
   //: A pointer resting where the list was drawn has not chosen anything.
   findOrder.stirred = (last, event) => Boolean(last) && (last.clientX !== event.clientX || last.clientY !== event.clientY);
 
