@@ -138,18 +138,23 @@ _BARE_SLOT = re.compile(r"^(?:and |so )?(?:what|which|how much|how many|how long
 _NOTHING = composer_general.General(composer_general.WEB, "unknown")  # the web, when it is on, looks it up instead
 
 
-def _only_mentioned(session, question: str, seed: str) -> list[dict] | None:  # noqa: ANN001
+_COUNTED = re.compile(r"^(?:how (?:many|much|far|often)|which|what happens)\b", re.I)
+
+
+def _only_mentioned(session, question: str, seed: str, near: composer_general.General | None = None) -> list[dict] | None:  # noqa: ANN001
     """A general question with no answer here, when no note holds most of what it names: said plainly, with a press that
-    searches the notes, in place of a note that only shares a word ("chicken")."""
+    searches the notes, in place of a note that only shares a word ("chicken"). `near`: the closest card there is, said instead."""
     words = composer_general.looked_for(question)
     if len(words) < 2:
         return None
     held = [set(composer_general.note_words(row.content or "")) for word in set(words) for row in chat_pool_repo.containing_text(session, word, 40)]
+    if held and _COUNTED.match(question):  # "how many nights in Kyoto": a note that names Kyoto may hold the figure in other words
+        return None
     chief = max(words, key=len)  # the word that says most: a note with only "first" and "time" is not on moving out for the first time
     if any(chief in note and sum(w in note for w in set(words)) * 2 > len(set(words)) for note in held):
         return None
     asks = [f"What do my notes say about {chief}"] if held else []
-    return _said(composer_general.unknown(question, seed), asks)
+    return _said(near.text if near else composer_general.unknown(question, seed), asks if near else [*asks, *composer_general.near_asks(question)])
 
 
 def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once: bool = False) -> list[dict] | None:  # noqa: ANN001
@@ -157,17 +162,22 @@ def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once:
     if (app := _about_the_app(req, at_once)) is not None or req.history and _BARE_SLOT.match(req.body.question or ""):
         return app
     question, held = _with_its_day(req.session, req.body.question or req.question or "", now.date())
-    if (general := composer_general.answer(question, now.date(), seed)) is None:
-        return None if at_once or _elsewhere(req, _NOTHING, follow, web) else _only_mentioned(req.session, question, seed)
+    general = composer_general.answer(question, now.date(), seed)
+    if general is None or general.kind == "near":  # a guess at what was meant: their notes are read first
+        return None if at_once or _elsewhere(req, _NOTHING, follow, web) else _only_mentioned(req.session, question, seed, general)
     if at_once and general.kind in _LATER or _elsewhere(req, general, follow, web) or _to_make(general, question):
         return None
     return _unless_theirs(req, general, question, held)
 
 
+#: "tell me a quote": one they kept comes before one of the app's.
+_A_QUOTE = re.compile(r"\b(?:a|another|one) quote\W*$", re.I)
+
+
 def _unless_theirs(req, general: composer_general.General, question: str, held: str) -> list[dict] | None:  # noqa: ANN001
     """The general answer, or None when a note of theirs answers it better."""
     about, mentioned = _own_notes(req.session, general)
-    if about or general.kind == "advice" and _own_choice(req.session, question):
+    if about or general.kind == "advice" and _own_choice(req.session, question) or _A_QUOTE.search(question) and any(chat_pool_repo.category_note_ids(req.session, name, 1) for name in ("quote", "quotes")):
         return None
     asks = general.kind == "feeling" and chat_extra.felt_about(req.session, question) or general.asks
     return _said(general.text + held + _mentions(mentioned), asks)

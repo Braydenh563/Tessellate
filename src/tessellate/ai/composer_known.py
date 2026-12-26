@@ -14,6 +14,8 @@ import math
 import re
 from pathlib import Path
 
+from tessellate.ai import common_words
+
 _DATA = Path(__file__).parent / "data"
 _SMALL = frozenset("the a an is are was were be been what whats what's wats s of for to do does did done there it its it's my me i i'm im you your u that this some any please exactly actually really about we our us and or".split())
 _SAME = {"biggest": "largest", "greatest": "largest", "tallest": "highest", "shortest": "smallest", "quickest": "fastest", "who's": "who", "whos": "who", "advantages": "pro", "disadvantages": "con", "pros": "pro", "cons": "con",
@@ -47,6 +49,26 @@ def cards(name: str) -> tuple[dict, ...]:
     return tuple(held["cards"] if isinstance(held, dict) else held)
 
 
+@functools.lru_cache(maxsize=1)
+def idioms() -> dict[str, str]:
+    """Common sayings and what each means."""
+    return json.loads((_DATA / "general_idioms.json").read_text(encoding="utf-8"))["idioms"]
+
+
+@functools.lru_cache(maxsize=1)
+def _sayings() -> list[tuple[str, tuple[str, ...]]]:
+    return sorted(((said, tuple(_stem(w) for w in said.split())) for said in idioms()), key=lambda pair: -len(pair[0]))
+
+
+def idiom(text: str) -> tuple[str, str] | None:
+    """The longest saying a text holds, whatever the ending of its verb ("burning the candle"), and its meaning."""
+    said = tuple(_stem(w) for w in re.sub(r"[^a-z' -]", " ", text.lower().replace("’", "'")).split())
+    for name, words in _sayings():
+        if any(said[i:i + len(words)] == words for i in range(len(said) - len(words) + 1)):
+            return name, idioms()[name]
+    return None
+
+
 @functools.lru_cache(maxsize=16)
 def _index(name: str) -> dict[str, dict]:
     table: dict[str, dict] = {}
@@ -72,6 +94,27 @@ def find(name: str, *asked: str, over: int = 1) -> dict | None:
     if keyed := next((c for words in said if (c := _by_keys(name, frozenset(words.split()), over))), None):
         return keyed
     return next((c for words in said if (c := _by_words(name, frozenset(map(_stem, words.split()))))), None) or _slipped(name, said)
+
+
+def _worded(text: str) -> tuple[str, ...]:
+    """The words of an asking, with the small ones that change nothing left out."""
+    low = re.sub(r"^(?:what(?:'?s| is| are)|please) ", "", text.lower().replace("\u2019", "'").strip())
+    return tuple(w for w in re.findall(r"[a-z0-9']+", low) if w not in ("a", "an", "the", "my", "i", "is"))
+
+
+def written(name: str, text: str) -> dict | None:
+    """The card one of whose askings is this text word for word, but for an article or "my": "what do I need to do today" is
+    never "what to do today"."""
+    return _written(name).get(_worded(text))
+
+
+@functools.lru_cache(maxsize=4)
+def _written(name: str) -> dict[tuple[str, ...], dict]:
+    table: dict[tuple[str, ...], dict] = {}
+    for card in cards(name):
+        for asking in card.get("ask", ()):
+            table.setdefault(_worded(asking), card)
+    return table
 
 
 def naming(name: str, thing: str) -> list[dict]:
@@ -160,7 +203,7 @@ def _by_words(name: str, words: frozenset) -> dict | None:
 
 
 #: Words that fill a long question out and say nothing of its subject ("cook rice without it going mushy").
-_FILL = frozenset(map(_stem, ASKING)) | frozenset(map(_stem, "much many long often without going go it can not come into after before work out have has them they up off just am ever while".split()))
+_FILL = frozenset(map(_stem, ASKING)) | frozenset(map(_stem, "much many long often without going go it can not come into after before work out have has them they up off just am ever while again still that thats something another bit actually really every tips ask say someone".split()))
 _FIGURE = re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:kg|g|lbs?|oz|ml|l|cm|mm|m|km|mins?|minutes?|hours?|hrs?)?\b")
 
 
@@ -168,38 +211,67 @@ def _telling(text: str) -> frozenset:
     return frozenset(_stem(w) for w in plain(_FIGURE.sub(" ", text)).split()) - _FILL
 
 
+#: How much a word found in a card's answer counts beside one in its askings.
+_IN_THE_ANSWER = 0.5
+
+
 @functools.lru_cache(maxsize=4)
-def _weighed(names: tuple[str, ...]) -> tuple[list[tuple[dict, list[frozenset]]], dict[str, set[int]]]:
-    """Each card with the telling words of its askings, and where every word is held."""
-    held = [(card, [w for a in card.get("ask", ()) if (w := _telling(a))]) for name in names for card in cards(name)]
+def _weighed(names: tuple[str, ...]) -> tuple[list[tuple[dict, list[frozenset], frozenset]], dict[str, set[int]]]:
+    """Each card with the telling words of its askings and of its answer, and which cards' askings hold each word."""
+    held = [(card, [w for a in card.get("ask", ()) if (w := _telling(a))], _telling(card["answer"])) for name in names for card in cards(name)]
     where: dict[str, set[int]] = {}
-    for at, (_, asks) in enumerate(held):
+    for at, (_, asks, _said) in enumerate(held):
         for word in frozenset().union(*asks):
             where.setdefault(word, set()).add(at)
     return held, where
 
 
-def nearest(question: str, *names: str) -> tuple[dict, bool] | None:
-    """The card whose askings hold most of what a question says, and whether they hold all of it. A word counts for more the
-    fewer cards use it, one that no card uses counts most, and two cards about as near are no answer. Measured by hiding each
-    of 6,386 askings in turn: four in five of the cards it then found were the hidden asking's own (2026-12-26)."""
+@functools.lru_cache(maxsize=1)
+def _everyday() -> frozenset[str]:
+    return frozenset(map(_stem, common_words.WORDS))
+
+
+def _ranked(question: str, names: tuple[str, ...]) -> list[tuple[float, float, bool, int]]:
+    """The cards that share a word with a question, the likest first: how like, how much of it they hold, whether their askings
+    hold all of it, and which card. A word counts for more the fewer cards use it, and one that no card uses counts most."""
     said = _telling(question)
     held, where = _weighed(names)
 
     def weight(words: frozenset) -> float:
         return sum(math.log((len(held) + 1) / (len(where.get(w, ())) + 0.5)) for w in words)
 
-    whole = weight(said)
-    fits = []
+    whole, fits = weight(said), []
     for at in frozenset().union(*(where.get(w, ()) for w in said)):
-        asks = held[at][1]
-        covered = weight(said & frozenset().union(*asks)) / whole
+        _, asks, answer = held[at]
+        named = frozenset().union(*asks)
+        covered = (weight(said & named) + _IN_THE_ANSWER * weight((said - named) & answer)) / whole
         alike = max(2 * weight(said & ask) / (whole + weight(ask)) for ask in asks)
-        fits.append((covered + alike, covered, alike, at))
-    fits.sort(reverse=True)
-    if not fits or fits[0][1] < 0.66 or fits[0][2] < 0.66 or len(fits) > 1 and fits[0][0] - fits[1][0] < 0.08:
+        if len(said & named) > 1 or any(w not in _everyday() for w in said & named):  # "today" or "one" alone names no subject
+            fits.append((covered + alike, covered, said <= named, at))
+    return sorted(fits, reverse=True)
+
+
+def nearest(question: str, *names: str) -> tuple[dict, bool] | None:
+    """The card that holds most of what a question says, and whether its askings hold all of it; two cards about as near are no
+    answer. Measured by hiding each of 1,800 askings in turn: the hidden asking's own card was found for a third of them, and
+    two in three of the cards found were its own (2026-12-26)."""
+    fits = _ranked(question, names)
+    ahead = fits[0][0] - (fits[1][0] if len(fits) > 1 else 0) if fits else 0
+    if not fits or not (fits[0][0] >= 1.2 and fits[0][0] - fits[0][1] >= 0.5 and fits[0][1] >= 0.6 and ahead >= 0.08 or fits[0][0] >= 0.95 and fits[0][1] >= 0.5 and ahead >= 0.25):
         return None
-    return held[fits[0][3]][0], fits[0][1] > 0.99
+    return _weighed(names)[0][fits[0][3]][0], fits[0][2]
+
+
+def titled(ask: str) -> str:
+    """An asking as a line to press: a capital first, and "I" where it is one."""
+    said = re.sub(r"\bi\b", "I", ask)
+    return said[:1].upper() + said[1:]
+
+
+def nearby(question: str, *names: str) -> list[dict]:
+    """Up to three cards that share the most with a question none of them answers: to be offered, never given as its answer."""
+    held = _weighed(names)[0]
+    return [held[at][0] for like, covered, _, at in _ranked(question, names)[:3] if like > 0.62 and covered > 0.3]
 
 
 def _one_slip(a: str, b: str) -> bool:

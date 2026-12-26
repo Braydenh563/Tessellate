@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- With no model: your own notes are read before the app's nearest card again, so "how often do I run" and "what do I know about the boiler" come from your notes. A question nothing covers now offers the three nearest things it can answer. "Can you see my screen" and other questions about the app and privacy are answered from the Guide.
+- Chat with no model: about 540 more everyday answers, 175 more pieces of code and what 470 common sayings mean; a request is read a second time without the talk around it ("forgot my iphone passcode help", "ram vs storage whats the difference").
+- Chat with no model: eulogies, toasts, standup agendas, children's parties to a budget, revision plans from subjects typed with no commas, cups to grams, split bills with a tip; rewriting keeps the sense when made professional, softer, warmer or persuasive, and the grammar check puts counted things in the plural.
 - Chat with no model: a question worded its own way finds the answer it needs ("whats in a carbonara", "how do I cook rice without it going mushy"); when the match is only close, the reply says what it is on. About 900 more everyday answers, World Cup winners and 60 phrases in 18 languages.
 - Chat with no model: text given with "make this less wordy: ..." is rewritten, not kept as a setting; "email my landlord saying the heating is broken" names the fault; a contraction or "mac" is no longer called a typing slip; your own recipe comes before the built-in one.
 - Guide: a topic on asking Chat about anything with no model running.

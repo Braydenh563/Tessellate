@@ -82,6 +82,9 @@ def _stem(word: str) -> str:
 
 def compared(a: str, b: str) -> str | None:
     """The written comparison as a table, in the order asked; else the two meanings side by side."""
+    for one, two in ((a, b), (b, a)):
+        if card := composer_known.written("explain", f"difference between {one} and {two}") or composer_known.written("advice", f"difference between {one} and {two}"):
+            return card["answer"]
     for card in composer_known.cards("compare"):
         one, two = card["sides"]
         turned = _same_side(one, b) and _same_side(two, a)

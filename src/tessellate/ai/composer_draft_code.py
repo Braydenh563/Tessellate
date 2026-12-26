@@ -12,7 +12,7 @@ _LANGUAGES = (
     ("javascript", r"\bjavascript\b|\bjs\b|\bnode\b"),
     ("sql", r"\bsql\b|\bdatabase query\b"),
     ("html", r"\bhtml\b|\bcss\b|\bweb ?page\b|\bdiv\b"),
-    ("bash", r"\bbash\b|\bshell\b|\bterminal\b|\bcommand line\b|\bcommand to\b"),
+    ("bash", r"\bbash\b|\bshell\b|\bterminal\b|\bcommand line\b|\bcommand to\b|\bgit\b"),
     ("excel", r"\bexcel\b|\bspreadsheet\b|\bgoogle sheets?\b|\bformula\b|\bsumif\b|\bvlookup\b|\bcountif\b"),
     ("regex", r"\bregex\b|\bregexp\b|\bregular expression\b"),
 )
@@ -20,7 +20,7 @@ _LANGUAGES = (
 _OTHER = r"\bjava\b|\bc\+\+|\bc#|\brust\b|\bgolang\b|\bruby\b|\bphp\b|\bswift\b|\bkotlin\b|\btypescript\b|\bin c\b"
 _CUE = (
     r"\b(?:code|function|script|snippet|program|formula|query|loop|method|command|regex|regexp|regular "
-    r"expression|html|css|sql|python|javascript|js|bash|excel|sumif|vlookup|countif|fizz ?buzz|button|div)\b"
+    r"expression|git|html|css|sql|python|javascript|js|bash|excel|sumif|vlookup|countif|fizz ?buzz|button|div)\b"
 )
 _FENCE = {"excel": "", "regex": "text", "html": "html"}
 _LABEL = {"excel": "Formula", "regex": "Pattern"}
@@ -32,10 +32,26 @@ def language(ask: Ask) -> str:
     return next((n for n in ("regex", "sql", "excel") if n in named), named[0] if named else "")
 
 
-def _score(entry: dict, low: str) -> int:
-    """How many of the entry's word groups the ask holds; 0 unless it holds all of them."""
+#: Words of an ask that say nothing of which piece it wants.
+_NOT_TELLING = frozenset("a an the to of in on for from with my me i we that this it is are be and or how do does can could you please write make give show need want using code function script snippet "
+                         "program formula query command method one line some all every each each then into by so when which what if python javascript js sql bash html css excel git regex sheet sheets cell cells "
+                         "simple quick small there way get have has list table file string number value values text called named".split())
+
+
+def _telling(low: str) -> list[str]:
+    return [w for w in re.findall(r"[a-z]{3,}", low) if w not in _NOT_TELLING]
+
+
+def _score(entry: dict, low: str) -> float:
+    """How well a piece fits: every one of its word groups said, then the share of the ask's own telling words it holds.
+    0 when a group is missing, or when half of what was asked for is nowhere in the piece."""
     hits = sum(any(word in low for word in group) for group in entry["keys"])
-    return hits if hits == len(entry["keys"]) else 0
+    if hits != len(entry["keys"]):
+        return 0
+    said = _telling(low)
+    held = " ".join([*(w for group in entry["keys"] for w in group), entry["use"], entry["code"]]).lower()
+    share = sum(w[:5] in held for w in said) / len(said) if said else 1
+    return hits + 2 * share if share >= 0.5 else 0
 
 
 _WHERE = re.compile(
@@ -53,9 +69,34 @@ def _filtered(ask: Ask) -> str | None:
     return f"```sql\nSELECT *\nFROM {found['table']}\nWHERE {column} {_SIGN[found['how']]} {found['n']};\n```\n\nI took the column to be `{column}`: change it if your table calls it something else, and name the columns you want in place of `*`."
 
 
+_LATELY = re.compile(r"\b(?P<table>[a-z_]+s)\b(?: (?:made|placed|created|added|from|in|within|over|for))* (?:the )?(?:last|past) (?P<n>\d+ )?(?P<unit>day|week|month|year)s?\b")
+
+
+def _lately(ask: Ask) -> str | None:
+    """"orders from the last 90 days": the table and the span that were said."""
+    found = _LATELY.search(ask.low)
+    if not found or re.search(r"\b(?:count|total|sum|average|per|each|group)\b", ask.low):
+        return None
+    n = int(found["n"] or 1)
+    column = f"{found['table'].rstrip('s')}_date" if found["table"] in ("orders", "payments", "invoices", "sales") else "created_at"
+    return (f"```sql\nSELECT *\nFROM {found['table']}\nWHERE {column} >= CURRENT_DATE - INTERVAL '{n} {found['unit']}{'s' * (n != 1)}'\nORDER BY {column} DESC;\n```\n\n"
+            f"I took the date column to be `{column}`. That is PostgreSQL; in MySQL write `INTERVAL {n} {found['unit'].upper()}`, and in SQLite `date('now', '-{n} {found['unit']}s')`.")
+
+
 def code(ask: Ask) -> str | None:
     """The piece asked for: a query for the table and figure that were said, else the table's own example."""
-    return (_filtered(ask) if language(ask) == "sql" else None) or _stock(ask)
+    return (_lately(ask) or _filtered(ask) if language(ask) == "sql" else None) or _stock(ask)
+
+
+def _as_said(ask: Ask, source: str) -> str:
+    """The example's own figure or file ending, put to the one that was said, where the piece holds just one of its kind."""
+    days = re.search(r"\b(\d{1,4}) days?\b", ask.low)
+    if days and len(set(re.findall(r"\b(?:30|7|14|60|90)\b", source))) == 1:
+        source = re.sub(r"\b(?:30|7|14|60|90)\b", days[1], source)
+    ending = re.search(r"(?<![\w])\.([a-z]{2,4})\b", ask.low)
+    if ending and len(endings := set(re.findall(r"\*\.([a-z]{2,4})\b", source))) == 1:
+        source = source.replace(f"*.{endings.pop()}", f"*.{ending[1]}")
+    return source
 
 
 def _stock(ask: Ask) -> str | None:
@@ -71,6 +112,7 @@ def _stock(ask: Ask) -> str | None:
     source = best["code"]
     if said := re.search(r"\bsays? (\w{1,30})", ask.low):
         source = source.replace('"Done"', f'"{said[1].capitalize()}"')
+    source = _as_said(ask, source)
     use = best["use"].replace("Done", said[1].capitalize()) if said else best["use"]
     fence = _FENCE.get(best["lang"], best["lang"])
     label = f"{_LABEL[best['lang']]}:\n\n" if best["lang"] in _LABEL else ""

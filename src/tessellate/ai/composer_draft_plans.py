@@ -130,8 +130,26 @@ _PACKING = {
 }
 
 
+_COLD = r"\b(?:iceland|norway|finland|sweden|lapland|alaska|greenland|canada|russia|siberia|antarctica|patagonia|scotland|alps)\b"
+_WARM = r"\b(?:bali|thailand|hawaii|maldives|fiji|caribbean|jamaica|cuba|barbados|dubai|egypt|goa|sri lanka|philippines|mauritius|seychelles|cancun|vietnam|indonesia|malaysia|singapore|ibiza|majorca|mallorca|tenerife|canary islands|florida)\b"
+
+
+def proper_place(ask: Ask) -> str:
+    found = re.search(f"{_COLD}|{_WARM}", ask.low)
+    return found[0].title() if found else ""
+
+
+def _climate(low: str) -> str:
+    """What a place is packed for when nothing else was said: the cold ones all year but high summer, the hot ones for the beach."""
+    if re.search(_COLD, low) and not re.search(r"\b(?:june|july|august)\b", low):
+        return "winter"
+    return "beach" if re.search(_WARM, low) else ""
+
+
 def packing(ask: Ask, today: datetime.date) -> str:
     kinds = [k for k, (pattern, _) in _PACKING.items() if ask.has(pattern)]
+    if not kinds and (climate := _climate(ask.low)):
+        kinds = [climate]
     days = number(ask, "(?:day|night)", 0)
     groups = [
         (
@@ -143,12 +161,16 @@ def packing(ask: Ask, today: datetime.date) -> str:
         for k in kinds
     ]
     basics = [(name, [f"{i} x {min(days + 1, 10)}" if i == "Underwear and socks" and days else i for i in items]) for name, items in _BASICS]
-    place = ask.find(r"\b(?:trip|holiday|going) to (?:the )?(?!beach\b)((?-i:[A-Z])[\w']{1,20}(?: (?-i:[A-Z])[\w']{1,20})?)")
-    title = " ".join(
-        filter(None, ["Packing list", f"for {place}" if place else f"for {'a ' if kinds else ''}{kinds[0] + ' trip' if kinds else 'your trip'}"])
-    )
-    title = title.replace("for a baby trip", "for travelling with a baby") + (f", {days} days" if days else "")
+    title = _packed_for(ask, kinds) + (f", {days} days" if days else "")
     return _sections(title, groups + basics, "Tell me how long you're away or what you'll be doing and I'll fit it closer.")
+
+
+def _packed_for(ask: Ask, kinds: list[str]) -> str:
+    place = ask.find(r"\bfor (?!a\b|an\b|the\b|my\b)((?-i:[A-Z])[\w']{1,20})\b") or proper_place(ask) or ask.find(r"\b(?:trip|holiday|going) to (?:the )?(?!beach\b)((?-i:[A-Z])[\w']{1,20}(?: (?-i:[A-Z])[\w']{1,20})?)")
+    if place:
+        return f"Packing list for {place}"
+    trip = f"a {kinds[0]} trip" if kinds else "your trip"
+    return f"Packing list for {'travelling with a baby' if trip == 'a baby trip' else trip}"
 
 
 # -- trips, workouts, study ---------------------------------------------------
@@ -231,9 +253,16 @@ def workout(ask: Ask, today: datetime.date) -> str:
     )
 
 
+#: Subjects people sit exams in, for "maths biology and history" typed with no commas.
+_TAUGHT = ("maths", "math", "english", "biology", "chemistry", "physics", "history", "geography", "french", "spanish", "german", "latin", "economics", "business studies", "psychology", "sociology", "statistics", "computer science", "religious studies", "law", "accounting", "philosophy", "politics", "art", "music")
+
+
 def _subjects(ask: Ask, count: int) -> list[str]:
     said = ask.find(r"\b(?:for|in|on|covering) ((?:[a-z ]{3,25}, ?){0,8}[a-z ]{3,25}(?:,? and [a-z ]{3,25}))")
     said = re.split(r"\s+(?:over|in|across|during)\b", said)[0]
+    known = [s for s in _TAUGHT if re.search(rf"\b{s}\b", ask.low)]
+    if len(known) > 1:
+        return [upper_first(proper(s)) for s in sorted(known, key=ask.low.index)]
     if one := study_subject(ask.low):
         return [upper_first(one)]
     names = [upper_first(proper(s.strip())) for s in re.split(r",| and ", said) if s.strip() and not re.search(r"\d|exam|week|my |test", s)]
@@ -502,7 +531,29 @@ def routine(ask: Ask, today: datetime.date) -> str:
     )
 
 
+_KIDS = re.compile(r"\b(?:(?P<n>\d{1,2}|a couple of|some) )?(?P<age>\d{1,2})[- ]year[- ]olds?\b|\b(?:kids?|children|toddlers?)(?:'?s)?\b")
+
+
+def _kids_party(ask: Ask, found: re.Match) -> str:
+    """A party for children: two hours, food they eat, games that need nothing, and what each part costs of the budget."""
+    count, age = int(found["n"]) if (found["n"] or "").isdigit() else 0, int(found["age"] or 0)
+    said = ask.find(r"[$£€]\s?(\d{2,5})\b") or ask.find(r"\bbudget (?:is |of |about )?(\d{2,5})\b") or ask.find(r"\b(?:for|under|with) (\d{3,5})\b")
+    sign = next((s for s in "$£€" if s in ask.text), "")
+    money = int(said) if said else 0
+    games = ["Musical statues", "Pass the parcel, a small sweet in each layer", "Treasure hunt with six clues", "Pin the tail, or a drawing of the theme"] if age < 9 else ["Scavenger hunt in teams", "Make your own pizza", "Quiz with silly prizes", "Film or games console for the last half hour"]
+    groups = [("Two weeks before", ["Pick a two hour slot, late morning or early afternoon", f"Invite {f'{count} children' if count else 'the children'} and ask each parent about allergies", "Ask one other adult to help"]),
+              ("The day before", ["Make sandwiches, fruit sticks and popcorn; ice the cake", "Wrap the parcel and fill the party bags", "Clear the room and put away anything breakable"]),
+              ("On the day", ["0:00 Arrive, stickers and free play", f"0:20 {games[0]}, then {games[1][:1].lower()}{games[1][1:]}", f"1:00 Food and cake, then {games[2][:1].lower()}{games[2][1:]}", "1:50 Party bags, coats and home"])]
+    shares = (("Food and cake", 0.4), ("Games and craft", 0.2), ("Party bags", 0.25), ("Decorations", 0.15))
+    spend = f"\n\n**Where {sign}{money} goes**\n\n{table(('For', 'About'), [(name, f'{sign}{round(money * share)}') for name, share in shares])}" if money else ""
+    kids = f"{count} " if count else ""
+    who = f"{age}-year-olds" if age else "children"
+    return f"{_sections(f'Party plan: {kids}{who}', groups, '')}".rstrip() + f"{spend}\n\nTwo hours is plenty at this age, and one spare game saves the day if something finishes early."
+
+
 def party(ask: Ask, today: datetime.date) -> str:
+    if young := _KIDS.search(_counted_words(ask.low)):
+        return _kids_party(ask, young)
     who = ask.find(r"\b([A-Z][a-z]{1,20})'s\b") or ask.find(r"\bfor (?:my )?(?!a\b|an\b|the\b|\d)([A-Za-z]{2,20}(?: (?:friend|son|daughter))?)\b")
     kind = next((k for k in ("birthday", "engagement", "farewell", "housewarming", "christmas", "graduation", "dinner") if ask.has(k)), "")
     guests = number(ask, "(?:people|guest|kid)", 0, 500)
@@ -532,7 +583,29 @@ def party(ask: Ask, today: datetime.date) -> str:
     return _sections(upper_first(title), groups, "Tell me the date, numbers and budget and I'll tighten it.")
 
 
+def _counted_words(low: str) -> str:
+    """"eight 6 year olds" with every number a figure."""
+    names = {w: str(i) for i, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
+    return re.sub(rf"\b({'|'.join(names)})\b", lambda m: names[m[1]], low)
+
+
+def _timed(shares: tuple, length: int) -> list[int]:
+    """Whole minutes for each part that add up to the length asked for."""
+    minutes = [max(1, round(length * share)) for _name, share in shares]
+    minutes[max(range(len(minutes)), key=lambda i: minutes[i])] += length - sum(minutes)
+    return minutes
+
+
+def _standup(ask: Ask) -> str:
+    length = number(ask, "(?:minute|min)", 15, 60)
+    parts = (("Start on time, whoever is here", 0.07), ("Each person: done since last time, doing next, anything stuck", 0.67), ("Who helps with what is stuck", 0.19), ("Anything everyone needs to know", 0.07))
+    rows = [(name, f"{m} min") for (name, _s), m in zip(parts, _timed(parts, length))]
+    return f"## Standup agenda\n\n**Length:** {length} minutes\n\n{table(('Item', 'Time'), rows)}\n\nKeep each person to about a minute. Anything that needs a discussion gets a name and a time after the standup."
+
+
 def agenda(ask: Ask, today: datetime.date) -> str:
+    if ask.has(r"\bstand-?up\b|\bscrum\b"):
+        return _standup(ask)
     topic = ask.find(r"\b(?:about|on|for|to discuss) (?:a |the |our |my )?(.{3,60}?)(?= meeting| on \w+day|$)")
     topic = re.sub(r"(?i)\bmeeting\b", "", topic).strip()
     topic = "" if topic.title() in WEEKDAYS or topic.lower() in ("today", "tomorrow", "next week") else topic
@@ -544,7 +617,7 @@ def agenda(ask: Ask, today: datetime.date) -> str:
         ("Questions and other business", 0.15),
         ("Decisions, owners and dates", 0.15),
     )
-    rows = [(name, f"{max(2, round(length * share))} min", "") for name, share in parts]
+    rows = [(name, f"{m} min", "") for (name, _share), m in zip(parts, _timed(parts, length))]
     when = ask.when()
     length_line = f"**When:** {when}, {length} minutes" if when else f"**Length:** {length} minutes"
     heading = f"## Meeting agenda{f': {topic}' if topic else ''}"
@@ -663,7 +736,7 @@ def opening(ask: Ask, today: datetime.date) -> str | None:
 
 #: (what names it, its builder). The first match by position in the ask wins, chosen in the dispatcher.
 PLANS = (
-    (r"\b(?:introduction|intro|opening|conclusion)(?: paragraph)? (?:about|on|for|to)\b|\b(?:introduction|introductory|opening|conclusion) paragraph\b|\bthesis(?: statement)?\b", opening),
+    (r"\b(?:essay )?(?:introduction|intro|opening|conclusion)(?: paragraph)? (?:about|on|for|to)\b|\b(?:introduction|introductory|opening|conclusion) paragraph\b|\bthesis(?: statement)?\b", opening),
     (r"pack(?:ing)?(?: list)?\b|what (?:should i|to) pack", packing),
     (r"itinerary|trip plan|plan (?:a|my|the|our) (?:[\w-]+ ){0,3}(?:trip|holiday)|\bdays? in [a-z]", trip),
     (r"workout|exercise (?:plan|routine)|gym|running plan|training plan|fitness", workout),

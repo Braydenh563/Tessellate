@@ -28,7 +28,9 @@ def _money(low: str, value: float) -> str:
 
 def _figures(low: str) -> str:
     """Number words as digits: "three boxes" is "3 boxes"."""
-    return re.sub(rf"\b({'|'.join(_WORDS)})\b", lambda m: _WORDS[m[1]], low)
+    low = re.sub(rf"\b({'|'.join(_WORDS)})\b", lambda m: _WORDS[m[1]], low)
+    low = re.sub(r"\b(?:an|1) (hour|day|mile|cup) and a half\b", r"1.5 \1s", low)
+    return re.sub(r"\b(\d+) and a half\b", r"\1.5", low)
 
 
 # --- gained and lost -------------------------------------------------------------------------
@@ -73,6 +75,168 @@ def _times(low: str) -> str | None:
 
 
 _SHARE = re.compile(rf"\b(?:split|share|shared|divide|divided|sharing|splitting)\s+(?:a |the |an )?(?:bill (?:of )?|total (?:of )?)?{_N}(?: \w+){{0,2}}? (?:between|among|amongst|by|with|into|equally between|evenly between)\s+{_N}\b", re.I)
+
+
+#: "split a 186.40 bill four ways with a 12% tip": the whole, how many ways and the tip, in whatever order.
+_SPLIT_WAYS = re.compile(rf"\b(?:split|splitting|divide|dividing|share|sharing)\b.*?{_N}.*?\b(?:(\d+) ways|(?:between|among|by) (\d+)|(\d+) (?:people|friends|of us))\b", re.I)
+_TIP_OF = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent|per cent)(?: \w+)? (?:tip|service|gratuity)|(?:tip|service) (?:of |at )?(\d+(?:\.\d+)?)\s?(?:%|percent)", re.I)
+
+
+def _split_bill(low: str) -> str | None:
+    found, tip = _SPLIT_WAYS.search(low), _TIP_OF.search(low)
+    ways = next((_num(g) for g in found.groups()[1:] if g), 0) if found else 0
+    if not ways or not tip and len(re.findall(r"\d[\d,.]*", low)) != 2:
+        return None
+    rate = _num(next(g for g in tip.groups() if g)) if tip else 0
+    bill = _num(found[1])
+    whole = bill * (1 + rate / 100)
+    sign = next((s for s in "$£€" if s in low), "")
+    working = f"{_say(bill)} plus {_say(rate)}% is {whole:,.2f}, and " if rate else ""
+    return f"**{sign}{whole / ways:,.2f} each**. {working}{whole:,.2f} ÷ {_say(ways)} = {whole / ways:,.2f}."
+
+
+_PART = r"(\d+/\d+|half|(?:a|1|2|3) (?:half|thirds?|quarters?|fifths?|sixths?|eighths?|tenths?))"
+_PARTS = {"half": 2, "third": 3, "quarter": 4, "fifth": 5, "sixth": 6, "eighth": 8, "tenth": 10}
+_PART_GONE = re.compile(rf"\b{_PART} of (?:a|an|the|my) (?P<what>\w+).*?\b(?:ate|eat|eats|gave(?: away)?|used?|drank|spent|lost|sold|took) {_PART} of (?:it|that|what|the rest|them|the remaining)\b", re.I)
+
+
+def _fraction(said: str):  # noqa: ANN202
+    from fractions import Fraction
+
+    if "/" in said:
+        top, under = said.split("/")
+        return Fraction(int(top), int(under)) if int(under) else None
+    first, _, name = said.rpartition(" ")
+    return Fraction(int(first) if first.isdigit() else 1, _PARTS[name.rstrip("s") if name != "half" else name])
+
+
+def _part_left(low: str) -> str | None:
+    """A part of a part: "3/4 of a pizza and ate a third of what was there"."""
+    found = _PART_GONE.search(low)
+    if not found or not re.search(r"\bleft\b|\bremain", low):
+        return None
+    had, gone = _fraction(found[1]), _fraction(found[3])
+    if not had or gone is None or gone > 1:
+        return None
+    left = had * (1 - gone)
+    return f"**{left}** of the {found['what']}. Taking {gone} of it leaves {1 - gone}, and {1 - gone} of {had} is {left}."
+
+
+#: "if i put 200 a month away how long to save 5000", either way round.
+_SAVE_UP = re.compile(rf"{_N}\s+(?:a|per|each|every) (week|month|fortnight|day|year)\b(?:(?!{_N}).)*?\b(?:save|reach|get(?: to)?|have|make|hit)\b(?: up)?(?: to| for)?\s*{_N}|\b(?:save|reach|get(?: to)?|have|make|hit)\b(?: up)?(?: to| for)?\s+{_N}(?:(?!{_N}).)*?\s{_N}\s+(?:a|per|each|every) (week|month|fortnight|day|year)\b", re.I)
+
+
+def _saved_up(low: str) -> str | None:
+    found = _SAVE_UP.search(low)
+    if not found or not re.search(r"\bhow (?:long|many)\b|\bwhen\b", low):
+        return None
+    groups = [g for g in found.groups() if g]
+    figures, each = [_num(g) for g in groups if g[0].isdigit()], next(g for g in groups if g.isalpha())
+    if len(figures) != 2:
+        return None
+    put, goal = figures if found[1] else figures[::-1]
+    if not put:
+        return None
+    times = -(-goal // put)
+    years = f", which is {_span_of(int(times))}" if each == "month" and times > 12 else ""
+    return f"**{_say(times)} {each}{'s' * (times != 1)}**{years}. {_say(goal)} ÷ {_say(put)} = {_say(goal / put)}. Interest would shorten it a little."
+
+
+def _span_of(months: int) -> str:
+    years, rest = divmod(months, 12)
+    return f"{years} year{'s' * (years != 1)}" + (f" and {rest} month{'s' * (rest != 1)}" if rest else "")
+
+
+_GREW = re.compile(rf"\b(?:from|was) {_N}\b.*?\b(?:to|now|is) {_N}\b", re.I)
+
+
+def _by_what_percent(low: str) -> str | None:
+    """"pay went up from 25 to 28, what percentage increase is that"."""
+    found = _GREW.search(low)
+    if not found or not re.search(r"\bper ?cent|%", low) or len(re.findall(r"\d[\d,.]*", low)) != 2 or not _num(found[1]):
+        return None
+    old, new = _num(found[1]), _num(found[2])
+    change = (new - old) / old * 100
+    return f"**{_say(abs(change))}% {'more' if change >= 0 else 'less'}**. The change is {_say(abs(new - old))}, and {_say(abs(new - old))} ÷ {_say(old)} = {_say(abs(change))}%."
+
+
+_SO_MANY = re.compile(rf"\b{_N} (?P<what>[a-z]+)(?: \w+)? (?:costs?|weighs?|takes?|are|for|make|serve|need) {_N}\b.*?\bhow (?:much|many|long)\b.*?\b{_N}\b", re.I)
+
+
+def _at_that_rate(low: str) -> str | None:
+    """"5 shirts cost 85, how much do 8 cost": one, then as many as were asked for."""
+    found = _SO_MANY.search(low)
+    if not found or len(re.findall(r"\d[\d,.]*", low)) != 3 or not _num(found[1]) or re.search(r"\btakes? |%", low):
+        return None
+    one = _num(found[3]) / _num(found[1])
+    whole = one * _num(found[4])
+    return f"**{_money(low, whole)}**. One is {_say(_num(found[3]))} ÷ {_say(_num(found[1]))} = {_say(one)}, so {_say(_num(found[4]))} come to {_say(whole)}."
+
+
+#: "takes 2.5 hours and i start at 4, when is it done".
+_ENDS = re.compile(r"(?P<n>\d+(?:\.\d+)?) (?P<unit>hours?|hrs?|minutes?|mins?)\b(?: and (?P<more>\d+) (?:minutes?|mins?))?.*?\b(?:start(?:s|ing)?|begin|leave|put it in|goes in|go in)\b.*?\bat (?P<h>\d{1,2})(?:[:.](?P<m>\d\d))? ?(?P<half>am|pm)?\b", re.I)
+
+
+def _ends_at(low: str) -> str | None:
+    found = _ENDS.search(low)
+    if not found or not re.search(r"\bwhen\b|\bwhat time\b|\bfinish|\bdone\b|\bready\b", low):
+        return None
+    took = _num(found["n"]) * (60 if found["unit"].startswith("h") else 1) + int(found["more"] or 0)
+    start = int(found["h"]) % 24 * 60 + int(found["m"] or 0)
+    if found["half"] and int(found["h"]) <= 12:
+        start = int(found["h"]) % 12 * 60 + int(found["m"] or 0) + (720 if found["half"].lower() == "pm" else 0)
+    end = int(start + took) % 1440
+    began = f"{found['h']}{':' + found['m'] if found['m'] else ''}{' ' + found['half'] if found['half'] else ''}"
+    return f"**{_clock(end, start, bool(found['half']))}**. That is {began} plus {_lasting(int(took))}."
+
+
+def _clock(end: int, start: int, half: bool) -> str:
+    """Minutes of the day as a time, written as the start was: with am and pm, on a 24-hour clock, or bare."""
+    if half:
+        return f"{(end // 60) % 12 or 12}:{end % 60:02d} {'pm' if end >= 720 else 'am'}"
+    return f"{end // 60 if start >= 780 else (end // 60 - 1) % 12 + 1}:{end % 60:02d}"
+
+
+def _lasting(took: int) -> str:
+    hours, minutes = divmod(took, 60)
+    return " and ".join(p for p in (f"{hours} hour{'s' * (hours != 1)}" if hours else "", f"{minutes} minutes" if minutes else "") if p)
+
+
+#: Grams in one level US cup, for the things people ask about.
+_CUPS = {"plain flour": 125, "all purpose flour": 125, "flour": 125, "bread flour": 127, "strong flour": 127, "strong white flour": 127, "wholemeal flour": 113, "whole wheat flour": 113, "cake flour": 114, "self raising flour": 125, "self rising flour": 125, "white sugar": 200, "granulated sugar": 200, "sugar": 200, "caster sugar": 200, "superfine sugar": 200, "brown sugar": 213, "light brown sugar": 213, "dark brown sugar": 213, "icing sugar": 120, "powdered sugar": 120, "confectioners sugar": 120, "butter": 227, "vegetable oil": 218, "oil": 218, "canola oil": 218, "olive oil": 216, "water": 240, "milk": 245, "whole milk": 245, "cream": 238, "heavy cream": 238, "double cream": 238, "thickened cream": 238, "yoghurt": 245, "yogurt": 245, "sour cream": 230, "soured cream": 230, "honey": 340, "maple syrup": 312, "golden syrup": 340, "molasses": 337, "treacle": 337, "cocoa powder": 85, "cocoa": 85, "rolled oats": 90, "oats": 90, "porridge oats": 90, "rice": 185, "white rice": 185, "uncooked rice": 185, "brown rice": 190, "cornflour": 128, "cornstarch": 128, "almond meal": 96, "almond flour": 96, "ground almonds": 96, "desiccated coconut": 112, "shredded coconut": 85, "chocolate chips": 170, "choc chips": 170, "raisins": 150, "sultanas": 150, "walnuts": 120, "chopped walnuts": 120, "almonds": 143, "whole almonds": 143, "peanuts": 145, "cashews": 130, "pecans": 110, "chopped pecans": 110, "peanut butter": 258, "grated parmesan": 100, "parmesan": 100, "grated cheddar": 113, "grated cheese": 113, "shredded cheese": 113, "ricotta": 225, "cream cheese": 232, "breadcrumbs": 108, "dry breadcrumbs": 108, "fresh breadcrumbs": 60, "panko": 50, "panko breadcrumbs": 50, "cornmeal": 173, "polenta": 173, "semolina": 180, "couscous": 175, "quinoa": 170, "barley": 200, "pearl barley": 200, "lentils": 192, "dried lentils": 192, "chickpeas": 180, "dried chickpeas": 180, "rye flour": 105, "chickpea flour": 92, "besan": 92, "gram flour": 92, "rice flour": 160, "blueberries": 148, "strawberries": 150, "chopped strawberries": 150, "raspberries": 125, "chopped onion": 150, "onion": 150, "chopped carrot": 128, "table salt": 292, "salt": 292, "jam": 322, "mayonnaise": 230, "passata": 240, "tomato paste": 262, "tomato puree": 262}
+_GRAMS = re.compile(rf"{_N} ?(?:g|grams?)\b(?: of)? (?P<what>[a-z ]+?)(?:$|[?,.]| in\b| is\b| to\b)|\bcups?\b.*?{_N} ?(?:g|grams?)\b(?: of)? (?P<what2>[a-z ]+)", re.I)
+_IN_CUPS = re.compile(rf"(?:{_N} )?(?P<part>half a |a |1/2 |1/4 |quarter (?:of )?a )?cups?(?: of)? (?P<what>[a-z ]+?) (?:in|to|into) (?:g|grams)\b|\bhow many (?:g|grams)\b.*?(?:{_N} |(?P<part2>half a |a |1/2 |1/4 ))?cups?(?: of)? (?P<what2>[a-z ]+)", re.I)
+
+
+def _per_cup(what: str) -> tuple[str, int] | None:
+    name = next((k for k in sorted(_CUPS, key=len, reverse=True) if re.search(rf"\b{k}\b", what)), "")
+    return (name, _CUPS[name]) if name else None
+
+
+def _flour(low: str) -> str | None:
+    """Grams and cups of an everyday ingredient, each way: a cup is a space, so each thing has its own weight."""
+    if "cup" not in low:
+        return None
+    weighed, spooned = _GRAMS.search(low), _IN_CUPS.search(low)
+    said = (weighed["what"] or weighed["what2"]) if weighed else (spooned["what"] or spooned["what2"]) if spooned else ""
+    if not said or (held := _per_cup(said)) is None:
+        return None
+    name, each = held
+    return _in_cups(_num(weighed[1] or weighed[3]), name, each) if weighed else _in_grams(spooned, name, each)
+
+
+def _in_cups(grams: float, name: str, each: int) -> str:
+    cups = round(grams / each * 4) / 4
+    whole, part = int(cups), {0.25: "1/4", 0.5: "1/2", 0.75: "3/4"}.get(cups % 1, "")
+    shown = " ".join(p for p in (str(whole) if whole or not part else "", part) if p)
+    return f"About **{shown} cup{'s' * (cups > 1)}**. A level US cup of {name} is about {each} g, so {_say(grams)} ÷ {each} = {_say(grams / each)}."
+
+
+def _in_grams(spooned: re.Match, name: str, each: int) -> str:
+    count = next((_num(g) for g in (spooned[1], spooned[4]) if g), 1.0)
+    part = (spooned["part"] or spooned["part2"] or "").strip()
+    count *= 0.5 if part.startswith(("half", "1/2")) else 0.25 if part.startswith(("quarter", "1/4")) else 1
+    return f"About **{_say(count * each)} g**. A level US cup of {name} is about {each} g."
 
 
 def _shared(low: str) -> str | None:
@@ -322,8 +486,8 @@ def _paid(low: str) -> str | None:
 
 
 #: These read their own shape whole, so they need no asking word beside them ("yearly pay?").
-_CERTAIN = (_in_ratio, _before, _part_of, _paid)
-_KINDS = (_saved, _worked_by, _tipped, _rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
+_CERTAIN = (_in_ratio, _split_bill, _part_left, _before, _part_of, _paid, _flour)
+_KINDS = (_ends_at, _saved_up, _by_what_percent, _at_that_rate, _saved, _worked_by, _tipped, _rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
 
 
 def answer(request: Request) -> str | None:

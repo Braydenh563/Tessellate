@@ -124,6 +124,80 @@ def read(question: str, seed: str = "") -> Request:
                    form=(form["form"].lower() if form else ""), simple=simple, brief=brief, seed=seed)
 
 
+#: Typed short: the whole words, for a second reading only, so a sum's letter or a pasted text is never touched.
+_SHORT = {"whats": "what is", "wats": "what is", "what's": "what is", "whens": "when is", "when's": "when is", "hows": "how is", "how's": "how is", "wheres": "where is", "where's": "where is", "whos": "who is", "who's": "who is", "whys": "why is", "why's": "why is",
+          "n": "and", "w": "with", "w/": "with", "u": "you", "ur": "your", "r": "are", "diff": "difference", "cuz": "because", "bc": "because", "abt": "about", "btwn": "between", "wont": "won't", "cant": "can't", "dont": "don't", "doesnt": "doesn't", "isnt": "isn't", "arent": "aren't",
+          "didnt": "didn't", "hasnt": "hasn't", "havent": "haven't", "thats": "that's", "im": "i'm", "ive": "i've", "vs.": "vs", "pic": "photo", "insta": "instagram"}
+#: Said around a question by people, not about its subject.
+_PADDING = re.compile(r"\b(?:really|actually|again|lately|basically|honestly|literally|properly|at all|for some reason|kind of|sort of|kinda|sorta|quite|absolutely|just|even|always|ever|right|correctly|these days|at the moment|right now)\b ?(?!\d)", re.I)
+#: What follows the question and only says why it was asked, or how much of an answer is wanted.
+_AFTER = re.compile(
+    r"[\s,.;?!-]+(?:(?:because |since |but |and |as |cos )?(?:i|we) (?:keep|always|never|don'?t|can'?t|cannot|think|just|get|got|need|want|have|had|am|was|might|forgot|tried|heard|read|saw)\b[^?]*"
+    r"|(?:and |also |plus )?(?:please )?(?:give|show|list|include|with|using|plus) (?:me )?(?:an? |some |a few |the )?(?:examples?|answers?|steps|reasons|details|working)(?: (?:of|for) (?:each|both|it|them))?"
+    r"|(?:and |or )?(?:is|are) (?:it|they|that) (?:worth it|any good|good|ok|okay|safe|true|normal|better|bad)|(?:and |but )?(?:i )?(?:don'?t|dont) know why|and why(?: not)?|or not|or what|that (?:is|'s|sounds) (?:more|less|a bit) \w+|or is (?:it|that) (?:a )?(?:myth|not|wrong)|if (?:possible|that helps|so)|what (?:is|does) that(?: even)?(?: mean)?|help(?: me)?)[\s?!.]*$", re.I)
+_BEFORE = re.compile(r"^(?:(?:help me (?:to )?(?:understand|learn|with)|i (?:keep forgetting|can'?t remember|never know|don'?t (?:know|understand|get)|need to know|want to know|have to know)|remind me|any idea|what about|got a question about|question about|(?:please )?recommend me|recommend)\b[ ,:]*|(?:my (?:teacher|mum|mom|dad|friend|boss|partner|wife|husband|kid|son|daughter) (?:says|said|thinks|wants to know|asked)(?: that| me)? ))", re.I)
+#: "python how do i reverse a string": the subject first, then the question about it.
+_SUBJECT_FIRST = re.compile(r"^(?P<on>(?:in |on |for )?(?:python|javascript|js|sql|bash|excel|google sheets|css|html|git|word|iphone|android|mac|windows|spanish|french|german))[\s,:-]+(?P<ask>(?:how|what|why|when|where|which) .+)$", re.I)
+_TROUBLE = re.compile(r"^(?:the |a |an |there'?s a |there is a |our )?(?P<what>[a-z][a-z' -]{2,60}?)[\s,]*\b(?P<state>is|are|keeps?|won'?t|makes?|has|can'?t|doesn'?t|isn'?t|aren'?t|stopped|smells?|looks?|feels?|takes?)\b (?P<how>[^?]{3,80}?)(?:[\s,.;:!-]+(?:and |so |but )?(?:how (?:do|can|should) i (?:fix|stop|solve|sort) (?:it|this|that|them)|what (?:do|should|can) i do|any ideas?|help))?[\s?!.]*$", re.I)
+
+
+def _spelled(text: str) -> str:
+    return " ".join(_SHORT.get(w.lower(), w) for w in text.split())
+
+
+#: "resignation letter, two weeks notice": the thing to write, named without the asking.
+_A_FORM = re.compile(r"^(?:a |an |some |short |quick |funny |formal |polite |nice |little |two[- ]minute )*(?:(?:insta(?:gram)?|resignation|cover|thank you|birthday|wedding|complaint|apology|sympathy|farewell|leaving|out of office|sick|love) )*"
+                     r"(?:letter|email|text|message|note|caption|captions|toast|speech|introduction|intro|conclusion|thesis|paragraph|agenda|outline|poem|haiku|limerick|story|bio|card|invite|invitation|eulogy|tweet|post|reply|essay|joke|slogan|song|rap|sonnet|script|scene|review)\b(?! (?:about )?(?:is|was|are|were|on my|in my|i (?:wrote|made|saved)))", re.I)
+_ASKS_OR_TELLS = re.compile(r"^(?:what|who|when|where|why|how|which|is|are|do|does|did|can|could|should|would|will|write|make|draft|tell|remind|note|save|add|create|give|show|find|open|another|other|hi\w*|hey|hello|yo|good|i|i'?m|we|my name|this|that|it|there|you)\b|\b(?:iphone or|or android)\b", re.I)
+
+
+def _what_is_wrong(found: re.Match) -> list[str]:
+    """"tap in my kitchen is dripping": why it does it, and how it is put right."""
+    thing, state, how = re.sub(r"^(?:my|our|the) ", "", found["what"], flags=re.I).strip(), found["state"], found["how"].strip(" ,.")
+    return [f"why {state} my {thing} {how}" if state in ("is", "are") else f"why does my {thing} {state.rstrip('s')} {how}", f"how to fix {thing} {how}"]
+
+
+#: "ram vs storage whats the difference", and the ask that comes last: "3 exams in 10 days, make me a revision plan".
+_TWO_THINGS = re.compile(r"^(?P<a>[\w .'-]{2,30}?) (?:vs\.?|versus|and|or) (?P<b>[\w .'-]{2,30}?),? (?:what(?:'s| is|s)? )?(?:the )?difference$", re.I)
+_THEN_MAKE = re.compile(r"^(?P<of>.{8,}?)[,.]? (?:can you |could you |please )?(?P<ask>(?:make|write|give|draft|create|build|plan) (?:me )?(?:a|an|some) [\w ]{3,30})$", re.I)
+
+
+def plainer(question: str) -> list[str]:
+    """Other ways to say one question with the talk around it taken off, the least changed first: "whats the diff between
+    mitosis n meiosis i keep mixing them" is "what is the difference between mitosis and meiosis". For a second reading, when
+    the words as typed find nothing."""
+    request = read(question)
+    if request.given or len(request.text) > 240:
+        return []
+    said = [_spelled(unwrapped(question))]
+    for change in (lambda t: _BEFORE.sub("", t), lambda t: " ".join(_PADDING.sub("", t).split()), lambda t: _AFTER.sub("", t), lambda t: _AFTER.sub("", t),
+                   lambda t: re.sub(r"^(.{12,}?\?) .+$", r"\1", t), lambda t: re.sub(r"^((?:what|who|when|where|why|how|which|is|are|do|does|did|can)\b.{8,}?),? (?:and|but) (?:why|how|what|when|where|who|is|are|does|did|do|can|should|lakes?|not)\b.*$", r"\1", t, flags=re.I)):
+        made = change(said[-1]).strip(" ,.;")
+        if len(made.split()) > 1 and made != said[-1]:
+            said.append(made)
+    last = said[-1]
+    said += _turned(last)
+    if " or " in last and (bare := re.sub(r" for my [\w ]{2,40}$", "", last)) != last:
+        said.append(bare)
+    return [s for s in dict.fromkeys(said) if s.lower() != str(question).strip().lower()]
+
+
+def _turned(last: str) -> list[str]:
+    """A question whose shape hides what it asks ("mitosis vs meiosis whats the difference"), said the plain way round."""
+    if found := _SUBJECT_FIRST.match(last):
+        joined = "" if re.match("(?:in|on|for) ", found["on"], re.I) else "on " if found["on"].lower() in ("iphone", "android", "mac", "windows") else "in "
+        return [f"{found['ask'].strip(' ?.!')} {joined}{found['on']}"]
+    if found := _TWO_THINGS.match(last):
+        return [f"difference between {found['a']} and {found['b']}"]
+    if found := _THEN_MAKE.match(last):
+        return [f"{found['ask']} for {re.sub(r'(?i)^(?:i have|i have got|i got|there are|we have) ', '', found['of'])}"]
+    if _A_FORM.match(last) and len(last.split()) > 3:
+        return [f"write {'' if re.match('(?:a|an|some|the) ', last, re.I) else 'a '}{last}"]
+    if not _ASKS_OR_TELLS.match(last) and (found := _TROUBLE.match(last)):
+        return _what_is_wrong(found)
+    return []
+
+
 def choose(request: Request, options: tuple | list, key: str = ""):  # noqa: ANN201
     """One of `options`, steady for the same words and chat, different between chats: a set reply is never the only one."""
     import zlib

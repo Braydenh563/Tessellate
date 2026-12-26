@@ -192,6 +192,22 @@ def _subjects(found: re.Match) -> str:
     return f"{names[0]} and {names[1]} "
 
 
+_COUNTED = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|\d{1,3}) ([a-z]{3,})(?=\s*(?:$|[.,;!?]|and\b|but\b|from\b|for\b|in\b|at\b|yesterday\b|today\b))")
+_NEVER_COUNTED = frozenset("people children men women feet teeth sheep fish deer and more less per percent minus plus times hundred thousand million billion dozen past point ways each that one two three four five six seven eight nine ten twelve twenty degrees".split())
+
+
+def _many(found: re.Match) -> str:
+    """"three apple" is "three apples"; a word that is no plain countable noun, or is a plural already, stays."""
+    from tessellate.ai import composer_reference as reference
+    from tessellate.ai.realise import plural_of
+
+    noun = found[2]
+    if found[1] == "1" or noun.endswith("s") or noun in _NEVER_COUNTED:
+        return found[0]
+    key, rows = reference.senses(noun)
+    return f"{found[1]} {plural_of(noun)}" if key == noun and rows and rows[0][0] == "noun" else found[0]
+
+
 def mend(text: str) -> tuple[str, list[str]]:
     """(the text with its grammar and spelling put right, what changed and why)."""
     from tessellate.ai import proofread
@@ -202,6 +218,9 @@ def mend(text: str) -> tuple[str, list[str]]:
         if made != text:
             text = made
             why.append(reason)
+    if (made := _COUNTED.sub(_many, text)) != text:
+        text = made
+        why.append("more than one takes the plural")
     if found := _WITH_ME.search(text):
         head, tail = text[:found.start()] + _subjects(found), text[found.end():]
         verb = found[5]
@@ -272,7 +291,23 @@ _RUDE = re.compile(r"\b(?:stupid|dumb|damn|bloody|crap|idiotic?|useless|the hell
 _ORDER = re.compile(r"^(?:please |just |hey,? |you (?:need|have) to |you must |i need you to |i want you to )*(?P<do>[a-z]+)\b(?P<rest>.*)$", re.I)
 
 
+_BLAMED = re.compile(r"\byou (?P<how>never|always|don'?t ever|keep) (?P<what>[^.!?]+)", re.I)
+
+
+def _less_blame(text: str) -> str:
+    """"you never answer my emails": what I noticed, and what would help, with no "you never"."""
+    found = _BLAMED.search(text)
+    if not found:
+        return text
+    what = re.split(r",? and (?=it'?s|that|i)", found["what"].strip(" ,"))[0]
+    if found["how"].lower() == "never":
+        return f"Could you try to {what} when you can? It would really help me."
+    return f"I've noticed that {'you often ' + what if found['how'].lower() != 'keep' else 'this keeps happening: ' + what}. Could we find another way?"
+
+
 def polite(text: str) -> str:
+    if (kinder := _less_blame(text)) != text:
+        return _cap(kinder)
     out, rushed = [], False
     for sentence in re.split(r"(?<=[.!?])\s+", _softened(text.strip())):
         plain = _RUDE.sub("", sentence.strip().rstrip(".!"))
@@ -286,9 +321,9 @@ def polite(text: str) -> str:
 #: A hard word on someone's work, and how it is said by a person who wants it put right.
 _HARSH = dict(pair.split(":") for pair in (
     "sloppy:could do with a bit more care|terrible:isn't quite there yet|awful:isn't quite there yet|bad:needs some more work|rubbish:needs some more work|crap:needs some more work|garbage:needs some more work|horrible:isn't quite there yet|"
-    "wrong:needs another look|boring:could be livelier|ugly:could look better|late:is running late|stupid:might need a rethink|useless:isn't working for us yet|confusing:was a little hard to follow|lazy:could use more effort|"
-    "slow:is taking longer than we hoped|unacceptable:isn't what we agreed|pathetic:isn't what I hoped for|a mess:needs tidying up|a joke:isn't what I hoped for").split("|"))
-_JUDGED = re.compile(rf"\b(?P<who>(?:your|the|this|that) ?(?:\w+ ?){{0,3}}?) (?:is|was|looks|are|were) (?:so |very |really |absolutely |such |total(?:ly)? |just |complete(?:ly)? )*(?P<how>{'|'.join(_HARSH)})\b", re.I)
+    "wrong:needs another look|boring:could be livelier|ugly:could look better|late:came in after the date we agreed|stupid:might need a rethink|useless:isn't working for us yet|confusing:was a little hard to follow|lazy:could use more effort|"
+    "full of mistakes:has a few mistakes to put right|full of errors:has a few errors to put right|slow:is taking longer than we hoped|unacceptable:isn't what we agreed|pathetic:isn't what I hoped for|a mess:needs tidying up|a joke:isn't what I hoped for").split("|"))
+_JUDGED = re.compile(rf"\b(?P<who>(?:your|the|this|that|it) ?(?:\w+ ?){{0,3}}?)(?: (?:is|was|looks|are|were)|(?<=\bit)'?s) (?:so |very |really |absolutely |such |total(?:ly)? |just |complete(?:ly)? )*(?P<how>{'|'.join(_HARSH)})\b", re.I)
 
 
 def _softened(text: str) -> str:
@@ -330,10 +365,19 @@ _FRIENDLY = (("I am", "I'm"), ("it is", "it's"), ("cannot", "can't"), ("do not",
              ("Dear", "Hi"), ("regarding", "about"), ("assist", "help"), ("inform", "tell"), ("require", "need"), ("purchase", "buy"), ("Kind regards", "Thanks"), ("Yours sincerely", "Thanks"), ("therefore", "so"), ("however", "but"))
 
 
+def _tidied(text: str) -> str:
+    """The slips put right before the tone is changed, so a kinder line is not a misspelt one."""
+    text = re.sub(r"\bits (?=(?:a|an|the|not|been|full|very|really|so|too|just|late|broken|ok|okay|fine|going|getting|hard|been|also|still|due)\b)", "it's ", text, flags=re.I)
+    return mend(_TYPED_RE.sub(lambda m: _TYPED[m[1].lower()], text))[0]
+
+
 def _eased(text: str) -> str:
     """Orders become requests; what is not an order stays, so "friendlier" is not only shorter words."""
     parts = re.split(r"(?<=[.!?])\s+", text.strip())
     eased = [_asked(calm, calm != p.rstrip(".!")) if (calm := _RUSH.sub("", _RUDE.sub("", p.rstrip(".!"))).strip(" ,")) and _asked(calm, False).endswith("?") and not p.endswith("?") else p for p in parts]
+    if eased == parts and re.search(r"\b(?:your order|shipped|will ship|delivery|booking|appointment|we got|received)\b", text, re.I):
+        glad = text.strip()
+        return f"Good news: {glad if glad.startswith('I ') else glad[:1].lower() + glad[1:]} We're so glad you chose us, and we're here if you need anything."
     return f"{' '.join(eased)} Thanks so much." if eased != parts and not re.search(r"\bthank", text, re.I) else text
 
 
@@ -362,11 +406,20 @@ def _spelt_out(text: str) -> str:
     return re.sub(r"(^|[.!?] |^(?:hey|hi|hello),? )(?=(?:can't|won't|didn't|don't|couldn't) (?:make|come|do|get|be|see|find|finish)\b)", r"\1I ", text, flags=re.I)
 
 
+#: What someone says at work, and what goes in the email instead.
+_AT_WORK = tuple((re.compile(p, re.I), r) for p, r in (
+    (r"\b(?:i )?got (?:swamped|slammed|snowed under)\b", "I have had a heavy workload"), (r"\bi(?:'m| am) (?:swamped|slammed|snowed under)\b", "I have a heavy workload at the moment"), (r"\b(?:my bad|my mistake)\b", "I apologise for the mistake"),
+    (r"\b(?:thurs|thur)\b", "Thursday"), (r"\btues?\b", "Tuesday"), (r"\bweds?\b", "Wednesday"), (r"\bfri\b", "Friday"), (r"\bmon\b", "Monday"), (r"\bno worries\b", "that is no problem"), (r"\bfigure (?:it |this |that )?out\b", "resolve it"),
+    (r"\b(?:messed|screwed) up\b", "made a mistake"), (r"\bis(?:n'?t| not) done yet\b", "is not finished yet"), (r"\bsend (it|this|that|them) (?=(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)", r"send \1 on "), (r"^(hey|hi|hello),? so,? ", r"\1, "), (r",\s+(?:i'?ll |will )send\b", ". I will send"), (r"\basap\b", "as soon as possible"), (r"\bchecking in on\b", "following up on")))
+
+
 def formal(text: str) -> str:
     """The desk's formal pass, then the openers and questions a letter needs: "hey can u" is "Hello, could you"."""
     from tessellate.ai import composer_tidy
 
     text = _spelt_out(text)
+    for pattern, put in _AT_WORK:
+        text = pattern.sub(put, text)
 
     made = re.sub(r"\bdocs\b", "documents", mend(composer_tidy.formally(text))[0], flags=re.I)
     made = re.sub(r"^(hello|hi)[,.]? (?=\w)", "Hello, ", made, flags=re.I)
@@ -410,7 +463,7 @@ _SAY = re.compile(r"^(?:translate|how (?:do|would) (?:you|i|u) say|how to say|sa
 
 _ASKS_WORDS = re.compile(r"\btranslat|\bhow (?:do|would|to) .*\bsay\b|^say\b")
 #: "how to say sorry to my friend", "say something funny": what to say, in no other language.
-_TO_SOMEONE = re.compile(r"\bsay\b.*\bto (?:my|your|an?|the|some\w+|her|him|them)\b|\bsay (?:something|anything)\b")
+_TO_SOMEONE = re.compile(r"\bsay\b.*\bwithout\b|\bhow (?:do|can|should) i say (?:no|sorry)\b(?! in\b)|\bsay\b.*\bto (?:my|your|an?|the|some\w+|her|him|them)\b|\bsay (?:something|anything)\b")
 
 
 def _phrase(request: Request, before: str) -> str:
@@ -491,16 +544,17 @@ def _passes() -> tuple:
 
     return (
         (r"\bcapitali[sz]|\bcapital letters? (?:where|properly|right)|\bsentence case\b", lambda r: _capitalised(r.given)),
-        (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt)\b|\bsofter\b", lambda r: polite(r.given)),
+        (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt|angry|aggressive)\b|\bsoft(?:er|en)\b|\bgentl(?:er|y)\b", lambda r: polite(_tidied(r.given))),
         (r"\b(?:into|as|to) a question\b", _asked_as),
         (r"\bopposite\b|\bantonyms?\b", _turned),
         (r"\b(?:longer|expand|lengthen|more detail(?:ed)?|elaborate|flesh)\b", _longer),
         (r"\bfunn(?:y|ier)\b|\bhumou?rous\b|\bwitt(?:y|ier)\b", _funnier),
-        (r"\b(?:exciting|lively|livelier|punchier|punchy|catchy|catchier|persuasive|funnier|funny|engaging|interesting|vivid|creative)\b", _livelier),
-        (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: confident(r.given)),
-        (r"\b(?:friendl(?:y|ier)|warmer)\b", lambda r: casual(_eased(r.given))),
+        (r"\b(?:persuasive|convincing|compelling)\b", lambda r: _persuasive(_tidied(r.given))),
+        (r"\b(?:exciting|lively|livelier|punchier|punchy|catchy|catchier|funnier|funny|engaging|interesting|vivid|creative)\b", _livelier),
+        (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: confident(_tidied(r.given))),
+        (r"\b(?:friendl(?:y|ier)|warmer)\b", lambda r: casual(_eased(_tidied(r.given)))),
         (r"\bpast tense\b|\bin the past\b", lambda r: _stop(_cap(re.sub(r"\bi\b", "I", to_past(r.given))))),
-        (r"\b(?:casual|friendl(?:y|ier)|informal|relaxed|warmer|less formal)\b", lambda r: casual(r.given)),
+        (r"\b(?:casual|friendl(?:y|ier)|informal|relaxed|warmer|less formal)\b", lambda r: casual(_tidied(r.given))),
         (r"\b(?:formal|professional|business)\b", lambda r: formal(r.given)),
         (r"\b(?:alphabetical|alphabeti[sz]e|sort|in order|ascending|descending|numerical)\b", _sorted),
         (r"\b(?:how many (?:words|letters|characters)|word count|count the (?:words|letters))\b", lambda r: _counted(r.given)),
@@ -572,7 +626,7 @@ def _weight(sentence: str, at: int) -> float:
 
 #: What says only that something is about to be said. Dropped from the front of a sentence.
 _THROAT = re.compile(
-    rf"{_S}(?:i (?:just )?(?:wanted|want|would like|wish) to (?:reach out(?: to you)?|write|get in touch|touch base|let you know|say|inform you)(?: (?:to|and) (?:let you know|say|tell you|inform you))?(?: that)?,? |"
+    rf"{_S}(?:(?:i am|i'm) (?:just )?reaching out(?: to you)?(?: today)? (?:in order )?to (?:let you know|inform you|tell you|say)(?: that)?,? |i (?:just )?(?:wanted|want|would like|wish) to (?:reach out(?: to you)?|write|get in touch|touch base|let you know|say|inform you)(?: (?:to|and|in order to|so as to|just to) (?:let you know|say|tell you|inform you))?(?: that)?,? |"
     r"(?:i am|i'm) (?:just )?(?:writing|emailing|reaching out|getting in touch) to (?:let you know|inform you|tell you|say)(?: that)?,? |i(?: just)? (?:wanted|want) to let you know that |"
     r"(?:please (?:be advised|note|be aware)|it (?:should|must) be noted|it is (?:important|worth) (?:to note|noting)|as you (?:may|might|probably) (?:already )?know|i would like to (?:point out|say|mention))(?: that)?,? )", re.I)
 _PADDED = tuple((re.compile(p, re.I), r) for p, r in (
@@ -669,6 +723,19 @@ def _funnier(request: Request) -> str:
     bare = made.rstrip(".!")
     return (f"A few ways to land it:\n\n- {made} In my defence, so was everyone who left after me.\n- {bare}, which is a bold choice for someone with my record.\n- Breaking news: {_mid(bare)}. Sources close to the scene are not surprised.\n\n"
             "Funniest is usually the true detail, so swap in what really happened.")
+
+
+_CLAIM = re.compile(r"^(?P<who>we|you|i|they|\w+(?: \w+){0,3}) (?P<verb>should|need to|must|ought to) (?P<deed>.+?),? (?:because|since|as) (?P<why>.+?)[.!]?$", re.I)
+
+
+def _persuasive(text: str) -> str:
+    """A claim and its reason in the order that wins people: the trouble, the ask, what it costs to wait. No figure is made up."""
+    found = _CLAIM.match(text.strip())
+    if not found:
+        return f"{_stop(_cap(confident(text)))}\n\nTo win people over, open with the problem they already feel, give one reason with a number you can back up, and end on one small thing to say yes to. Give me the reason in the form “we should … because …” and I'll build it."
+    why, deed, who = found["why"].strip(), found["deed"].strip(), found["who"]
+    return (f"Right now, {why[:1].lower() if not why.startswith('I ') else 'I'}{why[1:]}, and that costs us a little every day. {_cap(who)} should {deed} so that stops. Every week we wait, we pay for the problem again, so let's decide now.\n\n"
+            "If you have a figure, such as the hours or money lost, put it straight after the first sentence: it will do more than any wording.")
 
 
 def _livelier(request: Request) -> str:

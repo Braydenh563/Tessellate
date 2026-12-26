@@ -12,7 +12,7 @@ import re
 import zlib
 from pathlib import Path
 
-from tessellate.ai.composer_draft_letters import Ask, article, clip, upper_first
+from tessellate.ai.composer_draft_letters import Ask, article, clip, proper, upper_first
 
 _DATA = Path(__file__).resolve().parent / "data" / "general_draft.json"
 
@@ -144,7 +144,11 @@ def _loved(ask: Ask) -> str:
 
 
 def _with_their_love(ask: Ask, theme: str, quads: list) -> list:
-    """The theme's verses, with a last one for what the person loves: "for my mum, she loves gardening"."""
+    """The theme's verses, with a last one for what the person loves: "for my mum, she loves gardening", or can't stand."""
+    hated = ask.find(r"\b(?:she|he|they|who|that|it) (?:really )?(?:hates?|can'?t stand|dislikes?) ([\w' -]{3,40}?)(?= and\b|$|[,.])")
+    if hated:
+        hated = proper(hated)
+        return [*quads, [f"But {hated}? No. The answer's always no,", "a look that says it's personal this time,", f"if {hated} had a door, then out they'd go,", "and nobody would call it much of a crime."]]
     loved = _loved(ask).split(",")[0].split(" and ")[0].strip()
     if not loved or not theme:
         return quads
@@ -175,7 +179,7 @@ def poem(ask: Ask) -> str:
     count = min(len(quads), max(1, -(-wanted // 4))) if wanted else 2 if ask.has(r"\b(?:short|little|quick|tiny|two verses|2 verses)\b") else 3
     keep = sorted(shuffled(range(len(quads)), ask.seed, ask.low)[:count])
     heading = _heading(ask, subject if not theme or _is_name(subject) else "", theme)
-    if len(quads) > 3 and quads[0] is not quads[-1] and theme and _loved(ask):
+    if len(quads) > 3 and quads[0] is not quads[-1] and len(quads) > len(_quads(theme, subject)):
         keep = sorted({*keep[:-1], len(quads) - 1})  # the verse about what they love is the point of the ask
     verses = [quads[i][:] for i in keep]
     if wanted and wanted % 4 == 2:

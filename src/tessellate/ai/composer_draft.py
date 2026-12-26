@@ -138,7 +138,16 @@ def _about(ask: Ask) -> str:
 
 def captions(ask: Ask) -> str:
     what = _about(ask)
-    extra = (f"Starring the {what}", f"More {what}, please", f"Today belonged to the {what}") if what else ()
+    if done := re.match(r"(?i)(finishing|completing|running|passing|getting|starting|graduating|moving|reaching|hitting|winning|making|climbing|learning)\b ?(?:my |the |our |a |an )?(.*)$", what):
+        thing = proper(done[2]) or done[1]
+        first = re.sub(r"(?i)^first ", "", thing)
+        past = {"running": "Ran", "getting": "Got", "making": "Made", "winning": "Won", "hitting": "Hit"}.get(done[1].lower(), "")
+        own = "first" in done[2].lower()
+        return _numbered("Captions", [
+            f"{upper_first(thing)}: done" if not past else f"{past} it: {thing}", f"{'First ' + first + '. Not the last.' if own else 'Worth every bit of it.'}",
+            "Past me would not believe this", f"Slow, proud and finished: {thing}" if done[1].lower() in ("finishing", "completing", "running") else f"Officially {done[1].lower()} {thing}",
+            "Did the thing", "Ask me how my legs feel" if re.search(r"\d ?k\b|run|marathon|race|climb", what) else "Small steps, big day"], _count(ask, "captions?", 6))
+    extra = (f"Starring {what if re.match(r'[A-Z]', what) else 'the ' + what}", f"More {what}, please", f"Today belonged to {what if re.match(r'[A-Z]', what) else 'the ' + what}") if what else ()
     return _stock(ask, "caption", "Captions", "captions?", 6, extra)
 
 
@@ -337,8 +346,9 @@ _LETTER = (
     r"|\bcomplaint\b|\bapology\b|\binvit(?:ation|e)\b|\bcondolences?\b|"
     r"\bcongratulations\b|\breferee\b|\breference request\b|\bleave request\b|\bsick day\b"
     r"|\b(?:farewell|goodbye|new year|get well) (?:message|note|card|wish)|\bhappy new year\b|\bout[- ]of[- ]office\b|\bspeech\b(?! about)|"
-    r"\btoast\b|\bappointment\b|\bmeeting (?:request|invite)\b|\bpayment reminder\b|\breminder\b.*\b(?:pay|owe|invoice)|\b(?:birthday|christmas|get "
+    r"\btoast\b|\beulogy\b|\bappointment\b|\bmeeting (?:request|invite)\b|\bpayment reminder\b|\breminder\b.*\b(?:pay|owe|invoice)|\b(?:birthday|christmas|get "
     r"well|sympathy|wedding) (?:card|wish(?:es)?)\b|\bcard for\b|\bask(?:ing)? (?:my )?(?:boss|manager|landlord|teacher)\b"
+    r"|\bnotes? (?:to|for) (?:leave |give |put (?:through|on) )?(?:(?:my|the|our) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b"
     r"|^(?:text|ask|tell(?! me)|thank|congratulate|invite|apologi[sz]e|resign|complain|remind|wish) "
 )
 
@@ -390,6 +400,13 @@ def _written(ask: Ask, today: datetime.date) -> str | None:
     if re.search(r"^(?:plan\b|(?:make|write|give|create|i need)\b.{0,20}\bplan\b)", ask.low):
         return composer_draft_plans.general_plan(ask, today)
     return None
+
+
+def snippet(request: Request) -> str | None:
+    """The piece of code a request names its language for, or None."""
+    text = _mended(_source(request.raw))
+    ask = Ask(text=text, low=text.lower(), seed=request.seed)
+    return composer_draft_code.code(ask) if composer_draft_code.language(ask) else None
 
 
 def draft(request: Request, today: datetime.date) -> str | None:

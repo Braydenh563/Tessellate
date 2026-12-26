@@ -2,6 +2,27 @@
  "about": "Replies to a feeling or a piece of news. `said` is matched on the whole message.",
  "cards": [
   {
+   "said": "^(?:i'?m |i am |im |i feel |i'?ve been |ive been |been )?(?:feeling |feel )?(?:so |really |pretty |a bit |kind of )*(?:flat|empty|numb|low|down|blah|meh)\\b(?: (?:lately|recently|these days|today|all week|for (?:days|weeks|months)))?(?:[, ]+(?:and |but )?(?:i )?(?:don'?t|dont) (?:really )?know why)?[ .!?]*$",
+   "answers": [
+    "That flat, grey feeling is hard to explain, and it doesn't need a reason to be real.\n\nTry the small things first, because they're the ones that slip: a proper meal, daylight before noon, a walk, one person you don't have to act for. Notice what lifts it even slightly.\n\nIf it's been most days for two weeks, or you've stopped caring about things you like, tell a doctor. That's what they're there for. When did you first notice it?",
+    "I'm sorry it's been like that. Flat can be harder to sit with than sad, because there's nothing to point at.\n\nPick one easy thing for today, such as a shower, a walk round the block or a message to a friend, and let that be enough. If it goes on past a couple of weeks, please talk to a doctor.\n\nHow have you been sleeping?"
+   ],
+   "asks": [
+    "How to sleep better",
+    "What helps with a low mood"
+   ]
+  },
+  {
+   "said": "\\b(?:my )?(?:best )?(?:friend|mate|sister|brother|partner|boyfriend|girlfriend)\\b.{0,20}\\b(?:hasn'?t|has not|isn'?t|won'?t|not|stopped|keeps?) (?:been )?(?:repl\\w+|answer\\w*|texted|text\\w*|talk\\w*|ignor\\w+|messag\\w+|speak\\w*)(?: to me| back| me)?\\b(?!.*\\b(?:write|text to send|message to)\\b)",
+   "answers": [
+    "Silence is horrible, because you fill it with the worst reasons. Most of the time it's about their week, not about you.\n\nSend one short message that asks for nothing: “Hey, thinking of you. No rush to reply, I just hope you're okay.” Then leave it a few days.\n\nIf you do think something happened, ask plainly: “Have I done something? I'd rather know.” Is there anything you can think of from the last time you spoke?"
+   ],
+   "asks": [
+    "How to be a good friend",
+    "Write a short message to a friend"
+   ]
+  },
+  {
    "said": "\\b(?:i (?:just |have |'?ve )?(?:got|been|was) (?:dumped|ghosted)|(?:he|she|they|my (?:boyfriend|girlfriend|partner|ex|husband|wife)) (?:just )?(?:dumped|left|broke up with|cheated on) me|we (?:just )?broke up|(?:my|a) (?:breakup|break-up)|i'?m heartbroken)\\b",
    "answers": [
     "I'm sorry. That hurts, and it's allowed to hurt.\n\nFor tonight, keep it small: eat something, tell one person you trust, and put your phone out of reach so you don't write to them at 2am. You don't have to understand it yet.\n\nDo you want to talk about what happened, or would a distraction help more?",
@@ -173,7 +194,7 @@
    ]
   },
   {
-   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling)(?: \\w+){0,2} (?:happy|great|good|excited|amazing|proud|over the moon|so happy|fantastic)\\b(?! at| with)",
+   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling)(?: (?!not\\b|never\\b|less\\b)\\w+){0,2} (?:happy|great|good|excited|amazing|proud|over the moon|so happy|fantastic)\\b(?! at| with)",
    "answers": [
     "I'm glad to hear it. What's behind it?",
     "That's lovely. It's worth a line in your notes, so you can find it again on a greyer day. What happened?"

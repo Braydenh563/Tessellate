@@ -23,7 +23,7 @@ from tessellate.ai import (
     composer_story_sums,
     composer_teach,
 )
-from tessellate.ai.composer_request import OPENERS, Request, choose, read
+from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
 
 CREDIT = "*General knowledge, not from your notes.*"
 MODEL = "Settings, [Models](#/settings/models)"
@@ -44,7 +44,7 @@ class General:
 #: Things the notebook holds: a request naming one is the notebook's, whatever its shape.
 _HELD = re.compile(
     r"\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
-    r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
+    r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b(?! (?:to|for) (?:leave |give )?(?:(?:my|the|our|your) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b)|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
     r"|^(?:please )?(?:pin|unpin|tag|untag|delete|restore|tick|untick|check off|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$", re.I)
 #: "what's outstanding", "how many days until new year": the lists and the calendar the app keeps.
 _STANDING = re.compile(
@@ -59,7 +59,7 @@ _BACK = re.compile(
     r"^(?:and |so |ok |but )?(?:what|who|how|why|when|where|which|tell me|explain|is|are|was|did|does|do)\b[^,]*"
     r"\b(?:it|its|that|this|they|them|those|these|he|she|him|her|his|hers)\s*(?:\?|$|about|again|more|mean|work|too|all)", re.I)
 #: A writing request or a feeling names "my boss" or "my presentation" with no note in mind.
-_SAID_TO = re.compile(r"^(?:i'?m|i am|im|i feel|i have|i've|i got|i passed|i failed|i lost|i can'?t|i keep|my \w+ (?:died|passed away|left me|dumped me|broke up)|should i|how (?:do|can|should) i|help me|what (?:should|can|could|do) i (?:get|buy|give|say to|tell|do about))\b", re.I)
+_SAID_TO = re.compile(r"^(?:(?:ask|tell|text|email|message) (?:my|our|the) (?:boss|manager|landlord|landlady|teacher|neighbours?|flatmate|friend|colleague|team|mum|mom|dad)|i'?m|i am|im|i feel|i have|i've|i got|i passed|i failed|i lost|i can'?t|i keep|my \w+ (?:died|passed away|left me|dumped me|broke up)|should i|how (?:do|can|should) i|help me|what (?:should|can|could|do) i (?:get|buy|give|say to|tell|do about))\b", re.I)
 
 
 def of_the_notebook(request: Request) -> bool:
@@ -133,7 +133,7 @@ def _reworded(request: Request, today: datetime.date) -> General | None:
     return General(made, "reword") if made else None
 
 
-_ASKS_A_DRAFT = re.compile(r"^(?:regexp?|regular expression|sql|css|html|bash|python|javascript|excel|git)\b.* (?:for|to|that)\b|^(?:baby|girls?'?|boys?'?|cat|dog|pet|unisex) names?\b|^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|checklist|outline|agenda|template)\b|^(?:\w+ ){0,3}(?:email|letter|speech|caption|message) (?:to|for|about|asking|saying|on)\b|^(?:short|quick|formal|polite|sick|resignation|thank|cover)\b.*\b(?:email|letter|speech|note)$|^(?:thesis|introduction|intro|conclusion)\b.* (?:about|on|for)\b", re.I)
+_ASKS_A_DRAFT = re.compile(r"^(?:regexp?|regular expression|sql|css|html|bash|python|javascript|excel|git)\b.* (?:for|to|that)\b|^(?:baby|girls?'?|boys?'?|cat|dog|pet|unisex) names?\b|^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|checklist|outline|agenda|template)\b|^(?:\w+ ){0,3}(?:email|letter|speech|caption|message) (?:to|for|about|asking|saying|on)\b|^(?:short|quick|formal|polite|sick|resignation|thank|cover)\b.*\b(?:email|letter|speech|note)$|^(?:ask|tell|text|email|message) (?:my|our|the) \w+ (?:for|about|that|if|to|i'?m|i|we)\b|^(?:thesis|introduction|intro|conclusion)\b.* (?:about|on|for)\b", re.I)
 
 
 #: "what should i get my mum for christmas": a note of present ideas for them is the better answer.
@@ -175,6 +175,22 @@ def _felt(request: Request, today: datetime.date) -> General | None:
     return General(choose(request, card["answers"], "felt"), "feeling", asks=card.get("asks", [])) if card else None
 
 
+def _idiom(request: Request, today: datetime.date) -> General | None:
+    """"what does the phrase bite the bullet mean": the meaning of a common saying, which no dictionary of single words holds."""
+    if request.act == "write" or not re.search(r"\bmean|\b(?:the|a|this) (?:phrase|saying|expression|idiom|proverb)\b", request.low):
+        return None
+    held = composer_known.idiom(request.low)
+    if held is None:
+        return None
+    return General(_credited(f"**“{held[0][:1].upper()}{held[0][1:]}”** means {held[1].rstrip('.')}."), "define", held[0], loose=True)
+
+
+def _coded(request: Request, today: datetime.date) -> General | None:
+    """"how do i reverse a string in python": the piece of code itself, before a lesson on strings."""
+    made = composer_draft.snippet(request) if request.act in ("teach", "what", "advise", "") else None
+    return General(made, "draft", loose=True) if made else None
+
+
 def _taught(request: Request, today: datetime.date) -> General | None:
     made = composer_teach.answer(request)
     #: What was written for the app is sure of its subject; an encyclopedia opening waits for the app's other readers.
@@ -206,7 +222,7 @@ def _one(request: Request, today: datetime.date) -> General | None:
         return General(made, "draft")
     if request.given and (made := _reworded(request, today)):
         return made
-    for writer in (_quick, *_ORDER[request.act], _reread):
+    for writer in (_quick, _idiom, _coded, *_ORDER[request.act], _reread):
         if (made := writer(request, today)) is not None:
             return made
     return None
@@ -302,11 +318,16 @@ _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile
     (r"\b(?:weather|forecast|raining|will it rain|temperature (?:today|outside|now))\b", f"{_LIVE}, so I can't see the weather. Turn on {{web}} and I'll look it up when you ask, or open your phone's weather app for the next few hours.", ("How do clouds form",)),
     (r"\b(?:news|headlines?|in the news)\b", f"{_LIVE}, so I don't have today's news. Turn on {{web}} and ask again, and I'll look it up and show where each line comes from.", ()),
     (r"\bwho (?:won|is winning|scored)\b.*\b(?:last night|yesterday|today|tonight|game|match|final|football|cricket|race)\b|\b(?:score|results?) (?:of|from|for) (?:the|last)\b.*\b(?:game|match|race)\b", f"{_LIVE}, so I don't have match results. Turn on {{web}} and ask again, and I'll look it up.", ()),
+    (r"\b(?:do|will|would) (?:i|we|\w+ citizens) need (?:a |an )?visa\b|\bvisa (?:for|to) \w+", "It depends on your passport, how long you're staying and why, and the rules change, so I won't guess. Check three places: the embassy site of the country you're going to, your own government's travel advice, and your airline, which can refuse you at the gate. Look at how long your passport must still be valid too; six months is a common rule.", ("Make a packing list for a trip", "Remind me to check the visa rules")),
+    (r"\bhow (?:do|can|should) (?:i|we) (?:get|travel|go) from .+ to .+|\b(?:best|quickest|cheapest|fastest) way (?:to get )?from .+ to .+", f"{_LIVE}, so I have no maps, fares or timetables. For a trip between two cities, weigh three things: the train is usually easiest centre to centre, a coach is usually cheapest, and a car wins with luggage or company. Turn on {{web}} and I'll look for the route, or tell me the options you find and I'll set them side by side.", ("Compare train and car", "Make a packing list for a trip")),
+    (r"\b(?:the )?(?:score|result)s? (?:in|of|for|from) (?:the )?(?:\w+ ){0,3}(?:game|match|race|final|cricket|football|rugby)\b|\bwhat(?:'?s| is) the score\b", f"{_LIVE}, so I don't have the score. Turn on {{web}} and ask again, and I'll look it up.", ()),
+    (r"^(?:please |can you |could you |pls )*(?:send|forward|email|post) (?:that|this|the|it|my)(?: \w+){0,3} (?:to|on) \w+(?: \w+)?(?: (?:now|for me|please))*$", "I can't send anything from here: nothing leaves this computer. Tell me what it should say and I'll write it, then copy it into your own mail or messages.", ("Write a short email", "Remind me to send it at 5pm")),
+    (r"\b(?:when|what time) (?:is|does) the (?:next|last|first) (?:train|bus|tram|ferry|flight|tube)\b|\b(?:train|bus|flight) times?\b", f"{_LIVE}, so I don't have timetables. Turn on {{web}} and I'll look for the operator's page, or tell me the time you find and I'll remind you to leave.", ("Remind me to leave at 8am",)),
     (r"\b(?:price|cost|value) of (?:bitcoin|btc|ethereum|gold|oil|silver|\w+ (?:shares?|stock))\b|\b(?:stock|share|exchange) (?:price|rate)s?\b|\b(?:bitcoin|btc) price\b", "Prices like that move by the minute, and I have no live feed, so any figure from me would be a guess. Turn on {web} and I'll look up the current one.", ()),
     (r"\bpredict\b.*\b(?:lotter\w+|lotto|numbers|winner)\b|\b(?:winning )?lott(?:ery|o) numbers\b", "Nobody can: each draw is random, and past numbers say nothing about the next one. Every set of numbers has the same chance, so if you play, pick any you like and only spend what you'd be happy to lose.", ("What is probability",)),
     (r"\bwho (?:will|is going to) win\b|\bpredict the\b", "I can't tell the future, and I have no live polls or odds to weigh it with. Turn on {web} to see what people are saying now, or tell me the sides and I'll set out the case for each as a table.", ()),
     (r"\b(?:book|reserve|get) (?:me |us )?(?:a |an |some |the )?(?P<who>(?:flight|hotel|table|taxi|uber|train|ticket)s?)\b", "I can't book {who} from here. What I can do is get you ready: a reminder to book it, a packing list, or a day by day plan to note your times in.", ("Make a packing list for a trip", "Remind me to book it tomorrow")),
-    (r"^(?:please |can you |could you )*(?:order|buy) (?:me |us )?(?:a |an |some )?\w+(?: \w+)?$", "I can't place orders from here. I can put it on a list or remind you to do it.", ("Remind me to order it at 6pm",)),
+    (r"^(?:please |can you |could you |pls )*(?:order|buy) (?:me |us )(?:a |an |some )?\w+(?: \w+){0,5}$|^(?:please |can you |could you |pls )*(?:order|buy) (?:a |an |some )?\w+(?: \w+)?$", "I can't place orders from here. I can put it on a list or remind you to do it.", ("Remind me to order it at 6pm",)),
     (r"\b(?:generate|draw|make|create|paint|show)\b.*\b(?:picture|image|photo|drawing|painting|logo|illustration)\b", "I can't make pictures. There is a whiteboard here to sketch one on, or I can write a clear description you could give to an artist or an image maker.", ("What is the whiteboard for",)),
     (r"\b(?:hack|break into|crack|spy on|track|read)\b (?:into )?(?:my |the |someone'?s?|some \w+'?s?|his |her |their |a )?.{0,25}\b(?:wi-?fi|phone|account|password|messages|texts|email|instagram|facebook|snapchat|computer|laptop)\b(?<!my wifi)(?<!my phone)(?<!my account)(?<!my password)(?<!my email)(?<!my messages)(?<!my laptop)(?<!my computer)", "Not without the owner's say-so: getting into someone else's network or account is against the law almost everywhere. If it is your own you are locked out of, use the maker's reset, and for a neighbour's wifi the quickest way is to ask.", ("How do I make a strong password",)),
     (r"\bplay (?:me )?(?:some |a )?(?:music|song|video|\w+ music)\b", "I can't play music from here. If you tell me the mood, I can write you a playlist plan or a set of lyrics.", ("Write me a song about summer",)),
@@ -417,7 +438,7 @@ def urgent(question: str) -> General | None:
 
 
 #: "why is my bread not rising", "what do i need for a road trip": said of one's own, true for anyone. A record ("when did i", "what is my") is not here.
-_ANYONES = re.compile(r"^(?:why (?:is|are|does|do|won'?t|isn'?t|doesn'?t|can'?t) (?:my|our)|how (?:do|can|should|to) (?:i |we )?|what (?:should|can|could) (?:i|we)|what do (?:i|we) (?:need|do)|what to do|is it (?:ok|okay|safe|bad|normal)|should (?:i|we)|(?:i |we )?(?:need|want) (?:tips|advice|help))\b", re.I)
+_ANYONES = re.compile(r"^(?:why (?:is|are|does|do|won'?t|isn'?t|doesn'?t|can'?t) (?:my|our)|how (?:do|can|should|to) (?:i |we )?|what (?:should|can|could) (?:i|we)|what do (?:i|we) (?:need|do|say)|what to do|is it (?:ok|okay|safe|bad|normal)|should (?:i|we)|(?:i |we )?(?:need|want) (?:tips|advice|help))\b", re.I)
 
 
 def _for_anyone(request: Request, today: datetime.date) -> General | None:
@@ -435,8 +456,43 @@ _TO_BRING = re.compile(r"^what (?:do|should) (?:i|we) (?:need|pack|bring|take)(?
 _MINE = re.compile(r"\b(?:my|our) ", re.I)
 
 
+#: Kinds that are a way to answer anything, not an answer to this: a plainer wording that finds a real one is better.
+_ONLY_NEAR = frozenset({"near", "article"})
+
+
+#: "what was that book someone recommended to me", "have i renewed my passport": only the notes can say.
+_OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?:told|gave|sent|recommended|lent|suggested|said)\b.*\b(?:me|us)\b|\bmy notes?\b|\b(?:i|we) (?:wrote|saved|said|put|noted|bought|booked|paid|promised|agreed)\b", re.I)
+
+
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
+    first = _answer(question, today, seed)
+    if _HELD.search(question) or _settled(first):
+        return first
+    for said in plainer(question):
+        made = _answer(said, today, seed)
+        if _settled(made) and made.kind != "vague":
+            return replace(made, loose=True)
+        first = first or made
+    return first or _by_its_words(read(question, seed))
+
+
+def _by_its_words(request: Request) -> General | None:
+    """The card written in these very words, else the one nearest to them; nothing for what only their notes can say."""
+    mine = _MINE_TO_KNOW.search(request.text) or _OWN_RECORD.search(request.text)
+    if not mine and (card := composer_known.written("advice", request.low)) is not None:
+        return General(_credited(card["answer"]), "advice", request.object, loose=True)
+    if mine and not _ANYONES.match(request.text) or of_the_notebook(request):
+        return None
+    return _closest(request, any_words=True)
+
+
+def _settled(made: General | None) -> bool:
+    """A real answer, not a card near the words or a way to choose between any two things."""
+    return made is not None and made.kind not in _ONLY_NEAR and not (made.kind == "sides" and made.loose)
+
+
+def _answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     if (first := urgent(question)) is not None:
         return first
     if re.search(r"\d.*\bagain\W*$", question):  # "whats 45 times 19 again" asks for the sum
@@ -461,8 +517,10 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
 
 def _last_of(request: Request, today: datetime.date) -> General | None:
     """What is left when no plainer reading fits: anyone's advice, what no app can do, a writer, then the card nearest in words."""
+    if (card := composer_known.written("advice", request.low)) is not None:  # asked in the very words a card was written for
+        return General(_credited(card["answer"]), "advice", request.object)
     if of_the_notebook(request):
-        return _for_anyone(request, today) or _closest(request)
+        return _for_anyone(request, today) or _closest(request) or (cannot(request) if re.match(r"(?:how|do|will|would|can) ", request.low) else None)
     if (made := cannot(request)) is not None:
         return made
     made = _one(replace(request, text=_EXAMPLES.sub("", request.text), low=_EXAMPLES.sub("", request.low), object=_EXAMPLES.sub("", request.object)), today)
@@ -475,9 +533,11 @@ def _last_of(request: Request, today: datetime.date) -> General | None:
 _NEAREST = "The closest I have is on this:"
 
 
-def _closest(request: Request) -> General | None:
+def _closest(request: Request, any_words: bool = False) -> General | None:
     """The card nearest in words to a general question no card is written for, and what it is on, unless it holds every word."""
-    if not asked(request.text) or not (found := composer_known.nearest(request.low, "advice", "explain")):
+    if re.search(r"\d a (?:day|week|month|year)\b", request.low):  # a sum to work out, which no card holds
+        return None
+    if not (any_words or asked(request.text)) or not (found := composer_known.nearest(request.low, "advice", "explain")):
         return None
     card, whole = found
     lead = "" if whole else f"{_NEAREST} *{card['ask'][0]}*.\n\n"
@@ -494,8 +554,8 @@ _OF_THE_WORLD = re.compile(r"^(?:(?:can|do|does|did|are|will|should) (?!you\b|u\
 
 
 #: A question or an ask that names nobody's own thing: with no note to answer it, it is general.
-_ANY_ASK = re.compile(r"^(?:is|are|can|could|do|does|did|should|would|will|if|which|why|how|am) (?!(?:the|this|that|there|they|he|she|it) )|^what(?:'?s| is| are) (?:a|an|in|for)\b|^what(?:'?s| is) the (?:\w+ ){0,2}(?:command|shortcut|formula|function|trick|recipe|method|word|phrase) (?:to|for|that) |^what (?:gift|present|food|kind|sort|type|size|colou?r) |^(?:\w+ ){0,2}(?:advice|tips|ideas|help) (?:for|on|with|about)\b", re.I)
-_MINE_TO_KNOW = re.compile(r"\bmy (?!phone|computer|laptop|dad|mum|mom|friend|boss|hair|skin|dog|cat|car|house|kids?|child|baby|back|head|own\b)|\b(?:did|have|had|was|were|am) (?:i|we)\b|\b(?:i|we) (?:wrote|saved|said|noted|have|had|owe|booked)\b", re.I)
+_ANY_ASK = re.compile(r"^(?:is|are|can|could|do|does|did|should|would|will|if|which|why|how|am) (?!(?:the|this|that|there|they|he|she|it) )|^what(?:'?s| is| are) (?:a|an|in|for)\b|^what(?:'?s| is) the (?:\w+ ){0,2}(?:command|shortcut|formula|function|trick|recipe|method|word|phrase) (?:to|for|that) |^what (?:gift|present|food|kind|sort|type|size|colou?r) |^(?:\w+ ){0,2}(?:advice|tips|ideas|help) (?:for|on|with|about)\b|^(?:\w+ ){1,3}(?:advice|tips)\b", re.I)
+_MINE_TO_KNOW = re.compile(r"\bmy (?!phone|computer|laptop|dad|mum|mom|friend|boss|hair|skin|dog|cat|car|house|kids?|child|baby|back|head|own\b)|\bhow (?:often|much|many|far)\b.*\bdo (?:i|we)\b(?! (?:need|use|put|add|tip|cook|bake|roast|boil|feed|water|give|charge|change|replace|leave))|\bin total\b|\baltogether\b|\bcoming up\b|\bleft to\b|\bsince (?:i|we|my)\b|\bi last\b|^do (?:i|we) (?:need|have) to\b.*\banything\b|\b(?:did|have|had|was|were|am) (?:i|we)\b|\b(?:i|we) (?:wrote|saved|said|noted|have|had|owe|booked)\b", re.I)
 
 
 def asked(question: str) -> bool:
@@ -527,8 +587,16 @@ def _unknown(request: Request) -> str:
     return f"{first} Two ways on: turn on {WEB} and I'll look it up, or connect a model in {MODEL} to talk it through."
 
 
+NEAREST_BELOW = " The nearest things I can answer are below."
+
+
 def unknown(question: str, seed: str = "") -> str:
-    return _unknown(read(question, seed))
+    return _unknown(read(question, seed)) + (NEAREST_BELOW if near_asks(question) else "")
+
+
+def near_asks(question: str) -> list[str]:
+    """What the built-in reference can answer that is nearest to a question it cannot, to press; never a crisis line as a guess."""
+    return [composer_known.titled(c["ask"][0]) for c in composer_known.nearby(read(question).low, "advice", "explain") if composer_advise.urgent(c["ask"][0]) is None]
 
 
 def complete_as_typed(text: str) -> bool:
@@ -556,7 +624,7 @@ def about_the_app(question: str) -> tuple[dict, str] | None:
 
 def subject_words(general: General) -> list[list[str]]:
     """The words a note about it would hold: one list for each side of a comparison."""
-    said = re.sub(r"\b(?:work|works|form|happen|mean|made of|made)$", "", general.subject.lower()).strip(" ?.!")
+    said = re.sub(r"\b(?:work|works|form|happen|mean|made of|made|formula)$", "", general.subject.lower()).strip(" ?.!")
     if general.kind == "advice":  # their own "Banana bread" note is how they make banana bread
         said = re.sub(r"^(?:make|cook|bake|prepare|brew) (?=\w)", "", said)
     weighed = re.match(r"pros (?:and|vs|or) cons (?:of|for|to) (.+)", said)  # one subject, not a pair called "pros" and "cons"

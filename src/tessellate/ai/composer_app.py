@@ -14,15 +14,23 @@ _FORMS = tuple(re.compile(p, re.I) for p in (
     r"^what(?:'?s| is| are) (?:the |a |an )?(?P<x>[\w &-]+?) (?:for|used for|good for)$",
     r"^what (?:does|do|can) (?:the |a |an )?(?P<x>[\w &-]+?) (?:do|for me)$",
     r"^(?:can|could) (?:i|we) (?P<x>.+)$",
+    r"^(?:can|could|do) (?:you|u) (?P<x>(?:back ?up|read (?!my (?:mind|thoughts|palm|lips))|open|export|import|sync|store|keep|print|translate|record|transcribe|encrypt|scan|recogni[sz]e) .+)$",
     r"^(?:does|do|will|is|are) (?P<x>(?:this|it|the app|tessellate|my (?:data|notes|stuff))\b.*)$",
 ))
 #: Words that say how it is asked, not what about.
 _SMALL = frozenset(
     "a an the my your this it its that these some any all of to in on for with from at by as is are be do does get make made set up out off back into onto new use using turn change switch put see find show "
-    "things stuff something anything app tessellate here i me you we one two up about and or if when please again work works want need go".split())
+    "things stuff something anything app tessellate here i me you we one two up about and or if when please again work works want need go few every each another week day month bigger smaller larger size who anyone else types".split())
 #: "search for a job", "record a song": the verb is the app's, the thing is not.
 _ELSEWHERE = re.compile(r"\b(?:a job|jobs|a flat|a house|a song|a car|a doctor|a partner|a hotel|a flight)\b", re.I)
 _WHOLE_APP = re.compile(r"^(?:is|does|will) (?:this|the app|tessellate|this app)\b.*\b(?:free|cost|safe|secure|private|offline|online)\b", re.I)
+#: "do you send my stuff to the internet", "can you see my screen", "does anyone else see my notes": who gets what they write.
+_WHO_SEES = re.compile(
+    r"^(?:(?:do|does|can|could|will|would|are|is) (?:you|u|the app|this|it|this app|tessellate|anyone(?: else)?|anybody(?: else)?|someone|other people|your (?:makers|company)|my boss|the ai)\b.*\b(?:send|share|upload|sell|spy|track|collect|see|read|watch|access|look at|listen|store|keep|save)\w*\b.*\b(?:my (?:notes|stuff|data|screen|files|documents|information|writing|messages|chats|computer|location)|me|what i (?:type|write|say))\b"
+    r"|(?:is|are) (?:my (?:notes|data|stuff|information)|what i (?:type|write)) (?:private|safe|secure|shared|sent)\b)", re.I)
+#: "in here", "in this app": said of the app in so many words.
+_IN_HERE = re.compile(r" (?:in|on|inside|within|with) (?:here|this app|the app|this|tessellate)$", re.I)
+_THEN = re.compile(r",? and (?:where|how|what|when|why|is|does|do|can)\b.*$", re.I)
 
 
 @lru_cache(maxsize=1)
@@ -43,6 +51,7 @@ def _stem(word: str) -> str:
 
 def subject(question: str) -> str:
     said = " ".join(question.lower().replace("’", "'").split()).strip(" ?.!")
+    said = _THEN.sub("", _IN_HERE.sub("", said))
     return next((m["x"] for form in _FORMS if (m := form.match(said))), "")
 
 
@@ -56,22 +65,29 @@ def answer(question: str) -> dict | None:
 
     if _WHOLE_APP.match(question.strip()):
         return _said(help_chat.offline_answer(question))
+    if _WHO_SEES.match(question.strip()) and not re.search(r"\b(?:notes?|pdfs?|files?|images?|photos?|writing) (?:about|on|from)\b", question, re.I):
+        return _said(help_chat.offline_answer(_PRIVATE), then=True)
     words = _words(subject(question))
     if _ELSEWHERE.search(question):
         return None
     if not words or not any(w in _names() for w in words):
         return None
-    topics = help_chat.topics_for(question)
-    if not topics:
-        return None
-    held = " ".join([str(topics[0]["id"]).replace("-", " "), *topics[0].get("keywords", ()), str(topics[0].get("body", ""))]).lower()
-    if not all(re.search(rf"\b{re.escape(w)}", held) for w in words):
+    if not any(all(re.search(rf"\b{re.escape(w)}", held) for w in words) for held in map(_held, help_chat.topics_for(question))):
         return None
     return _said(help_chat.offline_answer(question), needs=bool(re.search(r"\bneeds?\b", question, re.I)))
 
 
-def _said(reply: dict, needs: bool = False) -> dict | None:
+_PRIVATE = "is my data private"
+
+
+def _held(topic: dict) -> str:
+    return " ".join([str(topic["id"]).replace("-", " "), *topic.get("keywords", ()), str(topic.get("body", ""))]).lower()
+
+
+def _said(reply: dict, needs: bool = False, then: bool = False) -> dict | None:
     said = "\n\n".join(p for p in str(reply.get("content") or "").split("\n\n") if not p.startswith("**Related:**"))
+    if then:  # the topic's "Yes." answers "is it private", not "can you see my notes"
+        said = re.sub(r"^Yes\. ", "", said)
     if needs and said.startswith("Yes, it works offline"):  # "does this need internet"
         said = "No, it works offline" + said[len("Yes, it works offline"):]
     return {"content": said, "badges": reply.get("badges") or []} if said else None

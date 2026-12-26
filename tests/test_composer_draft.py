@@ -6,6 +6,8 @@ import contextlib
 import datetime
 import io
 import re
+import sys
+import types
 
 import pytest
 
@@ -219,6 +221,10 @@ def test_every_python_snippet_runs(entry: dict, tmp_path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
     (tmp_path / "data.csv").write_text("a,b\n1,2\n", encoding="utf-8")
     (tmp_path / "data.json").write_text("[1]", encoding="utf-8")
+    (tmp_path / "notes.txt").write_text("one\ntwo\n", encoding="utf-8")
+    (tmp_path / "docs").mkdir()
+    monkeypatch.setattr("sys.argv", ["snippet"])
+    monkeypatch.setitem(sys.modules, "snippet", types.ModuleType("snippet"))
     with contextlib.redirect_stdout(io.StringIO()):
         exec(compiled, {"__name__": "snippet"})  # noqa: S102
 

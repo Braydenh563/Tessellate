@@ -275,9 +275,9 @@ def test_a_shared_word_is_not_an_answer(client):
 
 
 @pytest.mark.parametrize(("question", "holds"), [
-    ("whats in a carbonara", "guanciale"), ("how do i center a div", "place-items"), ("can i take ibuprofen with paracetamol", "Yes"),
+    ("whats in a carbonara", "guanciale"), ("can i take ibuprofen with paracetamol", "Yes"),
     ("how do i cook rice without it going mushy", "why is the rice mushy"), ("what gift should i get my dad who likes fishing", "gift ideas for dad"),
-    ("whats the git command to undo the last commit but keep changes", "git reset"), ("how long to roast a chicken 1.8kg", "Roast a chicken"), ("should i learn guitar or piano", "piano"),
+    ("how long to roast a chicken 1.8kg", "Roast a chicken"), ("should i learn guitar or piano", "piano"),
 ])
 def test_a_question_worded_its_own_way_finds_the_card_that_answers_it(question, holds):
     assert holds in said(question) and "General knowledge" in said(question), said(question)
@@ -294,3 +294,74 @@ def test_a_shared_word_never_finds_a_card(question):
 def test_a_card_that_does_not_hold_every_word_says_what_it_is_on():
     assert said("how do i cook rice without it going mushy").startswith("The closest I have is on this:")
     assert not said("whats in a carbonara").startswith("The closest")
+
+
+@pytest.mark.parametrize(("question", "holds"), [
+    ("250g of flour in cups", "2 cups"), ("2 cups of flour in grams", "250 g"), ("sql to get orders from the last 90 days", "INTERVAL '90 days'"),
+    ("what does the phrase bite the bullet mean", "Bite the bullet"), ("ask my boss for friday off, my mum is visiting", "Leave request: Friday"),
+    ("i have 3 exams in 10 days maths biology and history make me a revision plan", "Maths: learn"), ("agenda for a 15 minute standup", "15 minutes"),
+    ("write a eulogy for my nan who loved gardening", "you knew about gardening"), ("what should i pack for iceland in october", "waterproof"), ("how do i center a div", "align-items: center"), ("whats the git command to undo the last commit but keep changes", "git reset --soft"),
+    ("do i need a visa for brazil", "embassy"), ("feeling really flat lately dont know why", "doctor"), ("who was the first woman to climb everest", "Junko Tabei"),
+    ("ram vs storage whats the difference", "short term working space"), ("whats the best season", "Autumn"),
+    ("forgot my iphone passcode help", "backup"), ("essay introduction about social media and teenagers", "social media and teenagers"),
+])
+def test_an_everyday_ask_is_done_not_turned_away(question, holds):
+    assert holds in said(question), said(question)
+
+
+@pytest.mark.parametrize(("question", "wanted"), [
+    ("make this professional: hey so i got swamped and the report isnt done yet, will send it thurs", "Hello, I have had a heavy workload and the report is not finished yet. I will send it on Thursday."),
+    ("make this less harsh: you never answer my emails and its annoying", "Could you try to answer my emails when you can? It would really help me."),
+    ("shorten this: I am reaching out to you today in order to let you know that the meeting has been moved to Tuesday", "The meeting has been moved to Tuesday."),
+])
+def test_a_tone_asked_for_is_the_tone_given(question, wanted):
+    assert said(question) == wanted
+
+
+def test_a_childrens_party_has_their_number_their_age_and_the_budget():
+    made = said("plan a birthday party for eight 6 year olds on a budget of 150")
+    assert "8 6-year-olds" in made and "Where 150 goes" in made and sum(int(n) for n in re.findall(r"\| (\d+) \|", made)) == 150, made
+
+
+@pytest.mark.parametrize(("text", "wanted"), [("three people saw 2 cat", "Three people saw 2 cats."), ("we buyed three apple", "We bought three apples."), ("it is a two hour walk", None)])
+def test_a_counted_thing_takes_its_plural(text, wanted):
+    made = said(f"fix the grammar: {text}")
+    assert made.startswith(wanted) if wanted else "hours" not in made
+
+
+def test_standup_minutes_add_up():
+    made = said("agenda for a 20 minute standup")
+    assert sum(int(n) for n in re.findall(r"\| (\d+) min", made)) == 20, made
+
+
+@pytest.mark.parametrize("question", ["how do i set a reminder that repeats every week", "whats a board for in this app", "can i make a document from a few of my notes", "can you back up my notes and where does the backup go"])
+def test_the_app_is_explained_however_it_is_asked(question):
+    from tessellate.ai import composer_app
+
+    assert composer_app.answer(question), question
+
+
+@pytest.mark.parametrize("question", ["do you send my stuff to the internet", "can you see my screen", "does anyone else see my notes", "do you store what i type"])
+def test_who_sees_what_they_write_is_answered(question):
+    from tessellate.ai import composer_app
+
+    assert composer_app.answer(question)["content"].startswith("Your notes stay on this computer"), question
+
+
+@pytest.mark.parametrize("question", ["can you add a task to call mum", "can you read my mind", "can i freeze bread", "can i link my bank account", "do i need to follow up on anything?"])
+def test_an_act_or_the_world_is_not_the_apps_guide(question):
+    from tessellate.ai import composer_app
+
+    assert composer_app.answer(question) is None, question
+
+
+@pytest.mark.parametrize("question", ["what do I know about the boiler", "accountant phone number", "how often do I run", "what do I spend on groceries", "how many nights in Kyoto", "which run was faster"])
+def test_a_card_near_the_words_never_comes_before_their_notes(question):
+    made = composer_general.answer(question, TODAY)
+    assert made is None or made.kind == "near", question  # "near" is said only once the notes hold nothing
+
+
+def test_a_question_nothing_answers_offers_the_nearest_cards():
+    asks = composer_general.near_asks("did the washing machine flood the kitchen floor again")
+    assert len(asks) <= 3 and all(a[:1].isupper() for a in asks)
+    assert composer_general.near_asks("jet lag tips flying east")

@@ -40,6 +40,7 @@ def proper(text: str) -> str:
     out = _PROPER.sub(lambda m: m[0].capitalize(), text)
     out = re.sub(r"\bi(?=\b|')", "I", out)
     out = re.sub(r"(\d{1,2}(?:st|nd|rd|th)? (?:of )?)(march|may)\b", lambda m: m[1] + m[2].capitalize(), out, flags=re.I)
+    out = re.sub(r"\b(with|to|from|and|for|called|named) ([a-z]{3,12})(?= |$|[,.?])", lambda m: m[0] if _is_word(m[2]) else f"{m[1]} {m[2].capitalize()}", out)
     return re.sub(
         r"\b(im|ive|cant|wont|dont|isnt|doesnt|didnt)\b",
         lambda m: {
@@ -139,6 +140,11 @@ _RELATIONS = {
     "grandma": "Dear Grandma",
     "grandpa": "Dear Grandpa",
     "nan": "Dear Nan",
+    "grandad": "Dear Grandad",
+    "granddad": "Dear Granddad",
+    "granny": "Dear Granny",
+    "aunt": "Dear [aunt's name]",
+    "uncle": "Dear [uncle's name]",
     "best friend": "Hey [name]",
     "friend": "Hi [name]",
     "mate": "Hey [name]",
@@ -310,6 +316,19 @@ def topic(ask: Ask) -> tuple[str, str]:
 # -- the kinds ----------------------------------------------------------------
 
 
+def _notice(ask: Ask) -> Letter:
+    """A note through the neighbours' doors about a party or building work."""
+    works = ask.has(r"\bbuild\w*|\bworks?\b|\bdrill|\brenovat|\bscaffold")
+    when = ask.when() or "[date]"
+    on = when if re.match(r"(?i)next |this |tomorrow|today|tonight", when) else f"on {when}"
+    thing = "having some building work done" if works else "having a party"
+    ends = "It should run from [start time] to [end time]" if works else "We'll turn the music down by [time] and keep people inside after that"
+    body = [f"Just to let you know that we're {thing} {on}, so there may be some noise. {ends}.",
+            f"If it gets too much, please ring or text me on [your number] and I'll sort it out straight away.{'' if works else ' You are very welcome to come and say hello too.'}",
+            "Thank you for bearing with us."]
+    return Letter("", body, "[your name], number [your house]", "Hello neighbours", "")
+
+
 def _days_off(ask: Ask) -> Letter:
     when = ask.when() or "[dates]"
     on = when if re.match(r"(?i)next |this |tomorrow|today", when) or " to " in when else f"on {when}"
@@ -375,8 +394,43 @@ def _appointment(ask: Ask) -> Letter:
     return Letter("Appointment request", body, "Kind regards", "Hello")
 
 
+def _wedding_toast(ask: Ask) -> Letter | None:
+    """A toast to a couple by name; about 100 words, under a minute aloud."""
+    if not ask.has(r"\bwedding\b|\bmarry"):
+        return None
+    one, other = ask.find(r"\b(?:called|named) ([a-z]\w+)"), ask.find(r"\b(?:marrying|and) ((?-i:[A-Z])\w+)|\bmarrying \w+") or ask.find(r"\bmarrying (\w+)")
+    if not one or not other:
+        return None
+    one, other, kin = upper_first(one), upper_first(other), relation(ask)
+    best = f", and {one} is the best {kin} I could have asked for" if kin in ("sister", "brother", "friend", "best friend") else ""
+    body = [
+        f"For anyone I haven't met, I'm [your name]. I've known {one} for [how long]{best}.",
+        f"What I'd like you to know about {one} is [one quality], and I knew {other} was the right one when [a short true moment].",
+        f"{other}, welcome. {one}, I've never seen you happier, and nobody deserves it more.",
+        f"Please raise your glasses to a long life, a loud kitchen and plenty of laughing. To {one} and {other}.",
+    ]
+    return Letter("", body, "", "Good evening, everyone", "That is about 100 words, so under a minute aloud. Give me the moment and I'll fit it in.")
+
+
+def _eulogy(ask: Ask) -> Letter:
+    """Words for a funeral: who they were, what they loved, one story, thanks. The story is only ever theirs to give."""
+    kin = relation(ask)
+    who = f"my {kin}" if kin else name_of(ask) or "[name]"
+    loved = ask.find(r"\b(?:she|he|they|who) (?:really |always )?(?:loved?|liked|enjoyed|adored) ([\w' ,-]{3,60}?)(?=$|[.])")
+    body = [
+        f"Thank you all for coming today. I'm [your name], and I'm here to say a few words about {who}.",
+        (f"If you knew {who}, you knew about {loved}. " if loved else f"If you knew {who}, you knew about [what they loved]. ") + "It wasn't only something to do; it was how they looked after people.",
+        "The day I keep going back to is [one small, true story: where you were, what they said, what made you laugh].",
+        "What they leave us is [something they taught you, or a saying of theirs]. I'll hear it for the rest of my life.",
+        f"We'll miss you every ordinary day. Thank you for all of it, {kin.capitalize() if kin else who}.",
+    ]
+    return Letter("", body, "", "Good morning, everyone", "That is about two minutes read slowly. Tell me the story in a line or two and I'll fit it in. Print it large, and ask someone to stand by who can finish it for you.")
+
+
 def _speech(ask: Ask) -> Letter:
-    who = ask.find(r"\bfor (?:my )?([\w' ]{2,30}?)(?= at\b| on\b|$|[,.])") or "[name]"
+    if (toast := _wedding_toast(ask)) is not None:
+        return toast
+    who = re.sub(r"(?i)^(?:an? |the )?(?:retirement|wedding|birthday|farewell|party|leaving do)$", "", ask.find(r"\bfor (?:my |an? |the )?([\w' ]{2,30}?)(?= at\b| on\b|$|[,.])")) or "[name]"
     who = re.sub(r"(?i)'?s? (?:\d+(?:st|nd|rd|th)(?: birthday)?|birthday|wedding|retirement|farewell)$", "", who)
     who = f"[{who.lower()}'s name]" if who.lower().split()[-1] in _RELATIONS else upper_first(who)
     occasion = next((o for o in ("wedding", "birthday", "farewell", "retirement") if ask.has(o)), "birthday" if ask.has(r"\d(?:st|nd|rd|th)\b(?! anniversary)") else "celebration")
@@ -404,7 +458,8 @@ def _sick(ask: Ask) -> Letter:
     ill = ask.find(r"\b(flu|cold|migraine|fever|stomach bug|food poisoning|headache|covid)\b")
     named = {"flu": "the flu", "covid": "covid"}.get(ill.lower()) or (f"{article(ill)} {ill.lower()}" if ill else "")
     unwell = ask.has(r"\b(?:sick|ill|unwell)\b")
-    why = reason(ask) or (f"I've got {named}" if named else "I'm not well" if unwell else "[reason]")
+    given = reason(ask)
+    why = given if given and not (named and re.match(r"I have\b", given)) else (f"I've got {named}" if named else "I'm not well" if unwell else "[reason]")
     after = (
         "I'll keep an eye on anything urgent when I can, and I'll let you know how I'm going by tomorrow morning."
         if named or unwell
@@ -526,7 +581,7 @@ def _birthday(ask: Ask) -> Letter:
         "I hope you get spoilt today, because you deserve every bit of it.",
     )
     who = relation(ask)
-    dear = f" I'm so lucky to have you as my {who}." if who in ("sister", "brother", "mum", "mom", "dad", "grandma", "grandpa", "best friend", "wife", "husband") else ""
+    dear = f" I'm so lucky to have you as my {who}." if who in ("sister", "brother", "mum", "mom", "dad", "grandma", "grandpa", "grandad", "granddad", "granny", "nan", "best friend", "wife", "husband") else ""
     body = [f"Happy {nth}birthday.{dear} {wishes[zlib.crc32(f'{ask.seed}|{ask.low}'.encode()) % len(wishes)]} Here's to a brilliant year ahead."]
     return Letter(
         f"Happy {nth}birthday",
@@ -555,7 +610,7 @@ def _condolence(ask: Ask) -> Letter:
     return Letter("Thinking of you", body, "With love" if not ask.has(r"colleague|boss|client") else "With sympathy", offer="")
 
 
-_CLOSE = frozenset("mum mom dad grandma grandpa nan partner wife husband girlfriend boyfriend sister brother friend mate parents".split()) | {"best friend"}
+_CLOSE = frozenset("mum mom dad grandma grandpa grandad granddad granny aunt uncle nan partner wife husband girlfriend boyfriend sister brother friend mate parents".split()) | {"best friend"}
 _SHIFTS = r"barista|waiter|waitress|server|bar|chef|cook|kitchen|shop|retail|sales assistant|cashier|cleaner|warehouse"
 #: (the job, what someone in it has done, why it appeals). Said as a draft to correct, so nothing is claimed that is not usual in the job.
 _TRADES = (
@@ -630,11 +685,15 @@ def _followup(ask: Ask) -> Letter:
 
 
 _BROKEN = r"\b(?:broken|leaking|leaky|blocked|faulty|damaged|mouldy|no)\b"
+#: "the boiler's been broken since tuesday": the thing, then its state.
+_GONE_WRONG = re.compile(r"\b(?:the|my|our) (?P<thing>(?!landlord|agent|neighbour|council|manager)[a-z]+?(?: (?!is\b|has\b)[a-z]+?)?)(?:'s| is| has|s)?(?: been)? (?P<state>broken|leaking|leaky|blocked|faulty|damaged|mouldy|not working)\b", re.I)
 
 
 def _fault(ask: Ask) -> str:
     """What needs fixing, as a noun phrase: "broken heater" is "the heater is broken"."""
-    found = ask.find(rf"({_BROKEN} [\w ]{{2,30}}?)(?=$|[,.]| in\b| and\b| since\b| for\b)")
+    if gone := _GONE_WRONG.search(ask.low):
+        return f"the {gone['thing'].strip()} is {gone['state']}"
+    found = ask.find(rf"({_BROKEN} (?!since\b|for\b|and\b|again\b)[\w ]{{2,30}}?)(?=$|[,.]| in\b| and\b| since\b| for\b)")
     if found:
         state, _, thing = found.partition(" ")
         thing = re.sub(r"^(?:the|my|a) ", "", thing)
@@ -656,11 +715,16 @@ _MASS = r"(?i)\b(?:mould|mold|damp|noise|mice|rats|ants|cockroaches|condensation
 
 def _repair(ask: Ask) -> Letter:
     fault = _fault(ask) or "[what is wrong]"
-    since = ask.find(r"\b(since [\w ]{3,20}|for (?:\d+|a|two|three|a few) (?:days?|weeks?|months?))")
+    since = ask.find(r"\b(since (?:last |this )?\w{3,12}|for (?:\d+|a|two|three|a few) (?:days?|weeks?|months?))")
+    since = proper(since)
+    soon = ask.find(r"\b(today|tomorrow|this week|by \w+day|before the weekend|next week)\b")
+    if ask.has(_SPOKEN) and not fault.startswith("["):
+        been = re.sub(r"^the (.+) is (.+)$", rf"the \1 has been \2 {since}", fault) if since else fault
+        return Letter("", [f"Just to let you know that {been}. Could someone come and look at it {soon or 'as soon as possible'}, please? I can be here to let them in, so tell me a time that works."], "Thanks", offer="")
     body = [
         f"I'm writing to let you know that {fault} at "
         f"[address]{f', and has been {since}' if since.startswith('for') else f' {since}' if since else ''}.",
-        "Could you please arrange a repair as soon as possible? I'm happy to give access, and [times that suit you] would work well.",
+        f"Could you please arrange a repair {soon or 'as soon as possible'}? I'm happy to give access, and [times that suit you] would work well.",
         "Please confirm when someone can come. I can send photos if that helps.",
     ]
     thing = re.sub(r"^(?:the |there is (?:no |a problem with the |a )?)|(?: is \w+)$", "", fault)
@@ -798,6 +862,7 @@ def _general(ask: Ask) -> Letter:
 
 #: (what gives the kind away, its writer). Order matters: the narrower purpose is read first.
 _KINDS = (
+    (r"\bneighbou?rs?\b(?=.*\b(?:party|build\w*|works?|drill\w*|renovat\w*|scaffold\w*|noise)\b)(?!.*\bcomplain)(?!.*\b(?:their|his|her) (?:party|noise|dog|music))|\b(?:party|building work|works?)\b.*\bneighbou?rs?\b", _notice),
     (r"\bcover(?:ing)? letter\b|\bjob application\b|\bapply(?:ing)? for (?:a |the )?(?:job|role|position)", _cover),
     (r"\b(?:sorry|apologi[sz]\w*)\b(?: that)? i \w+", _apology),
     (r"\bget well\b|\bfeel(?:ing)? better\b", _get_well),
@@ -806,6 +871,7 @@ _KINDS = (
     (r"\bout[- ]of[- ]office\b|\baway message\b|\bauto[- ]?reply\b", _away),
     (r"\bcancel", _cancel),
     (r"\bappointment\b", _appointment),
+    (r"\beulogy\b|\bfuneral\b", _eulogy),
     (r"\bspeech\b|\btoast\b", _speech),
     (r"\bnotice\b.*\b(?:mov(?:ing|e) out|leaving|vacat)|\bmoving out\b|\bend (?:my|the|our) (?:lease|tenancy)\b", _moving_out),
     (r"\bthank[- ]?you (?:card|note|message|email|letter)\b", _thanks),

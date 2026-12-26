@@ -472,7 +472,9 @@ def _of_the_world(req: _StreamRequest) -> str:
     allowed, pref, question = _web_allowed(req), _web_pref_on(), req.question or ""
     if (own := personal.unsaid_reply(question, allowed, web_pref=pref)) or allowed or pref or req.ollama.is_running():
         return own or personal.general_reply(allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and req.ollama.is_running())
-    return composer_general.unknown(question, _reply_seed(req)[1])
+    seed = _reply_seed(req)[1]
+    near = composer_general.answer(question, user_now(deps.get_config()).date(), seed)
+    return near.text if near is not None and near.kind == "near" else composer_general.unknown(question, seed)
 
 
 def _once_per_chat(footer: str, history: list | None) -> str:
@@ -487,6 +489,8 @@ def _composed_text(req: _StreamRequest, prepared: dict, result: dict, follow, *,
     asks: list[str] = []
     world = _world_reply(req, result, missed=missed and not result.get("held"), follow=follow)
     text = world or text
+    if world and world.endswith(composer_general.NEAREST_BELOW):
+        asks = composer_general.near_asks(req.question or "")
     #: Said once per conversation, and never under a question about the world (L-chat-488).
     if missed and not world:
         text += _once_per_chat(_search_footer(prepared, result), req.history)
