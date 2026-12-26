@@ -160,13 +160,19 @@ def week_window(today: date) -> tuple[date, str]:
     return (monday, "this week") if monday < today else (today - timedelta(days=6), "in the last seven days")
 
 
+def _finished(rows: list, kept: list[str], start: date, today: date, zone) -> list[str]:
+    """What was ticked off from `start` to `today`: reminders, then promises kept that no reminder says already."""
+    done = [_reminder_words(r.text) for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
+    said = {text.casefold() for text in done}
+    return done + [what for what in kept if what.strip("“”").casefold() not in said]
+
+
 def week(session: Session, now: datetime, *, headed: bool = False) -> str:
     """The week to today as a review, each thing said once. `headed`: a "This week" heading stands over it."""
     today, zone = now.date(), now.tzinfo or timezone.utc
     start, said = week_window(today)
     notes, rows = _notes(session, start, zone), _reminders(session)
-    done = [_reminder_words(r.text) for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
-    done += [what for what in _promises_kept(session, notes, start, zone) if what.strip("“”").casefold() not in {text.casefold() for text in done}]
+    done = _finished(rows, _promises_kept(session, notes, start, zone), start, today, zone)
     told = composer_extra.composer_happened.told_ids(notes, done) | {n["id"] for n in notes if composer_extra.composer_happened.only_finished(n)}
     paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session), since=start if said == "this week" else None, told=told)["text"].strip()] if notes else []
     #: What the week held comes before its counts (L-chat-485).
