@@ -58,7 +58,7 @@ jobs:
   windows-packaged:
     name: Windows, packaged app
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,6 +82,50 @@ jobs:
       - name: Checks
         shell: bash
         run: python packaging/device_check.py --out out packaged-start-drag packaged-restart packaged-mcp
+      # An upgrade from before the rename (L-world-class-1006): v0.4.1 is the last
+      # release named MemoryMap AI. It goes in, writes a note, and this build's
+      # installer goes over it silently, as the updater runs it.
+      - name: Upgrade from the last release before the rename keeps the note
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          Remove-Item Env:TESSELLATE_DATA_DIR -ErrorAction SilentlyContinue
+          $version = (Select-String -Path src\tessellate\__init__.py -Pattern '^__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$version" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC exited $LASTEXITCODE" }
+          gh release download v0.4.1 --repo $env:GITHUB_REPOSITORY --pattern "MemoryMap-AI-Setup-*-windows-x86_64.exe" --dir before
+          if ($LASTEXITCODE -ne 0) { throw "could not download v0.4.1's installer" }
+          $dir = Join-Path $env:RUNNER_TEMP "before rename"
+          $old = (Get-ChildItem before\*.exe | Select-Object -First 1).FullName
+          $p = Start-Process -FilePath $old -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=`"$dir`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "v0.4.1's setup exited $($p.ExitCode)" }
+          $exe = (Get-ChildItem "$dir\*.exe" | Where-Object Name -notlike "unins*" | Select-Object -First 1).FullName
+          Write-Host "v0.4.1 installed: $exe"
+          $env:MEMORYMAP_PORT = "8768"; $env:TESSELLATE_PORT = "8768"
+          $app = Start-Process -FilePath $exe -WorkingDirectory $env:RUNNER_TEMP -PassThru
+          python packaging/frozen_smoke.py --base http://127.0.0.1:8768 --seed --wait 120
+          $seeded = $LASTEXITCODE
+          Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
+          Start-Sleep 5
+          if ($seeded -ne 0) { throw "could not write a note in v0.4.1" }
+          $notes = Join-Path $env:APPDATA "MemoryMap AI"
+          if (-not (Test-Path (Join-Path $notes "memorymap.db"))) { throw "v0.4.1 did not keep its notes in $notes" }
+
+          $setup = "dist\installer\Tessellate-Setup-$version-windows-x86_64.exe"
+          $p = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup exited $($p.ExitCode)" }
+          $new = Join-Path $dir "Tessellate.exe"
+          if (-not (Test-Path $new)) { throw "the upgrade did not go into the folder of v0.4.1" }
+          $env:TESSELLATE_PORT = "8767"; Remove-Item Env:MEMORYMAP_PORT
+          $app = Start-Process -FilePath $new -WorkingDirectory $env:RUNNER_TEMP -PassThru
+          python packaging/frozen_smoke.py --base http://127.0.0.1:8767 --only api --expect-note --wait 120 --data-dir "$notes"
+          $smoke = $LASTEXITCODE
+          Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
+          if ($smoke -ne 0) { throw "the note from v0.4.1 is not there after the upgrade (see the FAIL lines)" }
+          "- PASS upgrade-from-v0.4.1: the note written in MemoryMap AI 0.4.1 is in the upgraded app; data folder $notes" >> $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
