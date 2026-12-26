@@ -1,6 +1,6 @@
 // A 2x picture of each 3D scene of the graph, on an invented notebook made here and thrown away (nothing of it is kept in git).
 //   node scratchpad/ui-sweeps/graphscenes.js [out dir] [40,500] [dark,light] [galaxy,brain,islands,city,spiral,ocean]
-// Starts its own server per notebook (ports 8871 up), writes <out>/<notes>-<theme>-<scene>.png and prints each frame's numbers.
+// Starts its own server per notebook (ports 8871 up), writes <out>/<notes>-<theme>-<scene>.png, all of them on one <out>/sheet.png, and prints each frame's numbers.
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -68,5 +68,21 @@ const notebook = async(n)=>{ let sd=n; const R=()=>((sd=(sd*1103515245+12345)&0x
       fs.rmSync(dir, { recursive: true, force: true });
     }
   }
+  await sheet();
   process.exit(0);
 })();
+
+//: One contact sheet: a row a scene, a column for each notebook in each theme.
+async function sheet() {
+  const columns = sizes.split(',').flatMap((many) => themes.split(',').map((theme) => `${many}-${theme}`));
+  const shots = scenes.split(',').flatMap((kind) => columns.map((column) => `${column}-${kind}.png`));
+  const file = path.join(out, 'sheet.html');
+  fs.writeFileSync(file, `<body style="margin:0;display:grid;gap:8px;grid-template-columns:repeat(${columns.length},720px);background:#888">
+${shots.map((shot) => `<img src="${shot}" style="width:100%">`).join('\n')}`);
+  const browser = await require('playwright').chromium.launch();
+  const page = await browser.newPage({ viewport: { width: columns.length * 728 - 8, height: 900 } });
+  await page.goto(`file://${path.resolve(file)}`);
+  await page.screenshot({ path: path.join(out, 'sheet.png'), fullPage: true });
+  await browser.close();
+  fs.rmSync(file);
+}
