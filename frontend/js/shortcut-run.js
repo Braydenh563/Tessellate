@@ -134,6 +134,7 @@ function runShortcut(id, keys) {
     toast: () => {
       if (!globalThis.toastPlace?.go()) $("notif-btn").click();
     },
+    marginNote: () => globalThis.marginGo?.(),
     // Same call the status bar's own Back/Forward buttons already make.
     navigateBack: () => stepTabHistory(-1),
     navigateForward: () => stepTabHistory(1),

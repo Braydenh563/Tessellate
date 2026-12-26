@@ -1024,6 +1024,8 @@ const DEFAULT_SHORTCUTS = {
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
   //: Tab types a tab in an editor, so Undo on a notice could not be reached from one (L-general-3300).
   toast: { keys: "Alt+T", label: "Go to the newest notice's buttons, and back" },
+  //: The notes beside what is being written are pressed, or reached from the words by this (margin-reader.js).
+  marginNote: { keys: "Alt+M", label: "Go to the earlier note beside your writing, and back" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },
   navigateForward: { keys: "Alt+ArrowRight", label: "Go forward again" },
   renameRow: { keys: "F2", label: "Rename the list item you are on" },

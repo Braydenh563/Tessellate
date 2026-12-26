@@ -532,7 +532,7 @@ HELP_TOPICS: list[dict] = [
             "## AI\n- {keys:askAgent} popup agent ({keys:editorMenu} away from writing adds the command list; its menu has Open in chat).\n"
             "- {keys:askAtlas} Ask Atlas, {keys:newChat} new chat, {keys:agentMode} Agent mode.\n"
             "- {keys:stopAI} stop the answer, {keys:attachNote} clip a note to your next question.\n"
-            "- {keys:inlineAi} write at the cursor, {keys:selectionActions} act on selected text.\n"
+            "- {keys:inlineAi} write at the cursor, {keys:selectionActions} act on selected text, {keys:marginNote} the earlier note beside your writing.\n"
             "## Fixed keys\n- Escape and the other keys every app shares cannot be rebound, so you can always close the dialog you rebind in."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},

@@ -18,6 +18,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Restoring a backup leaves its "Restored" line up for three seconds instead of one before the page reloads.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
+## [Unreleased]
+
+- **A document that holds Python is offered as Python, once**, in the bar at its foot: Treat as Python gives it colours, checks and Run, with the output docked under the code, and Undo brings the document back. Either answer is remembered for that document.
+- **Earlier notes that bear on what you are writing are shown quietly beside it**, in documents and in a note's edit form, with no model. With room beside the text up to three stand level with the paragraph; with none, as on a phone, the best one is a line at the foot. The text and the cursor never move, and with nothing to say nothing is there. One press reads the note beside the page, one cites it at the cursor, and Not this hides it there for good, with Undo; Alt+M goes to it. It is the margin reader, on by default now; the switch is where it was (L-ui-modernisation-8508).
+- The margin reader names an earlier note only when it is about the same thing: two telling words in one sentence, or the word its title is about. "Better than expected" and "before the end of the month" no longer bring up three notes each, and a private document's or note's words are never sent to a model by it.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
 - A `⋯` button that opened its menu shuts it on the second press, everywhere.
 - The Guide: Atlas's small picture is its head and shoulders, without rings across the face. A notice stands beside the Guide, and its close button works whenever you can see it.

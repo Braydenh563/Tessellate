@@ -57,3 +57,4 @@ claude/w-smallgen-1226 9450
 claude/w-whisper-1226 9500
 claude/w-loosends-1226 9550
 claude/w-docfind-1226 9300
+claude/w-whisper-1226 9500

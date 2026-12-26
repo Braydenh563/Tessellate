@@ -4393,19 +4393,6 @@ math .math-cancel {
   padding-left: 0;
 }
 
-/* from 09-editor.css (L-ui-modernisation-51) */
-.doc-margin-cards {
-  display: grid;
-  gap: var(--space-2);
-  --doc-margin-offset: 0px;
-}
-
-@media (min-width: 1100px) {
-.doc-margin-cards {
-  margin-top: var(--doc-margin-offset);
-}
-}
-
 /* from 09-editor.css */
 .doc-prop-value {
   display: flex;
@@ -4428,19 +4415,6 @@ math .math-cancel {
   display: block;
   margin-top: var(--space-1);
   margin-left: auto;
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
-.doc-margin-card-text {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.doc-margin-card-reason {
-  margin: 0;
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -6202,6 +6176,35 @@ input.doc-title-input::placeholder {
 .doc-statusbar-spacer {
   flex: 1 1 auto;
 }
+/* "Treat as Python", once, in the bar's empty room (L-documents-8501). On a phone only the file type stays beside it. */
+.doc-python-offer {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+@media (hover: hover) {
+  .doc-python-offer > button {
+    min-height: 0;
+    height: var(--target-min);
+  }
+}
+@media (max-width: 599.98px) {
+  .doc-python-offer {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .doc-python-offer > .doc-statusbar-button {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: var(--space-2);
+  }
+  .doc-statusbar.is-offering > :is(.doc-statusbar-item, .doc-margin, #doc-indent-slot) {
+    display: none;
+  }
+}
 
 @media (hover: none) {
 .doc-dictionary-remove {
@@ -6959,12 +6962,153 @@ Every other embed in this editor draws an *object* through the renderer
   border-left: var(--quote-bar);
 }
 
+/* The margin reader (margin-reader.js): earlier notes beside the words being written. The text never moves for
+   it, so it takes only room that is empty: `.is-beside` stands right of the words, level with the paragraph,
+   `.is-line` is one line in the bar at the foot. Quiet `--surface-2` groups with no border, a reading beside the
+   text and never a panel that competes with it. */
+.doc-margin.hidden {
+  display: none;
+}
+/* Out of the row before it is placed too: in it for one frame, it squeezed the text it was measured against. */
+.doc-margin:not(.is-line) {
+  position: absolute;
+}
 .doc-margin-card {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   background: var(--surface-2);
+  pointer-events: auto;
+}
+.doc-margin-card[hidden] {
+  display: none;
+}
+.doc-margin-open {
+  grid-column: 1 / -1;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) {
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-text);
+}
+.doc-margin-open .chip {
+  margin-inline-end: var(--space-1);
+}
+.doc-margin-card-title {
+  font-weight: 600;
+}
+.doc-margin-card-text,
+.doc-margin-card-reason {
+  color: var(--muted);
+}
+.doc-margin-card-reason {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.doc-margin-card-actions {
+  align-self: end;
+  display: flex;
+  gap: var(--space-1);
+}
+.doc-margin.is-beside {
+  pointer-events: none;
+  animation: doc-margin-in var(--ui-slow) var(--ease-out) both;
+}
+@keyframes doc-margin-in {
+  from { opacity: 0; }
+}
+.doc-margin.is-beside .doc-margin-cards {
+  display: grid;
+  gap: var(--space-2);
+}
+.doc-margin.is-beside .doc-margin-open {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.doc-margin-open > .doc-margin-glyph {
+  margin-inline-end: var(--space-2);
+}
+.doc-margin.is-beside .doc-margin-glyph {
+  display: none;
+}
+.doc-margin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--space-3) 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  gap: 0;
+  white-space: nowrap;
+}
+.doc-margin-head > button {
+  pointer-events: auto;
+}
+/* The one line: the bar's own empty room, so the bar stays the height it was. */
+.doc-margin.is-line {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.doc-margin.is-line :is(.doc-margin-head, .doc-margin-card-reason) {
+  display: none;
+}
+.doc-margin.is-line .doc-margin-card:not([hidden]) {
+  display: flex;
+  padding: 0 0 0 var(--space-2);
+}
+.doc-margin.is-line .doc-margin-open {
+  flex: 0 1 auto;
+  align-self: stretch;
+  align-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doc-margin.is-line .doc-margin-card-actions {
+  flex: none;
+}
+.doc-statusbar:has(> .doc-margin.is-line:not(.hidden)) > .doc-statusbar-spacer {
+  display: none;
+}
+.doc-statusbar.is-whispering > :not(.doc-margin, #doc-type-slot, #doc-read-stop) {
+  display: none;
+}
+/* A note's foot with no room beside its buttons keeps a line for it: the word count at rest. */
+.note-edit-foot.is-tight > :is(.note-edit-count, .doc-margin) {
+  order: -1;
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  min-height: var(--control-h);
+}
+.note-edit-foot.is-tight > .doc-margin.hidden,
+.note-edit-foot.is-tight:has(> .doc-margin.is-line:not(.hidden)) > .note-edit-count {
+  display: none;
+}
+.note-edit-foot.is-tight .doc-margin-cards {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* --- the Library, second pass: cards in reading order, one anatomy ----------
@@ -7482,39 +7626,6 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-block-bar .doc-block-kind {
   background: color-mix(in srgb, var(--callout-accent) 18%, transparent);
   color: var(--callout-accent);
-}
-
-.doc-margin-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.doc-margin-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-/* The margin reader in a note's edit form: the document's column, laid under
-   the text as a row of cards (two classes outrank `.doc-margin` without
-   !important). */
-.doc-margin.note-edit-margin {
-  flex: none;
-  max-height: 14rem;
-  margin-top: var(--space-2);
-  padding: var(--space-2) 0 0;
-  border-left: 0;
-  border-top: 1px solid var(--divider);
-}
-
-.doc-margin.note-edit-margin.hidden {
-  display: none;
-}
-
-.note-edit-margin .doc-margin-cards {
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  margin-top: 0;
 }
 
 @media (max-width: 599.98px) {
