@@ -20,15 +20,17 @@
   & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled) {
     border: 1px solid var(--divider);
     color: var(--ink);
-    background: color-mix(in srgb, var(--card) 80%, transparent);
     box-shadow:
       inset 0 1px 0 var(--glass-highlight),
       inset 0 -1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
       var(--shadow-sm);
   }
+  /* The fill only at rest: under the pointer or the keyboard the app's one icon hover fills it (DESIGN.md). */
+  & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled):not(:hover):not(:focus-visible) {
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+  }
   & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled):not(:active):is(:hover, :focus-visible) {
     border-color: color-mix(in srgb, var(--ink) 26%, transparent);
-    background-color: light-dark(color-mix(in srgb, white 62%, var(--card)), color-mix(in srgb, var(--ink) 5%, var(--card)));
   }
 
   /* Lights up: a brighter pane with a pool of light where the pointer is. */
