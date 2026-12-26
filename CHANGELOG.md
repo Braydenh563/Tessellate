@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Find anything marks the corrected word after a typo ("dentsit" lights up "dentist").
 - Search: a result found only by a related word can no longer be listed above one that holds the words you typed.
 - Command palette: typing "dark" or "light mode" offers the theme switch first; the date a typed reminder was read as sits under the box instead of over the words; no "nearest command" guess beside an action the words already made.
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.

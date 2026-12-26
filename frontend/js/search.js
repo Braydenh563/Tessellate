@@ -69,7 +69,8 @@ finderState.terms = () => {
 //: **The words you typed, marked in the rows** as the Notes filter marks them: each text node of a
 //: rendered title or quote on its own, so the markdown around a match (bold, links) stays as drawn.
 finderState.mark = (element) => {
-  const terms = finderState.terms();
+  //: A fixed typo is what the rows hold, so it is marked too.
+  const terms = [...finderState.terms(), ...finderState.corrected.split(/\s+/).filter((t) => t.length > 1)];
   if (!terms.length) return;
   const nodes = [];
   const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
