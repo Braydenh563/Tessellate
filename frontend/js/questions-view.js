@@ -175,8 +175,6 @@
     ask.title = counts.open ? "Ask about the open questions" : "No open questions to ask about";
     const lead = $("questions-lead");
     lead.replaceChildren();
-    //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
-    lead.append(openSettingsModal.learnedLink("question"));
     if (!reply.total && !questionsView.entry) list.appendChild(questionsEmpty(questionsView.state));
     //: Kept to one note (its card's count): said, with the way back to all.
     if (questionsView.entry) {
@@ -185,7 +183,7 @@
       all.className = "ghost small";
       setLabel(all, "ph:x Show every note's");
       all.addEventListener("click", () => questionsForNote(null));
-      lead.replaceChildren(`Only the questions in “${questionsView.entry.title}”. ${reply.total ? "" : "None here. "}`, all, openSettingsModal.learnedLink("question"));
+      lead.replaceChildren(`Only the questions in “${questionsView.entry.title}”. ${reply.total ? "" : "None here. "}`, all);
     }
   }
 
@@ -207,6 +205,9 @@
       questionsView.state = state.value;
       loadQuestions();
     });
+    //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
+    const learned = openSettingsModal.learnedLink("question");
+    $("questions-learned").addEventListener("click", () => learned.click());
     //: INBOX 551: the night pass, now (it runs unattended only with background
     //: tasks on, which is off by default), then the list.
     $("questions-refresh").addEventListener("click", async (event) => {
