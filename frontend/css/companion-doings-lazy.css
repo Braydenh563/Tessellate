@@ -53,18 +53,29 @@
 #nm-buddy.nmb-act-dinner .nmd-dinner,
 #nm-buddy.nmb-act-kneel .nmd-kneel,
 #nm-buddy.nmb-act-cloudpillow .nmd-cloudpillow,
-#nm-buddy.nmb-act-shudder .nmd-shudder {
+#nm-buddy.nmb-act-shudder .nmd-shudder,
+#nm-buddy.nmb-act-juggle .nmd-juggle,
+#nm-buddy.nmb-act-map .nmd-map,
+#nm-buddy.nmb-act-balance .nmd-balance,
+#nm-buddy.nmb-act-skyfloat .nmd-skyfloat,
+#nm-buddy.nmb-act-leanedge .nmd-leanedge,
+#nm-buddy.nmb-act-cardnap .nmd-cardnap,
+#nm-buddy.nmb-act-tailchase .nmd-tailchase,
+#nm-buddy.nmb-act-tailstretch .nmd-tailstretch,
+#nm-buddy.nmb-act-pace .nmd-pace,
+#nm-buddy.nmb-act-game .nmd-game,
+#nm-buddy.nmb-act-dust .nmd-dust {
   opacity: 1;
   translate: 0 0;
   transition: opacity var(--motion-slow) var(--ease-in-out), translate calc(var(--motion-slow) * 3) var(--ease-in-out);
 }
 
 /* Each shoulder turned as the act holds it (`arms`, avatars-doings.js, the one place the angles are). */
-#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder) .nm-figure :is(.nmb-arm-l, .nmb-arm-r) {
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust) .nm-figure :is(.nmb-arm-l, .nmb-arm-r) {
   transform: rotate(var(--nmd-a));
 }
 
-#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-unwind) .nm-figure :is(.nmb-arm-l, .nmb-arm-r, .nm-buddy-head) {
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust, .nmb-unwind) .nm-figure :is(.nmb-arm-l, .nmb-arm-r, .nm-buddy-head) {
   transition: transform calc(var(--motion-slow) * 3) var(--ease-in-out), opacity var(--motion-slow) var(--ease-in-out);
 }
 
@@ -91,12 +102,35 @@
 
 #nm-buddy:not([data-atlas-figure]).nmb-act-kneel .nmb-leg-r { transform: scaleY(0.5) rotate(-10deg); }
 
-#nm-buddy:not([data-atlas-figure]):is(.nmb-act-kneel, .nmb-act-blanket, .nmb-act-cloudpillow) .nm-buddy-char {
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-kneel, .nmb-act-blanket, .nmb-act-cloudpillow, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge) .nm-buddy-char {
   transition: transform calc(var(--motion-slow) * 4) var(--ease-in-out);
 }
 
+/* Up on a ball, afloat in a ring, propped on a post. */
+#nm-buddy:not([data-atlas-figure]).nmb-act-balance .nm-buddy-char { transform: translateY(-15px); }
+
+#nm-buddy:not([data-atlas-figure]).nmb-act-balance .nmd-floor { transform: translateY(16px); }
+
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-balance, .nmb-act-skyfloat) .nmc-shadow { opacity: 0; }
+
+#nm-buddy:not([data-atlas-figure]).nmb-act-balance .nmb-leg-r { transform: rotate(-24deg) translateY(-3px); }
+
+#nm-buddy:not([data-atlas-figure]).nmb-act-skyfloat .nm-buddy-char { transform: translateY(-14px) rotate(-9deg); }
+
+#nm-buddy:not([data-atlas-figure]).nmb-act-skyfloat .nmb-leg-l { transform: rotate(12deg); }
+
+#nm-buddy:not([data-atlas-figure]).nmb-act-skyfloat .nmb-leg-r { transform: rotate(-12deg); }
+
+#nm-buddy:not([data-atlas-figure]).nmb-act-leanedge .nmb-leg-l { transform: translateX(5px) rotate(-14deg); }
+
 /* A full hand is emptied: the arm that carries the figure's own thing steps back for a plain one. */
 #nm-buddy.nmb-act-tea .nmd-bare-tea > :not(.nmd, .nmp),
+#nm-buddy.nmb-act-juggle .nmd-bare-juggle > :not(.nmd, .nmp),
+#nm-buddy.nmb-act-map .nmd-bare-map > :not(.nmd, .nmp),
+#nm-buddy.nmb-act-skyfloat .nmd-bare-skyfloat > :not(.nmd, .nmp),
+#nm-buddy.nmb-act-game .nmd-bare-game > :not(.nmd, .nmp),
+#nm-buddy.nmb-act-cardnap .nmd-bare-cardnap > :not(.nmd, .nmp),
+#nm-buddy.nmb-act-leanedge .nmd-bare-leanedge > :not(.nmd, .nmp),
 #nm-buddy.nmb-act-journal .nmd-bare-journal > :not(.nmd, .nmp),
 #nm-buddy.nmb-act-fish .nmd-bare-fish > :not(.nmd, .nmp),
 #nm-buddy.nmb-act-plant .nmd-bare-plant > :not(.nmd, .nmp),
@@ -127,6 +161,12 @@
 #nm-buddy:not([data-atlas-figure]).nmb-act-daydream .name-mark .nm-eyes { translate: 2.4px -2.4px; }
 #nm-buddy:not([data-atlas-figure]).nmb-act-tinker .name-mark .nm-eyes { translate: 0px 2.4px; }
 #nm-buddy:not([data-atlas-figure]).nmb-act-dinner .name-mark .nm-eyes { translate: 0px 2px; }
+#nm-buddy:not([data-atlas-figure]).nmb-act-map .name-mark .nm-eyes { translate: 0px 2.4px; }
+#nm-buddy:not([data-atlas-figure]).nmb-act-game .name-mark .nm-eyes { translate: 0px 2.4px; }
+#nm-buddy:not([data-atlas-figure]).nmb-act-juggle .name-mark .nm-eyes { translate: 0px -2px; }
+#nm-buddy:not([data-atlas-figure]).nmb-act-tailchase .name-mark .nm-eyes { translate: 2.6px 2px; }
+#nm-buddy:not([data-atlas-figure]).nmb-act-leanedge .name-mark .nm-eyes { translate: -2px -0.6px; }
+#nm-buddy:not([data-atlas-figure]).nmb-act-dust .name-mark .nm-eyes { translate: 0px 2.2px; }
 #nm-buddy:not([data-atlas-figure]).nmb-act-kneel .name-mark .nm-eyes { translate: 2.6px 2.6px; }
 #nm-buddy:not([data-atlas-figure]).nmb-act-proud .name-mark .nm-eyes { translate: 0px -1.4px; }
 #nm-buddy:not([data-atlas-figure]).nmb-act-plane .name-mark .nm-eyes { translate: 2.6px -1px; }
@@ -149,11 +189,16 @@
 #nm-buddy:not([data-atlas-figure]).nmb-act-proud .nm-figure .nm-buddy-head { transform: translateY(-2px); }
 #nm-buddy:not([data-atlas-figure]).nmb-act-nodoff .nm-figure .nm-buddy-head { transform: rotate(7deg) translateY(3px); }
 #nm-buddy:not([data-atlas-figure]).nmb-act-cloudpillow .nm-figure .nm-buddy-head { transform: rotate(14deg) translate(2px, 3px); }
+#nm-buddy:not([data-atlas-figure]).nmb-act-leanedge .nm-figure .nm-buddy-head { transform: rotate(7deg) translateX(1.5px); }
+#nm-buddy:not([data-atlas-figure]).nmb-act-skyfloat .nm-figure .nm-buddy-head { transform: rotate(-6deg); }
+#nm-buddy:not([data-atlas-figure]).nmb-act-tailstretch .nm-figure .nm-buddy-head { transform: rotate(-7deg); }
 #nm-buddy:not([data-atlas-figure]).nmb-act-kneel .nm-figure .nm-buddy-head { transform: rotate(8deg) translateY(2px); }
 #nm-buddy:not([data-atlas-figure]).nmb-act-dinner .nm-figure .nm-buddy-head { transform: translateY(1px); }
 #nm-buddy:not([data-atlas-figure]).nmb-act-tinker .nm-figure .nm-buddy-head { transform: rotate(-5deg) translateY(1px); }
 #nm-buddy:not([data-atlas-figure]).nmb-act-snack .nm-figure .nm-buddy-head { transform: rotate(3deg); }
 
+#nm-buddy:not([data-atlas-figure]).nmb-act-tailstretch .nm-blinks,
+#nm-buddy:not([data-atlas-figure]).nmb-act-skyfloat .nm-blinks,
 #nm-buddy:not([data-atlas-figure]).nmb-act-blanket .nm-blinks,
 #nm-buddy:not([data-atlas-figure]).nmb-act-conduct .nm-blinks,
 #nm-buddy:not([data-atlas-figure]).nmb-act-hug .nm-blinks,
@@ -623,6 +668,122 @@
     &.nmb-act-shudder .nmd-cold { animation: nmd-chill var(--nmd-ms) steps(1) both; }
 
     &.nmb-act-shudder .nm-blinks { animation: nmd-wince var(--nmd-ms) linear both; }
+
+    &.nmb-act-juggle .nmd-j0 { animation: nmd-cascade 1.35s linear infinite; }
+
+    &.nmb-act-juggle .nmd-j1 { animation: nmd-cascade 1.35s linear -0.45s infinite; }
+
+    &.nmb-act-juggle .nmd-j2 { animation: nmd-cascade 1.35s linear -0.9s infinite; }
+
+    &.nmb-act-juggle .nm-figure .nmb-arm-l { animation: nmd-toss-l 0.45s ease-in-out infinite; }
+
+    &.nmb-act-juggle .nm-figure .nmb-arm-r { animation: nmd-toss-r 0.45s ease-in-out -0.22s infinite; }
+
+    &.nmb-act-juggle .nm-buddy-char { animation: nmd-breathe 0.9s ease-in-out infinite; }
+
+    &.nmb-act-map .nmd-chart { animation: nmd-unfold var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-map .name-mark .nm-eyes { animation: nmd-route var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-map .nmd-pin { animation: nmd-found var(--nmd-ms) ease-out both; }
+
+    &.nmb-act-map .nm-figure .nm-buddy-head { animation: nmd-count var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-balance .nm-buddy-char { animation: nmd-teeter var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-balance .nm-figure .nmb-arm-l { animation: nmd-tilt-arms var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-balance .nm-figure .nmb-arm-r { animation: nmd-tilt-arms var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-balance .nm-figure .nm-buddy-head { animation: nmd-right-itself var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-balance .nmd-roll { animation: nmd-roll var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-balance .nmd-wobble { animation: nmd-flick calc(var(--nmd-ms) / 6) steps(1) 6 both; }
+
+    &.nmb-act-skyfloat .nm-buddy-char { animation: nmd-afloat 6s ease-in-out infinite; }
+
+    &.nmb-act-skyfloat .nm-figure .nmb-arm-l { animation: nmd-paddle-l 6s ease-in-out infinite; }
+
+    &.nmb-act-skyfloat .nm-figure .nmb-arm-r { animation: nmd-paddle-r 6s ease-in-out -3s infinite; }
+
+    &.nmb-act-skyfloat .nmb-leg-l { animation: nmd-dangle 3s ease-in-out infinite; }
+
+    &.nmb-act-skyfloat .nmb-leg-r { animation: nmd-dangle 3s ease-in-out -1.5s infinite; }
+
+    &.nmb-act-skyfloat .nmd-drift { animation: nmd-drift 12s linear infinite both; }
+
+    &.nmb-act-skyfloat .nmd-drift2 { animation: nmd-drift 12s linear -6s infinite both; }
+
+    &.nmb-act-leanedge .nm-buddy-char { animation: nmd-breathe 4s ease-in-out infinite; }
+
+    &.nmb-act-leanedge .nmb-leg-r { animation: nmd-foot-beat 1s ease-in-out infinite; }
+
+    &.nmb-act-leanedge .nm-figure .nm-buddy-head { animation: nmd-groove 2s ease-in-out infinite; }
+
+    &.nmb-act-leanedge .nmd-tune { animation: nmd-note 4s ease-out infinite both; }
+
+    &.nmb-act-leanedge .nmd-tune2 { animation: nmd-note 4s ease-out 2s infinite both; }
+
+    &.nmb-act-cardnap .nmd-overeyes { animation: nmd-hover 4.5s ease-in-out infinite; }
+
+    &.nmb-act-cardnap .nm-buddy-char { animation: nmd-breathe 4.5s ease-in-out infinite; }
+
+    &.nmb-act-cardnap .nmd-z1 { animation: nmd-z 4.5s ease-out infinite both; }
+
+    &.nmb-act-cardnap .nmd-z2 { animation: nmd-z 4.5s ease-out 2.2s infinite both; }
+
+    &.nmb-act-tailchase .nm-buddy-char { animation: nmd-chase var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-tailchase :is(.nm-tail, .nm-tails) { animation: nmd-swish 0.4s ease-in-out 6; }
+
+    &.nmb-act-tailchase .nmb-leg-l { animation: nmd-step 0.2s ease-in-out 12 alternate; }
+
+    &.nmb-act-tailchase .nmb-leg-r { animation: nmd-step 0.2s ease-in-out -0.2s 12 alternate; }
+
+    &.nmb-act-tailchase .nmd-whirl { animation: nmd-flick 0.4s steps(1) 0.2s 5 both; }
+
+    &.nmb-act-tailchase .nmd-giddy { animation: nmd-giddy var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-tailstretch :is(.nm-tail, .nm-tails) { animation: nmd-long-tail var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-tailstretch .nm-buddy-char { animation: nmd-reach-up var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-tailstretch .nmd-ahh { animation: nmd-pop var(--nmd-ms) ease-out both; }
+
+    &.nmb-act-pace .nm-buddy-char { animation: nmd-pace var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-pace .nmb-leg-l { animation: nmd-step 0.4s ease-in-out 10 alternate; }
+
+    &.nmb-act-pace .nmb-leg-r { animation: nmd-step 0.4s ease-in-out -0.4s 10 alternate; }
+
+    &.nmb-act-pace .name-mark .nm-eyes { animation: nmd-pace-eyes var(--nmd-ms) ease-in-out both; }
+
+    &.nmb-act-pace .nmd-mull { animation: nmd-pop var(--nmd-ms) ease-out both; }
+
+    &.nmb-act-game .nm-figure .nmb-arm-l { animation: nmd-thumbs 0.3s ease-in-out 7; }
+
+    &.nmb-act-game .nm-figure .nmb-arm-r { animation: nmd-thumbs 0.24s ease-in-out 9; }
+
+    &.nmb-act-game .nmd-g1 { animation: nmd-run-right 0.7s linear 3 both; }
+
+    &.nmb-act-game .nmd-g2 { animation: nmd-flick 0.7s steps(1) 3 both; }
+
+    &.nmb-act-game .nmd-console { animation: nmd-steer 0.8s ease-in-out 3; }
+
+    &.nmb-act-game .nm-buddy-char { animation: nmd-cheer-hop 0.6s var(--ease-out) 2.2s; }
+
+    &.nmb-act-game .nmd-won { animation: nmd-win var(--nmd-ms) ease-out both; }
+
+    &.nmb-act-dust .nm-figure .nmb-arm-l { animation: nmd-brush-l 0.42s ease-in-out 3; }
+
+    &.nmb-act-dust .nm-figure .nmb-arm-r { animation: nmd-brush-r 0.42s ease-in-out 0.2s 2; }
+
+    &.nmb-act-dust .nmd-m1 { animation: nmd-mote-l var(--nmd-ms) ease-out both; }
+
+    &.nmb-act-dust .nmd-m2 { animation: nmd-mote-r var(--nmd-ms) ease-out both; }
+
+    &.nmb-act-dust .nm-figure .nm-buddy-head { animation: nmd-nods var(--nmd-ms) ease-in-out both; }
   }
 }
 
@@ -1626,4 +1787,201 @@
 @keyframes nmd-wince {
   0%, 54% { scale: 1 0.2; }
   70%, 100% { scale: 1; }
+}
+@keyframes nmd-cascade {
+  0%, 100% { translate: 0px 0px; }
+  5.5% { translate: -5.88px -18.4px; }
+  11% { translate: -11.8px -31.5px; }
+  16.5% { translate: -17.6px -39.4px; }
+  22% { translate: -23.5px -42px; }
+  27.5% { translate: -29.4px -39.4px; }
+  33% { translate: -35.2px -31.5px; }
+  38.5% { translate: -41.1px -18.4px; }
+  44% { translate: -47px 0px; }
+  50% { translate: -47px 0px; }
+  55.5% { translate: -41.1px -23.6px; }
+  61% { translate: -35.2px -40.5px; }
+  66.5% { translate: -29.4px -50.6px; }
+  72% { translate: -23.5px -54px; }
+  77.5% { translate: -17.6px -50.6px; }
+  83% { translate: -11.8px -40.5px; }
+  88.5% { translate: -5.88px -23.6px; }
+  94% { translate: 0px 0px; }
+}
+@keyframes nmd-toss-l {
+  50% { rotate: 20deg; }
+}
+@keyframes nmd-toss-r {
+  50% { rotate: -20deg; }
+}
+@keyframes nmd-unfold {
+  0% { scale: 0.34 0.9; }
+  14%, 88% { scale: 1; }
+  44% { rotate: 0deg; }
+  52%, 62% { rotate: 9deg; }
+  70% { rotate: 0deg; }
+  100% { scale: 0.34 0.9; }
+}
+@keyframes nmd-route {
+  0%, 14% { translate: -2.4px 2.4px; }
+  34% { translate: 2px 2px; }
+  46%, 58% { translate: 2.6px -1.6px; }
+  70%, 100% { translate: 1px 2.4px; }
+}
+@keyframes nmd-found {
+  0%, 60% { opacity: 0; translate: 0 -10px; }
+  67% { opacity: 1; translate: 0 2px; }
+  72%, 90% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 0; }
+}
+@keyframes nmd-teeter {
+  0%, 88%, 100% { translate: 0px 0; rotate: 0deg; }
+  9% { translate: -3px 0; rotate: -4deg; }
+  25% { translate: 3px 0; rotate: 4deg; }
+  41% { translate: -3.45px 0; rotate: -4.6deg; }
+  57% { translate: 3.3px 0; rotate: 4.4deg; }
+  70% { translate: -1.8px 0; rotate: -2.4deg; }
+  80% { translate: 0.9px 0; rotate: 1.2deg; }
+}
+@keyframes nmd-tilt-arms {
+  0%, 88%, 100% { rotate: 0deg; }
+  9% { rotate: 20deg; }
+  25% { rotate: -20deg; }
+  41% { rotate: 23deg; }
+  57% { rotate: -22deg; }
+  70% { rotate: 12deg; }
+  80% { rotate: -6deg; }
+}
+@keyframes nmd-right-itself {
+  0%, 88%, 100% { rotate: 0deg; }
+  9% { rotate: 7deg; }
+  25% { rotate: -7deg; }
+  41% { rotate: 8.05deg; }
+  57% { rotate: -7.7deg; }
+  70% { rotate: 4.2deg; }
+  80% { rotate: -2.1deg; }
+}
+@keyframes nmd-roll {
+  0%, 88%, 100% { rotate: 0deg; }
+  9% { rotate: -46deg; }
+  25% { rotate: 46deg; }
+  41% { rotate: -52.9deg; }
+  57% { rotate: 50.6deg; }
+  70% { rotate: -27.6deg; }
+  80% { rotate: 13.8deg; }
+}
+@keyframes nmd-afloat {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -5px; rotate: 3deg; }
+}
+@keyframes nmd-paddle-l {
+  50% { rotate: -34deg; }
+}
+@keyframes nmd-paddle-r {
+  50% { rotate: 34deg; }
+}
+@keyframes nmd-dangle {
+  50% { rotate: 9deg; translate: 0 -1px; }
+}
+@keyframes nmd-drift {
+  0% { opacity: 0; translate: 16px 0; }
+  20%, 75% { opacity: 1; }
+  100% { opacity: 0; translate: -22px 0; }
+}
+@keyframes nmd-foot-beat {
+  0%, 60%, 100% { rotate: 0deg; }
+  30% { rotate: -13deg; }
+}
+@keyframes nmd-groove {
+  50% { rotate: -5deg; }
+}
+@keyframes nmd-chase {
+  0% { translate: 0 0; scale: 1; }
+  8% { translate: 0 1px; scale: 1.06 0.94; }
+  18% { translate: 5px -3px; scale: 0.1 1.04; }
+  26% { translate: 0 0; scale: -1 1; }
+  34% { translate: -5px -3px; scale: -0.1 1.04; }
+  42% { translate: 0 0; scale: 1; }
+  50% { translate: 5px -3px; scale: 0.1 1.04; }
+  58% { translate: 0 0; scale: -1 1; }
+  66% { translate: -5px -3px; scale: -0.1 1.04; }
+  74% { translate: 0 1px; scale: 1.05 0.95; rotate: 0deg; }
+  81% { rotate: 7deg; scale: 1; }
+  89% { rotate: -5deg; }
+  95% { rotate: 2deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@keyframes nmd-swish {
+  30% { rotate: -14deg; }
+  70% { rotate: 12deg; }
+}
+@keyframes nmd-giddy {
+  0%, 70% { opacity: 0; translate: -4px 2px; }
+  78% { opacity: 1; translate: 5px 0; }
+  86% { translate: -4px 1px; }
+  93% { opacity: 1; translate: 3px 0; }
+  100% { opacity: 0; translate: 0 0; }
+}
+@keyframes nmd-long-tail {
+  0%, 100% { rotate: 0deg; scale: 1; }
+  30% { rotate: -16deg; scale: 1.14; }
+  52% { rotate: 10deg; scale: 1.18; }
+  66% { rotate: -8deg; scale: 1.14; }
+  80% { rotate: 5deg; scale: 1; }
+}
+@keyframes nmd-reach-up {
+  0%, 100% { scale: 1; }
+  14% { scale: 1.05 0.94; }
+  38%, 60% { scale: 0.95 1.07; }
+  80% { scale: 1.03 0.97; }
+}
+@keyframes nmd-pace {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  6% { rotate: 3deg; }
+  22% { translate: 15px 0; rotate: 2deg; }
+  30% { translate: 15px 0; rotate: -3deg; }
+  68% { translate: -15px 0; rotate: -2deg; }
+  76% { translate: -15px 0; rotate: 3deg; }
+  96% { rotate: 0deg; }
+}
+@keyframes nmd-pace-eyes {
+  0%, 24% { translate: 2.6px 1.4px; }
+  32%, 70% { translate: -2.6px 1.4px; }
+  78%, 94% { translate: 2.6px 1.4px; }
+  100% { translate: 0 0; }
+}
+@keyframes nmd-thumbs {
+  50% { rotate: 7deg; }
+}
+@keyframes nmd-run-right {
+  0% { translate: 0 0; }
+  40% { translate: 4px 0; }
+  60% { translate: 6px -4px; }
+  80%, 100% { translate: 9px 0; }
+}
+@keyframes nmd-steer {
+  30% { rotate: -6deg; }
+  70% { rotate: 6deg; }
+}
+@keyframes nmd-win {
+  0%, 72% { opacity: 0; scale: 0.4; }
+  80% { opacity: 1; scale: 1.16; }
+  86%, 94% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1.05; }
+}
+@keyframes nmd-brush-l {
+  50% { rotate: 26deg; }
+}
+@keyframes nmd-brush-r {
+  50% { rotate: -26deg; }
+}
+@keyframes nmd-mote-l {
+  0%, 12% { opacity: 0; translate: 6px -6px; }
+  35% { opacity: 1; }
+  100% { opacity: 0; translate: -9px 9px; }
+}
+@keyframes nmd-mote-r {
+  0%, 24% { opacity: 0; translate: -6px -6px; }
+  48% { opacity: 1; }
+  100% { opacity: 0; translate: 9px 9px; }
 }

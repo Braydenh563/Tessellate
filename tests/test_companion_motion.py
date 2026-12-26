@@ -1617,7 +1617,9 @@ def test_an_act_or_a_walk_is_let_go_not_dropped():
     # (INBOX 1589: the hand-over also takes `nmb-arms` off with the last act that moves the arms.)
     # (INBOX 1634: the leave is written inside the enter's change, one hand-over for both.)
     act_fn = _fn("nameMarkBuddyAct")
-    assert "const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n    buddy.classList.remove(`nmb-act-${was}`);" in act_fn
+    # (L-general-8500: the slow way out goes on inside the leave too, ahead of the act's class coming off.)
+    leave = act_fn[act_fn.index("const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);") :]
+    assert leave.index('classList.add("nmb-unwind")') < leave.index("buddy.classList.remove(`nmb-act-${was}`);") < leave.index("\n  };")
     assert "joined ? () => (leave(), into()) : into" in act_fn and "nameMarkBuddyBlend(buddy, leave)" in act_fn
     assert 'nameMarkBuddyBlend(buddy, () => buddy.classList.remove("nmb-walking"));' in AV
     assert 'a.id !== "nmb-blend"' in _fn("nameMarkBuddyTempo")

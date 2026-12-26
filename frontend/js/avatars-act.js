@@ -181,6 +181,14 @@
     //: after a throw (no enter blend), keep their own.
     const leave = () => {
       if (easeOut) K.nameMarkBuddyEase(buddy, 1800);
+      //: The slow way out, on in the same style pass as the act's class goes: a pass later the parts had already set off
+      //: on their resting spring (13% of the way in the first frame), and a running transition keeps its timing. The
+      //: unwind out of a scene act lasts 1.3s (inlined to keep the shared scope at its cap, 1587).
+      if (nameMarkBuddyHasProps(was)) {
+        buddy.classList.add("nmb-unwind");
+        clearTimeout(nmb.unwindTimer);
+        nmb.unwindTimer = setTimeout(() => buddy.classList.remove("nmb-unwind"), 1300);
+      }
       buddy.classList.remove(`nmb-act-${was}`);
       if (![...buddy.classList].some((c) => c.startsWith("nmb-act-") && !NMB_FACELESS_ACTS.includes(c.slice(8)))) buddy.classList.remove("nmb-arms");
     };
@@ -205,12 +213,6 @@
     nmb.timer = 0;
     //: Out from behind the panel before anything else.
     act = nameMarkBuddyPeekExit(was, act, ["peek", "peekside"], "emerge");
-    if (nameMarkBuddyHasProps(was)) {
-      buddy.classList.add("nmb-unwind");
-      clearTimeout(nmb.unwindTimer);
-      //: The unwind out of a scene act lasts 1.3s (inlined to keep the shared scope at its cap, 1587).
-      nmb.unwindTimer = setTimeout(() => buddy.classList.remove("nmb-unwind"), 1300);
-    }
     //: Her stars are her left arm's own (INBOX 1576, 1589): a wave or a cheer
     //: casts them as it ends, and an act that takes the arms stops a cast.
     const quiet = !act || NMB_FACELESS_ACTS.includes(act);

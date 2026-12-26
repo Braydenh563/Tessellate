@@ -34,11 +34,11 @@ globalThis.window = { AvatarKit: { NAME_MARK_BUDDY_ACTS: table, isAtlasSeed: () 
 globalThis.document = { getElementById: () => null };
 require(process.argv[1]);
 const doings = window.AvatarKit.nmb.doings;
-const unlocked = (legs) => {
-  doings.suit({ querySelector: () => (legs ? {} : null) });
+const unlocked = (legs, tail = true) => {
+  doings.suit({ querySelector: (sel) => ((sel.includes("tail") ? tail : legs) ? {} : null) });
   return Object.keys(doings.acts).filter((a) => table[a].plain);
 };
-console.log(JSON.stringify({ acts: doings.acts, legged: unlocked(true), legless: unlocked(false) }));
+console.log(JSON.stringify({ acts: doings.acts, legged: unlocked(true), legless: unlocked(false), tailless: unlocked(true, false) }));
 """
 
 
@@ -122,6 +122,21 @@ def test_the_pick_can_choose_them_for_a_generated_figure(run):
     assert set(run["legged"]) == set(run["acts"])
     legs = {a for a, spec in run["acts"].items() if spec.get("legs")}
     assert legs and set(run["legless"]) == set(run["acts"]) - legs
+    tails = {a for a, spec in run["acts"].items() if spec.get("tail")}
+    assert tails == {"tailchase", "tailstretch"} and set(run["tailless"]) == set(run["acts"]) - tails
+
+
+def test_every_doing_of_the_desk_is_here_but_the_ones_named(run):
+    """Atlas's desk acts each have a version for a generated companion; push-ups cannot be drawn on a figure that only faces you."""
+    desk = set(re.findall(r"^ +(\w+): \{[^\n]*desk: true", ROWS, re.M))
+    assert len(desk) > 35 and desk - set(run["acts"]) == {"pushups"}
+
+
+def test_a_two_handed_thing_is_not_drawn_behind_the_figures_own(run):
+    """A hammer or a book in its hand covered the map and the game: `empty` puts it down, and the sheet hides that arm."""
+    for act in ("map", "game", "juggle", "skyfloat", "cardnap", "leanedge"):
+        assert run["acts"][act]["empty"] is True, act
+        assert f"#nm-buddy.nmb-act-{act} .nmd-bare-{act} >" in CSS, act
 
 
 def test_loaded_a_while_after_a_generated_companion_is_out_and_never_for_atlas():
@@ -149,3 +164,12 @@ def test_a_second_animation_does_not_hold_the_first_ones_property_before_it_star
                     held.append(f"{path.name}: {part.strip()}")
                 before |= moves
     assert held == []
+
+
+def test_the_slow_way_out_is_on_before_the_act_is_off():
+    """Set after the act's class had gone, the parts were already off on their resting spring: 13% of the way in one frame."""
+    act = (JS / "avatars-act.js").read_text(encoding="utf-8")
+    leave = act[act.index("const leave = () => {") :]
+    leave = leave[: leave.index("\n    };")]
+    assert leave.index('classList.add("nmb-unwind")') < leave.index("classList.remove(`nmb-act-${was}`)")
+    assert act.count('classList.add("nmb-unwind")') == 1

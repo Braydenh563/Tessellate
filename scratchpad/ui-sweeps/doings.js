@@ -94,7 +94,7 @@ const TAG = `${THEME}-${POSE}-${(process.env.SEED || 'me').replace(/\W+/g, '')}`
   if (refused.length) fails.push(`refused by the page's policy: ${refused[0]}`);
 
   const sheet = await ctx.newPage();
-  await sheet.setViewportSize({ width: 1200, height: 800 });
+  await sheet.setViewportSize({ width: 1200, height: 100 });
   const bg = THEME === 'dark' ? '#15161c;color:#ddd' : '#fff;color:#222';
   for (let i = 0; i < shots.length; i += PER) {
     const cells = shots.slice(i, i + PER).map((r) => `<figure>${r.tiles.map((t) => `<img src="data:image/png;base64,${t}">`).join('')}<figcaption>${r.act}</figcaption></figure>`).join('');

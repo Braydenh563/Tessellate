@@ -41,10 +41,11 @@
   //: grip it), `back` is behind the figure, `front` in front of all of it, `armL`/`armR` ride an arm, drawn as they
   //: should look in the pose. `arms` turns each shoulder (degrees, left then right) as the act holds them; `legs`
   //: marks an act only a figure with legs can do; `face` the mood it starts with; `paws` draws raised arms reaching
-  //: where a stubby arm cannot (rubbing eyes, hugging itself). `nmd-floor` things stand on the ground.
+  //: where a stubby arm cannot (rubbing eyes, hugging itself); `empty` puts down what the figure carries; `eyes` is drawn about the middle of its eyes, wherever
+  //: this figure's are; `tail` marks an act only a figure with a tail can do. `nmd-floor` things stand on the ground.
   const DOINGS = {
     tea: {
-      mug: true,
+      empty: true,
       arms: [10, -112],
       face: "happy",
       back: g("nmd-floor", box(-4, 80, 13, 10, 4, "#7fb3d5", "#3f6e8e") + stroke("M9 82 q6 -1 6 -6", "#3f6e8e", 2) + path("M-4 82 q-5 0 -5 4 q0 3 5 3", "none", "#3f6e8e") + oval(2.5, 80, 5, 1.8, "#a9d2ea", "#3f6e8e") + circle(2.5, 77.4, 1.6, "#f5c518", "#8a6d00")),
@@ -243,6 +244,78 @@
       paws: "hug",
       front: g("nmd-cold", stroke("M-4 30 q4 3 0 6 q-4 3 0 6 M68 30 q4 3 0 6 q-4 3 0 6 M2 52 l-5 2 M62 52 l5 2", "#6fb6e6", 1.7)),
     },
+    juggle: {
+      empty: true,
+      arms: [28, -28],
+      face: "excited",
+      front: ["#e8636f", "#4f7fd9", "#f6c445"].map((c, i) => g(`nmd-ball nmd-j${i}`, circle(56, 58, 4, c, "#4a3b5c") + stroke("M53.6 56.4 q2 -2 4 -0.6", "#ffffff", 1.1))).join(""),
+    },
+    map: {
+      empty: true,
+      arms: [-68, 71],
+      face: "curious",
+      under: g("nmd-chart", path("M13 54 l12.6 3 12.8 -3 12.6 3 v17 l-12.6 -3 -12.8 3 -12.6 -3 Z", "#f7ecd0", "#8a6d4a") + stroke("M25.6 57 v17 M38.4 54 v17", "#cdb78a", 1) + stroke("M18 67 q4 -7 9 -3 t9 -1", "#4f9f7a", 1.4, 'stroke-dasharray="2.4 2.2"') + stroke("M42 60.5 l4 4 M46 60.5 l-4 4", "#d64b3f", 1.8)),
+      front: g("nmd-pin", path("M61 24 q-6 -7 -6 -11 a6 6 0 0 1 12 0 q0 4 -6 11 Z", "#e2574c", "#8a2f26") + circle(61, 13, 2.2, "#ffffff", "#8a2f26")),
+    },
+    balance: {
+      arms: [68, -68],
+      legs: true,
+      face: "nervous",
+      front: g("nmd-floor", g("nmd-roll", circle(32, 82, 8, "#7fb3d5", "#3f6e8e") + stroke("M25 79 q7 5 14 0 M32 74 q-3 8 0 16", "#f5f7fb", 1.6), "32 82")) + g("nmd-wobble", stroke("M-2 40 q-4 5 0 10 M66 40 q4 5 0 10", "#8c93a8", 1.6)),
+    },
+    skyfloat: {
+      empty: true,
+      arms: [96, -96],
+      face: "content",
+      under: g("nmd-ring", path("M8 71 a24 9 0 0 0 48 0 a24 9 0 0 0 -4 -5 q1 6 -20 6 q-21 0 -20 -6 a24 9 0 0 0 -4 5 Z", "#f7a397", "#a84a3c") + stroke("M14 74 l-2.4 3.6 M25 76.4 l-1 4.4 M39 76.4 l1 4.4 M50 74 l2.4 3.6", "#fdf8ec", 3.4)),
+      front: g("nmd-drift", path("M-10 88 q-5 0 -4 -4 q1 -4 6 -3 q3 -5 8 -1 q6 0 5 5 q-1 3 -5 3 Z", "#f5f7fb", "#8c93a8")) + g("nmd-drift2", path("M58 94 q-4 0 -3 -3 q1 -3 5 -3 q3 -4 7 0 q5 0 4 4 q-1 2 -4 2 Z", "#f5f7fb", "#8c93a8")),
+    },
+    leanedge: {
+      empty: true,
+      arms: [-8, -58],
+      legs: true,
+      face: "cool",
+      back: g("nmd-floor", box(56, 66, 13, 25, 2, "#c99a5c", "#7a5428") + box(53.4, 62, 18.2, 5, 1.8, "#dcb27a", "#7a5428") + stroke("M60 72 v13 M65 75 v11", "#a87a42", 1.1)),
+      front: g("nmd-tune", note(70, 40)) + g("nmd-tune2", note(76, 26, "#e8636f")),
+    },
+    cardnap: {
+      empty: true,
+      arms: [-60, 60],
+      face: "sleepy",
+      eyes: (x, y) => g("nmd-overeyes", path(`M${x} ${y - 8} q-8 -4 -17 -1 v14 q9 -3 17 1 q8 -4 17 -1 v-14 q-9 -3 -17 1 Z`, "#6c8fd6", "#2f4a86") + stroke(`M${x} ${y - 8} v14`, "#2f4a86", 1.4) + stroke(`M${x - 13} ${y - 4} h8 M${x + 5} ${y - 4} h8`, "#dfe8fb", 1.4)),
+      front: g("nmd-z1", zed(56, 12, 5)) + g("nmd-z2", zed(63, 2, 6.4)),
+    },
+    tailchase: {
+      arms: [40, -40],
+      legs: true,
+      tail: true,
+      face: "excited",
+      front: g("nmd-whirl", stroke("M2 84 q30 13 60 0 M10 91 q22 7 44 0", "#8c93a8", 1.6)) + g("nmd-giddy", star(16, 2, 2.8, "#ffe27a", "#a8801a") + star(32, -3, 3.4, "#ffe27a", "#a8801a") + star(48, 2, 2.8, "#ffe27a", "#a8801a")),
+    },
+    tailstretch: {
+      arms: [124, -124],
+      tail: true,
+      face: "content",
+      front: g("nmd-ahh", stroke("M4 30 l-6 -3 M7 21 l-4 -5 M60 30 l6 -3 M57 21 l4 -5", "#8c93a8", 1.6)),
+    },
+    pace: {
+      arms: [-6, 52],
+      legs: true,
+      face: "serious",
+      front: g("nmd-mull", circle(58, 14, 1.8, "#eef1f6", "#8c93a8") + circle(63, 8, 2.6, "#eef1f6", "#8c93a8") + circle(71, 0, 4.4, "#eef1f6", "#8c93a8")),
+    },
+    game: {
+      empty: true,
+      arms: [-74, 74],
+      face: "excited",
+      under: g("nmd-console", box(15, 57, 34, 16, 6, "#8a7be0", "#40357f") + box(24, 59.4, 16, 11, 1.6, "#1f2440", "#40357f") + stroke("M18 65 h4 M20 63 v4", "#ffffff", 1.4) + circle(44.6, 65, 1.5, "#ffd84a", "#a8801a") + g("nmd-g1", box(26, 67, 3, 2, 0.4, "#7fe0a8", "#7fe0a8")) + g("nmd-g2", circle(36, 63, 1, "#ffe27a", "#ffe27a"))),
+      front: g("nmd-won", star(60, 26, 4.4, "#ffe27a", "#a8801a") + star(4, 24, 3.4, "#ffe27a", "#a8801a") + star(56, 10, 2.6, "#ffe27a", "#a8801a")),
+    },
+    dust: {
+      arms: [-56, 56],
+      face: "calm",
+      front: g("nmd-m1", puff(12, 74, 2.8) + puff(7, 80, 1.8)) + g("nmd-m2", puff(52, 74, 2.8) + puff(58, 81, 1.8)),
+    },
   };
 
   //: The arm colour and outline of a figure, read once from its own drawing so paws are the same clay as its arms.
@@ -345,14 +418,15 @@
     const body = mark.querySelector(":scope > .nm-body");
     if (spec.back) layer("back", act, spec.back, unitsOf(body), body.firstChild, body);
     if (spec.under) layer("under", act, spec.under, unitsOf(body), arms[0], body);
-    if ((spec.armR || spec.mug) && mark.dataset.nmHeld && arms[1]) emptyHand(buddy, act, mark, arms[1]);
+    if ((spec.armR || spec.empty) && mark.dataset.nmHeld && arms[1]) emptyHand(buddy, act, mark, arms[1]);
     if (spec.armL) held("armL", act, spec, arms[0], turns[0]);
     if (spec.armR) held("armR", act, spec, arms[1], turns[1]);
     let front = spec.front || "";
-    if (spec.paws) {
+    if (spec.paws || spec.eyes) {
       const eyes = mark.querySelector(".nm-eyes");
       const [x, y, w, h] = eyes ? unitsOf(eyes) : [16, 20, 32, 12];
-      front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)]) + front;
+      if (spec.eyes) front = spec.eyes(Math.round(x + w / 2), Math.round(y + h / 2)) + front;
+      if (spec.paws) front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)]) + front;
     }
     if (front) layer("front", act, front, [0, 0, 64, 92], null, mark);
   }
@@ -373,7 +447,8 @@
   //: Which of the acts this figure can do: `plain` is what lifts the pick's Atlas-only gate.
   function suit(buddy) {
     const legless = !buddy.querySelector(".nmb-leg");
-    for (const [act, spec] of Object.entries(DOINGS)) NAME_MARK_BUDDY_ACTS[act].plain = !(spec.legs && legless);
+    const tailless = !buddy.querySelector(".nm-tail, .nm-tails");
+    for (const [act, spec] of Object.entries(DOINGS)) NAME_MARK_BUDDY_ACTS[act].plain = !(spec.legs && legless) && !(spec.tail && tailless);
   }
 
   //: A face swapped in mid-act (`nameMarkBuddyExpress`) is given the running act's props.
