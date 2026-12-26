@@ -164,7 +164,7 @@ def test_batch_tag_splits_on_commas_and_can_be_undone():
     # lazy), whose one action is one `POST /tags/bulk` with one Undo.
     assert "openBulkTags(ids)" in _function(_read("skills.js"), "batchTag")
     bulk = _function(_read("tag-manager.js"), "openBulkTags")
-    assert '.split(",")' in bulk and '"/tags/bulk"' in bulk
+    assert '.split(",")' in _function(_read("tag-manager.js"), "tagChangeSheet") and '"/tags/bulk"' in bulk
     edit = _function(_read("tag-manager.js"), "runTagEdit")
     assert "pushUndo(" in edit and "settleUndoFromToast" in edit and '"/tags/restore"' in edit
 

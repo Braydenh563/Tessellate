@@ -18,6 +18,8 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
 - The Library's first open loads about 30 KB less script, and starting up about 1 KB less.
 - Restoring a backup leaves its "Restored" line up for three seconds instead of one before the page reloads.
+- Cleanup: the Library and the notes list share one "add or take off tags" dialog, and style rules nothing could produce are gone.
+- Cleanup: the last copies in the AI and API code are one function each, forty tests check what the app does instead of the words of its source, and the "meaning and words" chip shows its percentage on hover.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.

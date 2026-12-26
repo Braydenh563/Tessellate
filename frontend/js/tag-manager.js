@@ -771,10 +771,28 @@
       }
     }
     const present = [...held.values()].sort((a, b) => b.count - a.count || compareCategoryNames(a.name, b.name));
-    openSheet({
+    tagChangeSheet({
       label: `Tags for ${tagNotesWord(noteIds.length)}`,
       sub: "Add tags to every selected note, take tags off them, or both. One Undo covers all of it.",
       name: "bulk-tags",
+      empty: "None of these notes has a tag yet.",
+      total: noteIds.length,
+      present,
+      apply: async (added, removed, message) => {
+        const result = await runTagEdit(message, "/tags/bulk", { ids: noteIds, add: added, remove: removed });
+        if (result && selectMode) exitSelectMode();
+        return result;
+      },
+    });
+  }
+  //: **Add tags to many things, take tags off them** (INBOX 447 (4)): one dialog
+  //: for notes (below) and for the Library's files, documents and recordings
+  //: (library-bulk.js). `apply` writes both lists and says whether it saved.
+  function tagChangeSheet({ label, sub, name, empty, total, present, apply: save }) {
+    openSheet({
+      label,
+      sub,
+      name,
       build: (card, close) => {
         const form = document.createElement("form");
         form.className = "manage-split";
@@ -799,7 +817,7 @@
         if (!present.length) {
           const none = document.createElement("p");
           none.className = "muted";
-          none.textContent = "None of these notes has a tag yet.";
+          none.textContent = empty;
           group.appendChild(none);
         }
         const list = document.createElement("div");
@@ -815,7 +833,7 @@
           text.textContent = `#${tag.name}`;
           const on = document.createElement("span");
           on.className = "muted";
-          on.textContent = tag.count === noteIds.length ? "all of them" : `${tag.count} of ${noteIds.length}`;
+          on.textContent = tag.count === total ? "all of them" : `${tag.count} of ${total}`;
           row.append(box, text, on);
           list.appendChild(row);
         }
@@ -834,27 +852,21 @@
           event.preventDefault();
           //: Split on commas as the edit form does (INBOX 432), kept once.
           const added = [...new Set(add.value.split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean))];
-          const removed = [...boxes].filter(([, box]) => box.checked).map(([name]) => name);
-          if (!added.length && !removed.length) {
-            toast("Type a tag to add, or tick one to remove.", "info");
-            return;
-          }
+          const removed = [...boxes].filter(([, box]) => box.checked).map(([tag]) => tag);
+          if (!added.length && !removed.length) return toast("Type a tag to add, or tick one to remove.", "info");
           if (apply.disabled) return;
           setBusy(apply, true);
           const parts = [];
           if (added.length) parts.push(`Added ${tagNamesWords(added)}`);
           if (removed.length) parts.push(`${added.length ? "removed" : "Removed"} ${tagNamesWords(removed)}`);
-          const message = parts.join("; ");
-          const result = await runTagEdit(message, "/tags/bulk", { ids: noteIds, add: added, remove: removed });
+          const saved = await save(added, removed, parts.join("; "));
           setBusy(apply, false);
-          if (!result) return;
-          close();
-          if (selectMode) exitSelectMode();
+          if (saved) close();
         });
         card.appendChild(form);
         setTimeout(() => add.focus(), 0);
       },
     });
   }
-  Object.assign(window, { manageCountButton, manageListControls, manageRecent, manageScroll, manageSorted, manageStored, openBulkProperty, openBulkTags, openTagsSheet, removeTagFromNote, removeTagsEverywhere, renameTagEverywhere, runTagEdit, tagNamesWords });
+  Object.assign(window, { manageCountButton, manageListControls, manageRecent, manageScroll, manageSorted, manageStored, openBulkProperty, openBulkTags, openTagsSheet, removeTagFromNote, removeTagsEverywhere, renameTagEverywhere, runTagEdit, tagChangeSheet });
 })();
