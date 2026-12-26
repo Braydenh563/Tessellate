@@ -82,7 +82,7 @@ def test_the_first_pasted_line_is_a_line_start_only_at_a_line_start(r):
 
 
 def test_each_button_has_a_menu_of_its_styles_that_writes_through_the_editor(r):
-    assert [m["label"] for m in r["menus"]] == ["Dot point styles", "Numbering styles"]
+    assert [m["label"] for m in r["menus"]] == ["{name:bulletStyles}", "Numbering styles"]
     assert [len(m["rows"]) for m in r["menus"]] == [4, 4]
     assert r["menus"][0]["rows"][0].endswith("Dots") and r["menus"][1]["rows"][3].endswith("Roman numerals")
     assert r["menuSquare"] == "+ a\n+ b\n\nrest"

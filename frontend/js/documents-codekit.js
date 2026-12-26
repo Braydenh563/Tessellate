@@ -442,7 +442,7 @@
     li.appendChild(row);
     if (!entry.builtin) {
       li.appendChild(kebabMenu([
-        { label: "ph:arrow-line-down Insert at the caret", run: () => docSnippetInsert(entry) },
+        { label: "ph:arrow-line-down Insert at {name:theCursor|low}", run: () => docSnippetInsert(entry) },
         { label: "ph:pencil-simple Rename or retag", run: () => docSnippetRename(entry) },
         { label: "ph:trash Delete", danger: true, run: () => docSnippetDelete(entry) },
       ], `Actions for ${entry.name}`));

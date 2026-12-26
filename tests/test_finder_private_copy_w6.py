@@ -19,7 +19,7 @@ def _why(kind: str, entries: list[dict]) -> str:
     b = SEARCH.index("async function finderOffer(")
     script = (
         f"const FINDER_KINDS = {json.dumps([{'key': 'note', 'many': 'notes'}, {'key': 'document', 'many': 'documents'}])};"
-        f"let finderKind = {json.dumps(kind)}; const allEntries = {json.dumps(entries)};"
+        f"let finderKind = {json.dumps(kind)}; const finderState = {{}}; const allEntries = {json.dumps(entries)};"
         + SEARCH[a:b]
         + "console.log(JSON.stringify(finderWhyNothing('Sara')));"
     )

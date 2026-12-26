@@ -28,7 +28,7 @@ from tessellate.ai.model_manager import (
 )
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.this_computer import this_computer_only
-from tessellate.core import bundled, deadline, deps, hardware, model_gate, ocr, security
+from tessellate.core import bundled, deadline, deps, hardware, model_gate, names, ocr, security
 from tessellate.core import jobs as bgpool
 from tessellate.core.deps import get_session
 from tessellate.core.logbuffer import safe_value
@@ -1243,8 +1243,8 @@ def set_feature_model(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     _log_names = {
         FOLLOW_CHAT_MODEL: "(same as chat model)",
-        FOLLOW_UTILITY_MODEL: "(same as utility model)",
-        COMPOSER_ONLY: "(composer, no model)",
+        FOLLOW_UTILITY_MODEL: names.plain("(same as {name:backgroundModel|low})"),
+        COMPOSER_ONLY: names.plain("({name:withoutModel|low})"),
     }
     log_action(
         session,

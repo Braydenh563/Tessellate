@@ -232,7 +232,7 @@
     if (purpose === "embeddings") {
       const go = await confirmDialog(
         `Search will re-read every note with ${installedName}. It runs in the background, and search uses keywords until it finishes.`,
-        { confirmLabel: "Switch and re-index", danger: false }
+        { confirmLabel: appName("readAgain"), danger: false }
       );
       if (!go) return;
     }

@@ -371,7 +371,7 @@
     // panel that silently does less than it appears to.
     $("sampling-note").textContent = samplingState.reports_model_defaults
       ? ""
-      : "This backend doesn't report what a model recommends, so these start at "
+      : appName.fill("This {name:modelServer|low} doesn't report what a model recommends, so these start at ")
         + "the server's defaults. Only temperature and top-p are sent to an "
         + "OpenAI-compatible server.";
 
@@ -451,7 +451,7 @@
         number.placeholder = value === undefined ? "auto" : "";
         //: The number field already shows the value; the readout only speaks
         //: when there is none (INBOX 437: "124" twice on one row).
-        readout.textContent = value === undefined ? "backend default" : "";
+        readout.textContent = value === undefined ? "server default" : "";
         readout.classList.toggle("hidden", value !== undefined);
         const from = samplingState.sources[knob.name];
         source.textContent =

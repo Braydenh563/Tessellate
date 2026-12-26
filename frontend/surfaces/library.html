@@ -51,12 +51,12 @@
                   aria-label="Search the library">
               </div>
               <details class="doc-dock-menu dock-menu" id="library-filter-menu">
-                <summary class="ghost small doc-dock-menu-btn" title="Filter options" aria-description="Filter options: match by meaning, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+                <summary class="ghost small doc-dock-menu-btn" title="Filter options" data-say-about="Filter options: {name:matchMeaning|low}, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
                   <label class="dock-menu-check checkbox-label"
                     title="Match notes by meaning" aria-description="Also match notes by meaning, not just the words you typed. Documents, chats and images still match on their words.">
                     <input type="checkbox" id="library-semantic-toggle">
-                    <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Semantic: match by meaning
+                    <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span data-say="{name:matchMeaning}"></span>
                   </label>
                   <label class="dock-menu-check checkbox-label" title="Also show things you have thrown away.">
                     <input type="checkbox" id="library-show-binned" class="accent-check">
@@ -80,7 +80,7 @@
               </div>
             </div>
             <div class="dock-actions">
-              <div class="help-body hidden" id="library-help" role="dialog" aria-label="About the library" data-guide="library#Chips and search">
+              <div class="help-body hidden" id="library-help" role="dialog" data-names="matchMeaning copyNoteLink" aria-label="About the library" data-guide="library#Chips and search">
                 <p>Everything you have made, in one list.</p>
                 <ul>
                   <li><b>One kind</b> Press a chip to see only notes, documents, chats or files.</li>
@@ -500,7 +500,7 @@
             </div>
           </div>
         </div>
-        <div class="help-body hidden" id="wb-boards-intro" role="dialog" aria-label="What is this?" data-guide="what-is-board#The board list">
+        <div class="help-body hidden" id="wb-boards-intro" role="dialog" data-names="boardSettings printResolution alignTo linkHere" aria-label="What is this?" data-guide="what-is-board#The board list">
           <p>Every board and mind map you have made.</p>
           <ul>
             <li><b>New</b> Starts a whiteboard or a mind map.</li>
@@ -930,8 +930,8 @@
                 <!-- The whole board into the library as a template (decision 25). -->
                 <button type="button" class="wb-menu-item" data-wb-cmd="save-template"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i><span>Save this board as a template…</span></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="export-plantuml" data-wb-surface="board"><i class="ph ph-file-code ph-lead" aria-hidden="true"></i><span>Export as PlantUML</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="export-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Export board configuration</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="import-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Import board configuration</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="export-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span data-say="Export {name:boardSettings|low}"></span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="import-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span data-say="Import {name:boardSettings|low}"></span></button>
               </div>
               <button type="button" class="wb-menu-item" data-wb-cmd="history"><i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i><span>History…</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="snapshots"><i class="ph ph-camera ph-lead" aria-hidden="true"></i><span>Snapshots…</span></button>
@@ -2695,7 +2695,7 @@
           <button id="recordings-captions" class="small ghost" type="button" data-fold-narrow title="Live captions" aria-description="Live captions: what the microphone hears, written as it is said">
             <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> <span class="dock-word">Captions</span></button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
-          <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings" data-guide="recordings-library#Find and play">
+          <div class="help-body hidden" id="recordings-help" role="dialog" data-names="speakersPackage" aria-label="About recordings" data-guide="recordings-library#Find and play">
             <p>Your meetings, lectures and voice notes, kept on this computer.</p>
             <ul>
               <li><b>Find a moment</b> Search for what was said, then press the sentence to hear it.</li>

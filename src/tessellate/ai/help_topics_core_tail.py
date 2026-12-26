@@ -677,7 +677,7 @@ TAIL_TOPICS.extend(
                 "default styles json",
             ),
             "body": (
-                "Rack layout, extra import formats and the board configuration.\n"
+                "Rack layout, extra import formats and the {name:boardSettings|low}.\n"
                 "## Rack and import\n- Layout, Rack stacks two or more selected things in one column, each in a slot of whole 24-unit steps.\n"
                 "- It leaves a gap between, like a server rack, needs no connectors, and one Undo takes it back.\n"
                 "- Import reads GraphML (yEd too), Miro API items JSON and PlantUML into shapes and connectors.\n"
@@ -686,8 +686,8 @@ TAIL_TOPICS.extend(
                 "- An EMF cannot be drawn here, so it lands as a note with its size and a link to the original.\n"
                 "- Open it in Inkscape or LibreOffice and save a PNG or SVG.\n"
                 "- Files that are too big, or that define XML entities, are refused.\n"
-                "## Configuration\n- In the same place, Export board configuration saves default styles, grid, paper, palettes and hidden libraries as JSON.\n"
-                "- Import board configuration applies one after a check.\n"
+                "## {name:boardSettings}\n- In the same place, Export {name:boardSettings|low} saves default styles, grid, paper, palettes and hidden libraries as JSON.\n"
+                "- Import {name:boardSettings|low} applies one after a check.\n"
                 "- It is data only; no plugin code runs.\n"
                 "- A connector hung on another connector travels with it in a board export and comes back joined; a .drawio file gets its end as a free point."
             ),
@@ -1181,7 +1181,7 @@ TAIL_TOPICS.extend(
                 "- Settings, General, Writing and the dictionary dialog can turn off whole groups of grammar suggestions, under Kinds of suggestion.\n"
                 "- Those groups are style and readability, punctuation, capital letters and word choice. Spelling and repeated words stay on.\n"
                 "## Your dictionary\n- \"Add to dictionary\" sits beside \"Ignore this one\" in a note box and in a document, and keeps the word in your notebook.\n"
-                "- Added words are stored with your notebook, so they survive Clear app cache and match in every window and tab.\n"
+                "- Added words are stored with your notebook, so they survive {name:refreshFiles} and match in every window and tab.\n"
                 "- Import takes a .txt file with one word per line and adds to the list. It never removes a word.\n"
                 "- The spelling preference (Settings, General, Writing; or the document dictionary dialog) starts as this computer's language.\n"
                 "- Autocorrect in a document is set per document, in the editor's ⋯ menu.\n"
@@ -1935,7 +1935,7 @@ TAIL_TOPICS.extend(
                 "## Work the list\n- Search narrows the list by words, details, place or people.\n"
                 "- A due reminder snoozes one hour or to tomorrow. Its menu adds your snooze length and Duplicate.\n"
                 "- Edit it in place, early alert too, or tick it done. One linked to a note asks for a one-line outcome.\n"
-                "- Sort out, on Overdue, sorts the late ones: Still matters, Drop (to the bin) or Reschedule.\n"
+                "- Sort out, on Overdue, sorts the late ones: Still matters, {name:toBin} or Reschedule.\n"
                 "- The Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them.\n"
                 "- Completed ones page at the foot.\n"
                 "- One that names a person or topic shows its last notes when it fires.\n"

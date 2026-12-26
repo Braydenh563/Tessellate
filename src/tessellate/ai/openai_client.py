@@ -65,7 +65,7 @@ from tessellate.ai.provider import (
     offered_tool_names,
     split_thinking,
 )
-from tessellate.core import activity
+from tessellate.core import activity, names
 
 
 def _label(value: object) -> str | None:
@@ -1089,9 +1089,8 @@ class OpenAICompatClient(Provider):
             # them nothing about which setting is wrong.
             if status in (400, 404, 501) or "does not support" in body.lower():
                 raise ProviderError(
-                    f"'{model}' can't create embeddings: it looks like a chat "
-                    "model, not an embedding model. Load a dedicated embedding "
-                    "model on this server and select it as the search engine."
+                    f"'{model}' can't create embeddings: it looks like a chat model. "
+                    + names.fill("Load one of the {name:searchModels|low} on this server and select it as the search engine.")
                 ) from exc
             raise ProviderError(f"Embedding with '{model}' failed: {exc}") from exc
         except (

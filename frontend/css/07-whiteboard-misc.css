@@ -11244,6 +11244,7 @@ summary,
   top: 0;
   z-index: calc(var(--layer-stuck) - 1);
   margin: var(--space-2) 0 0;
+  max-width: none;
   background: var(--modal-bg);
   font-weight: 600;
   letter-spacing: var(--label-track);

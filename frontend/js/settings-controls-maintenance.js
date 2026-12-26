@@ -93,7 +93,7 @@
   const DOCTOR_REPAIRS = {
     "start-searxng": { label: "Start SearXNG", title: "Start the bundled SearXNG", again: true, run: () => ensureModule("webClip").then(() => startSearxng(false, toast)) },
     "open-models": { label: "Open Models", title: "Settings, Models", again: false, run: async () => openSettingsModal("models") },
-    reindex: { label: "Re-index", title: "Re-embed every note", again: true, run: () => ensureModule("statusSettings").then(() => startReindex()) }, //: A call after its bundle loads: startReindex is in lazy status-settings.js, so naming it at load threw.
+    reindex: { label: "Rebuild search index", title: "Read every note again for search", again: true, run: () => ensureModule("statusSettings").then(() => startReindex()) }, //: A call after its bundle loads: startReindex is in lazy status-settings.js, so naming it at load threw.
   };
 
   async function runMaintenanceDoctor() {

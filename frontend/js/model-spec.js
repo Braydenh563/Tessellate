@@ -2,6 +2,9 @@
 // renderModelSpec stand-in (it carries `.run`) in chat-model-panel.js, so the boot bytes do not carry a screen most sessions never open.
 
 (() => {
+//: Its facts and its note are written by the server in the names that show, so they are asked for again.
+document.addEventListener("names-changed", () => { if (modelContextModel) renderModelSpec(modelContextModel); });
+
 function renderModelContextBox(modelName, spec) {
   const box = $("model-context-window");
   const note = $("model-context-note");
@@ -58,13 +61,13 @@ renderModelSpec.run = async function (modelName) {
   const canDo = (value) => (value == null ? "not reported" : value ? "yes" : "no");
   const rows = [
     ["Size", spec.parameters],
-    ["Quantisation", spec.quantisation],
+    ["{name:compression}", spec.quantisation],
     ["Family", spec.family],
     // Two windows, deliberately. A 128k model is *run* at less because the KV
     // cache scales with the window, without both numbers the percentage on
     // each message looks wrong to anyone who knows what the model can hold.
     [
-      "Reads at once",
+      "{name:readsAtOnce}",
       spec.context_length
         ? `${compactTokens(spec.usable_context)} tokens` +
           (spec.context_length > spec.usable_context
@@ -87,7 +90,7 @@ renderModelSpec.run = async function (modelName) {
   box.replaceChildren();
   for (const [label, value] of rows) {
     const dt = document.createElement("dt");
-    dt.textContent = label;
+    appName.put(dt, label);
     const dd = document.createElement("dd");
     dd.textContent = String(value);
     box.append(dt, dd);

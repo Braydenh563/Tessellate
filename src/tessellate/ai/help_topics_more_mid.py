@@ -141,7 +141,7 @@ MID_TOPICS.extend(
                 "- Each source row shows its count (On this computer, 4 models); press it to fold or open it.\n"
                 "## Pin and choose\n- Every model has a pin that lifts it to the top.\n"
                 "- The arrows move, Enter chooses (in the search, the first match) and Escape closes it.\n"
-                "- “Composer, no model” answers from your notes without a model, for Chat and Ask, until you choose again.\n"
+                "- “{name:withoutModel}” answers from your notes alone, for Chat and Ask, until you choose again.\n"
                 "- With no server answering, the models it last had stay listed; Connect a model is under them.\n"
                 "- It is the same choice as Settings, Models."
             ),
@@ -628,7 +628,7 @@ MID_TOPICS.extend(
                 "## The No model connected line\n- The No model connected line sits above the Chat box and the Ask box; its close button hides it.\n"
                 "- It returns at the next start of the app.\n"
                 "- Connecting a model in Settings, Models always brings the answers back.\n"
-                "- Hide the line for good under Model backend."
+                "- Hide the line for good under {name:modelServer}."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

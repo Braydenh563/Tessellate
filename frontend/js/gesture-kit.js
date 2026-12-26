@@ -139,7 +139,7 @@
     const fact = (label, value, why) => {
       if (value === null || value === undefined || value === "") return;
       const dt = document.createElement("dt");
-      dt.textContent = label;
+      appName.put(dt, label);
       const dd = document.createElement("dd");
       dd.textContent = String(value);
       if (why) dd.title = why;
@@ -147,10 +147,10 @@
     };
     fact("Family", spec.family, "The architecture this model is built on");
     fact("Size", spec.parameters, "How many parameters it has");
-    fact("Quantisation", spec.quantisation, "How much its weights were compressed to fit in memory");
+    fact("{name:compression}", spec.quantisation, "How much its weights were compressed to fit in memory");
     if (spec.context_length) {
       fact(
-        "Declared window",
+        "{name:readsAtOnceShort}",
         `${compactTokens(spec.context_length)} tokens`,
         "What the model says it can hold"
       );

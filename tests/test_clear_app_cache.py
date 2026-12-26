@@ -50,7 +50,7 @@ def test_clearing_forgets_all_three_and_the_reload_button_shares_it():
 def test_the_click_says_so_then_reloads():
     handler = SHELL[SHELL.index('wire("clear-app-cache"') :]
     handler = handler[: handler.index("});")]
-    assert "App cache cleared. Reloading." in handler
+    assert "The app has fresh files. Reloading." in handler
     assert re.search(r"setTimeout\(\(\) => location\.reload\(\), \d+\)", handler)
 
 

@@ -1108,7 +1108,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                   <label class="dock-menu-check semantic-toggle"><input type="checkbox" id="filter-file"> <i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Has a file</label>
                   <label class="dock-menu-check semantic-toggle"><input type="checkbox" id="filter-favourite"> <i class="ph ph-star ph-lead" aria-hidden="true"></i> Favourite</label>
                   <label class="dock-menu-check semantic-toggle" title="Search by meaning" aria-description="Search by meaning, not only by the exact words">
-                    <input type="checkbox" id="semantic-search-toggle"> <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Semantic: match by meaning
+                    <input type="checkbox" id="semantic-search-toggle"> <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span data-say="{name:matchMeaning}"></span>
                   </label>
                   <button id="save-search" class="doc-dock-menu-item hidden" type="button"
                     title="Save this filter" aria-description="Save this filter so you can come back to it"><i class="ph ph-star ph-lead" aria-hidden="true"></i> Save this filter</button>
@@ -1289,7 +1289,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 class="ph ph-x" aria-hidden="true"></i></button>
           </span>
         </h3>
-        <div class="help-body hidden" id="notes-rail-help" role="dialog" aria-label="What this column shows" data-guide="connections-column#What it lists">
+        <div class="help-body hidden" id="notes-rail-help" role="dialog" data-names="matchMeaning" aria-label="What this column shows" data-guide="connections-column#What it lists">
           <p>Everything joined to the note you are reading.</p>
           <ul>
             <li><b>Links</b> Notes it links to, and notes that link back.</li>

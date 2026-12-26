@@ -21,9 +21,9 @@ function offerEmbedSwitchUndo(line, status, redo) {
 //: that name was chosen for this feature, arrived from the chat model, or is
 //: this feature explicitly following the *other* role on purpose.
 function featureModelState(row) {
-  if (row.override_kind === "composer") return `${featureModels.composerLabel}: answers are put together from your notes`;
+  if (row.override_kind === "composer") return appName.fill(`${featureModels.composerLabel}: answers are put together from your notes`);
   if (row.override_kind === "chat") return `Same as chat model (currently ${row.model})`;
-  if (row.override_kind === "utility") return `Same as utility model (currently ${row.model})`;
+  if (row.override_kind === "utility") return `Same as ${appName.low("backgroundModel")} (currently ${row.model})`;
   return row.overridden
     ? `Its own model: ${row.model}`
     : `Inherited: ${row.inherits}`;

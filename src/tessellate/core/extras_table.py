@@ -42,7 +42,7 @@ _PIPER_VOICES = "https://huggingface.co/rhasspy/piper-voices/resolve/cf910fb59f1
 EXTRAS: tuple[Extra, ...] = (
     Extra(
         id="pdfpages",
-        label="Read scanned PDFs (pypdfium2)",
+        label="{name:pkgPdf}",
         enables="Turns the pages of a scanned PDF into images so your vision "
         "model can read them. Without it a PDF with no selectable text can only be "
         "reported as a scan, not opened.",
@@ -54,7 +54,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="browserreads",
-        label="Browser-like web reads (curl_cffi)",
+        label="{name:pkgReads}",
         enables="Lets the web reader open sites that refuse it as a bot (Cloudflare and similar) "
         "by presenting a real browser's handshake. Used only when you turn on 'Read walled sites "
         "like a browser' under Settings, Web search, and only for a page that refused the plain reader.",
@@ -65,7 +65,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="voice",
-        label="Voice notes (faster-whisper)",
+        label="{name:pkgVoice}",
         enables="The dictation buttons: speak a note or a question and have it typed "
         "out, transcribed on this computer. Recordings are kept without it, "
         "and it transcribes them too.",
@@ -75,7 +75,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="desktop",
-        label="Desktop window (pywebview)",
+        label="{name:pkgWindow}",
         # Copy a reader of Settings sees: no command line (a stray ", `python
         # -m tessellate --desktop`" printed its backticks raw on the card).
         enables="Runs Tessellate in its own app window instead of a browser tab. "
@@ -93,7 +93,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="semantic",
-        label="Search by meaning (fastembed)",
+        label="{name:pkgMeaning}",
         enables="Searching for what you meant rather than the words you used. "
         "Without it, search matches words only and everything else works.",
         packages=("fastembed",),
@@ -105,7 +105,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="documents",
-        label="Import documents (markitdown)",
+        label="{name:pkgImport}",
         enables="Turns PDFs, Word files and slides into notes: the "
         "Import a document button in Settings, Import & export.",
         # The three converter groups, not bare markitdown: since 0.1 a plain
@@ -124,7 +124,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: (`core/bundled.py`), so there this row turns it off and on; elsewhere it is one press.
     Extra(
         id="rapidocr",
-        label="Read text in pictures (RapidOCR)",
+        label="{name:pkgText}",
         enables="Finds the text in a photo, a screenshot, a receipt or a scanned page, on this "
         "computer with no other program: search finds the picture by it, and the OCR workspace "
         "reads a page with it.",
@@ -143,7 +143,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="ocr",
-        label="Read text in pictures another way (Tesseract)",
+        label="{name:pkgTextOther}",
         enables="A second reader of pictures, for people who already use Tesseract or need one "
         "of its languages, such as Vietnamese. RapidOCR reads unless you choose Tesseract here, or "
         "saved a language for it that RapidOCR cannot read.",
@@ -176,7 +176,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: shows as not installed and Install fetches the new one.
     Extra(
         id="pyodide",
-        label="Run Python files (Pyodide)",
+        label="{name:pkgPython}",
         short_label="Pyodide",
         enables="Run on a .py document: the script runs in the same sandbox as "
         "JavaScript, with no network and none of your notes, and its print "
@@ -220,7 +220,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: `sha256sum`, and check the three member names still exist.
     Extra(
         id="ruff",
-        label="Python lint (Ruff)",
+        label="{name:pkgLint}",
         short_label="Ruff",
         enables="Underlines in a .py document for an unused import or variable, a name that is "
         "not defined and similar mistakes, with Ruff's own fix where it has one; Format "
@@ -259,7 +259,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: size and `sha256sum` here and regenerate the member names.
     Extra(
         id="languagetool",
-        label="A second grammar checker (LanguageTool)",
+        label="{name:pkgGrammar}",
         short_label="LanguageTool",
         enables="A second opinion on grammar and style in documents and notes, "
         "run by a local program on this computer and merged with the built-in "
@@ -308,7 +308,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: `lfs.oid`, which is its sha256.
     Extra(
         id="needle",
-        label="Tool calling without Ollama (needle)",
+        label="{name:pkgTools}",
         short_label="needle",
         enables="A small built-in model the assistant uses to pick and fill "
         "tools (make a note, set a reminder, search) when no Ollama or other "
@@ -400,7 +400,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: version makes every English to Spanish install download again.
     Extra(
         id="translate",
-        label="Translate offline (Bergamot, English to Spanish)",
+        label="{name:pkgTranslate}",
         short_label="the translator",
         enables="Translate this, in the command palette: a passage of a note, "
         "a document or a reading turned from English into Spanish (or another "
@@ -449,7 +449,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: llama-server and LM Studio still work as an OpenAI-compatible backend.
     Extra(
         id="localllm",
-        label="Built-in model runner (llama-cpp-python)",
+        label="{name:pkgRunner}",
         short_label="Built-in model runner",
         enables="Runs a GGUF chat model on this computer, for computers where "
         "Ollama cannot be installed. Needs the built-in model below "
@@ -467,7 +467,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: records the version. Read 2026-12-21: Apache-2.0 (the model card).
     Extra(
         id="localmodel",
-        label="Built-in model (Qwen2.5 0.5B Instruct)",
+        label="{name:pkgLocalModel}",
         short_label="Built-in model",
         enables="The small chat model the built-in runner reads. It is read "
         "from this computer's data folder; nothing is sent anywhere after "
@@ -503,10 +503,10 @@ EXTRAS: tuple[Extra, ...] = (
     #: wheel is 4.3 MB with its core library; the models are 7.0 MB and 26.5 MB.
     Extra(
         id="speakers",
-        label="Speaker labels, engine (sherpa-onnx)",
+        label="{name:pkgSpeakers}",
         enables="Tells voices apart in a recording, on this computer, so a "
         "transcript reads Speaker 1, Speaker 2 and so on. Needs the speaker "
-        "models below as well; the Speakers bundle installs both.",
+        "models below as well; the {name:speakersPackage|low} installs both.",
         packages=("sherpa-onnx",),
         module="sherpa_onnx",
         size="~5 MB: ONNX Runtime, no PyTorch",
@@ -517,7 +517,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: each and write its size here. The marker records the version.
     Extra(
         id="speakermodels",
-        label="Speaker labels, models (pyannote and WeSpeaker)",
+        label="{name:pkgSpeakerModels}",
         short_label="Speaker models",
         enables="The two small models that tell voices apart. They are read "
         "from this computer's data folder; nothing is sent anywhere after the "
@@ -564,7 +564,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: platform to check a wheel exists, bump the pin here.
     Extra(
         id="captions",
-        label="Live captions, engine (whisper.cpp)",
+        label="{name:pkgCaptions}",
         short_label="Live captions engine",
         enables="Turns what the microphone hears into text as you speak, on "
         "this computer. Needs the caption model below as well; the Live "
@@ -582,7 +582,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: smaller and was chosen for the download.
     Extra(
         id="captionmodel",
-        label="Live captions, model (tiny.en)",
+        label="{name:pkgCaptionsModel}",
         short_label="Live captions model",
         enables="The small English speech model the caption engine reads. It "
         "is read from this computer's data folder; nothing is sent anywhere "
@@ -614,7 +614,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: MODEL_CARD licence, take both files at the same commit, write each `sha256sum` and byte size.
     Extra(
         id="naturalvoice",
-        label="Natural voice, engine (Piper)",
+        label="{name:pkgVoiceEngine}",
         short_label="Natural voice engine",
         enables="Reads notes, answers and audio overviews aloud in a natural voice, made on this "
         "computer. Needs the voice below as well; the Natural voice bundle installs both.",
@@ -626,7 +626,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="naturalvoice-voice",
-        label="Natural voice, English (LJ Speech)",
+        label="{name:pkgVoiceEnglish}",
         short_label="Natural voice",
         enables="The US English voice the engine speaks with. It is read from this computer's data "
         "folder; nothing is sent anywhere after the download.",
@@ -662,7 +662,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: this row fetches the same file for a source install.
     Extra(
         id="vad",
-        label="Speech detection, engine (onnxruntime)",
+        label="{name:pkgSpeech}",
         short_label="Speech detection engine",
         enables="Finds where speech is in a recording, on this computer. Needs the model below as "
         "well; the Speech detection bundle installs both.",
@@ -673,7 +673,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="vad-model",
-        label="Speech detection, model (Silero VAD)",
+        label="{name:pkgSpeechModel}",
         short_label="Speech detection model",
         enables="The small model that tells speech from silence and noise. It is read from this "
         "computer; nothing is sent anywhere.",

@@ -556,6 +556,14 @@
     if (!matches) reminderComposeSheetClose();
     openReminderCompose();
   });
+  //: What a calendar left out, by the event's own name; a line number only for one with none.
+  function skippedEvents(rows) {
+    const [first] = rows;
+    if (!first) return "";
+    const why = first.text ? `“${first.text}” (${first.reason.replace(/^line \d+: /, "")})` : first.reason;
+    return ` Skipped ${rows.length}: ${why}${rows.length > 1 ? " and more" : ""}.`;
+  }
+
   //: Settings, Import & export offers the same import (L-general-4741): the
   //: Reminders page is built first, so its file box is wired and listening.
   const pickCalendar = () => {
@@ -656,8 +664,13 @@
         return;
       }
       loadReminders();
-      const skipped = result.skipped.length ? ` Skipped ${result.skipped.length}: ${result.skipped[0].reason}${result.skipped.length > 1 ? " and more" : ""}.` : "";
-      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}`;
+      const skipped = skippedEvents(result.skipped);
+      const [first] = result.once;
+      const once = first ? ` ${result.once.length === 1 ? `“${first.text}” repeats` : `${result.once.length} repeat`} in a way reminders cannot, so only one time is in.` : "";
+      const [held] = result.excepted;
+      const others = result.excepted.length > 1 ? ` and ${result.excepted.length - 1} more` : "";
+      const excepted = held ? ` “${held.text}”${others} will still ring on later dates the calendar cancels or moves.` : "";
+      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}${once}${excepted}`;
       const each = (path, method) => async () => {
         for (const id of result.added) await apiJson(path(id), { method });
         loadReminders();

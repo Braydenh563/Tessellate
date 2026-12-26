@@ -34,7 +34,7 @@ from pydantic import BaseModel, Field
 
 from tessellate.ai import embeddings as embeddings_module
 from tessellate.ai import model_manager as jobs
-from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, question_seal, taskhistory
+from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, names, question_seal, taskhistory
 from tessellate.core import jobs as bgpool
 from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.entry import import_report
@@ -194,7 +194,7 @@ def _autonomous_rows() -> list[dict]:
         {
             "kind": "autonomous",
             "name": "",
-            "label": "Autonomous optimisation",
+            "label": names.say("tidyRun"),
             "detail": "Analysing your notes in the background. Quitting "
             "stops it at the next safe point and keeps it from starting "
             "again for a while.",

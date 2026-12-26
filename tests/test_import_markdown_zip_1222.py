@@ -189,3 +189,9 @@ def test_the_preview_lists_the_notes_in_the_zip_and_an_unticked_one_stays_out(cl
 class _Upload:
     def __init__(self, filename: str, data: bytes) -> None:
         self.filename, self.file = filename, io.BytesIO(data)
+
+
+def test_the_preview_shows_the_words_not_the_block_above_them(client):
+    text = b"---\ntitle: Sauces\naisle: 4\n---\n\nPesto needs pine nuts.\n"
+    [row] = client.post("/import/markdown/preview", files=[("files", ("s.md", text))]).json()["notes"]
+    assert (row["title"], row["snippet"]) == ("Sauces", "Pesto needs pine nuts.")

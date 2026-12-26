@@ -569,10 +569,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
           `Notes + question: ~${compactTokens(c.notes)} tokens`
         : "";
       const meter = metaItem(`${fill}%`, {
-        title: `${approx}${fill}% of the context window`,
+        title: `${approx}${fill}% of ${appName.low("readRoom")}`,
         detail:
-          `${approx}${compactTokens(inTok)} of this model's ${compactTokens(stats.context_tokens)} ` +
-          "context window was used by this turn." +
+          `${approx}${compactTokens(inTok)} of the ${compactTokens(stats.context_tokens)} tokens this model can read at once ` +
+          "went on this turn." +
           (fill >= 80
             ? "\n\nPast about 80%, the next turn is the one that starts dropping " +
               "the oldest part of its own prompt. Compress in the header " +

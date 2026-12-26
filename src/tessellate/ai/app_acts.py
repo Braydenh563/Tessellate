@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, screensaver_asks, setting_asks
+from tessellate.core import names
 from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
@@ -87,7 +88,7 @@ SETTINGS: dict[str, dict] = {
     "grammar": {"store": "server", "key": "grammar_check", "on": True, "off": False, "noun": "grammar check", "default": True},
     #: Inverted on purpose: the stored key is `personas_off`, so "on" (personas shown) stores False and "off" stores True.
     "personas": {"store": "server", "key": "personas_off", "on": False, "off": True, "noun": "personas", "default": False},
-    "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run (autonomous optimisation)", "default": False},
+    "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run ({name:tidyRun|low})", "default": False},
 }
 _OFF_WORDS = frozenset({"off", "of", "disable", "stop", "hide"})
 _SIZE_WORD = {
@@ -347,7 +348,7 @@ def _plan_setting(parsed: dict, c: dict) -> dict:
 
     value = meta["on"] if parsed["value"] else meta["off"]
     previous = deps.get_config().get_preference(meta["key"], meta["default"]) if meta["store"] == "server" else meta["off"] if parsed["value"] else meta["on"]
-    label = f"{'Turn on' if parsed['value'] else 'Turn off'} {meta['noun']}"
+    label = f"{'Turn on' if parsed['value'] else 'Turn off'} {names.plain(meta['noun'])}"
     return _say(c, label, [{"name": "set_setting", "arguments": {"store": meta["store"], "key": meta["key"], "value": value, "previous": previous}}])
 
 
