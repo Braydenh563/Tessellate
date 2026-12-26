@@ -295,7 +295,7 @@
         ]
       : [];
     return [
-      ...(finds ? [docCmSearch(CM)] : []),
+      ...(finds ? [docCmSearch(CM), CM.view.EditorView.editorAttributes.of({ "data-note-finds": "" })] : []),
       host.noteReadOnlySlot.of(host.noteReadOnlyExtensions(host.readOnly)),
       //: The same whole-line copy and cut the document has (INBOX 652).
       CM.state.Prec.high(docLineClipboardExtension(CM)),
@@ -325,6 +325,7 @@
       //: task boxes) would silently draw nothing.
       docCmLanguageFor(CM, "md"),
       CM.view.highlightSpecialChars(),
+      window.DocsCmKit.lineDirections(CM),
       CM.commands.history(),
       //: The native caret unless several ranges or an unfocused selection (L342).
       ...docCmParts.drawSelectionWhenNeeded(CM, new CM.state.Compartment()),

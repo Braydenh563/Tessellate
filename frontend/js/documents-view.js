@@ -444,6 +444,7 @@ function docCmExtensions(CM) {
     docHeadingFold(CM),
     docCalloutFold(CM),
     CM.view.highlightSpecialChars(),
+    window.DocsCmKit.lineDirections(CM),
     CM.commands.history(),
     ...docCmParts.drawSelectionWhenNeeded(CM, docCmParts.select),
     CM.view.dropCursor(),
