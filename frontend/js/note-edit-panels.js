@@ -216,17 +216,14 @@
     };
   }
 
-  //: Binned or archived in another window while this form was open: the way back is one press.
-  const SHELVED_REFUSAL = /\b(in the bin|archived)\. /;
-  function offerShelved(error, id, li, saveButton) {
-    const shelf = error.status === 409 && SHELVED_REFUSAL.exec(error.message)?.[1];
-    if (!shelf) return false;
-    const [route, label] = shelf === "archived" ? ["unarchive", "Unarchive and save"] : ["restore", "Restore and save"];
-    const post = () => api(`/entries/${id}/${route}`, { method: "POST" });
-    toastAction(error.message, label, async () => {
-      await post();
-      const [path, method] = shelf === "archived" ? [`/entries/${id}/archive`, "POST"] : [`/entries/${id}`, "DELETE"];
-      pushUndo(label, () => api(path, { method }), post);
+  //: Binned in another window while this form was open: the way back is one press.
+  const BINNED_REFUSAL = /\bis in the bin\. /;
+  function offerRestore(error, id, li, saveButton) {
+    if (error.status !== 409 || !BINNED_REFUSAL.test(error.message)) return false;
+    const restore = () => api(`/entries/${id}/restore`, { method: "POST" });
+    toastAction(error.message, "Restore and save", async () => {
+      await restore();
+      pushUndo("Restore and save", () => api(`/entries/${id}`, { method: "DELETE" }), restore);
       if (li.isConnected) saveButton.click();
     }, { sticky: true });
     return true;
@@ -418,7 +415,7 @@
               break;
             } catch (error) {
               //: The server is gone (audit 1031 N47): the edit is kept on this device like a new note and goes in by itself.
-              if (offerShelved(error, entry.id, li, saveButton)) return;
+              if (offerRestore(error, entry.id, li, saveButton)) return;
               if (error instanceof TypeError && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private))) return;
               if (!isEditConflict(error)) throw error;
               const current = error.detail.current;
