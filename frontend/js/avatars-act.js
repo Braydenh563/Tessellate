@@ -144,11 +144,9 @@
     return variant;
   }
   //: The small show that goes with an act, or follows one that ended quietly (`ended`, null when it was cut short): a generated one's own trick when asked, and
-  //: now and then after a cheer, pleased with itself; Atlas's cast after a wave or a cheer.
+  //: now and then after a cheer, pleased with itself.
   function nameMarkBuddyFlourish(buddy, act, ended) {
     if (act === "trick" || (ended === "cheer" && Math.random() < 0.4)) nmb.micro?.trick(buddy);
-    if (ended === "wave" || ended === "cheer") window.atlasMicroCast?.();
-    else if (ended === null) window.atlasMicroCast?.stop();
   }
   function nameMarkBuddyAct(act, ms) {
     const buddy = document.getElementById("nm-buddy");
@@ -210,6 +208,8 @@
     //: casts them as it ends, and an act that takes the arms stops a cast.
     const quiet = !act || NMB_FACELESS_ACTS.includes(act);
     nameMarkBuddyFlourish(buddy, act, quiet ? was : null);
+    if (quiet && (was === "wave" || was === "cheer")) window.atlasMicroCast?.();
+    else if (!quiet) window.atlasMicroCast?.stop();
     //: A startle ends in a breath let out 1 to 3 s later (INBOX 1719 b; the desktop's `EXHALE_AFTER`).
     if (quiet && was === "startle") setTimeout(() => window.atlasMicroDo?.exhale?.(buddy.querySelector(".atl-figure-box")), 1000 + Math.random() * 2000);
     if (!act) {

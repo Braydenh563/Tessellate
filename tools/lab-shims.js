@@ -8,6 +8,7 @@ const LAB_MODULES = {
   atlasFaces: ["/css/atlas-lazy.css"],
   atlasLife: ["/js/atlas-motion.js", "/js/atlas-toss.js", "/js/atlas-life.js", "/js/atlas-flat.js", "/js/atlas-morph.js", "/js/atlas-props.js"],
   companionMenu: ["/js/companion-menu.js"],
+  companionMicro: ["/js/avatars-micro.js"],
   companionThrow: ["/css/companion-throw-lazy.css", "/js/companion-throw.js"],
 };
 const labLoaded = new Map();

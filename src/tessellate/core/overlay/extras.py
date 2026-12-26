@@ -18,7 +18,7 @@ from collections import deque
 from typing import Any, NamedTuple
 
 from . import behaviour as bh
-from . import faces, gaze, props, windspirit
+from . import faces, gaze, life, props, windspirit
 
 #: In-place acts while it stands: one every this many seconds, in the mind's own weighing (`mind.pick`).
 LIFE_EVERY = (50.0, 130.0)
@@ -493,6 +493,8 @@ class Extras:
             length = max(0.01, e.act_len)
             t = now - e.act_started
             prop = props.view(e.act, t / length, t, length)
+            if e.act == life.TRICK:
+                prop = e.life.prop(min(props.TRICK_SPEC.steps - 1, int(t * props.TRICK_SPEC.fps))) if e.life is not None else None
             kind = faces.ACT_FACES.get(e.act)
             if face is None and kind and (lv := ease(t, length)):
                 face = (kind, lv)

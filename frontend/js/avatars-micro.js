@@ -12,6 +12,7 @@
 //: trick starts and gone when it ends.
 (() => {
   const K = window.AvatarKit;
+  const { NMB_CURVE } = K;
   const still = () => K.nameMarkBuddyAtRest() || nameMarkBuddyStill() || document.hidden || nameMarkBuddyActions() === "off";
   const between = (a, b) => a + Math.random() * (b - a);
 
@@ -94,7 +95,8 @@
     perk(fig) { play(fig, [{ scale: "1.03 0.95", offset: 0.22 }, { scale: "0.975 1.04", translate: "0 -2px", offset: 0.5 }, { scale: "1.01 0.99", translate: "0 0", offset: 0.76 }], 620); },
     face() {
       micro.faceAt = Date.now();
-      const near = NMB_EXPR_NEAR[nmb.reading?.mood || ""] || NMB_EXPR_NEAR[""];
+      const { NMB_EXPR_NEAR: beside } = window;
+      const near = beside[nmb.reading?.mood || ""] || beside[""];
       nameMarkBuddyExpress(near[Math.floor(Math.random() * near.length)], between(2200, 4200), { drift: true });
     },
   };

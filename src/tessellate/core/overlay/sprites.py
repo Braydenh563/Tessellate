@@ -1045,6 +1045,8 @@ def effect(frame: Frame, fx: tuple[str, float, int] | None, alpha: float) -> Fra
         return frame
     from PIL import Image, ImageDraw, ImageFilter
 
+    from . import life  # reads this module's folder, so it is imported on use
+
     w, h = frame.width, frame.height
     image = Image.frombytes("RGBA", (w, h), frame.bgra, "raw", "BGRa")
     share = 0.0 if alpha < FADE_CLEAR else max(0.0, min(1.0, alpha))
@@ -1054,10 +1056,15 @@ def effect(frame: Frame, fx: tuple[str, float, int] | None, alpha: float) -> Fra
     if fx is not None and fx[1] > 0.0:
         kind, strength, face = fx
         left, top, right, bottom = box if box[2] else (0, 0, w, h)
-        m = fx_margin(frame)
+        own = kind.partition(":")[2] if kind.startswith("ride:") else ""
+        m = max(fx_margin(frame), life.ride_room((left, top, right, bottom))) if own else fx_margin(frame)
         grown = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0))
         grown.paste(image, (m, m))
         image, box = grown, (box[0] + m, box[1] + m, box[2] + m, box[3] + m)
+        if own:
+            under = life.ride_layer(image.size, own, strength, (left + m, top + m, right + m, bottom + m), face)
+            under.alpha_composite(image)
+            return Frame(*image.size, cleared_bgra(under), frame.pad_x + m, frame.pad_y + m, box)
         layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
         phase = strength  # a sparkle's turn and a bubble's rise follow the strength, so a step of it is a new picture
         _draw_fx(ImageDraw.Draw(layer), kind, strength, face, (left + right) / 2.0 + m, (top + bottom) / 2.0 + m, right - left, bottom - top, phase)

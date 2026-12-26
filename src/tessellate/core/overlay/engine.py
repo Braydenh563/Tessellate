@@ -55,7 +55,7 @@ import random
 from typing import Any
 
 from . import behaviour as bh
-from . import extras
+from . import extras, life
 from . import presence as pr
 from . import travel as tv
 from . import vitals
@@ -144,6 +144,12 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         self.wave_frames = max(0, int(wave_frames))
         #: Which of `sprites.EXTRA_FRAMES` the look ships; the others draw their `EXTRA_FALLBACK`.
         self.extra_frames = frozenset(extra_frames)
+        #: What its kind and costume make of it (`life.Life`; None: as it was), its ride for the next leg and the last one taken, and
+        #: the ride's own stream of chance, so an engine without a life makes every choice it made before.
+        self.life: Any = None
+        self.ride_next = self.ride_last = ""
+        self.ride_asked = False
+        self.ride_rng = random.Random(0x51DE)
         self._init_rng_and_config(monitors, roam, reduced, rng, gait, hang_top)
         self._init_state_and_blink(now)
         self._init_press_and_tumble(now)
@@ -917,6 +923,12 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         elif s_ == "warp" and self.warp is not None and self.warp["kind"] == "portal":
             squeeze = self._warp_view(now)[2]
             sx, sy = 1.0 - 0.8 * squeeze, 1.0 - 0.2 * squeeze
+        elif s_ == "act" and self.act == "trick" and self.life is not None:
+            sx, sy, lean, _up, _solid = self.life.body(self._act_u(now))
+            lean *= 1 if self.facing > 0 else -1
+        elif s_ == "warp" and self.warp is not None and self.warp["kind"] == "ride":  # it leans into the way as it sets off, and back as it stops
+            u = min(1.0, (now - self.warp["t0"]) / self.warp["w"].total)
+            lean = 0.09 * math.sin(2 * math.pi * u) * (1 if self.facing > 0 else -1)
         elif s_ == "act":
             p = bh.scaled(bh.sample(bh.ACTIVITIES[self.act or "breathe"].keys, (now - self.act_started) / max(0.01, self.act_len), self.act_var.ease), self.act_var.amp)
             sx, sy, lean = p.sx, p.sy, p.lean * (1 if self.facing > 0 else -1)
@@ -930,6 +942,14 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             lean += SHIFT_LEAN * math.sin(math.pi * u) * (1 if self.mind.shifts % 2 else -1)
             sy -= 0.02 * math.sin(math.pi * u)
         return bh.Pose(sx, sy + LIFT_SY * self.tail.lift, lean, drag)  # a landing's stop stretches the hem down, then back
+
+    def set_life(self, own: Any) -> None:
+        """Give the figure its rides, its trick, its walk and its habits (`life.Life`), or take them away (None)."""
+        self.life = self.mind.life = own
+        self.ex.micro.own = own.face() if own is not None else None
+
+    def _act_u(self, now: float) -> float:
+        return (now - self.act_started) / max(0.01, self.act_len)
 
     def _ground_pose(self, now: float, s_: str) -> tuple[float, float, float]:
         """The squash and lean of a crouch, a landing, a step or a mood's stand."""
@@ -945,7 +965,11 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             if self.gait == "float":  # the window never bobs: a floater's breath is in the figure
                 sy = 1.0 + DRIFT_BREATH * (1.0 - math.cos(2 * math.pi * self.drift_phase)) / 2.0
             if self.gait == "walk":  # a ground companion bounces with its steps
-                sy = 1.0 + 0.012 * math.sin(self.travel / self._scale() * 2 * math.pi / (STRIDE * 2))
+                stride = self.travel / self._scale() * 2 * math.pi / (STRIDE * 2)
+                step = self.life.step if self.life is not None else ""
+                sy = 1.0 if step == "roll" else 1.0 + 0.012 * math.sin(stride)
+                if step == "waddle":  # rocks from foot to foot
+                    lean += life.WADDLE * math.sin(stride / 2)
         elif s_ == "stand":
             mood = self.mind.mood(now, self.hour)
             sy = {"sleepy": 0.975, "proud": 1.035, "bored": 0.985, "startled": 1.05}.get(mood, 1.0)
@@ -1296,7 +1320,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     # --- asked from the menu (INBOX 1670, row C) ----------------------------------------------
 
     #: What the menu can ask for; `command` says whether it was done.
-    COMMANDS = ("wave", "come", "wander", "nap", "wake", "perch", "stay", "roam")
+    COMMANDS = ("wave", "come", "wander", "nap", "wake", "perch", "trick", "ride", "stay", "roam")
     #: The states a request may break into; anything else (carried, thrown, falling, leaping) is left alone.
     _FREE = ("stand", "sit", "sleep", "walk", "drift", "act", "crouch", "wave", "notice", "startle", "land", "hop", "card")
 
@@ -1368,7 +1392,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _pace(self, now: float, left: float | None) -> float:
         """The share of full speed now: eased in over EASE_IN s from the start of a leg, and eased
         out over the last EASE_OUT px to its goal; a step is slower, a dash faster."""
-        k = {"step": STEP_K, "dash": DASH_K}.get(self.mode, 1.0)
+        k = {"step": STEP_K, "dash": DASH_K}.get(self.mode, 1.0) * (self.life.pace if self.life is not None else 1.0)
         rise = bh.smooth((now - self.walk_started) / EASE_IN)
         fall = 1.0 if left is None else bh.smooth(left / (EASE_OUT * self._scale()))
         want = k * max(0.12, min(rise, max(0.2, fall)))
@@ -1677,6 +1701,9 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         if fx is not None:
             fx = (fx[0], round(max(0.0, min(1.0, fx[1])) * 16) / 16.0, fx[2])  # as alpha is: a step finer than 1/16 is a picture nobody sees
         prop, face = self.ex.view(now)
+        if self.state == "act" and self.act == "trick" and self.life is not None:  # up off its feet, or gone for a moment
+            _sx, _sy, _lean, up, alpha = self.life.body(self._act_u(now))
+            y -= up * self.size[1]
         return Output(
             frame, int(round(x)), int(round(y)), self.facing < 0, self._wake(now),
             self.click_now, self.settled_now, clip, self.card_clicked, self._pose(), fx, round(alpha * 16) / 16.0,

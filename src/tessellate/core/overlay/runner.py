@@ -174,6 +174,8 @@ class OverlayRunner:
         self._drops = 0
         #: The last runner's `Engine.carry`, set by the coordinator before `start` on a restart: taken up in `_ready`.
         self.carried: dict[str, Any] | None = None
+        #: What its kind and costume make of it (`life.of`), set before `start` beside `carried`.
+        self.life: Any = None
         self.enter = False  # set by the coordinator for the first show of a session
         self.entrance = ""  # the first show's arrival, for the log and the tests
         self.scale = sizing.clamp(scale)
@@ -792,6 +794,7 @@ class OverlayRunner:
             spr.size(self._fdpi()), self.monitors, home=self.home, reduced=reduced, roam=not self.stay, roam_windows=self.roam_windows, gait=spr.gait, hang_top=spr.top_share("hang"), idle_frames=spr.idle_count(), walk_frames=spr.walk_count(), wave_frames=spr.wave_count(), extra_frames=spr.extras(), now=self.clock(), rng=self.rng,
         )
         self.engine.set_metrics(spr.metrics(self._fdpi()))
+        self.engine.set_life(self.life)
         self.engine.take(self.carried, self.clock())
         if self.enter:
             self.entrance = self.engine.enter_scene(self.clock())  # a first show arrives (INBOX 1718 a); a restart carries its place

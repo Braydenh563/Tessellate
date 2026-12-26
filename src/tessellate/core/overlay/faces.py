@@ -134,6 +134,8 @@ class Micro:
         self.kind = ""
         self.start = 0.0
         self.length = 0.0
+        #: The figure's own way of looking (`life.Life.face`): two in five of its small looks are this one, whatever the day's mood.
+        self.own: tuple[str, float] | None = None
 
     def tick(self, now: float, mood: str, able: bool) -> None:
         if self.kind and now >= self.start + self.length:
@@ -141,7 +143,7 @@ class Micro:
         if not self.kind and now >= self.next_at:
             self.next_at = now + self.rng.uniform(*MICRO_EVERY)
             if able and mood in MICRO:
-                self.kind, self.length = self.rng.choice(MICRO[mood])
+                self.kind, self.length = self.own if self.own and self.rng.random() < 0.4 else self.rng.choice(MICRO[mood])
                 self.start = now
 
     def view(self, now: float) -> tuple[str, int] | None:

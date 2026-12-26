@@ -198,6 +198,8 @@ CSS_FILES = [
     CSS_DIR / "sidebar-folds-lazy.css",
     #: The thrown companion's fates (companion-throw.js loads it, D6).
     CSS_DIR / "companion-throw-lazy.css",
+    #: The look studio in Settings (`LAZY_MODULES.companionSettings`).
+    CSS_DIR / "companion-studio-lazy.css",
     #: The tree of a chat's forks (chat-forks.js, `LAZY_MODULES.chatForks`, L-chat-1654).
     CSS_DIR / "chat-forks-lazy.css",
     #: The lock screen's screensaver scene (screensaver.js; L-documents-264).

@@ -146,7 +146,7 @@ def test_each_pose_is_reachable_from_the_decide_path_in_its_poses_only() -> None
     quiet = re.search(r"^const NMB_QUIET_ACTS = .*;$", AV, re.M).group(0)
     script = (
         "let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);\n"
-        "const NAME_MARK_BUDDY_MOODS = {}, NAME_MARK_BUDDY_KINDS = {}, NMB_YAWN_MS = 1e9;\n"
+        "const NAME_MARK_BUDDY_MOODS = {}, NAME_MARK_BUDDY_KINDS = {}, NAME_MARK_BUDDY_COSTUMES = {}, NMB_YAWN_MS = 1e9;\n"
         "globalThis.document = { querySelector: () => ({ dataset: { atlasLook: 'feminine' } }) };\n"
         + acts
         + "\n"

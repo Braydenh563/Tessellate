@@ -175,6 +175,7 @@ FRONT_TOPICS: list[dict] = [
             "- Or it vanishes in smoke or sparkles, rides a cloud, floats in a bubble or walks round the window's edges.\n"
             "- Or it rides: a broom for a wizard, a wave for a sea god, a board, a carpet or balloons. Atlas takes an open book or a paper plane.\n"
             "- A rabbit hops along, a penguin waddles, a robot rolls and a turtle plods.\n"
+            "- Right-click it and choose Go for a ride to send it off; it comes home after a while.\n"
             "- On your desk it takes the same rides, does the same trick and keeps the same habits.\n"
             "- Never the same way twice in a row.\n"
             "- On a new page it fades in or takes a few steps, and glances at the page rather than crossing it.\n"

@@ -190,12 +190,13 @@
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", "Ask it to");
     const atlas = nameMarkBuddyHasAtlas(buddy);
-    for (const [act, label] of NM_VIEWER_ACTS) {
+    for (const [act, said] of NM_VIEWER_ACTS) {
       const spec = NAME_MARK_BUDDY_ACTS[act];
       if (!spec || !spec.poses.includes(nmb.pose) || (spec.atlas && !spec.plain && !atlas) || (spec.generated && atlas)) continue;
       //: Its own trick goes by its own name ("Call lightning"), once the file that knows it is here.
       if (act === "trick" && !nmb.micro) continue;
-      row.appendChild(chip(label || nmb.micro.trickOf(nmb.reading).name, "nm-viewer-act", () => {
+      const label = said || nmb.micro.trickOf(nmb.reading).name;
+      row.appendChild(chip(label, "nm-viewer-act", () => {
         //: Asked for an act, Atlas opens its eyes for it, in 0.6s. Its face dozes on its own mood (atlas.js), which the
         //: body's sleep does not cover, so a drowsy Atlas waved and cheered with its eyes shut (the owner, 2026-11-04).
         //: First, so the body's wake below finds it already waking and does not slow it to 2.4s. No typeof guard:
@@ -258,6 +259,7 @@
     const items = [
       { group: "say", label: "ph:hand-waving Say hello", run: () => face.click() },
       { group: "say", label: "ph:arrows-out Enlarge", run: () => openNameMarkViewer(buddy.dataset.seed || "", { visit: true }) },
+      ...(nmb.rides?.menu() || []),
       //: **Pinned means pinned** (INBOX 426 l, the owner: "when I press the
       //: option to stay in the same spot across pages ... it still moves"):
       //: the place on screen and the pose are kept, and nothing but you moves

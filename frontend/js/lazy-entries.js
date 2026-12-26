@@ -494,7 +494,7 @@ document.addEventListener("keydown", (event) => {
 let charactersLoaded = false;
 const characterWaiters = new Set();
 const characterBacklog = new Map();
-const CHARACTER_DEPENDENTS = ["onboarding", "companionSettings", "companionMenu", "companionThrow", "companionRemark", "atlasLife", "atlasMotion"];
+const CHARACTER_DEPENDENTS = ["onboarding", "companionSettings", "companionMenu", "companionMicro", "companionThrow", "companionRemark", "atlasLife", "atlasMotion"];
 for (const name of CHARACTER_DEPENDENTS) LAZY_MODULES[name] = [...LAZY_MODULES.characters, ...LAZY_MODULES[name]];
 
 //: `fallback` is a face that needs no bundle (`plainHead`, or the app's emblem): it

@@ -16,7 +16,7 @@ import math
 from typing import Any, NamedTuple
 
 from . import behaviour as bh
-from . import catalogue, faces
+from . import catalogue, faces, life
 from . import sprites as sp
 
 S = 3  # supersampling of the prop layer
@@ -180,6 +180,9 @@ SPELL_ACTS: dict[str, tuple[Spec, bh.Activity]] = {
 #: The wind-spirit ride (E5, INBOX 1692 n; `windspirit.py` chooses): not acts, the pictures a floater gets on its way.
 #: Motes streaming behind it, a spiral that unwinds after a turn, an eddy at its feet where it settles. Drawn through the
 #: same `Output.prop` channel as the rest, so the lean, the trailing wisp and the tail stay on (`Output.fx` would switch them off).
+#: A figure's own trick (`life`): what is drawn is in the prop's name, and `Extras.view` gives it. TRICK_S is its length.
+TRICK_S = 2.6
+TRICK_SPEC = Spec(life.TRICK, 12.0, 40, "smile", (0.0, 0.5))
 WIND_SPECS: dict[str, Spec] = {
     "gust": Spec("gust", 6.0, 4, "", (0.0, 0.5)),
     "spiral": Spec("spiral", 8.0, 4, "", (0.0, 0.5)),
@@ -199,6 +202,8 @@ ACT_PROPS: dict[str, Spec] = {
     "card_nap": Spec("notecard", 0.3, 2, "", (0.0, 0.86), under=True),
 }
 PLAIN_ACTS: dict[str, tuple[bh.Activity, float, str]] = {
+    #: A figure's own trick: the body's part of it is the figure's own (`Life.body`), so its keys here hold still.
+    life.TRICK: (_act("stand", (TRICK_S, TRICK_S), ((0, 1, 1, 0), (1, 1, 1, 0)), (("play", -0.25),), "happy"), 1.0, TRICK_SPEC.face),
     "hum": (_act("stand", (4.0, 7.0), ((0, 1, 1, 0), (0.25, 1, 1.01, 0.04), (0.75, 1, 1.01, -0.04), (1, 1, 1, 0)), (("play", -0.15),), "happy"), 3, "content"),
     "tiptoe": (_act("look", (2.0, 3.2), ((0, 1, 1, 0), (0.3, 0.98, 1.06, 0.03), (0.7, 0.98, 1.06, 0.03), (1, 1, 1, 0)), (("curiosity", -0.15),), "curious"), 3, "curious"),
     "stargaze": (_act("look", (6.0, 10.0), ((0, 1, 1, 0), (0.2, 0.98, 1.04, -0.05), (0.85, 0.98, 1.04, -0.05), (1, 1, 1, 0)), (("curiosity", -0.2), ("rest", -0.1)), "sleepy"), 2, "content"),
@@ -253,7 +258,7 @@ def _add(name: str, act: bh.Activity, weight: float, face: str) -> None:
 def spec_of(act: str | None) -> Spec | None:
     if act in PROP_ACTS:
         return PROP_ACTS[act][0]
-    return SPELL_ACTS[act][0] if act in SPELL_ACTS else ACT_PROPS.get(act or "")
+    return SPELL_ACTS[act][0] if act in SPELL_ACTS else TRICK_SPEC if act == life.TRICK else ACT_PROPS.get(act or "")
 
 
 def _fetch(length: float) -> float:
@@ -300,6 +305,7 @@ def _spec_of(name: str) -> Any:
         next((sp_ for sp_, _a, _w in PROP_ACTS.values() if sp_.prop == name), None)
         or next((sp_ for sp_, _a in SPELL_ACTS.values() if sp_.prop == name), None)
         or WIND_SPECS.get(name)
+        or (TRICK_SPEC if name.startswith(life.TRICK) else None)
         or next((r for r in (*REACT_PROPS.values(), *ACT_PROPS.values()) if r.prop == name), None)
     )
 
@@ -361,6 +367,9 @@ def _layer(spec: Any, prop: tuple[str, int, int], flip: bool, shape: tuple, m: i
         h = max(1.0, float(b - t))
         d = -1 if flip else 1
         cw, ch = width + 2 * m, height + 2 * m
+        if name.startswith(life.TRICK):  # pictures already, so no supersampling
+            kept = life.trick_layer((cw, ch), name, phase / TRICK_SPEC.fps / TRICK_S, (lx + m, t + m, r + m, b + m), d)
+            return _keep(key, kept)
         big = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
         g = ImageDraw.Draw(big)
         u = h / 100.0 * S * SIZES[size]
@@ -379,10 +388,14 @@ def _layer(spec: Any, prop: tuple[str, int, int], flip: bool, shape: tuple, m: i
             if lying is not None:
                 big = big.transform(big.size, Image.Transform.AFFINE, (1, 0, 0, 0, 1, -((b + m) * S - lying[3])), resample=Image.Resampling.BICUBIC)
         kept = _down(big, (cw, ch))
-    _LAYERS[key] = kept
+    return _keep(key, kept)
+
+
+def _keep(key: tuple, layer: Any) -> Any:
+    _LAYERS[key] = layer
     while len(_LAYERS) > LAYER_KEEP:
         del _LAYERS[next(iter(_LAYERS))]
-    return kept
+    return layer
 
 
 def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:

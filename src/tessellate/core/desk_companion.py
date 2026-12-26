@@ -39,7 +39,7 @@ import time
 from typing import Any, Callable
 
 from tessellate.core import jobs
-from tessellate.core.overlay import capture, sizing
+from tessellate.core.overlay import capture, life, sizing
 from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported: callers and tests read them here)
     COMPANION_ATLAS,
     COMPANION_KIND,
@@ -110,10 +110,12 @@ LIVELY_LEVELS = ("calm", "usual", "lively", "still")
 SNOOZE_MINUTES = 10
 #: The menu's Small, Medium and Large: the in-app steps (`NMB_SIZES` in avatars.js; a test holds them equal).
 SIZE_PRESETS = {"small": 0.8, "medium": 1.0, "large": 1.3}
-FIGURE_COMMANDS = ("wave", "come", "wander", "nap", "wake", "perch")
+FIGURE_COMMANDS = ("wave", "come", "wander", "nap", "wake", "perch", "trick", "ride")
 #: The look and motion a readable (unlocked) app window last gave. A locked window has not read its prefs and answers
 #: the default look, so these stand until it is unlocked (INBOX 1670: masculine until unlocked).
 LOOK_PREF = "desktop_companion_look"
+#: What kind of figure the drawn companion is, in the app's own words, and of which look (`overlay.life.of`).
+LIFE_PREF = "desktop_companion_life"
 MOTION_PREF = "desktop_companion_motion"
 #: The quick panel a click on the overlay figure opens is made and shown at this size; the page then measures its menu
 #: and asks for the exact height (`menuHeight` in desk-companion.js), so this only has to be close.
@@ -289,6 +291,8 @@ def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, st
         return _locked_look(saved_look, look, motion)
     if not undrawn:
         _set_pref(LOOK_PREF, look)
+    if not undrawn and isinstance(figure := data.get("figure"), dict):
+        _set_pref(LIFE_PREF, {"look": look, "is": life.clean(figure.get("life"))})
     if motion is not None and isinstance(m, dict):
         _set_pref(MOTION_PREF, [m["mode"], motion[1]])
     return look, motion
@@ -1120,6 +1124,8 @@ class DeskCompanion:
                 runner.on_place = self._overlay_place
             if hasattr(runner, "carried"):  # a restart: the new figure takes up the home and the menu's trip
                 runner.carried = carried
+            if hasattr(runner, "life"):  # its rides, its trick and its habits
+                runner.life = life.of(look, _pref(LIFE_PREF, None))
             if hasattr(runner, "enter"):  # the first show arrives (INBOX 1718 a); a restart does not replay it
                 runner.enter = not self._entered
             started = bool(runner.start())
@@ -1172,6 +1178,8 @@ class DeskCompanion:
         perch_free = getattr(engine, "perch_free", None)
         if callable(perch_free):
             out["perch"] = perch_free()  # "Sit on a window" greyed when it cannot be done (L-ui-modernisation-22)
+        if (own := getattr(engine, "life", None)) is not None:  # its trick by name and whether it rides (`overlay.life`)
+            out["trick"], out["ride"] = own.trick_name, own.ride_weight(True) > 0
         left = int(self.snooze_until - self._now())
         if left > 0:
             out["snooze_left"] = left  # seconds; the menu says how long the figure is still away

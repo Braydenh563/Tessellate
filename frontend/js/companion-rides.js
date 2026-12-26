@@ -143,6 +143,36 @@
     kit.at(T * OUT, () => nameMarkBuddyBlend(buddy, () => (buddy.dataset.pose = nmb.pose)));
   }
 
+  //: **Asked for a ride** (its menu's "Go for a ride"): off to a free place at least three of its own widths away, and home again after a
+  //: while, as after a wander (`nmb.home`). False when it may not travel or the window has no such place.
+  const mayRide = () => !AvatarKit.nameMarkBuddyNoTravel() && !AvatarKit.nameMarkBuddyActOff("ride");
+  function go() {
+    const { nameMarkBuddyChoose, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyTab } = AvatarKit;
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy || !mayRide()) return false;
+    const tab = nameMarkBuddyTab();
+    nameMarkBuddyIndexReset();
+    const obstacles = nmb.measure.obstacles(tab);
+    const size = 64 * Math.max(0.7, nmb.scale || 1);
+    const way = nmb.x > innerWidth / 2 ? -1 : 1;
+    const spot = [way * innerWidth * 0.55, way * innerWidth * 0.35, way * size * 5, -way * size * 5]
+      .map((off) => nameMarkBuddyChoose(tab, obstacles, [Math.min(Math.max(0, nmb.x + off), innerWidth - size), nmb.y], 4, true))
+      .find((at) => at && Math.hypot(at.x - nmb.x, at.y - nmb.y) > size * 3);
+    if (!spot) return false;
+    nmb.home ||= { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs, tab, at: Date.now() };
+    nmb.moveWhy = "asked for a ride";
+    nmb.travelForce = "ride";
+    nameMarkBuddyMoveTo(buddy, spot);
+    nmb.travelForce = "";
+    return true;
+  }
+
+  //: Its row in the companion's menu; none while it is pinned, or where nothing travels. With no room for one, a hop says it heard.
+  const menu = () => (nmb.pinned || !mayRide() ? [] : [{ group: "say", label: "ph:rocket-launch Go for a ride", run: () => {
+    if (nameMarkBuddyAsleep(document.getElementById("nm-buddy"))) AvatarKit.nameMarkBuddyWake(true);
+    if (!go()) AvatarKit.nameMarkBuddyAct("hop");
+  } }]);
+
   // --- how it walks ----------------------------------------------------------------------------
   const STEPS = {
     hop: ["bunny", "frog", "jackalope", "moonrabbit", "slime", "sheep"], waddle: ["penguin", "duck", "chick", "seal", "otter", "pumpkin", "snowman", "panda", "bear", "redpanda", "cactus"],
@@ -155,5 +185,5 @@
     if (own) buddy.dataset.step = own;
     else delete buddy.dataset.step;
   }
-  Object.assign(nmb, { step, rides: { RIDES, OWN, ANY, ATLAS, STEPS, rideFor, play, pathAt, rideTime, drawing } });
+  Object.assign(nmb, { step, rides: { go, menu, RIDES, OWN, ANY, ATLAS, STEPS, rideFor, play, pathAt, rideTime, drawing } });
 })();

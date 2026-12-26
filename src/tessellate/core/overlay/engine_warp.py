@@ -109,8 +109,20 @@ class WarpMixin:
             self.rng, gait=self.gait, long_leg=long_leg or seen, mood=self.mind.mood(self.now, self.hour),
             recent=self.modes[-3:], edge_ok=flat and opposite and self.perch is None,
             run_ok=abs(goal[0] - self.x) >= RUN_MIN * self._scale(), between=then == "spell" or seen,
+            ride=self._ride_weight(goal, long_leg or seen), hops=self.life is not None and self.life.step == "hop",
         )
         return mode
+
+    def _ride_weight(self, goal: tuple[float, float], long_leg: bool) -> float:
+        """How likely one of its own rides is for this leg, and which it would be (`ride_next`); none without a `Life`."""
+        self.ride_next = ""
+        if self.life is None or self.perch is not None:
+            return 0.0
+        level = abs(goal[1] - self.y) < 24 * self._scale()
+        self.ride_next = self.life.ride_for(self.ride_rng, level, self.ride_last)
+        if self.ride_asked and self.ride_next:
+            return math.inf
+        return self.life.ride_weight(long_leg) if self.ride_next else 0.0
 
     def _short_of_warp(self, mode: str, dist: float) -> str:
         """A vanish needs somewhere else to go (INBOX 1721 c: "vanishes and reappears in the same spot"): a leg under
@@ -160,6 +172,10 @@ class WarpMixin:
             "kind": mode, "t0": now, "w": wp, "src": src, "dst": dest, "moved": False, "side": side,
             "face": self.facing,
         }
+        if mode == "ride":
+            self.ride_last = self.warp["ride"] = self.ride_next
+            if self.life is not None and self.life.ride(self.ride_next)["quick"]:
+                wp = self.warp["w"] = tv.Warp(wp.out * tv.QUICK, wp.gap, wp.back * tv.QUICK)
         self.state_until = now + wp.total
         if mode == "edge":
             self.peek_edge = "left" if side < 0 else "right"
@@ -186,7 +202,7 @@ class WarpMixin:
             ut = min(1.0, t / wp.total)
             edge = bh.smooth(min(ut, 1.0 - ut) / 0.14)
             shimmer = 0.0625 * (int(t * 3.0) % 2) if edge >= 1.0 else 0.0  # a step a third of a second keeps the picture alive
-            return (kind, edge - shimmer, self.facing), 1.0, 0.0
+            return (f"ride:{w['ride']}" if kind == "ride" else kind, edge - shimmer, self.facing), 1.0, 0.0
         if kind == "blink":
             alpha = 1.0 - bh.smooth((v - 0.3) / 0.4)
             return ("blink", math.sin(math.pi * v) ** 0.7, 0), alpha, 0.0
@@ -235,11 +251,25 @@ class WarpMixin:
         k = self._scale()
         self.x = sx + (dx - sx) * e
         base = sy + (dy - sy) * e
-        if w["kind"] == "bubble":
+        if w["kind"] == "ride":
+            self._own_ride(w["ride"], base, dx - sx, e, u)
+        elif w["kind"] == "bubble":
             lift = min(150.0 * k, 40.0 * k + abs(dx - sx) * 0.12)
             self.y = base - lift * math.sin(math.pi * e)
         else:
             self.y = base - 6.0 * k * math.sin(math.pi * e) - 2.5 * k * math.sin(u * 14.0) * math.sin(math.pi * e)
+
+    def _own_ride(self, name: str, base: float, dx: float, e: float, u: float) -> None:
+        """The height of its own ride: along the ground, in hops (a pogo stick), or up and over on the air, rocking a little."""
+        k = self._scale()
+        on = self.life.ride(name)["on"] if self.life is not None else "air"
+        if on == "ground":
+            self.y = base
+        elif on == "hops":
+            self.y = base - 34.0 * k * abs(math.sin(math.pi * e * max(3, round(abs(dx) / (110.0 * k)))))
+        else:
+            up = min(120.0 * k, 26.0 * k + abs(dx) * 0.1)
+            self.y = base - up * math.sin(math.pi * e) - 3.0 * k * math.sin(u * 16.0) * math.sin(math.pi * e)
 
     def _finish_warp(self, now: float) -> None:
         w = self.warp

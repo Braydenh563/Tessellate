@@ -48,14 +48,18 @@ CARD_LIFT = (0, -5)
 
 
 #: What the app window says of the companion it draws, as a JSON object's text (one expression, spliced into
-#: `desk_companion.LOOK_SCRIPT`): `atlas` when the figure is Atlas (the chat's default persona is), and `sig`, a
+#: `desk_companion.LOOK_SCRIPT`): `atlas` when the figure is Atlas (the chat's default persona is), `life`, what kind of figure it is
+#: in the app's own words (`life.Life`), and `sig`, a
 #: hash of the figure's markup without what moves on its own (delays, the eyes' look, transforms), so the same
 #: figure gives the same text across reloads and any change to a name, persona, part or size changes it.
 FIGURE_JS = (
     "(function(){var f=document.querySelector('#nm-buddy .nm-figure');if(!f)return {atlas:false,sig:''};"
     "var t=f.outerHTML.replace(/(--nm-delay|--nm-l[xy]|--nm-[a-z]*-?delay|transform|translate|rotate|scale|opacity)\\s*:[^;\"]*;?/g,'');"
     "var h=2166136261,g=5381;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);h=Math.imul(h^c,16777619)>>>0;g=(Math.imul(g,33)+c)>>>0}"
-    "return {atlas:!!(f.classList.contains('atl-figure-box')||f.querySelector('.atl-lw')),sig:h.toString(16)+g.toString(16)}})()"
+    "var r=(window.nmb&&window.nmb.reading)||{},o=window.AvatarKit&&AvatarKit.nameMarkBuddyActOff;"
+    "return {atlas:!!(f.classList.contains('atl-figure-box')||f.querySelector('.atl-lw')),sig:h.toString(16)+g.toString(16),"
+    "life:{costume:r.costume,animal:r.animal,hand:r.hand,mood:r.mood,"
+    "off:o?['ride','trick'].filter(function(a){return o(a)}).join(''):''}}})()"
 )
 #: Loads the capture module when it is not there yet; says "ready", "loading" or "error".
 LOAD_SCRIPT = (

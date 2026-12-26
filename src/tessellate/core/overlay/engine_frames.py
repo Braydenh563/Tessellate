@@ -60,6 +60,8 @@ class FramesMixin:
             return "land"
         if s == "warp" and self.warp is not None and self.warp["kind"] == "edge":
             return self._edge_warp_frame(now)
+        if s == "warp" and self.warp is not None and self.warp["kind"] == "ride" and self.life is not None:
+            return "sit" if self.life.ride(self.warp["ride"])["sit"] else "stand"
         if s in FRAME_OF:
             return self._fixed_frame(s)
         if s == "fly":

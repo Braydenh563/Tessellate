@@ -179,6 +179,10 @@ class CommandsMixin:
             return self._come(now)
         elif name == "wander":
             return self._wander(now)
+        elif name == "trick":
+            return self._do_trick(now)
+        elif name == "ride":
+            return self._go_riding(now)
         elif name == "perch":
             return self._sit_on_window(now)
         else:
@@ -333,6 +337,25 @@ class CommandsMixin:
         if want[0] == "perch":
             return self.perch is not None and self.perch.key == want[1].key
         return self.perch is None and abs(want[1] - self.x) < (FOLLOW_GAP if company else 30) * self._scale()
+
+    def _do_trick(self, now: float) -> bool:
+        """Its own trick (`life`), asked for from the menu."""
+        if self.life is None or self.life.trick is None:
+            return False
+        self.come = None
+        self._wake_for(now)
+        self._start_act("trick", now)
+        return True
+
+    def _go_riding(self, now: float) -> bool:
+        """Off to another part of the screen on one of its own rides (`life`)."""
+        if self.life is None or self.perch is not None or not self.life.ride_weight(True):
+            return False
+        self.ride_asked = True
+        try:
+            return self._wander(now)
+        finally:
+            self.ride_asked = False
 
     def _wander(self, now: float) -> bool:
         """Go to another part of the work area, far from here, and make it home."""

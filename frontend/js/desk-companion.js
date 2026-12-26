@@ -244,6 +244,8 @@
       figure("Wave", "hand-waving", "wave", null),
       figure("Come here", "arrow-fat-lines-left", "come", motion),
       figure("Go somewhere else", "compass", "wander", motion),
+      ...(motion.ride ? [figure("Go for a ride", "rocket-launch", "ride", motion)] : []),
+      ...(motion.trick ? [figure(motion.trick, "sparkle", "trick", motion)] : []),
       motion.asleep ? figure("Wake up", "sun-horizon", "wake", null) : figure("Take a nap", "moon-stars", "nap", null),
     ];
     const perch = figure("Sit on a window", "app-window", "perch", motion);

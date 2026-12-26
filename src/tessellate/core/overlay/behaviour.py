@@ -511,6 +511,8 @@ class Mind:
         self.shift_at = math.inf
         self.shift_every: tuple[float, float] | None = None
         self.shifts = 0
+        #: The figure's own habits and trick (`life.Life`, set with the engine's), or None: no trick, no leaning.
+        self.life: Any = None
 
     def tick(self, now: float, hour: int = 12) -> None:
         dt = min(max(now - self.at, 0.0), 30.0)
@@ -566,7 +568,9 @@ class Mind:
                 continue  # quiet micro things may recur (not back to back); the rest wait their turn
             #: on a window top the perch-only acts (legs over its edge) are the point of being there: a visit is short
             out.append((name, self._weight(name, act, mood, hour, now) * _perch_boost(name, act, where)))
-        return _rarer(out)
+        if self.life is None:
+            return _rarer([row for row in out if row[0] != "trick"])
+        return self.life.lean(_rarer(out), where)
 
     def _when(self, name: str, hour: int) -> float:
         """How well the hour and the rest suit the act: a quiet one at night or when tired, the rest by day."""
