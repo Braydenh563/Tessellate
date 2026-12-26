@@ -82,6 +82,13 @@ def _remind(session: Session, entry, meeting: meeting_people.Meeting, now) -> di
     return {"id": there.id if there else None, "minutes": minutes}
 
 
+def _known(session: Session, person: people.Person | None) -> list[dict]:
+    """What was written down about somebody to be known in the room: "Allergy: nuts"."""
+    if not (person and person.contact):
+        return []
+    return [field for field in contacts.known_fields(session, person.contact) if field["value"]][:MOST_EACH]
+
+
 def _coming(session: Session, meeting, directory: people.Directory, met: list, last_id: int | None) -> list[dict]:  # noqa: ANN001
     """Each person coming who has something open with you, something noted about them, or was met before; what the last meeting left open is said once, above."""
     rows = []
@@ -90,8 +97,7 @@ def _coming(session: Session, meeting, directory: people.Directory, met: list, l
         names = [written.strip().lstrip("@"), *(person.names if person else ())]
         open_now = [p for p in contact_between.open_promises(session, names) if p["entry_id"] not in (last_id, meeting.id)]
         held = [m for m in meeting_people.of(directory, person, met) if not m["coming"] and m["id"] != meeting.id]
-        #: What was written down about them to be known in the room: "Allergy: nuts".
-        known = [field for field in contacts.known_fields(session, person.contact) if field["value"]] if person and person.contact else []
+        known = _known(session, person)
         if open_now or held or known:
             rows.append(
                 {
@@ -99,7 +105,7 @@ def _coming(session: Session, meeting, directory: people.Directory, met: list, l
                     "contact": person.contact if person else None,
                     "promises": open_now[:MOST_EACH],
                     "more": max(0, len(open_now) - MOST_EACH),
-                    "known": known[:MOST_EACH],
+                    "known": known,
                     "last_met": {key: held[0][key] for key in ("id", "title", "at")} if held else None,
                 }
             )

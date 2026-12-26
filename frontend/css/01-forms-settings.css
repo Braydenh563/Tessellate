@@ -3212,10 +3212,6 @@ body.notebook-locked #toast-box {
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
-/* Nor its buttons, which took the press of what is under them while nobody could see them. */
-:root #toast-box.is-yielding:not(.is-peek) > .toast :is(button, a) {
-  pointer-events: none;
-}
 /* No hover, no way to read it again: gone, not a ghost over the words. */
 @media (hover: none) {
   #toast-box.is-yielding > .toast.toast {
@@ -3226,8 +3222,7 @@ body.notebook-locked #toast-box {
     top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
     bottom: auto;
   }
-  #toast-box.is-yielding:has(> .error, .toast-action) > .toast.toast,
-  :root #toast-box.is-yielding:has(> .error, .toast-action) > .toast :is(button, a) {
+  #toast-box.is-yielding:has(> .error, .toast-action) > .toast.toast {
     opacity: 1;
     pointer-events: auto;
   }
@@ -5899,8 +5894,8 @@ select {
   :root.modal-open #toast-box > .toast {
     pointer-events: none;
   }
-  :root.modal-open #toast-box > .toast button,
-  :root.modal-open #toast-box > .toast a {
+  :root.modal-open #toast-box:not(.is-yielding) > .toast button,
+  :root.modal-open #toast-box:not(.is-yielding) > .toast a {
     pointer-events: auto;
   }
 }
