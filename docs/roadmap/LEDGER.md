@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 10 | 21 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 187 | 4 | 8 | 66 | 191 |
+| general | 0 | 85 | 1 | 5 | 17 | 86 |
+| all | 0 | 192 | 4 | 8 | 66 | 196 |
 
 ## Dispatch
 
@@ -157,6 +157,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6365** `general` open, L: Deep audits, again and again, until a round finds nothing. From owner, 2026-12-26. Evidence: After the open rows: "the full suite of deep audits with bot opus and sonnet5.6 again, then fix all the findings. and then Ill want to do that again until there is nothing left to find and no issues left". The deep-audit skill; ensure full functionality of everything
 - [ ] **L-general-6366** `general` open, L: Speed by flame graph: rank where the time goes, fix the worst, measure each. From owner, 2026-12-26. Evidence: Owner sent a reel's method: py-spy or cProfile for the server, a performance trace for the page, pytest --durations and job timings for CI (80 min); a ranked list; one bottleneck an agent, looking for 10 times and not 10%; every change benchmarked before and after and kept only if the number moved. "speed up everuthing"
 - [ ] **L-general-6367** `general` open, L: Free-roam agents, Opus and Sonnet, left to their own devices. From owner, 2026-12-26. Evidence: "free roam opus and sonnet agents that are left to their own devices to do whatever they want with the repo". Own branch each, an open brief, reviewed before a merge; no feature removed
+- [ ] **L-general-7500** `general` open, M: 13 tests red on the hub B base under a local run (background view, css rule buckets, graph tree line cache, chat phone skills, router own address, microbes spread, ui emoji, one reader, two security boundaries, carry-over splash, document peek date, what day is 25 december): check against main and fix at cause. From w-ci 2026-12-26.
+- [ ] **L-general-7501** `general` open, L: UI sweeps become CI's longest step after the test legs: 5 slices of 28 to 30 min, fontmatrix alone over half; shorten without dropping a check (CI run 2026-12-25). From w-ci 2026-12-26.
+- [ ] **L-general-7502** `general` open, M: Browser tests time out or crash a worker under four parallel test processes: screensaver, sidebar peek, bg art shuffle, companion rests; an unsharded local run also loses two workers to memory (3.6 GB each on 16 GB). From w-ci 2026-12-26.
+- [ ] **L-general-7503** `general` open, S: A start runs six search-index reconciles, 40 ms even on an empty notebook (database_manager._ensure_search_index). From w-ci 2026-12-26.
+- [ ] **L-general-7504** `general` open, S: Including 100 routers one by one nests their lifespan contexts (fastapi _merge_lifespan_context), about 10 ms of every full app build. From w-ci 2026-12-26.
 
 ## Owner calls
 

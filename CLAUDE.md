@@ -127,8 +127,8 @@ Run targeted tests against the base branch first.
 ## 7. Working here
 
 - No torch or `sentence-transformers`; the venv recipe is in WORKING.md.
-  `PYTHONPATH=src` to run the app. The suite is 82,160 tests, about 80
-  minutes on CI in two legs (2026-12-22): run what a change touches.
+  `PYTHONPATH=src` to run the app. The suite is 82,367 tests, about 80
+  minutes on CI in two legs (2026-12-22 timing; count 2026-12-26): run what a change touches.
 - `scripts/gate.sh` (`--changed`, `--staged`, `--full`, `--sweeps`) is the
   merge gate; `node --check` after JS edits.
 - The app's code is 45 classic scripts sharing one global scope (index.html
