@@ -15,6 +15,6 @@ GRID = ".note-composer:has(> .note-toolbar.is-collapsed)"
 def test_every_child_spans_but_the_foot_and_strip():
     # Source text: no browser here; a span by child id is what missed the wrapper.
     start = CSS.index("/* Capture: the shut format strip ends the tools row. */")
-    block = CSS[start : CSS.index(".note-composer > #entry-title", start)]
+    block = CSS[start : CSS.index("/* Ask: full width", start)]
     spans = [s.strip() for s in re.findall(r"([^{}]+)\{\s*grid-column: 1 / -1;", block)]
     assert [s.split("*/")[-1].strip() for s in spans] == [f"{GRID} > *"]
