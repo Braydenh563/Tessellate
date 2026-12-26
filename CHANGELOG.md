@@ -19,10 +19,22 @@ below). Versioning is `0.x` while the app stabilises.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each.
 - Lock: a lock made in another tab, or a session that ended by itself, now clears this tab too: its page is loaded afresh and nothing of the notes stays in its memory. What you were typing is sealed first and comes back when you unlock; that holds over plain http from another device too. Words whose box already holds others stay sealed and wait in Where you left off, which adds them to the box; two tabs that lock in the same moment no longer lose the first one's words. Where it still cannot be sealed, or a picture is waiting in that window only, the page is emptied but not reloaded, and the lock screen says so.
+- Filing: "Sell the BHP shares this week" still waits for you as money; only the verb ("Mum shares her recipes") is let through. "Delete it" about a note whose name holds a backslash no longer stops the chat.
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.
 - Capture: line numbers now sit on their lines' baselines.
 - Lock screen over the network: "Install the certificate" now sits level with its '?' button.
 - Chat, Ask, the popup agent and the Guide each answer a question about your notes or about the app, say which they used (From your notes, From the app), and offer the other when either could fit. The Guide opens its list of help topics.
+- Personas: Draft with Atlas keeps a voice the model wrote without its label; half the drafts of a 7B model were set aside for one built from your words alone.
+- Chat with a model: a message that lists its jobs ("do three things: ...", "first ..., then ...") is planned as you listed them, at once. A model was asked to write the plan, took up to a minute, and could drop a job or make one up.
+- Filing with a model: the filed notes shown to it as examples come from the whole notebook; only the newest 200 were looked at.
+- Filing with no model: a note about as close to two categories as to one now waits, unless the words of your notes settle it, and so does one where a single word points to a category its meaning is far from. With the search model that comes with the app, 2 of 38 new notes went to a wrong category instead of 11, and the same 22 went to the right one.
+- Filing with a model: it is told only about the moves you made to notes like the one it is filing. It used to see your last five moves whatever they were about. Over the test notes as a whole the two file equally well.
+- Chat: what you say after an act may lean on it: "and the wifi one too", "same for the rent note", "delete it" after you turned a card down, "move the rent note there" after making a category, "add a node Exams to it" after making a mind map, "what's on it now" after adding a line, and "remind me the day before" after a note of a coming day. Each still waits on its own Confirm card.
+- Chat with no model: a one or two word line added to the end of a note ("Bread") is read back with the rest of the note; it was left out.
+- Chat: a mind map, category or board you call "Uni" is found by that name, and no longer looked for as "university".
+- Chat: "the dozen notes I wrote most recently", "my latest twenty notes" and "pull up my last 12 notes" list that many of the newest notes, instead of three, or a search for a note by those words.
+- Models: stopping a download no longer leaves an error in the log; the next download goes on from where it stopped.
+- Filing: a note that says someone "shares" or "stocks" something (a recipe, a kitchen, a freezer) is no longer held as being about investing.
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
@@ -46,6 +58,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: saving a note that was moved to the bin (or refused for any other reason) now says why; Save changes used to do nothing at all.
 - Notes: a note with a long link or code line near its start no longer previews as one word or an empty code block; the card shows the start of it.
 - Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.
+- Tests and CI: collecting the suite takes 35 s, not 119 s (4 cores), a test that builds the app sets up in 70 ms, not 129, a CI leg imports only its own files and the legs are split by measured time; the overlay tick benchmark no longer fails on a busy runner. Same tests, same limits.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - Speed: saving a note is about a third faster in a big notebook (54 to 37 ms at 2,000 notes): the check for a note that repeats another reads each saved note's words once, not at every save.
 - Graph: every layout keeps an even, clear band inside the map's edge, for its dots, their glow and their names; the Tree fits whole at 1366 by 768, the Map of meaning's topics no longer sit under the bar, and an opening map moves once, not twice.

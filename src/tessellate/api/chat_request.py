@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
+from tessellate.ai import act_follow, slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.entry.schemas import EntryOut, TurnFrame
@@ -473,6 +473,11 @@ def take_up_offer(req: _StreamRequest) -> bool:
     now = config.user_now(deps.get_config())
     offered = composer_talk.accepted_offer(req.question, req.history, now)
     req.offer_yes = offered is not None and consent.says(req.question) == "yes"
+    if offered is None and not req.body.note_ids and (leaned := act_follow.read(req.session, req.question, req.history, now)):
+        req.question, note_id = leaned
+        if note_id is not None:
+            req.body.note_ids, req.body.attached_notes_only = [note_id], True
+        return True
     cited = offered or frame_refs.read(req.session, req.question, req.history) or composer_talk.cited_question(req.question, req.history, now)
     made = None if cited is not None else frame_refs.note_act(req.session, req.question, req.history, req.body.note_ids, now)  # "it" by id (L-chat-944); True: no follow-on rewrite
     req.question = made or (cited and _bind_cited(req.session, req.body, cited)) or req.question

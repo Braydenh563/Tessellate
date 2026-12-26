@@ -48,6 +48,7 @@ yet is not failed for it, the ratchet is the count of docks that carry it.
 from __future__ import annotations
 
 import re
+from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -306,6 +307,7 @@ class _Parser(HTMLParser):
                 return
 
 
+@cache  # read by ten `parametrize`s and nothing changes what it returns
 def _docks() -> list[_Dock]:
     text = re.sub(r"<!--.*?-->", "", INDEX.read_text(encoding="utf-8"), flags=re.S)
     parser = _Parser()
