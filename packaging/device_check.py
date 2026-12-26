@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import datetime as dt
 import http.cookiejar
 import json
 import os
@@ -26,6 +27,9 @@ import traceback
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # a test loads this file by its path
+import device_day  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -634,6 +638,16 @@ def press(hwnd: int, name: str) -> None:
     u.mouse_event(0x0004, 0, 0, 0, 0)
 
 
+def round_corners(box: tuple[int, int, int, int]) -> None:
+    """The window's four corners show what is behind it, and a little way in it is the window's own colour."""
+    left, top, right, bottom = box
+    seen = grab(box).convert("RGB")
+    wide, high, far = right - left, bottom - top, round(16 * system_dpi() / 96)
+    for x, y, dx, dy in ((0, 0, 1, 1), (wide - 1, 0, -1, 1), (0, high - 1, 1, -1), (wide - 1, high - 1, -1, -1)):
+        outside, inside = seen.getpixel((x, y)), seen.getpixel((x + dx * far, y + dy * far))
+        need(sum(abs(a - b) for a, b in zip(outside, inside, strict=True)) > 24, f"a square corner at {x}, {y}: {outside} there, {inside} further in")
+
+
 def check_splash() -> str:
     """scripts/splash.ps1: draws at one size, its buttons work, it wears the app's taskbar id, shows a failure, leaves on __done__."""
     status = Path(tempfile.mkdtemp()) / "status.txt"
@@ -649,6 +663,7 @@ def check_splash() -> str:
         first = wait_for(splash, 30, "the splash window")[0]
         time.sleep(2)
         shot(f"splash-working-{system_dpi()}", first[3])
+        round_corners(first[3])
         with status.open("a", encoding="utf-8") as f:
             f.write("1|5|Checking Python|3.13|done\n2|5|Installing|packages|active\n")
         time.sleep(2)
@@ -680,7 +695,7 @@ def check_splash() -> str:
         need(len(sizes) == 1, f"the splash changed size: {sizes}")
         wide = round(520 * system_dpi() / 96)
         need(abs(next(iter(sizes))[0] - wide) <= 2, f"at {system_dpi()} dpi the splash is {sizes}, not {wide} wide")
-        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; Details, Minimise and Close pressed, under the app's taskbar id, left on __done__"
+        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; corners rounded; Details, Minimise and Close pressed, under the app's taskbar id, left on __done__"
     finally:
         if proc.poll() is None:
             kill_tree(proc)
@@ -887,7 +902,11 @@ def check_scale_150() -> str:
 
 
 def check_scale_175() -> str:
-    return set_scale(175, 2560, 1600)  # the runner's display offers no 200%
+    return set_scale(175, 2560, 1600)
+
+
+def check_scale_200() -> str:
+    return set_scale(200, 3840, 2160)  # a smaller display offers no 200%
 
 
 def system_dpi() -> int:
@@ -1179,10 +1198,15 @@ def signed_in(port: int):  # noqa: ANN201
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     base = f"http://127.0.0.1:{port}"
 
-    def ask(path: str, body: dict | None = None):  # noqa: ANN202
-        data = json.dumps(body).encode() if body is not None else None
-        with opener.open(urllib.request.Request(base + path, data=data, headers={"Content-Type": "application/json"}), timeout=60) as r:
-            return json.load(r)
+    def ask(path: str, body: dict | bytes | None = None, method: str | None = None, seconds: int = 60):  # noqa: ANN202
+        data = body if body is None or isinstance(body, bytes) else json.dumps(body).encode()
+        kind = "application/octet-stream" if isinstance(body, bytes) else "application/json"
+        asked = urllib.request.Request(base + path, data=data, method=method, headers={"Content-Type": kind})
+        try:
+            with opener.open(asked, timeout=seconds) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as error:
+            raise AssertionError(f"{path} answered {error.code}: {error.read(600).decode(errors='replace')}") from None
 
     first = bool(ask("/auth/status").get("setup_required"))
     token = ask("/auth/setup" if first else "/auth/unlock", {"password": PASSWORD}).get("token")
@@ -1205,22 +1229,31 @@ main()
 
 
 @contextlib.contextmanager
-def driven(data: Path, port: int, how: str = "plain"):  # noqa: ANN201
-    """The desktop app from source, signed in: (its window, its page in the real web view, a caller for its server)."""
+def driven(data: Path | None, port: int, how: str = "plain", app: Path | None = None, secret: str = PASSWORD):  # noqa: ANN201
+    """The desktop app, signed in: (its window, its page in the real web view, a caller for its server).
+
+    From source, or `app`, an installed Tessellate.exe started as its Start menu shortcut does. `data` None is its own folder.
+    """
     from playwright.sync_api import sync_playwright
 
     venv = ROOT / ".venv" / "Scripts" / "python.exe"
-    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
+    env = {k: v for k, v in os.environ.items() if k != "TESSELLATE_DATA_DIR"} | {"TESSELLATE_PORT": str(port)}
+    env |= {"TESSELLATE_DATA_DIR": str(data)} if data else {}
     cdp = port + 500
-    with (OUT / f"driven-{port}-{how}.log").open("a") as log:
-        subprocess.Popen([str(venv if venv.exists() else sys.executable), "-c", DRIVEN_APP, str(cdp), how], cwd=ROOT, env=env, stdout=log, stderr=log)
+    argv, cwd = [str(venv if venv.exists() else sys.executable), "-c", DRIVEN_APP, str(cdp), how], str(ROOT)
+    if app:
+        argv, cwd = [str(app), "--desktop"], tempfile.gettempdir()
+    else:
+        env["PYTHONPATH"] = str(ROOT / "src")
+    with (OUT / f"driven-{port}-{how}.log").open("a") as log, web_view_port(cdp if app else 0):
+        subprocess.Popen(argv, cwd=cwd, env=env, stdout=log, stderr=log)
         try:
             window = wait_for(main_window, 120, "a main window titled Tessellate")[0]
             wait_for(lambda: health(port), 60, "the server answering /health")
             ask = signed_in(port)
             with sync_playwright() as play:
                 page = web_page(play, cdp, port)
-                sign_in(page)
+                sign_in(page, secret)
                 try:
                     yield window, page, ask
                 finally:  # before the app is ended: what it said, and the screen as it was
@@ -1230,10 +1263,28 @@ def driven(data: Path, port: int, how: str = "plain"):  # noqa: ANN201
             end_app(port)
 
 
-def sign_in(page) -> None:  # noqa: ANN001
+@contextlib.contextmanager
+def web_view_port(cdp: int):  # noqa: ANN201
+    """The installed app's web view answers on `cdp` while this holds; 0 changes nothing. Its administrator's policy is
+    the one way in: an app this elevated passes over the environment's own arguments."""
+    if not cdp:
+        yield
+        return
+    import winreg
+
+    where = r"Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+    with winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, where) as key:
+        winreg.SetValueEx(key, "Tessellate.exe", 0, winreg.REG_SZ, f"--remote-debugging-port={cdp}")
+    try:
+        yield
+    finally:
+        winreg.DeleteKey(winreg.HKEY_LOCAL_MACHINE, where)
+
+
+def sign_in(page, secret: str = PASSWORD) -> None:  # noqa: ANN001
     page.wait_for_selector("#lock-password", state="visible", timeout=60_000)
     page.evaluate("() => { for (const key of ['onboardingDone', 'tourDone']) localStorage.setItem(key, '1'); localStorage.setItem('nm-buddy-hint', 'done'); }")
-    page.fill("#lock-password", PASSWORD)
+    page.fill("#lock-password", secret)
     page.click("#lock-submit")
     page.wait_for_selector("#tab-btn-notes", state="visible", timeout=60_000)
     time.sleep(4)
@@ -1566,6 +1617,10 @@ def click(x: int, y: int) -> None:
         user32().mouse_event(step, 0, 0, 0, 0)
 
 
+#: What was on the notification or in the centre when `toast_press` last looked.
+TOAST = {"saw": ""}
+
+
 def toast_press(name: str, seconds: int) -> str:
     """Press what is called `name` on a notification or in the notification centre, looked for this long: 'pressed', or what was there."""
     script = (
@@ -1579,11 +1634,13 @@ def toast_press(name: str, seconds: int) -> str:
         " if ($w.Current.Name -match '^(Search|Start)$') { continue }; $in = @($w.FindAll('Descendants', $all));"
         " $saw += @($in | ForEach-Object { $_.Current.Name } | Where-Object { $_ });"
         f" foreach ($b in $in) {{ if ($b.Current.Name -ne '{name}') {{ continue }}; $p = $null;"
-        " if ($b.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); 'pressed'; exit }"
-        " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle(); 'pressed'; exit } } }"
+        " if ($b.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { 'saw: ' + $w.Current.Name + ' / ' + ($saw -join ' / '); $p.Invoke(); 'pressed'; exit }"
+        " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { 'saw: ' + ($saw -join ' / '); $p.Toggle(); 'pressed'; exit } } }"
         " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ') + '; windows: ' + (@(Shell | ForEach-Object { $_.Current.Name }) -join ' / ')"
     )
-    return subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=seconds + 60).stdout.strip()
+    said = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=seconds + 60).stdout.strip()
+    TOAST["saw"], _, pressed = said.rpartition("\n") if said.endswith("\npressed") else (said, "", said)
+    return pressed
 
 
 def toast_by_hand() -> str:
@@ -1608,29 +1665,36 @@ def notification_centre() -> None:
     time.sleep(3)
 
 
+def banners_on() -> str:
+    """Do not disturb off: a runner has it on, which sends every notification to the centre without a banner."""
+    notification_centre()
+    quiet = toast_press("Do not disturb", 10)
+    if quiet != "pressed":  # the centre opens with its first button, this one, under the keyboard
+        for up in (0, 2):
+            user32().keybd_event(0x20, 0, up, 0)
+        time.sleep(1)
+    shot("toast-quiet")
+    notification_centre()
+    return quiet
+
+
+def ring(ask, text: str, wait: int) -> int:  # noqa: ANN001
+    """A reminder due in `wait` seconds: its id."""
+    due = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + wait))
+    return ask("/reminders", {"text": text, "due_at": due})["id"]
+
+
 def check_reminder_toast() -> str:
     """A due reminder as Windows' own notification, its Done pressed on the banner, and another's from the notification centre (L-world-class-1011)."""
     data, port, u = data_folder(console_view_intro_seen=True, update_choice_made=True), 8787, user32()
     with driven(data, port) as (window, _, ask):
         u.ShowWindow(window[0], 6)
-        # A runner has Do not disturb on, which sends every notification to the centre without a banner.
-        notification_centre()
-        quiet = toast_press("Do not disturb", 10)
-        if quiet != "pressed":  # the centre opens with its first button, this one, under the keyboard
-            for up in (0, 2):
-                user32().keybd_event(0x20, 0, up, 0)
-            time.sleep(1)
-        shot("toast-quiet")
-        notification_centre()
-
-        def ring(text: str, wait: int) -> int:
-            due = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + wait))
-            return ask("/reminders", {"text": text, "due_at": due})["id"]
+        quiet = banners_on()
 
         def done(number: int) -> bool:
             return any(r["id"] == number and r["done"] for r in ask("/reminders?include_done=true"))
 
-        first = ring("Water the ferns", 6)
+        first = ring(ask, "Water the ferns", 6)
         got = toast_press("Done", 60)
         shot("toast-banner")
         if got != "pressed":
@@ -1638,7 +1702,7 @@ def check_reminder_toast() -> str:
         need(got == "pressed", f"no Done on a banner (Do not disturb: {quiet}); {got}")
         wait_for(lambda: done(first), 20, "Done on the banner marking the reminder done")
 
-        later = ring("Ring the dentist", 6)
+        later = ring(ask, "Ring the dentist", 6)
         time.sleep(50)  # looked for every 30 s; its banner is up about 7 s, then gone to the centre
         notification_centre()
         # Folded there: the arrow beside its time, then Done, the left of its two buttons.
@@ -1654,15 +1718,21 @@ def check_reminder_toast() -> str:
     return "Done worked in the notification centre after the banner had gone, and on the banner"
 
 
-def check_setup_packages() -> str:
-    """Setup with two packages asked for: the app installs them at its first start, as one job the bell shows (757, 767)."""
-    wanted = ["documents", "pdfpages"]
+def installed(extras: list[str]) -> Path:
+    """Setup run silently, with these packages ticked: the folder the app is in."""
     setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
     folder = Path(tempfile.mkdtemp()) / "Tessellate"
     done = subprocess.run(
-        [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}", f"/EXTRAS={','.join(wanted)}"], timeout=600,
+        [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}", f"/EXTRAS={','.join(extras)}"], timeout=600,
     )
     need(done.returncode == 0, f"Setup exited {done.returncode}")
+    return folder
+
+
+def check_setup_packages() -> str:
+    """Setup with two packages asked for: the app installs them at its first start, as one job the bell shows (757, 767)."""
+    wanted = ["documents", "pdfpages"]
+    folder = installed(wanted)
     roaming = Path(os.environ["APPDATA"])
     picks = [p for p in roaming.glob("*/pending-extras.txt") if p.read_text(encoding="utf-8").strip() == ",".join(wanted)]
     need(len(picks) == 1, f"Setup left the picks in {picks}, not in one data folder")
@@ -1693,6 +1763,172 @@ def check_setup_packages() -> str:
     need(not picks[0].exists(), "the picks are still waiting after the install")
     end_app(port)
     return f"Setup's two picks installed at the first start; the bell showed {sorted(bell)[0]!r} through {len(steps)} steps; no pick left waiting"
+
+
+# ---- a day in the app: the same steps from source and in the installed app (packaging/device_day.py) ----
+
+
+def fresh() -> Path:
+    """A new notebook whose window's X ends the app, with the first questions answered."""
+    return data_folder(console_view_intro_seen=True, update_choice_made=True, close_to_tray=False)
+
+
+def day(app: Path | None, port: int) -> str:
+    """A note written, found, asked about in Chat; a reminder shown under the app's own name, its Snooze pressed."""
+    with driven(fresh(), port, app=app) as (window, page, ask):
+        device_day.write(page, ask)
+        device_day.search(page, "boiler", "Idris Vale")
+        device_day.chat(page, "Who is the boiler man?", "Idris Vale")
+        shot(f"day-chat-{port}")
+        device_day.remind(page, ask, "Ring the plumber in 3 minutes")
+        user32().ShowWindow(window[0], 6)
+        quiet = banners_on()
+        minutes = ask("/preferences")["snooze_minutes"]
+        number, before = ring(ask, "Bleed the radiators", 6), time.time()
+        got = toast_press(f"Snooze {minutes} minutes", 60)
+        shot(f"day-snooze-{port}")
+        need(got == "pressed", f"no Snooze on a banner (Do not disturb: {quiet}); {got}")
+
+        def later() -> float:
+            due = next(r["due_at"] for r in ask("/reminders?include_done=true") if r["id"] == number)
+            return dt.datetime.fromisoformat(due.replace("Z", "+00:00")).replace(tzinfo=dt.UTC).timestamp() - before
+
+        wait_for(lambda: later() > 60, 20, "Snooze on the banner moving the reminder")
+        need(abs(later() - minutes * 60) < 90, f"Snooze {minutes} minutes moved it {later():.0f} s on")
+        name = "Tessellate" if app else "Windows PowerShell"
+        need(name in TOAST["saw"], f"the notification is not under {name}: {TOAST['saw'][:400]}")
+        need(not device_day.wrong(ask), f"errors in Logs: {device_day.wrong(ask)}")
+        return f"a note written, found, answered in Chat; a reminder under the name {name}, Snooze put it {later() / 60:.0f} minutes on"
+
+
+def pin(app: Path | None, port: int) -> str:
+    """A PIN set, the app closed and opened, unlocked with it, forgotten; no error in Logs (L-world-class-986)."""
+    data = fresh()
+    with driven(data, port, app=app) as (window, page, ask):
+        device_day.pin_set(page, ask, "482915")
+        need(not device_day.wrong(ask), f"errors in Logs after Set PIN: {device_day.wrong(ask)}")
+        close_window(window, "after Set PIN")
+    with driven(data, port, app=app, secret="482915") as (_, page, ask):
+        device_day.pin_forget(page, ask)
+        need(not device_day.wrong(ask), f"errors in Logs after Forget PIN: {device_day.wrong(ask)}")
+    return "set, the window closed and opened, unlocked with it, forgotten; no error in Logs"
+
+
+def settings_file(app: Path | None, port: int) -> str:
+    """Export settings then Import settings in the window keeps skills, personas, templates and guides (L-world-class-975)."""
+    with driven(fresh(), port, app=app) as (_, page, ask):
+        return device_day.settings_file(page, ask)
+
+
+def packages(app: Path | None, port: int) -> str:
+    """Live captions, then the built-in model, installed from Settings, Packages and used (L-world-class-965, L-chat-8450)."""
+    said = []
+    with driven(fresh(), port, app=app) as (_, page, ask):
+        for bundle, use in (
+            ("captions", lambda: device_day.caption(ask, device_day.speech(Path(tempfile.mkdtemp())))),
+            ("builtinmodel", lambda: device_day.builtin_chat(ask)),
+        ):
+            try:
+                said += [device_day.install(page, ask, bundle), use()]
+            except Exception as error:  # noqa: BLE001 - the second is tried whatever the first did
+                said.append(f"FAILED {bundle}: {error}")
+        need(not any(line.startswith("FAILED") for line in said), "; ".join(said))
+    return "; ".join(said)
+
+
+def check_served_packages() -> str:
+    """The same two packages on any computer, its app served from source with no window."""
+    venv = ROOT / ".venv" / "bin" / "python"
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(fresh()), PYTHONPATH=str(ROOT / "src"))
+    cmd = [str(venv if venv.exists() else sys.executable), "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", "8789"]
+    said = []
+    with (OUT / "served-packages.log").open("w") as log:
+        proc = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log)
+        try:
+            wait_for(lambda: health(8789), 90, "the server answering /health")
+            ask = signed_in(8789)
+            sound = device_day.speech(Path(tempfile.mkdtemp()))
+            for bundle, use in (("captions", lambda: device_day.caption(ask, sound)), ("builtinmodel", lambda: device_day.builtin_chat(ask))):
+                got = device_day.installed(ask, bundle, lambda ids: ask("/extras/bulk", {"action": "install", "ids": ids}))
+                said += [got, use()]
+        finally:
+            kill_tree(proc)
+    import platform
+
+    return f"{platform.system()} {platform.machine()}: " + "; ".join(said)
+
+
+def exe_in_setup() -> Path:
+    """The app Setup put in place, installed once for all the checks that open it."""
+    if "exe" not in SETUP:
+        SETUP["exe"] = installed([]) / "Tessellate.exe"
+    return SETUP["exe"]
+
+
+#: Where Setup put the app, once it ran.
+SETUP: dict[str, Path] = {}
+
+
+def check_day() -> str:
+    return day(None, 8790)
+
+
+def check_pin() -> str:
+    return pin(None, 8791)
+
+
+def check_settings_file() -> str:
+    return settings_file(None, 8792)
+
+
+def check_packages() -> str:
+    return packages(None, 8793)
+
+
+def check_installed_day() -> str:
+    return day(exe_in_setup(), 8794)
+
+
+def check_installed_pin() -> str:
+    return pin(exe_in_setup(), 8795)
+
+
+def check_installed_settings_file() -> str:
+    return settings_file(exe_in_setup(), 8796)
+
+
+def check_installed_packages() -> str:
+    return packages(exe_in_setup(), 8797)
+
+
+def check_installed_needle() -> str:
+    """Setup with Needle ticked: the first start fetches it, and the app then has tools with no model server (L-general-740)."""
+    folder = installed(["needle"])
+    with driven(None, 8798, app=folder / "Tessellate.exe") as (_, page, ask):
+        began = time.time()
+        wait_for(lambda: next(e for e in ask("/extras?sizes=false")["extras"] if e["id"] == "needle")["installed"], 420, "Needle installed at the first start")
+        took = time.time() - began
+        need(ask("/models/status")["tools_engine"] == "needle", f"the app does not use it: {ask('/models/status')}")
+        need(not device_day.wrong(ask), f"errors in Logs: {device_day.wrong(ask)}")
+    return f"Needle, ticked in Setup, was in {took:.0f} s after the first sign-in, and runs the tools with no model server"
+
+
+def check_public_network() -> str:
+    """Windows calls this network public: other devices are kept out, and Settings says why (L-world-class-975)."""
+    was = powershell("(Get-NetConnectionProfile | Select-Object -First 1).NetworkCategory").strip()
+    powershell("Get-NetConnectionProfile | Set-NetConnectionProfile -NetworkCategory Public")
+    try:
+        now = powershell("(Get-NetConnectionProfile | Select-Object -First 1).NetworkCategory").strip()
+        need(now == "Public", f"the network is {now!r}, was {was!r}")
+        data, port = fresh(), 8799
+        with driven(data, port) as (_, page, ask):
+            ask("/auth/lan-access", {"enabled": True, "current_password": PASSWORD})
+        with driven(data, port) as (_, page, ask):
+            said = device_day.lan_held(page, "Windows calls this network public")
+            shot("public-network")
+            return f"Settings says {said!r} (the network was {was})"
+    finally:
+        powershell(f"Get-NetConnectionProfile | Set-NetConnectionProfile -NetworkCategory {was if was in ('Public', 'Private') else 'Private'}")
 
 
 TINY_MODEL = "https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories260K.gguf"
