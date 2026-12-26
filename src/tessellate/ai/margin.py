@@ -45,6 +45,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock, first_line, text_memo
 from tessellate.ai import facts, filing_noise, lexical_filing, presets
 from tessellate.ai.fence import FENCE_RULE, fence
+from tessellate.core.listing import listed
 from tessellate.core.database import DerivedFact, Entry
 from tessellate.core.logbuffer import safe_value
 
@@ -173,16 +174,15 @@ def _bearing(words: list[str], content: str) -> tuple[list[str], tuple[str, int,
     return shared, best[2:]
 
 
-def _candidates(session: Session, paragraph: str, words: list[str], exclude: set[int], embeddings) -> dict[int, dict]:  # noqa: ANN001
-    """`{entry_id: {"score", "span"}}` from words and, when it is up, meaning."""
+def _said_alike(session: Session, paragraph: str, words: list[str], exclude: set[int]) -> dict[int, dict]:
+    """The notes the paragraph's own words find: ranked by the search, and by its rare words."""
     from tessellate.search import search_manager
 
     found: dict[int, dict] = {}
     try:
-        for rank, entry in enumerate(search_manager.keyword_search(session, paragraph, limit=CANDIDATES + len(exclude))):
-            if entry.id in exclude or entry.is_private:
-                continue
-            found.setdefault(entry.id, {"score": 0.0, "span": None, "entry": entry})
+        for entry in search_manager.keyword_search(session, paragraph, limit=CANDIDATES + len(exclude)):
+            if entry.id not in exclude and not entry.is_private:
+                found.setdefault(entry.id, {"score": 0.0, "span": None, "entry": entry})
     except Exception:  # noqa: BLE001  # a broken index must not break the editor
         logger.debug("margin: keyword search failed", exc_info=True)
     try:
@@ -192,22 +192,34 @@ def _candidates(session: Session, paragraph: str, words: list[str], exclude: set
             found[entry.id] = {"score": 0.0, "span": None, "entry": entry}
     except Exception:  # noqa: BLE001
         logger.debug("margin: word index failed", exc_info=True)
+    return found
+
+
+def _add_meaning(session: Session, paragraph: str, found: dict[int, dict], exclude: set[int], embeddings) -> None:  # noqa: ANN001
+    """The notes close in meaning, and how close every note in `found` is."""
+    from tessellate.search import chunks, engine, search_manager
+
+    vector = _vector(embeddings, paragraph)
+    if vector is None:
+        return
+    backend = embeddings.backend_id()
+    for entry, score in search_manager.semantic_search(session, paragraph, embeddings, limit=CANDIDATES) or []:
+        if entry.id in exclude or entry.is_private:
+            continue
+        row = found.setdefault(entry.id, {"score": 0.0, "span": None, "entry": entry})
+        row["score"] = max(row["score"], float(score))
+    matrix = engine.current_matrix(session, backend)
+    for entry_id, best in chunks.best_paragraphs(session, vector, backend, matrix, only=set(found)).items():
+        found[entry_id]["span"] = (best.start, best.end)
+        found[entry_id]["score"] = max(found[entry_id]["score"], best.score)
+
+
+def _candidates(session: Session, paragraph: str, words: list[str], exclude: set[int], embeddings) -> dict[int, dict]:  # noqa: ANN001
+    """`{entry_id: {"score", "span"}}` from words and, when it is up, meaning."""
+    found = _said_alike(session, paragraph, words, exclude)
     if embeddings is not None and getattr(embeddings, "is_ready", lambda: False)():
         try:
-            from tessellate.search import chunks, engine
-
-            vector = _vector(embeddings, paragraph)
-            if vector is not None:
-                backend = embeddings.backend_id()
-                for entry, score in search_manager.semantic_search(session, paragraph, embeddings, limit=CANDIDATES) or []:
-                    if entry.id in exclude or entry.is_private:
-                        continue
-                    row = found.setdefault(entry.id, {"score": 0.0, "span": None, "entry": entry})
-                    row["score"] = max(row["score"], float(score))
-                matrix = engine.current_matrix(session, backend)
-                for entry_id, best in chunks.best_paragraphs(session, vector, backend, matrix, only=set(found)).items():
-                    found[entry_id]["span"] = (best.start, best.end)
-                    found[entry_id]["score"] = max(found[entry_id]["score"], best.score)
+            _add_meaning(session, paragraph, found, exclude, embeddings)
         except Exception:  # noqa: BLE001  # meaning refines the margin, never fails it
             logger.debug("margin: meaning search failed", exc_info=True)
     return found
@@ -290,16 +302,10 @@ def _candidate_card(entry_id_: int, row: dict, paragraph: str, telling: list[str
     reason = "Close in meaning."
     if bearing:
         shared, (sentence, start, end) = bearing
-        reason = f"Both mention {_and([filing_noise.said_as(word, paragraph) for word in shared])}."
+        reason = f"Both mention {listed([filing_noise.said_as(word, paragraph) for word in shared[:3]])}."
     return {**base, "source_span": [start, end], "source_text": sentence[:300], "kind": "related",
             "confidence": round(min(0.55, max(row["score"], 0.1 * len(bearing[0]) if bearing else 0)), 2),
             "reason": reason, "text": f"Related: “{sentence[:160]}”"}
-
-
-def _and(words: list[str]) -> str:
-    """The first three, read out."""
-    words = words[:3]
-    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
 
 
 def _answer_cards(session: Session, skip: set[int], paragraph: str) -> list[dict]:

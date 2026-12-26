@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Earlier notes that bear on what you are writing are shown quietly beside it**, in documents and in a note's edit form, with no model. With room beside the text up to three stand level with the paragraph; with none, as on a phone, the best one is a line at the foot. The text and the cursor never move, and with nothing to say nothing is there. One press reads the note beside the page, one cites it at the cursor, and Not this hides it there for good, with Undo; Alt+M goes to it. It is the margin reader, on by default now; the switch is where it was (L-ui-modernisation-8508).
+- The margin reader names an earlier note only when it is about the same thing: two telling words in one sentence, or the word its title is about. "Better than expected" and "before the end of the month" no longer bring up three notes each, and a private document's or note's words are never sent to a model by it.
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
 - The Timeline's Year view reads up to 40,000 items and says where it starts when a year holds more; its day numbers stay readable on any category colour you pick.
 - The side panel's drag handle no longer lies on the edge of the notes list and its scrollbar, and the focus ring on the Dashboard's quick buttons is whole at the right edge.

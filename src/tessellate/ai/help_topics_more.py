@@ -398,18 +398,22 @@ MORE_TOPICS: list[dict] = [
         "id": "margin-reader",
         "keywords": (
             "margin reader", "margin", "notes beside my writing", "related notes while writing",
-            "did I write this before", "contradiction while writing", "second reader",
+            "did I write this before", "contradiction while writing", "second reader", "earlier notes while I write",
         ),
         "body": (
-            "The margin reader reads with you while you write a document.\n"
-            "## Turn it on\n- Turn it on from the document's menu, While you write, Margin reader.\n"
-            "- It is off until you turn it on, remembered on this device, and can be switched off everywhere in Settings, What it knows about you, Stop learning, Margin reader.\n"
-            "- In a note's edit form, the margin button beside the word count is the same switch, with cards under the text.\n"
-            "## The cards\n- A column to the right shows up to three cards about the paragraph the cursor is in, after you stop typing.\n"
-            "- Repeats means you wrote it in another note. Differs means the same thing with a different number or a not.\n"
-            "- Differs also covers what the model judges a disagreement. Answers means it answers an open question from your notes.\n"
-            "- Date is a time in the paragraph, with Make a reminder. Related is the other kind.\n"
-            "- Each card has Open and Not this; nothing is ever written into your text."
+            "The margin reader shows earlier notes that bear on what you are writing, quietly beside it, in documents and in a note's edit form.\n"
+            "## What you see\n- With room beside the text, up to three notes stand level with the paragraph the cursor is in, after you stop typing.\n"
+            "- With no room, as on a phone, the best one is one line at the foot.\n"
+            "- The text and the cursor never move. With nothing to say, nothing is there.\n"
+            "- Press a note to read it beside the page. Cite it here puts a link to it at the cursor.\n"
+            "- Not this hides it for good beside that document or note, with Undo.\n"
+            "- Alt+M goes to it from the text, and Escape goes back.\n"
+            "## What the labels mean\n"
+            "- Differs means the same thing with a different number or a not, or what the model judges a disagreement.\n"
+            "- Repeats means you wrote it already. Answers means it answers an open question.\n"
+            "- A date in a document's paragraph offers a reminder. Private notes are never shown.\n"
+            "## Turn it off\n- It is on until you turn it off: a document's menu, While you write, Margin reader, or the margin button in a note's foot. Remembered on this device.\n"
+            "- Settings, What it knows about you, Stop learning switches it off everywhere, by its Margin reader row."
         ),
         "badge": {"label": "Stop learning", "section": "memory", "target": "learned-switches-group"},
     },

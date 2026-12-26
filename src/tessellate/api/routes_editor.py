@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import facts, margin
 from tessellate.core import deps
 from tessellate.core.config import user_now
-from tessellate.core.database import Entry
+from tessellate.core.database import Document, Entry
 from tessellate.core.deps import get_session
 
 router = APIRouter(prefix="/editor", tags=["editor"])
@@ -32,10 +32,11 @@ class ReadBody(BaseModel):
     judge: bool = False
 
 
-def _writing_private(session: Session, entry_id: int | None) -> bool:
-    """Whether the words sent are a private note's: read against the notebook here, never sent to a model."""
-    entry = session.get(Entry, entry_id) if entry_id else None
-    return bool(entry and entry.is_private)
+def _writing_private(session: Session, body: ReadBody) -> bool:
+    """Whether the words sent are a private note's or document's: read against the notebook here, never sent to a model."""
+    entry = session.get(Entry, body.entry_id) if body.entry_id else None
+    document = session.get(Document, body.document_id) if body.document_id else None
+    return bool((entry and entry.is_private) or (document and document.is_private))
 
 
 @router.post("/read")
@@ -44,7 +45,7 @@ def read(body: ReadBody, session: Session = Depends(get_session)) -> dict:
     if not facts.enabled(config, "margin_reader"):
         return {"cards": [], "judged": False, "off": True}
     provider, model = None, ""
-    if body.judge and not _writing_private(session, body.entry_id):
+    if body.judge and not _writing_private(session, body):
         try:
             candidate = deps.get_ollama()
             if candidate.is_running():

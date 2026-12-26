@@ -694,6 +694,7 @@
           //: The status bar's counts ride this one observer (the wake sources are
           //: capped): a box that has no width is not a tab stop (audit 1102 DX21).
           if (entry.target.id === "doc-counts") entry.target.tabIndex = entry.target.clientWidth >= 1 ? 0 : -1;
+          else if ("marginRoom" in entry.target.dataset) window.marginFit?.();
           else boxes.push(entry.target);
         }
         //: One pass for the whole delivery, reads before writes (see
