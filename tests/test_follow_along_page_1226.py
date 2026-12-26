@@ -7,6 +7,7 @@ import subprocess
 
 import pytest
 
+from tessellate.ai import recognise_steps
 from tests._app_js import JS_DIR
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -14,7 +15,8 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 HARNESS = r"""
 const vm = require("vm"), fs = require("fs");
 let now = 1000000, focused = null, chimes = 0;
-const sheets = [], fetches = [], stored = new Map(Object.entries(__STORED__)), ticks = new Set(), heard = {};
+const ANSWERS = __ANSWERS__, HELD = __HELD__;
+const asks = [], sheets = [], fetches = [], stored = new Map(Object.entries(__STORED__)), ticks = new Set(), heard = {};
 class El {
   constructor(tag) { Object.assign(this, { tagName: tag, className: "", textContent: "", children: [], parent: null, attrs: {}, dataset: {},
     on: {}, disabled: false, title: "", value: "", style: {}, scrollTop: 0, id: "" }); }
@@ -42,7 +44,7 @@ class El {
   closest() { return null; }
   all() { return [this, ...this.children.flatMap((kid) => kid.all())]; }
   querySelectorAll(sel) { return this.all().filter((el) => el.classList.contains(sel.slice(1))); }
-  querySelector() { return null; }
+  querySelector(sel) { const label = /aria-label="(.+)"/.exec(sel)?.[1]; return this.all().find((el) => el.attrs["aria-label"] === label) || null; }
 }
 const body = new El("body");
 const chip = new El("button");
@@ -73,6 +75,13 @@ const box = {
   },
   ensureModule: Object.assign(() => Promise.resolve(), { follow: {} }),
   fullEntry: () => new Promise((resolve) => fetches.push(resolve)),
+  apiJson: (path, options) => {
+    const asked = { path, body: JSON.parse(options.body) };
+    asks.push(asked);
+    const answer = () => ({ ...ANSWERS[asked.body.n ?? "written"] });
+    if (!HELD) return Promise.resolve(answer());
+    return new Promise((resolve, reject) => Object.assign(asked, { resolve: () => resolve(answer()), reject: () => reject(new Error("no")) }));
+  },
   stripFrontmatter: (t) => t, renderMarkdown: (el, t) => { el.textContent = t; }, renderInlineMarkdown: (el, t) => { el.textContent = t; },
   noteNamePlain: (t) => String(t).split("\n")[0], clipText: (t) => t, speakText() {}, speakNatural() {}, voiceLine: () => "",
 };
@@ -98,9 +107,20 @@ const clocks = () => box.utilityOps.clocks;
 STEPS = "1. Rest for 10 minutes, then 2 minutes.\n2. Shape it.\n3. Bake."
 
 
-def run(body: str, stored: dict | None = None):
+RECIPE = "Serves 4\n\n- 500g flour\n- 2 eggs\n\n1. Mix the flour, leave for 20 minutes.\n2. Bake."
+
+
+def answers(text: str) -> dict:
+    """What the route says for a note: as written, and for each number served near its own."""
+    steps = [line[3:] for line in text.split("\n") if line[:1].isdigit()]
+    needs = [line[2:] for line in text.split("\n") if line.startswith("- ")]
+    return {("written" if n is None else str(n)): recognise_steps.reading(text, steps, needs, n) for n in (None, 3, 4, 5, 6)}
+
+
+def run(body: str, stored: dict | None = None, text: str = STEPS, held: bool = False):
     script = HARNESS.replace("__STORED__", json.dumps(stored or {})).replace("__DIR__", json.dumps(str(JS_DIR)))
-    script = script.replace("__BODY__", body.replace("STEPS", json.dumps(STEPS)))
+    script = script.replace("__ANSWERS__", json.dumps(answers(text))).replace("__HELD__", json.dumps(held))
+    script = script.replace("__BODY__", body.replace("STEPS", json.dumps(STEPS)).replace("RECIPE", json.dumps(RECIPE)))
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout.strip().splitlines()[-1])
@@ -187,3 +207,78 @@ def test_a_timer_that_has_just_ended_rings_for_the_rest_of_its_minute():
       console.log(JSON.stringify(chimes - atEnd));
     """)
     assert got == 6
+
+
+AMOUNTS = """
+  const needs = () => found("follow-need").parent.children.map((row) => row.children[1].textContent);
+  const press = (label) => found("follow-needs").querySelector(`[aria-label="${label}"]`);
+  const why = () => sheets.at(-1).card.querySelectorAll(".follow-step")[0].children.map((el) => el.textContent).join("|");
+"""
+
+
+def test_the_steps_show_at_once_and_the_timers_fill_in():
+    got = run(AMOUNTS + """
+      await open(RECIPE);
+      next().press();
+      const words = found("follow-words");
+      const before = [words.textContent, timers().length, asks.length];
+      asks[0].resolve();
+      await settle(); await settle();
+      console.log(JSON.stringify([...before, found("follow-words") === words, words.textContent, timers()[0].textContent]));
+    """, text=RECIPE, held=True)
+    assert got == ["Mix the flour, leave for 20 minutes.", 0, 1, True, "Mix the flour, leave for 20 minutes.", "ph:timer Start 20 min"]
+
+
+def test_more_asks_again_and_the_last_answer_wins():
+    got = run(AMOUNTS + """
+      await open(RECIPE);
+      asks[0].resolve();
+      await settle(); await settle();
+      press("More").press();
+      press("More").press();
+      const focus = document.activeElement === press("More");
+      asks[2].resolve();
+      await settle(); await settle();
+      asks[1].resolve();
+      await settle(); await settle();
+      console.log(JSON.stringify([asks.map((a) => a.body.n), needs(), focus, document.activeElement === press("More")]));
+    """, text=RECIPE, held=True)
+    assert got == [[None, 5, 6], ["750g flour", "3 eggs"], True, True]
+
+
+def test_with_no_answer_the_page_still_follows():
+    got = run(AMOUNTS + """
+      await open(RECIPE);
+      asks[0].reject();
+      await settle(); await settle();
+      next().press();
+      console.log(JSON.stringify([found("follow-words").textContent, timers().length, needs(), why()]));
+    """, text=RECIPE, held=True)
+    assert got[:3] == ["Mix the flour, leave for 20 minutes.", 0, ["500g flour", "2 eggs"]]
+    assert "could not be worked out" in got[3]
+
+
+def test_a_number_not_worked_out_leaves_the_amounts_as_written():
+    got = run(AMOUNTS + """
+      await open(RECIPE);
+      asks[0].resolve();
+      await settle(); await settle();
+      press("More").press();
+      asks[1].reject();
+      await settle(); await settle();
+      console.log(JSON.stringify([needs(), press("More").disabled, press("Fewer").disabled, found("follow-serves").children[2].textContent]));
+    """, text=RECIPE, held=True)
+    assert got == [["500g flour", "2 eggs"], True, True, "4"]
+
+
+@pytest.mark.parametrize("lock", ["notebook-purged", "private-spaces-closed"])
+def test_an_answer_that_comes_after_the_lock_draws_nothing(lock):
+    got = run(f"""
+      await open(STEPS);
+      document.dispatch("{lock}");
+      const card = sheets.at(-1).card;
+      asks[0].resolve();
+      await settle(); await settle();
+      console.log(JSON.stringify([card.querySelectorAll(".follow-timers")[0].children.length, ticks.size]));
+    """, held=True)
+    assert got == [0, 0]

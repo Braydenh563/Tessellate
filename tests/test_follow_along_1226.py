@@ -1,12 +1,16 @@
-"""Follow along: a note's numbered steps one at a time (follow-along.js). The reading of the text runs in node, as
-shipped; the page itself was driven at 1440, 1280 touch and 390."""
+"""Follow along: a note's numbered steps one at a time. follow-along.js splits the text (run in node, as shipped);
+the times, amounts and things used are the recogniser's (ai/recognise_steps.py), behind `POST /utilities/steps`; the
+page itself was driven at 1440, 1280 touch and 390."""
 
 import json
 import shutil
 import subprocess
+import time
 
 import pytest
 
+from tessellate.ai import recognise_steps
+from tessellate.api import routes_utilities
 from tests._app_js import JS_DIR
 
 node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -61,7 +65,7 @@ def test_a_recipe_is_read_as_what_you_need_then_its_steps():
     ]
     assert "Wet your hands." in plan["steps"][0]["text"] and "- turn" in plan["steps"][0]["text"]
     assert [n["text"] for n in plan["needs"]] == ["500g strong flour", "1 1/2 tsp salt"]
-    assert plan["serves"] == {"word": "Serves", "n": 4}
+    assert recognise_steps.serves(RECIPE) == {"word": "Serves", "n": 4}
     assert plan["steps"][0]["heading"] == "Method"
 
 
@@ -70,10 +74,10 @@ def test_a_checklist_is_followed_when_nothing_is_numbered():
     plan = run("F.read('Before\\n\\n- passport\\n\\n- [x] Pack\\n- [ ] Lock up\\n')")
     assert [(s["text"], s["done"]) for s in plan["steps"]] == [("Pack", True), ("Lock up", False)]
     assert [n["text"] for n in plan["needs"]] == ["passport"]
-    assert run("F.read('Just words. 1. not a list')") == {"steps": [], "needs": [], "serves": None}
+    assert run("F.read('Just words. 1. not a list')") == {"steps": [], "needs": []}
+    assert recognise_steps.serves("Just words. 1. not a list") is None
 
 
-@node
 @pytest.mark.parametrize(
     ("text", "seconds"),
     [
@@ -97,10 +101,9 @@ def test_a_checklist_is_followed_when_nothing_is_numbered():
     ],
 )
 def test_the_times_in_a_step(text, seconds):
-    assert run(f"F.times({json.dumps(text)})") == seconds
+    assert recognise_steps.times(text) == seconds
 
 
-@node
 @pytest.mark.parametrize(
     ("text", "by", "out"),
     [
@@ -124,7 +127,7 @@ def test_the_times_in_a_step(text, seconds):
     ],
 )
 def test_an_amount_for_more_or_fewer(text, by, out):
-    assert run(f"F.scaled({json.dumps(text)}, {by})") == out
+    assert recognise_steps.scaled(text, by) == out
 
 
 #: One text per way the three counts once parted: nested steps, both fences, one never closed, frontmatter.
@@ -180,7 +183,6 @@ NEEDS = ["225 g self raising flour", "55 g butter, softened", "150ml milk", "2 e
          "2 cloves of garlic", "salt and pepper", "butter for greasing", "1 baking tray", "3 tomatoes (ripe)"]
 
 
-@node
 @pytest.mark.parametrize("step, used", [
     ("Rub the butter into the flour for 3 mins.", [NEEDS[0], NEEDS[1], NEEDS[8]]),
     ("Add the milk and one egg, then chill.", [NEEDS[2], NEEDS[3]]),
@@ -190,8 +192,7 @@ NEEDS = ["225 g self raising flour", "55 g butter, softened", "150ml milk", "2 e
     ("Keep baking until golden, then cool.", []),
 ])
 def test_a_step_says_which_of_the_things_it_uses(step, used):
-    needs = json.dumps([{"text": text} for text in NEEDS])
-    assert run(f"F.uses({needs}, {json.dumps(step)}).map((need) => need.text)") == used
+    assert [NEEDS[i] for i in recognise_steps.uses(NEEDS, [step])[0]] == used
 
 
 def test_a_finished_timer_waits_on_its_step_until_it_is_pressed():
@@ -212,16 +213,14 @@ def test_follow_along_is_found_by_what_it_is_for():
     assert all(word in row for word in ("cook", "recipe", "step", "repair")) and "ensureModule.follow()" in row
 
 
-@node
 @pytest.mark.parametrize("text, seconds", [
     ("Rest for a quarter of an hour.", [900]), ("Bake three quarters of an hour.", [2700]), ("1 hour and a quarter", [4500]),
     ("A quarter hour", [900]), ("Roast 1¼ hours", [4500]), ("Slow cook 2h 30m", [9000]), ("1hr30 in all", [5400]), ("¾ hour", [2700]),
 ])
 def test_quarters_and_short_hours_are_whole_times(text, seconds):
-    assert run(f"F.times({json.dumps(text)})") == seconds
+    assert recognise_steps.times(text) == seconds
 
 
-@node
 @pytest.mark.parametrize("text, out", [
     ("8 oz/225g flour", "16 oz/450g flour"), ("225g/8oz flour", "450g/16oz flour"), ("500g (1lb 2oz) mince", "1000g (2lb 4oz) mince"),
     ("150ml/5fl oz milk", "300ml/10fl oz milk"), ("1 tin (400g) tomatoes", "2 tin (400g) tomatoes"),
@@ -229,7 +228,7 @@ def test_quarters_and_short_hours_are_whole_times(text, seconds):
     ("5W-30 oil, 4 bottles", "5W-30 oil, 4 bottles"), ("12V battery", "12V battery"), ("2nd batch", "2nd batch"),
 ])
 def test_both_ways_of_saying_an_amount_are_worked_out_and_a_rating_is_not(text, out):
-    assert run(f"F.scaled({json.dumps(text)}, 2)") == out
+    assert recognise_steps.scaled(text, 2) == out
 
 
 @node
@@ -249,16 +248,14 @@ def test_the_apps_lock_closes_the_page_of_steps():
     assert 'new Event("notebook-purged")' in purge and '"notebook-purged"' in page
 
 
-@node
 @pytest.mark.parametrize("text, seconds", [
     ("Bake 1 1/4 hours", [4500]), ("Roast 2 1/4 hrs", [8100]), ("Simmer 1 3/4 hours", [6300]), ("Rest 3/4 of an hour", [2700]),
     ("Rest 1/4 of an hour", [900]), ("1 and 3/4 hours", [6300]),
 ])
 def test_a_typed_quarter_is_part_of_its_hours(text, seconds):
-    assert run(f"F.times({json.dumps(text)})") == seconds
+    assert recognise_steps.times(text) == seconds
 
 
-@node
 @pytest.mark.parametrize("text, seconds", [
     ("Bake for 2h", [7200]), ("Leave for 30m", [1800]), ("Microwave for about 90s", [90]), ("Wait another 45m, stirring", [2700]),
     ("Cook for 30-40m", [1800]), ("Simmer for 2m 30s", [150]), ("Walk 30m to the gate", []), ("Run it 90s style", []),
@@ -268,10 +265,9 @@ def test_a_typed_quarter_is_part_of_its_hours(text, seconds):
     ("Rest 5 minutes, 10 minutes if cold", [300, 600]), ("Stir every 1 minute 30 seconds", []),
 ])
 def test_short_units_need_a_lead_and_minutes_with_seconds_are_one_timer(text, seconds):
-    assert run(f"F.times({json.dumps(text)})") == seconds
+    assert recognise_steps.times(text) == seconds
 
 
-@node
 @pytest.mark.parametrize("text, out", [
     ("100g-150g sugar", "200g-300g sugar"), ("1-1½ tbsp oil", "2-3 tbsp oil"), ("1 - 1 1/2 tsp salt", "2 - 3 tsp salt"),
     ("½-¾ tsp chilli", "1-1½ tsp chilli"), ("1/2 to 3/4 cup milk", "1 to 1½ cup milk"), ("Sugar, 100g to 150g", "Sugar, 200g to 300g"),
@@ -280,7 +276,7 @@ def test_short_units_need_a_lead_and_minutes_with_seconds_are_one_timer(text, se
     ("Two-inch piece of ginger", "Two-inch piece of ginger"),
 ])
 def test_a_range_is_scaled_at_both_ends_and_a_count_in_words_is_a_count(text, out):
-    assert run(f"F.scaled({json.dumps(text)}, 2)") == out
+    assert recognise_steps.scaled(text, 2) == out
 
 
 @node
@@ -291,3 +287,58 @@ def test_a_second_parts_ingredients_are_listed_and_a_remark_is_not():
     assert [need["text"] for need in plan["needs"]] == ["200g pasta", "2 tomatoes"]
     assert [need["heading"] for need in plan["needs"]] == ["Pasta", "Sauce"]
     assert len(plan["steps"]) == 4
+
+
+def test_the_whole_reading_is_each_need_for_the_number_served():
+    text = "Serves 4\n\n1. Add 200g flour and leave for 20 minutes.\n2. Bake."
+    got = recognise_steps.reading(text, ["Add 200g flour and leave for 20 minutes.", "Bake."], ["500g flour\n  sifted", "2 eggs"], 8)
+    assert got == {
+        "serves": {"word": "Serves", "n": 4},
+        "times": [[1200], []],
+        "uses": [[0], []],
+        "measured": [True, False],
+        "rows": ["1000g flour sifted", "4 eggs"],
+        "names": ["1000g flour", "4 eggs"],
+    }
+    assert recognise_steps.reading(text, [], ["500g flour"], None)["rows"] == ["500g flour"]
+    assert recognise_steps.reading(text, [], [], 8)["serves"] is None, "nothing listed, nothing to scale"
+
+
+@pytest.mark.parametrize("unit", ["1 ", "1", "1,000", "for 1m ", "225g ", "(", " \n", "an hour and ", "cup "])
+def test_a_long_odd_line_is_read_quickly(unit):
+    line = (unit * 4000)[:4000]
+    started = time.perf_counter()
+    recognise_steps.reading(line, [line], [line, "100g " + line], 3)
+    assert time.perf_counter() - started < 1
+
+
+def test_the_route_answers_and_keeps_none_of_the_words(client, caplog):
+    body = {"text": "Serves 2\nsecretword", "steps": ["Simmer the secretword for 5 minutes."], "needs": ["1 secretword"], "n": 4}
+    with caplog.at_level("DEBUG"):
+        got = client.post("/utilities/steps", json=body)
+        refused = client.post("/utilities/steps", json={**body, "n": 500})
+    assert got.json()["times"] == [[300]] and got.json()["rows"] == ["2 secretword"]
+    assert refused.status_code == 422 and "secretword" not in refused.text
+    assert "secretword" not in caplog.text
+
+
+@pytest.mark.parametrize("change", [
+    {"steps": ["a"] * 201}, {"needs": ["a"] * 201}, {"steps": ["a" * 4001]}, {"needs": ["a" * 4001]},
+    {"text": "a" * 100_001}, {"n": 0}, {"n": 100}, {"steps": "1. a"},
+])
+def test_the_route_refuses_what_is_past_its_caps(client, change):
+    got = client.post("/utilities/steps", json={"steps": ["a"], **change})
+    assert got.status_code == 422
+
+
+def test_the_route_needs_a_session(client):
+    client.post("/auth/setup", json={"password": "first-pass"})
+    got = client.post("/utilities/steps", json={"steps": ["a"]})
+    assert got.status_code == 401
+
+
+def test_the_page_cuts_to_the_routes_caps():
+    source = (JS_DIR / "follow-along.js").read_text(encoding="utf-8")
+    for name, size in (("STEPS_MAX", routes_utilities.STEPS_MAX), ("STEP_CHARS", routes_utilities.STEP_CHARS),
+                       ("TEXT_CHARS", routes_utilities.STEPS_TEXT_CHARS)):
+        assert f"const {name} = {size};" in source
