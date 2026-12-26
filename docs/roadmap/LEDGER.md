@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 36 | 2 | 1 | 15 | 38 |
+| chat | 0 | 35 | 2 | 1 | 15 | 37 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 93 | 1 | 6 | 17 | 94 |
-| all | 0 | 228 | 4 | 8 | 66 | 232 |
+| all | 0 | 227 | 4 | 8 | 66 | 231 |
 
 ## Dispatch
 
@@ -72,7 +72,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3663** `chat` open, S: Chat: the New chat button is a flat grey slab. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 45 and 155: 272x33 grey full-width slab, label left; frontend/css/04-chat-dock-appearance.css:482
 - [ ] **L-chat-3664** `chat` open, S: Chat: the new chat page's starter cards wrap unevenly. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 155: three cards of unequal width wrap 2 and 1, then a lone "What can you change?" chip; frontend/js/chat.js:373
 - [ ] **L-chat-3665** `chat` open, M: Proofreading without a model misses irregular verbs and mixes tenses. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 105: "buyed" stays, "has went ... yesterday" becomes "have gone ... yesterday"; src/tessellate/ai/proofread.py:67 and :185; try a set of irregular verbs, not these two
-- [ ] **L-chat-3666** `chat` open, S: Dates: 'was' reads the next year, and a range can run backwards across years. From hub 15, 2026-12-26. Evidence: "what day was 25 december" asked on 26 December answers next year ("was" means the past); "days between 1 jan and 1 mar" asked in August reads 1 Jan 2027 to 1 Mar 2026, 306 days, not 59; tests/test_utilities_inline_40.py pins 10 December and does not see the second. The two ends of a range belong to one year, first before second
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
