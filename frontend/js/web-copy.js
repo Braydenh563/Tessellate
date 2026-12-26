@@ -317,7 +317,7 @@ main { max-width: none; }
     }
   }
 
-  async function articleOf(note, key, keys, near) {
+  async function articleOf(note, key, keys, near, colour) {
     const article = el("article");
     article.id = key;
     const head = el("h2", "", note.webName);
@@ -334,7 +334,9 @@ main { max-width: none; }
         body.appendChild(el("figure")).append(picture);
       } else body.append(el("p", "doc-export-missing", `File not included: ${file.filename}`));
     }
-    article.append(head, el("p", "web-facts", facts), body);
+    const line = el("p", "web-facts", facts);
+    if (note.category) line.prepend(dotOf(colour));
+    article.append(head, line, body);
     if (/^https?:/i.test(note.source_url || "")) {
       const from = body.appendChild(el("p", "", "From "));
       from.append(Object.assign(el("a", "", note.source_title || note.source_url), { href: note.source_url }));
@@ -478,7 +480,7 @@ main { max-width: none; }
     if (map) cover.append(map);
     main.append(back, cover);
     for (let at = 0; at < notes.length; at += AT_ONCE) {
-      main.append(...await Promise.all(notes.slice(at, at + AT_ONCE).map((note) => articleOf(note, keys.get(note.id), keys, near.get(note.id)))));
+      main.append(...await Promise.all(notes.slice(at, at + AT_ONCE).map((note) => articleOf(note, keys.get(note.id), keys, near.get(note.id), colours.get(note.category)))));
     }
     web.append(sideOf(title, facts, notes, keys, colours), main);
     const pictures = await docExportHtmlRun.inlineImages(page, { budget: PICTURE_BUDGET, fit: smaller });

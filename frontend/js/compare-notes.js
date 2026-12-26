@@ -46,7 +46,7 @@
     }
     const names = notes.map((note) => note.title || noteNamePlain(note.content, 60) || "Untitled note");
     //: Two copies share their name, so each says when it was written.
-    const dated = notes.map((note, k) => `${names[k]}, ${new Date(note.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`);
+    const dated = notes.map((note, k) => `${names[k]}, ${new Date(note.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", ...clockOptions() })}`);
     const ops = docDiffLines(...notes.map((note) => note.content));
     //: Counted without the blank lines between paragraphs, which nobody would call a difference.
     const { added, removed } = docDiffStat(ops.filter((line) => line.text.trim()));

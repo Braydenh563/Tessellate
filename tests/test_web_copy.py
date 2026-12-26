@@ -114,3 +114,8 @@ def test_the_guide_answers_how_to_hand_notes_to_somebody(question):
     from tessellate.ai import help_chat
 
     assert help_chat.topics_for(question)[0]["id"] == "web-page"
+
+
+def test_a_saved_notes_line_wears_its_categorys_dot():
+    article = (JS / "web-copy.js").read_text(encoding="utf-8").split("async function articleOf(", 1)[1].split("\n  }\n", 1)[0]
+    assert "line.prepend(dotOf(colour))" in article
