@@ -182,5 +182,5 @@
     return options;
   }
 
-  window.ContactLines = { on, el, line, form, keep, editing, adding, about, born };
+  window.ContactPage = { lines: { on, el, line, form, keep, editing, adding, about, born } };
 })();

@@ -788,11 +788,11 @@
   text-align: start;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-
-  @media (hover: hover) {
-    &.contact-line-words:is(:hover, :focus-within) {
-      background: var(--row-hover-bg);
-    }
+}
+@media (hover: hover) {
+  .contact-line > .contact-line-words:hover,
+  .contact-line > .contact-line-words:focus-within {
+    background: var(--row-hover-bg);
   }
 }
 .contact-line-form {

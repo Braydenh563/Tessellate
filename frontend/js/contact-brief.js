@@ -1,11 +1,11 @@
-// contact-brief.js: what to know before you meet somebody (L-general-8508). `ContactBrief.says` is the sentence a contact's
-// page opens with, `owed` its rows of what is open between you, and `openBeforeYouMeet(id)` the page itself: what you owe
+// contact-brief.js: what to know before you meet somebody (L-general-8508). `ContactPage.brief.says` is the sentence a contact's
+// page opens with, `owed` its rows of what is open between you, and `openContact(id, "before")` the page itself: what you owe
 // them and they owe you, the last time, what is worth raising, and Start meeting with those points as its agenda. All of it
 // is the server's `brief` (api/contact_brief.py), read from the notes with no model. In the contacts bundle, before
 // contact-page.js; contacts.js wires `redraw`.
 
 (() => {
-  const { el, on } = ContactLines;
+  const { el, on } = ContactPage.lines;
   const COUNTS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
   const count = (n, one, many = `${one}s`) => `${COUNTS[n] || n} ${n === 1 ? one : many}`;
 
@@ -65,7 +65,7 @@
   /** The page's first words: when you meet, what is open between you, what you have to say; null when nothing is known. */
   function says(page) {
     const { next, last, owe, owed, raise, lately } = page.brief;
-    const brief = (words) => link(words, `Before you meet ${first(page)}`, () => openBeforeYouMeet(page.id));
+    const brief = (words) => link(words, `Before you meet ${first(page)}`, () => openBrief(page.id));
     const parts = [];
     if (next) parts.push(["You see ", first(page), " ", link(said(next), `Open “${next.text}”`, () => open(next)), "."]);
     else if (last && last.kind !== "log") parts.push(["You last met ", link(said({ ...last, at: last.at.slice(0, 10), kind: "meeting" }), `Open “${last.title}”`, () => open(last)), "."]);
@@ -281,7 +281,7 @@
     return printDialog({ heading: "Print one page", without: ["comments", "suggestions", "tasks", "links"], live: () => paper, facts: () => ({ title }) });
   }
 
-  async function openBeforeYouMeet(id) {
+  async function openBrief(id) {
     const page = await apiJson(`/contacts/${id}`).catch((error) => void toast(error.message, true));
     if (!page || shown) return;
     const off = new Set();
@@ -315,6 +315,5 @@
     });
   }
 
-  window.ContactBrief = { first, moment, shortDay, clock, link, part, says, owed };
-  window.openBeforeYouMeet = openBeforeYouMeet;
+  ContactPage.brief = { first, moment, shortDay, clock, link, part, says, owed, open: openBrief };
 })();

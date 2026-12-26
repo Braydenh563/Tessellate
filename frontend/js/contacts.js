@@ -311,7 +311,9 @@
   }
 
   /** A contact's page: beside the list when that is what is on screen, else a sheet, the open one where there is one. */
-  async function openContact(id) {
+  //: `how` "before" is the page to read before you meet them (contact-brief.js).
+  async function openContact(id, how = "") {
+    if (how === "before") return ContactPage.brief.open(id);
     const page = await readContact(id);
     if (!page) return;
     if (contactSheet) return contactSheet.draw(page);

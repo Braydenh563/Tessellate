@@ -48,7 +48,7 @@
       if (row.done || (row.end || row.when) < new Date()) return;
       const { contacts = [] } = await apiJson(`/reminders/${row.id}/brief/contacts`, { silent: true }).catch(() => ({}));
       for (const who of contacts.slice(0, 3)) {
-        place.append(smallButton(`ph:address-book Before you meet ${who.name}`, "What is open between you, the last time, and what to raise", () => (closeHelpPopovers(), openBeforeYouMeet(who.id))));
+        place.append(smallButton(`ph:address-book Before you meet ${who.name}`, "What is open between you, the last time, and what to raise", () => (closeHelpPopovers(), openContact(who.id, "before"))));
       }
     },
   };

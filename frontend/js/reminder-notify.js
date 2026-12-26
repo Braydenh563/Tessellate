@@ -138,7 +138,7 @@
   //: (Notes, Promises): a row opens the note at the sentence that said it.
   async function reminderBriefSheet(reminder, brief) {
     //: One contact and no more to say than their own page says: that page (L-general-8508).
-    if (brief.contacts.length === 1 && !brief.names.some((name) => name !== brief.contacts[0].name)) return openBeforeYouMeet(brief.contacts[0].id);
+    if (brief.contacts.length === 1 && !brief.names.some((name) => name !== brief.contacts[0].name)) return openContact(brief.contacts[0].id, "before");
     if (!(await ensureModule("connections"))) return lazyLoadFailed("The brief");
     return openSheet({
       label: reminder.text,
@@ -162,7 +162,7 @@
           }
           card.appendChild(list);
         };
-        listOf("Before you meet", brief.contacts, (who) => ({ icon: "ph:address-book", title: `Before you meet ${who.name}`, open: `the page on ${who.name}`, sub: "What is open between you, and what to raise", go: () => openBeforeYouMeet(who.id) }));
+        listOf("Before you meet", brief.contacts, (who) => ({ icon: "ph:address-book", title: `Before you meet ${who.name}`, open: `the page on ${who.name}`, sub: "What is open between you, and what to raise", go: () => openContact(who.id, "before") }));
         listOf("Promises", brief.promises, (promise) => {
           const said = promise.said[promise.said.length - 1];
           const mine = promise.side === "mine";
