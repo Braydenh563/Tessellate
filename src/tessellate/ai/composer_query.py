@@ -474,7 +474,7 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up
         return True
     if (q.group and _VALUED_GROUP.search(question)) or (q.group and _CHARTED.search(question)) or _bare_table(q):
         return True
-    if _names_one_note(question):
+    if names_one_note(question, q.agg == "sum" or re.search(r"\btotal\b", question, re.I) is not None):
         return True
     return ask and _left_on_ask(question, q, src, model_up=model_up)
 
@@ -483,9 +483,13 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up
 #: a money note elsewhere is not the answer (L-chat-1540). One singular "note" after the words a reader places does not count.
 _NAMED_NOTE = re.compile(r"\b(?:from|in|per|using|according to|check|read|see)\s+(?:my|the|this|that)\s+((?:[\w'&-]+\s+){1,4})notes?\b", re.I)
 
+#: "The total of my paint costs note" is that note's figures added, never the notes of the notebook counted.
+_SUMMED_NOTE = re.compile(r"\b(?:my|the|this|that)\s+((?:[\w'&-]+\s+){1,4})note\b", re.I)
 
-def _names_one_note(question: str) -> bool:
-    return any(not (w.isdigit() or w.lower() in _BEFORE_NOUN) for found in _NAMED_NOTE.finditer(question) for w in found.group(1).split())
+
+def names_one_note(question: str, summed: bool = False) -> bool:
+    named = [*_NAMED_NOTE.finditer(question), *(_SUMMED_NOTE.finditer(question) if summed else ())]
+    return any(not (w.isdigit() or w.lower() in _BEFORE_NOUN) for found in named for w in found.group(1).split())
 
 
 def _left_on_ask(question: str, q: Query, src: Source, *, model_up: bool = False) -> bool:

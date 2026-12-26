@@ -22,6 +22,7 @@ from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import select
 
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core import deps
 from tessellate.core.database import Conversation, Entry, Reminder, utcnow
 from tessellate.core.calendar_words import localised_days
@@ -83,6 +84,7 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
     day_start = datetime.combine(slot.date(), time.min)
     #: A reminder's time is the wall clock it was set on, read without its zone (as `composer_plan` reads it).
     due = [(r, r.due_at.replace(tzinfo=None)) for r in session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at))]
+    texts = reminder_texts(session, [r for r, _ in due])
     today = [(r, at) for r, at in due if day_start <= at < day_start + timedelta(days=1)]
     overdue = [(r, at) for r, at in due if at < day_start]
     changed = session.scalars(
@@ -97,9 +99,9 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
     ).all()
     out: list[str] = []
     if today:
-        out += ["**Due today**"] + [f"- {r.text} ({at:%H:%M})" for r, at in today]
+        out += ["**Due today**"] + [f"- {texts[r.id]} ({at:%H:%M})" for r, at in today]
     if overdue:
-        out += ["**Overdue**"] + [f"- {r.text} ({localised_days(f'{at.day} {at:%B}')})" for r, at in overdue[:10]]
+        out += ["**Overdue**"] + [f"- {texts[r.id]} ({localised_days(f'{at.day} {at:%B}')})" for r, at in overdue[:10]]
     if changed:
         #: The one name for a note, through the activity answers' reader (the composer boundary only shrinks).
         from tessellate.ai import activity

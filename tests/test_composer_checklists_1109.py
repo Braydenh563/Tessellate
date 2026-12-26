@@ -31,6 +31,6 @@ def test_other_asks_are_not_swallowed(said):
 
 def test_the_answer_names_the_notes_that_have_checklists(go):
     text, _ = go("list my checklists")
-    assert text.startswith("Two notes have checklists") or "notes have checklists" in text, text
+    assert text.startswith(("Two notes have checklists", "You have 2 checklists")) or "notes have checklists" in text, text
     assert "Lisbon packing list" in text and "Todo" in text, text
     assert "I couldn't find anything" not in text and "Nothing matched" not in text

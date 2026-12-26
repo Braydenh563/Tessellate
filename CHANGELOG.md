@@ -142,6 +142,18 @@ below). Versioning is `0.x` while the app stabilises.
 - The model test's refusal names its own switch, Settings, Models, Test my models.
 - On a Mac, the keys that cannot be rebound now read ⌘, ⌥ and ⇧ in tooltips, menus, hints and help, not Ctrl. One script does it, and a chord in a note's own title stays as you wrote it, in tooltips too.
 - Words: every limit, size and count a message or the Guide names (password length, upload and merge limits, download sizes, how long the network door waits, the question limit, thinking words) is read from where the app holds it, so it cannot go stale.
+- Chat, Ask and the Statistics page's ask box answer any question about what the notebook keeps from one reader, model or none: count, list, sort, group, compare, add up and average notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories and spaces by any of their fields, and what lacks one ("any lacking tags?"). A follow-on ("only the ones from June") goes on from the last answer, "before 2026" and "older than June" are read as the side of the day they name, and a question it cannot count gives the nearest figure instead of a refusal.
+- With no model, a note's amounts are added up with their currency however it is asked ("so whats that in total", "add it up", "total of my paint costs note"), and "what's in my paint costs note" shows the note, not one price.
+- "When is the dentist and where is it" answers both, in the order asked, and "how long is that" after it counts the days to that day.
+- "Do reminders repeat", "can a note have two categories": how a kind of thing works is answered from the Guide, never with a new reminder or a list.
+- A countdown reads as a sentence ("Your passport expires in 243 days"), and a day held only in a note's title is found.
+- "Notes I have opened more than 10 times", "tags used fewer than 3 times": a bound on a number of times is read; it was taken for a number of words.
+- "Tag all of them", "link these", "note this down" are orders again, and not a list of the tags, links or notes.
+- A count of anything the notebook keeps is said another way from chat to chat, in the persona's voice, as the other answers are.
+- `#/statistics` and `#/manual` typed into an open window open their page, where nothing opened before, and the window's title names them.
+- After "what's left to do on the shed job", "how many is that" and "which ones are done" are of that list.
+- Private: the words of a reminder on a private note or document no longer show in digests, briefings, recaps, tool lists or the acts that look a reminder up.
+- A reminder that repeats is counted on every day it falls, not only the first.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
 - Chat: the model that answered is named once, by its short name; hover for the full one.
 - Documents: Download as .txt sits beside Download as .md, in Download or print and the command palette.

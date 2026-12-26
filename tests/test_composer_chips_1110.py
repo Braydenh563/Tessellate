@@ -102,8 +102,10 @@ def test_a_clarifying_question_offers_its_answers(client, session):
 
 
 def test_the_generic_three_stay_on_a_first_turn_with_no_subject(client, session):
+    """An answer off the notebook's tables offers its own next questions (L-chat-3660), so this asks one that is not."""
     seed.seed(session)
-    assert {c.lower() for c in _ask(client, "how many notes do I have")["chips"]} & GENERIC
+    assert {c.lower() for c in _ask(client, "how do I make a board")["chips"]} & GENERIC
+    assert "List them" in _ask(client, "how many notes do I have")["chips"]
 
 
 @pytest.mark.parametrize("opening", ["what is the latest on the japan trip", "what's the latest on Harbor", "when is the exam", "who is anna", "what do I know about the dentist"])
