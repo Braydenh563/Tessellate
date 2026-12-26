@@ -1238,11 +1238,15 @@ function voiceLine(key, what = "", why = "") {
   return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
 
-//: What an import cut off, said once for every caller of `POST /documents/import` (the route sets
-//: `truncated` and `kept_chars` when a file is longer than it keeps), else how an old encoding was read.
-toast.importCut = function (document_) {
-  if (!document_ || !document_.truncated) return document_?.encoding_note || "";
-  return `${toastName(document_.title)} is longer than ${Number(document_.kept_chars || 0).toLocaleString("en")} characters, so only the first part is kept.`;
+//: Every import: says what was cut, or that the words are already held (L-general-8512).
+toast.importFile = async (path, init) => {
+  const made = await apiJson(path, init);
+  const n = made.kept_chars?.toLocaleString("en");
+  const cut = made.truncated ? `${toastName(made.title)} cut to ${n} characters.` : made.encoding_note;
+  if (cut) toast(cut, "info");
+  const was = made.already_here;
+  if (was) toastAction(`Already in Documents: ${toastName(was.title)}`, "Open", () => openDocumentFromNote(was.id));
+  return made;
 };
 
 //: A plain toast's life (UI_MODERNISATION decision 21: the transient channel,

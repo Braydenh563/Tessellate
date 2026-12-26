@@ -1160,7 +1160,7 @@
         // every other chip stayed reachable (Web Interface Guidelines pass).
         const goToLinkedNote = (e) => {
           if (e.target.classList.contains("unlink")) return;
-          flashEntry(link.entry_id);
+          flashEntry(link.entry_id, { from: entry.id });
         };
         const linkChip = chip("", "link", goToLinkedNote);
         // **Which way the link points.** Every link used to draw the same

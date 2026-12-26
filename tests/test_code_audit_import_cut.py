@@ -26,6 +26,7 @@ def test_import_over_the_cap_reports_what_it_kept(client):
 
 
 def test_all_import_callers_use_the_one_helper():
-    assert "toast.importCut = function (" in (JS / "status.js").read_text()
-    for name in ("library-skills-docs.js", "chat-docs.js", "palette.js"):
-        assert "toast.importCut" in (JS / name).read_text(), name
+    helper = (JS / "status.js").read_text().split("toast.importFile = ", 1)[1].split("\n};", 1)[0]
+    assert "truncated" in helper and "kept_chars" in helper
+    for name in ("library-skills-docs.js", "chat-docs.js", "palette.js", "attachment-actions.js"):
+        assert "toast.importFile(" in (JS / name).read_text(), name

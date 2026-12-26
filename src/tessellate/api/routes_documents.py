@@ -24,6 +24,7 @@ from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.downloads import attachment_headers
 from tessellate.core.safe_filename import safe_filename
 from pydantic import BaseModel, Field, ValidationError, field_validator
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.api.edit_conflicts import refuse_if_stale
@@ -95,6 +96,7 @@ class DocumentBody(bounds.NulFree):
     parent_id: int | None = None
     from_note_id: int | None = None  #: expanded from: a private note is refused
     from_file: str | None = Field(default=None, max_length=2000)  #: text read from this picture or file
+    imported: bool = False  #: a file converted in the browser: say when it is already here
 
     @field_validator("file_type")
     @classmethod
@@ -586,7 +588,7 @@ def create_document(
     log_action(session, "created", "document", document.id, private_space.audit_title(session, document))
     session.commit()
     _process_committed_media(session, document.content)
-    return _full(document, session)
+    return {**_full(document, session), "already_here": _already_here(session, document) if body.imported else None}
 
 
 #: Same ceiling as every other upload in the app (routes_files.MAX_FILE_BYTES).
@@ -688,6 +690,30 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
         )
 
 
+#: A bundle's pictures are stored afresh on each import, so their addresses are not part of "the same".
+_MEDIA_ADDRESS = re.compile(r"\]\(/media/[^)\s]*")
+
+
+def _already_here(session: Session, made: Document) -> dict | None:
+    """The oldest other document with the same words: said after an import, never a refusal (L-general-8512).
+
+    Private documents are left out: their titles and words stay behind the lock."""
+    text = made.content.strip()
+    if not text:
+        return None
+    pictured = "](/media/" in text
+    query = select(Document).where(
+        Document.id != made.id, Document.deleted_at.is_(None), Document.is_private.is_(False),
+        Document.title == made.title if pictured else func.trim(Document.content, " \t\r\n") == text,
+    ).order_by(Document.id)
+    for other in session.scalars(query):
+        if private_space.is_private_space(session, other.workspace_id):
+            continue
+        if not pictured or _MEDIA_ADDRESS.sub("](", other.content.strip()) == _MEDIA_ADDRESS.sub("](", text):
+            return {"id": other.id, "title": other.title}
+    return None
+
+
 def _check_saveable(title: str, content: str) -> None:
     """The limits saving a document holds: its length, and no NUL (`DocumentBody`)."""
     _within_limit("md", content)
@@ -707,7 +733,8 @@ def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
         log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
         session.commit()
     _process_committed_media(session, document.content)
-    return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content)}
+    return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content),
+            "already_here": _already_here(session, document)}
 
 
 @router.post("/import", status_code=201)
@@ -805,6 +832,7 @@ def import_document(
     session.commit()
     return {
         **_full(document, session),
+        "already_here": _already_here(session, document),
         "truncated": viewed.truncated,
         "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
         if viewed.encoding == "windows-1252" else "",

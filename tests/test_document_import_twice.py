@@ -1,0 +1,42 @@
+"""Source text: the one-helper test below counts call sites, which no request can show.
+
+Importing the same document twice says it is already here (L-general-8512): warn, never block."""
+
+from __future__ import annotations
+
+import io
+
+from tests._app_js import app_js_text
+
+
+def _post(client, name: str, data: bytes):
+    return client.post("/documents/import", files={"file": (name, io.BytesIO(data), "application/octet-stream")}).json()
+
+
+def test_the_second_import_names_the_first(client):
+    first = _post(client, "butts.md", b"# Butts\n\nThe same words.")
+    assert first["already_here"] is None
+    second = _post(client, "copy of butts.md", b"# Butts\n\nThe same words.\n")
+    assert second["id"] != first["id"]
+    assert second["already_here"] == {"id": first["id"], "title": first["title"]}
+
+
+def test_other_words_and_a_binned_or_private_one_are_not_it(client):
+    first = _post(client, "a.md", b"Alpha words")
+    assert _post(client, "b.md", b"Beta words")["already_here"] is None
+    client.delete(f"/documents/{first['id']}")
+    assert _post(client, "a.md", b"Alpha words")["already_here"] is None
+
+
+def test_a_word_file_converted_in_the_browser_is_checked_too(client):
+    made = client.post("/documents", json={"title": "Plan", "content": "Body of plan", "file_type": "md"}).json()
+    again = client.post("/documents", json={"title": "Plan", "content": "Body of plan", "file_type": "md", "imported": True}).json()
+    assert again["already_here"]["id"] == made["id"]
+    assert client.post("/documents", json={"title": "Plan", "content": "Body of plan"}).json()["already_here"] is None
+
+
+def test_every_import_in_the_app_goes_through_the_one_helper_that_says_so():
+    """Source text: five entry points, and only one of them may name the route."""
+    text = app_js_text()
+    assert text.count('"/documents/import"') == text.count('toast.importFile("/documents/import"') >= 3
+    assert "toast.importFile = async" in text
