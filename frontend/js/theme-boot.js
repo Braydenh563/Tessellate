@@ -125,7 +125,7 @@ MOTION.query.addEventListener?.("change", () => {
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
   //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.
   _r.style.setProperty("--opening-hue", pref("opening-hue", ""));
-  if (localStorage.getItem("contrast") === "on") _r.dataset.contrast = "on";
+  if (pref("contrast", "") === "on") _r.dataset.contrast = "on";
 
   _r.dataset.fontsize = pref("fontsize", "normal");
   _r.dataset.font = pref("font", "system");
@@ -156,23 +156,26 @@ MOTION.query.addEventListener?.("change", () => {
   _r.style.setProperty("--bg-art-opacity", Number(pref("bg-intensity", "45")) / 100);
   const page = pref("page-bg", null);
   if (page) _r.style.setProperty("--page", page);
-  //: **The blended design, for comparing only** (design/blend/system.md): `?design=blend` or `?design=now` chooses, and the
-  //: choice is kept. Its sheet and script are fetched only here; when one look is agreed the other goes, and this block too.
-  const asked = /[?&]design=(blend|now)(?:&|$)/.exec(location.search);
-  if (asked) localStorage.setItem("design", asked[1]);
-  if (localStorage.getItem("design") === "blend") {
-    _r.dataset.design = "blend";
-    const version = (document.currentScript?.src.split("?")[1] || "");
-    for (const href of ["/css/fonts-lazy.css", "/css/blend.css"]) {
-      const sheet = document.createElement("link");
-      sheet.rel = "stylesheet";
-      sheet.setAttribute("blocking", "render");
-      sheet.href = `${href}?${version}`;
-      document.head.appendChild(sheet);
-    }
-    const script = document.createElement("script");
-    script.src = `/js/blend.js?${version}`;
-    script.defer = true;
-    document.head.appendChild(script);
+})();
+
+//: **The blended design, for comparing only** (design/blend/system.md): `?design=blend` or `?design=now` chooses, and the
+//: choice is kept. Its sheet and script are fetched only here; when one look is agreed the other goes, and this block too.
+(function () {
+  const asked = /[?&]design=(blend|now)(?:&|$)/.exec(location.search)?.[1];
+  //: Kept through `prefs`, which loads at the end of the body; this boot reads the address itself.
+  if (asked) document.addEventListener("DOMContentLoaded", () => prefs.set("design", asked), { once: true });
+  if ((asked || localStorage.getItem("design")) !== "blend") return;
+  document.documentElement.dataset.design = "blend";
+  const version = (document.currentScript?.src.split("?")[1] || "");
+  for (const href of ["/css/fonts-lazy.css", "/css/blend.css"]) {
+    const sheet = document.createElement("link");
+    sheet.rel = "stylesheet";
+    sheet.setAttribute("blocking", "render");
+    sheet.href = `${href}?${version}`;
+    document.head.appendChild(sheet);
   }
+  const script = document.createElement("script");
+  script.src = `/js/blend.js?${version}`;
+  script.defer = true;
+  document.head.appendChild(script);
 })();
