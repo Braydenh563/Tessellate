@@ -26,6 +26,8 @@ const sheet = (name, log) => {
   g.createLinearGradient = g.createRadialGradient = () => ({ addColorStop: noop });
   g.moveTo = (x, y) => log.push([name, x, y]);
   g.lineTo = (x, y) => log.push([name, x, y, true]);
+  g.quadraticCurveTo = (a, b, x, y) => log.push([name, a / 4, b / 4, true, x / 4, y / 4]);
+  g.scale = noop;
   return g;
 };
 const log = [];
@@ -140,6 +142,69 @@ console.log(JSON.stringify([log[at], log.length - 1 - at, at]));
     )
     assert out[0] == ["picture", "destination-over"]
     assert out[1] == 0 and out[2] > 1000, "the stones go under the grooves, after the last of them"
+
+
+_MARBLE = """
+const rings = () => { const all = []; for (const one of log) { if (!one[3]) all.push([]); else if (one.length === 6) all[all.length - 1].push([one[1], one[2]]); } return all.filter((one) => one.length); };
+const start = (n) => { const style = box.B.marble(p, { dark: true, density: 1, baseHue: 220, still: false, start: n }); log.length = 0; style.init(); return style; };
+const area = (ring) => Math.abs(ring.reduce((sum, [x, y], i) => { const [u, v] = ring[(i + 1) % ring.length]; return sum + x * v - u * y; }, 0) / 2);
+"""
+
+
+def test_marbling_moves_ink_and_never_adds_any(tmp_path):
+    """Once done, a stylus, a comb and a stirring have kept the area of every outline; a drop adds its own to the ones it fell in and to no
+    other. No outline is torn: two neighbouring points are never far apart."""
+    out = _node(
+        tmp_path,
+        _MARBLE
+        + """
+const rows = [];
+for (let n = 1; n < 25; n++) {
+  const style = start(n * 1777), was = rings().map(area);
+  let far = 0;
+  //: To the end of the first thing done to it: the sheet before the first frame with nothing in it.
+  for (let i = 0, last = -1; i < 900; i++) { const had = log.length; if (i % 4 === 0) { last = log.splice(0); } style.frame(0); if (!log.length && i % 4 === 0) { log.push(...last); break; } }
+  const all = rings();
+  for (const ring of all) ring.forEach(([x, y], i) => { const [u, v] = ring[(i + 1) % ring.length]; if (x > 0 && x < 1440 && y > 0 && y < 900) far = Math.max(far, Math.hypot(x - u, y - v)); });
+  rows.push({ far, grew: all.map((ring, i) => [area(ring) - was[i], was[i]]) });
+}
+console.log(JSON.stringify(rows));
+""",
+    )
+    drops = 0
+    for row in out:
+        assert len(row["grew"]) >= 58, row
+        added = [by for by, was in row["grew"] if abs(by) > 60 + was * 0.03]
+        drops += bool(added)
+        #: A line a drop fell on is wrapped about it, and what is far apart there lies under the drop.
+        assert added or row["far"] < 60, row["far"]
+        #: The widest drop there is, and never less than nothing; one it only half fell in shows a part of it.
+        assert all(0 < by < 3.1416 * (0.065 * 1138.4) ** 2 * 1.06 for by in added), added
+    assert 4 < drops < 24, "some of them were drops, and some were not"
+
+
+def test_marbled_paper_is_worked_on_out_of_sight_and_rests(tmp_path):
+    """The sheet in view is never the one drawn on; between two things done nothing is drawn; another start, another paper."""
+    out = _node(
+        tmp_path,
+        _MARBLE
+        + """
+const style = start(5);
+const first = JSON.stringify(rings()), again = (start(5), JSON.stringify(rings())), other = (start(6), JSON.stringify(rings()));
+const it = start(5);
+let [wrong, quiet, drawn] = [0, 0, 0];
+for (let i = 0; i < 1600; i++) {
+  log.length = 0;
+  const shown = p.canvas.style.opacity === "0" ? "two" : "one";
+  it.frame(0);
+  wrong += log.filter((one) => one[0] === shown).length;
+  if (log.length) drawn++; else quiet++;
+}
+console.log(JSON.stringify({ wrong, quiet, drawn, same: first === again, differs: first !== other }));
+""",
+    )
+    assert out["wrong"] == 0 and out["same"] and out["differs"], out
+    assert out["drawn"] > 800 and out["quiet"] > 60, out
 
 
 def test_the_leaves_at_the_foot_lie_apart():

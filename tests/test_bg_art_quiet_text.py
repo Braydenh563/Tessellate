@@ -25,7 +25,7 @@ from tests._app_js import shared_js
 from tests.test_bg_art_styles import FRONTEND, SETTINGS, _styles_const
 
 JS = FRONTEND / "js"
-CANVAS = "aurora constellation waves bubbles mesh microbes mycelium dusk ripples fireflies rain wander drift contours sand".split()
+CANVAS = "aurora constellation waves bubbles mesh microbes mycelium dusk ripples fireflies rain wander drift contours sand marble".split()
 
 _SCRIPT = r"""
 const fs = require("fs");

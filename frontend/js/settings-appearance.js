@@ -521,6 +521,7 @@
     drift: ["Drift", "Silk in slow air"],
     contours: ["Contour lines", "A map of hills that wander"],
     sand: ["Raked sand", "Grooves drawn around stones"],
+    marble: ["Marbled paper", "Inks on water, combed and stirred"],
   };
 
   //: The groups the cards stand in: what a style is made of says what it costs and what can be chosen in it.

@@ -1473,7 +1473,7 @@
   const BG_ART_COST = {
     aurora: 0.91, constellation: 1.47, waves: 0.97, bubbles: 1.59, mesh: 1.09, microbes: 1.68,
     mycelium: 0.25, dusk: 0.81, ripples: 0.91, fireflies: 1.76, rain: 1.41, wander: 0.19, drift: 0.63,
-    contours: 0.8, sand: 0.15,
+    contours: 0.8, sand: 0.15, marble: 0.8,
   };
 
   function bgArtTier(style) {
