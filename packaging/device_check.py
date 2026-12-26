@@ -32,6 +32,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # a test loads this file by its path
 import device_day  # noqa: E402
+import device_upgrade  # noqa: E402
+import frozen_smoke  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -1700,15 +1702,70 @@ def check_reminder_toast() -> str:
     return "Done worked in the notification centre after the banner had gone, and on the banner"
 
 
-def installed(extras: list[str]) -> Path:
-    """Setup run silently, with these packages ticked: the folder the app is in."""
-    setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+def installed(extras: list[str], setup: Path | None = None) -> Path:
+    """Setup (this build's, or `setup`) run silently, with these packages ticked: the folder the app is in."""
+    setup = setup or max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
     folder = Path(tempfile.mkdtemp()) / "Tessellate"
     done = subprocess.run(
         [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}", f"/EXTRAS={','.join(extras)}"], timeout=600,
     )
     need(done.returncode == 0, f"Setup exited {done.returncode}")
     return folder
+
+
+@contextlib.contextmanager
+def no_notes_yet():  # noqa: ANN201
+    """The person's own notes folders put aside while this holds, so the app makes its own, as on a new computer."""
+    roaming, kept = Path(os.environ["APPDATA"]), Path(tempfile.mkdtemp())
+    names = ("Tessellate", "MemoryMap AI")  # brand: keep
+
+    def move(here: Path, there: Path) -> None:
+        for name in names:
+            if (here / name).exists():
+                shutil.move(here / name, there / name)
+
+    move(roaming, kept)
+    try:
+        yield roaming / names[0]
+    finally:
+        used = Path(tempfile.mkdtemp())
+        move(roaming, used)
+        FOLDERS.extend(p for p in used.iterdir())
+        move(kept, roaming)
+
+
+def check_upgrade_last_release() -> str:
+    """The newest published release, used, then this build's Setup over it as the app's own updater runs it: all is still there."""
+    before = Path(tempfile.mkdtemp())
+    repo = os.environ.get("GITHUB_REPOSITORY", "braydenh563/tessellate")
+    subprocess.run(["gh", "release", "download", "--repo", repo, "--pattern", "Tessellate-Setup-*-windows-x86_64.exe", "--dir", str(before)],
+                   check=True, timeout=300)
+    old = next(before.glob("*.exe"))
+    was, port = old.name.split("-")[2], 8799
+    ours = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+    exe = installed([], old) / "Tessellate.exe"
+    env = {k: v for k, v in os.environ.items() if k != "TESSELLATE_DATA_DIR"} | {"TESSELLATE_PORT": str(port)}
+    with no_notes_yet() as data:
+        try:
+            subprocess.Popen([str(exe), "--desktop"], env=env, cwd=tempfile.gettempdir())
+            wait_for(lambda: health(port), 90, f"{was} answering /health")
+            ask = signed_in(port)
+            need(ask("/health")["version"] == was, f"not {was}: {ask('/health')}")
+            kept = device_upgrade.fill(ask)
+            shot("upgrade-before")
+            end_app(port)
+            done = subprocess.run([str(ours), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH=1"], env=env, timeout=600)
+            need(done.returncode == 0, f"Setup exited {done.returncode}")
+            wait_for(main_window, 120, "the app opening again by itself after the update")
+        finally:
+            end_app(port)
+        with driven(None, port, app=exe) as (_, page, ask):
+            now = ask("/health")["version"]
+            need(now == frozen_smoke.source_version(), f"{exe} is still {now}")
+            said = device_upgrade.compare(ask, kept, data)
+            device_day.search(page, "boiler", "Idris Vale")
+            shot("upgrade-after")
+    return f"{was} to {now}: {said}; it opened again by itself"
 
 
 def check_setup_packages() -> str:

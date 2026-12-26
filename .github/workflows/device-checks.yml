@@ -160,7 +160,8 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         env:
-          PICKED: ${{ inputs.packaged || 'setup-packages installed-day installed-pin installed-settings-file installed-packages installed-needle' }}
+          GH_TOKEN: ${{ github.token }}
+          PICKED: ${{ inputs.packaged || 'upgrade-last-release setup-packages installed-day installed-pin installed-settings-file installed-packages installed-needle' }}
         run: |
           version=$(sed -n 's/^__version__ = "\([^"]*\)".*/\1/p' src/tessellate/__init__.py)
           [ -e "dist/installer/Tessellate-Setup-$version-windows-x86_64.exe" ] ||
