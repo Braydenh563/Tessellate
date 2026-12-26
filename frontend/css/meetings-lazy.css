@@ -940,7 +940,11 @@ button.captions-off {
     gap: var(--space-3);
     overflow-y: auto;
     overflow-x: hidden;
-    padding-bottom: calc(var(--control-h-touch) + var(--space-6));
+    padding: 0 var(--space-1) calc(var(--control-h-touch) + var(--space-6));
+  }
+
+  .meeting-page .mp-head {
+    padding-inline: var(--space-1);
   }
 
   .meeting-page .mp-left {
@@ -951,7 +955,7 @@ button.captions-off {
   .meeting-page .mp-side {
     flex: none;
     overflow: visible;
-    padding-bottom: 0;
+    padding: 0;
   }
 
   .meeting-page .mp-points {
@@ -984,6 +988,7 @@ button.captions-off {
     min-height: var(--control-h-touch);
     justify-content: center;
     z-index: 2;
+    box-shadow: 0 0 0 var(--space-3) var(--modal-bg-opaque);
   }
 }
 
