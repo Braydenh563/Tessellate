@@ -52,7 +52,7 @@ const GC = { gcNamePad: () => 2, gcLabelText: (n) => (cuts += 1, `n${n.id}`), gc
 const gcPhoneMap = () => false, gcDotR = () => 5, gcLabelRooms = () => new Map(), gcLabelAlts = () => [], gcNamedAnyway = () => false;
 const seatable = Array.from({ length: 40 }, (_, i) => ({ id: i, x: i * 100, y: 0 }));
 const f = { s: {}, k: 1 };
-const queued = () => ({ items: [], at: 0, seatable, labelRank: () => 2, forceHits: true, landmarkIds: new Set() });
+const queued = () => ({ items: [], made: 0, at: new Map(), seatable, labelRank: () => 2, forceHits: true, landmarkIds: new Set() });
 const whole = gcLabelItems(f, seatable, seatable, {}, 12, false, queued());
 const held = queued();
 let goes = 0, items = null, most = 0;
@@ -62,9 +62,10 @@ while (!items && goes < 200) {
   items = gcLabelItems(f, seatable, seatable, {}, 12, false, held, () => ++asked >= 1);
   [most, goes] = [Math.max(most, cuts - before), goes + 1];
 }
-console.log(JSON.stringify({ goes, most, same: JSON.stringify(items) === JSON.stringify(whole), n: whole.length }));
+console.log(JSON.stringify({ goes, most, same: JSON.stringify(items) === JSON.stringify(whole), n: whole.length, stood: held.at.get(7) }));
 """)
     assert out["same"] and out["n"] == 40
+    assert out["stood"] == [700, 0], "where a dot stood when its box was made, which a moving map carries the box from"
     assert out["most"] == 1 and out["goes"] > 40, out
 
 

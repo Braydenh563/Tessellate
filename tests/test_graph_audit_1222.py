@@ -12,7 +12,7 @@ from tests._app_js import frontend_text
 from tests.test_graph_label_clarity import _function, _run
 
 HTML = Path("frontend/surfaces/graph.html").read_text(encoding="utf-8")
-CSS = Path("frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
+CSS = "\n".join(Path(f"frontend/css/{name}.css").read_text(encoding="utf-8") for name in ("02-chat-graph", "graph-lazy"))
 BUBBLES = frontend_text("graph-canvas-bubbles.js")
 SELECT = frontend_text("graph-canvas-select.js")
 RENDER = frontend_text("graph-render.js")

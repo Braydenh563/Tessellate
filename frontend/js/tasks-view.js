@@ -3,7 +3,7 @@
 // the boxes), sub-tasks under their task, Someday for what is parked, and a
 // task's due time from the reminder that says its words.
 //
-// Lazy (app.js `LAZY_MODULES.tasksView`, with goals-lazy.css for the card and
+// Lazy (lazy-entries.js `LAZY_MODULES.tasksView`, with goals-lazy.css for the card and
 // the nesting), like the Goals view: nothing here runs
 // until the Tasks sub-tab is shown, which fires `tasks:show` after
 // `ensureModule("tasksView")`. The note's text is the record, so every write
@@ -49,7 +49,7 @@
   }
 
   const zone = () => `?tz_offset_minutes=${-new Date().getTimezoneOffset()}`;
-  const dayOf = (at) => parseServerTime(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const dayOf = (at) => clockOptions.day(parseServerTime(at), { weekday: "short", day: "numeric", month: "short" });
 
   //: A tick, from a row or the sheet. A repeating task stays open: the server rolls its reminder on and says when.
   const tickTask = (project, task, done) => change(() => loadReminders.tickTask(project, task, done), "tick that");
@@ -499,13 +499,12 @@
     }, "add those");
   }
 
-  //: The add line is the shared one (list-kit.js) with the app's quick-add chips in it: day, time and priority, read from the words or chosen, and a repeat as the words say it. The Inbox's field stands at rest.
+  //: The add line is the shared one (list-kit.js) with the app's quick-add chips in it: day, time and priority, read from the words or chosen, and a repeat as the words say it. Every card, the Inbox's too, rests as a quiet row (L-ui-modernisation-6962).
   function addLine(project) {
     return listAddLine({
       label: "Add a task",
       ariaLabel: `Add a task to ${project.title}`,
       key: `task-${project.entry_id}`,
-      always: isInbox(project),
       onLines: (lines) => addLines(project, lines),
       onSubmit: (field) => submitTask(project, field),
       decorate: (form, field) => {
@@ -551,10 +550,10 @@
       bar: total ? [total, counts.done, `${project.title}: ${counts.done} of ${total} done`] : null,
       menu: project.entry_id ? projectMenu(project) : null,
     });
-    //: The Inbox is where a task is written down: across the list, its count beside its name, and empty it says what it is for.
+    //: The Inbox is where a task is written down: its count beside its name when it has one, and empty it says what it is for.
     const inbox = isInbox(project);
     li.classList.toggle("is-inbox", inbox);
-    if (inbox) head.querySelector("h3").append(part("span", "task-inbox-count", ` ${counts.open}`));
+    if (inbox && counts.open) head.querySelector("h3").append(part("span", "task-inbox-count", ` ${counts.open}`));
     li.append(head);
     if (!folded) {
       const list = document.createElement("ul");
@@ -650,7 +649,9 @@
     const seq = ++tasksView.seq;
     let reply;
     try {
-      reply = await apiJson("/note-tasks", { silent: true });
+      const asked = apiJson("/note-tasks", { silent: true });
+      showSkeletons(list, 3, "div", asked);
+      reply = await asked;
     } catch {
       surfaceFailed(list, "your tasks", () => loadTasks());
       return;

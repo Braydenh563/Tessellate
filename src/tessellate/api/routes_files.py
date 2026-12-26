@@ -169,11 +169,16 @@ def upload_file(
     size = _write_upload(file, destination, sealed_files.wanted_for_note(session, entry))
     file_drop.unless_committed(session, destination)
 
+    shown = bounds.display_name(file.filename, stored_name)
+    if _already_attached(manager_purge.attachments_for(session, entry), shown, size, destination):
+        destination.unlink(missing_ok=True)
+        return to_out(session, entry)
+
     with diskspace.partial_write(destination):
         attachment = manager_purge.add_attachment(
             session,
             entry,
-            filename=bounds.display_name(file.filename, stored_name),
+            filename=shown,
             stored_name=stored_name,
             mime=file.content_type or "application/octet-stream",
             size=size,
@@ -194,6 +199,22 @@ def upload_file(
     if new_id is not None:
         docreader.read_in_background(new_id)
     return to_out(session, entry)
+
+
+def _already_attached(held: list, filename: str, size: int, new: Path) -> bool:
+    """The same name and the same bytes are on this note already: dropped or picked twice is one file."""
+    uploads = deps.get_config().uploads_dir
+    alike = [a for a in held if a.filename == filename and a.size == size]
+    return any((uploads / a.stored_name).is_file() and _same_bytes(uploads / a.stored_name, new) for a in alike)
+
+
+def _same_bytes(one: Path, other: Path) -> bool:
+    """A megabyte of each at a time, stopping at the first difference: read whole, five big copies were 200 MB."""
+    with sealed_files.opened(one) as a, sealed_files.opened(other) as b:
+        while piece := a.read(1024 * 1024):
+            if piece != b.read(len(piece)):
+                return False
+        return not b.read(1)
 
 
 def _refuse_while_sealed(session: Session, attachment: Attachment) -> Attachment:

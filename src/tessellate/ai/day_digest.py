@@ -185,8 +185,8 @@ def _quiet(session: Session, now: datetime) -> list[dict]:
         days = (due_summary.wall(now, now).date() - due_summary.wall(last, now).date()).days
         if days < QUIET_DAYS:
             continue
-        lines.append({"part": "quiet", "kind": "count", "counts": [days, count], "category": name, "links": [name, realise.count_noun(days, "day"), f"{count} notes"],
-                      "text": f"{name}: no new note in {realise.count_noun(days, 'day')} ({count} notes in all)."})
+        lines.append({"part": "quiet", "kind": "count", "counts": [days, count], "category": name, "links": [name, realise.count_noun(days, "day"), realise.count_noun(count, "note")],
+                      "text": f"{name}: no new note in {realise.count_noun(days, 'day')} ({realise.count_noun(count, 'note')} in all)."})
         if len(lines) >= QUOTES:
             break
     return lines
@@ -226,7 +226,7 @@ def refine(lines: list[dict], say: Callable[[str], str]) -> list[dict]:
     """The count lines reworded by a model, each only when the reworded one keeps
     the engine's numbers exactly and every phrase the dashboard links
     (CHAT_PLAN decision 53: the model proposes, the engine decides). A quote is
-    never sent. A model that fails, or a line that does not pass, leaves the
+    never sent, nor a quiet category, which the card draws as a row of its facts. A model that fails, or a line that does not pass, leaves the
     engine's line; a taken one carries `engine_text` so the page can show both.
 
     One failure ends it: the next call failed in a millisecond on the client's
@@ -235,7 +235,7 @@ def refine(lines: list[dict], say: Callable[[str], str]) -> list[dict]:
     out = []
     failed = False
     for line in lines:
-        if failed or line.get("kind") != "count" or not line.get("text"):
+        if failed or line.get("part") == "quiet" or line.get("kind") != "count" or not line.get("text"):
             out.append(line)
             continue
         try:

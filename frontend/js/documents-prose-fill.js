@@ -677,11 +677,13 @@ function docListExitText(next, prev) {
 
 //: **Retyping "- " on an auto-bullet does not nest** (dogfood item 3). `before`
 //: is the line up to the caret with the dash already typed ("- -"), `typed`
-//: the space. Returns the line to keep ("- "), or null.
+//: the space. Returns the line to keep ("- "), or null. The same for a
+//: number (`2. 2.`) and a box, typed whole or as its brackets (`- [ ] - [ ]`, `- [ ] [ ]`): a box in a box.
 function docBulletRetype(before, typed) {
   if (typed !== " ") return null;
-  const m = /^(\s*)([-*+]) [-*+]$/.exec(before);
-  return m ? `${m[1]}${m[2]} ` : null;
+  const m = /^(\s*[-*+] )[-*+]$/.exec(before) || /^(\s*(\d{1,9}[.)]) )\2$/.exec(before)
+    || /^(\s*[-*+] \[[ xX]\] )(?:[-*+] )?\[ ?\]$/.exec(before);
+  return m ? m[1] : null;
 }
 
 //: **A closing fence goes back to the opening fence's indent** (dogfood item

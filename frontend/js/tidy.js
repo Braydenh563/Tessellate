@@ -1,6 +1,6 @@
 // tidy.js: Tidy, the notebook's housekeeping as rules (INBOX 691).
 //
-// Lazy (app.js `LAZY_MODULES.tidy`), fetched a few seconds after boot so the
+// Lazy (lazy-entries.js `LAZY_MODULES.tidy`), fetched a few seconds after boot so the
 // Notes dock's count is there without the boot scripts carrying it, and
 // entered through `openTidySheet`, a `LAZY_ENTRY_POINTS` stand-in. The owner:
 // "a way to better sort through links and tags without the ai ... needs to
@@ -546,7 +546,17 @@
     dismiss.addEventListener("click", () => tidyDismiss(row));
     li.className = "tidy-row-item";
     li.append(label, dismiss);
+    label.after(...tidyCompare(row));
     return li;
+  }
+
+  //: Two notes to merge can be read against each other first: the row's percentage does not say which words differ.
+  function tidyCompare(row) {
+    if (TIDY.state.key !== "duplicates" || row.entry_ids?.length !== 2) return [];
+    const compare = smallButton("ph:columns", "Compare these two notes", () => compareNotes(row.entry_ids));
+    compare.classList.add("icon-only", "tidy-dismiss");
+    compare.setAttribute("aria-label", `Compare ${row.title}`);
+    return [compare];
   }
 
   async function tidyDismiss(row) {

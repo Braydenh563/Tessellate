@@ -466,9 +466,7 @@ async function lockRequest(mode, password, errorLine) {
         setBusy($("lock-submit"), false);
         throw error;
       }
-      //: At localhost there is no other computer to wait for: the server's line names what marked this page.
-      errorLine.textContent = /localhost$|^127\.|^\[::1\]$/.test(location.hostname) ? error.message
-        : "Waiting for the computer Tessellate runs on. Sign in there, then choose Allow in its notice.";
+      errorLine.textContent = error.message; // the server's own line: where to allow it, or what marked this page
       setBusy($("lock-submit"), true, "Waiting…");
       //: A full wait queue answers at once; a pause keeps that from spinning.
       await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -1793,17 +1791,6 @@ document.addEventListener("paste", async (e) => {
 //: are here).
 function stagedImageUrl(key) {
   return `${STAGED_URL_PREFIX}${key}`;
-}
-
-//: Swap every `staged:<key>` for the url its upload produced. A pure string
-//: function on purpose: it is the step that decides what gets *saved*, so it
-//: is the step worth being able to test on its own.
-function rewriteStagedUrls(content, urlByKey) {
-  let out = content;
-  for (const [key, url] of Object.entries(urlByKey)) {
-    out = out.split(stagedImageUrl(key)).join(url);
-  }
-  return out;
 }
 
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.

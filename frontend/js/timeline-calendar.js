@@ -63,7 +63,7 @@
 
   const TIMELINE_CAL_MONTH = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
   const TIMELINE_CAL_LONG = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const TIMELINE_CAL_SHORT = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const TIMELINE_CAL_SHORT = clockOptions.days({ weekday: "short", day: "numeric", month: "short" });
   const TIMELINE_CAL_TIME = clockOptions.formatter({ hour: "numeric", minute: "2-digit" });
 
   //: The day keys after `fromKey` through `until` (both "YYYY-MM-DD"), capped
@@ -225,6 +225,7 @@
       //: placeholder is the Timeline list's own five rows, in a holder of its own.
       const loading = document.createElement("div");
       loading.className = "timeline-cal-loading";
+      loading.id = "timeline-cal-loading"; //: its shape is the grid's (`skeletonGuess`)
       if (!again) box.appendChild(loading);
       if (!again) showSkeletons(loading, 5);
       let read = null;

@@ -120,7 +120,7 @@ function confirmDialog(message, options = {}) {
 //: `required: true` (L-general-135): a rename or a name is never blank. Save and Enter then keep the dialog open
 //: with "Type a name first" on the field (spaces count as blank), and Cancel and Escape still answer "".
 //: `leave`: the answer of Cancel, Escape and the backdrop. null where an emptied field means something (Cancel unfiled a bookmark).
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null, leave = "" } = {}) {
+function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null, leave = "", note = "" } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
@@ -190,6 +190,9 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
       smallButton(confirmLabel, confirmLabel, accept, false)
     );
     card.append(head, input);
+    //: `note`: one line under the title, what the answer will do.
+    if (note) head.after(Object.assign(document.createElement("p"), { className: "muted", textContent: note, id: `${text.id}-note` }));
+    if (note) input.setAttribute("aria-describedby", `${text.id}-note`);
     if (segField) card.append(segField);
     card.append(row);
     overlay.appendChild(card);

@@ -1,6 +1,6 @@
 // kept-numbers.js: Numbers you keep, the sheet (ai/kept_numbers.py).
 //
-// Lazy, in the suggestions inbox's bundle (app.js, `LAZY_MODULES.inbox`):
+// Lazy, in the suggestions inbox's bundle (lazy-entries.js, `LAZY_MODULES.inbox`):
 // `openKeptNumbers()` lists every number written down again and again (a blood
 // pressure, a 5k time, a boiler's gauge) and `openKeptNumbers(key)` shows one
 // whole: its line over time, a box that adds today's, and every reading

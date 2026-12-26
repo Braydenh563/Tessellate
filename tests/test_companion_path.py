@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The companion's code: avatars.js and the lazy files its settings and throw moved to (audit AI23).
@@ -133,7 +133,7 @@ def test_go_plays_the_plan_and_a_far_move_no_longer_poofs() -> None:
 
 
 def test_the_plan_is_in_the_lazy_file_that_comes_with_the_mind() -> None:
-    assert '"/js/companion-menu.js"' in APP.split("companionMenu:")[1].split("\n")[0]
+    assert '"/js/companion-menu.js"' in lazy_modules_source().split("companionMenu:")[1].split("\n")[0]
     assert "function companionPathPlan(" in PATH
 
 
