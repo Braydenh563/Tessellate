@@ -11,7 +11,8 @@ mention, a search, a promise, an event, a link offer and the graph alike:
 **What counts as the name.** Whole words, any case. A name that is also an ordinary word ("Will", "Rose", "Buddy")
 counts only with its capital, and where the capital could be the sentence's own ("Will call the bank") only in a
 person's place ("Will said", "asked Will"). Three letters or fewer need the capital ("gen z" is nobody). "Mum" is
-whoever the writer calls that, never "her mum" or "Tom's mum".
+whoever the writer calls that, never "her mum" or "Tom's mum". An accent counts however it was typed, either
+apostrophe is the same one, and a script with no spaces and no capitals (`_UNSPACED`) asks for neither.
 
 A leaf: it reads the entity table and imports nothing that could come back here. A private contact's other names are
 never in that table (`repo/other_names.py`), so nothing here can say one."""
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import re
 import string
+import unicodedata
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import lru_cache
@@ -65,21 +67,53 @@ _MARKS = frozenset(".,;:!?)")
 _LEAD_MARKS = string.whitespace + string.digits + "#>*+-.)[]xX"
 _ENDS_THING = re.compile(r"$|[.,;:!?)]| (?:to|about|for|back|and|today|yesterday|tomorrow|tonight|on|if|that|again)\b")
 _NEAR = 40
+#: Han, kana, Thai, Lao, Burmese and Khmer: words run on, so nothing round a name says where it ends.
+_UNSPACED = re.compile("[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0003ffff]")
+#: An accent typed apart from its letter is no word character to `re`, and the letter without it is another name.
+_ACCENTS = "\u0300-\u036f"
+_APOSTROPHES = "['\u2018\u2019]"
 
 
 def clean(name: object) -> str:
     """A name as kept: one line, no `@` or quotes round it, at most `NAME_MAX`."""
-    return " ".join(str(name or "").split()).strip("@\"'“”‘’ ,;.")[:NAME_MAX].strip()
+    return " ".join(unicodedata.normalize("NFC", str(name or "")).split()).strip("@\"'“”‘’ ,;.")[:NAME_MAX].strip()
 
 
 def folded(name: object) -> str:
-    return clean(name).casefold().replace("’", "'")
+    return clean(name).casefold().replace("’", "'").replace("‘", "'")
 
 
-@lru_cache(maxsize=2048)
-def _pattern(name: str) -> re.Pattern[str]:
-    words = r"\s+".join(re.escape(word) for word in name.split())
-    return re.compile(rf"(?<![\w-]){words}(?!\w|-\w)", re.IGNORECASE)
+def runs_on(name: str) -> bool:
+    """Whether the name is in a script with no spaces, so a text's words do not hold it. One such character alone is
+    part of too many words to be looked for inside them."""
+    return len(name) > 1 and _UNSPACED.search(name) is not None
+
+
+def like_word(name: str) -> str:
+    """The longest part of the name a database's own search finds however it was typed (ASCII letters alone, and "ss"
+    may be written "ß"); "" when there is none, which every text holds."""
+    return max(re.findall(r"[a-z0-9]+", re.sub("ss", " ", clean(name).lower())), key=len, default="")
+
+
+def _letter(char: str) -> str:
+    apart = unicodedata.normalize("NFD", char)
+    if char in "'‘’":
+        return _APOSTROPHES
+    return re.escape(char) if apart == char else f"(?:{re.escape(char)}|{re.escape(apart)})"
+
+
+def _word(word: str) -> str:
+    return "(?:ss|[ßẞ])".join("".join(map(_letter, part)) for part in re.split("ss|[ßẞ]", word, flags=re.IGNORECASE))
+
+
+@lru_cache(maxsize=4096)
+def _pattern(name: str, marked: bool = False) -> re.Pattern[str]:
+    """`marked`: with a bold or italic mark round some of its words, which is no place to put a link or a highlight."""
+    words = (r"[*_]{0,3}\s+[*_]{0,3}" if marked else r"\s+").join(map(_word, name.split()))
+    before, after = (r"(?<![^\W_])(?<!-)(?<![^\W_]_)", r"[^\W_]|_\w") if marked else (r"(?<![\w-])", r"\w")
+    before = "" if runs_on(name) and _UNSPACED.match(name[0]) else before
+    end = "" if runs_on(name) and _UNSPACED.match(name[-1]) else rf"(?!{after}|-\w|[{_ACCENTS}])"
+    return re.compile(before + words + end, re.IGNORECASE)
 
 
 @lru_cache(maxsize=2048)
@@ -144,20 +178,21 @@ def _counts(rule: str, text: str, start: int, end: int) -> bool:
     if rule == "family":
         return not _SOMEONES.search(text[max(0, start - _NEAR):start])
     if rule == "short":  # "Gen Z" and "Gen 2" are not Gen
-        return said[0].isupper() and re.match(r"\s(?:[A-Z]|\d+)\b(?!['’])", text[end:end + 6]) is None
+        capital = said[0].isupper() or said[0].lower() == said[0].upper()  # or a script that has none
+        return capital and re.match(r"\s(?:[A-Z]|\d+)\b(?!['’])", text[end:end + 6]) is None
     if rule == "month":
         before = text[max(0, start - _NEAR):start]
         return said[0].isupper() and bool(_AFTER_SURE.match(text[end:end + _NEAR]) or _after_verb(before) or re.search(r"\bwith\s+$", before))
     return _word_counts(text, start, end, said)
 
 
-def spans(text: str | None, name: str) -> Iterator[tuple[int, int]]:
-    """Each place `text` says `name` meaning somebody."""
+def spans(text: str | None, name: str, marked: bool = False) -> Iterator[tuple[int, int]]:
+    """Each place `text` says `name` meaning somebody; `marked`, also with bold or italic on some of its words."""
     text, name = text or "", clean(name)
-    if not name or name.split()[0].casefold() not in text.casefold():
+    if not name or like_word(name) not in text.lower():
         return
     rule = kind_of(name)
-    for match in _pattern(name).finditer(text):
+    for match in _pattern(name, marked).finditer(text):
         if _counts(rule, text, *match.span()):
             yield match.span()
 
@@ -169,7 +204,10 @@ def first_said(text: str | None, names: Iterable[str]) -> tuple[int, int] | None
 
 
 def says(text: str | None, names: str | Iterable[str]) -> bool:
-    return first_said(text, [names] if isinstance(names, str) else names) is not None
+    names = [names] if isinstance(names, str) else list(names)
+    if first_said(text, names) is not None:
+        return True
+    return ("*" in (text or "") or "_" in (text or "")) and any(next(spans(text, name, marked=True), None) for name in names)
 
 
 class Names:
@@ -207,7 +245,11 @@ def holders(session: Session, name: str) -> list[Entity]:
     want = folded(name)
     if not want:
         return []
-    main = [e for e in session.scalars(select(Entity).where(func.lower(Entity.name) == clean(name).lower())) if e]
+    if want.isascii() and "'" not in want:
+        same = func.lower(Entity.name) == clean(name).lower()
+    else:  # the database folds ASCII alone, and an apostrophe is written two ways
+        same = Entity.id.in_([i for i, main in session.execute(select(Entity.id, Entity.name)) if folded(main) == want])
+    main = list(session.scalars(select(Entity).where(same)))
     other = [e for e in with_other_names(session) if any(folded(alias) == want for alias in e.aliases or [])]
     live = [survivor(session, e) for e in [*sorted(main, key=lambda e: (e.merged_into is not None, e.id)), *other]]
     return list({e.id: e for e in live if e is not None and e.merged_into is None}.values())
@@ -259,7 +301,7 @@ class Book:
 
 def book(session: Session) -> Book:
     """Read fresh each time: a handful of rows, and a name just added counts at once."""
-    rows = [e for e in with_other_names(session) if e.kind in (None, "person")]
+    rows = [e for e in with_other_names(session) if e.kind in (None, "person") and e.name]
     if not rows:
         return Book([])
     firsts: dict[str, set[int]] = {}

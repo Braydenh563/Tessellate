@@ -14,6 +14,7 @@ from tessellate.core import deps, text_memo
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Category, Entry, writes
 from tessellate.core.read_scope import scope
+from tessellate.entry import reminder_events
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import reminders as reminder_repo
 
@@ -113,7 +114,7 @@ def _reminders(session: Session) -> list[dict]:
     #: One kept on a private note is said without its words or its place, as every other lister says it.
     words = reminder_texts(session, rows)
     return [{"id": r.id, "text": words[r.id], "due_at": _wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
-             "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": r.kind or "reminder", "end_at": _wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
+             "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": _wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
              "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates} for r in rows]
 
 

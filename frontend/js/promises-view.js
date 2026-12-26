@@ -428,7 +428,9 @@
     const wanted = more ? PAGE : Math.min(Math.max(view.shown, PAGE), MOST);
     let reply;
     try {
-      reply = await page(had, wanted);
+      const asked = page(had, wanted);
+      showSkeletons($("promises-sides"), 2, "div", asked);
+      reply = await asked;
       //: The last thing between you and one person went: everybody's list, not an empty one.
       if (view.person && !reply.people.some((one) => one.key === view.person)) {
         view.person = "";

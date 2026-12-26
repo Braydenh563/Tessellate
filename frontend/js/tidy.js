@@ -546,7 +546,17 @@
     dismiss.addEventListener("click", () => tidyDismiss(row));
     li.className = "tidy-row-item";
     li.append(label, dismiss);
+    label.after(...tidyCompare(row));
     return li;
+  }
+
+  //: Two notes to merge can be read against each other first: the row's percentage does not say which words differ.
+  function tidyCompare(row) {
+    if (TIDY.state.key !== "duplicates" || row.entry_ids?.length !== 2) return [];
+    const compare = smallButton("ph:columns", "Compare these two notes", () => compareNotes(row.entry_ids));
+    compare.classList.add("icon-only", "tidy-dismiss");
+    compare.setAttribute("aria-label", `Compare ${row.title}`);
+    return [compare];
   }
 
   async function tidyDismiss(row) {
