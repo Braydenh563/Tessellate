@@ -151,6 +151,7 @@ ALLOWLIST: dict[tuple[str, str], str] = {
     ),
     ("search/searxng_install.py", "{}"): "re-raises egress.OfflineLockError, a sentence written for a person (core/egress.py refuse_if_locked)",
     ("core/webclip.py", "{}"): "UnsafeUrl is a sentence written for a person (core/security.py, checked above)",
+    ("entry/sample_notebook.py", "{}"): "a shut vault's own sentence (private_space.NeedsKey), as the capture route says it",
     ("search/websearch.py", "{}"): "UnsafeUrl is a sentence written for a person (core/security.py, checked above)",
     ("search/searxng_process.py", "{}"): (
         "re-raises `_install_state['error']`, which was itself the text of a "
