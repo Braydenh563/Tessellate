@@ -166,7 +166,7 @@
           let id = picker.value;
           let title = picker.selectedOptions[0]?.textContent || "that document";
           if (id === NEW_DOCUMENT) {
-            const made = await createDocumentNamed(entry.is_private ? "" : entry.content.trim().slice(0, 60), entry.id);
+            const made = await createDocumentNamed(entry.is_private ? "" : noteNamePlain(entry.content, 60), entry.id);
             if (!made) return;
             id = String(made.id);
             title = made.title;

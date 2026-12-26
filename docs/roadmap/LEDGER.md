@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 100 | 1 | 0 | 18 | 101 |
-| all | 0 | 248 | 4 | 1 | 67 | 252 |
+| general | 0 | 99 | 1 | 0 | 18 | 100 |
+| all | 0 | 247 | 4 | 1 | 67 | 251 |
 
 ## Dispatch
 
@@ -213,7 +213,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6558** `general` open, S: A day of the month said late on that day gets no date instead of the next one or a time today. From roam-sonnet 2026-12-26. Evidence: read_by_rule at 2026-12-31 23:30: 'pay rent on the 31st' and "party new year's eve" give no date; today's 09:00 has passed, nothing rolls to the next one
 - [ ] **L-general-7350** `general` open, S: Back with a question up over the manual or Statistics closes the page, not the question. From roam agent 2026-12-26. Evidence: frontend/js/router-overlays.js routerBackHook returns early when the history entry is Manual or Statistics, so a question dialog open over them stays while Back closes the page (read in code, not reproduced)
 - [ ] **L-general-7351** `general` open, S: Northern lights screensaver: leaning curtains, and no frame until both lost drawing contexts are back. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-screensavertwo-1222 0d96c7c02 not here though L-general-4650 is closed; screensaver.js:273 waits for one context only
-- [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
 
 ## Owner calls

@@ -453,6 +453,14 @@ function noteNamePlain(content, limit = 0) {
   return limit ? clipText(name, limit) : name;
 }
 
+//: **What a reminder about a note says**, the one way: the note's words, never its
+//: Markdown ("# Sourdough logLoaf 6"), and nothing of a private note's (a
+//: reminder's text is stored unencrypted).
+noteNamePlain.followUp = (entry) => {
+  if (entry.is_private) return "Follow up: private note";
+  return `Follow up: ${noteNamePlain(entry.title || entry.content, 60) || "a note"}`;
+};
+
 function renderAttachments() {
   const box = $("chat-attachments");
   box.replaceChildren();
