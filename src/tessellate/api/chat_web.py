@@ -148,7 +148,7 @@ def _link_events(req: _StreamRequest, url: str) -> list[dict]:
     from tessellate.search import websearch
 
     if not _web_allowed(req):
-        return _offer_events(composer_web.web_off(url))
+        return _offer_events(composer_web.web_off(url, setting_on=_web_pref_on()))
     try:
         page = websearch.fetch_readable_cached(url)
     except websearch.WebSearchError as exc:

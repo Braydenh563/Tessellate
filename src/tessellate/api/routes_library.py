@@ -38,13 +38,14 @@ from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
-from tessellate.entry.manager import shown_tags
-from tessellate.entry.manager_text import display_title, extract_title, remove_title
+from tessellate.entry.manager import note_is_sealed, shown_tags
+from tessellate.entry.manager_text import display_title
 from tessellate.api import bounds, library_found
 from tessellate.entry import study_sets
-from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
+from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url, title_and_preview
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import study as study_repo
 from tessellate.entry import kept_bin
 from tessellate.repo import library as library_repo
 from tessellate.repo import tags as tags_repo
@@ -99,9 +100,26 @@ def _code_detail(doc) -> str:
     return f"{lines:,} line{'' if lines == 1 else 's'} · {filetypes.get(doc.file_type).label}"
 
 
+def _text_shown(doc, studied: dict | None, code: bool, words: int, held: bool) -> dict:  # noqa: ANN001
+    """A document card's preview, second line and retake words. A quiz's card shows its questions, never the
+    answers; a set whose note is now private shows none of it (L-chat-3668)."""
+    if held:
+        return {"preview": "", "detail": "Made from a note that is now private", "retake": None}
+    if studied:
+        #: The retake words take the quiz or deck again in Chat.
+        return {"preview": _clip(study_sets.questions(doc.content)), "detail": study_sets.detail(studied), "retake": studied.get("retake", "")}
+    if code:
+        return {"preview": filetypes.code_preview(doc.content, PREVIEW_CHARS), "detail": _code_detail(doc), "retake": None}
+    return {"preview": _clip(docexport.without_comments(doc.content)), "detail": f"{words:,} word{'' if words == 1 else 's'}", "retake": None}
+
+
 def _documents(session: Session, q: str = "") -> list[dict]:
     rows = documents_repo.listing(session, _like(q) if q else None, PER_KIND_LIMIT)
-    items = []
+    items, shown = [], study_repo.open_sources(session)
+    if q:
+        #: A held set matches no search: its hidden words cannot be probed.
+        held = study_repo.held_ids(session, {d.id for d in rows})
+        rows = [d for d in rows if d.id not in held]
     for doc in rows:
         words = cjk.prose_word_count(doc.content)  # the count the Documents tab and the editor print
         studied = study_sets.marked(doc)
@@ -115,12 +133,9 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 "id": doc.id,
                 "title": doc.title or "Untitled",
                 #: A quiz's card shows its questions, never the answers.
-                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else docexport.without_comments(doc.content)),
+                **_text_shown(doc, studied, code, words, bool(studied) and not shown(doc)),
                 "updated_at": doc.updated_at.isoformat(),
-                "detail": study_sets.detail(studied) if studied else _code_detail(doc) if code else f"{words:,} word{'' if words == 1 else 's'}",
                 "file_type": filetypes.normalise(doc.file_type),
-                #: The words that take the quiz or deck again in Chat.
-                "retake": studied.get("retake", "") if studied else None,
                 # What "biggest" means for this kind. Deliberately not
                 # normalised across kinds: comparing a document's words with
                 # an image's bytes would be a number that sorts and means
@@ -242,19 +257,14 @@ def _archive(session: Session) -> list[dict]:
     items = []
     for entry in rows:
         content = entry.content or ""
-        # Same fix as `_notes()` below, for the same reason: a note that wrote
-        # its own heading should be titled by that heading, not by a 60-char
-        # clip of the raw content, which quoted the heading into the title
-        # *and* opened the preview line with it again right underneath.
-        own_title = extract_title(content) if content else None
-        preview_source = remove_title(content) if own_title else content
+        title, preview_source = title_and_preview(content)
         thumb_id = thumb_by_entry.get(entry.id)
         items.append(
             {
                 "kind": "archived",
                 "subtype": "note",
                 "id": entry.id,
-                "title": own_title or (_clip(content)[:60] or "Empty note"),
+                "title": title,
                 "preview": _clip(preview_source),
                 "updated_at": entry.created_at.isoformat(),
                 "detail": "in the bin",
@@ -406,13 +416,12 @@ def _shelved_chats(session: Session) -> list[dict]:
 
 def _shelved_note(entry, thumb_id: int | None) -> dict:  # noqa: ANN001
     content = entry.content or ""
-    own_title = extract_title(content) if content else None
-    preview_source = remove_title(content) if own_title else content
+    title, preview_source = title_and_preview(content)
     return {
         "kind": "shelved",
         "subtype": "note",
         "id": entry.id,
-        "title": own_title or (_clip(content)[:60] or "Empty note"),
+        "title": title,
         "preview": _clip(preview_source),
         "updated_at": entry.archived_at.isoformat(),
         "detail": "archived",
@@ -475,23 +484,11 @@ def _shelved(session: Session) -> list[dict]:
 def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # noqa: ANN001
     private = bool(getattr(entry, "is_private", False))
     text = "" if private else (entry.content or "")
-    # A note that gave itself a heading, Capture's "Optional title"
-    # field, or an AI-generated title, is titled by that heading,
-    # verbatim. The old title was a 60-character clip of the raw
-    # content instead, which (for a titled note) quoted the heading
-    # *and* however many words of the body fit in what was left, then
-    # the preview line underneath opened with the same heading text
-    # again: a note titled "Car insurance renewal" read as "Car
-    # insurance renewal Renew the car..." over "Car insurance renewal
-    # Renew the car insurance before...". Titleless notes are
-    # unaffected: `extract_title` returns None for them, same fallback
-    # as before.
-    own_title = extract_title(text) if text else None
-    preview_source = remove_title(text) if own_title else text
+    title, preview_source = title_and_preview(text, "Private note" if private else "Empty note")
     return {
         "kind": _entry_kind(entry),
         "id": entry.id,
-        "title": own_title or ((_clip(text)[:60] if text else "Private note") or "Empty note"),
+        "title": title,
         "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
         "updated_at": entry.created_at.isoformat(),
         "detail": category or UNCATEGORISED,
@@ -537,7 +534,18 @@ def _notes(session: Session, q: str = "") -> list[dict]:
     entirely would make the Library quietly disagree with the notebook's own
     total, and showing their text would defeat the encryption.
     """
-    rows = library_repo.notes(session, _like(q) if q else None, PER_KIND_LIMIT)
+    return _note_items(session, library_repo.notes(session, _like(q) if q else None, PER_KIND_LIMIT))
+
+
+def _notes_and_meetings(session: Session) -> list[dict]:
+    """The newest notes and the meetings older than them: the Meetings chip lists the meetings there are."""
+    rows = list(library_repo.notes(session, None, PER_KIND_LIMIT))
+    held = {row[0].id for row in rows}
+    rows += [row for row in library_repo.meeting_notes(session, PER_KIND_LIMIT, private=not note_is_sealed(True)) if row[0].id not in held]
+    return _note_items(session, rows)
+
+
+def _note_items(session: Session, rows: list) -> list[dict]:
     # A sketch is a note whose actual content is an Attachment, not text, the
     # caption is all `preview` had to show, which is why a sketch card in the
     # Library read as a bare title with nothing under it. One bulk query for
@@ -573,10 +581,10 @@ def _highlights(session: Session, q: str = "") -> list[dict]:
     items: list[dict] = []
     for entry in rows:
         text = entry.content or ""
-        own_title = extract_title(text)
-        source = own_title or (_clip(text)[:60] or "Untitled note")
+        source = title_and_preview(text, "Untitled note")[0]
         for passage in note_highlights.passages(text):
-            if wanted and wanted not in passage.lower() and wanted not in (own_title or "").lower():
+            #: Found by its note's name too, but not when that name is the line the passages stand in.
+            if wanted and wanted not in passage.lower() and (passage in source or wanted not in source.lower()):
                 continue
             items.append(
                 {
@@ -698,14 +706,12 @@ def _drafts(session: Session) -> list[dict]:
     for entry, category in rows:
         private = bool(getattr(entry, "is_private", False))
         text = "" if private else (entry.content or "")
-        own_title = extract_title(text) if text else None
-        preview_source = remove_title(text) if own_title else text
+        title, preview_source = title_and_preview(text, "Private note" if private else "Empty draft")
         items.append(
             {
                 "kind": "draft",
                 "id": entry.id,
-                "title": own_title
-                or ((_clip(text)[:60] if text else "Private note") or "Empty draft"),
+                "title": title,
                 "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
                 "updated_at": entry.created_at.isoformat(),
                 "detail": category or UNCATEGORISED,
@@ -829,11 +835,11 @@ def _totals(session: Session) -> dict[str, int]:
     """The real size of the kinds that grow past a page: live notes,
     documents and chats. Everything else stays well under PER_KIND_LIMIT in
     any notebook this app has seen, and is counted from the page as before."""
-    notes, chats, by_type = library_repo.totals(session)
+    notes, chats, by_type, sets = library_repo.totals(session)
     diagrams = by_type.get(DIAGRAM_FILE_TYPE, 0)
     return {
         "note": notes,
-        "document": sum(by_type.values()) - diagrams - study_sets.count(session),
+        "document": sum(by_type.values()) - diagrams - sets,
         "diagram": diagrams,
         "chat": chats,
     }
@@ -858,7 +864,7 @@ def library(
     q = q.strip()
     found = library_found.hits_by_source(session, q)  # L-general-178: one engine for what LIKE cannot read
     files = library_repo.attached_files(session, PER_KIND_LIMIT, found.get("attachment_images", {}) if q else ())
-    notes = _notes(session, q)
+    notes = _notes(session, q) if q else _notes_and_meetings(session)
     items = (
         notes
         + _found_boards(session, found, {item["id"] for item in notes})
@@ -887,6 +893,7 @@ def library(
     totals = _totals(session)
     truncated = {kind: n for kind, n in totals.items() if n > PER_KIND_LIMIT}
     counts.update({kind: n for kind, n in totals.items() if n or kind in counts})
+    counts["meeting"] = library_repo.meeting_total(session, private=not note_is_sealed(True))
     overview = _overview(session, items)
     overview.update(notes=totals["note"], documents=totals["document"], chats=totals["chat"])
     return {

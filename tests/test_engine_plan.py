@@ -195,10 +195,10 @@ def test_not_a_utility(question):
 
 def test_the_weather_is_said_not_known_never_guessed():
     result = composer.compose("what's the weather like", [], today=TODAY)
-    #: Intent moved (CHAT_PLAN step 11, L-chat-40): the weather is out of domain, so the same line is
-    #: followed by what the app can do; it still guesses nothing.
+    #: Intent moved twice: L-chat-40 followed the line with what the app can do; the owner then asked for no stock lines
+    #: under an answer (L-chat-8503), so the tour is said only under an act the app has no tool for. It guesses nothing.
     assert result["text"].startswith(composer.PHRASES["utility_weather"]) and result["shape"] == "utility"
-    assert "I answer from your notes" in result["text"]
+    assert "I answer from your notes" not in result["text"]
 
 
 # --- the route ------------------------------------------------------------------------

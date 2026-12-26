@@ -279,6 +279,33 @@
     return travels && legs === "peek" ? "" : legs;
   }
 
+  //: **Lower behind the bar rather than on a button** (L-general-8510: on the phone's Chat its head
+  //: was over Send by 7px, with nowhere clear to go). A peek sinks by what it covers, never past
+  //: `NMB_SINK_MAX`, so its eyes stay over the edge.
+  const NMB_SINK_MAX = 20;
+  function nameMarkBuddySink(buddy, spot) {
+    if (spot.legs !== "peek") return;
+    nmb.sink = 0;
+    const [head] = K.nameMarkBuddyShape(spot.x, spot.y, spot.pose, spot.legs);
+    const ledge = spot.y + NMB_SEAT;
+    const hidden = K.nameMarkBuddyObstacles(nameMarkBuddyTab()).filter((b) => b.top < ledge - 2 && b.right > head.left && b.left < head.right && b.bottom > head.top);
+    nmb.sink = Math.min(NMB_SINK_MAX, Math.ceil(Math.max(0, ...hidden.map((b) => b.bottom - head.top))));
+    //: On the drawing's own element, not inherited (characters-lazy.css): no restyle of what is under it.
+    buddy.querySelector(".nm-buddy-char")?.style.setProperty("--nmb-sink", `${nmb.sink}px`);
+  }
+
+  //: **In the window, at its size** (L-general-8510: at the largest size, dropped in a corner, 22px
+  //: of its head was past the edge). A scaled figure grows round its own origin, past its box.
+  //: A tuck behind the bottom bar is chosen below the box's own limit (its body is behind the bar, `bottom.top - NMB_SEAT`); clamped to the box it sat 14px higher than the chooser measured, head over the words it had cleared (L-ui-modernisation-2029: 42 px of words chosen, 561 settled at 1093x614).
+  function nameMarkBuddyInWindow(spot) {
+    const grow = Math.max(0, (spot.fit || nameMarkBuddyScaleSaved()) - 1);
+    const side = grow && Math.ceil((NMB_W / 2) * grow) + 4;
+    const head = spot.pose === "hang" || spot.legs === "peek" ? 0 : Math.ceil(NMB_SEAT * grow);
+    const x = Math.min(Math.max(side, spot.x), innerWidth - NMB_W - side);
+    const y = Math.min(Math.max(head, spot.y), innerHeight - NMB_H * Number(spot.legs !== "peek"));
+    return [Math.round(x), Math.round(y)];
+  }
+
   function nameMarkBuddyMoveTo(buddy, spot, instant = false) {
     //: Visiting its large view (`nameMarkBuddyVisit`): it is where you are
     //: looking at it, and goes nowhere until it is sent home.
@@ -286,9 +313,7 @@
     //: Any other move ends a flight where it is (`nameMarkBuddyThrow`).
     nmb.flight?.stop();
     const fromKind = nmb.perch;
-    const x = Math.round(Math.min(Math.max(0, spot.x), innerWidth - NMB_W));
-    //: A tuck behind the bottom bar is chosen below the box's own limit (its body is behind the bar, `bottom.top - NMB_SEAT`); clamped to the box it sat 14px higher than the chooser measured, head over the words it had cleared (L-ui-modernisation-2029: 42 px of words chosen, 561 settled at 1093x614).
-    const y = Math.round(Math.min(Math.max(0, spot.y), innerHeight - NMB_H * Number(spot.legs !== "peek")));
+    const [x, y] = nameMarkBuddyInWindow(spot);
     nameMarkBuddyShowMoved(buddy, x, y);
     //: **Never a teleport** (the owner: "let the companions appear smoothly
     //: not just appear suddenly in different locations"): a move that starts
@@ -368,6 +393,7 @@
     buddy.dataset.side = spot.side || "";
     nmb.pose = spot.pose;
     nmb.legs = spot.legs || "";
+    nameMarkBuddySink(buddy, spot);
     K.nameMarkBuddyKeepFrame(buddy);
     resize?.();
     if (!Number.isFinite(dx) || !Number.isFinite(dy) || (Math.abs(dx) < 1 && Math.abs(dy) < 1)) return;

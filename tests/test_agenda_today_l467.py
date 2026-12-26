@@ -99,7 +99,7 @@ def test_what_did_i_write_today_is_still_what_was_written(client, notebook):
 def test_the_numbers_fold_is_an_answer_fold_not_a_boxed_bar():
     """A bare summary took the boxed control look (07-whiteboard-misc.css): a
     tinted 33px bar with a hairline under a chart in Chat. The answer folds'
-    own disclosure is `.fold-summary`, flat and muted, which that rule leaves out."""
+    own disclosure is `.fold-summary`, flat and muted, a rule in a later layer than the boxed one."""
     from pathlib import Path
 
     from tests._app_js import frontend_text
@@ -107,5 +107,8 @@ def test_the_numbers_fold_is_an_answer_fold_not_a_boxed_bar():
     js = frontend_text("ask-chart.js")
     table = js[js.index("function askChartTable"):]
     assert 'summary.className = "fold-summary";' in table[:table.index("The numbers") + 40]
-    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ":not(.fold-summary, .chat-sources-summary, .story-mode-btn)" in css
+    css = Path(__file__).resolve().parents[1] / "frontend" / "css"
+    boxed = (css / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "@layer base {\nsummary {\n" in boxed
+    own = (css / "02-chat-graph.css").read_text(encoding="utf-8").split("\n.fold-summary {", 1)[1].split("}", 1)[0]
+    assert "background: none;" in own and "border: 0;" in own

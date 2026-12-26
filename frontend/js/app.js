@@ -532,6 +532,7 @@ function purgeLockedContent() {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
     el.removeAttribute("title"); // a name cut short is whole in its tooltip
   }
+  document.dispatchEvent(new Event("notebook-purged"));
   //: The open conversation's turns live in memory too (INBOX 1747, row 19): a stream still
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
   try {
@@ -971,7 +972,16 @@ function lazyScript(file, bare) {
         if (css) el.rel = "stylesheet";
         el.async = false; // document order, not network order (a link ignores it)
         el[css ? "href" : "src"] = file + (bare ? "" : lazyAssetStamp(file));
-        el.onload = () => (ensureModule.hold?.(), resolve(true));
+        //: A file that loads and then throws leaves its control dead with nothing said.
+        let threw = false;
+        const seen = (e) => { threw ||= e.filename === el.src; };
+        if (!css) window.addEventListener("error", seen);
+        el.onload = () => {
+          window.removeEventListener("error", seen);
+          if (threw) toast("Part of the app did not load.", true, { action: ["Reload", () => location.reload()] });
+          ensureModule.hold?.();
+          resolve(true);
+        };
         //: A failed load is forgotten (audit 1031 N41), so the next try refetches.
         el.onerror = () => (lazyFileLoads.delete(file), el.remove(), resolve(false));
         //: A sheet goes after the shell's, which end the body (L-general-60).
@@ -1147,7 +1157,7 @@ const LAZY_ENTRY_POINTS = {
   ocrEngine: ["ocrEngineMount"],
   extraNotice: ["extraNoticeMount"],
   quickAccess: ["quickAccessEdit"],
-  inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
+  inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openRoom", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
   assistantAvatar: ["assistantEmblemInto"],
   quickNote: ["openQuickNote", "clipPastedLink", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
   //: `setGraphPhysicsEnabled`: the layout picker (navigation.js) calls it, on a cold first visit before the bundle is here; nobody reads its answer.

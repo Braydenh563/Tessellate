@@ -257,7 +257,11 @@ function noteRowGlance(content, li, entry) {
   if (li) {
     //: A note that can be changed from its card (one with a Bin swipe) and is drawn whole ticks where it stands.
     if (li.dataset.swipeLeft && !selectMode && content.querySelector("input[type=checkbox]")) {
-      ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.card(content, entry));
+      //: In this turn once the ticks are loaded: a redraw gives the keyboard back as soon as the rows are built,
+      //: and a box still unwired then is disabled and unnamed, so the press after it did nothing (L-general-6362).
+      const tick = () => renderMarkdown.tasks.card(content, entry);
+      if (ensureModule.ready.has("readTasks")) tick();
+      else ensureModule("readTasks").then((ok) => ok && tick());
     }
     li.querySelector(".entry-row-thumb")?.remove();
     const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
@@ -305,7 +309,7 @@ function swapNoteRows(...ids) {
     swaps.push([old, entry]);
   }
   for (const [old, entry] of swaps) {
-    const li = window.entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list });
+    const li = window.entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? (matchMedia("(max-width: 599.98px)").matches ? 1 : 2) : 0, host: list });
     if (old.classList.contains("thread-child")) {
       li.classList.add("thread-child");
       li.style.marginLeft = old.style.marginLeft;
@@ -401,20 +405,26 @@ function renderNoteInline(element, text, terms) {
   }
 }
 
-//: The heading a `[[Note#Heading]]` names, brought into view once its note or document is open.
-wikiLinks.showHeading = ({ kind, entry, heading }) => {
-  const wanted = heading.toLowerCase();
-  if (kind === "note") {
-    const found = [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => h.textContent.trim().toLowerCase() === wanted);
-    found?.scrollIntoView({ block: "center" });
-    return;
+//: **The note links of a text `renderMarkdown` drew**, which leaves `[[ ]]` as typed: a note opened on the Timeline, in the
+//: bin or under a chat step showed the brackets where its card shows a link. `make` draws one (`renderNoteInline`); code keeps its own.
+wikiLinks.layer = (container, make = (host, text) => renderNoteInline(host, text, [])) => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) =>
+      node.nodeValue.search(wikiLinks.pattern) < 0 || node.parentElement?.closest("code, pre, a, button") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  const found = [];
+  while (walker.nextNode()) found.push(walker.currentNode);
+  for (const node of found) {
+    const parts = document.createDocumentFragment();
+    let cursor = 0;
+    for (const match of node.nodeValue.matchAll(wikiLinks.pattern)) {
+      parts.append(node.nodeValue.slice(cursor, match.index));
+      make(parts, match[0], match[1].trim());
+      cursor = match.index + match[0].length;
+    }
+    parts.append(node.nodeValue.slice(cursor));
+    node.replaceWith(parts);
   }
-  const lines = window.docText().split("\n");
-  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && line.replace(/^#+\s+/, "").trim().toLowerCase() === wanted);
-  if (at < 0) return;
-  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
-  window.docSurface().focus();
-  window.docSurface().setSelectionRange(offset, offset);
 };
 
 //: **The Filter menu's pickers** (L-general-4602): each writes the word the box already reads, so the box shows what is

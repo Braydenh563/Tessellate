@@ -10,8 +10,9 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import commands, composer_chat, composer_suggest, composer_talk
+from tessellate.ai import commands, composer_chat, composer_suggest
 from tessellate.entry import manager
+from tests._offer_reply import taken
 from tests._clock import pin_clock
 
 NOW = datetime(2026, 11, 10, 9, 0)
@@ -90,7 +91,7 @@ def test_a_question_about_neither_offers_no_reminder(ask):
 
 def test_the_weekly_spending_offer_is_taken_up():
     offer = [{"question": "q", "answer": "Rent $650.\n\nShall I remind you each week to log your spending?"}]
-    sentence = composer_talk.accepted_offer("yes", offer)
+    sentence = taken("yes", offer)
     assert sentence and "log my spending" in sentence and "every week" in sentence, sentence
     got = commands.read(sentence, NOW)
     assert got and got["intent"] == "reminder" and "spending" in got["text"].lower(), got

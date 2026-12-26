@@ -173,3 +173,17 @@ test("Notes: a card drawn whole ticks its own line, and Undo takes it back", asy
     await expect.poll(async () => (await lines()).join("\n")).toBe(content);
   }
 });
+
+//: L-general-6362: the press after an Undo landed on a box the redraw had not wired yet.
+test("Notes: a redrawn card's ticks are ready and keep the keyboard at once", async ({ page }) => {
+  await openApp(page, "/#/notes");
+  const { id } = await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: "Redraw ticks\n\n- [ ] one\n- [ ] two" }) });
+  await page.evaluate(async () => (switchTab("notes"), showNotesSection("browse"), await loadEntries()));
+  const boxes = page.locator(`#entry-list > li[data-id="${id}"] .entry-content input`);
+  await expect(boxes.nth(1)).toBeEnabled();
+  await boxes.nth(1).focus();
+  // Read in the redraw's own turn: no wait can stand between it and the next press.
+  const now = await page.evaluate(() => (renderEntries(), { disabled: document.activeElement.disabled, line: document.activeElement.className }));
+  expect(now.disabled).toBe(false);
+  expect(now.line).toContain("task-3-0");
+});

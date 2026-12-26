@@ -232,6 +232,7 @@ def reload_db() -> None:
         stream_steps.drain()
         _db.engine.dispose()
     _db = DatabaseManager(_config.db_path)
+    _db.catch_up_search_index()  # a restored backup may be from an older version
     text_memo.forget()  # read from the notebook just replaced; no write was counted
 
 

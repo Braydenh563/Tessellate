@@ -187,6 +187,16 @@ def _total(result: dict, notes: list[dict]) -> int:
     return int(result.get("found") or len(notes)) if result.get("search_mode") == "recent" else matched(result)
 
 
+def nothing_matched(result: dict, query: str) -> bool:
+    """Whether the notes found are only the newest, given because none matched. "Latest" and "last three" ask for those."""
+    return result.get("search_mode") == "recent" and bool(query) and note_recency.recency(query, bare=True) is None
+
+
+def as_told(result: dict, args: dict) -> dict:
+    """The result with the notes its answer tells: the newest notes are no source of "Nothing matched"."""
+    return {**result, "notes": []} if nothing_matched(result, str(args.get("query") or "")) else result
+
+
 def _search_notes(result: dict, args: dict) -> Said:
     notes = [n for n in result.get("notes") or [] if isinstance(n, dict) and not n.get("why")]
     #: The words searched for: the call's own, else its label's quote
@@ -200,9 +210,7 @@ def _search_notes(result: dict, args: dict) -> Said:
         #: eight" was two sentences for one fact (audit 1030 Z35).
         notes, total = notes[:8], min(total, 8)
         newest = f"your {count_word_of(len(notes))} newest notes" if len(notes) > 1 else "your newest note"
-        #: "latest" and "last three" ask for the newest notes: nothing failed to match.
-        asked_newest = not query or note_recency.recency(query, bare=True) is not None
-        if not asked_newest:
+        if nothing_matched(result, query):
             #: Nothing matched is said and stops: the newest notes are not an answer to "anything on france" (F13 b, 1110).
             return _found_notes("", [], 0, f"Nothing matched “{query}”. Try other words, or browse them in Notes.")
         lead = f"Here are {newest}." if len(notes) > 1 else f"Here is {newest}."

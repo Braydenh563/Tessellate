@@ -6,11 +6,11 @@ nothing runs in the cloud.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import bounds, paging, typed_line
+from tessellate.api import bounds, library_offers, paging, typed_line
 from tessellate.entry import reminder_events
 from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule, repeat_zone
 from tessellate.entry.reminder_detail_schemas import DetailIn
@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from tessellate.ai import adapt_answers_use, recognise as rec
+from tessellate.ai import adapt_answers_use, dates_ahead, recognise as rec
 from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, netbind, reminder_feed, reminder_token, ring_times, textdecode
@@ -250,6 +250,20 @@ def reminders_due(session: Session = Depends(get_session)) -> dict:
     notebook costs about a hundred bytes a minute instead of a page of rows.
     A static path, declared before `/{reminder_id}`, as `/counts` is."""
     return reminder_repo.open_stamp(session, REMINDERS_PAGE_SIZE)
+
+
+@router.get("/noted")
+def dates_noted(limit: int = Query(default=5, ge=1, le=200), session: Session = Depends(get_session)) -> dict:
+    """The days your notes name that are still to come and have no reminder, soonest first, each with the reminder it
+    would make (`ai/dates_ahead.py`). It offers and never creates. A static path, before `/{reminder_id}`."""
+    found = dates_ahead.noted(session, set(library_offers.kept_back()))
+    return {"dates": found[:limit], "total": len(found)}
+
+
+@router.post("/noted/not-now")
+def dates_noted_not_now(body: library_offers.NotNow) -> dict:
+    """This date is not offered again, or is with `undo`."""
+    return library_offers.keep_back(body)
 
 
 @router.get("/export.ics")
@@ -533,6 +547,8 @@ class WhenBody(BaseModel):
     tz_offset_minutes: int | None = Field(default=None, ge=-840, le=840)
     #: The field takes no day after today (the Statistics page's dates): "1 june" is the last one, not the next.
     past: bool = False
+    #: The day the field holds: a clock typed alone ("7am") is that day's.
+    day: date | None = None
 
 
 @router.post("/when")
@@ -543,7 +559,7 @@ def read_when(body: WhenBody) -> dict:
     decision 5): `ai/when` reads it with no model, on the person's clock, and
     nothing is made. 422 when the words are not a time.
     """
-    from tessellate.ai import reminder_parser, when
+    from tessellate.ai import recognise_reminders, reminder_parser, when
 
     zone = timezone(timedelta(minutes=body.tz_offset_minutes or 0))
     #: The slips first: "tomorow 3pm" as typed is 3pm today.
@@ -559,6 +575,9 @@ def read_when(body: WhenBody) -> dict:
         raise HTTPException(status_code=422, detail="I couldn't read a date or time from that.")
     if at.tzinfo is not None:
         at = at.astimezone(zone)
+    if body.day and at.date() != body.day and recognise_reminders.clock_only(said, now):
+        on_it = datetime.combine(body.day, at.timetz())
+        at = on_it if on_it > now else at
     return {"date": at.strftime("%Y-%m-%d"), "time": at.strftime("%H:%M")}
 
 

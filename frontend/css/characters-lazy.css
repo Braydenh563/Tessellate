@@ -2377,8 +2377,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   top: calc(var(--nmb-edge) - 44px);
 }
 
+/* How far a peek tucks behind the bar so its head clears what is above (L-general-8510); the script writes it. */
+@property --nmb-sink { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
 #nm-buddy[data-legs="peek"] .nm-buddy-char {
-  translate: 0 calc(var(--nmb-edge) - 34px);
+  translate: 0 calc(var(--nmb-edge) - 34px + var(--nmb-sink));
 }
 
 /* Hanging by one hand (or scratching its head while it hangs): the other

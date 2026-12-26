@@ -47,6 +47,7 @@ CSS_FILES = [
     CSS_DIR / "library-lazy.css",
     #: A web link's card (`LAZY_MODULES.linkCards`).
     CSS_DIR / "link-cards-lazy.css",
+    CSS_DIR / "bench-lazy.css",
     CSS_DIR / "beside-lazy.css",
     #: A note's picture and its controls, on a card before the Library is open (`LAZY_MODULES.notePicture`).
     CSS_DIR / "image-edit-lazy.css",
@@ -74,6 +75,8 @@ CSS_FILES = [
     CSS_DIR / "recovery-lazy.css",
     #: Tidy's sheet (`LAZY_MODULES.tidy`, INBOX 691).
     CSS_DIR / "tidy-lazy.css",
+    #: Two notes side by side (`LAZY_MODULES.compareNotes`).
+    CSS_DIR / "compare-lazy.css",
     #: The documents graph view (`LAZY_MODULES.docGraph`).
     CSS_DIR / "doc-graph-lazy.css",
     #: The Graph tab's late styles (`LAZY_MODULES.graph`, 2026-10-10).
@@ -86,6 +89,8 @@ CSS_FILES = [
     #: An answer's foot row (answer-kit.js `answerFootGather`, CHAT_PLAN B2),
     #: loaded by answer-kit.js itself, after ask-compose-lazy.css's bundle.
     CSS_DIR / "answer-foot-lazy.css",
+    #: An answer's sources beside it (answer-sources.js loads it).
+    CSS_DIR / "answer-sources-lazy.css",
     #: The chat context pill's popover (usage-ledger.js loads it).
     CSS_DIR / "usage-lazy.css",
     #: The overdue triage sheet (reminder-triage.js loads it).
@@ -109,6 +114,10 @@ CSS_FILES = [
     #: The Reminders tab: its add form, rows and edit form (LAZY_MODULES.reminders).
     CSS_DIR / "reminders-lazy.css",
     CSS_DIR / "file-preview-lazy.css",
+    #: A note's steps, one at a time (follow-along.js).
+    CSS_DIR / "follow-lazy.css",
+    CSS_DIR / "note-again-lazy.css",
+    CSS_DIR / "doc-written-lazy.css",
     #: The faces that are only fetched when chosen (L-general-4817).
     CSS_DIR / "fonts-lazy.css",
     #: The cited items' cards under an answer (reply-items.js, the replyKit bundle).

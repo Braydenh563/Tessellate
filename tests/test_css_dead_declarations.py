@@ -72,3 +72,41 @@ def test_no_declaration_is_overridden_by_the_same_selector_later() -> None:
         later.update((context, s, p) for s in selectors for p in props)
     assert len(rules) > 5000, "the parser lost the sheets"
     assert not dead, "set again later by the same selector: delete the first\n  " + "\n  ".join(dead)
+
+
+def test_the_library_sheet_needs_no_exclusion_chain():
+    """A rule moved here from a boot sheet once carried a list of the rules it had to lose to, 145 names at the
+    longest, in `:where(:not(...))`. Every name was checked against the app's own elements (samecss.js); a rule that
+    has to lose to another stands above it."""
+    css = next(p for p in CSS_FILES if p.name == "library-lazy.css").read_text(encoding="utf-8")
+    assert css.count(":where(:not(") == 0
+
+
+def test_a_new_kind_of_icon_button_is_added_to_no_list():
+    """What a plain icon button looks like was `button.icon-only` less six named kinds, spelled in four sheets, and a
+    new kind had to be added to each. It is one rule as light as `button` (01-forms-settings.css): a kind's own rule
+    wins. The kinds that keep their fill are the two that rule names."""
+    kinds = re.compile(r":not\([^)]*\.(status-item|wb-tool|tool-btn|graph-popup-tool-primary)\b")
+    listed = [
+        f"{p.name}: {sel.strip()[:120]}"
+        for p in CSS_FILES
+        for sel in re.findall(r"[^{};]*\{", re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S))
+        if re.search(r"\.icon-(only|button)", sel) and kinds.search(sel)
+    ]
+    assert listed == []
+
+
+def test_no_button_rule_is_a_button_less_four_other_things():
+    """98 rules said what a button is by what it is not, one `:not()` a kind. Six named kinds are gone from the icon
+    buttons (above) and the Settings lists are said once. The two in glass-controls-lazy.css stay: they name states,
+    chained because the glass lint splits a selector on commas."""
+    long = []
+    for p in CSS_FILES:
+        if p.name == "glass-controls-lazy.css":
+            continue
+        css = re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
+        for sel in re.findall(r"[^{};]+(?=\{)", css):
+            for one in re.findall(r"(?:^|[\s>+~(,])(button\b[^\s>+~]*(?:\([^()]*\)[^\s>+~]*)*)", sel):
+                if one.count(":not(") >= 4:
+                    long.append(f"{p.name}: {one[:120]}")
+    assert long == []

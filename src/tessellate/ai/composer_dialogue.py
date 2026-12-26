@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import date as date_type
 from typing import TYPE_CHECKING, Any
 
-from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
+from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, HOW_MANY_THAT, SHOWN_LIST_NAME, SHOWN_PART_NAME
 from tessellate.ai import composer_carry, composer_chip_subject, composer_correction, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
@@ -25,6 +25,7 @@ from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
 from tessellate.core import clock, first_line, request_words
 from tessellate.search import query as query_understanding
+from tessellate.core.calendar_words import MONTH_ALT
 from tessellate.core.lazyre import lazy_compile
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
@@ -309,6 +310,15 @@ def _spoken_turns(history: list[dict] | None) -> list[dict]:
     return [t for t in (history or []) if str(t.get("question") or "").strip() and not question_noise.social_kind(str(t.get("question") or ""))]
 
 
+#: "Add it up", "total them": the sum of what was just shown, asked with no asking word.
+_ADD_UP = lazy_compile(r"^(?:(?:and|so|ok|okay|now|then|please|can you) )*(?:(?:add|total|sum) (?:it|them|that|those|these)(?: all)?(?: up| together)?|add (?:it|them) all up)(?: please| for me)*\W*$", re.I)
+
+
+def adds_up(question: str) -> bool:
+    found = _ADD_UP.match(" ".join((question or "").split()))
+    return bool(found) and (" up" in found.group(0) or "together" in found.group(0) or not re.search(r"\badd\b", found.group(0), re.I))
+
+
 def follow_on(question: str, history: list[dict] | None) -> FollowOn | None:
     """"Tell me more", "what about the second one", "when was that": a
     request that only means something against the turn before (INBOX 725,
@@ -319,6 +329,8 @@ def follow_on(question: str, history: list[dict] | None) -> FollowOn | None:
     - A question whose only subject is "it" or "that" takes the earlier
       question's subject in its place.
     """
+    if adds_up(question):
+        question = "what is that in total"
     #: Small talk between ("ty", "lol ok") is not the turn a follow-on leans on:
     #: "what about the boiler?" after "ty" means the question before (INBOX 741).
     turns = _spoken_turns(history)
@@ -388,6 +400,27 @@ def _standing(turns: list[dict]) -> list[dict]:
 _NOT_THIS: Any = object()
 
 
+#: "What else have I saved about Priya?", as a chip says it and as it is typed.
+_ELSE = lazy_compile(r"^\W*(?:and\s+)?(?:what|anything)\s+else\b(?:.{0,40}?\s(?:about|on))\s+(?P<t>[^?.!]{2,60})[?.! ]*$", re.I)
+
+
+def asks_more(text: str) -> bool:
+    """Whether a turn asks only for the rest of the answer before it ("more", "what else?")."""
+    return bool(_MORE.match(text))
+
+
+def _follow_else(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
+    """"What else have I saved about Priya?" straight after an answer about her asks for what that answer left out
+    (L-chat-8503); after any other it is a question of its own."""
+    asked = _ELSE.match(text)
+    named = set(subject_terms(asked["t"])) if asked else set()
+    #: After "when is Priya's birthday" alone, the rest is all of Priya; with "who is Priya" before it, that was told.
+    at = next((i for i in range(len(turns) - 1, -1, -1) if named and set(subject_terms(str(turns[i].get("question") or ""))) == named), None)
+    if at is None:
+        return _NOT_THIS
+    return _follow_more("more", str(turns[at].get("question") or ""), turns[at], turns[:at + 1])
+
+
 def _follow_more(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     if not _MORE.match(text):
         return _NOT_THIS
@@ -424,19 +457,29 @@ def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> 
     return None if composer_carry.nth_asked(text) is not None and _frame_of(last).get("note_ids") else _NOT_THIS
 
 
+def _shown_lately(turns: list[dict], name: re.Pattern[str], mark: str = "") -> re.Match[str] | None:
+    """The newest answer of the last four turns that names a list with `name`: it may be a turn or two back
+    ("the second one", then "how many are left")."""
+    said = (str(t.get("answer") or "") for t in reversed(turns[-4:]))
+    return next((m for text in said if mark in text and (m := name.search(text))), None)
+
+
 def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     nth, left, which = _ITEM_NTH.match(text), _ITEMS_LEFT.match(text), _ITEMS_WHICH.match(text)
+    part = _shown_lately(turns, SHOWN_PART_NAME)
+    if part and SHOWN_PART_NAME.search(str(last.get("answer") or "")) and HOW_MANY_THAT.match(text):
+        return FollowOn(f"how many items are {'done' if part['state'].lower() == 'done' else 'open'} on the {part['name']}", previous, "", "ordinal")
     if not (nth or left or which):
         return _NOT_THIS
-    #: The list may be a turn or two back ("the second one", then "how many are left").
-    named = next((m for t in reversed(turns[-4:]) if "- [" in str(t.get("answer") or "") and (m := SHOWN_LIST_NAME.search(str(t.get("answer"))))), None)
-    if not named:
+    named = _shown_lately(turns, SHOWN_LIST_NAME, "- [")
+    listed = named.group(1) if named else part["name"] if part else ""
+    if not listed:
         return _NOT_THIS
     if nth:
-        return FollowOn(f"what is the {nth.group(1).lower()} item on the {named.group(1)}", previous, "", "ordinal")
+        return FollowOn(f"what is the {nth.group(1).lower()} item on the {listed}", previous, "", "ordinal")
     word = (left or which).group(1).lower()
     state = "done" if word in ("done", "ticked", "finished") else "open"
-    return FollowOn(f"how many items are {state} on the {named.group(1)}", previous, "", "ordinal")
+    return FollowOn(f"how many items are {state} on the {listed}", previous, "", "ordinal")
 
 
 def _follow_correction(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
@@ -735,7 +778,7 @@ def _follow_slot(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     own words when the note holds them, and lets go when they are another note's
     (`chat_service_scope._framed_scope`)."""
     q = " ".join(text.split()).rstrip("?.! ")
-    if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q):
+    if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q) or composer_stands_alone.stands_alone(q):
         return _NOT_THIS
     if re.search(r"\b[A-Z][a-z]|\d", q[1:]) or rec.without_windows(q) != q or _PRONOUN.search(q):
         return _NOT_THIS
@@ -757,6 +800,42 @@ def _follow_there(text: str, previous: str, last: dict, turns: list[dict]) -> An
     if not found or not place:
         return _NOT_THIS
     return FollowOn(f"{found.group(0)}in {place}", previous, "", "bound")
+
+
+#: "How long is that", "how far off is it", after a question of when: the days from now, and not how long the note is.
+_HOW_FAR_OFF = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*how (?:long|far(?: off| away)?|soon|many (?:days|weeks)) (?:is|until|till|away is) (?:that|it|this)(?: (?:from now|away|off))?\W*$", re.I)
+_ASKED_WHEN = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*(?:when(?:'s| is| are)|what (?:day|date) is) (?P<what>.+?)(?: due| on)?(?:,? and (?:when|where|what|who|how)\b.*)?\W*$", re.I)
+_ASKED_WHEN_DOES = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*when (?:does|do) (?P<what>.+? [a-z]+?)(?P<up> (?:out|back|up|over))?\W*$", re.I)
+
+
+_MONTH = rf"(?:{MONTH_ALT})"
+#: Either order: the page writes a day the way its reader does, and sends the answer back so.
+_A_DAY_SAID = lazy_compile(rf"\b(?:(?P<d>\d{{1,2}}) (?P<m>{_MONTH})(?:,? (?P<y>\d{{4}}))?|(?P<m2>{_MONTH}) (?P<d2>\d{{1,2}})(?:,? (?P<y2>\d{{4}}))?)\b")
+_ASKS_WHEN = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*(?:when|what (?:day|date))\b(?! (?:did|was|were|have|has)\b)", re.I)
+
+
+def asks_how_far_off(question: str, history: list[dict] | None) -> bool:
+    """"How long is that" after a question of a day to come: of the day. After "when did I write it" it is the note's length."""
+    last = (history or [{}])[-1] or {}
+    return bool(_HOW_FAR_OFF.match(question or "") and _ASKS_WHEN.match(str(last.get("question") or "")))
+
+
+def _follow_far_off(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
+    if not _HOW_FAR_OFF.match(text):
+        return _NOT_THIS
+    #: The day the answer gave leads: two notes may name a dentist's day.
+    if (then := _follow_then("how long until then", previous, last, turns)) is not _NOT_THIS and _ASKS_WHEN.match(previous):
+        return then
+    #: A reminder read off the tables says its day in words: "Dentist check-up is Tuesday 20 October at 2pm."
+    if _ASKS_WHEN.match(previous) and (day := _A_DAY_SAID.search(str(last.get("answer") or "").split("\n", 1)[0])):
+        said = f"{day['d'] or day['d2']} {day['m'] or day['m2']} {day['y'] or day['y2'] or ''}".strip()
+        return FollowOn(f"how long until {said}", previous, "", "bound")
+    if does := _ASKED_WHEN_DOES.match(previous):
+        verb = does["what"] + ("es" if re.search(r"(?:sh|ch|x|ss|o)$", does["what"]) else "s")
+        return FollowOn(f"how long until {verb}{does['up'] or ''}", previous, "", "bound")
+    if asked := _ASKED_WHEN.match(previous):
+        return FollowOn(f"how long until {asked['what']}", previous, "", "bound")
+    return _NOT_THIS
 
 
 def _follow_then(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
@@ -819,7 +898,7 @@ def _follow_other(text: str, previous: str, last: dict, turns: list[dict]) -> An
 
 #: "and the flights", "also the hotel?": a part of the thing the turn before named, with no verb.
 _HELD_PART = lazy_compile(r"^(?:(?:what|how) about\s+)?(?:(?:the|my|our)\s+)?(?P<part>(?!(?:it|that|this|them|those|these|else|more)\b)[a-z][a-z'-]{3,})\s*[?.!]?\s*$")
-_AND_PART = lazy_compile(r"^(?:and|also)\s+(?:(?:the|my|our)\s+)?(?P<part>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)\s*[?.!]?\s*$")
+_AND_PART = lazy_compile(r"^(?:and|also)\s+(?:(?:the|my|our|(?P<whose>her|his|their))\s+)?(?P<part>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)\s*[?.!]?\s*$")
 
 
 def _follow_part(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
@@ -840,6 +919,8 @@ def _follow_part(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     start = source.lower().find(subject.lower())
     article = re.search(r"\b(?:the|my|our)\s+$", source[:start], re.I)
     named = (article.group(0).strip() + " " if article else "") + subject
+    if got.groupdict().get("whose"):  # "and her birthday?" was "What are the her birthday for Priya?"
+        return FollowOn(f"What is {named}'s {got.group('part')}?", previous, "", "part")
     return FollowOn(f"What are the {got.group('part')} for {named}?", previous, "", "part")
 
 
@@ -874,7 +955,7 @@ def _follow_now(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
 
 
 _FOLLOW_READERS = (
-    _follow_shift, _follow_more, _follow_item, _follow_ordinal, _follow_other, _follow_correction, _follow_length, _follow_window, _follow_meant,
+    _follow_far_off, _follow_shift, _follow_more, _follow_else, _follow_item, _follow_ordinal, _follow_other, _follow_correction, _follow_length, _follow_window, _follow_meant,
     _follow_then, _follow_there, _follow_bare, _follow_part, _follow_swap, _follow_which, _follow_first, _follow_now, _follow_pronoun, _follow_slot,
 )
 

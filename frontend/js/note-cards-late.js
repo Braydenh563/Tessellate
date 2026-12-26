@@ -74,6 +74,22 @@ async function binNoteWithUndo(entry) {
 function noteIsMeeting(entry) {
   return entry.tags.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
 }
+//: The numbered lines of a note, for its steps chip and Follow along (follow-along.js); its checklist when it has none
+//: and `tasks` asks. A clipped row carries the server's counts of the whole text (`step_count`, entry_out.py).
+noteIsMeeting.steps = (entry, tasks = true) => {
+  const count = (re) => {
+    let [fenced, found] = [false, 0];
+    for (const line of stripFrontmatter(entry.content || "").split("\n")) {
+      if (/^[ \t]*(?:```|~~~)/.test(line)) fenced = !fenced;
+      else if (!fenced && re.test(line)) found++;
+    }
+    return found;
+  };
+  const steps = entry.step_count ?? count(/^ ?\d{1,3}[.)][ \t]+\S/);
+  if (steps > 1 || !tasks) return steps;
+  const ticks = entry.tasks_open == null ? count({ test: (line) => /^ ?[-*+]/.test(line) && mdList.task(line)?.[2] }) : entry.tasks_open + entry.tasks_done;
+  return ticks > 1 ? ticks : 0;
+};
 
 //: A deduced link reason's confidence as a word, not a percentage (ledger
 //: 943): a percentage claimed a precision the guess does not have. Used
@@ -471,19 +487,24 @@ const noteMetaFit = new ResizeObserver((seen) => {
 //: **A line is born measuring** (L-general-508): built in the state the fit measures in (`is-measuring`, every tag
 //: shown, the "+N" counting them all but not seen), so its first fit reads the frame's own layout and writes once.
 //: Reset first, as a refit is, every fit in a 30-step wheel forced a layout of the rows the window had just built
-//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn,
-//: and so is a phone's: it wraps rather than folds (L-ui-modernisation-439), so it is never over as drawn.
+//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn.
+//: **A phone's is born folded** (L-general-6362): it wraps, so born open each long suggestion took a row of the card
+//: until the fit, and 212px of it went under the pointer a frame later.
 //: What may fold into the "+N". A closed row shows no suggestions, so it counts tags
 //: alone: a suggested tag, not drawn, measured -1088px, and every tag folded for it.
 noteMetaFit.folds = (meta) => [...meta.querySelectorAll(meta.closest(".is-rows > li:not(.row-expanded)") ? ":scope > [data-tag]:not(.suggested-tag)" : ":scope > :is([data-tag], [data-offer])")];
 noteMetaFit.observe = (meta) => {
   const more = meta.querySelector(":scope > .note-meta-more");
-  if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
-    const folds = meta.querySelectorAll(":scope > :is([data-tag], [data-offer])").length;
-    more.hidden = !folds;
-    more.firstChild.textContent = `+${folds}`;
-    more.style.visibility = "hidden";
-    meta.classList.add("is-measuring");
+  if (more && !noteMetaFitWidth.has(meta)) {
+    const phone = matchMedia("(max-width: 599.98px)").matches;
+    const folds = phone ? noteMetaFit.folds(meta) : meta.querySelectorAll(":scope > :is([data-tag], [data-offer])");
+    more.hidden = !folds.length;
+    more.firstChild.textContent = `+${folds.length}`;
+    if (phone) for (const el of folds) el.hidden = true;
+    else {
+      more.style.visibility = "hidden";
+      meta.classList.add("is-measuring");
+    }
   }
   ResizeObserver.prototype.observe.call(noteMetaFit, meta);
 };
@@ -727,3 +748,11 @@ function fitNoteMetas(metas) {
     meta.classList.remove("is-measuring");
   }
 }
+
+//: **What a reminder about a note says**, the one way: the note's words, never its
+//: Markdown ("# Sourdough logLoaf 6"), and nothing of a private note's (a
+//: reminder's text is stored unencrypted).
+noteNamePlain.followUp = (entry) => {
+  if (entry.is_private) return "Follow up: private note";
+  return `Follow up: ${noteNamePlain(entry.title || entry.content, 60) || "a note"}`;
+};

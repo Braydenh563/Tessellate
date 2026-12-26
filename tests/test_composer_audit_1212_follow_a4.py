@@ -36,8 +36,9 @@ def test_shorter_and_longer_restyle_the_week_not_notes_that_say_week(chain):
 
 def test_as_bullet_points_never_bullets_the_header(chain):
     said = chain("what do I know about cloud computing", "as bullet points")[-1]
+    #: The answer opens on what it is, with no count over it (L-chat-8503), so its first line may be a point; a header never is.
     first, *rest = said.splitlines()
-    assert not first.startswith("- "), said
+    assert "notes" not in first or not first.startswith("- "), said
     assert rest and all(line.startswith("- ") for line in rest), said
 
 

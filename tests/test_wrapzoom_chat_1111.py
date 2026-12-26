@@ -21,7 +21,7 @@ from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = index_html_text()
-GRAPH_CSS = (CSS_DIR / "02-chat-graph.css").read_text(encoding="utf-8")
+GRAPH_CSS = (CSS_DIR / "graph-lazy.css").read_text(encoding="utf-8")
 WIDGETS_CSS = (CSS_DIR / "03-dashboard-widgets.css").read_text(encoding="utf-8")
 
 

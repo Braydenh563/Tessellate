@@ -22,7 +22,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
-from tessellate.ai import composer_named_days, composer_slot_words
+from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
@@ -1040,7 +1040,46 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
-    return _say_missing(out, slot.noun.format(unit=ask.unit or ""), ask, near, stems)
+    return _in_the_title(out, slot, ask, near, stems) or _say_missing(out, slot.noun.format(unit=ask.unit or ""), ask, near, stems)
+
+
+def _in_the_title(out, slot: Slot, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
+    """"When does the car MOT expire", of a note whose title is "Car MOT expires 3 February 2027" and whose text gives no day."""
+    if slot.kind == "time" or ask.day:
+        return False
+    for *_, view, s in sorted(near, key=lambda n: n[:2], reverse=True):
+        title = composer_lists._title(view)  # noqa: SLF001
+        value = slot.read(title, ask.unit) if all(composer._holds(w, set(view.title_words)) for w in stems) else None  # noqa: SLF001
+        if value:
+            line = f"Your notes say {value}: the note is called “{title.rstrip('.')}”."
+            out.lines.append(line)
+            composer_lists._cite(out, view, s, line)  # noqa: SLF001
+            return True
+    return False
+
+
+#: A when with no day in it: a season, a part of the day, a habit.
+_LOOSE_WHEN = lazy_compile(
+    r"\b(?:(?:in|until|till|before|after|by|from|during|over|every|each|early|late)\s+(?:the\s+|early\s+|late\s+|second\s+|other\s+)*(?:spring|summer|autumn|fall|winter|frost|mornings?|evenings?|nights?|days?|weeks?|months?|years?|weekends?)"
+    r"|(?:once|twice|daily|weekly|monthly|yearly)(?:\s+an?\s+(?:day|week|month|year))?)\b", re.I)
+
+
+def _said_loosely(out, near: list) -> bool:  # noqa: ANN001
+    """"Leave the cherry until summer", "feed it every day": the answer to when, though it names no day."""
+    loose = [n for n in near if _LOOSE_WHEN.search(n[3].text)]
+    if not loose:
+        return False
+    _score_, _rank, view, s = max(loose, key=lambda n: n[:2])
+    line = f"{s.text.strip().rstrip('.')}, from your {composer_lists._title(view)} note."  # noqa: SLF001
+    out.lines.append(line)
+    composer_lists._cite(out, view, s, line)  # noqa: SLF001
+    return True
+
+
+def _the_owned_thing(ask: Ask):  # noqa: ANN202
+    """"Jo's passport": the nearest is about the passport, not only about Jo (L-general-4666)."""
+    owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
+    return _subject_stems(owned) if len(owned) < len(ask.subject) else None
 
 
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
@@ -1048,9 +1087,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if missing == "time":
         return False  # the ordinary answer words the line, and `composer_notime` says when it has no time
     written = " ".join(s.text for *_, s in near)  # the notes' own capitals, "Jo" and not "jo"
-    #: "Jo's passport": the nearest is about the passport, not only about Jo (L-general-4666).
-    owned = [w for w in ask.subject if not w.endswith(("'s", "\u2019s"))]
-    if len(owned) < len(ask.subject) and (asked := _subject_stems(owned)):
+    if asked := _the_owned_thing(ask):
         about = [n for n in near if _score(n[2], n[3], asked)]
         near, out.held = about, bool(near) and not about  # a name the notes hold is the person's own: a miss is never "general knowledge"
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
@@ -1058,8 +1095,11 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if not near:
         out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True
+    if missing == "date" and _said_loosely(out, near):
+        return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
-    line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
+    what = f"{missing} for {subject}" if subject else missing
+    line = f"Your notes do not say a {what}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
     return True
@@ -1221,7 +1261,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
             day, s = got
             n = (today - day).days
             line = f"Your {subject} is {realise.numbered(n, 'day')} old, started on {composer_lists._day(day, today)}"  # noqa: SLF001
-            line += f", about {n // 30} months." if n >= 60 else "."
+            line += f", {realise.about_span(n)}." if n >= 60 else "."
             out.lines.append(line)
             composer_lists._cite(out, view, s, line)  # noqa: SLF001
             return True
@@ -1241,6 +1281,8 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     if _pair_subject(q) is not None and _pair(out, q, views, today):
         return True
     if _counted(out, q, views) or _state(out, " ".join(q.lower().split()).rstrip("?.!"), views, today):
+        return True
+    if composer_covers.answer(out, q, views):
         return True
     tokens = composer_slot_words.tokens(q)
     shaped = _by_words(out, tokens, views, today, q)

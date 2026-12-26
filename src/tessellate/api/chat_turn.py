@@ -25,7 +25,7 @@ from tessellate.ai.grounding import SentenceGrounder, composed_support, support 
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.provider import SaidError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_carry, chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
+from tessellate.api import chat_carry, chat_degrade, chat_general, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
@@ -109,8 +109,7 @@ def _chat_reply(  # noqa: ANN001
             ollama,
             mode=mode,
             images=images,
-            image_context=image_context,
-            **shared,
+            image_context=image_context, **shared,
         )
     else:
         ai_response, ai_thinking = librarian.answer(
@@ -688,7 +687,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
     #: before anything reads or saves it (`fence.AnswerScrubber`).
     scrubber = fence.AnswerScrubber()
     #: The brief's `[Sn]` sentence ids the model wrote back (L-chat-59).
-    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {})
+    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {}, frozenset() if t.composing else chat_general.noted(req, prepared))
     #: A composed turn ends with Next chips (INBOX 1729 a).
     closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
@@ -737,10 +736,10 @@ def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
     the answer disagreeing about where sentence two starts. Not a composed
     answer: its opening line is a fixed phrase, and its quotes are the
     person's words, which no trim may touch."""
-    trimmed = t.answer_text if t.composing else fix_weekdays(trim_assistant_padding(t.answer_text))
+    trimmed = t.answer_text if t.composing or prepared["intent"] == intent.SMALLTALK else fix_weekdays(trim_assistant_padding(t.answer_text))
     if not t.composing and not t.written_by_app:
         prepared["numbered_cites"] = why.numbered_cites(trimmed, prepared.get("notes") or [])
-        trimmed = cite_marks.without_numbers(trimmed)
+        trimmed = cite_marks.without_numbers(trimmed, prepared.get("noted") or cite_marks.noted_in(prepared.get("notes") or []))
     if trimmed != t.answer_text:
         t.answer_text = trimmed
         #: The browser has already drawn the untrimmed text, so it is sent the
@@ -769,7 +768,8 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
     return why.lines(
         intent=prepared["intent"],
         mode=prepared.get("search_mode"),
-        matched=len(prepared.get("raw_results") or []),
+        #: A space or a template by that name is listed, and is no note that matched ("None of your notes mention work").
+        matched=sum(getattr(row, "kind", None) not in ("space", "template") for row in prepared.get("raw_results") or []),
         used=len({str(row.get("note_id")) for row in grounding if isinstance(row.get("note_id"), int)} | linked),
         when=prepared.get("when_phrase"),
         scoped=bool(req.body.attached_notes_only or req.body.note_ids),
@@ -778,6 +778,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
         shape=shape,
         context=will_answer and ollama_running and _asks_capability(req, prepared),
         loading=bool(prepared.get("meaning_loading")),
+        meaning_off=bool(prepared.get("meaning_off")),
         read_by=str(prepared.get("read_by") or ""),
         told_none=bool(prepared.get("raw_results")) and not prepared.get("notes"),
         marks=marks,

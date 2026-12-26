@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import say_day
 from tessellate.ai import reminder_parser
 from tessellate.ai import when as when_words
 from tessellate.ai.recognise_reminders import asked, kept_repeat, on_its_repeat, repeat_in, stored_repeat
@@ -45,7 +46,7 @@ def held_reminder(session: Session, text: str, due_at: datetime) -> dict | None:
 _ONCE = frozenset({"", "none", "no", "never", "once", "null", "false"})
 
 
-def _asked_repeat(said: str) -> str:
+def _asked_repeat(said: str, now: datetime) -> str:
     """The rule a `recurring` argument asks for, in the store's words or the user's ("every weekday"), or "none". One
     the store cannot keep is refused: saved as "none" it was a reminder that never came back, and nobody told."""
     if said.lower() in _ONCE:
@@ -53,11 +54,12 @@ def _asked_repeat(said: str) -> str:
     if (kept := kept_repeat(said)) != "none":
         return kept
     as_rule = said.upper().removeprefix("RRULE:")
-    rule = stored_repeat(as_rule) if as_rule.startswith("FREQ=") else repeat_in(said)
+    rule = stored_repeat(as_rule) if as_rule.startswith("FREQ=") else repeat_in(said, now)
     if rule is None:
         raise ToolError(
-            f"A reminder cannot repeat '{said}'. Give daily, weekly, monthly or a rule like FREQ=WEEKLY;BYDAY=MO,WE "
-            "(FREQ, INTERVAL, BYDAY and BYMONTHDAY only), or ask the user how often."
+            f"A reminder cannot repeat '{said}'. Give daily, weekly, monthly, a rule like FREQ=WEEKLY;BYDAY=MO,WE "
+            "(FREQ, INTERVAL, BYDAY, BYMONTHDAY, UNTIL), or the user's words ('every friday except public holidays'), "
+            "or ask the user how often."
         )
     return rule
 
@@ -91,9 +93,9 @@ def when_and_repeat(args: dict, now: datetime) -> tuple[datetime, str]:
         )
     if due_at < now - timedelta(minutes=1):
         raise ToolError(
-            f"{due_at.strftime('%A %d %B %H:%M')} has already passed. Ask the "
+            f"{say_day(due_at, now.date())}, {due_at:%H:%M} has already passed. Ask the "
             "user for a time that has not happened yet."
         )
     #: The user's own words win over the model's summary of them ("every monday and thursday", and `recurring` weekly).
-    repeat = repeat if repeat != "none" else _asked_repeat(str(args.get("recurring") or "").strip())
+    repeat = repeat if repeat != "none" else _asked_repeat(str(args.get("recurring") or "").strip(), now)
     return on_its_repeat(repeat, due_at), repeat

@@ -123,7 +123,9 @@ def test_no_network_and_no_app_imports():
     # The person's zone (2026-12-23): a pasted time that names its own zone is put on their clock. It asks the config
     # already loaded, if there is one, and imports none of the app itself, so the same holds.
     assert imported("src/tessellate/core/clock.py") <= {"__future__", "sys", "datetime"}
-    words = {"tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock"}
+    # Which half of the day a bare hour is in (2026-12-26): one rule for the reader and the note dates, words only.
+    assert imported("src/tessellate/core/bare_hours.py") <= {"__future__", "re", "contextlib", "contextvars", "datetime", "tessellate.core.lazyre"}
+    words = {"tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock", "tessellate.core.bare_hours"}
 
     # contextlib and contextvars (2026-10-27): the call's locale for season words
     # rides a ContextVar; both are stdlib with no I/O, so the intent stands.
@@ -144,9 +146,9 @@ def test_no_network_and_no_app_imports():
     # one outside name allowed in the layer: the test guards against network and app imports, and it has neither.
     assert imported("src/tessellate/ai/recognise_holidays.py") <= {"__future__", "re", "datetime", "holidays", "tessellate.core.lazyre"}
     assert imported("src/tessellate/ai/recognise_around.py") <= {"__future__", "re", "calendar", "datetime", "tessellate.core.lazyre"}
-    for lower in ("recognise_repeats", "recognise_days"):
+    for lower in ("recognise_repeats", "recognise_days", "recognise_steps"):
         got = imported(f"src/tessellate/ai/{lower}.py")
-        assert got <= {"__future__", "re", "datetime", "calendar", "typing", "tessellate.core.lazyre", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_around", "tessellate.ai.recognise_units", "tessellate.ai.recognise_holidays", "tessellate.ai.repeat_exceptions"}, (lower, got)
+        assert got <= {"__future__", "math", "re", "datetime", "calendar", "typing", "tessellate.core.lazyre", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_around", "tessellate.ai.recognise_units", "tessellate.ai.recognise_holidays", "tessellate.ai.repeat_exceptions"}, (lower, got)
     # tessellate.ai.repeat_exceptions (L-general-6351): the months and holidays a repeat leaves out, the same rule.
     assert imported("src/tessellate/ai/repeat_exceptions.py") <= {"__future__", "calendar", "datetime", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_windows", "tessellate.core.calendar_words", "tessellate.core.lazyre", "tessellate.core.listing"}
     # tessellate.ai.recognise_rules (2026-12-23): a stored repeat's calendar arithmetic moved out of reminders under the size cap, same rule.
@@ -157,11 +159,11 @@ def test_no_network_and_no_app_imports():
         # tessellate.core.text_memo (2026-12-22, L-general-2440 and the sealed-note caches): a cache kept by a note's text
         # must be one a seal can empty; held below to the standard library with no I/O, as lazyre is.
         memo = {"tessellate.core.text_memo"} if upper == "recognise_questions" else set()
-        assert got <= {"__future__", "re", "datetime", "calendar", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_repeats", "tessellate.ai.recognise_days", "tessellate.ai.recognise_rules", "tessellate.ai.repeat_exceptions"} | memo, (upper, got)
+        assert got <= {"__future__", "math", "re", "datetime", "calendar", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_repeats", "tessellate.ai.recognise_days", "tessellate.ai.recognise_rules", "tessellate.ai.repeat_exceptions"} | memo, (upper, got)
     assert imported("src/tessellate/core/text_memo.py") <= {"__future__", "collections", "collections.abc", "functools", "threading", "typing"}
     windows = imported("src/tessellate/ai/recognise_windows.py")
     assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
-    assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
+    assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading", "collections.abc", "collections"}
 
 
 def test_the_unit_table_has_150_units():

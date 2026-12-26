@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 
 from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent, outside_reminder_clauses
-from tessellate.core.database import Entry, Reminder
+from tessellate.core.database import Reminder
 from sqlalchemy.orm import Session
 from tessellate.core import deps
 from sqlalchemy import func, select
@@ -18,6 +18,7 @@ from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
 from tessellate.ai import reminder_detail
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named
@@ -453,30 +454,6 @@ def _set_reminder(session: Session, args: dict) -> dict:
     }
 
 
-#: What a reminder linked to a private note is called to a model and in chat:
-#: its words may be the note's own (a reminder made from a selection), and a
-#: private note's words never leave it (the .ics and calendar-link rule,
-#: `routes_reminders._event_details`). The Reminders tab still shows them.
-PRIVATE_REMINDER = "A reminder on a private note"
-
-
-def private_note_ids(session: Session, ids: list) -> set[int]:
-    """Which of these note ids are private (`PRIVATE_REMINDER`; the day's
-    activity reads it too, `ai/activity.py`)."""
-    wanted = {i for i in ids if i is not None}
-    if not wanted:
-        return set()
-    return set(session.scalars(select(Entry.id).where(Entry.id.in_(wanted), Entry.is_private.is_(True))).all())
-
-
-def reminder_texts(session: Session, rows: list) -> dict[int, str]:
-    """`{reminder id: the words a lister may show}`: `PRIVATE_REMINDER` for one on a private note, its
-    text otherwise. Every tool that lists reminders reads its text here (L-general-639), so a new lister
-    cannot forget the guard."""
-    private = private_note_ids(session, [r.entry_id for r in rows])
-    return {r.id: PRIVATE_REMINDER if r.entry_id in private else (r.text or "") for r in rows}
-
-
 def _list_reminders(session: Session, args: dict) -> dict:
     """A page of reminders, soonest first, like every other list tool.
 
@@ -554,8 +531,8 @@ def _complete_reminder(session: Session, args: dict) -> dict:
             session, "edited", "reminder", reminder.id, "done" if done else "reopened"
         )
         session.commit()
-        from tessellate.entry.task_ticks import task_of_reminder
-        task_of_reminder(session, reminder)  # the task on its note follows, as in the app
+        from tessellate.ai import one_tick
+        one_tick.of_reminder(session, reminder)  # the job on its note follows, as in the app
     return {
         "id": reminder.id,
         "done": done,

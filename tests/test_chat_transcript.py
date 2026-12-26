@@ -135,14 +135,13 @@ def test_tab_off_either_end_of_a_pinned_peek_closes_it_at_the_mark() -> None:
 
 
 def test_a_grounding_chip_fits_its_answer_and_says_its_sentences_in_characters() -> None:
-    """At 390 an answer is 288px wide and the chips were 352px, running 79px
-    past the bubble; and the chip's tooltip printed the answer's Markdown
-    (6 of 9 tooltips in the seeded chats showed `**`, 0 after)."""
+    """At 390 an answer is 288px wide and the chips were 352px, running 79px past the bubble; and Markdown
+    was printed raw (6 of 9 tooltips in the seeded chats showed `**`). The cited notes are now a list whose
+    quoted lines are printed as characters (L-chat-8500)."""
     chip = re.search(r"\n\.result-reason-chip \{([^}]*)\}", CSS)
     assert chip, "the chip rule is gone"
     assert "max-width: min(22rem, 100%)" in chip.group(1), "the chip may be wider than the answer holding it again"
-    grounding = _function(app_js_text(), "renderAnswerGrounding")
-    assert 'chip.title = plainText(forSentences.join(" "))' in grounding, "the tooltip prints raw Markdown again"
+    assert "return { line: plainText(line.text) };" in frontend_text("answer-sources.js"), "a line prints raw Markdown"
 
 
 def test_a_touch_action_row_has_room_of_its_own_under_its_message() -> None:
@@ -221,7 +220,7 @@ def test_the_ask_again_row_has_its_menu():
     assert 'ensureModule("askHistory").then(() => askAgainMenu(box, questions));' in frontend_text("status.js")
     ask = frontend_text("ask-history.js")
     assert "function askAgainMenu(box, questions)" in ask
-    assert 'box.appendChild(kebabMenu(items, "Ask again options"));' in ask
+    assert 'tail.appendChild(kebabMenu(items, "Ask again options"));' in ask  # with the last question since L-ui-modernisation-6556
     clear = ask[ask.index("async function clearAskHistory()") :][:900]
     assert "askHistoryRepaint();" in clear
     assert "loadRecentQuestions();" in ask[ask.index("function askHistoryRepaint()") :][:200]

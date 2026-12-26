@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from tessellate.core.calendar_words import WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.bare_hours import heard_in, hour24
 
 # How exact the phrase was. A note saying "last week" did not mean a day, and
 # showing it as one would be inventing precision the writer did not use.
@@ -161,6 +162,10 @@ def _day_of_month(m, t):
     return date(month.year, month.month, int(m.group(1))), DAY
 
 
+def _month_to_come(month: int, today: date) -> date:
+    return date(today.year + (month <= today.month), month, 1)
+
+
 def _weekday_late(m, t):
     return _weekday(m, t)
 
@@ -211,6 +216,9 @@ _RULES: list[tuple[str, object]] = [
     (r"in (\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|"
      r"eleven|twelve|few|couple of) months?",
      lambda m, t: (_add_months(t, _count(m.group(1)) or 0), MONTH)),
+    # "service it again in a year", "in 10 years' time"; not "in three years of trying". A month exact, as those are.
+    (r"\bin (\d{1,2}|a|one|two|three|four|five|six|seven|eight|nine|ten) years?\b(?! of\b)",
+     lambda m, t: (_add_months(t, 12 * _count(m.group(1))), MONTH)),
     # "three days ago", "a week ago"
     (r"(\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|"
      r"twelve|few|couple of) (day|week|fortnight)s? ago",
@@ -218,6 +226,8 @@ _RULES: list[tuple[str, object]] = [
     (r"(\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|"
      r"twelve|few|couple of) months? ago",
      lambda m, t: (_add_months(t, -(_count(m.group(1)) or 0)), MONTH)),
+    (r"(\d{1,2}|a|one|two|three|four|five|six|seven|eight|nine|ten) years? ago",
+     lambda m, t: (_add_months(t, -12 * _count(m.group(1))), MONTH)),
     # "last friday", "next tues", "this monday", "on wednesday"
     # The lambda is NOT redundant, though CodeQL's `py/unnecessary-lambda`
     # says so (#47) and the suggested `_weekday` is a NameError: this table is
@@ -225,6 +235,14 @@ _RULES: list[tuple[str, object]] = [
     # defers the lookup to call time, which is the only reason the module
     # imports at all. Checked by replacing it and watching the suite fail.
     (r"(last|next|this|on) (" + "|".join(WEEKDAY_NUMBERS) + r")\b", _weekday_late),
+    # A deadline ("by Wednesday"), and a day with its clock ("dentist Thursday 10am"): whole names only for that one,
+    # "we sat at 3 tables" is no Saturday.
+    (r"\b(by|before|until|till) (" + "|".join(WEEKDAY_NUMBERS) + r")\b", _weekday_late),
+    (r"\b()(" + "|".join(name for name in WEEKDAY_NUMBERS if name.endswith("day")) + r")(?=,? (?:(?:at|@) ?)?\d{1,2}(?::\d\d| ?[ap]m\b)| at \d)",
+     _weekday_late),
+    # "MOT due in March", "next March": a month to come. A bare "in March" may be the last one, so it stays unread.
+    (r"\b(?:(?:due|expires?|expiring|renews?|ends?|starts?|begins?|opens?) in|next) (" + _MONTH_PATTERN + r")\b(?! (?:be|not|have|need|also|seem)\b)",
+     lambda m, t: (_month_to_come(_MONTHS[m.group(1).lower()], t), MONTH)),
 ]
 
 _COMPILED = [(lazy_compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
@@ -273,11 +291,14 @@ _FUTURE_WORD = lazy_compile(
 SENTENCE_BACK = 400
 
 
-def _happened(match: re.Match) -> bool:
-    """Whether the sentence the weekday sits in says it already happened."""
+def _happened(match: re.Match, after: bool = False) -> bool:
+    """Whether the sentence the weekday sits in says it already happened; `after` reads its words past the day as well
+    ("Thursday 10am we met")."""
     #: The words just before it: read from the start each time, a page of weekdays with no full stop took 30 s.
     before = match.string[max(0, match.start() - SENTENCE_BACK) : match.start()]
     sentence = re.split(r"[.!?\n]", before)[-1]
+    if after:
+        sentence += re.split(r"[.!?\n]", match.string[match.end() : match.end() + SENTENCE_BACK])[0]
     return bool(_PAST_WORD.search(sentence)) and not _FUTURE_WORD.search(sentence)
 
 
@@ -297,7 +318,7 @@ def _weekday(match: re.Match, today: date):
         return (today - timedelta(days=behind), DAY)
     if which == "next":
         return (_monday(today) + timedelta(days=7 + (target - _week_first()) % 7), DAY)
-    if which == "on" and _happened(match):
+    if which not in ("this", "next") and _happened(match, after=not which):
         return (today - timedelta(days=(today.weekday() - target) % 7), DAY)
     return (today + timedelta(days=ahead), DAY)  # "this"/"on": the coming one
 
@@ -319,20 +340,6 @@ _CLOCK_BEFORE = lazy_compile(
 )
 
 
-def _hour24(hour: int, meridiem: str, evening: bool, written: bool = False) -> int:
-    """The 24-hour hour a clock hour means with its am or pm, or without one; `written` for one that is 24-hour as
-    it stands, with its zero ("05:30")."""
-    if meridiem == "am":
-        return 0 if hour == 12 else hour
-    if meridiem == "pm":
-        return hour if hour == 12 else hour + 12
-    if 1 <= hour <= 11 and (evening or (hour <= 6 and not written)):
-        # The rule `ai/when` writes down: a bare 1 to 6 is afternoon, 7 to 11
-        # morning, unless the phrase says evening or tonight.
-        return hour + 12
-    return hour
-
-
 def _clock(found: re.Match, evening: bool) -> time | None:
     """The time a `_CLOCK_*` match says, or None if it is not one."""
     said = found.group(0).strip(" ,").lower()
@@ -347,7 +354,7 @@ def _clock(found: re.Match, evening: bool) -> time | None:
         return None  # a bare number with nothing saying it is a time
     if hour > 23 or minute > 59 or (meridiem and not 1 <= hour <= 12):
         return None
-    return time(_hour24(hour, meridiem, evening, found.group("h").startswith("0")), minute)
+    return time(hour24(hour, meridiem or ("24" if found.group("h").startswith("0") else None), evening), minute)
 
 def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tuple[int, int], Mention]:
     """The mention widened to a clock said right after or right before it."""
@@ -368,6 +375,15 @@ def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tup
             start -= len(before.group(0))
             return (start, end), Mention(text[start:end].strip(), mention.at, MINUTE, at)
     return span, mention
+
+
+_SENTENCE_ENDS = lazy_compile(r"\n|[.!?](?:\s|$)")
+
+
+def _line_of(text: str, start: int, end: int) -> str:
+    """The sentence a phrase is in, a line at most: what its bare hour is read by."""
+    before = _SENTENCE_ENDS.split(text[max(0, start - 150):start])[-1]
+    return before + text[start:end] + _SENTENCE_ENDS.split(text[end:end + 150])[0]
 
 
 def find(text: str, now: datetime | date) -> list[Mention]:
@@ -395,7 +411,8 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             if answer is None:
                 continue
             at, precision, *last = answer
-            span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
+            with heard_in(_line_of(text, *span)):
+                span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
             claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])

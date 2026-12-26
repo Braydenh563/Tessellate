@@ -23,18 +23,19 @@ from __future__ import annotations
 
 import functools
 import re
-from dataclasses import replace, dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from tessellate.ai import act_registry, event_span
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders, screensaver_asks
+from tessellate.ai.recognise_repeats import limit_said, rule_words
 from tessellate.core.request_words import PLACES
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.listing import listed
 from tessellate.core import text_memo
-from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
+from tessellate.core import bare_hours
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -188,23 +189,34 @@ def _reminder_slots(text: str, spans: list, now: datetime, locale: str | None, k
     slots.update({k: parsed[k] for k in ("ask", "confirm") if k in parsed})
     if parsed.get("recurring"):
         slots["recurring"] = parsed["recurring"]  # an end or a day left out: the span alone says neither
-        _say_the_whole_repeat(spans, parsed["recurring"])
+        _say_the_whole_repeat(text, spans, parsed["recurring"])
     if tense == "future" and "ask" in parsed and (both := recognise_reminders.both_reminders(text, now, locale)):
         #: Two questions, one answer: a field that can save both says so, any other asks for them one at a time.
-        slots["both"] = f"{recognise_reminders.two_said(both)} Add again to save both."
-        slots["ask"] = f"{recognise_reminders.two_said(both)} Add them one at a time."
+        slots["both"] = f"{recognise_reminders.two_said(both, now.date())} Add again to save both."
+        slots["ask"] = f"{recognise_reminders.two_said(both, now.date())} Add them one at a time."
     return slots, used
 
 
-def _say_the_whole_repeat(spans: list, rule: str) -> None:
-    """A repeat's chip says the days it leaves out and where it ends, not only the words that started it."""
-    if any(part in rule for part in ("BYMONTH=", "BYSETPOS=", "HOLIDAYS=", "UNTIL=")):
-        for at, span in enumerate(spans):
-            if span.kind == "recurrence":
-                bare = ";".join(p for p in rule.split(";") if not p.startswith(("BYMONTH=", "HOLIDAYS=", "UNTIL=")))
-                whole = rule_words(rule)
-                said = whole if "BYSETPOS=" in rule else span.read_as + whole.removeprefix(rule_words(bare))
-                spans[at] = replace(span, read_as=said)
+def _say_the_whole_repeat(raw: str, spans: list, rule: str) -> None:
+    """A repeat's chip says the days it leaves out and where it ends, not only the words that started it, and those
+    words are no day of their own beside it ("every Friday except on 25 December")."""
+    if any(part in rule for part in ("BYMONTH=", "BYSETPOS=", "HOLIDAYS=", "NOTON=", "UNTIL=")):
+        for repeat in [s for s in spans if s.kind == "recurrence"]:
+            bare = ";".join(p for p in rule.split(";") if not p.startswith(("BYMONTH=", "HOLIDAYS=", "NOTON=", "UNTIL=")))
+            whole = rule_words(rule)
+            said = whole if "BYSETPOS=" in rule else repeat.read_as + whole.removeprefix(rule_words(bare))
+            spans[spans.index(repeat)] = replace(repeat, read_as=said)
+            if repeat.rank == 0:
+                _drop_said(raw, spans, repeat)
+
+
+def _drop_said(raw: str, spans: list, repeat) -> None:  # noqa: ANN001
+    """The spans without what was read inside the words that limit `repeat`."""
+    left = raw
+    while words := limit_said(left, (repeat.start, repeat.end), repeat.value):  # an end and a day left out are two
+        at = left.index(words)
+        left = left[:at] + " " * len(words) + left[at + len(words):]
+        spans[:] = [s for s in spans if s.kind == "recurrence" or not at <= s.start < at + len(words)]
 
 
 def _repeat_slots(slots: dict, spans: list) -> None:
@@ -307,13 +319,28 @@ def read(text: str, *, now: datetime, context: dict | None = None) -> Reading:
     return _read_question(raw, spans, now, locale, context)
 
 
+def _half(raw: str, spans: list, due: datetime | None) -> dict | None:
+    """The press that turns a guessed morning into the evening, or back (`bare_hours.other_half`)."""
+    clocks = [(s.start, s.end) for s in spans if s.rank == 0 and s.kind in _CLOCKED | {"number"}]
+    return bare_hours.other_half(raw, clocks, due.hour) if due else None
+
+
+def _read_event(raw: str, now: datetime, locale: str, known) -> Reading:  # noqa: ANN001
+    """A line on the calendar's sheet, which has a day and a time of its own: only a doubt is asked (`event_span`)."""
+    slots, spans = event_span.read(raw, now.replace(tzinfo=None), locale=locale, known=known)
+    ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
+    if slots["clock_said"] and slots["end_at"] is None and (half := _half(raw, spans, slots["due_at"])):
+        slots["half"] = half
+    return Reading("event", slots, spans, SCORES["ambiguous" if ask or confirm else "act"], "reminder", question=ask or confirm or None)
+
+
 def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str, known, tense: str, context: dict) -> Reading:
     """A line on a surface that dates what it holds (quick add, the timeline): one reminder-shaped reading."""
+    if tense != "past":
+        with bare_hours.heard_in(raw):
+            spans = rec.spans_to_come(spans, now)
     if surface == "event":
-        #: The calendar's sheet has a day and a time of its own, so only a doubt is asked (`event_span`).
-        slots, spans = event_span.read(raw, now.replace(tzinfo=None), locale=locale, known=known)
-        ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
-        return Reading(surface, slots, spans, SCORES["ambiguous" if ask or confirm else "act"], "reminder", question=ask or confirm or None)
+        return _read_event(raw, now, locale, known)
     slots, used = _reminder_slots(raw, spans, now, locale, known, tense)
     _repeat_slots(slots, spans)
     ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
@@ -324,6 +351,8 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",
                        question=localised_days(f"What time on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}?"))
+    if half := _half(raw, spans, slots["due_at"]):
+        slots["half"] = half
     if confirm:
         return Reading(surface, slots, spans, SCORES["ambiguous"], "reminder", question=confirm)
     return _weigh(Reading(surface, slots, spans, SCORES["act"], "reminder"), used, context)

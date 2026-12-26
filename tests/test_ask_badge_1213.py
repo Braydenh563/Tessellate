@@ -40,7 +40,8 @@ def test_the_ask_badge_no_model_wrote_is_the_chat_badge_button():
     compose = frontend_text("js/ask-compose.js")
     assert re.search(r'setAnsweredBy\("Composer, from your notes", "[^"]+", "notes"\)', compose)
     history = frontend_text("js/ask-history.js")
-    assert re.search(r"setAnsweredBy\(`asked \$\{relativeTime\(turn\.created_at\)\}`, `Asked \$\{relativeTime\(turn\.created_at\)\}`\)", history)
+    #: Still two arguments, so a plain chip with no kind; the words now say from where too (L-chat-7910).
+    assert "setAnsweredBy(`${from}asked ${when}`, from ? `${from}asked ${when}` : `Asked ${when}`);" in history
 
 
 def test_the_guide_says_the_badge_opens():

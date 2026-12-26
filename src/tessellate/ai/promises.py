@@ -28,12 +28,13 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises_deeds
+from tessellate.ai import address, promises_deeds, promises_owned
 from tessellate.ai import promises_read as read
-from tessellate.ai.promises_read import MINE, THEIRS, Line, who_key
+from tessellate.ai.promises_read import MINE, THEIRS, Line, guess_key, key_of, who_key
 from tessellate.ai.study import note_title
 from tessellate.core import clock, config, text_memo
 from tessellate.core.listing import listed
+from tessellate.entry import people_names
 from tessellate.repo import promises as rows
 
 if TYPE_CHECKING:
@@ -44,6 +45,17 @@ STATES = ("open", "quiet", "settled", "dropped")
 QUIET_DAYS = 60
 #: What a guess can be marked, and how many marked make a count worth saying: from two or three nothing is told.
 OUTCOMES = ("right", "wrong", "partly")
+#: The app's own mark, not an answer: the person has seen the question, which stands for that day and is not put again.
+ASKED = "asked"
+#: The person says this sentence is a guess, and it waits for its day; or that one marked so is none after all, which is
+#: kept apart from "dropped", a word a promise's sentence can hold too.
+GUESS, NOT_ONE = "guess", "not"
+#: What the person can have said of a guess's sentence, each of which makes it one whatever the reader sees in it.
+_HELD = frozenset({*OUTCOMES, ASKED, GUESS, NOT_ONE})
+#: Neither is an answer.
+_WAITING = frozenset({ASKED, GUESS})
+#: How many of the guesses still ahead of their day are listed, nearest first.
+LATER = 50
 SCORE_FROM = 5
 #: A day this close puts a promise near the top.
 SOON_DAYS = 7
@@ -56,10 +68,15 @@ _LEDGERS = text_memo.Rows(_KEEP)
 
 #: What somebody does to get their own thing back: "Dan picked up the drill" settles "Give back the drill".
 _TOOK = frozenset({"collected", "picked up"})
-_SPACES = re.compile(r"\s+")
 #: The marks `promises_read` takes out of a line before it looks for names, and a word as a name begins with one.
 _MARKS = re.compile(r"[*_`\[\]]")
 _WORD = re.compile(r"[^\W_]+")
+
+
+#: A link or a picture, and a link to a note, as they are written: what is read of each is its words.
+#: No "[" in what is shown and one pair of brackets in an address: each start is read once, however many there are.
+_LINKED = re.compile(r"!?\[(?P<shown>[^\[\]\n]*)\]\((?:[^()\n]|\([^()\n]*\))*\)")
+_WIKI = re.compile(r"\[\[(?:[^\[\]|\n]*\|)?(?P<shown>[^\[\]\n]*)\]\]")
 
 
 @dataclass(frozen=True)
@@ -72,8 +89,7 @@ class Said:
 
     @property
     def key(self) -> str:
-        #: A guess is one guess however its sentence is ended: "." made "!" does not ask it again.
-        return key_of(self.line.quote.rstrip(".!… ") if self.line.kind == "guesses" else self.line.quote)
+        return guess_key(self.line.quote) if self.line.kind == "guesses" else key_of(self.line.quote)
 
 
 @dataclass
@@ -87,7 +103,7 @@ class Promise:
     dropped: bool = False
     mark: str | None = None
     n: int = 0  # its place in the order they were made
-    others: list[str] = field(default_factory=list)  # who else it is with: "Gene and Rowan"
+    others: list[str] = field(default_factory=list)  # who else it is with: "Nell and Rowan"
     part_done: dict[str, Said] = field(default_factory=dict)  # whose part a note says is done
 
     @property
@@ -147,11 +163,6 @@ class Promise:
         return "quiet" if gone else "open"
 
 
-def key_of(quote: str) -> str:
-    """A short hash of a sentence: what a mark is kept under, so its words are not."""
-    return hashlib.sha256(_SPACES.sub(" ", quote).strip().casefold().encode()).hexdigest()[:16]
-
-
 # -- who is who ----------------------------------------------------------------
 
 
@@ -197,8 +208,10 @@ class _People:
         return name[0].upper() + name[1:]
 
     def called(self, key: str) -> list[str]:
-        """Every name a person's key is said by."""
-        return [self.name(key), *(other for other, own in self.same.items() if own == key)]
+        """Every name a person's key is said by, a first name too when nobody else has it."""
+        first = key.split(" ")[0]
+        alone = [first] if self._full.get(first) == {key} and not people_names.is_ordinary(first) else []
+        return [self.name(key), *alone, *(other for other, own in self.same.items() if own == key)]
 
 
 # -- what is remembered of a note ----------------------------------------------
@@ -222,18 +235,65 @@ def _named_here(content: str, by_first_word: dict[str, list[str]]) -> frozenset[
     return frozenset(name for first in by_first_word.keys() & set(words) for name in by_first_word[first])
 
 
-def _lines(content: str, written: datetime, known: frozenset[str], by_first_word: dict[str, list[str]]) -> list[Line]:
-    """What one note says, from memory while its words, its day and the known names in it are the same."""
-    key = (hashlib.sha1(content.encode(), usedforsecurity=False).digest(), written.date())
-    asked, readings = _READ.get(key) or (None, {})
-    if asked is known:
-        return readings[None]
-    here = _named_here(content, by_first_word)
-    lines = readings.get(here)
-    if lines is None:
-        lines = read.read_note(content, written, known)
-    _READ.put(key, (known, {**readings, here: lines, None: lines}))
-    return lines
+class _Notes:
+    """What notes say, from memory while a note's words, its days, what the person said are guesses in it and the known
+    names it could hold are the same."""
+
+    def __init__(self, zone, known: frozenset[str], marks: dict[tuple[int, str], tuple[str, datetime]]) -> None:
+        self._zone = zone
+        self._known, self._by_first_word = _by_first_word(known)
+        self._held: dict[int, set[str]] = {}
+        for (entry_id, key), (state, _) in marks.items():
+            if state in _HELD:
+                self._held.setdefault(entry_id, set()).add(key)
+
+    def read(self, session: Session, notes: list, turns: Turns | None = None) -> dict[int, tuple[list[Line], datetime]]:
+        """The lines of each note with words in it, and when it was written, by note."""
+        found, late = {}, {}
+        for note in notes:
+            if not note.content:
+                continue
+            written = note.created_at.astimezone(self._zone)
+            edited = self._edited(note, written)
+            held = frozenset(self._held.get(note.id, ()))
+            key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), edited, held)
+            lines = self._recall(key, note.content)
+            if lines is None:
+                lines = promises_owned.over(read.read_note(note.content, written, self._known, (), held), note.content, written)
+                if lines and edited:
+                    late[note.id] = note.content, key
+                else:
+                    self._keep(key, note.content, lines)
+            found[note.id] = lines, written
+            if turns is not None:
+                turns.rest()
+        #: Only a note with something in it, edited on a later day, has its history opened.
+        before = rows.versions(session, list(late)) if late else {}
+        for entry_id, (content, key) in late.items():
+            lines, written = found[entry_id]
+            if entry_id in before:
+                here = [(text, until.astimezone(self._zone)) for text, until in before[entry_id]]
+                lines = promises_owned.over(read.read_note(content, written, self._known, here, key[-1]), content, written)
+                found[entry_id] = lines, written
+            self._keep(key, content, lines)
+        return found
+
+    def _edited(self, note, written: datetime) -> datetime | None:
+        """When the note was last edited. None for an edit on the day it was written, which changes no date."""
+        edited = note.edited_at and note.edited_at.astimezone(self._zone)
+        return edited if edited and edited.date() > written.date() else None
+
+    def _recall(self, key: tuple, content: str) -> list[Line] | None:
+        asked, readings = _READ.get(key) or (None, {})
+        if asked is self._known:
+            return readings[None]
+        lines = readings.get(_named_here(content, self._by_first_word)) if readings else None
+        return None if lines is None else self._keep(key, content, lines)
+
+    def _keep(self, key: tuple, content: str, lines: list[Line]) -> list[Line]:
+        _asked, readings = _READ.get(key) or (None, {})
+        _READ.put(key, (self._known, {**readings, _named_here(content, self._by_first_word): lines, None: lines}))
+        return lines
 
 
 # -- the replay ----------------------------------------------------------------
@@ -363,6 +423,9 @@ class Ledger:
         now = config.loaded_user_now()
         self.today = now.date()
         self._zone = now.tzinfo
+        #: Nobody owes themselves: what a note says the writer took on by name is their own, and Tasks has it.
+        name = who_key(address.loaded_name())
+        self._me = {name, name.split(" ")[0]} if name else set()
         self._marks = rows.marks(session)
         self._hand = {entry_id for entry_id, _ in self._marks}
         self._notes = {}
@@ -371,24 +434,23 @@ class Ledger:
         #: another day are another guess.
         self.guesses: dict[tuple[str, date], list[Said]] = {}
         self.people = _People(rows.people(session), rows.same_people(session))
-        self._replay(self._read(rows.notes(session, space)))
+        self._replay(self._read(session, rows.notes(session, space)))
         for promise in self.promises:
             self._mark(promise, None)
 
-    def _read(self, notes: list) -> list[tuple[Said, bool]]:
-        known, by_first_word = _by_first_word(frozenset(self.people.known))
+    def _read(self, session: Session, notes: list) -> list[tuple[Said, bool]]:
+        read_here = _Notes(self._zone, frozenset(self.people.known), self._marks).read(session, notes)
         said = []
         for note in notes:
-            if not note.content:
-                continue
-            written = note.created_at.astimezone(self._zone)
-            lines = _lines(note.content, written, known, by_first_word)
+            lines, written = read_here.get(note.id, ((), None))
             if lines:
                 self._notes[note.id] = note
             for line in lines:
+                if line.side == THEIRS and who_key(line.who) in self._me:
+                    continue
                 self.people.meet(line)
-                said.append((Said(note.id, written, line), note.archived_at is not None))
-        return said
+                said.append((Said(note.id, line.written or written, line), note.archived_at is not None))
+        return sorted(said, key=lambda one: one[0].at)
 
     def _replay(self, said: list[tuple[Said, bool]]) -> None:
         live = _Live()
@@ -396,7 +458,7 @@ class Ledger:
         for one, archived in said:
             if one.line.kind == "guesses":
                 #: An archived note asks for nothing; an outcome already given there is still counted.
-                if not archived or (one.entry_id, one.key) in self._marks:
+                if not archived or self._marks.get((one.entry_id, one.key), (ASKED,))[0] not in _WAITING:
                     self.guesses.setdefault((one.key, one.line.due), []).append(one)
             elif one.line.kind == "keeps":
                 self._settle(live, one)
@@ -444,7 +506,7 @@ class Ledger:
             state, at = self._marked(promise)
             if state == "open" and at is not None and at >= one.at:
                 continue  # it was said not to be: only a newer note settles it
-            #: What I owe two people is a thing each: "bought Gene's present" leaves Rowan's to buy. What two
+            #: What I owe two people is a thing each: "bought Nell's present" leaves Rowan's to buy. What two
             #: people owe me is one thing, and either of them can bring it.
             if promise.side == MINE and persons and set(promise.owing) - set(persons):
                 for person in set(persons) & set(promise.owing):
@@ -505,7 +567,7 @@ class Ledger:
         return note_title(self._notes[entry_id].content, size=60)
 
     def names(self, keys: list[str]) -> str:
-        """"Gene", "Gene and Rowan", "Gene, Rowan and Sam"."""
+        """"Nell", "Nell and Rowan", "Nell, Rowan and Sam"."""
         said = [self.name(key) for key in keys]
         return listed(said)
 
@@ -551,25 +613,63 @@ class Ledger:
         """Every place the guess with this id is written, or nothing."""
         return next((all_ for all_ in self.guesses.values() if f"{all_[0].entry_id}-{all_[0].key}" == guess_id), [])
 
+    def word_on(self, entry_id: int, key: str) -> str | None:
+        """What the person has said of one sentence."""
+        return self._marks.get((entry_id, key), (None,))[0]
+
+    def guess_at(self, entry_id: int, key: str) -> list[Said]:
+        """Every place the guess one sentence holds is written."""
+        return next((all_ for all_ in self.guesses.values() if any((s.entry_id, s.key) == (entry_id, key) for s in all_)), [])
+
+    def asks(self, entry_id: int, key: str) -> bool:
+        """Whether that sentence's guess waits for its day, or is being asked."""
+        copies = self.guess_at(entry_id, key)
+        marks = [self._marks[s.entry_id, s.key] for s in copies if (s.entry_id, s.key) in self._marks]
+        if not copies or any(state not in _WAITING for state, _ in marks):
+            return False
+        return copies[0].line.due >= self.today or self._asked_now(copies[0].line.due, marks)
+
     def guesses_json(self) -> dict:
-        """`{due, score}`: the guesses whose day has gone and have no answer, and how the answered ones turned out.
-        One left unanswered as long as a promise takes to go quiet is let go."""
-        due, outcomes = [], Counter()
+        """`{due, later, later_total, told, score}`: the guesses whose day has gone and have no answer, those still ahead
+        of it, those the person has answered (the newest answer first), and how they turned out. Each is asked once: one that was seen (`mark_asked`) and left is not
+        asked again after that day, and one never seen in as long as a promise takes to go quiet is let go."""
+        due, later, told, outcomes = [], [], [], Counter()
         for copies in self.guesses.values():
             said = copies[0]
-            state = next((self._marks[s.entry_id, s.key][0] for s in copies if (s.entry_id, s.key) in self._marks), None)
+            marks = [self._marks[s.entry_id, s.key] for s in copies if (s.entry_id, s.key) in self._marks]
+            state, at = next((mark for mark in marks if mark[0] not in _WAITING), (None, None))
             if state is not None:
                 outcomes[state] += 1
-            elif 0 < (self.today - said.line.due).days <= QUIET_DAYS:
+                told.append((at, said, state))
+            elif said.line.due >= self.today:
+                later.append(said)
+            elif self._asked_now(said.line.due, marks):
                 due.append(said)
+        later.sort(key=lambda s: (s.line.due, s.at))
         score = {one: outcomes[one] for one in OUTCOMES}
         return {
-            "due": [
-                {"id": f"{s.entry_id}-{s.key}", "due": s.line.due.isoformat(), **self._quoted(s)}
-                for s in sorted(due, key=lambda s: (s.line.due, s.at))
+            "due": [self._guess(s) for s in sorted(due, key=lambda s: (s.line.due, s.at))],
+            "later": [self._guess(s) for s in later[:LATER]],
+            "later_total": len(later),
+            "told": [
+                {**self._guess(s), "state": "dropped" if state == NOT_ONE else state, "past": s.line.due < self.today}
+                for _, s, state in sorted(told, key=lambda one: one[0], reverse=True)[:LATER]
             ],
             "score": score if sum(score.values()) >= SCORE_FROM else None,
         }
+
+    def _guess(self, said: Said) -> dict:
+        return {"id": f"{said.entry_id}-{said.key}", "due": said.line.due.isoformat(), **self._quoted(said)}
+
+    def _asked_now(self, due: date, marks: list[tuple[str, datetime]]) -> bool:
+        """Whether a guess past its day is still put to the person. One marked by hand after its day waits from then."""
+        if any(state == ASKED and self._day(at) != self.today for state, at in marks):
+            return False
+        since = max([due, *(self._day(at) for state, at in marks if state == GUESS)])
+        return (self.today - since).days <= QUIET_DAYS
+
+    def _day(self, at: datetime) -> date:
+        return clock.aware_utc(at).astimezone(self._zone).date()
 
     def counts(self) -> dict[str, int]:
         found = Counter(p.state(self.today) for p in self.promises)
@@ -583,19 +683,16 @@ def ledger(session: Session, space: str | None = None) -> Ledger:
     if seen is None:
         return Ledger(session, space)
     now = config.loaded_user_now()
-    key = (*seen, now.date(), str(now.tzinfo))
+    key = (*seen, now.date(), str(now.tzinfo), address.loaded_name())
     return _LEDGERS.get(key) or _LEDGERS.put(key, Ledger(session, space))
 
 
 def read_ahead(session: Session, turns: Turns) -> None:
     """Read every note's promises before anybody asks (`ai/warm_reads.py`): about a second at 2,000 notes, which was
     the first Statistics page's wait after a start (L-general-6751). It fills `_READ`; the ledger itself is quick."""
-    zone = config.loaded_user_now().tzinfo
-    known, by_first_word = _by_first_word(frozenset(_People(rows.people(session), rows.same_people(session)).known))
-    for note in rows.notes(session):
-        if note.content:
-            _lines(note.content, note.created_at.astimezone(zone), known, by_first_word)
-        turns.rest()
+    known = frozenset(_People(rows.people(session), rows.same_people(session)).known)
+    _Notes(config.loaded_user_now().tzinfo, known, rows.marks(session)).read(session, rows.notes(session), turns)
+
 
 
 def listing(session: Session, state: str = "open", person: str = "", *, limit: int = 50, offset: int = 0) -> dict:
@@ -617,14 +714,83 @@ def listing(session: Session, state: str = "open", person: str = "", *, limit: i
 
 
 def mark_guess(session: Session, copies: list[Said], state: str) -> None:
-    """How a guess turned out: an outcome, "dropped" (not worth asking), or "clear", which takes the word back. Every
-    note that says it is marked, so binning the first does not ask it again."""
+    """How a guess turned out: an outcome, "dropped" (none, or not worth asking), or "clear", which takes the word back.
+    Every note that says it is marked, so binning the first does not ask it again. One marked by hand is a guess by its
+    mark alone, so its word taken back leaves that."""
     now = clock.utc()
+    by_hand = {"clear": GUESS, "dropped": NOT_ONE}
     for said in {(s.entry_id, s.key): s for s in copies}.values():
-        if state == "clear":
+        word = by_hand.get(state, state) if said.line.by_hand else state
+        if word == "clear":
             rows.unmark(session, said.entry_id, said.key)
         else:
-            rows.mark(session, said.entry_id, said.key, state, now)
+            rows.mark(session, said.entry_id, said.key, word, now)
+
+
+class NotMarked(ValueError):
+    """Why the words picked in a note were not marked as a guess, said to the person."""
+
+
+def _folded(text: str) -> str:
+    """The words of a passage as they are read on the page: no link's address, no mark, no case."""
+    return " ".join(re.findall(r"\w+", _LINKED.sub(r"\g<shown>", _WIKI.sub(r"\g<shown>", text)).replace("_", " ").casefold()))
+
+
+def _the_sentence(content: str, words: str) -> str:
+    """The one sentence of a note that `words`, picked on the page, are in, or that is whole inside them."""
+    picked = _folded(words)
+    said = {guess_key(one): one for one in read.sentences(content)}
+    folded = {key: f" {_folded(one)} " for key, one in said.items()} if picked else {}
+    for fits in (
+        lambda one: f" {picked} " in one,
+        lambda one: picked in one,  # a drag that began inside a word
+        lambda one: one.strip() and one in f" {picked} ",
+    ):
+        found = [key for key, one in folded.items() if fits(one)]
+        if len(found) == 1:
+            return said[found[0]]
+        if found:
+            raise NotMarked("Those words are in more than one sentence. Select more of the one you mean.")
+    raise NotMarked("Select words from one plain sentence of the note.")
+
+
+def guess_by_hand(session: Session, entry_id: int, words: str) -> tuple[tuple[int, str], str, str | None]:
+    """Mark the sentence `words` are in as a guess: which it is, whether it was "marked", is "waiting" for its day
+    already or is "answered", and the word it held before, for Undo."""
+    note = rows.readable(session, entry_id)
+    if note is None:
+        raise NotMarked("Guesses are only kept in ordinary notes: not a draft, a board, or a private or archived one.")
+    quote = _the_sentence(note.content or "", words)
+    here = entry_id, guess_key(quote)
+    book = ledger(session)
+    if any((s.entry_id, s.line.quote) == (entry_id, quote) for p in book.promises if not p.dropped for s in p.said):
+        raise NotMarked("That is in Promises already, as a promise. Set it aside there first.")
+    before = book.word_on(*here)
+    if before in OUTCOMES:
+        return here, "answered", before
+    if book.asks(*here):
+        return here, "waiting", before
+    rows.mark(session, *here, GUESS, clock.utc())
+    return here, "marked", before
+
+
+def put_back(session: Session, copies: list[Said], entry_id: int, before: str | None) -> None:
+    """Undo of `guess_by_hand`: the word its sentence held before, or none."""
+    for key in {s.key for s in copies if s.entry_id == entry_id}:
+        if before is None:
+            rows.unmark(session, entry_id, key)
+        else:
+            rows.mark(session, entry_id, key, before, clock.utc())
+
+
+def mark_asked(session: Session, book: Ledger, ids: list[str]) -> None:
+    """These guesses have been seen. Only one that is due and holds no word yet is marked, so an answer is never lost to
+    a late one of these, and seeing it twice does not ask it for another day."""
+    due = {one["id"] for one in book.guesses_json()["due"]}
+    held, now = {here for here, (state, _) in rows.marks(session).items() if state != GUESS}, clock.utc()
+    for guess_id in due.intersection(ids):
+        for entry_id, key in {(s.entry_id, s.key) for s in book.guess_of(guess_id)} - held:
+            rows.mark(session, entry_id, key, ASKED, now)
 
 
 def set_state(session: Session, promise: Promise, state: str) -> None:

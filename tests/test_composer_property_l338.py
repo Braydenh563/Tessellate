@@ -54,8 +54,14 @@ def test_search_terms_drop_only_the_askers_own_thinking():
     assert search_terms(understand("what do I think").subject) == []
 
 
-def test_the_capability_line_is_said_once_and_only_with_no_answer(client, session):
+def test_where_else_to_look_is_said_once_and_only_with_no_answer(client, session):
     manager.create_entry(session, "# Dentist\n\nCheck-up booked for the 21st.")
     session.commit()
-    assert _said(client, "what is the weather").count("I answer from your notes") == 1
-    assert "I answer from your notes" not in _said(client, "when is the dentist")
+    #: What the notes and the app do not hold names the web search, the way to get it, in place of a list of what the app does.
+    for question in ("what is the weather", "what is the stock price of apple"):
+        said = _said(client, question)
+        assert said.count("Turn on web search") == 1 and "I answer from your notes" not in said, said
+    found = _said(client, "when is the dentist")
+    assert "Turn on web search" not in found and "I answer from your notes" not in found, found
+    #: Under an act the app has no tool for; the weather line says its own limit and no tour (L-chat-8503, "no stock lines").
+    assert _said(client, "order me a pizza").count("I answer from your notes") == 1

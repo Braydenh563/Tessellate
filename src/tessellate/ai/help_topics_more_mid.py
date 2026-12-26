@@ -429,7 +429,7 @@ MID_TOPICS.extend(
                 "- It marks Changed, Contradicts then, No longer says or Says now. With a model on, it judges each pair.\n"
                 "- In Ask, the clock button answers from your notes on a day you pick, by date or slider.\n"
                 "- Back to now returns to today. Notes are grouped by the month each version was written.\n"
-                "## Two windows\n- In two windows, a save over text changed elsewhere is refused. Choose Keep mine, Take theirs or Compare.\n- A document you overwrite keeps theirs in History."
+                "## Two windows\n- In two windows, a save over text changed elsewhere is refused. Choose Keep mine, Take theirs or Compare.\n- A document you overwrite keeps theirs in History.\n- Undo after Keep mine puts theirs back in a note or file."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -692,8 +692,8 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
-                "## The two buttons\n- One is the sources (Sources or Cites); the other is Evidence, counting sentences your notes back.\n"
-                "- Evidence shows each sentence beside its passage, with patterns to check and elsewhere in your notebook.\n"
+                "## The two buttons\n- One is the sources (Sources, or Also read); the other is Evidence.\n"
+                "- Evidence holds this trail, patterns to check and elsewhere in your notebook.\n"
                 "- The filled chips after Next: are questions to ask.\n"
                 "- In Chat and the popup agent the row ends with the time; Copy and other actions sit at the end.\n"
                 "- Each opens its part below, one at a time.\n"
@@ -721,7 +721,7 @@ MID_TOPICS.extend(
                 "is this line right", "confirm a line",
             ),
             "body": (
-                "Press a numbered mark in an answer, or open Show the evidence.\n"
+                "Press a numbered mark in an answer, or a sentence to light its source.\n"
                 "- Under the note's words, Is this line right? has Confirm and Not right.\n"
                 "## What each does\n- Not right leaves those sentences out of every later answer and out of what filing reads.\n"
                 "- No pattern that quotes them is offered.\n"

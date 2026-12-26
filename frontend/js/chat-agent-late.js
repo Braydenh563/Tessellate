@@ -146,3 +146,25 @@ async function fillGuideSelect(select) {
   select.replaceChildren(new Option("No writing guide", ""), ...guides.map((g) => new Option(g.name, g.name)));
   select.value = guides.some((g) => g.name === kept) ? kept : "";
 }
+
+//: **The one Thinking fold** (INBOX 457), on every surface that shows
+//: reasoning; `tests/test_ui_recipes.py` holds it to this builder.
+function thinkingFold(open = true) {
+  const el = document.createElement("details");
+  el.className = "agent-step thinking-fold";
+  el.open = open;
+  const summary = document.createElement("summary");
+  summary.className = "fold-summary";
+  setLabel(summary, "ph:sparkle Thinking");
+  const body = document.createElement("div");
+  body.className = "thinking";
+  el.append(summary, body);
+  return el;
+}
+
+//: Reasoning as Markdown, data fences out, newest line in view (INBOX 489).
+function thinkingPaint(fold, raw) {
+  const body = fold.querySelector(".thinking");
+  if (!body.paint) body.paint = liveMarkdownRenderer(body, () => keepAtBottom(body));
+  body.paint(String(raw || "").replace(/<<<(?:end )?data[^<>]{0,40}>>>/g, ""));
+}

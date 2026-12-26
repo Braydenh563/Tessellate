@@ -256,3 +256,15 @@ def test_an_alarm_can_be_set_for_tomorrow_or_a_date_and_rings_once():
 def test_the_alarm_form_has_a_date_that_gives_way_to_repeat_days():
     js = frontend_text("js/clock-panel.js")
     assert 'date.type = "date"' in js and 'once.classList.toggle("hidden", picked.size > 0)' in js
+
+
+@needs_node
+def test_changing_an_alarm_keeps_the_days_its_reminder_leaves_out():
+    """L-general-6351: set in Reminders, "weekdays, not on public holidays" lost its holidays at the alarm's next change."""
+    got = _api(
+        "await A().set('07:30', 'Work', [1, 2, 3, 4, 5]);"
+        "rows.get(1).recurring = 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;HOLIDAYS=NZ;UNTIL=20271231';"
+        "const [row] = await A().read(); await A().set('08:00', 'Work', row.days, row);"
+        "out({days: row.days, rule: rows.get(1).recurring});"
+    )
+    assert (got["days"], got["rule"]) == ([1, 2, 3, 4, 5], "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;HOLIDAYS=NZ;UNTIL=20271231")

@@ -51,14 +51,16 @@ MORE_TOPICS: list[dict] = [
         "id": "answer-offers",
         "keywords": (
             "offer", "offers", "remind you to", "save it as a checklist", "gather them",
-            "track in a table", "typing yes", "no thanks", "story over many notes", "counting chart",
+            "track in a table", "typing yes", "no thanks", "tell chat", "update an older note", "something changed", "story over many notes", "counting chart",
         ),
         "body": (
             "An answer from your notes can end with one offer as a link.\n"
             "## The offers\n- Remind you to..., Save it as a checklist note, or Start a list of films to watch next.\n"
             "- Note the first as your pick, Gather them into one note, or Track your lifts in a table.\n"
             "- Press it and it is done, with Undo.\n"
-            "- In Chat, typing yes does the same, and the app keeps the note; no thanks drops it.\n"
+            "- In Chat, a yes in any words does the same (yeah sure, go on); no thanks drops it.\n"
+            "- Change it as you say yes: \"yes but call it Pottery\", or name the choice: \"the second one\".\n"
+            "- Tell Chat something new and it names the note it changes: update that one, or save a new one linked to it.\n"
             "## Stories, counts and finding\n- A story over many notes says how many it read (That tells five of the twelve).\n"
             "- Ask for a month or a tag to see the rest.\n"
             "- A counting question in Ask (how many notes per category this month) also gets a chart.\n"
@@ -383,7 +385,8 @@ MORE_TOPICS: list[dict] = [
             "- Each files a sample of notes you filed, and calls a search tool five times.\n"
             "- It also answers a question about each note from three notes shown to it.\n"
             "- It needs at least six filed notes and runs entirely on this computer.\n"
-            "- Forty notes over two models takes a few minutes to half an hour.\n"
+            "- Forty notes over two models takes from a few minutes up to its half-hour limit.\n"
+            "- At the time limit it compares the models on the notes all of them finished.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
             "- Untick Allow the test, at the top of {name:testModels}, to turn testing off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
@@ -745,6 +748,29 @@ MORE_TOPICS: list[dict] = [
         "badge": {"label": "Help", "section": "help"},
     },
     {
+        #: follow-along.js: a note's steps one at a time.
+        "id": "follow-along",
+        "keywords": (
+            "follow along", "step by step", "one step at a time", "follow a recipe", "recipe from a note", "recipe mode",
+            "recipe steps", "scale a recipe", "change the servings", "timer in a recipe", "keep the screen on",
+        ),
+        "body": (
+            "For cooking, repairs or packing: Follow along opens a note or document's steps one at a time, in large type.\n"
+            "## Open it\n- Press the steps chip on a note with three or more numbered lines.\n"
+            "- Or open the note's ⋯ menu, Manage, or a document's ⋯ menu, and choose Follow along.\n"
+            "- Tools and features lists it too, and asks which note.\n"
+            "## While you follow\n- Next step and Back move; so do the arrow keys and a swipe. The picker at the top goes to any step.\n"
+            "- A time in a step (\"leave for 20 minutes\") is a button that starts a timer on the Clock. Several can run.\n"
+            "- When a timer runs out its button says so, and it rings again for a minute, until you press it.\n"
+            "- What you list before the steps is What you need, to tick off. Each step marks what it uses; a phone lists it under the step.\n"
+            "- With \"Serves 4\" in the note, the plus and minus work out the amounts for more or fewer. Amounts written in the steps stay.\n"
+            "- The speaker reads the step aloud, and the screen stays on where the browser allows it.\n"
+            "## Good to know\n- It never changes the note. Close it and it opens where you left off, on this device.\n"
+            "- With no numbered lines, a checklist is followed instead."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    },
+    {
         "id": "live-captions",
         "keywords": ("live subtitles", "while someone talks",
             "live captions", "captions", "subtitles", "live transcription", "transcribe live",
@@ -1000,6 +1026,7 @@ TOPIC_META: dict[str, dict] = {
     "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals and lists"},
     "note-tasks": {"title": "Tasks in your notes", "path": "Notes tab, Tasks"},
     "promises": {"title": "Promises", "path": "Notes tab, Promises"},
+    "guesses": {"title": "Guesses", "path": "Notes tab, Promises"},
     "screen-driving": {"title": "Atlas shows you where things are", "path": "Chat tab"},
     "make-a-diagram": {"title": "Making a diagram", "path": "Library tab, Create"},
     "capture": {"title": "Capturing a note", "path": "Notes tab", "steps": (
@@ -1036,6 +1063,7 @@ TOPIC_META: dict[str, dict] = {
     "calculator": {"title": "Calculator and equations", "path": "Command palette, Calculator and equations; Alt+= in a text box; /calc in Chat"},
     "manual": {"title": "The manual", "path": "Settings, Help, Open the manual"},
     "first-steps": {"title": "First steps and the sample notebook", "path": "Dashboard, First steps"},
+    "follow-along": {"title": "Follow a note step by step", "path": "Notes, a note's steps chip"},
     "live-captions": {"title": "How do I get live captions", "path": "Library, Recordings, Captions"},
     "record-thought": {"title": "How do I record a thought", "path": "Command palette, Record a thought"},
     "audio-overview": {"title": "Make an audio overview of my notes", "path": "Command palette, Make an audio overview"},
@@ -1275,15 +1303,15 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Writing notes", (
         "capture", "quick-note", "quick-add", "editor-offers", "autocorrect", "share-note", "capture-anywhere", "note-outbox", "attachments", "quick-sketch", "quick-sketch-saving", "notes-controls",
-        "notes-list", "card-content", "note-history", "links", "favourites", "templates",
+        "notes-list", "card-content", "note-history", "links", "favourites", "templates", "follow-along",
         "write-with-atlas", "translate", "translate-offline", "extract-notes", "voice", "record-thought", "live-captions", "audio-overview", "folder-sync", "meetings",
     )),
     ("Filing, tags and categories", (
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy", "improve-writing",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
-        "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "study-review", "studyhelp",
+        "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "guesses", "screen-driving",
     )),
     ("Documents and code", (
         "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-reading", "document-print", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
@@ -1314,7 +1342,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "search-index", "search-wording-rerank", "search-engine-moved", "packages", "app-packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
-        "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-tasks", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
+        "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "web-page", "import-tasks", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
         "profile", "app-language", "needle", "plan-mode", "markdown", "merge-duplicate", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "whats-new", "maintenance", "logs", "troubleshooting", "credits",
@@ -1416,11 +1444,13 @@ MORE_TOPICS.append({
     "id": "chat-asking",
     "title": "Asking Chat in plain words",
     "keywords": (
-        "jot this down", "note to self", "remember that i", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
+        "teach me", "general knowledge", "show me an example", "jot this down", "note to self", "remember that i", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
     ),
     "badge": {"label": "Chat", "tab": "chat"},
     "body": (
-        "With no model, say what you want the way you would to a person.\n"
+        "Say what you want the way you would to a person.\n"
+        "## With a model\n- \"teach me the quadratic equation\" is taught from what the model knows, and a line under it says so.\n"
+        "- What is about you or your notes comes from your notes.\n- \"show me an example\" is an example of the answer before it.\n"
         "## Save and plan\n- \"jot this down: ...\", \"note to self: ...\" or \"save this as a note: ...\" makes a note.\n"
         "- Line breaks are kept; \"remember that I am allergic to nuts\" goes to What it remembers.\n"
         "- \"schedule lunch with Priya on Thursday at 1pm\" adds an event.\n"
@@ -1524,7 +1554,7 @@ MORE_TOPICS.append({
         "## Answer one\n- Is this right? beside the line has Confirm, which says it as a fact from then on.\n"
         "- Not right never shows it, or anything like it, again. More of this or Less of this steers the rest.\n"
         "- Your answer is said on the line with an Undo beside it, on the dashboard and in Tidy.\n"
-        "- A plan still open also has Done, which removes your Confirm and never shows that plan again.\n"
+        "- A plan still open also has Done: its promise, box and reminder are done too, and Undo opens them all.\n"
         "- A later note sharing the plan's words does the same on its own.\n"
         "## Once confirmed\n- The button then reads Change. It has Edit, Not right and Remove, each with an Undo, and a plan's Done.\n"
         "- Edit sets your own words or what it is about, and its tag still reaches it.\n"
@@ -1918,7 +1948,7 @@ MORE_TOPICS.append({
     "id": "technical-names",
     "keywords": (
         "technical names", "technical name", "plain names", "plain name", "simple names", "simple name",
-        "jargon", "other name", "renamed", "used to be called", "compression", "quantisation", "quantization",
+        "jargon", "other name", "was renamed", "used to be called", "compression", "quantisation", "quantization",
     ),
     "body": (
         "The app says things in plain words. Turn on Technical names in Settings, Appearance to read the technical ones instead.\n"

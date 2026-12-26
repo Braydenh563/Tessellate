@@ -23,7 +23,7 @@ from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import line_reading, meaning, question_noise, spelling, typo_context, variants
+from tessellate.ai import line_reading, meaning, question_noise, spelling, told_facts, typo_context, variants
 from tessellate.search import own_vocabulary, query, search_manager
 
 #: Words in quotes, a link's or in code are given letter by letter.
@@ -117,7 +117,19 @@ def read(text: str, session: Session, before: str = "") -> Reading:
     fixed: list[tuple[str, str]] = []
     with minding(session, text, before):
         line = question_noise.put_right(text, fixed=fixed)
+    if fixed and told_facts.tells(text) and told_facts.tells(line):  # "wht is the wifi password" asks
+        return _kept_words(session, text, fixed)
     return Reading(text, line if fixed else text, tuple(fixed))
+
+
+def _kept_words(session: Session, text: str, fixed: list[tuple[str, str]]) -> Reading:
+    """What a message tells is kept in its own words ("Bea" is no "bear"): only a slip in a small-letter word the
+    notebook has ("the dentst is at 3pm now") is put right, so the note it is about is found."""
+    ours = [(was, now) for was, now in fixed if was.islower() and " " not in was + now and own_vocabulary.spelt_so(session, {now.lower()})]
+    line = text
+    for was, now in ours:
+        line = re.sub(rf"\b{re.escape(was)}\b", now, line)
+    return Reading(text, line, tuple(ours))
 
 
 def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRequest
@@ -136,6 +148,10 @@ def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRe
         if before != last.question:
             body.history = [*body.history[:-1], last.model_copy(update={"question": before})]
     found = read(body.question, session, before)
+    if _plain(found.line):
+        #: A word only the notebook spells ("bib") stands for every reader after this one: the composer knows the notes
+        #: that were found, and where none were it read "bin".
+        typo_context.GIVEN.set(frozenset(_as_written(session, found.line)))
     if not found.fixed:
         return None
     body.raw_question = body.raw_question or body.question
@@ -146,8 +162,11 @@ def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRe
 def said(lines: Iterable[str], reading: Reading | None, history: Iterable, opened) -> Iterator[str]:  # noqa: ANN001
     """The turn's lines, opened by how the line was read (`composer_ack.opened`) with the chip that asks again as
     typed, when a word that is looked up was read as another."""
-    if given := typo_context.GIVEN.get():
-        return _each_under(typo_context.GIVEN, given, iter(lines))
+    given = typo_context.GIVEN.get()
+    return _each_under(typo_context.GIVEN, given, _opened(lines, reading, history, opened)) if given else _opened(lines, reading, history, opened)
+
+
+def _opened(lines: Iterable[str], reading: Reading | None, history: Iterable, opened) -> Iterator[str]:  # noqa: ANN001
     if reading is None or not reading.told:
         return iter(lines)
     quoted = question_noise.repair(reading.line, known=frozenset(w for w in _WORD.findall(reading.line.lower()) if w not in question_noise.SLANG))

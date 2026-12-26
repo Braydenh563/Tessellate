@@ -314,6 +314,15 @@ def _dependent_fragment(text: str) -> bool:
     return len(words) <= 10 and bool(_FRAGMENT_OPEN.match(text)) and not _OWN_SUBJECT.search(text)
 
 
+def _cut_to_length(text: str) -> str:
+    """A sentence too long to quote, cut at a word."""
+    if len(text) <= MAX_QUOTE_CHARS:
+        return text
+    cut = text[:MAX_QUOTE_CHARS]
+    space = cut.rfind(" ")
+    return (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
+
+
 def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: bool | None) -> Sentence | None:
     """One sentence, trimmed as the rule allows, its offsets moved to match."""
     raw = content[start:end]
@@ -330,11 +339,7 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     text = _tidy_prose(text, kind)
     if not text:
         return None
-    if len(text) > MAX_QUOTE_CHARS:
-        cut = text[:MAX_QUOTE_CHARS]
-        space = cut.rfind(" ")
-        text = (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
-    text = _raise_first(text)
+    text = _raise_first(_cut_to_length(text))
     words = _words(prose(text))
     #: A fragment of one or two words ("Booked.", "Ideas") is not a claim and
     #: reads as noise quoted on its own. A list item is read inside its list,
@@ -344,15 +349,18 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     #: of values are written that way (audit 1028 E5).
     #: A script with no spaces is one "word" to `split`: its length is its characters.
     thin = len(text.split()) < 3 and not (composer_frame.NON_LATIN.search(text) and len(text) >= 6)
-    if not words or (kind == "prose" and thin and not view.terse and not _short_fact(text)):
+    if not words or (kind == "prose" and thin and not view.terse and not _short_fact(text, view.titled)):
         return None
     #: "After making an initial connection." has no main clause: it is half of
     #: a sentence a list finishes, and quoted alone it reads as a whole one
     #: (INBOX 1561 d).
-    if kind == "prose" and _dependent_fragment(text):
+    if kind == "prose" and (_dependent_fragment(text) or view.titled and _AN_ADDRESS.fullmatch(text)):
         return None
     return Sentence(view.id, view.rank, start, end, text, words, kind, done)
 
+
+#: A bookmark's address on its own line is where it leads, not what it says ("Https://example.org/knee, from your ...").
+_AN_ADDRESS = re.compile(r"https?://\S+", re.I)
 
 #: A rating or a verdict is the whole review in a book or film note: "9/10",
 #: "Loved it" (audit 1030 Z11: "did I like Piranesi" never saw either).
@@ -363,10 +371,14 @@ _SHORT_VERDICT = lazy_compile(
 )
 
 
-def _short_fact(text: str) -> bool:
+#: "Donella Meadows.": a name on a line of its own is who the note is by or about.
+_A_NAME = re.compile(r"(?!(?:Dr|Mr|Mrs|Ms|Prof)\b)[A-Z][a-z]+(?: [A-Z][a-z]+| [A-Z]\.){1,2}\.?")
+
+
+def _short_fact(text: str, titled: bool = False) -> bool:
     """A one- or two-word line that still says something: a word and a
-    figure, a label and its value, or a verdict."""
-    if _SHORT_VERDICT.match(text.strip()):
+    figure, a label and its value, a verdict, or a name under a title."""
+    if _SHORT_VERDICT.match(text.strip()) or titled and _A_NAME.fullmatch(text):
         return True
     parts = text.rstrip(".").split()
     if len(parts) < 2:

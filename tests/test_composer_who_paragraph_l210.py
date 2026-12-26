@@ -1,4 +1,4 @@
-"""L210 (R3-20): "who is Priya" over several notes reads as a count line then one paragraph,
+"""L210 (R3-20): "who is Priya" over several notes reads as one paragraph that says who first,
 not a column of one-line paragraphs, and every note it names is cited."""
 
 from datetime import date
@@ -24,8 +24,9 @@ def _answer():
 def test_who_is_reads_as_lead_plus_one_paragraph():
     out = _answer()
     paragraphs = [p for p in out["text"].split("\n\n") if p.strip()]
-    assert paragraphs[0].startswith("Priya comes up in three notes"), out["text"]
-    assert len(paragraphs) <= 3, out["text"]
+    #: The lead says who, not how many notes: the count was a stock line (L-chat-8503).
+    assert paragraphs[0].startswith("Priya is your cousin"), out["text"]
+    assert len(paragraphs) <= 2, out["text"]
     assert "cousin" in out["text"] and "mockups" in out["text"] and "Thai" in out["text"]
 
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 import calendar
 from datetime import date
 
-from tessellate.ai.recognise_holidays import _calendar_of
+from tessellate.ai.recognise_holidays import HOLIDAYS, _calendar_of
 from tessellate.ai.recognise_windows import _MONTHS, _WEEKDAY_CODES, home_region
 from tessellate.core.calendar_words import localised_days
 from tessellate.core.lazyre import lazy_compile
@@ -31,7 +31,17 @@ EXCEPT_MONTHS = lazy_compile(rf"\b{_NOT}(?P<months>{_MONTH_LIST})")
 EXCEPT_HOLIDAYS = lazy_compile(
     rf"\b{_NOT}(?:bank|public)[\s-]holidays?(?:\s(?:in|for)\s(?P<country>{'|'.join(_COUNTRIES)}))?\b"
 )
-_DATE = rf"(?:\d{{1,2}}(?:st|nd|rd|th)?(?:\sof)?\s(?:{_MONTH})|(?:{_MONTH})\s\d{{1,2}}(?:st|nd|rd|th)?)(?:\s(?:19|20)\d\d)?(?![\w'\u2019])"
+#: The days a repeat can leave out by name: the fixed ones the reader knows, and those a country's calendar reads but
+#: keeps on one date. Easter and Thanksgiving move, so a repeat cannot say them.
+FIXED_DATES = {
+    **HOLIDAYS, "boxing day": (12, 26), "anzac day": (4, 25), "australia day": (1, 26), "canada day": (7, 1),
+    "waitangi day": (2, 6), "juneteenth": (6, 19), "veterans day": (11, 11),
+}
+_NAMED = "|".join(sorted(FIXED_DATES, key=len, reverse=True)).replace("'", "['\u2019]")  # a phone's curly apostrophe
+_DATE = (
+    rf"(?:(?:(?:\d{{1,2}}(?:st|nd|rd|th)?(?:\sof)?\s(?:{_MONTH})|(?:{_MONTH})\s\d{{1,2}}(?:st|nd|rd|th)?)|(?:{_NAMED})(?:\sday)?)"
+    rf"(?:\s(?:19|20)\d\d)?(?![\w'\u2019]))"
+)
 EXCEPT_DATES = lazy_compile(rf"\b{_NOT}(?P<dates>{_DATE}(?:(?:\s?,\s?(?:and\s)?|\s(?:and|or|nor)\s)(?:on\s)?(?:the\s)?{_DATE}){{0,5}})")
 #: The rule parts that take days out which RRULE has no word for: the calendar file says them as dates.
 APP_ONLY = ("HOLIDAYS", "NOTON")
@@ -55,13 +65,42 @@ def left_out(limit: str, locale: str | None = None) -> dict[str, str] | None:
 
 def _dated(said: str) -> str:
     """"25 december" as `1225`, with a year `20261225`; "" for a day no month has."""
-    day, year = (lazy_compile(r"(?<!\d)\d{1,2}(?!\d)").search(said), lazy_compile(r"(?:19|20)\d\d").search(said))
-    month = _MONTHS[lazy_compile(_MONTH).search(said)[0]]
+    year = lazy_compile(r"(?:19|20)\d\d").search(said)
+    named = said[: year.start()].strip() if year else said.strip()
+    named = named.replace("\u2019", "'")
+    if fixed := FIXED_DATES.get(named) or FIXED_DATES.get(named.removesuffix(" day")):
+        month, day = fixed
+    else:
+        day = int(lazy_compile(r"(?<!\d)\d{1,2}(?!\d)").search(said)[0])
+        month = _MONTHS[lazy_compile(_MONTH).search(said)[0]]
     try:
-        date(int(year[0]) if year else 2000, month, int(day[0]))
+        date(int(year[0]) if year else 2000, month, day)
     except ValueError:
         return ""
-    return f"{year[0] if year else ''}{month:02}{int(day[0]):02}"
+    return f"{year[0] if year else ''}{month:02}{day:02}"
+
+
+def _real_day(year: str, month: str, day: str) -> bool:
+    try:
+        date(int(year), int(month), int(day))
+    except ValueError:
+        return False
+    return True
+
+
+def _names_a_real_day(part: str) -> bool:
+    key, _, value = part.partition("=")
+    if key == "UNTIL":
+        return _real_day(value[:4], value[4:6], value[6:8])
+    if key == "NOTON":
+        return all(_real_day(said[:-4] or "2000", said[-4:-2], said[-2:]) for said in value.split(","))
+    return key != "BYMONTH" or all(_real_day("2000", month, "1") for month in value.split(","))
+
+
+def real_parts(rule: str) -> str:
+    """`rule` without a part that names a day or month no calendar has: the store refuses such a rule, and a row from
+    before it did is still said."""
+    return ";".join(part for part in rule.split(";") if _names_a_real_day(part))
 
 
 def with_parts(rule: str, extra: dict[str, str]) -> str:

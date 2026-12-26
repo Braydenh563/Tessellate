@@ -237,11 +237,15 @@ GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "
 #: `help_topics_more.py`, which is at its size cap).
 GAPS_TOPICS.append({
     "id": "ask-decisions",
-    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words"),
+    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words",
+                 "any lacking tags", "notes with no tag", "untagged notes", "biggest file", "which category is empty", "how many contacts", "longest recording"),
     "body": (
-        "Ask Chat about your notes, tags, categories, links, goals, documents and decisions like a table.\n"
-        "## What you can ask\n- Any wording works, with or without a model.\n"
-        "- Filter (tagged, in a category, containing a word, over 20 words, about a meaning).\n"
+        "Ask in Chat, Ask or the Statistics page about anything the notebook keeps, like a table: notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories and spaces.\n"
+        "## What you can ask\n- Any wording works, with or without a model. The answer says what it understood (\"notes with no tag, newest first\").\n"
+        "- What is missing: \"any lacking tags?\", \"contacts with no birthday\", \"which category is empty\".\n"
+        "- One thing's details: \"how big is the lease scan\", \"Lena's phone number\".\n"
+        "- Compare (\"more notes in Work or Garden\") and go on (\"only the ones from June\", \"which is the longest\").\n"
+        "- Filter (tagged, in a category, containing a word, over 20 words, \"before 2026\", \"older than June\", about a meaning).\n"
         "- Sort (by words, oldest first) or pick (the last 12, the 3 longest, skip the first 2).\n"
         "- Count, total or average, group (by month or category) and add linked notes.\n"
         "- Show it as a table with the columns you name.\n"
@@ -305,6 +309,23 @@ GAPS_TOPICS.append({
 })
 GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}
 
+#: L-chat-3668: saved quizzes and flashcards come back for spaced review.
+GAPS_TOPICS.append({
+    "id": "study-review",
+    "keywords": ("due for review", "review queue", "spaced repetition", "what should i review"),
+    "body": (
+        "Quizzes and flashcard decks you save from Chat come back for review on a spaced schedule, with or without a model.\n"
+        "## Review\n- Ask “what's due for review” for the sets due today, each with a chip that starts it.\n"
+        "- A new set is due the next day.\n"
+        "- Four in five or better, or every card got, waits longer: 1, 3, 7, 14, 30, then 60 days.\n"
+        "- A weaker quiz comes back tomorrow.\n"
+        "## Your sets\n- The Library card says when a set is next due.\n"
+        "- Make a note private and its quizzes and decks are sealed with it, and open again with it."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["study-review"] = {"title": "Spaced review", "path": "Chat"}
+
 #: The owner, 2026-12-13: tables, pictures, files, figures and checklists inside notes, cited as cards.
 GAPS_TOPICS.append({
     "id": "answer-items",
@@ -320,10 +341,12 @@ GAPS_TOPICS.append({
         "## Matching records\n- Matching records lists more than notes, such as documents, boards, recordings, reminders, contacts and saved chats.\n"
         "- Also diagrams, code files, mind maps, files, images, bookmarks, goals, spaces, saved searches and templates.\n"
         "- A card needs every word of the question in it, or a citation; its kind shows and it opens.\n"
+        "- A linked note counts when its words, tags or category name the topic.\n"
         "- With the search model on, documents, files, images, recordings, bookmarks, reminders and goals also match by meaning.\n"
         "- Chats, spaces, searches, templates and meaning-only finds are listed, not read; never the open chat.\n"
         "## In the answer\n- The answer reads them too, with a model or without, naming each by kind; its mark opens it.\n"
         "- An empty board or mind map is named as empty.\n"
+        "- List my gym stuff names notes, documents, boards, files and reminders.\n"
         "- A reminder, goal, document, board, file, picture, recording, bookmark or contact named is a link.\n"
         "- A reminder card shows when it is due, with Done and Tomorrow, also in Chat's Sources."
     ),
@@ -463,7 +486,7 @@ GAPS_TOPICS.extend([
     },
     {
         "id": "what-is-board",
-        "keywords": ("what is a board", "what are boards", "what's a board", "whats a board", "explain boards", "what is a mind map", "what is a whiteboard"),
+        "keywords": ("what is a board", "what are boards", "what's a board", "whats a board", "explain boards", "what is a mind map", "what is a map", "what's a map", "whats a map", "what is a whiteboard"),
         "body": (
             "A board is a pannable canvas in Library, Boards & maps, for sticky notes, sketches, shapes and note cards, joined by connectors.\n"
             "## Start one\n- Press New board to start a blank one or pick a template.\n"
@@ -533,10 +556,11 @@ GAPS_TOPICS.extend([
         "id": "merge-duplicate",
         "keywords": ("merge notes", "combine notes", "duplicate a note"),
         "body": (
-            "There is no button that merges any two notes you pick.\n"
-            "- Notes that say much the same can be merged in Notes, Tidy, Near-duplicate notes.\n"
-            "- Or Settings, Import & export, Tidy up duplicates; tags are kept and the others go to the bin.\n"
-            "- To join two other notes, copy the text of one into the other, then delete it.\n"
+            "Two notes, or up to twenty, become one from the notes list.\n"
+            "## Merge\n- In Notes, choose Select, tick them, then More, Merge into one note. The first one ticked keeps its place.\n"
+            "- Tidy, Near-duplicate notes finds the ones that say much the same. Tags are kept, the others go to the bin, and Undo is offered.\n"
+            "## Compare first\n- Tick two notes and choose More, Compare two notes, or press Compare on a pair in Tidy.\n"
+            "## Copy one\n"
             "- To duplicate a note, open its three-dot menu and choose Duplicate."
         ),
         "badge": {"label": "Notes", "tab": "notes"},

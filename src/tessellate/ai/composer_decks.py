@@ -42,9 +42,11 @@ from tessellate.ai.composer_study_base import (
 from tessellate.core.lazyre import lazy_compile
 
 
-def _kept(kind: str, name: str, retake: str, deck: list[study.Card]) -> dict:
-    """The Library's record of a quiz or deck made this turn (L-chat-285)."""
-    return {"kind": kind, "name": name, "retake": retake.strip(), "cards": [(c.q, c.a) for c in deck]}
+def _kept(kind: str, name: str, retake: str, deck: list[study.Card], notes: list[dict]) -> dict:
+    """The Library's record of a quiz or deck made this turn (L-chat-285); its source notes keep a set whose
+    note turns private out of the review queue (L-chat-3668)."""
+    ids = [n["id"] for n in notes if n.get("id") is not None]
+    return {"kind": kind, "name": name, "retake": retake.strip(), "cards": [(c.q, c.a) for c in deck], "notes": ids}
 
 
 def deck_text(note: dict, deck: list[study.Card]) -> str:
@@ -93,7 +95,7 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict], name: str | No
     lines += [f"From: {sources}.", "", DECK_SAVE_LINE, "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(group[0])}"],
-                 study=_kept("deck", f"{name} notes" if name else "your notes", f"Study flashcards from {topic}", deck), cites=_sources(group))
+                 study=_kept("deck", f"{name} notes" if name else "your notes", f"Study flashcards from {topic}", deck, group), cites=_sources(group))
 
 
 _SUBJECT_WORDS = re.compile(r"^(?:my|the|all)\s+|\s+notes?$")
@@ -178,7 +180,7 @@ def _note_flashcards(ctx: Ctx, topic: str, note: dict, limit: int = 24, spec: st
     lines += [DECK_SAVE_LINE, "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(note)}"],
-                 study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck), cites=_sources([note]))
+                 study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck, [note]), cites=_sources([note]))
 
 
 
@@ -279,6 +281,10 @@ def _deck(topic: str, ctx: Ctx, total: int, rounds: int = 1, retry: list[int] | 
     return found[1][0], [whole[i - 1] for i in retry if 0 < i <= len(whole)]
 
 
+def _quiz_notes(ctx: Ctx, topic: str) -> list[dict]:
+    return (_quiz_set(ctx, topic) or ("", []))[1]
+
+
 def _quiz_note(ctx: Ctx, topic: str) -> tuple[tuple[str, list[dict]] | None, Reply | None]:
     cleaned = _FILLER.sub(" ", topic or "").strip(" ,")
     if cleaned and MIX.match(cleaned):
@@ -295,6 +301,15 @@ def _quiz_note(ctx: Ctx, topic: str) -> tuple[tuple[str, list[dict]] | None, Rep
             return None, _which_note(ctx, "quiz you on", "Quiz me on")
         return (composer_frame.note_title(notes[0]), notes), None
     return None, _nothing_named(ctx, topic, "Quiz me on")
+
+
+def _worded(opener: str, style: str) -> tuple[str, str]:
+    """The opener and the how-to-answer line, for the run's style."""
+    if not style:
+        return opener, "_Answer in your own words. Say “hint”, “skip” or “stop” at any time, or change the quiz: “10 more”, “harder”, “only fill the gap”._"
+    how = "Pick a number" if style == "choice" else "Say true or false"
+    return (f"{opener}\n\nThis one is {quiz_set.STYLE_NAMES[style]}.",
+            f"_{how}, or say “skip” or “stop”. “No multiple choice” or “no true or false” changes it back._")
 
 
 def _start_quiz(ctx: Ctx, topic: str, count: int | None, spec: str = "", lead: str = "") -> Reply:
@@ -316,7 +331,7 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None, spec: str = "", lead: s
         f"Here come {len(deck)} questions on {where}, all from what you wrote.",
         f"Round {rounds} on {where}: {len(deck)} questions." if rounds > 1 else f"First round on {where}: {len(deck)} questions.",
     ))
-    tip = "_Answer in your own words. Say “hint”, “skip” or “stop” at any time, or change the quiz: “10 more”, “harder”, “only fill the gap”._"
+    opener, tip = _worded(opener, quiz_set.style_in(spec))
     #: Fewer well-formed questions than asked for is said first, never padded from another note (L-chat-696, 697).
     if count and len(deck) < total:
         own = name if name.startswith("your ") else f"your {name}"
@@ -324,7 +339,7 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None, spec: str = "", lead: s
     if lead:
         opener = f"{lead}\n\n{opener}"
     #: Nothing is written at the start: the finish offers "Save this quiz" (L-chat-691).
-    return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds, spec=spec)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS, cites=_sources(notes))
+    return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds, spec=spec)}\n\n{_put(deck[0], deck, spec)}\n\n{tip}", asks=_chips(deck[0], deck, spec), cites=_sources(notes))
 
 
 def _sources(notes: list[dict]) -> list[dict]:
@@ -377,10 +392,11 @@ def _quiz_command(ctx: Ctx, reply: str, place: tuple) -> Reply | None:
     topic, n, total, score, done, (rounds, retry, missed, spec), note, deck, card = place
     head = _header(topic, n, total, score, done, rounds, retry, missed, spec)
     #: The chips stay under a repeat or a hint too: they lost them (L-chat-301).
+    shown, chips = _put(card, deck, spec), _chips(card, deck, spec)
     if _AGAIN.match(reply):
-        return Reply(f"{head}\n\n{card.q}", asks=QUIZ_CHIPS)
+        return Reply(f"{head}\n\n{shown}", asks=chips)
     if _HINT.match(reply):
-        return Reply(f"Hint: {study.hint(card)}\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
+        return Reply(f"Hint: {study.hint(card)}\n\n{head}\n\n{shown}", asks=chips)
     if _STOP.match(reply):
         return _finish(ctx, topic, (rounds, retry), score, done)
     mid = _MID.match(reply)
@@ -390,16 +406,15 @@ def _quiz_command(ctx: Ctx, reply: str, place: tuple) -> Reply | None:
         return _continue_quiz(replace(ctx, question="skip", asked="skip"))
     if mid.group("score"):
         so_far = f"So far you have {_points(score)} of {done}, with {total - n + 1} to go." if done else f"No answers yet; {total} questions to go."
-        return Reply(f"{so_far}\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
+        return Reply(f"{so_far}\n\n{head}\n\n{shown}", asks=chips)
     if mid.group("save"):
-        return Reply(f"{head}\n\n{card.q}", asks=QUIZ_CHIPS, study=_kept("quiz", topic, f"Quiz me on {topic}", deck))
+        return Reply(f"{head}\n\n{shown}", asks=chips, study=_kept("quiz", topic, _retake(topic, spec), deck, _quiz_notes(ctx, topic)))
     if mid.group("choice"):
         options = _options(card, deck)
         if len(options) < 2:
             return Reply(f"This question has no other answers to choose from, so answer in your own words.\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
-        listed = "\n".join(f"{i}. {a}" for i, a in enumerate(options, 1))
-        return Reply(f"{head}\n\n{card.q}\n\nPick one, by its number or its words:\n\n{listed}", asks=QUIZ_CHIPS)
-    return Reply(f"Back to the quiz.\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
+        return Reply(f"{head}\n\n{card.q}\n\n{_listed(options)}", asks=QUIZ_CHIPS)
+    return Reply(f"Back to the quiz.\n\n{head}\n\n{shown}", asks=chips)
 
 
 _REQUESTISH = lazy_compile(
@@ -420,9 +435,9 @@ MAX_SOURCES = 8
 QUIZ_CHIPS = ["Hint", "Skip", "Stop the quiz"]
 
 
-def _grade(ctx: Ctx, reply: str, card: study.Card) -> tuple[str, str]:
+def _grade(ctx: Ctx, reply: str, card: study.Card, picked: str | None = None) -> tuple[str, str]:
     """The verdict on an answer (or a skip) and the composed line saying it."""
-    verdict = "skip" if _SKIP.match(reply) else study.grade(reply, card)
+    verdict = picked or ("skip" if _SKIP.match(reply) else study.grade(reply, card))
     said = compose.frame(f"quiz_{verdict}", ctx.mood, **({"a": card.a} if verdict != "right" else {}))
     #: A gap answer is shown in its sentence, whole (L-chat-689).
     sentence = study.whole(card) if verdict in ("close", "wrong", "skip") else ""
@@ -448,13 +463,16 @@ def _continue_quiz(ctx: Ctx) -> Reply | None:
     if command:
         return command
     topic, n, total, score, done, (rounds, retry, missed, spec), note, deck, card = place
-    verdict, feedback = _grade(ctx, _chosen(reply, ctx.last_answer), card)
+    picked = _picked(reply, card, deck, spec)
+    verdict, feedback = _grade(ctx, _chosen(reply, ctx.last_answer), card, picked)
+    if picked == "right" and quiz_set.style_in(spec) == "truefalse" and _claim(card, deck) != card.a:
+        feedback = f"{feedback} It is {card.a.rstrip('.')}."
     score += {"right": 1, "close": 0.5}.get(verdict, 0)
     missed = missed + ([] if verdict in ("right", "close") else [n])
     done += 1
     if n >= len(deck):
         return _finish(ctx, topic, (rounds, retry), score, done, lead=feedback)
-    return Reply(f"{feedback}\n\n{_header(topic, n + 1, total, score, done, rounds, retry, missed, spec)}\n\n{deck[n].q}", asks=QUIZ_CHIPS)
+    return Reply(f"{feedback}\n\n{_header(topic, n + 1, total, score, done, rounds, retry, missed, spec)}\n\n{_put(deck[n], deck, spec)}", asks=_chips(deck[n], deck, spec))
 
 
 def _aside(reply: str, place) -> bool:
@@ -472,7 +490,7 @@ def _aside(reply: str, place) -> bool:
 _SCORE_ASK = r"(?:so[, ]+|and[, ]+)?(?:how (?:did|am|have) i (?:do|doing|done|did)(?: so far)?|what'?s my score(?: so far)?|what is my score(?: so far)?|my score|score so far)"
 _NEXT_ASK = r"(?:(?:show|give) me |go to |on to |ask me )?(?:the )?next (?:one|card|question)(?: please)?"
 _SAVE_ASK = r"(?:ok(?:ay)?[, ]+|please[, ]+)*(?:save|keep|store) (?:them|these|it|this|the questions|these questions|this quiz|the quiz)(?: please)?"
-_CHOICE_ASK = r"(?:can you |could you |please )?(?:make it|make this|give me|as|switch to|do|turn it into)? ?(?:a )?multiple[- ]choice(?: please)?|(?:give me |show me )?(?:some |the )?(?:options|choices)(?: please)?"
+_CHOICE_ASK = r"(?:give me |show me )?(?:some |the )?(?:options|choices)(?: please)?"
 _RESUME_ASK = r"(?:ok(?:ay)?[, ]+)?(?:back to|continue|resume|carry on with|go on with|return to)(?: the| my| our)? quiz(?: please)?"
 _MID = lazy_compile(rf"^(?:(?P<score>{_SCORE_ASK})|(?P<next>{_NEXT_ASK})|(?P<save>{_SAVE_ASK})|(?P<choice>{_CHOICE_ASK})|(?P<resume>{_RESUME_ASK}))\W*$", re.I)
 
@@ -496,12 +514,69 @@ def resumes(question: str, history: list[dict]) -> bool:
     return bool(_MID.match(reply) or _STOP.match(reply)) and _last_header(str(history[-2].get("answer") or "")) is not None
 
 
-def _options(card: study.Card, deck: list[study.Card]) -> list[str]:
-    """The answer and up to three others of its sort from the same quiz (a term among terms, an explanation
+def _options(card: study.Card, deck: list[study.Card], wrong: int = 3) -> list[str]:
+    """The answer and up to `wrong` others of its sort from the same quiz (a term among terms, an explanation
     among explanations), in a fixed order per question."""
     sort = _WORDY.get(card.kind, card.kind)
-    others = list(dict.fromkeys(c.a for c in deck if c.a.lower() != card.a.lower() and _WORDY.get(c.kind, c.kind) == sort))
-    return sorted([card.a, *others[:3]], key=lambda a: hashlib.sha1(f"{card.q}|{a}".encode()).hexdigest())
+    rest = [c for c in deck if c.a.lower() != card.a.lower()]
+    others = list(dict.fromkeys(c.a for c in rest if _WORDY.get(c.kind, c.kind) == sort)) or list(dict.fromkeys(c.a for c in rest))
+    return sorted([card.a, *others[:wrong]], key=lambda a: hashlib.sha1(f"{card.q}|{a}".encode()).hexdigest())
+
+
+def _listed(options: list[str]) -> str:
+    return "Pick one, by its number or its words:\n\n" + "\n".join(f"{i}. {a}" for i, a in enumerate(options, 1))
+
+
+def _choices_of(card: study.Card, deck: list[study.Card]) -> list[str]:
+    """A multiple choice question's options: three, so the numbers and "Skip" fit the Next row's four."""
+    return _options(card, deck, 2)
+
+
+def _claim(card: study.Card, deck: list[study.Card]) -> str:
+    """The answer a true or false question offers: the right one or another from the quiz, fixed per question."""
+    #: Never the question's own words, which nobody would call true.
+    wrong = [a for a in _options(card, deck) if a != card.a and a.casefold() not in card.q.casefold()]
+    return wrong[0] if wrong and hashlib.sha1(card.q.encode()).digest()[0] % 2 else card.a
+
+
+def _put(card: study.Card, deck: list[study.Card], spec: str) -> str:
+    """The question as the run's style puts it; its first paragraph is always the question itself."""
+    style = quiz_set.style_in(spec)
+    if style == "choice" and len(options := _choices_of(card, deck)) > 1:
+        return f"{card.q}\n\n{_listed(options)}"
+    if style == "truefalse":
+        return f"{card.q}\n\nTrue or false: the answer is “{_claim(card, deck).rstrip('.')}”."
+    return card.q
+
+
+def _chips(card: study.Card, deck: list[study.Card], spec: str) -> list[str]:
+    style = quiz_set.style_in(spec)
+    if style == "choice" and len(options := _choices_of(card, deck)) > 1:
+        return [*(str(i) for i in range(1, len(options) + 1)), "Skip"]
+    return ["True", "False", "Skip", "Stop the quiz"] if style == "truefalse" else QUIZ_CHIPS
+
+
+_SAID_TRUE = lazy_compile(r"^(?:(?P<yes>t|true|yes|y)|f|false|no|n)\W*$", re.I)
+
+
+def _picked(reply: str, card: study.Card, deck: list[study.Card], spec: str) -> str | None:
+    """"right" or "wrong" for a pick in the run's style; None for an answer in words, graded as usual."""
+    style = quiz_set.style_in(spec)
+    if style == "truefalse" and (said := _SAID_TRUE.match(reply.strip())):
+        return "right" if bool(said.group("yes")) == (_claim(card, deck) == card.a) else "wrong"
+    if style == "choice":
+        options = _choices_of(card, deck)
+        found = re.fullmatch(r"\s*(?:option |number )?([1-9a-d])[.)]?\s*", reply, re.I)
+        if found and len(options) > 1:
+            at = int(found.group(1), 36)
+            at = at - 10 if at >= 10 else at - 1
+            return "right" if 0 <= at < len(options) and options[at] == card.a else "wrong"
+    return None
+
+
+def _retake(topic: str, spec: str) -> str:
+    style = quiz_set.style_in(spec)
+    return f"Quiz me on {topic}" + (f", {quiz_set.STYLE_NAMES[style]}" if style else "")
 
 
 _WORDY = {"term": "word", "gap": "word", "define": "explain", "about": "explain", "pair": "explain"}
@@ -557,7 +632,7 @@ def _missed(ctx: Ctx, topic: str, rounds: int, history: list[dict]) -> list[int]
     deck = _deck(topic, ctx, int(head.group("total")), rounds, _retry_of(head), spec)[1]
     reply = " ".join(str(history[at + 1].get("question") or "").split()) if at + 1 < len(history) else ""
     card = next((c for c in deck if c.q == _asked_question(answer, head)), None)
-    numbers = _numbers(head, "missed") + ([int(head.group("n"))] if card and _missed_last(reply, card) else [])
+    numbers = _numbers(head, "missed") + ([int(head.group("n"))] if card and _missed_last(reply, card, deck, spec, answer) else [])
     return _places(ctx, topic, rounds, [deck[k - 1] for k in numbers if 0 < k <= len(deck)], spec)
 
 
@@ -568,12 +643,14 @@ def _places(ctx: Ctx, topic: str, rounds: int, cards: list[study.Card], spec: st
     return sorted({place[c.q] for c in cards if c.q in place})
 
 
-def _missed_last(reply: str, card: study.Card) -> bool:
+def _missed_last(reply: str, card: study.Card, deck: list[study.Card], spec: str, asked: str) -> bool:
     """Whether the reply after the run's last question missed it: a stop, a
     repeat or a hint is not an answer, so not a miss."""
     if not reply or _STOP.match(reply) or _AGAIN.match(reply) or _HINT.match(reply):
         return False
-    return bool(_SKIP.match(reply)) or study.grade(reply, card) not in ("right", "close")
+    #: Graded as the run graded it: a pick by its number or by true or false, else the words.
+    verdict = _picked(reply, card, deck, spec) or study.grade(_chosen(reply, asked), card)
+    return bool(_SKIP.match(reply)) or verdict not in ("right", "close")
 
 
 _RETRY = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+)*(?:retry|redo|try again|go over|quiz me (?:again )?on|ask me)\b.*\b(?:missed|wrong)\b", re.I)
@@ -597,7 +674,7 @@ def _retry_quiz(ctx: Ctx) -> Reply:
         f"Back to the {len(deck)} that got away on **{topic}**.",
         f"Another go at the {len(deck)} you missed on **{topic}**.",
     ))
-    return Reply(f"{opener}\n\n{_header(topic, 1, len(deck), 0, 0, rounds, missed, spec)}\n\n{deck[0].q}", asks=QUIZ_CHIPS)
+    return Reply(f"{opener}\n\n{_header(topic, 1, len(deck), 0, 0, rounds, missed, spec)}\n\n{_put(deck[0], deck, spec)}", asks=_chips(deck[0], deck, spec))
 
 
 SAVE_CHIP = "Save this quiz"
@@ -620,7 +697,9 @@ def _save_quiz(ctx: Ctx) -> Reply:
     if not deck:
         return Reply(f"Your notes changed since that quiz on **{topic}**, so there is nothing left to save.", asks=[f"Quiz me on {topic}"])
     scored = _SCORED.search(ctx.last_answer)
-    record = {**_kept("quiz", topic, f"Quiz me on {topic}", deck), **({"score": _kept_score(float(scored.group(1))), "answered": int(scored.group(2))} if scored else {})}
+    record = _kept("quiz", topic, _retake(topic, head.group("set") or ""), deck, _quiz_notes(ctx, topic))
+    if scored:
+        record |= {"score": _kept_score(float(scored.group(1))), "answered": int(scored.group(2))}
     return Reply(f"Keeping the quiz on **{topic}**, {len(deck)} questions, to retake from the Library.", study=record)
 
 
@@ -661,6 +740,8 @@ def settings(ctx: Ctx, match) -> Reply | None:  # noqa: ANN001  (composer_study.
     if head is None:
         return _flash_settings(ctx, change, match)
     topic, total, spec = head.group("topic"), int(head.group("total")), head.group("set") or ""
+    if change.style and not over(ctx.last_answer) and (place := _quiz_place(ctx, head)):
+        return _restyled(place, quiz_set.merged(spec, change))
     if change.unsupported:
         return Reply(f"I do not write {change.unsupported} questions. {_DEFAULT_STYLES} Say “only fill the gap” or “harder” to change what you get.", asks=[f"Quiz me on {topic}"])
     if change.topic:
@@ -675,6 +756,15 @@ def settings(ctx: Ctx, match) -> Reply | None:  # noqa: ANN001  (composer_study.
     return _start_quiz(ctx, topic, count or total, spec, lead)
 
 
+def _restyled(place: tuple, spec: str) -> Reply:
+    """The question showing, put the new way; the score and the place in the run stay."""
+    topic, n, total, score, done, (rounds, retry, missed, _old), _note, deck, card = place
+    style = quiz_set.style_in(spec)
+    lead = f"Switched to {quiz_set.STYLE_NAMES[style]}." if style else "Back to answering in your own words."
+    head = _header(topic, n, total, score, done, rounds, retry, missed, spec)
+    return Reply(f"{lead}\n\n{head}\n\n{_put(card, deck, spec)}", asks=_chips(card, deck, spec))
+
+
 def _flash_settings(ctx: Ctx, change: quiz_set.Change, match) -> Reply | None:  # noqa: ANN001
     """The same changes after a flashcard list: the deck is rebuilt for the topic asked before it."""
     if not _FLASH_LIST.search(ctx.last_answer) or not ctx.history:
@@ -683,6 +773,8 @@ def _flash_settings(ctx: Ctx, change: quiz_set.Change, match) -> Reply | None:  
     if not found or found[0] != "flash":
         return None
     topic = change.topic or found[1]
+    if change.style not in ("", "plain"):  # cards have no choices to pick from: the same subject, as a quiz
+        return _start_quiz(ctx, topic, None, quiz_set.merged("", change))
     if change.unsupported:
         return Reply(f"I do not write {change.unsupported} cards. {_DEFAULT_STYLES.replace('questions', 'cards')} Say “only fill the gap” to change what you get.")
     shown = re.search(r"(\d+) (?:flash)?cards", ctx.last_answer)

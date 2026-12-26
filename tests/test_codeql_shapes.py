@@ -14,6 +14,10 @@ import ast
 import re
 from pathlib import Path
 
+import pytest
+
+from tests._clock import least_cpu
+
 TESTS = Path(__file__).resolve().parent
 
 #: The request inside the assert, on the client fixtures the suite uses.
@@ -79,3 +83,45 @@ def test_settings_path_has_no_secret_looking_names():
 def test_the_sensitive_name_shape_is_matched():
     assert SENSITIVE_NAME.search("_secrets") and SENSITIVE_NAME.search("_keep_secrets")
     assert not SENSITIVE_NAME.search("_kept_apart") and not SENSITIVE_NAME.search("get_preference")
+
+
+def _imported_again(source: str) -> list[int]:
+    """The lines where a function imports a module its file already imports at the top (CodeQL: "imported more than once")."""
+    tree = ast.parse(source)
+    top = {name.asname or name.name for node in tree.body if isinstance(node, ast.Import) for name in node.names}
+    inner = (node for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef | ast.AsyncFunctionDef) for node in ast.walk(fn))
+    return sorted({node.lineno for node in inner if isinstance(node, ast.Import) for name in node.names if (name.asname or name.name) in top})
+
+
+def test_no_function_imports_what_its_file_already_did():
+    again = {}
+    for folder in ("src", "tests", "scripts", "packaging", "scratchpad"):
+        for path in sorted((TESTS.parent / folder).rglob("*.py")):
+            if lines := _imported_again(path.read_text(encoding="utf-8")):
+                again[str(path.relative_to(TESTS.parent))] = lines
+    assert again == {}, f"take the inner import out: {again}"
+
+
+def test_an_import_made_twice_is_seen():
+    assert _imported_again("import re\ndef f():\n    import re\n") == [3]
+    assert _imported_again("def f():\n    import re\n") == []
+
+
+def _what_reads_a_sentence():
+    from tessellate.ai import promises, promises_guess, query_answer, query_follow, query_read, query_tell
+
+    return {
+        "links": lambda: promises._folded("[](" * 20_000 + "[[\\" * 20_000),
+        "a promise's lead words": lambda: promises_guess._PARTICULAR.search("ok x: " * 2_000 + "ok " * 20_000),
+        "a question's lead words": lambda: query_answer._another_readers("so " * 20_000, None),
+        "which holds more": lambda: query_follow._WHICH_HOLDS.search("which has more notes" + " " * 20_000 + "+ or +" * 2_000),
+        "plain words": lambda: query_read.plain("x" + "," * 20_000 + "a"),
+        "on a subject": lambda: query_tell._ON_A_SUBJECT.match("and " * 20_000),
+    }
+
+
+@pytest.mark.parametrize("which", list(_what_reads_a_sentence()))
+def test_a_long_repeat_is_read_in_one_pass(which):
+    """CodeQL's polynomial and exponential patterns, on the strings it named: each took seconds or never ended."""
+    cpu, _ = least_cpu(_what_reads_a_sentence()[which], 0.5)
+    assert cpu.took < 0.5, f"{which}: {cpu.took:.2f} s"

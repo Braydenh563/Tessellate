@@ -13,6 +13,12 @@
   min-width: 0;
 }
 
+/* The palette's chips follow its head row, which already leaves the gap. */
+.palette-head + .qa-chips {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+}
+
 /* A chip switched off keeps its place, struck through, so pressing it again
    is where the pointer already is. */
 .qa-chip.is-off {
@@ -45,6 +51,8 @@
    is the chip's second half: it sits against the chip it changes, the row's
    gap taken back, so the two read as one chip with one edge between them. */
 .qa-chip:has(+ .qa-chip-edit) {
+  /* A long repeat wraps inside the chip, so its pencil stays beside it. */
+  max-width: calc(100% - 2.25rem);
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }

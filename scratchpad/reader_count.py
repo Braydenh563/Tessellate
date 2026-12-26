@@ -28,14 +28,21 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_windows.py", "src/tessellate/ai/recognise_holidays.py", "src/tessellate/ai/recognise_units.py", "src/tessellate/ai/recognise_reminders.py", "src/tessellate/ai/recognise_repeats.py", "src/tessellate/ai/recognise_days.py", "src/tessellate/ai/recognise_questions.py", "src/tessellate/entry/timewords.py"}
+ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_windows.py", "src/tessellate/ai/recognise_holidays.py", "src/tessellate/ai/recognise_units.py", "src/tessellate/ai/recognise_reminders.py", "src/tessellate/ai/recognise_repeats.py", "src/tessellate/ai/recognise_days.py", "src/tessellate/ai/recognise_questions.py", "src/tessellate/ai/recognise_steps.py", "src/tessellate/entry/timewords.py"}
 
 # Hand verdicts, 2026-10-10 (Brief 64), for the files the scan finds. A new file
 # in the scan with no verdict prints "unjudged": judge it, then add it here.
 VERDICT = {
+    "src/tessellate/ai/composer_overview.py": "not a reader: `_A_TIME` is a mask that keeps 'my week' from being the subject of a summary; no word becomes a value, recognise reads the window",
+    "src/tessellate/ai/general_ask.py": "not a reader: `_NEAR_NOW` is a mask that hands a question about a day near now to the notes; no word becomes a value",
+    "src/tessellate/ai/composer_offers.py": "not a reader: `today`, `tonight` are masks that cut a day word off a name or an offered question; no word becomes a value, recognise reads the day of a changed reminder",
+    "src/tessellate/ai/composer_smalltalk.py": 'not a reader: `today`, `this morning` are a mask that tells a day told ("today was long") from a question; no word becomes a value',
+    "src/tessellate/ai/told_facts.py": 'not a reader: its day, time and amount words are masks that find which words of a note a told fact replaces; no word becomes a value, recognise reads the day',
     "src/tessellate/ai/promises_guess.py": "not a reader: its patterns are masks that tell a guess ('I reckon it takes two weeks') from a plain line; recognise reads the span and the day",
     "src/tessellate/ai/proofread.py": "not a reader: `yesterday`, `last week` are a mask that finds a past-time word beside a present-tense verb; no word becomes a value",
     "src/tessellate/ai/question_source.py": "not a reader: `_STATE` is a mask that tells a question of what the notebook holds from one about the app; no word becomes a value",
+    "src/tessellate/ai/query_read.py": "not a reader: its patterns in `_at_an_hour`, `_ago` and `_figures` are masks that tell a part of the day, an age and a count of days from a filter; the part is looked up in calendar_words.DAY_PARTS, sizes in recognise_units.UNITS and windows are read by recognise_windows",
+    "src/tessellate/ai/stats_ask.py": "not a reader: `_OF_TIME` is a mask that tells a figure set against a stretch of days from one set against a thing; no word becomes a value",
     "src/tessellate/core/calendar_words.py": "not a reader: the one table of month and day names, for writing dates; recognise reads with it, and no word becomes a value here",
     "src/tessellate/entry/people_names.py": 'not a reader: `_ENDS_THING` is a mask that tells where a name ends ("ring Gen tomorrow"); no word becomes a value',
     "src/tessellate/ai/act_synonyms.py": 'not a reader: `_AT_A_TIME` and `_WITH_SOMEONE` are masks that tell an event ("schedule lunch with Priya on Thursday") from a filing word; no word becomes a value, recognise reads the day and the time',
@@ -70,6 +77,8 @@ VERDICT = {
     "frontend/js/reply-kit.js": "not a reader: REPLY_CALC_PAIRS, the unit pair each converter kind opens on; the sum is read by the server",
     "src/tessellate/ai/composer_digest.py": "not a reader: weekday names for writing a date (the digest's day-of-week phrasing); its cue patterns (_AGO, _CASUAL, _ECHO_WORDS, _WEEK_SAID, _SHORTHAND) are masks that pick a phrasing or say the person's own words back, they turn no word into a date, window or quantity; windows and units read by recognise",
     "src/tessellate/ai/composer_digest_cues.py": "not a reader: `RATE` is a mask that tells a bare rate (\"29.50 an hour\") is an amount the way a currency sign does (L-chat-1893); it turns no word into a value, recognise reads the amounts and durations",
+    "src/tessellate/core/bare_hours.py": "not a reader: the part-of-day words in `_PART_SAID` are a mask that tells a half of the day already said from one that was guessed; the hour is read by recognise and timewords, which ask this file which half it is in",
+    "src/tessellate/ai/composer_kinds.py": "not a reader: `_WHEN` is a mask that tells a time ('everything on tomorrow morning') from a subject, so the ask goes to the reader of windows; no word becomes a value, recognise reads the window",
     "src/tessellate/ai/composer_judge.py": "not a reader: `_OWE` and `_LENT` locate the amount in \"Sam owes me 20 dollars\" and the answer says it back as written (L-chat-945); the regex is a mask for the span, it turns no word into a value, quantity or date",
     "src/tessellate/ai/composer_subject.py": "not a reader: _SET_FOR, moved from the digest with its subjectless rule (L-chat-482), is a mask that keeps \"Booked for 18 December\" from taking a \"You\"; it turns no word into a date, window or quantity",
     "src/tessellate/ai/composer_digest_sentences.py": "not a reader: weekday names for writing a date (the digest's day-of-week phrasing); its cue patterns (_AGO, _CASUAL, _ECHO_WORDS, _WEEK_SAID, _SHORTHAND) are masks that pick a phrasing or say the person's own words back, they turn no word into a date, window or quantity; windows and units read by recognise",

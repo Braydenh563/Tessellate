@@ -64,3 +64,15 @@ def test_the_pages_run_on_into_the_months_before(client):
     first = by_month.body(by_month.older_files(by_month.CHANGELOG)[0].read_text(encoding="utf-8")).split("\n")[0]
     assert first in page["markdown"].split("\n") and page["next"]
     assert "# Changelog, 20" not in page["markdown"]
+
+
+def test_no_change_is_listed_twice():
+    """CHANGELOG.md merges by union, which keeps both copies of a line two branches carried; What's new shows each."""
+    lines = by_month.whole(by_month.CHANGELOG).split("\n")
+    seen, twice = set(), []
+    for line in lines:
+        if line.startswith("- ") and len(line) > 80:
+            if line in seen:
+                twice.append(line[:90])
+            seen.add(line)
+    assert not twice, twice

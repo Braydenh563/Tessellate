@@ -162,12 +162,12 @@ def test_a_document_row_never_takes_a_notes_number_or_badge():
 
 
 def test_a_cited_item_opens_itself_never_the_note_of_its_number():
-    """A mark or an evidence card for a cited recording (or document, file, goal) reads and opens that
+    """A mark or a listed source for a cited recording (or document, file, goal) reads and opens that
     item by its own table's id: `byId` holds notes, and note 1 is not recording 1 (L-chat-666)."""
-    cite, ground, kit = frontend_text("js/answer-cite.js"), frontend_text("js/answer-ground.js"), frontend_text("js/answer-kit.js")
+    cite, listed, kit = frontend_text("js/answer-cite.js"), frontend_text("js/answer-sources.js"), frontend_text("js/answer-kit.js")
     assert re.search(r'function isItemRow\(entry\) \{\s*return !!entry\?\.kind && !\["note", "board", "map"\]', cite)
     assert "const entry = item ? undefined : byId.get(g.note_id)" in cite and "address: citedAddress(g)" in cite
     #: By the table the id is in (L-general-551: an attachment and an upload can share id 1).
     assert re.search(r"function citedAddress\(g\)[\s\S]{0,300}routeHashFor\(g\.kind, g\.note_id, g\.kind_source\)", cite)
-    assert "item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source" in ground
+    assert 'g.kind === "map") return void Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source' in listed
     assert "filter((g) => !Kit.isItemRow(g) && g.label && !listed.has(g.note_id))" in kit

@@ -18,16 +18,18 @@ from tessellate.ai.recognise import (
     _still_tonight,
     recognise,
     resolve,
+    spans_to_come,
     strip_lead,
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, monthly_day_again, no_such_day, unread_clock, which_after_next, window_opens
-from tessellate.ai.repeat_exceptions import NO_MONTH, UNKNOWN, WHICH_COUNTRY, left_out, with_parts
+from tessellate.ai.repeat_exceptions import NO_MONTH, UNKNOWN, WHICH_COUNTRY, left_out, real_parts, with_parts
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _on_pattern, _rule_parts, next_occurrence, past_end
 from tessellate.ai.recognise_windows import _WEEKDAY_CODES, HOLIDAY_NAMES
-from tessellate.core.calendar_words import usual_clock, localised_days
+from tessellate.core.calendar_words import day_said, usual_clock
 from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.bare_hours import heard_in
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
 #
@@ -50,6 +52,11 @@ STORED_RULE = lazy_compile(
 )
 
 
+def keeps(rule: str) -> bool:
+    """Whether the store takes a rule: its shape, and days a calendar has."""
+    return bool(STORED_RULE.fullmatch(rule)) and real_parts(rule) == rule
+
+
 def stored_repeat(rule: str) -> str | None:
     """The reminder's `recurring` value for an RRULE: one of the three words
     when the rule is one of them (the due day carries the weekday or the
@@ -63,13 +70,13 @@ def stored_repeat(rule: str) -> str | None:
     #: February's 28th on into March (ledger row 414), so the day stays.
     if found and int(found.group(2) or 0) < 29:
         return _STORED_REPEATS["FREQ=" + found.group(1)]
-    return head if STORED_RULE.fullmatch(head) else None
+    return head if keeps(head) else None
 
 
 def kept_repeat(said: str) -> str:
     """A `recurring` handed to a tool as the store keeps it: one of the three words or a stored rule, else "none"."""
     word = said.strip()
-    return word.lower() if word.lower() in _STORED_REPEATS.values() else word if STORED_RULE.fullmatch(word) else "none"
+    return word.lower() if word.lower() in _STORED_REPEATS.values() else word if keeps(word) else "none"
 
 
 def _month_end(month: int, part: str, year: int, first: date) -> date:
@@ -202,13 +209,13 @@ def on_its_repeat(rule: str, due: datetime) -> datetime:
     return first_of(f"{at};BYHOUR={due.hour};BYMINUTE={due.minute}", due) or due
 
 
-def repeat_in(said: str) -> str | None:
-    """How often a few words alone say ("every weekday", "yearly"), as the store keeps it; None when it cannot be kept."""
-    spans = recognise(said, now=datetime(2000, 1, 1), tense="future", bare_hours=True)
-    repeat = next((s for s in spans if s.kind == "recurrence" and s.rank == 0), None)
-    if repeat is None or unkept_repeat(said) or limit_said(said, (repeat.start, repeat.end), repeat.value):
+def repeat_in(said: str, now: datetime) -> str | None:
+    """How often a few words alone say ("every weekday", "every friday until march"), as the store keeps it; None
+    when it cannot be kept."""
+    parsed = parse_reminder_text(f"{said} at 9am", now)
+    if parsed is None or parsed.get("ask") or parsed.get("recurring") in (None, "none"):
         return None
-    return stored_repeat(repeat.value)
+    return parsed["recurring"]
 
 
 def _known_day(spans: list, now: datetime) -> datetime | None:
@@ -287,7 +294,8 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
     #: A clock takes its own "at" or "by" too, or "golf at 1am at the park" is kept as "golf at at the park".
     cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else _start_lead(text, _clock_start(text, s)), s.end) for s in spans if _is_time_words(s, text, spans)]
-    cuts = [(_deadline_start(text, start), end) for start, end in cuts]
+    #: "what I did before at 5pm": the clock's own "at" went, so the "before" ahead of it is the reminder's.
+    cuts = [(start if _CLOCK_LEAD.match(text[start:end]) else _deadline_start(text, start), end) for start, end in cuts]
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
@@ -320,14 +328,21 @@ def _without_lead(before: str, after: str) -> str:
     return _LEFT_LEAD.sub("", before)
 
 
-#: "before friday", "until 5pm", "no later than monday": the word that made it a deadline goes with the time.
-_DEADLINE = lazy_compile(r"\b(?:before|until|till|no later than|not later than)\s+(?:the\s+)?\Z", re.I)
+#: "before friday", "until 5pm", "no later than monday": the word that made it a deadline goes with the time. "the till" is a thing.
+_DEADLINE = lazy_compile(r"\b(?:before|until|(?<!\bthe )(?<!\ba )(?<!\bmy )(?<!\bour )till|no later than|not later than)\s+(?:the\s+)?\Z", re.I)
 #: "the day before", "the week before": there the word belongs to the thing, not the deadline.
 _COUNTED = lazy_compile(r"\b(?:day|night|week|month|year|hour)s?\s+\Z", re.I)
 #: "(friday)" cut leaves its brackets.
 _EMPTY_BRACKETS = lazy_compile(r"\([ ,.;:-]*\)|\[[ ,.;:-]*\]")
-#: A verb whose "on" is its own wherever it sits: "turn the oven on tomorrow". The day's "on friday" is inside its span.
-_PARTICLE_VERB = lazy_compile(r"\b(?:turn|switch|leave|keep|put|log|sign|plug)(?:s|ged|ed|ging|ing)?\b", re.I)
+#: A verb whose "on" is its own: "turn the oven on tomorrow", "log on tomorrow". The date's own goes: "sign the form on 3/1", and
+#: "put the bins out on 5 january", where the verb has its particle already.
+_PARTICLE_VERB = lazy_compile(
+    r"\b(?:turn|switch|leave|keep|put|plug)(?:s|ged|ed|ging|ing)?\b(?!.*\b(?:out|up|in|away|off|down|back)\b)|\b(?:log|sign)(?:s|ged|ed|ging|ing)? on\Z", re.I
+)
+
+
+#: A cut that took its clock's own "at" or "by" with it.
+_CLOCK_LEAD = lazy_compile(r"(?:at|by|around)\s", re.I)
 
 
 def _deadline_start(text: str, start: int) -> int:
@@ -476,22 +491,15 @@ def _answered_early(said: str, text: str, spans: list, repeat, now: datetime, te
     return _ended(said, text, repeat, now, **how) if tense == "future" else None
 
 
-def parse_reminder_text(
+def _parsed_text(
     text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
 ) -> dict | None:
-    """A reminder from a sentence `resolve` reads, with no model, or None.
-
-    {"text", "due_at", "priority", "source"}, and "recurring" ("daily",
-    "weekly", "monthly") when the sentence repeats ("water the plants every
-    tuesday"): the shape of `reminder_parser.parse_relative`. The text keeps
-    the sentence's own words minus the time; a sentence that was only a time
-    keeps itself, since an empty reminder is worse than a redundant one.
-    """
+    """`parse_reminder_text`, inside the sentence its bare hours are read by."""
     said = text  # "at 10 to 4pm" is asked as it was written, not as the window it was read as
     text = window_start(text)
     if tense == "future" and (missing := no_such_day(text.lower(), now.date())):
         return _asked_for_a_day(text, missing)
-    spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
+    spans = _spans_of(text, now, locale=locale, tense=tense, known=known)
     read = spans
     due_text, spans = _due_words(text, spans) if tense == "future" else (text, spans)
     repeat = _its_repeat(spans)
@@ -512,6 +520,27 @@ def parse_reminder_text(
         return {**parsed, "ask": ask}
     _repeat_and_alert(parsed, repeat, spans)
     return parsed
+
+
+def parse_reminder_text(
+    text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
+) -> dict | None:
+    """A reminder from a sentence `resolve` reads, with no model, or None.
+
+    {"text", "due_at", "priority", "source"}, and "recurring" ("daily",
+    "weekly", "monthly") when the sentence repeats ("water the plants every
+    tuesday"): the shape of `reminder_parser.parse_relative`. The text keeps
+    the sentence's own words minus the time; a sentence that was only a time
+    keeps itself, since an empty reminder is worse than a redundant one.
+    """
+    with heard_in(text):
+        return _parsed_text(text, now, locale=locale, known=known, tense=tense)
+
+
+def _spans_of(text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future") -> list:
+    """The first readings of a reminder's own words, a bare number after a day its hour."""
+    spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
+    return spans if tense == "past" else spans_to_come(spans, now)
 
 
 # --- a time that could be two things is asked, never saved as a guess (audits b2 and c1, 2026-12-22) ---
@@ -688,7 +717,7 @@ def _gone(at: datetime, timed: list, now: datetime) -> str:
     """What to ask of a time that has passed."""
     if at.date() == now.date() and timed and not any(s.kind in ("time", "datetime") for s in timed):
         #: "today", or a month that ends today: the nine o'clock a day alone gives has gone, not the day.
-        return localised_days(f"What time on {at:%A} {at.day} {at:%B}?")
+        return f"What time on {at:%A} {day_said(at, now.date())}?"
     said = next((s.text for s in timed), "That time")
     return f"{said[:1].upper()}{said[1:]} has passed. When should it remind you?"
 
@@ -711,14 +740,21 @@ def what_to_ask(text: str, now: datetime) -> str:
 
 #: "wake me at 6", "wake me up tomorrow at 7:30": a reminder to wake up, before noon unless it says pm.
 _WAKE = lazy_compile(r"^(?:please )?wake(?: me(?: up)?| up),? (?=(?:at|on|by|every|in|tomorrow|today|this|next|\d)\b|\d)(?P<when>.+)$", re.I)
-#: "at 6" or "6:30" said with no am or pm, which in the context of waking means the morning.
-_BARE_HOUR = lazy_compile(r"\b(?:at (?:1[0-2]|[1-9])|(?:at )?(?:1[0-2]|0?[1-9]):[0-5]\d)(?=$|[ ,.!])(?! ?(?:[ap]\.?m|o'?clock))", re.I)
+#: "at 6" or "6:30" said with no am or pm, which in the context of waking means the morning. Twelve is noon, as anywhere else.
+_BARE_HOUR = lazy_compile(r"\b(?:at (?:1[01]|[1-9])|(?:at )?(?:1[01]|0?[1-9]):[0-5]\d)(?=$|[ ,.!])(?! ?(?:[ap]\.?m|o'?clock))", re.I)
+
+
+#: The sentence says it is not the morning: "wake me at 7:30 tonight".
+_NOT_MORNING = lazy_compile(r"\b(?:tonight|afternoon|evening|night|noon|midnight|[ap]\.?m)\b", re.I)
 
 
 def wake_me(text: str) -> str:
     """"wake me at 6" as the reminder it is; anything else as it stands."""
     said = _WAKE.match(" ".join(text.split()))
-    return f"remind me to wake up {_BARE_HOUR.sub(lambda m: m[0] + 'am', said['when'])}" if said else text
+    if not said:
+        return text
+    when = said["when"]
+    return f"remind me to wake up {when if _NOT_MORNING.search(when) else _BARE_HOUR.sub(lambda m: m[0] + 'am', when)}"
 
 
 #: Between two reminders said in one sentence: "and", "and then", "and to", "and remind me to", "and again".
@@ -762,9 +798,9 @@ def _on_one_day(one: dict, two: dict, first: set[str], second: set[str]) -> list
     return [one, two]
 
 
-def two_said(both: list[dict]) -> str:
+def two_said(both: list[dict], today: date) -> str:
     """Two reminders named with their times, for a surface that shows them before it saves."""
-    days = (localised_days(f"{one['due_at']:%A} {one['due_at'].day} {one['due_at']:%B}") for one in both)
+    days = (f"{one['due_at']:%A} {day_said(one['due_at'], today)}" for one in both)
     first, second = (
         f"\u201c{one['text']}\u201d on {day} at {one['due_at']:%H:%M}" + (f", then {rule_words(one['recurring'])}" if one.get("recurring") else "")
         for one, day in zip(both, days, strict=True)

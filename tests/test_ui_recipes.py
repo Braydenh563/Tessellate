@@ -2465,10 +2465,10 @@ BARE_DISCLOSURES = 0
 # fold with no disclosure mark, and one on the chevron rule but not the hover
 # rule loses its pointer feedback.
 FOLD_RULES = (
-    "> summary:not(.icon-only):not(.icon-button) {",
+    "> summary {",
     "> summary::-webkit-details-marker",
-    "> summary:not(.icon-only):not(.icon-button)::before",
-    "> summary:not(.icon-only):not(.icon-button):hover",
+    "> summary::before",
+    "> summary:hover",
 )
 
 
@@ -2482,7 +2482,7 @@ def _fold_families(css: str, marker: str) -> set[str]:
     dissolved (UI plan 13b) the four sit in different files, after other
     rules with the same ending.
     """
-    hit = re.search(r"\.settings-fold " + re.escape(marker.removesuffix(" {")) + r"(?=\s*[,{])", css).start()
+    hit = re.search(r"\n\.settings-fold " + re.escape(marker.removesuffix(" {")) + r"(?=\s*[,{])", css).start()
     brace = css.index("{", hit)
     start = max(css.rfind("}", 0, hit), css.rfind("*/", 0, hit)) + 1
     block = re.sub(r"/\*.*?\*/", "", css[start:brace], flags=re.S)
@@ -4303,7 +4303,7 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     style and consistent". Five surfaces drew the model's reasoning and no two
     matched (Chat's caret-triangle fold, the popup agent's monospace tool-chip
     box, Ask's dashed "Model's thinking", the Guide's smaller copy, the writing
-    room's "What Atlas was thinking"). `thinkingFold` (chat-agent.js) is the
+    room's "What Atlas was thinking"). `thinkingFold` (chat-agent-late.js) is the
     one builder; a second one, a fold in the markup, or a stylesheet giving
     one surface's body its own look fails here."""
     js = {path.name: path.read_text(encoding="utf-8") for path in JS}
@@ -4316,14 +4316,14 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     #: The builder, plus Agent Activity's run row, which borrows the old
     #: disclosure look for a run (not reasoning) and says so in its class.
     allowed = {
-        ("chat-agent.js", 'className = "agent-step thinking-fold"'),
+        ("chat-agent-late.js", 'className = "agent-step thinking-fold"'),
         ("agent-activity.js", 'className = "agent-step step-thinking agent-run-step"'),
     }
     assert set(fold_classes) == allowed and len(fold_classes) == len(allowed), (
         f"a thinking fold built outside thinkingFold: {sorted(set(fold_classes) - allowed)}"
     )
     bodies = [name for name, text in js.items() for _ in re.finditer(r'className\s*=\s*"thinking"', text)]
-    assert bodies == ["chat-agent.js"], f"the reasoning body is built in {bodies}"
+    assert bodies == ["chat-agent-late.js"], f"the reasoning body is built in {bodies}"
     #: Every surface that shows reasoning asks the builder.
     for name, call in (
         ("chat-turn.js", "const el = thinkingFold();"),
@@ -7737,7 +7737,7 @@ def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
 #: resting rules it had passed over: `:not(:hover)` had hidden them.)
 BORDERLESS_ICON_LED = {
     r"\.dock\b": "the dock: every control leads with its icon (DESIGN.md, the dock)",
-    r"\.dock-actions\b|\.chat-composer|\.whiteboard-floating-panel|\.wb-context|\.wb-map-strip|\.doc-prose-rowhead": "a bar of tools: the bar is the frame",
+    r"\.dock-actions\b|\.chat-composer|\.whiteboard-floating-panel|\.wb-context|\.wb-map-strip|\.doc-prose-(rowhead|tools)": "a bar of tools: the bar is the frame",
     r"\.timeline-(daystrip-label|day|monthday|cal-item|cal-dayhead)\b|\.reminder-day-row": "a day or an entry on the calendar's own ground",
     r"\.sheet-head\b|\.monitor-header-actions": "the controls beside a panel title: icon-only buttons",
     r"\.entry-actions|\.library-image-actions|\.category-actions": "a card's or a row's actions: an icon each, or a ⋯",
@@ -8873,8 +8873,8 @@ def test_the_capture_strip_recipe_holds() -> None:
         "a placeholder in the line's flow makes an empty line as tall as the placeholder"
     )
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary)," in css, (
-        "the strip's menu opener must carry the disclosure rule's exclusions or that rule paints it as a pill"
+    assert re.search(r"\n\.doc-toolbar summary:not\(\.fold-summary, \.chat-sources-summary\) \{[^}]*background: none", css), (
+        "the strip's menu opener is bare: the plain summary's rule would paint it as a pill"
     )
     docs = documents_text()
     extras = docs[docs.index("function mountEditorToolbarExtras"):]

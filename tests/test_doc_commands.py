@@ -30,16 +30,18 @@ def table() -> str:
 
 
 def test_the_table_exists_and_is_bracketed(table):
-    assert "const DOC_COMMANDS = [" in table
+    assert re.search(r"const DOC_COMMANDS = (appName\.live\()?\[", table)
 
 
 def test_every_control_a_command_presses_is_in_the_markup(table):
     """`docRunControl` clicks a control by id rather than copying its handler,
     which is the only way the palette and the dock cannot drift apart. The
     price is that a removed or renamed id is a dead command, so it is checked
-    here."""
+    here. A row the dock's own script makes (the boot document's element cap)
+    is a control too: its id is read where it is made."""
     markup = INDEX_HTML.read_text(encoding="utf-8")
-    ids = set(re.findall(r'id="([^"]+)"', markup))
+    made = (INDEX_HTML.parent / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
+    ids = set(re.findall(r'id="([^"]+)"', markup)) | set(re.findall(r'(?:\bid: |row\.id = )"(doc-[^"]+)"', made))
     pressed = set(re.findall(r'docRunControl\("([^"]+)"', table))
     assert pressed, "no command reaches a control: the table has changed shape"
     missing = sorted(pressed - ids)

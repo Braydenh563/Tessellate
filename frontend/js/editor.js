@@ -1479,6 +1479,7 @@ function editorRefreshMenu() {
   if (!textarea || !trigger) return editorCloseMenu();
   const token = editorTokenAt(textarea, trigger);
   if (!token) return editorCloseMenu();
+  if (textarea.id === "chat-input" && window.chatStepsOwns?.(textarea.value)) return editorCloseMenu("steps");
 
   const changed = editorMenuState.query !== token.fragment;
   if (changed) editorMenuState.walked = false;

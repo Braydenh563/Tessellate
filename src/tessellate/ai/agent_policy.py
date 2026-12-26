@@ -1213,8 +1213,8 @@ def waiting_claims(answer: str, parked: set[str]) -> list[str]:
 
 # Agent-mode grounding: tool results are a legitimate second source.
 AGENT_GROUNDING = (
-    "Answer the user in plain English using ONLY the notes provided and "
-    "your tool results. If neither answers the question, say so honestly. " + fence.FENCE_RULE
+    "Use plain English. Facts on the user come ONLY from the notes and tool results; "
+    "if neither says, say so. Teach general knowledge, said as not from the notes. " + fence.FENCE_RULE
 )
 
 #: **Read from outside, then reaching out, asks first** (INBOX 430: "a web

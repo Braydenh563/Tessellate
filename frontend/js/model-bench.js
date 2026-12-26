@@ -9,6 +9,7 @@
 // same `POST /models/chat-model` the model picker calls.
 
 (() => {
+  lazyScript("/css/bench-lazy.css");
   const benchPoll = { timer: null };
 
   function benchPercent(value) {
@@ -86,6 +87,10 @@
     for (const row of report.models) host.append(benchRow(row, report.recommended, chatModel));
   }
 
+  function benchMinutes(seconds) {
+    return seconds < 90 ? `${Math.round(seconds)} s` : `${Math.round(seconds / 60)} minutes`;
+  }
+
   function benchStatusLine(state) {
     if (state.running) {
       const p = state.progress;
@@ -94,9 +99,12 @@
     const report = state.report;
     //: No report yet (a fresh notebook): the next step, so the box is not blank (L-chat-1466).
     if (!report) return state.short || "Not tested yet. A test runs the ticked models on your filed notes, then suggests one.";
-    if (report.stopped === "budget") return `Stopped at the time limit after ${report.seconds} s, so no recommendation.`;
-    if (report.stopped) return "Stopped, so no recommendation.";
-    const tested = `Tested on ${report.items} of your notes in ${Math.round(report.seconds)} s.`;
+    const minutes = benchMinutes(report.seconds);
+    //: A run the time limit ended is still a comparison once every model has finished the same notes (ai/bench.py, rounds).
+    const compared = report.stopped === "budget" && report.models?.length && report.models.every((row) => !row.stopped);
+    if (report.stopped === "budget" && !compared) return `Stopped at the time limit after ${minutes}, so no recommendation.`;
+    if (report.stopped && !compared) return "Stopped, so no recommendation.";
+    const tested = `Tested on ${report.items} of your notes in ${minutes}${compared ? ", the time limit" : ""}.`;
     return report.recommended || !report.models?.length ? tested : `${tested} None of these passed.`;
   }
 
@@ -137,13 +145,15 @@
       select.setAttribute("aria-label", `Model ${label}`);
       for (const name of installed) select.append(new Option(name, name));
       select.selectedIndex = Math.min(index, installed.length - 1);
+      const length = document.createElement("select");
+      length.setAttribute("aria-label", `Answer length of model ${label}`);
       const note = document.createElement("input");
       note.type = "text";
       note.maxLength = 300;
-      note.placeholder = `Note to model ${label} (optional)`;
-      note.setAttribute("aria-label", `Note to model ${label}`);
-      wrap.append(select, note);
-      return { wrap, select, note };
+      note.placeholder = `Instruction for model ${label} (optional)`;
+      note.setAttribute("aria-label", `Instruction for model ${label}`);
+      wrap.append(select, length, note);
+      return { wrap, select, length, note };
     }
 
   //: Blind A and B comparison (L-chat-822, routes_blind.py): the server keeps which model is behind A and B until the vote.
@@ -156,7 +166,7 @@
         const a = blindPick("A", 0, installed);
         const b = blindPick("B", 1, installed);
         const columns = document.createElement("div");
-        columns.className = "row gap";
+        columns.className = "row gap blind-columns";
         columns.append(a.wrap, b.wrap);
         const prompt = document.createElement("textarea");
         prompt.rows = 3;
@@ -167,7 +177,11 @@
         const samples = document.createElement("select");
         samples.setAttribute("aria-label", "Sample prompts");
         samples.append(new Option("Sample prompts", ""));
-        apiJson("/models/blind/prompts").then(({ groups }) => {
+        apiJson("/models/blind/prompts").then(({ groups, lengths, default_length }) => {
+          for (const column of [a, b]) {
+            column.length.replaceChildren(...lengths.map((l) => new Option(`${l.label} answer`, l.id)));
+            column.length.value = default_length;
+          }
           for (const group of groups) {
             const set = document.createElement("optgroup");
             set.label = group.name;
@@ -197,6 +211,7 @@
           shown.replaceChildren();
           status.textContent = "Both models are answering…";
           const query = new URLSearchParams({ prompt: prompt.value, a: a.select.value, b: b.select.value, note_a: a.note.value, note_b: b.note.value });
+          for (const [key, column] of [["length_a", a], ["length_b", b]]) if (column.length.value) query.set(key, column.length.value);
           try {
             const round = await apiJson(`/models/blind/round?${query}`);
             status.textContent = "Which answer is better?";

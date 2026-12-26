@@ -54,7 +54,7 @@ def _says(sentence: str, verbs: str, thing: list[str], title: set[str], words: a
 def _written(session: Session) -> dict[int, datetime]:
     from tessellate.repo import visible_notes
 
-    return {row.id: row.created_at for row in visible_notes.all_rows(session, boards=False)}
+    return {row.id: row.created_at for row in visible_notes.texts(session)}
 
 
 def _found(session: Session, verbs: str, thing: list[str], words: ask_claim.Words, now: datetime) -> list[tuple[datetime, int, str, str]]:

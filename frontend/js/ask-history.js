@@ -145,6 +145,13 @@
     ensureModule("askCompose").then(() => askQuestion.menu()).catch(() => {});
   }
 
+  //: When, and from where (L-chat-7910): the app's own help marks its turns "app"; a turn with notes under it read them.
+  function sayAskedWhen(turn) {
+    const from = turn.search_mode === "app" ? "From the app, " : turn.raw_results?.length ? "From your notes, " : "";
+    const when = relativeTime(turn.created_at);
+    setAnsweredBy(`${from}asked ${when}`, from ? `${from}asked ${when}` : `Asked ${when}`);
+  }
+
   // Reopen a past turn exactly where a live answer renders, no re-asking the
   // model, which is the whole point of this being a browser and not a search
   // box that happens to remember your last five questions.
@@ -162,6 +169,7 @@
     lastQuestion = turn.question;
     const answerBox = $("ai-answer");
     renderMarkdown(answerBox, turn.answer);
+    renderAnswerGrounding.clear($("chat-results"));
     $("ai-answer-grounding").replaceChildren();
     $("ai-answer-grounding").classList.add("hidden");
     clearAskAnswerFoot();
@@ -257,7 +265,7 @@
     //: A remembered turn says *when* rather than *what by*: the model that
     //: answered it may not even be installed any more. The tooltip carries the
     //: same fact spelled out, since the chip is ellipsised.
-    setAnsweredBy(`asked ${relativeTime(turn.created_at)}`, `Asked ${relativeTime(turn.created_at)}`);
+    sayAskedWhen(turn);
     $("search-mode").textContent = SEARCH_MODE_LABELS[turn.search_mode] || turn.search_mode;
     document.querySelector(".chat-half:last-child")?.classList.remove("hidden");
     $("chat-results").classList.remove("hidden");
@@ -307,14 +315,22 @@
   //: `_recent_questions` reads the audit log, and nothing is deleted from it).
   function askAgainMenu(box, questions) {
     if (!box.isConnected || !questions.length) return;
-    box.querySelector(":scope > .menu-wrap")?.remove();
+    box.querySelector(".menu-wrap")?.remove();
     const items = questions.map((question) => ({
       label: `ph:x Forget "${question.length > 32 ? `${question.slice(0, 31)}…` : question}"`,
       title: "Take this question off Ask again",
       run: () => forgetRecentQuestion(question),
     }));
     items.push({ label: "ph:trash Clear question history", title: "Clear all but pinned questions", description: "Clear every question you asked here (pinned ones are kept)", run: clearAskHistory });
-    box.appendChild(kebabMenu(items, "Ask again options"));
+    //: The ⋯ rides with the last question, so it never wraps to a line of its own (L-ui-modernisation-6556).
+    let tail = box.querySelector(":scope > .ask-again-tail");
+    if (!tail) {
+      tail = document.createElement("span");
+      tail.className = "ask-again-tail";
+      tail.append(box.lastElementChild);
+      box.appendChild(tail);
+    }
+    tail.appendChild(kebabMenu(items, "Ask again options"));
   }
 
   async function forgetRecentQuestion(question) {

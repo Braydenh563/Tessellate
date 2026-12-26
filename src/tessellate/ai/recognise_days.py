@@ -15,7 +15,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.ai.recognise_units import UNITS
 from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
-from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
+from tessellate.core.calendar_words import ORDINALS, WEEKDAY_ALT_LOWER, WEEKDAYS, day_said
 from tessellate.core.lazyre import lazy_compile
 
 _NAMES = WEEKDAY_ALT_LOWER + "|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
@@ -114,7 +114,7 @@ def which_after_next(low: str, today: date) -> str:
     if not open_:
         return ""
     later = first + timedelta(days=7)
-    return localised_days(f"Is that {WEEKDAYS[first.weekday()]} {first.day} {first:%B} or {WEEKDAYS[later.weekday()]} {later.day} {later:%B}?")
+    return f"Is that {WEEKDAYS[first.weekday()]} {day_said(first, today)} or {WEEKDAYS[later.weekday()]} {day_said(later, today)}?"
 
 
 def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:
@@ -230,7 +230,7 @@ def _word_clock(found: re.Match) -> tuple[int, int, str | None] | None:
     thirty", "at 1530", "at 15h30". The figure forms are 24-hour notation, so
     their hour is stated, never guessed: 1 to 11 is am, 12 is noon, 0 and
     13 to 23 stand as written. The word and o'clock forms keep the bare-hour
-    rule (`_hour24`) unless they say am or pm."""
+    rule (`bare_hours.hour24`) unless they say am or pm."""
     got = found.groupdict()
     if got["o"] or got["w"]:
         said = got["o"] or got["w"]
@@ -251,18 +251,6 @@ def _word_clock_ok(low: str, found: re.Match) -> bool:
         return True
     rest = low[found.end():].split()
     return got["w"] != "one" and not (rest and (rest[0].endswith("s") or rest[0] in UNITS or rest[0] in _NOT_A_CLOCK_NEXT))
-
-
-def _hour24(hour: int, meridiem: str | None, evening: bool) -> int:
-    if meridiem == "am":
-        return 0 if hour == 12 else hour
-    if meridiem == "pm":
-        return hour if hour == 12 else hour + 12
-    if hour > 12 or hour == 0:
-        return hour
-    if evening:
-        return hour if hour == 12 else hour + 12
-    return hour + 12 if 1 <= hour <= 6 and meridiem != "24" else hour
 
 
 # --- a day no calendar has ---------------------------------------------------

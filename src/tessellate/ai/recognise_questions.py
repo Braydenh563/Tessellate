@@ -690,3 +690,12 @@ def part_of_a_day(text: str) -> str:
     """The part of a named day a question asks about ("tomorrow morning"), "" for none."""
     found = _PART_AFTER_DAY.search(text or "")
     return "" if not found else (found.group(1) or "night").lower()
+
+
+#: "Why does bread go stale", "what makes crisps stale": the food, not the notes.
+_GOES_STALE = re.compile(r"\b(?:go(?:es)?|going|get(?:s|ting)?|turns?|makes?|become?s?) (?:\w+ )?stale\b", re.I)
+
+
+def goes_stale(text: str) -> bool:
+    """Whether `text` asks about a thing going stale, not about old notes."""
+    return bool(_GOES_STALE.search(text)) and not re.search(r"\bnotes?\b", text, re.I)

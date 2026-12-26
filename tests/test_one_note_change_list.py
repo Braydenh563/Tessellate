@@ -43,7 +43,7 @@ def _function(name: str, file: str = "notes-list-load.js") -> str:
 
 
 def _patched(before: list, answer, ids: list[int]) -> dict:
-    limit = re.search(r"^const REFRESH_ENTRIES_MAX = \d+;", (JS / "notes-list-load.js").read_text(encoding="utf-8"), re.M)
+    limit = re.search(r"^const NOTE_CARD_WHOLE = [^\n]*\nconst REFRESH_ENTRIES_MAX = \d+;", (JS / "notes-list-load.js").read_text(encoding="utf-8"), re.M)
     script = HARNESS % {
         "source": "\n".join([limit.group(0), _function("entryListOrder"), _function("refreshEntriesNow"), _function("linkNeighbours", "notes-list.js")]),
         "before": json.dumps(before),
@@ -55,14 +55,14 @@ def _patched(before: list, answer, ids: list[int]) -> dict:
 
 
 def _full(client) -> list:
-    return client.get("/entries?limit=1000&preview=300").json()
+    return client.get("/entries?limit=1000&preview=300&whole_upto=1200").json()
 
 
 def _after(client, change, ids: list[int]) -> list:
     """The list the page holds after `change`, checked against the whole one."""
     before = _full(client)
     change()
-    asked = client.get(f"/entries?ids={','.join(map(str, ids))}&preview=300")
+    asked = client.get(f"/entries?ids={','.join(map(str, ids))}&preview=300&whole_upto=1200")
     got = _patched(before, asked, ids)
     assert got["calls"]["full"] == 0, "one note's change read the whole notebook"
     assert {"notes", "status", "sidebar", "list"} <= set(got["calls"]["drawn"])
@@ -101,7 +101,7 @@ def test_a_duplicate_joins_the_list(client):
     client.post("/entries", json={"content": "the first", "category": "Work"})
     before = _full(client)
     copy = client.post("/entries", json={"content": "the first (copy)", "category": "Work"}).json()["id"]
-    got = _patched(before, client.get(f"/entries?ids={copy}&preview=300"), [copy])
+    got = _patched(before, client.get(f"/entries?ids={copy}&preview=300&whole_upto=1200"), [copy])
     assert got["list"] == _full(client) and got["calls"]["full"] == 0
 
 

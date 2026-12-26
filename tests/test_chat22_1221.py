@@ -6,7 +6,8 @@ from datetime import date
 
 import pytest
 
-from tessellate.ai import composer, composer_figures, composer_ood, composer_smalltalk, composer_subject, composer_talk, intent
+from tessellate.ai import composer, composer_figures, composer_ood, composer_smalltalk, composer_subject, intent
+from tests._offer_reply import taken
 
 TODAY = date(2026, 12, 20)
 
@@ -46,11 +47,11 @@ def test_idk_is_small_talk_with_its_own_line_and_no_offer(text):
 @pytest.mark.parametrize("offer", ["Noted. Want to see the rest on “christmas”?", "Okay. Say “tell me more” for more on “christmas”."])
 def test_a_yes_after_a_next_step_offer_runs_it(offer):
     assert composer_smalltalk.offered_subject(offer) == "christmas"
-    assert composer_talk.accepted_offer("yes", [{"question": "x", "answer": offer}]) == "tell me more about christmas"
+    assert taken("yes", [{"question": "x", "answer": offer}]) == "tell me more about christmas"
 
 
 def test_a_yes_after_a_plain_answer_runs_nothing():
-    assert composer_talk.accepted_offer("yes", [{"question": "x", "answer": "You have Christmas Day off."}]) is None
+    assert taken("yes", [{"question": "x", "answer": "You have Christmas Day off."}]) is None
     assert composer_smalltalk.offered_subject("Hello there.") == ""
 
 

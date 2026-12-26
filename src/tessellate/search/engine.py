@@ -59,7 +59,7 @@ from tessellate.core import cjk
 from tessellate.core.database import Attachment, EmbeddingRecord, Entry, EntryLink, Reminder
 from tessellate.entry.highlights import has_highlight
 from tessellate.entry.task_lines import has_task
-from tessellate.entry.manager_text import strip_bidi
+from tessellate.entry.manager_text import readable_embeds, strip_bidi, unpictured
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks, date_words, derived_is, document_rows, document_vectors, filed_rows
 from tessellate.search import matrix_hooks, name_terms
@@ -72,6 +72,8 @@ from tessellate.search.index_store import ENTRY_KINDS
 from tessellate.search.query import HAS_VALUES
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
+from tessellate.repo import study as study_repo
+from tessellate.search.plain_line import plain_line
 from tessellate.search.snippet import clip_words, code_line, window_words
 
 if TYPE_CHECKING:
@@ -1077,11 +1079,32 @@ def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | N
     return words
 
 
+#: How far either side of a match is read to quote it: several times a quote, so its markers are whole.
+_QUOTE_REACH = 600
+
+
+def _plain_quote(text: str, terms: list[str], width: int) -> str:
+    """The quote with its markdown read ("Ingredients · 500g flour", not "## Ingredients - 500g flour"), as the
+    Library's previews are; empty when the word is only in the markup (an address), which is quoted as written."""
+    finder = matched.Finder(terms)
+    at = finder.first(text)
+    near = max(0, at - _QUOTE_REACH)
+    start = max(text.rfind("\n", 0, near) + 1, near - _QUOTE_REACH)
+    end = text.find("\n", max(at, 0) + _QUOTE_REACH)
+    plain = plain_line(readable_embeds(unpictured(text[start : end if end >= 0 else None][: 4 * _QUOTE_REACH])))
+    if at < 0:
+        return clip_words(plain, width)
+    at = finder.first(plain)
+    return window_words(plain, max(0, at - width // 3), width) if at >= 0 else ""
+
+
 def _snippet(body: str, terms: list[str], width: int = 160) -> str:
     """A line of the body around the first matching word, or its opening."""
     # The properties block is matched by the index (a search for `type:` finds
     # it) but is never what a result quotes: it is data about the note.
     stripped = strip_properties(body or "")
+    if quote := _plain_quote(stripped, terms, width):
+        return quote
     flat = " ".join(stripped.split())
     if not flat:
         return ""
@@ -1421,7 +1444,7 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
         if note_ids:
             hops = _hops_from(session, int(open_entry), note_ids)
     made = [(score_for(row, best_raw, filters_only, cosines, hops), level) for row, level in zip(rows, levels, strict=True)]
-    return title_rank.listed([(scored, level) for scored, level in made if scored is not None])
+    return title_rank.listed([(scored, level) for scored, level in related_pass.under_typed(made) if scored is not None])
 
 
 def _asks_for_something(terms: list, asked) -> bool:  # noqa: ANN001
@@ -1459,6 +1482,13 @@ def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: b
     rows = _filter_rows(session, candidates[0], asked) if candidates[0] else candidates[0]
     if not rows:
         return [], candidates[1], _reads_by_limit(terms, asked)
+    #: A saved quiz or deck made from a note now private shows none of it (L-chat-3668).
+    documents = {row["ref_id"] for row in rows if row["kind"] == "document"}
+    if documents:
+        held = study_repo.held_ids(session, documents)
+        rows = [row for row in rows if row["kind"] != "document" or row["ref_id"] not in held]
+        if not rows:
+            return [], candidates[1], _reads_by_limit(terms, asked)
     return _rank_rows(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], _reads_by_limit(terms, asked)
 
 

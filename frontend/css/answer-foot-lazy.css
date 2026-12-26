@@ -91,9 +91,7 @@ button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]
    patterns (their holder's margin, padding and divider added on). Three
    classes, to beat that `details` rule; the holders draw nothing. */
 .answer-foot-bar ~ * :is(.answer-foot-part:not([hidden])),
-.answer-foot-bar ~ * :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden])),
-.answer-foot-bar ~ :is(.answer-foot-part:not([hidden])),
-.answer-foot-bar ~ :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden])) {
+.answer-foot-bar ~ :is(.answer-foot-part:not([hidden])) {
   margin-top: var(--space-4);
 }
 .answer-foot-bar ~ :where(.answer-grounding):is(.answer-grounding, #ask-notes):has(.answer-foot-part),
@@ -330,6 +328,22 @@ button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]
   .msg-role:has(> .msg-actions) > .reply-by {
     margin-inline-start: 0;
     max-width: 16rem;
+  }
+}
+
+/* The Next chips are the answer foot's dense height on a desktop (24px beside
+   28px foot chips before, chatpass 1440). */
+.chat-followups .chip-interactive {
+  min-height: var(--control-h-dense);
+}
+/* The Next chips (a quiz's Hint, Skip, Stop) are a finger's target on a phone:
+   24px tall at 390 before, the touch floor now (L-chat-306). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .chat-followups .chip-interactive {
+    min-height: var(--target-min);
+    /* A quiz's 1, 2 and 3 are as wide as they are tall: 24px before. */
+    min-width: var(--target-min);
+    justify-content: center;
   }
 }
 

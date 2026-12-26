@@ -783,12 +783,29 @@ _OWN_THOUGHT = lazy_compile(
 )
 
 
-def search_terms(text: str, *, numbers: bool = False) -> list[str]:
+_PARTICLES = frozenset({"up", "out"})
+#: "Back up", "check up", "set up": the two words are one thing's name.
+_KEEPS_UP = frozenset({"back", "backed", "backing", "check", "set", "setting", "sign", "log"})
+
+
+def _without_introducers(terms: list[str], plain: str) -> list[str]:
+    """The words that are of the subject.
+
+    "what do I know about Lisbon": "about" introduces the subject and is not
+    part of it, so it matched every note that merely says "about" (audit
+    1030 Z41). Alone, it is still a word to look for.
+    "Where do I pick up the bib": "up" is the verb's, and matched every "check-up" and "set up" in the notebook. The "up" of a "check-up" is the check-up's, and of "back up" the backup's.
+    """
+    return [w for at, w in enumerate(terms) if w != "about" and not (w in _PARTICLES and at and terms[at - 1] not in _KEEPS_UP)]
+
+
+def search_terms(text: str, *, numbers: bool = False, prose: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
     Single characters and stopwords are dropped, and an empty list is never a
     match against everything. `numbers` keeps the digit of "week 2": only the
-    search asks, since the composer scores and picks sentences by these words.
+    search asks, since the composer scores and picks sentences by these words. `prose` is an answer or a note read
+    against another, not a question: "the trip up Snowdon" keeps its "up".
     """
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
@@ -807,7 +824,4 @@ def search_terms(text: str, *, numbers: bool = False) -> list[str]:
         if (len(w) > 1 or names_a_number(said, at, STOPWORDS, numbers))
         and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
     ]
-    #: "what do I know about Lisbon": "about" introduces the subject and is not
-    #: part of it, so it matched every note that merely says "about" (audit
-    #: 1030 Z41). Alone, it is still a word to look for.
-    return [w for w in terms if w != "about"] if len(terms) > 1 and "about" in terms else terms
+    return terms if prose else _without_introducers(terms, plain) or terms

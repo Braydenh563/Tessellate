@@ -867,7 +867,6 @@ class SpriteSet:
         """The picture turned by `step` of `SPIN_STEPS` turns on a square canvas big enough
         for any angle (the diagonal), so no corner is cut; the pad tells the window
         where the figure's own box sits in it."""
-        import math
 
         from PIL import Image
 
