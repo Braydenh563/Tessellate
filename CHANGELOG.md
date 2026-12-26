@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "How much do I spend on subscriptions a month" reads "Netflix is 10.99 a month, Spotify 11.99, gym 32" as three regular amounts and adds them up; with a model on, that note is sent and a recipe's grams no longer are.
+- "Plan my running for next week" is answered from your running notes, not with the week's reminders; "plan my week" still lays out the week.
+- "45 pounds a time" is a price, "bake at 220" is a temperature, and "did I sleep well" is answered no when the note says "slept badly".
+- "When is my physio and what do I pay", "who is my plumber and what does he charge": the second half keeps what the first is about.
+- "Which comes first, the dentist or the physio" and "is my MOT due before Mum's birthday" are worked out from the dates by the app, with a model on too.
+- Something to write (an email, a letter, a toast) reads the note it is about first, and says it is the model's writing with your notes to hand.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
