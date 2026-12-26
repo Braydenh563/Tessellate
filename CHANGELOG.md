@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Promises opens sooner the first time after a start: reading 2,000 notes takes about a third less time, and finds the same things (L-world-class-2443).
 - Promises: a guess is asked about once only. One you have seen and left is not asked again after that day (it came back at every visit for two months), and the row says when you wrote it.
 - Predictions: Promises notices a guess by its shape (how sure you are, a claim about what is to come, when it can be told) rather than by a list of words, so far more of the ways people put one are found; one with no day is asked about after three months (L-world-class-2443).
 - Promises: a promise or guess added to an old note counts from the edit that added it, or from the date written beside or above it, not from the day the note began (L-world-class-8550).

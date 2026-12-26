@@ -204,21 +204,34 @@ _PAST = _rx(
 _OWN = frozenset({"i", "we"})
 _VERBS_S = _rx(r"\b(?!(?:this|his|its|yes|us|always|perhaps|as|ours|hers|theirs|weeks|days|months|years|thus|plus|less|across)\b)[a-z]{2,}[^s\W]s\b")
 
-#: One pass over a note before it is split, and over a sentence before it is read: with none of these there is no guess.
-WORTH = re.compile(
-    r"['’](?:ll|d)\b|\b(?:will|won|shall|gonna|gunna|going|should|ought|about to|bound|(?:it|that|they|you|there|who)ll|cannot|can['’]?t|can see|could|"
-    r"not|never|no|isn|aren|ain|reckon|think|"
-    r"guess|suspect|expect|imagine|doubt|estimate|estimating|figure|bet|betting|wager|predict|prediction|fancy|fear|foresee|envisage|anticipat|sens|"
-    r"bracing|sure|certain|confident|convinced|"
-    r"positive|adamant|optimistic|pessimistic|resigned|worried|afraid|surprised?|amazed|shocked|astonished|stunned|say|says|call|calling|put|lay|swear|"
-    r"know|knowing|feeling|hunch|gut|suspicion|"
-    r"inkling|vibe|instinct|money|knee|bones|nose|mark it|doubt|read|theory|tip|take|sense|[dD]on['’]?t|forecast|odds|chances?|likely|unlikely|probably|"
-    r"definitely|surely|realistically|inevitabl|guaranteed|doubtless|undoubtedly|likelihood|probability|sooner|"
-    r"at this|on (?:current|this|that|recent)|the way|mark my|trust me|watch|wait|looks?|feels?|seems?|smells?|sounds?|give|come|leaning|tempted|wonder|"
-    r"something tells|had to|ask me|easily|"
-    r"quid|tenner|fiver|to one|in (?:two|three|four|five|ten))|\d ?%|\d(?: to | in |[/-])\d",
-    re.IGNORECASE,
+#: The words a guess can open on, as their first letters: "surpris", "surprised". A few are patterns.
+_CUE_WORDS = (
+    "will|won|shall|gonna|gunna|going|should|ought|about to|bound|itll|thatll|theyll|youll|therell|wholl|cannot|can['’]?t|can see|could|"
+    "not|never|no|isn|aren|ain|reckon|think|guess|suspect|expect|imagine|doubt|estimate|estimating|figure|bet|wager|predict|"
+    "fancy|fear|foresee|envisage|anticipat|sens|bracing|sure|certain|confident|convinced|positive|adamant|optimistic|pessimistic|"
+    "resigned|worried|afraid|surprise|amazed|shocked|astonished|stunned|say|call|put|lay|swear|know|feeling|hunch|gut|suspicion|"
+    "inkling|vibe|instinct|money|knee|bones|nose|mark it|read|theory|tip|take|don['’]?t|forecast|odds|chance|likely|unlikely|"
+    "probably|definitely|surely|realistically|inevitabl|guaranteed|undoubtedly|likelihood|probability|sooner|at this|on current|"
+    "on this|on that|on recent|the way|mark my|trust me|watch|wait|look|feel|seem|smell|sound|give|come|leaning|tempted|wonder|"
+    "something tells|had to|ask me|easily|quid|tenner|fiver|to one|in two|in three|in four|in five|in ten"
 )
+
+
+def by_letter(words: list[str]) -> str:
+    """`words` as one branch per first letter: a place in a sentence is tried against its own few, not all of them."""
+    letters: dict[str, list[str]] = {}
+    for word in words:
+        letters.setdefault(word[0], []).append(word[1:])
+    return "|".join(f"{first}(?:{'|'.join(rest)})" for first, rest in letters.items())
+
+
+_CUE = _rx(rf"['’](?:ll|d)\b|\b(?:{by_letter(_CUE_WORDS.split('|'))})|\d(?: ?%| to \d| in \d|[/-]\d)")
+
+
+def worth(text: str) -> bool:
+    """One look over a note before it is split, and over a sentence before it is read: with no cue there is no guess."""
+    return _CUE.search(text.lower()) is not None
+
 
 # -- what makes it none ----------------------------------------------------------
 
@@ -377,7 +390,8 @@ def _subject(claim: str, m: re.Match[str]) -> str:
 def _ahead(claim: str, sure: bool = True) -> bool | None:
     """Whether the claim is about what is to come. None: it is the writer's own to decide."""
     found = False
-    for m in _FUTURE.finditer(claim):
+    #: No "'ll", "will", "shall", "won't", "gonna" or "to": nothing for `_FUTURE` to find, and it is the slow one.
+    for m in _FUTURE.finditer(claim) if any(word in claim for word in ("ll", " to", "won't", "gonna")) else ():
         who = _subject(claim, m)
         if who == "you":
             continue
@@ -437,7 +451,7 @@ def _flat(said: str, timed: bool) -> bool:
 
 def read(sentence: str, written: datetime) -> date | None:
     """The day to ask how `sentence` turned out, or None when it is no guess."""
-    if not WORTH.search(sentence):
+    if not worth(sentence):
         return None
     said = _plain(sentence)
     if _NEVER.search(said) or _IF.search(said) or _RESOLVE.search(said) or _IDIOM.search(said):

@@ -7,6 +7,7 @@ wrong line in the list of what somebody owes is worse than a missing one."""
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 #: "Ask Lena if Tom sent it": the asking is said, and what follows is not. The words before are read, up to `cut`.
 _ASKED_IF = re.compile(
@@ -24,7 +25,7 @@ _DOUBT = re.compile(
     r"|(?:n't|n’t|\bnot) (?:think|know|believe|expect|suppose)\b"
 )
 _CONDITION = re.compile(
-    r"(?<!even )(?<!as )\bif\b(?! (?:possible|poss|needed|necessary|not|only)\b)"
+    r"\bif\b(?<!even if)(?<!as if)(?! (?:possible|poss|needed|necessary|not|only)\b)"
     r"|\b(?:unless|as long as|so long as|in case|on condition|depending on|subject to)\b|(?:^|, )provid(?:ed|ing)\b|\bprovid(?:ed|ing) that\b",
     re.IGNORECASE,
 )
@@ -34,22 +35,31 @@ _TO_CHECK = re.compile(r"^(?:I )?(?:(?:need|have) to )?(?:check|make sure|ensure
 _SAID_BY = re.compile(r", (?P<by>[^,]{2,40}?) (?:said|says|say|reported|reports|expects?|predicts?|predicted)\W*$")
 
 
-def made_until(sentence: str) -> int:
-    """How far into a sentence a promise can be read as made: 0 is nowhere, all of it is the plain case."""
+@lru_cache(maxsize=1)
+def _said(sentence: str) -> tuple[int, bool, int]:
+    """How far in it is said, whether it opens as a question or a doubt or holds one, and where a condition starts. Both of
+    the next two ask, one after the other."""
     asked = _ASKED_IF.search(sentence)
     end = asked.start("cut") if asked else len(sentence)
-    if _OPENS.match(sentence) or _DOUBT.search(sentence[:end]) or _CONDITION.search(sentence[:end]):
-        return 0
-    return end
+    if _OPENS.match(sentence) or _DOUBT.search(sentence, 0, end):
+        return end, True, 0
+    condition = _CONDITION.search(sentence)
+    return end, False, condition.start() if condition else end
+
+
+def made_until(sentence: str) -> int:
+    """How far into a sentence a promise can be read as made: 0 is nowhere, all of it is the plain case."""
+    end, doubted, condition = _said(sentence)
+    return 0 if doubted or condition < end else end
 
 
 def kept_until(sentence: str) -> int:
     """How far in it can say that something happened."""
-    asked = _ASKED_IF.search(sentence)
-    end = asked.start("cut") if asked else len(sentence)
-    if _OPENS.match(sentence) or _TO_CHECK.match(sentence) or _DOUBT.search(sentence[:end]):
+    end, doubted, condition = _said(sentence)
+    if doubted or _TO_CHECK.match(sentence):
         return 0
-    return min([end, *(m.start() for m in (_CONDITION.search(sentence), _NOT_YET.search(sentence)) if m)])
+    not_yet = _NOT_YET.search(sentence)
+    return min(end, condition, not_yet.start() if not_yet else end)
 
 
 def said_by(sentence: str) -> str:
