@@ -66,24 +66,25 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
     `/insights/patterns` at 200 notes took 0.7 s). A failure leaves the first request to pay as before."""
     if _DONE["ran"] and not emptied():
         return
-    _DONE.update(ran=True, at=text_memo.times_forgotten())
-    try:
-        words()
-        if session_factory is not None:
-            from tessellate.ai import factgraph, insights, kept_numbers_store, promises
-            from tessellate.core import read_scope
+    with afterunlock.turn():
+        _DONE.update(ran=True, at=text_memo.times_forgotten())
+        try:
+            words()
+            if session_factory is not None:
+                from tessellate.ai import factgraph, insights, kept_numbers_store, promises
+                from tessellate.core import read_scope
 
-            turns = afterunlock.Turns()
-            with session_factory() as session:
-                promises.read_ahead(session, turns)
-                for note in insights.recent_notes(session):
-                    factgraph.facts(note)
-                    turns.rest()
-                #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
-                read_scope.rescope(session, read_scope.every_open_space(session))
-                kept_numbers_store.read_ahead(session, turns)
-    except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
-        logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
+                turns = afterunlock.Turns()
+                with session_factory() as session:
+                    promises.read_ahead(session, turns)
+                    for note in insights.recent_notes(session):
+                        factgraph.facts(note)
+                        turns.rest()
+                    #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
+                    read_scope.rescope(session, read_scope.every_open_space(session))
+                    kept_numbers_store.read_ahead(session, turns)
+        except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
+            logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
 
 
 def warm_in_background(session_factory) -> None:  # noqa: ANN001

@@ -775,6 +775,20 @@
     });
   }
 
+  //: **A frame the map asks of itself**, from its own draw or from a timer that draw set. Counted, so nothing the map
+  //: does alone can go on past the cap: its settle and rest timers asked as if from outside, which set the count
+  //: back to nothing each time, and a rebuild that kept starting again drew for as long as Graph was open
+  //: (L-general-6359: 28 to 42 draws a second with nobody at the screen).
+  gcRequestDraw.own = (s, cheap = true) => {
+    if ((s.selfFrames = (s.selfFrames || 0) + 1) > gcRequestDraw.selfCap) return;
+    s.drawAsking = true;
+    try {
+      gcRequestDraw(s, cheap);
+    } finally {
+      s.drawAsking = false;
+    }
+  };
+
   //: **The minimap rides the draw's frame.** A pan used to repaint it
   //: synchronously on every pointer event: measured over a forty-move pan,
   //: forty full repaints, each one four passes over every node and three

@@ -248,9 +248,6 @@ async function refreshActiveTab() {
   //: and `loadLibrary` below are all defined in a file that is fetched here.
   if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
 
-  // Relocate the back-to-top button so it aligns with the chat area bounds
-  document.querySelector(name === "chat" ? ".chat-dock" : "body")?.append(...document.querySelectorAll(".scroll-top"));
-
   if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
   if (name === "graph") return renderGraph();
   if (name === "documents") return loadDocuments();

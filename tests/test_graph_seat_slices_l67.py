@@ -86,5 +86,5 @@ console.log(JSON.stringify([ask(250, null), ask(250, {}), ask(20, null), ask(100
 def test_source_text_the_first_building_of_the_names_stops_when_its_slice_is_up() -> None:
     """Source text: L-graph-8550, 3,000 notes at 2x CPU built every name in one 139 to 164 ms step of the first seating;
     the builder needs a canvas, so this pins that the step hands it the slice's clock and keeps what it has made."""
-    assert "job.making ||= gcLabelItems(" in _body("gcSeatStep") and "job.items = job.making(pause)" in _body("gcSeatStep")
-    assert "pause && made % GC_ITEMS_PER_LOOK" in _body("gcLabelItems")
+    assert "job.items = gcLabelItems(" in _body("gcSeatStep") and "job.held, pause)" in _body("gcSeatStep")
+    assert "held.at < seatable.length && pause()" in _body("gcLabelItems")
