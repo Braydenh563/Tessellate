@@ -261,6 +261,7 @@
     if (preview.classList.contains("hidden")) return;
     const text = docText();
     if (docPreviewHasTick(text)) return;
+    window.docWrittenDates?.redrawn(preview);
     preview.classList.remove("doc-body-cols-2", "doc-body-cols-3"); // L-documents-1104: a diagram keeps no old columns
     if (docFileType().ext === "mmd") return docPreviewDiagram(preview);
     const back = renderMarkdown.tasks.keep(preview, currentDoc?.id, shown);
@@ -521,57 +522,24 @@
   // every other caller. Skips text inside <code>/<pre> so a literal "[[x]]" in
   // a fenced snippet isn't turned into a button.
   function layerDocWikiLinks(container) {
-    const targets = [];
-    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        if (node.parentElement && node.parentElement.closest("code, pre")) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        return node.nodeValue.search(wikiLinks.pattern) >= 0
-          ? NodeFilter.FILTER_ACCEPT
-          : NodeFilter.FILTER_SKIP;
-      },
+    wikiLinks.layer(container, (host, _text, name) => {
+      //: Through `docResolveWikiTarget` (documents-embeds.js), which is the Notes tab's own resolver with documents tried first.
+      const target = docResolveWikiTarget(name);
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "wiki-link";
+      link.dataset.wiki = name;
+      //: The words, not the syntax the target happens to open with (`wikiLinkLabel`).
+      link.textContent = wikiLinkLabel(name);
+      link.title = target
+        ? `Open ${target.kind === "document" ? "" : target.kind + " "}“${docWikiTargetLabel(target)}”`
+        : `Nothing called “${name}” yet.`;
+      link.addEventListener("click", (event) => {
+        event.stopPropagation();
+        docOpenResolvedWikiTarget(target, name);
+      });
+      host.append(link);
     });
-    let node;
-    while ((node = walker.nextNode())) targets.push(node);
-
-    for (const textNode of targets) {
-      const text = textNode.nodeValue;
-      const frag = document.createDocumentFragment();
-      let cursor = 0;
-      for (const match of text.matchAll(wikiLinks.pattern)) {
-        if (match.index > cursor) {
-          frag.appendChild(document.createTextNode(text.slice(cursor, match.index)));
-        }
-        const name = match[1].trim();
-        //: Through `docResolveWikiTarget` (above), which is the Notes tab's own
-        //: resolver with documents tried first. This pane used to run its own
-        //: exact-match-on-`e.title` lookup, which could not resolve the note
-        //: form the `[[` picker actually inserts; see that function's comment.
-        const target = docResolveWikiTarget(name);
-        const label = docWikiTargetLabel(target);
-        const link = document.createElement("button");
-        link.type = "button";
-        link.className = "wiki-link"; link.dataset.wiki = name;
-        //: The words, not the syntax the target happens to open with: see
-        //: `wikiLinkLabel` in shell-reminders.js for why the raw `name` stays in the
-        //: document and only what is drawn is cleaned.
-        link.textContent = window.wikiLinkLabel ? window.wikiLinkLabel(name) : name;
-        link.title = target
-          ? `Open ${target.kind === "document" ? "" : target.kind + " "}“${label}”`
-          : `Nothing called “${name}” yet.`;
-        link.addEventListener("click", (event) => {
-          event.stopPropagation();
-          docOpenResolvedWikiTarget(target, name);
-        });
-        frag.appendChild(link);
-        cursor = match.index + match[0].length;
-      }
-      if (cursor < text.length) {
-        frag.appendChild(document.createTextNode(text.slice(cursor)));
-      }
-      textNode.parentNode.replaceChild(frag, textNode);
-    }
   }
   wikiLinkLabel.layer = layerDocWikiLinks; // documents-word.js runs the same pass
   // The PDF export needs the rendered pane on screen for the duration of the
@@ -690,15 +658,19 @@
     if (!docGutterObserver) {
       docGutterObserver = new ResizeObserver((entries) => {
         const boxes = [];
+        const pages = new Set(); // Read with its dates shown (documents-written.js): the page, and each block in it
         for (const entry of entries) {
+          const page = [entry.target, entry.target.parentElement].find((el) => el?.docResized);
+          if (page) pages.add(page);
           //: The status bar's counts ride this one observer (the wake sources are
           //: capped): a box that has no width is not a tab stop (audit 1102 DX21).
-          if (entry.target.id === "doc-counts") entry.target.tabIndex = entry.target.clientWidth >= 1 ? 0 : -1;
+          else if (entry.target.id === "doc-counts") entry.target.tabIndex = entry.target.clientWidth >= 1 ? 0 : -1;
           else boxes.push(entry.target);
         }
         //: One pass for the whole delivery, reads before writes (see
         //: `syncDocGutterMetrics`).
         if (boxes.length) syncDocGutterMetrics(boxes);
+        for (const page of pages) page.docResized();
       });
     }
     //: Observing the same element twice replaces the registration rather than
@@ -706,6 +678,7 @@
     //: toggle.
     docGutterObserver.observe(box);
   }
+  watchDocGutter.stop = (box) => docGutterObserver?.unobserve(box);
   function renderDocGutter(only = null) {
     const pairs = docGutters().filter(({ gutter, box }) => (!only || box === only) && !gutter.classList.contains("hidden"));
     //: The layout reads first, for the reason `syncDocGutterMetrics` gives.

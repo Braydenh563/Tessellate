@@ -32,6 +32,8 @@ RUNTIME_IDS = {
     "settings-results",
     # The Reminders page's birthday line, made only when there is one (birthdays.js).
     "reminder-birthdays",
+    # Its dates your notes name, likewise (dates-ahead.js).
+    "dates-ahead",
     "user-css",
     "focus-timer-display",
     "focus-timer-toggle",

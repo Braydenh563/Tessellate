@@ -225,6 +225,7 @@
       //: placeholder is the Timeline list's own five rows, in a holder of its own.
       const loading = document.createElement("div");
       loading.className = "timeline-cal-loading";
+      loading.id = "timeline-cal-loading"; //: its shape is the grid's (`skeletonGuess`)
       if (!again) box.appendChild(loading);
       if (!again) showSkeletons(loading, 5);
       let read = null;

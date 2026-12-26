@@ -559,6 +559,9 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-history.js:docIdeCall": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:docSurface": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:restoreDocVersionWithUndo": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
+    "documents-written.js:docText": "loaded by the history dialog's own button (docHistoryDates), and only documents.js opens that dialog",
+    "documents-written.js:setDocView": "loaded by the history dialog's own button (docHistoryDates), and only documents.js opens that dialog",
+    "documents-written.js:watchDocGutter": "loaded by the history dialog's own button (docHistoryDates), and only documents.js opens that dialog",
     "documents-codekit.js:docDiffLines": "in docAssistPropose, reached only from docAssistShow after `await lazyScript(\"/js/documents-history.js\")` (docAssistAsk)",
     "documents-codekit.js:docRenderDiff": "in docAssistPropose, reached only from docAssistShow after `await lazyScript(\"/js/documents-history.js\")` (docAssistAsk)",
     "improve-panel.js:docDiffWords": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
@@ -601,6 +604,8 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "note-edit-panels.js:noteOffersAttach": "typeof-guarded: a form opened before quickadd.js (preloaded three seconds after boot) has no offers, by design",
     "note-properties.js:applyGraphHighlight": "behind `typeof renderGraph`/`typeof applyGraphHighlight` guards, both graph.js's: with the graph never loaded there is no map to colour",
     "note-properties.js:graphColourMode": "behind `typeof renderGraph`/`typeof applyGraphHighlight` guards, both graph.js's: with the graph never loaded there is no map to colour",
+    "obj-ref.js:attachBoardToChat": "run by a paste, a drop or a press, long after the chain this file starts as it loads: chat-stage.js is its first entry",
+    "obj-ref.js:attachDocumentToChat": "run by a paste, a drop or a press, long after the chain this file starts as it loads: chat-stage.js is its first entry",
     "obj-carry.js:wbIsMap": "behind `window.wbCommandsLive?.()`, true only once the board's files (whiteboard-commands.js, whiteboard-map.js, whiteboard.js, one bundle) are in",
     "obj-clip.js:wbAnnounce": "behind `window.wbCommandsLive?.()` in the board renderer, true only once the board's files (one bundle) are in",
     "obj-clip.js:wbClientToBoard": "behind `window.wbCommandsLive?.()` in the board renderer, true only once the board's files (one bundle) are in",
@@ -1449,7 +1454,7 @@ def test_the_binding_scan_reads_patterns():
 
 def test_the_object_move_chain_is_read_in_load_order():
     chains = dict(_loader_chains())
-    assert chains["obj-ref.js"] == ["obj-order.js", "obj-drag.js", "obj-reorder.js", "obj-clip.js", "obj-carry.js", "obj-tray.js"]
+    assert chains["obj-ref.js"] == ["chat-stage.js", "obj-order.js", "obj-drag.js", "obj-reorder.js", "obj-clip.js", "obj-carry.js", "obj-tray.js"]
 
 
 def test_a_wrapped_file_s_window_exports_are_its_globals():

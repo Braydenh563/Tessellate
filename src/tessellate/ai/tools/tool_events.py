@@ -10,7 +10,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import reminder_detail
+from tessellate.ai import reminder_detail, reminder_private
 from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.ai.tools.reminder_rules import held_reminder
 from tessellate.core import deps
@@ -68,6 +68,14 @@ def _add_event(session: Session, args: dict) -> dict:
     }
 
 
+def _event_out(r: Reminder, text: str, shut: bool) -> dict:
+    """An event as the model reads it; one on a private thing says when it is and nothing else."""
+    return {
+        "id": r.id, "text": text, "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
+        "location": None if shut else r.location or None, "people": [] if shut else reminder_detail.people_out(r.people),
+    }
+
+
 def _list_events(session: Session, args: dict) -> dict:
     limit = max(1, min(int(args.get("limit") or 20), 50))
     offset = max(0, int(args.get("offset") or 0))
@@ -76,16 +84,14 @@ def _list_events(session: Session, args: dict) -> dict:
         filters.append(Reminder.done.is_(False))
     rows = session.scalars(select(Reminder).where(*filters).order_by(Reminder.due_at, Reminder.id)).all()
     #: People are a JSON list (sealed in a private space), so the name is matched on the read value, not in SQL.
+    texts = reminder_private.reminder_texts(session, rows)
+    shut = {i for i, said in texts.items() if said == reminder_private.PRIVATE_REMINDER}
     person = str(args.get("person") or "").strip().casefold()
     if person:
-        rows = [r for r in rows if any(person in name.casefold() for name in reminder_detail.people_out(r.people))]
+        rows = [r for r in rows if r.id not in shut and any(person in name.casefold() for name in reminder_detail.people_out(r.people))]
     total = len(rows)
     rows = rows[offset:offset + limit]
-    events = [
-        {"id": r.id, "text": r.text, "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
-         "location": r.location or None, "people": reminder_detail.people_out(r.people)}
-        for r in rows
-    ]
+    events = [_event_out(r, texts[r.id], r.id in shut) for r in rows]
     return {"events": events, "total": total, "offset": offset, "label": f"📅 Listed {len(events)} of {total} events"}
 
 

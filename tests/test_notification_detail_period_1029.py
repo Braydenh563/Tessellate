@@ -14,12 +14,13 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._js_scope import unwrapped
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
 def _run(function: str, argument: str) -> str:
-    source = "\n".join((JS_DIR / name).read_text(encoding="utf-8") for name in ("status.js", "status-embedding.js", "status-bar.js", "status-bar-late.js"))
+    source = "\n".join(unwrapped((JS_DIR / name).read_text(encoding="utf-8")) for name in ("status.js", "status-embedding.js", "status-bar.js", "status-bar-late.js"))
     parts = []
     for name in ("withoutEndStop", function):
         match = re.search(rf"^function {name}\(.*?^\}}", source, re.S | re.M)
@@ -47,6 +48,6 @@ def test_a_sentence_keeps_a_question_mark_and_an_ellipsis_character():
 
 
 def test_the_notice_uses_the_one_builder():
-    source = "\n".join((JS_DIR / name).read_text(encoding="utf-8") for name in ("status.js", "status-embedding.js", "status-bar.js", "status-bar-late.js"))
+    source = "\n".join(unwrapped((JS_DIR / name).read_text(encoding="utf-8")) for name in ("status.js", "status-embedding.js", "status-bar.js", "status-bar-late.js"))
     assert "embeddingProblemDetail(error)" in source
     assert "`${error}. Settings, Models" not in source

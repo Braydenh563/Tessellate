@@ -194,6 +194,8 @@
     //: document says. Disabled, because ticking it in an exported file would
     //: change nothing anywhere and a control that does nothing is a lie.
     for (const box of root.querySelectorAll('input[type="checkbox"]')) {
+      //: The file is written from the markup, where only the attribute says a box is ticked.
+      box.toggleAttribute("checked", box.checked);
       box.setAttribute("disabled", "disabled");
       box.removeAttribute("onclick");
     }

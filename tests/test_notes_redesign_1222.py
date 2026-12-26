@@ -95,9 +95,11 @@ def test_the_notes_dock_stays_one_row_down_to_600():
 
 
 def test_one_way_to_add_a_note_in_sight():
-    """ "Add a note" heads the list, so the phone's floating New note waits until it has scrolled away."""
+    """ "Add a note" heads the list, so the phone's floating New note waits until it has scrolled away.
+
+    Source text: only a scrolled browser reports it."""
     assert (
-        'classList.toggle("bar-in-sight", seen.isIntersecting)' in WIRE
+        'classList.toggle("bar-in-sight", told.at(-1).isIntersecting)' in WIRE
         and '.observe($("capture-bar"))' in WIRE
     )
     assert "visibility: hidden" in _rule(".dock-fab.bar-in-sight")
@@ -136,7 +138,7 @@ def test_a_rows_real_tags_come_before_the_offer_of_one():
     body = cards[cards.index("noteMetaFit.decide = ") :]
     assert body.index('matches(".tag-add"))') < body.index("line.fold.push(line.folds[i])")
     assert 'if (phone && line.meta.closest(".is-rows > li.row-expanded")) return line;' in body
-    assert "flex: 0 0 6.5rem" in CSS
+    assert "flex: 0 0 8.5rem" in CSS  # the category column holds "Needs a category" whole
     # A pointed-at row keeps room for its strip, so the "+N" is fitted to what is left.
     assert "noteMetaFit.room(meta, kept)" in cards
 

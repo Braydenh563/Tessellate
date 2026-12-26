@@ -8,6 +8,8 @@
   const DOC_SEARCH_COUNT_CAP = 1000;
   //: Under this width of editor the panel is a row across its top instead of a box at its right: the box would leave no text beside it.
   const DOC_FIND_NARROW = 560;
+  //: What is left between the panel and a match given room below it.
+  const DOC_FIND_GAP = 4;
   function docSearchCountText(state, CM) {
     const query = CM.search.getSearchQuery(state);
     if (!query.search) return "";
@@ -37,6 +39,13 @@
   };
   const docFindButton = (name, label, kids, className = "cm-button") => docFindEl("button", { type: "button", className, name, title: label, attrs: { "aria-label": label } }, kids);
   const docFindIcon = (name) => docFindEl("i", { className: `ph ph-${name}`, attrs: { "aria-hidden": "true" } });
+  //: How far down a match must go to clear the panel: 0 when it already is, beside it or under it. `start` and `end` are the
+  //: match's caret boxes and `box` the panel's; a match that wraps runs across the column, so it is beside no panel.
+  const docFindUnder = (start, end, box) => {
+    const across = start.top !== end.top || (end.right > box.left && start.left < box.right);
+    const under = Math.ceil(box.bottom - start.top);
+    return across && under > 0 && start.bottom > box.top ? under + DOC_FIND_GAP : 0;
+  };
   //: **One options button** (the owner, 2026-12-22: the panel was 640px over a 640px column of text): Match case, Whole word and
   //: Regular expression, the Replace row's Keep case and In selection, and the two that search every document, as rows that say
   //: their state. `on` holds the state; the button is filled while any of them is on. Rebuilt after each press, so a row never lies.
@@ -142,6 +151,76 @@
     const acts = docFindEl("span", { className: "cm-search-acts", id: "cm-search-replace-row" }, [one, all]);
     return { acts, replaceVia, within, mapScope: (changes) => { if (scope) scope = { from: changes.mapPos(scope.from, -1), to: changes.mapPos(scope.to, 1) }; } };
   }
+  //: **In a wide pane opening Find moves nothing** (the owner, 2026-12-26: "find and replace forces a new line on the documents"):
+  //: the panel floats over the text, the editor's scroll margins step a match clear of it, and only a match on the first lines,
+  //: which cannot scroll clear, is given room (`reveal`). A narrow pane gives the panel its whole width, so there the text starts
+  //: below it from the opening, at its full height, Replace row included, so that opening the row moves nothing either.
+  function docFindRoom(view, { replace, acts, panel }) {
+    const pad = () => parseFloat(getComputedStyle(view.contentDOM).paddingTop) || 0;
+    const narrow = () => view.dom.clientWidth < DOC_FIND_NARROW;
+    let given = 0;
+    let width = 0;
+    const roomFor = (room) => {
+      given = room;
+      if (room) view.dom.style.setProperty("--doc-find-clear", `${room}px`);
+      else view.dom.style.removeProperty("--doc-find-clear");
+      view.dom.toggleAttribute("data-find-room", !!room);
+    };
+    //: What the panel's own opening and closing change is given back to a page that was scrolled.
+    const hold = (before) => {
+      const moved = pad() - before;
+      if (moved && view.scrollDOM.scrollTop > 0) view.scrollDOM.scrollTop += moved;
+    };
+    const clear = () => {
+      const bar = panel().closest(".cm-panels");
+      if (!bar) return;
+      const before = pad();
+      const was = [replace.hidden, acts.hidden, bar.classList.contains("cm-panels-narrow")];
+      const tight = narrow();
+      width = view.dom.clientWidth;
+      bar.classList.toggle("cm-panels-narrow", tight);
+      //: Wide again: the narrow pane's room goes. A wide pane's own room, a first line's match, stays while the panel does.
+      if (!tight) {
+        if (was[2]) (roomFor(0), hold(before));
+        return;
+      }
+      replace.hidden = acts.hidden = false;
+      const room = Math.ceil(bar.getBoundingClientRect().bottom - view.dom.getBoundingClientRect().top);
+      [replace.hidden, acts.hidden] = was;
+      if (room !== given) (roomFor(room), hold(before));
+    };
+    //: The match just stepped to, measured where it would sit with the editor scrolled to the top, so the editor's own scroll to it
+    //: need not have happened. Not drawn yet (a step from far below): asked again in the measure that follows, three times at most.
+    const reveal = (tries = 0) => view.requestMeasure({
+      key: "docFindReveal",
+      read: () => {
+        const bar = panel().closest(".cm-panels");
+        if (!bar || narrow()) return 0;
+        const { from, to } = view.state.selection.main;
+        const start = view.coordsAtPos(from, 1);
+        const end = view.coordsAtPos(to, -1);
+        if (!start || !end) return -1;
+        const down = view.scrollDOM.scrollTop;
+        const at = { left: start.left, top: start.top + down, bottom: start.bottom + down };
+        return docFindUnder(at, { right: end.right, top: end.top + down }, bar.getBoundingClientRect());
+      },
+      write: (under) => {
+        if (under > 0) roomFor(pad() + under);
+        else if (under < 0 && tries < 3) reveal(tries + 1);
+      },
+    });
+    return {
+      clear,
+      reveal,
+      resized: () => view.dom.clientWidth !== width,
+      shut: () => {
+        const before = pad();
+        roomFor(0);
+        panel().remove();
+        hold(before);
+      },
+    };
+  }
   function docFindPanel(view, CM, { scopes = false } = {}) {
     let query = CM.search.getSearchQuery(view.state);
     const field = (name, label, value) => docFindEl("textarea", { className: "cm-textfield", name, value, rows: 1, wrap: "off", spellcheck: false, placeholder: label, title: `${label} (Ctrl+Enter for a new line)`, attrs: { "aria-label": label, form: "" } });
@@ -185,29 +264,7 @@
     close.addEventListener("click", () => CM.search.closeSearchPanel(view));
     const tools = docFindEl("span", { className: "cm-search-tools" }, [count, step("prev", "Previous match", "caret-up", CM.search.findPrevious), step("next", "Next match", "caret-down", CM.search.findNext), fold, close]);
     //: The Replace row is hidden, not removed, so the chevron can open it and the field keeps what was typed.
-    //: **The room above the text is the panel's full height, Replace row included, from the moment it opens** (the owner, 2026-12-22:
-    //: opening Replace and shutting it moved the page 38px each way). So the row opening never changes it, and what the panel's
-    //: own opening and closing change is given back to a page that was scrolled. A narrow pane gives the panel its whole width.
-    const pad = () => parseFloat(getComputedStyle(view.contentDOM).paddingTop) || 0;
-    const clear = () => {
-      const bar = dom.closest(".cm-panels");
-      if (!bar) return;
-      const was = [replace.hidden, acts.hidden];
-      const before = pad();
-      clear.width = view.dom.clientWidth;
-      bar.classList.toggle("cm-panels-narrow", view.dom.clientWidth < DOC_FIND_NARROW);
-      replace.hidden = acts.hidden = false;
-      const room = Math.ceil(bar.getBoundingClientRect().bottom - view.dom.getBoundingClientRect().top);
-      [replace.hidden, acts.hidden] = was;
-      if (room === clear.room) return;
-      clear.room = room;
-      view.dom.style.setProperty("--doc-find-clear", `${room}px`);
-      hold(before);
-    };
-    const hold = (before) => {
-      const moved = pad() - before;
-      if (moved && view.scrollDOM.scrollTop > 0) view.scrollDOM.scrollTop += moved;
-    };
+    const { clear, reveal, resized, shut } = docFindRoom(view, { replace, acts, panel: () => dom });
     const showReplace = (open) => {
       replace.hidden = acts.hidden = !open;
       chevron.setAttribute("aria-expanded", String(open));
@@ -242,16 +299,11 @@
         //: In the editor's own measuring, before the frame is drawn: here each read laid the page out in the press.
         view.requestMeasure({ key: "docFindClear", read: () => null, write: () => { [search, replace].forEach(docFindRows); clear(); } });
       },
-      destroy: () => {
-        const before = pad();
-        view.dom.style.removeProperty("--doc-find-clear");
-        dom.remove();
-        hold(before);
-      },
+      destroy: shut,
       update(update) {
         if (update.docChanged) row.mapScope(update.changes);
         //: A pane made wider or narrower (the editor's own measuring says so): the panel's shape and the room it needs again.
-        if (update.geometryChanged && view.dom.clientWidth !== clear.width) view.requestMeasure({ key: "docFindClear", read: () => null, write: clear });
+        if (update.geometryChanged && resized()) view.requestMeasure({ key: "docFindClear", read: () => null, write: clear });
         let changed = false;
         let asked = false;
         for (const tr of update.transactions) {
@@ -263,6 +315,7 @@
         }
         if (changed) sync();
         if (asked) refold();
+        if (update.transactions.some((tr) => tr.isUserEvent("select.search") || tr.isUserEvent("input.replace"))) reveal();
         if (asked || update.docChanged || update.selectionSet) show(update.state, update);
       },
     };

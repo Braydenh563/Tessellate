@@ -6,7 +6,10 @@ than a missing one."""
 
 from __future__ import annotations
 
+import re
+import sys
 from datetime import date, datetime
+from pathlib import Path
 
 import pytest
 
@@ -285,3 +288,20 @@ def test_ringing_a_trade_or_a_service_is_a_task_not_a_promise(text):
 )
 def test_somebody_owed_a_call_or_a_thing_is_still_a_person(text, who):
     assert [person for _side, person, _what in _read(text)] == [who]
+
+
+def test_a_rule_that_waits_for_a_word_misses_nothing_without_it(monkeypatch):
+    """Each rule that looks for somebody anywhere in a sentence is tried only where its cue is (it is what costs). The
+    cue is a shortcut: with none of them, every sentence of the tables is read the same."""
+    from tests import test_promises_guess, test_promises_people
+
+    said = [
+        text
+        for module in (sys.modules[__name__], test_promises_guess, test_promises_people)
+        for text in re.findall(r'"([^"\\\n]{12,})"', Path(module.__file__).read_text(encoding="utf-8"))
+    ]
+    assert len(said) > 300 and sum(bool(cue) for *_rest, cue, _opens in promises_read._MAKES) >= 15
+    quick = [promises_read.read_note(text, WRITTEN) for text in said]
+    slow = tuple((side, pattern, how, "", False) for side, pattern, how, _cue, _opens in promises_read._MAKES)
+    monkeypatch.setattr(promises_read, "_MAKES", slow)
+    assert quick == [promises_read.read_note(text, WRITTEN) for text in said]

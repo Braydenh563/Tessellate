@@ -34,6 +34,10 @@ async function openConnections(kind, id, subject) {
     return;
   }
   status.textContent = "";
+  if (kind === "entries" && (await lazyScript("/js/note-again.js"))) {
+    const again = await noteAgain(id, ({ id: other }) => (overlay.classList.add("hidden"), flashEntry(other)));
+    if (again) list.append(again);
+  }
 
   const shown = buildConnectionGroups(list, kind, data, () => overlay.classList.add("hidden"));
   if (!shown) {
@@ -337,17 +341,25 @@ async function drawNotesRail(entry, key) {
       await new Promise((resolve) => setTimeout(resolve, 300));
       if (seq !== notesRailSeq) return;
     }
-    const [links, back] = await Promise.all([
+    const [links, back, again] = await Promise.all([
       apiJson(`/entries/${entry.id}/connections`, { silent: true }).catch(() => null),
       apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null),
+      lazyScript("/js/note-again.js").then((ok) => ok && noteAgain(entry.id, ({ id }) => flashEntry(id))),
     ]);
-    answer = { links: withBacklinks(links, back, entry.id) };
+    answer = { links: withBacklinks(links, back, entry.id), again };
     if (links) notesRailCache.set(key, answer);
   }
   if (seq !== notesRailSeq) return;
   body.removeAttribute("aria-busy");
   body.dataset.key = answer.links ? key : "";
+  const pressed = document.activeElement?.closest(".note-again") && body.contains(document.activeElement) ? document.activeElement.title.split(":")[0] : "";
   body.replaceChildren();
+  if (answer.again) {
+    answer.again.again.show(entry.id);
+    body.append(answer.again);
+    //: An arrow pressed here opened this note: the same arrow of its own strip takes the focus back.
+    if (pressed) [...answer.again.querySelectorAll("button")].find((button) => button.title.startsWith(pressed) && !button.disabled)?.focus({ preventScroll: true });
+  }
   const count = $("notes-rail-count");
   if (!answer.links) {
     const failed = document.createElement("p");

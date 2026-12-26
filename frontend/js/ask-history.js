@@ -307,14 +307,22 @@
   //: `_recent_questions` reads the audit log, and nothing is deleted from it).
   function askAgainMenu(box, questions) {
     if (!box.isConnected || !questions.length) return;
-    box.querySelector(":scope > .menu-wrap")?.remove();
+    box.querySelector(".menu-wrap")?.remove();
     const items = questions.map((question) => ({
       label: `ph:x Forget "${question.length > 32 ? `${question.slice(0, 31)}…` : question}"`,
       title: "Take this question off Ask again",
       run: () => forgetRecentQuestion(question),
     }));
     items.push({ label: "ph:trash Clear question history", title: "Clear all but pinned questions", description: "Clear every question you asked here (pinned ones are kept)", run: clearAskHistory });
-    box.appendChild(kebabMenu(items, "Ask again options"));
+    //: The ⋯ rides with the last question, so it never wraps to a line of its own (L-ui-modernisation-6556).
+    let tail = box.querySelector(":scope > .ask-again-tail");
+    if (!tail) {
+      tail = document.createElement("span");
+      tail.className = "ask-again-tail";
+      tail.append(box.lastElementChild);
+      box.appendChild(tail);
+    }
+    tail.appendChild(kebabMenu(items, "Ask again options"));
   }
 
   async function forgetRecentQuestion(question) {

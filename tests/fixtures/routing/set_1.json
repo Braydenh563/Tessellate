@@ -1,0 +1,492 @@
+{
+ "notes": [
+  "Boiler serviced 14 October by HeatRight, £96, next one due in a year.",
+  "Dentist appointment Tuesday 12 January at 9:40 with Dr Okafor, bring the x-ray referral.",
+  "Priya reckons the roof needs two ridge tiles reseated before winter, not a full replacement.",
+  "Spare keys are in the blue tin on top of the fridge. Mrs Hollis next door has one too.",
+  "Statistics exam is 18 March, hall B, calculator allowed but no formula sheet.",
+  "Back bedroom painted with Dulux Sage Mist, two coats, 2.5L tin was plenty.",
+  "Grandma's lentil soup: red lentils, cumin, one lemon at the end, simmer 35 minutes.",
+  "Tom lent us the pressure washer, return it before Easter.",
+  "Car MOT passed, advisory on the front left tyre. Expires 3 May.",
+  "Lisbon trip: flights booked for 6 June, £212 return each, staying in Alfama with Marta.",
+  "Started couch to 5k on Monday. Week one fine, shins a bit sore.",
+  "Electricity tariff switched to Octopus, fixed at 24p per kWh until next September.",
+  "Nia's nut allergy: no pesto, no satay, check chocolate labels. EpiPen in her rucksack front pocket.",
+  "Quarterly report draft goes to Hamish by Friday, needs the churn chart redone.",
+  "Allotment: garlic in bed two, broad beans sown 2 November, netting still needed.",
+  "Joe owes £45 for the concert tickets, said payday.",
+  "Wifi password for the cabin is otterbank77, router behind the bookshelf.",
+  "GP said to take vitamin D through winter and recheck bloods in April.",
+  "Book club picked Piranesi for January, meeting at Dee's flat on the 21st.",
+  "Plumber Raj replaced the kitchen tap cartridge, paid £70 cash.",
+  "Savings target: £3,000 by August for the new sofa and a week in Skye.",
+  "Mum's birthday 9 February, she mentioned wanting secateurs or the pottery taster class.",
+  "Sourdough notes: 75% hydration, fridge proof overnight, bake 250C lid on 20 minutes.",
+  "Council tax is £164 a month, comes out on the 1st.",
+  "Bike chain replaced at Spokes, £28. Brake pads will need doing by spring.",
+  "Interview with Calder Labs on Wednesday 2pm, panel is Fiona and Sanjay, prepare the migration story.",
+  "Cat flea treatment given 5 December, next due early January.",
+  "Loft measurements: 4.2m by 3.1m, insulation currently about 100mm.",
+  "Ravi recommended the Thai place on Mill Street, try the green mango salad.",
+  "Spanish lesson with Lucía moved to Thursdays at 6, £22 an hour.",
+  "Bin day changed to Friday. Recycling every other week, garden waste stops until March.",
+  "Parcel for the neighbour is in the hall cupboard, they're back Sunday.",
+  "Knitting Ollie's jumper in moss green, 4mm needles, finished the back panel.",
+  "Standup complaint from Keisha: deploys too slow. Agreed to look at caching next sprint.",
+  "Home insurance renews 30 April with Aviva, £231, ask about bike cover.",
+  "Physio gave three exercises for the shoulder: wall slides, band rotations, doorway stretch.",
+  "Camping in Northumberland with Sam and Bea, pitch 14, forgot the mallet last time.",
+  "Library books due 4 January, the gardening one can be renewed.",
+  "Chilli oil batch: 200ml rapeseed oil, gochugaru, star anise, pour at 180C. Kept three weeks.",
+  "Broke the glass shelf in the fridge, replacement part number 4055, about £19 online."
+ ],
+ "own": [
+  {
+   "q": "how much was the boiler service",
+   "note": 0
+  },
+  {
+   "q": "who did the boiler last",
+   "note": 0
+  },
+  {
+   "q": "when's the dentist",
+   "note": 1
+  },
+  {
+   "q": "what time is dr okafor",
+   "note": 1
+  },
+  {
+   "q": "what did Priya say about the roof",
+   "note": 2
+  },
+  {
+   "q": "does the roof need replacing",
+   "note": 2
+  },
+  {
+   "q": "where are the spare keys",
+   "note": 3
+  },
+  {
+   "q": "who else has a key",
+   "note": 3
+  },
+  {
+   "q": "how many days until the exam",
+   "note": 4
+  },
+  {
+   "q": "can i take a calculator into the exam",
+   "note": 4
+  },
+  {
+   "q": "which paint did we use in the back bedroom",
+   "note": 5
+  },
+  {
+   "q": "paint colour bedroom",
+   "note": 5
+  },
+  {
+   "q": "how long does grandmas lentil soup simmer",
+   "note": 6
+  },
+  {
+   "q": "whats in the lentil soup",
+   "note": 6
+  },
+  {
+   "q": "who lent us the pressure washer",
+   "note": 7
+  },
+  {
+   "q": "when does Tom want the washer back",
+   "note": 7
+  },
+  {
+   "q": "when does the mot run out",
+   "note": 8
+  },
+  {
+   "q": "anything flagged on the car",
+   "note": 8
+  },
+  {
+   "q": "how much were the lisbon flights",
+   "note": 9
+  },
+  {
+   "q": "when do we fly to lisbon",
+   "note": 9
+  },
+  {
+   "q": "where are we staying in Portugal",
+   "note": 9
+  },
+  {
+   "q": "how did the first week of running go",
+   "note": 10
+  },
+  {
+   "q": "what are we paying per kwh",
+   "note": 11
+  },
+  {
+   "q": "who's the electric with now",
+   "note": 11
+  },
+  {
+   "q": "what cant Nia eat",
+   "note": 12
+  },
+  {
+   "q": "wheres the epipen",
+   "note": 12
+  },
+  {
+   "q": "when is the report due to Hamish",
+   "note": 13
+  },
+  {
+   "q": "what needs redoing in the report",
+   "note": 13
+  },
+  {
+   "q": "when did the broad beans go in",
+   "note": 14
+  },
+  {
+   "q": "whats in bed two",
+   "note": 14
+  },
+  {
+   "q": "how much does joe owe",
+   "note": 15
+  },
+  {
+   "q": "cabin wifi pasword",
+   "note": 16
+  },
+  {
+   "q": "where is the router at the cabin",
+   "note": 16
+  },
+  {
+   "q": "what did the gp say about vitamin d",
+   "note": 17
+  },
+  {
+   "q": "when are bloods getting rechecked",
+   "note": 17
+  },
+  {
+   "q": "what are we reading for book club",
+   "note": 18
+  },
+  {
+   "q": "whos hosting book club",
+   "note": 18
+  },
+  {
+   "q": "what did raj charge for the tap",
+   "note": 19
+  },
+  {
+   "q": "how much are we trying to save by august",
+   "note": 20
+  },
+  {
+   "q": "what does mum want for her birthday",
+   "note": 21
+  },
+  {
+   "q": "what hydration for the sourdough",
+   "note": 22
+  },
+  {
+   "q": "oven temp for the bread we make",
+   "note": 22
+  },
+  {
+   "q": "how much is council tax",
+   "note": 23
+  },
+  {
+   "q": "what did the new bike chain cost",
+   "note": 24
+  },
+  {
+   "q": "who's on the interview panel",
+   "note": 25
+  },
+  {
+   "q": "when is the calder interveiw",
+   "note": 25
+  },
+  {
+   "q": "when's the cat due for flea stuff",
+   "note": 26
+  },
+  {
+   "q": "how big is the loft",
+   "note": 27
+  },
+  {
+   "q": "what did Ravi recommend",
+   "note": 28
+  },
+  {
+   "q": "how much is a spanish lesson",
+   "note": 29
+  },
+  {
+   "q": "which day is bin day now",
+   "note": 30
+  },
+  {
+   "q": "where did i put the neighbours parcel",
+   "note": 31
+  },
+  {
+   "q": "what size needles for ollies jumper",
+   "note": 32
+  },
+  {
+   "q": "what was Keisha unhappy about",
+   "note": 33
+  },
+  {
+   "q": "when does the home insurance renew",
+   "note": 34
+  },
+  {
+   "q": "shoulder exercises from the physio",
+   "note": 35
+  },
+  {
+   "q": "which pitch at the campsite",
+   "note": 36
+  },
+  {
+   "q": "when are the library books due back",
+   "note": 37
+  },
+  {
+   "q": "what temp to pour the chilli oil",
+   "note": 38
+  },
+  {
+   "q": "part number for the fridge shelf",
+   "note": 39
+  }
+ ],
+ "own_missing": [
+  "what is Tom's phone number",
+  "how much did the plumber charge for the bathroom leak",
+  "when does the lease end",
+  "what did the doctor say about the knee",
+  "where's my passport",
+  "what did Priya quote for the gutters",
+  "when is Joe's wedding",
+  "how much is the gym membership",
+  "what's the alarm code",
+  "when did we last descale the kettle",
+  "which school is Ollie going to",
+  "what time does the train leave for Edinburgh",
+  "who is looking after the cat while we're in Lisbon",
+  "how much deposit did we pay for the flat",
+  "whats the car reg",
+  "when's Dee's birthday",
+  "what mark did i get on the essay",
+  "where did we park at the airport",
+  "what did the optician say",
+  "how much was the vet bill",
+  "when is the chimney sweep coming",
+  "what's Marta's address",
+  "did i pay the tv licence",
+  "what size is Nia's school shoe",
+  "which tiles did we pick for the bathroom",
+  "whats the salary calder offered",
+  "when does the broadband contract end",
+  "what did hamish think of the draft",
+  "where is the drill",
+  "how long was my longest run",
+  "what did we get Sam for christmas",
+  "whats the gate code at the allotment",
+  "who fixed the fence",
+  "how much is the childcare each month",
+  "wen is the smear test",
+  "what did bea say about the holiday dates",
+  "where are the birth certificates",
+  "how much did the sofa end up costing",
+  "when's the next physio appt",
+  "what was the name of that wine we liked"
+ ],
+ "general": [
+  "why is the sky blue",
+  "who was Marie Curie",
+  "when did the Titanic sink",
+  "what did Einstein win the Nobel prize for",
+  "how much does a blue whale weigh",
+  "how long does it take to boil an egg",
+  "write a short poem about rain",
+  "how do i bleed a radiator",
+  "explain how a boiler works",
+  "what causes the northern lights",
+  "how do vaccines work",
+  "what is compound interest",
+  "how do I reverse a list in python",
+  "difference between let and const in javascript",
+  "what is the capital of Portugal",
+  "when did the Roman Empire fall",
+  "who painted the Mona Lisa",
+  "how do you make a roux",
+  "why does bread rise",
+  "what is the past tense of swim",
+  "translate good morning into Spanish",
+  "how does a vaccine for flu differ each year",
+  "what was the Great Fire of London",
+  "who wrote Pride and Prejudice",
+  "how far is the moon",
+  "why do leaves change colour in autumn",
+  "explain photosynthesis like I'm ten",
+  "what is a p-value",
+  "how to calculate standard deviation",
+  "what did the Romans eat",
+  "how does wifi work",
+  "why do cats purr",
+  "how do I deglaze a pan",
+  "what's the boiling point of water at altitude",
+  "who was the first person on the moon",
+  "when was the Berlin Wall built",
+  "what is the longest river in the world",
+  "how do tides work",
+  "give me a haiku about keys",
+  "suggest names for a pet goldfish",
+  "how do i sharpen a kitchen knife",
+  "what is the difference between a virus and a bacterium",
+  "why was the Eiffel Tower built",
+  "how does an MOT differ from a service in general",
+  "what are lentils",
+  "how do you prune roses",
+  "what is git rebase",
+  "explain the offside rule",
+  "why does the roof of your mouth burn easily",
+  "how did the Vikings navigate",
+  "what is inflation",
+  "how do I tie a bowline",
+  "where do mangoes originally come from",
+  "draft a polite email asking for a refund",
+  "how many bones are in the human body",
+  "what happened in 1066",
+  "why is the Dead Sea so salty",
+  "how does a fridge stay cold",
+  "what was the Enlightenment",
+  "how do you say thank you in Japanese"
+ ],
+ "follow": [
+  {
+   "first": "how much was the boiler service",
+   "then": "when's the next one",
+   "note": 0
+  },
+  {
+   "first": "what did Priya say about the roof",
+   "then": "why",
+   "note": 2
+  },
+  {
+   "first": "where are the spare keys",
+   "then": "who else has one",
+   "note": 3
+  },
+  {
+   "first": "when is the exam",
+   "then": "what can I bring",
+   "note": 4
+  },
+  {
+   "first": "which paint did we use",
+   "then": "how much was needed",
+   "note": 5
+  },
+  {
+   "first": "how do I make grandma's lentil soup",
+   "then": "tell me more",
+   "note": 6
+  },
+  {
+   "first": "when does the mot expire",
+   "then": "what else did they say",
+   "note": 8
+  },
+  {
+   "first": "how much were the lisbon flights",
+   "then": "and when was that",
+   "note": 9
+  },
+  {
+   "first": "who are we staying with in lisbon",
+   "then": "where exactly",
+   "note": 9
+  },
+  {
+   "first": "what can't Nia eat",
+   "then": "what else",
+   "note": 12
+  },
+  {
+   "first": "what's due to Hamish",
+   "then": "and by when",
+   "note": 13
+  },
+  {
+   "first": "what did raj fix",
+   "then": "how much was it",
+   "note": 19
+  },
+  {
+   "first": "when's book club",
+   "then": "what are we reading",
+   "note": 18
+  },
+  {
+   "first": "what's mum after for her birthday",
+   "then": "when is it",
+   "note": 21
+  },
+  {
+   "first": "when is the interview",
+   "then": "who's on the panel",
+   "note": 25
+  },
+  {
+   "first": "what did the physio give me",
+   "then": "tell me more",
+   "note": 35
+  },
+  {
+   "first": "what's the home insurance with",
+   "then": "how much was it",
+   "note": 34
+  },
+  {
+   "first": "when did i do the flea treatment",
+   "then": "when's the next",
+   "note": 26
+  },
+  {
+   "first": "what did the bike shop charge",
+   "then": "anything else coming up",
+   "note": 24
+  },
+  {
+   "first": "what's in the chilli oil",
+   "then": "how long did it keep",
+   "note": 38
+  }
+ ]
+}

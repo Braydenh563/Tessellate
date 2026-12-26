@@ -86,6 +86,11 @@ RING_ROOM: list[tuple[str, str, str]] = [
     ("the activity panel's disclosures fill their list", ".activity-scroll summary", "inset"),
     ("the document status bar's buttons fill its height", ".doc-statusbar-button", "inset"),
     ("board menu rows", ".wb-menu-item", "inset"),
+    # The 2026-12-26 sweep (clip685.js with links and notes to list).
+    ("Writing's starting points, a row that scrolls across", ".draft-quickstarts", "room"),
+    ("Bookmarks' group chips", ".bookmark-group-chips", "room"),
+    ("the Contents jump rail's rows fill it", ".contents-rail-jump", "inset"),
+    ("the sidebar's storage line fills its width", ".doc-storage-toggle", "inset"),
 ]
 
 #: A pill track with an edge: its segments fill its inside, never the

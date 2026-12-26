@@ -133,9 +133,11 @@
   }
 
   async function printReminders() {
-    const q = ($("reminder-search")?.value || "").trim();
+    const typed = ($("reminder-search")?.value || "").trim();
+    let q;
     let rows;
     try {
+      q = await loadReminders.spelled(typed, openReminders());
       const open = reminderFilter === "done" ? [] : await openReminders();
       const done = reminderFilter === "open" ? [] : await apiJson(`/reminders?only_done=true&limit=1000${q ? `&q=${encodeURIComponent(q)}` : ""}`);
       rows = [...open.filter((one) => !q || loadReminders.matches(one, q)), ...done];

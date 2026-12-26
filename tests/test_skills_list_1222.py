@@ -100,7 +100,8 @@ def test_a_composer_control_that_needs_a_model_shows_it_at_rest() -> None:
     css = (FRONTEND_DIR / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
     rule = css.split('.chat-dock-bar .chat-tool-group>button.ghost.ai-unavailable:not([aria-pressed="true"]),', 1)[1].split("}", 1)[0]
     assert ".chat-dock-controls .seg>button.ai-unavailable" in rule
-    assert "1px dashed" in rule and "color: var(--muted)" in rule
+    #: Muted beside Skills' ink, without a dashed edge (L-ui-modernisation-6970: dashed is an empty slot).
+    assert "dashed" not in rule and "color: var(--muted)" in rule
 
 
 def test_the_trail_claims_no_cited_note_when_nothing_matched() -> None:

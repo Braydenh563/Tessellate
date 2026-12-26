@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import bounds, paging, typed_line
+from tessellate.api import bounds, library_offers, paging, typed_line
 from tessellate.entry import reminder_events
 from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule, repeat_zone
 from tessellate.entry.reminder_detail_schemas import DetailIn
@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from tessellate.ai import adapt_answers_use, recognise as rec
+from tessellate.ai import adapt_answers_use, dates_ahead, recognise as rec
 from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, netbind, reminder_feed, reminder_token, ring_times, textdecode
@@ -250,6 +250,20 @@ def reminders_due(session: Session = Depends(get_session)) -> dict:
     notebook costs about a hundred bytes a minute instead of a page of rows.
     A static path, declared before `/{reminder_id}`, as `/counts` is."""
     return reminder_repo.open_stamp(session, REMINDERS_PAGE_SIZE)
+
+
+@router.get("/noted")
+def dates_noted(limit: int = Query(default=5, ge=1, le=200), session: Session = Depends(get_session)) -> dict:
+    """The days your notes name that are still to come and have no reminder, soonest first, each with the reminder it
+    would make (`ai/dates_ahead.py`). It offers and never creates. A static path, before `/{reminder_id}`."""
+    found = dates_ahead.noted(session, set(library_offers.kept_back()))
+    return {"dates": found[:limit], "total": len(found)}
+
+
+@router.post("/noted/not-now")
+def dates_noted_not_now(body: library_offers.NotNow) -> dict:
+    """This date is not offered again, or is with `undo`."""
+    return library_offers.keep_back(body)
 
 
 @router.get("/export.ics")

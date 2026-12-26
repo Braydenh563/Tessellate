@@ -42,6 +42,27 @@
     return button;
   };
 
+  //: The answer's words: its lines, and a list of things as the page's own rows, each opening its thing.
+  function words(done, open) {
+    const nodes = [];
+    let list = null;
+    for (const line of done.text.split("\n").filter(Boolean)) {
+      if (!line.startsWith("- ")) {
+        list = null;
+        nodes.push(el("p", "stats-turn-text", line));
+        continue;
+      }
+      //: Bars say the same figures below, and open what they count.
+      if (done.chart) continue;
+      if (!list) {
+        list = done.things?.length ? statsCard.rows(done.things, open) : el("ul", "stats-turn-list");
+        nodes.push(list);
+      }
+      if (!done.things?.length) list.appendChild(el("li", "", line.slice(2)));
+    }
+    return nodes;
+  }
+
   //: The question over its answer, with what can be done with both beside it.
   function answered(question, done, open, ask) {
     const turn = el("article", "stats-turn");
@@ -57,7 +78,7 @@
       }),
     );
     head.append(el("p", "stats-turn-asked", question), does);
-    turn.append(head, el("p", "stats-turn-text", done.text));
+    turn.append(head, ...words(done, open));
     //: Only the model's words need saying whose they are, and only a composer's answer to an AI question, why.
     if (done.by === "model" || done.note) turn.appendChild(el("p", "muted stats-note", done.note || "Worded by your model, from your counts."));
     const more = el("div", "stats-turn-more");

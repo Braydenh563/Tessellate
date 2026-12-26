@@ -148,8 +148,8 @@ ASKED = [
     _q("what needs tagging?", _c(keep=lambda n: not n.tags)),
     _q("how many notes lack tags in June", _c("2026-06-01", "2026-06-30", keep=lambda n: not n.tags)),
     _q("any notes missing a category?", 0),
-    _q("how many documents lack tags?", refuse=True),
-    _q("which month lacks tags?", refuse=True),
+    _q("how many documents lack tags?", len(nb.DOCUMENTS)),
+    _q("which month lacks tags?", None, *(str(n) for n in Counter(f"{n.at:%B %Y}" for n in nb.NOTES if not n.tags).values()), *Counter(f"{n.at:%B %Y}" for n in nb.NOTES if not n.tags)),
     _q("how many words did I add to old notes", 0),
     # Narrowed.
     _q("how many notes are in Work?", _c(category="Work")),
@@ -159,7 +159,9 @@ ASKED = [
     _q("how many words are in my Reading notes", nb.words(N(category="Reading"))),
     _q("how many notes mention tomato", _c(says="tomato")),
     _q("how many notes mention tomato in September", _c(*SEPT, says="tomato")),
-    _q("how many notes about budget did I write this year", _c(*YEAR, says="budget")),
+    #: A note tagged budget is about the budget, whatever its words say; "mention" is of the words alone.
+    _q("how many notes about budget did I write this year", _c(*YEAR, keep=lambda n: "budget" in (*n.says, *n.tags))),
+    _q("how many notes mention budget this year", _c(*YEAR, says="budget")),
     _q("how many notes mention Priya", _c(keep=lambda n: "Priya" in n.names)),
     # Grouped, and the ends of a grouping.
     _q("notes per month this year", None, first="", *[str(_c(*JUNE)), "june"]),
@@ -270,7 +272,7 @@ ASKED = [
     _q("how many notes are unlinked", len(nb.NOTES) - len({i for a, b, _ in nb.LINKS for i in (a, b)})),
     _q("how many days since 1 October", refuse=True),
     _q("how many notes have photos", len({note for _, note, _ in nb.PICTURES})),
-    _q("how many notes with no pictures", refuse=True),
+    _q("how many notes with no pictures", len(nb.NOTES) - len({note for _, note, _ in nb.PICTURES})),
     _q("which do you mean", refuse=True),
     _q('how many words in "the quick brown fox jumps"', refuse=True),
     _q("what is the best note about Lisbon", refuse=True),

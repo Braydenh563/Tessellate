@@ -47,7 +47,9 @@ def _stems(text: str) -> set[str]:
 def _states_today(text: str, today: date) -> bool:
     low = text.lower()
     month = today.strftime("%B").lower()
-    return today.isoformat() in low or any(said in low for said in (f"{today.day} {month}", f"{month} {today.day}"))
+    #: The same day of another year is not today: "in a year" goes to the model as the day it comes to.
+    said = rf"\b(?:{today.day} {month}|{month} {today.day}\b)(?!,? (?!{today.year})\d{{4}})"
+    return today.isoformat() in low or bool(re.search(said, low))
 
 
 def _denies(sentence: str) -> bool:

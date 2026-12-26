@@ -198,3 +198,20 @@ def is_recency_ask(query: str) -> bool:
     straight one (INBOX 1590).
     """
     return bool(_RECENCY_ASK.search(query[:300].replace("\u2019", "'").strip().rstrip("?.! \t\r\n")))
+
+
+#: Words that may stand before a source's noun and are the query's own ("my 2 latest notes", "every note").
+BEFORE_NOUN = frozenset("""my the all every each your any which what how many latest newest oldest earliest first last recent most
+least few some these those of 's""".split()) | frozenset(NUMBER_WORDS) | {"dozen"}
+
+#: "From my shop prices note, what do the bicycle and the helmet cost": one note, named by what it is called, which is searched for;
+#: a money note elsewhere is not the answer (L-chat-1540). One singular "note" after the words a reader places does not count.
+_NAMED_NOTE = re.compile(r"\b(?:from|in|per|using|according to|check|read|see)\s+(?:my|the|this|that)\s+((?:[\w'&-]+\s+){1,4})notes?\b", re.I)
+
+#: "The total of my paint costs note" is that note's figures added, never the notes of the notebook counted.
+_SUMMED_NOTE = re.compile(r"\b(?:my|the|this|that)\s+((?:[\w'&-]+\s+){1,4})note\b", re.I)
+
+
+def names_one_note(question: str, summed: bool = False) -> bool:
+    named = [*_NAMED_NOTE.finditer(question), *(_SUMMED_NOTE.finditer(question) if summed else ())]
+    return any(not (w.isdigit() or w.lower() in BEFORE_NOUN) for found in named for w in found.group(1).split())

@@ -260,36 +260,6 @@ async function renderDocumentsWidget(body) {
   body.appendChild(ul);
 }
 
-//: `GET /bookmarks` is already "pinned first, then newest first"
-//: (routes_bookmarks.py), the same order the Library tab itself opens with,
-//: so this widget and that tab can never disagree about which bookmarks
-//: count as "recent". Opens the site directly, in a new tab, the same as
-//: clicking a bookmark's own title in the Library does: a bookmark's one
-//: job is the page behind it, not a detour through the tab that lists it.
-//: `bookmarkAddress` (library.js) is not called here on purpose: this
-//: widget can render before Library's own script has ever loaded (the
-//: dashboard is usually the first tab open), and `bookmark.title ||
-//: bookmark.url` is the same fallback the bookmark-attach pickers already
-//: use (app.js, documents.js) for exactly that reason.
-async function renderBookmarksWidget(body) {
-  const bookmarks = await apiJson("/bookmarks", { cacheMs: 4000, silent: true }).catch(() => null);
-  if (!bookmarks || !bookmarks.length) {
-    dashEmpty(body, "Save a link to a website you visit often and it will show up here.", { label: "ph:bookmark-simple Add a bookmark", run: "add-link", tab: "library", sub: "library-view-links" });
-    return;
-  }
-  const ul = document.createElement("ul");
-  ul.className = "dash-list";
-  for (const bookmark of bookmarks.slice(0, 6)) {
-    dashActionRow(ul, {
-      title: bookmark.title || bookmark.url,
-      meta: relativeTime(bookmark.created_at),
-      hint: `Open ${bookmark.url}`,
-      onOpen: () => window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer"),
-    });
-  }
-  body.appendChild(ul);
-}
-
 //: Closest to finished first: a list with one box left is the one worth showing, not the one barely started.
 async function renderUnfinishedWidget(body) {
   const rows = (await dashFigures()).all.unfinished?.rows || [];
@@ -504,65 +474,67 @@ async function renderPaceWidget(body) {
   body.append(headline, dashDayBars(days.rows, "word", "Words written each day"), caption, dashStatsButton("pace-statistics"));
 }
 
-//: The log lines the activity monitor shows (`appendAgentLog`), read as they are written; a dropped stream is asked for again.
-let agentLogStreamStarted = false;
-async function streamAgentLogs() {
-  if (agentLogStreamStarted) return;
-  agentLogStreamStarted = true;
-  let cursor = 0;
-  while (true) {
-    try {
-      // `api.stream` (F5), silent: a 401 or a refusal throws into the wait
-      // below without the lock screen, as the hand-rolled fetch did.
-      const response = await api.stream(`/logs/stream?after=${cursor}`, { silent: true });
+(() => {
+  //: The log lines the activity monitor shows (`appendAgentLog`), read as they are written; a dropped stream is asked for again.
+  let agentLogStreamStarted = false;
+  async function streamAgentLogs() {
+    if (agentLogStreamStarted) return;
+    agentLogStreamStarted = true;
+    let cursor = 0;
+    while (true) {
+      try {
+        // `api.stream` (F5), silent: a 401 or a refusal throws into the wait
+        // below without the lock screen, as the hand-rolled fetch did.
+        const response = await api.stream(`/logs/stream?after=${cursor}`, { silent: true });
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop(); // keep last incomplete line
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop(); // keep last incomplete line
 
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const msg = JSON.parse(line);
-          if (msg.cursor) cursor = msg.cursor;
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const msg = JSON.parse(line);
+            if (msg.cursor) cursor = msg.cursor;
 
-          if (msg.type === "open") {
-            cursor = msg.latest || cursor;
-          } else if (msg.type === "record") {
-            appendAgentLog(msg.record);
+            if (msg.type === "open") {
+              cursor = msg.latest || cursor;
+            } else if (msg.type === "record") {
+              appendAgentLog(msg.record);
+            }
           }
         }
+      } catch (e) {
+        await new Promise(r => setTimeout(r, 5000));
       }
-    } catch (e) {
-      await new Promise(r => setTimeout(r, 5000));
     }
   }
-}
 
-//: After the app has painted: the agent log stream, then the wheel-scroll wiring
-//: (the strips built at run time, the Library sub-tabs and editor toolbars, are in
-//: the DOM by then; idempotent per element, `data-wheel-x`). Then recordings a
-//: killed tab left: the server finishes them at each start and meetings.js says
-//: so once. Hooked here, not in agent-activity.js: that file is wrapped whole and
-//: a `window.startApp =` there is a second owner of app.js's global (audit 1028 S66);
-//: app.js and the files up to agent-activity.js sit under a gzip total (tests/test_static_compression.py).
-const startAppBeforeRecover = window.startApp;
-window.startApp = async function () {
-  if (startAppBeforeRecover) await startAppBeforeRecover.apply(this, arguments);
-  wireHorizontalWheelScrolling();
-  //: Not beside the first page: they held it back, and the write emptied what it had asked for (`pageAhead`).
-  pageArrives.after(() => {
-    streamAgentLogs();
-    apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
-  });
-  window.dispatchEvent(new Event("app-started"));
-};
+  //: After the app has painted: the agent log stream, then the wheel-scroll wiring
+  //: (the strips built at run time, the Library sub-tabs and editor toolbars, are in
+  //: the DOM by then; idempotent per element, `data-wheel-x`). Then recordings a
+  //: killed tab left: the server finishes them at each start and meetings.js says
+  //: so once. Hooked here, not in agent-activity.js: that file is wrapped whole and
+  //: a `window.startApp =` there is a second owner of app.js's global (audit 1028 S66);
+  //: app.js and the files up to agent-activity.js sit under a gzip total (tests/test_static_compression.py).
+  const startAppBeforeRecover = window.startApp;
+  window.startApp = async function () {
+    if (startAppBeforeRecover) await startAppBeforeRecover.apply(this, arguments);
+    wireHorizontalWheelScrolling();
+    //: Not beside the first page: they held it back, and the write emptied what it had asked for (`pageAhead`).
+    pageArrives.after(() => {
+      streamAgentLogs();
+      apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
+    });
+    window.dispatchEvent(new Event("app-started"));
+  };
+})();
 
 //: The grid once the draw that is filling it has taken its veil down (its settle reads `dashSettled`, which a refresh
 //: in place moves); null when the person has left the page, which is then drawn afresh on their return.
@@ -595,3 +567,9 @@ renderDashboard.grown = async () => {
   if (dashGraphInflight) dashGraphAt = Date.now(); // the links it read are this load's: not asked for again
   refreshDashWidgets(grid, (widget) => widget.whole);
 };
+//: A note written while the dashboard is up shows on it (dashboard-follow.js). Only a patched list (`refreshEntries`): a
+//: load still paging in, a space swap and the lock have their own draw.
+appState.subscribe("notes", () => {
+  if (!entriesComplete || document.body.dataset.tab !== "dashboard") return;
+  lazyScript("/js/dashboard-follow.js").then((ok) => ok && renderDashboard.moved());
+});

@@ -48,6 +48,7 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("meaning-search", r"\bsearch (?:by|with) meaning\b|\bmeaning search\b|\bsemantic search\b", ("search-index",)),
     ("companion-quiet", r"\bcompanion\b.{0,20}\b(?:quiet|silent|mute|shush)\b|\b(?:quiet|mute|silence)\b.{0,15}\bcompanion\b", ("companion-remarks",)),
     ("pdf-out", r"\b(?:export|save|download|print|turn|convert|make|get|send)\b.{0,40}\bpdf\b(?!.{0,20}\b(?:scan|scanned|ocr|read|text)\b)|\bpdf\b.{0,12}\b(?:export|output)\b", ("documents", "import-export", "board-library")),
+    ("web-page", r"\b(?:export|save|turn|make|share|send|publish|put|get)\b.{0,30}\bnotes\b.{0,30}\b(?:web ?page|web ?site|html|browser|friend|someone|somebody|colleague|without tessellate)\b", ("web-page", "import-export")),
     ("print-lists", r"\bprint(?:ing|out)?\b(?: (?:a|my|the|this|out|off|all|your)){0,3} (?:calendar|month|week|day|planner|tasks?|to-?\s?dos?|reminders?)\b", ("print-lists", "document-print")),
     ("print", r"\bprint(?:ing|out)?\b|\bhard copy\b", ("documents", "import-export")),
     ("edit-question", r"\b(?:edit|change|fix|correct|redo|reword|rephrase|amend)\b.{0,25}\b(?:my |a |the |that |last )?(?:question|message|prompt|query|reply|text i sent)\b|\bsent (?:it|that|a message) (?:wrong|by mistake)\b|\btypo in (?:my|a) (?:question|message)\b", ("chat-controls", "ask-chat")),
@@ -145,7 +146,7 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 #: an answer the question bank already gets right.
 HARD = frozenset(
     {
-        "checklist", "print-lists", "ai-edits-tags", "nothing-happens", "pdf-out", "edit-question", "regenerate", "attach-chat", "stop-ai", "delete-all", "model-for-laptop",
+        "checklist", "web-page", "print-lists", "ai-edits-tags", "nothing-happens", "pdf-out", "edit-question", "regenerate", "attach-chat", "stop-ai", "delete-all", "model-for-laptop",
         "ram-need", "ai-slow", "app-slow", "use-chatgpt", "no-answer", "export-chat", "clear-chat", "fork-tree", "fork-chat",
         "delete-account", "delete-note", "connect-model", "switch-model", "desktop-companion",
         "spell-how", "find-a-note", "empty-bin", "cant-undo", "bin-restore", "own-order", "move-note", "retitle-note", "rename-board",

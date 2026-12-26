@@ -149,8 +149,9 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_graph_paths", "router", LOCKED, "/graph"),  # the path finder and the pins of the graph (L-world-class-914)
     Row("routes_graph_projection", "router", LOCKED, "/graph"),
     Row("routes_help", "router", LOCKED, "/help"),
-    Row("routes_reminders", "router", LOCKED, "/reminders"),
+    #: Before the reminders' own, whose "/{reminder_id}" would read "/briefs" as one.
     Row("routes_reminder_brief", "router", LOCKED, "/reminders"),
+    Row("routes_reminders", "router", LOCKED, "/reminders"),
     # A notification's Done and Snooze, pressed by the service worker with a
     # token scoped to one reminder and those two actions (core/reminder_token.py)
     # instead of a session: the one route here outside the gate, and why is in

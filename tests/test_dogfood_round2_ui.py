@@ -23,7 +23,7 @@ def test_month_calendar_scrolls_today_into_view():
 def test_reminder_rows_show_the_day_and_the_relative_time():
     # 8: "in 5 days" alone said nothing about which day.
     src = (JS / "shell-reminders.js").read_text()
-    row = src.split("due.textContent")[1][:300]
+    row = src.split("else due.textContent")[1][:300]
     #: The day is `reminderDueText`'s, the one reminder date format (L-ui-modernisation-361).
     assert "reminderDueText(reminder.due_at)" in row and "relativeWhen(reminder.due_at)" in row
     assert 'weekday: "short"' in src.split("function reminderDueText")[1][:300]

@@ -140,7 +140,7 @@ def test_13_reminder_facts_are_one_line_of_equal_chips():
     body = js[js.index("function reminderItem(") : js.index("function reminderTarget(")]
     assert body.count("reminder-facts") == 1, "the date, repeat, alert and note share one line"
     assert 'chip(`ph:flag ${reminder.priority === "high"' not in body, "the flag before the words already says high"
-    assert '"High priority. "' in body, "the words stay for a screen reader"
+    assert '"High priority" : "Low priority"' in js, "said in words, never by the flag's colour alone"
     chips = _body(_css("reminders-lazy.css"), "#reminder-groups .reminder-facts > .chip")
     assert "border: 0" in chips and "background: none" in chips and "font-size: inherit" in chips
 

@@ -101,8 +101,6 @@ def _node(script: str, *args: str) -> str:
     import shutil
     import subprocess
 
-    import pytest
-
     node = shutil.which("node")
     if node is None:
         pytest.skip("node runs the vendored bundle")

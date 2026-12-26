@@ -17,20 +17,27 @@ from datetime import date
 
 from tessellate.ai import added_up, composer, composer_lists, composer_money, composer_money_kind, realise, recognise
 
+#: "what's the", "what does my": what is named after it, never a person's doing ("what did I spend").
+_SUBJECT = r"what(?:'s|s| is| are| was| were| do| does| did)? (?!(?:i|we|you|he|she|they)\b)(?:my |the |our )?"
+_ASKING = "what|how|who|when|where|which|why|is|are|was|were|do|does|did|can|could|have|has|had|show|list|count|find|add|i|we"
 #: The phrasings that carry the names to add; the names are cut word by word
 #: afterwards (one split, so no pattern can divide them two ways: CodeQL).
 _LEADS = (
-    re.compile(r"^(?:what(?:'s| is| was)? )?(?:the |my |our )?(?:sum|total(?: cost)?|combined cost|cost) (?:of|for) (?P<terms>\S.*)$", re.I),
-    re.compile(r"^(?:please )?add up (?P<terms>\S.*)$", re.I),
-    re.compile(r"^what do (?:my |the |our )?(?P<terms>\S.*) (?:come to|add up to|total)$", re.I),
+    re.compile(r"^(?:what(?:'s|s| is| was)? )?(?:the |my |our )?(?:sum|total(?: cost)?|combined cost|cost) (?:of|for) (?P<terms>\S.*)$", re.I),
+    re.compile(r"^(?:please )?(?:add|total|sum) up (?P<terms>\S.*)$", re.I),
+    re.compile(rf"^{_SUBJECT}(?P<terms>\S.*) (?:come to|add up to|total)$", re.I),
     re.compile(r"^how much (?:is|are|do|does|would) (?P<terms>\S.*)$", re.I),
     re.compile(r"^(?P<terms>\S+(?: \S+)? (?:plus|\+) \S.*)$", re.I),
     #: "how much did the dentist and the car service cost in total": a lookup unless it names two things (L716).
     re.compile(r"^how much (?:did|do|does|would|will) (?P<terms>\S.*?) cost(?: (?:in total|together|altogether|combined|all up))?$", re.I),
+    #: "what's that in total" said of the note before, "paint costs altogether", "add the paint costs up".
+    re.compile(rf"^{_SUBJECT}(?P<terms>\S.*) (?:in total|(?:all )?together|altogether|combined|in all|all up)$", re.I),
+    re.compile(rf"^(?!(?:{_ASKING})\b)(?P<terms>\S.*) (?:in total|altogether|all together|combined)$", re.I),
+    re.compile(r"^(?:please )?add (?P<terms>\S.*) (?:up|together)$", re.I),
 )
 _JOINERS = frozenset({"and", "plus", "+", "&", ","})
-_TRAILERS = ("come to", "add up to", "cost together", "together", "altogether", "combined", "in total", "all up", "total")
-_DROP = frozenset({"my", "the", "our", "your", "a", "an", "of", "cost", "costs", "total", "sum", "all", "money"})
+_TRAILERS = ("come to", "in all", "all together", "add up to", "cost together", "together", "altogether", "combined", "in total", "all up", "total")
+_DROP = frozenset({"my", "the", "our", "your", "a", "an", "of", "cost", "costs", "total", "sum", "all", "money", "note", "notes", "spend", "spent", "paid"})
 _PER = frozenset({"a", "an", "per", "each", "every"})
 _COPULA = frozenset({"is", "are", "was", "were", "cost", "costs", "about"})
 
@@ -52,7 +59,7 @@ def _terms(rest: str) -> tuple[list[list[str]], bool]:
 
 
 def _read(question: str) -> tuple[list[list[str]], bool] | None:
-    q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
+    q = re.sub(r"^(?:(?:so|and|ok|okay|then|but) )+", "", " ".join(composer_lists._q(question).split()), flags=re.I)  # noqa: SLF001
     for lead in _LEADS:
         if (m := lead.match(q)):
             names, together = _terms(m.group("terms"))
@@ -91,7 +98,7 @@ def _by_note(views: list, stems: set[str]):  # noqa: ANN202
 
 
 def _items_in(view) -> list:  # noqa: ANN001
-    return [i for s in view.sentences for i in composer_money._clause_items(view, s, refunds=False)]  # noqa: SLF001
+    return [i for s in view.sentences for i in composer_money._clause_items(view, s, refunds=False, billed=True)]  # noqa: SLF001
 
 
 def _items_for(views: list, name: list[str]) -> tuple[list, bool]:
@@ -137,14 +144,14 @@ def _total_line(items: list, whole: bool, label: str) -> str:
 
 
 #: What asks for a total and names nothing: "how much is my trip budget in total".
-_ASKING = frozenset({"how", "much", "what", "whats", "what's", "is", "was", "are", "does", "do", "did", "come", "comes", "to", "in", "for", "up", "add", "adds", "please", "altogether", "together", "overall"})
+_ASKS_ONLY = frozenset({"how", "much", "what", "whats", "what's", "is", "was", "are", "does", "do", "did", "come", "comes", "to", "in", "for", "up", "add", "adds", "please", "altogether", "together", "overall"})
 
 
 def listed(out, question: str, views: list) -> bool:  # noqa: ANN001
     """The total of one line that lists the amounts of the thing asked: "Trip budget: 120 pounds for petrol and 80 pounds
     for food" is 200 pounds. A reader of single amounts gave the last, and a small model then said it (2026-12-26)."""
     q = " ".join(composer_lists._q(question).split()).rstrip("?.! ")  # noqa: SLF001
-    name = [w for w in q.lower().split() if w not in _DROP | _ASKING]
+    name = [w for w in q.lower().split() if w not in _DROP | _ASKS_ONLY]
     stems = {w for w in composer._words(" ".join(name)) if w}  # noqa: SLF001
     if not stems or set(q.lower().split()) & _JOINERS:
         return False
@@ -167,19 +174,22 @@ def _one_of_many(items: list) -> bool:
     return len(items) == 1 and len([m for s in items[0].view.sentences for m in recognise.measures(s.text) if m[0] == "money"]) > 1
 
 
-def answer(out, question: str, views: list, today: date) -> bool:  # noqa: ANN001, ARG001
-    """A sum of the named things; False when `question` names no sum or a name holds no amount."""
+def answer(out, question: str, views: list, today: date, *, whole: bool = False) -> bool:  # noqa: ANN001, ARG001
+    """A sum of the named things; False when `question` names no sum or a name holds no amount. `whole`: only the
+    figures of a note named, which are all added before any one of them is looked up."""
     read = _read(question)
     if read is None:
         return False
     found, missing, whole_note = [], [], False
     for name in read[0]:
-        items, whole = _items_for(views, name)
+        items, noted = _items_for(views, name)
+        if whole and not noted:
+            return False
         if items:
             found.extend(items)
         else:
             missing.append(" ".join(name))
-        whole_note = whole_note or whole
+        whole_note = whole_note or noted
     if not found or (len(read[0]) == 1 and not whole_note and _one_of_many(found)):
         return False
     label = composer_lists._title(found[0].view)  # noqa: SLF001

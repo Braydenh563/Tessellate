@@ -72,7 +72,7 @@ def _prepare(
     skip_search: bool = False,
     composed: bool = False, widen: int = 0,  # widen: Ask again reads more notes (E62, decision 75)
     said: tuple[str, ...] = (),  # this chat's earlier questions: its own saved chat is no match (L-chat-664)
-    for_model: bool = False, may_teach: str = "", more: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
+    for_model: bool = False, may_teach: str = "", more: bool = False, theirs: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
 ) -> dict:
     """The shared first half of both chat endpoints: retrieve entries,
     bump their usage counters, log the question, gather AI settings.
@@ -90,7 +90,7 @@ def _prepare(
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
     detected, stats = chat_general.no_count(question, may_teach, *_computed_answer(session, question, detected, as_of, attached))
-    found = _Found(detected=detected, asked=question, stats=stats, said=said, for_model=for_model, unsearched=skip_search)
+    found = _Found(detected=detected, asked=question, stats=stats, said=said, for_model=for_model, theirs=theirs, unsearched=skip_search)
     #: `skip_search`: the app's own reader has already answered this turn (a
     #: plan, a countdown, a quiz), so the search and the hydration of every
     #: hit (0.1 to 1 s on 300 notes) are not paid for an answer that ignores them.
@@ -225,6 +225,21 @@ _BUSY_CAUSE = "The AI did not answer in time, so this comes from your notes alon
 _OFF_CAUSE = "The AI is not running, so this comes from your notes alone."
 
 
+def _read_to_its_end(lines: Iterator[str]) -> tuple[dict, str]:
+    """A stream's last meta event and all it said."""
+    meta: dict = {}
+    said: list[dict] = []
+    for line in lines:
+        event = json.loads(line)
+        if event.get("type") == "meta":
+            meta = check_meta(event)  # the one shape the stream sends, read here the same way (L-chat-311)
+        elif event.get("type") == "answer":
+            said.append(event)
+    if any(event.get("tabled") for event in said):
+        meta["search_mode"] = "stats"  # read off the notebook's own tables, which needs no model
+    return meta, "".join(event.get("delta") or "" for event in said).strip()
+
+
 def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     """The non-streaming answer when no model runs: the stream's own turn (the
     composer, the counted answers, the slash commands), read to its end, under
@@ -237,19 +252,12 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     req.use_tools = False
     lead = librarian.offline_message(req.ollama)
     cause = composer_choice.CHOSEN_CAUSE if body.composer_only else _BUSY_CAUSE if lead == librarian.BUSY_MESSAGE else _OFF_CAUSE
-    meta: dict = {}
-    text: list[str] = []
     commanded = _guarded_slash_lines(req)
-    for line in commanded if commanded is not None else composer_choice.lines(body.composer_only, _stream_lines(req)):
-        event = json.loads(line)
-        if event.get("type") == "meta":
-            meta = check_meta(event)  # the one shape the stream sends, read here the same way (L-chat-311)
-        elif event.get("type") == "answer":
-            text.append(event.get("delta") or "")
+    meta, said = _read_to_its_end(commanded if commanded is not None else composer_choice.lines(body.composer_only, _stream_lines(req)))
     skip = ("ai_response", "answered_by", "ollama_running", "raw_results", "search_mode")
     fields = {k: meta[k] for k in ChatResponse.model_fields if k in meta and k not in skip}
     return ChatResponse(
-        ai_response=("" if meta.get("search_mode") == "stats" else f"{cause}\n\n") + "".join(text).strip(),
+        ai_response=("" if meta.get("search_mode") == "stats" else f"{cause}\n\n") + said,
         raw_results=[{"content": "", **row} for row in meta.get("raw_results") or []],  # a contact has no text, and a lean row leaves it out
         search_mode=meta.get("search_mode") or "keyword",
         ollama_running=False,
@@ -303,7 +311,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         skip_search=early is not None,
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
         said=chat_items.said_by(req.body),
-        for_model=by_model,
+        for_model=by_model, theirs=chat_general.carried(req.question, searched, req.history),
         may_teach=chat_general.may_teach(req.body, req.skill, req.use_tools),
         more=bool(req.history) and composer_dialogue.asks_more(req.question),
     )

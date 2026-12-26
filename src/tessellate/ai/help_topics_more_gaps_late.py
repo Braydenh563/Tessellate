@@ -148,3 +148,29 @@ GAPS_LATE_TOPICS.append(
     }
 )
 GAPS_LATE_META["tab-order"] = {"title": "Changing the order of the tabs", "path": "Drag a tab, or right-click or hold one"}
+
+#: Notes to hand to somebody who has no Tessellate (web-copy.js), beside what each export holds (export-details).
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "web-page",
+        "keywords": (
+            "save as a web page", "web page of my notes", "share notes with someone", "send notes to a friend", "website from my notes",
+            "publish my notes", "open notes without tessellate", "notes in a browser",
+        ),
+        "body": (
+            "Notes save as one web page that anybody can open in a browser, with no Tessellate and no connection.\n"
+            "## Save one\n- A category or a tag: open its ⋯ menu and choose Save as a web page.\n"
+            "- Any search or filter: the ⋯ menu above the notes, Save what is listed as a web page.\n"
+            "- Ticked notes: Select, then More, Save as a web page. All of them: Settings, Import & export.\n"
+            "- Type the name the page opens with, and send or keep the file it saves.\n"
+            "## In the page\n- A list by category, a search and a map of the links. / goes to the search.\n"
+            "- Links between the notes work, and it says which notes link to the one you read.\n"
+            "- Pictures, diagrams, tables and formulas are inside the file. Other attached files are named, not included.\n"
+            "## Private notes\n- They are always left out, and the window says how many."
+        ),
+        "badge": {"label": "Import & export", "section": "data", "target": "export-web"},
+    }
+)
+GAPS_LATE_META["web-page"] = {
+    "title": "Notes as a web page anyone can open", "path": "Settings, Import & export, Web page", "target": "export-web",
+}

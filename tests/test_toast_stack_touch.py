@@ -14,4 +14,4 @@ def test_a_tap_does_not_open_the_stack_on_touch():
     touch = FORMS.split("On touch the stack opens", 1)[1].split("/*", 1)[0]
     assert "@media (hover: none)" in touch
     closed = ":not(:has(:focus-visible, .toast-more-open:focus)) "
-    assert closed + ":is(.toast.is-behind, .toast-more-folded)" in touch and closed + ".toast-more-rest" in touch
+    assert closed + ".toast.is-behind," in touch and closed + ".toast-more-folded {" in touch and closed + ".toast-more-rest" in touch

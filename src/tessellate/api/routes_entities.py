@@ -20,12 +20,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import rooms
+from tessellate.ai.study import note_title
 from tessellate.core import task_line
 from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
 from tessellate.api import bounds
-from tessellate.core.deps import get_session
-from tessellate.entry import names_let_go, people, people_names
+from tessellate.core.config import ConfigManager
+from tessellate.core.deps import get_config, get_session
+from tessellate.entry import names_let_go, people_names, task_lines
 from tessellate.entry.manager import log_action
 from tessellate.entry.manager_text import plain_label
 from tessellate.entry.mentions import sentence_around
@@ -86,6 +89,34 @@ def list_entities(
     return rows[:limit]
 
 
+class RoomIn(BaseModel):
+    name: str = Field(max_length=people_names.NAME_MAX)
+    kind: str | None = Field(default=None, max_length=16)
+
+
+@router.post("")
+def open_room(body: RoomIn, session: Session = Depends(get_session)) -> dict:
+    """The page about a name typed by hand: the one that has it already, or a new one, so nothing has to have read
+    the notes first. A name nothing says makes no page."""
+    name = people_names.clean(body.name)
+    if not name:
+        raise HTTPException(status_code=422, detail="A name can't be empty.")
+    kind = (body.kind or "").strip().lower() or None
+    if kind and kind not in ENTITY_KINDS:
+        raise HTTPException(status_code=422, detail="That isn't a kind this notebook knows.")
+    entity, note_ids, made = rooms.for_name(session, name, kind)
+    if entity is None:
+        # The same answer whether or not a private note says it.
+        raise HTTPException(status_code=404, detail=f"Nothing in your notebook says “{name}” yet.")
+    session.commit()
+    return {**_row(entity, len(note_ids)), "made": made}
+
+
+def _title(content: str) -> str:
+    """What a note is called beside a line of its own: cut at a word, never in one."""
+    return note_title(content, size=60) or "Untitled note"
+
+
 def _mention_rows(notes: dict, names: people_names.Names) -> list[dict]:
     """The newest notes saying the name, each with its sentence and the hit's offsets."""
     mentions = []
@@ -102,7 +133,7 @@ def _mention_rows(notes: dict, names: people_names.Names) -> list[dict]:
             {
                 "kind": "note",
                 "id": entry.id,
-                "title": plain_label(content, 60) or "Untitled note",
+                "title": _title(content),
                 "context": context,
                 "hit_start": start,
                 "hit_end": end,
@@ -127,13 +158,18 @@ def related_rows(session: Session, entity: Entity, note_ids: list[int]) -> list[
 
 
 @router.get("/{entity_id}")
-def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict:
+def entity_page(
+    entity_id: int, look: bool = False, session: Session = Depends(get_session), settings: ConfigManager = Depends(get_config)
+) -> dict:
     """An entity's page: its mentions in context, the entities named with
-    it, and the dates its notes resolve."""
+    it, and the dates its notes resolve. `look` when it is opened to be read: what is added after this is new the
+    next time."""
     entity = _live(session, entity_id)
     visible = _visible_ids(session)
-    note_ids = [i for i in entities_repo.note_ids_naming(session, entity.id) if i in visible]
-    if not note_ids:
+    holds, says = rooms.reader(session, entity)
+    note_ids = sorted((set(entities_repo.note_ids_naming(session, entity.id)) | rooms.saying(session, holds, says)) & visible)
+    parts = rooms.gather(session, entity, set(note_ids), holds, says)
+    if not note_ids and not any(part["total"] for part in parts.values()):
         # The list hides an entity no visible note names; so does its page. The
         # name was lifted from a note while it was readable, and by id it would
         # otherwise outlive that note going private (sweep 1004).
@@ -146,6 +182,9 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
         for d in entities_repo.dates_in(session, note_ids, PAGE_DATES)
     ]
     seen = [e.created_at for e in notes.values() if e.created_at]
+    since = rooms.new_since(settings, entity.id)
+    if look:
+        rooms.looked(settings, entity.id)
     return {
         **_row(entity, len(notes)),
         "also_called": (called := other_names.of_entity(session, entity)),
@@ -163,8 +202,19 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
         "last_seen": max(seen).isoformat() if seen else None,
         # L-general-747: the contact that is this person's stored form, so the page opens it.
         "contact": contacts_repo.for_entity_ids(session, [entity.id]).get(entity.id),
-        "mentioned_in": people.entity_elsewhere(session, entity.id),
+        "parts": rooms.plain(parts),
+        "since": since.isoformat() if since else None,
+        "new": rooms.what_is_new(since, list(notes.values()), parts),
     }
+
+
+@router.post("/{entity_id}/unmake", status_code=204)
+def unmake_room(entity_id: int, session: Session = Depends(get_session), settings: ConfigManager = Depends(get_config)) -> None:
+    """The Undo of a page made by typing its name. One the person has worked on since, or a model found, stays."""
+    if not names_let_go.unmake(session, _live(session, entity_id)):
+        raise HTTPException(status_code=409, detail="That page has been changed since, so it stays.")
+    session.commit()
+    rooms.forget_looks(settings, entity_id)
 
 
 #: WORLD_CLASS B4: what makes the page a person's or a project's.
@@ -190,21 +240,40 @@ def _open_items(session: Session, entity: Entity, notes: dict, names: people_nam
     that names Sam holds ten tasks, and two are Sam's; a project's notes are
     about the project, so every open task in them is the project's."""
     only_named = entity.kind == "person"
-    items: list[dict] = []
-    for entry in sorted(notes.values(), key=lambda e: e.created_at, reverse=True):
-        title = plain_label(entry.content or "", 60) or "Untitled note"
-        for line in (entry.content or "").splitlines():
-            m = _TASK.match(line)
-            text = " ".join(m.group(2).split()) if m and m.group(1) == " " else ""
-            if text and (not only_named or _names_line(text, names)):
-                items.append({"kind": "task", "entry_id": entry.id, "title": title, "text": text})
-    reminders = reminders_repo.open_on_notes(session, list(notes))
+    items = _open_tasks(notes, names, only_named)
     items += [
         {"kind": "reminder", "id": r.id, "entry_id": r.entry_id, "text": r.text, "due_at": r.due_at.isoformat()}
-        for r in reminders
+        for r in _dated(items, reminders_repo.open_on_notes(session, list(notes)))
         if not only_named or _names_line(r.text, names)
     ]
     return items[:PAGE_OPEN_ITEMS]
+
+
+def _open_tasks(notes: dict, names: people_names.Names, only_named: bool) -> list[dict]:
+    """The unticked task lines, newest note first, each with the line it is on so it can be ticked from the page."""
+    items: list[dict] = []
+    for entry in sorted(notes.values(), key=lambda e: e.created_at, reverse=True):
+        title = _title(entry.content or "")
+        for number, line in enumerate((entry.content or "").split("\n")):
+            m = _TASK.match(line.rstrip("\r"))
+            text = " ".join(m.group(2).split()) if m and m.group(1) == " " else ""
+            if text and (not only_named or _names_line(text, names)):
+                items.append({"kind": "task", "entry_id": entry.id, "title": title, "text": task_lines.shown(text) or text, "line": number})
+    return items
+
+
+def _dated(items: list[dict], reminders: list) -> list:
+    """Gives each task the day its own reminder has, and returns the reminders that are nobody's task: a task with a
+    day has a reminder in its own words, and that is one thing to do, said once."""
+    asked = {(item["entry_id"], item["text"].casefold()): item for item in items}
+    alone = []
+    for r in reminders:
+        if (task := asked.get((r.entry_id, task_lines.shown(r.text).casefold()))) is not None:
+            task["due_at"] = r.due_at.isoformat()
+            task["reminder_id"] = r.id
+        else:
+            alone.append(r)
+    return alone
 
 
 def _timeline(notes: dict) -> list[dict]:
@@ -218,7 +287,7 @@ def _timeline(notes: dict) -> list[dict]:
         {
             "month": month,
             "count": len(rows),
-            "notes": [{"id": e.id, "title": plain_label(e.content or "", 60) or "Untitled note"} for e in rows[:PAGE_MONTH_NOTES]],
+            "notes": [{"id": e.id, "title": _title(e.content or "")} for e in rows[:PAGE_MONTH_NOTES]],
         }
         for month, rows in sorted(months.items(), reverse=True)[:PAGE_MONTHS]
     ]
@@ -268,7 +337,7 @@ def _claims(session: Session, notes: dict, names: people_names.Names) -> list[di
     rows: list[dict] = []
     for entry in sorted(notes.values(), key=lambda e: e.created_at, reverse=True):
         content, cursor = entry.content or "", 0
-        title = plain_label(content, 60) or "Untitled note"
+        title = _title(content)
         for sentence in timetravel.claims(_prose(content)):
             span = timetravel.claim_span(content, sentence, cursor)
             cursor = span[1] if span else cursor
@@ -289,7 +358,7 @@ def _changes(session: Session, notes: dict, names: people_names.Names) -> list[d
 
     rows = timetravel.changes_over_time(session, list(notes.values()), lambda s: bool(s) and _names_line(s, names), _prose)
     for row in rows:
-        row["title"] = plain_label(notes[row["entry_id"]].content or "", 60) or "Untitled note"
+        row["title"] = _title(notes[row["entry_id"]].content or "")
     return rows
 
 
@@ -308,7 +377,7 @@ def _linked_notes(session: Session, notes: dict, visible: set[int]) -> list[dict
     top = sorted(joined.items(), key=lambda kv: (-kv[1], kv[0]))[:PAGE_LINKS]
     rows = entities_repo.notes_by_ids(session, [i for i, _ in top])
     return [
-        {"id": i, "title": plain_label(rows[i].content or "", 60) or "Untitled note", "links": n}
+        {"id": i, "title": _title(rows[i].content or ""), "links": n}
         for i, n in top if i in rows
     ]
 
@@ -412,6 +481,7 @@ def merge_into(entity_id: int, body: MergeInto, session: Session = Depends(get_s
 def undo_merge_route(undo_id: int, session: Session = Depends(get_session)) -> dict:
     """Split a merge back as it was (INBOX 553(a)): both names, their
     aliases and kinds, and every mention on the side it came from."""
+    other_names.refuse_shut_merge_undo(session, undo_id)
     try:
         back = undo_merge(session, undo_id)
     except MergeUndoError as exc:

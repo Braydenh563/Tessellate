@@ -102,28 +102,36 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
     if (noisePixels) return noisePixels;
     const N = 256;
     const roll = screensaverPaint.dice(20261222);
+    //: Each column's place in the grid is worked out once an octave, not once a pixel: the sky's first frame waited 225ms
+    //: at 4x on this loop (65,536 pixels, five octaves, two planes), with a closure and two arrays made at every pixel.
+    const [left, right, ease] = [new Int32Array(N), new Int32Array(N), new Float64Array(N)];
     const plane = () => {
       const out = new Float32Array(N * N);
       for (let cells = 4, amp = 0.5; cells <= 64; cells *= 2, amp *= 0.5) {
         const grid = Float32Array.from({ length: cells * cells }, () => roll());
         const step = N / cells;
+        for (let x = 0; x < N; x += 1) {
+          const fx = x / step - Math.floor(x / step);
+          [left[x], right[x], ease[x]] = [Math.floor(x / step), (Math.floor(x / step) + 1) % cells, fx * fx * (3 - 2 * fx)];
+        }
         for (let y = 0; y < N; y += 1) {
-          const gy = y / step;
-          const [y0, fy] = [Math.floor(gy), gy - Math.floor(gy)];
+          const y0 = Math.floor(y / step);
+          const fy = y / step - y0;
           const sy = fy * fy * (3 - 2 * fy);
+          const [above, below, row] = [y0 * cells, ((y0 + 1) % cells) * cells, y * N];
           for (let x = 0; x < N; x += 1) {
-            const gx = x / step;
-            const [x0, fx] = [Math.floor(gx), gx - Math.floor(gx)];
-            const sx = fx * fx * (3 - 2 * fx);
-            const at = (cx, cy) => grid[((cy + cells) % cells) * cells + ((cx + cells) % cells)];
-            const top = at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx;
-            const low = at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx;
-            out[y * N + x] += (top * (1 - sy) + low * sy) * amp;
+            const sx = ease[x];
+            const top = grid[above + left[x]] * (1 - sx) + grid[above + right[x]] * sx;
+            const low = grid[below + left[x]] * (1 - sx) + grid[below + right[x]] * sx;
+            out[row + x] += (top * (1 - sy) + low * sy) * amp;
           }
         }
       }
       let [min, max] = [1, 0];
-      for (const v of out) [min, max] = [Math.min(min, v), Math.max(max, v)];
+      for (const v of out) {
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
       return out.map((v) => (v - min) / (max - min));
     };
     const [r, g] = [plane(), plane()];

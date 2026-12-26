@@ -11,6 +11,12 @@
   const state = { month: "", picked: dayKey(new Date()), today: dayKey(new Date()), drawn: "" };
   state.month = `${state.picked.slice(0, 7)}-01`;
 
+  //: Where the form is a rail on the page, the page's one filled button is New reminder, last in the bar as on every page
+  //: (DESIGN.md, "One main action per view"); in the sheet the form's own Add is the sheet's, and filled.
+  const dressAdds = () => ["reminder-magic-add", "reminder-add"].forEach((id) => $(id).classList.toggle("ghost", wide.matches));
+  wide.addEventListener("change", dressAdds);
+  dressAdds();
+
   const dayName = (key, options) => new Date(`${key}T00:00:00`).toLocaleDateString(undefined, options);
   const openRows = () => (appState.get("reminders") || []).filter((r) => !r.done && r.due_at);
 

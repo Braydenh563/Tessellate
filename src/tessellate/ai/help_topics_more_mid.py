@@ -429,7 +429,7 @@ MID_TOPICS.extend(
                 "- It marks Changed, Contradicts then, No longer says or Says now. With a model on, it judges each pair.\n"
                 "- In Ask, the clock button answers from your notes on a day you pick, by date or slider.\n"
                 "- Back to now returns to today. Notes are grouped by the month each version was written.\n"
-                "## Two windows\n- In two windows, a save over text changed elsewhere is refused. Choose Keep mine, Take theirs or Compare.\n- A document you overwrite keeps theirs in History."
+                "## Two windows\n- With one open in two windows, a save over newer text is refused. Choose Keep mine, Take theirs or Compare.\n- A document you overwrite keeps theirs in History."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

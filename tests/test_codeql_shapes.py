@@ -79,3 +79,25 @@ def test_settings_path_has_no_secret_looking_names():
 def test_the_sensitive_name_shape_is_matched():
     assert SENSITIVE_NAME.search("_secrets") and SENSITIVE_NAME.search("_keep_secrets")
     assert not SENSITIVE_NAME.search("_kept_apart") and not SENSITIVE_NAME.search("get_preference")
+
+
+def _imported_again(source: str) -> list[int]:
+    """The lines where a function imports a module its file already imports at the top (CodeQL: "imported more than once")."""
+    tree = ast.parse(source)
+    top = {name.asname or name.name for node in tree.body if isinstance(node, ast.Import) for name in node.names}
+    inner = (node for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef | ast.AsyncFunctionDef) for node in ast.walk(fn))
+    return sorted({node.lineno for node in inner if isinstance(node, ast.Import) for name in node.names if (name.asname or name.name) in top})
+
+
+def test_no_function_imports_what_its_file_already_did():
+    again = {}
+    for folder in ("src", "tests", "scripts", "packaging", "scratchpad"):
+        for path in sorted((TESTS.parent / folder).rglob("*.py")):
+            if lines := _imported_again(path.read_text(encoding="utf-8")):
+                again[str(path.relative_to(TESTS.parent))] = lines
+    assert again == {}, f"take the inner import out: {again}"
+
+
+def test_an_import_made_twice_is_seen():
+    assert _imported_again("import re\ndef f():\n    import re\n") == [3]
+    assert _imported_again("def f():\n    import re\n") == []

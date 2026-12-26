@@ -438,12 +438,15 @@ class MoveThingsBody(MoveNotesBody):
 def move_things_to_space(space_id: str, body: MoveThingsBody, session: Session = Depends(get_session)) -> dict:
     """Move documents, files, recordings, links, reminders, contacts or chats into one space (L-general-4617):
     `move-notes` for everything else, on the same terms. `from` is where each thing that went was, by kind."""
-    from tessellate.entry import moving_things
+    from tessellate.entry import manager_private, moving_things
 
-    _open_target(session, space_id)
+    target = _open_target(session, space_id)
     if body.kind not in moving_things.KINDS:
         raise HTTPException(400, f"Only these move to a space: {', '.join(moving_things.KINDS)}.")
-    return moving_things.to_space(session, space_id, body.kind, body.ids, keep_private=body.keep_private)
+    moved = moving_things.to_space(session, space_id, body.kind, body.ids, keep_private=body.keep_private)
+    if target.is_private and moved.get("moved"):
+        manager_private.scrub_private_leftovers(session)  # no plain words left in the file or its log
+    return moved
 
 
 @router.post("/spaces/{space_id}/move-notes")

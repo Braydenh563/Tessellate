@@ -20,7 +20,7 @@
  that only appear while a state is on
  arrange: none now: layout, colour, size, legend and Trace are the
  gear panel's first section (WORLD_CLASS_PLAN 507)
- actions: the one filled control, then refresh · help · more
+ actions: the one filled control, then refresh · more (help follows the title)
  Layout and Colour are *views* of the same map and change a few times
  a session, so they live behind one menu; Save/Delete view and Export
  are verbs used sometimes and live in the kebab. The phone-only
@@ -42,6 +42,11 @@
  so a screen reader hears the counts change; the layout's sentence is its
  tooltip. -->
             <span id="graph-stats" class="dock-chip graph-stats" role="status"></span>
+            <button type="button" id="graph-help-toggle" data-help-for="graph-help-panel" data-fold-narrow class="icon-only ghost small graph-help-toggle"
+              title="How to use this map" aria-label="How to use this map"
+              aria-controls="graph-help-panel" aria-expanded="false">
+              <i class="ph ph-question" aria-hidden="true"></i>
+            </button>
           </div>
           <div class="dock-group dock-find">
             <div class="search-field dock-search">
@@ -95,11 +100,6 @@
               title="Display options" aria-label="Display options"
               aria-expanded="false" aria-controls="graph-options" aria-haspopup="dialog">
               <i class="ph ph-gear ph-lead" aria-hidden="true"></i> <span class="graph-options-word">Options</span>
-            </button>
-            <button type="button" id="graph-help-toggle" data-help-for="graph-help-panel" data-fold-narrow class="icon-only ghost small graph-help-toggle"
-              title="How to use this map" aria-label="How to use this map"
-            aria-controls="graph-help-panel" aria-expanded="false">
-              <i class="ph ph-question" aria-hidden="true"></i>
             </button>
             <!-- Display options, one click (INBOX item 21: "annoying to
  access, be thoughtful"). It was a row inside the View menu,

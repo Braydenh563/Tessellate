@@ -167,6 +167,15 @@ def test_when_a_thing_was_last_seen_to_is_about_the_thing(question, note):
 
 
 @pytest.mark.parametrize(("question", "general"), [
+    ("whose birthday is next", False), ("who has the next birthday", False), ("whose turn is it", False),
+    ("whose theory is relativity", True), ("what is the next prime after 7", True),
+])
+def test_whose_thing_comes_next_is_in_the_notes(question, general):
+    """Read as general, the one note that holds the birthday was never put before the agent."""
+    assert general_ask.is_general(question) is general
+
+
+@pytest.mark.parametrize(("question", "general"), [
     ("what do I know about zanzibar", False), ("so, what do I know about zanzibar?", False), ("what do we remember about the trip", False), ("what do I currently know about tides", False),
     ("what do we know about dark matter", True), ("what do we know so far about exoplanets", True),
     ("what do I say to a friend about grief", True), ("what do I need to know about mortgages", True), ("what should I know about Zanzibar", True),

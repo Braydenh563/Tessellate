@@ -112,9 +112,12 @@ LLAMA_ENGINE: dict = {
     "keywords": ("llama-server", "llama.cpp", "gguf", "local engine", "download the engine", "one click engine"),
     "badge": {"label": "Models", "section": "models"},
     "body": (
-        "{keys:palette}, Local engine llama-server: paste the release's address and SHA-256, then Download.\n"
-        "- llama.cpp's server is fetched once from that address, and kept only if it checks out.\n"
-        "- Nothing downloads without an address and SHA-256, and the Offline lock refuses it.\n"
+        "{keys:palette}, Local engine llama-server: Download fetches llama.cpp's server once.\n"
+        "## The download\n"
+        "- It is one fixed llama.cpp release, kept only if it arrives unchanged; the Offline lock refuses it.\n"
+        "- It uses the graphics card when it can, and the processor when it cannot.\n"
+        "- For another release, paste its address and SHA-256 from llama.cpp's releases, then Download.\n"
+        "## Running it\n"
         "- Start runs it on this computer only, on a .gguf model file you name; Stop and Remove undo those steps, and the program stops when the app closes."
     ),
 }

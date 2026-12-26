@@ -72,7 +72,6 @@ class _User32:
 def test_the_cards_own_ground_is_painted_and_keyed_out(monkeypatch):
     """pywebview's `transparent` left WinForms' grey as a solid box behind the figure (Windows, 2026-12-26)."""
     import ctypes
-    import sys
 
     from tessellate.core import desk_companion_screen as scr
 

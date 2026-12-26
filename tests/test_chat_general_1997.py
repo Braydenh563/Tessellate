@@ -78,6 +78,11 @@ KNOWN = frozenset({1, 2, 3, 6, 15})
         ("The boiler is due, according to note 6.", "The boiler is due."),
         ("Note 6 says the boiler is due.", "Your note says the boiler is due."),
         ("In notes 1, 2 and 3, the boiler is due.", "The boiler is due."),
+        ("The first, and note 6 says so too.", "The first, and your note says so too."),
+        ("Lecture note 6 says entropy grows.", "Lecture note 6 says entropy grows."),
+        ("In lecture note 6, entropy grows.", "In lecture note 6, entropy grows."),
+        ("It is in Release notes 2.", "It is in Release notes 2."),
+        ("Sticky note 3: buy milk", "Sticky note 3: buy milk"),
         # not the prompt's numbers, or not a number at all
         ("Lecture note 9 says it.", "Lecture note 9 says it."),
         ("Take note 1 day before.", "Take note 1 day before."),

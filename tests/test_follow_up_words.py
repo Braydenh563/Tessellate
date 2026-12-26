@@ -25,7 +25,7 @@ def _follow_up(entry: dict) -> str:
         *(function("shell-reminders.js", n) for n in ("clipText", "stripFrontmatter", "previewBlocks", "notePreviewText")),
         function("markdown.js", "footnoteMarks"),
         *(function("chat-attach.js", n) for n in ("flattenNoteMarkdown", "noteNamePlain")),
-        _const("chat-attach.js", "noteNamePlain.followUp = ", "\n};\n"),
+        _const("note-cards-late.js", "noteNamePlain.followUp = ", "\n};\n"),
     ]
     return run("\n".join(lifted), "", f"return noteNamePlain.followUp({json.dumps(entry)});")
 

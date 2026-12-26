@@ -390,8 +390,8 @@ def _unseal_owned(session: Session, owned: list) -> None:
     for row in owned:
         unseal_row(row)
         if isinstance(row, database.Contact):
-            names.unseal(session, row)
             RELINK_CONTACT(session, row)
+            names.unseal(session, row)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
 

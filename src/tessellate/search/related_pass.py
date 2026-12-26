@@ -78,3 +78,17 @@ def typo_and_related(session: Session, rows: list, terms: list, asked, kinds: li
     if hybrid and terms and len(rows) < RELATED_UNDER:
         rows = rows + related_rows(session, terms, asked, kinds, space, depth, rows, engine)
     return rows, terms
+
+
+def under_typed(made: list) -> list:
+    """`(Scored, tier)` pairs with every related row's score below the lowest of
+    the rows the typed words found. The weight above is on bm25 alone, which a
+    short note full of the related word still wins against one long note holding
+    the typed one, and a list sorted by score then led with the guess."""
+    typed = [scored.score for scored, _level in made if scored is not None and not scored.row.get("related") and scored.scores["bm25"] > 0]
+    if typed:
+        ceiling = min(typed) * 0.99
+        for scored, _level in made:
+            if scored is not None and scored.row.get("related"):
+                scored.score = min(scored.score, ceiling)
+    return made

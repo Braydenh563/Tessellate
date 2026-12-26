@@ -222,6 +222,8 @@ class _Found:
     scan_left_out: bool = False
     #: A model reads these, so only what bears on the question goes to it (`chat_general`).
     for_model: bool = False
+    #: The turn carries on a question about the person (`chat_general.carried`).
+    theirs: bool = False
     #: The app answered before any search was made.
     unsearched: bool = False
     when_phrase: str = ""

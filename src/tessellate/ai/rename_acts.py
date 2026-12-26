@@ -68,10 +68,12 @@ def _card(c: dict, label: str, name: str, arguments: dict) -> dict:
 
 
 def _reminder(session: Session, parsed: dict, c: dict) -> dict:
+    from tessellate.ai import reminder_private
     from tessellate.ai.surface_acts import _one
     from tessellate.core.database import Reminder
 
-    rows = [(r.id, " ".join((r.text or "").split())) for r in session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None))) if not getattr(r, "is_private", False)]
+    kept = session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None))).all()
+    rows = [(r.id, " ".join((r.text or "").split())) for r in reminder_private.nameable(session, kept)]
     by_text = {t: i for i, t in rows}
     name, why = _one(list(by_text), parsed["old"])
     if name is None:

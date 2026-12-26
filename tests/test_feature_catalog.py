@@ -103,6 +103,7 @@ SCRIPTS = (
     #: The equation editor (DOCUMENTS_PLAN 16), lazy behind `LAZY_MODULES.mathEditor`: the palette's
     #: "Insert equation" row calls its `openMathEditor`, which only exists once that bundle has loaded.
     "math-editor.js",
+    "web-copy.js",
 )
 
 #: Names a row may call that are the platform rather than the app. Kept short

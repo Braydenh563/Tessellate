@@ -32,6 +32,7 @@ def test_notes_that_could_not_be_read_are_not_counted_as_none() -> None:
 out.push(counted(0)); allEntries = [1, 2]; out.push(counted(2)); loadEntries.failed = false; allEntries = []; out.push(counted(0));
 process.stdout.write(JSON.stringify(out));"""
     ran = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-    assert json.loads(ran.stdout) == ["", 2, 0]
+    #: An empty library says no figure either (DESIGN.md "Numbers", L-ui-modernisation-6958).
+    assert json.loads(ran.stdout) == ["", 2, ""]
     failed = frontend_text("notes-list-load.js").split("  if (loadEntries.failed) {", 1)[1].split("\n  }", 1)[0]
     assert "renderSidebar();" in failed

@@ -221,7 +221,7 @@ def test_the_ask_again_row_has_its_menu():
     assert 'ensureModule("askHistory").then(() => askAgainMenu(box, questions));' in frontend_text("status.js")
     ask = frontend_text("ask-history.js")
     assert "function askAgainMenu(box, questions)" in ask
-    assert 'box.appendChild(kebabMenu(items, "Ask again options"));' in ask
+    assert 'tail.appendChild(kebabMenu(items, "Ask again options"));' in ask  # with the last question since L-ui-modernisation-6556
     clear = ask[ask.index("async function clearAskHistory()") :][:900]
     assert "askHistoryRepaint();" in clear
     assert "loadRecentQuestions();" in ask[ask.index("function askHistoryRepaint()") :][:200]
