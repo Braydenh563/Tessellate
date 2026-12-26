@@ -16,7 +16,7 @@
 #space-shut .small {
   margin-top: var(--space-4);
 }
-/* `!important` as `.hidden` has it: the Dashboard's own grid is set under two ids and three classes. */
-.space-shut #app-main > [role="tabpanel"] {
-  display: none !important;
+/* The id four times over: the Dashboard's own grid is set under three ids and five classes (first-run-lazy.css). */
+.space-shut #app-main#app-main#app-main#app-main > [role="tabpanel"] {
+  display: none;
 }

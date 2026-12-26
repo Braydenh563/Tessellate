@@ -16,7 +16,7 @@ def test_a_locked_space_shows_its_own_page_with_the_way_in():
     assert 'classList.toggle("space-shut", shut)' in paint and "is locked`" in paint
     assert 'smallButton("ph:lock-open Unlock", "Unlock private spaces", unlock, false)' in paint
     css = frontend_text("css/private-spaces-lazy.css")
-    assert '.space-shut #app-main > [role="tabpanel"] {\n  display: none !important;' in css
+    assert '.space-shut #app-main#app-main#app-main#app-main > [role="tabpanel"] {\n  display: none;' in css
     for name in ("async function enter() {", "async function reread() {"):
         assert "paintShut();" in LAZY.split(name, 1)[1].split("\n}\n", 1)[0], name
 
@@ -30,7 +30,7 @@ def test_a_lock_an_unlock_and_a_switch_read_the_notes_section_again():
 
 def test_private_spaces_can_be_locked_from_the_space_menu():
     assert '"ph:lock-simple Lock private spaces"' in frontend_text("js/spaces-find.js")
-    assert 'apiJson("/private-spaces/lock", { method: "POST" });' in LAZY.split("async function lock() {", 1)[1].split("\n}\n", 1)[0]
+    assert 'await tell("/private-spaces/lock");' in LAZY.split("async function lock() {", 1)[1].split("\n}\n", 1)[0]
 
 
 def test_an_offer_to_open_a_feature_names_its_icon():

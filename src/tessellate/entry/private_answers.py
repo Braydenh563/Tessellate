@@ -110,7 +110,7 @@ _NAME_CHARS = 6
 _ITEM = re.compile(r'\*\*([^*\n]+)\*\*|__([^_\n]+)__|“([^”\n]+)”|"([^"\n]+)"|\[([^\]\n]+)\]\('
                    r"|^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+(?:\[[ xX]?\][ \t]*)?([^\n]+)", re.M)
 #: Where a list line's item ends and what is said about it begins.
-_AFTER_ITEM = re.compile(r"\s*(?:[(:,;]|\.\s|\s[-–—]\s)")
+_AFTER_ITEM = re.compile(r"\s*(?:[(:,;]|\.\s|\s[-\u2013\u2014]\s)")
 
 #: A title this long, of three words or more, found word for word in what is private, quotes it.
 _TITLE_CHARS = 12

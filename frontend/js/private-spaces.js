@@ -40,6 +40,11 @@
   }
   document.addEventListener("spacechange", paintShut);
 
+  //: Every word to the lock itself: open, still here, shut.
+  function tell(path, opts = {}) {
+    return apiJson(path, { method: "POST", ...opts });
+  }
+
   async function status() {
     state.status = await apiJson("/private-spaces/status", { silent: true }).catch(() => null);
     return state.status;
@@ -55,7 +60,7 @@
         : "Your password opens every private space.",
       submitLabel: "Unlock",
       submit: (secret) =>
-        apiJson("/private-spaces/unlock", { method: "POST", body: JSON.stringify({ secret }), ownsAuthErrors: true }),
+        tell("/private-spaces/unlock", { body: JSON.stringify({ secret }), ownsAuthErrors: true }),
     });
     if (known?.pin) {
       $("lock-password").placeholder = "Password or PIN";
@@ -102,7 +107,7 @@
       if (Date.now() - state.touched < 60e3) return;
       state.touched = Date.now();
       const was = state.status?.open;
-      const now = await apiJson("/private-spaces/touch", { method: "POST", silent: true }).catch(backgroundWriteFailed);
+      const now = await tell("/private-spaces/touch", { silent: true }).catch(backgroundWriteFailed);
       if (!now) return;
       state.status = { ...(state.status || {}), open: now.open };
       if (was && !now.open) return closed();
@@ -132,7 +137,7 @@
   //: The space menu's own way to lock before stepping away; one password opens them all, so they lock together.
   async function lock() {
     if (!(await status())?.open) return toastAction("Private spaces are locked already.", "Unlock", unlock);
-    await apiJson("/private-spaces/lock", { method: "POST" });
+    await tell("/private-spaces/lock");
     return closed();
   }
 

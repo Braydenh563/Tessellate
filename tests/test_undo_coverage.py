@@ -514,8 +514,7 @@ EXEMPT: dict[str, str] = {
     "diagram-ai.js:ask": "read: asks /drafts/diagram-ask for a change to show as a preview; nothing is written until Apply",
     "diagram-ai-kinds.js:ask": "read: the same /drafts/diagram-ask preview for a mind map, timeline or sequence; Apply is the one write, with its Undo",
     "diagram-ai.js:applyPreview": "board: the change goes in through the builder's own history (h.commit, Ctrl+Z); the POST only names the saved version",
-    "private-spaces.js:unlock": "auth: sign-in, recovery or lock; no user data",
-    "private-spaces.js:report": "auth: sign-in, recovery or lock; no user data",
+    "private-spaces.js:tell": "auth: sign-in, recovery or lock; no user data",
     "hello-unlock.js:helloPost": "auth: Windows Hello's enrol, unlock and remove; no user data",
     "diagram-suggest.js:compose": "read: asks /drafts/compose for a diagram to show as ghosts; nothing is saved until a block is placed, which the builder's own Undo takes back",
     "account-recovery.js:onclick": "inverse: restoring a backup on the lock screen snapshots the empty notebook first (POST /backups/restore), and that snapshot is the way back; there is no session to hold an Undo",
@@ -764,7 +763,7 @@ def test_exempt_only_shrinks():
 #: the owner 2026-12-06: "everything should be undo or redoable"). The counts
 #: as measured when the row was worked; each may only go down. A write whose
 #: undo is meaningless takes the place of one that gained an Undo.
-EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 55, "auth": 33, "telemetry": 14}
+EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 55, "auth": 32, "telemetry": 14}
 
 
 def test_exempt_does_not_grow():
