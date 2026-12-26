@@ -80,11 +80,6 @@ function warmNoteFilterIndex(rows) {
   for (const entry of rows || []) noteFold(entry);
 }
 
-//: How long the list may go without showing a newly arrived page while the
-//: background paging runs. Short enough that a big notebook still visibly
-//: fills in, long enough that twenty-one pages are a handful of repaints
-//: rather than twenty-one.
-const ENTRIES_PROGRESS_MS = 250;
 let _entriesProgressTimer = null;
 
 function paintEntriesProgress(list = true) {
@@ -139,7 +134,11 @@ const ENTRIES_PROGRESS_LIST_MAX = 600;
 function scheduleEntriesProgress() {
   if (_entriesProgressTimer !== null) return;
   //: A repaint costs more as the list grows (27 to 46ms over eight at 2,000 notes), so the gap grows with it.
-  const gap = ENTRIES_PROGRESS_MS * Math.max(1, allEntries.length / 800);
+  //: How long the list may go without showing a newly arrived page while the
+  //: background paging runs. Short enough that a big notebook still visibly
+  //: fills in, long enough that twenty-one pages are a handful of repaints
+  //: rather than twenty-one.
+  const gap = 250 * Math.max(1, allEntries.length / 800);
   _entriesProgressTimer = setTimeout(paintEntriesProgress, gap, allEntries.length <= ENTRIES_PROGRESS_LIST_MAX ? true : "append");
 }
 
