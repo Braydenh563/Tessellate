@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 3 | 1 | 0 | 6 | 4 |
+| graph | 0 | 2 | 1 | 0 | 6 | 3 |
 | chat | 0 | 35 | 2 | 1 | 15 | 37 |
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 1 | 0 | 1 | 2 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 88 | 1 | 7 | 17 | 89 |
-| all | 0 | 235 | 4 | 11 | 66 | 239 |
+| all | 0 | 234 | 4 | 11 | 66 | 238 |
 
 ## Dispatch
 
@@ -56,7 +56,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-129** `graph` blocked-hardware, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms. Worker visual2 2026-12-21 (gsearch.js, 2,000 notes, 1x, typing 'note 1', 3 runs each, idle box): long tasks 6/3/3 (max 81, sums 399/180/155 ms) before L-graph-1506's sort keys, 2/0/2 (max 77, sums 114/0/130) after; 4x unchanged, 9 to 10 tasks of 100 to 300 ms. What is left is the key's own frame (gcDraw, 664 ms over a 6-key profile, drawImage 158 ms self on this box's software raster, L-general-531) and a seating's first step (gcLabelItems with gcLabelRooms, about 45 ms); the 50 ms target needs a measure on a GPU canvas. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
 - [ ] **L-graph-2803** `graph` open, L: A 3D notes view: Galaxy (hubs near the centre, notes on orbits by links or age, dust rings, a night sky) and Brain (notes on a point-cloud brain), drag to orbit, wheel to zoom, click to read, search, hovering a note lights all its links with a small card, a tour; WebGL without a library, offline, still under reduced motion and Lite, a fallback without WebGL; the same scene as a screensaver. From owner 2026-12-24, four pictures of a reel.
 - [ ] **L-graph-6400** `graph` open, S: The Tree still pans at 1280x800 with 75 notes: fold the minimap to its button when the tree would fit whole without its column, then fit. From w-look-1226. Evidence: 75 notes in 7 categories at 1280x800: k 0.5, 25 notes off the map, top -136; the minimap's column costs 186 of 1262px (gcFitInsets, graph-canvas-motion.js; plan, graph-tree-wrap.js:25). At 1366x768 it fits whole since 2026-12-26
-- [ ] **L-graph-6500** `graph` open, S: Graph: the glass on the top dock looks wrong. From owner-1226 audit. Evidence: Graph top dock glass reported wrong 2026-12-26; not measured; INBOX 1926 N8 covers the edges only (02-chat-graph.css)
 
 ## chat
 - [ ] **L-general-3110** `chat` open, L: Chat and the Guide look alike and each refuses the other's question (what is on Friday, which model): one box that says which it used, the Guide sheet kept as a list of topics. From audit-b1-1222. Owner, 2026-12-22: go with the recommendation (yes, one box that says which it used).
