@@ -92,3 +92,32 @@ def test_the_picker_and_the_map_name_the_same_scenes_apart_from_the_layouts():
     offered = re.findall(r'<option value="(\w+)"', group[: group.index("</optgroup>")])
     known = re.search(r"const GRAPH_SCENES = (\[.*?\]);", (JS / "graph-layout.js").read_text(encoding="utf-8")).group(1)
     assert offered == json.loads(known) == ["galaxy", "brain", *SCENES]
+
+
+@needs_node
+def test_a_frame_that_began_before_the_hover_still_draws_its_lights():
+    """A frame's clock is a little behind the pointer event it draws: the lights stepped off the end of their link."""
+    files = [(JS / name).read_text(encoding="utf-8") for name in ("graph-3d-shape.js", "graph-3d-places.js", "graph-3d.js")]
+    stub = """
+    globalThis.window = globalThis;
+    const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any });
+    globalThis.GraphCanvasKit = { gcTab: any, s: { gcTokens: { ink: "#000" } }, gcStill: () => false, gcRequestDraw() {} };
+    globalThis.gcLayouts = {};
+    globalThis.document = any;
+    """
+    body = """
+    const at = Float32Array.from([0, 0, 0, 1, 0, 0]);
+    const [a, b] = [{ id: 1, _i3: 0 }, { id: 2, _i3: 1 }];
+    let drawn = 0;
+    const ctx = { beginPath() {}, arc: (x) => { drawn += Number.isFinite(x); }, fill() {} };
+    const eye = { see(x, y, z, out) { out[0] = x; out[1] = y; return true; } };
+    const solid = Object.assign(Object.create(window.Graph3d.Solid.prototype), {
+      at, kind: "brain", look3d: { bend: -0.5 }, lively: { at: 1000, id: 1, own: [{ source: a, target: b }] },
+    });
+    const early = solid.signals(ctx, eye, 990);
+    const over = solid.signals(ctx, eye, 9000);
+    console.log(JSON.stringify([early, drawn, over]));
+    """
+    out = subprocess.run([NODE, "-e", "\n".join([stub, *files, body])], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr[-400:]
+    assert json.loads(out.stdout) == [True, 1, False]

@@ -431,7 +431,8 @@
     //: Lights running out along the links of the note pointed at, twice, and then the view is at rest again.
     signals(ctx, eye, now) {
       const { lively } = this;
-      const t = lively ? (now - lively.at) / SIGNAL_MS : 1;
+      //: A frame starts before the pointer event it draws: its clock may be a little behind `at`.
+      const t = lively ? Math.max(0, now - lively.at) / SIGNAL_MS : 1;
       if (t >= 1) return false;
       const out = [0, 0, 0];
       ctx.fillStyle = GC.s.gcTokens.ink;
@@ -827,7 +828,7 @@
     brain: () => "each category has its own part of a brain; drag to turn it.",
     islands: () => "each category is an island; the better linked a note, the higher it stands, and one with no links is adrift.",
     city: () => "each category is a district and each note a building, as tall as it is long; lit windows were changed lately.",
-    spiral: (view) => `time as a stair, one turn a ${view.tree?.solid?.stair || "year"}; notes from the same time of the ${view.tree?.solid?.stair || "year"} stand in line.`,
+    spiral: (view) => `time is a stair, one turn a ${view.tree?.solid?.stair || "year"}; notes from the same time of the ${view.tree?.solid?.stair || "year"} stand in line.`,
     ocean: () => "notes you changed lately float, and those left alone sink.",
   };
   for (const [kind, line] of Object.entries(SAID)) window.gcLayouts[kind] = { layout: layout(kind), line };
