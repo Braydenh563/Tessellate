@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Timeline: an empty day says "Nothing for today yet", where it said "Nothing written today" above notes written today (they sit under the day they name).
 - Capture: after Save, the offers made from the note ("Remind me Sunday at 09:00") leave with it, where they stayed under the empty box.
 - Documents on a phone: the writing-suggestions count reads "All clear" or "3 to check", where it read "None" or a bare number.
 - Settings, General, Calendar and dates: the default of first day, date order, clock and seasons now says what it comes to ("Automatic: Monday", "Automatic: day first"), where it said "From my language and region".
