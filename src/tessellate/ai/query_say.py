@@ -417,10 +417,11 @@ class _Teller:
         return measured(one, float(value)) if one.type in ("bytes", "ms") else _number(float(value)) if one.number else str(value)
 
     @staticmethod
-    def with_reasons(row: dict, names: list[str]) -> str:
-        """Each linked note with the reason kept for it, or "" where none has one."""
-        whys = row.get("_reasons")
-        return whys and "; ".join(f"{name} ({whys[name].strip().rstrip('.')})" if name in whys else name for name in names) or ""
+    def with_reasons(row: dict, names: list[str], said: str) -> str:
+        """How many notes, and each with the reason kept for it; as `said` where none has one."""
+        if whys := row.get("_reasons"):
+            said = "; ".join(f"{name} ({whys[name].strip().rstrip('.')})" if name in whys else name for name in names)
+        return f"{_number(len(names))} {'note' if len(names) == 1 else 'notes'}: {said}"
 
     def fact(self, row: dict, one: Field) -> str:
         name, value, said, what = self.name(row), row.get(one.key), self.value(row, one), one.called[0]
@@ -433,7 +434,7 @@ class _Teller:
         if self.in_words(one):
             return self.fact_in_words(one, name, said, value)
         if one.key == "links":
-            return f"{name} is linked to {_number(len(value))} {'note' if len(value) == 1 else 'notes'}: {self.with_reasons(row, value) or said}."
+            return f"{name} is linked to {self.with_reasons(row, value, said)}."
         if one.type == "names":
             return f"{name} has {_number(len(value))} {_noun(one, len(value))}: {said}."
         if one.key == "due_at" and row.get("done"):
