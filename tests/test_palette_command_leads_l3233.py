@@ -34,7 +34,7 @@ console.log(JSON.stringify(rows.filter((row) => !row.special).map((row) => row.l
 
 def test_a_commands_own_words_give_the_command_first():
     #: `place`: the words are the row's own name (app-palette.js `paletteRanked`, score 5).
-    rows = _order("Back up now", [{"label": "Back up now", "score": 5, "place": True}, {"label": "Open backups", "score": 2}])
+    rows = _order("Back up now", [{"label": "Back up now", "score": 5, "place": True}, {"label": "Open backups", "score": 2, "held": True}])
     assert rows == ["Back up now", "the note", "Open backups"]
 
 

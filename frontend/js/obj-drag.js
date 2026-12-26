@@ -364,11 +364,8 @@
       if (next === card || !next.isConnected) return;
       makeGrip();
       const box = next.getBoundingClientRect();
-      //: Half out of the card's left edge, level with the middle of a short card or the first line of a tall one.
-      //: A Find row is a list row in a scrolling card: the grip stands inside it, in the gutter before its glyph.
-      const inside = next.matches(".finder-row");
-      grip.classList.toggle("is-inside", inside);
-      let left = inside ? box.left + 2 : Math.max(2, box.left - grip.offsetWidth / 2);
+      //: Half out of the card's left edge, level with a short card's middle or a tall one's first line. A Find row is in a scrolling card: inside, in its gutter.
+      let left = grip.classList.toggle("is-inside", next.matches(".finder-row")) ? box.left + 2 : Math.max(2, box.left - grip.offsetWidth / 2);
       let top = Math.max(2, box.top + Math.min(box.height, 56) / 2 - grip.offsetHeight / 2);
       //: A card with its own tick in that corner (INBOX 1605, the owner: "the drag popup and the
       //: selection boxes clash"): the tick keeps the corner and the grip goes under it, half out of its card (owner,

@@ -7,6 +7,11 @@
   padding-inline-start: var(--space-8);
 }
 
+/* Past due, in the ink Reminders uses for it. */
+.finder-row-when.is-late {
+  color: var(--error);
+}
+
 /* The count and what orders it share a line, Sort at its end. */
 .finder-countline {
   display: flex;

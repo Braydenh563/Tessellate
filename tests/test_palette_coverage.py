@@ -157,7 +157,7 @@ def test_an_acts_example_does_not_answer_for_the_notebook():
     assert "ph:lightning Set a reminder" in _found("remind", acts)
     assert 'replace(/ for example: .*/, "")' in _function("paletteScore")
     order = (JS / "find-order.js").read_text(encoding="utf-8")
-    assert "(!hits.length || row.score >= 2 || row.ask)" in order, "notes named so lead rows that only mention the word"
+    assert "(!hits.length || row.held || row.ask)" in order, "notes named so lead rows that only mention the word"
 
 
 def test_enter_waits_for_the_sentence_to_be_read():

@@ -14,11 +14,16 @@ const findOrder = (() => {
     return query.length <= FIND_LIMITS.name && !/\?$|^[>#]|\b[a-z]+:\S|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query);
   }
 
-  function findBook(query, hits, { all, kind, total }) {
+  //: Every name a kept page answers to, small letters.
+  const findCalled = (row) => [row.name, ...(row.aliases || [])].map((name) => name.toLowerCase());
+
+  function findBook(query, hits, { all, kind, total, names = [] }) {
     const shown = (all || kind ? hits : hits.slice(0, FIND_LIMITS.book)).map((hit) => ({ ...hit, section: "notebook" }));
-    if (!shown.length || kind) return shown;
-    //: Right under the first row, so Enter still opens the best match.
-    if (findIsName(query)) shown.splice(1, 0, { kind: "action", special: "room", section: "notebook", query });
+    //: A kept page's own name, typed in full, is that page: first, so Enter opens it.
+    const exact = names.some((row) => findCalled(row).includes(query.toLowerCase()));
+    if (kind || (!shown.length && !exact)) return shown;
+    //: Otherwise right under the first row, so Enter still opens the best match.
+    if (exact || findIsName(query)) shown.splice(exact ? 0 : 1, 0, { kind: "action", special: "room", section: "notebook", query });
     const count = Math.max(total || 0, hits.length);
     if (!all && count > FIND_LIMITS.book) shown.push({ kind: "action", special: "all", section: "notebook", total: count });
     return shown;
@@ -54,10 +59,18 @@ const findOrder = (() => {
   //: with them as whole words, then any that starts with them (the list is most named first).
   findOrder.kept = (query, names = []) => {
     const q = query.toLowerCase();
-    const called = (row) => [row.name, ...(row.aliases || [])].map((name) => name.toLowerCase());
     const found = [(name) => name === q, (name) => name.startsWith(`${q} `), (name) => name.startsWith(q)]
-      .map((test) => names.find((row) => called(row).some(test))).find(Boolean);
+      .map((test) => names.find((row) => findCalled(row).some(test))).find(Boolean);
     return found ? found.name : "";
+  };
+
+  //: What a dated row's date is led by, as Reminders words it: a reminder or a goal carries `due` (hit_facts.py).
+  findOrder.due = (hit, now = Date.now()) => {
+    if (!hit.due) return null;
+    if (hit.done) return { lead: "Done", late: false };
+    //: A day with no time is late once the day is over.
+    const late = new Date(hit.due.length === 10 ? `${hit.due}T23:59:59` : hit.due).getTime() < now;
+    return { lead: late ? "Was due" : "Due", late };
   };
 
   //: A pointer resting where the list was drawn has not chosen anything.

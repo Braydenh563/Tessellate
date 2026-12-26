@@ -42,8 +42,9 @@ def _searchable_rows() -> list[str]:
 def test_the_palette_matches_keywords_as_well_as_the_label():
     #: The scorer reads them since Brief 90 (`paletteScore`, which
     #: `paletteMatches` reaches through `paletteRanked`).
-    matches = SOURCE[SOURCE.index("function paletteScore(") :]
+    matches = SOURCE[SOURCE.index("function paletteNamed(") :]
     matches = matches[: matches.index("\n}\n")]
+    assert "paletteNamed(row)" in SOURCE[SOURCE.index("function paletteScore(") :][:2000]
     assert "row.keywords" in matches, "a row's keywords must be searched with its label"
     assert "paletteRanked(" in SOURCE[SOURCE.index("function paletteMatches(") :]
 

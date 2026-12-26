@@ -11,7 +11,7 @@
     const sort = document.getElementById("finder-sort")?.value || "best";
     const commands = (finderKind && finderKind !== "action") || !window.paletteFind ? [] : paletteFind(query);
     const hits = finderKind === "action" || query.startsWith(">") ? [] : finderSorted();
-    const rows = findOrder(query, commands, hits, { kind: finderKind, all: finderState.all || sort !== "best", total: finderState.total });
+    const rows = findOrder(query, commands, hits, { kind: finderKind, all: finderState.all || sort !== "best", total: finderState.total, names: finderState.names });
     if (!query && !finderKind && typeof searchRecent !== "undefined") {
       const recent = searchRecent.load("notes").slice(0, 4)
         .map((text) => ({ kind: "action", section: "Recent searches", label: `ph:clock-counter-clockwise ${text}`, stay: true, run: () => finderUse(text) }));
@@ -99,7 +99,7 @@
     //: **A kind chip on every row** (decision 46). The display chip, not a control: the row is the control.
     const kindWord = finderState.kinds.kindWord(hit, names);
     if (kindWord) head.appendChild(chip(kindWord, "tag finder-kind"));
-    if (hit.written) head.appendChild(when(hit.written));
+    if (hit.written) head.appendChild(when(hit));
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
     contextLine(row, hit);
@@ -120,14 +120,18 @@
   }
 
   //: A day the way the rest of the app writes one ("23 Sept"), not the ISO date the API sends.
-  function when(written) {
-    const el = make("span", "finder-row-when muted text-xs");
+  function when({ written, due, done }) {
+    const said = findOrder.due({ due, done });
+    const el = make("span", `finder-row-when muted text-xs${said?.late ? " is-late" : ""}`);
+    const lead = said ? `${said.lead} ` : "";
+    //: A due time is an instant: its day is this computer's, not the date in the stored text.
+    if (due?.length > 10) written = new Date(due).toLocaleDateString("en-CA");
     const day = /^\d{4}-\d\d-\d\d$/.test(written) ? new Date(`${written}T00:00:00`) : null;
     if (!day || Number.isNaN(day.getTime())) {
-      el.textContent = written;
+      el.textContent = lead + written;
       return el;
     }
-    el.textContent = day.toLocaleDateString(undefined, { day: "numeric", month: "short", year: day.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+    el.textContent = lead + day.toLocaleDateString(undefined, { day: "numeric", month: "short", year: day.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
     el.title = day.toLocaleDateString(undefined, { dateStyle: "full" });
     return el;
   }
@@ -212,10 +216,8 @@
     results.after(button);
   }
 
-  //: The kept names, asked for once an opening (search.js clears them), when a row first needs them.
-  function wantNames(rows) {
-    if (finderState.names !== undefined || !rows.some((row) => row.special === "room")) return;
-    finderState.names = [];
+  //: The kept names, asked for as the box opens (search.js), so a name typed in full finds its page first.
+  function wantNames() {
     apiJson("/entities", { silent: true }).then((names) => {
       finderState.names = names;
       finderState.refresh();
@@ -235,7 +237,6 @@
     //: Nothing of theirs and no command: the box says why, with one way on, over the two rows that start something.
     const nothing = Boolean(query) && !commandsOnly && !hits && !rows.some((row) => !row.special && row.group !== "Nearest");
     if (nothing) rows = rows.filter((row) => row.group !== "Nearest");
-    wantNames(rows);
     finderState.pointer = null;
     results.replaceChildren();
     results.parentNode.querySelectorAll(":scope > .finder-more, :scope > .finder-nothing").forEach((el) => el.remove());
@@ -368,7 +369,7 @@
     }, { passive: true });
   }
 
-  Object.assign(finderState, { render, move, enter });
+  Object.assign(finderState, { render, move, enter, wantNames });
   //: Now, or when the box's markup is first built: search.js wires before this file has run.
   onSurface("finder", () => wire(document.getElementById("finder-results")));
 })();

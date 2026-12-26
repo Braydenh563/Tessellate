@@ -10,9 +10,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from tests._app_js import app_js_text
-
 import pytest
+from sqlalchemy import text
+
+from tests._app_js import app_js_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -141,7 +142,8 @@ def test_a_command_holds_the_words_only_from_the_first_letter_of_a_word():
     typed = ["seed", "graph", "dark", "print", "shelf", "priya", "plan", "note"]
     cases = [(f"open the {w}s page", [w]) for w in typed] + [(f"x{w} see the contacts web", [w]) for w in typed]
     cases += [("toggle light/dark", ["dark"]), ("view background", ["ground"])]
-    script = f"{cut}console.log(JSON.stringify({json.dumps(cases)}.map(([t, w]) => paletteStarts(t, w))))"
+    script = r"const escapeForFind = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');" "\n"
+    script += f"{cut}console.log(JSON.stringify({json.dumps(cases)}.map(([t, w]) => paletteStarts(t, w))))"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
     assert json.loads(out.stdout) == [True] * 8 + [False] * 8 + [True, False]
     assert "held: paletteStarts(paletteNamed(row), words)" in js
@@ -177,10 +179,41 @@ def test_a_pointer_at_rest_lights_nothing():
 
 def test_the_drag_grip_has_its_own_gutter_and_sort_shares_the_counts_line():
     drag = (JS / "obj-drag.js").read_text(encoding="utf-8")
-    assert 'next.matches(".finder-row")' in drag and 'classList.toggle("is-inside", inside)' in drag
+    assert 'next.matches(".finder-row")' in drag and 'classList.toggle("is-inside", next.matches' in drag
     css = ROOT / "frontend" / "css"
     assert ".obj-grip.is-inside {\n  inline-size: var(--space-7);" in (css / "objmove-lazy.css").read_text(encoding="utf-8")
     assert "padding-inline-start: var(--space-8);" in (css / "search-lazy.css").read_text(encoding="utf-8")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     line = html[html.index('class="finder-countline"') :][:900]
     assert 'id="finder-summary"' in line and 'id="finder-sort"' in line
+
+
+def test_a_name_typed_in_full_puts_its_page_first():
+    """A tester typed "seed library" and saw no way to everything about it (L-general-8506)."""
+    names = [{"name": "Seed library"}, {"name": "Priya", "aliases": ["Pri Nair"]}]
+    for typed in ("seed library", "Seed Library", "pri nair"):
+        rows = order(typed, [], [note(1), note(2)], names=names)
+        assert rows[0].get("special") == "room", typed
+    assert [r.get("special") for r in order("seed", [], [note(1), note(2)], names=names)][:2] == [None, "room"]
+    assert order("seed library", [], [], names=names)[0].get("special") == "room", "a kept page needs no other hit"
+
+
+def test_a_due_date_is_said_as_reminders_says_it():
+    now = 1798300000000  # 2026-12-26 in every zone
+    say = lambda hit: call("findOrder.due", hit, now)  # noqa: E731
+    assert say({"due": "2026-12-20T10:00:00+00:00"}) == {"lead": "Was due", "late": True}
+    assert say({"due": "2027-01-04T10:00:00+00:00"}) == {"lead": "Due", "late": False}
+    assert say({"due": "2026-12-20", "done": True}) == {"lead": "Done", "late": False}
+    assert say({"written": "2026-12-20"}) is None
+
+
+def test_a_dated_row_reads_its_date_from_the_record_and_not_the_index(client, session):
+    """The index keeps the day it was written under; a row written past the ORM kept saying Jan 4 of one due Dec 25."""
+    made = client.post("/reminders", json={"text": "pay the quokka keeper", "due_at": "2099-01-04T10:00:00Z"}).json()
+    goal = client.post("/goals", json={"title": "quokka fence", "target_date": "2099-02-01"}).json()
+    session.execute(text("UPDATE reminders SET due_at = '2098-12-25 10:00:00' WHERE id = :id"), {"id": made["id"]})
+    session.execute(text("UPDATE goals SET target_date = '2098-11-01' WHERE id = :id"), {"id": goal["id"]})
+    session.commit()
+    hits = {hit["kind"]: hit for hit in client.get("/search?q=quokka").json()["hits"]}
+    assert hits["reminder"]["due"].startswith("2098-12-25T10:00:00") and hits["reminder"]["written"] == "2098-12-25"
+    assert hits["goal"]["due"] == hits["goal"]["written"] == "2098-11-01"

@@ -476,7 +476,7 @@
   //: Whether every typed word starts a word of `text`. Beside notes this is the only match a command may have
   //: (find-order.js `held`): a slip, a near meaning or a mid-word hit put See the contacts web under "seed".
   function paletteStarts(text, words) {
-    return words.every((word) => new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(text));
+    return words.every((word) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeForFind(word)}`, "u").test(text));
   }
 
   //: A row's name and its other words: what "holds the words" is read against.

@@ -10321,7 +10321,7 @@ button.finder-row {
 }
 /* One lit row (DESIGN.md, "A row in a list"): the pointer moves `.is-active` (find-box.js), so hover paints
    nothing of its own; with both, a resting pointer showed a second chosen row. */
-button.finder-row:hover:not(.is-active) {
+button.finder-row:is(:hover, :focus-visible):not(.is-active) {
   border-color: transparent;
   background: none;
 }
