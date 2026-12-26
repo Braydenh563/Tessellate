@@ -36,6 +36,10 @@ async function rest(browserOpts, behaviour) {
 }
 (async () => {
   const kinds = (process.env.KINDS || ',off').split(',');
+  //: The account is made before the pages open together: both made it on a new data folder, the one refused signed in a minute late,
+  //: and the screensaver came up inside its three minutes (4 looks, 2026-12-26).
+  const { browser } = await boot({ serviceWorkers: 'block' });
+  await browser.close();
   const got = await Promise.all(kinds.map((k) => rest({}, k)));
   console.log(JSON.stringify(Object.fromEntries(kinds.map((k, i) => [k || 'default', got[i]]))));
 })().catch((e) => { console.error(e.stack || e); process.exit(1); });
