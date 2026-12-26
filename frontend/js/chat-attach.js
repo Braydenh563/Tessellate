@@ -593,6 +593,15 @@ function chatTidyTyped(text) {
 //: while that answer streams.
 async function sendChatMessage(preset, opts = {}) {
   const input = $("chat-input");
+  //: /copy and /save act on this chat: nothing is sent.
+  const copyVerb = /^\/(copy|save)$/i.exec((preset ?? input.value).trim())?.[1].toLowerCase();
+  if (copyVerb) {
+    if (preset == null) {
+      input.value = "";
+      input.dispatchEvent(new Event("input"));
+    }
+    return chatCopyDoor(copyVerb);
+  }
   if (chatQueue.busy()) {
     chatQueue.take(chatTidyTyped((preset ?? input.value).trim()));
     if (preset == null) {
@@ -776,21 +785,6 @@ async function promptTitle(message, initial) {
 
 function chatWriteRecord(name, ...args) {
   lazyScript("/js/chat-undo.js").then(() => window[name](...args));
-}
-
-// Download the open conversation as clean Markdown (questions + answers).
-async function exportChatMarkdown() {
-  if (!chatConv.turns.length) {
-    toast("Nothing to export yet, ask something first.");
-    return;
-  }
-  const title = $("chat-title").textContent || "Chat";
-  let md = `# ${title}\n\n`;
-  for (const turn of chatConv.turns) {
-    md += `**You:** ${turn.question}\n\n${turn.answer}\n\n---\n\n`;
-  }
-  if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", exportChatMarkdown] });
-  await saveFile(saveFile.picture.name(title, "md", "Chat"), new Blob([md], { type: "text/markdown" }));
 }
 
 //: Typing on Chat or Ask goes to the message box (type-focus.js): fetched when either page is first built.

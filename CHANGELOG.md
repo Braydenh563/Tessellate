@@ -9,10 +9,17 @@ below). Versioning is `0.x` while the app stabilises.
 
 - A task line reads the same everywhere: numbered tasks now count in chat answers, the Library and the dashboard, and a link written "- [x](address)" is no longer a task.
 - Reminders: a repeat can leave days out ("not in August", "except bank holidays", "the last working day of the month") or end at a month ("until March" stops before it); it is said in words, rolled on past those days and written into the calendar file (BYMONTH, BYSETPOS, EXDATE and RDATE). The country comes from your region, and is asked when there is none.
+- Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
+- Chat: Copy chat and Save chat (⋯ menu, palette, /copy, /save) take the whole stored chat as Markdown or plain text, with thinking and sources as remembered choices; a private chat says the copy leaves the private space.
+- Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
+- Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
+- Speed: saving a note is about a third faster in a big notebook (54 to 37 ms at 2,000 notes): the check for a note that repeats another reads each saved note's words once, not at every save.
+- Graph: every layout keeps an even, clear band inside the map's edge, for its dots, their glow and their names; the Tree fits whole at 1366 by 768, the Map of meaning's topics no longer sit under the bar, and an opening map moves once, not twice.
+- Graph: with glass on, the top bar is the head of the map's card, one pane with one line under it, instead of a dark box inside it; the key at the foot matches the zoom buttons, and the map blurs under both with a background scene on.
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
 - Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.
 - Settings: a press in the quick links goes to its section on the first press and stays there.

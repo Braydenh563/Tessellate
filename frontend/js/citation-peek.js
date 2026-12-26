@@ -76,6 +76,14 @@
     return meta;
   }
 
+  //: A goal's steps, one line each under the facts: the app's own tick box, named so a reader hears which are done.
+  const checkLines = (checks = []) =>
+    checks.flatMap((item) => [
+      document.createElement("br"),
+      Object.assign(document.createElement("i"), { className: `ph ${item.done ? "ph-check-square" : "ph-square"}`, role: "img", ariaLabel: item.done ? "Done:" : "To do:" }),
+      ` ${plainText(item.text)}`,
+    ]);
+
   function openCitationPeek(link, source, { pinned }) {
     clearTimeout(citationPeekState.openTimer);
     clearTimeout(citationPeekState.closeTimer);
@@ -127,7 +135,7 @@
     const { before, passage, after } = citationPeekText(content, source.start, source.end, title.textContent);
     const mark = document.createElement("mark");
     mark.textContent = passage;
-    body.append(before, ...(passage ? [mark] : []), after);
+    body.append(before, ...(passage ? [mark] : []), after, ...checkLines(source.checks));
     preview.append(head, ...(source.thumb ? [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })] : []), body);
     //: The words the mark matched on (INBOX 76), so a number on the wrong
     //: note reads as the wrong words rather than looking as right as any other.
@@ -369,8 +377,7 @@
       const row = (await apiJson("/goals?state=all")).goals.find((one) => one.id === id);
       const steps = row.progress?.total ? `${row.progress.done} of ${row.progress.total} done` : "";
       const end = row.done_at ? `Finished ${dayWords(row.done_at)}` : row.target_date ? `By ${dayWords(row.target_date)}` : "";
-      const items = (row.items || []).slice(0, 4).map((item) => `- [${item.done ? "x" : " "}] ${item.text}`);
-      return { title: row.title, content: joined("\n", joined(" · ", steps, end), ...items) || "No steps yet", made: row.created_at };
+      return { title: row.title, content: joined(" · ", steps, end) || "No steps yet", checks: (row.items || []).slice(0, 4), made: row.created_at };
     },
     async bookmark(id) {
       const row = (await apiJson("/bookmarks")).find((one) => one.id === id);
@@ -415,7 +422,7 @@
   //: A read address as the peek's own fields: its tile, title, words, facts and door.
   function kindPeekFields(said) {
     const [glyph, what, category] = KIND_PEEK[said.kind];
-    return { glyph, title: said.title, entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }, label: said.title, what, thumb: said.thumb, open: said.open };
+    return { glyph, checks: said.checks, title: said.title, entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }, label: said.title, what, thumb: said.thumb, open: said.open };
   }
 
   //: Wires one reply link. `open` is a note link's own door; without it the address picks the card.

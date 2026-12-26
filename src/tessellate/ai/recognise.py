@@ -789,6 +789,21 @@ _NOW_SCOPE_SHORT = r"right now|now|today"
 def now_scope(short: bool = False) -> str:
     """The "now" scope words as regex source (`short`: only "right now", "now", "today")."""
     return _NOW_SCOPE_SHORT if short else _NOW_SCOPE
+#: How often something is to change, as the values of the background's own timer (background_asks).
+_TIMER_WORDS = {
+    "quarter": r"(?:every (?:15|fifteen) min(?:ute)?s|every quarter (?:of an )?hour)",
+    "hour": r"(?:every (?:1 |one )?hour|hourly|once an hour)",
+    "day": r"(?:every ?day|daily|once a day)",
+    "open": r"(?:(?:each|every) time (?:i open|the app opens|it opens)(?: (?:the app|it|up))?)",
+}
+
+
+def timer_words() -> str:
+    """Regex source naming how often, one named group per timer value, so the time words stay in this file
+    (tests/test_one_reader.py)."""
+    return "|".join(f"(?P<{how}>{words})" for how, words in _TIMER_WORDS.items())
+
+
 _EVENING_SAID = lazy_compile(r"\b(?:after work|in the evening|this evening|tonight|after dinner)\b", re.IGNORECASE)
 _MORNING_SAID = lazy_compile(r"\b(?:before work|in the morning|this morning|early morning|at dawn)\b", re.IGNORECASE)
 
