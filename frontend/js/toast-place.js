@@ -120,15 +120,16 @@
     hold(box);
   }
 
-  //: Two frames on: the arriving card, or the page that just showed, is laid out.
+  //: Once the frame with the arriving card, or the page that just showed, is painted: read in a frame of its own beside what
+  //: the page was drawing, the rects laid all of it out there (75ms of a first Notes at 4x CPU).
   let due = false;
   function soon() {
     if (due) return;
     due = true;
-    afterFrames(() => {
+    afterFrames(() => setTimeout(() => {
       due = false;
       place();
-    });
+    }), 1);
   }
 
   //: Focus on the toast's own button leaves it where it is.

@@ -597,13 +597,22 @@ function fitNoteMetasDue() {
   noteMetaFitDue.clear();
   fitNoteMetas(due);
 }
+//: On a page still on its way every late reader (links, offers, counts) asked for a fit of its own: one, as it is shown.
+fitNoteMetasDue.none = (metas) => {
+  if (!metas.length) return true;
+  const arriving = pageArrives.over(metas[0]);
+  if (!arriving?.held) return false;
+  if (!noteMetaFitDue.size) arriving.last.push(fitNoteMetasDue);
+  for (const meta of metas) noteMetaFitDue.add(meta);
+  return true;
+};
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 //: Nor does a category's icon taking its dot's place.
 document.addEventListener("categorycolours", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
-  if (!metas.length) return;
+  if (fitNoteMetasDue.none(metas)) return;
   const drawn = [];
   for (const meta of metas) {
     const more = meta.querySelector(":scope > .note-meta-more");

@@ -908,7 +908,7 @@ function toastStack(box, change) {
       shift = dy;
       t.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
     }
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const rem = prefs.rootPx();
     const step = (parseFloat(cs.getPropertyValue("--space-4")) || 1) * rem * (top ? -1 : 1);
     for (const t of box.children) {
       if (was.has(t) || t.toastTop === null) continue;

@@ -495,7 +495,7 @@ async function loadLibrary() {
   //: (qa-1005: past 6s on a loaded machine; dockgrammar621.js read it as a
   //: second segment style).
   renderLibraryView();
-  showSkeletons(grid, libraryView() === "list" ? 8 : 3 * libraryColumnCount(grid));
+  showSkeletons(grid, libraryView() === "list" ? 8 : 3 * (prefs.has("libraryColumns") ? libraryColumnCount(grid) : 1)); //: never measured for: nobody sees a first page wait
   //: Asked together with the list: a code file's card is drawn from the type table (L-documents-165).
   //: Kept a minute (L-general-506): any write here empties `apiJson`'s cache, a
   //: change from another window or device does too (notes-sync.js).
@@ -773,7 +773,20 @@ async function refreshLibrarySemantic() {
 // and below 600, where the phone band has always drawn a single column.
 let libraryColumnsShown = 1, libraryColumnsObserver = null;
 
-function libraryColumnCount(grid) {
+//: How many columns at least `min` px wide a grid holds: the count last measured at this window's width, kept, as the grid's own width,
+//: read while the page is drawn, laid the arriving page out (30 to 69ms at 4x CPU). A grid's observer passes the width it
+//: has and re-deals where the count kept is out of date (a sidebar folded meanwhile).
+libraryColumnCount.kept = (name, grid, width, min, space) => {
+  const at = `${window.innerWidth}|${prefs.rootPx()}`, [was, kept] = prefs.json(name, null) || [];
+  if (!width && was === at) return kept;
+  if (!(width ||= grid.clientWidth)) return 1;
+  const gap = parseFloat(getComputedStyle(grid).columnGap) || space;
+  const count = Math.max(1, Math.floor((width + gap) / (min + gap)));
+  if (was !== at || kept !== count) prefs.setJSON(name, [at, count]);
+  return count;
+};
+
+function libraryColumnCount(grid, width = 0) {
   if (libraryView() === "list" || window.innerWidth < 600) return 1;
   //: **A log is one column** (INBOX 426 z, image 89). An activity row is
   //: laid out as a line (when, what, the detail), and the masonry dealt
@@ -782,11 +795,8 @@ function libraryColumnCount(grid) {
   //: `grid-column: 1 / -1` was the old answer and means nothing to columns
   //: dealt by script, so the Activity chip deals one.
   if (libraryKind === "activity") return 1;
-  const width = grid.clientWidth;
-  if (!width) return 1;
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const gap = parseFloat(getComputedStyle(grid).columnGap) || rem * 1.5;
-  return Math.max(1, Math.floor((width + gap) / (CARD_MIN_REM * rem + gap)));
+  const rem = prefs.rootPx();
+  return libraryColumnCount.kept("libraryColumns", grid, width, CARD_MIN_REM * rem, 1.5 * rem);
 }
 
 // Re-deals the cards when the width changes the column count (a resize, the
@@ -799,7 +809,7 @@ function watchLibraryColumns(grid) {
   // completed with undelivered notifications".
   // The count is read here, where the page is laid out: read in the frame, it
   // laid out the arriving page on every visit, to find the same count.
-  const moved = () => grid.clientWidth && libraryColumnCount(grid) !== libraryColumnsShown;
+  const moved = () => grid.clientWidth && libraryColumnCount(grid, grid.clientWidth) !== libraryColumnsShown;
   libraryColumnsObserver = new ResizeObserver(() => {
     if (moved()) requestAnimationFrame(() => moved() && renderLibrary({ quiet: true }));
   });

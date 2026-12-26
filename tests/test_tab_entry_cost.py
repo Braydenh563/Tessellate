@@ -7,6 +7,7 @@ source-level check can hold; the numbers are in the commit that added it.
 """
 
 import re
+import subprocess
 from pathlib import Path
 from tests._js_scope import canvas_text
 from tests._app_js import frontend_text
@@ -222,3 +223,76 @@ def test_a_library_card_off_screen_is_not_styled():
     assert rule, "the Library card rule is gone"
     assert "content-visibility: auto" in rule.group(1)
     assert "contain-intrinsic-size: auto 8.25rem" in rule.group(1)
+
+
+def _node(body: str) -> str:
+    done = subprocess.run(["node", "-e", body], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()
+
+
+def test_the_root_text_size_is_read_once_for_each_size():
+    """A read of the root's font size settles the whole page's style, up to 54 ms of a press at 4x CPU, and ten places read
+    it. One read for each text size and zoom (`prefs.rootPx`); which file still reads it: test_lag_presses_1223."""
+    out = _node(
+        "let reads = 0, zoom = ''; const getComputedStyle = () => (reads++, { fontSize: zoom ? '20px' : '16px' });"
+        "const document = { documentElement: { dataset: { fontsize: 'm' }, style: { getPropertyValue: () => zoom } } };"
+        "const prefs = {};" + _body(frontend_text("prefs.js"), "prefs.rootPx = () => {").split("\n};\n", 1)[0] + "\n};\n"
+        "const got = [prefs.rootPx(), prefs.rootPx()]; zoom = '1.25'; got.push(prefs.rootPx(), prefs.rootPx()); console.log(got.join(), reads);"
+    )
+    assert out == "16,16,20,20 2"
+
+
+def test_a_grid_is_dealt_by_the_count_it_had_and_measured_only_by_its_observer():
+    """The Library read its grid's width while it was drawn, a layout of the arriving page (30 to 69 ms at 4x CPU). The
+    count last measured at this window's width is kept; the observer's width overrules it, and another window's does not count."""
+    out = _node(
+        "let reads = 0, held = null; const libraryColumnCount = {}, window = { innerWidth: 1000 }, getComputedStyle = () => ({ columnGap: '24px' });"
+        "const prefs = { rootPx: () => 16, json: (_, none) => held || none, setJSON: (_, v) => { held = v; } };"
+        "const grid = { get clientWidth() { reads++; return 1000; } };"
+        + _body(frontend_text("library-doc-types.js"), "libraryColumnCount.kept = (").split("\n};\n", 1)[0] + "\n};\n"
+        "const fit = (width = 0) => libraryColumnCount.kept('n', grid, width, 288, 24);"
+        "const got = [fit(), fit(), reads, fit(600), fit(), reads]; window.innerWidth = 1200; got.push(fit(), reads); console.log(got.join());"
+    )
+    assert out == "3,3,1,2,2,1,3,2"
+
+
+def test_a_press_shows_the_page_and_the_next_task_draws_it():
+    """With its code and its data already in, a first tab was revealed and drawn in the press itself (Graph 113 ms of
+    script at 4x CPU). The reveal is the press's; the drawing waits for the frame. What draws after a frame is a task of its
+    own too: a stale Notes list (277 ms with its style and layout), a notice's place (75 ms) and a map's first minimap."""
+    switch = _body(frontend_text("navigation-tabs.js"), "async function switchTab(name)")
+    wait = "await pageArrives.seen(arrival);"
+    assert "pageArrives.seen = (a) => (a?.from && !document.hidden ? new Promise((go) => afterFrames(() => setTimeout(go), 1)) : null);" in frontend_text("navigation-tabs.js")
+    assert switch.index("revealTab(name);") < switch.index(wait) < switch.index('if (name === "library") drawing')
+    stale = frontend_text("phone-shell.js").split('$("entry-list").dataset.stale = "";', 1)[1][:600]
+    assert "afterFrames(() => setTimeout(() => {" in stale and "renderEntries();" in stale
+    assert re.search(r"afterFrames\(\(\) => setTimeout\(\(\) => \{\s+due = false;\s+place\(\);", frontend_text("toast-place.js"))
+    assert "else setTimeout(graphMinimapFrame);" in _body(CANVAS, "function gcRequestDraw(")
+
+
+def test_a_page_on_its_way_has_the_frames_to_itself():
+    """The background art drew among them (one callback of 154 ms at 4x CPU), the documents editor was made in an idle slot of
+    a page still held (215 ms), and each late reader of the Notes list fitted its cards' details lines on its own."""
+    tick = frontend_text("bg-art.js").split("function tick(now) {", 1)[1].split("draw();", 1)[0]
+    assert "window.uiSettlingUntil" in tick and "wait = setTimeout(again, settling)" in tick
+    warm = _body(frontend_text("library-contents-more.js"), "function libraryWarmDocEngine(")
+    assert "pageArrives.after(() => go(run()))" in warm
+    out = _node(
+        "let fits = 0; const noteMetaFitDue = new Set(), last = []; let a = { held: true, last };"
+        "const pageArrives = { over: () => a }; const noteMetaFit = { unobserve() { fits++; } };"
+        "const meta = () => ({ isConnected: false, querySelector: () => null });"
+        "function fitNoteMetasDue() { const due = [...noteMetaFitDue]; noteMetaFitDue.clear(); fitNoteMetas(due); }"
+        + "fitNoteMetasDue.none = " + frontend_text("note-cards-late.js").split("fitNoteMetasDue.none = ", 1)[1].split("\n};\n", 1)[0] + "\n};\n"
+        + _body(frontend_text("note-cards-late.js"), "function fitNoteMetas(metas)").split("\n  const right = ", 1)[0] + "\n}\n"
+        "const one = meta(); fitNoteMetas([one, meta()]); fitNoteMetas([one]); const held = [fits, last.length];"
+        "a = null; for (const run of last) run(); console.log([...held, fits].join());"
+    )
+    assert out == "0,1,2"
+
+
+def test_pictures_are_looked_for_after_the_frame():
+    """Asked as the loader ended, the look for pictures in view laid the page out once more (up to 25 ms at 4x CPU)."""
+    rule = _body(frontend_text("navigation-tabs.js"), "function pageArrives(")
+    assert "pictures" not in rule.split("const drawn = ", 1)[1].split("\n", 1)[0]
+    assert "afterFrames(() => setTimeout(() => (drawn() && pictured() ? whole() : a.look())), 1)" in rule

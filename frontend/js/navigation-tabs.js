@@ -66,6 +66,9 @@ pageArrives.stay = (from) => {
 };
 //: What stands beside a section being left (the Notes column) is held with it, and goes with it.
 pageArrives.beside = (from, el) => { for (const a of pageArrives.live) if (a.held && a.from === from) pageArrives.stay((a.also = el)); };
+//: The press reveals a page and the next task draws it: with the code and the data already in, both ran as one (a first
+//: Graph was 113ms of script in the press at 4x CPU). A window out of sight has no frames to wait for.
+pageArrives.seen = (a) => (a?.from && !document.hidden ? new Promise((go) => afterFrames(() => setTimeout(go), 1)) : null);
 //: Whether `el` is in a page being left that is still on screen: it is not to change.
 pageArrives.holds = (el) => [...pageArrives.live].some((a) => a.held && a.from?.contains(el));
 //: What was drawn for another space arrives again as a first visit does (space-swap.js).
@@ -126,11 +129,13 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     if (held && a.from) pageArrives.fade(to);
   };
   const timers = [setTimeout(outline, hold), setTimeout(() => pageArrives.late(a, timers, whole), Math.max(hold, 0) + PAGE_LATE_MS - PAGE_HOLD_MS)];
-  const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton")) && !pageArrives.pictures?.(to, a.held ? a.until : a.until + 3 * PAGE_HOLD_MS);
+  const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton"));
+  //: Asked after the frame, where the page is laid out already: asked as its loader ended, it laid the page out once more.
+  const pictured = () => !pageArrives.pictures?.(to, a.held ? a.until : a.until + 3 * PAGE_HOLD_MS);
   //: Looked at a frame on and again after it: a loader that goes from one list to the next is still loading.
   a.look = () => {
     if (a.owed || !pageArrives.live.has(a)) return;
-    if (drawn()) afterFrames(() => setTimeout(() => (drawn() ? whole() : a.look())), 1);
+    if (drawn()) afterFrames(() => setTimeout(() => (drawn() && pictured() ? whole() : a.look())), 1);
     else timers.push(setTimeout(a.look, 50)); //: a list that filled itself without `clearSkeletons`
   };
   a.wait = (work, sole) => {
@@ -260,6 +265,7 @@ async function switchTab(name) {
     if (lazyPage) lazyPage.inert = false;
   }
   if (lazy) lazyTabsReady.add(lazy);
+  await pageArrives.seen(arrival);
   let drawing = null;
   if (name === "chat") {
     //: The composer paints first (CHAT_PLAN 8 row 6): the welcome and the
