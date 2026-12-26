@@ -143,6 +143,7 @@
   //: Seal what is typed, then empty it. A refusal (sign-in off: nothing is private) or a failed
   //: request leaves the words where they are: losing a draft is worse than a cover that is not.
   async function keepTypedWords() {
+    locks += 1;
     await settleOpenEdits();
     if (!(await sealMemory())) return false; // the page goes after this, and they with it
     const found = typedFields();
@@ -251,8 +252,15 @@
     return words.trim() ? words : "";
   }
 
+  //: Counted at every lock and before the page goes: words on their way back (`bringBack`) stop there and stay sealed.
+  //: They went into the boxes behind the lock screen, and their seal was deleted with the page about to be loaded afresh.
+  let locks = 0;
+  let leaving = null; // the sealing under way: an unlock in the middle of it waits, or it would find no seal to open
+  const leaveTyped = () => (leaving = sealTyped());
+
   //: Called before the cover is up, and done with the page's boxes by the time it first waits: the cover empties them.
-  async function leaveTyped() {
+  async function sealTyped() {
+    locks += 1;
     const seal = window.heldFilesKeep?.sealer?.(), scope = window.heldFilesKeep?.here?.();
     const loose = looseWords();
     //: Drafts the server would have held (`holdDraft`) come here instead.
@@ -281,6 +289,7 @@
   }
 
   //: What this browser sealed itself, opened, and still where it was. One whose lock is still shut (a private space's) stays.
+  //: `late`: some did not open because there is no key yet, not because it is another lock's.
   async function takeSealed() {
     api.heldAway = null;
     const sets = waiting.filter((set) => !set.at);
@@ -289,6 +298,7 @@
       for (const sealed of sealsAt(at)) {
         const words = JSON.parse((await window.heldFilesKeep?.unseal?.(sealed).catch(() => null)) || "null");
         if (words) sets.push({ at, sealed, words });
+        else if (sealed.scope !== "space" && !window.heldFilesKeep?.sealer?.("vault")) sets.late = true;
       }
     }
     //: The stores first: a box refilled writes its own kept copy, and would be in the way of the one coming back.
@@ -326,24 +336,51 @@
   //: something typed since), tell the fields, and offer the way to pick them up.
   //: This tab's own first: another tab's set may be for the same box.
   //: One at a time: the lock card and a page that opened by itself (kept-words.js) may both ask.
+  //: One from before a lock ends first, with nothing moved, and the words are then brought back by the next.
   let restoring = null;
-  const restoreTypedWords = () => (restoring ||= bringBack().finally(() => (restoring = null)));
+  function restoreTypedWords() {
+    if (restoring?.at === locks) return restoring.done;
+    const mine = { at: locks };
+    mine.done = Promise.allSettled([leaving, restoring?.done]).then(() => bringBack(mine.at)).finally(() => {
+      if (restoring === mine) restoring = null;
+    });
+    return (restoring = mine).done;
+  }
 
-  async function bringBack() {
+  //: The key or the server did not answer (busy, or starting): asked again, at longer and longer waits, then said.
+  const ASKS = 6;
+  let asked = 0;
+  function askLater(turn) {
+    if (asked >= ASKS) return void ((asked = 0), toast("What you typed before the lock is still sealed: its key did not come. Reload the page to try again.", "info"));
+    setTimeout(() => turn === locks && restoreTypedWords(), 2000 * 2 ** asked++);
+  }
+
+  async function bringBack(turn) {
     let back = 0;
     const sets = await takeSealed();
-    const kept = await apiJson("/kept-words", { silent: true }).catch(() => null);
+    let late = sets.late;
+    const kept = await apiJson("/kept-words", { silent: true }).catch((error) => {
+      late ||= !(error?.status < 500);
+      return null;
+    });
+    if (turn !== locks) return; // locked again meanwhile: every seal is where it was
     const one = async (words) => {
       const done = await putBack(words, kept?.held).catch(() => ({ back: 0, left: words }));
       back += done.back;
       return done.left;
     };
-    for (const set of sets) await settle(set, await one(set.words));
+    for (const set of sets) {
+      if (turn !== locks) return;
+      await settle(set, await one(set.words));
+    }
     const theirs = [kept?.fields, ...(kept?.more || [])].filter((words) => words && Object.keys(words).length);
     const left = [];
     for (const words of theirs) left.push(await one(words));
+    if (turn !== locks) return; // the server has them all still
     if (theirs.length) sets.push(...(await takeServers(left.filter((words) => Object.keys(words).length))));
+    if (turn !== locks) return;
     waiting = sets.filter((set) => Object.keys(set.words).length);
+    late ? askLater(turn) : (asked = 0);
     //: The document open at the lock opens again, now its kept copy is back to be offered (L-documents-146).
     document.dispatchEvent(new CustomEvent("typed-words-back"));
     if (prefs.has(DROPPED_NOTE)) {
@@ -521,6 +558,7 @@
   //: board) and in memory (c1: 207 notes in `allEntries`; two dozen caches more). A new page holds nothing, and the
   //: address brings the same place back after the password. `locked-by-hand` tells that load to ask.
   function loadAfresh() {
+    locks += 1; // an unlock sent just before finds the page going: its words come back on the new one
     $("lock-password").readOnly = true; // typed here, it would go with the page
     sessionStorage.setItem("locked-by-hand", "1");
     location.reload();
