@@ -29,7 +29,7 @@ HOLIDAY_NAMES = (
     r"christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year|easter(?: sunday| monday)?|good friday|boxing day"
     r"|thanksgiving(?: day)?|memorial day|labor day|mlk day|martin luther king day|presidents'? day|juneteenth|veterans day"
     r"|columbus day|anzac day|australia day|waitangi day|matariki|canada day|diwali|(?:st|saint) patrick'?s day"
-    r"|labou?r day|king'?s birthday"
+    r"|labou?r day|king'?s birthday|halloween|valentine'?s day"
 )
 POINTED_HOLIDAY = lazy_compile(r"(?:last|next|this) (?:" + HOLIDAY_NAMES + ")", re.I)
 

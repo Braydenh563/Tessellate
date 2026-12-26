@@ -634,16 +634,13 @@ def _counts_tied(prose: str, facts: str) -> bool:
     )
 
 
-_TODAY_SAID = re.compile(r"\b(?:today|tonight)\b", re.I)
-
-
 def _today_tied(prose: str, facts: str) -> bool:
     """A count of today's reminders is the count of the listed rows the engine says are today's (L-chat-7408)."""
     rows = [line for line in facts.split("\n") if _FACT_ROW.match(line)]
     if not rows:
         return True
-    due = sum(bool(_TODAY_SAID.search(line)) for line in rows)
-    return all(value == str(due) for clause in _COUNT_CLAUSE.split(prose) if _TODAY_SAID.search(clause)
+    due = sum(recognise.says_today(line) for line in rows)
+    return all(value == str(due) for clause in _COUNT_CLAUSE.split(prose) if recognise.says_today(clause)
                for value, noun in _figures(clause) if noun == "reminder")
 
 

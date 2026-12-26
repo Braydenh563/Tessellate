@@ -79,8 +79,8 @@ def test_a15_patterns_state_recurrence_with_dates(ask):
 
 def test_a16_a_measured_line_states_its_count_and_unit(ask):
     said = ask("how many words have I written")
-    #: Intent unchanged. The sentence is the Statistics page's (one number in both), and the two ticked boxes are no words.
-    assert "831 words" in said and "54 notes" in said, said
+    #: Intent unchanged. The sentence is the Statistics page's (one number in both); ticked boxes and list numbers are no words.
+    assert "829 words" in said and "54 notes" in said, said
 
 
 def test_a20_a_summary_has_a_lead_and_offers_more(ask):

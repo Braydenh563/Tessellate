@@ -383,6 +383,12 @@ def _nearest_year(month: int, day: int, now: datetime) -> date | None:
 _RELATIVE_DAYS = (("day after tomorrow", 2), ("tomorrow", 1), ("today", 0), ("tonight", 0), ("yesterday", -1))
 
 
+def says_today(text: str) -> bool:
+    """Whether a text calls something today's ("today", "tonight")."""
+    low = (text or "").lower()
+    return any(word in low for word, offset in _RELATIVE_DAYS if offset == 0)
+
+
 def days_named(text: str, now: datetime) -> set[date]:
     """The days a text names: its stated dates (a year-less one in the year
     nearest `now`), "today", "tomorrow", "yesterday", and each weekday word

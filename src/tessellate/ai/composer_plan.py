@@ -210,7 +210,9 @@ def _bounded(low: str, today: date) -> tuple[date, date, str] | None:
     """"Before December" ends the day before it starts; "by 15 November" and
     "until Friday" end on that day. A bound that names no day ("before the
     exam") is no window."""
-    for found in list(_BOUND.finditer(low))[:3]:
+    #: "2 days before Christmas" is that day, not everything up to Christmas (L-chat-7410).
+    counted = [m.span() for m in recognise_windows.FROM_HOLIDAY_RX.finditer(low)]
+    for found in [b for b in _BOUND.finditer(low) if not any(a <= b.start() < z for a, z in counted)][:3]:
         rest = re.sub(r"^(?:the |end of |the end of )+", "", low[found.end():].lstrip()[:40])
         words = re.findall(r"[a-z0-9]+", rest)[:3]
         said = next((" ".join(words[:k]) for k in (3, 2, 1) if words[:k] and when_words.span(" ".join(words[:k]), today, "future")), "")

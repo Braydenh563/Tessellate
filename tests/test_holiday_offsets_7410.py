@@ -7,8 +7,17 @@ from datetime import date
 import pytest
 
 from tessellate.ai import recognise_windows
+from tests import _composer_book as nb
+from tests._clock import pin_clock
+from tests.test_composer_route_688 import _ask
 
 TODAY = date(2026, 10, 14)
+
+
+@pytest.fixture()
+def book(session, monkeypatch):
+    pin_clock(monkeypatch, nb.NOW)
+    nb.add(session)
 
 
 @pytest.mark.parametrize("said,day", [
@@ -25,3 +34,14 @@ def test_the_holiday_alone_and_the_week_before_it_are_unchanged():
     assert recognise_windows.span("christmas", TODAY, "future")[0] == date(2026, 12, 25)
     first, last, _ = recognise_windows.span("the week before christmas", TODAY, "future")
     assert first < last
+
+
+@pytest.mark.parametrize("box", [{}, {"notes_only": True, "answer_from": "notes"}])
+@pytest.mark.parametrize("asked,day", [
+    ("2 days before christmas what is due", "23 Dec"), ("what is due 2 days before christmas", "23 Dec"), ("a week before christmas what is due", "18 Dec"),
+    ("anything due the day after christmas", "26 Dec"),
+])
+def test_what_is_due_that_day_is_that_days_not_everything_up_to_the_holiday(client, book, box, asked, day):
+    said = _ask(client, asked, **box)["text"]
+    head = said.split("\n", 1)[0]
+    assert day in head and "14 Oct" not in head, said

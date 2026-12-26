@@ -1170,12 +1170,12 @@ def _span_around_day(text: str, a: date, tense: str | None) -> Any:
     return unit_around(unit, word, first)
 
 
-_FROM_HOLIDAY_RX = lazy_compile(_FROM_HOLIDAY)
+FROM_HOLIDAY_RX = lazy_compile(_FROM_HOLIDAY)
 
 
 def _span_from_holiday(text: str, a: date, tense: str | None) -> Any:
     """"2 days before Christmas", "a week after last Easter": the day so far from the holiday's (L-chat-7410)."""
-    found = _FROM_HOLIDAY_RX.fullmatch(text)
+    found = FROM_HOLIDAY_RX.fullmatch(text)
     held = _span_holiday(found["held"], a, tense) if found else _MISS
     if held is _MISS:
         return _MISS
