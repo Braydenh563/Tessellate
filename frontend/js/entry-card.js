@@ -394,6 +394,19 @@
     renderNoteInline.files = null;
   }
 
+  //: Everything a note holds, drawn in `host` under a `title` said already, for a preview outside the list: false when
+  //: it holds nothing else (L-ui-modernisation-8504: a preview of its own said "Only a title" of a note with a sketch).
+  function noteCardBody(host, entry, title) {
+    const lines = stripFrontmatter(entry.content).trimStart().split("\n");
+    if (plainText(lines[0]) === title) lines.shift();
+    const text = lines.join("\n").trim();
+    host.classList.add("entry-content");
+    noteCardText(host, text, entry.attachments);
+    const files = entry.attachments?.length > 0;
+    if (files) host.append(renderAttachmentCards(entry, false));
+    return Boolean(text || files);
+  }
+
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -1542,5 +1555,5 @@
   }
   entryItem.dropRepeatedTitle = dropRepeatedTitle;
 
-  Object.assign(window, { entryItem });
+  Object.assign(window, { entryItem, noteCardBody });
 })();
