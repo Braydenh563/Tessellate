@@ -590,7 +590,6 @@
       //: A star grows more slowly than the sky does: closer, there is more room between them, not only more of each.
       grown: () => view.k ** -0.45,
       lit: (name) => light[name] ?? 1,
-      reads: (star) => Boolean(framed) && near.has(star),
       //: The note that is read and those it is linked to are lit wherever they are, and the others give way.
       part(star) {
         const own = light[star.cat] ?? 1;

@@ -518,6 +518,21 @@
     if (star) up.reader.read(star);
   }
 
+  //: A category is named on every day, quietly until its first star: the sky that fills is the one that was there. How
+  //: much each has begun is worked out once a frame.
+  function artBegun(state) {
+    const begun = {};
+    return (name) => {
+      if (state.days.at === null) return 1;
+      const stars = state.sky?.artStars() || [];
+      if (begun.at !== state.days.at || begun.of !== stars.length) {
+        Object.assign(begun, { at: state.days.at, of: stars.length, by: new Map() });
+        for (const star of stars) begun.by.set(star.cat, Math.max(begun.by.get(star.cat) ?? 0.1, state.days.born(star)));
+      }
+      return begun.by.get(name) ?? 0.1;
+    };
+  }
+
   function open(kit) {
     if (up) return artAgain(kit);
     const holder = el("div", "art-holder art-holder-large");
@@ -529,8 +544,6 @@
     const from = kit.note ? { note: kit.note } : left;
     const state = (up = { kit, holder, from, sky: null, days: null, time: null, held: () => held, counts: artCounts(null) });
     left = null;
-    //: How much each category has begun on the day drawn, worked out once a frame.
-    const begun = {};
     state.view = {
       groups: [...kit.groups, ...kit.rest].slice(0, Math.max(kit.groups.length, Math.min(CATEGORIES, Math.floor((innerWidth * innerHeight) / CATEGORY_ROOM)))),
       reader: null,
@@ -539,21 +552,12 @@
       born(star) {
         const there = state.days.born(star);
         if (state.days.playing && there < GHOST) return GHOST;
-        return there * (state.view.camera?.reads(star) ? 1 : state.finder.lit(star));
+        return there * (state.reader.reads(star) ? 1 : state.finder.lit(star));
       },
-      //: A category is named on every day, quietly until its first star: the sky that fills is the one that was there.
-      named(name) {
-        if (state.days.at === null) return 1;
-        const stars = state.sky?.artStars() || [];
-        if (begun.at !== state.days.at || begun.of !== stars.length) {
-          Object.assign(begun, { at: state.days.at, of: stars.length, by: new Map() });
-          for (const star of stars) begun.by.set(star.cat, Math.max(begun.by.get(star.cat) ?? 0.1, state.days.born(star)));
-        }
-        return begun.by.get(name) ?? 0.1;
-      },
+      named: artBegun(state),
       growing: () => state.days.at !== null,
       //: What can be pointed at and walked: the notes there were on that day, with the name looked for, and none while the sky is filling.
-      within: (stars) => (state.days.playing ? [] : stars.filter((star) => state.days.born(star) > 0.5 && (!star.note || state.finder.hit(star) || state.view.camera?.reads(star)))),
+      within: (stars) => (state.days.playing ? [] : stars.filter((star) => state.days.born(star) > 0.5 && (!star.note || state.finder.hit(star) || state.reader.reads(star)))),
       shine(stars) {
         state.days.shine(stars);
         state.reader.settle(stars);

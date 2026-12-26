@@ -136,11 +136,10 @@ def test_a_note_that_is_read_and_all_it_is_linked_to_win_over_the_search():
     out = _run(
         BIG
         + """
-const named = dashArtStill.view.named; const c = larger.camera();
 const stars = () => whole.artStars(); find("work 2"); list.fire("keydown", { key: "Enter", preventDefault() {} }); run(1500);
 const to = one("art-read-list").children.map((li) => li.children[0].children.map((x) => x.textContent || x).join("").trim());
-out.linked = to.length; out.read = title(); out.light = stars().filter((s) => c.reads(s)).map((s) => [s.note.title, s.lit > 0.9]);
-out.others = stars().filter((s) => !c.reads(s)).every((s) => s.lit < 0.5);
+out.linked = to.length; out.read = title(); out.light = stars().filter((s) => seen.reader.reads(s)).map((s) => [s.note.title, s.lit > 0.9]);
+out.others = stars().filter((s) => !seen.reader.reads(s)).every((s) => s.lit < 0.5);
 """,
         view=True,
     )

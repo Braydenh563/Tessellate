@@ -140,7 +140,9 @@
         return true;
       },
       //: Where a linked note that is out of view is named: at the edge its line leaves by, and pressed there too.
-      leaves: (star) => (star !== reader.star && reader.star?.near.includes(star) ? sky.leaves(reader.star, star) : null),
+      leaves: (star) => (star !== reader.star && reader.reads(star) ? sky.leaves(reader.star, star) : null),
+      //: The note that is read or one it is linked to.
+      reads: (star) => star === reader.star || Boolean(reader.star?.near.includes(star)),
       //: The notes it is linked to, of those there were on the day shown.
       near: () => (reader.star?.near || []).filter(sky.there),
       link() {
