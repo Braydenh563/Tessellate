@@ -238,7 +238,8 @@ async function docRunCode(options = {}) {
   const CM = window.CM6;
   const type = docFileType();
   if (!docCmView || !CM || !docRunToggle) return false;
-  const page = DOC_RUN_KINDS[type.ext];
+  const way = docRunWay(type.ext);
+  const page = way.page;
   if (!docRun) docCmView.dispatch({ effects: docRunToggle.of(true) });
   if (!docRun) return false;
   docRunClear();
@@ -248,14 +249,14 @@ async function docRunCode(options = {}) {
   clearTimeout(docRun.timer);
   docRun.dom.classList.remove("is-page");
   if (!page) {
-    docRunRow("info", "This kind of file does not run here.", null);
+    docRunRow("info", way.why, null);
     docRunSetStatus("Not run.", false);
     return false;
   }
   const debug = options.mode === "debug";
   //: Debug's one line where it cannot run (D2): another kind of file, or a
   //: Python run in a window without SharedArrayBuffer. Run still works.
-  const cannot = !debug ? "" : !DOC_DEBUG_KINDS.has(type.ext) ? DOC_DEBUG_CANNOT.kind : page === "python" && !self.crossOriginIsolated ? DOC_DEBUG_CANNOT.isolation : "";
+  const cannot = !debug ? "" : way.no_debug || (page === "python" && !self.crossOriginIsolated ? DOC_DEBUG_ISOLATION : "");
   if (cannot) {
     docRunShowTab("debug");
     docRunRow("info", cannot, null);
@@ -360,7 +361,7 @@ async function docRunCode(options = {}) {
 //: shared indent taken off so a block's body runs on its own, its line
 //: numbers the document's (the protocol's `lineOffset`).
 function docRunSelection() {
-  if (!docCmView || !DOC_RUN_KINDS[docFileType().ext]) return false;
+  if (!docCmView || !docRunWay(docFileType().ext).page) return false;
   const { doc, selection } = docCmView.state;
   const { from, to } = selection.main.empty ? docWordAt.statement(docCmView.state) : selection.main;
   return docRunCode({ range: { from: doc.lineAt(from).from, to: doc.lineAt(Math.max(from, to - 1)).to }, dedent: true });
@@ -370,7 +371,7 @@ function docRunSelection() {
 //: at or above it to the line before the next one. With no markers, the
 //: whole file.
 function docRunCell() {
-  if (!docCmView || !DOC_RUN_KINDS[docFileType().ext]) return false;
+  if (!docCmView || !docRunWay(docFileType().ext).page) return false;
   const { doc, selection } = docCmView.state;
   const marker = /^\s*(?:#|\/\/|--)\s*%%/;
   const here = doc.lineAt(selection.main.head).number;
@@ -561,7 +562,7 @@ function docCompletionExtras(CM, type) {
     //: Every code file has the panel (Problems, Console); Run says itself
     //: when a kind does not run.
     docRunExtension(CM),
-    DOC_DEBUG_KINDS.has(type.ext) ? docDebugExtension(CM) : [],
+    docRunWay(type.ext).debug ? docDebugExtension(CM) : [],
     docBracketColours(CM),
     ["html", "xml", "js"].includes(type.ext) ? docTagLink(CM, DOC_EMMET_SYNTAX[type.ext]) : [],
     docGhostPlugin(CM),

@@ -391,7 +391,7 @@
       const bow = gcBowPoint(a, b, gcBowScratch, edge._side);
       return { x: (a.x + b.x) / 4 + bow.x / 2, y: (a.y + b.y) / 4 + bow.y / 2 };
     }
-    const drawn = gcTreePath(s, edge);
+    const drawn = gcTreePath(s, edge); // the path for where the ends are now, never a kept one read directly
     if (edge._midOf !== drawn || !edge._mid) {
       const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
       line.setAttribute("d", s.tree.path ? s.tree.path(edge) : s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));

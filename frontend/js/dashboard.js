@@ -51,7 +51,7 @@ const DASH_WIDGETS = {
   cards: { title: "ph:cards Cards due", description: "How many review cards are due, with the way into the review.", render: null }, // drawn by dashboard-cards.js, no new global name
   review: { title: "ph:checks Filings to check", description: "Notes Atlas was unsure where to file, and notes left Uncategorised, to accept or move.", render: (...args) => renderReviewWidget(...args) },
   "most-linked": { title: "ph:link Most-linked notes", description: "The notes with the most connections, the hubs of your notebook.", whole: true, render: (...args) => renderMostLinkedWidget(...args) },
-  "top-tags": { title: "ph:tag Top tags", description: "Your most-used tags, ranked by how many notes carry them.", whole: true, render: (...args) => renderTopTagsWidget(...args) },
+  "top-tags": { title: "ph:tag Top tags", description: "Your most-used tags, ranked by how many notes carry them.", render: (...args) => renderTopTagsWidget(...args) },
   questions: { title: "ph:chat-circle Recent questions", description: "The questions you've recently asked the notebook's chat.", render: (...args) => renderQuestionsWidget(...args) },
   "on-this-day": { title: "ph:calendar-blank On this day", description: "What you wrote on this date in earlier months and years.", whole: true, render: (...args) => renderOnThisDayWidget(...args) },
   digest: { title: "ph:newspaper Digest", description: "Your day from the notes: what is due, open questions, what changed and quiet topics; Atlas writes the week on request.", render: (...args) => renderDigestWidget(...args) },
@@ -89,7 +89,7 @@ const DASH_WIDGETS = {
   //: dashboard could see recent notes, documents and boards already, but
   //: nothing about the one Library surface that isn't a note or a file.
   bookmarks: { title: "ph:bookmark-simple Bookmarks", description: "Your recently saved bookmarks, pinned ones first.", render: (...args) => renderBookmarksWidget(...args) },
-  unfinished: { title: "ph:check-square-offset Unfinished", description: "Notes with checklist items you haven't ticked off yet.", whole: true, render: (...args) => renderUnfinishedWidget(...args) },
+  unfinished: { title: "ph:check-square-offset Unfinished", description: "Notes with checklist items you haven't ticked off yet.", render: (...args) => renderUnfinishedWidget(...args) },
   orphans: { title: "ph:link-break Loose ends", description: "How much of your notebook is connected to anything, and the oldest notes that aren't.", whole: true, render: renderOrphanNotesWidget },
   //: Deliberately a doorway rather than a live reading. Every other widget
   //: here answers from data already loaded; this one's answer costs a model
@@ -107,7 +107,7 @@ const DASH_WIDGETS = {
   //: Brief 89 (statistics row 2): Screen Time's weekly report, drawn by
   //: statistics.js, which also holds the page it opens.
   week: { title: "ph:calendar-dots This week", description: "Notes made, words written and reminders done this week, against last week, and one feature you have not used lately.", render: (body) => renderWeekWidget(body) },
-  pace: { title: "ph:chart-line-up Writing pace", description: "How many words you have written each day this fortnight.", whole: true, render: (...args) => renderPaceWidget(...args) },
+  pace: { title: "ph:chart-line-up Writing pace", description: "How many words you have written each day this fortnight.", render: (...args) => renderPaceWidget(...args) },
 };
 
 //: Widgets that are the wrong shape in one column, so they start in two.
@@ -447,21 +447,20 @@ function fetchDashStats() {
   return pending;
 }
 
-//: **One `/graph` per moment, not one per widget**, the same shape and the
-//: same reason as `fetchDashStats` above. Three widgets read the edge list
-//: (most-linked, orphan notes, tensions) and all three render in the same
-//: pass, so the `cacheMs` two of them passed could never help: a read cache
-//: is only a cache once a response has come back, and these three requests
-//: were in flight together. Measured at boot: three `/graph` builds, which is
-//: the most expensive endpoint on the dashboard's list.
+//: Every count a widget shows: the Statistics page's own figures by key, for a fortnight, a year and all time
+//: (`GET /statistics/widgets`, ai/stats_widgets.py, whose tables a new widget must join). `cacheMs`: one read a draw,
+//: and a write drops it.
+const dashFigures = () => apiJson("/statistics/widgets", { cacheMs: 4000, timeoutMs: 15000 });
+
+//: **One `/graph` per moment.** The map reads it, and so does the tab's first read ahead of it: requests in flight
+//: together, which a read cache cannot join. The most expensive endpoint there is, so never two at once.
 let dashGraphInflight = null;
 let dashGraphAt = 0;
 //: The map reads through here too, `fresh` (L-graph-58): it joins a read in flight, never one that has landed.
 function fetchDashGraph(fresh = false) {
   if (dashGraphInflight && (dashGraphInflight === fetchDashGraph.pending || (!fresh && Date.now() - dashGraphAt < 2000))) return dashGraphInflight;
   dashGraphAt = Date.now();
-  //: `slim=1`, the map's own read (GRAPH_PLAN, a slimmer node): the widgets read only each link's
-  //: two ends, and one shape means one cached build after a change serves the dashboard and the map alike.
+  //: `slim=1`, the map's own read (GRAPH_PLAN, a slimmer node): one shape, one cached build after a change.
   const read = (dashGraphInflight = fetchDashGraph.pending = apiJson("/graph?slim=1", { silent: true }));
   read.catch(() => {}).finally(() => fetchDashGraph.pending === read && (fetchDashGraph.pending = null));
   return read;
@@ -517,8 +516,9 @@ async function renderDashSubmessage() {
   const spaceId = activeSpaceId();
   const spaceLine = spaceId === SPACE_ALL ? Promise.resolve(null) : dashSpaceLine(spaceId).catch(() => null);
   const born = lazyScript("/js/birthdays.js").then(async (ok) => (ok ? birthdays.soon(0) : [])); // neither half throws
-  const [stats, reminders, patterns, composed, space, goals] = await Promise.all([
+  const [stats, figures, reminders, patterns, composed, space, goals] = await Promise.all([
     fetchDashStats().catch(() => null),
+    dashFigures().catch(() => null),
     // To the end: `/reminders` is `due_at` ascending, so a first page of
     // old, ticked-off rows would hide everything upcoming from this count
     // (`archive/agent-remaining/list-paging.md`); `openReminders` (store.js)
@@ -545,8 +545,9 @@ async function renderDashSubmessage() {
   };
   dueBit(dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due"));
   for (const b of await born) bits.push(["birthday", `${birthdays.who(b)} today`]);
-  if (stats && stats.per_day) {
-    const streak = dashStreak(stats.per_day);
+  const streakBit = () => {
+    if (!stats || !figures) return;
+    const streak = figures.all.run_now?.value || 0;
     if (streak > 1) bits.push(["streak", `${streak}-day capture streak`]);
     //: Atlas celebrates a streak of three days or more, once a day at most
     //: (atlas.js, `atlasStreak`), and the companion cheers once when it grows
@@ -554,7 +555,8 @@ async function renderDashSubmessage() {
     //: carry both calls off the first screen: this line reads the same figure.
     atlasStreak(streak);
     nameMarkBuddyStreak(streak, stats.total_entries);
-  }
+  };
+  streakBit();
   //: A different pattern each day, not always the first (the owner, 2026-10-26:
   //: "I keep seeing this one pattern and nothing else").
   const found = patterns?.patterns || [];
