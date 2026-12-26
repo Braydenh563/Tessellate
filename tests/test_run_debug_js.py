@@ -123,7 +123,7 @@ def test_what_the_pass_cannot_lower_is_named_with_its_line():
     assert "optional chaining" in out["optional"]["error"]
     assert "yield outside a generator" in out["yieldin"]["error"]
     assert "default parameter values other than a plain value" in out["arrowpattern"]["error"]
-    assert "parser could not read" in out["broken"]["error"]
+    assert "code the editor could not read" in out["broken"]["error"]
 
 
 _MODERN = (

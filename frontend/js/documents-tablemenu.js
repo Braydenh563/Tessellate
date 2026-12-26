@@ -791,7 +791,7 @@
   function docBlockMoveCommand(delta) {
     if (!docCmView) return;
     docCmView.focus();
-    if (!docBlockMoveRun(docCmView, delta)) announce("Put the caret in a paragraph, list item, table or section of a text document first.");
+    if (!docBlockMoveRun(docCmView, delta)) announce("Put the cursor in a paragraph, list item, table or section of a text document first.");
   }
   //: The palette rows in documents-commands.js reach the move through this.
   docBlockMoveRun.command = docBlockMoveCommand;

@@ -196,7 +196,7 @@
     if (!window.CM6 || !view) return null;
     const at = view.state.selection.main.head;
     const refs = uses(window.CM6, view.state, docFileType().ext, at);
-    if (!refs.length) toast("Put the caret on a name first.", "info");
+    if (!refs.length) toast("Put the cursor on a name first.", "info");
     return refs.length ? { view, at, refs, name: refs[0].name } : null;
   }
 
