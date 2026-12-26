@@ -44,7 +44,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Constellation: categories that share more links stand nearer, and one with more notes is larger; every line is a real link; a note of this week has a ring of its own colour; the sky stands on the card's own surface in every theme, with no navy and no star points.
 - Constellation, Larger view: the most linked notes are named too, 23 or more at a glance on a desk; the bar over the sky is gone, its find field and menu are in the title's row, and the key and the days share one line. On a phone the card is shorter, its words beside Larger view.
 - Constellation: on a busy load the sky could stand still and answer neither the pointer nor Regenerate until it was scrolled away and back; it no longer does. It also draws and opens with less work, most of all in a large notebook.
-- Constellation: each category is a shape of its own in its own place, which a new note no longer reshuffles; a brighter star is a newer note; a long name is never cut by the sky's edge, and a phone's sky has no empty row.
 - Constellation, Larger view: a pressed star is read over the sky, with Previous, Next and its linked notes, and opens on a second press; a note is found by name; this week's notes and the longest are named without pointing; a key says what size and light mean; past days count every note, not only the stars drawn. The card says how many notes are new this week and names the newest star. The Guide has a page for it, "The notebook constellation".
 - Dashboard: every figure on a widget is the Statistics page's own, counted the same way and read once for all of them, so the two never disagree. Streak no longer stops counting at 14 days, days are yours and not UTC's, and private, archived and binned notes are left out of Loose ends, Categories, the heatmap and the counts to check.
 - Dashboard: Stats says its largest categories in words, and Streak shows its flame once.
@@ -63,7 +62,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Updates: a release now signs its version and file name with the installer, and the Windows app installs only what was signed as the version offered and is newer than its own, so an old installer cannot be passed off as a new one. Choose a specific version in Settings, About still lists older releases, marked, and says when one cannot open this notebook in place of installing it (0.8.0 and before stop at the start on it; no note is touched). A release whose tag is no version is skipped, where one such tag hid them all, and only the installer's exact file name is taken.
 - Updates: with beta versions on, the Update button installs the beta it offers; it used to ask for the newest finished release.
 - Fixed: the plainer model descriptions no longer drop the "long documents" and "writing" labels from two suggested models.
-- Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Cleanup: eighteen copies of "read a stored JSON blob, answer empty if it is damaged" are now one reader (`core/jsontext.py`).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each. A second copy of the VS Code extension (`tools/vscode`, already replaced by `editors/vscode`) and its tests are gone.
 - Predictions read six more phrasings right: a plan of your own or a dare is no longer taken for a guess; "my estimate is 3 weeks", "I'm guessing", "reckon" and "5 quid says" are.
@@ -77,7 +75,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
 - Keyboard: deleting or archiving a chat moves focus to the next chat.
 - Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
-- Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each. A second copy of the VS Code extension (`tools/vscode`, already replaced by `editors/vscode`) and its tests are gone.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each.
 - Lock: a lock made in another tab, or a session that ended by itself, now clears this tab too: its page is loaded afresh and nothing of the notes stays in its memory. What you were typing is sealed first and comes back when you unlock; that holds over plain http from another device too. Words whose box already holds others stay sealed and wait in Where you left off, which adds them to the box; two tabs that lock in the same moment no longer lose the first one's words. Where it still cannot be sealed, or a picture is waiting in that window only, the page is emptied but not reloaded, and the lock screen says so.
@@ -111,9 +108,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: "call the plumber" is a job to do, not a promise to a person called The plumber. A call back, or anything you said you would send, is still owed.
 - Settings, Models: a search model is no longer shown as "In use" and "Not downloaded" at once; without its files it says "Chosen".
 - Chat: the welcome shows four starter cards, never three with one alone in its row, after one of them has been pressed.
-- Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
-- Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
-- Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
 - Code panel: asking how to do something in the app now offers the app's own steps and a button to the place, beside the answer about the file.
 - Dashboard and Timeline tidied: five Quick access tiles share one row on a narrow window, Recently added is no longer cut through a row on a phone, the clock look sheet leaves the tab bar in reach, and an empty Timeline no longer shows a lone Today.
 - Timeline: a document that opens with a property block previews its first words, not "---".
@@ -651,7 +645,6 @@ below). Versioning is `0.x` while the app stabilises.
 - On a phone, Skills sits in the chat composer; it was behind the gear.
 - On a phone's Chat, Atlas with no clear place along its edge hides until there is one, rather than sit over Send or the title.
 - Contents with one long group runs its rows in columns; they were one column as wide as the window.
-- Starting the tour again goes on from the step you left it at.
 - Starting the tour again goes on from the step you left it at.
 - On a phone the floating New note button shows on your notes only; over Ask it lay on the answer.
 - A note box says how to leave it (Esc, then Tab, moves on), and the two keys work however long you take between them; they let go after two seconds.
@@ -1687,11 +1680,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Opening the app no longer downloads every note's links and filing suggestions: a card reads its own as it is drawn, so on 2,000 notes a start fetches 395 KB, not 732 KB. A card's links keep one order.
 - Starring, archiving, tagging, linking, attaching to or duplicating one note reads that note again, not the whole notebook: on 2,000 notes a star fetches 11 KB, not 693 KB, and settles in 0.6 s, not 2.1 s.
 - Saving a long note is quick: an edit to a 1,000-word note in a 2,000-note notebook answers in 0.07 s, not 8 s, and a note twice as long costs twice as much, not four times. The suggestions under the editor are as fast, and a long run of figures no longer holds them up.
-- Graph: Map of meaning groups are no longer named by words most of the notebook says.
-- Graph: highlighting a plain word also lights the notes tagged with it.
-- Graph: zooming out stops at half the fitted map, not at 5%.
-- Graph: Enter in the note card's Tags box saves it.
-- Counts over 999 carry a thousands separator (Library cards, the document list, the graph header).
 - Boards: Group by theme moves the view to the frames it made, and it and Stickies to a mind map count "Deploys" and "Deploy" as one word.
 - Boards: a connector between two shapes follows them while a selection or a frame is moved or turned.
 - Boards: History replays a move, delete or restore of several things item by item, and a deleted map branch leaves every later moment; both used to bring things back.
@@ -1712,7 +1700,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: a rename rewrites only the links that read as that item, leaves code, private notes and board text boxes as written (and says so), and matches accented names in any case.
 - Links: the rewrite and its Undo are each one step, all or nothing (2,000 notes in about 6 seconds).
 - Links: making one mind map private no longer breaks Connections and "Referenced by" for every note.
-- Chat: your picture shows once beside a question after a reload, not twice.
 - "Rename this chat" or "pin this chat" in Ask says the chat is the one open in the Chat tab, or that none is open there (L-chat-2427).
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
@@ -1912,11 +1899,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Code editor: a program is no longer stopped at its 500th printed line: the first and last 250 stay, with the number hidden between, and only 500,000 lines stop a run.
 - Ctrl+S in a document saves once, with one toast.
 - Code editor: the run panel no longer paints over dialogs, the command palette, Settings or Activity, and the find bar opens above the pinned function line instead of under it.
-- Documents: the Suggestions panel shows more than one row on a phone.
-- Chat: a contact among an answer's sources is counted ("Sources: 1 contact") and has its own glyph.
-- Ask: a reminder's Matching records card says when it is due and has Done and Tomorrow.
-- Chat: a reminder among an answer's Sources is the same card, with its due time, Done and Tomorrow.
-- Focus timer: Reset is a worded button beside Start, like the Clock's.
 - Tables: wrapped cell text lines up with its first line while editing.
 - Markdown exports quote a category or tag holding a colon, comma or quote, and import reads it back.
 - Export notebook folder now carries saved chats and reminders tied to nothing, and Import brings them back.
@@ -1927,7 +1909,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Import: a Windows-1252 text file (older Notepad, Excel) keeps its accents and dashes in documents, notes and reminders, and a document import says how it was read.
 - Documents: the plain text export keeps `>`, `#`, `*` and `==` that are words, and leaves inline code as typed.
 - Documents: History keeps the text from before a sitting however many autosaves follow (select all and retype lost it), keeps the text before a big cut or a bad paste, and never prunes a named version.
-- Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
 - Contacts: a contact with no fields offers "Add a field" in that section; it said Edit adds one, with Edit only inside the actions menu.
 - Documents on a phone: a csv file's name is no longer cut ("inventory" read "invent..."): its grid button is the header menu's "Edit as a grid" row there.
 - Phones: a contact's row and a one-line chat in the list are 44px tall, and two source marks side by side each take a tap on their own figure (the first was wholly covered by the second).
