@@ -127,12 +127,26 @@ def _one_scan(config) -> None:
 
 
 def pytest_ignore_collect(collection_path, config):
+    if _other_leg(collection_path, config):
+        return True
     names = config.getoption("named_files")
     if not names:
         return None
     if not hasattr(config, "_named_files"):
         config._named_files = frozenset(str(Path(__file__).parent / name) for name in names)
     return True if collection_path.suffix == ".py" and str(collection_path) not in config._named_files else None
+
+
+def _other_leg(path: Path, config) -> bool:
+    """A test file of another `--shard` leg: left unimported, not collected and deselected (tests/_shard.py)."""
+    spec = config.getoption("--shard")
+    if not spec or not (path.name.startswith("test_") and path.suffix == ".py"):
+        return False
+    if not hasattr(config, "_leg_files"):
+        from tests import _shard
+
+        config._leg_files = _shard.files_of(Path(__file__).parent, spec)
+    return path.name not in config._leg_files
 
 
 @pytest.hookimpl(wrapper=True)
@@ -142,16 +156,6 @@ def pytest_make_collect_report(collector):
     if isinstance(collector, pytest.Module) and report.passed:
         _one_copy.share(collector.obj)
     return report
-
-
-def pytest_collection_modifyitems(config, items):
-    spec = config.getoption("--shard")
-    if spec:
-        from tests import _shard
-
-        kept, dropped = _shard.split(items, spec)
-        config.hook.pytest_deselected(items=dropped)
-        items[:] = kept
 
 
 #: pytest names its failures at the end, and a runner shut down at 94% (run 51124709772) never got there: forty-three red
