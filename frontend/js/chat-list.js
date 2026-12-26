@@ -264,7 +264,7 @@ loadConversationList.row = function (conversation) {
   const items = loadConversationList.menuItems(conversation);
   //: Six rows is past the ceiling (DESIGN.md): what you do to it, its address, and the two that put it away.
   const group = (item) => (/Copy app link/.test(item.label) ? "copy" : /Archive|Delete/.test(item.label) ? "end" : "act");
-  actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`, { vertical: true }));
+  actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`));
   li.append(title, actions);
   return li;
 };

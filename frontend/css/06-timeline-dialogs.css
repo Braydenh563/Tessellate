@@ -275,7 +275,7 @@
   min-width: 0;
 }
 .timeline-row-title {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   color: var(--ink);
   /* One line. A note whose first line is a paragraph is not a title, and
      letting it wrap is how every card in the old grid became the same
@@ -2096,7 +2096,7 @@
 }
 #notif-panel .notif-row .notif-read-toggle:hover,
 #notif-panel .notif-row .notif-read-toggle:focus-visible {
-  color: var(--accent-text);
+  color: var(--ink);
 }
 /* The row's two controls, read state then remove (INBOX 508), as the row's
    third column, centred on the row (INBOX 874). Remove is the same quiet
@@ -3170,7 +3170,7 @@
 #wb-bg-color-picker:hover,
 #wb-color-picker:focus-visible,
 #wb-bg-color-picker:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 #wb-color-picker::-webkit-color-swatch-wrapper,
 #wb-bg-color-picker::-webkit-color-swatch-wrapper {
@@ -3295,7 +3295,7 @@ aside[data-resizable="1"] {
 .saved-look:focus-within {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: var(--accent);
+  border-color: var(--edge-hover);
 }
 .saved-look-preview {
   all: unset;
@@ -3516,23 +3516,11 @@ aside[data-resizable="1"] {
   color: var(--muted);
 }
 /* The year menu (INBOX 842): a quiet select beside the month, in the head's
-   own run, so the years take no row of their own. It reads as the month
-   picker does (no fill or edge at rest, the ghost ground under the pointer)
-   and takes the row's control height rather than the select opener's
-   padding, which made it 37px beside the 32px month. */
+   own run, so the years take no row of their own. A strip is a bar, so it is the bar's select (07-whiteboard-misc.css). */
 .timeline-daystrip-head .select-shell > .select-opener {
-  height: max(var(--control-h), var(--target-min));
   min-height: max(var(--control-h), var(--target-min));
   padding-block: 0;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
   font-size: var(--text-md);
-}
-.timeline-daystrip-head .select-shell > .select-opener:hover,
-.timeline-daystrip-head .select-shell > .select-opener:is(:focus-visible, :has(:focus-visible)),
-.timeline-daystrip-head .select-shell > .select-opener[aria-expanded="true"] {
-  background: var(--ghost-btn-bg);
 }
 .timeline-days {
   container-type: inline-size;
@@ -3803,7 +3791,8 @@ aside[data-resizable="1"] {
   font-weight: 600;
 }
 /* The seven days the strip is showing now. */
-.timeline-monthday.is-in-strip {
+.timeline-monthday.is-in-strip,
+.timeline-monthpop-grid .timeline-monthday.is-in-strip:is(:hover, :focus-visible) {
   background: var(--accent-soft);
 }
 .timeline-monthday:disabled {

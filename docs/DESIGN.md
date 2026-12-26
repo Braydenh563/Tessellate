@@ -105,6 +105,7 @@ No shadow on a ghost button. Hover and keyboard focus take the same fill (`--gho
 | `--card`, `--surface-2`, `--surface-3` | the pane, a group in it, a row or field in that | a fourth step |
 | `--divider`, `--border` | the line between rows, the edge of a pane | a line where a gap will do |
 | `--control-edge` | the edge of something you aim at (3:1) | panes |
+| `--row-hover-bg`, `--edge-hover` | the ground, and a card's edge, under the pointer | what is chosen |
 | `--field-inset`, `--chip-bg` | the ground of a field, of a `.seg` track | |
 | `--modal-bg` | anything floating over content | `--card` |
 
@@ -190,7 +191,8 @@ A density rule never names a component. A size (a control's height, a target) is
 
 **A field and a select are one drawing, and the place decides which.** In a bar, a page's head or a side panel:
 `--field-inset`, no edge, `--control-h-dense`. In a form or a Settings row: `--input-bg`, a `--control-edge`,
-`--control-h-lg`. Never both in one row.
+`--control-h-lg`. Never both in one row. In a form row that already has a height (Capture, a draft's row) a select
+takes the row's.
 
 A strip sets `--control-h` once and everything in it follows: one bar, one height. Words never decide a control's
 height. A small drawing (a switch, a chip) reaches `--target-min` with a clear `::before` or `::after`, not by growing.

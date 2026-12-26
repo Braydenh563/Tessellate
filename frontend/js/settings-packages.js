@@ -384,7 +384,7 @@
                     : packagesBulk("uninstall", removable, bundle.id),
               },
             ],
-            `More for the ${bundle.label} bundle`, { vertical: true })
+            `More for the ${bundle.label} bundle`)
         );
         head.appendChild(actions);
         li.appendChild(head);
@@ -599,7 +599,7 @@
   //: Reinstall says why rather than running.
   function packagesRowMenu(extra, body) {
     const items = extra.bundled ? packagesBundledItems(extra, body) : packagesInstalledItems(extra, body);
-    return kebabMenu(items, `More for ${extra.label}`, { vertical: true });
+    return kebabMenu(items, `More for ${extra.label}`);
   }
 
   function packagesInstalledItems(extra, body) {
@@ -627,7 +627,7 @@
     return items;
   }
 
-  //: The ⋮ of a row that came with the app (LEDGER 2900): on or off, a newer
+  //: The ⋯ of a row that came with the app (LEDGER 2900): on or off, a newer
   //: version when asked, another one instead, and a copy of the person's own.
   function packagesBundledItems(extra, body) {
     const item = (label, reason, run, more = {}) => ({

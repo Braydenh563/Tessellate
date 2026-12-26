@@ -371,7 +371,7 @@ TAIL_TOPICS.extend(
                 "- Save a selection, a shape, a style, a sticky or text preset, a palette of its colours, or on a mind map a branch.\n"
                 "- Board, Save this board as a template keeps the whole board.\n"
                 "- New board then offers your templates beside the built-in ones.\n"
-                "- The library's ⋮ makes a new library, imports a library file and exports one.\n"
+                "- The library's ⋯ makes a new library, imports a library file and exports one.\n"
                 "- A placed item is a copy until you choose Update from the library or Place linked.\n"
                 "- Drag a tile you made, or a Layers row, onto the bin that shows to delete it (Undo brings it back).\n"
                 "## Agent and export\n- In Agent mode the assistant can search the library and place from it, draw shapes and frames, and move, edit or delete what is on a board, asking first.\n"
@@ -1681,7 +1681,7 @@ TAIL_TOPICS.extend(
                 "- A bar over the list shows the same notes as a Table with their properties, or lit on the graph. Sort lists each property too.\n"
                 "- The table's last row rolls up each column: Count, Sum, Min and Max, or Earliest and Latest for dates.\n"
                 "- On the graph, View, Colour, Note type paints each note by its type.\n"
-                "- A type's ⋮ in Note types has Colour, and Icon puts an emoji or icon beside its name."
+                "- A type's ⋯ in Note types has Colour, and Icon puts an emoji or icon beside its name."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

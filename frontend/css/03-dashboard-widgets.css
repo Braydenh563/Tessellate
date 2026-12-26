@@ -1601,8 +1601,8 @@ header#top-bar select,
 
 .quick-link:hover,
 .quick-link:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--row-hover-bg);
+  border-color: var(--edge-hover);
 }
 
 .quick-link-icon {
@@ -1666,7 +1666,7 @@ header#top-bar select,
 .quick-link-tinted:hover,
 .quick-link-tinted:is(:focus-visible, :has(:focus-visible)) {
   background: color-mix(in oklab, var(--quick-tint) 22%, var(--card));
-  border-color: var(--quick-tint);
+  border-color: var(--edge-hover);
 }
 
 /* Thirteen swatches (the accent and the twelve hues): seven to a row on a
@@ -1961,7 +1961,7 @@ header#top-bar select,
 @media (hover: hover) {
   .cat-row:hover,
   .cat-row:is(:focus-visible, :has(:focus-visible)) {
-    background: var(--accent-soft);
+    background: var(--row-hover-bg);
   }
 }
 
@@ -2034,7 +2034,7 @@ header#top-bar select,
 @media (hover: hover) {
   #entry-list li:where(:not(.row-shell, .is-editing)):hover,
   #entry-list li:where(:not(.row-shell, .is-editing)):is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
     box-shadow: var(--shadow-sm);
   }
 }
@@ -2428,7 +2428,6 @@ button.chat-trail-link {
   .ai-offline-note > .icon-only {
     grid-area: 1 / 3 / 3 / 4;
     align-self: start;
-    margin-block: calc(-1 * var(--space-1));
   }
 
   /* With the keyboard up the composer is what matters: the line steps aside
@@ -3507,7 +3506,7 @@ button.answer-figure-open {
 @media (hover: hover) {
   .legend-item:hover,
   .legend-item:is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
   }
 }
 
@@ -3938,7 +3937,7 @@ button.answer-figure-open {
 
 #graph-options .doc-dock-menu-item:hover,
 #graph-options .doc-dock-menu-item:is(:focus-visible, :has(:focus-visible)) {
-  color: var(--accent-text);
+  background: var(--row-hover-bg);
 }
 
 #graph-options .doc-dock-menu-item.is-on {
@@ -4810,7 +4809,7 @@ button.answer-figure-open {
 
 .ask-chart-pt:hover .ask-chart-hit,
 .ask-chart-pt:focus .ask-chart-hit {
-  fill: var(--accent-soft);
+  fill: var(--row-hover-bg);
 }
 
 .ask-chart-pt:focus-visible .ask-chart-hit {

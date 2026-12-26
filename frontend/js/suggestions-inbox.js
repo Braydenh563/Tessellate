@@ -259,7 +259,7 @@
       why.textContent = signals.map((g) => g.reason).join(" · ");
       facts.appendChild(why);
     }
-    const wrap = rowActions(actions, `Actions for ${label}`);
+    const wrap = rowActions(actions, `Actions for ${label}`, { answer: true });
     wrap.classList.add("link-suggestion-actions");
     //: The row's one accept keeps its edge; the rest are quiet (as in Links).
     wrap.querySelector("button")?.classList.remove("quiet");

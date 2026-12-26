@@ -268,10 +268,6 @@ select optgroup {
      under more ambient light; a whisper on dark, where a strong white line
      would read as a border rather than as a highlight. */
   --glass-highlight: rgba(255, 255, 255, 0.75);
-  /* The shadowed bottom rim, the other half of a pane with thickness. Much
-     weaker than the highlight on purpose: a rim light comes from somewhere,
-     and two edges of equal strength read as a border instead. */
-  --glass-underline: color-mix(in srgb, var(--ink) 7%, transparent);
   --modal-bg: rgba(252, 253, 255, 0.96);
   /* Fully opaque (alpha 1, not 0.96), for a floating surface read over dense
      text, not just glanced at. Verified by sampling raw screenshot pixels,
@@ -314,10 +310,12 @@ select optgroup {
   /* The clear variant (DESIGN.md, Glass & materials, rule 1): blur only. */
   --glass-filter-clear: blur(var(--glass-blur));
   --glass-edge: rgba(255, 255, 255, 0.34);
+  /* The bottom rim is much weaker than the highlight on purpose: a rim light comes
+     from somewhere, and two edges of equal strength read as a border instead. */
   --glass-rim:
     inset 0 1px 0 var(--glass-highlight),
     inset 1px 0 0 var(--glass-edge),
-    inset 0 -1px 0 var(--glass-underline);
+    inset 0 -1px 0 light-dark(color-mix(in srgb, var(--ink) 7%, transparent), rgba(0, 0, 0, 0.28));
   --glass-shadow:
     0 1px 2px rgba(31, 36, 48, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
     0 12px 32px rgba(31, 36, 48, var(--shadow-intensity));
@@ -388,6 +386,9 @@ select optgroup {
      carries muted hint text and the pressed tone (0.18) put that hint at
      3.85:1 (rowhover.js). At 0.07 the hint holds 4.5:1 on the grey well. */
   --row-hover-bg: color-mix(in srgb, var(--ink) 7%, transparent);
+  /* The edge of a card under the pointer: its `--border`, one step darker. Never
+     the accent, which is what the chosen one wears (DESIGN.md, Colour). */
+  --edge-hover: color-mix(in srgb, var(--ink) 32%, transparent);
   /* **The quiet button's edge is the whole of its affordance, so it is
      measured, not tasted** (the owner, 2026-09-27, five screenshots of "grey,
      bordered, raised boxes": redesign the default buttons to the Documents
@@ -966,7 +967,6 @@ select,
   --input-bg: color-mix(in srgb, rgba(14, 16, 23, 0.55) calc(var(--glass-opacity) * 100%), transparent);
   --glass-border: rgba(255, 255, 255, 0.10);
   --glass-highlight: rgba(255, 255, 255, 0.11);
-  --glass-underline: rgba(0, 0, 0, 0.28);
   --glass-edge: rgba(255, 255, 255, 0.05);
   --glass-filter: blur(var(--glass-blur)) saturate(140%);
   /* **Dark's shadows answer the same slider light's do, and there are three
@@ -2191,7 +2191,7 @@ p.status {
 }
 .library-image-tile figcaption {
   padding: var(--space-2) 0;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   color: var(--ink);
   cursor: pointer;
   overflow: hidden;
@@ -2200,7 +2200,7 @@ p.status {
 }
 .library-image-tile figcaption:hover,
 .library-image-tile figcaption:is(:focus-visible, :has(:focus-visible)) {
-  color: var(--accent-text);
+  text-decoration: underline;
 }
 
 /* The rows' hover transitions stand down while a page scrolls (app.js sets

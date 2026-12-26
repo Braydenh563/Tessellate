@@ -5786,10 +5786,10 @@ def _served_rules():
 
 #: The fills a button's hover may paint: the quiet tokens the recipe names (a
 #: tonal button's `--ghost-btn-bg`, a status item's `--chip-bg`, a row's veil,
-#: a surface step, the accent's low alpha for an open or chosen one, the filled
+#: a surface step, the filled
 #: button's own deeper step).
 _BUTTON_HOVER_OK = re.compile(
-    r"^(transparent|none|var\(--(ghost-btn-bg|ghost-btn-bg-hover|surface-2|chip-bg|hover-veil|row-hover-bg|accent-soft|accent-surface-hover|button-ground)\)"
+    r"^(transparent|none|var\(--(ghost-btn-bg|ghost-btn-bg-hover|surface-2|chip-bg|hover-veil|row-hover-bg|accent-surface-hover|button-ground)\)"
     r"|linear-gradient\(var\(--hover-veil\), var\(--hover-veil\)\)(?: var\(--[a-z-]+\))?)\s*(!important)?$"
 )
 
@@ -6108,14 +6108,16 @@ def _css_all() -> str:
     return "\n".join(p.read_text(encoding="utf-8") for p in CSS)
 
 
-def test_a_rows_repeated_action_is_quiet_and_three_fold_into_its_menu() -> None:
+def test_a_rows_repeated_action_is_quiet_and_two_fold_into_its_menu() -> None:
     """DESIGN.md, Row actions (INBOX 810): a column of thirty-one bordered
     "Change" buttons was the loudest thing in the Shortcuts pane. A repeated
-    action is a quiet text button, a destructive one is muted until aimed at,
-    and a row of three or more keeps its first and folds the rest into ⋯."""
+    action is a quiet text button and a destructive one is muted until aimed at.
+    The rule moved on 2026-12-26 (DESIGN.md, "At rest"): two or more are all in
+    the ⋯, the first also beside it on hover; before, three folded behind a
+    first that was always drawn."""
     body = _function_body(with_pieces("sheets-selects.js"), "rowActions")
     assert 'b.classList.add("quiet")' in body and 'b.classList.add("danger")' in body
-    assert "actions.length < 3" in body and "kebabMenu(actions.slice(1), ariaLabel)" in body
+    assert "actions.length < (answer ? 3 : 2)" in body and "kebabMenu(answer ? actions.slice(1) : actions, ariaLabel)" in body
     css = _forms_css()
     assert re.search(r"button\.ghost\.quiet \{[^}]*border-color: transparent;[^}]*background: none", css)
     assert re.search(r"button\.ghost\.quiet\.danger \{[^}]*color: var\(--muted\)", css)
@@ -6154,12 +6156,13 @@ def test_a_set_to_start_is_rows_with_their_descriptions_not_a_wall() -> None:
 
 def test_a_bar_has_one_select_one_filter_trigger_and_one_view_order() -> None:
     """DESIGN.md, Bar controls (INBOX 813). One bar select: the dock's
-    edgeless inset, also in the Ask composer and the chat strip. One filter
+    edgeless inset, also in the Ask composer, Ask's head, the Timeline's day strip and the chat strip. One filter
     trigger: icon and word, the word a `.dock-word` that leaves on a phone.
     One view order: list, then grid."""
     css = sheets("07-whiteboard-misc.css")
     rule = re.search(
         r"\.dock \.select-shell > \.select-opener,\s*\.ask-composer \.select-shell > \.select-opener,\s*"
+        r"\.ask-header-actions \.select-shell > \.select-opener,\s*\.timeline-daystrip-head \.select-shell > \.select-opener,\s*"
         r"\.chat-dock-controls \.select-shell > \.select-opener \{([^}]*)\}",
         css,
     )
@@ -6179,7 +6182,8 @@ def test_the_chat_strip_is_words_round_one_track() -> None:
     its controls are words with no ground at rest and one corner, round the
     Ask | Agent track, the one pill: the track carries the ground and the
     unchosen half none ("could be better"). The Ask Atlas offer rests on the
-    chip's ground and lifts to the chip's accent."""
+    chip's ground and lifts to a grey edge and ground: a hover is never the
+    accent (DESIGN.md, Colour, 2026-12-26)."""
     rules: dict[str, str] = {}
     for sel, body in _rules(_css_all()):
         key = " ".join(sel.split())
@@ -6200,7 +6204,7 @@ def test_the_chat_strip_is_words_round_one_track() -> None:
     offer = rules.get(".help-atlas > .atlas-suggest", "")
     assert "background: var(--chip-bg)" in offer and "border: 1px solid transparent" in offer
     lift = rules.get(".help-atlas > .atlas-suggest:hover, .help-atlas > .atlas-suggest:focus-visible", "")
-    assert "border-color: var(--accent)" in lift and "background: var(--accent-soft)" in lift
+    assert "border-color: var(--edge-hover)" in lift and "background: var(--row-hover-bg)" in lift
 
 
 def test_the_documents_assistant_is_one_composer_at_one_height() -> None:
@@ -8203,7 +8207,7 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     marks the chosen row. A surface draws neither a ⋯ nor a placement of its own."""
     js = ROOT / "frontend" / "js"
     selects = frontend_text("sheets-selects.js")
-    assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
+    assert "{ anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
     #: A radio row (`radio`, the chat's persona and length pill) says it as `aria-checked` instead.
     assert 'if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true")' in selects
     css = sheets("07-whiteboard-misc.css")
@@ -9325,13 +9329,12 @@ def test_the_no_model_banners_say_no_model_is_needed() -> None:
     assert js.count('"No model needed:') == 4
 
 
-def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -> None:
-    """L-ui-modernisation-475: the blank Goals page offered nothing to press (the creators were in the dock only);
-    measured 2026-12-20 at 1440: New goal 110x32 and New list 101x32 under the sentence, the gap the space-2 token."""
-    js = (ROOT / "frontend" / "js" / "goals-view.js").read_text(encoding="utf-8")
-    assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".empty-state > button + button {\n  margin-inline-start: var(--space-2);" in css
+def test_the_goals_page_offers_new_goal_and_new_list_in_its_dock_alone() -> None:
+    """L-ui-modernisation-475 drew both creators in the empty state too. The rule moved on 2026-12-26 (DESIGN.md, "At rest": an empty
+    state's button never repeats the dock's), so the blank page has them once, in the head; `tests/test_said_once.py` keeps the other half."""
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    dock = page.split('data-dock-name="goals"', 1)[1].split('id="goals-list"', 1)[0]
+    assert 'id="goals-new-goal"' in dock and 'id="goals-new-list"' in dock
 
 
 def test_the_ask_records_column_never_hides_for_a_message_that_searched_nothing() -> None:

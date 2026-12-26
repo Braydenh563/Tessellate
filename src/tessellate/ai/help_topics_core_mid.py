@@ -171,7 +171,7 @@ MID_TOPICS: list[dict] = [
             "- Tensions reads likely pairs with your local model only after Start the review, showing both sides with dates.\n"
             "- Merge in Names keeps the fuller name, moves every mention and keeps the other as an alias.\n"
             "- Link types reads words like \"for example\" or \"evidence\" in a link's sentence. Accepting sets that type.\n"
-            "## Kinds of link\n- A link's ⋮ has Kind and properties: Supports, Part of or your own, read back as Supported by or Has part.\n"
+            "## Kinds of link\n- A link's ⋯ has Kind and properties: Supports, Part of or your own, read back as Supported by or Has part.\n"
             "- Supersedes marks the newer note, and the older shows Superseded by.\n"
             "- Kinds of link in the command palette adds, renames and deletes your own.\n"
             "- The assistant can link two notes with these kinds."
@@ -634,7 +634,7 @@ MID_TOPICS: list[dict] = [
         "body": (
             "Make a mind map in the Library, under Boards & maps: press New's arrow, then Mind map.\n"
             "## Start a map\n- It opens as Untitled map N with its central topic ready to type. What you type names it.\n"
-            "- A note's ⋮ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
+            "- A note's ⋯ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
             "- In Chat, an answer's Mind map this and the chat menu's Make a mind map of this chat do the same for the answer or the whole conversation.\n"
             "## Build it\n- Tab adds a child and Enter a sibling. The board's copy and join, Alt+Shift and an arrow, only says so here.\n"
             "- Drag a topic onto another to move its branch, or onto Drop here to delete at the foot.\n"

@@ -598,7 +598,7 @@ GAPS_TOPICS.append(
         "body": (
             "The installer carries search by meaning (BGE Small and ONNX Runtime) and speech detection. Both work offline from the first launch with nothing to download.\n"
             "## Their rows\n- In Settings, Packages their rows say Comes with the app, with version, size and licence.\n"
-            "- A row's ⋮ has Turn off (nothing is removed; Turn on brings it back, both with Undo).\n"
+            "- A row's ⋯ has Turn off (nothing is removed; Turn on brings it back, both with Undo).\n"
             "- Check for a newer version asks GitHub only when pressed, never under the Offline lock.\n"
             "- It also has Choose another model for search, Download again for speech, and Remove your own copy.\n"
             "## Missing or updated\n- Files missing means the search files are gone or damaged.\n"
