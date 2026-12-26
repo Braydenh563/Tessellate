@@ -586,5 +586,7 @@ document.addEventListener("input", (event) => {
     if (surface) editorEnsureSurfaceModule(event.target);
     return;
   }
-  editorHandleInput(surface, event.inputType === "insertText");
+  //: Typed, not pasted or deleted. A phone's keyboard composes its words and swaps in its suggestions, so neither of
+  //: those is "insertText".
+  editorHandleInput(surface, /^insert(?:Text|CompositionText|ReplacementText)$/.test(event.inputType));
 });

@@ -151,3 +151,12 @@ def test_a_goal_and_a_list_are_named_with_the_at_menu_and_read_by_the_one_reader
     goals = (ROOT / "frontend/js/goals-view.js").read_text(encoding="utf-8")
     assert goals.count("mention: true") == 2 and "shownWords" not in goals and "wikiLinks.words(goal.title)" in goals
     assert 'id="goal-new-name" data-mention' in (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+
+
+def test_a_phones_composed_and_suggested_words_count_as_typing():
+    """The pattern the input listener tests, run here on the types a keyboard sends."""
+    boot = (ROOT / "frontend/js/editor-boot.js").read_text(encoding="utf-8")
+    pattern = boot.split("editorHandleInput(surface, /", 1)[1].split("/.test(event.inputType)", 1)[0]
+    kinds = ["insertText", "insertCompositionText", "insertReplacementText", "insertFromPaste", "deleteContentBackward", "insertFromDrop"]
+    out = subprocess.run(["node", "-e", f"console.log(JSON.stringify({json.dumps(kinds)}.map((k) => /{pattern}/.test(k))))"], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [True, True, True, False, False, False]
