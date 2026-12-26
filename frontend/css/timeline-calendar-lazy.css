@@ -565,26 +565,26 @@
   color: var(--muted);
 }
 .timeline-cal-yearday {
-  --category-dot: var(--accent);
+  --swatch: var(--accent);
   border-radius: var(--radius-sm);
 }
 .timeline-cal-yearday[data-level] {
   color: var(--ink);
 }
-.timeline-cal-yearday[data-level="1"] { background: color-mix(in oklab, var(--category-dot) 22%, transparent); }
-.timeline-cal-yearday[data-level="2"] { background: color-mix(in oklab, var(--category-dot) 36%, transparent); }
-.timeline-cal-yearday[data-level="3"] { background: color-mix(in oklab, var(--category-dot) 50%, transparent); }
-.timeline-cal-yearday[data-level="4"] { background: color-mix(in oklab, var(--category-dot) 64%, transparent); font-weight: 600; }
+.timeline-cal-yearday[data-level="1"] { background: color-mix(in oklab, var(--swatch) 22%, transparent); }
+.timeline-cal-yearday[data-level="2"] { background: color-mix(in oklab, var(--swatch) 36%, transparent); }
+.timeline-cal-yearday[data-level="3"] { background: color-mix(in oklab, var(--swatch) 50%, transparent); }
+.timeline-cal-yearday[data-level="4"] { background: color-mix(in oklab, var(--swatch) 64%, transparent); font-weight: 600; }
 /* A colour the reader chose can be near black or near white: its lightness is held where the day's number still reads. */
 @supports (color: oklch(from red l c h)) {
-  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="1"] { background: oklch(from var(--category-dot) max(l, 0.55) c h / 0.22); }
-  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="2"] { background: oklch(from var(--category-dot) max(l, 0.55) c h / 0.36); }
-  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="3"] { background: oklch(from var(--category-dot) max(l, 0.55) c h / 0.5); }
-  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="4"] { background: oklch(from var(--category-dot) max(l, 0.55) c h / 0.64); }
-  :root[data-mode="dark"] .timeline-cal-yearday[data-level="1"] { background: oklch(from var(--category-dot) min(l, 0.62) c h / 0.22); }
-  :root[data-mode="dark"] .timeline-cal-yearday[data-level="2"] { background: oklch(from var(--category-dot) min(l, 0.62) c h / 0.36); }
-  :root[data-mode="dark"] .timeline-cal-yearday[data-level="3"] { background: oklch(from var(--category-dot) min(l, 0.62) c h / 0.5); }
-  :root[data-mode="dark"] .timeline-cal-yearday[data-level="4"] { background: oklch(from var(--category-dot) min(l, 0.62) c h / 0.64); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="1"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.22); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="2"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.36); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="3"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.5); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="4"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.64); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="1"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.22); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="2"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.36); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="3"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.5); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="4"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.64); }
 }
 .timeline-cal-yearday.is-today {
   box-shadow: inset 0 0 0 2px var(--accent);

@@ -425,7 +425,7 @@ FRONT_TOPICS: list[dict] = [
             "Notes, Goals and lists holds them.\n"
             "## Make and tick\n- A goal has steps, a progress bar and an optional target day; a list holds things to cross off.\n"
             "- New goal takes a name, term, target day and steps; New list takes a name.\n"
-            "- The add line on a card adds a step, the box ticks it and the cross removes it.\n"
+            "- The add line adds a step, the box ticks it, the cross removes it.\n"
             "- A card's menu renames, dates, finishes or deletes it.\n"
             "## Across the app\n- The bar filters goals and lists.\n"
             "- Goals and lists belong to no space: every space shows them, also while a private space is locked.\n"

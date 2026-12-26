@@ -50,7 +50,7 @@
     const lead = rows.length ? leading(rows, look.group, look.only, look.order) : "";
     if (rows.length) {
       cell.dataset.level = String(level(rows.length));
-      if (look.group === "category") cell.style.setProperty("--category-dot", categoryDotColour(lead || "Uncategorised"));
+      if (look.group === "category") cell.style.setProperty("--swatch", categoryDotColour(lead || "Uncategorised"));
     }
     cell.classList.toggle("is-today", key === look.today);
     if (look.phone) return cell;
