@@ -454,7 +454,7 @@ EXTRAS: tuple[Extra, ...] = (
         enables="Runs a GGUF chat model on this computer, for computers where "
         "Ollama cannot be installed. Needs the built-in model below "
         "as well; the Built-in model bundle installs both.",
-        packages=("llama-cpp-python==0.3.38",),
+        packages=("llama-cpp-python==0.3.36",),
         module="llama_cpp",
         size="~30 MB download",
         caveat="On a computer with no ready-made build (an Intel Mac, say) it is built from source, which needs a C++ compiler.",

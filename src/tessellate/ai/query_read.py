@@ -153,18 +153,12 @@ _IDLE = {"updated_at": "changed", "last_opened_at": "opened"}
 _SAYS = re.compile(r"\b(?P<not>(?:(?:do|does|are|is|did) )?not |never )?(?:that |which |to )?(?:mention(?:s|ing|ed)?|contain(?:s|ing)? (?:the )?(?:word|phrase)s?|say(?:s|ing)?|talk(?:s|ing)? about|with the words?|about|regarding|concerning|to do with|refer(?:s|ring)? to|discuss(?:es|ing)?|related to)(?: the words?)? (?P<what>.+)$")
 #: A subject, which a category of that name holds; "mention" asks for the word.
 _ABOUT = re.compile(r"\b(?:about|regarding|concerning|to do with|related to|discuss\w*|refer\w*)\b")
-_LEAD = re.compile(r"^\W*(?:and |but |also |now |ok(?:ay)? |no[, ]+|nah[, ]+|actually |sorry |wait )*(?:i (?:meant|mean) |what about |how about |and |the |only |just )*")
-_GO_ON = re.compile(r"^\W*(?:and|what about|how about|now|no\b(?! \w+s\b)|i mean|i meant|only|just|which (?:one|of|is|ones)|out of|of (?:those|them|these)|actually|sorry|but|also|same|sort|order|group|split)\b|\b(?:those|them|these|that|it|ones?|they|the rest|others?)\b")
 #: The side of a day asked for, in the words `recognise_windows` holds for it: "older than June" is before it.
 _SIDES = (("before", r"from before|before"), ("until", r"until|till|up until|by"), ("after", r"after"), ("since", r"since"))
 _AGES = (("before", r"(?:prior|previous) to|(?:earlier|older) than"), ("until", r"no later than"), ("after", r"(?:later|newer|younger|more recent) than"))
 _NAMED_DAYS = rf"(?:(?:early |late |mid |last |this |next )?(?:{_MONTHS})\b|(?:19|20)\d\d\b|(?:last|this|next) (?:week|month|year)\b|\d{{1,2}}(?:st|nd|rd|th)? (?:of )?(?:{_MONTHS})\b|yesterday\b|(?:{recognise_holidays.HOLIDAY_NAMES}))"
 _SIDE = re.compile(r"\b(?<!day )(?<!days )(?<!week )(?<!weeks )(?<!month )(?<!months )(?<!year )(?<!years )(?:" + "|".join(f"(?P<{way}>{words})" for way, words in _SIDES) + r")(?: the)? $")
 _BEFORE_THAT = re.compile(r"\b(?:the )?(?P<unit>day|week|month|year) (?P<way>before|after)(?: that| it)?\b|\b(?:the )?(?P<other>previous|following|next) (?P<unit2>day|week|month|year)\b")
-
-#: Kinds in the order one is taken when none is named.
-_UNNAMED = tuple(KINDS)
-
 
 _A_NUMBER = re.compile(rf"(?<![\w-]){_NUM}")
 #: The types of field that are bigger in one thing than in another.
@@ -202,7 +196,7 @@ def plain(question: str) -> str:
     for pattern, said in _SAME:
         text = re.sub(pattern, said, text)
     text = re.sub(r"[?!;]+", " ", text)
-    return " ".join(re.sub(r"(?<!\d)[.,]+(?=\s|$)|(?<=\d)[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
+    return " ".join(re.sub(r"(?<![.,])[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
 
 
 @dataclass
@@ -1017,7 +1011,7 @@ def _enough(one: _Reading, text: str, said: bool) -> bool:
     if any(c.key == "is_read" for c in plan.conds) and not re.search(r"\bunread\b|\bread (?:already|yet)\b|\bnot (?:yet )?(?:been )?(?:read|opened)\b", text):
         return False
     #: "How long is it" after a trip was told is of the trip, and not of every note there is.
-    measured = bool(plan.measure and plan.agg) and not re.match(r"(?:and |so |but )*how (?:long|big)\b", text)
+    measured = bool(plan.measure and plan.agg) and not re.match(r"^(?:and |so |but )*how (?:long|big)\b", text)
     return any(c.op in ("lacks", "late", "true", "false") for c in plan.conds) and len(text.split()) <= 10 or measured
 
 

@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from tessellate import __version__
 from tessellate.core import limits
 from tessellate.ai import budget as run_budget
-from tessellate.ai import librarian, persona_draft, presets, skill_composer, skills, writing_guides
+from tessellate.ai import librarian, persona_draft, presets, recognise, skill_composer, skills, writing_guides
 from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
 from tessellate.entry.settings_apply import (  # the write path lives there
     _apply_preference,
@@ -873,6 +873,11 @@ def _prefs_notebook(config) -> dict:
         "writing_style": config.get_preference("writing_style", "notes"),
         "week_start": config.get_preference("week_start", "auto"),
         "week_start_locale": config.get_preference("week_start_locale", 0),
+        #: Read only: what each "automatic" comes to, so Settings can say it.
+        "locale_reads": {
+            "week_start": config.get_preference("week_start_locale", 0),
+            **recognise.locale_reads(str(config.get_preference("season_locale", "") or "")),
+        },
         "briefing_frequency": config.get_preference("briefing_frequency", "off"),
         "briefing_time": config.get_preference("briefing_time", "08:00"),
         "before_includes_day": config.get_preference("before_includes_day", False),

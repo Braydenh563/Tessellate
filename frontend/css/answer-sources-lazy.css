@@ -1,0 +1,160 @@
+/* An answer and its sources (L-chat-8500, answer-sources.js): the notes its sentences came from, each with its
+   title, day and quoted line. Hairlines on the page's own grey; colour only on the lit sentence and its source. */
+.answer-sources {
+  max-width: 34rem;
+  min-width: 0;
+  margin-top: var(--space-6);
+  white-space: normal;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.answer-sources .answer-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.answer-source {
+  min-width: 0;
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.answer-source.is-lit {
+  border-top-color: var(--accent);
+}
+/* The whole source is one press, laid out as text: a row of the page, not a button's box. */
+button.answer-source-open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  justify-content: stretch;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  width: 100%;
+  height: auto;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+button.answer-source-open:hover .answer-source-title,
+button.answer-source-open:is(:focus-visible, :has(:focus-visible)) .answer-source-title {
+  text-decoration: underline;
+}
+.answer-source-number {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.answer-source-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.answer-source-day,
+.answer-source-line,
+.answer-sources-foot {
+  color: var(--muted);
+}
+.answer-source-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.answer-source-line {
+  overflow-wrap: anywhere;
+}
+.answer-source-line.is-lit {
+  color: var(--text);
+}
+.answer-source-line mark {
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: inherit;
+}
+.answer-source.is-lit .answer-source-number {
+  color: var(--accent-text);
+}
+.answer-source .citation-peek-verdicts {
+  margin: var(--space-2) 0 0;
+}
+.answer-source > .answer-grounding-thumbs {
+  margin-top: var(--space-2);
+}
+.answer-sources-foot {
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.answer-sources-foot:empty {
+  display: none;
+}
+
+/* The sentences. */
+.answer-sentence {
+  border-radius: var(--radius-sm);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.answer-sentence.is-used {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+.answer-sentence.is-lit {
+  background: var(--accent-soft);
+}
+.answer-sentence:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* The source line in place, under its sentence, where there is no column beside. */
+.answer-inline-source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block: var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--border);
+  white-space: normal;
+  font-size: var(--text-lg);
+  font-weight: 400;
+}
+.answer-inline-source .answer-source-open {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.answer-inline-source .answer-source-line {
+  grid-column: 1 / -1;
+}
+
+/* Beside. Ask's column sits at the head of the records half; Chat's is a column of the answer's own box. */
+.answer-sources.is-beside {
+  margin-top: 0;
+}
+.chat-half > .answer-sources.is-beside {
+  margin-bottom: var(--space-7);
+}
+#chat-messages > .msg.assistant.has-beside-sources {
+  max-width: 67rem;
+  padding-inline-end: 19rem;
+}
+.msg.assistant > .answer-sources.is-beside {
+  position: absolute;
+  inset-inline-end: var(--space-5);
+  width: 17rem;
+}
+/* The holder with nothing else to offer. */
+.answer-grounding:empty {
+  display: none;
+}

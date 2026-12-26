@@ -14,7 +14,7 @@ import re
 from datetime import date, time
 from typing import Callable
 
-from tessellate.ai.repeat_exceptions import EXCEPT_DATES, EXCEPT_HOLIDAYS, EXCEPT_MONTHS, UNKNOWN, except_words, working_day_words
+from tessellate.ai.repeat_exceptions import EXCEPT_DATES, EXCEPT_HOLIDAYS, EXCEPT_MONTHS, UNKNOWN, except_words, real_parts, working_day_words
 from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount, home_region, _season_first_months
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
@@ -148,6 +148,7 @@ def _unit_words(parts: dict, every: str, n: int) -> str:
 
 def rule_words(rule: str) -> str:
     """"every 3 weeks", "every last Friday of the month", "every Monday and Thursday": a stored repeat said back."""
+    rule = real_parts(rule)
     if ";UNTIL=" in rule:
         head, last = rule.split(";UNTIL=")
         day = date(int(last[:4]), int(last[4:6]), int(last[6:8]))
@@ -250,7 +251,7 @@ def limit_said(text: str, repeat: tuple[int, int], rule: str) -> str:
 
 _ENDS_ON = lazy_compile(r"(?:up\s)?(until|till|til|through|ending|ends|stopping|before|to|-)\s(?:on\s)?(?:the\s)?(.+)")
 #: A day one can point at. A month, a season or a year alone ("until march") is two dates to two people.
-_ONE_DAY = lazy_compile(r"(?<!\d)\d{1,2}(?!\d)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow")
+_ONE_DAY = lazy_compile(rf"(?<!\d)\d{{1,2}}(?!\d)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|^(?:{HOLIDAY_NAMES})$")
 
 
 #: A whole month as an end: "until march" stops before it, "until the end of march" or "through march" takes it in.

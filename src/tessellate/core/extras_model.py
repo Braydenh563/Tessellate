@@ -30,14 +30,17 @@ LOCAL_MODEL_VERSION = "hf-9217f5d-qwen2.5-0.5b-q4_k_m"
 
 #: PyPI has only the source of llama-cpp-python, which needs a C++ compiler; its own index has built CPU wheels.
 LLAMA_WHEEL_INDEX = "https://abetlen.github.io/llama-cpp-python/whl/cpu"
-#: Version 0.3.38's wheels there, read 2026-12-26: Windows x64, macOS arm64, Linux x86_64 and aarch64 (glibc, musl).
+#: Version 0.3.36's wheels there, read 2026-12-26: Windows x64, macOS arm64, Linux x86_64 and aarch64 (glibc, musl).
+#: **Not simply the newest.** Each Windows wheel is built for whatever processor built it: 0.3.38's (and 0.3.27, 29, 30,
+#: 32, 33's) is full of AVX-512, which most computers lack, and it dies there the moment it loads. Before a bump, run
+#: the `packages` device check, which reads the installed library for it (packaging/device_check.py).
 LLAMA_WHEEL_HASHES = (
-    "8c6a06b7128cd9dff06e9c3d918e6a7a7f95b39554a1bec12e84537df9a4bdf4",
-    "1b239fcfd73288435d09f30a1c46488132cfa65a14c0d3fb71dc51daf355e197",
-    "9a27213ff2b65614f3a25d87cf1721829588ed475650e84ded16a8dedb033426",
-    "ba02704e16b02e2f6f85b0c9b01f6efcb86b8427385f825788493d949a80778a",
-    "8d0d83923a702dbaa76b00c41c5650308e277e2a406daa0db1ee246b2a1646e1",
-    "72ede898e86e5bf87ef58f77eb783f4bcdc935f7c487dd439242db8c15081726",
+    "ae5e88a2cf464e5a2dde7c8898c2d5c71cc24d03cac6396bf7509456bde0b9fb",
+    "1bec5e1d9fc7c4919aaece647bbd3e1a7f36ac8fd2714c8cda7e6991a544557b",
+    "c8a3e98093e950d7a770f794842e36f2db82b2933e8762ed7b5ffd435011e8e4",
+    "410bdf3cf66478f55de0ad51dd6ab241424591bdd36aff086b000d155ac182c6",
+    "1b7ba90f51316b590c22face58bc5902c7b8774e567f93c000a38149e25ed113",
+    "cd36015cf5ccc1f9aae7411aa8f7d976930cb336b90edcabc935c62d838f1278",
 )
 
 

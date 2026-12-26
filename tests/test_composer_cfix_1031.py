@@ -44,7 +44,8 @@ def big_notebook(client, session, monkeypatch):
 def test_the_note_titled_with_the_name_is_said_for_a_who_ask(notebook, question):
     said, _ = notebook(question)
     assert "data team at Vireo" in said, said
-    assert "three notes" in said, said
+    #: Intent unchanged (all three notes on Tom are told); "in three notes" went with the stock lines (L-chat-8503).
+    assert "coffee beans" in said and "draft the API spec" in said, said
 
 
 @pytest.mark.parametrize("question", ["where does Tom work", "what does Tom do", "what does Tom do for work", "where does Tom work again"])
@@ -929,7 +930,7 @@ def test_what_do_i_know_about_tomorrow_says_what_is_on_it(notebook, question):
 
 @pytest.mark.parametrize("question, kept", [
     ("what do I know about Christmas", "coming for Christmas"), ("what do I know about last week", "eleven notes"),
-    ("what do I know about running", "Running log"),
+    ("what do I know about running", "8 km in 46 minutes"),
 ])
 def test_a_topic_or_a_past_window_is_not_read_as_a_day_to_come(notebook, question, kept):
     said, _ = notebook(question)
