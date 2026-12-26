@@ -13,6 +13,10 @@ below). Versioning is `0.x` while the app stabilises.
 - A job that ends in a failure ("Couldn't read that page") is announced as an alert to a screen reader, as other failures are, and stays nine seconds like them.
 - **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
 - A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
+## [Unreleased]
+
+- Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
+
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).

@@ -238,7 +238,7 @@ def test_repeats_and_whole_days_come_through_the_link_whole(client):
     assert "DTSTART;VALUE=DATE:20990304" in text and "DTEND;VALUE=DATE:20990307" in text
     read = {event.text: event for event in ics_import.read(text).events}
     assert {name: read[name].recurring for name in rules} == rules
-    assert all(event.own_id and not event.excepted and not event.once for event in read.values())
+    assert all(event.own_id and not event.excluded and not event.once for event in read.values())
 
 
 def test_a_restored_backup_does_not_bring_a_stopped_link_back(client):
