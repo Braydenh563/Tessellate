@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 90 | 1 | 6 | 17 | 91 |
-| all | 0 | 223 | 4 | 8 | 66 | 227 |
+| general | 0 | 89 | 1 | 6 | 17 | 90 |
+| all | 0 | 222 | 4 | 8 | 66 | 226 |
 
 ## Dispatch
 
@@ -189,7 +189,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6550** `general` open, L: The finishing round, page by page: every surface taken to its best, after the open rows. From owner, 2026-12-26. Evidence: Owner: 'the absolute ultimate improvement and cleanup, and refinement, and optimisation and polish of the app that it has ever seen ... on every aspect of the app'. One Opus critic and one Sonnet builder per surface (dashboard, notes, library, documents, code, boards, maps, graph, timeline, reminders, chat and Ask, statistics, settings, contacts, backgrounds and screensavers, companion, sign-in and first run, phone). Each is driven as a real person would: 0, 40 and 2,000 notes; empty, loading, error and long-text states; 360 to 2560 wide; both themes, glass on and off; keyboard only, touch, reduced motion. Closed only when a tester who did not build it finds nothing left, with before and after pictures for the owner.
 - [ ] **L-general-6551** `general` open, L: Things nobody asked for: ideas from the free-roam agents, each built whole or not at all. From owner, 2026-12-26. Evidence: Owner: 'even do things I hadnt even said or thought of. you opus and sonnet often catch issues and things that werent explored before'. Goes with L-general-6367. An idea counts when it makes something the app already does quicker, clearer or joined to the rest; it is built with its Guide topic, test and phone layout, and it adds no button to a busy bar. Nothing is removed or renamed without the owner. The owner gets a short list with pictures and can say no to any.
 - [ ] **L-general-6552** `general` open, L: Reliability round: the app is trusted with a professional's notes. From owner, 2026-12-26. Evidence: Owner, 2026-12-22: 'sooo reliable that I have no issues or qualms using it properly and professionally'. Kill it in the middle of a write, fill the disk, pull the network, run it for a day, open it twice, restore every backup, move an old notebook forward, 20,000 notes; every failure says what happened and loses no words. Each case leaves a test.
-- [ ] **L-general-6553** `general` open, S: The moon screensaver sits at its time cap. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: test_screensaver_travel_1223 [moon] read 1.04 ms/s against 1 on a loaded machine; find what it draws, the cap stays
 - [ ] **L-general-6554** `general` open, M: Contacts and bookmarks: the side panel is mostly blank. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 33, 47, 119: 1440x900, two contacts, the detail ends near y 560 in a panel that runs to y 840; frontend/css/inbox-lazy.css:505; fill it (mentions, timeline) or size it to its content
 - [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row
 
