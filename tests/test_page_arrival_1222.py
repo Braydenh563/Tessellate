@@ -451,3 +451,20 @@ def test_the_capture_save_row_is_whole_in_the_first_sheet() -> None:
     sheet = {p.name: p.read_text(encoding="utf-8") for p in (JS_DIR.parent / "css").glob("*.css")}
     assert re.search(r"#capture \.capture-commit-row \{\s*position: sticky;", sheet["07-whiteboard-misc.css"])
     assert "#capture .capture-commit-row {" not in sheet["library-lazy.css"]
+
+
+def test_an_empty_list_beside_its_page_is_never_drawn_at_a_guessed_height() -> None:
+    """`content-visibility` gave Contacts' empty state a row's height until it was seen: 120px, then 223, its icon 52px up
+    (tabmotion.js, Library sub-tabs, 1920, a return visit)."""
+    css = frontend_text("css/library-lazy.css")
+    rule = css.split(".beside-list > ul > li:not(", 1)[1].split("}", 1)[0]
+    assert ".empty-state" in rule.split(")", 1)[0] and "content-visibility: auto" in rule
+
+
+def test_a_phones_open_capture_strip_is_one_row_from_its_first_frame() -> None:
+    """Saved open, the strip wrapped to 196px until its tools came (350 ms on, measured at 390), then was 52: the tools
+    row and all under the note went up 144px."""
+    css = frontend_text("css/05-sidebars-themes.css")
+    rule = css.split("#note-toolbar:not(.is-collapsed, :has(> .doc-toolbar-tools)) {", 1)
+    assert "flex-wrap: nowrap" in rule[1].split("}", 1)[0]
+    assert rule[0].rindex("max-width") > rule[0].rindex("\n}\n"), "a phone's rule: a wide strip wraps to what it keeps"

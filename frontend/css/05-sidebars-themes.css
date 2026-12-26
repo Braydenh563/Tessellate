@@ -3802,6 +3802,12 @@ button.is-on {
   .doc-toolbar:not(.is-more-open):has(> .doc-toolbar-tools) {
     flex-wrap: nowrap;
   }
+  /* Capture's strip kept open is that one row from its first frame: its group comes with the caret, a third of a second on,
+     and wrapped until then it stood 196px tall and fell to 52 under the reader. Cut meanwhile, as More's own row is. */
+  #note-toolbar:not(.is-collapsed, :has(> .doc-toolbar-tools)) {
+    flex-wrap: nowrap;
+    overflow-x: clip;
+  }
   /* The chat page pins itself to the window on desktop; on a phone the
      on-screen keyboard makes that a losing fight, so let it flow. */
   #tab-chat:not(.hidden)>.layout {

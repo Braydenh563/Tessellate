@@ -18754,8 +18754,9 @@ button.library-image-text:is(:hover, :focus-visible) {
 }
 
 /* The cards' recipe above for a row of a long list beside its page: two thousand bookmarks laid out at once held the
-   page for 1.5 s. A row's own height is kept once drawn; the one holding focus or an open menu is never contained. */
-.beside-list > ul > li:not(:focus-within) {
+   page for 1.5 s. A row's own height is kept once drawn; the one holding focus or an open menu is never contained, nor is
+   the empty state that stands alone there: guessed at a row's height, it came back 120px tall and grew to 223. */
+.beside-list > ul > li:not(:focus-within, .empty-state) {
   content-visibility: auto;
   contain-intrinsic-size: auto 3.5rem;
 }
