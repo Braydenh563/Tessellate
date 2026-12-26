@@ -9,6 +9,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Agent mode with a model under 1B answers as a plain question and says the model is too small for tools; it went round the tools for half a minute and found nothing. Reminders and other acts still get their card.
 - An answer that ran out of time says so, with how long it had and what to do; it said the model was not running. No line names Ollama for a model run by something else.
+- Chat with a model: "what else", "tell me more" and "compare the two runs" keep the notes they are about; the general-question reading had dropped them (L-chat-7740).
+- "How much did I pay Sam" is read from the note on Sam, whatever words the note uses for the payment; a model was sent two other notes that hold an amount.
+- "How many weeks until the wedding" is answered in weeks ("24 weeks (168 days)"), and months in months, with a model and without.
+- `POST /chat` no longer throws away a long answer at 60 seconds: a model still writing has up to five minutes, and one cut off keeps what it wrote and offers "go on". A silent model is still cut at 60.
 - An answer to "when is the boiler service" that no note holds says it is a guess about anything of your own, and not only general knowledge.
 - The weekly digest: a week the model could not write is put together from your notes and tried again; the error line was kept as the digest.
 - Chat: "tell me about the harbor launch" with a note of that name is answered from the note when the model makes something up; the invention was kept as "general knowledge".

@@ -230,27 +230,13 @@ def _between(text: str, today: date) -> Reply | None:
     if a is None or b is None:
         return None
     low, high = sorted((a, b))
-    words = _gap_words(low, high, (found.group("unit") or "days").lower())
+    words = utilities.gap_words(low, high, (found.group("unit") or "days").lower())
     return _computed(f"From {_long(low)} to {_long(high)} is {words}.", f"the days from {_long(low)} to {_long(high)}")
-
-
-def _gap_words(low: date, high: date, unit: str) -> str:
-    """The gap between two days in the unit asked: days with their weeks,
-    weeks to a decimal, or whole months and the days left over."""
-    days = (high - low).days
-    weeks, rest = divmod(days, 7)
-    if unit.startswith("week"):
-        return f"{days / 7:.1f} weeks ({days} days)"
-    if unit == "months":
-        months = (high.year - low.year) * 12 + high.month - low.month - (1 if high.day < low.day else 0)
-        return f"{months} month{'s' if months != 1 else ''} and {(high - recognise_questions.shift_day(low, months, 'month', 1)).days} days ({days} days)"
-    tail = f" ({weeks} week{'s' if weeks != 1 else ''}" + (f" and {rest} day{'s' if rest != 1 else ''}" if rest else "") + ")" if days >= 14 else ""
-    return f"{days} day{'s' if days != 1 else ''}{tail}"
 
 
 def _countdown_words(today: date, target: date, unit: str) -> str:
     low, high = sorted((today, target))
-    return _gap_words(low, high, "days" if unit == "sleeps" else unit)
+    return utilities.gap_words(low, high, "days" if unit == "sleeps" else unit)
 
 
 def _countdown(text: str, today: date, mood: compose.Mood) -> Reply | None:

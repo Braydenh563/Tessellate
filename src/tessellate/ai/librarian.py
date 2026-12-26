@@ -11,7 +11,7 @@ import logging
 import re
 
 from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, tone
-from tessellate.ai import added_up, general_ask, quoted_words
+from tessellate.ai import added_up, general_ask, quoted_words, whole_answer
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -160,7 +160,8 @@ ASK_OVERVIEW = (
 CONVERSATIONAL = (
     "This message is small talk, not a question about the notebook. Reply the "
     "way a helpful assistant would: one or two short sentences, "
-    "natural. Do NOT list, summarise, or mention the user's notes unless they "
+    "natural. Greet a greeting back in a whole sentence, never with their name "
+    "alone and a stock question after it. Do NOT list, summarise, or mention the user's notes unless they "
     "ask. Don't offer a menu of features. If a nudge fits, at most one short "
     "question about what they'd like to do."
 )
@@ -1025,7 +1026,8 @@ def answer(
     )
     full_question = f"{question}\n\n{image_context}" if image_context else question
     try:
-        reply = ollama.chat(
+        reply = whole_answer.written(
+            ollama,
             model,
             build_messages(
                 full_question,
@@ -1111,7 +1113,8 @@ def converse(
     model = model_override or model_manager.chat_model()
     full_question = f"{question}\n\n{image_context}" if image_context else question
     try:
-        reply = ollama.chat(
+        reply = whole_answer.written(
+            ollama,
             model,
             build_conversational_messages(
                 full_question,

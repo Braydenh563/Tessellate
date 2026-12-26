@@ -1,0 +1,183 @@
+"""What a real model's runs found in the question reader (L-chat-7740): each is checked in what the model is handed.
+
+The notes are the ones those runs used (`test_chat_model_evals.OWN_NOTES`)."""
+
+from __future__ import annotations
+
+import json
+import time
+
+import pytest
+
+from tessellate.ai import general_ask, librarian, whole_answer
+from tessellate.ai.utilities import gap_in_unit
+from tessellate.ai.ollama_client import OllamaError
+from tessellate.core import deadline, jobs
+from tests._clock import pin_clock
+from tests.fakes import FakeOllama
+from tests.test_chat_model_evals import OWN_NOTES
+
+
+@pytest.fixture
+def handed(ai_client, fake_ollama, monkeypatch):
+    """Asks one question of the notebook and returns every word the model was sent."""
+    import datetime as dt
+
+    for note in OWN_NOTES:
+        saved = ai_client.post("/entries", json={"content": note})
+        assert saved.status_code < 300
+    pin_clock(monkeypatch, dt.datetime(2026, 12, 26, 9, 0))
+
+    def ask(question: str, **more) -> str:
+        before = len(fake_ollama.chat_calls)
+        said = ai_client.post("/chat/stream", json={"question": question, "use_tools": False, "answer_from": "model", **more})
+        assert said.status_code == 200
+        ask.events = [json.loads(line) for line in said.text.splitlines() if line.strip()]
+        return "\n".join(str(m["content"]) for call in fake_ollama.chat_calls[before:] for m in call)
+
+    return ask
+
+
+@pytest.mark.parametrize("ask", ["how much did I pay Sam", "how much have I paid Sam", "what did I pay Sam for the tap"])
+def test_what_a_named_person_was_paid_is_read_from_the_note_on_them(handed, ask):
+    sent = handed(ask)
+    assert "charged 85 pounds" in sent, sent[-600:]
+    assert "210 cm" not in sent and "1150 pounds" not in sent, "a sofa and the rent say nothing of Sam"
+
+
+@pytest.mark.parametrize(("ask", "said"), [("how many weeks until the wedding", "24 weeks (168 days)"), ("how many days until the wedding", "168 days")])
+def test_a_countdown_is_handed_over_in_the_unit_asked(handed, ask, said):
+    sent = handed(ask)
+    assert said in sent and "12 June 2027" in sent, sent[-600:]
+
+
+def test_the_route_with_no_stream_is_told_the_weeks_too(handed, ai_client, fake_ollama):
+    ai_client.post("/chat", json={"question": "how many weeks until the wedding", "use_tools": False})
+    assert "in 24 weeks (168 days)" in str(fake_ollama.chat_calls[-1])
+
+
+def test_months_until_are_months_and_a_part_week_is_a_decimal():
+    import datetime as dt
+
+    today = dt.date(2026, 12, 26)
+    assert gap_in_unit("how many months until the wedding", dt.date(2027, 6, 12), today).startswith("5 months and 17 days")
+    assert gap_in_unit("how many weeks since the boiler", dt.date(2026, 11, 2), today) == "7.7 weeks (54 days)"
+    assert gap_in_unit("how many weeks until it", dt.date(2027, 1, 2), today) == "1 week (7 days)"
+    assert gap_in_unit("when is the wedding", dt.date(2027, 6, 12), today) == ""
+
+
+def test_more_of_a_lesson_brings_no_note_that_is_not_on_it(handed):
+    first = "teach me the quadratic equation"
+    sent = handed("tell me more", history=[{"question": first, "answer": "It is solved by a formula."}])
+    assert not any(note.split("\n\n")[1] in sent for note in OWN_NOTES), sent[-600:]
+
+
+# --- an answer the route's clock cut -----------------------------------------------------------------------------------
+
+@pytest.fixture
+def clock():
+    held = deadline.Deadline()
+    token = deadline._current.set(held)
+    yield held
+    deadline._current.reset(token)
+
+
+class _Writes(FakeOllama):
+    """Writes `words`, then is cut by the route's clock: the stream ends short, or breaks when `breaks`."""
+
+    def __init__(self, words, clock, breaks):  # noqa: ANN001
+        super().__init__()
+        self.words, self.clock, self.breaks = words, clock, breaks
+
+    def chat_stream(self, *args, **kwargs):  # noqa: ANN002, ANN003, ANN201
+        for word in self.words:
+            yield {"content_delta": word}
+        self.clock.run_out(60.0)
+        if self.breaks:
+            raise OllamaError("connection closed")
+
+
+@pytest.mark.parametrize("breaks", [True, False])
+def test_what_was_written_before_the_cut_is_kept(app_state, clock, breaks):
+    from tessellate.core import deps
+
+    said, _ = librarian.converse("teach me tides", "general", deps.get_model_manager(), _Writes(["The moon ", "pulls the sea."], clock, breaks))
+    assert said.startswith("The moon pulls the sea.") and whole_answer.CUT in said and not librarian.is_apology(said)
+    assert any(mark in said for mark in general_ask.MARKS)
+
+
+@pytest.mark.parametrize("breaks", [True, False])
+@pytest.mark.parametrize("kind", ["general", "smalltalk"])
+def test_nothing_written_before_the_cut_is_said_so(app_state, clock, breaks, kind):
+    from tessellate.core import deps
+
+    said, _ = librarian.converse("hello", kind, deps.get_model_manager(), _Writes([], clock, breaks))
+    assert "60 seconds" in said and "isn't running" not in said and librarian.is_apology(said)
+
+
+def test_go_on_after_the_cut_asks_for_the_rest():
+    from tessellate.ai import composer_dialogue
+
+    assert "go on" in whole_answer.CUT and composer_dialogue.asks_more("go on")
+    assert not composer_dialogue.asks_more("teach me tides")
+
+
+def _run_guard(monkeypatch, writing: bool) -> list[float]:
+    """The waits the route's clock asks for, each fired at once; `writing` keeps words arriving."""
+    import asyncio
+    from types import SimpleNamespace
+
+    waits, fire = [], []
+
+    class _Timer:
+        def cancel(self) -> None: ...
+
+    def timer(seconds, fn, *args):  # noqa: ANN001, ANN002, ANN202
+        waits.append(seconds)
+        fire.append(lambda: fn(*args))
+        return _Timer()
+
+    monkeypatch.setattr(jobs, "timer", timer)
+
+    async def go() -> None:
+        async def here() -> bool:
+            return False
+
+        request = SimpleNamespace(
+            scope={"route": SimpleNamespace(path="/chat")}, method="POST", url=SimpleNamespace(path="/chat"),
+            state=SimpleNamespace(), is_disconnected=here,
+        )
+        held = deadline.guard(request)
+        await anext(held)
+        while fire:
+            if writing:
+                deadline.current().heard()
+            fire.pop()()
+        waits.append(deadline.ran_out())
+        with pytest.raises(StopAsyncIteration):
+            await anext(held)
+
+    asyncio.run(go())
+    return waits
+
+
+def test_a_silent_model_is_cut_at_the_routes_limit(monkeypatch):
+    assert _run_guard(monkeypatch, writing=False) == [60.0, 60.0]
+
+
+def test_a_model_still_writing_is_let_finish_up_to_the_longest(monkeypatch):
+    waits = _run_guard(monkeypatch, writing=True)
+    assert waits[0] == 60.0 and set(waits[1:-1]) == {deadline.WRITING_GAP}
+    assert waits[-1] == deadline.WRITING_SECONDS == sum(waits[:-1])
+
+
+def test_a_model_gone_quiet_is_no_longer_writing(clock, monkeypatch):
+    clock.heard()
+    assert clock.is_writing()
+    now = time.monotonic()
+    monkeypatch.setattr(deadline.time, "monotonic", lambda: now + deadline.WRITING_GAP + 1)
+    assert not clock.is_writing()
+
+
+def test_a_hello_is_asked_for_as_a_whole_sentence():
+    assert "whole sentence" in librarian.CONVERSATIONAL

@@ -16,7 +16,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, intent, librarian, neighbours, question_noise
-from tessellate.ai import line_kind
+from tessellate.ai import line_kind, relevance
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.api import chat_items, document_sources
@@ -203,6 +203,8 @@ class _Found:
     """What `_prepare` learns about one question, filled in stage by stage."""
 
     detected: str
+    #: The question, for the unit it counts time in.
+    asked: str = ""
     stats: object = None
     entries: list = field(default_factory=list)
     mode: str = "none"
@@ -436,6 +438,10 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
         return
     #: One scanner for every whole-notebook pool (`composer_money.recorded_notes`, L-chat-506).
     if recorded := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), holds):
+        #: A model asked what Sam was paid reads the notes on Sam: "charged 85 pounds" records no spending by its words.
+        if found.for_model and (named := relevance.holding_names(question, [*found.entries, *recorded])):
+            found.entries = list({e.id: e for e in named}.values())
+            return
         found.entries, found.scan_left_out = recorded, recorded.left_out
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
 

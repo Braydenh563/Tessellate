@@ -415,7 +415,9 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     the, verb = _the_and_verb(subject)
     the = the[:1].upper() + the[1:]
     n = abs((day - today).days)
-    if n == 0:
+    if gap := utilities.gap_in_unit(asked, day, today):
+        line = f"{the} {verb} {gap} from today, on {_day(day, today)}." if tense == "future" else f"{the} was {gap} ago, on {_day(day, today)}."
+    elif n == 0:
         line = f"{the} {verb} today." if tense == "future" else f"{the} was today."
     elif n == 1:
         line = f"{the} {verb} tomorrow." if tense == "future" else f"{the} was yesterday."

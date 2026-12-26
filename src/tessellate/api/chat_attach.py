@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import document_sources
 from tessellate.core.picture_kinds import PICTURE_ALT
-from tessellate.ai import starter_acts, vision_ocr
+from tessellate.ai import starter_acts, utilities, vision_ocr
 from tessellate.core import ai_reads, clock, deps, docview, first_line, sealed_files
 from tessellate.core.config import days_from_today
 from tessellate.core.database import MediaUpload
@@ -481,11 +481,17 @@ def _note_dates(entry, zone) -> str:  # noqa: ANN001
     return f"{written}, edited {edited}" if edited and edited != written else written
 
 
-def _time_words(dates, today) -> list[str]:  # noqa: ANN001
+def _how_far(day, today, asked: str) -> str:  # noqa: ANN001
+    gap = utilities.gap_in_unit(asked, day, today)
+    return days_from_today(day, today) if not gap else f"in {gap}" if day > today else f"{gap} ago"
+
+
+def _time_words(dates, today, asked: str = "") -> list[str]:  # noqa: ANN001
     """Each resolved time phrase in a note, worded for the model with how far
     it is from today: '"this Friday" meant Friday 25 September 2026, 8 days
     ago' (INBOX 441). The app resolves the phrase against the day the note was
-    written; without this the model read "this Friday" as this week's."""
+    written; without this the model read "this Friday" as this week's.
+    `asked` in weeks or months is counted in them: a 1.5B made "in 168 days" 20 weeks."""
     out = []
     for item in dates:
         when = item.at
@@ -494,7 +500,7 @@ def _time_words(dates, today) -> list[str]:  # noqa: ANN001
             span = f"{day} at {when:%H:%M}"
         else:
             span = day if item.precision == "day" else f"the {item.precision} of {day}"
-        out.append(f'"{item.phrase}" meant {span}, {days_from_today(when.date(), today)}')
+        out.append(f'"{item.phrase}" meant {span}, {_how_far(when.date(), today, asked)}')
     return out
 
 

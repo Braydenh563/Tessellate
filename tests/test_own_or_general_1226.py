@@ -97,7 +97,7 @@ def test_a_note_that_answers_is_sent_and_no_other_question_gets_one(notebook, fa
     told = {question: _told(fake_ollama, notebook, route, question) for question, _title in ASKS}
     held = {question: _held(text) for question, text in told.items()}
     #: A countdown may be handed over as the fact the app worked out of the note, which is the answer itself.
-    worked = {q for q, text in told.items() if "days from today" in text or "days ago" in text}
+    worked = {q for q, text in told.items() if "from today" in text or "days ago" in text}
     assert {q: held[q] for q, title in ASKS if title and title not in held[q] and q not in worked} == {}
     assert {q: held[q] for q, title in ASKS if title is None and held[q]} == {}
 

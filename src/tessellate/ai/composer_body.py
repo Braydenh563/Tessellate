@@ -1120,7 +1120,7 @@ def _until_note(out: _Answer, question: str, views: list[NoteView], today: date)
         sentence = next((s for s in view.sentences if s.start <= at < s.end), None)
         if sentence is None:
             continue
-        _say_until(out, day, today, ahead)
+        _say_until(out, day, today, ahead, question)
         out.t("until_by_note").q(sentence, list(wanted)).cite(view)
         return True
     return False
@@ -1134,13 +1134,16 @@ def _dated_either_way(view: NoteView, today: date, tense: str, ahead: bool) -> t
     return _days_named(view, today, "past" if ahead else "future"), not ahead
 
 
-def _say_until(out: _Answer, day: date, today: date, ahead: bool) -> None:
+def _say_until(out: _Answer, day: date, today: date, ahead: bool, asked: str = "") -> None:
     """"Ten days from today, on 21 October", or "That's today"."""
     days = abs((day - today).days)
     if days == 0:
         out.t("until_today")
         return
     unit = "day" if days == 1 else "days"
+    if gap := utilities.gap_in_unit(asked, day, today):
+        out.m(gap).t(f"until_{'ahead' if ahead else 'ago'}").m(composer_versus._said_day(day, "day", today))  # noqa: SLF001
+        return
     #: The day by its date, never "yesterday" after "one day ago".
     out.m(out.count(days).capitalize()).t(f"until_{'ahead' if ahead else 'ago'}_{unit}").m(composer_versus._said_day(day, "day", today))  # noqa: SLF001
 

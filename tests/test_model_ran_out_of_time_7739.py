@@ -25,6 +25,11 @@ class _Cut(FakeOllama):
             deadline.current().run_out(self.late)
         raise OllamaError("connection closed")
 
+    def chat_stream(self, *args, **kwargs):  # noqa: ANN002, ANN003, ANN201
+        """A route with a clock reads the answer as it is written (`ai/whole_answer.py`): cut before its first word."""
+        self.chat()
+        yield {}
+
 
 @pytest.fixture
 def clock():

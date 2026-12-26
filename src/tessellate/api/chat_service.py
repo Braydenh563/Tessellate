@@ -19,7 +19,8 @@ from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
+from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_dialogue, composer_intent
+from tessellate.ai import composer_digest  # noqa: F401  (tests patch composer_digest through this module)
 from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
 from tessellate.ai import (
     acts,
@@ -71,7 +72,7 @@ def _prepare(
     skip_search: bool = False,
     composed: bool = False, widen: int = 0,  # widen: Ask again reads more notes (E62, decision 75)
     said: tuple[str, ...] = (),  # this chat's earlier questions: its own saved chat is no match (L-chat-664)
-    for_model: bool = False, may_teach: str = "",  # a model writes the answer; it may be general knowledge (`chat_general`)
+    for_model: bool = False, may_teach: str = "", more: bool = False,  # a model writes the answer; it may be general knowledge (`chat_general`)
 ) -> dict:
     """The shared first half of both chat endpoints: retrieve entries,
     bump their usage counters, log the question, gather AI settings.
@@ -89,14 +90,14 @@ def _prepare(
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
     detected, stats = chat_general.no_count(question, may_teach, *_computed_answer(session, question, detected, as_of, attached))
-    found = _Found(detected=detected, stats=stats, said=said, for_model=for_model, unsearched=skip_search)
+    found = _Found(detected=detected, asked=question, stats=stats, said=said, for_model=for_model, unsearched=skip_search)
     #: `skip_search`: the app's own reader has already answered this turn (a
     #: plan, a countdown, a quiz), so the search and the hydration of every
     #: hit (0.1 to 1 s on 300 notes) are not paid for an answer that ignores them.
     if not skip_search:
         _retrieve_ranked(session, question, found, attached, attached_notes_only, as_of, locale, composed, [*attached_docs, *attached_files, *attached_boards], widen)
     held = bool(attached or attached_docs or attached_files or attached_boards)
-    chat_general.floored(session, question, found, held, as_of, widen)
+    chat_general.floored(session, question, found, held, as_of, widen, more)
     notes = _context_notes(session, found, attached, attached_docs, attached_files, attached_boards, as_of)
     #: Only the notes: a document or a file row has another table's id.
     _frame_matches(session, question, notes[: len(found.entries)], found.match_info, found.mode)
@@ -304,6 +305,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         said=chat_items.said_by(req.body),
         for_model=by_model,
         may_teach=chat_general.may_teach(req.body, req.skill, req.use_tools),
+        more=bool(req.history) and composer_dialogue.asks_more(req.question),
     )
     prepared.update(follow_on=follow, kept_frame=kept, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)
@@ -495,7 +497,9 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
-    if t.answer_text and not (t.conversational and not grounding and (prepared["intent"] in (intent.SMALLTALK, intent.ABOUT_APP, intent.GENERAL) or chat_extra.only_chat(req.question))):  # no Evidence chip under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)
+    #: No Evidence chip under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997).
+    small = prepared["intent"] in (intent.SMALLTALK, intent.GENERAL) or chat_extra.only_chat(req.question)
+    if t.answer_text and not (t.conversational and not grounding and small):
         t.marks["done"] = time.perf_counter() - t.started
         yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
     yield _event({"type": "done"})

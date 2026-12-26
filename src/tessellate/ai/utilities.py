@@ -365,6 +365,30 @@ def until_subject(question: str) -> tuple[str, str] | None:
     return None
 
 
+def gap_words(low: date, high: date, unit: str) -> str:
+    """The gap between two days in the unit asked: days with their weeks,
+    weeks to a decimal, or whole months and the days left over."""
+    days = (high - low).days
+    weeks, rest = divmod(days, 7)
+    if unit.startswith("week"):
+        whole = f"{weeks} week{'s' if weeks != 1 else ''}"
+        return f"{whole if not rest else f'{days / 7:.1f} weeks'} ({days} day{'s' if days != 1 else ''})"
+    if unit == "months":
+        months = (high.year - low.year) * 12 + high.month - low.month - (1 if high.day < low.day else 0)
+        return f"{months} month{'s' if months != 1 else ''} and {(high - recognise_questions.shift_day(low, months, 'month', 1)).days} days ({days} days)"
+    tail = f" ({weeks} week{'s' if weeks != 1 else ''}" + (f" and {rest} day{'s' if rest != 1 else ''}" if rest else "") + ")" if days >= 14 else ""
+    return f"{days} day{'s' if days != 1 else ''}{tail}"
+
+
+_IN_UNIT = lazy_compile(r"\b(?:how many|number of) (?:whole |full |more )?(weeks|months)\b", re.I)
+
+
+def gap_in_unit(asked: str, day: date, today: date) -> str:
+    """The days between, in the weeks or months the question asks for ("24 weeks (168 days)"), or "" when it asks for days."""
+    unit = _IN_UNIT.search(asked)
+    return gap_words(*sorted((today, day)), unit.group(1).lower()) if unit and day != today else ""
+
+
 #: A sum said in words (CHAT_PLAN A1): "5 plus 5", "12 times 7", "100
 #: divided by 4", "2 to the power of 8", read as its symbols, which the
 #: answer's "Read as" line then shows.
