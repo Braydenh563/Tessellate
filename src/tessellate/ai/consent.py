@@ -9,49 +9,14 @@ open: the turn before carries `pending_act` (its label) and `pending_id`
 What a yes runs is what the server parked under that id when the card was
 drawn (`consent_store`), never steps or arguments the page sends back. A reply
 applies to that one card and no other; with nothing waiting these words are not
-read here at all ("yes" is then an offer's answer, `composer_talk`).
+read here at all ("yes" is then an offer's answer, `composer_offers`).
 `api/chat_agent.consent_events` does the running.
 """
 
 from __future__ import annotations
 
-import re
-
 from tessellate.ai import card_amend, consent_store
-
-#: What a yes is made of. A message is consent when, after the fillers are
-#: dropped, it is only these (so "yes please" and "ok go ahead" are, and "yes
-#: but only the first one" is not).
-_YES_WORDS = (
-    r"yes|yeah|yep|yup|ya|yea|sure|ok|okay|do it|do that|go ahead|go for it|please do|sounds good|that works|"
-    r"confirm|confirmed|absolutely|definitely|of course|affirmative|go on|make it so|proceed"
-)
-_NO_WORDS = (
-    r"no|nope|nah|cancel|don'?t|do not|never ?mind|stop|forget (?:it|that|about it)|leave it|scrap (?:that|it)|not now|"
-    r"don'?t do (?:it|that)|do not do (?:it|that)|no thanks|no thank you"
-)
-_FILLER = re.compile(r"\b(?:please|thanks|thank you|then|now|oh|well|so|um|hmm|actually|just)\b")
-_YES = re.compile(rf"^(?:(?:{_YES_WORDS})(?: |$))+$")
-_NO = re.compile(rf"^(?:(?:{_NO_WORDS})(?: |$))+$")
-
-
-def _words(question: str) -> str:
-    low = str(question or "").lower().replace("’", "'")
-    return " ".join(re.sub(r"[,.;:!?]+", " ", low).split())
-
-
-def says(question: str) -> str | None:
-    """"yes" or "no" when the whole message is a consent or a refusal, else None."""
-    low = _words(question)
-    if not low or len(low) > 40:
-        return None
-    if _NO.match(low):
-        return "no"
-    plain = " ".join(_FILLER.sub(" ", low).split())
-    if plain and _NO.match(plain):
-        return "no"
-    return "yes" if _YES.match(low) or (plain and _YES.match(plain)) else None
-
+from tessellate.ai.yes_no import says
 
 def _handoff_label(payload: dict) -> str:
     """What the page's "Run the skill" or "Run the plan" card is called (the label a typed reply names)."""
@@ -78,7 +43,7 @@ def attach(payload: dict) -> dict:
 def _attach_offer(payload: dict) -> dict:
     """A composed answer's note offer (Gather them, Track your lifts) keeps the note it would make on the
     server under `offer_id`: the next turn holds only the answer's words, which no longer have the
-    notes' text, so a typed yes is taken up from here (`composer_talk.held_offer`), never from the page."""
+    notes' text, so a typed yes is taken up from here (`composer_offers.held`), never from the page."""
     support = payload.get("support")
     offer = support.get("offer") if isinstance(support, dict) else None
     if not isinstance(offer, dict) or offer.get("kind") != "note" or not offer.get("text"):

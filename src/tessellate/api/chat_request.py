@@ -460,24 +460,39 @@ def _bind_cited(session: Session, body: ChatRequest, sentence: str) -> str:
     return sentence
 
 
+def _taken(req: _StreamRequest, now) -> tuple[str | None, composer_talk.offers.Taken | None]:  # noqa: ANN001
+    """What the reply takes up: an item of the list offered (its sentence), or the offer itself."""
+    if held := composer_talk.offers.held(req.question, req.history):
+        return None, composer_talk.offers.Taken(act={"intent": "new_note", "content": held})
+    if listed := composer_talk.offers.listed(req.question, req.history, now):
+        return listed, None
+    return None, composer_talk.offers.read(req.question, req.history, now)
+
+
 def take_up_offer(req: _StreamRequest) -> bool:
-    """A bare "yes" takes up the offer the answer before ended with (B23); "open it" names the note the
-    answer cited. True when the yes made the note the server held (Gather them, Track your lifts), which
-    needs no reading of the question: its text is `req.offer_note`, made on this yes with Undo."""
+    """A yes in any words takes up what the answer before offered (`ai/composer_offers.py`); "open it" names the note the
+    answer cited. True when the reply needs no more reading: the note a yes keeps (`req.offer_act`, made at once with
+    Undo), or the line a no is answered with (`req.offer_line`)."""
     from tessellate.core import config
 
-    held = composer_talk.held_offer(req.question, req.history)
-    if held is not None:
-        req.offer_note, req.offer_yes, req.question = held, True, f"make a note: {held}"
-        return True
     now = config.user_now(deps.get_config())
-    offered = composer_talk.accepted_offer(req.question, req.history, now)
-    req.offer_yes = offered is not None and consent.says(req.question) == "yes"
+    listed, taken = _taken(req, now)
+    if taken and (taken.act or taken.line):
+        req.offer_act, req.offer_line, req.offer_yes = taken.act, taken.line, bool(taken.act)
+        req.question = "make a note: " + taken.act["content"] if taken.act else req.question
+        return True
+    offered = listed or (taken.said if taken else None)
+    req.offer_yes = taken is not None
     if offered is None and not req.body.note_ids and (leaned := act_follow.read(req.session, req.question, req.history, now)):
         req.question, note_id = leaned
         if note_id is not None:
             req.body.note_ids, req.body.attached_notes_only = [note_id], True
         return True
+    return _point_at(req, offered, now)
+
+
+def _point_at(req: _StreamRequest, offered: str | None, now) -> bool:  # noqa: ANN001
+    """The question bound to the note it points at; True when that is an act on one, which takes no follow-on rewrite."""
     cited = offered or frame_refs.read(req.session, req.question, req.history) or composer_talk.cited_question(req.question, req.history, now)
     made = None if cited is not None else frame_refs.note_act(req.session, req.question, req.history, req.body.note_ids, now)  # "it" by id (L-chat-944); True: no follow-on rewrite
     req.question = made or (cited and _bind_cited(req.session, req.body, cited)) or req.question
@@ -849,11 +864,13 @@ class _StreamRequest:
     #: The screen-aware next step ("Shall we carry on with ..."), its own `tip` event, never part of the answer's text (audit 1028 E52).
     tip: str = ""
     tip_note: int = 0  # the open note the tip offers to pick up; chips and a `pickup` frame make it doable (`chat_service_walk`)
-    #: A bare yes took up an offer ("Shall I remind you ...?"): the offer was the proposal and the
+    #: A yes took up an offer ("Shall I remind you ...?"): the offer was the proposal and the
     #: yes is the consent, so its act runs with no second card (`_follow_up`).
     offer_yes: bool = False
-    #: The note a held offer makes (`composer_talk.held_offer`); the yes is its consent.
-    offer_note: str = ""
+    #: The act that yes runs when no sentence says it (a note kept in the person's own words); the yes is its consent.
+    offer_act: dict | None = None
+    #: What a no to an offer is answered with, or a change it cannot make.
+    offer_line: str = ""
     #: Where the question is answered from (`question_source.Choice`), and what the paths that answered say they drew on
     #: ("app", "neither"); a set, so a copy of the request made on the way adds to the same one.
     choice: object | None = None

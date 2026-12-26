@@ -381,6 +381,12 @@ def _ordinary(word: str) -> bool:
     return any(word.endswith(end) and word[: len(word) - len(end)] in common_words.WORDS for end in ends) or word.endswith(("tion", "tions", "ment", "ments"))
 
 
+def sentences(content: str) -> list[str]:
+    """A note's sentences cut as its promises are, so a mark on one (`promises.key_of`) is found again."""
+    bodies = (_EMPHASIS.sub("", _MARK.sub("", raw, count=1)).strip() for raw in content.split("\n") if not _NOT_SAID.match(raw))
+    return [s for body in bodies for part in _SPLIT.split(body) if (s := part[:_MAX_SENTENCE].strip())]
+
+
 class _Reader:
     """One note, read top to bottom, remembering who was named last so "she" is somebody."""
 

@@ -51,14 +51,16 @@ MORE_TOPICS: list[dict] = [
         "id": "answer-offers",
         "keywords": (
             "offer", "offers", "remind you to", "save it as a checklist", "gather them",
-            "track in a table", "typing yes", "no thanks", "story over many notes", "counting chart",
+            "track in a table", "typing yes", "no thanks", "tell chat", "update an older note", "something changed", "story over many notes", "counting chart",
         ),
         "body": (
             "An answer from your notes can end with one offer as a link.\n"
             "## The offers\n- Remind you to..., Save it as a checklist note, or Start a list of films to watch next.\n"
             "- Note the first as your pick, Gather them into one note, or Track your lifts in a table.\n"
             "- Press it and it is done, with Undo.\n"
-            "- In Chat, typing yes does the same, and the app keeps the note; no thanks drops it.\n"
+            "- In Chat, a yes in any words does the same (yeah sure, go on); no thanks drops it.\n"
+            "- Change it as you say yes: \"yes but call it Pottery\", or name the choice: \"the second one\".\n"
+            "- Tell Chat something new and it names the note it changes: update that one, or save a new one linked to it.\n"
             "## Stories, counts and finding\n- A story over many notes says how many it read (That tells five of the twelve).\n"
             "- Ask for a month or a tag to see the rest.\n"
             "- A counting question in Ask (how many notes per category this month) also gets a chart.\n"

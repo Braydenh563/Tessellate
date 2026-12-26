@@ -49,6 +49,17 @@ def daily_note(session: Session, heading: str) -> Entry | None:
     return next((e for e in rows if (e.content or "").split("\n", 1)[0].strip() == heading), None)
 
 
+#: A step's note id that stands for the note the step before it made: its id is not known until it runs.
+JUST_MADE = "just made"
+
+
+def with_made(args: dict, done: list[tuple[str, dict, dict]]) -> dict:
+    """`args` with `JUST_MADE` as the id of the last note these steps made."""
+    if args.get("note_id") != JUST_MADE:
+        return args
+    return {**args, "note_id": next((result.get("id") for name, _args, result in reversed(done) if name == "create_note"), None)}
+
+
 def settle_step(session: Session, name: str, args: dict) -> tuple[str, dict]:
     """A card that would start today's note, run when the note is there by now
     (another card confirmed first made it), adds to that note instead: two

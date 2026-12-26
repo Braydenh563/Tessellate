@@ -29,7 +29,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
-from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
+from tessellate.ai import composer_compose, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
+from tessellate.ai import composer_offers as offers  # noqa: F401  # what an answer offered, read through this door
 from tessellate.ai import recognise_questions
 from tessellate.ai.realise import numbered
 
@@ -340,104 +341,7 @@ def _graph_pasted(question: str, history: list[dict]) -> list[dict] | None:
     return [{"type": "answer", "delta": made["text"]}] if made else None
 
 
-# --- an offer taken up (B23) ----------------------------------------------------
-
-def is_yes(question: str) -> bool:
-    """A bare yes in any of its forms (yeah, yep, sure, ok, go ahead, please do), the reader typed consent uses."""
-    return consent.says(_clean(question).strip()) == "yes"
-
-
-#: The offers an answer ends with that a sentence can carry out: a reminder, said as the prose asks it or as its button does.
-_REMIND_OFFER = re.compile(
-    r"^(?:shall i remind you|remind you|set a reminder|want a nudge|should i remind you|want me to remind you)(?: (?P<every>(?:each|every) \w+))? to (?P<action>.+?)\??$", re.I
-)
-
-
-def accepted_offer(question: str, history: list[dict] | None, now: datetime | None = None) -> str | None:
-    """The sentence a bare "yes" stands for when the answer before it ended with an offer
-    the composer can carry out ("Shall I remind you to call the plumber?" is "remind me to
-    call the plumber"), else None. An offer with no act behind it is not guessed at.
-    An instruction after a list or an act ("remove milk", "make it 6") is the act on
-    what that answer showed (`follow_items`)."""
-    if history and (said := follow_items.read(question, history, now, composer_shift.moves)[0]):
-        return said
-    if not history or not is_yes(question):
-        return None
-    lines = [ln.strip(" *_") for ln in str(history[-1].get("answer") or "").splitlines() if ln.strip()]
-    if studied := study_yes(question, history):
-        return studied
-    found = _REMIND_OFFER.match(lines[-1]) if lines else None
-    if not found:
-        return _note_offer_sentence(lines) or _next_step_offer(lines)
-    action = re.sub(r"\byour\b", "my", found.group("action").strip().rstrip("?."), flags=re.I) if found.group("every") else found.group("action").strip().rstrip("?.")
-    return f"remind me to {action}" + (f" {found.group('every').replace('each', 'every')}" if found.group("every") else "")
-
-
-def _next_step_offer(lines: list[str]) -> str | None:
-    """A yes after "Say “tell me more” for more on “X”." asks for that more (L-chat-739)."""
-    from tessellate.ai import composer_smalltalk
-
-    subject = composer_smalltalk.offered_subject(lines[-1]) if lines else ""
-    return f"tell me more about {subject}" if subject else None
-
-
-def study_yes(question: str, history: list[dict] | None) -> str | None:
-    """The quiz or deck a bare yes starts when the answer before ended with
-    "Say yes to ..." (L-chat-301): "sure" after "quiz me" was a search for "quiz"."""
-    from tessellate.ai import composer_study_base  # lazy: the study readers load on first use
-
-    if not history or not is_yes(question):
-        return None
-    lines = [ln for ln in str(history[-1].get("answer") or "").splitlines() if ln.strip()]
-    return composer_study_base.yes_taken(lines[-1]) if lines else None
-
-
-def held_offer(question: str, history: list[dict] | None) -> str | None:
-    """The text of the note a bare "yes" makes when the answer before it ended with an offer the server
-    holds (Gather them into one note, Track your lifts in a table): their words are the notes', which the turn
-    sent back no longer has. The id is spent by the yes; it is taken only while the offer is still the answer's
-    last line, so a yes to another question reaches nothing."""
-    last = (history or [{}])[-1] if history else {}
-    key = str(last.get("offer_id") or "")
-    if not key or not is_yes(question):
-        return None
-    held = (consent_store.peek(key) or {}).get("offer")
-    lines = [ln.strip(" *_") for ln in str(last.get("answer") or "").splitlines() if ln.strip()]
-    if not held or not lines or lines[-1] != str(held.get("line") or "").strip(" *_"):
-        return None
-    consent_store.take(key)
-    return str(held["text"])
-
-
-#: The offers that save a note, said as the button's label says them (`composer_digest.PHRASES`).
-_CHECKLIST_OFFER = re.compile(r"^save it as a checklist note\??$", re.I)
-_PICK_OFFER = re.compile(r"^note the (?P<side>.+?) as your pick\??$", re.I)
-_LIST_OFFER = re.compile(r"^start a list of (?P<what>.+?) to (?P<verb>[\w ]+?) next\??$", re.I)
-_OPENING_COUNT = re.compile(r"^(?:\w+) (?P<what>.+?), from ", re.I)
-
-
-def _note_offer_sentence(lines: list[str]) -> str | None:
-    """The sentence for a note offer taken up (B23): "Save it as a checklist note?" is the
-    list lines above it, "Note the first as your pick?" the pick, "Start a list of films to
-    watch next?" an empty list. Rebuilt from the answer's own text, since a turn sent back
-    holds no more; the yes is the consent, as for a reminder. Gathering and a table carry
-    notes' words the text no longer holds, so they stay the button's."""
-    last = lines[-1] if lines else ""
-    if _CHECKLIST_OFFER.match(last):
-        items = [m.group(1).strip() for ln in lines if (m := re.match(r"^-\s*\[ \]\s+(.+)$", ln))]
-        if not items:
-            return None
-        what = _OPENING_COUNT.match(lines[0])
-        title = (what.group("what") if what else "").strip()
-        called = f" called {title[:1].upper() + title[1:]}" if title and not re.search(r"\b(?:of|for|with|containing|including)\b", title, re.I) else ""
-        quoted = ", ".join(f'"{i}"' if re.search(r"\band\b|[,;&]", i) else i for i in items)
-        return f"make a checklist note{called} of {quoted}"
-    if pick := _PICK_OFFER.match(last):
-        return f"make a note: My pick: the {pick.group('side').strip()}"
-    if start := _LIST_OFFER.match(last):
-        return f"make a checklist for {start.group('what')} to {start.group('verb')} next"
-    return None
-
+# --- a follow-on to what was shown ------------------------------------------------
 
 def cited_question(question: str, history: list[dict] | None, now: datetime) -> str | None:
     """"Open it", "tell me more about the starter" (audit 1029 C44): the question with its referent
