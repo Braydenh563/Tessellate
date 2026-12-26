@@ -29,17 +29,17 @@ def say(client):
 
 
 @pytest.mark.parametrize(("ask", "style"), [
-    ("make me a multiple choice quiz on Kyoto ideas", "mc"),
-    ("quiz me on Kyoto ideas, multiple choice", "mc"),
-    ("test me on Kyoto ideas with true or false questions", "tf"),
-    ("true/false quiz on Kyoto ideas", "tf"),
+    ("make me a multiple choice quiz on Kyoto ideas", "choice"),
+    ("quiz me on Kyoto ideas, multiple choice", "choice"),
+    ("test me on Kyoto ideas with true or false questions", "truefalse"),
+    ("true/false quiz on Kyoto ideas", "truefalse"),
 ])
 def test_a_style_is_read_out_of_the_ask(ask, style):
     rest, got = quiz_set.style_of(ask)
     assert got == style and not re.search(r"choice|true|false", rest, re.I), rest
 
 
-@pytest.mark.parametrize(("ask", "style"), [("make it multiple choice", "mc"), ("can you make it true or false instead", "tf"), ("no multiple choice", "plain")])
+@pytest.mark.parametrize(("ask", "style"), [("make it multiple choice", "choice"), ("can you make it true or false instead", "truefalse"), ("no multiple choice", "plain")])
 def test_a_style_follow_on_is_understood(ask, style):
     assert quiz_set.parse(ask).style == style
 
@@ -50,18 +50,18 @@ def _options(text):
 
 def test_multiple_choice_gives_options_and_grades_the_number(say):
     text, chips = say("make me a multiple choice quiz on the Kyoto ideas note")
-    assert "set mc" in text and len(_options(text)) >= 2, text
-    assert chips[:2] == ["1", "2"] and "Stop the quiz" in chips, chips
+    assert "set choice" in text and len(_options(text)) >= 2, text
+    assert chips == ["1", "2", "3", "Skip"], chips
     after, _ = say("1")
     assert "question 2 of" in after and len(_options(after)) >= 2, after
 
 
-@pytest.mark.parametrize(("spec", "reply", "verdict"), [("mc", "1", None), ("tf", "true", None), ("tf", "Gion", None), ("", "1", None)])
+@pytest.mark.parametrize(("spec", "reply", "verdict"), [("choice", "1", None), ("truefalse", "true", None), ("truefalse", "Gion", None), ("", "1", None)])
 def test_only_a_pick_in_the_runs_style_is_graded_as_a_pick(spec, reply, verdict):
     cards = [study.Card("What is Gion?", "The tea district", "define"), study.Card("What is a ryokan?", "A traditional inn", "define")]
     got = composer_decks._picked(reply, cards[0], cards, spec)
     if spec and reply in ("1", "true"):
-        first = composer_decks._options(cards[0], cards)[0] if spec == "mc" else composer_decks._claim(cards[0], cards)
+        first = composer_decks._choices_of(cards[0], cards)[0] if spec == "choice" else composer_decks._claim(cards[0], cards)
         assert got == ("right" if first == cards[0].a else "wrong")
     else:
         assert got is verdict

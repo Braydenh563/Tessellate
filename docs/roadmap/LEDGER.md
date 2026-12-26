@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 43 | 3 | 1 | 15 | 46 |
+| chat | 0 | 43 | 2 | 1 | 15 | 45 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 106 | 1 | 0 | 18 | 107 |
-| all | 0 | 251 | 5 | 1 | 67 | 256 |
+| all | 0 | 251 | 4 | 1 | 67 | 255 |
 
 ## Dispatch
 
@@ -74,7 +74,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3665** `chat` open, M: Proofreading without a model misses irregular verbs and mixes tenses. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 105: "buyed" stays, "has went ... yesterday" becomes "have gone ... yesterday"; src/tessellate/ai/proofread.py:67 and :185; try a set of irregular verbs, not these two
 - [ ] **L-chat-3667** `chat` open, L: The built-in model the app runs itself, with no separate program, was built and never landed: port it. From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-873 says built; claude/w-chat25-1221 23d7a8e5d (llama_helper, llama_process, llama_client, test_llama_builtin_873) is not here, extras_table.py:456 says "Not built yet" while extras_bundles.py:63 offers "models without a separate runner"
 - [ ] **L-chat-3671** `chat` open, M: The chat25 rows recorded as built are proved again or finished: slash guide steps (1110), scripted conversations (1107), the 200 questions (980), newest and ordinals (738, 741, 1894). From lost branch check 2026-12-26 (hub 15). Evidence: their cited tests (test_slash_steps_1110, test_chat_scripts_1107, test_ask_misses_980, test_composer_newest_1894) are not here; claude/w-chat25-1221 and 6c9516702 hold them: run those tests against today's code, bring over what fails
-- [ ] **L-chat-3672** `chat` partly, M: Retest leftovers of the list asks. Done: list and "everything about" asks name documents, boards and reminders (tests/test_list_every_kind_3672.py); thanks in a persona and exam, golf date and tutorial leftovers no longer fail. Still failing: multiple choice and true or false quizzes from notes, with the chip row at 360 px (old L-chat-1700; "make it multiple choice" is not understood, composer_study_settings.py was never landed); no count cards under the per week, per tag and per category tables (old L-chat-1701, api/chat_layout.py). Not checked: model briefs setting the meaning reader (old 1704), chartHost in ask-compose.js (old 1702).
 - [ ] **L-chat-3673** `chat` open, M: A plain chat turn that uses tools has the same budget as a skill run, and Stop undoes what it half did. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1786 (9010f09ea) was lost; RunBudget is used only in skill_runner.py while L-chat-847 reads as built
 - [ ] **L-chat-8600** `chat` open, S: Confirm cards show raw numbers for maps and notes: say the title. From w-words-1226 (L-general-4517). Evidence: ai/tools/tool_confirm.py:111,173 ("to map #3", "#12")
 - [ ] **L-chat-8601** `chat` open, S: Atlas without a model: the formal voice says Please where the app never does, and "by plain rule" is odd to a newcomer ("without a model" would do). From w-words-1226 (L-general-4517). Evidence: ai/composer_lines.py:233, composer_replies.py, composer_parts.py ("Please ..." in the formal voice); composer_mermaid.py:544, composer_write.py:618 ("by plain rule, with no model")

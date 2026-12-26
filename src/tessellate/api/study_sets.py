@@ -25,11 +25,7 @@ KINDS = {"quiz": "Quiz", "deck": "Flashcards"}
 
 def marked(doc: Document) -> dict | None:
     """The study record a document carries, or None for a plain document."""
-    try:
-        found = json.loads(doc.properties or "{}").get("study")
-    except (ValueError, TypeError, AttributeError):
-        return None
-    return found if isinstance(found, dict) and found.get("kind") in KINDS else None
+    return repo.record_of(doc.properties)
 
 
 def _text(kind: str, name: str, cards: list) -> str:

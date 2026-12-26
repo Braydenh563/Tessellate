@@ -36,7 +36,7 @@ def _start(chat, q="quiz me on lecture 5"):
     ("fewer questions", "step", -3), ("longer", "step", 3), ("harder", "level", "harder"),
     ("make it easier", "level", "easier"), ("only fill the gap", "kinds", "gap"), ("no lists", "kinds", "gap,define"),
     ("in order", "seq", "seq"), ("shuffle", "seq", "mix"), ("only golf", "topic", "golf"),
-    ("no true or false", "style", "plain"), ("only multiple choice", "style", "mc"), ("only short essay", "unsupported", "short essay"),
+    ("no true or false", "style", "plain"), ("only multiple choice", "style", "choice"), ("only short essay", "unsupported", "short essay"),
 ])
 def test_parse(text, field, value):
     got = qs.parse(text)

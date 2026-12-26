@@ -307,9 +307,9 @@ def _worded(opener: str, style: str) -> tuple[str, str]:
     """The opener and the how-to-answer line, for the run's style."""
     if not style:
         return opener, "_Answer in your own words. Say “hint”, “skip” or “stop” at any time, or change the quiz: “10 more”, “harder”, “only fill the gap”._"
-    how = "Pick a number" if style == "mc" else "Say true or false"
+    how = "Pick a number" if style == "choice" else "Say true or false"
     return (f"{opener}\n\nThis one is {quiz_set.STYLE_NAMES[style]}.",
-            f"_{how}, or “skip” or “stop”. “No multiple choice” or “no true or false” changes it back._")
+            f"_{how}, or say “skip” or “stop”. “No multiple choice” or “no true or false” changes it back._")
 
 
 def _start_quiz(ctx: Ctx, topic: str, count: int | None, spec: str = "", lead: str = "") -> Reply:
@@ -465,7 +465,7 @@ def _continue_quiz(ctx: Ctx) -> Reply | None:
     topic, n, total, score, done, (rounds, retry, missed, spec), note, deck, card = place
     picked = _picked(reply, card, deck, spec)
     verdict, feedback = _grade(ctx, _chosen(reply, ctx.last_answer), card, picked)
-    if picked == "right" and quiz_set.style_in(spec) == "tf" and _claim(card, deck) != card.a:
+    if picked == "right" and quiz_set.style_in(spec) == "truefalse" and _claim(card, deck) != card.a:
         feedback = f"{feedback} It is {card.a.rstrip('.')}."
     score += {"right": 1, "close": 0.5}.get(verdict, 0)
     missed = missed + ([] if verdict in ("right", "close") else [n])
@@ -514,17 +514,22 @@ def resumes(question: str, history: list[dict]) -> bool:
     return bool(_MID.match(reply) or _STOP.match(reply)) and _last_header(str(history[-2].get("answer") or "")) is not None
 
 
-def _options(card: study.Card, deck: list[study.Card]) -> list[str]:
-    """The answer and up to three others of its sort from the same quiz (a term among terms, an explanation
+def _options(card: study.Card, deck: list[study.Card], wrong: int = 3) -> list[str]:
+    """The answer and up to `wrong` others of its sort from the same quiz (a term among terms, an explanation
     among explanations), in a fixed order per question."""
     sort = _WORDY.get(card.kind, card.kind)
     rest = [c for c in deck if c.a.lower() != card.a.lower()]
     others = list(dict.fromkeys(c.a for c in rest if _WORDY.get(c.kind, c.kind) == sort)) or list(dict.fromkeys(c.a for c in rest))
-    return sorted([card.a, *others[:3]], key=lambda a: hashlib.sha1(f"{card.q}|{a}".encode()).hexdigest())
+    return sorted([card.a, *others[:wrong]], key=lambda a: hashlib.sha1(f"{card.q}|{a}".encode()).hexdigest())
 
 
 def _listed(options: list[str]) -> str:
     return "Pick one, by its number or its words:\n\n" + "\n".join(f"{i}. {a}" for i, a in enumerate(options, 1))
+
+
+def _choices_of(card: study.Card, deck: list[study.Card]) -> list[str]:
+    """A multiple choice question's options: three, so the numbers and "Skip" fit the Next row's four."""
+    return _options(card, deck, 2)
 
 
 def _claim(card: study.Card, deck: list[study.Card]) -> str:
@@ -536,18 +541,18 @@ def _claim(card: study.Card, deck: list[study.Card]) -> str:
 def _put(card: study.Card, deck: list[study.Card], spec: str) -> str:
     """The question as the run's style puts it; its first paragraph is always the question itself."""
     style = quiz_set.style_in(spec)
-    if style == "mc" and len(options := _options(card, deck)) > 1:
+    if style == "choice" and len(options := _choices_of(card, deck)) > 1:
         return f"{card.q}\n\n{_listed(options)}"
-    if style == "tf":
+    if style == "truefalse":
         return f"{card.q}\n\nTrue or false: the answer is “{_claim(card, deck).rstrip('.')}”."
     return card.q
 
 
 def _chips(card: study.Card, deck: list[study.Card], spec: str) -> list[str]:
     style = quiz_set.style_in(spec)
-    if style == "mc" and len(options := _options(card, deck)) > 1:
-        return [*(str(i) for i in range(1, len(options) + 1)), "Skip", "Stop the quiz"]
-    return ["True", "False", "Skip", "Stop the quiz"] if style == "tf" else QUIZ_CHIPS
+    if style == "choice" and len(options := _choices_of(card, deck)) > 1:
+        return [*(str(i) for i in range(1, len(options) + 1)), "Skip"]
+    return ["True", "False", "Skip", "Stop the quiz"] if style == "truefalse" else QUIZ_CHIPS
 
 
 _SAID_TRUE = lazy_compile(r"^(?:(?P<yes>t|true|yes|y)|f|false|no|n)\W*$", re.I)
@@ -556,10 +561,10 @@ _SAID_TRUE = lazy_compile(r"^(?:(?P<yes>t|true|yes|y)|f|false|no|n)\W*$", re.I)
 def _picked(reply: str, card: study.Card, deck: list[study.Card], spec: str) -> str | None:
     """"right" or "wrong" for a pick in the run's style; None for an answer in words, graded as usual."""
     style = quiz_set.style_in(spec)
-    if style == "tf" and (said := _SAID_TRUE.match(reply.strip())):
+    if style == "truefalse" and (said := _SAID_TRUE.match(reply.strip())):
         return "right" if bool(said.group("yes")) == (_claim(card, deck) == card.a) else "wrong"
-    if style == "mc":
-        options = _options(card, deck)
+    if style == "choice":
+        options = _choices_of(card, deck)
         found = re.fullmatch(r"\s*(?:option |number )?([1-9a-d])[.)]?\s*", reply, re.I)
         if found and len(options) > 1:
             at = int(found.group(1), 36)
@@ -689,7 +694,9 @@ def _save_quiz(ctx: Ctx) -> Reply:
     if not deck:
         return Reply(f"Your notes changed since that quiz on **{topic}**, so there is nothing left to save.", asks=[f"Quiz me on {topic}"])
     scored = _SCORED.search(ctx.last_answer)
-    record = {**_kept("quiz", topic, _retake(topic, head.group("set") or ""), deck, _quiz_notes(ctx, topic)), **({"score": _kept_score(float(scored.group(1))), "answered": int(scored.group(2))} if scored else {})}
+    record = _kept("quiz", topic, _retake(topic, head.group("set") or ""), deck, _quiz_notes(ctx, topic))
+    if scored:
+        record |= {"score": _kept_score(float(scored.group(1))), "answered": int(scored.group(2))}
     return Reply(f"Keeping the quiz on **{topic}**, {len(deck)} questions, to retake from the Library.", study=record)
 
 

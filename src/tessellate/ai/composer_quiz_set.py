@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import study, study_say
+from tessellate.ai import study
 from tessellate.core.lazyre import lazy_compile
 
 #: What each wording asks for, as the study.Card kinds it keeps.
@@ -19,27 +19,27 @@ KINDS = {"gap": ("gap",), "list": ("list",), "define": ("define", "term", "about
 HARD = ("gap", "list")
 #: Question styles this app does not write; said plainly instead of ignored.
 UNSUPPORTED = lazy_compile(r"\b(short essay)\b", re.I)
-#: The two ways to put a question besides in your own words, kept in the header's `set` as `mc` or `tf`.
+#: The two ways to put a question besides in your own words, kept in the header's `set` as `choice` or `truefalse`.
 _MC = r"multiple[- ]?choice|mcqs?"
 _TF = r"true[- ]or[- ]false|true\s*/\s*false|t\s*/\s*f"
 _STYLE = rf"(?:{_MC}|{_TF})"
-STYLE_NAMES = {"mc": "multiple choice", "tf": "true or false"}
+STYLE_NAMES = {"choice": "multiple choice", "truefalse": "true or false"}
 _STYLE_PHRASE = lazy_compile(rf"[,;]?\s+(?:with|as|using|in)\s+(?:an?\s+)?(?P<a>{_STYLE})(?:\s+(?:style|format|questions?|quiz))?|\b(?P<b>{_STYLE})(?:\s+(?:style|format))?\b", re.I)
 
 
 def _style_word(said: str) -> str:
-    return "mc" if re.fullmatch(_MC, said, re.I) else "tf"
+    return "choice" if re.fullmatch(_MC, said, re.I) else "truefalse"
 
 
 def style_of(question: str) -> tuple[str, str]:
-    """A quiz ask naming a style ("a true or false quiz on Kyoto"): the ask less the style, and "mc", "tf" or ""."""
+    """A quiz ask naming a style ("a true or false quiz on Kyoto"): the ask less the style, and "choice", "truefalse" or ""."""
     said = " ".join((question or "").split())
     found = _STYLE_PHRASE.search(said)
     if not found:
         return question, ""
     rest = " ".join((said[: found.start()] + " " + said[found.end():]).split())
     rest = re.sub(r"(?:[,;]\s*)?(?:\b(?:but|and)\s*)?[,;.!?]*$", "", rest).strip()
-    return study_say.restate(rest), _style_word(found.group("a") or found.group("b"))
+    return rest, _style_word(found.group("a") or found.group("b"))
 
 
 def style_in(spec: str) -> str:
@@ -68,7 +68,7 @@ class Change:
     seq: str = ""  # "seq" in note order, "mix" shuffled
     topic: str = ""
     unsupported: str = ""
-    style: str = ""  # mc | tf | plain
+    style: str = ""  # choice | truefalse | plain
 
 
 def _kind_change(m: re.Match) -> Change:

@@ -190,7 +190,7 @@ def _group_tiles(result: dict) -> dict | None:
     top = max(groups, key=lambda g: g["count"])
     #: A note can carry several tags, so only the records' own total counts them once.
     total = result.get("total") if isinstance(result.get("total"), int) else sum(g["count"] for g in groups)
-    items = [{"label": noun, "value": total}, {"label": _GROUP_SAID[by], "value": len(groups)},
+    items = [{"label": f"All {noun.lower()}" if by == "tags" else noun, "value": total}, {"label": _GROUP_SAID[by], "value": len(groups)},
              {"label": f"Most in one {by.removesuffix('s')}", "value": top["count"], "line": str(top.get("key"))}]
     if by in ("week", "month"):
         items.append({"label": f"Average a {by}", "value": f"{sum(g['count'] for g in groups) / len(groups):.1f}".removesuffix(".0")})

@@ -264,7 +264,7 @@ def _goals(book: Book, session: Session) -> None:
 
 
 def _documents(book: Book, session: Session) -> None:
-    sets = {d.id for d in study_repo.marked_rows(session, live_only=False) if study_repo._is_set(d.properties)}
+    sets = {d.id for d in study_repo.marked_rows(session, live_only=False) if study_repo.record_of(d.properties)}
     documents, code = [], []
     rows = session.execute(
         select(Document.id, Document.title, Document.file_type, Document.created_at, func.length(Document.content)).where(

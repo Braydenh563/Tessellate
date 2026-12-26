@@ -12,6 +12,15 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Document, Entry
 
 
+def record_of(properties: str | None) -> dict | None:
+    """The study record a document's properties carry, or None for a plain document."""
+    try:
+        found = json.loads(properties or "{}").get("study")
+    except (ValueError, TypeError, AttributeError):
+        return None
+    return found if isinstance(found, dict) and found.get("kind") in ("quiz", "deck") else None
+
+
 def marked_rows(session: Session, *, live_only: bool = True):
     """Documents whose properties mention a study record; the caller keeps the ones that really are."""
     query = select(Document).where(Document.properties.like("%study%"))
@@ -39,12 +48,4 @@ def plain_document_count(session: Session) -> int:
     """How many documents are documents, less the quizzes and decks kept as study sets: Chat's "how many
     documents" counts as the Library does (L-chat-758), not every row the Library keeps a set in."""
     total = session.scalar(select(func.count(Document.id))) or 0
-    return total - sum(1 for d in marked_rows(session, live_only=False) if _is_set(d.properties))
-
-
-def _is_set(properties: str | None) -> bool:
-    try:
-        found = json.loads(properties or "{}").get("study")
-    except (ValueError, TypeError, AttributeError):
-        return False
-    return isinstance(found, dict) and found.get("kind") in ("quiz", "deck")
+    return total - sum(1 for d in marked_rows(session, live_only=False) if record_of(d.properties))

@@ -74,11 +74,9 @@ def due_day(record: dict, made: datetime | None) -> date | None:
 
 def _sets(session: Session) -> list[tuple[date, str, str, str]]:
     """(due day, kind, name, the line that starts it) for each saved set that may be named, oldest due first."""
-    from tessellate.api import study_sets  # study_sets reads this module's schedule
-
     out = []
     for doc in repo.marked_rows(session):
-        record = study_sets.marked(doc)
+        record = repo.record_of(doc.properties)
         day = due_day(record, doc.created_at) if record else None
         if not record or not day or doc.is_private or not repo.all_open(session, record.get("notes") or []):
             continue
