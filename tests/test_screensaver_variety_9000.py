@@ -15,22 +15,26 @@ const fs = require('fs'), vm = require('vm');
 const box = { console, Math, Array, Object, Number, String, Float32Array, Uint32Array, Map, Set, document: { createElement: () => ({}) } };
 box.window = box; vm.createContext(box);
 for (const f of ['paint', 'life', 'travel', 'train-land']) vm.runInContext(fs.readFileSync(process.argv[1] + '/screensaver-' + f + '.js', 'utf8'), box);
-const line = (seed) => { const kit = { seed, t: 0, roll: box.screensaverPaint.dice(seed) }; return box.screensaverPaint.trainLine(kit, box.screensaverPaint.travel(kit).rolls('line')); };
+const line = (seed) => { const kit = { seed, t: 0, roll: box.screensaverPaint.dice(seed) };
+  return box.screensaverPaint.trainLine(kit, box.screensaverPaint.travel(kit).rolls('line')); };
 const runs = Array.from({ length: 200 }, (_, i) => line(i * 7919 + 1));
 const count = {}; for (const one of runs) count[one.name] = (count[one.name] || 0) + 1;
-console.log(JSON.stringify({ count, same: JSON.stringify(line(5).homes) === JSON.stringify(line(5).homes), names: [...new Set(runs.map((one) => one.pictures.map(([name]) => name).join()))],
+console.log(JSON.stringify({ count, same: JSON.stringify(line(5).homes) === JSON.stringify(line(5).homes),
+  names: [...new Set(runs.map((one) => one.pictures.map(([name]) => name).join()))],
   lamps: runs.filter((one) => one.name === 'coast').map((one) => one.homes.flat().filter((house) => house.lamp).length) }));
 """
 
 KINDS = """
 const fs = require('fs'), vm = require('vm');
-const box = { console, Math, Array, Object, Number, String, Float32Array, Int32Array, Uint32Array, Map, Set, prefs: { json: (_, usual) => usual }, document: { createElement: () => ({}) } };
+const box = { console, Math, Array, Object, Number, String, Float32Array, Int32Array, Uint32Array, Map, Set,
+  prefs: { json: (_, usual) => usual }, document: { createElement: () => ({}) } };
 box.window = box; box.screensaverPlaces = {}; vm.createContext(box);
 const load = (name) => vm.runInContext(fs.readFileSync(process.argv[1] + '/' + name + '.js', 'utf8'), box);
 ['screensaver-paint', 'screensaver-life', 'screensaver-travel', 'graph-3d-shape'].forEach(load);
 box.screensaverPaint.art = () => ({ again() {}, step() {}, draw() {} });
 ['screensaver-nature', 'screensaver-galaxy', 'screensaver-deep'].forEach(load);
-const run = (id, seed) => box.screensaverPlaces[id]({ seed, t: 0, roll: box.screensaverPaint.dice(seed ^ 0x5bd1), size: [1366, 1000], cells: {}, run: {}, rec: {}, cam: { x: 0, y: 0 }, pictures: {}, world: { night: 0, dark: 0 } }).S;
+const run = (id, seed) => box.screensaverPlaces[id]({ seed, t: 0, roll: box.screensaverPaint.dice(seed ^ 0x5bd1), size: [1366, 1000],
+  cells: {}, run: {}, rec: {}, cam: { x: 0, y: 0 }, pictures: {}, world: { night: 0, dark: 0 } }).S;
 const seeds = Array.from({ length: 60 }, (_, i) => i * 7919 + 1);
 const out = { rain: {}, galaxy: {}, seas: {}, wild: 0 };
 for (const seed of seeds) {
@@ -39,7 +43,8 @@ for (const seed of seeds) {
   const deep = run('deep', seed); const name = deep.sea + ' ' + deep.begins.pic; out.seas[name] = 1;
   for (const all of [galaxy.notes.from, galaxy.dust.from]) for (const v of all) if (!(Math.abs(v) < 1.35)) out.wild += 1;
 }
-out.same = JSON.stringify(run('rain', 9).lights) === JSON.stringify(run('rain', 9).lights) && String(run('galaxy', 9).notes.from) === String(run('galaxy', 9).notes.from);
+out.same = JSON.stringify(run('rain', 9).lights) === JSON.stringify(run('rain', 9).lights)
+  && String(run('galaxy', 9).notes.from) === String(run('galaxy', 9).notes.from);
 console.log(JSON.stringify(out));
 """
 

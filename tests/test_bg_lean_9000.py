@@ -27,7 +27,8 @@ def seen(tmp_path_factory: pytest.TempPathFactory) -> dict:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_NO_AUTO_INSTALL": "1", "TESSELLATE_DATA_DIR": str(data)}
-    server = subprocess.Popen([sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)], env=env, stdout=(data / "server.log").open("w"), stderr=subprocess.STDOUT)
+    server = subprocess.Popen([sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)],
+                              env=env, stdout=(data / "server.log").open("w"), stderr=subprocess.STDOUT)
     try:
         for _ in range(80):
             try:

@@ -533,7 +533,8 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
         S.bubbles = S.bubbles.filter((one) => one.y - (t - one.at) * one.v > -20);
         for (const one of S.snow) {
           const y = ((one.y + t * 0.007 * one.z) % 1) * 1040 - 20;
-          const x = ((((one.x * size[0] + Math.sin(t * 0.3 + one.p) * 26 - cam.x * one.z) % size[0]) + size[0]) % size[0]);
+          const across = size[0] + 40; // it comes round out of sight: at the edge itself half a flake went out
+          const x = ((((one.x * across + Math.sin(t * 0.3 + one.p) * 26 - cam.x * one.z) % across) + across) % across) - 20;
           stage.sprite(sheet, cells.glow, x, y, 4.6 * one.z, 4.6 * one.z, 0, mix([0.3, 0.5, 0.6], [0.8, 1, 0.95], day()), 0.4 * one.z);
         }
         S.motes.draw(stage, (1 - day()) * 0.8, sheet);
