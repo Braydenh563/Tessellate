@@ -972,7 +972,16 @@ function lazyScript(file, bare) {
         if (css) el.rel = "stylesheet";
         el.async = false; // document order, not network order (a link ignores it)
         el[css ? "href" : "src"] = file + (bare ? "" : lazyAssetStamp(file));
-        el.onload = () => (ensureModule.hold?.(), resolve(true));
+        //: A file that loads and then throws leaves its control dead with nothing said.
+        let threw = false;
+        const seen = (e) => { threw ||= e.filename === el.src; };
+        if (!css) window.addEventListener("error", seen);
+        el.onload = () => {
+          window.removeEventListener("error", seen);
+          if (threw) toast("Part of the app did not load.", true, { action: ["Reload", () => location.reload()] });
+          ensureModule.hold?.();
+          resolve(true);
+        };
         //: A failed load is forgotten (audit 1031 N41), so the next try refetches.
         el.onerror = () => (lazyFileLoads.delete(file), el.remove(), resolve(false));
         //: A sheet goes after the shell's, which end the body (L-general-60).
