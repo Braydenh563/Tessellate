@@ -8574,7 +8574,9 @@ header#top-bar {
      being `*`: a universal subject made every restyled node on the page walk
      its preceding siblings for a sidebar (a mind map's topics are siblings in
      one layer). `:where()` keeps the specificity the universal rule had. */
-  .sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail) {
+  .sidebar-panel ~ :where(.tab-main),
+  .sidebar-panel ~ :where(.doc-main),
+  .sidebar-panel ~ :where(.notes-rail) {
     padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) + var(--page-gutter));
   }
   /* Skill logs comes after `main` in the DOM (it sits on the right at
@@ -15048,7 +15050,9 @@ input[type="file"]:active::file-selector-button {
 }
 
 @media (max-width: 599.98px) {
-  .sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail) {
+  .sidebar-panel ~ :where(.tab-main),
+  .sidebar-panel ~ :where(.doc-main),
+  .sidebar-panel ~ :where(.notes-rail) {
     padding-left: 0;
   }
   /* Skill logs is after `main` in the DOM (RIGHT_SIDE_SIDEBARS, app.js), so

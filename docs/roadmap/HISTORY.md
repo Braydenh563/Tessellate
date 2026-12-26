@@ -225,6 +225,7 @@ Reminders key their rows by id (`windowRows.keyed`); 0 of 120 rows re-created pe
 - [x] **L-ui-modernisation-6603** `ui-modernisation` open, S: The Dashboard's Top tags scrolls 6px inside itself on a phone. From hub-a. Evidence: 62 of 68px at 390, from w-statspage Built: tests/test_dash_tag_chips_touch.py; scrollHeight/clientHeight at 360, 390, 768: 68/62 before, 88/88 after; 1280 62/62 unchanged
 - [x] **L-timeline-6600** `timeline` open, S: A document opening with a --- property block shows --- as its Timeline preview. From hub-a. Evidence: routes_timeline.py _first_line; from w-tlempty, read not reproduced Built: tests/test_timeline_row_line_6969.py; preview was --- , now the first body line; Library, search and document list already strip it
 - [x] **L-ui-modernisation-6602** `ui-modernisation` open, S: On a phone the tag suggestions stay open over Save changes while a note is edited. From hub-a. Evidence: deepflows note @390 dark at 2x and 3x CPU: .tag-suggest card glass and .rich-picker-about cover Save changes after the tags box is emptied Built: tests/test_tag_list_clear_of_save.py; over Save 10 to 44px at 360 to 1280 (9 of 10 cases), 0 in all 10 now; deepflows note @390 dark 3x passes
+- [x] **L-general-6504** `general` owner-call, S: Themes: decide whether Quiet, Paper and Mono should look closer to the other palettes. From owner-1223 audit. Evidence: 1920x1080, 28 theme and palette presses: hero 1800x155 to 157, icon 72x72; Quiet, Paper and Mono carry their own flat rules ([data-palette=...], 03-dashboard-widgets.css:3724, library-lazy.css:806) Built: Owner, 2026-12-26: "Keep them different (Recommended)"; Quiet, Paper and Mono keep their flat rules, only real faults are fixed
 - [x] **L-general-6507** `general` open, S: Microbes: still crowd the middle in some runs (spread test red here). From owner-1225 audit. Evidence: tests/test_microbes_spread_1225.py fails alone on this base: middle share 0.287 to 0.298 over the 0.28 limit for the longest run (bg-art-scenes.js) Built: a shoal was called back to one home and crossed the middle on every trip: no home for a shoal, daughters settle on an even spread; the middle sixth holds 13 to 23 in a hundred over six names, 30 at worst before
 - [x] **L-general-6506** `general` open, S: View background: leaving it does not put focus or caret back as before (test red here). From owner-1223 audit. Evidence: tests/test_background_view_1223.py::test_everything_comes_back_as_it_was fails alone on this base: still up, focus, caret, scroll and dialog after View background reads [False, False, True], wants [False, True, True] Built: not a fault in the app: the test read the background's opacity part way through its fade in, and its page was never scrolled (the page's policy refuses a style in markup); it now waits and scrolls
 - [x] **L-ui-modernisation-6600** `ui-modernisation` open, L: The notebook constellation: design and use, on the dashboard, larger and as a background. From owner, 2026-12-26 (INBOX N5). Evidence: "I also still believe the constelation ui/ux and designa and usability cna be improved." Built: 35bc317a and the commit after it, tests/test_constellation_shape_1226.py, tests/test_constellation_reading_1226.py
@@ -9341,3 +9342,17 @@ Thirty-odd reports from one afternoon (hub 13), each reproduced in the running a
 - **Coming back to a page**: outlines for Dashboard, Goals, Files and each Library view (cards as cards, rows as rows).
 - **Graph, Timeline, Library**: no zoom out and back while settling; an opened table stays in the window; grips on their own card; tick,
   icon and title apart; hiding the status bar gives its 37 px to the page.
+## INBOX resolved, 2026-12-26
+
+1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
+    (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one
+    fact in the line under the greeting ("22 notes to sort") that opens `openTidySheet("shelves")`,
+    within the boot budget. (b) On a phone a note card's chips fold to "+1" and bare glyphs, so "Needs
+    a category" is unreadable there; recommendation: keep that one chip's words and fold the others.
+1924. **Predictions that come back to be marked** (an idea from building Promises, 2026-12-22). Notes hold guesses:
+   "I reckon this takes 5 weeks", "I bet Marcus stays". The reader behind Promises (`ai/promises_read.py`) could find
+   them the same way, and a later note, or the day itself, would ask once how it turned out. After a year the page
+   says something no notes app does: "you guess 3 weeks and it takes 5". Not built: whether being marked by your own
+   notebook is welcome is the owner's to say, and it needs a year of notes to be worth anything. Recommendation: yes,
+   as a quiet fifth state inside Promises and never a notification, after Promises has been lived with for a month.
+

@@ -35,6 +35,38 @@ with its owner named in the entry.
 
 ## Open items
 
+1999. **The owner to hub 15, 2026-12-26 09:56Z:** "should hub b open its own pr from 399?" Answered yes: from its own branch
+    into `claude/hub-1219-ledger`, as hub A did with 400; passed on to hub B word for word.
+    **Asked of the owner by hub 15, 2026-12-26 10:03Z:** (a) L-ui-modernisation-6951: button words inside cards go from
+    blue to dark on soft grey? It reverses INBOX 1580, so nothing is built before the answer. (b) Some of the status bar's 14
+    controls behind one menu? (c) The tab says "Goals and lists", its page title "Goals": which words for both?
+    **The owner, 10:06Z:** "your decision". Decided: (a) yes, dark words, always on a soft grey fill that shows at rest, never bare
+    dark words: 1580's complaint was that a borderless action does not look like a button, and the fill answers it; its lint moves
+    with it, and contrast is measured in both themes. (b) Yes, the less used controls behind one menu, none removed, each still
+    named in the Guide. (c) "Goals and lists" for both. Built by hub A.
+    **The owner, 10:15Z, on the slop list (L-general-6364):** "Remove the safe ones". Section 1 of the report only, in tested batches
+    by hub B; looks (section 2), `.pop-card`, `reassert` and the text export route are not covered.
+    **The owner, 10:16Z:** "ask me all questions that need my decisions". Answers (10:27Z): Quiet, Paper and Mono "Keep them
+    different"; predictions "Yes, quietly"; "Line on the Dashboard, Readable label on phones" for notes without a category; the
+    second video link "I'll describe it"; the emblem "Keep it" moving; the five layout oddities (L-timeline-3160) "Fix all five".
+    **Hub 13's check of the owner's 385 messages is done:** none missing outright, the weak ones are rows. Message 116, find bar
+    "should it be centred?": decided, it stays on the right, where browsers and editors have it and it covers the least text.
+    **The owner, ~10:32Z:** "what was that second video I sent?? can you retireve it for me?" (L-general-6505): asked of hub 13,
+    whose session holds the link; the link itself is given in chat only, not in this public repository.
+    **The owner, ~10:35Z:** "are you doing the graph major improvement as well?" (yes: hub A, asked for the state of each graph row);
+    "is everything merging into pr399 once finished?" (yes, and 399 alone into `main`); "that's the one Im testing in" (they run
+    `claude/hub-1219-ledger`: it must stay runnable, and they are told when a hub's work has landed there).
+    **Decided by hub 15 (L-general-3500):** "Always alive" keeps its full motion while you use the app; after 30 seconds without a
+    press Atlas moves in a lighter way until you come back, and the setting's help says so. The owner may change it.
+    **The owner, ~10:37Z:** "do you have the free roam opus and sonnet agents running?" (they were set for after the open rows; both
+    started now in hub 15's own free places, one Opus, one Sonnet, own branches, reviewed before a merge, L-general-6367).
+    **The owner, ~10:39Z:** "Ill want them to run again after all the open rows are closed too. make sure to do the extensive deep
+    audits of absolutely every aspect and deep part of the app down to the lowest level for everything once the open rows are all
+    closed" (L-general-6367 and 6365: neither closes on the round begun today).
+    **The owner, ~10:46Z:** "make sure that absolutely everything is optimised." (L-general-6366 widened: every part has a measured
+    number, before and after, not only the screens that were reported.)
+    **The owner, ~10:48Z:** "also make sure that each sub session fo the hubs knows if it has a question it should ask its hub"
+    (a rule in `agent_common.md`; both hubs tell their running workers now and name themselves in every brief).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
@@ -71,18 +103,6 @@ with its owner named in the entry.
     figure the dashboard shows belongs on the Statistics page too). N14, next hub: "the composer needs to be able to do more
     things and needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail".
     S "the files tab and probably other pages skeleton loaders are wrong and out of date" (2026-12-25).
-1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
-    (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one
-    fact in the line under the greeting ("22 notes to sort") that opens `openTidySheet("shelves")`,
-    within the boot budget. (b) On a phone a note card's chips fold to "+1" and bare glyphs, so "Needs
-    a category" is unreadable there; recommendation: keep that one chip's words and fold the others.
-1924. **Predictions that come back to be marked** (an idea from building Promises, 2026-12-22). Notes hold guesses:
-   "I reckon this takes 5 weeks", "I bet Marcus stays". The reader behind Promises (`ai/promises_read.py`) could find
-   them the same way, and a later note, or the day itself, would ask once how it turned out. After a year the page
-   says something no notes app does: "you guess 3 weeks and it takes 5". Not built: whether being marked by your own
-   notebook is welcome is the owner's to say, and it needs a year of notes to be worth anything. Recommendation: yes,
-   as a quiet fifth state inside Promises and never a notification, after Promises has been lived with for a month.
-
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
 
