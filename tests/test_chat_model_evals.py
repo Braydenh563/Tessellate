@@ -224,3 +224,56 @@ def test_a_real_models_tags_are_kept_only_when_the_note_has_their_words(notebook
             print(f"  {text[:40]!r}: kept {kept} in {time.monotonic() - started:.0f}s", flush=True)
     print(f"\n  tag grounding: {kept_study} of {asked} unrelated notes were offered study or university after the grounding rule", flush=True)
     assert kept_study == 0
+
+
+# --- INBOX 1997: teaching, follow-ons, sources, small talk (L-chat-3653 to L-chat-3657) ---------------------------------
+
+
+def _said(events: list[dict]) -> str:
+    """The answer as it stands at the end: the server's finished text where it sent one."""
+    return next((e["text"] for e in reversed(events) if e.get("type") == "answer_final"), None) or _answer(events)
+
+
+#: (question, a word any right answer holds)
+TAUGHT = [("teach me the quadratic equation", "x"), ("what is the capital of Australia?", "canberra"), ("explain how vaccines work", "immun")]
+
+
+@pytest.mark.parametrize("tools", [False, True])
+def test_general_knowledge_is_taught_with_no_sources_and_says_so(notebook, tools):  # noqa: F811
+    from tessellate.ai.general_ask import NOT_FROM_NOTES
+
+    for question, word in TAUGHT[: 1 if tools else None]:
+        events = _turn(notebook, question, use_tools=tools)
+        text = _said(events)
+        print(f"  tools={tools} {question!r}: {text[:160]!r}", flush=True)
+        assert word in text.lower()
+        assert text.rstrip().endswith(NOT_FROM_NOTES)
+        assert next(e for e in events if e["type"] == "meta")["raw_results"] == []
+        assert not {"grounding", "why", "offer"} & {e["type"] for e in events}
+
+
+def test_an_example_is_of_the_answer_before_it(notebook):  # noqa: F811
+    before = _turn(notebook, "what can you do?", use_tools=False)
+    events = _turn(notebook, "show me an example", use_tools=False, history=[{"question": "what can you do?", "answer": _said(before)}])
+    print(f"  example: {_said(events)[:200]!r}", flush=True)
+    assert next(e for e in events if e["type"] == "meta")["raw_results"] == []
+    assert _said(events).strip()
+
+
+@pytest.mark.parametrize("said", ["how are you doing today?", "what can you do?"])
+def test_small_talk_and_the_apps_own_questions_do_not_think(notebook, said):  # noqa: F811
+    started = time.monotonic()
+    events = _turn(notebook, said, use_tools=True)
+    print(f"  {said!r}: {time.monotonic() - started:.1f}s {_said(events)[:160]!r}", flush=True)
+    assert "thinking" not in {e["type"] for e in events}
+    assert _said(events).strip()
+    assert "why" not in {e["type"] for e in events}
+
+
+def test_an_answer_from_the_notes_never_says_a_note_number(notebook):  # noqa: F811
+    import re
+
+    for question in ("what do my notes say about the dentist?", "what have I written about trips?"):
+        text = _said(_turn(notebook, question, use_tools=False))
+        print(f"  {question!r}: {text[:200]!r}", flush=True)
+        assert not re.search(r"\bnotes? #?\d", text, re.I), text

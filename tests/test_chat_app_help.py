@@ -33,7 +33,8 @@ def test_the_block_is_bounded():
 
 def test_the_agent_request_carries_it(ai_client, fake_ollama):
     ai_client.post("/chat/stream", json={"question": "how do I use the graph?", "use_tools": True})
-    sent = fake_ollama.tool_rounds[0]
+    #: A how-to no note answers is the app's own question now, answered without the tools (L-chat-3656).
+    sent = fake_ollama.chat_calls[-1]
     assert "Tessellate's own help" in sent[-1]["content"]
     assert "Tessellate's own help" not in sent[0]["content"]
 

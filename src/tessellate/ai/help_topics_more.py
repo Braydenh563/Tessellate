@@ -1373,11 +1373,13 @@ MORE_TOPICS.append({
     "id": "chat-asking",
     "title": "Asking Chat in plain words",
     "keywords": (
-        "jot this down", "note to self", "remember that i", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
+        "teach me", "general knowledge", "show me an example", "jot this down", "note to self", "remember that i", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
     ),
     "badge": {"label": "Chat", "tab": "chat"},
     "body": (
-        "With no model, say what you want the way you would to a person.\n"
+        "Say what you want the way you would to a person.\n"
+        "## With a model\n- \"teach me the quadratic equation\" is taught from what the model knows, and a line under it says so.\n"
+        "- What is about you or your notes comes from your notes.\n- \"show me an example\" is an example of the answer before it.\n"
         "## Save and plan\n- \"jot this down: ...\", \"note to self: ...\" or \"save this as a note: ...\" makes a note.\n"
         "- Line breaks are kept; \"remember that I am allergic to nuts\" goes to What it remembers.\n"
         "- \"schedule lunch with Priya on Thursday at 1pm\" adds an event.\n"

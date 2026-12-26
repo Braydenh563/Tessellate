@@ -35,7 +35,9 @@ _OPENERS = re.compile(
         # the required punctuation, "Hello World is the name of the note you
         # saved" loses its first word.
         (?:
-            (?:hello|hi|hey|greetings)(?:\s+there)?
+            # The name said with it goes too: "Hello, Sam. The boiler..." opened on
+            # "Sam. The boiler..." (INBOX 1997, L-chat-3657).
+            (?:hello|hi|hey|greetings)(?:\s+there)?(?-i:,?\s+[A-Z][\w'-]{1,30}(?=[.!]))?
             | (?:sure|certainly|of\s+course|absolutely|okay|ok)
             | (?:great|good|interesting)\s+question
         )\s*[,.!:]+
