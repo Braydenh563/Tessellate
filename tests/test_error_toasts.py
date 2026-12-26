@@ -330,6 +330,7 @@ FAULTS = {
         '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'app.js': {
+        '"Part of the app did not load."': 'a file of the app threw while loading, so its control is dead',
         '"Can\'t reach the Tessellate server. Is it running?"': 'network failure: the server cannot be reached',
     },
     'chat-turn.js': {
