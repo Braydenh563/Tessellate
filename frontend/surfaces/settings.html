@@ -449,7 +449,7 @@
               <p id="suggested-offline" class="notice hidden" role="note"></p>
               <div class="row suggested-hardware-row">
                 <div id="suggested-hardware" class="muted">Models Ollama can download for you.</div>
-                <button type="button" id="suggested-hardware-edit" class="ghost small hidden"
+                <button type="button" id="suggested-hardware-edit" data-late class="ghost small hidden"
                   aria-expanded="false" aria-controls="suggested-hardware-form"
                   title="Correct the detected hardware" aria-description="Correct the memory and graphics card this page detected">Edit</button>
               </div>
@@ -462,8 +462,8 @@
                     placeholder="0 for none">
                 </label>
                 <button type="submit" class="ghost small">Save</button>
-                <button type="button" id="hardware-reset" class="ghost small">Use detected</button>
-                <button type="button" id="hardware-cancel" class="ghost small">Cancel</button>
+                <button type="button" id="hardware-reset" data-late class="ghost small">Use detected</button>
+                <button type="button" id="hardware-cancel" data-late class="ghost small">Cancel</button>
               </form>
               <div class="help-body hidden" id="suggested-help" role="dialog" aria-label="About these downloads" data-guide="model-downloads#The cards">
                 <p>Models that should run well on this computer.</p>
@@ -490,7 +490,7 @@
                     <input id="custom-model-name" type="text" spellcheck="false" autocomplete="off"
                       autocapitalize="off" aria-describedby="custom-model-note"
                       placeholder="qwen2.5:3b">
-                    <button id="custom-model-check" class="ghost small" type="button">Check name</button>
+                    <button id="custom-model-check" data-late class="ghost small" type="button">Check name</button>
                   </div>
                 </div>
                 <p id="custom-model-note" class="status" role="status" aria-live="polite"></p>
@@ -504,8 +504,8 @@
                     <input id="hf-token-models" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
                       autocapitalize="off" aria-describedby="hf-token-note-models"
                       placeholder="hf_... (optional)">
-                    <button id="hf-token-save-models" class="ghost small" type="button">Save token</button>
-                    <button id="hf-token-clear-models" class="ghost small hidden" type="button">Remove</button>
+                    <button id="hf-token-save-models" data-late class="ghost small" type="button">Save token</button>
+                    <button id="hf-token-clear-models" data-late class="ghost small hidden" type="button">Remove</button>
                   </div>
                 </div>
               </div>
@@ -705,8 +705,8 @@
                   <input id="hf-token-search" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
                     autocapitalize="off" aria-describedby="hf-token-note-search"
                     placeholder="hf_... (optional)">
-                  <button id="hf-token-save-search" class="ghost small" type="button">Save token</button>
-                  <button id="hf-token-clear-search" class="ghost small hidden" type="button">Remove</button>
+                  <button id="hf-token-save-search" data-late class="ghost small" type="button">Save token</button>
+                  <button id="hf-token-clear-search" data-late class="ghost small hidden" type="button">Remove</button>
                 </div>
               </div>
             </details>
@@ -3700,7 +3700,7 @@
               </label>
               <p class="muted hidden" id="pref-link-ignored-row">
                 <span id="pref-link-ignored-count"></span>
-                <button type="button" class="ghost small" id="pref-link-ignored-reset">Offer them again</button>
+                <button type="button" class="ghost small" id="pref-link-ignored-reset" data-late>Offer them again</button>
               </p>
               <label class="setting-check">
                 <input type="checkbox" id="pref-check-link-text">
@@ -3710,7 +3710,7 @@
               </label>
               <p class="muted hidden" id="pref-word-tune-row">
                 <span id="pref-word-tune-count"></span>
-                <button type="button" class="ghost small" id="pref-word-tune-reset">Reset word suggestions</button>
+                <button type="button" class="ghost small" id="pref-word-tune-reset" data-late>Reset word suggestions</button>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="word-tune-help" aria-controls="word-tune-help" aria-expanded="false"
                   title="About learned word suggestions" aria-label="About learned word suggestions">
@@ -4643,10 +4643,10 @@
                   <small class="muted">Every setting in one file, for another install. No notes are in it.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="settings-file-export" class="ghost small" type="button">
+                  <button id="settings-file-export" data-late class="ghost small" type="button">
                   <i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Export settings
                 </button>
-                  <button id="settings-file-import" class="ghost small" type="button">
+                  <button id="settings-file-import" data-late class="ghost small" type="button">
                   <i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Import settings
                 </button>
                   <input id="settings-file-input" type="file" accept=".json,application/json" class="hidden"
@@ -5093,13 +5093,13 @@
                 </div>
                 <div class="row setting-control">
                   <input id="sync-password" type="password" autocomplete="off" maxlength="1024">
-                  <button id="sync-pair" class="ghost small" type="button">Pair</button>
+                  <button id="sync-pair" data-late class="ghost small" type="button">Pair</button>
                 </div>
               </div>
               </div>
               <div class="setting-row hidden" id="sync-paired-row">
                 <p id="sync-paired" class="muted sync-paired"></p>
-                <button id="sync-unpair" class="ghost small" type="button">Unpair</button>
+                <button id="sync-unpair" data-late class="ghost small" type="button">Unpair</button>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -5107,7 +5107,7 @@
                   <small class="muted">Press it on each computer.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="sync-now" class="ghost small" type="button">
+                  <button id="sync-now" data-late class="ghost small" type="button">
                   <i class="ph ph-arrows-clockwise ph-lead" aria-hidden="true"></i> Sync now
                 </button>
                 </div>
@@ -5118,7 +5118,7 @@
                   <small class="muted">Two computers started from one copied folder need an id each.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="sync-reset" class="ghost small" type="button"
+                  <button id="sync-reset" data-late class="ghost small" type="button"
                   title="For a copied notebook folder" aria-description="For a notebook folder copied to a second computer">Make a new sync ID</button>
                 </div>
               </div>
@@ -5129,7 +5129,7 @@
                   <small class="muted">For computers that are not on the same network.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="sync-folder-open" class="ghost small" type="button">
+                  <button id="sync-folder-open" data-late class="ghost small" type="button">
                   <i class="ph ph-folder-simple ph-lead" aria-hidden="true"></i> Sync through a folder
                 </button>
                 </div>
