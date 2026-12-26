@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+
 from tests._app_js import frontend_text, index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,18 @@ def test_the_matrix_reads_the_fonts_from_the_select():
     matrix = (SWEEPS / "fontmatrix.js").read_text(encoding="utf-8")
     assert "id=\"font-seg\"" in matrix and "errors.js" in matrix
     assert "1440,1024,390" in matrix and "light,dark" in matrix
+
+
+def test_one_walk_reads_both_themes_and_skips_nothing_in_settings():
+    """Source text: the sweep needs a server and a browser, so only its own lines say these.
+
+    A first-run card over the gear, and a section list typed by hand, each left Settings unread with no finding
+    (L-general-7501), and `localStorage` alone never made a run dark: the saved theme won.
+    """
+    errors = (SWEEPS / "errors.js").read_text(encoding="utf-8")
+    assert "quietFirstRun(ctx)" in errors and "onboardingDone" in errors and "applyThemeChoice(t)" in errors and "inEachTheme" in errors
+    assert "button[data-section]" in errors and "const SECTIONS" not in errors
+    assert "THEMES: order.join()" in (SWEEPS / "fontmatrix.js").read_text(encoding="utf-8")
 
 
 def test_every_offered_font_has_a_stack():
