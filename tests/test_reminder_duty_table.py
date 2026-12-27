@@ -5,6 +5,7 @@ questions earn none. The same words are read by the chat's chip and, for a note'
 from __future__ import annotations
 
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
@@ -396,3 +397,8 @@ def test_a_line_with_two_repeats_offers_each_in_the_editor(session):
 def test_a_birthday_in_a_note_is_offered_every_year(session):
     (found,) = _offered(session, "Mum's birthday is on 14 March")
     assert (found["value"]["text"], found["value"]["recurring"]) == ("Mum's birthday", "yearly")
+
+
+def test_the_chip_says_when_the_reminder_was_already_there():
+    """Source text: the chip is page script, and the words are all there is to it here."""
+    assert "made.duplicate" in (Path(__file__).parent.parent / "frontend/js/chat-turn.js").read_text()
