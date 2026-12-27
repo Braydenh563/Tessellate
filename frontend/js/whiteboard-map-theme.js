@@ -307,6 +307,28 @@ wbMapCache.cls = {
   count: "wb-map-count", collapse: "wb-map-collapse", grip: "wb-map-resize-grip", actions: "wb-map-actions",
 };
 
+//: **Two ways to grow the map, in one row**: `+` makes a topic, the second button one that points at something kept
+//: (also in the topic's menu). Five of a plain topic's eight elements, so made when it is pointed at, focused or selected.
+wbMapCache.growButtons = function (row, id, stop) {
+  for (const [cls, title, label, ph, act] of [
+    ["wb-map-add", "Add a child (Tab)", "Add a child topic", "plus", wbMapAddChild],
+    ["wb-map-ref", "Add a child from the library…", "Add a child that points at anything you keep", "link-simple", wbMapAddReference],
+  ]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `ghost small icon-only ${cls}`;
+    b.title = title;
+    b.setAttribute("aria-label", label);
+    b.addEventListener("pointerdown", stop);
+    b.addEventListener("click", (event) => { event.stopPropagation(); act(id()); });
+    const i = document.createElement("i");
+    i.className = `ph ph-${ph}`;
+    i.setAttribute("aria-hidden", "true");
+    b.append(i);
+    row.append(b);
+  }
+};
+
 wbMapCache.make = function (node, name) {
   const id = () => Number(node.dataset.id);
   const live = () => wbMapLiveDatum({ id: id() });
@@ -328,6 +350,11 @@ wbMapCache.make = function (node, name) {
   const button = (extra) => add("button", { type: "button", ...extra });
   let e;
   switch (name) {
+    case "actions":
+      e = add("div");
+      e.hidden = false;
+      this.growButtons(e, id, stop);
+      return e;
     case "task":
       e = glyph(button({ role: "checkbox" }), "square");
       e.addEventListener("pointerdown", stop);
@@ -420,6 +447,11 @@ wbMapCache.part = function (node, name, create = true) {
   }
   host.append(e);
   return e;
+};
+
+//: A map topic was pointed at, focused or selected: its buttons are made now. A board's reference card has no tree.
+wbMapCache.reach = function (node) {
+  if (node.classList.contains("wb-map-node") && wbIsMap()) this.part(node, "actions");
 };
 
 //: **The level of every topic** (decision 38). The first root is the centre,

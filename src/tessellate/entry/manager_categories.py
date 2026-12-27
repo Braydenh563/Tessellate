@@ -35,8 +35,10 @@ def all_categories(session: Session, *, settle_icons: bool = False) -> list[dict
     """
     by_name = select(Category).order_by(Category.name)
     rows = list(session.scalars(by_name))
-    if settle_icons and category_icons.settle(session, rows):
-        rows = list(session.scalars(by_name))
+    if settle_icons:
+        iconed = category_icons.settle(session, rows)
+        if _settle_places(session, rows) or iconed:
+            rows = list(session.scalars(by_name))
     query = note_filter(select(Entry.category_id, func.count(Entry.id)), include_archived=False)
     counts = {
         category_id: total
@@ -51,11 +53,27 @@ def all_categories(session: Session, *, settle_icons: bool = False) -> list[dict
         counts[category_id] = counts.get(category_id, 0) + total
     automatic = category_icons.automatic_on()
     out = [
-        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour, **category_icons.worn(c, automatic)}
+        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour, "place": c.colour_place, **category_icons.worn(c, automatic)}
         for c in rows
     ]
     out.sort(key=lambda c: (-c["count"], c["name"].lower()))
     return out
+
+
+def _settle_places(session: Session, rows: list[Category]) -> bool:
+    """Give each category without one the lowest place no other in its space holds, oldest first."""
+    taken: dict = {}
+    for row in rows:
+        if row.colour_place is not None:
+            taken.setdefault(row.workspace_id, set()).add(row.colour_place)
+    waiting = sorted((r for r in rows if r.colour_place is None and r.name != UNCATEGORISED), key=lambda r: r.id)
+    for row in waiting:
+        used = taken.setdefault(row.workspace_id, set())
+        row.colour_place = next(n for n in range(len(used) + 1) if n not in used)
+        used.add(row.colour_place)
+    if waiting:
+        session.commit()
+    return bool(waiting)
 
 
 # **A category's name is part of what its notes embed, so renaming one makes
@@ -164,8 +182,9 @@ def _queries_follow(session: Session, old: str, new: str) -> dict:
     return {"queries": held} if held else {}
 
 
-def delete_category(session: Session, category_id: int) -> dict:
-    """Remove a category. Its notes are kept and become Uncategorised.
+def delete_category(session: Session, category_id: int, remember_binned: bool = False) -> dict:
+    """Remove a category. Its notes are kept and become Uncategorised. `remember_binned`: a binned note keeps the
+    name, so restoring it brings the category back (an import's Undo, not a deletion the person asked for).
 
     Deleting a category must never delete notes, that would make an organising
     action destructive, which is never what anyone means by "delete category".
@@ -181,6 +200,9 @@ def delete_category(session: Session, category_id: int) -> dict:
     fallback = get_or_create_category(
         session, UNCATEGORISED, workspace_id=category_space(session, category.workspace_id)
     )
+    if remember_binned:
+        for entry in session.scalars(select(Entry).where(Entry.category_id == category.id, Entry.is_deleted.is_(True))):
+            entry.binned_category, entry.binned_place = category.name, category.colour_place
     moved = _reassign(session, category.id, fallback.id, filed=False)
     log_action(session, "deleted", "category", category.id, category.name)
     session.delete(category)

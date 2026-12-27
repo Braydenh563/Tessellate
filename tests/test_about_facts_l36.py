@@ -37,7 +37,7 @@ def test_one_lead_paragraph_holds_the_old_name():
 
 def test_every_fact_is_a_tile_and_the_licence_links_to_github():
     hero = _hero()
-    names = re.findall(r"<dt>([^<]+)</dt>", hero)
+    names = re.findall(r"<dt[^>]*>([^<]+)<", hero)
     assert tuple(names) == FACTS
     assert 'id="about-github"' in hero.split("<dt>Licence</dt>")[1]
 

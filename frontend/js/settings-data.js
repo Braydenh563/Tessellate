@@ -635,6 +635,18 @@
       total.skipped.length ? `Skipped: ${total.skipped.slice(0, 20).join("; ")}${more}` : ""].filter(Boolean).join(" ");
   }
 
+  //: The filename sent is `webkitRelativePath`, the only place a folder picker puts the path, so an imported vault keeps
+  //: its tree (`Entry.source_path`) and its `[[wiki links]]`. What cannot come in (`.obsidian/`, images, PDFs) is left out
+  //: here, by app-import.js's test and words; without it (a failed load) the names alone are checked.
+  async function readPick(input) {
+    const picked = [...input.files];
+    const read = (await ensureModule("appImport"))
+      ? await pickedMarkdown(picked)
+      : { chosen: picked.filter((file) => /\.(md|markdown|txt|zip)$/i.test(file.name)), skipped: "" };
+    input.value = "";
+    return { picked, vault: Boolean(window.vaultFolder?.(picked)), ...read };
+  }
+
   async function importMarkdown(inputId = "import-md-files") {
     const input = $(inputId);
     const status = $("import-md-status");
@@ -642,13 +654,9 @@
       status.textContent = inputId === "import-md-folder" ? "Choose a folder first." : "Choose .md files, or a .zip of them, first.";
       return;
     }
-    //: The filename sent is `webkitRelativePath`, the only place a folder picker puts the path, so an imported vault keeps
-    //: its tree (`Entry.source_path`) and its `[[wiki links]]`. What cannot come in (`.obsidian/`, images, PDFs) is left out
-    //: here, by app-import.js's test and words; without it (a failed load) the names alone are checked.
-    const { chosen, skipped } = (await ensureModule("appImport"))
-      ? await pickedMarkdown([...input.files])
-      : { chosen: [...input.files].filter((file) => /\.(md|markdown|txt|zip)$/i.test(file.name)), skipped: "" };
-    input.value = "";
+    const { picked, vault, chosen, skipped } = await readPick(input);
+    //: A folder holding more than notes is a vault: the Obsidian reader takes its canvases and files too.
+    if (vault) return importVault(picked);
     if (!chosen.length) {
       status.textContent = `No notes to import. ${skipped}`;
       return;
@@ -658,6 +666,10 @@
     const total = { imported: 0, already: 0, binned: 0, skipped: [], ids: [] };
     try {
       const inside = await zippedNotes(zips, status, (form) => api.upload("/import/markdown/preview", form));
+      if (inside.vault) {
+        status.textContent = "";
+        return importVault(picked);
+      }
       const ticked = await markdownPreview(chosen, status, zips, inside, skipped);
       if (!ticked) return;
       const { files: keep, exclude, folders } = ticked;

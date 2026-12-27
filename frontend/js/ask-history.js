@@ -182,7 +182,6 @@
       toast("That question is no longer in your history.", "info");
       return;
     }
-    $("suggested-questions").classList.add("hidden");
     $("question").value = turn.question;
     lastQuestion = turn.question;
     const answerBox = $("ai-answer");
@@ -338,7 +337,7 @@
     loadRecentQuestions();
   }
 
-  //: **The Ask again row's ⋯** (the owner, 2026-10-10: "There's no way to clear
+  //: **The Ask again list's ⋯** (the owner, 2026-10-10: "There's no way to clear
   //: your ask history"; "no way to ... delete individual records??"). One
   //: `kebabMenu` at the row's end: forget one question, or clear them all
   //: (the history's own Clear, which also ends the row: routes_chat
@@ -352,15 +351,8 @@
       run: () => forgetRecentQuestion(question),
     }));
     items.push({ label: "ph:trash Clear question history", title: "Clear all but pinned questions", description: "Clear every question you asked here (pinned ones are kept)", run: clearAskHistory });
-    //: The ⋯ rides with the last question, so it never wraps to a line of its own (L-ui-modernisation-6556).
-    let tail = box.querySelector(":scope > .ask-again-tail");
-    if (!tail) {
-      tail = document.createElement("span");
-      tail.className = "ask-again-tail";
-      tail.append(box.lastElementChild);
-      box.appendChild(tail);
-    }
-    tail.appendChild(kebabMenu(items, "Ask again options"));
+    //: On the list's own heading, so it never stands on a line of its own (L-ui-modernisation-6556).
+    box.querySelector("h3").append(kebabMenu(items, "Ask again options"));
   }
 
   async function forgetRecentQuestion(question) {

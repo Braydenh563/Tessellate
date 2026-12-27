@@ -76,7 +76,7 @@ const TABS = ['dashboard', 'notes', 'library', 'chat', 'graph', 'timeline', 'rem
   //: Dialogs: open, read where the focus went, Tab 30 times, Escape.
   const dialogs = [
     { name: 'settings', open: async () => page.click('#settings-btn'), sel: '#settings-modal' },
-    { name: 'palette', open: async () => page.keyboard.press('Control+k'), sel: '#palette-overlay' },
+    { name: 'palette', open: async () => page.keyboard.press('Control+k'), sel: '#finder-overlay' },
   ];
   for (const d of dialogs) {
     await page.evaluate(() => switchTab('notes')); await page.waitForTimeout(400);

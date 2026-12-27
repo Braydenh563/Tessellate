@@ -414,7 +414,7 @@ const closeAll = async (p) => {
     for (const id of ['notif-panel', 'space-menu']) document.getElementById(id)?.classList.add('hidden');
     document.querySelectorAll('.help-body:not(.hidden)').forEach((h) => h.classList.add('hidden'));
     document.querySelectorAll('.action-menu:not(.hidden)').forEach((m) => m.classList.add('hidden'));
-    document.getElementById('palette-overlay')?.classList.add('hidden');
+    document.getElementById('finder-overlay')?.classList.add('hidden');
   }).catch(() => {});
 };
 const density = (d) => async (p) => {
@@ -445,7 +445,7 @@ S('status-tray', async (p) => { await tab('dashboard')(p); await p.evaluate(() =
 S('status-agent', async (p) => { await tab('dashboard')(p); await p.evaluate(() => toggleAgentPalette()); await wait(p, 1200); });
 S('status-find', async (p) => { await tab('dashboard')(p); await p.evaluate(() => openFinder('zoom')); await wait(p, 1500); });
 S('palette', async (p) => { await tab('dashboard')(p); await p.evaluate(() => openPalette()); await wait(p, 900); });
-S('palette-query', async (p) => { await tab('dashboard')(p); await p.evaluate(() => openPalette()); await wait(p, 600); await p.fill('#palette-input', 'note').catch(() => {}); await wait(p, 1200); });
+S('palette-query', async (p) => { await tab('dashboard')(p); await p.evaluate(() => openPalette()); await wait(p, 600); await p.fill('#finder-input', 'note').catch(() => {}); await wait(p, 1200); });
 S('palette-help', async (p) => { await tab('dashboard')(p); await p.evaluate(() => openPalette()); await wait(p, 600); await p.evaluate(() => document.querySelector('[data-help-for="palette-help"]')?.click()); await wait(p, 500); });
 S('toast-action', async (p) => { await tab('dashboard')(p); await p.evaluate(() => toastAction('Moved 3 notes to Research and planning for the autumn term', 'Undo', () => {})); await wait(p, 700); });
 S('lock-unlock', async (p) => { await p.evaluate(() => lockNow()); await wait(p, 1500); }, { lock: true });

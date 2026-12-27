@@ -108,6 +108,7 @@
   #graph-card:not(:root:not([data-bg-art="on"]) .graph-fullscreen),
   #tab-timeline > .card {
     isolation: isolate;
+    overflow-clip-margin: 1px; /* the layer below reaches under the border */
     background: transparent;
     backdrop-filter: none;
   }
@@ -118,8 +119,11 @@
   #tab-timeline > .card::before {
     content: "";
     position: absolute;
-    inset: 0;
+    /* The layer is the pane's whole box, edge and all, so the border has the fill under it as every card's does. Inside the
+       border it left the edge duller than the next card's and a crescent in each corner (tests/test_glass_edge_1227.py). */
+    inset: -1px;
     z-index: -1;
+    border: inherit;
     border-radius: inherit;
     background: var(--card);
     backdrop-filter: var(--glass-filter);

@@ -43,11 +43,14 @@ const { chromium } = require(process.argv[2]);
     window.wbMapLiveDatum = (d) => d;
     const cache = new Function(src + "; return wbMapCache;")();
     const node = document.getElementById("o");
-    node.innerHTML = '<div class="wb-map-node-body"><div class="wb-map-text"></div></div>'
-      + '<div class="wb-map-actions"><button class="wb-map-add"></button></div>';
+    node.innerHTML = '<div class="wb-map-node-body"><div class="wb-map-text"></div></div>';
+    window.wbMapAddChild = window.wbMapAddReference = () => {};
     const last = (c) => c.className.split(" ").pop();
     const kids = () => [...node.children].map(last).concat(["|"], [...node.firstChild.children].map(last));
-    const res = { plain: kids(), look: cache.part(node, "callout", false) };
+    const res = { bare: kids(), look: cache.part(node, "callout", false) };
+    res.actions = [...cache.part(node, "actions").querySelectorAll("button")].map((b) => [last(b), b.title, b.hidden]);
+    res.shown = !cache.part(node, "actions").hidden;
+    res.plain = kids();
     res.noCreate = kids();
     for (const name of ["link", "note", "task", "tags", "callout", "count", "collapse", "grip", "icon",
       "markers", "picture", "number", "progress"]) {
@@ -72,6 +75,9 @@ def test_parts_are_made_on_first_use_in_their_old_slot(tmp_path):
         ["node", str(script), PW, SNIPPET], capture_output=True, text=True, timeout=90, env=env, check=True
     )
     got = json.loads(done.stdout.strip().splitlines()[-1])
+    assert got["bare"] == ["wb-map-node-body", "|", "wb-map-text"]
+    assert [a[0] for a in got["actions"]] == ["wb-map-add", "wb-map-ref"] and got["shown"]
+    assert got["actions"][0][1] == "Add a child (Tab)" and not any(a[2] for a in got["actions"])
     assert got["plain"] == ["wb-map-node-body", "wb-map-actions", "|", "wb-map-text"]
     assert got["look"] is None and got["noCreate"] == got["plain"], "a lookup never creates"
     assert all(got[n][1] for n in ("link", "note", "task", "tags", "callout", "count", "collapse", "grip")), "once"
@@ -85,9 +91,10 @@ def test_parts_are_made_on_first_use_in_their_old_slot(tmp_path):
 
 def test_a_new_topic_builds_only_what_it_shows():
     for hidden in ("callout", "tags", "task", "markers", "icon", "picture", "number", "progress", "note", "link",
-                   "count", "collapse", "resize-grip"):
+                   "count", "collapse", "resize-grip", "actions"):
         assert f"wb-map-{hidden}" not in BUILD and f"wb-map-node-{hidden}" not in BUILD, hidden
-    assert "wb-map-text" in BUILD and "wb-map-actions" in BUILD
+    #: The buttons were five of a plain topic's eight elements: made when a topic is pointed at, focused or selected.
+    assert "wb-map-text" in BUILD
 
 
 def test_painters_ask_the_accessor_and_hiding_never_creates():
@@ -97,4 +104,4 @@ def test_painters_ask_the_accessor_and_hiding_never_creates():
         assert f'wbMapCache.part(node, "{name}", ' in MAP + (ROOT / "frontend" / "js" / "whiteboard-map-notes.js").read_text(encoding="utf-8"), name
     # The selection paint moved to whiteboard-bar.js on the whiteboard branch (L286 carve); same assert.
     wb = with_pieces("whiteboard.js") + (ROOT / "frontend" / "js" / "whiteboard-bar.js").read_text(encoding="utf-8")
-    assert 'wbMapCache.part(el, "grip")' in wb
+    assert 'wbMapCache.part(el, "grip")' in wb and "wbMapCache.reach(el)" in wb

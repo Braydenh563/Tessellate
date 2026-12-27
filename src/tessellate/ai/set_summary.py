@@ -15,13 +15,21 @@ from tessellate.ai import composer_study, query_answer, query_run, query_say, re
 
 _ASKS = re.compile(
     r"^\W*(?:(?:can|could|would) you |please )*(?:(?:(?:give|show|write|get)(?: me)? )?(?:an? |the )?(?:quick |short |brief )?(?:summary|rundown|run-down|recap|overview|tl;?dr|digest)(?: of| on| for)?"
-    r"|summari[sz]e|sum up|recap|tl;?dr(?: of| on)?|brief me on|catch me up on|fill me in on):?\s+(?P<what>.+?)(?:,? please)?[\s?.!]*$", re.I)
+    r"|summari[sz]e|sum up|recap|tl;?dr(?: of| on)?|brief me on|catch me up on|fill me in on):?\s+(?P<what>\S.*?)(?:,? please)?$", re.I)
 _TAG = re.compile(r"^(?:(?:everything|all|anything)(?: that is| that's)?(?: notes)? tagged #?|#)(?P<name>[\w-]+)$|^(?:the )?(?P<kept>[\w-]+) tag$", re.I)
 _PLACE = re.compile(r"^(?:(?:everything|all)(?: that is)? (?:in|under|filed under)(?: my| the)? (?P<in>.+?)|(?:the |my )?(?P<kind>.+?) category)$", re.I)
 _PICTURE = re.compile(r"!\[[^\]\n]{0,300}\]\(")
 _HELD = re.compile(r"^\W*(?:what(?:'s| is| do i have)?) (?:in|under) (?P<what>(?:the |my )?[\w -]+? (?:tag|category))[\s?.!]*$", re.I)
 #: The one condition of a question on a subject: "my baking notes", "notes tagged baking".
 SUBJECT = frozenset({"tags", "category", "space"})
+
+
+def _ask(question: str) -> re.Match[str] | None:
+    """`_ASKS` on the question less its closing marks, taken off here so no pattern runs back over them."""
+    end = len(question)
+    while end and (question[end - 1] in "?.!" or question[end - 1].isspace()):
+        end -= 1
+    return _ASKS.match(question[:end])
 
 
 def _phrase(what: str) -> str:
@@ -51,7 +59,7 @@ def _one_set(plan) -> bool:  # noqa: ANN001
 def said(question: str, session: Session, now: datetime, notes: Callable[[], list[dict]]) -> composer_study.Reply | None:
     """The summary and what to ask next, or None when the question is no summary of one tag, category or space, or a
     note in it holds a picture: the composer says what a picture shows. The note the set is defined in leads."""
-    asked = _ASKS.match(question or "")
+    asked = _ask(question or "")
     if asked is None:
         return None
     plan, book = query_answer.read(_phrase(asked["what"]), session, now)
@@ -70,7 +78,7 @@ def said(question: str, session: Session, now: datetime, notes: Callable[[], lis
 def listing(question: str, session: Session, now: datetime) -> str:
     """"Overview of notes tagged running" and "what is in the running tag" as the set they name, "notes tagged running",
     where notes are listed and not summed up (Statistics). Any other question as it was."""
-    asked = _ASKS.match(question or "") or _HELD.match(question or "")
+    asked = _ask(question or "") or _HELD.match(question or "")
     if asked is None:
         return question
     phrase = _phrase(asked["what"])
