@@ -31,7 +31,6 @@ function followReleased(element) {
 function nestedTakesWheelUp(target, pane) {
   for (let n = target; n && n !== pane && n.nodeType === 1; n = n.parentElement)
     if (n.scrollTop > 0 && nearestScrollParent.scrolls(n)) return true;
-  return false;
 }
 
 function followBottom(element) {

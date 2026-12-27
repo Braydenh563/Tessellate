@@ -56,6 +56,7 @@ def _harness() -> str:
         _grab(r"^function isRemoteImage\(url\) \{.*?^\}\n", "isRemoteImage"),
         _grab(r"^function noteRowImage\(entry\) \{.*?^\}\n", "noteRowImage"),
         _grab(r"^function stripFrontmatter\(text\) \{.*?^\}\n", "stripFrontmatter"),
+        _grab(r"^function stripBlockIds\(text\) \{.*?^\}\n", "stripBlockIds"),
         _grab(r"^function previewBlocks\(text\) \{.*?^\}\n", "previewBlocks"),
         _grab(r"^const wikiLinks = \{.*?^\};\n", "wikiLinks"),
         _grab(r"^function notePreviewText\(content\) \{.*?^\}\n", "notePreviewText"),

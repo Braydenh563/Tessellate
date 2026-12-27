@@ -348,7 +348,8 @@
         SURFACES.park(`settings-${left.shift()}`);
         settingsControlState.parkTimer = setTimeout(park, 50);
       }, 300000);
-      return close();
+      close();
+      windowRows.lead?.back();
     };
     const show = showSettingsSection;
     showSettingsSection = function showSettingsSectionEndingPreview(name, settle) {

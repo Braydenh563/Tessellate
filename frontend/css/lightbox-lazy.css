@@ -13,24 +13,23 @@
    scrim with floating boxes: the page behind stayed readable through it, and
    the details were a dark card between two light bars. */
 .lightbox {
-  /* The stage sits a step below the bars and the panel, which are the app's
-     modal ground. */
-  --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 94%, black);
   display: grid;
   grid-template:
     "bar bar" auto
     "stage info" minmax(0, 1fr)
     "foot foot" auto / minmax(0, 1fr) auto;
-  background: var(--lightbox-ground);
+  /* The stage sits a step below the bars and the panel, which are the app's
+     modal ground. */
+  background: color-mix(in srgb, var(--modal-bg-opaque) 94%, black);
   color: var(--ink);
   cursor: default;
 }
 :root[data-theme="dark"] .lightbox {
-  --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
+  background: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lightbox {
-    --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
+    background: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
   }
 }
 .lightbox:focus {
