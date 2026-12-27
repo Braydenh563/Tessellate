@@ -280,6 +280,9 @@ def _without_trailer(text: str) -> str:
 _CAUGHT_UP = lazy_compile(r"\b(?:(?:catch|update|brief) me(?: up)?|fill me in|(?:bring|get) me up to (?:speed|date)|(?:where am i|where are we) (?:up to|at)) (?:on|about|with) (?=\w)", re.I)
 
 
+_DATE_SET = lazy_compile(r"^(?:is there|do (?:i|we) have|have (?:i|we) (?:got|set)) (?:a|any) (?:date|day|time)(?: (?:set|fixed|agreed))?(?: yet)? for (?=\w)", re.I)
+
+
 def rephrase(question: str) -> str:
     """The question with its casual wrapper off: "hey, can you remind me
     when the dentist is please?" reads as "when the dentist is?". Text-speak
@@ -296,7 +299,8 @@ def rephrase(question: str) -> str:
             text = pattern.sub(spelled, text)
         if text == before:
             break
-    text = what_is(text)
+    #: "Is there a date set for the party" asks when it is: "date" and "set" are in no note about it.
+    text = _DATE_SET.sub("when is ", what_is(text))
     last = _LAST_WORD.match(text)
     if last and not _ASKS_FIRST.match(text):
         text = f"{last.group('q')} {last.group('rest')}{last.group('p')}"

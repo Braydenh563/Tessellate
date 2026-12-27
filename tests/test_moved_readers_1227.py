@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from sqlalchemy import text
 
 from tessellate.ai import moved_on, promises
 from tessellate.core.database import Entry
@@ -159,3 +160,19 @@ def test_the_latest_on_a_person_is_the_payment_not_the_debt(client):
     for note in ("I owe Priyanka $45 for dinner", "Paid Priyanka the $45 today"):
         assert client.post("/entries", json={"content": note}).status_code == 201
     assert "You owe" not in ask(client, "what's the latest with Priyanka?")
+
+
+def test_a_date_set_is_when_it_is_and_a_private_note_is_not_answered_with_another(client, session):
+    for note in ("Summer party is on 14 August", "Lawyer meeting on 20 August"):
+        lawyer = client.post("/entries", json={"content": note}).json()["id"]
+    session.execute(text("UPDATE entries SET is_private = 1 WHERE id = :i"), {"i": lawyer})
+    session.commit()
+    assert "14 August" in ask(client, "Is there a date set for the summer party?")
+    said = ask(client, "When is the lawyer meeting?")
+    assert "August" not in said and "do not say" in said
+
+
+def test_still_on_the_old_day_is_answered_with_the_new_one(client):
+    for note in ("Dentist on 8 August at 14:30", "Dentist moved to 12 August"):
+        assert client.post("/entries", json={"content": note}).status_code == 201
+    assert ask(client, "Is the dentist still on 8 August?").startswith("**Wednesday 12 August")
