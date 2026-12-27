@@ -2,7 +2,8 @@
 
 As a `background-position` it painted its box again every frame. The Graph's placeholder is the size of the page, so
 at 1920 with 3,000 notes each frame took 107 ms to raster and the map stuttered in: 143 frames in 6 s, p95 133 ms;
-moved by `transform`, 333 frames, p95 17 to 33 ms (scratchpad/ui-sweeps/skeletonframes.js)."""
+moved by `transform`, 333 frames, p95 17 to 33 ms (requestAnimationFrame gaps from `switchTab("graph")`, Chromium
+without a GPU)."""
 
 from __future__ import annotations
 

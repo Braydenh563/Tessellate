@@ -22,6 +22,7 @@ const ctx = new Proxy({}, { get: (_, key) => key === 'createLinearGradient' ? ()
 const window = { GraphCanvasKit: { s: { gcTokens: { font: 'x' } }, GC_LABEL_ALL_MAX: 400, GC_LABEL_NARROW_W: 600, gcLabelZoom: () => 0.7,
   gcVisibleAtTime: () => true, gcLabelCut: (text) => text, gcLabelWidth: (text, size) => String(text).length * size * 0.55, gcLodInk: (_, colour) => colour } };
 const GC = window.GraphCanvasKit;
+const document = { heard: {}, addEventListener(name, run) { this.heard[name] = run; } };
 const K = OPT.k ?? 0.4;
 const prefs = { get: (key, base) => (key === 'looks-new' && OPT.on ? 'on' : base) };
 const graphColourMode = () => OPT.colour ?? 'category';
@@ -135,21 +136,30 @@ console.log(JSON.stringify([hidden(true), Boolean(s.groupSet), hidden(false)]));
 def test_the_switch_in_settings_turns_the_look_on_and_off_and_travels_with_the_settings() -> None:
     wired = (JS / "settings-controls-appearance.js").read_text(encoding="utf-8")
     body = re.search(r'wire\("looks-new-toggle"\)\.addEventListener\("change", (\(e\) => \{.*?\n  \})\);', wired, re.S).group(1)
-    code = f"""const kept = {{}}; const prefs = {{ set: (k, v) => (kept[k] = v), remove: (k) => delete kept[k] }};
-const did = []; const gcTab = {{ nodes: [] }}; const gcRequestDraw = () => did.push("draw");
-const graphFitWhole = () => did.push("fit"); const afterFrames = (fn) => fn();
+    code = f"""const kept = {{}}, said = []; const prefs = {{ set: (k, v) => (kept[k] = v), remove: (k) => delete kept[k] }};
+const document = {{ dispatchEvent: (e) => said.push(e.type) }};
 const press = {body};
 press({{ target: {{ checked: true }} }}); const on = {{ ...kept }};
-press({{ target: {{ checked: false }} }}); const off = {{ ...kept }}, unmade = did.length;
-gcTab.nodes = [1]; press({{ target: {{ checked: true }} }});
-gcTab.userZoomed = true; press({{ target: {{ checked: false }} }});
-console.log(JSON.stringify([on, off, unmade, did]));"""
+press({{ target: {{ checked: false }} }}); console.log(JSON.stringify([on, kept, said]));"""
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr
-    assert json.loads(run.stdout) == [{"looks-new": "on"}, {}, 0, ["draw", "fit", "draw"]]
+    assert json.loads(run.stdout) == [{"looks-new": "on"}, {}, ["looks-new", "looks-new"]]
     assert '"looks-new",' in (JS / "ai-tools.js").read_text(encoding="utf-8")
     assert 'key: "looks-new", id: "looks-new-toggle"' in (JS / "settings-rows.js").read_text(encoding="utf-8")
     assert 'id="looks-new-toggle"' in (JS.parent / "surfaces" / "settings.html").read_text(encoding="utf-8")
+
+
+def test_a_map_already_open_is_drawn_again_and_framed_unless_the_person_moved_it() -> None:
+    got = _run(
+        """
+const did = []; const afterFrames = (run) => run(); window.graphFitWhole = () => did.push("fit"); GC.gcRequestDraw = () => did.push("draw");
+const press = () => { document.heard["looks-new"](); return did.splice(0); };
+GC.gcTab = { nodes: [] }; const unmade = press();
+GC.gcTab = s; const open = press(); s.userZoomed = true;
+console.log(JSON.stringify([unmade, open, press()]));""",
+        on=True,
+    )
+    assert got == [[], ["draw", "fit"], ["draw"]]
 
 
 def test_the_frame_the_press_and_the_fit_all_ask_for_the_clouds() -> None:
