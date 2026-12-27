@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Entity, EntityMention, Entry, EntryDate
 from tessellate.entry import contact_people, name_sources
 from tessellate.entry.contact_people import open_notes
+from tessellate.repo.references import NAMED_IN_A_QUERY
 
 #: A note naming more people than this says nothing about any one pair (the graph's co-mention lines, a contact's links).
 COMENTION_NOTE_CAP = 12
@@ -76,6 +77,13 @@ def mention_pairs(session: Session, note_ids: list[int]) -> list[tuple[int, int]
             select(EntityMention.entity_id, EntityMention.entry_id).where(EntityMention.entry_id.in_(note_ids))
         )
     ]
+
+
+def mentions_within(session: Session, within: set[int]) -> list[tuple[int, int]]:
+    """`mention_pairs` for any number of notes: a list of thousands of ids costs more to send than every row does to read."""
+    if len(within) <= NAMED_IN_A_QUERY:
+        return mention_pairs(session, list(within))
+    return [pair for pair in all_mentions(session) if pair[1] in within]
 
 
 def held_by(session: Session, ids: list[int]) -> dict[int, int]:

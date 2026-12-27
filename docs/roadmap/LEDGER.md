@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 52 | 9 | 0 | 16 | 61 |
-| all | 0 | 100 | 18 | 1 | 96 | 118 |
+| general | 0 | 50 | 10 | 0 | 16 | 60 |
+| all | 0 | 98 | 19 | 1 | 96 | 117 |
 
 ## Dispatch
 
@@ -156,8 +156,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9652** `general` open, S: A called-off lunch is missed by ai/moved_on.py; a hallway colour changed from blue to grey is missed too. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Lunch with Rosalind on Wednesday is called off, she has the flu'; Reminders and Dashboard still offer the Dec 30 lunch, and neither note is marked
 - [ ] **L-general-9653** `general` open, S: A reminder for a debt a later note paid offers no tick. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'pay her' reminder stays open while Promises says 'You are square with everyone.'
 - [ ] **L-general-9654** `general` open, S: The notification badge counts more than its panel shows. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: badge 9, later 18, panel showed three entries
-- [ ] **L-general-10760** `general` open, M: Map of meaning takes 1.2 s to build at 5,000 notes. From w-flame-1227, 2026-12-27. Evidence: 5,000 notes: GET /graph/projection after a write 1.2 s: the notes' matrix product 0.6 s and the eigen step 0.24 to 0.3 s. Built in the background after a write once Map of meaning has been opened, so it is waited for only on the first open. A vectorised word_vectors gained 18 ms and was not kept. A gain needs an eigenbasis brought up to date for one changed row.
-- [ ] **L-general-10761** `general` open, M: Routes and answers still over 100 ms at 5,000 notes. From w-flame-1227, 2026-12-27. Evidence: 5,000 notes, medians in ms: /still-open after a write 392 to 531 (72 again); /statistics/widgets after a write 241 (70 again); /entries/link-suggestions 191 to 230 (loads every note as an entry); /insights/day 162; /entities 130; /note-tasks 113. Answers with no model: "Is the project finished?" 1,391, of it ask_finished._says reading the days out of 1,200 sentences; "What do I know about" 788. An unlock spends about 36 s of CPU reading ahead, given up to any request.
+- [ ] **L-general-10761** `general` partly, M: Routes and answers still over 100 ms at 5,000 notes. From w-flame-1227, 2026-12-27; cut by w-speedseven-1227. Evidence: 5,000 notes, median ms after a write, before and now: /still-open 430, 164; /statistics/widgets 235, 180; /entities 236, 200 (8 again); link-suggestions 181, 95; insights/day 92, 55; note-tasks 59, 42; "Is the project finished?" 3,573, 363 (206 again); "What do I know about" 2,854, 771 (547 again); read-ahead after an unlock 36.0 s of CPU, 19.1 (promises 4.8, answer pool 7.7, numbers 2.8, code 1.7, facts 1.4). Left: the first five over 100 ms, each now spread over many small readings with no one piece above a fifth. Tried and dropped: an index of promises by their words (more comparisons than the walk it replaced).
 - [ ] **L-general-10100** `general` open, S: A half-typed edit of an existing reminder is lost on reload or restart. From w-roam-sonnet11-1227. Evidence: reminder-edit.js keeps only the compose box
 - [ ] **L-general-10101** `general` open, S: A chat window behind can delete the wrong turn if an earlier one was deleted elsewhere. From w-roam-sonnet11-1227. Evidence: DELETE turn by index, routes_conversations.py; has Undo
 - [ ] **L-general-10102** `general` open, S: Two windows with unsaved words in one document share one kept copy. From w-roam-sonnet11-1227. Evidence: documents-kept.js docStoreDrafts, one slot per document

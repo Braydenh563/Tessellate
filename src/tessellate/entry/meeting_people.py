@@ -82,7 +82,7 @@ def now() -> datetime:
 
 def every(session: Session) -> list[Meeting]:
     """Every meeting that may be shown: not a private or a binned one, nor one with no date."""
-    held = (read(e) for e in references.entries_holding(session, "%meeting%") if not e.is_board and shape.is_meeting(e.content or ""))
+    held = (read(e) for e in references.texts_holding(session, "%meeting%") if not e.is_board and shape.is_meeting(e.content or ""))
     return [meeting for meeting in held if meeting.starts]
 
 
