@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
+- Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.
+- Chat: "files" or "images" on its own also says what else the Library holds, and a question about your categories or tags in words draws the same bar chart as its command.
+- "What is the table number" asks your notes, not the manual's page on numbering tables.
+- A little more room between the greeting's lines, a note's "read again" row and a suggested category on a card.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.

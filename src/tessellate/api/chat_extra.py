@@ -187,7 +187,18 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
-    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+    more = "" if for_model else composer_kinds.besides(session, question, now.date())
+    text = f"{said.text}\n\n{more}" if more else said.text
+    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *_drawn_bar(session, said, now, for_model), *asks]
+
+
+def _drawn_bar(session: Session, said: query_say.Said, now: datetime, for_model: bool) -> list[dict]:
+    """Every category or tag listed comes with its bar, as `/categories` and `/tags` draw it."""
+    plan = said.plan
+    if for_model or plan.kind not in ("tag", "category") or plan.agg or plan.group or plan.conds or plan.limit:
+        return []
+    drawn = composer_talk.drawing(session, plan.kind, now.date())
+    return [drawn] if drawn else []
 
 
 #: The questions the counts by day answer better than a table does.
