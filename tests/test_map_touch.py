@@ -74,3 +74,22 @@ def test_a_fingers_resize_grip_hangs_clear_of_the_words() -> None:
     assert block
     assert "calc(var(--target-min) * -1) auto" in block.group(0)
     assert "transform-origin: 50% 0;" in block.group(0)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_strip_clears_the_topics_own_buttons() -> None:
+    """A new topic's link button sat under the style strip (784 px of it at 100%)."""
+    source = (JS / "whiteboard-bar.js").read_text(encoding="utf-8")
+    fn = re.search(r"  function wbMapStripClearOfHandle\(.*?\n  \}\n", source, re.S)
+    assert fn
+    script = fn.group(0) + r"""
+const rect = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height, width, height });
+const el = (r, buttons = []) => ({ getBoundingClientRect: () => r, querySelectorAll: () => buttons });
+const WB_PHONE = { matches: false };
+const own = el(rect(500, 300, 80, 30), [el(rect(470, 340, 28, 28))]);
+const wbInstances = { query: (s) => (s.includes("edge") ? null : own), container: () => ({ querySelectorAll: () => [] }) };
+const [x, y] = wbMapStripClearOfHandle({ id: 1 }, { left: 400, y: 338, w: 420, h: 38, hostRect: rect(0, 0, 1440, 900), gapBelow: 8, bottom: 330, minY: 60, maxY: 850, held: null });
+console.log(x < 498 && x + 420 > 470 && y < 368 && y + 38 > 340 ? "covered" : "clear");
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert run.stdout.strip() == "clear", run.stderr + run.stdout
