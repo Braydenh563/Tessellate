@@ -51,10 +51,11 @@ def test_a_stylesheet_comes_back_as_its_own_bytes_gzipped(client, cold):
 def test_the_second_fetch_does_not_compress_again(client, cold, monkeypatch):
     calls = []
     real = gzip.compress
-    monkeypatch.setattr(app_module.gzip, "compress", lambda *a, **k: calls.append(1) or real(*a, **k))
+    monkeypatch.setattr(app_module.gzip, "compress", lambda *a, **k: calls.append(a[0]) or real(*a, **k))
     for _ in range(3):
         _raw(client, "/js/app.js", **{"Accept-Encoding": "gzip"})
-    assert len(calls) <= 1
+    #: This file's own: `gzip` is the whole process's, and a thread of another test may be packing something.
+    assert calls.count(_app_js()) == 1
 
 
 def test_a_new_process_reads_the_copy_on_disk(client, cold, monkeypatch, app_state):

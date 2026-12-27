@@ -1,10 +1,11 @@
 import re
+from pathlib import Path
 
 import glob
 
-css = open("frontend/css/blend.css").read()
+css = Path("frontend/css/blend.css").read_text()
 js = "".join(
-    open(p).read()
+    Path(p).read_text()
     for p in glob.glob("frontend/js/*.js")
     + glob.glob("frontend/surfaces/*.html")
     + ["frontend/index.html"]

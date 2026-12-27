@@ -677,7 +677,8 @@ async function openSettingsByGear(env) {
 //: tests/test_usage_ledger.py covers it.
 //: `#mcp-client-*` are the Make a link form's fields, read once when the link is made and cleared after:
 //: not a saved preference, so a reload resets them by design.
-const SETTINGS_SKIP = /pref-simple-mode|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
+//: `design-toggle` reads the page again in the other design, so the switches after it are gone (L row: a flow of its own).
+const SETTINGS_SKIP = /pref-simple-mode|design-toggle|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
 
 //: Every switch visible in the current section: its index, label and state.
 //: With `want` ({ label, nth }), the element of that switch instead, found in the

@@ -2,6 +2,7 @@
 
 import re
 import sys
+from pathlib import Path
 
 
 def split_top(s):
@@ -77,7 +78,7 @@ def run(css, rx, shown):
 if __name__ == "__main__":
     f = sys.argv[1]
     rx = re.compile(sys.argv[2])
-    css = open(f).read()
+    css = Path(f).read_text()
     shown = []
     new = run(css, rx, shown)
     if "--show" in sys.argv:
@@ -85,5 +86,5 @@ if __name__ == "__main__":
             print(line, re.sub(r':root\[data-design="blend"\]', "R", h), re.sub(r"\s+", " ", b))
     else:
         new = re.sub(r"\n[ \t]*\n[ \t]*\n+", "\n\n", new)
-        open(f, "w").write(new)
+        Path(f).write_text(new)
         print(len(shown), "rules", css.count("\n") - new.count("\n"), "lines gone")

@@ -49,10 +49,14 @@ def test_an_evernote_checklist_is_a_list_of_tasks():
 def test_a_page_nested_without_end_is_read_and_quickly(opening):
     from tests._clock import cpu_time
 
-    with cpu_time() as cpu:
-        text = html_to_markdown(opening * 20000 + "words")
-    assert "words" in text
-    assert cpu.took < 2
+    took = {}
+    for depth in (4000, 40000):
+        with cpu_time() as cpu:
+            text = html_to_markdown(opening * depth + "words")
+        assert "words" in text
+        took[depth] = cpu.took
+    #: Ten times as deep is about ten times the work, whatever the machine; read level by level it would be a hundred.
+    assert took[40000] < 35 * took[4000]
 
 
 # Any table is written in proportion to its source.
