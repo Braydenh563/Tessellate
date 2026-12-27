@@ -47,6 +47,12 @@ def test_peek_is_one_of_the_appearance_head_buttons():
     assert "#settings-peek" not in _css("03-dashboard-widgets.css"), "the title bar's rule went with it"
 
 
+def test_on_a_phone_the_four_appearance_buttons_are_one_row():
+    #: Glyphs for Peek, Pop out and Expand all at a phone too, so Reset stays on their row (390: 52px, was 107px).
+    at = LAZY.index("#settings-appearance.pane-head-over > .dock #settings-peek,")
+    assert LAZY[: at].rsplit("@media", 1)[1].startswith(" (min-width: 820px), (max-width: 599.98px) {")
+
+
 def test_the_small_faults_by_pane():
     page = (ROOT / "surfaces" / "settings.html").read_text(encoding="utf-8")
     assert "From my language and region" not in page
