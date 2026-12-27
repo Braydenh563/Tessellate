@@ -11,6 +11,8 @@ kept as a cross-link. Laid out on both sides, balanced by weight.
 
 from __future__ import annotations
 
+import pytest
+
 from tessellate.api.routes_map_from_notes import MAX_FANOUT, build_tree, layout_both_sides
 
 
@@ -147,3 +149,19 @@ def test_topic_text_is_linear_on_bracket_runs():
         with cpu_time() as cpu:
             _topic_text(bait)
         assert cpu.took < 0.5
+
+
+@pytest.mark.parametrize(
+    ("words", "title"),
+    [
+        ("Zebra protocol kickoff notes. #work\n\nDecide the vendor.", "Zebra protocol kickoff notes."),
+        ("# Zebra kickoff #work #vendors\n\n- one\n- two", "Zebra kickoff"),
+        ("# Call the #harbour people #work\n\n- one\n- two", "Call the harbour people"),
+        ("# Paint it #3b82f6\n\n- one\n- two", "Paint it #3b82f6"),
+    ],
+)
+def test_a_map_from_a_note_leaves_the_hashtags_out_of_its_title(client, words, title):
+    note = client.post("/entries", json={"content": words}).json()
+    made = client.post(f"/whiteboard/maps/from-note/{note['id']}", json={})
+    assert made.status_code in (200, 201), made.text[:300]
+    assert made.json()["title"] == title

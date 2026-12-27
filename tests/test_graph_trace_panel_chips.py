@@ -33,7 +33,7 @@ def test_the_story_opener_rests_as_the_filled_button_with_token_gaps():
     """Reads CSS because a resting recipe (fill, gap tokens) is a stylesheet fact; the contrast is measured in test_trace_story_contrast_h."""
     # Intent moved with L-graph-22 (owner bug H, tests/test_trace_story_contrast_h.py): it is the trace card's one
     # action, so it is the filled recipe, not the secondary ghost; it stays enabled-looking and keeps the token gap.
-    css = (CSS / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    css = (CSS / "graph-lazy.css").read_text(encoding="utf-8")
     opener = _rule(css, ".story-mode-btn")
     assert "var(--on-accent)" in opener and "var(--accent-surface)" in opener
     assert "var(--btn-quiet-bg)" not in opener and "var(--ghost-btn-border)" not in opener

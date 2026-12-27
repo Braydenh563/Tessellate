@@ -14,6 +14,7 @@ import contextlib
 import ctypes
 import ctypes.wintypes
 import datetime as dt
+import functools
 import http.cookiejar
 import json
 import os
@@ -32,6 +33,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # a test loads this file by its path
 import device_day  # noqa: E402
+import device_upgrade  # noqa: E402
+import frozen_smoke  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -588,7 +591,8 @@ def splash_process(status: Path, *more: str) -> subprocess.Popen:
 def taskbar_ids() -> list[str]:
     """Every taskbar button's automation id and name: the id carries the program's own taskbar id."""
     script = (
-        "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
+        # A note's name is in curly quotes, which the console's own code page cannot carry.
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
         "$bar = $a::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition($a::ClassNameProperty, 'Shell_TrayWnd')));"
         "$bar.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) |"
         " ForEach-Object { $_.Current.AutomationId + ' ' + $_.Current.Name } | Where-Object { $_.Trim() }"
@@ -1620,7 +1624,8 @@ def toast_press(name: str, seconds: int) -> str:
         " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { 'saw: ' + ($saw -join ' / '); $p.Toggle(); 'pressed'; exit } } }"
         " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ') + '; windows: ' + (@(Shell | ForEach-Object { $_.Current.Name }) -join ' / ')"
     )
-    said = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=seconds + 60).stdout.strip()
+    ran = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, encoding="utf-8", errors="replace", timeout=seconds + 60)
+    said = ran.stdout.strip().lstrip("\ufeff")
     TOAST["saw"], _, pressed = said.rpartition("\n") if said.endswith("\npressed") else (said, "", said)
     return pressed
 
@@ -1647,8 +1652,10 @@ def notification_centre() -> None:
     time.sleep(3)
 
 
+@functools.cache
 def banners_on() -> str:
-    """Do not disturb off: a runner has it on, which sends every notification to the centre without a banner."""
+    """Do not disturb off: a runner has it on, which sends every notification to the centre without a banner.
+    Pressed once a run: the button turns it over, so a second check's press put it on again (run 52018750165)."""
     notification_centre()
     quiet = toast_press("Do not disturb", 10)
     if quiet != "pressed":  # the centre opens with its first button, this one, under the keyboard
@@ -1660,10 +1667,10 @@ def banners_on() -> str:
     return quiet
 
 
-def ring(ask, text: str, wait: int) -> int:  # noqa: ANN001
-    """A reminder due in `wait` seconds: its id."""
+def ring(ask, text: str, wait: int, note: int | None = None) -> int:  # noqa: ANN001
+    """A reminder due in `wait` seconds, about `note`: its id."""
     due = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + wait))
-    return ask("/reminders", {"text": text, "due_at": due})["id"]
+    return ask("/reminders", {"text": text, "due_at": due, "entry_id": note})["id"]
 
 
 def check_reminder_toast() -> str:
@@ -1700,15 +1707,79 @@ def check_reminder_toast() -> str:
     return "Done worked in the notification centre after the banner had gone, and on the banner"
 
 
-def installed(extras: list[str]) -> Path:
-    """Setup run silently, with these packages ticked: the folder the app is in."""
-    setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+def installed(extras: list[str], setup: Path | None = None) -> Path:
+    """Setup (this build's, or `setup`) run silently, with these packages ticked: the folder the app is in."""
+    setup = setup or max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
     folder = Path(tempfile.mkdtemp()) / "Tessellate"
     done = subprocess.run(
         [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}", f"/EXTRAS={','.join(extras)}"], timeout=600,
     )
     need(done.returncode == 0, f"Setup exited {done.returncode}")
     return folder
+
+
+@contextlib.contextmanager
+def no_notes_yet():  # noqa: ANN201
+    """The person's own notes folders put aside while this holds, so the app makes its own, as on a new computer."""
+    roaming, kept = Path(os.environ["APPDATA"]), Path(tempfile.mkdtemp())
+    names = ("Tessellate", "MemoryMap AI")  # brand: keep
+
+    def move(here: Path, there: Path) -> None:
+        for name in names:
+            if (here / name).exists():
+                shutil.move(here / name, there / name)
+
+    move(roaming, kept)
+    try:
+        yield roaming / names[0]
+    finally:
+        used = Path(tempfile.mkdtemp())
+        move(roaming, used)
+        FOLDERS.extend(p for p in used.iterdir())
+        move(kept, roaming)
+
+
+def check_upgrade_last_release() -> str:
+    """The newest published release, used, then this build's Setup over it as the app's own updater runs it: all is still there."""
+    before = Path(tempfile.mkdtemp())
+    repo = os.environ.get("GITHUB_REPOSITORY", "braydenh563/tessellate")
+    subprocess.run(["gh", "release", "download", "--repo", repo, "--pattern", "Tessellate-Setup-*-windows-x86_64.exe", "--dir", str(before)],
+                   check=True, timeout=300)
+    old = next(before.glob("*.exe"))
+    was, port = old.name.split("-")[2], 8799
+    ours = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+    exe = installed([], old) / "Tessellate.exe"
+    env = {k: v for k, v in os.environ.items() if k != "TESSELLATE_DATA_DIR"} | {"TESSELLATE_PORT": str(port)}
+    with no_notes_yet() as data:
+        try:
+            subprocess.Popen([str(exe), "--desktop"], env=env, cwd=tempfile.gettempdir())
+            wait_for(lambda: health(port), 90, f"{was} answering /health")
+            ask = signed_in(port)
+            need(ask("/health")["version"] == was, f"not {was}: {ask('/health')}")
+            kept = device_upgrade.fill(ask)
+            shot("upgrade-before")
+            end_app(port)
+            done = subprocess.run([str(ours), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH=1"], env=env, timeout=600)
+            need(done.returncode == 0, f"Setup exited {done.returncode}")
+            wait_for(main_window, 120, "the app opening again by itself after the update")
+        finally:
+            end_app(port)
+        with driven(None, port, app=exe) as (window, page, ask):
+            now = ask("/health")["version"]
+            need(now == frozen_smoke.source_version(), f"{exe} is still {now}")
+            said = device_upgrade.compare(ask, kept, data)
+            asked = device_day.first_questions(page)
+            need(any("console window" in q for q in asked), f"the first start asked only {asked}")
+            device_day.search(page, "boiler", "Idris Vale")
+            shot("upgrade-after")
+            man = next(e["id"] for e in device_upgrade.rows(ask, "/entries?limit=100") if e["content"].startswith("Idris Vale"))
+            user32().ShowWindow(window[0], 6)
+            quiet = banners_on()
+            ring(ask, "Bleed the radiators", 6, note=man)
+            got = toast_press(f"Snooze {ask('/preferences')['snooze_minutes']} minutes", 60)
+            need(got == "pressed" and "from your note" in TOAST["saw"], f"no banner for a reminder on a note (Do not disturb: {quiet}); {got}; {TOAST['saw'][:300]}")
+            need(not device_day.wrong(ask), f"in Logs: {device_day.wrong(ask)}")
+    return f"{was} to {now}: {said}; it opened again by itself; a reminder on its note was shown"
 
 
 def check_setup_packages() -> str:

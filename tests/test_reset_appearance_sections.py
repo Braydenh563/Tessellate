@@ -21,7 +21,8 @@ def test_every_key_a_section_resets_is_one_the_app_reads():
 
 
 def test_nothing_ticked_cannot_be_confirmed():
-    assert "go.disabled = !ticked().length" in _block("function askResetSections()", "\n  function make(")
+    #: The section list became the dialog every reset asks through (L-ui-modernisation-6553).
+    assert "press.disabled = !on && !allowNone" in (JS / "reset-ask.js").read_text(encoding="utf-8")
 
 
 def test_the_resets_own_undo_is_not_covered_by_a_changed_setting_notice():

@@ -6,12 +6,18 @@ offered as a note. The yes that keeps it is `ai/composer_offers.py`'s."""
 
 from __future__ import annotations
 
-from tessellate.ai import acts, composer, composer_smalltalk, told_facts
+from tessellate.ai import acts, composer, composer_frame, composer_smalltalk, told_done, told_facts
 from tessellate.core import deps
 from tessellate.core.config import user_now
 
-#: The button under "Save it as a note?": pressed, it is the sentence a typed yes stands for.
-SAVE_CHIP = "Save it as a note"
+
+def unlisted_events(req) -> list[dict] | None:  # noqa: ANN001
+    """A thing done that no open job is about, said before the notes are searched for its words; one that changes what a
+    note says ("the boiler is fixed") is `events`' to answer."""
+    said = req.question or ""
+    if not told_done.ends_a_job(said) or any(c.note_id for c in told_facts.changes(req.session, said, user_now(deps.get_config()).replace(tzinfo=None))):
+        return None
+    return _offered(told_done.NONE_OPEN, [told_done.SAVE])
 
 
 def events(req, voice: str, seed: str) -> list[dict] | None:  # noqa: ANN001
@@ -26,7 +32,24 @@ def events(req, voice: str, seed: str) -> list[dict] | None:  # noqa: ANN001
     if changed or len(found) > 1:
         return _offered(*told_facts.offer(found))
     text = composer.statement(said, voice=voice, seed=seed)["text"]
-    return _offered(text, [SAVE_CHIP])
+    return _offered(text, [told_done.SAVE])
+
+
+def done_events(req) -> list[dict] | None:  # noqa: ANN001
+    """This turn's answer when the message says a job of theirs is done, with a model or none: "Mark it done?"."""
+    said = req.question or ""
+    jobs, clear = told_done.matches(req.session, said, _title)
+    if jobs:
+        return _offered(*told_done.offer(jobs, clear, said))
+    if waits := told_done.not_yet(req.session, said, _title):
+        return _offered(*told_done.still_open(waits))
+    if told_done.ends_a_job(said) and (jobs := told_done.matches(req.session, said, _title, done=True)[0]):
+        return _offered(told_done.already(jobs), [])
+    return None
+
+
+def _title(note) -> str:  # noqa: ANN001
+    return composer_frame.note_title(note.content or "", size=48)
 
 
 def _offered(text: str, chips: list[str]) -> list[dict]:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import composer_overview
 from tessellate.ai.composer_ask import _words
 from tessellate.core.lazyre import lazy_compile
 
@@ -34,7 +35,8 @@ def _passing(note: dict) -> bool:
 
 def notes_first(question: str, notes: list[dict]) -> list[dict]:
     """`notes` without the reminders and the drafts that say no more of the question than a finished note does."""
-    if not _FACT.match(question or "") or not any(map(_passing, notes or ())):
+    #: "What do I know about Priya" opens like a question of fact and wants everything there is, as "tell me about" does.
+    if not _FACT.match(question or "") or not any(map(_passing, notes or ())) or composer_overview.topic(question):
         return notes
     less = _unfinished if _REMINDERS_TOO.search(question) else _passing
     asked = set(_words(question))

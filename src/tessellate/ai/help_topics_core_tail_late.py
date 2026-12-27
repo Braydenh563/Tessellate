@@ -146,7 +146,7 @@ TAIL_LATE_TOPICS.extend(
             #: tables, so a letter added there has to be added here.
             "body": (
                 "Keys and shortcuts that are easy to miss.\n"
-                "## Open things\n- {keys:palette} is the command palette (jump anywhere, run an action). {keys:findAnything} is Find anything (notes, files and actions).\n"
+                "## Open things\n- {keys:palette} or {keys:findAnything} is Find anything: notes, files, places and actions in one box.\n"
                 "- Press ? to list every shortcut. Settings, Keyboard shortcuts rebinds them.\n"
                 "- {keys:askAgent} opens the agent over any tab, {keys:askAtlas} asks Atlas about the app, and {keys:inlineAi} writes at the cursor.\n"
                 "- {keys:selectionActions} acts on selected text, as does a right-click on the selection. {keys:quickSketch} opens the quick sketch pad.\n"

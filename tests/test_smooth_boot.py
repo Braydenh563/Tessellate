@@ -157,7 +157,7 @@ def test_every_popup_has_one_way_in():
     block = css[css.index("/* --- motion: a popup arrives") :]
     block = block[: block.index("/* --- ", 10)]
     # One selector per overlay, so each is filed under its class or id (L342).
-    which = ":where(.modal-overlay):not(.hidden),\n:where(.lock-overlay:not(#lock-overlay)):not(.hidden),\n:where(#palette-overlay):not(.hidden) {"
+    which = ":where(.modal-overlay):not(.hidden),\n:where(.lock-overlay:not(#lock-overlay)):not(.hidden) {"
     assert block.count(which) == 1, "one rule for every overlay"
     flat = " ".join(block.split())
     # The cards are named by class, not `& > *` (2026-11-21, test_css_invalidation).

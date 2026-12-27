@@ -189,6 +189,8 @@ _RULES: list[tuple[str, object]] = [
      lambda m, t: _written_date(m.group(3), _MONTHS[m.group(2).lower()], int(m.group(1)), t)),
     (_WEEKDAY_BEFORE + r"\b(" + _MONTH_PATTERN + r")\b\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,?\s+(\d{4})\b)?",
      lambda m, t: _written_date(m.group(3), _MONTHS[m.group(1).lower()], int(m.group(2)), t)),
+    #: "due December 2027": a month with its year, before the "due in March" rule reads the year after as next year.
+    (r"\b(" + _MONTH_PATTERN + r")\b\.?,?\s+((?:19|20)\d\d)(?![\d-])", lambda m, t: (date(int(m.group(2)), _MONTHS[m.group(1).lower()], 1), MONTH)),
     (r"the day after tomorrow", lambda m, t: (t + timedelta(days=2), DAY)),
     (r"the day before yesterday", lambda m, t: (t - timedelta(days=2), DAY)),
     (r"tomorrow(?: morning| afternoon| evening| night)?",
@@ -302,6 +304,35 @@ def _happened(match: re.Match, after: bool = False) -> bool:
     return bool(_PAST_WORD.search(sentence)) and not _FUTURE_WORD.search(sentence)
 
 
+#: A deed said before a written date ("charged on 3 March"): the date is one already gone, not next year's.
+_DEED = lazy_compile(
+    r"\b(?:charged|debited|billed|paid|refunded|renewed|signed|sent|received|delivered|posted|fitted|serviced|repaired|replaced|"
+    r"installed|cancelled|closed|opened|bought|ordered|collected|returned|cleaned|checked|inspected|emailed|phoned|called|rang|"
+    r"expired|finished|completed|submitted|handed|went|saw|met|came|left|had|wrote|passed|failed|visited|attended)\b",
+    re.IGNORECASE,
+)
+#: What keeps a day ahead although a deed word is in its sentence: a future word, a rule that repeats, or "to be paid".
+_AHEAD = lazy_compile(r"\b(?:every|each|annually|yearly|to be|gets?)\b", re.IGNORECASE)
+
+
+def _done_already(match: re.Match) -> bool:
+    """Whether the sentence up to a written date says the deed on it is done."""
+    before = match.string[max(0, match.start() - SENTENCE_BACK) : match.start()]
+    sentence = re.split(r"[.!?\n]", before)[-1]
+    return bool(_DEED.search(sentence)) and not (_FUTURE_WORD.search(sentence) or _AHEAD.search(sentence))
+
+
+def _gone_by(match: re.Match, at: date, today: date) -> date:
+    """A yearless written date the reader put ahead, taken a year back when the deed on it is done."""
+    words = match.group(0).lower()
+    if at <= today or re.search(r"\d{4}", words) or not re.search(rf"\b(?:{_MONTH_PATTERN})\b", words) or not _done_already(match):
+        return at
+    try:
+        return at.replace(year=at.year - 1)
+    except ValueError:  # 29 February
+        return at
+
+
 def _weekday(match: re.Match, today: date):
     """"Next Friday" is the Friday of next week; "on Friday" is the coming one,
     unless the sentence says it happened: then the latest one, today included.
@@ -331,6 +362,12 @@ _CLOCK_WORDS = r"(?:noon|midday|midnight)"
 _CLOCK_AFTER = lazy_compile(
     rf"^,?\s*(?:(?:at|@|by|around|from)\s*)?(?:{_CLOCK_WORDS}\b|"
     rf"(?P<h>\d{{1,2}})(?::(?P<m>\d{{2}}))?\s*(?P<ap>{_MERIDIEM})?(?![\w:]))",
+    re.IGNORECASE,
+)
+#: "Saturday 9 January at The Crown, 7pm": where it is, then when. Only a clock that says it is one, and none between.
+_CLOCK_PAST_PLACE = lazy_compile(
+    rf"^,? (?:at|in) [^,.;:!?\n\d]{{2,50}}(?:,\s*(?:at\s+)?|\s+at\s+)"
+    rf"(?P<h>\d{{1,2}})(?=:\d|\s*[ap]\.?m)(?::(?P<m>\d{{2}}))?\s*(?P<ap>{_MERIDIEM})?(?![\w:])",
     re.IGNORECASE,
 )
 _CLOCK_BEFORE = lazy_compile(
@@ -374,6 +411,9 @@ def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tup
         if at is not None:
             start -= len(before.group(0))
             return (start, end), Mention(text[start:end].strip(), mention.at, MINUTE, at)
+    placed = _CLOCK_PAST_PLACE.match(text[end:end + 80])
+    if placed and mention.until is None and (at := _clock(placed, evening)):
+        return span, Mention(mention.phrase, mention.at, MINUTE, at)
     return span, mention
 
 
@@ -411,10 +451,23 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             if answer is None:
                 continue
             at, precision, *last = answer
+            if precision == DAY and not last:
+                at = _gone_by(match, at, today)
             with heard_in(_line_of(text, *span)):
                 span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
             claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])
-    return [mention for _, mention in found[:MAX_MENTIONS]]
+    return _said_once([mention for _, mention in found])[:MAX_MENTIONS]
+
+
+def _said_once(found: list[Mention]) -> list[Mention]:
+    """A month or a year that a named day already falls in is that day said twice ("in six months. Next check-up
+    is 9 June"), so only the day is kept."""
+    days = [m.at for m in found if m.precision in (DAY, MINUTE)]
+    months, years = {(d.year, d.month) for d in days}, {d.year for d in days}
+    return [
+        m for m in found
+        if not (m.precision == MONTH and (m.at.year, m.at.month) in months) and not (m.precision == YEAR and m.at.year in years)
+    ]
 TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}

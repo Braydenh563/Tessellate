@@ -76,6 +76,9 @@
      repainted the page twice a time (4 of 10 repaints in a Timeline wheel scroll at 4x, L-general-160). */
   will-change: opacity;
 }
+.obj-grip.is-inside {
+  inline-size: var(--space-7);
+}
 .obj-grip.is-on {
   opacity: 1;
   pointer-events: auto;

@@ -26,6 +26,7 @@ model's pass writes: one path, read by the Questions page as before.
 from __future__ import annotations
 
 import re
+
 from collections.abc import Iterable
 
 from tessellate.search.query import is_topic_word, search_terms

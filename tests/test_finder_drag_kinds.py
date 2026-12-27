@@ -33,7 +33,7 @@ def test_every_kind_with_a_drop_target_has_a_drag_key_and_the_rest_have_none() -
 
 
 def test_the_finder_row_writes_the_drag_key_not_its_own_kind() -> None:
-    text = (JS / "search.js").read_text(encoding="utf-8")
+    text = (JS / "find-box.js").read_text(encoding="utf-8")
     assert "finderState.kinds.dragKey(hit)" in text
     assert "obj: `${hit.kind}:${hit.id}`" not in text
 
