@@ -19,7 +19,7 @@ import os
 import re
 import sys
 import threading
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
 from typing import Callable, NamedTuple
 from urllib.parse import parse_qs
@@ -738,7 +738,9 @@ def _startup_maintenance() -> None:
         for index, (step, words) in enumerate(steps):
             run.say(f"{words}.")
             try:
-                with afterunlock.turn():
+                #: The Setup pick takes no turn: it only starts a job of its own, and waiting for a calm
+                #: moment while the app is in use had it late or never (L-general-11804).
+                with nullcontext() if step == "_install_pending_extras" else afterunlock.turn():
                     getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
