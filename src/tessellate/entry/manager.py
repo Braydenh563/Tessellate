@@ -1179,8 +1179,8 @@ def restore_entry(session: Session, entry: Entry, alone: bool = True) -> None:
     session.flush()
 
 
-#: Notes moved in one commit: a few seconds of the notebook's one writer, well inside the wait a save beside it has.
-MOVE_AT_ONCE = 1000
+#: Notes moved in one commit: about 7 s of the notebook's one writer, inside the 15 s a save beside it waits.
+MOVE_AT_ONCE = 3000
 
 
 def move_many(session: Session, ids: list[int], back: bool) -> list[int]:

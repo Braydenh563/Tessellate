@@ -6,6 +6,7 @@ putting it back takes the place of the text the file has now, so each goes back 
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -17,12 +18,14 @@ from tessellate.api import routes_contacts, routes_documents, routes_files, rout
 from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.database import Document
 from tessellate.core.deps import get_session
+from tessellate.core.one_change import whole
 from tessellate.entry import bin as other_bin
 from tessellate.entry import kept_bin, manager
 from tessellate.repo import bookmarks, content
 from tessellate.repo import library as library_repo
 
 router = APIRouter(tags=["library"])
+logger = logging.getLogger("tessellate.library")
 
 
 def _bin_bookmark(row_id: int, session: Session) -> dict:
@@ -93,25 +96,54 @@ def held(session: Session = Depends(get_session)) -> Lot:
 def restore_all(only: Lot | None = None, session: Session = Depends(get_session)) -> LotOut:
     """Everything in the bin this page can see, or `only` what an Undo put back in. Notes first: a file of one goes back
     only to a note that is there."""
-    lot = only or _held(session)
+    return _out(session, _all_or_none(session, only or _held(session), _restore))
+
+
+def _all_or_none(session: Session, lot: Lot, act: Callable[[Session, Lot], Lot]) -> Lot:
+    """One change for the whole lot. Past `MOVE_AT_ONCE` notes it is more than one, so that a save beside it is not refused:
+    the first notes by themselves, then the rest with everything else. One that fails is undone, and what the ones before
+    it moved is still answered, so it has its Undo."""
+    notes, moved = lot.rows.get("note", []), Lot()
+    cut = range(0, len(notes), manager.MOVE_AT_ONCE)
+    parts = [Lot(rows={"note": notes[at : at + manager.MOVE_AT_ONCE]}) for at in cut] or [Lot()]
+    parts[-1] = Lot(rows=lot.rows | parts[-1].rows, files=lot.files)
+    for part in parts:
+        try:
+            with whole(session):
+                done = act(session, part)
+        except Exception:
+            if not _size(moved):
+                raise
+            logger.exception("moving everything in the bin stopped after %d", _size(moved))
+            break
+        moved.files += done.files
+        for kind, ids in done.rows.items():
+            moved.rows.setdefault(kind, []).extend(ids)
+    return moved
+
+
+def _restore(session: Session, lot: Lot) -> Lot:
     notes = manager.move_many(session, lot.rows.get("note", []), back=True)
     moved = Lot(rows={"note": notes} if notes else {})
     for kind in INTO:
         back = [row_id for row_id in lot.rows.get(kind, []) if asked(content.restore, session, kind, row_id)]
-        session.commit()
         if back:
             moved.rows[kind] = back
     for kind, token in lot.files:
         found = asked(_FILES[kind][1], routes_files.RestoreBody(token=token), session=session) if kind in _FILES else None
         if found is not None:
             moved.files.append((kind, found["id"] if isinstance(found, dict) else found.id))
-    return _out(session, moved)
+    return moved
 
 
 @router.post("/bin/fill")
 def fill(lot: Lot, session: Session = Depends(get_session)) -> LotOut:
     """The Undo of `restore_all`: these things into the bin again. A page's own sub-pages go with it, in one moment, so
     the parents go first."""
+    return _out(session, _all_or_none(session, lot, _fill))
+
+
+def _fill(session: Session, lot: Lot) -> Lot:
     moved = Lot(rows={"note": manager.move_many(session, lot.rows.get("note", []), back=False)})
     for kind, into in INTO.items():
         ids = lot.rows.get(kind, [])
@@ -122,7 +154,7 @@ def fill(lot: Lot, session: Session = Depends(get_session)) -> LotOut:
         gone = asked(_FILES[kind][0], int(file_id), session=session) if kind in _FILES else None
         if gone is not None:
             moved.files.append((kind, _token(gone)))
-    return _out(session, moved)
+    return moved
 
 
 def _held(session: Session) -> Lot:

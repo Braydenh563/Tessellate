@@ -86,6 +86,11 @@ def _folder(data_dir: Path, token: str) -> Path:
         raise HTTPException(status_code=404, detail="That can no longer be put back.") from None
 
 
+def folder_of(data_dir: Path, token: str) -> Path:
+    """Where a stash is, for a caller that drops it with its commit (`core/file_drop.py`)."""
+    return _folder(data_dir, token)
+
+
 def _clock_believed() -> bool:
     from tessellate.core import clock_sight, deps  # the database imports this module's callers
 

@@ -471,9 +471,11 @@ def make_all_private(session: Session) -> list[int] | None:
 
 
 def set_private_many(session: Session, ids: Sequence[int], private: bool, kept: Collection[int] = ()) -> list[int] | None:
-    """`set_private` over many notes: the ids changed, None if the vault is locked. One gone, in the bin or already so
+    """`set_private` over many notes, all or none: the ids changed, None if the vault is locked, or locks part way, and
+    then nothing of this session's is kept. One gone, in the bin or already so
     is passed over, and so is one in a space of `kept` (the private ones, when notes are opened again). The caller commits."""
-    if vault.key() is None:
+    key = vault.key()
+    if key is None:
         return None
     rows: list[Entry] = []
     for at in range(0, len(ids), 500):
@@ -481,11 +483,22 @@ def set_private_many(session: Session, ids: Sequence[int], private: bool, kept: 
         rows += session.scalars(select(Entry).where(some, Entry.is_private.is_(not private), Entry.is_deleted.is_(False)).order_by(Entry.id))
     if kept:
         rows = [entry for entry in rows if entry.workspace_id not in kept]
-    with private_tags.forgetting_once(session):
-        changed = [entry for entry in rows if set_private(session, entry, private)]
-    for entry in changed:
-        reindex_properties(session, entry)
-    return [entry.id for entry in changed]
+    try:
+        with private_tags.forgetting_once(session):
+            for entry in rows:
+                if not set_private(session, entry, private):
+                    break
+        for entry in rows:
+            reindex_properties(session, entry)
+        session.flush()
+    except Exception:
+        if vault.key() is key:
+            raise
+    #: Asked for the very same key: one lost and given back while a note was half done is a new one.
+    if vault.key() is not key:
+        session.rollback()
+        return None
+    return [entry.id for entry in rows]
 
 
 # --- [[wiki links]] ----------------------------------------------------------
