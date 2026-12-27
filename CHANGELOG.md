@@ -20,6 +20,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "files" or "images" on its own also says what else the Library holds, and a question about your categories or tags in words draws the same bar chart as its command.
 - "What is the table number" asks your notes, not the manual's page on numbering tables.
 - A little more room between the greeting's lines, a note's "read again" row and a suggested category on a card.
+- "Then and now" on the oldest version scrolls the comparison into view instead of opening it off screen.
+- A note's Earlier versions no longer repeat the newest change as an empty row; the "Now" card says when it was made and by whom.
+- A reminder typed as "Dinner 7pm sat" is called Dinner, and "report due end of month" keeps its small letters.
+- The "Tessellate is not running" page opens your notebook again by itself once Tessellate starts; no need to press Retry.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.
