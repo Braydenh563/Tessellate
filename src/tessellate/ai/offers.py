@@ -179,7 +179,7 @@ def _day_offers(text: str, spans: list[recognise.Span], now: datetime) -> Iterat
         line, at, timed = _line(text, span), due[0], due[1]
         said = None if timed else _noted(line, span, now)
         if said and not said.get("clock_unsaid") and not said.get("guess") and said["due_at"].date() == at.date():
-            at, timed = at.replace(hour=said["due_at"].hour, minute=said["due_at"].minute), True
+            at, timed, words = at.replace(hour=said["due_at"].hour, minute=said["due_at"].minute), True, said["text"][:120]
         value = reminder_suggest.yearly(line, {"text": words, "due_at": at.isoformat(timespec="minutes")})
         when = span.read_as + ("" if due[1] else f" at {at:%H:%M}" if timed else f" at {ring_times.default_clock()}")
         if rule := value.get("recurring"):

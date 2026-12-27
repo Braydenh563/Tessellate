@@ -569,6 +569,7 @@ def test_the_note_and_the_chat_read_one_time(session):
     said = "Don't forget to ring Sam on Tuesday at half past three"
     (found,) = _offered(session, said)
     assert found["value"]["due_at"].startswith("2026-10-27T15:30") and "15:30" in found["label"]
+    assert found["value"]["text"] == "Ring Sam"
     assert reminder_suggest.suggest(said, NOW)["due_at"] == datetime(2026, 10, 27, 15, 30)
 
 
