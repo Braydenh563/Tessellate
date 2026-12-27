@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 18 | 5 |
-| general | 0 | 38 | 9 | 0 | 19 | 47 |
-| all | 0 | 98 | 20 | 4 | 104 | 118 |
+| general | 0 | 37 | 9 | 0 | 19 | 46 |
+| all | 0 | 97 | 20 | 4 | 104 | 117 |
 
 ## Dispatch
 
@@ -185,7 +185,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-8516** `general` open, S: Find puts a note above Everything about a name typed in full. From hub 19, 2026-12-27. Evidence: Find, typed 'Sam': the note 'Sam likes hiking and red wine' is first and chosen, 'Everything about Sam' second; landing 9 says it leads
-- [ ] **L-general-8517** `general` open, M: Housekeeping sits in the running bar for minutes after every unlock. From hub 19, 2026-12-27. Evidence: since the start-up jobs give way to requests (2b35d497, L-general-5706) each of housekeeping's 17 steps waits for calm, up to 12 s, and the running bar says '1 running: Housekeeping' all that time: on a 390 by 780 phone it takes 52px and Chat then hides every starter. Red on it, already on 87de4322: test_activity_runs_860 (4), test_extras_live_c focus, probably test_screensaver_1222; and test_chat_chips_fit_l446. Fix: the app's own start-up work is not in the running bar or the runs list the person reads (it stays in Settings, Background jobs), and fitChatEmpty (settings-panes.js) lets the newest-note line go before the first starter
 
 ## Owner calls
 

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Housekeeping and other start-up work no longer sits in the running bar after an unlock (Settings, Background jobs has it; a failure is still listed), and on a short phone Chat drops the newest-note line before the first starter (L-general-8517).
 - Guided tour: the companion step in Settings shows on a phone (it was dropped, because its setting is far down the page).
 - Connections and the map: "Mentioned, not linked" no longer lists a note or document that is already connected, linked or attached.
 - Chat and Ask: an answer about a board, or quoting a line with bold or a link in it, no longer says "Edited since this answer" on a note nobody touched.

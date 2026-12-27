@@ -479,3 +479,29 @@ def test_an_outside_program_call_says_so_and_no_label_is_a_function_name():
     from pathlib import Path
 
     assert "__name__" not in Path(jobruns.__file__).with_name("jobruns_calls.py").read_text().split("def _purpose")[1].split("def _seconds")[0]
+
+
+def test_the_apps_own_start_up_work_is_not_in_the_runs_a_person_reads(client):
+    """Housekeeping waits for calm between its steps, so it sat in the running bar for minutes after every unlock."""
+    jobruns.clear_finished()
+    listed = lambda: [row["kind"] for row in client.get("/activity").json()["jobs"]]  # noqa: E731
+    history = lambda: [(row["kind"], row["outcome"]) for row in client.get("/activity/history").json()["runs"]]  # noqa: E731
+    with jobruns.started_by("start-up"), jobruns.job_run("maintenance"):
+        assert "maintenance" not in listed()
+        assert ("maintenance", "running") not in history()
+    assert ("maintenance", "completed") not in history()
+    assert "maintenance" not in [row["kind"] for row in client.get("/activity").json()["finished"]]
+    with pytest.raises(RuntimeError), jobruns.started_by("start-up"), jobruns.job_run("maintenance"):
+        raise RuntimeError("a step broke")
+    assert ("maintenance", "failed") in history()
+
+
+def test_the_running_bar_leaves_out_start_up_work(client):
+    """`/tasks` is what the running bar and the run list are built from."""
+    jobruns.clear_finished()
+    read = lambda: client.get("/tasks").json()  # noqa: E731
+    with jobruns.started_by("start-up"), jobruns.job_run("maintenance"):
+        assert "Housekeeping" not in str(read()["tasks"])
+    assert "maintenance" not in [row.get("kind") for row in read()["history"]]
+    with jobruns.job_run("maintenance"):
+        assert "Housekeeping" in str(read()["tasks"])
