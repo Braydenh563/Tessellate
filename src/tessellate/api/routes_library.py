@@ -42,6 +42,8 @@ from tessellate.entry.manager import note_is_sealed, shown_tags
 from tessellate.entry.manager_text import display_title
 from tessellate.api import bounds, library_found
 from tessellate.entry import study_sets
+from tessellate.entry.holds import of_document
+from tessellate.repo import uploads as uploads_repo
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url, title_and_preview
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
@@ -100,7 +102,7 @@ def _code_detail(doc) -> str:
     return f"{lines:,} line{'' if lines == 1 else 's'} · {filetypes.get(doc.file_type).label}"
 
 
-def _text_shown(doc, studied: dict | None, code: bool, words: int, held: bool) -> dict:  # noqa: ANN001
+def _text_shown(doc, studied: dict | None, code: bool, words: int, held: bool, sketches: set) -> dict:  # noqa: ANN001
     """A document card's preview, second line and retake words. A quiz's card shows its questions, never the
     answers; a set whose note is now private shows none of it (L-chat-3668)."""
     if held:
@@ -110,7 +112,8 @@ def _text_shown(doc, studied: dict | None, code: bool, words: int, held: bool) -
         return {"preview": _clip(study_sets.questions(doc.content)), "detail": study_sets.detail(studied), "retake": studied.get("retake", "")}
     if code:
         return {"preview": filetypes.code_preview(doc.content, PREVIEW_CHARS), "detail": _code_detail(doc), "retake": None}
-    return {"preview": _clip(docexport.without_comments(doc.content)), "detail": f"{words:,} word{'' if words == 1 else 's'}", "retake": None}
+    preview = _clip(docexport.without_comments(doc.content))
+    return {"preview": preview, "detail": f"{words:,} word{'' if words == 1 else 's'}", "retake": None, **of_document(doc, preview, sketches)}
 
 
 def _documents(session: Session, q: str = "") -> list[dict]:
@@ -120,6 +123,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
         #: A held set matches no search: its hidden words cannot be probed.
         held = study_repo.held_ids(session, {d.id for d in rows})
         rows = [d for d in rows if d.id not in held]
+    sketches = uploads_repo.sketches_shown(session, (doc.content or "" for doc in rows))
     for doc in rows:
         words = cjk.prose_word_count(doc.content)  # the count the Documents tab and the editor print
         studied = study_sets.marked(doc)
@@ -133,7 +137,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 "id": doc.id,
                 "title": doc.title or "Untitled",
                 #: A quiz's card shows its questions, never the answers.
-                **_text_shown(doc, studied, code, words, bool(studied) and not shown(doc)),
+                **_text_shown(doc, studied, code, words, bool(studied) and not shown(doc), sketches),
                 "updated_at": doc.updated_at.isoformat(),
                 "file_type": filetypes.normalise(doc.file_type),
                 # What "biggest" means for this kind. Deliberately not
@@ -311,7 +315,7 @@ def _other_binned(session: Session) -> list[dict]:
     documents, reminders = other_bin.binned(session)
     items: list[dict] = [
         _bin_row("document", doc, doc.title or "Untitled", _clip(doc.content or ""),
-                 "a document", len(doc.content or ""))
+                 "a document", len(doc.content or "")) | of_document(doc, _clip(doc.content or ""))
         for doc in documents[:PER_KIND_LIMIT]
     ]
     items.extend(
@@ -469,6 +473,7 @@ def _shelved(session: Session) -> list[dict]:
             "id": doc.id,
             "title": doc.title or "Untitled",
             "preview": _clip(docexport.without_comments(doc.content)),
+            **of_document(doc, _clip(docexport.without_comments(doc.content))),
             "updated_at": doc.archived_at.isoformat(),
             "detail": "archived",
             "size": cjk.prose_word_count(doc.content),

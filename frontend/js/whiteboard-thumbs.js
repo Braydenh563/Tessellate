@@ -34,8 +34,8 @@
   function wbThumbRows(id) {
     try {
       const cards = wbState.nodes?.length ? [...wbInstances.queryAll("#wb-html-layer .node-card .wb-card-content")].map((el) => el.textContent) : [];
-      const settings = [wbMapTheme(), wbState.background, wbState.layers, wbIsMap() && wbMapLayout()];
-      return JSON.stringify([id, wbThumbLook(), ...settings, wbState.nodes, wbState.sketches, wbState.objects, cards]);
+      return JSON.stringify([id, wbThumbLook(), wbMapTheme(), wbState.background, wbState.layers, wbMapLayout(),
+        wbState.nodes, wbState.sketches, wbState.objects, cards]);
     } catch {
       return null;
     }

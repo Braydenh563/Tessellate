@@ -245,7 +245,7 @@ async function renderDocumentsWidget(body) {
   const ul = document.createElement("ul");
   ul.className = "dash-list";
   for (const doc of docs.slice(0, 6)) {
-    const words = doc.words ? `${doc.words.toLocaleString()} word${doc.words === 1 ? "" : "s"}` : "Empty";
+    const words = doc.words ? nounCount(doc.words, "word") : doc.holds || "Empty";
     dashActionRow(ul, {
       title: doc.title || "Untitled document",
       obj: `document:${doc.id}`,

@@ -38,7 +38,8 @@ from tessellate.core.database import (
 )
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import by_address, link_offers, manager_text, private_space
+from tessellate.entry import by_address, holds, link_offers, manager_text, private_space
+from tessellate.repo import uploads as uploads_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
@@ -249,7 +250,9 @@ def _cover(content: str) -> str:
     return ""
 
 
-def _summary(document: Document) -> dict:
+def _summary(document: Document, sketches: frozenset[str] | set[str] = frozenset()) -> dict:
+    #: A code file's card shows its first lines as written (L-documents-165).
+    preview = filetypes.code_preview(document.content, PREVIEW_CHARS) if filetypes.is_code(document.file_type) else _preview(document.content)
     return {
         "id": document.id,
         "title": document.title,
@@ -259,9 +262,10 @@ def _summary(document: Document) -> dict:
         #: words just now" for a script); the card says lines and type.
         #: A last newline ends a line, it does not start one: the status bar counts this way, so the two agree.
         "lines": filetypes.code_lines(document.content),
-        #: A code file's card shows its first lines as written (L-documents-165).
-        "preview": filetypes.code_preview(document.content, PREVIEW_CHARS) if filetypes.is_code(document.file_type) else _preview(document.content),
+        "preview": preview,
         "cover": _cover(document.content),
+        #: "A table", "2 pictures": what a row with no words of its own says instead (entry/holds.py).
+        **holds.of_document(document, preview, sketches),
         # Normalised on the way out as well as in: a row written before this
         # column existed, or by a restore from an older backup, can hold
         # anything at all, and the editor picks its whole mode from this.
@@ -525,7 +529,8 @@ def list_documents(
     held = study_repo.held_ids(session, {d.id for d in rows})
     rows = [d for d in rows if not (term and d.id in held)]
     filed = library_meta.shown(session, rows)
-    return [_summary(d) | docmeta.with_filed(d.content or "", filed[d.id]) | ({"preview": ""} if d.id in held else {}) for d in rows]
+    sketches = uploads_repo.sketches_shown(session, (d.content or "" for d in rows))
+    return [_summary(d, sketches) | docmeta.with_filed(d.content or "", filed[d.id]) | ({"preview": ""} if d.id in held else {}) for d in rows]
 
 
 #: How many documents and how many headings per document the Library's

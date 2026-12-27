@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 0 | 0 | 2 | 7 | 0 |
 | ui-modernisation | 0 | 17 | 4 | 1 | 23 | 21 |
-| timeline | 0 | 1 | 0 | 0 | 4 | 1 |
+| timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 49 | 8 | 0 | 21 | 57 |
-| all | 0 | 123 | 19 | 4 | 107 | 142 |
+| all | 0 | 122 | 19 | 4 | 107 | 141 |
 
 ## Dispatch
 
@@ -484,7 +484,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-7452** `chat` open, M: Agent mode reads the notes again with tools when the right ones are already in the prompt. From w-chatquality 2026-12-26. Evidence: 2B model, 24 notes, 'what do my notes say about running', Agent mode: 3 model rounds, prompt 1,755 to 3,235 tokens, first word at 94.5 s. The two right notes were already in the prompt before the first round
 - [ ] **L-chat-7453** `chat` open, S: A small model can still invent notes when asked for an example of what it can do. From w-chatquality 2026-12-26. Evidence: 2B model, 'what can you do?' then 'show me an example': nothing is searched and the prompt gives it real asks (chat_general.example_facts), but the answer still described Work and Health notes that do not exist. Try a larger model first, then an app-written example
 - [ ] **L-chat-7403** `chat` open, S: One word count for a note everywhere. From composer worker, 2026-12-26. Evidence: the total over raw content and the total of note_words differ (793 and 662 on the test notebook); a title-only note is 0 words in answers and more on its card
-- [ ] **L-timeline-9200** `timeline` open, S: A document of only a picture or a table reads as empty in the timeline: a note's row says what it holds (entry/holds.py), a document's does not. From worker skymap, 2026-12-26. Evidence: routes_timeline.py _place_documents sends no holds
 - [ ] **L-chat-7412** `chat` open, S: Answer the oldest tasks and the oldest checklist items. From composer worker, 2026-12-26. Evidence: 'the oldest tasks' is not read by Statistics, and Chat finds nothing in the notes; query_read.py, the open tasks Part
 - [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
 - [ ] **L-chat-9651** `chat` open, S: "When does Harlow launch" says no date where the launch day stands in a note joined to Harlow only by its people. From roam-1226-blind-tester. Evidence: note headed Harlow, launch in a meeting note that does not name it

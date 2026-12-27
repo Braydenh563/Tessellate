@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Back to top no longer stands on the AI Skills cards, and a theme's preview notice on a phone is one row.
 - Mind map: a press on a line selects its topic, so a bend grip left behind another topic can be pressed again.
 - With a window open, Tab past its last control reaches a notice's Undo, then returns to the window.
+- Fixed: a document of only a picture or a table says what it holds, as a note does, in the Timeline, the Library, the Documents list and the dashboard (L-timeline-9200).
 - Fixed: a map or board's Library picture is drawn again after its font, text size, lines, layout or background changes, not only its branch colours (L-mindmap-9350).
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.

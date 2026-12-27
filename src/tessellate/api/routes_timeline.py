@@ -47,7 +47,7 @@ from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.entry import manager_purge
 from tessellate.entry import manager_text
-from tessellate.entry.holds import holds
+from tessellate.entry.holds import holds, of_document
 from tessellate.entry import properties as note_properties
 
 from tessellate.api.timeline_bands import _bands, _clip
@@ -310,7 +310,7 @@ def _meeting_dates(session: Session, entry_ids: list[int]) -> dict[int, _Meeting
     }
 
 
-def _place_documents(documents_found: list, placed: list[dict], scale: str, spaces: dict) -> None:
+def _place_documents(documents_found: list, placed: list[dict], scale: str, spaces: dict, sketches: set) -> None:
     """One feed row per document, placed by when it was started.
 
     Lifted out of `timeline` unchanged (WORLD_CLASS_PLAN A5). Not by when
@@ -337,12 +337,14 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
             "space": spaces.get(document.workspace_id, document.workspace_id),
             "words": cjk.word_count(document.content),
             "links": 0,
-            #: A private document keeps its opening line, title or not: skipping it would show one line more.
-            "preview": _clip(_opening_line(document.content or "", "" if document.is_private else document.title or "")),
+            "preview": preview,
             "title": document.title or "Untitled",
             "file_type": document.file_type,
+            **of_document(document, preview, sketches),
         }
         for document in documents_found
+        #: A private document keeps its opening line, title or not: skipping it would show one line more.
+        for preview in [_clip(_opening_line(document.content or "", "" if document.is_private else document.title or ""))]
     )
 
 
@@ -736,7 +738,7 @@ def _placed_rows(session: Session, entries: list, documents_found: list, reminde
     placed: list[dict] = []
     _place_notes(entries, placed, scale, resolved, categories, spaces, links, meetings, every, _holds_of(session, entries))
 
-    _place_documents(documents_found, placed, scale, spaces)
+    _place_documents(documents_found, placed, scale, spaces, uploads_repo.sketches_shown(session, (d.content or "" for d in documents_found)))
     _place_reminders(session, reminders_found, placed, scale, spaces)
     return placed
 
