@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The built-in answers stay inside what they are written for: another person, animal, place, year or kind gets its own card or "I don't know that for X", and your own note leads health, money and law questions (L-chat-8402).
 - With no AI model, a question on health, safety, medicine, the law or who holds an office now is answered only when the answer is on exactly that, and otherwise the chat says it does not know and offers the web search. "Can cats eat grapes" no longer tells you to ring a vet about a cat that will not eat, about 400 more such questions have an answer of their own, and yes or no fits the way round you asked (L-chat-8402).
 - A real word asked about is never read as another ("what is a loin", "take st john's wort"), sentences with holes in them are gone from the built-in encyclopedia, and the credits name where all the built-in reference data comes from (L-chat-8402).
 - What was paid back is taken off a debt, every subscription of a list is in its sum, a trip priced in the question is added up from the question, and a day something was done on is never "in about 11 months" (L-chat-8402).

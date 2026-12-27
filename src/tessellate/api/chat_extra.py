@@ -188,7 +188,10 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
     text = "\n\n".join(filter(None, (said.text, composer_kinds.besides(session, question, now.date()))))
-    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+    #: The whole tag list is drawn as well as named: a count each is a chart.
+    plan = said.plan
+    drawn = composer_talk.drawing(session, "tag", now.date()) if plan.kind == "tag" and not (plan.conds or plan.agg or plan.group or for_model) else None
+    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *([drawn] if drawn else []), *asks]
 
 
 def keeps_any(session: Session, question: str, now: datetime) -> bool:

@@ -336,6 +336,15 @@ def target(question: str, strip: bool = True) -> str | None:
     return rest or None
 
 
+#: How one word's forms end after the letters they share. "generator" and "General" share six and are two words.
+_ENDINGS = frozenset(("", "s", "e", "es", "ed", "er", "ers", "ion", "ions", "ing", "ings", "al", "ive", "y"))
+
+
+def _same_word(a: str, b: str) -> bool:
+    shared = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    return len(a) >= 6 and shared >= 6 and a[shared:] in _ENDINGS and b[shared:] in _ENDINGS
+
+
 def _asked_stems(words: str) -> list[str]:
     """The stems of `words` as the app's vocabulary has them, or [] when a
     word is in no place at all."""
@@ -346,7 +355,7 @@ def _asked_stems(words: str) -> list[str]:
         if asked[i - 1] + asked[i] in _named():
             asked[i - 1:i + 1] = [asked[i - 1] + asked[i]]
     #: "animations" is the "animated" a row says: the same first six letters.
-    asked = [s if s in vocabulary else next((v for v in sorted(vocabulary) if len(s) >= 6 and v[:6] == s[:6]), s) for s in asked]
+    asked = [s if s in vocabulary else next((v for v in sorted(vocabulary) if _same_word(s, v)), s) for s in asked]
     return [] if any(s not in vocabulary for s in asked) else asked
 
 

@@ -320,6 +320,7 @@ def _count(ask: Ask, rows: list, sign: str, today: date) -> str:
 def _single(cat: str, step: tuple, sign: str, today: date) -> str:
     """One figure only: a month still to come is when it falls due, not when it began (L-chat-1901)."""
     month, amount = step
+    cat = re.sub(r"\s+(?:is|are)(?: now)?$", "", cat)  # "rota budget is now 1200" names the rota budget
     if month > today:
         return f"Your {cat} is {_money(amount, sign)}, due in {_month(month, today)}; nothing earlier to compare."
     return f"Your {cat} has stayed at {_money(amount, sign)} since {_month(month, today)}."

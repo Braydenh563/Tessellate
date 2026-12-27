@@ -194,7 +194,7 @@ def beside_the_point(req, result: dict, missed: bool, today, seed: str) -> list[
     question = req.body.question or req.question or ""
     exact = personal.never_the_apps(question)
     words = composer_general.looked_for(question, exact)
-    if len(words) < 2 - exact or _attached(req.body) or _counts_their_own(question, exact):
+    if len(words) < 2 - exact or _attached(req.body) or _counts_their_own(question, exact) or _own_choice(req.session, question):
         return None
     held = {w for w in words if _saying(req.session, w, 1)}
     if not missed and (_asks_of_a_name(req.session, question) or not _off_the_point(result, words, held, exact)):
@@ -420,7 +420,8 @@ def _unless_theirs(req, general: composer_general.General, question: str, held: 
     asks = general.kind == "feeling" and chat_extra.felt_about(req.session, question) or composer_general.next_asks(general, question)
     whose = ask_for_whom.known(req.session, question, now.date(), composer_general.day_named) if general.kind in ("advice", "draft", "list") else ""
     if personal.must_be_exact(question) and (theirs := _what_they_wrote(req.session, question)):
-        if theirs.whole:  # their note has every word of it: the notebook answers, in their words
+        #: Their note has every word of it: the notebook answers, in their words. "Should I" asks advice too, so the card follows.
+        if theirs.whole and not re.search(r"\bshould\b", question, re.I):
             return None
         whose = theirs.line + "\n\n"
     return _said(whose + general.text + held + _mentions(mentioned), asks)
