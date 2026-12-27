@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Meetings: nothing typed is lost. Words left in an add box are added by Finish, Back or Escape, and unsaved words stay in the browser (sealed for a private meeting) through a reload or a server that is away.
+- Meetings: fixed. The clock button opens Reminders in front; on a phone, rows no longer cover Start meeting; one person is named by their whole name; a next meeting's agenda is not listed as a promise; meeting rows and search hits show their day; a card no longer shows a raw "finished" stamp.
+
 - Python files: Enter after `return`, `pass`, `break`, `continue` or `raise` steps back one level, as VS Code does, instead of leaving the next line unreachable inside the block.
 
 - Meetings: an action that starts with a contact's name ("Tom to send the report") says it is theirs, even when they were not marked as there; before, it read "You".

@@ -4,7 +4,7 @@
 Timeline, where nobody looks at next March until it is next March. The Reminders page lists such days under the
 reminders and offers one press to be reminded. By rule, no model, and it never makes a reminder by itself.
 
-What it leaves out: a day whose note already has a reminder for it, one you said "Not this one" to, a ticked line, a
+What it leaves out: a day whose note already has a reminder for it, one you said "Not this one" to, a ticked line, a meeting's agenda point, a
 promise since kept, a day a later note moved or called off, and what `repo.timeline.dates_from` leaves out (private notes above all).
 """
 
@@ -21,6 +21,7 @@ from tessellate.ai import moved_on, promises, question_noise, reminder_parser, r
 from tessellate.ai.recognise_repeats import turn_words
 from tessellate.core import afterunlock, clock, config, ring_times, text_memo
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_END
+from tessellate.entry import meetings
 from tessellate.repo import address_book
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
@@ -114,7 +115,7 @@ def _words(content: str, phrase: str, line: str, at: int, title: str) -> tuple[s
         key = line.split(":", 1)[0].strip()
         named = title if key.lower() == "date" else f"{key.capitalize()}: {title}"
         return named, named
-    if (LINE_MARK.match(line).group("box") or " ") != " ":
+    if (LINE_MARK.match(line).group("box") or " ") != " " or content.count("\n", 0, at) in meetings.talked_about(content):
         return None
     sentence = _sentence(_plain(line), phrase)
     if _ASKED.search(sentence.partition(phrase)[0]):

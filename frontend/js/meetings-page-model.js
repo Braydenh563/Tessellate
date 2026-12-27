@@ -61,7 +61,7 @@
 
   function session(id) {
     let s = sessions.get(id);
-    if (!s) sessions.set(id, (s = { id, dirty: new Set(), saving: Promise.resolve(), draw: null }));
+    if (!s) sessions.set(id, (s = { id, dirty: new Set(), saving: Promise.resolve(), draw: null, fields: {} }));
     return s;
   }
 
@@ -77,20 +77,76 @@
     const s = session(id);
     const data = await apiJson(`/entries/${id}/meeting`);
     //: Words that never reached the server are kept over what it says now; the save then finds out if they clash.
-    if (s.dirty.size && data.content_hash === s.hash) s.data = data;
-    else take(s, data);
+    if (!s.dirty.size) {
+      take(s, data);
+      putBackKept(s, await readKept(id));
+    } else if (data.content_hash === s.hash) s.data = data;
     return s;
   }
+
+  // --- what has not reached the server --------------------------------------------------------------------------
+  // **Nothing typed is lost** (L-general-12002): the changed parts, and the words in a field not yet entered, wait in
+  // this browser until a save answers, so a reload or a server that is away loses none of them. A private meeting's
+  // words are sealed (held-files.js), never written as they are.
+  const keptKey = (id) => `meeting-draft:${id}`;
+  function keep(s) {
+    clearTimeout(s.keepLater);
+    s.keepLater = 0;
+    const parts = new Set([...s.dirty, ...(s.sending || [])]);
+    const fields = Object.fromEntries(Object.entries(s.fields).filter(([, words]) => words.trim()));
+    if (!parts.size && !Object.keys(fields).length) {
+      s.kept = "";
+      return prefs.remove(keptKey(s.id));
+    }
+    const kept = { hash: s.hash, base: s.base, parts: Object.fromEntries([...parts].map((part) => [part, s.model[part]])), fields };
+    const text = (s.kept = JSON.stringify(kept));
+    if (!s.data.private) return prefs.set(keptKey(s.id), text);
+    return ensureModule("heldFiles").then(async () => {
+      const sealed = await heldFilesKeep.seal(text, await heldFilesKeep.scope());
+      //: Typed on, or saved, while it was sealed: the later turn writes that.
+      if (sealed && s.kept === text) prefs.setJSON(keptKey(s.id), { sealed });
+    });
+  }
+  const keepSoon = (s) => (s.keepLater ||= setTimeout(() => keep(s), 200));
+
+  async function readKept(id) {
+    const held = prefs.json(keptKey(id), null);
+    if (!held?.sealed) return held;
+    await ensureModule("heldFiles");
+    const text = await heldFilesKeep.unseal(held.sealed);
+    return text ? JSON.parse(text) : null;
+  }
+
+  //: The note moved on since: the save is refused, and `resolve` merges or asks, as for any other clash.
+  function putBackKept(s, kept) {
+    s.fields = kept?.fields || {};
+    const parts = Object.keys(kept?.parts || {});
+    if (parts.length && kept.hash !== s.hash) {
+      s.hash = kept.hash;
+      s.base = kept.base;
+    }
+    for (const part of parts) {
+      s.model[part] = kept.parts[part];
+      s.dirty.add(part);
+    }
+    //: An adder's words already in their part (the save was still on its way) are not offered a second time.
+    for (const [name, part] of [["points", "agenda"], ["decisions", "decisions"], ["actions", "actions"]]) {
+      if (kept?.parts?.[part]?.some((item) => item.text === s.fields[name]?.trim())) delete s.fields[name];
+    }
+  }
+  window.addEventListener("pagehide", () => sessions.forEach((s) => s.keepLater && keep(s)));
   //: Saves that failed: sent when the server answers again, page open or not, and a reload before that is asked about.
   const unsaved = () => [...sessions.values()].filter((s) => s.unsent && s.dirty.size);
   document.addEventListener("server-back", () => unsaved().forEach((s) => kit.page.flush(s)));
-  window.addEventListener("beforeunload", (event) => unsaved().length && event.preventDefault());
-  Object.assign(kit.page, { session, take, load, modelOf });
+  //: An edit in place is the one thing not kept: the item keeps its old words, so leaving mid-edit is asked about.
+  const midEdit = () => [...sessions.values()].some((s) => s.draw && s.editDirty?.());
+  window.addEventListener("beforeunload", (event) => (unsaved().length || midEdit()) && event.preventDefault());
+  Object.assign(kit.page, { session, take, load, modelOf, keep, keepSoon });
 })();
 
 (() => {
   const kit = window.MeetingsKit;
-  const { SAVE_AFTER_MS, PARTS, modelOf } = kit.page;
+  const { SAVE_AFTER_MS, PARTS, modelOf, keep, keepSoon } = kit.page;
   function payload(s, parts) {
     const body = { base_hash: s.hash };
     const m = s.model;
@@ -144,13 +200,18 @@
     if (tidy && parts.size === s.dirty.size) body.tidy = true;
     s.sent = { agenda: s.model.agenda.slice(), decisions: s.model.decisions.slice(), actions: s.model.actions.slice() };
     for (const part of parts) s.dirty.delete(part);
+    s.sending = parts;
     try {
       const data = await apiJson(`/entries/${s.id}/meeting`, { method: "PUT", body: JSON.stringify(body), keepalive });
       settle(s, data);
+      s.sending = null;
       s.unsent = false;
+      keep(s);
       typedUndo(s);
     } catch (error) {
+      s.sending = null;
       for (const part of parts) s.dirty.add(part);
+      keep(s);
       if (error.status !== 409) throw error;
       if (!(await kit.page.resolve(s))) return false;
     }
@@ -174,6 +235,7 @@
 
   function touch(s, part) {
     s.dirty.add(part);
+    keepSoon(s);
     clearTimeout(s.timer);
     s.timer = setTimeout(() => flush(s), SAVE_AFTER_MS);
   }
@@ -229,19 +291,26 @@
 
 (() => {
   const kit = window.MeetingsKit;
-  const { copy, clockRead, clockWrite, usedMs, clockMove, clockRemap, session, load, flush } = kit.page;
+  const { copy, clockRead, clockWrite, usedMs, clockMove, clockRemap, session, load, flush, keep } = kit.page;
   // --- acts, each one undo step ---------------------------------------------------------------------------------
   //: A change to the model, saved at once. Undo and redo name items by their words, so they still find them after a
   //: reload or with the page closed.
   async function change(id, mutate) {
     let s = session(id);
-    if (!s.model || !s.draw) s = await load(id);
+    //: With the server away, what is held is changed and kept: the words are not dropped for want of a read.
+    if (!s.model || !s.draw) {
+      s = await load(id).catch((error) => {
+        if (!s.model) throw error;
+        return s;
+      });
+    }
     await flush(s);
     const before = s.model.agenda.slice();
     const parts = [].concat(mutate(s.model) || []);
     const clock = clockRead(id);
     if (clock && parts.includes("agenda")) clockWrite(id, clockRemap(clock, before, s.model.agenda));
     for (const part of parts) s.dirty.add(part);
+    keep(s);
     s.draw?.all();
     await flush(s);
   }

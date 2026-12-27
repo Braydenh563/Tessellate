@@ -268,6 +268,14 @@ def _body_offset(content: str) -> tuple[int, list[str]]:
     return str(content)[:end].count("\n"), lines
 
 
+def talked_about(content: str) -> range:
+    """The line numbers of a meeting's agenda: points to talk about, not what anyone said they would do or a day
+    waiting for a reminder. The next meeting's agenda carries the last one's open jobs, and each was read a second
+    time, as a promise and as "no reminder yet" (L-general-12003)."""
+    span = _sections(content).get(AGENDA) if is_meeting(content) else None
+    return range(*span) if span else range(0)
+
+
 def _sections(content: str) -> dict[str, tuple[int, int]]:
     """`{section: (first line after its heading, line its next heading is on)}`,
     in whole-text line numbers. The first heading of a name wins."""

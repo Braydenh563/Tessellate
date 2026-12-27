@@ -368,9 +368,9 @@ def _whole(name: str, rest: str, known: list[str]) -> tuple[str, str]:
     """Who `@name` is, by the whole name of somebody known, and the mention as written. "@Tom", "@Tom Okafor" and
     "Tom Okafor to ..." are one person; two Toms leave "@Tom" as it is."""
     for full in sorted(known, key=len, reverse=True):
-        if re.match(rf"{re.escape(full)}(?![\w'-])", rest):
+        if re.match(rf"{re.escape(full)}(?![\w'-])", rest, re.IGNORECASE):
             return full, f"@{full}"
-    firsts = [full for full in known if full.split(" ")[0] == name]
+    firsts = [full for full in known if full.split(" ")[0].casefold() == name.casefold()]
     return (firsts[0] if len(firsts) == 1 else name), f"@{name}"
 
 

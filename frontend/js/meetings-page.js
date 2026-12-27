@@ -20,7 +20,7 @@
     const end = (save) => {
       if (done) return;
       done = true;
-      s.editing = null;
+      s.editing = s.editDirty = null;
       const said = input.value.trim();
       input.replaceWith(button);
       if (save && said !== value) keep(said);
@@ -33,14 +33,22 @@
       button.focus();
     });
     input.addEventListener("blur", () => end(true));
-    s.editing = () => end(false);
+    s.editing = (save = false) => end(save);
+    s.editDirty = () => input.value.trim() !== value;
     button.replaceWith(input);
     input.focus();
     input.select();
   }
 
-  //: A field that adds a line on Enter; several pasted lines are one each.
-  function addField(label, placeholder, add) {
+  Object.assign(kit.page, { el, editInPlace });
+})();
+
+(() => {
+  const kit = window.MeetingsKit;
+  const { el } = kit.page;
+  //: A field that adds a line on Enter; several pasted lines are one each. **Words left in it are meant** (L-general-12002:
+  //: Finish dropped them): leaving the field, or the page, adds them, and until then `draft` keeps them over a reload.
+  function addField(label, placeholder, add, draft = { get: () => "", set() {} }) {
     const input = el("input", "mp-add");
     input.type = "text";
     input.maxLength = 300;
@@ -48,14 +56,27 @@
     input.autocomplete = "off";
     input.placeholder = placeholder;
     input.setAttribute("aria-label", label);
+    input.value = draft.get();
     let queue = Promise.resolve();
-    const put = (text) => (queue = queue.then(() => add(text)));
+    let later = 0;
+    const put = (text) => (queue = queue.then(() => add(text)).then(() => draft.set(input.value), () => (input.value ||= text)));
+    input.commit = () => {
+      clearTimeout(later);
+      const said = input.value.trim();
+      input.value = "";
+      return said ? put(said) : queue;
+    };
+    input.addEventListener("input", () => draft.set(input.value));
     input.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || event.isComposing) return;
       event.preventDefault();
-      const said = input.value.trim();
-      input.value = "";
-      if (said) put(said);
+      input.commit();
+    });
+    input.addEventListener("blur", (event) => {
+      //: Not when the window itself lost the focus. A press on something else lands before the rows are drawn again.
+      if (document.activeElement === input) return;
+      if (event.relatedTarget) later = setTimeout(input.commit, 250);
+      else input.commit();
     });
     input.addEventListener("paste", (event) => {
       //: A pasted bullet, number or task box is not part of the point.
@@ -88,7 +109,7 @@
     tick.firstChild.dataset.at = at;
     return tick;
   }
-  Object.assign(kit.page, { el, editInPlace, addField, iconButton, typedMark, tickBox });
+  Object.assign(kit.page, { addField, iconButton, typedMark, tickBox });
 })();
 
 (() => {
@@ -238,7 +259,15 @@
 
 (() => {
   const kit = window.MeetingsKit;
-  const { el, addField, clockRead, flush, addPoint, addLine, choose, touch } = kit.page;
+  const { el, addField, clockRead, flush, addPoint, addLine, choose, touch, keepSoon } = kit.page;
+  //: The words of one adder, kept with the meeting's other unsaved words.
+  const draftOf = (s, name) => ({
+    get: () => s.fields[name] || "",
+    set: (words) => {
+      s.fields[name] = words;
+      keepSoon(s);
+    },
+  });
 
   //: The head: back, the name over when and who, then Record, the one main button and the ⋯.
   function head(s, ui, on) {
@@ -280,7 +309,7 @@
     const points = el("section", "mp-points");
     ui.total = el("p", "mp-total muted");
     ui.list = el("ol", "mp-list");
-    ui.adder = addField("Add a point to talk about", "Add a point, like Cabinet 10 min", (words) => addPoint(s, words));
+    ui.adder = addField("Add a point to talk about", "Add a point, like Cabinet 10 min", (words) => addPoint(s, words), draftOf(s, "points"));
     ui.other = smallButton("Other notes", "Notes that belong to no point", () => choose(s, -1));
     ui.other.classList.add("mp-other");
     points.append(el("h3", "", "To talk about"), ui.total, ui.list, ui.adder, ui.other);
@@ -309,11 +338,9 @@
     ui.proposal.setAttribute("aria-live", "polite");
     ui.decided = el("ul", "mp-plain mp-decisions");
     ui.jobs = el("ul", "mp-plain mp-actions");
-    column.append(
-      ui.wrap, ui.proposal,
-      el("h3", "", "Decided"), ui.decided, addField("Add a decision", "Add a decision", (text) => addLine(s, "decisions", text)),
-      el("h3", "", "Who does what"), ui.jobs, addField("Add an action", "Send the deck @Sam by Friday", (text) => addLine(s, "actions", text)),
-    );
+    ui.decide = addField("Add a decision", "Add a decision", (text) => addLine(s, "decisions", text), draftOf(s, "decisions"));
+    ui.job = addField("Add an action", "Send the deck @Sam by Friday", (text) => addLine(s, "actions", text), draftOf(s, "actions"));
+    column.append(ui.wrap, ui.proposal, el("h3", "", "Decided"), ui.decided, ui.decide, el("h3", "", "Who does what"), ui.jobs, ui.job);
     return column;
   }
 
@@ -492,6 +519,9 @@
     ui.notes.focus();
   }
 
+  //: Every word left in an adder, entered; done once the rows are in the model.
+  const enterAll = (ui) => Promise.all([ui.adder, ui.decide, ui.job].map((field) => field.commit()));
+
   function showWrap(s, ui, said) {
     ui.wrap.replaceChildren(kit.meetingFinishPanel(s.id, s.data, said, ui.status, () => s.draw?.reload()));
     ui.wrap.firstElementChild.scrollIntoView({ block: "nearest" });
@@ -499,6 +529,7 @@
   }
 
   async function finish(s, ui, clockRun) {
+    await enterAll(ui);
     await s.marking;
     const clock = clockRead(s.id);
     const at = clock?.at ?? -1;
@@ -548,22 +579,19 @@
     };
   }
 
-  Object.assign(kit.page, { ticker, start, showWrap, finish, listen });
+  Object.assign(kit.page, { ticker, start, showWrap, finish, listen, enterAll });
 })();
 
 (() => {
   const kit = window.MeetingsKit;
-  const { el, load, flush, clockRead, shell, wireNotes, makeDraw, ticker, start, showWrap, finish, listen } = kit.page;
-  let current = null;
-  //: True while the page closes for somewhere else: its step in the history stays, for Back.
-  let onward = false;
-
-  function build(s, card, close, fresh) {
+  const { el, flush, clockRead, shell, wireNotes, makeDraw, ticker, start, showWrap, finish, listen, enterAll } = kit.page;
+  // --- the page of one meeting, built --------------------------------------------------------------------------
+  function build(s, card, close, fresh, goingOn) {
     const clockRun = ticker(s);
     //: Saved, the page closed, then on to wherever the press leads.
     const leave = async (then) => {
       await flush(s);
-      onward = true;
+      goingOn();
       close();
       then();
     };
@@ -577,7 +605,7 @@
     const on = {
       close,
       leave,
-      open: (other) => leave(() => openMeetingSheet(other)),
+      open: (other) => leave(() => kit.openMeetingSheet(other)),
       start: () => start(s, ui, clockRun),
       finish: () => finish(s, ui, clockRun),
       showWrap: (said) => showWrap(s, ui, said),
@@ -593,17 +621,31 @@
     s.sel = clockRead(s.id)?.at ?? -1;
     s.draw.all();
     clockRun.run();
+    //: What a reload or a server that was away left behind is sent now.
+    if (s.dirty.size) flush(s);
     //: A meeting just made starts where the writing does.
     if (fresh) setTimeout(() => (s.model.agenda.length ? ui.notes : ui.adder).focus(), 80);
     //: Else on the way back: the sheet's own choice is the first field, which here is under the last point.
     else afterFrames(() => ui.back.focus({ preventScroll: true }));
     return () => {
       unlisten();
-      s.editing = null;
+      //: Back, Escape or another page: an edit under way and the words in the adders are kept, not dropped.
+      s.editing?.(true);
+      enterAll(ui);
       s.draw = null;
       flush(s);
     };
   }
+
+  kit.page.build = build;
+})();
+
+(() => {
+  const kit = window.MeetingsKit;
+  const { load, build } = kit.page;
+  let current = null;
+  //: True while the page closes for somewhere else: its step in the history stays, for Back.
+  let onward = false;
 
   async function openMeetingSheet(entryId, { fresh = false } = {}) {
     let s = null;
@@ -643,11 +685,17 @@
       },
       build: (card, close) => {
         current = { id: entryId, close };
-        closed = build(s, card, close, fresh);
+        closed = build(s, card, close, fresh, () => (onward = true));
       },
     });
   }
 
+  //: For a move to another page: closed with its history step kept, so Back comes back to it (L-general-12000).
+  document.addEventListener("tab-leave", () => {
+    if (!current) return;
+    onward = true;
+    current.close();
+  });
   Object.assign(kit, { openMeetingSheet, closeMeeting: () => current?.close() });
   Object.assign(window, { openMeetingSheet });
 })();

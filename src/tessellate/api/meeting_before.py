@@ -32,6 +32,11 @@ def reminders_by_task(session: Session, entry_id: int) -> dict:
     return {task_lines.key(r.text or ""): r for r in reminder_repo.on_note(session, entry_id)}
 
 
+def known_names(session: Session, content: str) -> list[str]:
+    """Who an action can be named for: the people there, and the contacts."""
+    return [*shape.attendees(content), *(person.name for person in people.known(session).people if person.contact)]
+
+
 def action_rows(session: Session, entry_id: int, content: str) -> list[dict]:
     """The meeting's action items as the sheet draws them, each with the reminder it already has."""
     made = reminders_by_task(session, entry_id)
@@ -62,6 +67,10 @@ def _last(session: Session, meeting: meeting_people.Meeting | None) -> dict | No
     if meeting is None:
         return None
     left = [row for row in action_rows(session, meeting.id, meeting.content) if not row["done"]]
+    #: The owner by the whole name, as the page itself says it (L-general-12005).
+    kept, held = known_names(session, meeting.content), meeting.starts or meeting_people.now()
+    for row in left:
+        row["owner"] = meeting_page.as_read(row["text"], held, kept)["owner"] or row["owner"]
     return {
         "id": meeting.id,
         "title": meeting.title,

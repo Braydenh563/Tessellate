@@ -944,6 +944,8 @@ button.captions-off {
     overflow-y: auto;
     overflow-x: hidden;
     padding: 0 var(--space-1) calc(var(--control-h-touch) + var(--space-6));
+    /* A link lifted over its own row stays under the main button (L-general-12001: "Last time" took the tap). */
+    isolation: isolate;
   }
 
   .meeting-page .mp-head {

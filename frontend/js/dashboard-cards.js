@@ -166,6 +166,14 @@ function noteSays(content, title) {
 //: What a row of a note with no words of its own says it holds, unless its file chip already does.
 noteSays.held = (entry, heading, file) => (entry.holds && !(file && entry.holds === "1 file") && !noteSays(entry.content, heading) ? entry.holds : "");
 
+//: A meeting says its own day, so it and the next one (same name, same people) are not one row twice.
+function meetingDay(entry) {
+  const meeting = entry.tags?.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
+  const held = meeting && !entry.is_private ? String(entry.properties?.date?.[0] || "").trim() : "";
+  const day = held ? new Date(held.replace(" ", "T").padEnd(16, "T00:00")) : null;
+  return day && !Number.isNaN(day.getTime()) ? clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" }) : null;
+}
+
 function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = null) {
   if (!entries.length) {
     if (emptyText) dashEmpty(body, emptyText, emptyAction);
@@ -198,15 +206,12 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     const file = !image && !entry.is_private && noteRowImage.file(entry);
     const textEl = document.createElement("span");
     textEl.className = "dash-list-text";
-    //: A meeting says its own day, so it and the next one (same name, same people) are not one row twice.
-    const held = !whenOf && !entry.is_private && String(entry.properties?.date?.[0] || "").trim();
-    const meeting = entry.tags?.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
-    const day = held && meeting ? new Date(held.replace(" ", "T").padEnd(16, "T00:00")) : null;
-    if (whenOf || (day && !Number.isNaN(day.getTime()))) {
-      const when = document.createElement("span");
-      when.className = "dash-list-when";
-      when.textContent = whenOf ? whenOf(entry) : clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
-      textEl.appendChild(when);
+    const when = whenOf ? whenOf(entry) : meetingDay(entry);
+    if (when !== null) {
+      const stamp = document.createElement("span");
+      stamp.className = "dash-list-when";
+      stamp.textContent = when;
+      textEl.appendChild(stamp);
     }
     // Block syntax first. renderInlineMarkdown is exactly that, INLINE, so a
     // note beginning "# Groceries" rendered the hash as literal text, which is

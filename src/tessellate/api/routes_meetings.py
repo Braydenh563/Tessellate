@@ -32,7 +32,7 @@ from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text, meeting_page, meeting_people, meeting_reminder, people, reminders, task_lines
+from tessellate.entry import manager_text, meeting_page, meeting_people, meeting_reminder, reminders, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import MeetingCreate
 
@@ -61,7 +61,7 @@ def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
     parts = meeting_page.read_page(content)
     held = _held_at(content) or routes_reminders._their_clock(0).replace(tzinfo=None)
     lines = content.split("\n")
-    kept = [*shape.attendees(content), *(person.name for person in people.known(session).people if person.contact)]
+    kept = meeting_before.known_names(session, content)
     actions = [
         {
             **row,

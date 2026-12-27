@@ -54,7 +54,7 @@ const el = () => ({ on: {}, value: "", setAttribute() {}, addEventListener(kind,
 def test_enter_adds_a_line_and_pasted_lines_are_one_each() -> None:
     #: A pasted task box is read by the app's one reader of a task line.
     lists = (JS_DIR / "markdown.js").read_text(encoding="utf-8").split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0]
-    code = lists + ADD_FIELD + _block("function addField(label, placeholder, add) {", "\n  }\n")
+    code = lists + ADD_FIELD + _block("function addField(label, placeholder, add,", "\n  }\n")
     call = (
         'const got = []; const field = addField("Add", "Add", (text) => got.push(text));'
         ' field.value = "  Ship  "; field.on.keydown({ key: "Enter", preventDefault() {} });'
@@ -106,7 +106,65 @@ def test_one_timer_at_most_and_none_while_hidden() -> None:
     assert "flush(s)" in closing
 
 
-def test_only_numbers_are_kept_in_this_browser() -> None:
-    """A private meeting's words never reach the browser's storage."""
-    assert SOURCE.count("prefs.set") == 1
+def test_a_private_meetings_words_are_kept_sealed_or_not_at_all() -> None:
+    """A private meeting's words never reach the browser's storage as they are. The clock is numbers; what waits for the
+    server (L-general-12002) is sealed for a private meeting, so nothing typed is lost and nothing private is readable."""
     assert "clockWrite(s.id, { at: first, since: now, started: now, spent: {} })" in SOURCE
+    code = (
+        "const stored = {}; const prefs = { set: (k, v) => (stored[k] = v), setJSON: (k, v) => (stored[k] = JSON.stringify(v)), remove: (k) => delete stored[k] };"
+        " const ensureModule = async () => {}; const heldFilesKeep = { scope: async () => 'vault', seal: async () => ({ box: 'sealed' }) };"
+        + _block("const keptKey =", "\n") + _block("function keep(s) {", "\n  }\n")
+    )
+    call = (
+        "const s = (priv) => ({ id: 1, data: { private: priv }, dirty: new Set(['notes']), fields: { actions: 'secret job' },"
+        " model: { notes: 'secret words' }, base: {}, hash: 'h' });"
+        " keep(s(false)); const open = stored['meeting-draft:1']; delete stored['meeting-draft:1'];"
+        " return keep(s(true)).then(() => [open.includes('secret words') && open.includes('secret job'), stored['meeting-draft:1']]);"
+    )
+    out = subprocess.run(
+        ["node", "-e", f"{code}\n(() => {{ {call} }})().then((v) => console.log(JSON.stringify(v)))"],
+        capture_output=True, text=True, timeout=30, check=False,
+    )
+    assert out.returncode == 0, out.stderr[-600:]
+    plain, sealed = json.loads(out.stdout)
+    assert plain is True and "secret" not in sealed and "sealed" in sealed
+
+
+def _node(code: str):
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr[-900:]
+    return json.loads(out.stdout)
+
+
+def test_words_left_in_an_adder_are_added_and_kept_until_then() -> None:
+    """L-general-12002: Finish, Back and Escape dropped words typed but not entered."""
+    code = (
+        "const el = () => ({ on: {}, value: '', setAttribute() {}, addEventListener(kind, run) { this.on[kind] = run; } });"
+        "const document = { activeElement: null };"
+        + _block("function addField(label, placeholder, add,", "\n  }\n")
+        + "let kept = 'half a job'; const got = [];"
+        " const field = addField('A', 'A', async (text) => got.push(text), { get: () => kept, set: (words) => (kept = words) });"
+        " const back = field.value; field.value = 'half a job more'; field.on.input(); const typed = kept;"
+        " field.on.blur({ relatedTarget: null });"
+        " setTimeout(() => console.log(JSON.stringify({ back, typed, got, left: field.value, kept })), 0);"
+    )
+    assert _node(code) == {"back": "half a job", "typed": "half a job more", "got": ["half a job more"], "left": "", "kept": ""}
+
+
+def test_a_change_with_the_server_away_is_made_and_kept_once() -> None:
+    """The model's own script, run whole: an act keeps the change (it threw on a name it never took), and words already
+    in their part are not put back in the adder as well, which added them a second and third time."""
+    model = (JS_DIR / "meetings-page-model.js").read_text(encoding="utf-8")
+    code = (
+        "const stored = {}; const prefs = { json: (k, d) => (k in stored ? JSON.parse(stored[k]) : d),"
+        " set: (k, v) => (stored[k] = v), setJSON: (k, v) => (stored[k] = JSON.stringify(v)), remove: (k) => delete stored[k] };"
+        "const window = { MeetingsKit: {}, addEventListener() {} }; const document = { addEventListener() {} };"
+        "let away = false; const apiJson = async () => { if (away) throw new Error('away');"
+        " return { content_hash: 'h', agenda: [], notes: '', decision_rows: [], actions: [] }; };"
+        "const voiceLine = () => 'failed';\n" + model + "\n(async () => { const kit = window.MeetingsKit.page;"
+        " const s = await kit.load(1); s.draw = { all() {}, failed() {}, saved() {} }; away = true; s.fields.actions = 'away job';"
+        " await kit.change(1, (m) => (m.actions.push({ line: null, text: 'away job', done: false }), 'actions'));"
+        " away = false; s.dirty.clear(); s.fields = {}; await kit.load(1);"
+        " console.log(JSON.stringify({ actions: s.model.actions.map((a) => a.text), fields: s.fields })); })();"
+    )
+    assert _node(code) == {"actions": ["away job"], "fields": {}}
