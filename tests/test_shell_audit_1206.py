@@ -63,7 +63,7 @@ def test_reminder_add_ignores_a_second_click_while_the_first_runs():
 def test_notification_done_and_clear_all_offer_undo_and_place_focus():
     notif = (JS / "notifications.js").read_text(encoding="utf-8")
     done = notif[notif.index("function reminderDoneButton"):]
-    assert 'toastAction(`${said}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
+    assert 'toastAction(`${said}: ${item.title}.`, "Undo"' in done and "settleUndoFromToast(action)" in done
     assert "meta.focus()" not in done
     clear = frontend_text("gesture-kit.js")
     clear = clear[clear.index("function clearNotifications"):][:1500]
