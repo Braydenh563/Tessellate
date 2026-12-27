@@ -294,14 +294,16 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
             result.skipped.append(f"{name}: not a text file")
             continue
         meta, body = parse_frontmatter(text)
-        if not body.strip():
+        stem = posixpath.splitext(posixpath.basename(name))[0]
+        #: A named page with no words is still a page other notes link to; only an unnamed one says nothing.
+        if not body.strip() and vault_import.unnamed(stem):
             result.skipped.append(f"{name}: empty")
             continue
         tags = meta.get("tags") or []
         result.notes.append(
             Imported(
                 key=name,
-                title=(stem := posixpath.splitext(posixpath.basename(name))[0]),
+                title=stem,
                 body=vault_import.titled(stem, export_folder.strip_attachments(body)),
                 tags=list(tags) if isinstance(tags, list) else [str(tags)],
                 category=meta.get("category") or None,
@@ -309,6 +311,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 created=meta.get("created"),
                 path=name,
                 record={"is_private": True} if meta.get("private") else None,
+                left_out_of_folders=not folders.get(name) and any(folders.values()),
             )
         )
     result.extra = _vault_rest(files, result.notes, boards) | {"called": called}
@@ -699,7 +702,7 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
         #: L-general-803: filed where it was kept, and said so; not the person's
         #: choice here, so a move by hand is a correction like any other.
         entry.filing_state = manager.WORDS_FILED
-    elif not _sealed_space(session):
+    elif not note.left_out_of_folders and not _sealed_space(session):
         #: L-general-612: no category from the app, so the filer settles it in the
         #: background (`routes_import` queues it). A private space's note is never
         #: sent to the filer (as `capture._filing_for`).

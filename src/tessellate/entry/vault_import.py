@@ -65,13 +65,18 @@ def _said(data: bytes, field: str) -> object:
     return read.get(field) if isinstance(read, dict) else None
 
 
+def unnamed(stem: str) -> bool:
+    """A file name that names nothing: Obsidian's "Untitled", "Untitled 2"."""
+    return not stem.strip() or _NO_NAME.fullmatch(stem.strip()) is not None
+
+
 def titled(stem: str, body: str) -> str:
-    """The page's words under its file name, which is its title in Obsidian. A page that opens with a heading or
-    carries a `title:` names itself, and so does one Obsidian called Untitled: those are left as written."""
+    """The page's words under its file name, which is its title in Obsidian. A page that opens with a first-level heading or
+    carries a `title:` names itself (a `##` opens a section, not the page), and so does one Obsidian called Untitled: those are left as written."""
     body = properties.lift_title(_said_once(body)).strip()
     end = properties.block_end(body)
     block, words = body[:end], body[end:].strip()
-    if not stem.strip() or _NO_NAME.fullmatch(stem.strip()) or re.match(r"#{1,6}\s", words):
+    if unnamed(stem) or re.match(r"#\s", words) or words.lstrip("# ").partition("\n")[0].strip().casefold() == stem.strip().casefold():
         return body
     return f"{block}{_with_title(stem.strip(), words)}".strip()
 

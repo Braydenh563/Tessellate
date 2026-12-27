@@ -305,7 +305,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         seen["notes"] += seen.pop("rows")
         return {"source": source, "label": label, "found": len(read.notes) + seen["boards"], "skipped": read.skipped[:50], **seen}
     vault_whole.leave_out(read.extra, left_out)
-    read.notes = [note if folders else replace(note, hint=None) for note in read.notes if note.key not in left_out]
+    read.notes = [note if folders else replace(note, hint=None, left_out_of_folders=False) for note in read.notes if note.key not in left_out]
     _refuse_open_private_while_locked(source, read.notes)
     with jobruns.job_run("import", title=_importing(label), origin="you") as run, activity.track(
         "import", _importing(label), ledger=False
