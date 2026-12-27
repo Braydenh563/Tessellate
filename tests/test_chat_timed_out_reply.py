@@ -21,6 +21,8 @@ class _Model:
     def chat(self, *_args, **_kwargs):
         raise OllamaError("The model call was stopped.")
 
+    chat_stream = chat  # the reply is read as a stream (whole_answer)
+
 
 class _Manager:
     def chat_model(self):
@@ -29,7 +31,7 @@ class _Manager:
 
 @pytest.fixture
 def out_of_time():
-    stop = deadline.StopEvent()
+    stop = deadline.Deadline()
     token = deadline._current.set(stop)  # what `deadline.guard` binds for the route
     stop.set()
     yield
