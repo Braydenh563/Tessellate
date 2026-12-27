@@ -432,7 +432,10 @@ blend.shell = () => {
     foot.querySelector(".is-settings").ariaCurrent = document.body.classList.contains("settings-open") ? "page" : null;
     side.classList.toggle("is-all", $("library-subtab-all").classList.contains("active"));
     const section = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
+    if (tab === "notes") document.body.classList.toggle("shows-wall", section === "browse");
     main.classList.toggle("is-quiet", blend.own.includes(section));
+    //: A page that is a box to write in needs no second one over it.
+    one.classList.toggle("is-away", ["ask", "capture"].includes(section));
     const node = makes(blend.main[section] ? section : tab);
     //: What writes at the foot of its own page is that page's box; on a phone the two never stand on each other.
     document.documentElement.toggleAttribute("data-boxless", blend.own.includes(section) || tab === "chat" || (tab === "library" && document.documentElement.hasAttribute("data-board")));
@@ -1812,63 +1815,8 @@ blend.asking = () => {
   $("chat-send").before(who, $("mic-chat"));
   bar.append($("chat-emoji"));
 };
-//: **Ask is one question and its answer.** Before it: things worth asking, from your own notes. After it: the question as
-//: the page's heading, the answer under it, the notes it came from beside it. The box stands at the foot in both, where a
-//: thumb is and where Chat has it; who answers and how is one button, saying what is set. The app's own controls do the work.
-blend.ask = () => {
-  const page = $("ask");
-  if (!page || page.dataset.blend === "") return;
-  page.dataset.blend = "";
-  const box = page.querySelector(".ask-composer");
-  const controls = box.querySelector(".ask-controls");
-  const field = $("question");
-  const ai = $("ask-use-ai");
-  const length = $("ask-mode-select");
-  const open = "What do you want to know?";
-  const name = blend.el("h2", "blend-asked", open);
-  const again = $("new-chat-btn");
-  const all = blend.button("caret-right", "Every question you have asked", () => $("ask-history-toggle").click(), "blend-ask-all");
-  const who = blend.button("caret-down", "", () => blend.menu(who, (row, rule) => {
-    const pick = (on, word, act, disabled = false) => row(on ? "ph ph-check" : "", word, { disabled, click: act });
-    pick(!ai.checked, "In your own words", () => ai.checked && ai.click());
-    pick(ai.checked, ai.disabled ? "Written by AI (no model yet)" : "Written by AI", () => ai.checked || ai.click(), ai.disabled);
-    rule();
-    for (const o of length.options) pick(o.selected, `${o.textContent.trim()} answer`, () => ((length.value = o.value), length.dispatchEvent(new Event("change", { bubbles: true })), said()));
-    rule();
-    row("ph ph-calendar-blank", $("ask-as-of-row").classList.contains("hidden") ? "As your notes were on a past day" : "Back to your notes as they are now", $("ask-time-travel"));
-    row("ph ph-sliders-horizontal", "How close a match must be", $("ask-search-tune"));
-  }), "blend-ask-who");
-  who.setAttribute("aria-haspopup", "menu");
-  who.title = "Who answers, and how";
-  const said = () => (who.querySelector("span").textContent = `${ai.checked ? "AI" : "Your words"}, ${length.selectedOptions[0]?.textContent.trim().toLowerCase() || "normal"}`);
-  controls.prepend(who);
-  page.prepend(blend.el("div", "blend-asked-head", name, again));
-  $("recent-questions").after(all);
-  //: What the question will be asked of is said in the box it is asked in.
-  box.prepend($("ask-scope"), $("ask-as-of-row"));
-  page.append($("ask-status"), box);
-  const results = $("chat-results");
-  const draw = () => {
-    const done = !results.classList.contains("hidden");
-    const past = !$("ask-history-panel").classList.contains("hidden");
-    page.classList.toggle("is-answered", done && !past);
-    page.classList.toggle("is-past", past);
-    name.textContent = past ? "Every question you have asked" : (done && lastQuestion) || open;
-    all.hidden = $("ask-history-badge").classList.contains("hidden");
-  };
-  //: The heading says the question, so the box is free for the next one.
-  blend.watch(page, { attributes: true, subtree: true, attributeFilter: ["class"] }, () => {
-    draw();
-    said();
-  });
-  blend.watch($("ask-btn"), { attributes: true, attributeFilter: ["class"] }, () => {
-    if (!$("ask-btn").classList.contains("hidden") && !$("ask-status").classList.contains("error") && field.value.trim() === lastQuestion) field.value = "", field.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  ai.addEventListener("change", said);
-  length.addEventListener("change", said);
-  draw();
-  said();
-};
+//: Ask is a file of its own, read when its page is first opened; it puts its own function here.
+blend.ask = () => lazyScript("/js/blend-ask.js").then(() => blend.ask());
 //: **A new chat opens with a question for each subject**, asked of the note you last wrote there: it shows what can be
 //: asked and what the notebook holds, with nothing to read first. With no notes yet, the app's own starters stand.
 blend.starts = async (empty) => {

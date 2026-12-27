@@ -723,6 +723,11 @@
 :root[data-design="blend"] .blend-said:hover {
   background-size: 100% 92%;
 }
+:root[data-design="blend"] .blend-said.is-whole {
+  padding: 0;
+  font-weight: 500;
+  background: none;
+}
 :root[data-design="blend"] .blend-acts {
   display: flex;
   flex-wrap: wrap;
@@ -1678,6 +1683,27 @@
 :root[data-design="blend"] .blend-part > .ph {
   font-size: 0.75rem;
 }
+/* The way back stands over the first column of what it leads back from. */
+:root[data-design="blend"] .blend-part.is-back {
+  flex-direction: row-reverse;
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .blend-part.is-back > .ph {
+  rotate: 90deg;
+}
+@media (min-width: 820px) {
+  :root[data-design="blend"] .blend-parts:has(> .is-back) {
+    padding-left: 2.5rem;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] .blend-parts:has(> .is-back) {
+    padding-left: 4rem;
+  }
+}
+:root[data-design="blend"] .blend-one.is-away {
+  display: none;
+}
 :root[data-design="blend"] #notes-subtabs#notes-subtabs {
   display: none;
 }
@@ -2604,8 +2630,6 @@
     margin: 0;
     padding: 0;
   }
-
-  
 
   
   
@@ -3628,12 +3652,6 @@
 :root[data-design="blend"] :where(.ai-offline-split button):is(.answer-foot-chip.answer-foot-chip.answer-foot-chip, .ai-offline-split button) {
   text-decoration: none;
 }
-:root[data-design="blend"] .answer-foot-chip > .ph-text,
-:root[data-design="blend"] .answer-foot-chip > .answer-foot-short {
-  text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-underline-offset: 0.2em;
-}
 /* A question and its answer are one thing: closer to each other than to the next question. */
 :root[data-design="blend"] .msg.user + .msg.assistant {
   margin-top: -1rem;
@@ -3837,48 +3855,6 @@
   }
 }
 
-/* Ask: the question large, then things to ask as lines, not as pills. */
-:root[data-design="blend"] #ask .ask-composer {
-  max-width: 46rem;
-  background: color-mix(in srgb, var(--ink) 5%, var(--ground));
-  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
-  border-radius: 8px;
-  box-shadow: none;
-}
-:root[data-design="blend"] #ask .ask-composer > i {
-  display: none;
-}
-:root[data-design="blend"] #ask #question {
-  font: 400 1.125rem / 1.5 var(--own-words);
-}
-:root[data-design="blend"] #ask > .recent {
-  max-width: 46rem;
-  display: grid;
-  gap: 0;
-  margin-top: 1.5rem;
-}
-:root[data-design="blend"] #ask > .recent.hidden {
-  display: none;
-}
-:root[data-design="blend"] #ask > .recent > .chip {
-  justify-content: flex-start;
-  width: 100%;
-  height: auto;
-  min-height: var(--target-min);
-  padding: 0;
-  color: var(--ink);
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  font: 400 1.0625rem / 1.4 var(--own-words);
-}
-:root[data-design="blend"] #ask > .recent > .chip > i {
-  display: none;
-}
-:root[data-design="blend"] #ask > .recent > .chip:hover {
-  text-decoration: underline;
-}
 
 /* Writing room: two pages side by side; what to do with them is a row of words. */
 :root[data-design="blend"] #writing-room .draft-quickstarts {
@@ -4832,8 +4808,6 @@
 
 /* === between a phone and a desk: whole groups wrap, none is squeezed under its neighbour ============================ */
 @media (min-width: 600px) and (max-width: 1099.98px) {
-
-  
 
   :root[data-design="blend"] .blend-page-bar .blend-day-of {
     white-space: nowrap;
@@ -6539,19 +6513,7 @@
   border-color: transparent;
 }
 /* A narrow window gives its width to the question: the length list gives way, and Ask stays in its corner. */
-@media (min-width: 600px) and (max-width: 819.98px) {
-  :root[data-design="blend"] #tab-notes #ask.ask.card {
-    padding-inline: 0.25rem;
-  }
-  :root[data-design="blend"] .ask-controls .select-shell {
-    flex: 0 1 7rem;
-    width: 7rem;
-    min-width: 0;
-  }
-  :root[data-design="blend"] .ask-controls > #ask-btn {
-    margin-left: auto;
-  }
-}
+
 @media (max-width: 819.98px) {
   :root[data-design="blend"] .ai-offline-note.ai-offline-note .ai-offline-split {
     margin: 0 auto 0 0;
@@ -8549,184 +8511,31 @@
     padding-inline: 0.625rem;
   }
 }
-/* === Ask: a question, then its answer =============================================================================== */
-/* One column with the box at its foot, as in Chat. The page scrolls under the box; the box never leaves. */
+/* === Ask: a question, then its answer ===============================================================================
+   Three columns: the day you wrote a thing, what is said, and the note it came from. Without room for the third its note
+   stands under each line; without room for the first the day stands with the note. The box is at the foot, for the next one. */
 :root[data-design="blend"] #tab-notes #ask.card:not(.hidden, #glide) {
+  --day: 0rem;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
-  max-width: 72rem;
+  max-width: none;
   min-height: 100%;
-  margin-inline: auto;
-  padding-block: 0;
-}
-:root[data-design="blend"] #ask > :where(div):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(p):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(button):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(section):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(details):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(span):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(nav):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(ul):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(form):not(#chat-results, .hidden),
-:root[data-design="blend"] #ask > :where(aside):not(#chat-results, .hidden) {
-  width: 100%;
-  max-width: 46rem;
-}
-:root[data-design="blend"] #ask:not(.is-answered) > :where(div),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(p),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(button),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(section),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(details),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(span),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(nav),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(ul),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(form),
-:root[data-design="blend"] #ask:not(.is-answered) > :where(aside) {
-  margin-inline: auto;
-}
-:root[data-design="blend"] #ask .blend-asked {
-  flex: 1 1 0;
   margin: 0;
-  font: 500 1.75rem / 1.3 var(--own-words);
+  padding: 0 1.25rem 0 calc(1.25rem + var(--day));
+}
+:root[data-design="blend"] #ask > :not(#chat-results) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 33.25rem;
+}
+:root[data-design="blend"] #ask > .blend-asked:not(#glide) {
+  margin: 0.75rem 0 1.5rem;
+  padding: 0;
+  font: 600 1.75rem / 1.3 var(--own-words);
   letter-spacing: -0.015em;
   text-wrap: balance;
-}
-:root[data-design="blend"] #ask > .recent:not(#glide) {
-  position: relative;
-  margin-top: 1rem;
-}
-:root[data-design="blend"] #ask > .recent > .chip:not(#glide) {
-  min-height: var(--control-h-touch);
-  padding-block: 0.5rem;
-  text-align: left;
-  white-space: normal;
-}
-:root[data-design="blend"] #ask > .blend-ask-all:not([hidden]) {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: space-between;
-  min-height: var(--control-h-touch);
-  padding: 0;
-  color: var(--muted);
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  font-weight: 400;
-}
-:root[data-design="blend"] #ask.is-answered > :where(.recent):is(.recent, .blend-ask-all, #ask-offline):not(#glide),
-:root[data-design="blend"] #ask.is-answered > :where(.blend-ask-all):is(.recent, .blend-ask-all, #ask-offline):not(#glide),
-:root[data-design="blend"] #ask.is-answered > :where(#ask-offline):is(.recent, .blend-ask-all, #ask-offline):not(#glide) {
-  display: none;
-}
-:root[data-design="blend"] #ask > .ask-composer:not(#glide) {
-  position: sticky;
-  bottom: 0;
-  z-index: var(--layer-dock);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0;
-  margin-block: auto 0;
-  padding: 0.35rem;
-  background: var(--ground);
-  border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
-  border-radius: var(--radius);
-  /* The ground goes on under the box to the foot of the page, so nothing shows below it. */
-  box-shadow: 0 1.25rem 0 0 var(--ground);
-}
-:root[data-design="blend"] #ask > .ask-composer:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
-:root[data-design="blend"] #ask #question:not(#glide) {
-  min-height: var(--control-h-touch);
-  padding: 0 0.5rem;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  outline: 0;
-}
-:root[data-design="blend"] #ask .ask-composer > .ask-controls:not(#glide) {
-  display: flex;
-  grid-column: 1 / -1;
-  flex-wrap: nowrap;
-  justify-content: space-between;
-  gap: 0.5rem;
-  width: 100%;
-}
-:root[data-design="blend"] #ask .ask-controls > :where(.ask-ai-switch):is(.ask-ai-switch, .select-shell, #ask-mode-select, .select-opener, #ask-time-travel, #ask-search-tune):not(#glide),
-:root[data-design="blend"] #ask .ask-controls > :where(.select-shell):is(.ask-ai-switch, .select-shell, #ask-mode-select, .select-opener, #ask-time-travel, #ask-search-tune):not(#glide),
-:root[data-design="blend"] #ask .ask-controls > :where(#ask-mode-select):is(.ask-ai-switch, .select-shell, #ask-mode-select, .select-opener, #ask-time-travel, #ask-search-tune):not(#glide),
-:root[data-design="blend"] #ask .ask-controls > :where(.select-opener):is(.ask-ai-switch, .select-shell, #ask-mode-select, .select-opener, #ask-time-travel, #ask-search-tune):not(#glide),
-:root[data-design="blend"] #ask .ask-controls > :where(#ask-time-travel):is(.ask-ai-switch, .select-shell, #ask-mode-select, .select-opener, #ask-time-travel, #ask-search-tune):not(#glide),
-:root[data-design="blend"] #ask .ask-controls > :where(#ask-search-tune):is(.ask-ai-switch, .select-shell, #ask-mode-select, .select-opener, #ask-time-travel, #ask-search-tune):not(#glide) {
-  display: none;
-}
-:root[data-design="blend"] #ask .blend-ask-who:not(#glide) {
-  display: inline-flex;
-  flex-direction: row-reverse;
-  gap: 0.35rem;
-  min-height: var(--target-min);
-  padding-inline: 0.5rem;
-  color: var(--muted);
-  background: none;
-  border: 0;
-  font-weight: 500;
-}
-:root[data-design="blend"] #ask .blend-ask-who > i {
-  font-size: 0.85rem;
-}
-:root[data-design="blend"] #ask .ask-controls > #ask-btn:not(#glide),
-:root[data-design="blend"] #ask .ask-controls > #stop-btn:not(#glide) {
-  flex: none;
-  width: auto;
-  margin: 0;
-}
-/* The answer is on the page, not in a box; what it was read from is a plain list beside it. */
-:root[data-design="blend"] #ask #chat-results:not(#glide) {
-  gap: 3rem;
-  margin: 0.5rem 0 2rem;
-}
-:root[data-design="blend"] #ask .chat-half:not(#glide) {
-  padding: 0;
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] #ask #ai-answer {
-  font-size: 1.0625rem;
-  line-height: 1.5;
-}
-@media (min-width: 600px) {
-  :root[data-design="blend"] #ask > .ask-composer:not(#glide) {
-    margin-bottom: 1.25rem;
-    bottom: 1.25rem;
-  }
-}
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] #ask .blend-asked {
-    font-size: 1.5rem;
-  }
-  :root[data-design="blend"] #ask > .blend-asked-head:not(#glide) {
-    margin-block: 1.25rem 0.5rem;
-  }
-}
-/* The question and the way back to a new one are one line. */
-:root[data-design="blend"] #ask > .blend-asked-head {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  margin-block: 2.5rem 0.75rem;
-}
-:root[data-design="blend"] #ask #new-chat-btn:not(#glide) {
-  flex: none;
-  min-height: var(--target-min);
-  padding-inline: 0.25rem;
-  color: var(--accent-text);
-  background: none;
-  border: 0;
 }
 /* Its controls are in the line's menu; the page needs no empty row for them. */
 :root[data-design="blend"] #ask.card > .dock:not(#glide) {
@@ -8737,167 +8546,654 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-:root[data-design="blend"] #ask > #ask-offline:not(#glide) {
+:root[data-design="blend"] #ask:is(.is-answered, .is-asking, .is-past) > :is(.recent, .blend-ask-all, #ask-offline):not(#glide),
+:root[data-design="blend"] #ask.is-past > :is(#chat-results, .ask-composer):not(#glide) {
+  display: none;
+}
+/* Things worth asking: each is the question it asks, in a line of its own. */
+:root[data-design="blend"] #ask > .recent:not(.hidden, #glide) {
   position: relative;
-  flex-wrap: wrap;
-  gap: 0 0.5rem;
-  margin: 0 auto;
-  padding-right: 3rem;
+  display: grid;
+  justify-content: stretch;
+  gap: 0;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #ask .ask-again-tail {
+  display: contents;
+}
+:root[data-design="blend"] #ask > .recent > span:not(#glide) {
+  text-align: left;
+}
+:root[data-design="blend"] #ask .recent .chip:not(#glide),
+:root[data-design="blend"] #ask #ask-followups > .chip:not(#glide) {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  box-sizing: border-box;
+  width: calc(100% + 1.25rem);
+  max-width: none;
+  height: auto;
+  min-height: var(--control-h-touch);
+  margin: 0 -0.625rem;
+  padding: 0.375rem 0.625rem;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--ink);
+  font: 400 1.0625rem / 1.4 var(--own-words);
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+}
+:root[data-design="blend"] #ask .recent .chip:not(#glide):hover,
+:root[data-design="blend"] #ask #ask-followups > .chip:not(#glide):hover {
+  background: var(--rail-ground);
+}
+:root[data-design="blend"] #ask .recent .chip > :is(i, .ph),
+:root[data-design="blend"] #ask #ask-followups > .chip > :is(i, .ph) {
+  display: none;
+}
+:root[data-design="blend"] #ask :is(.recent, #ask-followups) .chip > :is(span, .ph-text):not(#glide) {
+  border: 0;
+  overflow: visible;
+  text-decoration: none;
+  white-space: normal;
+}
+/* Forget one belongs to the list's name. */
+:root[data-design="blend"] #ask #recent-questions .menu-wrap:not(#glide) {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.5rem;
+}
+:root[data-design="blend"] #ask #ask-followups:not(.hidden, #glide) {
+  display: grid;
+  gap: 0;
+  margin: 2rem 0 0;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+/* A plain word that does something: ink, and heavier than what is only said. */
+:root[data-design="blend"] .blend-act:not(#glide) {
+  width: auto;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-act:not(#glide):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+:root[data-design="blend"] #ask > .blend-ask-all:not([hidden], #glide) {
+  align-self: flex-start;
+  width: auto;
+}
+:root[data-design="blend"] #ask > #ask-offline:not(.hidden, #glide) {
+  position: relative;
+  display: block;
+  margin: 0 0 1.5rem;
+  padding: 0 2.5rem 0 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
 }
 :root[data-design="blend"] #ask > #ask-offline > .ai-offline-split {
+  display: inline-flex;
   margin: 0;
 }
 :root[data-design="blend"] #ask > #ask-offline > button.icon-only:not(#glide) {
   position: absolute;
-  top: -0.35rem;
-  right: 0;
+  top: -0.375rem;
+  right: -0.5rem;
 }
-/* Forget one belongs to the list's name. */
-:root[data-design="blend"] #ask > #recent-questions > .menu-wrap:not(#glide) {
-  position: absolute;
-  top: -0.6rem;
-  right: 0;
-}
-/* What to ask next is a list, like what to ask first. */
-:root[data-design="blend"] #ask #ask-followups:not(.hidden, #glide) {
+/* --- the answer ----------------------------------------------------------------------------------------------------- */
+:root[data-design="blend"] #ask #chat-results:not(.hidden, #glide) {
   display: grid;
-  gap: 0;
-  margin-top: 1rem;
+  grid-template-columns: minmax(0, 33.25rem);
+  gap: 2rem;
+  margin: 0 0 2rem;
 }
-:root[data-design="blend"] #ask #ask-followups > .chip:not(#glide) {
-  display: flex;
-  align-items: center;
-  min-height: var(--control-h-touch);
-  padding: 0.4rem 0;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  font-family: var(--own-words);
-  font-size: 1rem;
-  text-align: left;
-  white-space: normal;
-}
-:root[data-design="blend"] #ask #answered-by:not(#glide) {
-  padding-inline: 0.25rem;
-  color: var(--muted);
-  background: none;
-  border: 0;
-}
-/* The notes it was read from: its number, its name, its words. One rule between two, no boxes. */
-:root[data-design="blend"] #ask #raw-results > .record-card:not(#glide) {
-  position: relative;
-  margin: 0;
-  padding: 0.9rem 0 0.5rem 1.75rem;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] #ask #raw-results > .record-card:hover {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-}
-:root[data-design="blend"] #ask #raw-results .record-index:not(#glide) {
-  position: absolute;
-  top: 1rem;
-  left: 0;
-  width: 1.25rem;
-  color: var(--accent-text);
-  background: none;
-  border: 0;
-  text-align: left;
-}
-:root[data-design="blend"] #ask #raw-results .entry-title {
-  font-family: var(--own-words);
-  font-size: 1.0625rem;
-}
-:root[data-design="blend"] #ask #raw-results .record-links-toggle:not(#glide) {
-  display: inline-flex;
-  width: auto;
-  margin: 0 1rem 0 0;
+:root[data-design="blend"] #ask .chat-half:not(#glide) {
+  position: static;
+  min-width: 0;
   padding: 0;
   background: none;
   border: 0;
+  box-shadow: none;
 }
-@media (min-width: 1100px) {
-  :root[data-design="blend"] #ask #chat-results:not(.hidden, #glide) {
-    grid-template-columns: minmax(0, 42rem) minmax(16rem, 1fr);
-    gap: 4rem;
-  }
-  :root[data-design="blend"] #ask.is-answered > .ask-composer:not(#glide) {
-    max-width: 42rem;
-  }
+:root[data-design="blend"] #ask .answer-half {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 0 1.25rem;
 }
-@media (min-width: 1100px) {
-  :root[data-design="blend"] #ask.is-answered > .blend-asked-head:not(#glide) {
-    max-width: 42rem;
-  }
+:root[data-design="blend"] #ask .answer-half > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+:root[data-design="blend"] #ask #ai-answer:not(#glide) {
+  position: relative;
+  max-width: none;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+:root[data-design="blend"] #ask #ai-answer > :is(p, ul, ol, table, blockquote) {
+  margin-block: 0 1.25rem;
+}
+:root[data-design="blend"] #ask #ai-answer [data-day]::before {
+  position: absolute;
+  left: calc(0px - var(--day));
+  display: none;
+  color: var(--muted);
+  font: 400 var(--text-sm) / 1.8 var(--ui-font);
+  content: attr(data-day);
+}
+/* The mark a line wears is the number its note wears; one note needs none. */
+:root[data-design="blend"] .answer-citation-link:not(#glide) {
+  padding: 0 0.1em;
+  color: var(--muted);
+  font-size: 0.72em;
+  font-weight: 500;
+  text-decoration: none;
+}
+:root[data-design="blend"] #ask .has-one-source :is(.answer-citation, .answer-source-number) {
+  display: none;
+}
+/* The note stands under or beside its line; the line needs no link's rule to say so. */
+:root[data-design="blend"] #ask .answer-sentence.is-used {
+  text-decoration: none;
+}
+:root[data-design="blend"] #ask .answer-sentence.is-lit {
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+  text-underline-offset: 0.3em;
+}
+/* What to do with it, who wrote it, and how. */
+:root[data-design="blend"] #ask .blend-answer-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.75rem;
+  margin-top: 0.5rem;
+}
+:root[data-design="blend"] #ask .blend-answer-acts > .icon-only:not(#glide) {
+  margin-left: -0.75rem;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+:root[data-design="blend"] .blend-answer-acts > .icon-only > span {
+  position: absolute;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] #ask .answer-foot-bar > .answer-foot-chip:not(#glide) {
+  margin: 0;
+}
+:root[data-design="blend"] #ask .answer-half > :is(.answer-head, .answer-foot-bar):not(#glide) {
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root[data-design="blend"] #ask .answer-head > :is(.answer-title, .answer-actions) {
+  display: none;
+}
+:root[data-design="blend"] #ask #answered-by:not(#glide),
+:root[data-design="blend"] #ask .answer-foot-chip:not(#glide),
+:root[data-design="blend"] #ask .ask-records-fold:not(#glide) {
+  display: inline-flex;
+  width: auto;
+  min-height: var(--target-min);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-decoration: none;
+}
+:root[data-design="blend"] #ask :is(#answered-by, .answer-foot-chip, .ask-records-fold):not(#glide):hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+/* It opens a part in place, so it wears the same sign as the word beside it that does. */
+:root[data-design="blend"] #ask .ask-records-fold::after {
+  margin-inline-start: 0.375rem;
+  font-family: Phosphor, sans-serif;
+  rotate: -90deg;
+  content: "\e136" / "";
+  transition: rotate var(--ui-base) var(--ease-out);
+}
+:root[data-design="blend"] #ask .ask-records-fold[aria-expanded="true"]::after {
+  rotate: 0deg;
+}
+:root[data-design="blend"] #ask #ask-records-count {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+/* --- the notes it came from ----------------------------------------------------------------------------------------- */
+:root[data-design="blend"] .answer-sources:not(#glide) {
+  max-width: none;
+  margin: 0;
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] .answer-source:not(#glide) {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+:root[data-design="blend"] button.answer-source-open:not(#glide),
+:root[data-design="blend"] .blend-from:not(#glide) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 0.75rem;
+  align-items: baseline;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 0 0 2rem;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  font: 400 var(--text-base) / 1.4 var(--own-words);
+  text-align: left;
+  white-space: normal;
+}
+/* A note is a tile of its subject wherever it is named; here it holds the number of the lines it backs. */
+:root[data-design="blend"] button.answer-source-open::before,
+:root[data-design="blend"] .blend-from::before {
+  position: absolute;
+  top: 0.0625rem;
+  left: 0;
+  width: 1rem;
+  aspect-ratio: 0.9;
+  background: var(--subject, var(--muted));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  content: "";
+}
+:root[data-design="blend"] .answer-source-number:not(#glide) {
+  position: absolute;
+  top: 0.0625rem;
+  right: calc(100% - 1.75rem);
+  color: var(--muted);
+  font: 500 0.75rem / 1.5 var(--ui-font);
+}
+:root[data-design="blend"] :is(.answer-source-title, .blend-from > b):not(#glide) {
+  font-weight: 600;
+}
+:root[data-design="blend"] :is(.answer-source-day, .blend-from > small):not(#glide) {
+  color: var(--muted);
+  font: 400 var(--text-sm) / 1.4 var(--ui-font);
+}
+:root[data-design="blend"] :is(.answer-source-lines, .blend-from > q) {
+  grid-column: 1 / -1;
+  gap: 0.25rem;
+  color: var(--muted);
+  text-indent: -0.42em;
+}
+:root[data-design="blend"] .answer-source-list:not(.is-whole) > .is-rest {
+  display: none;
+}
+:root[data-design="blend"] .blend-rest:not(#glide) {
+  margin: 1rem 0 0 2rem;
+}
+:root[data-design="blend"] .answer-source.is-lit .answer-source-line.is-lit {
+  color: var(--ink);
+}
+:root[data-design="blend"] .answer-source-line mark {
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+:root[data-design="blend"] .answer-sources-foot:not(#glide) {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .blend-froms {
+  display: grid;
+  gap: 0.75rem;
+  margin: -0.5rem 0 1.75rem;
+}
+:root[data-design="blend"] li > .blend-froms {
+  margin: 0.375rem 0 1rem;
+}
+:root[data-design="blend"] .blend-from-more:not(#glide) {
+  justify-self: start;
+  min-height: var(--target-min);
+  padding: 0 0 0 2rem;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .answer-sources:not(.is-beside) > .answer-source-list > .is-used,
+:root[data-design="blend"] .answer-sources:not(.is-beside) > .answer-source-list:not(:has(> :not(.is-used, .is-rest))):not(.is-whole) {
+  display: none;
+}
+:root[data-design="blend"] #ask .answer-sources:not(.is-beside) {
+  margin-bottom: 1.25rem;
+}
+:root[data-design="blend"] .answer-sources:not(.is-beside) > .blend-rest:not(#glide) {
+  margin: 0;
+}
+:root[data-design="blend"] .answer-sources:not(.is-beside) > .answer-sources-foot:not(#glide) {
+  margin-top: 0.25rem;
+}
+/* Everything that matched: one line until it is wanted. */
+:root[data-design="blend"] #ask .chat-half > h3.panel-head:not(.answer-head, #glide),
+:root[data-design="blend"] #ask .chat-half:has(> .ask-records-fold[aria-expanded="false"]) > #raw-results {
+  display: none;
+}
+:root[data-design="blend"] #ask #raw-results > .record-card:not(#glide) {
+  position: relative;
+  margin: 0 0 1.5rem;
+  padding: 0 0 0 2rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] #ask #raw-results > .record-card::before {
+  position: absolute;
+  top: 0.125rem;
+  left: 0;
+  width: 1rem;
+  aspect-ratio: 0.9;
+  background: var(--subject, var(--muted));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  content: "";
+}
+:root[data-design="blend"] #ask #raw-results .record-index:not(#glide) {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] #ask #raw-results :is(.entry-title, .entry-content):not(#glide) {
+  margin: 0 0 0.125rem;
+  font-family: var(--own-words);
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+:root[data-design="blend"] #ask #raw-results > .record-card > .ghost.small:not(.icon-only, #glide),
+:root[data-design="blend"] #ask #raw-results .entry-more:not(#glide) {
+  display: inline-flex;
+  width: auto;
+  margin: 0 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+/* --- the box -------------------------------------------------------------------------------------------------------- */
+:root[data-design="blend"] #ask > .ask-composer:not(#glide) {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-dock);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0;
+  margin: auto 0 0;
+  padding: 0.375rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 1.75rem 0 0 var(--ground);
 }
 /* Words go under the box through a short fade, not along a cut. */
 :root[data-design="blend"] #ask > .ask-composer::before {
   position: absolute;
-  right: -1px;
-  bottom: 100%;
-  left: -1px;
+  right: 0;
+  bottom: calc(100% + 2px);
+  left: 0;
   padding-top: 1.25rem;
   background: linear-gradient(transparent, var(--ground));
   content: "";
   pointer-events: none;
 }
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] #ask .answer-head > #answered-by:not(#glide) {
-    justify-content: flex-start;
-    width: 100%;
-    padding: 0;
-    text-align: left;
-  }
+:root[data-design="blend"] #ask > .ask-composer:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
 }
-/* Every question asked is a page of its own under the same heading, not a panel below the list that led to it. */
-:root[data-design="blend"] #ask.is-past > :where(.recent):is(.recent, .blend-ask-all, #ask-offline, #chat-results):not(#glide),
-:root[data-design="blend"] #ask.is-past > :where(.blend-ask-all):is(.recent, .blend-ask-all, #ask-offline, #chat-results):not(#glide),
-:root[data-design="blend"] #ask.is-past > :where(#ask-offline):is(.recent, .blend-ask-all, #ask-offline, #chat-results):not(#glide),
-:root[data-design="blend"] #ask.is-past > :where(#chat-results):is(.recent, .blend-ask-all, #ask-offline, #chat-results):not(#glide) {
+:root[data-design="blend"] #ask .ask-composer > .ask-composer-icon {
   display: none;
 }
-:root[data-design="blend"] #ask.is-past > #ask-history-panel:not(#glide) {
-  margin-top: 0;
-  padding: 0;
+:root[data-design="blend"] #ask #question:not(#glide) {
+  min-height: var(--control-h-body);
+  margin: 0;
+  padding: 0 0.625rem;
   background: none;
   border: 0;
+  outline: 0;
   box-shadow: none;
+  font: 400 var(--text-md) / 1.5 var(--own-words);
 }
-:root[data-design="blend"] #ask .ask-composer > #ask-scope:not(.hidden, #glide),
-:root[data-design="blend"] #ask .ask-composer > #ask-as-of-row:not(.hidden, #glide) {
-  grid-column: 1 / -1;
-  width: 100%;
-  margin: 0;
-  padding: 0.25rem 0.5rem 0.5rem;
-  border-bottom: 1px solid var(--line);
+:root[data-design="blend"] #ask #question::placeholder {
+  color: var(--muted);
+  font-family: var(--ui-font);
 }
-:root[data-design="blend"] #ask.is-past > .ask-composer:not(#glide) {
+:root[data-design="blend"] #ask .ask-composer > .ask-controls:not(#glide) {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  width: auto;
+  padding: 0;
+}
+:root[data-design="blend"] #ask .ask-controls > :not(.blend-ask-who, #ask-btn, #stop-btn):not(#glide) {
   display: none;
 }
-:root[data-design="blend"] #ask #ask-as-of-row:not(.hidden, #glide) {
+:root[data-design="blend"] #ask .blend-ask-who:not(#glide) {
+  display: none;
+  flex-direction: row-reverse;
+  gap: 0.35rem;
+  min-height: var(--control-h-body);
+  padding-inline: 0.5rem;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] #ask .blend-ask-who > i {
+  font-size: 0.75rem;
+}
+:root[data-design="blend"] #ask .ask-controls > :is(#ask-btn, #stop-btn):not(#glide) {
+  flex: none;
+  width: auto;
+  height: var(--control-h-body);
+  margin: 0;
+  padding: 0 1rem;
+  background: var(--ink);
+  border: 0;
+  border-radius: 10px;
+  color: var(--ground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+:root[data-design="blend"] #ask .ask-composer > :is(#ask-scope, #ask-as-of-row):not(.hidden, #glide) {
   display: flex;
   flex-wrap: wrap;
+  grid-column: 1 / -1;
   align-items: center;
   gap: 0.25rem 0.75rem;
   max-width: none;
+  margin: 0;
+  padding: 0.25rem 0.625rem 0.5rem;
 }
-:root[data-design="blend"] #ask #ask-as-of-row > :where(i):is(i, .ph:first-child),
-:root[data-design="blend"] #ask #ask-as-of-row > :where(.ph:first-child):is(i, .ph:first-child) {
+:root[data-design="blend"] #ask .ask-composer > .ask-scope > i {
   display: none;
 }
 :root[data-design="blend"] #ask #ask-as-of-row > #ask-as-of-slider {
   flex: 1 1 8rem;
   min-width: 0;
 }
-:root[data-design="blend"] #ask #ask-as-of-clear:not(#glide) {
-  padding-inline: 0.25rem;
-  color: var(--accent-text);
+:root[data-design="blend"] #ask .ask-scope > button:not(#glide) {
+  padding-inline: 0;
   background: none;
   border: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 599.98px) {
+  /* The page scrolls from edge to edge, so what stands at its foot can too. */
+  :root[data-design="blend"][data-boxless] body[data-tab="notes"] #tab-notes#tab-notes {
+    padding: 0;
+  }
+  :root[data-design="blend"][data-boxless] body[data-tab="notes"] #tab-notes#tab-notes .tab-main {
+    margin: 0;
+    padding: 0 1.25rem;
+  }
+  :root[data-design="blend"] #tab-notes #ask.card:not(.hidden, #glide) {
+    padding: 0;
+  }
+  :root[data-design="blend"] #top-bar#top-bar > .blend-part.is-back {
+    font-size: var(--text-h3);
+    letter-spacing: 0;
+  }
+  /* The box stands on the dock, on one grey ground with it, as the app's own box does. */
+  :root[data-design="blend"] #ask > .ask-composer:not(#glide) {
+    width: calc(100% + 2.5rem);
+    max-width: none;
+    margin-inline: -1.25rem;
+    padding: 0.75rem 1.125rem 0.625rem;
+    background: var(--rail-ground);
+    border-radius: 0;
+    box-shadow: 0 1rem 0 0 var(--rail-ground);
+    isolation: isolate;
+  }
+  :root[data-design="blend"] #ask > .ask-composer::after {
+    position: absolute;
+    inset: 0.375rem 0.75rem 0.25rem;
+    z-index: -1;
+    background: var(--ground);
+    border-radius: 16px;
+    content: "";
+  }
+  :root[data-design="blend"] #ask > .ask-composer:focus-within {
+    outline: 0;
+  }
+  :root[data-design="blend"] #ask > .ask-composer:focus-within::after {
+    outline: 2px solid var(--ink);
+  }
+  :root[data-design="blend"] .blend-from > q {
+    display: none;
+  }
+  /* A finger's row is taller than its words: they stand in its middle, close under the line they back. */
+  :root[data-design="blend"] .blend-from:not(#glide) {
+    align-content: center;
+  }
+  :root[data-design="blend"] .blend-from::before {
+    top: calc(50% - 0.5625rem);
+  }
+  :root[data-design="blend"] .blend-froms {
+    gap: 0;
+    margin: -1.25rem 0 0.75rem;
+  }
+}
+@media (min-width: 600px) {
+  /* One page, one ground: its line is whole, and what is scrolled goes under it. */
+  :root[data-design="blend"][data-boxless] body[data-tab="notes"] > .blend-line.blend-line {
+    left: var(--rail);
+    background: var(--ground);
+  }
+  :root[data-design="blend"] #ask > .blend-asked:not(#glide) {
+    margin-block: 1.75rem 2rem;
+    font-size: 2.125rem;
+  }
+  :root[data-design="blend"] #ask > .ask-composer:not(#glide) {
+    bottom: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+  :root[data-design="blend"] #ask .blend-ask-who:not(#glide) {
+    display: inline-flex;
+  }
+}
+@media (min-width: 820px) {
+  :root[data-design="blend"] #tab-notes #ask.card:not(.hidden, #glide) {
+    --day: 5.5rem;
+    padding-inline: calc(2.5rem + var(--day)) 1.5rem;
+  }
+  :root[data-design="blend"] #ask #ai-answer [data-day]::before {
+    display: block;
+  }
+  :root[data-design="blend"] #ask [data-dated] .answer-source-day,
+  :root[data-design="blend"] #ask .blend-from > small {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #tab-notes #ask.card:not(.hidden, #glide) {
+    padding-left: calc(4rem + var(--day));
+  }
+  /* Two lists of questions side by side, on the same two columns an answer and its notes will stand on. */
+  :root[data-design="blend"] #tab-notes #ask.card:not(.hidden, .is-answered, .is-asking, .is-past, #glide) {
+    display: grid;
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-columns: minmax(0, 33.25rem) minmax(0, 20rem);
+    column-gap: 4.75rem;
+  }
+  :root[data-design="blend"] #ask:not(.is-answered, .is-asking, .is-past) > * {
+    grid-column: 1;
+  }
+  :root[data-design="blend"] #ask:not(.is-answered, .is-asking, .is-past) > .blend-asked {
+    grid-row: 1;
+  }
+  :root[data-design="blend"] #ask:not(.is-answered, .is-asking, .is-past) > #ask-offline {
+    grid-row: 2;
+  }
+  :root[data-design="blend"] #ask:not(.is-answered, .is-asking, .is-past) > #suggested-questions {
+    grid-row: 3;
+  }
+  :root[data-design="blend"] #ask:not(.is-answered, .is-asking, .is-past) > #recent-questions {
+    grid-row: 3;
+    grid-column: 2;
+    align-content: start;
+  }
+  :root[data-design="blend"] #ask:not(.is-answered, .is-asking, .is-past) > .blend-ask-all {
+    grid-row: 4;
+    grid-column: 2;
+    justify-self: start;
+  }
+  :root[data-design="blend"] #ask:not(.is-answered, .is-asking, .is-past) > .ask-composer {
+    grid-row: 5;
+    align-self: end;
+  }
+  :root[data-design="blend"] #ask #chat-results:not(.hidden, #glide) {
+    grid-template-columns: minmax(0, 33.25rem) minmax(0, 20rem);
+    gap: 4.75rem;
+  }
+}
+/* Every question asked is a page of its own under the same heading, not a panel below the list that led to it. */
+:root[data-design="blend"] #ask.is-past > #ask-history-panel:not(#glide) {
+  max-width: 40rem;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
 :root[data-design="blend"] #ask .ask-history-toolbar:not(#glide) {
   flex-wrap: wrap;
@@ -8918,15 +9214,11 @@
 }
 :root[data-design="blend"] #ask #ask-history-list > li:not(#glide) {
   margin: 0;
-  padding: 0.6rem 0;
+  padding: 0.75rem 0;
   background: none;
   border: 0;
-  border-top: 1px solid var(--line);
   border-radius: 0;
   box-shadow: none;
-}
-:root[data-design="blend"] #ask #ask-history-list > li:not(#glide):hover {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 /* --- Reminders --------------------------------------------------------------------------------------------------------
    What is coming, by the day it is due: near things large, far things small, the time in a column of its own, and the
