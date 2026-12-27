@@ -67,7 +67,7 @@ from tessellate.core import (
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
-from tessellate.entry import manager_purge, session_hooks  # noqa: F401  # its listeners
+from tessellate.entry import manager_purge, session_hooks
 from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
 from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
     RequestPulse,
@@ -91,6 +91,8 @@ wiring.register()
 #: used to bring in at import; with routes loaded lazily (L-world-class-230) the app
 #: loads them itself, about 5 ms, so the first question reads the app's own words.
 importlib.import_module("tessellate.ai.help_topics_core")
+
+session_hooks.keep()
 
 BUNDLE_ROOT = paths.bundle_root()
 FRONTEND_DIR = BUNDLE_ROOT / "frontend"

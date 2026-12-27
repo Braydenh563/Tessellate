@@ -30,7 +30,6 @@ from sqlalchemy.orm import Session
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
-from tessellate.ai import composer_offers as offers  # noqa: F401  # what an answer offered, read through this door
 from tessellate.ai import recognise_questions
 from tessellate.ai.realise import numbered
 

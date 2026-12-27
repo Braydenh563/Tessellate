@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
 from tessellate.core import limits
-from tessellate.ai import act_follow, slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, task_acts, tools, vocative
+from tessellate.ai import act_follow, slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_offers, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, task_acts, tools, vocative
 from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.entry.schemas import EntryOut, TurnFrame
@@ -461,13 +461,13 @@ def _bind_cited(session: Session, body: ChatRequest, sentence: str) -> str:
     return sentence
 
 
-def _taken(req: _StreamRequest, now) -> tuple[str | None, composer_talk.offers.Taken | None]:  # noqa: ANN001
+def _taken(req: _StreamRequest, now) -> tuple[str | None, composer_offers.Taken | None]:  # noqa: ANN001
     """What the reply takes up: an item of the list offered (its sentence), or the offer itself."""
-    if held := composer_talk.offers.held(req.question, req.history):
-        return None, composer_talk.offers.Taken(act={"intent": "new_note", "content": held})
-    if listed := composer_talk.offers.listed(req.question, req.history, now):
+    if held := composer_offers.held(req.question, req.history):
+        return None, composer_offers.Taken(act={"intent": "new_note", "content": held})
+    if listed := composer_offers.listed(req.question, req.history, now):
         return listed, None
-    return None, composer_talk.offers.read(req.question, req.history, now, as_note=task_acts.done_note)
+    return None, composer_offers.read(req.question, req.history, now, as_note=task_acts.done_note)
 
 
 def take_up_offer(req: _StreamRequest) -> bool:

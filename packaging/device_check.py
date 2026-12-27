@@ -1951,8 +1951,13 @@ def served(data: Path, port: int, name: str):  # noqa: ANN201
             wait_for(lambda: health(port), 90, "the server answering /health")
             yield signed_in(port)
         finally:
-            kill_tree(proc)
-            wait_for(lambda: not health(port), 30, "the server stopping")
+            stopped(proc, port)
+
+
+def stopped(proc: subprocess.Popen, port: int) -> None:
+    """End the server and wait until its port no longer answers."""
+    kill_tree(proc)
+    wait_for(lambda: not health(port), 30, "the server stopping")
 
 
 def check_served_packages() -> str:

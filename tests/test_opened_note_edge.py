@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from tests._js_run import function
+from tests._app_js import app_js_text
 
 CSS = Path("frontend/css/01-forms-settings.css").read_text()
 
