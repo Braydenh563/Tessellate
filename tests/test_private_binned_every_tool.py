@@ -152,3 +152,14 @@ def test_every_record_sources_leaves_reads_the_query_as_it_is():
     from tessellate.ai import composer_money_records, composer_records
 
     assert composer_money_records.SOURCE.leaves(composer_records.Query(agg="sum")) is True
+
+
+def test_an_open_private_spaces_goal_is_not_named_to_a_tool_reading_all(notebook):
+    """L-chat-11900: a request that reads All with the space open hands its tools a session sealed again."""
+    space = _space(notebook)
+    _unlock(notebook)
+    _post(notebook, "/goals", {"title": f"{MARK} aim"}, headers=_in(space))
+    with deps.get_db().session() as session:
+        for name in ("list_goals", "list_everything"):
+            said = json.dumps(tools.execute_tool(session, name, {"kind": "goals"} if name == "list_everything" else {}), default=str)
+            assert MARK not in said, (name, said)

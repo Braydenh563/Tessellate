@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Privacy: no tool or no-model answer names or counts a private or binned note, board, reminder or category, and a private note's id is answered as one nothing has.
+- A binned note's or document's reminder leaves the list, the calendar and search with it, and comes back when it is restored.
+- Money questions in Chat answer again; "boards did I make this month" counts boards without mind maps, and "notes from October" is read as asked.
 - The desktop's spoken line never says a reminder on a private document or in a private space.
 - Statistics leaves out an opened private space unless you are in it, as Chat does.
 - Listing your tags or categories in Chat draws the chart again.

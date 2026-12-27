@@ -361,8 +361,8 @@ class _Reading:
         for step in (self._quoted, self._laid_out, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._habits, self._spelt, self._dates, self._flags, self._negated, self._placed, self._says,
                      self._group, self._holding, self._average, self._ends, self._nouns, self._valued, self._figures, self._rest):
             step()
-        #: "How many boards did I make" counts boards, as Statistics does; maps are their own figure unless said.
-        if self.kind.key == "board" and self.plan.part is None and self.plan.agg == "count" and not self.plan.group and "map" not in self.asked.lower():
+        #: "How many boards did I make this month" counts boards, as Statistics does; maps are their own figure unless said. Asked of all, both are said.
+        if self.kind.key == "board" and self.plan.part is None and self.plan.agg == "count" and not self.plan.group and self.conds and "map" not in self.asked.lower():
             self.plan = replace(self.plan, part=next(part for part in self.kind.parts if part.one == "board"))
         return self.plan
 
