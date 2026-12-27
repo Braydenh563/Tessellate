@@ -116,3 +116,4 @@ claude/w-composer8-1226 11950
 claude/w-notefix3-1226 12550
 claude/w-sweeps2-1226 12600
 claude/w-roam-sonnet14-1227 12200
+claude/w-composer10-1226 13150
