@@ -2833,6 +2833,7 @@
   display: none;
 }
 :root[data-design="blend"] .blend-page-list .entry-meta {
+  flex-wrap: wrap;
   margin: 1.75rem 0 0;
   padding: 0;
   border: 0;
@@ -2952,8 +2953,25 @@
 :root[data-design="blend"] .blend-page.is-writing .blend-page-list > li > .entry-title[role="heading"] {
   display: none;
 }
-:root[data-design="blend"] .blend-page-list .entry-meta .chip:not(:first-child):is(.when, .tag-add) {
-  margin-left: 0.5rem;
+/* How many more it could be joined to comes after the ones it names, and says so. */
+:root[data-design="blend"] .blend-page-list .entry-meta > .note-meta-more {
+  order: 1;
+}
+:root[data-design="blend"] .blend-page-list .entry-meta > .note-meta-more::after {
+  content: " more";
+  white-space: pre;
+}
+:root[data-design="blend"] .blend-page-list .entry-meta > .tag-add {
+  order: 2;
+}
+:root[data-design="blend"] .blend-page-list .entry-meta > .chip.suggested-tag.suggested-tag {
+  margin-left: -0.4rem;
+}
+:root[data-design="blend"] .blend-page-list .entry-meta > .filing-offer {
+  flex-basis: 100%;
+}
+:root[data-design="blend"] .blend-page-list .entry-meta > .chip:is(.when, .tag-add) {
+  margin-left: 0.125rem;
 }
 :root[data-design="blend"] .blend-page-list .suggested-tag:not(.filing-offer) .ph-text::before {
   content: "#";
@@ -5030,9 +5048,6 @@
 :root[data-design="blend"] [data-same-fact] .library-card-meta > .library-card-fact.library-card-fact::after {
   content: none !important;
 }
-:root[data-design="blend"] .lock-overlay {
-  background: var(--ground);
-}
 
 /* === skills: a list to read down, with what runs each one always in sight =========================================== */
 :root[data-design="blend"] #library-skills-section .skill-card {
@@ -6176,9 +6191,6 @@
 :root[data-design="blend"] .blend-page-list .entry-task input.cm-md-task {
   top: 0.2rem;
 }
-:root[data-design="blend"] .blend-page-list .entry-meta {
-  margin-left: 4px;
-}
 
 /* Nothing is linked: nothing is said, and the page stays where every note stands. */
 :root[data-design="blend"] .blend-beside:has(> .blend-none:only-child) {
@@ -6988,9 +7000,8 @@
 }
 /* === the shelves (blend-library.js) ==================================================================================
    **A thing is known by its face on its subject's colour**, its name under it in the hand of whoever wrote it. */
-:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :where(#library-grid):is(#library-grid, .pager, #library-pager):not(#glide),
-:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :where(.pager):is(#library-grid, .pager, #library-pager):not(#glide),
-:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :where(#library-pager):is(#library-grid, .pager, #library-pager):not(#glide) {
+:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :where(#library-grid):is(#library-grid, .pager):not(#glide),
+:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :where(.pager):is(#library-grid, .pager):not(#glide) {
   display: none;
 }
 :root[data-design="blend"] #blend-shelves:not([hidden]) {
@@ -9831,13 +9842,43 @@
 :root[data-design="blend"] #timeline-filter-clear:not(#glide),
 :root[data-design="blend"] #timeline-band-section:not(#glide),
 :root[data-design="blend"] #timeline-daystrip:not(#glide),
-:root[data-design="blend"] #timeline-recall:not(#glide),
 :root[data-design="blend"] #timeline-scrubber:not(#glide),
 :root[data-design="blend"] #timeline-options > .dock-menu-check:not(#glide),
 :root[data-design="blend"] #tab-timeline.is-year .timeline-body,
 :root[data-design="blend"] #tab-timeline:not(.is-year) > section > .blend-river,
 :root[data-design="blend"] #tab-timeline:not([data-view="feed"]) .blend-months {
   display: none;
+}
+/* What this day held in other years: a line of words over the days, there only when there is something to say. */
+:root[data-design="blend"] #timeline-recall:not(.hidden, #glide) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+:root[data-design="blend"] #timeline-recall > .library-chip:not(#glide) {
+  min-height: var(--control-h);
+  max-width: 100%;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #timeline-recall > .library-chip:not(#glide) > .ph-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] #timeline-recall > .library-chip:not(#glide):is(:hover, .active) {
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  :root[data-design="blend"] #timeline-recall > .library-chip:not(#glide):nth-child(n + 2) {
+    display: none;
+  }
 }
 :root[data-design="blend"] .blend-about:not(#glide):not(#glide) {
   display: inline-flex;
@@ -15679,3 +15720,165 @@
   background: var(--muted);
 }
 /* === end of A document === */
+
+/* === on its way (blend-wait.js) =======================================================================================
+   **A page still coming is its own shape, in grey**: the words are bars where the words will be, the pictures and the map
+   are their colours. Nothing is boxed, nothing sweeps. What it is waiting for is said at its foot, and only once it is slow. */
+:root[data-design="blend"] .blend-wait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: blend-breathe 1.8s ease-in-out infinite alternate;
+}
+:root[data-design="blend"] .blend-wait > .is-word {
+  fill: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+:root[data-design="blend"] .blend-wait-edge {
+  fill: none;
+  stroke: var(--line);
+}
+:root[data-design="blend"] .blend-wait-tiles {
+  animation: ui-fade 600ms var(--ease-out) backwards;
+}
+:root[data-design="blend"] .tab-placeholder > .tab-ph-status.tab-ph-status {
+  inset: auto 1.5rem 1.5rem auto !important;
+  background: var(--ground) !important;
+  border: 0 !important;
+  color: var(--muted);
+  animation: ui-fade var(--motion-slow) var(--ease-out) 1.2s backwards;
+}
+@media (max-width: 600px) {
+  :root[data-design="blend"] .tab-placeholder > .tab-ph-status.tab-ph-status {
+    inset: auto 0 calc(var(--bar) + 4.5rem) !important;
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+@keyframes blend-breathe {
+  from {
+    opacity: 0.62;
+  }
+}
+:root[data-design="blend"][data-motion="reduced"] :is(.blend-wait, .blend-wait-tiles) {
+  animation: none;
+}
+
+/* **A list on its way is its words, not a box round them.** The placeholder is a sheet of ink seen through lines cut out of it, so
+   the pass of light runs along the words, and a tall one holds as many lines as it has room for. */
+:root[data-design="blend"] .skeleton:not(#glide, .library-card) {
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='128'%3E%3Cpath d='M4 12h168M4 32h292M4 76h220M4 96h248' stroke='%23000' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 420px 128px repeat-y;
+}
+:root[data-design="blend"] .skeleton:not(#glide, .library-card):nth-child(even) {
+  mask-position: 0 -64px;
+}
+:root[data-design="blend"] .skeleton:not(#glide, .library-card)::before,
+:root[data-design="blend"] .skeleton:not(#glide, .library-card)::after {
+  content: none;
+}
+/* A thing with a face: the face, and its name under it. */
+:root[data-design="blend"] :is(.library-grid:not(.library-list, .library-file-rows), .library-image-grid) > .skeleton:not(#glide, .library-card) {
+  height: auto;
+  aspect-ratio: 5 / 5.2;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 3.5rem - var(--radius-lg)) no-repeat,
+    linear-gradient(#000 0 0) 50% 0 / calc(100% - 2 * var(--radius-lg)) calc(100% - 3.5rem) no-repeat,
+    radial-gradient(circle farthest-side at 100% 0, #000 98%, transparent) 0 calc(100% - 3.5rem) / var(--radius-lg) var(--radius-lg) no-repeat,
+    radial-gradient(circle farthest-side at 0 0, #000 98%, transparent) 100% calc(100% - 3.5rem) / var(--radius-lg) var(--radius-lg) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='56'%3E%3Cpath d='M5 20h110M5 40h74' stroke='%23000' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E") 0 100% / 160px 56px no-repeat;
+}
+/* What to ask: its tile and its words. */
+:root[data-design="blend"] .chat-empty-waiting:not(.has-starts) > #chat-suggest:not(.hidden, #glide) {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+:root[data-design="blend"] .chat-empty-waiting #chat-suggest > .skeleton:not(#glide) {
+  height: auto;
+  padding: 1.25rem;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='32'%3E%3Cpath d='M8 7l8 4.5v9L8 25l-8-4.5v-9z'/%3E%3Cpath d='M37 16h180' stroke='%23000' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E") 0 50% / 320px 32px no-repeat;
+}
+
+/* === opening: the splash, and the lock screen where it stood =========================================================
+   The notebook as tiles (index.html draws them once). While the app opens a subject lights at a time, which is the only
+   progress there is to show; the lock screen has them all, still, in the same place. */
+:root[data-design="blend"] .boot-splash,
+:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"]) {
+  --page: var(--ground);
+  background: var(--ground);
+}
+:root[data-design="blend"] .boot-splash::before,
+:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"])::before {
+  flex-basis: calc(50% - 17.5rem);
+}
+:root[data-design="blend"] .boot-splash > .open-tiles,
+:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"]) .open-tiles {
+  display: block;
+  flex: none;
+  width: min(16rem, 34dvh);
+  aspect-ratio: 261 / 204;
+  margin: 0 auto 1.75rem;
+}
+:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"]) .open-tiles {
+  --motion-slow: 0s;
+}
+:root[data-design="blend"] .boot-splash > :is(.boot-splash-mark, .boot-splash-progress),
+:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"]) #lock-emblem {
+  display: none;
+}
+:root[data-design="blend"] .boot-splash > .boot-splash-tip {
+  margin-block: auto 2rem;
+}
+#open-tiles > .is-edge {
+  fill: none;
+  stroke: var(--line);
+}
+/* A drawing used elsewhere cannot see the page's mode, so its colours say both. */
+#open-tiles > g {
+  --tile-new: light-dark(oklch(from var(--subject) 0.78 0.1 h), oklch(from var(--subject) 0.56 0.1 h));
+  --tile-old: light-dark(oklch(from var(--subject) 0.912 0.048 h), oklch(from var(--subject) 0.375 0.054 h));
+  fill: var(--tile-old);
+  animation: ui-fade var(--motion-slow) var(--ease-out) backwards;
+}
+#open-tiles .is-new {
+  fill: var(--tile-new);
+}
+#open-tiles .is-mid {
+  fill: color-mix(in oklab, var(--tile-new) 46%, var(--tile-old));
+}
+#open-tiles > g:nth-of-type(1) {
+  --subject: oklch(0.62 0.13 255);
+  animation-delay: calc(var(--motion-slow) * 0);
+}
+#open-tiles > g:nth-of-type(2) {
+  --subject: oklch(0.62 0.13 28);
+  animation-delay: calc(var(--motion-slow) * 0.8);
+}
+#open-tiles > g:nth-of-type(3) {
+  --subject: oklch(0.62 0.13 163);
+  animation-delay: calc(var(--motion-slow) * 1.6);
+}
+#open-tiles > g:nth-of-type(4) {
+  --subject: oklch(0.62 0.13 305);
+  animation-delay: calc(var(--motion-slow) * 2.4);
+}
+#open-tiles > g:nth-of-type(5) {
+  --subject: oklch(0.62 0.13 350);
+  animation-delay: calc(var(--motion-slow) * 3.2);
+}
+#open-tiles > g:nth-of-type(6) {
+  --subject: oklch(0.62 0.13 62);
+  animation-delay: calc(var(--motion-slow) * 4);
+}
+#open-tiles > g:nth-of-type(7) {
+  --subject: oklch(0.62 0.13 230);
+  animation-delay: calc(var(--motion-slow) * 4.8);
+}
+/* The field is one box: its edge is ink while you are in it, and no second ring stands off it. */
+:root[data-design="blend"] #lock-overlay .lock-password-wrap > input:focus-visible {
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
