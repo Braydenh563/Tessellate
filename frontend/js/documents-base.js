@@ -190,7 +190,12 @@
       const first = el("td", "db-title");
       first.append(open(row));
       tr.append(first);
-      for (const column of columns) tr.append(el("td", "", (row.values[column] || []).join(", ")));
+      for (const column of columns) {
+        const text = (row.values[column] || []).join(", ");
+        const cell = el("td", /^\d{4}-\d\d-\d\d$/.test(text) ? "db-date" : "", text);
+        cell.dataset.name = column; //: a narrow page says it beside the value, with no head row above
+        tr.append(cell);
+      }
       rows.append(tr);
     }
     table.append(rows);
@@ -297,11 +302,17 @@
       byDay.get(iso).push(row);
     }
     const grid = el("div", "db-cal");
-    for (const name of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) grid.append(el("div", "db-dow", name));
-    for (const cell of monthGrid(state.year, state.month)) {
+    const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    for (const name of names) grid.append(el("div", "db-dow", name));
+    for (const [at, cell] of monthGrid(state.year, state.month).entries()) {
       const day = el("div", cell.inMonth ? "db-day" : "db-day db-day-out");
-      day.append(el("span", "db-daynum", String(cell.day)));
-      for (const row of byDay.get(cell.iso) || []) day.append(open(row));
+      const num = el("span", "db-daynum", String(cell.day));
+      num.dataset.dow = names[at % 7]; //: said where the month is a list and has no head row
+      day.append(num);
+      const due = byDay.get(cell.iso) || [];
+      for (const row of due) day.append(open(row));
+      day.classList.toggle("db-day-busy", due.length > 0);
+      if (due.length && cell.inMonth) grid.classList.add("db-cal-busy");
       grid.append(day);
     }
     body.append(nav, grid);
@@ -365,6 +376,7 @@
         seg.append(button);
       }
       choose.replaceChildren();
+      choose.dataset.key = model.view === "board" ? model.group : model.view === "calendar" ? model.date : "";
       const pickKey = model.view === "board" ? "group" : model.view === "calendar" ? "date" : "";
       const names = current ? current.columns : [];
       if (pickKey && names.length) {

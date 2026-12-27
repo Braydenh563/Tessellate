@@ -1377,6 +1377,20 @@
   white-space: normal;
   transition: background-size var(--ui-base) var(--ease-out);
 }
+/* A finger reaches a little past the words themselves. */
+@media (pointer: coarse) {
+  :root[data-design="blend"] .blend-said::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem 0;
+  }
+  :root[data-design="blend"] .blend-said {
+    position: relative;
+  }
+  :root[data-design="blend"] .dash-pattern-open:not(#glide) {
+    min-height: var(--control-h-row);
+  }
+}
 :root[data-design="blend"] .blend-said:hover {
   background-size: 100% 92%;
 }
@@ -14509,6 +14523,56 @@
 }
 :root[data-design="blend"] #tab-documents #doc-panes.split > #doc-preview:not(.hidden):not(#glide) {
   padding-inline: 2rem;
+  border-inline-start: 1px solid var(--line);
+}
+/* A number stands on its line: the words here are set at 1.5, not the 1.6 its place was worked out for. */
+:root[data-design="blend"] .doc-editor .cm-editor .cm-lineNumbers .cm-gutterElement {
+  top: 0.27em;
+  line-height: 1.5;
+}
+/* Beside the rail and the list there is room for one column: the page as it reads stands under the page as written.
+   The marks for a block lie over its corner, out of its words; the run panel's names have a line, its acts the next. */
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] #tab-documents #doc-panes.split {
+    flex-direction: column;
+  }
+  :root[data-design="blend"] #tab-documents #doc-panes.split > #doc-preview:not(.hidden):not(#glide) {
+    margin-top: 0.75rem;
+    padding-top: 1rem;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
+  :root[data-design="blend"] #doc-block-bar {
+    flex-direction: row;
+    translate: calc(2.25rem - 100%) -100%;
+  }
+  :root[data-design="blend"] .blend-doc-head > .blend-doc-more:not(#glide) {
+    margin-top: -0.15rem;
+  }
+  :root[data-design="blend"] .doc-editor .cm-editor .cm-lineNumbers .cm-gutterElement {
+    padding: 0 var(--space-2) 0 0;
+  }
+  :root[data-design="blend"] #tab-documents .cm-run-head.dock {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 0;
+  }
+  :root[data-design="blend"] #tab-documents .cm-run-head.dock > .cm-run-identity {
+    flex: 1 0 auto;
+  }
+  :root[data-design="blend"] #tab-documents .cm-run-head.dock > .cm-run-actions {
+    flex: 1 0 100%;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] .doc-editor .cm-editor .cm-foldGutter {
+    width: 1.5rem;
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #tab-documents #doc-panes.split > #doc-preview:not(.hidden):not(#glide) {
+    padding-inline: 1.25rem;
+  }
 }
 /* The tools for the words, for someone who keeps them out: a row of the page, not a slab over it. */
 :root[data-design="blend"] #tab-documents .doc-main > #doc-toolbar:not(.hidden):not(#glide) {
@@ -15295,5 +15359,283 @@
   :root[data-design="blend"] #tab-documents #doc-panes > #doc-preview:not(.hidden):not(#glide) {
     padding-inline: 1.25rem;
   }
+}
+/* A base: a list of notes on the page, not a table in a box in a box. Its name, then the three ways to see it, as words. */
+:root[data-design="blend"] .md-base:not(#glide) {
+  container: doc-base / inline-size;
+  margin: 1.5rem 0 2rem;
+  font-family: var(--ui-font);
+}
+:root[data-design="blend"] .md-base .db-bar:not(#glide) {
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  padding-bottom: 0.25rem;
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] .db-bar > .db-label {
+  flex: 1 0 auto;
+  font-weight: 600;
+}
+:root[data-design="blend"] .db-bar > .icon-only:not(#glide) {
+  order: 3;
+  margin-inline: -0.5rem;
+  color: var(--muted);
+}
+:root[data-design="blend"] .db-bar > .db-views:not(#glide) {
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .db-bar > .db-views:not(#glide)::before {
+  display: none;
+}
+:root[data-design="blend"] .db-views > button:not(#glide):not(#glide) {
+  min-width: 0;
+  min-height: var(--control-h-body);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+:root[data-design="blend"] .db-views > button:not(#glide):not(#glide):hover {
+  color: var(--ink);
+}
+:root[data-design="blend"] .db-views > button.active:not(#glide):not(#glide) {
+  color: var(--ink);
+  font-weight: 600;
+}
+:root[data-design="blend"] .db-choose:not(:empty) {
+  order: 4;
+  flex: 1 0 100%;
+  gap: 0.25rem;
+  color: var(--muted);
+}
+:root[data-design="blend"] .db-choose[data-key]:not([data-key=""])::after {
+  content: attr(data-key);
+  order: 1;
+  color: var(--ink);
+}
+:root[data-design="blend"] .db-choose > .menu-wrap {
+  order: 2;
+}
+:root[data-design="blend"] .db-choose .kebab-opener:not(#glide) {
+  color: var(--muted);
+}
+:root[data-design="blend"] .md-base .db-open:not(#glide):not(#glide) {
+  position: relative;
+  min-height: 0;
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
+}
+:root[data-design="blend"] .md-base .db-open:not(#glide):not(#glide)::after {
+  content: "";
+  position: absolute;
+  inset: -0.6875rem 0;
+}
+:root[data-design="blend"] .md-base .db-open:not(#glide):not(#glide):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] .db-scroll:not(#glide),
+:root[data-design="blend"] .db-hits:not(#glide),
+:root[data-design="blend"] .db-cal:not(#glide) {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+:root[data-design="blend"] .db-table:not(#glide) {
+  margin: 0;
+  border: 0;
+  font-size: var(--text-base);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+:root[data-design="blend"] .db-table th:not(#glide),
+:root[data-design="blend"] .db-table td:not(#glide) {
+  padding: 0.625rem 1.25rem 0.625rem 0;
+  background: none;
+  border: 0;
+  border-block-end: 1px solid var(--line);
+  vertical-align: baseline;
+}
+:root[data-design="blend"] .db-table th:not(#glide) {
+  padding-block: 0.25rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+:root[data-design="blend"] .db-table .db-date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root[data-design="blend"] .db-board:not(#glide) {
+  gap: 1.5rem;
+  padding: 0.5rem 0 0.25rem;
+  scroll-snap-type: x proximity;
+}
+:root[data-design="blend"] .db-col:not(#glide) {
+  flex: 1 0 10.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  scroll-snap-align: start;
+}
+:root[data-design="blend"] .db-col.db-over:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+:root[data-design="blend"] .db-col-head:not(#glide) {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+:root[data-design="blend"] .db-card:not(#glide) {
+  align-items: center;
+  min-height: var(--control-h-row);
+  padding: 0.5rem 0.25rem 0.5rem 0.75rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+:root[data-design="blend"] .db-month:not(#glide) {
+  margin: 0;
+}
+:root[data-design="blend"] .db-month > .icon-only:not(#glide) {
+  color: var(--muted);
+}
+:root[data-design="blend"] .db-month > .icon-only:first-child:not(#glide) {
+  margin-inline-start: -0.5rem;
+}
+:root[data-design="blend"] .db-month-name {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+:root[data-design="blend"] .db-dow {
+  padding-inline: 0;
+  text-align: start;
+  font-weight: 400;
+}
+:root[data-design="blend"] .db-day:not(#glide) {
+  gap: 0.25rem;
+  padding: 0.375rem 0.125rem 0.5rem 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+}
+:root[data-design="blend"] .db-day .db-open:not(#glide):not(#glide) {
+  justify-content: flex-start;
+  overflow: visible;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+:root[data-design="blend"] .db-hit:not(#glide) {
+  padding: 0.625rem 0;
+  border-color: var(--line);
+}
+/* While writing, the pencil has its own place at the end of the name's line. */
+:root[data-design="blend"] .cm-md-base-wrap .db-bar:not(#glide) {
+  padding-inline-end: 2rem;
+}
+:root[data-design="blend"] .cm-md-base-wrap > .db-edit:not(#glide) {
+  inset: 0 -0.5rem auto auto;
+  min-height: var(--control-h-body);
+  color: var(--muted);
+}
+/* Where seven days or five columns will not fit, the month is its busy days in order and a row is a note with its facts. */
+@container doc-base (width < 36rem) {
+  :root[data-design="blend"] .db-cal:not(#glide) {
+    display: block;
+  }
+  :root[data-design="blend"] .db-dow,
+  :root[data-design="blend"] .db-day:not(.db-day-busy, #glide),
+  :root[data-design="blend"] .db-day.db-day-out:not(#glide) {
+    display: none;
+  }
+  :root[data-design="blend"] .db-day-busy:not(.db-day-out, #glide) {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: baseline;
+    min-height: 0;
+    padding: 0.625rem 0;
+  }
+  :root[data-design="blend"] .db-day-busy > .db-daynum::before {
+    content: attr(data-dow) " ";
+  }
+  :root[data-design="blend"] .db-day-busy > .db-open {
+    grid-column: 2;
+    justify-self: start;
+  }
+  :root[data-design="blend"] .db-day-busy > .db-open:not(#glide):not(#glide) {
+    font-size: 1rem;
+  }
+  :root[data-design="blend"] .db-cal:not(.db-cal-busy)::after {
+    content: "Nothing this month";
+    display: block;
+    padding: 0.625rem 0;
+    border-block-start: 1px solid var(--line);
+    color: var(--muted);
+  }
+  :root[data-design="blend"] .db-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"] .db-table:not(#glide),
+  :root[data-design="blend"] .db-table tbody,
+  :root[data-design="blend"] .db-title:not(#glide) {
+    display: block;
+  }
+  :root[data-design="blend"] .db-table tr:not(#glide) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding: 0.625rem 0;
+    border-block-end: 1px solid var(--line);
+  }
+  :root[data-design="blend"] .db-table td:not(#glide) {
+    padding: 0;
+    border: 0;
+  }
+  :root[data-design="blend"] .db-title:not(#glide) {
+    flex: 1 0 100%;
+  }
+  :root[data-design="blend"] .db-table td:empty {
+    display: none;
+  }
+  :root[data-design="blend"] .db-table td:not(.db-title)::before {
+    content: attr(data-name) " ";
+    color: var(--muted);
+  }
+}
+@container doc-base (width < 26rem) {
+  :root[data-design="blend"] .db-bar > .db-views:not(#glide) {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  :root[data-design="blend"] .db-views > button:not(#glide):not(#glide) {
+    justify-content: flex-start;
+    min-width: var(--control-h-row);
+    text-align: start;
+  }
+}
+/* How far down the page, in the page's own ink. */
+:root[data-design="blend"] #doc-panes.reading:not(#glide)::before {
+  background: var(--muted);
 }
 /* === end of A document === */

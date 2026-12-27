@@ -55,7 +55,7 @@
     const title = page?.querySelector("#chat-title, #doc-title") || [...(page?.querySelectorAll("h2") || [])].find((h) => h.offsetWidth > 1);
     const open = all(OPEN).filter(Boolean);
     //: Under an open menu the floating button only closes the menu, so there the toast may stand on it.
-    return [focused(), ...open, ...(open.length ? [] : all(".dock-fab")), rect(title), ...(page ? all(".dock-actions", page) : []), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), rect(document.getElementById("doc-phone-bar")), ...editRows()];
+    return [focused(), ...open, ...(open.length ? [] : all(".dock-fab")), rect(title), ...(page ? all(".dock-actions", page) : []), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), rect(document.getElementById("doc-phone-bar")), rect(document.querySelector(".blend-one")), ...editRows()];
   }
 
   //: **In Settings a notice stays by its corner.** The page there is one long column of controls: stepping over every one
