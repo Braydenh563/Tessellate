@@ -26,7 +26,7 @@ from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.core import cjk, clock, filetypes, task_line
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
-    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED,
+    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED, private_step_reminders,
 )
 from tessellate.core.database_models_review import ReviewCard
 
@@ -364,10 +364,12 @@ def _status(row: dict, now: datetime) -> str:
 def _reminders(book: Book) -> list[dict]:
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
     rows = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
+    stepped = private_step_reminders(book.session, [row["id"] for row in rows])  # a private goal's steps are in no list
+    rows = [row for row in rows if row["id"] not in stepped]
     kept = {row["id"] for row in rows}
     texts = reminder_texts(book.session, [r for r in book.session.execute(select(Reminder.id, Reminder.text, Reminder.entry_id, Reminder.document_id)) if r.id in kept])
     for row in rows:
-        #: One on a private thing is counted, as the Reminders page counts it, and none of its words are said.
+        #: One on a private note or document is counted, as the Reminders page counts it, and none of its words are said.
         if texts[row["id"]] == PRIVATE_REMINDER:
             row.update(text=PRIVATE_REMINDER, location=None, entry_id=None)
         row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=titles.get(row["entry_id"], ""), space=_spaces(book).get(row["workspace_id"], ""))
