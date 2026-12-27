@@ -957,7 +957,13 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
     if (!renderWbLibrary.cardFiles(this, entry) && !thumbSrc) contentEl.textContent = "Empty note";
     return;
   }
-  const draw = (words) => (renderMarkdown(contentEl, words), wikiLinks.layer(contentEl));
+  //: The note's own files are named to the drawer, as on its card in Notes: `[[quotes.csv]]` offered to create a note.
+  const draw = (words) => {
+    renderMarkdown(contentEl, words);
+    renderNoteInline.files = entry.attachments;
+    wikiLinks.layer(contentEl);
+    renderNoteInline.files = null;
+  };
   draw(text);
   //: A clipped row (first 300 characters) is drawn again with the whole note once it arrives.
   if (entry.content_truncated) fullEntry(entry.id).then((whole) => {

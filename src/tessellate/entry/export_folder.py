@@ -646,7 +646,7 @@ def _with_edits(record: dict, copy: str, parts: _Parts, parse_frontmatter) -> di
         return record
     known = {attachment.get("file") for attachment in record.get("attachments") or []}
     added = [{"file": name, "filename": name} for name in sorted(set(parts.files) - known)]
-    return {**record, "content": now["content"], "attachments": [*(record.get("attachments") or []), *added]}
+    return {**record, "content": now["content"], "was": record.get("content"), "attachments": [*(record.get("attachments") or []), *added]}
 
 
 def _imported(base: str, record: dict, parts: _Parts, skipped: list[str]) -> dict:
@@ -731,6 +731,13 @@ def _existing_notes(session, notes: list) -> dict:  # noqa: ANN001
             found[_fingerprint(entry.created_at, entry.content)] = entry.id
             found.setdefault(_fingerprint(entry.created_at, _readable(entry)[0]), entry.id)
     return found
+
+
+def here(session, notes: list) -> tuple[dict[str, int], set[str]]:  # noqa: ANN001
+    """For the preview: the notes already here by their keys, and the keys of those whose copy was edited since."""
+    found = _existing_notes(session, notes)
+    edited = {n.key for n in notes if "was" in (n.record or {}) and _fingerprint(n.created, n.record["was"]) in found}
+    return {n.key: found[mark] for n in notes if (mark := _fingerprint(n.created, n.body)) in found}, edited
 
 
 #: Columns `_make_entry` sets itself, or the second pass does.

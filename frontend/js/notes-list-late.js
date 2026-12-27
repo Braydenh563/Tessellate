@@ -535,7 +535,8 @@ function renderNoteInline(element, text, terms) {
 
 //: **The note links of a text `renderMarkdown` drew**, which leaves `[[ ]]` as typed: a note opened on the Timeline, in the
 //: bin or under a chat step showed the brackets where its card shows a link. `make` draws one (`renderNoteInline`); code keeps its own.
-wikiLinks.layer = (container, make = (host, text) => renderNoteInline(host, text, [])) => {
+//: An embed's `!` goes with its link when this layer draws it: a picture inside a sentence was "!" and a link.
+wikiLinks.layer = (container, make) => {
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) =>
       node.nodeValue.search(wikiLinks.pattern) < 0 || node.parentElement?.closest("code, pre, a, button") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
@@ -546,8 +547,10 @@ wikiLinks.layer = (container, make = (host, text) => renderNoteInline(host, text
     const parts = document.createDocumentFragment();
     let cursor = 0;
     for (const match of node.nodeValue.matchAll(wikiLinks.pattern)) {
-      parts.append(node.nodeValue.slice(cursor, match.index));
-      make(parts, match[0], match[1].trim());
+      const mark = !make && node.nodeValue[match.index - 1] === "!" ? "!" : "";
+      parts.append(node.nodeValue.slice(cursor, match.index - mark.length));
+      if (make) make(parts, match[0], match[1].trim());
+      else renderNoteInline(parts, mark + match[0], []);
       cursor = match.index + match[0].length;
     }
     parts.append(node.nodeValue.slice(cursor));

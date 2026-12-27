@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
 | chat | 0 | 26 | 4 | 1 | 21 | 30 |
-| whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
+| whiteboard | 0 | 5 | 0 | 0 | 3 | 5 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 6 | 3 | 0 | 18 | 9 |
-| general | 0 | 49 | 9 | 0 | 21 | 58 |
-| all | 0 | 120 | 20 | 4 | 106 | 140 |
+| general | 0 | 58 | 9 | 0 | 21 | 67 |
+| all | 0 | 131 | 20 | 4 | 106 | 151 |
 
 ## Dispatch
 
@@ -94,6 +94,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
 
 ## whiteboard
+- [ ] **L-whiteboard-10200** `whiteboard` open, S: A canvas group's and line's colours are lost on the way in or out. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/vault_export.py canvas(): group colour 5 and an edge colour 4 were gone from the exported canvas
+- [ ] **L-whiteboard-10201** `whiteboard` open, S: A note card on a board whose note starts with a picture shows no title. From blind-tester-roam8-1227. Evidence: frontend/js/whiteboard.js draw card: at 300x300 a note with a picture shows the picture and no title
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
@@ -199,6 +201,15 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-8516** `general` open, S: Find puts a note above Everything about a name typed in full. From hub 19, 2026-12-27. Evidence: Find, typed 'Sam': the note 'Sam likes hiking and red wine' is first and chosen, 'Everything about Sam' second; landing 9 says it leads
 - [ ] **L-general-8517** `general` open, M: Housekeeping sits in the running bar for minutes after every unlock. From hub 19, 2026-12-27. Evidence: since the start-up jobs give way to requests (2b35d497, L-general-5706) each of housekeeping's 17 steps waits for calm, up to 12 s, and the running bar says '1 running: Housekeeping' all that time: on a 390 by 780 phone it takes 52px and Chat then hides every starter. Red on it, already on 87de4322: test_activity_runs_860 (4), test_extras_live_c focus, probably test_screensaver_1222; and test_chat_chips_fit_l446. Fix: the app's own start-up work is not in the running bar or the runs list the person reads (it stays in Settings, Background jobs), and fitChatEmpty (settings-panes.js) lets the newest-note line go before the first starter
+- [ ] **L-general-10200** `general` open, M: A page of the exported folder edited in another app comes in beside its note; offer to replace the note's words, with its history and the import's Undo. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/export_folder.py here(): one edited page of 6 came in as a second note; the preview says so now
+- [ ] **L-general-10201** `general` open, M: An import cannot be undone after the page is reloaded. From blind-tester-roam8-1227. Evidence: tester: after a reload the status bar says 'Nothing to undo' and the notice 'Undo expired', minutes after an import
+- [ ] **L-general-10202** `general` open, M: The exported folder names the files of its media folder by the name they are stored by, not their own. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/export_folder.py: media/<32 hex>.png in the exported folder and its canvases; a picture used in 3 notes is written 4 times
+- [ ] **L-general-10203** `general` open, S: From Obsidian does not recognise the notes of a folder this notebook exported. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/app_import.py preview(): source_key only; the same folder through From Obsidian says nothing is already here
+- [ ] **L-general-10204** `general` open, S: A repeat import where every note is already here is told as if the vault were empty. From blind-tester-roam8-1227. Evidence: frontend/js/app-import.js importedLine: 'No Obsidian notes in what you chose.' after a second import of the same vault with its 6 notes unticked
+- [ ] **L-general-10205** `general` open, S: The import preview does not name the loose files nor the ones that will be refused. From blind-tester-roam8-1227. Evidence: frontend/js/app-import.js choice(): 'Add the 3 files no note shows' names none; a .heic among them is refused only afterwards
+- [ ] **L-general-10206** `general` open, S: Undo of an import leaves the categories it made. From blind-tester-roam8-1227. Evidence: tester: 4 imported categories stay, empty, after Undo of the import that made them
+- [ ] **L-general-10207** `general` open, S: First run's way in to import opens the export tab. From blind-tester-roam8-1227. Evidence: tester: first run, 'Bring a notebook or backup in' opens Settings on Export your data
+- [ ] **L-general-10208** `general` open, S: A preview calls an embedded note a diagram. From roam8-1227. Evidence: src/tessellate/entry/manager_text.py readable_embeds: ![[Site visit]] reads 'Diagram: Site visit' in a Library preview
 
 ## Owner calls
 

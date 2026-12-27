@@ -10,6 +10,12 @@ below). Versioning is `0.x` while the app stabilises.
 - **New: your notebook goes out whole, as a vault other apps open.** In the notebook folder and the Markdown export, a note's file has the note's title and sits in its category's folders ("Projects/Kitchen/Site visit.md", where it was "ProjectsKitchen/6-Site-visit.md"); `[[links]]` in the copy open the file they name; and the folder has each board as a `.canvas` with its cards, words, pictures, frames and arrows. Import reads both this and older exports back, and the same folder brought back through From Obsidian keeps each file once.
 - **New: write in the exported folder with any app and bring it back.** From a Tessellate folder reads the words, properties and new files of a page you changed there. Before, the change was passed over without a word.
 - **Fixed: the import preview keeps its choices and its buttons in the card.** The second switch ran 272px out of it and Import was half cut off; the list scrolls between them now. One-line previews read an embedded note and ==marked words== as words.
+- **Fixed: a note that links to two parts of one note shows its Connections again.** The panel failed for it.
+- **Fixed: words on a see-through board card can be read in the dark theme.** Their colour was chosen for the solid fill.
+- **Fixed: a link to a part of a note counts as a link to it.** Connections, Referenced by and the card's count left out [[Note#Heading]] and block links.
+- **Fixed: a note card on a board draws its own files.** A file named in the note offered to create a note of that name, and a picture in a sentence was a stray "!".
+- **Fixed: a shortened note with an embedded one no longer prints the embed's code over the words after it.**
+- The import preview of a Tessellate folder says which notes are already here and which were changed in the files.
 - **New: an Obsidian vault comes in whole.** A note is called what its file is called, a canvas becomes a board with its notes, words, pictures and arrows in place, a spreadsheet a note links to is on that note, and files no note shows go to the Library (a switch in the preview leaves them). Whatever cannot come in is named with why, and Undo takes all of it out again.
 - Notes: a daily note no longer lists its own day as a date it points at.
 - Notes: a picture brought by an import is a picture. It was kept with no type, so it showed as a file card and was never read; the ones already here are put right at the next start.

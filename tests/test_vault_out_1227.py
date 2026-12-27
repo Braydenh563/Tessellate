@@ -9,7 +9,7 @@ import json
 import zipfile
 from datetime import timedelta
 
-from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import Entry, MediaUpload, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import app_import, manager, manager_wiki, vault_export, vault_import
 from tessellate.entry.dir_import import parse_frontmatter
 
@@ -192,12 +192,30 @@ def test_the_folder_as_a_vault_files_none_of_its_own_bookkeeping(client, session
 
 def test_the_two_ways_back_through_the_app_say_the_same(client, session):
     """The route hands over files that wait on disk, which a list of bytes in a test is not."""
-    _board(session)
+    board = _board(session)
+    shown, alone = (client.post("/media/upload", files={"file": (name, b"\x89PNG\r\n\x1a\n" + name.encode() * 40, "image/png")}).json() for name in ("plan.png", "sink.png"))
+    session.add(WhiteboardObject(board_id=board.id, kind="image", x=0, y=600, width=90, height=90, data=json.dumps({"url": shown["url"]})))
+    session.commit()
     files = [("files", (f"Export/{name}", data, "application/octet-stream")) for name, data in _folder(client).items()]
+    session.query(MediaUpload).delete()  # as in another notebook
+    session.commit()
     vault_way = client.post("/import/app?source=obsidian", files=files).json()
-    assert (vault_way["imported"], len(vault_way["boards"]), vault_way["library"]) == (1, 1, 0)
+    assert (vault_way["imported"], len(vault_way["boards"]), vault_way["library"]) == (1, 1, 1), "the picture no board shows"
+    names = {row.original_name for row in session.query(MediaUpload)}
+    assert names == {"plan.png", "sink.png"}, "a file of the folder's `media` is called what it was, not what it is stored by"
     for entry in session.query(Entry):
         entry.created_at -= timedelta(days=9)
     session.commit()
     own_way = client.post("/import/app?source=memorymap", files=files).json()
     assert (own_way["imported"], len(own_way["boards"]), len(own_way["ids"])) == (2, 1, 2)
+
+
+def test_the_preview_says_which_pages_are_here_and_which_were_changed(client, session):
+    """It said "7 notes will be imported" of a folder whose notes were all here but the one that was edited."""
+    _note(session, "# Oak\n\nOne.")
+    _note(session, "# Elm\n\nTwo.")
+    session.commit()
+    files = _edit(_folder(client), "notes/Projects/Kitchen/Elm.md", "Two", "Three")
+    sent = [("files", (name, data, "application/octet-stream")) for name, data in files]
+    rows = client.post("/import/app?source=memorymap&dry_run=1", files=sent).json()["notes"]
+    assert {row["title"]: (row["already"], row["edited"]) for row in rows} == {"Oak": (True, False), "Elm": (False, True)}

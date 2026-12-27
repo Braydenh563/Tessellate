@@ -47,7 +47,7 @@ def write(session: Session, source: str, extra: dict, skipped: list[str], writte
     boards made). Nothing for another app's export, or once the import was stopped."""
     if source != "obsidian" or written.get("stopped"):
         return
-    kept = _write_loose(session, extra.get("loose") or [], skipped, folders) if loose else []
+    kept = _write_loose(session, extra, skipped, folders) if loose else []
     if not loose:
         skipped += [f"{name}: {LEFT}" for name, _ in extra.get("loose") or []]
     boards = _write_boards(session, source, extra, skipped)
@@ -93,19 +93,20 @@ def _upload(session: Session, name: str, data: object, *, board: bool) -> dict:
     return routes_files.upload_media(file, direct=not board, board=board, pasted=False, trust_svg=False, private=False, session=session)
 
 
-def _write_loose(session: Session, files: list[tuple[str, object]], skipped: list[str], folders: bool) -> list[int]:
+def _write_loose(session: Session, extra: dict, skipped: list[str], folders: bool) -> list[int]:
+    files, called = extra.get("loose") or [], extra.get("called") or {}
     kept: list[int] = []
     under = folders_of([name for name, _ in files])
     for name, data in files:
-        if _held(session, posixpath.basename(name), len(data)) is not None:  # type: ignore[arg-type]
+        if _held(session, posixpath.basename(called.get(name, name)), len(data)) is not None:  # type: ignore[arg-type]
             continue
         try:
-            made = _upload(session, name, data, board=False)
+            made = _upload(session, called.get(name, name), data, board=False)
         except HTTPException as exc:
             skipped.append(f"{name}: {exc.detail}")
             continue
         kept.append(made["id"])
-        folder = kept_folder(under.get(name)) if folders else ""
+        folder = kept_folder(under.get(name)) if folders and name not in called else ""
         if folder:
             session.get(MediaUpload, made["id"]).category_id = manager.get_or_create_category(session, folder).id
             session.commit()
@@ -136,7 +137,7 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
             note = ids.get(app_import.source_key(source, found)) if found else None
             return ("note", note) if note is not None else ("file", found if found in files else None)
 
-        rows = _hang(session, entry.id, board, file_shape, files, skipped)
+        rows = _hang(session, entry.id, board, file_shape, extra, skipped)
         for line in board["lines"]:
             _connect(session, entry.id, line, rows)
         events.record(session, "created", "board", entry.id, board["title"][:80], payload={"after": {"title": board["title"], "type": "board"}})
@@ -145,7 +146,7 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
     return made
 
 
-def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[dict], tuple[str, object]], files: dict, skipped: list[str]) -> dict:
+def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[dict], tuple[str, object]], extra: dict, skipped: list[str]) -> dict:
     """Each shape's row, by its id in the canvas: `("node" or "object", the row)`."""
     rows: dict[str, tuple[str, object]] = {}
     for z, shape in enumerate(board["shapes"]):
@@ -158,7 +159,7 @@ def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[di
                 session.add(row)
                 rows[shape["id"]] = ("node", row)
                 continue
-            kind, data = _file_box(session, shape["words"], found, files, board["key"], skipped)
+            kind, data = _file_box(session, shape["words"], found, extra, board["key"], skipped)
         elif kind == "frame":
             data = {"content": shape["words"]}
         else:
@@ -172,15 +173,16 @@ def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[di
     return rows
 
 
-def _file_box(session: Session, named: str, found: object, files: dict, canvas: str, skipped: list[str]) -> tuple[str, dict]:
+def _file_box(session: Session, named: str, found: object, extra: dict, canvas: str, skipped: list[str]) -> tuple[str, dict]:
     """A picture as a picture; any other file as words: the link a page would use for it."""
+    named = (extra.get("called") or {}).get(found, named)
     stem, suffix = posixpath.splitext(posixpath.basename(named))
     words = {"content": f"[[{stem if suffix.lower() in app_import.NOTE_SUFFIXES else posixpath.basename(named)}]]", "md": True}
     if found is None:
         skipped.append(f"{canvas}: it shows {named}, which is not in the vault")
         return "text", words
     try:
-        made = _upload(session, str(found), files[found], board=suffix.lower() in DRAWN)
+        made = _upload(session, named, extra["files"][found], board=suffix.lower() in DRAWN)
     except HTTPException as exc:
         skipped.append(f"{found}: {exc.detail}")
         return "text", words

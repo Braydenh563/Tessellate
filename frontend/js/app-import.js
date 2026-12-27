@@ -31,7 +31,7 @@
       const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
       return `${notesAndBoards(n - mend, boards)} will be imported.${back}` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
     },
-    state: (row) => (row.board ? `${row.already ? "Already here. " : ""}A canvas, which becomes a board: ${nounCount(row.items, "thing")} on it. ` : !row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
+    state: (row) => (row.edited ? "Changed in the files, so it comes in beside the one here. " : row.board ? `${row.already ? "Already here. " : ""}A canvas, which becomes a board: ${nounCount(row.items, "thing")} on it. ` : !row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
   });
 
   //: Read on a row that carries all its words (`asks.find`): they open under it, drawn at the first press.

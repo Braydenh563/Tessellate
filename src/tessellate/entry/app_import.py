@@ -283,7 +283,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
 
     result = ReadResult()
     files = [(name, data) for name, data in files if "/." not in f"/{name}"]  # .obsidian/, .trash/
-    files = vault_import.without_sidecars(files, export_folder.MANIFEST, export_folder.FORMAT)
+    files, called = vault_import.without_sidecars(files, export_folder.MANIFEST, export_folder.FORMAT)
     folders = folders_of([name for name, _ in files])
     boards = vault_import.canvases(files, result.skipped)
     for name, data in files:
@@ -311,7 +311,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 record={"is_private": True} if meta.get("private") else None,
             )
         )
-    result.extra = _vault_rest(files, result.notes, boards)
+    result.extra = _vault_rest(files, result.notes, boards) | {"called": called}
     return result
 
 
@@ -509,7 +509,7 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
 
 
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
-_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip", "index.json", vault_import.CANVAS)  # `without_sidecars` looks for ours
+_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip", vault_import.CANVAS)
 #: The exports whose files wait on disk: the rest are one file read whole.
 WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple", "keep")
 
@@ -729,7 +729,13 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     note with its title, the first words, where it came from and whether it is
     already here, so the person can untick before anything is written."""
     shown = notes[:limit]
-    existing = _already_here(session, [source_key(source, n.key) for n in shown])
+    if source == "memorymap":
+        from tessellate.entry import export_folder
+
+        mine, edited = export_folder.here(session, shown)
+        existing = {source_key(source, key): at for key, at in mine.items()}
+    else:
+        existing, edited = _already_here(session, [source_key(source, n.key) for n in shown]), set()
     lost = import_files.missing(session, {existing[key]: note for note in shown if (key := source_key(source, note.key)) in existing})
     rows = []
     for note in shown:
@@ -745,6 +751,7 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "tags": normalise_tags([*note.tags, *inline_tags(note.body)])[:5],
             "folder": "" if note.category else kept_under(note),
             "already": here is not None,
+            "edited": note.key in edited and here is None,
             "files": len(note.files),
             "missing": len(lost.get(here, ())),
         })

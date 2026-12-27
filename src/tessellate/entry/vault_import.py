@@ -12,6 +12,7 @@ import math
 import posixpath
 import re
 
+from tessellate.core import zipread
 from tessellate.entry import properties
 from tessellate.entry.import_types import _with_title
 
@@ -36,28 +37,32 @@ def _said_once(body: str) -> str:
     return properties.drop_title(body) if title and heading and heading[1].strip().casefold() == title.casefold() else body
 
 
-def without_sidecars(files: list[tuple[str, bytes]], manifest: str, made: str) -> list[tuple[str, bytes]]:
+def without_sidecars(files: list[tuple[str, bytes]], manifest: str, made: str) -> tuple[list[tuple[str, bytes]], dict[str, str]]:
     """The folder this app exports, read as the vault it also is: its bookkeeping (`export_folder`'s `.json` beside each
-    page, board and picture, and the manifest) is left, or fifteen of them were filed in the Library."""
+    page, board and picture, and the manifest) is left, or fifteen of them were filed in the Library. With it, what each
+    file of its `media` folder is called: there it has the name it is stored by."""
     names = {name for name, _ in files}
-    roots = {posixpath.dirname(name) for name, data in files if posixpath.basename(name) == manifest and _format(data) == made}
+    roots = {posixpath.dirname(name) for name, data in files if posixpath.basename(name) == manifest and _said(data, "format") == made}
     if not roots:
-        return files
+        return files, {}
+    called = {name[:-5]: said for name, data in files if posixpath.dirname(name) in {posixpath.join(root, "media") for root in roots}
+              and name.endswith(".json") and isinstance(said := _said(data, "original_name"), str) and said}
 
     def kept(name: str) -> bool:
         stem, ext = posixpath.splitext(name)
         ours = any(name.startswith(f"{root}/" if root else "") and not name[len(root):].lstrip("/").startswith("notes/") for root in roots)
         return ext != ".json" or not (ours or f"{stem}.md" in names)
 
-    return [(name, data) for name, data in files if kept(name)]
+    return [(name, data) for name, data in files if kept(name)], called
 
 
-def _format(data: bytes) -> object:
+def _said(data: bytes, field: str) -> object:
+    """One field of a small `.json`; one still on disk or in a zip is read here."""
     try:
-        read = json.loads(data)
+        read = json.loads(data if isinstance(data, bytes) else b"".join(zipread.steps(data)))
     except ValueError:
         return None
-    return read.get("format") if isinstance(read, dict) else None
+    return read.get(field) if isinstance(read, dict) else None
 
 
 def titled(stem: str, body: str) -> str:

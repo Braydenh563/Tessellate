@@ -283,7 +283,8 @@ def _add_wiki_outgoing(session: Session, entry: Entry, outgoing: list[dict]) -> 
         if other.id in known_out:
             #: Stored now that [[links]] resolve (INBOX 517); a link with no
             #: reason of its own still says why it exists.
-            if not known_out[other.id]["reason"]:
+            #: `None` is a note already added below: two links to it (`[[Visit#Wiring]]`, `[[Visit#Drain]]`) are one row.
+            if known_out[other.id] and not known_out[other.id]["reason"]:
                 known_out[other.id]["reason"] = "Links to it"
             continue
         known_out[other.id] = None
