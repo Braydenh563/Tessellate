@@ -208,7 +208,7 @@ def test_a_word_after_about_is_a_subject_and_no_kind(book, word):
     book.commit()
     for asked_as in (f"what did I write about {word}", f"anything about {word}"):
         said = _said(book, asked_as)
-        assert not said or not re.search(r"\b(?:one revision|no flashcards|(?:\d+|\w+) entit(?:y|ies):)", said), said
+        assert not said or not re.search(r"\b(?:one revision|no flashcards|(?:no|one|two|\d+) entit(?:y|ies))", said), said
     assert "revision" in _said(book, "how many revisions do I have")
     where = query_answer.answer("where is Heron", book, nb.NOW)
     assert not isinstance(where, query_say.Said) or where.plan.kind != "revision", where
