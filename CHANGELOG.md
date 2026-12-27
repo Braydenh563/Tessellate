@@ -41,6 +41,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: in a styled document, a new source is written in the list's alphabetical place, so Edit and Read show the same order.
 - Fixed: if the server dropped while part of the app was loading, the screen stayed half working until a reload. It now says it cannot reach Tessellate and loads what is missing when the server is back.
 - Documents have a Cite button in the bar over the page, Find anything finds citing by "reference" or "bibliography" (and with no document open), and the open document is no longer offered as its own source.
+- Settings, Web search: Start and Stop for SearXNG wait for the first answer about it, so the button never says "Start" on a computer that has yet to install it.
+- The Evidence button under an answer is named How it was made: beside Sources, Evidence read as a second word for the same thing.
+- **Fixed: a save in the first seconds after a start could fail.** A part of the app that loaded while another request was saving ended that save with an error; the parts now join in one step no save can trip over.
+- The graph's spiral names its days, months and hours in your own language and clock (12 or 24 hour).
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
@@ -57,6 +61,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: a page is made ready while the pointer is on its way to its tab, so the press only shows it: a first Chat press works out the look of 27 elements where it was 541, and its longest wait at 4x CPU is about 90 ms from 170 (L-general-8150).
 - Speed: a Settings section is built and its lists are asked for while the pointer is on its way to its row, so a first visit comes in about half the time (Web search 107 ms from 513, Filing 98 from 347; L-ui-modernisation-6800).
 - Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
+- Editing a note that another window has binned: Save now offers Restore and save instead of only saying to restore it first.
+- Unsaved edits of a note that was binned or cleared since are no longer stranded: the notice offers Restore and open, or Save as a new note.
 - Ask and Chat: a highlighted line that holds an emoji shows the whole emoji, not two "?" marks; linking a mention after an emoji in a document works again.
 - **New: a later note that changes an earlier one is found and said on both.** Write "launch has to be 23 February now" and the note that said 2 March shows "Since then, Dec 26: “launch has to be 23 February now”", in Notes, an opened Timeline row and the graph's note card. A reminder still set for the old day moves with one press (or goes to the bin when the thing is off), the old day is no longer offered as a reminder, and Chat lists it when asked whether your notes contradict each other. Found by rule, with no model; "Not the same thing" is remembered.
 - **New: Chat answers with what stands now.** "When is the launch", "how much is the fence", "what did I decide for the booking site" and "what's the latest on the fence" give the newer note's value, quote what it replaced and say when a reminder is still set for the old day. The same with no model.

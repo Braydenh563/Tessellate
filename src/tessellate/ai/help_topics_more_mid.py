@@ -686,18 +686,18 @@ MID_TOPICS.extend(
             "id": "why-this-answer",
             "keywords": (
                 "why this answer", "why trail", "how was this answered", "how did you get that",
-                "where did this answer come from", "which model answered",
+                "where did this answer come from", "which model answered", "evidence", "how it was made",
                 "how long did it take", "what did it search", "explain the answer",
                 "transparent", "process lines", "chips under the answer", "answer foot",
             ),
             "body": (
                 "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
-                "## The two buttons\n- One is the sources (Sources, or Also read); the other is Evidence.\n"
-                "- Evidence holds this trail, patterns to check and elsewhere in your notebook.\n"
+                "## The two buttons\n- One is the sources (Sources, or Also read); the other is How it was made.\n"
+                "- How it was made holds this trail, patterns to check and elsewhere in your notebook.\n"
                 "- The filled chips after Next: are questions to ask.\n"
                 "- In Chat and the popup agent the row ends with the time; Copy and other actions sit at the end.\n"
                 "- Each opens its part below, one at a time.\n"
-                "## Why this answer\n- Why this answer, inside Evidence, lists the steps, each with seconds since you asked.\n"
+                "## Why this answer\n- Why this answer, inside How it was made, lists the steps, each with seconds since you asked.\n"
                 "- It shows how the question was read, what was searched, how many notes matched and what was sent.\n"
                 "- It names the writer: Atlas from your notes with no model, or the model.\n"
                 "- It says if the model was handed the app's own answer as a fact.\n"

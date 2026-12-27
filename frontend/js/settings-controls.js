@@ -1351,6 +1351,9 @@
       const asking = tries < 4 && badge.isConnected && badge.checkVisibility?.() !== false;
       badge.textContent = asking ? "Checking" : "Unknown";
       if (asking) setTimeout(() => refreshSearxngHost(tries + 1).catch(() => {}), 1000);
+      //: Both buttons are off in the markup until the first answer says whether Start means
+      //: Install. With no answer to come they are given back, so neither is stuck off.
+      else start.disabled = stop.disabled = false;
       return;
     }
     // No usable backend: nothing we can drive, so say so plainly. "Docker is

@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 32 | 4 | 1 | 21 | 36 |
+| chat | 0 | 35 | 4 | 1 | 21 | 39 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 6 | 0 | 0 | 2 | 6 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 3 | 0 | 23 | 21 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 48 | 7 | 0 | 21 | 55 |
-| all | 0 | 121 | 17 | 1 | 107 | 138 |
+| general | 0 | 52 | 7 | 0 | 21 | 59 |
+| all | 0 | 128 | 17 | 1 | 107 | 145 |
 
 ## Dispatch
 
@@ -478,7 +478,14 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
 - [ ] **L-chat-8506** `chat` open, M: Elsewhere in your notebook is redrawn: the note first, its reason under it in full, only links worth a look. From owner, 2026-12-26. Evidence: INBOX 1999, picture: a reason line over each button, a reason cut at the edge, weak reasons (Both notes reference a student), four full-width bars
 - [ ] **L-general-9650** `general` open, S: Most used shows a bare count with nothing that says it is times opened. From roam-1226-blind-tester. Evidence: Most used rows read x4, x5
+- [ ] **L-general-9651** `general` open, M: A thing lent is still owed after a note says it was dropped back. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Duncan dropped the drill back this morning', then 'did Duncan give my drill back?': 'Not yet'; Promises still lists it
+- [ ] **L-general-9652** `general` open, S: A called-off lunch is missed by ai/moved_on.py; a hallway colour changed from blue to grey is missed too. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Lunch with Rosalind on Wednesday is called off, she has the flu'; Reminders and Dashboard still offer the Dec 30 lunch, and neither note is marked
+- [ ] **L-general-9653** `general` open, S: A reminder for a debt a later note paid offers no tick. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'pay her' reminder stays open while Promises says 'You are square with everyone.'
+- [ ] **L-general-9654** `general` open, S: The notification badge counts more than its panel shows. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: badge 9, later 18, panel showed three entries
 - [ ] **L-chat-9651** `chat` open, S: "When does Harlow launch" says no date where the launch day stands in a note joined to Harlow only by its people. From roam-1226-blind-tester. Evidence: note headed Harlow, launch in a meeting note that does not name it
+- [ ] **L-chat-9652** `chat` open, M: Asked the latest on a person, Chat gives a debt a later note paid. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: note 'Paid Priyanka the $45 today', asked 'what's the latest with Priyanka?': 'You owe Priyanka $45'; 'how much do I still need to pay Priyanka?' was right
+- [ ] **L-chat-9653** `chat` open, M: A question over a week lists days a later note moved or called off (moved_on.ledger is not read there). From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'what am I doing this week?' listed a dentist moved to Jan 4, a lunch called off and a rehearsal moved to Jan 1; asked one at a time, dentist and rehearsal were right
+- [ ] **L-chat-9654** `chat` open, S: A new answer's citation says 'Edited since this answer. Open the note to check.'. From roam-1226-blind-tester-2. Evidence: tester, seen in two asks on a note never edited
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
 - [ ] **L-documents-8504** `documents` open, L: A citation style of one's own: add a CSL style file, and APA 6 ready beside APA 7, each style named with its edition. From owner, 2026-12-26. Evidence: INBOX 1999: cite-engine.js holds five styles written by hand (APA by the 7th edition rules, Harvard, MLA, Chicago, numbers); none can be added. CSL is the open format thousands of styles come in; APA 6 is one
 - [ ] **L-documents-8505** `documents` open, L: Word's References tab and Styles, whole: one place for contents, footnotes, sources, captions, lists of figures and tables, cross-references and an index, and a styles gallery, all kept in a Word export. From owner, 2026-12-26. Evidence: INBOX 1999: contents list, footnotes, Cite a source in five styles and the reference list exist; a search of documents-*.js and the Guide finds no list of figures, no source manager, no cross-reference to a figure or heading, no gallery of paragraph styles
