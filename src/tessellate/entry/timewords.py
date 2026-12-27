@@ -25,7 +25,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from tessellate.core.calendar_words import WEEKDAY_NUMBERS
+from tessellate.core.calendar_words import WEEKDAY_NUMBERS, without_link_names
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.bare_hours import heard_in, hour24
 
@@ -426,6 +426,10 @@ def _line_of(text: str, start: int, end: int) -> str:
     return before + text[start:end] + _SENTENCE_ENDS.split(text[end:end + 150])[0]
 
 
+#: A web address: the day in its path is the address's own.
+_ADDRESS = lazy_compile(r"https?://[^\s<>()\[\]\"]+")
+
+
 def find(text: str, now: datetime | date) -> list[Mention]:
     """Every temporal phrase in `text`, resolved against `now`.
 
@@ -433,9 +437,11 @@ def find(text: str, now: datetime | date) -> list[Mention]:
     so "the day after tomorrow" is never also counted as "tomorrow".
     """
     today = now.date() if isinstance(now, datetime) else now
-    claimed = bytearray(len(text or ""))  # one mark a character: a list of spans was walked for every phrase, quadratic on a long log
+    text = without_link_names(text or "")  # a day in a link or an address is not one this note says
+    if "://" in text:
+        text = _ADDRESS.sub(lambda m: "x" * len(m[0]), text)
+    claimed = bytearray(len(text))  # one mark a character: a list of spans was walked for every phrase, quadratic on a long log
     found: list[tuple[int, Mention]] = []
-    text = text or ""
     lowered = text.lower()
     if len(lowered) != len(text):  # "İ" lowers to two characters: the places would not match
         lowered = None
