@@ -161,6 +161,35 @@ function routerBackHook(event) {
   return true;
 }
 
+//: **An entry from before a reload** (L-whiteboard-10650): the browser still has it, the list does not. It takes its place in
+//: the list, before or after what is open, so Back, Forward and the history menu go on from there; it was put on top as a
+//: new visit, and Back's own button then went round in a circle. False for what opens by a door of its own (one picture,
+//: the manual), which `routerOpen` does.
+routerBackHook.older = (entry, state) => {
+  if (!state?.navId || OVERLAY_TABS[entry.tab] || /^(image|file|recording|reminder|goal|bookmark|contact):/.test(entry.section)) return false;
+  const { stack, index } = tabHistory, back = state.depth < (stack[index]?.depth ?? 0);
+  let at = index + (back ? -1 : 1);
+  if (stack[at]?.tab !== entry.tab || stack[at].section != entry.section) stack.splice((at = back ? index : index + 1), 0, entry);
+  if (back && at === index) tabHistory.index += 1;
+  routerOnVisit(stack[at], false);
+  goToTabHistory(at, { fromBrowser: true }).then(() => {
+    routerBackHook.under();
+    routerPaintTitle(tabHistory.stack[tabHistory.index]);
+  });
+  return true;
+};
+
+//: What the browser's Back goes to from here, put under the open entry when the list does not hold it: the start page a
+//: reload opens on the way was never in the browser's history, and Back's own button named it.
+routerBackHook.under = () => {
+  const { stack, index } = tabHistory, from = history.state?.from, below = stack[index - 1];
+  if (!from?.tab || index > 1 || (below?.tab === from.tab && below.section === from.section)) return;
+  stack.splice(0, index, { ...from });
+  tabHistory.index = 1;
+  paintTabHistory();
+};
+routerRestore.done.then(routerBackHook.under);
+
 //: Settings closed by its own X or Escape rather than by a step through
 //: history. The entry Settings pushed is stepped back off, as Back would, so
 //: the address names what is on screen and Forward reopens Settings (it used

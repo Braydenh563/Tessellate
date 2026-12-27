@@ -32,10 +32,26 @@ below). Versioning is `0.x` while the app stabilises.
 - Tabs: the first press on Chat answers a third sooner (188 to 126 ms on a slow computer). It restyled 384 elements of the whole app for a page of 83; the first press on any tab no longer restyles the page being left.
 - Chat: "what's still to book?", "what do I still need to pack?" and "what haven't I paid yet?" list what is open of that one thing, from your reminders, tick boxes, promises and notes together, and say so when nothing is. "I need to book the vet" is no longer kept as a promise to the vet.
 - Chat: a subject with a board, map or document among its notes is told as a short piece too, with the board or document named and linked after it; one board made the whole answer a run of "You wrote" lines.
+- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
+- The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
+- The Dashboard no longer raises an error when it is resized while it is still loading.
+- A person's page: the Contact button shows its whole word instead of running under the menu beside it.
+- On a phone, an Undo notice goes above an open menu instead of over its last rows (Move to bin, Quit).
+- The mind map's bar for a topic fits a phone's width; Reset is in the topic's menu.
+- A chat window left behind another one deletes, edits and regenerates the message you pressed, never the one that moved into its place.
+- Two windows with unsaved words in the same document each keep their own copy, and both are offered back.
+- A half-typed change to a reminder is still there after a reload or a restart.
+- Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
+- Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
+- The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.
+- Phone: "Add tags" no longer lies over the "more suggestions" chip on a note.
+- Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
+- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
+- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Fixed: closing or restarting the app can no longer leave it running in the background; after 10 seconds it ends and notes in Logs where it was stuck.
@@ -43,8 +59,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Windows: the desktop companion's own frames are drawn about three times faster (the same pictures): a minimised window handed 48 over in 10.9 s on a Windows runner, down from 27 s.
 - Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
-- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
-- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - Notices place themselves clear of the page's bars again: every one had been failing to, silently.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
@@ -86,6 +100,16 @@ below). Versioning is `0.x` while the app stabilises.
 - A notice that stays up (Can't reach Tessellate) keeps off the toolbar of the page in front, so a phone can still export.
 - A bracket of several sources, `[@a; @b]` (Pandoc), is read as one citation, on the page and in the file.
 - The word suggestion list closes when the caret leaves it (a click, arrows, Home, moving between table cells).
+- Timeline calendar: "+6 more" on a day opens that day instead of leaving for the Feed; the Day view shows the rest in place and has a **Show in feed** button.
+- Timeline: the first page is quicker in a big notebook: at 5,000 notes naming three days each, 76 ms, from 132.
+- Timeline calendar: a month or year you step to opens its week or day on today, or on the first day that holds something, not on last month's day number.
+- Timeline: Feed, Table and Calendar answer a press at once in a big notebook (at 2,000 notes on a slow computer, 72 to 96 ms from 264 to 656), and "/" goes to the Timeline's own search.
+- Timeline: "Any year" is quiet until used, the calendar's bar is the day strip's height, the table's Title stands over the titles, and the drag handle no longer covers a row's date.
+- Timeline on a wide window: the day beside the feed says each name once, with its buttons in line with the words.
+- Timeline calendar on a phone: the count is the month's own, and "To fit in" starts folded so the picked day's items show first.
+- Where the system asks for less motion, the mark under a pressed segment moves without sliding, in every bar.
+- Timeline, On this day: the chip lights while it is on, and pressing it or Today goes back to the days you were reading.
+- Timeline table: sorting by a column starts the list at its top.
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
 - Python files: Enter after `return`, `pass`, `break`, `continue` or `raise` steps back one level, as VS Code does, instead of leaving the next line unreachable inside the block.
 
@@ -96,6 +120,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
 - A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).
+- Fixed: on a phone, if the row gestures failed to load, a later press now loads them.
+- Settings, Appearance: Save as picture writes your look into a picture, and Import look reads it back, even resized.
+- Dialog list rows keep one height (a search result keeps its match line): search results, a chat's forks, overdue reminders, tidy history, your dictionary and the Features list stand on the app's row heights.
 - Compact mind maps: a topic's + and link buttons step back to one + before they reach the next topic, and a mirrored topic's touch area grows away from its words.
 - Settings, Appearance, Colour: Change colours lets the palette follow the time of day (four parts) or the season, from the first paint; choosing a palette by hand keeps that one.
 - Mind maps: after naming a topic its bar comes back, and Alt+Shift+L opens the Branch line menu beside it instead of in the window's top left corner.

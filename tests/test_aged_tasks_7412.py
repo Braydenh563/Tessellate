@@ -1,4 +1,4 @@
-"""The oldest and newest of what is still to do (L-chat-7412): Chat found nothing in the notes for "the oldest
+"""The oldest and newest of what is not ticked off (L-chat-7412): Chat found nothing in the notes for "the oldest
 tasks", and Statistics did not read it. Measured through `/chat/stream` with no model and a fixed clock."""
 
 from __future__ import annotations

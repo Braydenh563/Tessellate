@@ -9526,6 +9526,11 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   flex: 0 0 auto;
   min-width: max-content;
 }
+/* A counted title (`nounCount.dock`) holds the width of its longest count, so a search does not push its own box along. */
+.dock .dock-identity h2:where([style*="--dock-count-w"]) {
+  min-width: var(--dock-count-w);
+  font-variant-numeric: tabular-nums;
+}
 
 /* The one filled control per bar keeps its fill, and the radius everything
    else in the row now uses. */
@@ -10185,6 +10190,10 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 .finder-row {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: max(var(--row-h), var(--target-min));
+  /* A set min-height lets a column squash the row below its text; it keeps its own height. */
+  flex-shrink: 0;
   align-items: flex-start;
   gap: var(--space-1);
   width: 100%;
@@ -11885,6 +11894,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
+/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag" or "Add tags" after it takes no
+   pull-in: any left it lying 2px over that box (gaps.js, 390). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.untagged {
+    margin-inline-start: 0;
+  }
+}
+
 /* The note's links and files, the row under the facts: the same quiet
    voice, a hairline outline rather than a filled pill, so a link still
    reads as a thing you can open without competing with the note. */
@@ -12112,6 +12129,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   box-shadow: none;
+}
+/* One with a word on it (a person's Contact) is as wide as the word: in the square it ran over the menu beside it. */
+.dialog-head-actions > .dialog-head-btn.ghost:has(> .ph-text) {
+  width: auto;
+  padding-inline: var(--space-3);
+  display: inline-flex;
 }
 
 /* --- band 4: an icon-only chip is still a target (Phase 11) ---------------

@@ -53,6 +53,7 @@ function runShortcut(id, keys) {
       const tab = prefs.get("activeTab", null);
       if (tab === "chat") return $("chat-input").focus();
       if (tab === "graph") return $("graph-search").focus();
+      if (tab === "timeline") return $("timeline-search").focus();
       await switchTab("notes");
       showNotesSection("browse");
       $("note-search").focus();
