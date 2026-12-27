@@ -147,18 +147,21 @@ def _asked_before(history: list[dict] | None) -> list[str]:
     return [str(turn.get("question") or "") for turn in (history or [])[-6:]]
 
 
-def _ranking(session: Session, question: str, result: dict) -> dict | None:
-    """The ranking panel (L-chat-717) a ranked count of tags or categories draws in place of a table of the same names."""
-    from tessellate.ai import notebook_stats
+def _ranking(session: Session, question: str, said: query_say.Said, result: dict) -> dict | None:
+    """The ranking panel (L-chat-717) a ranked count of tags or categories draws in place of a table of the same names:
+    the very rows the words say, in their order. A filter has no place on the panel, so a filtered count has none."""
+    from tessellate.ai import notebook_stats, stats_ranked
 
-    if result.get("table") not in ("tags", "categories") or (counted := notebook_stats.answer(question, session, user_now(deps.get_config()))) is None:
+    by = {"tags": "tag", "categories": "category"}.get(result.get("table"))
+    if by is None or said.plan.conds or notebook_stats.answer(question, session, user_now(deps.get_config())) is None:
         return None
-    panel = chat_ranking.stats_ranking({"kind": counted.kind, "facts": counted.facts})
-    return panel and {**panel, "rows": panel["rows"][: len(result.get("rows") or [])]}
+    counts = [(row["title"], len(row["notes"])) for row in result["rows"] if isinstance(row.get("notes"), list)]
+    total = len(query_answer.query_kinds.book(session, user_now(deps.get_config())).rows("note"))
+    return chat_ranking.stats_ranking({"kind": result["table"], "facts": stats_ranked.ranked(session, by, counts, total)})
 
 
 def _drawn_rows(session: Session, question: str, said: query_say.Said, result: dict, for_model: bool) -> list[dict]:
-    if not for_model and (ranked := _ranking(session, question, result)):
+    if not for_model and (ranked := _ranking(session, question, said, result)):
         return [ranked]
     if not for_model and not query_answer.on_cards(said):
         return []
