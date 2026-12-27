@@ -299,7 +299,8 @@ def test_a_renamed_contact_keeps_their_points_and_the_note_takes_the_new_name(cl
     assert (_raised(client, who), _raised(client, other)) == (["The spring dates"], [])
     more = _raise(client, who, "Who has the key?")
     assert more["entry_id"] == kept["entry_id"] and more["title"] == "To raise with Robin Vale"
-    assert "# To raise with Robin Vale" in client.get(f"/entries/{kept['entry_id']}").json()["content"]
+    answer = client.get(f"/entries/{kept['entry_id']}")
+    assert "# To raise with Robin Vale" in answer.json()["content"]
     assert _take_off(client, who, kept).status_code == 200
 
 
@@ -441,7 +442,8 @@ def test_a_private_contacts_points_are_never_shown_for_somebody_of_the_same_name
     _post(client, f"/contacts/{private}/privacy", {"private": True})
     assert _raised(client, other) == []
     #: The note the app named after them goes private with them, and comes back with them.
-    assert client.get(f"/entries/{kept['entry_id']}").json()["is_private"] is True
+    answer = client.get(f"/entries/{kept['entry_id']}")
+    assert answer.json()["is_private"] is True
     _post(client, f"/contacts/{private}/privacy", {"private": False})
     assert (_raised(client, private), _raised(client, other)) == (["The surprise party"], [])
     assert "private with" not in _content(client, kept["entry_id"])
@@ -450,17 +452,20 @@ def test_a_private_contacts_points_are_never_shown_for_somebody_of_the_same_name
 def test_a_points_note_made_private_by_hand_stays_so_when_the_contact_is_made_ordinary(client, unlocked_vault):
     who = _contact(client, "Sam Lee")
     kept = _raise(client, who, "The surprise party")
-    assert client.post(f"/entries/{kept['entry_id']}/privacy", json={"private": True}).status_code == 200
+    answer = client.post(f"/entries/{kept['entry_id']}/privacy", json={"private": True})
+    assert answer.status_code == 200
     for private in (True, False):
         _post(client, f"/contacts/{who}/privacy", {"private": private})
-    assert client.get(f"/entries/{kept['entry_id']}").json()["is_private"] is True
+    answer = client.get(f"/entries/{kept['entry_id']}")
+    assert answer.json()["is_private"] is True
 
 
 def test_a_contact_renamed_while_private_has_their_points_when_ordinary_again(client, unlocked_vault):
     who = _contact(client, "Sam Lee")
     kept = _raise(client, who, "The spring dates")
     _post(client, f"/contacts/{who}/privacy", {"private": True})
-    assert client.patch(f"/contacts/{who}", json={"name": "Robin Vale"}).status_code == 200
+    answer = client.patch(f"/contacts/{who}", json={"name": "Robin Vale"})
+    assert answer.status_code == 200
     _post(client, f"/contacts/{who}/privacy", {"private": False})
     assert _raised(client, who) == ["The spring dates"]
     assert "# To raise with Robin Vale" in _content(client, kept["entry_id"])
@@ -484,7 +489,8 @@ def test_a_contact_moved_into_a_private_space_takes_their_points_along(client):
     _post(client, f"/spaces/{space}/move", {"kind": "contact", "ids": [who]})
     assert _raised(client, other) == []
     _post(client, "/private-spaces/lock", {})
-    assert "surprise party" not in client.get("/entries").text
+    answer = client.get("/entries")
+    assert "surprise party" not in answer.text
     _post(client, "/private-spaces/unlock", {"secret": "correct horse"})
     moved = client.post("/spaces/default/move", json={"kind": "contact", "ids": [who], "keep_private": False}, headers={"X-Workspace-ID": space})
     assert moved.json()["moved"] == 1
@@ -497,7 +503,8 @@ def test_a_deleted_contacts_points_go_to_nobody_else_of_that_name(client, for_go
     _raise(client, one, "The spring dates")
     client.delete(f"/contacts/{one}")
     if for_good:
-        assert client.delete(f"/contacts/{one}/purge").status_code in (200, 204, 404)
+        answer = client.delete(f"/contacts/{one}/purge")
+        assert answer.status_code == 200
     assert _raised(client, other) == []
     assert _raised(client, _contact(client, "Sam Lee")) == []
 
@@ -543,7 +550,8 @@ def test_two_joins_in_a_row_part_one_at_a_time(client):
 
 
 def _write(client, entry_id, content):
-    assert client.put(f"/entries/{entry_id}", json={"content": content}).status_code == 200
+    answer = client.put(f"/entries/{entry_id}", json={"content": content})
+    assert answer.status_code == 200
 
 
 def test_a_point_left_in_a_note_without_its_title_is_never_binned_with_another(client):
