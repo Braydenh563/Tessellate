@@ -277,8 +277,9 @@ IRREGULAR_PAST = {
 }
 
 
-#: Verbs whose "-ing" form is mostly a thing or a helper ("the meeting", "a building", "I'm going to"): it stays itself.
-_ING_IS_A_NOUN = frozenset({"meet", "build", "hear", "go", "come"})
+#: "How have I been sleeping", "am I eating enough": the "-ing" word is what somebody does. In "the latest on running" it
+#: is a subject, and the run notes are not every note that says "ran".
+_STILL_GOING = lazy_compile(r"(?i)\b(?:been|(?:am|was|were|are) (?:i|we)|(?:i|we)(?:'m|'re| am| are| was| were)) (?P<v>[a-z]+ing)\b")
 _DOUBLED = frozenset({"run", "swim", "win", "sit", "begin", "forget"})
 
 
@@ -291,18 +292,25 @@ def _still_going(lemma: str) -> str:
 
 @lru_cache(maxsize=1)
 def _irregular_siblings() -> dict[str, tuple[str, ...]]:
-    """Each irregular verb's other written forms: "run" is "ran", "ran" is "run", "running" is both."""
+    """Each irregular verb's other written forms: "run" is "ran", "ran" is "run"."""
     grouped: dict[str, set[str]] = {}
     for form, lemma in IRREGULAR_PAST.items():
         grouped.setdefault(lemma, {lemma}).add(form)
-    out = {_still_going(lemma): tuple(sorted(group)) for lemma, group in grouped.items() if lemma not in _ING_IS_A_NOUN}
+    out: dict[str, tuple[str, ...]] = {}
     for group in grouped.values():
         for word in group:
             out[word] = tuple(sorted(group - {word}))
     return out
 
 
-#: For one search: other names of the people it says, by word ("genevieve": "gen"). `search/name_terms.py` sets it.
+def verbs_going(text: str) -> dict[str, tuple[str, ...]]:
+    """The other written forms of each irregular verb a question says is still going: "been sleeping" is "sleep", "slept"."""
+    said = {m["v"].lower() for m in _STILL_GOING.finditer(text.replace("\u2019", "'"))}
+    return {_still_going(lemma): (lemma, *_irregular_siblings()[lemma]) for lemma in set(IRREGULAR_PAST.values()) if _still_going(lemma) in said}
+
+
+#: For one search: other names of the people it says, by word ("genevieve": "gen"), and other forms of what they do
+#: ("sleeping": "slept"). `search/name_terms.py` sets it.
 NAMES: ContextVar[dict[str, tuple[str, ...]]] = ContextVar("other_names", default={})
 
 

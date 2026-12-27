@@ -99,15 +99,18 @@ def test_the_composer_answers_across_spellings_in_the_notes_own(question, keeps)
     assert keeps in result["text"], result["text"]
 
 
-@pytest.mark.parametrize("asked, found", [("sleeping", "slept"), ("eating", "ate"), ("writing", "wrote"), ("swimming", "swam"), ("paying", "paid")])
-def test_a_verb_still_going_finds_the_note_that_says_it_done(asked, found):
+@pytest.mark.parametrize("asked, going, found", [
+    ("how have I been sleeping", "sleeping", "slept"), ("am I eating enough", "eating", "ate"), ("what have I been writing", "writing", "wrote"),
+    ("I\u2019ve been swimming where", "swimming", "swam"), ("what was I paying", "paying", "paid"),
+])
+def test_a_verb_still_going_finds_the_note_that_says_it_done(asked, going, found):
     """"How have I been sleeping" matched nothing beside "Slept badly", so the newest notes were read instead."""
-    assert found in variants.fts_group(asked).strip("()").split(" OR ")
+    assert found in variants.verbs_going(asked)[going]
 
 
-@pytest.mark.parametrize("noun", ["meeting", "building", "hearing"])
-def test_a_noun_that_looks_like_one_stays_itself(noun):
-    assert variants.fts_group(noun) == noun
+@pytest.mark.parametrize("asked", ["the latest on running", "notes about eating", "when is the meeting", "my writing group"])
+def test_the_same_word_as_a_subject_stays_itself(asked):
+    assert variants.verbs_going(asked) == {}
 
 
 def test_how_have_i_been_sleeping_finds_the_notes_that_say_slept(session):
