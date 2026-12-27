@@ -13,7 +13,6 @@ import mimetypes
 import os
 import re
 import sqlite3
-import sys
 import zlib
 from contextlib import closing
 from functools import partial
@@ -24,24 +23,10 @@ from tessellate.core import concurrency, database_ids, database_url, txguard, wa
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 from tessellate.core.database_base import opened
+from tessellate.core.paths import bundle_root
 
 
 _logger = logging.getLogger("tessellate.database")
-
-
-def _migrations_root() -> Path:
-    """Where `alembic.ini` and `migrations/` live, source or frozen.
-
-    Mirrors `api/app.py`'s own `FRONTEND_DIR` resolution exactly: same
-    directory depth from this file (`src/tessellate/core/database.py`) to
-    the repo root, same `sys.frozen`/`_MEIPASS` split for a PyInstaller
-    build. Kept here rather than imported from `app.py` because `core/` is
-    the bottom layer (`deps.register_cache_reset`'s own docstring, above,
-    already explains why that direction matters in this codebase).
-    """
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-    return Path(__file__).resolve().parents[3]
 
 
 #: A migration script's header, as `script.py.mako` writes it (`_script_heads`).
@@ -163,7 +148,7 @@ def from_newer_version(db_path: Path) -> bool:
             row = db.execute("SELECT version_num FROM alembic_version").fetchone()
     except sqlite3.DatabaseError:
         return False
-    ours = [path.read_text(encoding="utf-8") for path in (_migrations_root() / "migrations" / "versions").glob("*.py")]
+    ours = [path.read_text(encoding="utf-8") for path in (bundle_root() / "migrations" / "versions").glob("*.py")]
     return bool(row and ours) and not any(row[0] in text for text in ours)
 
 
@@ -200,7 +185,7 @@ def _at_head(db_path: Path) -> bool:
             if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (_SET_ASIDE,)).fetchone():
                 return False
             current = {row[0] for row in db.execute("SELECT version_num FROM alembic_version")}
-        return bool(current) and current == _script_heads(_migrations_root() / "migrations" / "versions")
+        return bool(current) and current == _script_heads(bundle_root() / "migrations" / "versions")
     except (sqlite3.Error, OSError, UnicodeDecodeError):
         return False
 
@@ -254,7 +239,7 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
         from alembic.runtime.migration import MigrationContext
         from sqlalchemy import create_engine as _create_engine
 
-        root = _migrations_root()
+        root = bundle_root()
         ini_path = root / "alembic.ini"
         if not ini_path.is_file():
             _logger.warning("Alembic config not found at %s, skipping", ini_path)

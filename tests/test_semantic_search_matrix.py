@@ -138,7 +138,7 @@ def test_a_vector_deleted_round_the_orm_leaves_the_matrix(session, fake_embeddin
     session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == joke.id))
     session.commit()
     assert joke.id not in [e.id for e, _ in search_manager.semantic_search(session, "joke", fake_embeddings, limit=20)]
-    assert joke.id not in engine.vectors_by_id(session)
+    assert joke.id not in engine.current_matrix(session, engine._backend_id()).position
 
 
 def test_a_rolled_back_vector_is_not_left_in_the_matrix(session, fake_embeddings, notes):

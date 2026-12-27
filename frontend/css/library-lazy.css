@@ -2487,7 +2487,6 @@ button.outline-twist:focus-visible {
 /* The card's own "Built-in" marker is the same fact the persona list states,
    so it says it the same way. `--accent-soft` is this app's *selected* tone
    (DESIGN.md), and nothing about a built-in skill is selected. */
-.skill-card .chip.skill-builtin,
 .skill-card-header .chip:not(.skill-fact) {
   background: var(--chip-bg);
   color: var(--muted);
@@ -6419,12 +6418,6 @@ input.doc-title-input::placeholder {
   line-height: 1.5;
   padding: var(--space-4);
   padding-right: calc(var(--target-min) + var(--space-3));
-}
-
-@media (max-width: 1099.98px) {
-.doc-source-wrap.has-margin {
-    flex-wrap: wrap;
-  }
 }
 
 /* From 10-responsive.css */
@@ -18006,10 +17999,6 @@ button.library-image-text:is(:hover, :focus-visible) {
 }
 .contents-section {
   scroll-margin-top: calc(var(--space-9) + var(--space-6));
-}
-/* A category's dot takes the room of a glyph, so every heading's name starts at one edge. */
-.contents-heading > .contents-dot {
-  margin-inline: 0.2em;
 }
 .contents-heading > .category-mark {
   justify-content: center;
