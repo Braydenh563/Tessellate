@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Chat: with no AI model, "how long have I been off sugar" and "when did I call the bank" quote the note that tells it, with the day you wrote it, where the answer used to find nothing or name the wrong note. A thing past is no longer said as still to come, "last week" in an old note is counted once, and "Made risotto" is no longer read as a plan to make it.
+- Chat: with no model, "when did i get married" answers from your own note even when another person's is also written; something only planned, feared, cancelled or dreamt is no longer given a date; "since when have I ..." answers like "how long have I ..."; "how many months" answers in months; a quote for a boiler is not counted as getting one; a thing replaced is told of the one you still have.
 - Chat: "how long have we had the dog" quotes a note that says "today" or "yesterday"; another's dog and another person's doing are not answered as yours; a private space's sealed notes answer inside it while it is open.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.
 - Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
