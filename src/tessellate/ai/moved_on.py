@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import study, supersede
 from tessellate.ai.recognise_units import rated_sums
 from tessellate.core import config, text_memo
-from tessellate.core.calendar_words import day_said
+from tessellate.core.calendar_words import MONTH_ALT, day_said
 from tessellate.core.database import note_commit, notes_written_since
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
 from tessellate.repo import promises as rows
@@ -36,7 +36,11 @@ _MOVED = re.compile(
     r"\b(?:now|mov(?:e|es|ed|ing)|push(?:ed|es)?|put (?:back|off|forward)|br(?:ought|ing) forward|shift(?:s|ed)?|slip(?:s|ped)?|reschedul\w+"
     r"|postpon\w+|delay(?:s|ed)?|chang(?:e|es|ed|ing)|instead|swapped|new date)\b|\bnot (?:on |by )?(?:the )?\d", re.I)
 _REPRICED = re.compile(
-    r"\b(?:now|(?:goes|go|went|gone|going) (?:up|down)|ris(?:es|en|ing)|rose|increas\w+|(?:up|down) to|drop(?:s|ped)?|reduced|cut to|chang(?:e|es|ed)|instead)\b", re.I)
+    r"\b(?:now|(?:goes|go|went|gone|going) (?:up|down|from)|will (?:be|cost)|going to (?:be|cost)|ris(?:es|en|ing)|rose|increas\w+|(?:up|down) to|drop(?:s|ped)?|reduced|cut to|chang(?:e|es|ed)|instead)\b", re.I)
+#: The month a figure is said for: "in May", "from next April", "starting on 1st March", "as of 1 March".
+STARTS = re.compile(
+    rf"\b(?:in|(?P<onward>from|starting|as of|with effect from))\s+(?:(?:on|from|in|next|the)\s+)*"
+    rf"(?:(?:\d{{1,2}}(?:st|nd|rd|th)?|start of|beginning of|end of)\s+(?:of\s+)?)?(?P<month>{MONTH_ALT})\b", re.I)
 _OFF = re.compile(r"\b(?:cancel(?:led|ed|s)|call(?:ed)? off|not happening|no longer happening|(?:is|are|'s) off(?= *(?:$|[,.;!]|now\b))|fell through)", re.I)
 _RESTATED = re.compile(r"\b(?:now|no longer|chang(?:e|es|ed)|new)\b", re.I)
 #: The value a change is away from: "from 2 March to 23 February", "not Webflow", "instead of 2 March".
@@ -373,8 +377,10 @@ def _amounts(note: Note, place: int, sentence: str) -> list[Fact]:
         #: Two figures side by side are a breakdown ("setup £1,200, plus £300 for photos").
         if len(stays) != 1:
             continue
-        about, words = _named(clause, before, stays[0].said)
-        out.append(Fact(note, AMOUNT, about, words, sentence, place, stays[0].value, stays[0].said, bool(_REPRICED.search(clause)), away))
+        about, words = _named(clause, before, stays[0].said, *(m[0] for m in STARTS.finditer(clause)))
+        #: "From January, it costs £95": a month the figure starts is a change, wherever the sentence puts it.
+        onward = any(m["onward"] for m in STARTS.finditer(sentence))
+        out.append(Fact(note, AMOUNT, about, words, sentence, place, stays[0].value, stays[0].said, onward or bool(_REPRICED.search(clause)), away))
     return out
 
 
@@ -415,7 +421,7 @@ def read(note: Note) -> tuple[Fact, ...]:
 
 
 #: Any of these words, or the note changes nothing and is not read for it.
-_ANY_CHANGE = re.compile("|".join(p.pattern for p in (_MOVED, _REPRICED, _OFF, _RESTATED)) + r"|\b(?:not|rather than|over|switch\w*|dropped)\b", re.I)
+_ANY_CHANGE = re.compile("|".join(p.pattern for p in (_MOVED, _REPRICED, STARTS, _OFF, _RESTATED)) + r"|\b(?:not|rather than|over|switch\w*|dropped)\b", re.I)
 
 
 @text_memo.lru(8192)

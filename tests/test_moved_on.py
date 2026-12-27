@@ -133,8 +133,10 @@ def test_a_price_a_later_note_changed_names_both_notes_as_its_evidence(client, s
     ids = [client.post("/entries", json={"content": body}).json()["id"] for body in ("Rent is $1,800 a month.", "Rent goes up to $1,950 in January.")]
     old = session.get(Entry, ids[0])
     old.created_at = SUITE_NOW - timedelta(days=60)
+    session.get(Entry, ids[1]).created_at = SUITE_NOW
     session.commit()
     events = chat_moved.events(session, "what is my rent", SUITE_NOW)
     cited = [row for e in events if e["type"] == "grounding" for row in e["sentences"]]
-    assert [row["note_id"] for row in cited] == ids[::-1], events
+    #: January is still to come in August: the note that holds is cited first.
+    assert [row["note_id"] for row in cited] == ids, events
     assert all(row["sentence"] in events[0]["delta"] for row in cited)
