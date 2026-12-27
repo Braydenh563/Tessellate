@@ -583,12 +583,13 @@ def _purge_expired_bin_entries() -> None:
             manager_purge.clear_dangling_filing_similar(session)
         finally:
             session.close()
-    except Exception:  # noqa: BLE001  # a failed purge must never block startup
-        # Swallowing the failure is right; swallowing the reason is not. A bin
+    except Exception:  # noqa: BLE001  # logged here, and recorded by whoever ran it
+        # A failure must not stop the start, and its reason must not be lost: a bin
         # that has quietly stopped clearing is invisible until the disk fills.
         logging.getLogger("tessellate.startup").warning(
             "the recycle-bin auto-clear didn't run this start", exc_info=True
         )
+        raise  # the run records it, and the next step still runs
 
 
 def _compact_event_log() -> None:
@@ -626,10 +627,11 @@ def _compact_event_log() -> None:
                 )
         finally:
             session.close()
-    except Exception:  # noqa: BLE001  # a failed compaction must never block startup
+    except Exception:  # noqa: BLE001  # logged here, and recorded by whoever ran it
         logging.getLogger("tessellate.startup").warning(
             "the event log compaction didn't run this start", exc_info=True
         )
+        raise  # the run records it, and the next step still runs
 
 
 #: Housekeeping's two steps, by name, for `core/passes.py` (Run now in
@@ -705,7 +707,7 @@ def _choose_chat_model_if_missing() -> None:
 def _startup_maintenance() -> None:
     """The once-per-launch housekeeping, off the path to the first byte
     (ARCH-19). Looked up on the module at call time, so a test can stand in
-    for each. Each step already logs and swallows its own failure."""
+    for each. A step that fails raises; it is recorded here and the next still runs."""
     module = sys.modules[__name__]
     #: Recorded as "Housekeeping" (INBOX 713), so Background jobs can say
     #: when it last ran beside its Run now (`core/passes.py`).
