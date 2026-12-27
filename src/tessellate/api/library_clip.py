@@ -57,17 +57,9 @@ CLIP_WINDOW = 4000
 _CAPTION_ECHO = re.compile(r"^([^\n!][^\n]{0,200})\n+!\[\1\]\([^)\n]{0,500}\)[ \t]*$", re.MULTILINE)
 
 
-#: The lines clipped already, by the text and never with it: a visit to the Library clips 1,200, 0.1 ms each.
-_CLIPPED = text_memo.Rows(8192)
-
-
+#: Kept: a visit to the Library clips 1,200 texts, 0.1 ms each.
+@text_memo.by_text(8192)
 def _clip(text: str, limit: int = PREVIEW_CHARS) -> str:
-    key = (hash(text), len(text or ""), limit)
-    kept = _CLIPPED.get(key)
-    return kept if kept is not None else _CLIPPED.put(key, _clipped(text, limit))
-
-
-def _clipped(text: str, limit: int) -> str:
     # A note's or document's `---` properties block is data about it, never
     # its opening words (GRAPH_PLAN, "After KG1 to KG9").
     text = _CAPTION_ECHO.sub(r"\1", readable_embeds(unpictured(strip_properties(text or ""))))

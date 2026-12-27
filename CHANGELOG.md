@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The first answer after unlocking a big notebook no longer waits for every note to be read (at 5,000 notes 4.7 s, now 1.4 s), and the abbreviations it knows from your notes stay in their own space and are forgotten when the app locks.
+- Answers with no model come sooner in a big notebook: at 5,000 notes "Is the project finished?" took 3.2 s, now 1.4 s, and "What is left to do on the fence?" 1.8 s, now 0.7 s; Statistics after a save is a fifth quicker.
+- Tidy's count and the Duplicates list share one reading of the notes: after a save at 5,000 notes Tidy took 1.1 s, now 0.6 s.
 - Big notebooks open quicker: the dates your notes name on Reminders (at 5,000 notes 1.9 s, now 0.14 s), the Library (0.27 s, now 0.09 s), a contact's page and a name's page (about a quarter less).
 - Saving a note stays quick in a big notebook: the list of what later notes changed is brought up to date with the note just written, not worked out again from all of them (at 2,900 notes a save took 602 ms, now 94 ms).
 - Setting the first password could answer with an error just after installing on Windows, and a meeting note put in the bin kept its reminder until a meetings screen had been opened.
