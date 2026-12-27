@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents: Download as Word is a row of its own in the ⋯ menu and in Find anything; it was three presses deep, under Print or export.
+- Fixed: sources cited side by side read 1, 2 (or 1–3) in Read, print and Word, where they ran together as "12".
+- Fixed: changing the citation style keeps a space before a bracket, writes a cited page inside its mark or note, and puts the sources in that style's order.
+- Fixed: the properties panel no longer opens by itself after the first citation, and going back to numbered notes leaves no empty block or heading behind.
+- Fixed: a plain text download numbers its notes, so each mark finds its line.
 - Fixed: a Word file's reference list has a hanging indent, as on screen.
 - Fixed: in a styled document, a new source is written in the list's alphabetical place, so Edit and Read show the same order.
 - Fixed: if the server dropped while part of the app was loading, the screen stayed half working until a reload. It now says it cannot reach Tessellate and loads what is missing when the server is back.

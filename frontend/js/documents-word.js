@@ -444,7 +444,9 @@
         //: A footnote is a Word footnote: its reference here and its text at
         //: the foot of the page. A note cited twice is written twice, since
         //: Word numbers each reference.
-        const target = ctx.holder.querySelector(`#${CSS.escape((child.querySelector("a")?.getAttribute("href") || "#").slice(1))}`);
+        //: Word sets its numbers side by side, so notes that stand together get a raised comma between them.
+        const target = ctx.holder.querySelector(`#${CSS.escape(child.dataset.note)}`);
+        if (child.previousSibling?.classList?.contains("md-fn-ref")) runs.push(new D.TextRun({ text: ", ", superScript: true }));
         const id = Object.keys(ctx.footnotes).length + 1;
         ctx.footnotes[id] = { children: [new D.Paragraph({ children: target ? docWordRuns(D, target, {}, ctx) : [] })] };
         runs.push(new D.FootnoteReferenceRun(id));

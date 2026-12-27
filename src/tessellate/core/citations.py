@@ -414,17 +414,24 @@ def _defined(body: str, masked: str) -> tuple[dict[str, _Source], list[tuple[int
     return sources, lines
 
 
-def _grouped(found: list[re.Match[str]], sources: dict[str, _Source], style: str) -> list[tuple[int, int, str, list[str]]]:
+def _grouped(found: list[re.Match[str]], listed: list[_Source], style: str) -> list[tuple[int, int, str, list[str]]]:
     """The citations in the text, those that touch as one: `(Lee, 2020; Walker, 2017)`."""
-    marks: list[tuple[int, int, list[str], list[str]]] = []
+    place = {one.key: index for index, one in enumerate(listed)}
+    runs: list[list[re.Match[str]]] = []
     for m in found:
-        words = _mention(sources[m.group(2)], bool(m.group(1)), m.group(3) or "", style)
-        if marks and marks[-1][1] == m.start():
-            start, _, said, keys = marks[-1]
-            marks[-1] = (start, m.end(), said + _some(words), [*keys, m.group(2)])
+        if runs and runs[-1][-1].end() == m.start():
+            runs[-1].append(m)
         else:
-            marks.append((m.start(), m.end(), _some(words), [m.group(2)]))
-    return [(start, end, f"({'; '.join(said)})" if said else "", keys) for start, end, said, keys in marks]
+            runs.append([m])
+    marks = []
+    for run in runs:
+        said = [(place[m.group(2)], _mention(listed[place[m.group(2)]], bool(m.group(1)), m.group(3) or "", style)) for m in run]
+        if style == "apa":
+            #: The sources that share a pair of brackets stand in the order of the list.
+            said.sort(key=lambda one: one[0])
+        words = "; ".join(_some(*(words for _, words in said)))
+        marks.append((run[0].start(), run[-1].end(), f"({words})" if words else "", [m.group(2) for m in run]))
+    return marks
 
 
 def plan(text: str, style: str | None = None) -> Plan | None:
@@ -446,38 +453,72 @@ def plan(text: str, style: str | None = None) -> Plan | None:
     return Plan(
         style=style,
         heading=STYLES[style],
-        marks=_grouped(found, sources, style),
+        marks=_grouped(found, listed, style),
         entries=[(one.key, one.facts.typed or " ".join(_some(*_ENTRY[style](one.facts, one.people, one.letter)))) for one in listed],
         lines=lines,
     )
 
 
+def _paged(found: list[re.Match[str]], taken: set[str]) -> dict[str, dict[str, str]]:
+    """Each page a source is cited at, with the note it gets: `{key: {"p. 47": note}}`."""
+    notes: dict[str, dict[str, str]] = {}
+    for m in found:
+        place = _place(m.group(3), "apa") if m.group(3) else ""
+        if not place or place in notes.setdefault(m.group(2), {}):
+            continue
+        said = re.sub(r"[^\w]+|_+", "", place)
+        stem = f"{m.group(2)[:24]}-{said[:12]}"
+        note, n = stem, 2
+        while note in taken:
+            note, n = f"{stem}-{n}", n + 1
+        taken.add(note)
+        notes[m.group(2)][place] = note
+    return notes
+
+
 def _as_notes(body: str, planned: Plan) -> str:
-    """Numbered notes: each mark a footnote, a page beside its number, each source line written out."""
-    entries = dict(planned.entries)
+    """Numbered notes in a file, where nothing can stand inside a note's number: each page cited is a note of its own
+    that ends with the page. A source cited only by its pages needs no note without one."""
     masked = _mask(body)
     starts = {start for start, _ in planned.lines}
-    defined = {_DEFINITION.match(body[start:end]).group(1) for start, end in planned.lines}
+    sources, _ = _defined(body, masked)
+    found = [m for m in _MARK.finditer(masked) if m.group(2) in sources and m.start() not in starts]
+    paged = _paged(found, set(sources))
+    said = [paged[m.group(2)][_place(m.group(3), "apa")] if m.group(3) else m.group(2) for m in found]
+    notes: list[tuple[str, str]] = []
+    for start, end in planned.lines:
+        line = _DEFINITION.match(body[start:end])
+        key, text = line.group(1), line.group(2)
+        facts = parse(text)
+        if facts:
+            text = " ".join(_some(*_apa(facts, [_person(name) for name in facts.authors], "")))
+        places = paged.pop(key, {})
+        if key in said or not places:
+            notes.append((key, text))
+        notes += [(note, f"{re.sub(r'[.]$', '', text)}, {place if place.endswith('.') else place + '.'}") for place, note in places.items()]
+    #: The notes stand in the order they are cited, over the lines the sources were typed on.
+    first = {note: index for index, note in reversed(list(enumerate(said)))}
+    notes.sort(key=lambda one: first.get(one[0], len(said)))
+    listed = [f"[^{note}]: {text}" for note, text in notes]
+    last = len(planned.lines) - 1
+    edits = [(m.start(), m.end(), f"[^{note}]") for m, note in zip(found, said, strict=True)]
+    edits += [(start, end, "\n".join(listed[i : i + 1] if i < last else listed[i:])) for i, (start, end) in enumerate(planned.lines)]
+    return _spliced(body, edits)
+
+
+def _pad(body: str, start: int) -> str:
+    """Words in brackets stand a space from the word before, however close the mark was typed."""
+    return " " if start and not re.match(r"[\s(\[{\"'“‘—–-]", body[start - 1]) else ""
+
+
+def _spliced(text: str, edits: list[tuple[int, int, str]]) -> str:
+    """The text with each `(from, to, words)` put in place of what stands there."""
     out: list[str] = []
     at = 0
-    paged = -1  # where the last mark that names a page ends: a mark right after it is set apart from it
-    for m in _MARK.finditer(masked):
-        if m.group(2) not in defined:
-            continue
-        out.append(body[at : m.start()])
-        if m.start() in starts:
-            line = _DEFINITION.match(body[m.start() :].split("\n", 1)[0])
-            facts = parse(line.group(2)) if line else None
-            out.append(f"[^{m.group(2)}]")
-            at = m.end()
-            if facts:
-                out.append(f": {entries.get(m.group(2)) or ' '.join(_some(*_apa(facts, [_person(n) for n in facts.authors], '')))}")
-                at = m.start() + len(line.group(0))
-            continue
-        out.append((", " if m.start() == paged else "") + f"[^{m.group(2)}]" + (f" ({_place(m.group(3), 'apa')})" if m.group(3) else ""))
-        paged = m.end() if m.group(3) else -1
-        at = m.end()
-    return "".join([*out, body[at:]])
+    for start, end, words in sorted(edits):
+        out += [text[at:start], words]
+        at = end
+    return "".join([*out, text[at:]])
 
 
 def list_at(lines: list[str]) -> tuple[int, int] | None:
@@ -512,13 +553,9 @@ def for_export(text: str) -> str:
         return text or ""
     if planned.style == "numbers":
         return _as_notes(body, planned)
-    out: list[str] = []
-    at = 0
-    edits = [(start, end, words) for start, end, words, _ in planned.marks] + [(start, end, "\x00") for start, end in planned.lines]
-    for start, end, words in sorted(edits):
-        out += [body[at:start], words]
-        at = end
-    lines = [line for line in "".join([*out, body[at:]]).split("\n") if "\x00" not in line]
+    edits = [(start, end, _pad(body, start) * bool(words) + words) for start, end, words, _ in planned.marks]
+    edits += [(start, end, "\x00") for start, end in planned.lines]
+    lines = [line for line in _spliced(body, edits).split("\n") if "\x00" not in line]
     listed = "\n\n".join(entry for _, entry in planned.entries)
     found = list_at(lines)
     if found is None:

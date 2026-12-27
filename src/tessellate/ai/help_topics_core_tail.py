@@ -1386,7 +1386,7 @@ TAIL_TOPICS.extend(
                 "- An accessibility check flags a skipped heading level, an image with no description, or link text like \"click here\".\n"
                 "- Suggest changes makes tracked changes, accepted or rejected one at a time or all at once.\n"
                 "- There is also Read aloud (Esc stops), autocorrect and word suggestions (Tab accepts).\n"
-                "## Word and other files\n- Word export keeps headings, emphasis, links, lists, tables, code, pictures, task boxes and [TOC].\n"
+                "## Word and other files\n- Download as Word, in the ⋯ menu, saves a .docx in one press. It keeps headings, emphasis, links, lists, tables, code, pictures, task boxes and [TOC].\n"
                 "- Footnotes, formulas, diagrams, callouts, columns and suggested changes export as Word's own or as pictures.\n"
                 "- A .docx added in the Library is read with headings, lists, tables, code, pictures and tracked changes as suggestions.\n"
                 "- Other downloads are .md, .html, a .zip with images, and print or save as PDF."

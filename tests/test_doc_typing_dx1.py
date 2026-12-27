@@ -375,6 +375,8 @@ def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
         _LOAD
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + _STUBS)}, ctx);\n"
+        # A numbered citation takes its raised numbers from the footnotes' own run.
+        + 'const md = read("js/markdown.js");\nvm.runInContext(md.slice(md.indexOf("// MD-FOOTNOTE-BEGIN"), md.indexOf("// MD-FOOTNOTE-END")), ctx);\n'
         + 'vm.runInContext(read("js/cite-engine.js") + read("js/documents-cite.js"), ctx);\n'
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
         + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'

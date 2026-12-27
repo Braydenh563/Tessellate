@@ -233,6 +233,8 @@
       run: () => docRunControl("doc-page-view-menu", "Page view") },
     { id: "export-md", icon: "ph:download-simple", label: "Download as .md", keys: "none", prose: true,
       run: () => docRunControl("doc-export-md", "The markdown export") },
+    { id: "export-word", icon: "ph:file-doc", label: "Download as Word (.docx)", keys: "none", prose: true,
+      run: () => docRunControl("doc-export-word", "The Word export") },
     { id: "export-txt", icon: "ph:text-t", label: "Download as .txt", keys: "none", prose: true,
       run: () => docRunControl("doc-export-txt", "The plain text export") },
     { id: "export-slides", icon: "ph:presentation-chart", label: "Download as a slide deck (.html)", keys: "none", prose: true,

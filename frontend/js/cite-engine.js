@@ -353,9 +353,14 @@
       if (last && last.to === mark.from) Object.assign(last, { to: mark.to, marks: [...last.marks, mark] });
       else groups.push({ from: mark.from, to: mark.to, marks: [mark] });
     }
+    const place = (key) => inList.findIndex((one) => one.key === key);
     for (const group of groups) {
       const said = group.marks.map((mark) => ({ key: mark.key, text: mention(sources.get(mark.key), mark, id) })).filter((one) => one.text);
+      //: APA sets the sources that share a pair of brackets in the order of its list.
+      if (id === "apa") said.sort((a, b) => place(a.key) - place(b.key));
       group.said = said;
+      //: Words in brackets stand a space from the word before, however close the mark was typed.
+      group.pad = said.length && /[^\s([{"'“‘—–-]/.test(body[group.from - 1] || " ") ? " " : "";
       group.words = said.length ? `(${said.map((one) => one.text).join("; ")})` : "";
     }
     return {
@@ -375,16 +380,50 @@
     return out + text.slice(at);
   }
 
-  //: Numbered notes: each mark a footnote with its page beside it, each source line written out. `also` adds to a source.
+  //: Numbered notes on the page: each mark a footnote that holds its page (`mdFootnotePlace`), each source line written
+  //: out. `also` adds to a source.
   function asNotes(text, planned, also = () => "") {
     return spliced(text, [
-      ...planned.marks.flatMap((group) => group.marks.map((mark, index) => [
-        mark.from, mark.to, `${group.marks[index - 1]?.locator ? ", " : ""}[^${mark.key}]${mark.locator ? ` (${place(mark.locator, "apa")})` : ""}`,
-      ])),
+      ...planned.marks.flatMap((group) => group.marks.map((mark) => [mark.from, mark.to, `[^${mark.key}]${mark.locator ? `\uE006${place(mark.locator, "apa")}\uE007` : ""}`])),
       ...planned.lines.map((line) => {
         const facts = parse(line.text);
         return [line.from, line.to, `[^${line.key}]: ${facts ? entry(facts, "numbers") + also(facts) : line.text}`];
       }),
+    ]);
+  }
+
+  //: Numbered notes in a file, where nothing can stand inside a note's number: each page cited is a note of its own that
+  //: ends with the page. A source cited only by its pages needs no note without one.
+  function asFileNotes(text, planned) {
+    const marks = planned.marks.flatMap((group) => group.marks);
+    const taken = new Set(planned.defs.keys());
+    const paged = new Map();
+    for (const { key, locator } of marks) {
+      const at = locator && place(locator, "apa");
+      if (!at) continue;
+      if (!paged.has(key)) paged.set(key, new Map());
+      if (paged.get(key).has(at)) continue;
+      const stem = `${key.slice(0, 24)}-${at.replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 12)}`;
+      let id = stem;
+      for (let n = 2; taken.has(id); n += 1) id = `${stem}-${n}`;
+      taken.add(id);
+      paged.get(key).set(at, id);
+    }
+    const said = marks.map((mark) => (mark.locator && paged.get(mark.key).get(place(mark.locator, "apa"))) || mark.key);
+    const notes = planned.lines.flatMap((line) => {
+      const facts = parse(line.text);
+      const words = facts ? entry(facts, "numbers") : line.text;
+      const places = planned.defs.get(line.key) === line ? [...(paged.get(line.key) || [])] : [];
+      const own = said.includes(line.key) || !places.length ? [[line.key, words]] : [];
+      return [...own, ...places.map(([at, id]) => [id, `${words.replace(/\.$/, "")}, ${/\.$/.test(at) ? at : `${at}.`}`])];
+    });
+    //: The notes stand in the order they are cited, over the lines the sources were typed on.
+    const first = ([id]) => (said.includes(id) ? said.indexOf(id) : said.length);
+    const listed = notes.sort((a, b) => first(a) - first(b)).map(([id, words]) => `[^${id}]: ${words}`);
+    const last = planned.lines.length - 1;
+    return spliced(text, [
+      ...marks.map((mark, index) => [mark.from, mark.to, `[^${said[index]}]`]),
+      ...planned.lines.map((line, index) => [line.from, line.to, listed.slice(index, index < last ? index + 1 : undefined).join("\n")]),
     ]);
   }
 
@@ -409,13 +448,19 @@
   }
 
   //: The heading a style's list goes under, as edits: another style's changed to its own, or a new one over the source
-  //: lines that end the text (at its end when none do). None for numbered notes, which need no heading.
+  //: lines that end the text (at its end when none do). Numbered notes need no heading: one with
+  //: nothing under it but the sources goes.
   function headingEdits(text, wanted) {
     const { heading } = style(wanted);
-    if (!heading || !plan(text)) return [];
+    if (!plan(text)) return [];
     const lines = text.split("\n");
     const found = listAt(lines);
     const start = (row) => lines.slice(0, row).join("\n").length + (row ? 1 : 0);
+    if (!heading) {
+      const own = found && STYLES.some((one) => one.heading && one.heading === lines[found.head].replace(/^#+\s+/, ""));
+      const row = own ? lines.findIndex((line, at) => at > found.head && line.trim()) : -1;
+      return row > 0 && lines.slice(row).every((line) => !line.trim() || DEFINITION.test(line)) ? [{ from: start(found.head), to: start(row), insert: "" }] : [];
+    }
     if (found) {
       const [, marks, words] = /^(#+\s+)(.*)$/.exec(lines[found.head]);
       if (words === heading || !STYLES.some((one) => one.heading === words)) return [];
@@ -430,13 +475,47 @@
     return [{ from: end, to: text.length, insert: `\n\n## ${heading}\n` }];
   }
 
+  //: The source lines in the order the style lists them (by first citing, or by name; one nobody cites goes last), as edits.
+  function orderEdits(text, wanted) {
+    const planned = plan(text, wanted);
+    if (!planned) return [];
+    const order = planned.style === "numbers" ? [...numbers(text, planned).keys()] : planned.entries.map((one) => one.key);
+    const rank = (line) => (order.includes(line.key) ? order.indexOf(line.key) : order.length);
+    const sorted = [...planned.lines].sort((a, b) => rank(a) - rank(b));
+    return planned.lines.flatMap((line, index) => (sorted[index] === line ? [] : [{ from: line.from, to: line.to, insert: text.slice(sorted[index].from, sorted[index].to) }]));
+  }
+
+  //: Where a mark stands: a raised number follows the word and its full stop, words in brackets stand a space off and
+  //: inside it. Changing between the two moves each mark, so the sentence reads right in both.
+  function placeEdits(text, wanted) {
+    const planned = plan(text, wanted);
+    const raised = style(wanted).id === "numbers";
+    if (!planned || raised === (styleOf(text).id === "numbers")) return [];
+    return planned.marks.flatMap(({ from, to }) => {
+      const before = text[from - 1] || "\n";
+      const next = text[to] || "\n";
+      if (raised) {
+        if (before !== " " || !/\S/.test(text[from - 2] || " ")) return [];
+        const stop = /[.,;:?!]/.test(next) && !/\S/.test(text[to + 1] || " ") ? next : "";
+        return [{ from: from - 1, to: from, insert: stop }, ...(stop ? [{ from: to, to: to + 1, insert: "" }] : [])];
+      }
+      if (/[\s([{"'“‘—–-]/.test(before)) return [];
+      const ends = /[.,;:?!]/.test(before) && /\S/.test(text[from - 2] || " ") && /^(?:\s*$|\s+[^\p{Ll}\s])/u.test(text.slice(to, to + 3)) || (/[,;:]/.test(before) && /\s/.test(next));
+      return ends ? [{ from: from - 1, to: from, insert: " " }, { from: to, to, insert: before }] : [{ from, to: from, insert: " " }];
+    });
+  }
+
+  //: Everything a document needs to read in a style: its list's heading, its marks where that style puts them, and its
+  //: sources in that style's order.
+  const styleEdits = (text, wanted) => [...headingEdits(text, wanted), ...placeEdits(text, wanted), ...orderEdits(text, wanted)].sort((a, b) => a.from - b.from || a.to - b.to);
+
   //: The document with its citations written out, for a file no other program needs a key for (`for_export` in the twin).
   function written(text) {
     const body = unnamed(String(text || ""));
     const planned = plan(body, styleOf(text).id);
     if (!planned) return String(text || "");
-    if (planned.style === "numbers") return asNotes(body, planned);
-    const edits = [...planned.marks.map((mark) => [mark.from, mark.to, mark.words]), ...planned.lines.map((line) => [line.from, line.to, "\0"])];
+    if (planned.style === "numbers") return asFileNotes(body, planned);
+    const edits = [...planned.marks.map((mark) => [mark.from, mark.to, mark.pad + mark.words]), ...planned.lines.map((line) => [line.from, line.to, "\0"])];
     const lines = spliced(body, edits).split("\n").filter((line) => !line.includes("\0"));
     const listed = planned.entries.map((one) => one.text).join("\n\n");
     const found = listAt(lines);
@@ -446,5 +525,5 @@
   }
   // CITE-ENGINE-END
 
-  window.CiteEngine = { STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, numbers, parse, person, place, plan, spliced, style, styleOf, write, written };
+  window.CiteEngine = { STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, numbers, parse, person, place, plan, spliced, style, styleEdits, styleOf, write, written };
 })();

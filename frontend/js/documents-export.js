@@ -489,6 +489,7 @@ main { max-width: none; margin: 0; }
   //: What a listing has none of.
   const DOC_CODE_WITHOUT = ["style", "font", "showTitle", "contents", "h1Page", "numberHeadings", "links", "comments", "suggestions", "images", "tasks"];
   docExportHtmlRun.dialog = docExportDialogRun;
+  docExportHtmlRun.word = docWordVia;
   //: The file's shell and its pictures, for a page of notes (web-copy.js).
   Object.assign(docExportHtmlRun, { shell: docExportHtmlDocument, inlineImages: docExportInlineImages });
   Object.assign(window, { docExportHtmlRun });

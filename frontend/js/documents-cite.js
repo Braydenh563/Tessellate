@@ -26,17 +26,12 @@
   function forPage(raw, style, { kept = false } = {}) {
     const planned = Engine.plan(raw, style);
     if (!planned) return { text: raw, finish() {} };
-    if (planned.style === "numbers") return { text: Engine.asNotes(raw, planned, kept ? keptBy : undefined), finish: apart };
+    if (planned.style === "numbers") return { text: Engine.asNotes(raw, planned, kept ? keptBy : undefined), finish() {} };
     const text = Engine.spliced(raw, [
-      ...planned.marks.map((mark, index) => [mark.from, mark.to, `${OPEN}${index}${CLOSE}`]),
+      ...planned.marks.map((mark, index) => [mark.from, mark.to, `${mark.pad}${OPEN}${index}${CLOSE}`]),
       ...planned.lines.map((line) => [line.from, line.to, ""]),
     ]);
     return { text: blankList(text), finish: (container) => finish(container, planned, kept) };
-  }
-
-  //: Two notes side by side read "1, 2", never "12".
-  function apart(container) {
-    for (const mark of container.querySelectorAll(".md-fn-ref")) if (mark.previousSibling?.classList?.contains("md-fn-ref")) mark.prepend(", ");
   }
 
   function finish(container, planned, kept) {
@@ -148,20 +143,23 @@
   function numberMarks(text, plan) {
     const numbers = Engine.numbers(text, plan);
     for (const group of plan.marks) {
-      group.said = group.marks.map((mark) => ({ key: mark.key, text: numbers.get(mark.key), page: mark.locator ? ` (${Engine.place(mark.locator, "apa")})` : "" }));
+      group.said = mdFootnoteRun(group.marks.map((mark) => ({ key: mark.key, n: Number(numbers.get(mark.key)), place: mark.locator && Engine.place(mark.locator, "apa") })))
+        .map((one) => ({ key: one.key, sep: one.sep, text: one.shown ? String(one.n) : "", page: mdFootnotePlace(one.place) }));
     }
+    for (const line of plan.lines) line.number = numbers.get(line.key) || "";
   }
 
   //: The editor's two pieces: a citation in its sentence, and its source at the foot set as the list sets it. A press on
   //: a press on either opens the source's form; the caret walking into one shows it as written.
-  const AROUND = { words: ["(", "; ", ")"], numbers: ["", ", ", ""], entry: ["", "", ""] };
+  const AROUND = { words: ["(", "; ", ")"], numbers: ["", "", ""], entry: ["", "", ""] };
   function widgets(CM) {
     class DocCiteWidget extends CM.view.WidgetType {
-      constructor(said, set) {
+      constructor(said, set, pad = "") {
         super();
+        this.pad = pad;
         this.said = said;
         this.set = set;
-        this.key = JSON.stringify([said, set]);
+        this.key = JSON.stringify([said, set, pad]);
       }
       eq(other) {
         return other.key === this.key;
@@ -173,8 +171,9 @@
         const box = document.createElement("span");
         box.className = `cm-md-cite is-${this.set}`;
         const [open, between, close] = AROUND[this.set];
+        box.append(this.pad);
         this.said.forEach((one, index) => {
-          box.append(index ? between : open);
+          box.append(one.sep ?? (index ? between : open));
           const source = document.createElement("span");
           source.className = "cm-md-cite-source";
           source.dataset.docCite = one.key;
@@ -204,15 +203,15 @@
     const plan = planOf(c.doc);
     if (!plan) return;
     const seen = (from) => from >= visible.from && from < visible.to;
-    const draw = (from, to, said, set) => {
-      if (!c.widgetRevealed(from, to)) c.ranges.push(d.Decoration.replace({ widget: new d.DocCiteWidget(said, set) }).range(from, to));
+    const draw = (from, to, said, set, pad = "") => {
+      if (!c.widgetRevealed(from, to)) c.ranges.push(d.Decoration.replace({ widget: new d.DocCiteWidget(said, set, pad) }).range(from, to));
     };
-    for (const group of plan.marks) if (group.said.length && seen(group.from)) draw(group.from, group.to, group.said, plan.style === "numbers" ? "numbers" : "words");
+    for (const group of plan.marks) if (group.said.length && seen(group.from)) draw(group.from, group.to, group.said, ...(plan.style === "numbers" ? ["numbers"] : ["words", group.pad]));
     for (const line of plan.lines) {
       if (!seen(line.from)) continue;
       const text = lineText(plan, line);
       const key = line.from + 2;
-      if (text) draw(line.from, line.to, [{ key: line.key, text }], "entry");
+      if (text) draw(line.from, line.to, [{ key: line.key, sep: line.number ? `${line.number}. ` : "", text }], "entry");
       else c.ranges.push(d.Decoration.mark({ class: "cm-md-footnote" }).range(key, key + line.key.length));
       if (text || c.rangeRevealed(line.from, line.to)) continue;
       c.hide(line.from, key);
@@ -250,14 +249,14 @@
 
   const edit = (key, from = -1) => form((it) => it.edit(key, from));
   const write = (edits) => docInsertProperties.apply(edits);
-  const setStyle = (style) => docInsertProperties.write(KEY, style === "numbers" ? "" : style, Engine.headingEdits(docText(), style));
+  const setStyle = (style) => docInsertProperties.write(KEY, style === "numbers" ? "" : style, Engine.styleEdits(docText(), style));
 
   //: The style in the document's properties, a choice like its columns.
   function propsRow(host, fm, props) {
     docColumnsField.selectRow(host, fm, props, {
       name: KEY, title: "How sources are cited and listed", label: "Citation style", unset: "numbers",
       options: Engine.STYLES.map((one) => [one.id, one.name]), value: (text) => Engine.style(text).id,
-      also: (style) => Engine.headingEdits(docText(), style),
+      also: (style) => Engine.styleEdits(docText(), style),
     });
   }
 

@@ -32,6 +32,7 @@ DOCK_MENU_WORDS = {
     "doc-map-headings": "Map the headings",
     "doc-export-md": ".md",
     "doc-export-txt": ".txt",
+    "doc-export-word": "Word",
     "doc-export-svg": ".svg",
     "doc-export-picture": ".png",
     "doc-copy-picture": "Copy as picture",

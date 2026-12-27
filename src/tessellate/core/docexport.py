@@ -25,6 +25,7 @@ import json
 import io
 import re
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -184,11 +185,13 @@ _STRONG = (
     re.compile(r"(?<![\w=_])(__|==)(?!\s|\1)([^\n]{1,400}?)(?<!\s)\1(?![\w=_])"),
 )
 _EMPHASIS = re.compile(r"(?<![\w*_])([*_])(?!\s)([^*_\n]{1,300})(?<!\s)\1(?![\w*_])")
+#: A note's mark in the line, or the start of the note itself.
+_NOTE = re.compile(r"^\[\^([^\]\s]{1,40})\](:)[ \t]*|\[\^([^\]\s]{1,40})\]")
 #: What no other mark applies to: a code span (any run of backticks) and an escaped character.
 _LITERAL = re.compile(r"(?<!`)(`{1,3})(?!`)([^\n]{1,300}?)(?<!`)\1(?!`)|\\([\\`*_{}\[\]()#+\-.!|>~=])")
 
 
-def _plain_line(line: str) -> str:
+def _plain_line(line: str, number: Callable[[re.Match[str]], str]) -> str:
     """One line outside a fence, without its marks. Literals are set aside first and put back."""
     kept: list[str] = []
 
@@ -197,6 +200,7 @@ def _plain_line(line: str) -> str:
         return f"\x00{len(kept) - 1}\x00"
 
     line = _LITERAL.sub(lift, line.replace("\x00", ""))
+    line = _NOTE.sub(number, line)
     line = HEADING_MARK.sub("", line)
     line = _QUOTE.sub("", line)
     line = _PICTURE.sub(r"\1", line)
@@ -219,6 +223,15 @@ def to_plain_text(markdown: str) -> str:
     """
     out: list[str] = []
     fence = ""
+    numbers: dict[str, int] = {}
+    defined = {found.group(1) for found in re.finditer(r"^\[\^([^\]\s]{1,40})\]:", markdown or "", re.M)}
+
+    def number(found: re.Match[str]) -> str:
+        """A note's mark and the note itself by one number, in the order they are met: `[^smith]: ` is `[1] `."""
+        if (found.group(1) or found.group(3)) not in defined:
+            return found.group(0)
+        return f"[{numbers.setdefault(found.group(1) or found.group(3), len(numbers) + 1)}]" + (" " if found.group(2) else "")
+
     for line in (markdown or "").split("\n"):
         found = _FENCE.match(line)
         if found and not fence:
@@ -226,7 +239,7 @@ def to_plain_text(markdown: str) -> str:
         elif found and found.group(1).startswith(fence) and not line[found.end():].strip():
             fence = ""
         else:
-            out.append(line if fence else _plain_line(line))
+            out.append(line if fence else _plain_line(line, number))
     return "\n".join(out)
 
 

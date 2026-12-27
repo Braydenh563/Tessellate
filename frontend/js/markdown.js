@@ -520,6 +520,20 @@ function mdFootnotePrepare(lines) {
   for (const id of defs.keys()) if (!order.includes(id)) order.push(id);
   return { lines: out, notes: order.map((id, k) => ({ id, n: k + 1, text: defs.get(id) })) };
 }
+
+//: Notes that stand together, as one run: in the order of their numbers, "1, 2" and never "12", three or more in a row
+//: as "1–3" (`shown` is false for the ones the dash stands for). One that names its place in the source stays apart.
+function mdFootnoteRun(refs) {
+  const run = [...refs].sort((a, b) => a.n - b.n);
+  const next = (a, b) => a && b && !a.place && !b.place && b.n === a.n + 1;
+  return run.map((one, i) => {
+    const within = next(run[i - 1], one);
+    const shown = !(within && next(one, run[i + 1]));
+    return { ...one, shown, sep: !i || !shown ? "" : within && next(run[i - 2], run[i - 1]) ? "\u2013" : ", " };
+  });
+}
+//: The place a note names in its source, inside its mark.
+const mdFootnotePlace = (place) => (place ? ` (${place})` : "");
 // MD-FOOTNOTE-END
 
 //: A prefix per render, so two documents on one page share no id.
@@ -530,11 +544,25 @@ function mdFootnotesFinish(container, notes) {
   const run = ++mdFootnoteRuns;
   const byId = new Map(notes.map((note) => [note.id, note]));
   const anchor = (kind, id) => `fn${kind}-${run}-${id.replace(/[^\w-]/g, "_")}`;
-  const marker = /([^]+)/g;
+  const marker = /([^]+)(?:\uE006([^\uE007]*)\uE007)?/g;
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
   const hits = [];
   while (walker.nextNode()) if (walker.currentNode.nodeValue.includes("")) hits.push(walker.currentNode);
   const cited = new Set();
+  const mark = ({ id, n, place, sep, shown }) => {
+    const sup = document.createElement("sup");
+    sup.className = "md-fn-ref";
+    sup.dataset.note = anchor("", id);
+    if (!cited.has(id)) sup.id = anchor("ref", id);
+    cited.add(id);
+    if (!shown) return sup;
+    const link = document.createElement("a");
+    link.href = `#${anchor("", id)}`;
+    link.textContent = n;
+    link.setAttribute("aria-label", `Footnote ${n}`);
+    sup.append(sep, link, mdFootnotePlace(place));
+    return sup;
+  };
   for (const node of hits) {
     const value = node.nodeValue;
     if (node.parentElement?.closest("code, pre")) {
@@ -543,20 +571,13 @@ function mdFootnotesFinish(container, notes) {
     }
     const frag = document.createDocumentFragment();
     let last = 0;
+    const runs = [];
     for (const m of value.matchAll(marker)) {
-      const n = byId.get(m[1])?.n ?? m[1];
-      const sup = document.createElement("sup");
-      sup.className = "md-fn-ref";
-      const link = document.createElement("a");
-      link.href = `#${anchor("", m[1])}`;
-      link.textContent = n;
-      link.setAttribute("aria-label", `Footnote ${n}`);
-      if (!cited.has(m[1])) link.id = anchor("ref", m[1]);
-      cited.add(m[1]);
-      sup.appendChild(link);
-      frag.append(value.slice(last, m.index), sup);
+      if (!runs.length || m.index > last) runs.push({ before: value.slice(last, m.index), refs: [] });
+      runs[runs.length - 1].refs.push({ id: m[1], n: byId.get(m[1])?.n ?? m[1], place: m[2] || "" });
       last = m.index + m[0].length;
     }
+    for (const { before, refs } of runs) frag.append(before, ...mdFootnoteRun(refs).map(mark));
     frag.append(value.slice(last));
     node.replaceWith(frag);
   }

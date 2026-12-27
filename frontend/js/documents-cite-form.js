@@ -235,10 +235,10 @@
   const mended = (line, facts) => (told(facts) && Engine.write(facts) !== line.said ? { from: line.from, to: line.to, insert: `[@${line.key}]: ${Engine.write(facts)}` } : null);
   const put = (text, edit) => (edit ? text.slice(0, edit.from) + edit.insert + text.slice(edit.to) : text);
 
-  //: The style chosen in the form, kept in the document's properties, with the heading its list goes under.
+  //: The style chosen in the form, kept in the document's properties, with all it asks of the text.
   const restyle = (style) => {
     if (style !== Engine.styleOf(docText()).id) docCite.setStyle(style);
-    else docCite.write(Engine.headingEdits(docText(), style));
+    else docCite.write(Engine.styleEdits(docText(), style));
   };
 
   //: **Cite**: a source cited here before, anything kept in the app, or the words typed; then the form, filled with what

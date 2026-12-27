@@ -235,6 +235,13 @@
     return docExportHtmlRun(true);
   }
 
+  //: Word in one press, as .md and .txt are; the dialog of Print or export makes the same file with a page of its own.
+  async function exportDocumentWord() {
+    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentWord] });
+    await docExportHtmlRun.word();
+    document.dispatchEvent(new Event("doc-menu-done"));
+  }
+
   async function exportDocumentPdf() {
     await docExportVia("pdf");
     document.dispatchEvent(new Event("doc-menu-done"));
@@ -544,6 +551,7 @@
   $("doc-export-txt").addEventListener("click", () => downloadDocumentExport("export.txt", "document.txt"));
 
 
+  $("doc-export-word").addEventListener("click", exportDocumentWord);
   $("doc-export-slides").addEventListener("click", exportDocumentSlides);
 
   //: A diagram's picture from the open page (R10): the editor's own text, so an unsaved change is in it.

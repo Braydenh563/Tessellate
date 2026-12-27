@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.core import citations
+from tessellate.core import citations, docexport
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT / "tests" / "fixtures" / "citations.json").read_text(encoding="utf-8"))
@@ -110,8 +110,52 @@ def test_without_a_heading_the_list_goes_last_under_the_styles_own() -> None:
 
 def test_a_document_with_no_style_keeps_its_numbered_notes() -> None:
     out = citations.for_export(f"Tiles [@smith, 5].\n\n{JOURNAL}\n")
-    assert "Tiles [^smith] (p. 5)." in out
-    assert "[^smith]: Smith, J., & Lee, K. (2020). On tiling." in out
+    assert "Tiles [^smith-p5]." in out
+    assert "[^smith-p5]: Smith, J., & Lee, K. (2020). On tiling." in out and out.endswith(", p. 5.\n")
+
+
+SIDE_BY_SIDE = 'A.[@a][@b] C[@c, 47] D[@b][@c, 47][@c].\n\n[@c]: Cole, Cy (2003). "Three".\n[@a]: Abe, Al (2001). "One".\n[@b]: Bo, Bea (2002). "Two".\n'
+
+
+@node
+def test_a_page_stands_in_its_own_note_and_the_notes_in_the_order_cited() -> None:
+    """A blind tester, 2026-12-27: "(p. 47)" hung outside the number, and the list kept the order it was typed in."""
+    out = citations.for_export(SIDE_BY_SIDE)
+    assert out.startswith("A.[^a][^b] C[^c-p47] D[^b][^c-p47][^c].")
+    assert [line.split("]")[0][2:] for line in out.splitlines() if line.startswith("[^")] == ["a", "b", "c-p47", "c"]
+    assert '[^c-p47]: Cole, C. (2003). *Three*, p. 47.' in out
+    assert _js("given.texts.map(C.written)", texts=[SIDE_BY_SIDE]) == [out]
+
+
+def test_the_plain_words_number_their_notes() -> None:
+    out = docexport.to_plain_text(citations.for_export("`[^a]` [^x] " + SIDE_BY_SIDE))
+    assert out.startswith("[^a] [^x] A.[1][2] C[3] D[2][3][4].")
+    assert "\n[1] Abe, A. (2001). One.\n[2] Bo, B. (2002). Two.\n[3] Cole, C. (2003). Three, p. 47.\n[4] Cole" in out
+
+
+def _restyled(text: str, style: str) -> str:
+    return _js("C.spliced(given.text, C.styleEdits(given.text, given.style).map((e) => [e.from, e.to, e.insert]))", text=text, style=style)
+
+
+@node
+def test_changing_the_style_moves_each_mark_and_orders_the_sources() -> None:
+    """A blind tester: after changing to APA the space before the bracket was missing. Both ways, and the source lines with it."""
+    body = _restyled(SIDE_BY_SIDE.replace("D[@b][@c, 47][@c].", "D, the end.[@b] e.g.[@a] so"), "apa")
+    assert body.startswith("A [@a][@b]. C [@c, 47] D, the end. [@b] e.g. [@a] so\n")
+    assert [line[2] for line in body.splitlines() if line.startswith("[@")] == ["a", "b", "c"]
+    styled = "---\ncitations: apa\n---\n" + body
+    assert _restyled(styled, "apa") == styled
+    back = _restyled(styled, "numbers")
+    assert "A.[@a][@b] C[@c, 47] D, the end.[@b] e.g.[@a] so\n\n[@a]: " in back and "References" not in back
+    assert "## References\n\n1. Kept" in _restyled(styled.replace("## References\n", "## References\n\n1. Kept\n"), "numbers")
+
+
+@node
+def test_words_in_brackets_never_touch_the_word_before() -> None:
+    text = "---\ncitations: apa\n---\n" + SIDE_BY_SIDE
+    out = citations.for_export(text)
+    assert "A. (Abe, 2001; Bo, 2002) C (Cole, 2003, p. 47) D (Bo" in out
+    assert _js("given.texts.map(C.written)", texts=[text]) == [out]
 
 
 def test_a_long_run_of_brackets_is_read_in_no_time() -> None:

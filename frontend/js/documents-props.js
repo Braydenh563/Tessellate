@@ -754,6 +754,10 @@
     host.append(row);
   }
 
+  //: A citation style is chosen where one cites, so a document whose only property is that shows no panel, as Read view
+  //: shows none, until somebody asks for its properties.
+  const docPropsWanted = (fm) => fm.entries.length !== 1 || fm.entries[0].key !== docCite.KEY || docInsertProperties.asked === currentDoc?.id;
+
   //: Draw the panel from the document. Called on every document change, so it
   //: does as little as it can: if the frontmatter's own text has not moved, the
   //: panel already says the right thing and nothing is rebuilt.
@@ -765,7 +769,8 @@
   function renderDocProperties(force = false) {
     const editor = $("doc-editor");
     if (!editor) return;
-    const fm = docPropsShowing() ? docFrontmatterParse(docText()) : null;
+    const held = docPropsShowing() ? docFrontmatterParse(docText()) : null;
+    const fm = held && docPropsWanted(held) ? held : null;
     const host = docPropsHost(Boolean(fm));
     if (!host) return;
     if (!fm) {
@@ -823,6 +828,7 @@
   //: to delete rather than a thing to fill in, and the panel's own "Add
   //: property" covers the rest.
   function docInsertProperties() {
+    docInsertProperties.asked = currentDoc?.id;
     const text = docText();
     const fm = docFrontmatterParse(text);
     if (fm) {
@@ -844,7 +850,10 @@
   docInsertProperties.write = (key, value, also = []) => {
     const text = docText();
     const fm = docFrontmatterParse(text);
-    const own = fm ? (value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key)) : value ? docFrontmatterCreateEdits(text, key, value) : [];
+    //: The last property taken out takes the block with it, and the blank line that stood under it.
+    const only = fm && !value && fm.entries.length === 1 && fm.entries[0].key === key;
+    const whole = () => [{ from: fm.from, to: fm.textFrom + /^\n*/.exec(text.slice(fm.textFrom))[0].length, insert: "" }];
+    const own = only ? whole() : fm ? (value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key)) : value ? docFrontmatterCreateEdits(text, key, value) : [];
     if (own.length + also.length) docPropsDispatch([...own, ...also]);
     renderDocProperties(true);
   };
