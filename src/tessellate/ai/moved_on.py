@@ -651,6 +651,18 @@ class Ledger:
         """The notes whose day this one moved to `day`: a reminder of theirs set for it is this day's too."""
         return [c.was.note.id for c in self.of.get(note_id, ()) if c.kind == DATE and c.now.note.id == note_id and c.now.value.date() == day and c.key not in no]
 
+    def gone_days(self, no: set[str]) -> dict[int, set[date]]:
+        """The days of each note that a list of what is coming must leave out: moved away from, or called off (there
+        also on the line that calls it off)."""
+        out: dict[int, set[date]] = {}
+        for change in self.changes:
+            if change.kind not in (DATE, OFF) or change.key in no:
+                continue
+            out.setdefault(change.was.note.id, set()).add(change.was.value.date())
+            if change.kind == OFF and change.now.value:
+                out.setdefault(change.now.note.id, set()).add(change.now.value.date())
+        return out
+
     def moved_day(self, note_id: int, day: date, no: set[str]) -> Change | None:
         """What a later line did to a day this note names: moved it, or called it off. `no`: the changes said not to be."""
         change = self._days.get((note_id, day))

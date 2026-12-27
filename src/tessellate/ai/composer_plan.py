@@ -433,7 +433,7 @@ def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[E
     held = meeting_days.row(content)
     own = [Event(held[0], held[1], "note", note.get("id"), title, held[2], minute=held[3], shown=shown, noun=meeting_days.NOUN)] if held else []
     said = [Event(day, text, "note", note.get("id"), title, shown=shown) for day, text in _note_days(note, now)]
-    return [e for e in own + said if start <= e.day <= end]
+    return [e for e in own + said if start <= e.day <= end and e.day not in note.get("gone_days", ())]
 
 
 def note_events(ctx: Ctx, start: date, end: date) -> list[Event]:

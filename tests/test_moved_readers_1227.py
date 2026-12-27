@@ -142,3 +142,20 @@ def test_a_call_off_and_a_new_colour_are_found(older, newer):
 )
 def test_near_misses_change_nothing(older, newer):
     assert moved_on.changes(_notes((3, older), (0, newer))) == []
+
+
+def test_a_week_leaves_out_what_was_moved_or_called_off(client):
+    for note in (
+        "Dentist on 8 August at 14:30", "Dentist moved to 12 August", "Lunch with Rosalind on 3 August at 12:30",
+        "Lunch with Rosalind on Monday is called off", "Rehearsal on 2 August", "Rehearsal moved to 4 August",
+    ):
+        assert client.post("/entries", json={"content": note}).status_code == 201
+    said = ask(client, "what am I doing this week?")
+    assert "4 August" in said and "Lunch" not in said and "2 August" not in said
+    assert "8 August" not in ask(client, "what's on next week?")
+
+
+def test_the_latest_on_a_person_is_the_payment_not_the_debt(client):
+    for note in ("I owe Priyanka $45 for dinner", "Paid Priyanka the $45 today"):
+        assert client.post("/entries", json={"content": note}).status_code == 201
+    assert "You owe" not in ask(client, "what's the latest with Priyanka?")
