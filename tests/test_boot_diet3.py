@@ -297,7 +297,9 @@ def test_a_deep_link_paints_through_its_target_until_the_card_exists():
     asks = (JS / "capture-ask-more.js").read_text(encoding="utf-8")
     flash = asks[asks.index("async function flashEntry(") :].split("\n}\n", 1)[0]
     assert "(await renderEntries()) === false" in flash, "flashEntry draws without waiting for the card file"
-    assert re.search(r"finally \{\s*noteEngine\.jumpId = null;", flash), "jumpId is cleared before the late draw"
+    # Let go once the row is at rest, or when the draw gives way or throws (L-general-3602): never before the late draw.
+    assert flash.index("await renderEntries()") < flash.index("return arrived();") < flash.index("catch (error) {\n    arrived();")
+    assert "whenRowStill(id, (card) => {\n    arrived();" in flash, "jumpId is kept after the note is reached"
     # The lookup is `noteRowFor` since rows fold into runs (L-world-class-873).
     assert flash.index("await renderEntries()") < flash.index("whenRowStill(id")
     notes = frontend_text("notes-list.js")

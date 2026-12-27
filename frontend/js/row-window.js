@@ -343,6 +343,18 @@
       o.onFill?.(li);
       return li;
     }
+    //: One row drawn afresh where it stands (a note opened in a list that has not changed, `flashEntry.inPlace`).
+    function again(key) {
+      const was = rowFor(key);
+      if (!was || was.classList.contains("row-shell")) return was && fill(was);
+      const at = info.get(was);
+      const li = make(at.items, at.i, was);
+      live.delete(was);
+      observer.unobserve(was);
+      was.replaceWith(li);
+      o.onFill?.(li);
+      return li;
+    }
     let ahead = null; //: the rows off screen, empty while the list is hidden (`windowRows.lead`, notes-list-view-late.js)
     const queue = rowWindowQueue(runs, fill, () => off, o.batch);
     const queued = queue.shells;
@@ -410,7 +422,7 @@
       owned.clear();
     }
     const keys = (list) => (lists.get(list) || []).map(o.keyOf);
-    return { add, fill, rowFor, keys, stop };
+    return { add, fill, rowFor, again, keys, stop };
   }
 
   //: **Keyed rows** (L462: a refresh redrew every row, so nothing could fade in or out). A list calls
