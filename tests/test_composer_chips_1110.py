@@ -257,6 +257,7 @@ def test_a_summary_of_several_notes_is_one_shape(client, session, question):
     """F13 i: a subject several notes are about (by tag as by title) is the short version of each, never one note and 'Say more'."""
     seed.seed(session)
     text = _ask(client, question)["text"]
-    assert text.startswith("Here are your 4 matching notes") or text.startswith("4 notes match"), text
+    #: L-chat-7404: a set asked for by name is headed by that name, not by "matching notes".
+    assert text.startswith(("Here are your 4 matching notes", "4 notes match", "You have four notes tagged")), text
     assert "Say “more”" not in text
     assert not re.search(r"\]\(#/notes/\d+\): [.:;,]", text), text  # no stranded full stop where a title was cut

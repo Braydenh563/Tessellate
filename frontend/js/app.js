@@ -449,7 +449,7 @@ function showLockScreen(setupMode) {
   $("lock-title").textContent = setupMode ? "Welcome to Tessellate" : "Unlock Tessellate";
   //: **The trust moment, and it used to say nothing about trust.** This is the first screen of the app and it asks for a credential; a person deciding whether to hand one over is deciding whether to believe the product, and the sentence that would persuade them ("it runs here, nothing goes out") was three screens later, after the account already existed. It is here now, along with the two facts that cost something to learn late: the length rule, which was only ever shown after a failed attempt, and that `/auth/setup` derives an encryption key from this password on the spot.
   $("lock-message").textContent = setupMode
-    ? "A notebook that runs on this computer. Your notes stay here. It goes online only when you ask: downloads, web search, update checks."
+    ? "A notebook on this computer. Your notes stay here. It goes online only when you ask: downloads, web search, update checks."
     : ""; // unlock wording is `lockFieldForPin`'s, below
   //: The setup words are the page's own (#lock-setup-note in index.html, out
   //: of the boot scripts' gzip budget), kept here before a restore's
@@ -510,8 +510,7 @@ const LOCK_PURGE_IDS = [
   "timeline-table-body",
   "reminder-groups", // reminders
   "timeline-calendar",
-  "palette-list", // whatever was last searched for
-  "palette-preview", // and the note it was showing
+  "finder-results", // whatever was last searched for
   "dash-glance", // the dashboard's recent note titles
   "dash-more", // and its More menu, whose Continue row names the last note
 ];
@@ -1137,7 +1136,6 @@ const LAZY_ENTRY_POINTS = {
   onboarding: ["openOnboarding", "maybeShowConsoleViewIntro"],
   tour: ["openTour", "renderTourReplay"],
   updates: ["checkForUpdate", "applyUpdateNow", "showSourceUpdatedDialog", "askUpdateChoiceOnce"],
-  appPalette: ["openPalette"],
   notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote", "holdDraft", "heldDraft"],
   vault: ["unlockPrivateNotes", "ensureVaultOpen", "typedWords"],
   accountRecovery: ["openForgotPassword", "offerRecoveryKey", "showRecoveryKey", "makeRecoveryKey", "recoveryAccountRow"],

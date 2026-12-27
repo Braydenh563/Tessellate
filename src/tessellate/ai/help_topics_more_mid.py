@@ -238,8 +238,8 @@ MID_TOPICS.extend(
                 "## Without a model\n- With no AI model, your notebook's words and built-in topics file it, only into categories you have.\n"
                 "- It needs a telling word, never an everyday one like ask or booked, and says why.\n"
                 "- For example: It mentions squat (Fitness), like the 9 notes in Gym.\n"
-                "- Unsure, it stays in Uncategorised as Needs a category, with File in and New buttons. New only acts when pressed.\n"
-                "- Presents and shopping file into Gifts or Shopping if you keep them.\n"
+                "- Unsure, it stays in Uncategorised as Needs a category, with File in and New buttons, first in the editor's category menu too. New only acts when pressed.\n"
+                "- Presents, shopping lists and notes about a person file into Gifts, Shopping or People.\n"
                 "## While it files\n- A note showing Filing offers File by meaning now, Leave it where it is and File it myself.\n"
                 "- Stop in Settings, Background tasks files every waiting note by meaning.\n"
                 "- A note you file yourself is never moved by a late answer. Moving notes by hand teaches it.\n"
@@ -343,7 +343,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Tidy is the broom in the Notes dock, beside the search help. Its number is how many things reviews found.\n"
-                "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Empty ones come last.\n"
+                "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Clear ones fold into one line that opens them.\n"
                 "- Press a row to open one, and back to return.\n"
                 "- Tick rows (each says why and what the button does), then press it. One Undo puts the batch back.\n"
                 "- A notice, {keys:undo} or Recent runs undo it.\n"
@@ -454,6 +454,7 @@ MID_TOPICS.extend(
                 "- In the text, {keys:find} finds and Ctrl+H replaces.\n"
                 "## Connections column\n- In windows 1280 wide or more, the note you are reading has a Connections column beside the list.\n"
                 "- Link there turns those words into a [[link]].\n"
+                "- Also about, then a name, lists other notes that name that person. On a phone these stand under the open note; Back returns to it.\n"
                 "- Referenced by, in the menu of a note, goal, reminder or recording, lists what points at it. A link to its address counts.\n"
                 "- Drag its left edge to change its width, or use arrow keys on it. Home puts it back; this device keeps the width."
             ),
@@ -686,18 +687,18 @@ MID_TOPICS.extend(
             "id": "why-this-answer",
             "keywords": (
                 "why this answer", "why trail", "how was this answered", "how did you get that",
-                "where did this answer come from", "which model answered",
+                "where did this answer come from", "which model answered", "evidence", "how it was made",
                 "how long did it take", "what did it search", "explain the answer",
                 "transparent", "process lines", "chips under the answer", "answer foot",
             ),
             "body": (
                 "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
-                "## The two buttons\n- One is the sources (Sources, or Also read); the other is Evidence.\n"
-                "- Evidence holds this trail, patterns to check and elsewhere in your notebook.\n"
+                "## The two buttons\n- One is the sources (Sources, or Also read); the other is How it was made.\n"
+                "- How it was made holds this trail and patterns to check.\n- Elsewhere in your notebook, under the answer: up to three linked notes, each with why.\n"
                 "- The filled chips after Next: are questions to ask.\n"
                 "- In Chat and the popup agent the row ends with the time; Copy and other actions sit at the end.\n"
                 "- Each opens its part below, one at a time.\n"
-                "## Why this answer\n- Why this answer, inside Evidence, lists the steps, each with seconds since you asked.\n"
+                "## Why this answer\n- Why this answer, inside How it was made, lists the steps, each with seconds since you asked.\n"
                 "- It shows how the question was read, what was searched, how many notes matched and what was sent.\n"
                 "- It names the writer: Atlas from your notes with no model, or the model.\n"
                 "- It says if the model was handed the app's own answer as a fact.\n"
@@ -768,7 +769,7 @@ MID_TOPICS.extend(
                 "Library, Skills lists every skill.\n"
                 "## Find a skill\n- Filter All skills, Yours or Built-in, each with its count.\n"
                 "- The sort button (arrows) orders by Yours first, Name A to Z or Recently run.\n"
-                "- Each card says whether the skill Reads only or Changes notes, and how its last run went.\n"
+                "- A card says if it Changes notes and how its last run went; press it for its steps and tools.\n"
                 "## Edit and run\n- Run shows on the card you point at and is in its ⋯; so is Edit on your own.\n"
                 "- Duplicate copies any skill, built-in too, as your own. Delete has Undo.\n"
                 "- Settings, Skills is where a skill is written and edited.\n"
@@ -1096,6 +1097,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes but those you pick.\n"
+                "- A document whose text is Python, or named .py, offers Treat as Python once, in the bar at its foot. The x keeps it as it is.\n"
                 "## Which files run\n" + "".join(f"- {line}\n" for line in runtable.summary()) +
                 "## Run code\n- The Output panel under the editor shows what it prints, and its errors and their lines. Line N goes to the line.\n"
                 "- JavaScript runs as it is (JSX becomes React.createElement calls). TypeScript runs with types removed, not checked.\n"

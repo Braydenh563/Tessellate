@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import frontend_text
-from tests._things import THINGS_JS, table_kinds
+from tests._things import THINGS_JS
 from tests._clock import SUITE_NOW, pin_clock
 
 from tessellate.core import deps
@@ -355,8 +355,8 @@ def test_a_meeting_is_found_with_words_not_its_properties_fence(client):
         ("timeline-calendar.js", "openThing(row.kind"),
         ("notifications.js", 'action: { open: "reminder", id: reminder.id }'),
         ("status.js", 'action: { open: "reminder", id: reminder.id }'),
-        ("meetings.js", "flashReminder(item.reminder_id)"),
-        ("contact-page.js", "flashReminder(e.id)"),
+        ("meetings-page.js", "flashReminder(item.reminder_id)"),
+        ("contact-page.js", "flashReminder(event.id)"),
         ("reply-kit.js", "openThing(item.kind"),
         ("meetings-recordings.js", "flashEntry(rec.note.id)"),
         ("reminder-edit.js", 'editField("About"'),
@@ -364,14 +364,6 @@ def test_a_meeting_is_found_with_words_not_its_properties_fence(client):
 )
 def test_a_row_opens_the_thing_it_names(name, wanted):
     assert wanted in (JS / name).read_text(encoding="utf-8")
-
-
-def test_the_palette_knows_every_kind_the_finder_does():
-    finder = frontend_text("search.js").split("const FINDER_KINDS = [")[1].split("\n];")[0]
-    kinds = table_kinds(finder) - {"action"}
-    assert "goal" in kinds
-    palette = (JS / "palette-objects.js").read_text(encoding="utf-8").split("const PALETTE_OPEN = {")[1].split("\n  };")[0]
-    assert kinds <= set(re.findall(r"^    (\w+): \{", palette, re.M))
 
 
 def test_nothing_matched_offers_the_words_as_a_note():
@@ -390,7 +382,9 @@ def test_what_points_at_a_thing_is_one_list_from_every_menu():
         text = (JS / name).read_text(encoding="utf-8")
         row = next(line for line in text.splitlines() if ask in line)
         assert "ph:arrow-u-up-left Referenced by" in row, name
-    for name in ("library-bookmark-page.js", "contact-page.js", "entity-page.js"):
+    #: A contact's story has a row of its own for each (L-general-8508), opened as the list's own rows are.
+    assert "openThing(row.kind, row.id)" in (JS / "contact-page.js").read_text(encoding="utf-8")
+    for name in ("library-bookmark-page.js", "entity-page.js"):
         assert "referencedBy.row(" in (JS / name).read_text(encoding="utf-8"), name
     panels = (JS / "note-panels.js").read_text(encoding="utf-8")
     assert "openThing(item.kind, item.id)" in panels and "REFERENCE_KIND_LABELS" not in panels

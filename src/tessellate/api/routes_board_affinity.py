@@ -28,7 +28,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import note_rank
+from tessellate.ai import note_rank, presets
 from tessellate.api.routes_map_suggest import _candidates
 from tessellate.core import deps, egress, jobs
 from tessellate.core.deps import get_session
@@ -105,7 +105,7 @@ def bounded_chat(label: str, messages: list[dict], seconds: float | None = None)
 
     def call() -> dict:
         with egress.purpose(label):
-            return provider.chat(model, messages)
+            return provider.chat(model, messages, mode=presets.BACKGROUND_MODE)
 
     return jobs.future("board-ai", call).result(timeout=seconds or MODEL_SECONDS)
 

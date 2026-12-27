@@ -33,6 +33,8 @@ ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_window
 # Hand verdicts, 2026-10-10 (Brief 64), for the files the scan finds. A new file
 # in the scan with no verdict prints "unjudged": judge it, then add it here.
 VERDICT = {
+    "src/tessellate/ai/composer_money.py": "not a reader: `_SUM` is a mask inside `_IN` that finds where a figure stands in 'sold the bike for £80', to tell money that came in from money paid; no word becomes a value, recognise reads the amounts",
+    "src/tessellate/ai/librarian.py": "not a reader: `_NAMES_DAYS` is a mask that tells whether small talk names a day to come, so the prompt states the week ahead; no word becomes a date, window or quantity",
     "src/tessellate/ai/composer_overview.py": "not a reader: `_A_TIME` is a mask that keeps 'my week' from being the subject of a summary; no word becomes a value, recognise reads the window",
     "src/tessellate/ai/general_ask.py": "not a reader: `_NEAR_NOW` is a mask that hands a question about a day near now to the notes; no word becomes a value",
     "src/tessellate/ai/composer_offers.py": "not a reader: `today`, `tonight` are masks that cut a day word off a name or an offered question; no word becomes a value, recognise reads the day of a changed reminder",
@@ -42,6 +44,7 @@ VERDICT = {
     "src/tessellate/ai/promises_guess.py": "not a reader: its patterns are masks that tell a guess ('I reckon it takes two weeks') from a plain line; recognise reads the span and the day",
     "src/tessellate/ai/proofread.py": "not a reader: `yesterday`, `last week` are a mask that finds a past-time word beside a present-tense verb; no word becomes a value",
     "src/tessellate/ai/question_source.py": "not a reader: `_STATE` is a mask that tells a question of what the notebook holds from one about the app; no word becomes a value",
+    "src/tessellate/ai/cite_marks.py": "not a reader: `_NOTE_ANY` is a mask that keeps 'note 5 minutes' from being taken as note number 5; no word becomes a date, window or quantity",
     "src/tessellate/ai/query_read.py": "not a reader: its patterns in `_at_an_hour`, `_ago` and `_figures` are masks that tell a part of the day, an age and a count of days from a filter; the part is looked up in calendar_words.DAY_PARTS, sizes in recognise_units.UNITS and windows are read by recognise_windows",
     "src/tessellate/ai/stats_ask.py": "not a reader: `_OF_TIME` is a mask that tells a figure set against a stretch of days from one set against a thing; no word becomes a value",
     "src/tessellate/core/calendar_words.py": "not a reader: the one table of month and day names, for writing dates; recognise reads with it, and no word becomes a value here",

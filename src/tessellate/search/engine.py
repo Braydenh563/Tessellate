@@ -50,13 +50,14 @@ from dataclasses import dataclass, field
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from sqlalchemy import event, or_, select, text
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core.picture_kinds import PICTURES
 from tessellate.ai import variants
 from tessellate.core import cjk
 from tessellate.core.database import Attachment, EmbeddingRecord, Entry, EntryLink, Reminder
+from tessellate.core.session_events import on_session
 from tessellate.entry.highlights import has_highlight
 from tessellate.entry.task_lines import has_task
 from tessellate.entry.manager_text import readable_embeds, strip_bidi, unpictured
@@ -569,7 +570,7 @@ def _live_matrix(session: Session) -> _Matrix | None:
     return _matrix if _matrix.key == _matrix_key(session, backend) else None
 
 
-@event.listens_for(Session, "after_flush")
+@on_session("after_flush")
 def _keep_matrix_in_step(session: Session, flush_context) -> None:  # noqa: ANN001
     """A stored vector joins the matrix without a reload; a deleted one leaves.
 
@@ -801,7 +802,7 @@ def _space_clause(space, params: dict) -> list[str]:  # noqa: ANN001
         return ["AND space NOT IN (" + ", ".join(f":{name}" for name in names) + ")"]
     if space:
         params["space"] = space
-        return ["AND space = :space"]
+        return ["AND space IN (:space, '')"]  # "" is a goal in no space
     return []
 
 

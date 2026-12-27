@@ -83,8 +83,8 @@ def _topic_target(plan: re.Match | None) -> bool:
 
 
 _UNTIL = lazy_compile(
-    r"^(?:so |and |hey |ok |okay )*(?:how (?:long|many days|many weeks|much time|far)(?: is it| is there| do i have| have i got| have we got| left)?(?: until| till| to| before| left until| left till)"
-    r"|(?:days|weeks) (?:until|till|to|before|left until)|countdown (?:to|until|for)|time (?:until|till|left until|left before)|how soon is|how close is)\s+(?:my |the |our |this )?(?P<t>.+?)\W*$", re.I)
+    r"^(?:so |and |hey |ok |okay )*(?:how (?:long|many days|many weeks|many months|much time|far)(?: is it| is there| do i have| have i got| have we got| left)?(?: until| till| to go until| to go till| to| before| left until| left till)"
+    r"|(?:days|weeks|months) (?:until|till|to go until|to|before|left until)|countdown (?:to|until|for)|time (?:until|till|left until|left before)|how soon is|how close is)\s+(?:my |the |our |this )?(?P<t>.+?)\W*$", re.I)
 
 _LEFT = lazy_compile(
     rf"^{request_words.PLAN_LEAD}(?:what(?:'s| is| do i have| have i got| have i| else)?\s+(?:still\s+)?(?:left|outstanding|open|unfinished|incomplete|remaining|pending|undone)(?:\s+to\s+do)?"
@@ -210,7 +210,9 @@ def _bounded(low: str, today: date) -> tuple[date, date, str] | None:
     """"Before December" ends the day before it starts; "by 15 November" and
     "until Friday" end on that day. A bound that names no day ("before the
     exam") is no window."""
-    for found in list(_BOUND.finditer(low))[:3]:
+    #: "2 days before Christmas" is that day, not everything up to Christmas (L-chat-7410).
+    counted = [m.span() for m in recognise_windows.FROM_HOLIDAY_RX.finditer(low)]
+    for found in [b for b in _BOUND.finditer(low) if not any(a <= b.start() < z for a, z in counted)][:3]:
         rest = re.sub(r"^(?:the |end of |the end of )+", "", low[found.end():].lstrip()[:40])
         words = re.findall(r"[a-z0-9]+", rest)[:3]
         said = next((" ".join(words[:k]) for k in (3, 2, 1) if words[:k] and when_words.span(" ".join(words[:k]), today, "future")), "")
@@ -480,18 +482,6 @@ def _events_now(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Eve
 
 # --- the answers ------------------------------------------------------------------------
 
-def _days_away(days: int) -> str:
-    if days == 0:
-        return "today"
-    if days == 1:
-        return "tomorrow"
-    weeks, rest = divmod(days, 7)
-    base = f"{days} days"
-    if days >= 14:
-        return f"{base} ({weeks} weeks" + (f" and {rest} day{'s' if rest != 1 else ''}" if rest else "") + ")"
-    return base + (" (a week)" if days == 7 else "")
-
-
 def _grouped(found: list[Event], today: date, limit: int = MAX_ITEMS, *, headed: bool = True) -> list[str]:
     """The items under a bold day heading each; `headed=False` for one day the answer's own head already names (W8B
     1111: "For Wednesday 11 November you have ..." then "**Wednesday 11 November**" said the day twice)."""
@@ -727,6 +717,17 @@ def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
     return Reply("\n".join(lines), asks=["What's due next week"] if said == "this week" else [], form=("plan_week", tasks, days, load, today, span))
 
 
+def _gap_said(ctx: Ctx, subject: str, ev, today: date) -> str:  # noqa: ANN001
+    """The sentence that says how far off an event is, in the unit asked for."""
+    days, asked = (ev.day - today).days, ctx.asked or ctx.question
+    away = recognise_questions.gap_words(today, ev.day, recognise_questions.unit_asked(asked)) if days > 1 else "tomorrow" if days else "today"
+    named = composer_casing.own_casing(subject.strip(), [ev.shown or "", ev.title, ev.text])
+    return event_fit.does_it(named, days, away, _long(ev.day), asked) or pick(ctx.seed, "until", (
+        f"{compose.sentence_case(named)} is {away} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(named)} is {away}, {_long(ev.day)}.",
+        f"{_long(ev.day)} is when it falls, which is {away} from today." if days > 1 else f"That falls {away}: {_long(ev.day)}.",
+    ))
+
+
 def _until(ctx: Ctx, subject: str) -> Reply | None:
     wanted = _stems(subject) - _FILLER_STEMS
     if not wanted:
@@ -741,15 +742,9 @@ def _until(ctx: Ctx, subject: str) -> Reply | None:
     ev = event_fit.counting_down_to(found, wanted, today) or event_fit.ending(subject.strip(), found, today)
     if ev is None:
         return Reply(said) if (said := event_fit.no_day(subject, wanted, found, ctx.notes, today)) else None
-    days = (ev.day - today).days
-    named = composer_casing.own_casing(subject.strip(), [ev.shown or "", ev.title, ev.text])
-    lead = event_fit.does_it(named, days, _days_away(days), _long(ev.day), ctx.asked or ctx.question) or pick(ctx.seed, "until", (
-        f"{compose.sentence_case(named)} is {_days_away(days)} away, on {_long(ev.day)}." if days > 1 else f"{compose.sentence_case(named)} is {_days_away(days)}, {_long(ev.day)}.",
-        f"{_long(ev.day)} is when it falls, which is {_days_away(days)} from today." if days > 1 else f"That falls {_days_away(days)}: {_long(ev.day)}.",
-    ))
     other = event_fit.also([e for e in found if wanted <= _stems(e.text)], ev, wanted)
     also = f"\n\nAlso dated: “{other.text}”, {_long(other.day)}." if other else ""
-    return Reply(f"{lead}{event_fit.source(ev)}\n\n“{ev.text}”{also}")
+    return Reply(f"{_gap_said(ctx, subject, ev, today)}{event_fit.source(ev)}\n\n“{ev.text}”{also}")
 
 
 def _plan_window(text: str, said: str, today: date) -> tuple[date, date, str]:
@@ -990,6 +985,8 @@ def _still_to(ctx: Ctx, text: str) -> Reply | None:
         return Reply(f"Nothing you have written down is still to {verb}.", empty=True) if rows is not None else None
     head = f"{realise.count_word(len(rows)).capitalize()} thing{' is' if len(rows) == 1 else 's are'} still to {verb}:"
     return Reply("\n".join([head, "", *realise.capped(rows, OPEN_LIMIT)]))
+def _open_list(ctx: Ctx, text: str) -> Reply | None:
+    return None if _TODO_LIST.search(text) and _has_todo_note(ctx) else _left(ctx)
 
 
 def _said_besides(ctx: Ctx, reminders: list[dict], found: list) -> tuple[list[str], list[str]]:
@@ -1124,7 +1121,7 @@ def _answer_text(ctx: Ctx, text: str) -> Reply | None:
     if _BARE_ON.match(text):
         return _due(ctx, ahead_default(today))
     if _LEFT.match(text):
-        return None if _TODO_LIST.search(text) and _has_todo_note(ctx) else _left(ctx)
+        return _open_list(ctx, text)
     if (reply := _still_to(ctx, text)) is not None:
         return reply
     if _OVERDUE.match(text):

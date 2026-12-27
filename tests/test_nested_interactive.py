@@ -210,7 +210,9 @@ def test_the_category_rows_are_grid_rows_with_the_menu_in_its_own_cell():
     assert "li.tabIndex" not in rows
     assert 'main.setAttribute("role", "gridcell")' in rows
     assert "main.tabIndex" in rows
-    assert 'menu.setAttribute("role", "gridcell")' in rows
+    #: The ⋯ cell is built by the row end both manage panels share (`manageRowTail`, tag-manager.js).
+    tail = _function(frontend_text("tag-manager.js"), "manageRowTail")
+    assert "manageRowTail(" in rows and 'tail.setAttribute("role", "gridcell")' in tail
 
 
 def test_the_category_keys_act_from_the_row_stop():

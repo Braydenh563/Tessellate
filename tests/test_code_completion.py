@@ -520,7 +520,8 @@ def test_swatches_are_drawn_from_the_tree_for_css_and_html():
         assert name in swatches
     assert '["css", "html"].includes(type.ext) ? docColorSwatches(CM) : []' in _function("docCompletionExtras")
     picker = _function("docColorAt")
-    assert 'input.type = "color"' in picker and "input.showPicker()" in picker
+    #: A click, never `showPicker()`: the click is what opens the app's own picker (L-ui-modernisation-8501).
+    assert 'input.type = "color"' in picker and "input.click()" in picker and "showPicker" not in picker
     assert ".setAttribute(\"style\"" not in picker, "the CSP refuses a style attribute"
     theme = _source().split("function docCmChromeRules() {", 1)[1]
     swatch = theme.split('".cm-color-swatch"', 1)[1].split("}", 1)[0]

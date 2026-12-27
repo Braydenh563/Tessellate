@@ -6,27 +6,25 @@ real database, and singletons are rebuilt between tests.
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
-import importlib
-from contextvars import Context, ContextVar
 import shutil
 import sys
 import tempfile
 import traceback
 import warnings
-from pathlib import Path
+from contextvars import Context, ContextVar
 from datetime import date
+from pathlib import Path
 
 import pytest
-
-from tests import _own_data
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
 from tessellate.core import crypto, deps, extras, jobs, selfcheck, taskhistory, vault
 from tessellate.core.database_manager import DatabaseManager
-from tests import _no_model_server, _one_copy, _test_map
+from tests import _no_model_server, _one_copy, _own_data, _test_map
 from tests._surface_assets import inline_surfaces
 
 assert os.environ["TESSELLATE_DATA_DIR"] == _own_data.FOLDER, "`_own_data` comes before the app: it reads its data folder at import"
@@ -110,6 +108,16 @@ _share_route_dependants()
 # to simulate its own copy (the CI profile of 1109: up to four runs of one hour). The controller makes one folder, the
 # workers inherit the variable, and `tests/overlay_sim_1670.disk_memo` computes each hour once and shares it.
 
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_make_scheduler(config, log):
+    """`-n`'s default sharing, with each browser module on one worker (tests/_live_files.py)."""
+    if config.getoption("dist") != "load":
+        return None
+    from tests._live_files import LiveFilesTogether
+
+    return LiveFilesTogether(config, log)
+
+
 def pytest_addoption(parser):
     parser.addoption("--shard", default=None, help="i/n: run only the test files of leg i of n (tests/_shard.py), for parallel CI legs")
     parser.addoption("--named-files", action="append", default=None, help="filled in by _one_scan: the test files the command line named")
@@ -170,8 +178,30 @@ def pytest_runtest_logreport(report):
 _CI_RUN: list = []
 
 
+# --- a browser module runs on one worker (L-general-7502) ----------
+#
+# A module that runs `browser_run` starts a server and Chromiums in a module fixture. Spread test by test, every
+# xdist worker that got one of its tests ran that fixture again: four servers and up to sixteen browsers for the
+# screensaver on four cores, and half an hour of slot waits before the first assertion.
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    if not config.pluginmanager.hasplugin("xdist"):
+        return
+    for item in items:
+        module = getattr(item, "module", None)
+        if hasattr(module, "browser_run"):
+            item.add_marker(pytest.mark.xdist_group(module.__name__))
+
+
 def pytest_configure(config):
     _one_scan(config)
+    #: The workers read the command line again, not the option changed here, so they are told through the environment.
+    if os.environ.get("PYTEST_XDIST_WORKER"):
+        config.option.loadgroup = config.option.loadgroup or "TESSELLATE_LOADGROUP" in os.environ
+    elif getattr(config.option, "dist", "no") == "load":
+        config.option.dist = "loadgroup"
+        os.environ["TESSELLATE_LOADGROUP"] = "1"
     if os.environ.get("CI") and not os.environ.get("PYTEST_XDIST_WORKER"):
         _CI_RUN[:] = [config]
     _test_map.register(config)

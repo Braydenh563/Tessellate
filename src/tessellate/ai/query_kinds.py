@@ -21,9 +21,9 @@ from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
-from tessellate.core import clock, filetypes, task_line
+from tessellate.core import cjk, clock, filetypes, task_line
 from tessellate.core.database import (
-    Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space, UNCATEGORISED,
+    Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space, UNCATEGORISED, private_step_reminders,
 )
 from tessellate.core.database_contacts import Contact
 from tessellate.core.database_models_more import Document, MediaUpload, Recording, WhiteboardNode, WhiteboardObject, WhiteboardSketch
@@ -105,7 +105,7 @@ _INNER = frozenset(
     "source_entry_id target_entry_id filing_similar_id client_key stored_name filename is_private sealed_by_space deleted_at is_deleted is_draft is_board board_settings map_topic "
     "archived_at suggested_tags discarded_tags tag_suggest_off filing_state filing_proposal filing_offer user_filed pinned_context entities_extracted_at source_title source_path "
     "graph_pin_x graph_pin_y threads caption_model caption_edited vision_ocr_text vision_ocr_model gps_lat gps_lon content messages tags peaks markers segments derived state recovered "
-    "favicon page_text picture excerpt icon color details fields history period_start properties people importance repeat_day in_private_note board_only original_name text "
+    "favicon page_text picture excerpt icon color details fields history period_start properties people importance repeat_day repeat_zone in_private_note board_only original_name text "
     "reason_confidence origin two_way props hidden_from_all ai_confidence done kind".split()
 )
 _TYPES = {bool: "flag", datetime: "date", int: "number", float: "number"}
@@ -356,8 +356,10 @@ def _reminders(book: Book) -> list[dict]:
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
     docs = dict(book.session.execute(select(Reminder.id, Reminder.document_id).where(Reminder.document_id.is_not(None))).all())
     out = []
-    for row in book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at):
-        if row["entry_id"] in _hidden(book) or docs.get(row["id"]) in private_docs:
+    rows = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
+    stepped = private_step_reminders(book.session, [row["id"] for row in rows])  # a private goal's steps
+    for row in rows:
+        if row["id"] in stepped or row["entry_id"] in _hidden(book) or docs.get(row["id"]) in private_docs:
             continue
         row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=titles.get(row["entry_id"], ""), space=_spaces(book).get(row["workspace_id"], ""))
         row["recurring"] = "" if (row["recurring"] or "none") == "none" else row["recurring"]
@@ -372,7 +374,7 @@ def _documents(book: Book) -> list[dict]:
     rows = book.select(Document, Document.is_private.is_(False), Document.archived_at.is_(None), Document.deleted_at.is_(None), order=Document.created_at)
     for row in rows:
         _placed(book, row)
-        row.update(_title=row["title"] or "Untitled", _open=f"#/docs/{row['id']}", words=len((row["content"] or "").split()), code=filetypes.is_code(row["file_type"]), left=_unticked(row["content"] or ""))
+        row.update(_title=row["title"] or "Untitled", _open=f"#/docs/{row['id']}", words=cjk.prose_word_count(row["content"]), code=filetypes.is_code(row["file_type"]), left=_unticked(row["content"] or ""))
     return [row for row in rows if row["id"] not in sets]
 
 

@@ -54,6 +54,7 @@ _DOCS = (
     "flags TEXT NOT NULL DEFAULT '', written TEXT NOT NULL DEFAULT '', extra TEXT NOT NULL DEFAULT '', "
     "from_entry INTEGER NOT NULL DEFAULT 0)"
 )
+_DOCS_COLUMNS = ("rowid", "title", "tags", "kind", "ref_id", "source", "space", "flags", "written", "extra", "from_entry")
 _DOCS_INDEXES = (
     "CREATE INDEX IF NOT EXISTS ix_search_docs_kind_written ON search_docs (kind, written)",
     "CREATE INDEX IF NOT EXISTS ix_search_docs_ref ON search_docs (ref_id)",
@@ -145,6 +146,27 @@ def is_old_shape(connection) -> bool:  # noqa: ANN001
         return False
     columns = {row[1] for row in _run(connection, "PRAGMA table_info(search_index)").fetchall()}
     return "kind" in columns
+
+
+def fits(connection) -> bool:  # noqa: ANN001
+    """The three objects are the form this release writes."""
+    def columns(table: str) -> tuple:
+        return tuple(row[1] for row in _run(connection, f"PRAGMA table_info({table})").fetchall())
+
+    return columns("search_index") == FTS_COLUMNS and columns("search_docs") == _DOCS_COLUMNS and _exists(connection, "search_rows", "view")
+
+
+def drop_unknown(connection) -> None:  # noqa: ANN001
+    """Take out an index a later release left in a form this one can not write (L-general-7051), for `create`
+    to make again: every row in it comes from the notebook."""
+    if not _exists(connection, "search_index") or fits(connection):
+        return
+    triggers = _run(connection, "SELECT name FROM sqlite_master WHERE type = 'trigger' AND (sql LIKE '%search_docs%' OR sql LIKE '%search_index%')")
+    for (name,) in triggers.fetchall():
+        _run(connection, f'DROP TRIGGER "{name}"')
+    _run(connection, "DROP VIEW IF EXISTS search_rows")
+    _run(connection, "DROP TABLE IF EXISTS search_index")
+    _run(connection, "DROP TABLE IF EXISTS search_docs")
 
 
 def create(connection) -> bool:  # noqa: ANN001
@@ -255,4 +277,6 @@ def insert(connection, rowid: int, *, title: str, body: str, tags: str, kind: st
         f"SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?{unless}",
         (rowid, title or "", tags or "", kind, int(ref_id), source, space or "default", flags or "", written or "", extra or "", from_entry, *asked),
     )
-    _run(connection, f"INSERT INTO search_index (rowid, title, body, tags) SELECT ?, ?, ?, ?{unless}", (rowid, title, body, tags, *asked))  # noqa: S608
+    #: The words are read back from the row, never taken from `body`: a writer holding an older copy of a note would index
+    #: other words than the 'delete' reads later, and FTS5 answers that with "database disk image is malformed".
+    _run(connection, "INSERT INTO search_index (rowid, title, body, tags) SELECT rowid, title, body, tags FROM search_rows WHERE rowid = ?", (rowid,))

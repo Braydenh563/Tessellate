@@ -1042,7 +1042,7 @@ textarea.drag-over {
    positioning root for .scroll-top when this tab is active, see
    04-chat-dock-appearance.css: so the button sits in the corner of this
    content panel instead of the viewport corner. */
-#tab-library:not(.hidden, .page-staying) {
+#tab-library:not(.hidden:not(.page-ahead), .page-staying) {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -1096,19 +1096,6 @@ textarea.drag-over {
    reached by this, which is correct: its heading is already at 546. */
 #settings-modal .settings-section > .row > h3 {
   padding-left: calc(1rem + 1px);
-}
-
-/* --- the graph's options panel -----------------------------------------------
-   Owner, with a screenshot: "the arrows in this graph dropdown are right
-   against the edge of the rows and the text box is a different height to
-   the button next to it." Measured: every fold's summary had 0px of inline
-   padding, so its disclosure triangle sat on the row's edge (and on the
-   open fold's filled ground, flush against its left side); the Groups row
-   centred a 36px input beside a taller button. The summary gets the same
-   inset as the rows under it, and the row stretches its two controls to
-   one height. */
-#graph-options .graph-options-fold > summary {
-  border-radius: var(--radius-sm);
 }
 
 /* A group label that sits straight in the pane (Personas' "Dashboard
@@ -2875,7 +2862,7 @@ button.dialog-head-btn.icon-only {
   height: var(--dialog-head-btn-size);
 }
 
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
+:root[data-flat] .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
   background: transparent;
   box-shadow: none;
   color: var(--muted);
@@ -5311,7 +5298,7 @@ rect.board-minimap-card,
   #tab-documents.doc-focus > .doc-focus-bar #doc-focus-words {
     display: none;
   }
-  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span:nth-child(n + 2):not(:empty)::before {
+  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span:not(:first-child, :empty)::before {
     content: none;
   }
 }
@@ -5948,17 +5935,6 @@ rect.board-minimap-card,
   }
 }
 
-.wb-help-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.wb-help-lead {
-  margin: var(--space-1) 0 var(--space-3);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
 /* **The board's help and shortcut sheet** (INBOX 566; UX-03). The dialog
    recipe; what is new is the row. The old card set each row `nowrap` with
    the label and its keys pushed apart by flex, so a long label ran under its
@@ -7526,19 +7502,6 @@ h2.dock-chip > span {
   font-size: var(--text-sm);
 }
 
-/* --- Graph options: one section-head style --- */
-/* Measured: the panel's four section heads wore three styles. Physics 12px
-   600 muted, Show and Time 12px 400 muted, Groups 16px 600 ink (its summary
-   had no label span, so it took the body size). Four heads of one rank now
-   read as one: the small 600 label in ink, the utilitarian look's label
-   grammar (see the sentence case block above). */
-#graph-options .dock-menu-label,
-#graph-options .graph-options-fold > summary {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink);
-}
-
 /* --- A note's time: the same corner on every card --- */
 /* Owner: "should we move the datetime/how long ago the note was written ...
    to the right of the note and keep its positioning the same across all
@@ -7754,7 +7717,7 @@ summary > .ph-lead,
   z-index: calc(var(--layer-dock) - 1);
 }
 
-.chip > .unlink:last-child > i {
+.chip > .unlink:last-child > .ph-x {
   position: relative;
 }
 /* ==========================================================================
@@ -7854,8 +7817,9 @@ summary > .ph-lead,
      Cancel and the meeting recorder's and the widget picker's buttons stood
      at 36px, under a 44px floor that every `button.small` already took;
      `touch.js` walks the tabs' docks, never a dialog, so none of these had
-     been measured. A menu's rows take theirs in 07-whiteboard-misc.css. */
-  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only):not(.icon-button) {
+     been measured. A menu's rows take theirs in 07-whiteboard-misc.css.
+     A link inside a sentence (`.in-words`) stands on its line of text: 44px each set the lines 44px apart. */
+  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only, .icon-button, .in-words) {
     min-height: var(--target-min);
   }
   /* Their square icon buttons too (the widget picker's move and remove stood
@@ -8832,31 +8796,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   width: max(2.5rem, var(--target-min));
 }
 
-/* **One head for every section** (INBOX 621). The fold's chevron led its
-   name, so Physics, Display, Filter, Groups and Minimap began 20px right of
-   View, Show and Time: two left edges for one rank of head. The chevron
-   goes to the far end, where a disclosure's state reads without moving the
-   word, and the summary gives its inset back so every name stands on the
-   section's own edge: as a margin that takes out what the padding puts in,
-   so the hover fill reaches past the word and the chevron instead of
-   stopping on them (owner, 2026-12-26). */
-#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button) {
-  margin-inline: calc(-1 * var(--space-2));
-  padding-inline: var(--space-2);
-  border: 0;
-}
-
-#graph-options .graph-options-fold > summary::before {
-  order: 1;
-  margin-left: auto;
-  color: var(--muted);
-}
-
-#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):hover,
-#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
-  background: var(--row-hover-bg);
-}
-
 /* The head's hover fill stays under the '?' while the pointer is on it, as
    it did when the '?' was inside the head, and while the keyboard is on it
    (the twin inside the one `:has()`, so the rule is still one unkeyed
@@ -9127,13 +9066,13 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 
 /* The control edge, as `.seg button.active` and the radio form's chosen
    option draw it (INBOX 464, 621). */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.seg, .segmented-control):is(.seg, .segmented-control, #tab-bar),
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
+:root[data-flat] :where(.seg, .segmented-control):is(.seg, .segmented-control, #tab-bar),
+:root[data-flat] #tab-bar {
   --glide-fill: var(--accent-soft);
   --glide-ring: var(--pick-ring);
 }
 /* The app's own tabs are the frame: the soft ground says where you are, with no edge. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
+:root[data-flat] #tab-bar {
   --glide-ring: none;
 }
 /* --- the primary action floats, where a dock has one ----------------------
@@ -9447,6 +9386,14 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     /* 7rem: Chromium keeps room for the clear cross, and "Search" was cut under it. */
     flex: 1 1 7rem;
     min-width: 0;
+  }
+  /* While it is being searched the field takes the room and the jump list gives it (L-ui-modernisation-6972:
+     "squeezed to the word Search"), on the same row, so nothing below moves. */
+  .modal-nav .search-field:is(:focus-within, :has(input:not(:placeholder-shown))) {
+    flex: 100 1 9rem;
+  }
+  .modal-nav:has(.search-field:is(:focus-within, :has(input:not(:placeholder-shown)))) .settings-jump {
+    flex: 1 1 3rem;
   }
   .modal-nav > div[role="group"] {
     display: none;
@@ -9894,7 +9841,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   height: var(--control-h);
 }
 
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .graph-help-toggle:not(:hover):not([aria-expanded="true"]) {
+:root[data-flat] .graph-help-toggle:not(:hover):not([aria-expanded="true"]) {
   background: transparent;
   box-shadow: none;
   color: var(--muted);
@@ -10112,11 +10059,14 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 .finder-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-4) var(--card-pad-x);
   border-bottom: 1px solid var(--glass-border);
 }
 
-/* The two palettes keep their own bands (an input under the head, a list
+/* The popup agent and the Find box keep their own bands (an input under the head, a list
    under that), but their head starts where every dialog's does: the card's own
    top inset. It was `--space-3` and `--space-4`, so the X sat 9px and 11px
    from the top edge against 17px in every other dialog. */
@@ -10125,8 +10075,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding-top: var(--card-pad-y);
 }
 
-/* And the same room under it as the popup agent's head (INBOX 498, 475):
-   the search field sat 7px under the head's hairline. */
+/* And the same room under it as the popup agent's head (INBOX 498, 475). */
 .finder-head {
   padding-bottom: var(--space-3);
   margin-bottom: var(--space-3);
@@ -10134,7 +10083,8 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 /* The Finder's field is the `.search-field` recipe (UX-10); this is only its
    place in the dialog. The browser's clear glyph is off: Escape clears it. */
 .finder-bar {
-  margin: var(--space-4) var(--card-pad-x);
+  flex: 1;
+  min-width: 0;
 }
 .finder-input::-webkit-search-cancel-button {
   display: none;
@@ -10189,6 +10139,14 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   gap: var(--space-2);
   flex: none;
 }
+/* The foot: how to drive the box, under the list. */
+.finder-foot {
+  flex: none;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3) var(--card-pad-x);
+  border-top: 1px solid var(--divider);
+}
 .finder-summary {
   margin: 0;
   padding: 0 var(--card-pad-x) var(--space-2);
@@ -10208,7 +10166,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding: var(--ring-room) var(--card-pad-x) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 /* One row shape whether or not it can be opened: a hit that has nowhere to go
    still says the thing exists, and the difference between the two is that one
@@ -10220,7 +10178,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   align-items: flex-start;
   gap: var(--space-1);
   width: 100%;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: none;
@@ -10231,10 +10189,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 button.finder-row {
   cursor: pointer;
 }
-/* The row recipe's own hover, `--surface-2` over `--divider`: the ground
-   arrives with the pointer rather than an edge being drawn around every row
-   (DESIGN.md, "A row in a list"). */
-button.finder-row:hover,
+/* One lit row (DESIGN.md, "A row in a list"): the pointer moves `.is-active` (find-box.js), so hover paints
+   nothing of its own; with both, a resting pointer showed a second chosen row. */
+button.finder-row:is(:hover, :focus-visible):not(.is-active) {
+  border-color: transparent;
+  background: none;
+}
 .finder-row.is-active,
 button.finder-row:is(:focus-visible, :has(:focus-visible)) {
   background: var(--surface-2);
@@ -11429,9 +11389,9 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    their filled tabs exactly (the owner's "the current look" option).
    `#top-bar`: on a phone the strip is in the tab dock, where the chosen tab
    is a colour and never a box. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #top-bar #tab-bar button.active,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .seg button:is(.active, [aria-pressed="true"]),
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chip.active {
+:root[data-flat] #top-bar #tab-bar button.active,
+:root[data-flat] .seg button:is(.active, [aria-pressed="true"]),
+:root[data-flat] .library-chip.active {
   border-color: transparent;
   background: var(--accent-soft);
   color: var(--accent-text);
@@ -11439,12 +11399,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 /* The strip has no box, so its chosen tab has no edge (DESIGN.md, "Page anatomy" 5). */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #top-bar #tab-bar button.active {
+:root[data-flat] #top-bar #tab-bar button.active {
   box-shadow: none;
 }
 
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:hover,
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:is(:focus-visible, :has(:focus-visible)) {
+:root[data-flat] #dash-name-nudge button:hover,
+:root[data-flat] #dash-name-nudge button:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
   color: var(--ink);
 }
@@ -11594,8 +11554,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .dialog-head .dialog-head-btn.ghost[aria-expanded="true"],
 .dialog-head-actions > .dialog-head-btn.ghost:hover,
 .dialog-head-actions > .dialog-head-btn.ghost[aria-expanded="true"],
-.popover-head > .popover-close.ghost:hover,
-.palette-head > .dialog-head-btn.ghost:hover {
+.popover-head > .popover-close.ghost:hover {
   color: var(--ink);
   background: var(--chip-bg);
 }
@@ -12140,8 +12099,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    `.dialog-head-actions`; both are covered. */
 .dialog-head .dialog-head-btn.ghost,
 .dialog-head-actions > .dialog-head-btn.ghost,
-.popover-head > .popover-close.ghost,
-.palette-head > .dialog-head-btn.ghost {
+.popover-head > .popover-close.ghost {
   width: var(--dialog-head-btn-size);
   height: var(--dialog-head-btn-size);
   min-height: 0;
@@ -13334,12 +13292,12 @@ body.settings-open .sheet-overlay.sheet-modeless {
    this at the base rule's own weight, so a focus ring or any deliberate
    shadow set by a class still wins, and at rest it is in the base layer with that rule. Classic keeps its glow. */
 @layer base {
-:where(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])) button {
+:where(:root[data-flat]) button {
   box-shadow: none;
 }
 }
-:where(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])) button:hover,
-:where(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])) button:is(:focus-visible, :has(:focus-visible)) {
+:where(:root[data-flat]) button:hover,
+:where(:root[data-flat]) button:is(:focus-visible, :has(:focus-visible)) {
   box-shadow: none;
 }
 
@@ -13438,23 +13396,23 @@ body.settings-open .sheet-overlay.sheet-modeless {
   --menu-origin-x: var(--help-caret-x);
 }
 
-.action-menu > :nth-child(-n + 8) {
+.action-menu > :is(.menu-item, .menu-group, .menu-heading, .menu-sep, .list-filter, .select-group-label):nth-child(-n + 8) {
   animation: ui-row var(--ui-base) var(--ease-out) backwards;
 }
 
-.action-menu > :nth-child(2){animation-delay:calc(var(--ui-step)*0.5)}
+.action-menu > :is(.menu-item, .menu-group, .menu-heading, .menu-sep, .list-filter, .select-group-label):nth-child(2){animation-delay:calc(var(--ui-step)*0.5)}
 
-.action-menu > :nth-child(3){animation-delay:calc(var(--ui-step)*1)}
+.action-menu > :is(.menu-item, .menu-group, .menu-heading, .menu-sep, .list-filter, .select-group-label):nth-child(3){animation-delay:calc(var(--ui-step)*1)}
 
-.action-menu > :nth-child(4){animation-delay:calc(var(--ui-step)*1.5)}
+.action-menu > :is(.menu-item, .menu-group, .menu-heading, .menu-sep, .list-filter, .select-group-label):nth-child(4){animation-delay:calc(var(--ui-step)*1.5)}
 
-.action-menu > :nth-child(5){animation-delay:calc(var(--ui-step)*2)}
+.action-menu > :is(.menu-item, .menu-group, .menu-heading, .menu-sep, .list-filter, .select-group-label):nth-child(5){animation-delay:calc(var(--ui-step)*2)}
 
-.action-menu > :nth-child(6){animation-delay:calc(var(--ui-step)*2.5)}
+.action-menu > :is(.menu-item, .menu-group, .menu-heading, .menu-sep, .list-filter, .select-group-label):nth-child(6){animation-delay:calc(var(--ui-step)*2.5)}
 
-.action-menu > :nth-child(7){animation-delay:calc(var(--ui-step)*3)}
+.action-menu > :is(.menu-item, .menu-group, .menu-heading, .menu-sep, .list-filter, .select-group-label):nth-child(7){animation-delay:calc(var(--ui-step)*3)}
 
-.action-menu > :nth-child(8){animation-delay:calc(var(--ui-step)*3.5)}
+.action-menu > :is(.menu-item, .menu-group, .menu-heading, .menu-sep, .list-filter, .select-group-label):nth-child(8){animation-delay:calc(var(--ui-step)*3.5)}
 
 /* **Atlas's face numbers are registered at boot** (L-whiteboard-79): atlas-lazy.css passes them
    down by `inherit` ("The face's numbers do not inherit either", INBOX 1591). Registered in that
@@ -14030,23 +13988,23 @@ input[type="file"]:active::file-selector-button {
    the rules are harmless on a desktop: with no `--swipe-x` set nothing
    moves and both underlays are zero wide. */
 @media (max-width: 599.98px) {
-  .entry-list li {
+  :is(.entry-list, .open-list) li {
     --swipe-x: 0px;
     position: relative;
     touch-action: pan-y;
   }
   /* Only while it slides: at rest it cut the focus ring of every button on a row's edge. */
-  .entry-list li:is(.swipe-right, .swipe-left, .is-settling) {
+  :is(.entry-list, .open-list) li:is(.swipe-right, .swipe-left, .is-settling) {
     overflow: hidden;
   }
-  .entry-list li > * {
+  :is(.entry-list, .open-list) li > * {
     transform: translateX(var(--swipe-x));
   }
-  .entry-list li.is-settling > * {
+  :is(.entry-list, .open-list) li.is-settling > * {
     transition: transform var(--ui-base) var(--ease-out);
   }
-  .entry-list li::before,
-  .entry-list li::after {
+  :is(.entry-list, .open-list) li::before,
+  :is(.entry-list, .open-list) li::after {
     position: absolute;
     top: 0;
     bottom: 0;
@@ -14059,7 +14017,7 @@ input[type="file"]:active::file-selector-button {
     white-space: nowrap;
     pointer-events: none;
   }
-  .entry-list li::before {
+  :is(.entry-list, .open-list) li::before {
     content: attr(data-swipe-right);
     left: 0;
     justify-content: flex-start;
@@ -14067,7 +14025,7 @@ input[type="file"]:active::file-selector-button {
     background: var(--accent-soft);
     color: var(--accent-text);
   }
-  .entry-list li::after {
+  :is(.entry-list, .open-list) li::after {
     content: attr(data-swipe-left);
     right: 0;
     justify-content: flex-end;
@@ -14080,23 +14038,23 @@ input[type="file"]:active::file-selector-button {
      row's edge, a blue one on the left and a red one on the right of every
      note (INBOX 392, measured by phonechrome.js). The inset is only there
      while there is a gap to put it in, and never wider than the gap. */
-  .entry-list li::before,
-  .entry-list li::after {
+  :is(.entry-list, .open-list) li::before,
+  :is(.entry-list, .open-list) li::after {
     box-sizing: border-box;
     padding-inline: 0;
   }
-  .entry-list li.swipe-right::before {
+  :is(.entry-list, .open-list) li.swipe-right::before {
     width: var(--swipe-x);
     padding-left: min(var(--space-4), var(--swipe-x));
   }
-  .entry-list li.swipe-left::after {
+  :is(.entry-list, .open-list) li.swipe-left::after {
     width: calc(-1 * var(--swipe-x));
     padding-right: min(var(--space-4), calc(-1 * var(--swipe-x)));
   }
-  .entry-list li.swipe-armed.swipe-right::before {
+  :is(.entry-list, .open-list) li.swipe-armed.swipe-right::before {
     background: color-mix(in srgb, var(--accent) 32%, transparent);
   }
-  .entry-list li.swipe-armed.swipe-left::after {
+  :is(.entry-list, .open-list) li.swipe-armed.swipe-left::after {
     background: color-mix(in srgb, var(--error) 32%, transparent);
   }
 }
@@ -14284,6 +14242,12 @@ input[type="file"]:active::file-selector-button {
   opacity: 0;
 }
 
+/* The held page's place does not inherit: as a plain custom property, holding a page restyled every element in it, in the press. */
+@property --stay-top { syntax: "*"; inherits: false; }
+@property --stay-left { syntax: "*"; inherits: false; }
+@property --stay-width { syntax: "*"; inherits: false; }
+@property --stay-height { syntax: "*"; inherits: false; }
+@property --stay-cut { syntax: "*"; inherits: false; }
 /* --- motion: a page arrives as one piece (`pageArrives`, navigation-tabs.js) ---
    The page being left stays painted where it was, out of the flow and still
    taking presses (`.hidden` comes when it leaves), while the one arriving is
@@ -14311,6 +14275,20 @@ input[type="file"]:active::file-selector-button {
   margin: 0;
   clip-path: inset(var(--stay-cut));
   z-index: 1;
+}
+
+/* Laid out while the pointer is on its way to the tab (`pageArrives.ahead`), where the page on screen stands: nothing of it is
+   painted or pressed. Clipped, not `visibility: hidden` or `inert`: those inherit, so taking them off restyled every element of
+   it in the press (39 ms at 1x on Chat, 1 ms this way). */
+.page-ahead:not(#_#_) {
+  position: fixed;
+  top: var(--stay-top);
+  left: var(--stay-left);
+  width: var(--stay-width);
+  height: var(--stay-height);
+  margin: 0;
+  clip-path: inset(50%);
+  transition: none;
 }
 
 .page-arriving:not(#_#_) {
@@ -14415,8 +14393,7 @@ input[type="file"]:active::file-selector-button {
    motion of its own (Settings' peek) keeps it. The lock screen is not in
    it: it is the boot's curtain, which fades out (below) rather than in. */
 :where(.modal-overlay):not(.hidden),
-:where(.lock-overlay:not(#lock-overlay)):not(.hidden),
-:where(#palette-overlay):not(.hidden) {
+:where(.lock-overlay:not(#lock-overlay)):not(.hidden) {
   transition: opacity var(--ui-base) var(--ease-out);
   & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) {
     transition: translate var(--ui-slow) var(--ease-out), scale var(--ui-slow) var(--ease-out);
@@ -14436,7 +14413,7 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-:where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden {
+:where(.modal-overlay, .lock-overlay:not(#lock-overlay)).hidden {
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete;
@@ -14647,7 +14624,7 @@ input[type="file"]:active::file-selector-button {
   outline-color: var(--on-accent);
 }
 
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .chat-dock-controls .seg > button:is(.active, [aria-pressed="true"]):focus-visible {
+:root[data-flat] .chat-dock-controls .seg > button:is(.active, [aria-pressed="true"]):focus-visible {
   outline-color: var(--ink);
 }
 
@@ -16124,9 +16101,29 @@ header#top-bar[data-scrolled="1"],
     max-width: calc(100% - 7rem);
     min-width: 0;
   }
+  /* The time fits beside "+1" and Add tags: by 3px it had a line of its own. */
+  #entry-list .entry-meta.note-meta {
+    column-gap: var(--space-4);
+  }
+  /* The rows' own gap already keeps two presses 44px apart; its margins put 20px more over and under the offer. */
+  #entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {
+    margin-block: 0;
+  }
   #entry-list .note-meta > .chip.filing-offer {
     flex: 1 1 7rem;
     min-width: 0;
+    max-width: max-content;
+  }
+  /* One line, a long name ending in an ellipsis: "New: Vehicle Maintenance" stood on two lines, out of its chip. */
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .ph,
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .category-mark {
+    margin-inline-end: var(--space-1);
   }
 }
 /* Capture: the shut format strip ends the tools row. */

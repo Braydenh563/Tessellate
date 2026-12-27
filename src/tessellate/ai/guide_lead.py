@@ -156,7 +156,8 @@ _OPENINGS = (
     (re.compile(r"\bundo\b.{0,20}\bdelet\w*", re.I), "undo-bin", ""),
     (re.compile(r"\btour\b", re.I), "tour", ""),
     (re.compile(r"\b(?:switch|change|go)\b.{0,15}\bspaces?\b", re.I), "spaces", r"Switch"),
-    (re.compile(r"\baction items?\b", re.I), "meetings", r"Write an action item"),
+    (re.compile(r"\baction items?\b", re.I), "meetings", r"In the notes, start a line"),
+    (re.compile(r"\brecord\w*\b.{0,12}\bmeetings?\b", re.I), "meetings", r"Record a meeting"),
     (re.compile(r"\bsearch\b.{0,12}\bby\b|\boperators?\b", re.I), "search", r"Typed filters"),
     (re.compile(r"\btags?\b.{0,15}\b(?:as i (?:type|write)|while i (?:type|write))", re.I), "tags-categories", r"Type #word"),
     (re.compile(r"\b(?:do|can|to) (?:i |you )?(?:tag|add (?:a )?tags? to) (?:a|my|one|the|this) note\b", re.I), "tags-categories", r"Type #word"),
@@ -288,6 +289,8 @@ _NEEDS_MODEL = re.compile(
     r"\b(?:a |an |the )?(?:model|ai|llm|ollama)\b|\b(?:need|require)s? (?:a |an )?(?:model|ai|llm)\b.{0,12}\??$|\bwork(?:s)? without (?:a |an )?(?:model|ai)\b",
     re.I,
 )
+#: "Does chat work without a model" is answered yes; "do I need one" no, with the same words after it.
+_WORKS_WITHOUT = re.compile(r"\b(?:does|will|can|would)\s+(?:the\s+)?(?:chat|ask|it|this|app|tessellate|search)\s+(?:still\s+)?works?\s+without\b", re.I)
 _COST = re.compile(
     r"\bhow much\b.{0,25}\b(?:cost|is it|does it|to buy)\b|\b(?:is|does)\b.{0,12}\b(?:it|this|tessellate|the app)\b.{0,12}\b(?:free|cost|charge)\b"
     r"|\b(?:price|pricing|subscription|free of charge)\b|\bcosts?\b",
@@ -304,7 +307,7 @@ def yes_no(question: str) -> tuple[str, list[str]] | None:
     text = " ".join((question or "").split())
     if _NEEDS_MODEL.search(text):
         return (
-            "No. With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
+            ("Yes. " if _WORKS_WITHOUT.search(text) else "No. ") + "With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
             "and Agent mode without “{name:pkgTools}” wait for one."
         ), ["models", "troubleshooting"]
     #: "how much space does it use" asks about the disk, not the price (L-chat-38).

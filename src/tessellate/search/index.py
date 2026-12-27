@@ -51,14 +51,19 @@ from __future__ import annotations
 
 import importlib
 import json
+import zlib
 from collections.abc import Callable, Iterable, Iterator
+from dataclasses import replace
 
-from sqlalchemy import event, select, text
+from sqlalchemy import select, text
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, object_session
 
+from tessellate import __version__
 from tessellate.core import clock, txguard
+from tessellate.core.database_base import private_step_reminders
+from tessellate.core.session_events import on_session
 from tessellate.search import filed_rows, index_store, title_rank
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
@@ -75,7 +80,7 @@ from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers
     register,
     sealed_sql,
 )
-from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
+from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, reconcile_split_kinds, register_kinds
 
 #: Loaded for its session hooks alone (what a saved document is owed): no name in it is used here.
 importlib.import_module("tessellate.search.document_rows")
@@ -129,6 +134,7 @@ def ensure_table(connection) -> bool:  # noqa: ANN001  # a SQLAlchemy Connection
     Alembic migration does the same; this covers a start where it did not run).
     """
     index_store.convert(connection)
+    index_store.drop_unknown(connection)
     return index_store.create(connection)
 
 
@@ -200,6 +206,19 @@ def _changed(session: Session) -> list:
     return [*session.new, *(obj for obj in session.dirty if not _only_bookkeeping(obj))]
 
 
+def _as_stored(session: Session, obj: object, row: Row | None) -> Row | None:
+    """A note's row with the words the notebook holds. A filing job may have read the note before the person's last
+    save; the flush that writes its category must not put the old words back into search."""
+    if row is None or row.entry_text is None or obj in session.new or sa_inspect(obj).attrs.content.history.has_changes():
+        return row
+    held = row.entry_text
+    stored = session.connection().exec_driver_sql("SELECT content FROM entries WHERE id = ?", (int(obj.id),)).scalar()
+    if stored is None or stored == held:
+        return row
+    more = row.body[len(held) :].removeprefix("\n")
+    return replace(row, title=_first_line(stored), body="\n".join(part for part in (stored, more) if part), entry_text=stored)
+
+
 def _flush_work(session: Session) -> list[tuple[Source, int, Row | None]]:
     """Every index row this flush has to write or remove, boards included."""
     work: list[tuple[Source, int, Row | None]] = []
@@ -214,7 +233,7 @@ def _flush_work(session: Session) -> list[tuple[Source, int, Row | None]]:
             if ref_id is None:
                 continue
             try:
-                work.append((source, ref_id, source.read(obj)))
+                work.append((source, ref_id, _as_stored(session, obj, source.read(obj))))
             except Exception:  # noqa: BLE001  # see the docstring
                 logger.warning("could not index %s %s", source.name, ref_id, exc_info=True)
     work.extend(_boards_touched_by_objects(session, {(s.name, ref) for s, ref, _ in work}))
@@ -223,7 +242,7 @@ def _flush_work(session: Session) -> list[tuple[Source, int, Row | None]]:
     return work
 
 
-@event.listens_for(Session, "after_flush")
+@on_session("after_flush")
 def _index_on_flush(session: Session, flush_context) -> None:  # noqa: ANN001
     """Keep the index in step with whatever just changed, in the same
     transaction, from the objects already in memory.
@@ -821,8 +840,11 @@ def _on_private_note(rem) -> bool:  # noqa: ANN001
     #: Off the table itself: a session that reads for the AI is shown no private document, so it could not say.
     if paper and held is not None and held.scalar(select(Document.__table__.c.is_private).where(Document.__table__.c.id == paper)):
         return True
+    session = object_session(rem)
+    if session is not None and private_step_reminders(session, [rem.id]):
+        return True
     entry_id = getattr(rem, "entry_id", None)
-    session = object_session(rem) if entry_id else None
+    session = session if entry_id else None
     entry = session.get(Entry, entry_id) if session is not None else None
     return bool(entry is not None and entry.is_private)
 
@@ -1063,6 +1085,34 @@ def reconcile_private_files(session: Session) -> bool:
             _write(connection, source, ref_id, None)
             stale.add(ref_id)
     return bool(stale)
+
+
+#: Bump when a row's shape changes in a way a `reconcile_*` puts right and no source or slot moves with it.
+INDEX_SHAPE = 1
+
+
+def _reconcile_stamp() -> int:
+    """What the start repairs below were last run for: the release, the row shape and the sources."""
+    sources = ",".join(f"{name}:{source.slot}" for name, source in sorted(_SOURCES.items()))
+    return zlib.crc32(f"{__version__}|{INDEX_SHAPE}|{sources}|{','.join(_LATE_SOURCES)}".encode())
+
+
+def reconciled(connection) -> bool:  # noqa: ANN001
+    """True when the start repairs have run here for this release: they put right what an older one wrote."""
+    connection.exec_driver_sql("CREATE TABLE IF NOT EXISTS index_stamp (v INTEGER NOT NULL)")
+    return connection.exec_driver_sql("SELECT v FROM index_stamp").scalar() == _reconcile_stamp()
+
+
+def stamp_reconciled(session: Session) -> None:
+    connection = session.connection()
+    connection.exec_driver_sql("DELETE FROM index_stamp")
+    connection.exec_driver_sql("INSERT INTO index_stamp VALUES (?)", (_reconcile_stamp(),))
+
+
+def late_repairs() -> tuple[Callable[[Session], bool], ...]:
+    """The start repairs that can wait for the lock screen, in the order they need (split kinds before the sources
+    that refill the slots they empty). `reconcile_private_files` is not one: a start waits for it."""
+    return (reconcile_boards, reconcile_split_kinds, reconcile_sources, reconcile_note_files, reconcile_filed)
 
 
 _register_all()

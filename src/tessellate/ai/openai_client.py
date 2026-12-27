@@ -43,7 +43,6 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass, field
 from urllib.parse import urlparse, urlunparse
 
 # `requests` with redirects held to the configured address (§12, S6).
@@ -136,21 +135,6 @@ def _cap_flag(finish: str) -> dict:
     return {"cut_at_cap": True} if finish == "length" else {}
 
 
-@dataclass
-class _ToolsRound:
-    """What one streamed tools round has written so far."""
-
-    held_back: forced_call.HeldBack
-    splitter: _ThinkTagSplitter = field(default_factory=_ThinkTagSplitter)
-    gate: _ToolTextGate = field(default_factory=_ToolTextGate)
-    content: str = ""  # everything the model wrote, gated or not
-    thinking: str = ""
-    shown: bool = False  # did any prose actually reach the caller?
-    buckets: dict[int, dict] = field(default_factory=dict)
-    last: dict = field(default_factory=dict)
-    frames: int = 0
-
-
 class OpenAICompatClient(Provider):
     """Anything that serves `/v1/chat/completions`.
 
@@ -184,6 +168,8 @@ class OpenAICompatClient(Provider):
         # error rather than hanging forever.
         self.timeout = timeout
         self.api_key = (api_key or "").strip()
+        #: Set once a server has refused the forced round's call schema (`forced_call.is_prose`).
+        self.schema_refused = False
         #: Set once a server has refused `chat_template_kwargs` and taken the same request without it.
         self._template_kwargs_refused = False
         # model id -> context length. Asked once per model per process, the
@@ -945,36 +931,6 @@ class OpenAICompatClient(Provider):
         choices = payload.get("choices") or []
         return ((choices[0] or {}).get("delta") if choices else None) or {}
 
-    def _read_tools_round(self, response, got: _ToolsRound) -> Iterator[dict]:  # noqa: ANN001
-        """The stream's frames read into `got`, and what the page may see of them as it comes."""
-
-        def emit(piece: dict) -> Iterator[dict]:
-            """Route one splitter piece, gating candidate tool-call text."""
-            if "thinking_delta" in piece:
-                got.thinking += piece["thinking_delta"]
-                yield piece
-                return
-            got.content += piece["content_delta"]
-            if visible := got.held_back.taken(got.gate.feed(piece["content_delta"])):
-                got.shown = True
-                yield {"content_delta": visible}
-
-        for payload in self._sse_payloads(response):
-            got.frames += 1
-            got.last = payload
-            delta = self._stream_delta(payload)
-            text, reasoning = self._delta_text(delta)
-            if reasoning:
-                got.thinking += reasoning
-                yield {"thinking_delta": reasoning}
-            self._accumulate_tool_calls(delta, got.buckets)
-            for piece in got.splitter.feed(text) if text else ():
-                yield from emit(piece)
-            if got.held_back.is_enough(got.buckets):
-                break  # the caller's `with` closes the stream, which stops the server
-        for piece in got.splitter.flush():
-            yield from emit(piece)
-
     def chat_tools_stream(
         self,
         model: str,
@@ -994,17 +950,57 @@ class OpenAICompatClient(Provider):
           {"content_delta": str}    zero or more
           {"final": {...}}          exactly one, same shape the Ollama path returns
         """
-        got = _ToolsRound(held_back=forced_call.HeldBack(tool_choice == "required" and bool(tools)))
+        splitter = _ThinkTagSplitter()
+        gate = _ToolTextGate()
+        content = ""       # everything the model wrote, gated or not
+        thinking = ""
+        shown = False      # did any prose actually reach the caller?
+        #: A forced round's prose waits: it is shown only if the call schema ask finds no call (L-chat-1544).
+        forced, unshown = tool_choice == "required" and bool(tools), ""
+        buckets: dict[int, dict] = {}
         started = time.monotonic()
+        last: dict = {}
+        frames, cut = 0, False
         try:
             with self._open_tools_stream(model, messages, tools, mode, tool_choice) as response:
-                yield from self._read_tools_round(response, got)
+
+                def emit(piece: dict) -> Iterator[dict]:
+                    """Route one splitter piece, gating candidate tool-call text."""
+                    nonlocal content, thinking, shown, unshown
+                    if "thinking_delta" in piece:
+                        thinking += piece["thinking_delta"]
+                        yield piece
+                        return
+                    chunk = piece["content_delta"]
+                    content += chunk
+                    visible = gate.feed(chunk)
+                    if visible and forced:
+                        unshown += visible
+                    elif visible:
+                        shown = True
+                        yield {"content_delta": visible}
+
+                for payload in self._sse_payloads(response):
+                    frames += 1
+                    last = payload
+                    delta = self._stream_delta(payload)
+                    text, reasoning = self._delta_text(delta)
+                    if reasoning:
+                        thinking += reasoning
+                        yield {"thinking_delta": reasoning}
+                    self._accumulate_tool_calls(delta, buckets)
+                    for piece in splitter.feed(text):
+                        yield from emit(piece)
+                    if cut := forced_call.is_prose(self, unshown, buckets):
+                        break
+                for piece in splitter.flush():
+                    yield from emit(piece)
         except ToolsUnsupportedError:
             raise
         except (requests.RequestException, KeyError, IndexError, TypeError, ValueError) as exc:
             raise ProviderError(f"Tool chat with '{model}' failed: {exc}") from exc
 
-        if tool_choice and tools and not got.frames:
+        if forced and not frames:
             # A server that opens the stream and ends it with no frame at all
             # (llama-cpp-python's function-calling handler, which cannot take
             # `tool_choice="required"`, B69) refused the field the quiet way:
@@ -1012,37 +1008,38 @@ class OpenAICompatClient(Provider):
             yield from self.chat_tools_stream(model, messages, tools, mode)
             return
 
-        calls, raw_calls, clean = forced_call.settle_round(
-            self, self._buckets_to_raw_calls(got.buckets), got.content, tools, got.held_back.forced, model, messages, mode
+        settled = forced_call.settle_round(
+            self, self._buckets_to_raw_calls(buckets), content, tools, forced, model, messages, mode, cut
         )
-        if got.held_back.cut and not calls:
-            # No call either way: an ordinary round writes the answer whole.
+        if not settled:
+            # The reply was stopped short for a call that never came: the whole answer, unforced, is what is left.
             yield from self.chat_tools_stream(model, messages, tools, mode)
             return
+        calls, raw_calls, clean = settled
         # An unparsed `<tool_call>` block in the held text is markup, not prose (L-general-65).
-        held = got.held_back.text + drop_tool_call_blocks(got.gate.flush())
+        held = unshown + drop_tool_call_blocks(gate.flush())
         if held and not calls:
             # Gated text that turned out to be ordinary prose (a short answer
             # that merely started with "{"). Show it rather than lose it.
-            got.shown = True
+            shown = True
             yield {"content_delta": held}
 
         yield {
             "final": {
                 "content": clean.strip(),
-                "thinking": got.thinking or None,
+                "thinking": thinking or None,
                 "tool_calls": calls,
                 "raw_tool_calls": raw_calls,
                 "stats": self._stats_from(
-                    got.last,
+                    last,
                     model,
                     started,
                     prompt_chars=self._chars_in(messages),
-                    output_chars=len(got.content) + len(got.thinking),
+                    output_chars=len(content) + len(thinking),
                 ),
                 # True when prose already reached the caller, so it must not
                 # send the final text again as a second copy.
-                "streamed": got.shown,
+                "streamed": shown,
             }
         }
 

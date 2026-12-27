@@ -115,7 +115,7 @@ let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
 //: The note limit, said before Save (L-ui-modernisation-331); on `captureNeedsWords` so the shared scope gains no name.
 captureNeedsWords.overLimit = (text, show = (m) => { $("save-status").textContent = m; $("save-status").classList.add("error"); }) => {
   const over = text.length - 500000; // MAX_NOTE_CONTENT, entry/schemas.py
-  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
+  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it.`);
   return over > 0;
 };
 function captureNeedsWords() {
@@ -398,7 +398,7 @@ async function loadTemplates() {
   // is why `saveTemplateList` (PUT, then this) still shows the new template.
   await loadPreferences().catch(() => prefsCache);
   // Saved filters live in the same payload, so draw them while it's fresh.
-  renderSavedSearches();
+  if ($("saved-searches") && savedSearches().length) renderSavedSearches(); //: none, or no page yet: nothing to fetch a bundle for
   //: Saved searches are the search box's sidebar rows (search.js, lazy),
   //: fetched now only when there are some to draw.
   if (prefsCache?.saved_finds?.length) ensureModule("search");

@@ -205,15 +205,6 @@ let attachedFiles = [];
 //: already a large fraction of a small local model's context.
 const MAX_CHAT_FILES = 4;
 
-function attachLibraryFile(id, name) {
-  if (attachedFiles.some((f) => f.id === id)) return true;
-  if (attachedFiles.length >= MAX_CHAT_FILES) return false;
-  attachedFiles.push({ id, name: name || "File" });
-  renderFileAttachments();
-  announce(`Attached “${name || "file"}”. ${nounCount(attachedFiles.length, "file")} attached.`);
-  return true;
-}
-
 function renderFileAttachments() {
   const box = $("chat-file-attachments");
   if (!box) return;
@@ -388,6 +379,14 @@ function plainText(md) {
   return stripMarkdownPreview(flattenNoteMarkdown(md)).replace(/\s+/g, " ").trim();
 }
 
+//: Where the server's place in a text falls in this page's string. Python counts an emoji as one character and
+//: JavaScript as two, so a place taken as it came ended a highlight inside the emoji and both halves were drawn as
+//: "�" (the owner, 2026-12-26). A place past the end is given back past it: the text has changed since.
+function textPlace(text, place) {
+  const held = [...text].slice(0, place);
+  return held.join("").length + place - held.length;
+}
+
 //: A toggle that is on says so to a screen reader as well as to the eye: the
 //: `.active` fill and `aria-pressed` move together (uisweep-1011).
 function setActiveChoice(button, on) {
@@ -435,15 +434,6 @@ function renderAttachments() {
 //: already uploaded files, documents, and images." Its first row uploads
 //: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
-
-//: "In Weekly review", or "In Weekly review and 2 more": where a file or a
-//: picture is used, which places it better than a generated filename does.
-function notePickerUsedIn(row) {
-  const used = Array.isArray(row.used_by) ? row.used_by : [];
-  const first = used[0]?.label;
-  if (!first) return "";
-  return used.length > 1 ? `In ${first} and ${used.length - 1} more` : `In ${first}`;
-}
 
 //: One line of facts, the parts that exist joined by a middle dot.
 function notePickerFacts(...parts) {
@@ -710,17 +700,6 @@ function chatDeleteUndo(gone, after = () => {}) {
 
 //: **Every chat write is on the undo bar** (CHAT_PLAN 8 row 5): the helpers
 //: are chat-undo.js, fetched on the first write, out of the boot scripts.
-async function promptTitle(message, initial) {
-  const asked = promptDialog(message, initial);
-  //: A blank title cannot be saved (the field is required, so Save says
-  //: so in place), which makes "" mean one thing: Esc or Cancel, and that
-  //: changes nothing, so nothing is said (AI19; it toasted "Title kept.").
-  const field = document.querySelector(".prompt-card input");
-  field.maxLength = 120;
-  field.required = true;
-  return (await asked)?.trim() || null;
-}
-
 function chatWriteRecord(name, ...args) {
   lazyScript("/js/chat-undo.js").then(() => window[name](...args));
 }

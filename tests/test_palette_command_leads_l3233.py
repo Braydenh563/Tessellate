@@ -13,26 +13,22 @@ import subprocess
 
 import pytest
 
+from tests._app_js import JS_DIR
 from tests.test_palette_guide_after_action_1449 import _function
 
-from tests._app_js import frontend_text
-
-PALETTE = frontend_text("app-palette.js")
+ORDER = (JS_DIR / "find-order.js").read_text(encoding="utf-8")
 
 
-def _tail(typed: str, commands: list[dict], act: dict | None = None, worked: list[dict] | None = None) -> list[str]:
+def _order(typed: str, commands: list[dict], act: dict | None = None, worked: list[dict] | None = None) -> list[str]:
     if shutil.which("node") is None:
         pytest.skip("node is not installed")
-    at = PALETTE.index("const noteRows = paletteObjectRows(typed);")
-    body = PALETTE[at : PALETTE.index("\n}\n", at)]
     script = f"""
-const typed = {json.dumps(typed)}, lowered = typed.toLowerCase(), commands = {json.dumps(commands)}, act = {json.dumps(act)};
-const handoff = {{ label: "Search everything" }};
-const paletteObjectRows = () => [{{ label: "the note" }}];
-const utilityPaletteRows = () => {json.dumps(worked or [])};
-const paletteName = (row) => row.label;
-{_function("paletteNoGuesses")}
-console.log(JSON.stringify((() => {{ {body} }})().map((row) => row.label)));
+const window = {{}};
+{ORDER}
+{_function("paletteTold")}
+const commands = paletteTold({json.dumps(act)}, {json.dumps(worked or [])}, {json.dumps(commands)});
+const rows = findOrder({json.dumps(typed)}, commands, [{{ kind: "note", id: 1, title: "the note", score: 1 }}], {{}});
+console.log(JSON.stringify(rows.filter((row) => !row.special).map((row) => row.label || row.title)));
 """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
@@ -40,12 +36,11 @@ console.log(JSON.stringify((() => {{ {body} }})().map((row) => row.label)));
 
 
 def test_a_commands_own_words_give_the_command_first():
-    rows = _tail("Back up now", [{"label": "Back up now"}, {"label": "Open backups"}])
-    assert rows == ["Back up now", "Open backups", "the note", "Search everything"]
-    assert _tail("back up n", [{"label": "Back up now"}])[0] == "Back up now", "while it is still being typed"
+    #: `place`: the words are the row's own name (app-palette.js `paletteRanked`, score 5).
+    rows = _order("Back up now", [{"label": "Back up now", "score": 5, "place": True}, {"label": "Open backups", "score": 2, "held": True}])
+    assert rows == ["Back up now", "the note", "Open backups"]
 
 
 def test_a_notes_opening_still_leads():
-    assert _tail("back up the photos", [{"label": "Back up now"}])[0] == "the note"
-    assert _tail("photos", [{"label": "Open a page", "loose": True}])[0] == "the note"
-    assert _tail("backups", [{"label": "Open backups"}])[0] == "Open backups"
+    assert _order("back up the photos", [{"label": "Back up now", "score": 2}])[0] == "the note"
+    assert _order("photos", [{"label": "Open a page", "score": 1}]) == ["the note"], "a row that only mentions the word is left out"

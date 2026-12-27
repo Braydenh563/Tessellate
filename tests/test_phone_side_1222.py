@@ -119,7 +119,7 @@ def test_attaching_from_a_phone_on_its_side_is_a_sheet():
 
 def test_a_dashboard_reminders_tick_stands_beside_its_words():
     """Each row was 86px: a 44px empty box over its title."""
-    assert "display: flex" in rule("01-forms-settings.css", ".dash-list li:has(> .dash-check)")
+    assert "display: flex" in rule("01-forms-settings.css", ".dash-list li:has(> :is(.dash-check, .date-ahead-mark))")
     tick = rule("01-forms-settings.css", ".dash-list li > input.dash-check:is(:not(:checked), :checked)")
     assert "appearance: none" in tick and "border-color: transparent" in tick
 

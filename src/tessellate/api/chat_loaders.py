@@ -10,7 +10,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
-from tessellate.core import deps, text_memo
+from tessellate.core import cjk, deps, text_memo
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Category, Entry, writes
 from tessellate.core.read_scope import scope
@@ -67,10 +67,10 @@ def _open_more(session: Session):  # noqa: ANN202
 
 
 def _open_said(session: Session):  # noqa: ANN202
-    from tessellate.ai import composer_frame, open_needs, promises, promises_ask  # noqa: PLC0415
+    from tessellate.ai import open_needs, promises, promises_ask, study  # noqa: PLC0415
 
     def said(listed: list[dict]) -> tuple[list[str], list[str]]:
-        owed, needed = open_needs.beside(session, listed, lambda note: composer_frame.note_title(note.content or ""))
+        owed, needed = open_needs.beside(session, listed, lambda note: study.note_title(note.content or ""))
         book = promises.ledger(session)
         return [promises_ask.row(book, p) for p in owed], [f"- {n['text']} ([{n['where']}](#/notes/{n['id']}))" for n in needed]
 
@@ -143,7 +143,8 @@ def _reminders(session: Session) -> list[dict]:
     words = reminder_texts(session, rows)
     return [{"id": r.id, "text": words[r.id], "due_at": _wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
              "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": _wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
-             "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates} for r in rows]
+             "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates,
+             "repeat_zone": r.repeat_zone} for r in rows]
 
 
 def _links(session: Session) -> list[dict]:
@@ -156,7 +157,7 @@ def _documents(session: Session) -> list[dict]:
     from tessellate.repo import documents as documents_repo
 
     return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": _wall(d.created_at), "updated_at": _wall(getattr(d, "updated_at", None)),
-             "words": len((d.content or "").split())} for d in documents_repo.live(session, limit=200)]
+             "words": cjk.prose_word_count(d.content)} for d in documents_repo.live(session, limit=200)]
 
 
 def _boards(session: Session) -> list[dict]:

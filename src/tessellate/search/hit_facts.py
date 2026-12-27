@@ -18,7 +18,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import filetypes
+from tessellate.core import clock, filetypes
 from tessellate.search.snippet import clip_words
 
 #: A word per file extension, for a file whose MIME is the long form
@@ -97,7 +97,7 @@ class _Page:
     """The rows a page of hits points at, each fetched once: a page is one query per table."""
 
     def __init__(self, session: Session, hits: list[dict]) -> None:
-        from tessellate.core.database import Attachment, BoardLibraryItem, Document, MediaUpload, Recording
+        from tessellate.core.database import Attachment, BoardLibraryItem, Document, Goal, MediaUpload, Recording, Reminder
 
         by_source: dict[str, set[int]] = {}
         for hit in hits:
@@ -108,6 +108,8 @@ class _Page:
         self.docs = _rows(session, Document, pick("code_files"))
         self.recordings = _rows(session, Recording, pick("recordings"))
         self.snippets = _rows(session, BoardLibraryItem, pick("snippets"))
+        self.reminders = _rows(session, Reminder, pick("reminders"))
+        self.goals = _rows(session, Goal, pick("goals"))
         owners = {a.entry_id for a in self.attachments.values() if a.entry_id} | {r.entry_id for r in self.recordings.values() if r.entry_id}
         self.titles = _note_titles(session, owners)
         self.names = _space_names(session, {hit.get("space") or "default" for hit in hits})
@@ -147,6 +149,27 @@ def _snippet_facts(page: _Page, hit: dict) -> dict:
     return {"type": filetypes.get(language).label + " snippet", "where": "In your code snippets"}
 
 
+def _dated(due: str, done: bool) -> dict:
+    """A dated row says when it is due, read from the record here: the index's copy of the day can be old."""
+    return {"due": due, "written": due[:10], "done": done}
+
+
+def _reminder_facts(page: _Page, hit: dict) -> dict:
+    rem = page.reminders.get(hit["id"])
+    facts = {"where": "In Reminders"}
+    if rem is not None and rem.due_at is not None:
+        facts |= _dated(clock.aware_utc(rem.due_at).isoformat(), bool(rem.done))
+    return facts
+
+
+def _goal_facts(page: _Page, hit: dict) -> dict:
+    goal = page.goals.get(hit["id"])
+    facts = {"where": "In Goals"}
+    if goal is not None and goal.target_date:
+        facts |= _dated(goal.target_date, goal.done_at is not None)
+    return facts
+
+
 def _recording_facts(page: _Page, hit: dict) -> dict:
     rec = page.recordings.get(hit["id"])
     return {"where": page.on_note(rec.entry_id)} if rec is not None and rec.entry_id else {}
@@ -162,8 +185,8 @@ _FACTS = {
     "snippets": _snippet_facts,
     "recordings": _recording_facts,
     "diagrams": lambda page, hit: {"type": "Diagram"},
-    "goals": lambda page, hit: {"where": "In Goals"},
-    "reminders": lambda page, hit: {"where": "In Reminders"},
+    "goals": _goal_facts,
+    "reminders": _reminder_facts,
 }
 
 

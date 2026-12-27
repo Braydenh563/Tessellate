@@ -197,8 +197,8 @@ function fillCategoryOptions(select, selected) {
 // Anything else is a plain word: all of them must appear, in any order.
 
 //: KG7: the structural terms, `-` included, quoted or [[bracketed]] values whole.
-//: And `prop:key="a value"` whole (query.py's `_TOKEN`).
-const LIVE_QUERY_RE = /(^|\s)(-?(?!type:notes?(?:\s|$))(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
+//: And `prop:key="a value"` whole, the key quoted when it has a space (query.py's `_TOKEN`).
+const LIVE_QUERY_RE = /(^|\s)(-?(?!type:notes?(?:\s|$))(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"=<>!]{1,60}"[=<>!]{1,2}(?:"[^"]{1,200}"|[^\s"]{1,200})|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
 //: The ids the server gives for these terms, or null while it is asked.
 function liveQueryIds(q) {
   return noteEngine.ask(noteEngine.live, q, () => apiJson(`/entries/query?q=${encodeURIComponent(q)}`, { silent: true }).then((body) => ({ ids: new Set(body.ids || []) })), new Set());
@@ -236,7 +236,7 @@ const noteEngine = {
     return null;
   },
   bodyIds(query) {
-    query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
+    query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(query.any ? " OR " : " ");
     return noteEngine.literal(noteEngine.body, query.asked, noteEngine.bodyAnswered);
   },
   //: The same match for a picker's words (the `[[` and `@` menus, Attach notes): `redraw` runs when it lands. A name no
@@ -315,7 +315,8 @@ function linkNeighbours(wanted, rows) {
   for (const id of wanted) {
     const was = allEntries.find((entry) => entry.id === id);
     if (was?.content === now.get(id)?.content) continue;
-    for (const link of [...(was?.links || []), ...(now.get(id)?.links || [])]) near.add(link.entry_id);
+    //: `moved` is quoted on the other note (moved-lines.js).
+    for (const note of [was, now.get(id)]) for (const link of [...(note?.links || []), ...(note?.moved || [])]) near.add(link.entry_id);
     for (const entry of allEntries) if (entry.links?.some((link) => link.entry_id === id)) near.add(entry.id);
   }
   return [...near].filter((id) => !wanted.includes(id));
@@ -407,7 +408,9 @@ function parseNoteQuery(raw) {
     query.phrases.push(phrase.toLowerCase().trim());
     return " ";
   });
-  for (const token of remainder.split(/\s+/)) {
+  //: The shouted `NOT word` and `OR` or `|`, as Find anything reads them (`search/query_habits.py`): lowercase stays a word.
+  query.any = /(?<!\S)(?:OR|\|)(?!\S)/.test(remainder);
+  for (const token of remainder.replace(/(?<!\S)NOT\s+(?=\S)/g, "-").split(/(?<!\S)(?:OR|\|)(?!\S)|\s+/)) {
     if (!token) continue;
     const lower = token.toLowerCase();
     const tagCountMatch = TAG_COUNT_RE.exec(lower);
@@ -435,6 +438,7 @@ function parseNoteQuery(raw) {
     } else if (lower.startsWith("-") && lower.length > 1) query.exclude.push(lower.slice(1));
     else query.words.push(lower);
   }
+  query.any &&= query.words.length + query.phrases.length; //: `tag:a OR tag:b` has no words to choose between
   return query;
 }
 
@@ -537,7 +541,7 @@ function matchesSearch(entry) {
     if (!ids || !ids.has(entry.id)) return false;
   }
   // A private note's words are not searchable anywhere (/search, finder, ?q= answer none), so the filter agrees.
-  const { content, tags, category, haystack } = noteFold(entry);
+  const { tags, category, haystack } = noteFold(entry);
 
   // A tag: or cat: filter is a statement about which notes count at all.
   //: A tag matches whole, or as the parent of a nested one (`tag:home`
@@ -587,7 +591,7 @@ function matchesSearch(entry) {
   //: whole text: a note is in when either finds it, and a server still asking, or failed, leaves the rows' own
   //: answer, never every note. A `-word` can be past a clipped row's preview, so there the server decides.
   const served = noteEngine.bodyIds(query);
-  const held = !unwanted && query.phrases.every((phrase) => content.includes(phrase)) && query.words.every((word) => haystack.includes(word));
+  const held = !unwanted && [...query.phrases, ...query.words][query.any ? "some" : "every"]((word) => haystack.includes(word));
   return Boolean(served?.has(entry.id)) || (held && !(served && entry.content_truncated && query.exclude.length));
 }
 
@@ -841,6 +845,13 @@ function unlatex(text) {
   // The overwhelmingly common case: nothing to do, and not worth two regex
   // passes over every note and every streaming frame to find that out.
   if (!text || (!text.includes("\\") && !text.includes("$"))) return text;
+  //: **Models write maths as `\(x\)` and `\[x\]`**: "teach me the quadratic equation" showed every formula as its
+  //: source. Each becomes the `$x$` the app draws. Code is left alone, as are escaped brackets round words
+  //: (`\(see below\)`). No newline is added or lost: `renderMarkdown` reads line by line.
+  text = text.replace(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)|\\\(([^\n]{1,300}?)\\\)|\\\[([^\n]{1,300}?)\\\]/g, (whole, code, round, square) => {
+    const tex = (round || square || "").trim();
+    return tex && !tex.includes("$") && (tex.length < 3 || /[\\^_=+<>\d]/.test(tex)) ? `$${tex}$` : whole;
+  });
   const swap = (s) =>
     s.replace(/\\([A-Za-z]+)/g, (whole, name) =>
       Object.prototype.hasOwnProperty.call(LATEX_SYMBOLS, name)

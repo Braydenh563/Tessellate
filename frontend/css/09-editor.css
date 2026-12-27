@@ -1078,25 +1078,6 @@ sheet-host[hidden] {
    now stands up the block's right side in the room
    `#doc-preview` keeps for it on a device that can hover (the bar is hover-only). */
 
-/* The margin reader (WORLD_CLASS_PLAN I2, margin-reader.js): a column to the
-   right of the editor, inside `.doc-source-wrap`'s flex row, holding at most
-   three cards pinned level with the paragraph they are about (the stack's
-   top margin is set from the paragraph's position). Each card is a quiet
-   `--surface-2` group with no border: it is a reading beside the text, never
-   a panel that competes with it. Below 60rem the column goes under the
-   editor and the offset is dropped. */
-.doc-margin {
-  flex: 0 0 16rem;
-  min-width: 0;
-  overflow-y: auto;
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
-  border-left: 1px solid var(--divider);
-}
-
-.doc-margin.hidden {
-  display: none;
-}
-
 /* Three switches of one width over two rows of one shape (label, then its menu): they were 84, 79 and 78px wide, and
    the two menus 164 and 224. */
 .chat-dock-more-toggles {
@@ -1182,20 +1163,6 @@ sheet-host[hidden] {
     justify-content: flex-end;
     flex: 1 1 auto;
     min-width: 0;
-  }
-}
-
-@media (max-width: 1099.98px) {
-  
-  .doc-margin {
-    flex: 1 1 100%;
-    max-height: 14rem;
-    border-left: 0;
-    border-top: 1px solid var(--divider);
-  }
-
-  .doc-margin-cards {
-    margin-top: 0;
   }
 }
 
@@ -1450,6 +1417,23 @@ sheet-host[hidden] {
   background: transparent; /* the page is the note's ground: a card's tone here ran to the words' own edge */
   border: 0;
   padding-inline: 0;
+}
+
+/* What the note is joined to, under it (`drawNotesRail.page`); nothing joined leaves the page as it was. */
+.sheet-card-page > .note-page-list > .note-page-joins:empty {
+  display: none;
+}
+.sheet-card-page > .note-page-list > .note-page-joins {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+}
+
+/* Its first words are its name and stand right below: the head keeps them for a screen reader alone. */
+.sheet-card-page.is-title-said > .sheet-head > .sheet-title {
+  max-block-size: var(--target-min);
+  overflow: hidden;
+  opacity: 0;
 }
 
 .sheet-card-page > .note-page-bar {

@@ -389,7 +389,8 @@ function renderNoteInline(element, text, terms) {
         return;
       }
       if (event.button) return;
-      if (target && target.kind === "note") flashEntry(target.entry.id).then(() => target.heading && wikiLinks.showHeading(target));
+      const from = Number(event.target.closest?.("li[data-id]")?.dataset.id) || 0; //: the card the link sits on
+      if (target && target.kind === "note") flashEntry(target.entry.id, { from }).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
       else if (target && target.kind === "document") openDocument(target.doc.id).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target) openMention(name);
@@ -533,4 +534,12 @@ function rewriteStagedUrls(content, urlByKey) {
     out = out.split(stagedImageUrl(key)).join(url);
   }
   return out;
+}
+
+//: The chip beside a link that found nothing. While private notes are locked every such link says the same, whatever
+//: its name, so the screen never says whether a private note has it (audit 1222 b1).
+function appendMissingLinkChip(element, name) {
+  if (!String(wikiLinkTarget(name)).trim() || wikiPrivateTarget(name)) return;
+  const locked = offerToCreateWikiTarget.unread();
+  element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
 }

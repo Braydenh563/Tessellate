@@ -312,3 +312,11 @@ def test_a_reminder_offered_for_a_job_with_no_verb_reads_as_one(chat, session):
                          ("I haven't wrapped Mum's present yet", "Remind me about Mum's present tomorrow at 9am"),
                          ("I haven't renewed my passport yet", "Remind me to renew passport tomorrow at 9am")):
         assert _chips(chat(said)[1]) == [wanted]
+@pytest.mark.parametrize("asked", ["finished reminders as a table", "completed goals from last month", "finished tasks this week", "stuff done today", "work done yesterday"])
+def test_a_set_of_finished_rows_is_looked_for_not_told(asked):
+    assert not told_done.deeds(asked), asked
+
+
+@pytest.mark.parametrize("told", ["finished the reminders", "bought stamps", "I finished the accounts"])
+def test_a_deed_is_still_told(told):
+    assert told_done.deeds(told), told

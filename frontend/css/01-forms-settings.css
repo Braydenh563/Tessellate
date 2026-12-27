@@ -1162,7 +1162,9 @@ progress:indeterminate::-moz-progress-bar {
 /* --- chat panel: answer and raw records side by side --------------------- */
 .chat-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Two columns only where the pane itself holds them: a note open beside takes half the window's room away,
+     and at 251px a half the answer's buttons lay over its first source. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20.5rem), 1fr));
   gap: var(--space-6);
   margin-top: var(--space-6);
 }
@@ -1309,17 +1311,18 @@ progress:indeterminate::-moz-progress-bar {
 .thinking-fold[open] > .fold-summary:not(:hover):not(:focus-visible) {
   background: transparent;
 }
-/* The Markdown inside the body, reached from the fold (the body keeps its
-   one rule, `test_ui_recipes.py`): the body is the fold's last child. */
-.thinking-fold > :last-child > :first-child {
+/* The Markdown inside the body, reached from the fold (the body keeps its one rule, `test_ui_recipes.py`), by the
+   body's own tag: `> :last-child > :last-child` names nothing, and any last child that came or went anywhere in the
+   app restyled its whole page (`tests/test_css_invalidation.py`). */
+.thinking-fold > div > :first-child {
   margin-top: 0;
 }
-.thinking-fold > :last-child > :last-child {
+.thinking-fold > div > :last-child {
   margin-bottom: 0;
 }
-.thinking-fold > :last-child p,
-.thinking-fold > :last-child ul,
-.thinking-fold > :last-child ol {
+.thinking-fold > div p,
+.thinking-fold > div ul,
+.thinking-fold > div ol {
   margin-block: 0 var(--space-2);
 }
 .answer {
@@ -1498,7 +1501,7 @@ input.md-task-inline:disabled,
    accent slab: this box is a mark at the text's size, not a target. Scoped
    by `.entry-list`, not `#entry-list`: the note page's list is
    `.note-page-list`, where the box kept the 44px slab at 360 (L-general-1771). */
-.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -1509,7 +1512,7 @@ input.md-task-inline:disabled,
   cursor: default;
   pointer-events: none;
 }
-.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled:checked {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled:checked {
   background: var(--muted);
   border-color: var(--muted);
 }
@@ -1533,7 +1536,7 @@ input.md-task-inline:disabled,
 #entry-list .entry-content.entry-content .md-task.md-task {
   padding-inline-start: 1.6em;
 }
-.entry-list:not(#tool-list) .entry-content :is(li, td, th) input[type="checkbox"]:disabled {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) :is(li, td, th) input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -2276,8 +2279,7 @@ button:not(.ghost) > .spinner {
    can render nearly invisible. This recipe's own buttons keep the ring. */
 .dialog-head .dialog-head-btn.ghost:focus-visible,
 .dialog-head-actions > .dialog-head-btn.ghost:focus-visible,
-.popover-head > .popover-close.ghost:focus-visible,
-.palette-head > .dialog-head-btn.ghost:focus-visible {
+.popover-head > .popover-close.ghost:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -3166,6 +3168,8 @@ li.link-source {
   bottom: calc(var(--status-bar-h) + var(--space-3));
   display: flex;
   flex-direction: column;
+  /* Each card its own width: a wider one opening behind stretched the front one and moved its button (d-05). */
+  align-items: flex-end;
   gap: var(--space-2);
   /* Above the confirm dialog and every menu (menu + 2): a toast with an action
      (the first-run "Allow") sat under the dialog it was asking about and could
@@ -3199,6 +3203,8 @@ body.notebook-locked #toast-box {
   bottom: calc(var(--status-bar-h) + var(--space-3));
   display: flex;
   flex-direction: column;
+  /* Each card its own width: a wider one opening behind stretched the front one and moved its button (d-05). */
+  align-items: flex-end;
   gap: var(--space-2);
   pointer-events: none;
   z-index: 1;
@@ -3217,12 +3223,12 @@ body.notebook-locked #toast-box {
   #toast-box.is-yielding > .toast.toast {
     opacity: 0;
   }
-  /* Never an error (L-ui-modernisation-2931): it goes to the top, where the focus is not. */
-  #toast-box.is-yielding:has(> .error) {
+  /* Never an error (L-ui-modernisation-2931), nor an Undo: it goes to the top, where the focus is not. */
+  #toast-box.is-yielding:has(> .error, .toast-action) {
     top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
     bottom: auto;
   }
-  #toast-box.is-yielding:has(> .error) > .toast.toast {
+  #toast-box.is-yielding:has(> .error, .toast-action) > .toast.toast {
     opacity: 1;
     pointer-events: auto;
   }
@@ -3285,18 +3291,25 @@ body.notebook-locked #toast-box {
 }
 :is(#toast-box, .toast-host):not(:hover, :focus-within) .toast-more-folded,
 :is(#toast-box, .toast-host):is(:hover, :focus-within) .toast-more-rest {
-  display: none;
+  visibility: hidden;
+}
+/* Both counts in one cell: opening the stack changed the words, the card grew and its Undo left the pointer (d-04). */
+.toast-more-open > span {
+  grid-area: 1 / 1;
 }
 /* A finger's tap is hover and focus too, before its click: the count's words changed, the card grew 48px under the
    finger and the press was lost. On touch the stack opens for the "+N more" button and the keyboard only. */
 @media (hover: none) {
-  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast.is-behind,
-  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-folded {
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast.is-behind {
     display: none;
   }
 
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-folded {
+    visibility: hidden;
+  }
+
   :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-rest {
-    display: inline;
+    visibility: visible;
   }
 }
 
@@ -3337,6 +3350,9 @@ body.notebook-locked #toast-box {
 
 /* How many wait behind this card, at the far end of its own buttons. */
 .toast .toast-more-open {
+  display: inline-grid;
+  align-content: center;
+  justify-items: start;
   margin-inline-start: auto;
   border-color: transparent;
   background: none;
@@ -3576,6 +3592,16 @@ mark.global-find-hit.global-find-current {
    2100 since INBOX 790: the Find anything and command palette overlays are
    2000, so "Name this search" opened behind its own star and the press looked
    like it only darkened the page. */
+/* Sheets open at one height, whatever is in them (they were centred: tops from 73 to 517). */
+@media (min-width: 600px) and (min-height: 521px) {
+  .modal-overlay.sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) {
+    align-items: flex-start;
+    padding-top: 10dvh;
+  }
+  .sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) > .sheet-card {
+    max-height: calc(90dvh - var(--space-8));
+  }
+}
 .modal-overlay.confirm-overlay {
   z-index: calc(var(--layer-over-modal) + 2);
 }
@@ -3722,7 +3748,7 @@ mark.global-find-hit.global-find-current {
 }
 .modal-nav button.active {
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--accent-text);
   font-weight: 600;
 }
 .modal-content {
@@ -4576,7 +4602,8 @@ html.modal-open body {
 .is-streaming:not(:has(*))::after,
 .is-streaming > :last-child:not(:is(ul, ol, blockquote, .help-chat-prose))::after,
 .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-.is-streaming > :last-child:is(blockquote) > :last-child::after {
+.is-streaming > blockquote:last-child >
+  :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   content: "\200b";
   display: inline-block;
   width: 0.5rem;
@@ -4615,7 +4642,7 @@ html.modal-open body {
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming:not(:has(*))::after,
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:not(:is(ul, ol, blockquote))::after,
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-:root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(blockquote) > :last-child::after {
+:root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > blockquote:last-child > :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   animation: none;
 }
 /* `progress-motion: still` is the same request made in the app rather than in
@@ -4626,7 +4653,7 @@ html.modal-open body {
 :root[data-progress-motion="still"] .is-streaming:not(:has(*))::after,
 :root[data-progress-motion="still"] .is-streaming > :last-child:not(:is(ul, ol, blockquote))::after,
 :root[data-progress-motion="still"] .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-:root[data-progress-motion="still"] .is-streaming > :last-child:is(blockquote) > :last-child::after {
+:root[data-progress-motion="still"] .is-streaming > blockquote:last-child > :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   animation: none;
 }
 /* The animated indicator and the sentence that says what it is doing, on one
@@ -5894,8 +5921,8 @@ select {
   :root.modal-open #toast-box > .toast {
     pointer-events: none;
   }
-  :root.modal-open #toast-box > .toast button,
-  :root.modal-open #toast-box > .toast a {
+  :root.modal-open #toast-box:not(.is-yielding) > .toast button,
+  :root.modal-open #toast-box:not(.is-yielding) > .toast a {
     pointer-events: auto;
   }
 }

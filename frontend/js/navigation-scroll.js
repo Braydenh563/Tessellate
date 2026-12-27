@@ -298,7 +298,12 @@ function initScrollTopButton() {
   });
   //: A pointer press keeps focus (and so the caret) where it was; the click still fires.
   button.addEventListener("mousedown", (e) => e.preventDefault());
-  document.body.appendChild(button);
+  //: **In a home of its own, not in `body`**: Chat's dock borrows it, and taking a child out of `body` restyled every
+  //: `span` and icon in the app (243 elements in the Chat press, 25 ms at 4x).
+  const home = (initScrollTopButton.home = document.createElement("div"));
+  home.className = "scroll-home";
+  home.append(button);
+  document.body.append(home);
 
   let wasVisible = false;
   let followed = null;
@@ -325,7 +330,7 @@ function initScrollTopButton() {
     //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288).
     const foot = tab === "documents" && innerWidth < 600 && $("doc-statusbar");
     if (foot && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
-    else if (button.parentElement?.id === "doc-statusbar") document.body.append(button);
+    else if (button.parentElement?.id === "doc-statusbar") home.append(button);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty
     //: Ask sub-tab, three notes on a fresh space) scrolled a hundred-odd
@@ -419,6 +424,7 @@ let overlayReturnFocus = null;
 const OVERLAY_SELECTOR = ".modal-overlay, .lightbox";
 
 function syncScrollLock() {
+  window.liftOpenedDialogs?.(); // status-late.js
   const anyOpen = [...document.querySelectorAll(OVERLAY_SELECTOR)].some(
     (el) => !el.classList.contains("hidden") && el.isConnected
   );

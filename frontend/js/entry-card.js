@@ -71,9 +71,15 @@
 
   const MEETING_EMPTY_ITEM = /^[ \t]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]*)?(?:\[[ xX]\][ \t]*)?$/;
 
+  //: The first point without its time, and how many more.
+  function meetingAgendaGlance([first, ...more]) {
+    return first.replace(/\s*\((?:\d+ min|done|took \d+)(?:, (?:done|took \d+))*\)$/, "") + (more.length ? ` (+${more.length})` : "");
+  }
+
+  const meetingByTypeOrTag = (entry) => entry?.tags?.includes("meeting") || (entry?.properties?.type || []).some((value) => String(value).toLowerCase() === "meeting");
+
   function meetingGlance(entry) {
-    const types = (entry?.properties?.type || []).map((value) => String(value).toLowerCase());
-    if (!types.includes("meeting")) return null;
+    if (!meetingByTypeOrTag(entry)) return null;
     const sections = { agenda: [], decisions: [], actions: [] };
     let current = "";
     for (const line of stripFrontmatter(entry.content || "").split("\n")) {
@@ -104,7 +110,7 @@
     if (who.length && whenRow) rows[0].text = [`${rows[0].text} · with `, ...withWho];
     else if (who.length) rows.push({ label: "With", text: withWho });
     const framed = rows.length;
-    if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
+    if (sections.agenda.length) rows.push({ label: "Agenda", text: meetingAgendaGlance(sections.agenda.map(plain)) });
     if (sections.decisions.length) rows.push({ label: "Decisions", text: `${sections.decisions.length}: ${plain(sections.decisions[0])}` });
     const marks = sections.actions.map((line) => mdList.task(line)?.[1]);
     const open = sections.actions.filter((_line, at) => marks[at] === " ");
@@ -272,7 +278,8 @@
       const label = clock
         ? `${dayLabel}, ${clock}`
         : when.precision === "month"
-          ? day.toLocaleDateString(undefined, { month: "short" })
+          //: With its year when that is another one: "Dec" for December 2027 read as this December.
+          ? clockOptions.day(day, { month: "short" })
           : when.precision === "year"
             ? String(day.getFullYear())
             : when.precision === "week"
@@ -324,7 +331,7 @@
     }
     if (entry.pinned) addState(chip("ph:star favourite", "favourite")).title = "A favourite";
     //: **A meeting says so, and the chip is its way in** (INBOX 644): the
-    //: meeting sheet, with its action items as reminders, its decisions,
+    //: meeting page, with its action items as reminders, its decisions,
     //: Summarise and Record. The draft chip's shape: a fact you press.
     if (options.actions && !entry.is_board && noteIsMeeting(entry)) {
       const meetingChip = chip("ph:users-three meeting", "meeting", (event) => {
@@ -383,6 +390,15 @@
   function rowName(entry) {
     const first = stripFrontmatter(entry.content || "").split("\n").find((line) => line.trim()) || "";
     return entry.title ? stripMarkdownPreview(entry.title) : noteLabel({ content: first.trim() }, 80);
+  }
+
+  //: A note's words as its card draws them, sketches, pictures and embeds among them. `files` are what it has attached.
+  function noteCardText(host, text, files, terms = []) {
+    renderNoteInline.files = files;
+    //: Heading hashes are source, not words (dogfood item 18). Run on the
+    //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
+    renderNoteText(host, text, terms, (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•"));
+    renderNoteInline.files = null;
   }
 
   function entryItem(entry, options = {}) {
@@ -572,14 +588,7 @@
     //: `body` is set again when a clipped row's card is filled with the whole note (INBOX 1525).
     const bodyOf = (note) => (note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
     let body = bodyOf(entry); const foldBlankLines = (text) => text.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n");
-    const fillContent = () => { renderNoteInline.files = entry.attachments; renderNoteText(
-      content,
-      content.classList.contains("entry-clamped") ? foldBlankLines(body) : body,
-      searchHighlightTerms(entry.id),
-      //: Heading hashes are source, not words (dogfood item 18). Run on the
-      //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
-      (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•")
-    ); renderNoteInline.files = null; noteRowGlance(content, li, entry); };
+    const fillContent = () => { noteCardText(content, content.classList.contains("entry-clamped") ? foldBlankLines(body) : body, entry.attachments, searchHighlightTerms(entry.id)); noteRowGlance(content, li, entry); };
     fillContent();
     //: **A card drawn open fills itself with the whole note** (INBOX 1525 review). A clipped row's card read the rest only
     //: on a "Show more" press, so an opened-out card, row or phone note page drawn again showed 300 characters with no
@@ -1107,6 +1116,9 @@
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
+    //: What a later note changed here, or this one in an earlier (moved-lines.js), under the words it is about.
+    movedLines.card(meta, entry, options);
+
     searchLines(li, entry, options, meta);
     //: **A row is handed back for the next query** (L-general-509): what a query draws in it is drawn again.
     li.repaint = () => {
@@ -1159,7 +1171,7 @@
         // every other chip stayed reachable (Web Interface Guidelines pass).
         const goToLinkedNote = (e) => {
           if (e.target.classList.contains("unlink")) return;
-          flashEntry(link.entry_id);
+          flashEntry(link.entry_id, { from: entry.id });
         };
         const linkChip = chip("", "link", goToLinkedNote);
         // **Which way the link points.** Every link used to draw the same
@@ -1537,5 +1549,6 @@
   }
   entryItem.dropRepeatedTitle = dropRepeatedTitle;
 
+  entryItem.heldMark = heldCategoryMark;
   Object.assign(window, { entryItem });
 })();

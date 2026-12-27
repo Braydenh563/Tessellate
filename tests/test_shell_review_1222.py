@@ -60,15 +60,14 @@ def test_the_agents_foot_goes_when_it_has_nothing_to_say() -> None:
 
 
 def test_the_palettes_help_sits_with_its_field() -> None:
-    card = HTML[HTML.index('id="palette-card"') : HTML.index('id="palette-list"')]
-    head = card[card.index('class="palette-head"') :]
-    order = [head.index(key) for key in ('id="palette-input"', 'data-help-for="palette-help"', 'id="palette-close"')]
+    head = HTML[HTML.index('class="finder-head dialog-head"') : HTML.index('id="finder-results"')]
+    order = [head.index(key) for key in ('id="finder-input"', 'data-help-for="finder-help"', 'id="finder-close"')]
     assert order == sorted(order)
     assert "palette-foot" not in re.sub(r"command-palette-foot", "", HTML)
 
 
 def test_back_to_top_waits_under_an_open_status_bar_panel() -> None:
-    assert "visibility: hidden;" in _rule('#status-bar:has([aria-expanded="true"]) ~ .scroll-top')
+    assert "visibility: hidden;" in _rule('#status-bar:has([aria-expanded="true"]) ~ .scroll-home > .scroll-top')
 
 
 def test_a_topics_chosen_shadow_can_be_seen():

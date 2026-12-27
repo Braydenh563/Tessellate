@@ -202,9 +202,9 @@ const window = { addEventListener() {} };
 const hide = () => {}, objTopAt = () => null;
 function place(cardTall, tickAt) {
   let card = null;
-  const grip = { offsetWidth: 28, offsetHeight: 28, style: {}, classList: { add() {} } };
+  const grip = { offsetWidth: 28, offsetHeight: 28, style: {}, classList: { add() {}, toggle: (name, on) => on } };
   const rect = (left, top, w, h) => ({ left, top, width: w, height: h, right: left + w, bottom: top + h });
-  const next = { getBoundingClientRect: () => rect(200, 100, 300, cardTall),
+  const next = { matches: () => false, getBoundingClientRect: () => rect(200, 100, 300, cardTall),
     querySelectorAll: () => (tickAt == null ? [] : [{ getBoundingClientRect: () => rect(206, tickAt, 20, 20) }]) };
   """
         + placing

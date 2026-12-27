@@ -24,7 +24,7 @@ def notebook(session):
     gym = manager.create_entry(session, GYM)
     coach = manager.create_entry(session, COACH)
     soup = manager.create_entry(session, SOUP)
-    session.add(EntryLink(source_entry_id=coach.id, target_entry_id=gym.id))
+    session.add(EntryLink(source_entry_id=coach.id, target_entry_id=gym.id, reason="The bench work decides the next block"))
     session.commit()
     return {"gym": gym.id, "coach": coach.id, "soup": soup.id}
 
@@ -49,8 +49,8 @@ def test_an_answer_that_already_asks_gets_no_closing_chips(client, notebook):
 def test_a_linked_note_is_related_and_a_cited_one_is_not(client, notebook):
     out = _asked(client, "what is my gym plan")
     (event,) = out["related"]
-    #: L-chat-494: each item also says why it is there (same day here).
-    assert event["items"] == [{"kind": "note", "id": notebook["coach"], "label": "Coach says my bench form needs…", "reason": "Written the same day"}]
+    #: L-chat-494: each item also says why it is there, in words worth reading (L-chat-8506; "Written the same day" was not).
+    assert event["items"] == [{"kind": "note", "id": notebook["coach"], "label": "Coach says my bench form needs…", "reason": "The bench work decides the next block"}]
 
 
 def test_nothing_linked_means_no_related_event(client, notebook):

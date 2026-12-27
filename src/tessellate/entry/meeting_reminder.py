@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import event, inspect, select
+from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock, config, deps
@@ -88,7 +88,7 @@ def follow(rows: list, before: str, after: str) -> set[int]:
     return {reminder.id}
 
 
-def _rest(session: Session, entry: Entry) -> None:
+def rest(session: Session, entry: Entry) -> None:
     """The meeting's own reminder into the bin with its note, and back with it: only the one that went with it, by the
     time they share, so one binned by hand stays there."""
     moved = inspect(entry).attrs.deleted_at.history.deleted
@@ -106,17 +106,14 @@ def _rest(session: Session, entry: Entry) -> None:
             reminder.deleted_at = None
 
 
-#: Every way a note goes to the bin or comes back (its own route, a tool, an undo, a sync) is a flush of `is_deleted`.
-@event.listens_for(Session, "before_flush")
-def _rest_with_its_note(session, flush_context, instances) -> None:  # noqa: ANN001
-    for entry in [row for row in session.dirty if isinstance(row, Entry)]:
-        if inspect(entry).attrs.is_deleted.history.has_changes():
-            _rest(session, entry)
-
-
 def about(session: Session, reminder) -> str:  # noqa: ANN001
     """The words a reminder's brief looks for people in: its own, and for a meeting's, those of everybody coming."""
+    return ", ".join([reminder.text, *coming(session, reminder)])
+
+
+def coming(session: Session, reminder) -> list[str]:  # noqa: ANN001
+    """Everybody coming to the meeting a reminder is of, as written; nobody for any other reminder."""
     entry = reminder.entry_id and reminder_repo.its_note(session, reminder)
     if not entry or entry.is_private or not is_of(reminder, entry.content or ""):
-        return reminder.text
-    return ", ".join([reminder.text, *shape.attendees(entry.content or "")])
+        return []
+    return shape.attendees(entry.content or "")

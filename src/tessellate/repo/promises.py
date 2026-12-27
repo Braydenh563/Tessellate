@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, EntryRevision, PromiseMark, writes
+from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, EntryDate, EntryRevision, PromiseMark, writes
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import contact_people, manager, people_names
 
@@ -30,9 +30,9 @@ def _readable(space: str | None) -> list:
     ]
 
 
-def seen(session: Session, space: str | None = None) -> tuple | None:
-    """What the ledger is worked out from, as a key: it changes when a note, a mark, a name or what this session may
-    see does. None while the session holds writes it has not committed, so a rolled back one is never remembered."""
+def notes_state(session: Session, space: str | None = None) -> tuple | None:
+    """What `notes` would answer, as a key and in one statement: it changes when a note or what this session may see
+    does. None while the session holds writes it has not committed, so a rolled back one is never remembered."""
     row = session.execute(
         select(
             func.count(Entry.id),
@@ -46,20 +46,40 @@ def seen(session: Session, space: str | None = None) -> tuple | None:
         return None
     info = session.info
     sees = tuple(frozenset(info.get(name) or ()) for name in ("sealed_workspaces", "hidden_workspaces"))
-    names, marked = tuple(sorted(people(session))), (*sorted(marks(session).items()), *sorted(same_people(session).items()))
     #: `writes(Entry)`: two edits in one clock tick share every column above.
-    return (str(session.get_bind().url), space, info.get("workspace_id"), sees, writes(Entry), *row, names, marked)
+    return (str(session.get_bind().url), space, info.get("workspace_id"), sees, writes(Entry), *row)
+
+
+def seen(session: Session, space: str | None = None) -> tuple | None:
+    """What the promises are worked out from, as a key: the notes, the names and the marks."""
+    held = notes_state(session, space)
+    if held is None:
+        return None
+    return (*held, tuple(sorted(people(session))), (*sorted(marks(session).items()), *sorted(same_people(session).items())))
 
 
 def notes(session: Session, space: str | None = None) -> list:
     """`(id, content, created_at, archived_at, edited_at)` of every note a promise can be read from, oldest first: not binned,
     private, a board or a draft. An archived note is here because it can still settle a promise. `space` keeps
     to one space's notes, for a reminder's brief in the all view."""
+    rows = session.execute(select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at, Entry.edited_at).where(*_readable(space)))
+    #: Put in order here: every row is read whichever way, and the database would sort the notes' words along with them.
+    return sorted(rows, key=lambda row: (row.created_at, row.id))
+
+
+def saved_pages(session: Session) -> set[int]:
+    """Pages saved from the web: somebody else's words, which change nothing of yours."""
+    return set(session.scalars(select(Entry.id).where(*_readable(None), Entry.source_url.is_not(None))))
+
+
+def named_days(session: Session) -> list:
+    """`(note id, the words, the day and time they meant, a range's last day)` for every day those notes name."""
     return list(
         session.execute(
-            select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at, Entry.edited_at)
-            .where(*_readable(space))
-            .order_by(Entry.created_at, Entry.id)
+            select(EntryDate.entry_id, EntryDate.phrase, EntryDate.at, EntryDate.until)
+            .join(Entry, Entry.id == EntryDate.entry_id)
+            .where(*_readable(None), EntryDate.precision.not_in(("week", "year")))
+            .order_by(EntryDate.id)
         )
     )
 

@@ -21,7 +21,8 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_general, chat_items, chat_pool, chat_service_retrieve, chat_service_scope, chat_service_walk, chat_service_told, onebox, study_review
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_general, chat_items, chat_pool, chat_service_retrieve
+from tessellate.api import chat_service_scope, chat_service_told, chat_service_walk, onebox, study_review
 from tessellate.entry import study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -124,7 +125,7 @@ def _plain_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
         yield from own
         return
     yield from _pre_answer_events(req, prepared)
-    yield from chat_general.taught(prepared["intent"], _model_stream_events(req, prepared, messages))
+    yield from chat_general.taught(prepared["intent"], chat_general.held(req, prepared, _model_stream_events(req, prepared, messages)), req.question or "")
 
 
 def _pre_answer_events(req: _StreamRequest, prepared: dict) -> list[dict]:
@@ -159,7 +160,8 @@ def _two_acts_events(req: _StreamRequest, prepared: dict) -> Iterator[dict] | No
 
     two = None if req.offer_yes else two_acts.split(req.question)
     now = user_now(deps.get_config())
-    if not (two and acts.parse(two[0], now, req.history) and acts.parse(two[1], now, req.history)):
+    #: "... and pin it" reads alone as nothing: what it points at is the first act's note.
+    if not (two and acts.parse(two[0], now, req.history) and (two_acts.points_back(two[1]) or acts.parse(two[1], now, req.history))):
         return None
 
     def run() -> Iterator[dict]:
@@ -495,7 +497,14 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     quiz = _quiz_events(req, follow, ollama_running)
     if quiz is not None or req.skill:
         return quiz
-    return chat_extra.topic_events(req.session, req.question or "")
+    return chat_extra.topic_events(req.session, req.question or "") or _still_open_events(req)
+
+
+def _still_open_events(req: _StreamRequest) -> list[dict] | None:
+    """What is still open for a name, unless the question is about a note in hand or another day."""
+    if req.body.note_ids or req.body.open_note_id or req.body.as_of:
+        return None
+    return chat_extra.open_item_events(req.session, req.question or "", now=user_now(deps.get_config()).replace(tzinfo=None))
 
 
 def _kept_or_walked(req: _StreamRequest, ollama_running: bool) -> list[dict] | None:
@@ -649,20 +658,26 @@ def _exact_note_events(req: _StreamRequest, notes: list) -> list[dict]:
     return [{"type": "answer", "delta": result["text"]}, _composed_grounding_event(req, result)]
 
 
+def _reads_rows(req: _StreamRequest, prepared: dict, by_model: bool) -> bool:
+    """Whether the turn may be answered from a read tool's rows. An act is the act's own (`_first_events`), except a
+    read said as one ("list my work notes") with a model up to say it: that is facts too. A lesson or a thing to make is
+    not: "plan a three day trip to Rome" is not the days ahead."""
+    if prepared["stats"] is not None or req.skill or chat_general.is_taught(req, by_model):
+        return False
+    return prepared["intent"] != intent.ACT or (by_model and not _asks_change(req.question or ""))
+
+
 def _note_tool_read(req: _StreamRequest, prepared: dict, t: _Turn) -> None:
     """A read tool's answer (decision 59) is the whole notebook's, so the
     notes retrieval found are not its sources. Read with a model up too: a
     list is exact data, like a count, and the model is handed it as facts to
     say (`_fact_events`, decision 75) rather than reading the notes and
     miscounting (a 1.5B model said "two reminders" when there were three,
-    2026-10-12). Not for a skill, whose steps read their own way.
-
-    An act is the act's own (`_first_events`), except a read said as one
-    ("list my work notes") with a model up to say it: that is facts too."""
-    reads = prepared["intent"] != intent.ACT or (t.ollama_running and not t.composed and not _asks_change(req.question or ""))
-    if prepared["stats"] is None and reads and not req.skill:
+    2026-10-12). Not for a skill, whose steps read their own way."""
+    by_model = t.ollama_running and not t.composed
+    if _reads_rows(req, prepared, by_model):
         prepared["tool_read"] = _tool_read_events(req, prepared["notes"]) or _find_act_facts(req, prepared, _act_planned_events)
-        if not prepared["tool_read"] and t.ollama_running and not t.composed and prepared["intent"] != intent.ACT:
+        if not prepared["tool_read"] and by_model and prepared["intent"] != intent.ACT:
             #: A figure or a tick the notes settle (a sum, a day, "did I"):
             #: the engine's own, handed to the model as facts too, so the
             #: answer is the same with a model on and off (second eye F6).

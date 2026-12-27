@@ -12,7 +12,6 @@ import logging
 import threading
 import time
 
-from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from tessellate.core import jobs, text_memo
@@ -20,6 +19,7 @@ from tessellate.core.config import user_now
 from tessellate.core.read_scope import rescope, scope
 from tessellate.core.database import writes_total as _writes_total
 from tessellate.core.database_models_jobs import ActivityRun, JobRun, JobRunLog
+from tessellate.core.session_events import on_session
 
 logger = logging.getLogger("tessellate.remarks_warm")
 
@@ -54,20 +54,6 @@ def found_for(session: Session, now) -> list:  # noqa: ANN001
         found = remarks_proactive.build(session, now.date(), now)[:6]
         MEMO.update(key=key, found=found)
     return found
-
-
-@event.listens_for(Session, "after_commit")
-def _after_commit(session) -> None:  # noqa: ANN001
-    global _worker  # noqa: PLW0603
-    if getattr(_here, "warming", False) or not _asked():
-        return
-    with _lock:
-        #: A commit that wrote nothing (every read request ends in one) moves no total and builds nothing.
-        total = writes_total()
-        if _worker is not None or total == _scheduled_for.get("total"):
-            return
-        _scheduled_for["total"] = total
-        _worker = jobs.thread("remarks-warm", _warm)
 
 
 #: The notebook's write total the last scheduled build was for.
@@ -129,3 +115,18 @@ def settle(timeout: float = 10.0) -> None:
     end = time.monotonic() + timeout
     while (worker := _worker) is not None and time.monotonic() < end:
         worker.join(0.05)
+
+
+#: Last in the file: a commit elsewhere may call it the moment it is given, and it reads names from the whole module.
+@on_session("after_commit")
+def _after_commit(session) -> None:  # noqa: ANN001
+    global _worker  # noqa: PLW0603
+    if getattr(_here, "warming", False) or not _asked():
+        return
+    with _lock:
+        #: A commit that wrote nothing (every read request ends in one) moves no total and builds nothing.
+        total = writes_total()
+        if _worker is not None or total == _scheduled_for.get("total"):
+            return
+        _scheduled_for["total"] = total
+        _worker = jobs.thread("remarks-warm", _warm)

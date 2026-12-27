@@ -260,8 +260,9 @@ const ctx = {
   __box: { value: "x" },
   __activePane: "",
   document: {
+    getElementById: () => null, //: a Notes sub-tab not built yet
     body: { dataset: { tab: "notes" } },
-    querySelectorAll: () => ctx.__dialogs,
+    querySelectorAll: (sel) => (sel === "[data-arrived]" ? [] : ctx.__dialogs),
     dispatchEvent: (event) => { if (event.detail) events.push(event); log.push(["event", event.type, event.detail?.id, event.detail?.from]); },
   },
   __dialogs: [],
@@ -303,6 +304,7 @@ const ctx = {
   loadConversationList: async () => { log.push(["loadConversationList", ctx.activeSpaceId()]); },
   pollReminders: () => { log.push(["pollReminders", ctx.activeSpaceId()]); },
   refreshActiveTab: async () => { log.push(["refreshActiveTab", ctx.activeSpaceId()]); },
+  showLazyNotesSection: { again: async () => { log.push(["notesSection", ctx.activeSpaceId()]); } },
   pageArrives: { anew() {} }, //: which pages arrive again: tests/test_page_arrival_1222.py
   undoStack: [{ label: "kept" }], objTray: [{ id: 1 }],
 };
@@ -347,7 +349,7 @@ def test_a_switch_forgets_every_cache_reloads_and_keeps_undo_and_tray() -> None:
     flat = [e if isinstance(e, str) else e[0] for e in log]
     assert flat.index("clearApiCache") > flat.index("pref") if "pref" in flat else True
     # every read starts after the new space is the one the header names
-    for step in ("loadEntries", "loadRecentQuestions", "loadAskHistoryBadge", "loadSuggestions", "loadMostUsed", "loadSpaces", "loadConversationList", "pollReminders", "refreshActiveTab"):
+    for step in ("loadEntries", "loadRecentQuestions", "loadAskHistoryBadge", "loadSuggestions", "loadMostUsed", "loadSpaces", "loadConversationList", "pollReminders", "refreshActiveTab", "notesSection"):
         assert [step, "beta"] in log, step
     assert log.index(["loadEntries", "beta"]) < log.index(["refreshActiveTab", "beta"])
     assert ["event", "spacechange", "beta", "alpha"] in log

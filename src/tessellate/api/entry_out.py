@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import task_line
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty, one_tick
-from tessellate.core import cjk
+from tessellate.core import note_words
+from tessellate.api import moved_out
 from tessellate.core.content_hash import content_hash
 from tessellate.entry.schemas import (
     AttachmentOut,
@@ -26,8 +27,9 @@ from tessellate.entry.schemas import (
 )
 from tessellate.entry import filing_offer, manager, manager_links, manager_purge, manager_text, provenance, tag_reasons, tag_suggestions
 from tessellate.entry import properties as note_properties
+from tessellate.entry.holds import holds
 from tessellate.entry import service as entry_service
-from tessellate.repo import memberships, relation_types
+from tessellate.repo import memberships, relation_types, uploads as uploads_repo
 
 
 def _paced_tags(offered: list[str]) -> list[str]:
@@ -50,6 +52,8 @@ def to_out(
     member: tuple[list[str], list[str]] | None = None,
     live_offers: set[int] | None = None,
     done: dict[int, list[str]] | None = None,
+    sketches: set[str] | None = None,
+    moved: list[dict] | None = None,
 ) -> EntryOut:
     # Decrypted here if private and the vault is open, every read of a
     # note's text goes through this one helper.
@@ -133,10 +137,12 @@ def to_out(
         ],
         links=made_links,
         attachments=attachment_outs(resolved_attachments),
+        holds=_held(session, entry, content, resolved_attachments, sketches),
         filed_by=filed_by,
         filing_state=getattr(entry, "filing_state", "done") or "done",
         similar=similar,
         filing_offer=_offer(session, entry, made_links, live_offers),
+        moved=moved_out.of_note(session, entry.id, moved),
     )
 
 
@@ -183,6 +189,13 @@ def link_outs(session: Session, entry, links: list) -> list[LinkOut]:  # noqa: A
     ]
 
 
+def _held(session: Session, entry, content: str, attachments: list, sketches: set[str] | None) -> str:  # noqa: ANN001
+    """What the note holds besides words. Never a private note's: it is read from its text."""
+    if getattr(entry, "is_private", False):
+        return ""
+    return holds(content, attachments, uploads_repo.sketches_shown(session, [content]) if sketches is None else sketches)
+
+
 def attachment_outs(attachments: list) -> list[AttachmentOut]:
     return [
         AttachmentOut(
@@ -211,6 +224,9 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
     also_in, in_groups = memberships.bulk(session, entries)
     live_offers = set() if light else filing_offer.live_ids(session, entries)
     done = one_tick.done_sentences(session, entries)
+    #: A private note's text is ciphertext here, so it names no picture.
+    sketches = uploads_repo.sketches_shown(session, (e.content for e in entries))
+    moved = moved_out.for_notes(session, ids)
     rows = [
         to_out(
             session,
@@ -224,6 +240,8 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
             member=(also_in.get(e.id, []), in_groups.get(e.id, [])),
             live_offers=live_offers,
             done=done,
+            sketches=sketches,
+            moved=moved.get(e.id, []),
         )
         for e in entries
     ]
@@ -298,7 +316,7 @@ def previewed(rows: list[EntryOut], preview: int, whole_upto: int = 0) -> list[E
         return rows
     for row in rows:
         #: The numbers a list draws from the whole text (the dashboard's words and open tasks), counted before the cut.
-        row.word_count = cjk.word_count(row.content)
+        row.word_count = note_words.count(row.content)
         boxed = "]" in row.content  # most notes have no box, and the search for one is not free
         row.tasks_open = len(_TASK_OPEN.findall(row.content)) if boxed else 0
         row.tasks_done = len(_TASK_DONE.findall(row.content)) if boxed else 0

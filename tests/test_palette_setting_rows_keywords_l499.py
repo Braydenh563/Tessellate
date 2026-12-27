@@ -50,6 +50,7 @@ def _ranked(query: str) -> list[str]:
     if not node:
         pytest.skip("node is not installed")
     script = (
+        r"const escapeForFind = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');" "\n"
         "const PALETTE_ALIASES = {}; const PALETTE_FILLER = new Set();\n"
         "const paletteUsage = new Map(); const PALETTE_WHY = [];\n"
         "const meaningAlts = (q) => q.split(/\\s+/).map((w) => [w]);\n"
@@ -60,7 +61,7 @@ def _ranked(query: str) -> list[str]:
         "const paletteGen = { settingsAsked: true, settings: true };\n"
         f"const findSettings = () => {json.dumps(SETTINGS)};\n"
         "const settingRowIsTopic = () => false; const paletteLater = (f) => f;\n"
-        + "".join(_function(f) for f in ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteHolds", "paletteScore", "paletteVocab",
+        + "".join(_function(f) for f in ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteHolds", "paletteStarts", "paletteNamed", "paletteScore", "paletteVocab",
                                           "paletteTier", "paletteWhy", "paletteRanked", "paletteSettingRows"))
         + "\nconst base = [{ group: 'Everywhere', label: 'ph:pencil New note', about: 'Save anything' }];\n"
         f"const rows = [...base, ...paletteSettingRows({json.dumps(query)})];\n"

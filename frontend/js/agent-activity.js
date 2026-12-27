@@ -306,7 +306,7 @@
     //: reader has asked for those. Background jobs are not included, they have
     //: announced their own ends since before this panel existed
     //: (`noticeTaskTransitions`), and doing it here as well would say it twice.
-    if (run.kind !== "job" && agentRunWantsPanel(run)) {
+    if (agentRunWantsPanel(run)) {
       const failed = state === "failed" || state === "stalled";
       agentActivityNotice(failed ? `Stopped: ${run.name}` : `Finished: ${run.name}`, {
         isError: state === "failed",
@@ -366,10 +366,11 @@
   //: The old rule was "any log line opens it", which is the reported complaint.
   //: The new one: a run the reader is already watching does not need a panel
   //: over the top of it, a skill run in the Chat tab is drawn step by step in
-  //: the transcript: but a background pass, or a run left behind on another
-  //: tab, has nowhere else to show itself.
+  //: the transcript: but one left behind on another tab has nowhere else to show
+  //: itself. A background job never opens it: the status bar names it and the
+  //: bell keeps it, and the panel covered a third of a map somebody was reading.
   function agentRunWantsPanel(run) {
-    if (run.kind === "job") return true;
+    if (run.kind === "job") return false;
     //: The tab the app is actually showing, read the way every other caller
     //: reads it: `switchTab` writes it, and there is no in-memory copy to go
     //: stale against a reload.
@@ -614,46 +615,6 @@
     if (!agentMonitorLogs.classList.contains("hidden")) nudgeAgentMonitorIdle();
   }
 
-  let agentLogStreamStarted = false;
-  async function streamAgentLogs() {
-    if (agentLogStreamStarted) return;
-    agentLogStreamStarted = true;
-    let cursor = 0;
-    while (true) {
-      try {
-        // `api.stream` (F5), silent: a 401 or a refusal throws into the wait
-        // below without the lock screen, as the hand-rolled fetch did.
-        const response = await api.stream(`/logs/stream?after=${cursor}`, { silent: true });
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-      
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop(); // keep last incomplete line
-        
-          for (const line of lines) {
-            if (!line.trim()) continue;
-            const msg = JSON.parse(line);
-            if (msg.cursor) cursor = msg.cursor;
-          
-            if (msg.type === "open") {
-              cursor = msg.latest || cursor;
-            } else if (msg.type === "record") {
-              appendAgentLog(msg.record);
-            }
-          }
-        }
-      } catch (e) {
-        await new Promise(r => setTimeout(r, 5000));
-      }
-    }
-  }
-
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
+  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, appendAgentLog });
 })();

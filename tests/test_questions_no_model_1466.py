@@ -235,7 +235,7 @@ def test_a_second_run_finds_nothing_twice(session):
 
 
 class _SaysNo:
-    def chat(self, model, messages):
+    def chat(self, model, messages, mode=None):
         return {"content": "no - it does not say"}
 
 

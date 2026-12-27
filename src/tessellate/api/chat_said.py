@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from sqlalchemy.orm import Session
 
-from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise
+from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise, think_limit
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai import acts, composer_dialogue, task_acts
 from tessellate.ai import composer_read, reading
@@ -273,6 +273,12 @@ def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str, sp
                              voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
 
 
+def _tells_itself(req: _StreamRequest, prepared: dict) -> bool:
+    """Whether the app gives this turn's answer with a model up too: what it can do, from its own list (a small model said
+    once that it cannot read private notes and once that it can)."""
+    return prepared["intent"] == intent.ABOUT_APP and capability.asks_overview(req.question or "")
+
+
 def _app_answers(req: _StreamRequest, ollama_running: bool) -> bool:
     """Whether the app's own engine gives this turn's finished answer
     (CHAT_PLAN decision 75, the owner: "it SHOULD completely replace it if
@@ -497,8 +503,9 @@ def _held_reply(req: _StreamRequest, messages: list) -> dict:
     thinking (shown only with words that are kept), its token counts. A model
     that fails leaves no words."""
     held: dict = {"prose": "", "thinking": [], "stats": None}
+    model = req.model_manager.chat_model()
     try:
-        for piece in req.ollama.chat_stream(req.model_manager.chat_model(), messages, req.mode):
+        for piece in think_limit.enough(lambda how: req.ollama.chat_stream(model, messages, how), req.mode, model):
             if "thinking_delta" in piece:
                 held["thinking"].append({"type": "thinking", "delta": piece["thinking_delta"]})
             elif "stats" in piece:

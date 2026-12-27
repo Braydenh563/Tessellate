@@ -10,10 +10,13 @@ model wrote, the sentences known to claim the change go, and the rest stays.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 
+from tessellate.ai import toolwords
 from tessellate.ai.agent_policy import _CLAIMANT, waiting_claims
+from tessellate.ai.close_names import alike
 from tessellate.core.sentence_end import SENTENCE_END
 
 #: The model already says the change waits: its own words are enough.
@@ -42,12 +45,56 @@ _SAYS_ALL_DONE = re.compile(
     rf"|\b(?:they|those|these|both|all|everything)(?: of (?:it|them|those|these))? (?:has|have|is|are) (?:now |just |also |all )?(?:been )?(?:successfully )?{_CHANGE}\b",
     re.I,
 )
+#: The app's instruction to the model (`agent_turn.AWAITING_CONFIRMATION`), or a call written out, said to the person by
+#: a small model that repeats what it was told.
+_REPEATS_THE_APP = re.compile(r"\b(?:confirm|allow) button for (?:this|the) action\b|\bhas not run yet\b|\btell the user\b|\[?\bcalls? `\w+` with\b", re.I)
+#: A request with more in it than one act on one thing (a small model tags "my trip notes" one at a time): it goes on.
+_MORE_THAN_ONE = re.compile(
+    r"\b(?:and|then|also|all|each|every|everything|if|plus|as well|tidy|organi[sz]e|sort out)\b", re.I
+)
+_SEVERAL = re.compile(
+    r"\b(?:them|these|those|both|two|three|four|five"
+    r"|notes|entries|reminders|tasks|tags|documents|boards|goals|chats|contacts|duplicates)\b",
+    re.I,
+)
+#: How many a request names, so a card that holds that many is all of it.
+_NAMED_COUNT = {"both": 2, "two": 2, "three": 3, "four": 4, "five": 5}
+_ASKS_TOO = re.compile(r"\b(?:what|when|where|who|how|why|which|tell|show|find|list|explain|summari[sz]e)\b", re.I)
+#: A clause that tells ("my dentist moved"), and asks for nothing.
+_TOLD = re.compile(r"\W*(?:my|the|our|i|we|it|he|she|they|that|this)\b", re.I)
+_CLAUSE = re.compile(r"[.,;:?!]\s+")
+#: Where a tool's result tells the model what to do next, as JSON strings.
+_DIRECTION = re.compile(r'"(?:how_to_read_more|note_to_model|what_to_do)": ("(?:[^"\\]|\\.)*")')
+#: How near a sentence is to one the app wrote when it is that one read out (the model drops a word or a backtick).
+_READ_OUT = 0.85
 _SENTENCE = re.compile("(" + SENTENCE_END + r"\s+)")
 
 
 def waiting_line(state) -> str:  # noqa: ANN001  # agent_turn._TurnState
     """What a turn says while its cards wait (L-chat-511), naming each change."""
     return f"Waiting for you to allow: {'; '.join(state.waiting_labels) or 'the change on the card below'}."
+
+
+def _on_the_card(asked: str, calls: list) -> bool:
+    """Whether the calls hold everything a request names: one thing, or the number it gives ("both", "my two")."""
+    named = {_NAMED_COUNT[w] for w in re.findall(r"\w+", asked.lower()) if w in _NAMED_COUNT}
+    if not named:
+        return not _SEVERAL.search(asked)
+    held = sum(max((len(v) for v in (c.get("arguments") or {}).values() if isinstance(v, list)), default=1) for c in calls)
+    return held >= max(named)
+
+
+def _one_act(asked: str) -> bool:
+    """One act and nothing after it: "My dentist moved. Change the street in that note" is one, the first half is why."""
+    busy = [c for c in _CLAUSE.split(asked) if _ASKS_TOO.search(c) or (toolwords.asks_change(c) and not _TOLD.match(c))]
+    return toolwords.asks_change(asked) and len(busy) < 2 and not _MORE_THAN_ONE.search(asked)
+
+
+def ends_at_its_card(asked: str, tier, permitted, calls: list, held: int) -> bool:  # noqa: ANN001
+    """Whether a small model's turn is over once this round's calls all wait on their cards: one act was asked for, and
+    the app says what waits. Its next round, 5 to 50 seconds on a 1.5B, only repeated that. A large model, a skill and
+    a request with more in it go on."""
+    return bool(tier.narrow_toolbox and permitted is None and held and held == len(calls) and _one_act(asked) and _on_the_card(asked, calls))
 
 
 def _claims(state) -> Callable[[str], bool]:  # noqa: ANN001
@@ -65,13 +112,41 @@ def _without(claims: Callable[[str], bool], text: str) -> str:
     return "".join(s + gap for s, gap in zip(parts[::2], [*parts[1::2], ""], strict=True) if not claims(s)).strip()
 
 
+def _bare(sentence: str) -> str:
+    return " ".join(re.findall(r"\w+", sentence.casefold()))
+
+
+def _told(state) -> set[str]:  # noqa: ANN001
+    """What the app told the model this turn, sentence by sentence: a tool result's directions and the app's nudges."""
+    said = list(state.nudges)
+    for message in state.messages:
+        if message.get("role") == "tool" and isinstance(message.get("content"), str):
+            said += [json.loads(found) for found in _DIRECTION.findall(message["content"])]
+    return {_bare(s) for text in said for s in _SENTENCE.split(text) if len(_bare(s)) > 20}
+
+
+def own_words(state, answer: str) -> tuple[str, str]:  # noqa: ANN001
+    """`answer` less the app's own directions read out ("These are previews, clipped to about 200 characters. Call
+    `get_note`..."), and what the turn then shows instead, "" when that is what was streamed. Asked again, a small
+    model also says the same words: they are shown once."""
+    said = [p.strip() for p in state.prose if p.strip()]
+    told = _told(state)
+    kept = _without(lambda s: any(alike(_bare(s), t) >= _READ_OUT for t in told), answer) if told else answer
+    if answer and answer in said:
+        return answer, "\n\n".join(said)
+    if not kept or kept == answer.strip():
+        return answer, ""
+    return kept, "\n\n".join([*said, kept])
+
+
 def waiting_answer(state, answer: str) -> str:  # noqa: ANN001
     """The turn's answer while a card waits: the app's line, then what the model said that is not a claim that the
     change is made. "" when the answer can stand: no card waits, it says nothing, or it already says it waits."""
     said = [p for block in [*state.prose, answer] for p in str(block or "").split("\n\n") if p.strip()]
     if not state.parked or not said:
         return ""
-    claims = _claims(state)
+    claims_done = _claims(state)
+    claims = lambda sentence: claims_done(sentence) or bool(_REPEATS_THE_APP.search(sentence))  # noqa: E731
     kept = [_without(claims, p) for p in said]
     if kept == [p.strip() for p in said] and (state.ran_writes or _SAYS_IT_WAITS.search(" ".join(said))):
         return ""

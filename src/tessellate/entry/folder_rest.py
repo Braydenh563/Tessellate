@@ -147,11 +147,13 @@ def write(session, extra: dict, idmap: dict, docmap: dict, spaces: dict, said: l
         _restore(row, record, _LEFT_OUT | {"space"})
         if place_in(session, row, record, spaces, said):
             session.add(row)
-    chats = {(day_of(c.created_at), c.title): c for c in session.scalars(select(Conversation))}
+    #: Held titles all read alike, so what is sealed tells their chats apart.
+    chats = {(day_of(c.created_at), c.title, c.sealed_title): c for c in session.scalars(select(Conversation))}
     new_ids: dict = {}
     forks: list = []
     for record in extra.get("chats") or []:
-        here = chats.get((day_of(_parsed("created_at", record.get("created_at"))), record.get("title")))
+        day = day_of(_parsed("created_at", record.get("created_at")))
+        here = chats.get((day, record.get("title"), record.get("sealed_title") or ""))
         if here is not None:
             new_ids[record.get("id")] = here.id
             continue

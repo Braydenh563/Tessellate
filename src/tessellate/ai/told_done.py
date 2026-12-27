@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import open_jobs, promises, promises_deeds, promises_read
+from tessellate.ai import activity, open_jobs, promises, promises_deeds, promises_read
+from tessellate.ai.query_kinds import KINDS
 from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
 
@@ -61,11 +61,17 @@ class Deed:
 
 
 _ASKS = re.compile(
-    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|remind|search|any|got any|anything|all|everything|"
+    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|remind|search|any|got any(?:thing)?|anything|all|everything|"
     #: "Did the washing" is a thing done and "did Tom pay" is asked.
     r"did (?!the|my|our|some|all|a|an|both|that|this)\w+)\b", re.I)
 #: A past verb and a thing with no "I" and no article: as likely words to look for.
 _BARE_ONLY = re.compile(r"^(?:paid|sent|\w+ed) \w+(?: \w+)?$", re.I)
+
+
+def _asks_for_a_set(sentence: str) -> bool:
+    """"Finished reminders as a table", "completed goals from last month": a kind of row by its plural and no "the" is looked for."""
+    found = re.match(r"^\w+ (\w+)\b", sentence.casefold())
+    return bool(found) and (found[1] in ("tasks", "jobs") or any(found[1] == kind.many or found[1] in kind.called and found[1].endswith("s") for kind in KINDS.values()))
 
 
 def plain_verb(word: str, *, mine: bool = True) -> str:
@@ -124,14 +130,13 @@ def _of_sentence(sentence: str) -> tuple[Deed | None, list[Deed]]:
 
 def _told(text: str) -> list[str]:
     """The sentences that say something of the past, without what opens them. "Mark buy milk done" asks for the tick."""
-    from tessellate.ai import activity, task_acts
+    from tessellate.ai import task_acts
 
     if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
         return []
-    if activity.read(text or "", date.today()):  # "stuff done today" asks what was done; the day is not read here
-        return []
     kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", text or ""))
-    return [s for s in kept if s and not _ASKS.match(s) and len(s.split()) <= 40 and not _NOT_DONE.search(_GOES_ON.sub("", s))]
+    #: "Stuff done today" asks what was done, as `activity` reads it.
+    return [s for s in kept if s and not _ASKS.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= 40 and not _NOT_DONE.search(_GOES_ON.sub("", s))]
 
 
 def deeds(text: str) -> list[Deed]:

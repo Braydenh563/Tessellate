@@ -136,6 +136,32 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
+        #: api/routes_still_open.py, still-open.js.
+        {
+            "id": "still-open",
+            "keywords": (
+                "still open", "loose ends", "open loops", "unfinished", "everything i have to do", "outstanding",
+                "what have i not finished", "put off", "put it off", "snooze a task", "late reminders",
+            ),
+            "body": (
+                "Reminders, Still open is everything your notes leave open, in one list. You add nothing to it: it reads your notes.\n"
+                "## What is in it\n- Yours to do: unticked tasks, promises you made and reminders whose time has gone.\n"
+                "- Waiting on somebody: what other people said they would do.\n"
+                "- Not answered yet: questions your notes ask.\n"
+                "- What is late stands first. Archived and private notes stay out.\n"
+                "## Finish a row\n- Tick it. The note, Tasks, Promises, Questions and Reminders all say so, and its toast has Undo.\n"
+                "- Ticking a question marks it answered. Its menu can also name the note that answers it.\n"
+                "- On a phone, swipe a row to the right.\n"
+                "## Not now, or never\n- The arrow on a row puts it off to tomorrow. Its menu has the weekend, next week and any day.\n"
+                "- It waits under Later as a reminder and comes back on its day. Bring back now takes the reminder away.\n"
+                "- To let a row go: a task moves to Someday, a promise is set aside, a question is dropped, a reminder goes to the bin.\n"
+                "## Look round\n- Press a row's words to open its note at that line. The menu in the bar shows one kind.\n"
+                "- Look for answers in my notes checks your open questions against what you have written since.\n"
+                "- Add something to do writes a task into your Inbox note.\n"
+                "- The Still open widget puts the first eight on the Dashboard: add it from Customise, Widgets."
+            ),
+            "badge": {"label": "Reminders", "tab": "reminders"},
+        },
         {
             "id": "guesses",
             "keywords": ("guess", "guesses", "my guesses", "prediction", "predictions", "mark as a guess", "not a guess", "how did my guess turn out"),
@@ -214,23 +240,42 @@ MID_LATE_TOPICS.extend(
                 "Library, Contacts keeps the people you know as records on this computer.\n"
                 "## Make one\n- Use New contact, or Make a contact in a person's page menu.\n"
                 "- Mark a name, email or phone number anywhere and choose Contact, or press a name in Promises: make a contact, or add it to one you have.\n"
-                "- A contact has a name, About line, Birthday, Contact details and Fields you name, like a company.\n"
-                "- Add a phone or email and Add a field are on the contact's sheet, with Undo.\n"
+                "- Add a detail, on their page, adds a phone, email, address, link, birthday, another name, or anything you name.\n"
+                "- Press a line to change it: Enter keeps it, Escape leaves it, and the bin removes it, with Undo.\n"
                 "- A name already here is flagged as you type: Open shows that contact, Keep both keeps two.\n"
                 "- Join with another contact, in a contact's menu, makes two of one person into one, with Undo.\n"
-                "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
+                "## Birthdays\n- Type a birthday as you say it: 4 March 1990, or 4 March. A 29 February one shows on the 28th in a short year.\n"
                 "- It shows each year on the Timeline's calendar, the Dashboard and Reminders, never a private contact's.\n"
                 "## Import and export\n- Import contacts (.vcf), in the Contacts menu, shows who is new and who is here before anything is kept.\n"
-                "- An import adds what is missing, links between contacts too, and has Undo. Export saves all but private ones.\n"
-                "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
-                "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
-                "- Linked contacts: pick a kind, then Link a contact. Meetings lists those they come to.\n"
-                "- Events, Promises and Named in list what names them by @ or full name, goals and saved links too. Their name is marked.\n- Under a short list are people your notes name often, with Add and Not now.\n"
+                "- An import adds what is missing, links too, and has Undo. Export saves all but private ones.\n"
+                "- Press a phone number or email to call or write; the pencil beside it changes it.\n"
+                "## What happened\n- Write what happened and press Enter: it is kept under today. Another day has the day, and Link a note joins notes.\n"
+                "- Linked contacts: pick a kind, then Link a contact.\n"
+                "- With it are the notes, meetings, events, goals and saved links that name them, newest first.\n- Before you meet, on their page, is what to know first.\n- Under a short list are people your notes name often, with Add and Not now.\n"
                 "## Privacy and search\n- Make private seals it and its name with your password. No private or binned note is listed on a contact.\n"
                 "- Search reads a contact's words, never a private one.\n"
                 "- Delete keeps the notes, and has Undo.\n"
                 "## In Chat\n- Say add a contact called Sarah Lee, phone 0412 555 019, or log a call with Sarah Lee: asked about the lease.\n"
                 "- The card waits for Confirm, and Undo takes it back."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        #: L-general-8508: contact-brief.js.
+        {
+            "id": "before-you-meet",
+            "keywords": (
+                "before you meet", "before i meet", "prepare for a meeting with someone", "what do i owe someone", "what do they owe me",
+                "worth raising", "bring up with", "brief on a person", "talking points",
+            ),
+            "body": (
+                "Before you meet is one page on a person, read from your notes, events and log.\n"
+                "## What it says\n- What you owe them and what they owe you, each with Done and Undo.\n"
+                "- What is worth raising, the last time you met, and what you wrote about them since.\n"
+                "## Use it\n- Add your own points under Worth raising. They are kept in a note, To raise with that person, which goes private, moves and joins with them.\n"
+                "- Untick what can wait, then Start meeting makes the ticked ones its agenda.\n"
+                "- Print one page puts it on paper.\n"
+                "## Where it is\n- On a contact's page, on an event with a contact in it on the Timeline, and behind Brief on a reminder that names them.\n"
+                "- A private or binned note is never read for it."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

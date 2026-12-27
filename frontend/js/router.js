@@ -14,7 +14,7 @@
 // boot opens after the unlock (`routerRestore`, app.js).
 
 (() => {
-  const ROUTE_TABS = { dashboard: "dashboard", notes: "notes", chat: "chat", docs: "documents", library: "library", graph: "graph", timeline: "timeline", reminders: "reminders", settings: "settings", Manual: "Manual", Statistics: "Statistics" };
+  const ROUTE_TABS = { dashboard: "dashboard", notes: "notes", chat: "chat", docs: "documents", library: "library", graph: "graph", timeline: "timeline", reminders: "reminders", settings: "settings", meetings: "Meeting", Manual: "Manual", Statistics: "Statistics" };
   const ROUTE_NOTES_SECTIONS = ["capture", "writing-room", "ask", "questions", "goals", "tasks", "promises"];
   //: The Library's sub-tabs by the word the address uses. Images and Files are
   //: one view (`library-view-media`) in two kinds, so their sections carry the
@@ -43,6 +43,7 @@
     contact: { tab: "library", prefix: "contact:", path: "library/contacts" },
     graph: { tab: "graph", prefix: "focus:", path: "graph/focus" },
     topic: { tab: "graph", prefix: "topic:", path: "graph/topic" },
+    meeting: { tab: "Meeting", prefix: "meeting:", path: "meetings" },
   };
   const ROUTE_OBJECT_LIST = Object.values(ROUTE_OBJECTS);
 
@@ -55,16 +56,14 @@
     switch (tab) {
       case "notes":
         return ROUTE_NOTES_SECTIONS.includes(section) ? `#/notes/${section}` : "#/notes";
-      case "chat":
-        return "#/chat";
       case "documents":
         return "#/docs";
       case "library": {
         const word = Object.keys(ROUTE_LIBRARY).find((key) => ROUTE_LIBRARY[key] === section);
         return word ? `#/library/${word}` : "#/library";
       }
-      case "graph":
-        return "#/graph";
+      case "reminders":
+        return section === "still-open" ? `#/reminders/${section}` : "#/reminders";
       case "settings":
         return section ? `#/settings/${section}` : "#/settings";
       default:
@@ -125,7 +124,7 @@
     return title || `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${entry.section.slice(ROUTE_OBJECTS[kind].prefix.length)}`;
   }
 
-  const OVERLAY_TABS = ["Manual", "Statistics"];
+  const OVERLAY_TABS = ["Manual", "Statistics", "Meeting"];
   //: The entry a hash names, or null when the hash is not a route (an empty
   //: one, an in-page anchor, a tab that does not exist, an id that is not one).
   function routeEntry(hash) {
@@ -137,20 +136,20 @@
     const tab = ROUTE_TABS[match[1]];
     if (!tab) return null;
     const rest = match[2] || "";
-    if (!rest) return { tab, section: null };
+    if (!rest) return tab === "Meeting" ? null : { tab, section: null };
     //: One object's address (`reminders/7`, `notes/goals/7`, `graph/topic/3`): `routeHash` backwards, off the same table.
     //: A board's may go on to one thing on it (`library/board/12/object/34`): `at`, which `openHistoryEntry` shows once the board is open.
     const [, path, id, at] = /^(.+?)\/(\d+)(?:\/((?:node|object|sketch)\/\d+))?$/.exec(hash.slice(2)) || [];
     const row = ROUTE_OBJECT_LIST.find((item) => item.path === path);
     if (row && at) return row === ROUTE_OBJECTS.board ? { tab: row.tab, section: row.prefix + id, at } : null;
     if (row) return { tab: row.tab, section: row.prefix + id };
-    //: What is left names a list's section, not one object.
-    const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest] : tab === "settings" && /^[a-z-]+$/.test(rest) && rest;
+    const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest]
+      : /^(settings\/[a-z-]+|reminders\/still-open)$/.test(hash.slice(2)) && rest;
     return section ? { tab, section } : null;
   }
 
   //: What the window title calls a view.
-  const ROUTE_VIEW_NAMES = { dashboard: "Dashboard", notes: "Notes", chat: "Chat", documents: "Documents", library: "Library", graph: "Graph", timeline: "Timeline", reminders: "Reminders", settings: "Settings", Manual: "Manual", Statistics: "Statistics" };
+  const ROUTE_VIEW_NAMES = { dashboard: "Dashboard", notes: "Notes", chat: "Chat", documents: "Documents", library: "Library", graph: "Graph", timeline: "Timeline", reminders: "Reminders", settings: "Settings", Manual: "Manual", Statistics: "Statistics", Meeting: "Meeting" };
 
   //: The address the page was opened with, read before anything below rewrites
   //: it: the boot's own first visit (the Dashboard) replaces the address, and

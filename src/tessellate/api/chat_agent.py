@@ -10,6 +10,7 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import json
 import logging
 import re
@@ -17,7 +18,8 @@ from collections.abc import Iterator
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
 
-from tessellate.ai import act_steps, acts, budget as run_budget, commands, composer_compose, consent_store, edit_lock, skill_runner, starter_acts, tools
+from tessellate.ai import act_steps, acts, agent_policy, budget as run_budget, commands, composer_compose, consent_store, edit_lock
+from tessellate.ai import skill_runner, starter_acts, tools
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai.tools import tool_off
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _in_full, _small_model_mode
@@ -93,8 +95,12 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
     elif not req.allowed_tools and (off := tool_off.switched_off_line(_in_full(req))):
         #: Said before any model call (L-chat-2), not as a refusal after the model tried.
         agent_events = iter([{"type": "answer", "delta": off}])
+    elif tools_provider is req.ollama and not agent_policy.size_tier(asked := req.model_manager.chat_model()).tools:
+        agent_events = iter([agent_policy.too_small_event(asked)])
     else:
-        agent_events = agent.run_agent(
+        agent_events = _budgeted(
+            req,
+            agent.run_agent,
             req.session,
             _in_full(req),
             prepared.get("model_notes", prepared["notes"]),
@@ -109,6 +115,12 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
             **shared,
         )
     return agent_events
+
+
+def _budgeted(req: _StreamRequest, turn, *args, **kwargs) -> Iterator[dict]:  # noqa: ANN001, ANN002, ANN003
+    """An agent turn inside its own budget: a skill run's checks of tokens, calls and Stop (L-chat-3673)."""
+    with run_budget.spending(_stoppable(run_budget.for_turn(deps.get_config()), req)):
+        yield from turn(*args, **kwargs)
 
 
 def _first_agent_event(req: _StreamRequest, agent_events: Iterator[dict]) -> dict | None:
@@ -174,16 +186,19 @@ async def stop_when_gone(stop, lines, heartbeat: float = 0.0):  # noqa: ANN001
     "still waiting, n s" instead of sitting silent for a minute."""
     source = iter(lines)
     done = object()
+    #: One context for every step (L-chat-3673): the threadpool gives each call its own copy, so a scope the
+    #: generator opened (a run's budget, with its Stop) was gone on the second event.
+    kept = contextvars.copy_context()
 
     def step():  # noqa: ANN202
         #: Listed while it runs: the engine is not disposed under it (core/stream_steps.py).
         with stream_steps.running(stop):
-            return next(source, done)
+            return kept.run(next, source, done)
 
     def close_after(finished) -> None:  # noqa: ANN001 - the step's future
         if not finished.cancelled():
             finished.exception()  # read, so asyncio does not log it as never retrieved
-        _close_quietly(source)
+        kept.run(_close_quietly, source)
 
     task = None
     try:
@@ -206,7 +221,7 @@ async def stop_when_gone(stop, lines, heartbeat: float = 0.0):  # noqa: ANN001
         #: stayed open until the loop shut down, leg 1 on 38c73e48d). Close it here then.
         stop.set()
         if task is None or task.done():
-            _close_quietly(source)
+            kept.run(_close_quietly, source)
         else:
             task.add_done_callback(close_after)
 
