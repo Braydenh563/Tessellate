@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 17 | 3 | 0 | 21 | 20 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 38 | 9 | 0 | 16 | 47 |
-| all | 0 | 87 | 19 | 1 | 96 | 106 |
+| general | 0 | 37 | 9 | 0 | 16 | 46 |
+| all | 0 | 86 | 19 | 1 | 96 | 105 |
 
 ## Dispatch
 
@@ -166,7 +166,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-8516** `general` open, S: Find puts a note above Everything about a name typed in full. From hub 19, 2026-12-27. Evidence: Find, typed 'Sam': the note 'Sam likes hiking and red wine' is first and chosen, 'Everything about Sam' second; landing 9 says it leads
-- [ ] **L-general-10202** `general` open, M: The exported folder names the files of its media folder by the name they are stored by, not their own. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/export_folder.py: media/<32 hex>.png in the exported folder and its canvases; a picture used in 3 notes is written 4 times
 - [ ] **L-general-10299** `general` open, M: Notes tab press is over 100 ms warm at 2,000 notes. From w-proven, 2026-12-27. Evidence: scratchpad/ui-sweeps/lagbudget.js on 2,000 notes, 1440x900, headless, one run: Notes warm input 104 ms (budget 100), Graph 128 (L-graph-8550)
 - [ ] **L-general-7840** `general` open, S: Windows check: desktop companion frame interval. From L-general-692 item 12. Evidence: On Windows let the desktop companion walk over a minute, open Settings, Logs: expect 'overlay: frame interval' p50 near 16.7 ms, p95 at most about 19.7 Runner: check_overlay_interval on Windows keeps the companion walking for over a minute and asserts the "overlay: frame interval" log line reads p50 within 1 ms of 16.7 ms and p95 at most 19.7 ms.
 - [ ] **L-general-7842** `general` open, S: Windows check: desktop companion shows from the tray (B63). From L-general-692 item 17. Evidence: Tick tray 'Show desktop companion', wait 10 s: expect the figure; if missing or a square card, send the 'overlay:' lines from Settings, Logs 2026-12-27 (w-win7, 79fc50c6): check installed-tray-companion written (real tray menu), never run; device-checks run 52036533743 was queued. Read its line; fix what fails. Run 52036533743: FAIL installed-tray-companion "timed out after 20 s: the tray's menu" (packaging/device_check.py menu_of). Next: likely EnumWindows does not list #32768 menus; use FindWindowW("#32768", None) (unverified). Nothing after that line has run.

@@ -65,6 +65,46 @@ class Names:
         return name
 
 
+def file_name(name: str, suffix: str = "") -> str:
+    """A file's own name as every system and a link can carry it, ending in `suffix` when one is given."""
+    base = posixpath.basename((name or "").replace("\\", "/"))
+    stem, ext = posixpath.splitext(_DROP.sub("", _JOIN.sub("", base)).strip(" ."))
+    if suffix and ext.lower() != suffix.lower():
+        stem, ext = stem + ext, suffix
+    stem, ext = stem[:100].strip(" .") or "file", ext[:20]
+    return f"{stem} file{ext}" if _DEVICE.fullmatch(stem) else f"{stem}{ext}"
+
+
+class Shelf:
+    """Where each attached file and Library picture goes: once, under its own name. Two of one name are one file when
+    their bytes are the same, and are numbered apart when they differ."""
+
+    def __init__(self, taken: Iterable[str] = ()) -> None:
+        self._taken = {name.casefold() for name in taken}
+        self._held: dict[str, list] = {}
+
+    def reserve(self, names: Iterable[str]) -> None:
+        """Names that are a page's already: a link by name must not open a file instead."""
+        self._taken.update(name.casefold() for name in names)
+
+    def place(self, folder: str, wanted: str, digest: Callable[[], str | None]) -> tuple[str, bool]:
+        """The member for the file `wanted`, and whether it is new. `digest` is asked only when two share a name."""
+        held = self._held.setdefault(wanted.casefold(), [])
+        mine = digest() if held else None
+        for other in held:
+            other[2] = other[2] or other[1]()
+            if mine is not None and other[2] == mine:
+                return other[0], False
+        stem, ext = posixpath.splitext(wanted)
+        name, n = wanted, 1
+        while name.casefold() in self._taken:
+            n += 1
+            name = f"{stem} ({n}){ext}"
+        self._taken.add(name.casefold())
+        held.append([f"{folder}{name}", digest, mine])
+        return held[-1][0], True
+
+
 def note_name(names: Names, words: str, folder: str = "", *, private: bool = False) -> str:
     """A name shows with the vault locked, so a private note's says nothing of it."""
     return names.give(manager.PRIVATE_LABEL if private else words, folder)
@@ -105,8 +145,9 @@ def note_row(entry, folder: str, *, board: bool = False) -> Row:  # noqa: ANN001
 class Files:
     """Each row's path without its suffix, and the way from a link's words to that file."""
 
-    def __init__(self, session, rows: list[Row], media: Iterable[str] = ()) -> None:  # noqa: ANN001
-        self.session, self.media = session, media
+    def __init__(self, session, rows: list[Row], media: dict[str, str] | None = None) -> None:  # noqa: ANN001
+        """`media`: each Library picture's stored name to what the folder calls it."""
+        self.session, self.media = session, media or {}
         names = Names(folders_above({row.folder for row in rows if row.kind == "note" and not row.board}))
         self.base: dict[tuple[str, object], str] = {}
         self.boards = {row.id for row in rows if row.board}
@@ -136,7 +177,7 @@ class Files:
     def path_of(self, kind: str, ref: object) -> str | None:
         """What a canvas shows a card of, from the top of the folder."""
         if kind == "media":
-            return f"media/{ref}" if ref in self.media else None
+            return f"media/{self.media[ref]}" if ref in self.media else None
         base = self.base.get((kind, ref))
         return base and base + (vault_import.CANVAS if kind == "note" and ref in self.boards else ".md")
 
