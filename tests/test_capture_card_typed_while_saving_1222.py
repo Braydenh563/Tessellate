@@ -114,6 +114,17 @@ answer({ saved: { id: 1 } }); await settle(); say([captureCard.root.hidden, focu
 """) == [True, []]
 
 
+def test_a_card_opened_again_during_its_save_stays_open_and_empty():
+    """The Windows run, 2026-12-27: Save, then the bar pressed for the next note; the finishing save shut the new card."""
+    assert _card("""
+fields.body.value = "first"; document.activeElement = inCard;
+saveCaptureCard(); await settle(); closeCaptureCard(false); captureCard.root.hidden = false; captureCard.reopened = captureCard.saving;
+answer({ saved: { id: 1 } }); await settle(); say([captureCard.root.hidden, fields.body.value, focused]);
+""") == [False, "", ["card"]]
+    assert "captureCard.reopened = captureCard.saving;" in _function(CARD, "function showCaptureCard(")
+    assert 'if (captureCard.returning && type === "focusin") return;' in _function(CARD, "function openCaptureCard(")
+
+
 def test_the_quick_note_keeps_words_typed_while_it_saves():
     """Runs the page's own code in node with stubs: no browser runs in this suite."""
     script = """

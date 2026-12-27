@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
 - A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).
 - Asking which key opens the command palette answers with the one key.

@@ -1491,8 +1491,8 @@ function settleUndoFromToast(action) {
 // kind of note-content edit (a manual text correction, an image attached or
 // removed from the body, a tag/category change from the edit form), since
 // all of them are just this one request with a different body.
-function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
-  return pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
+async function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
+  return await pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
 }
 
 //: **Whose stack a press belongs to.** The board keeps its own history
