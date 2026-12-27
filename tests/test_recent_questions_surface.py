@@ -125,3 +125,13 @@ def test_one_question_can_be_forgotten(client, session):
     assert client.get("/chat/recent").json() == ["what about peas"]
     _asked(session, "what about beans")
     assert client.get("/chat/recent").json() == ["what about beans", "what about peas"]
+
+
+def test_a_question_typed_two_ways_is_offered_once_as_typed_last(ai_client, fake_ollama, session):
+    manager.create_entry(session, "The beans need netting next week")
+    session.commit()
+    fake_ollama.librarian_reply = "You wrote about netting the beans."
+    _stream(ai_client, "what did I write about beans", notes_only=True)
+    _stream(ai_client, "What did I write about beans", notes_only=True)
+
+    assert ai_client.get("/chat/recent").json() == ["What did I write about beans"]

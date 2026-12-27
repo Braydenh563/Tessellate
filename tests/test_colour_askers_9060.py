@@ -165,7 +165,7 @@ def test_a_tile_draws_its_own_colour_and_still_its_keys():
     code = (
         _tones()
         + 'const window = { readableTone }; const CATEGORY_PALETTE = { teal: "#159172" };\n'
-        + _cut(dash, "function quickTintKey(", "\n}\n")
+        + _cut((JS_DIR / "app-features.js").read_text(encoding="utf-8"), "function quickTintKey(", "\n}\n")
         + _cut(dash, "function quickTintColours(", "\n}\n")
         + 'process.stdout.write(JSON.stringify([quickTintKey("a", 1, { a: "#f2e8d5" }), quickTintKey("a", 1, { a: "#f2e8d5;x" }),'
         + ' quickTintColours("#f2e8d5"), quickTintColours("teal")]));'

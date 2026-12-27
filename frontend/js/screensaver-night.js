@@ -77,22 +77,26 @@ void main(){ vec3 c = vec3(0.0);
     P.feather(ctx, w, h);
   };
   //: The nearer ridge, wooded as `trees` says.
-  const ridge = (trees) => (ctx, roll, w, h) => {
+  const ridge = (trees) => function* (ctx, roll, w, h) {
     const line = P.wave(roll, 0.0017, 4);
     const top = (x) => h - 62 - P.inner(x, w) * (30 + 60 * line(x));
     const many = { pines: 1, mixed: 0.55, bare: 0.13 }[trees];
+    let planted = 0;
     for (let x = 100; x < w - 100; x += roll.of(9, 24)) if (roll() < many) {
       if (trees === "mixed" && roll() < 0.6) P.broadleaf(ctx, x, top(x) + 8, roll.of(60, 120), { roll, colour: [58, 76, 62], many: 0.7 });
       else P.pine(ctx, x, top(x) + 10, roll.of(58, 156), { roll, colour: [46, 66, 64] });
+      if (++planted % 8 === 0) yield P.raster(ctx);
     }
     P.land(ctx, w, h, top, { colour: [54, 70, 60], roll, strokes: 1.2 });
     if (trees === "bare") for (let i = 0; i < 9; i += 1) { const x = roll.of(180, w - 180); P.stone(ctx, x, top(x) + 12, roll.of(40, 110), roll.of(24, 60), { roll, colour: [96, 100, 106], moss: 0.3 }); }
     P.feather(ctx, w, h);
   };
-  const hill = (rise, grass, flowers, thick) => (ctx, roll, w, h) => {
+  const hill = (rise, grass, flowers, thick) => function* (ctx, roll, w, h) {
     const top = (x) => HILL - 760 + rise(x);
     P.land(ctx, w, h, top, { colour: tone(grass, 1.07), foot: [58, 60, 48], roll, strokes: 2.4 });
+    yield P.raster(ctx);
     P.blades(ctx, w, (x) => top(x) + 3, { colour: grass, roll, tall: 17, many: 1.8 });
+    yield P.raster(ctx);
     P.blades(ctx, w, (x) => top(x) + roll.of(26, 120), { colour: tone(grass, 0.92), roll, tall: 25, many: 2.4, heads: thick, head: P.bloom(flowers, 3) });
     P.feather(ctx, w, h);
   };

@@ -68,7 +68,7 @@ AUTO_REASON_TEXT = "similar in meaning"
 #: Close in time, for the category clue.
 CLOSE_DAYS = 7
 
-_STOP = frozenset(
+LINKING_WORDS = frozenset(
     """a about after again all also am an and any are as at be because been
     before being but by can could did do does doing done for from get got had
     has have having he her here him his how i if in into is it its just like
@@ -129,7 +129,7 @@ def _folded(word: str) -> str:
 def tokens(text: str) -> list[str]:
     """Lower-case words, stop words out, a light plural fold."""
     words = (word.replace("'", "") for word in _WORD.findall((text or "").lower()))
-    return [_folded(word) for word in words if len(word) >= 4 and word not in _STOP and not word.isdigit()]
+    return [_folded(word) for word in words if len(word) >= 4 and word not in LINKING_WORDS and not word.isdigit()]
 
 
 def as_written(token: str, text: str) -> str:
@@ -167,7 +167,7 @@ def _names(text: str) -> tuple[dict[str, str], set[str]]:
         words = match.group(0).split(" ")
         start = match.start()
         #: "In Porto": the capital on "In" is the sentence's, not the name's.
-        while words and words[0].casefold() in _STOP:
+        while words and words[0].casefold() in LINKING_WORDS:
             start += len(words.pop(0)) + 1
         shown = " ".join(words).strip("'’-")
         key = shown.casefold()
@@ -369,7 +369,8 @@ PAIR_QUOTE = 31
 _SENTENCE_END = re.compile(SENTENCE_END + r"\s+|\n+")
 
 
-def _sentences(text: str) -> list[str]:
+def sentences(text: str) -> list[str]:
+    """`text` in whole sentences, marks and link brackets off, none under twelve characters."""
     out = []
     for raw in _SENTENCE_END.split(_WIKI.sub(lambda m: m.group(1), text or "")):
         line = _ITALIC.sub(r"\1", _MARKS.sub("", _LEAD.sub("", raw.strip()))).strip()
@@ -394,9 +395,9 @@ def _quoted_pair(a: PairNote, b: PairNote, counts: Counts) -> str | None:
         return {w for w in tokens(line) if w not in _PLAIN and w not in _CALENDAR and not counts.word_df.get(w, 0) > max(RARE_FLOOR, counts.total // 4)}
 
     best: tuple[int, int, str, str] | None = None
-    for sa in _sentences(a.text):
+    for sa in sentences(a.text):
         wa = keep(sa)
-        for sb in _sentences(b.text):
+        for sb in sentences(b.text):
             shared = wa & keep(sb)
             if len(shared) < 2:
                 continue

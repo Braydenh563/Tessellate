@@ -82,8 +82,8 @@ def test_library_count_says_n_of_m_while_a_search_filters():
 
 
 def test_finder_names_the_chosen_row_in_aria_activedescendant():
-    text = (JS / "search.js").read_text(encoding="utf-8")
-    assert "row.id = `finder-option-${index}`" in text
+    text = (JS / "find-box.js").read_text(encoding="utf-8")
+    assert "el.id = `finder-option-${index}`" in text
     assert 'setAttribute("aria-activedescendant", row.id)' in text
     assert 'removeAttribute("aria-activedescendant")' in text
 
@@ -187,8 +187,7 @@ def test_packages_unavailable_cards_are_not_dimmed_by_opacity_and_small_text_is_
 def test_palette_bare_prompt_lists_commands_chord_toggles_and_midword_hits_yield():
     # L-ui-modernisation-364 (source-level: the palette was not driven in a browser).
     text = (JS / "app-palette.js").read_text()
-    assert "async function openPalette(opts)" in text
-    assert re.search(r"opts\?\.toggle && !window\.paletteEarly && !\$\(\"palette-overlay\"\)\.classList\.contains\(\"hidden\"\)\) return closePalette\(\)", text)
-    assert 'if (!rows.length && !needle) return paletteBase("");' in text
+    assert "if (open && opts.toggle) return closeFinder();" in (JS / "search.js").read_text()
+    assert 'if (!needle) return paletteBase("");' in text
     assert "const wordStart = scored.some((s) => s.score >= 4);" in text
     assert "s.score !== 3" in text

@@ -1008,7 +1008,7 @@ function toastYield(target = document.activeElement) {
   const box = $("toast-box");
   const bare = (el) => !el || el === document.body;
   //: Nothing focused: the open sheet is still where the work is. On CI the focus never reached the import preview, so the box was never measured (E2E import, 2026-11-02: no class at all).
-  if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
+  if (bare(target)) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
   if (bare(target)) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden), .note-picker-panel:not(.hidden)") || target;
@@ -1020,7 +1020,8 @@ function toastYield(target = document.activeElement) {
   target = panelOf(target);
   //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
   const inToast = () => box?.contains(target);
-  if (inToast()) return box.classList.remove("is-yielding");
+  //: Nor is `is-yielding` on touch, where it holds the toast at the top: the first press on Undo there was lost.
+  if (inToast()) return matchMedia("(hover: none)").matches || box.classList.remove("is-yielding");
   if (!box?.children.length || bare(target)) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
@@ -1056,10 +1057,11 @@ function toastYield(target = document.activeElement) {
   box.classList.remove("is-yielding");
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
+  //: An Undo in a phone's sheet goes to the top of the window instead of fading (status-late.js).
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
     return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
-  }));
+  }) && !globalThis.toastLifts?.(box, area));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
 document.addEventListener("pointerdown", (e) => (toastYield.pressed = e.target), true);
@@ -1238,11 +1240,14 @@ function voiceLine(key, what = "", why = "") {
   return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
 
-//: What an import cut off, said once for every caller of `POST /documents/import` (the route sets
-//: `truncated` and `kept_chars` when a file is longer than it keeps), else how an old encoding was read.
-toast.importCut = function (document_) {
-  if (!document_ || !document_.truncated) return document_?.encoding_note || "";
-  return `${toastName(document_.title)} is longer than ${Number(document_.kept_chars || 0).toLocaleString("en")} characters, so only the first part is kept.`;
+//: Every import: says what was cut, or that the words are already held (L-general-8512).
+toast.importFile = async (path, init) => {
+  const made = await apiJson(path, init);
+  const cut = made.truncated ? `${toastName(made.title)} cut to ${made.kept_chars?.toLocaleString("en")} characters.` : made.encoding_note;
+  cut && toast(cut, "info");
+  const was = made.already_here;
+  was && toastAction(`Already in Documents: ${toastName(was.title)}`, "Open", () => openDocumentFromNote(made.id));
+  return made;
 };
 
 //: A plain toast's life (UI_MODERNISATION decision 21: the transient channel,
@@ -1341,55 +1346,6 @@ toast.words = (el, message, isError) => {
 // A toast with one action button, used for Undo (Wave J). The button
 // stays until clicked or the toast times out (a bit longer than usual,
 // since the user has to react to it).
-//: **A toast that stays until the work it is announcing finishes.**
-//:
-//: Reported of OCR: *"if i close the lightbox as I am generating ocr, then it
-//: stops and I have to restart it again. also ocr generation is slow and i
-//: dont even know if it is working."* The second half is this function's job.
-//: Every other toast in the app is a six-second notice about something that
-//: already happened; a job that takes thirty seconds needs the opposite, a
-//: notice that persists *while* it happens and then reports what it found.
-//:
-//: Returns a handle rather than a node: the caller finishes the job, and
-//: finishing it is one call rather than a DOM edit at each of its exits.
-function toastProgress(message) {
-  const box = toastHost();
-  const note = document.createElement("div");
-  note.className = "toast";
-  const text = document.createElement("span");
-  text.className = "toast-msg";
-  setLabel(text, `ph:spin ${message}`);
-  note.append(text);
-  toastMark(note, null, { text: String(message) });
-  toastStack(box, () => box.appendChild(note));
-  return {
-    say(next) {
-      setLabel(text, `ph:spin ${toast.oneStop(next)}`);
-    },
-    //: What it was waiting for is on the screen, and says so itself.
-    drop: () => dismissToast(note),
-    //: `done` swaps the spinner for the outcome and starts the ordinary
-    //: six-second life every other toast has, so a finished job does not
-    //: leave a permanent line on screen.
-    //: Its action is the toast recipe's button and is kept in the bell like
-    //: any other (INBOX 584: a bare link here read "this file.Show it").
-    done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      finalMessage = toast.oneStop(finalMessage);
-      //: A new element for a failure: an alert is heard on arrival, not when added later.
-      const words = isError ? text.cloneNode() : text;
-      toast.words(words, finalMessage, isError);
-      text.replaceWith(words);
-      note.classList.toggle("error", Boolean(isError));
-      if (actionLabel && onAction) {
-        note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
-      }
-      note.toastLife = toast.life(isError, onAction);
-      note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife);
-      note.appendChild(toastCloseButton(note, note.toastTimer));
-    },
-  };
-}
-
 //: **A notification's actions are their own row** (INBOX 847: "notification
 //: buttons are still in line with the x close button ... it looks weird"): the
 //: message and the close button are the first row, the actions sit under the
@@ -1544,17 +1500,7 @@ function settleUndoFromToast(action) {
 // removed from the body, a tag/category change from the edit form), since
 // all of them are just this one request with a different body.
 function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
-  pushUndo(
-    label,
-    async () => {
-      await api(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify(beforeBody) });
-      await refreshEntries([entryId]);
-    },
-    async () => {
-      await api(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify(afterBody) });
-      await refreshEntries([entryId]);
-    }
-  );
+  return pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
 }
 
 //: **Whose stack a press belongs to.** The board keeps its own history

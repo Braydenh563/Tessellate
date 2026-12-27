@@ -178,8 +178,11 @@ _FIXED = re.compile(r"(?:GMT|UTC)([+-])(\d{1,2})(?::?(\d\d))?")
 
 @lru_cache(maxsize=256)
 def zone_named(tzid: str) -> tzinfo | None:
-    """An IANA name (with or without a "/mozilla.org/.../" prefix), a Windows name, or Outlook's "(UTC-05:00) ..." one."""
+    """An IANA name (with or without a "/mozilla.org/.../" prefix), a Windows name, Outlook's "(UTC-05:00) ..." one,
+    or a file's own zone as `zone_key` wrote it."""
     name = tzid.strip().strip('"')
+    if name.startswith(_CUSTOM):
+        return _custom(name)
     if name.casefold() == "tzone://microsoft/utc":
         return ZoneInfo("Etc/UTC")
     if fixed := _FIXED.fullmatch(name):
@@ -209,7 +212,9 @@ class _Written(tzinfo):
         self.changes = changes
 
     def __str__(self) -> str:
-        return f"VTIMEZONE{self.changes}"
+        """Its `zone_key`: each change as month, which, weekday, hour, minute and the offset in minutes."""
+        return _CUSTOM + "_".join(".".join(map(str, (*change[:3], *change[3], change[4] // timedelta(minutes=1))))
+                                  for change in self.changes)
 
     def _on(self, year: int, change: tuple) -> datetime:
         month, which, weekday, at, _ = change
@@ -237,6 +242,48 @@ class _Written(tzinfo):
             if self.utcoffset(wall) == offset:
                 return wall
         return moment + self.utcoffset(moment)
+
+
+_CUSTOM = "Custom-"
+
+
+def _custom(key: str) -> _Written | None:
+    """A file's own zone back from its key; None for anything that is not one."""
+    changes = []
+    for part in key.removeprefix(_CUSTOM).split("_"):
+        found = re.fullmatch(r"(\d\d?)\.(-1|[1-4])\.([0-6])\.(\d\d?)\.(\d\d?)\.(-?\d{1,4})", part)
+        if not found:
+            return None
+        month, which, weekday, hour, minute, offset = map(int, found.groups())
+        if not (1 <= month <= 12 and hour < 24 and minute < 60 and abs(offset) < 1440):
+            return None
+        changes.append((month, which, weekday, (hour, minute), timedelta(minutes=offset)))
+    return _Written(tuple(changes)) if len(changes) <= 2 else None
+
+
+def zone_key(zone: tzinfo) -> str:
+    """The name a zone is kept by (`Reminder.repeat_zone`) and written by (`TZID`), which `zone_named` reads back."""
+    if isinstance(zone, ZoneInfo):
+        return zone.key
+    if isinstance(zone, _Written):
+        return str(zone)
+    minutes = zone.utcoffset(None) // timedelta(minutes=1)
+    return f"UTC{'-' if minutes < 0 else '+'}{abs(minutes) // 60:02d}{abs(minutes) % 60:02d}" if minutes else "UTC"
+
+
+def series_zone(kept: str | None, mine):  # noqa: ANN001, ANN201
+    """The clock a repeat is counted on: the zone kept with it, else the person's (`mine`)."""
+    return (zone_named(kept) if kept else None) or mine
+
+
+def zone_words(kept: str) -> str:
+    """"New York time", for a repeat that keeps another zone."""
+    if kept.startswith(_CUSTOM):
+        return "another zone's time"
+    if fixed := _FIXED.fullmatch(kept):
+        return f"UTC{fixed[1]}{int(fixed[2]):02d}:{fixed[3] or '00'} time"
+    place = kept.rsplit("/", 1)[-1].replace("_", " ")
+    return f"{place} time"
 
 
 def _offset(value: str) -> timedelta:

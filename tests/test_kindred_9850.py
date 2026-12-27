@@ -137,7 +137,8 @@ def test_the_space_is_the_one_every_search_reads(client):
     assert close(work) == [mine]
     assert close("all") == [mine]
     assert close("default") == []
-    assert client.put(f"/spaces/{work}", json={"hidden_from_all": True}).status_code == 200
+    hidden = client.put(f"/spaces/{work}", json={"hidden_from_all": True})
+    assert hidden.status_code == 200
     assert close("all") == []
 
 

@@ -26,7 +26,7 @@ const performance = { now: () => now }, panes = {};
 const $ = (id) => (panes[id] ??= { id, dataset: {}, classList: { contains: () => !open } });
 const surfaceBuild = (name) => built.push(name);
 const enhanceAllSelects = () => {}, ensureSettingsPaneTitle = () => {}, ensureSettingsFoldAll = () => {};
-const pageArrives = { over: () => null };
+const pageArrives = { over: () => null }, openSettingsModal = {};
 let prefsDirty = false, prefsSaveInFlight = null;
 const renderPrefs = async (kept) => { asked.push(kept ? "fields, from the answer kept" : "fields"); };
 renderPrefs.regions = async () => {};

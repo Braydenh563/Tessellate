@@ -57,11 +57,17 @@ pageArrives.fade = (to) => {
   to.pageIn = setTimeout(() => to.classList.remove("page-in"), 400);
 };
 pageArrives.ahead = { end() {} }; //: page-ahead.js brings the rule
-//: The page being left is held where it stands (a section: cut to what its page was showing of it).
+//: The page being left is held where it stands (a section: cut to what its page was showing of it). `ahead`: only read, by a
+//: press that writes before it leaves. Read after its writes, the box laid the page out again (157 of 207 ms in the owner's log).
 pageArrives.box = (page, box) => { for (const side of ["top", "left", "width", "height"]) page.style.setProperty(`--stay-${side}`, `${box[side]}px`); };
-pageArrives.stay = (from) => {
+pageArrives.stay = (from, ahead = false) => {
   if (from.classList.contains("page-staying")) return;
-  const box = from.getBoundingClientRect(), page = from.closest(".tab-page, .modal-content")?.getBoundingClientRect() || box;
+  const [box, page = box] = from.stands || [from.getBoundingClientRect(), from.closest(".tab-page, .modal-content")?.getBoundingClientRect()];
+  if (ahead) {
+    from.stands = [box, page];
+    queueMicrotask(() => delete from.stands);
+    return;
+  }
   pageArrives.box(from, box);
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
@@ -359,11 +365,18 @@ switchTab.nameNotesStep = () => {
   routerOnVisit(step, false);
 };
 
-//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
-function tabSkeletonPiece(style, bars = true) {
-  const el = document.createElement("div");
+//: Every skeleton box, with the sheen that crosses it (`.skeleton-sheen`, 02-chat-graph.css).
+function skeletonBox(tag) {
+  const el = document.createElement(tag);
   el.className = "skeleton";
   el.setAttribute("aria-hidden", "true");
+  el.appendChild(document.createElement("span")).className = "skeleton-sheen";
+  return el;
+}
+
+//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
+function tabSkeletonPiece(style, bars = true) {
+  const el = skeletonBox("div");
   Object.assign(el.style, { margin: "0", height: "auto", minHeight: "0" }, style);
   //: The title and text bars `.skeleton` draws are right on a tile or a row
   //: and wrong on a canvas, a dock or a wrapper: there they are the "line".
@@ -388,7 +401,7 @@ function tabSkeletonPiece(style, bars = true) {
 // outright rather than matching opening/closing pairs, which handles a
 // truncated run the same way as a complete one.
 function stripMarkdownPreview(text) {
-  return previewBlocks(text)
+  return previewBlocks(wikiLinks.said(text))
     //: A task's priority mark is its chip on the list, not words to read back (L-general-4703).
     .replace(/(?<=^|[ \t])!(high|low)\b[ \t]*/gi, "")
     .replace(/^#{1,6}\s+/gm, "")
@@ -524,6 +537,9 @@ function showLazyNotesSection(name) {
   });
   return drawn;
 }
+
+//: The section last shown, read again: the space or its lock changed what it may show (space-swap.js, private-spaces.js).
+showLazyNotesSection.again = () => showLazyNotesSection(prefs.get(NOTES_SECTION_STORE, null));
 
 showLazyNotesSection.arrives = (section, drawing) => {
   const arrival = drawing && pageArrives.part(section, NOTES_SECTIONS);

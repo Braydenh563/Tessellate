@@ -9,100 +9,6 @@
   overflow-y: auto;
 }
 
-/* A real chip: the earlier plain text-link read as a wall of underlined
-   words with nothing marking where one note ended and the next began.
-   `--card`/`--border` rather than a new colour: same materials every
-   other chip in the app already uses. */
-.graph-trace-note {
-  background: var(--accent-soft);
-  border: none;
-  border-radius: var(--radius-pill);
-  padding: var(--space-1) var(--space-3);
-  margin: 0;
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent-text);
-  cursor: pointer;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 12rem;
-  /* Both of these are load-bearing, see the rule below for why. */
-  justify-content: flex-start;
-  min-width: 0;
-}
-
-/* **Why the chips were cut off at both ends with no ellipsis.**
-   Reported as "fix the ui and cut off text of the trace text path", and the
-   screenshot showed chips reading "ting is the delivery of computing se", 
-   missing the start *and* the end of the sentence, which no `text-overflow`
-   can produce.
-
-   Measured: the chip is a `<button>`, which this app's button rule makes a
-   flex container, and `renderInlineMarkdown` writes the preview into a
-   `<span>` child. So the overflowing thing is a **flex item**, not inline
-   text in this box, and `text-overflow: ellipsis` on the button never
-   applies to it. Worse, a flex item that cannot shrink (`min-width: auto` is
-   the default) and is centred by the button's own `justify-content: center`
-   overflows *equally on both sides*: the span measured 511px wide in a 192px
-   box, sitting at x = -160px relative to it. That is the both-ends clip,
-   exactly.
-
-   The truncation has to live on the item that actually contains the text.
-   `min-width: 0` lets it shrink to the box, and then its own ellipsis works
-   on the inline text inside it. `justify-content: flex-start` on the button
-   is the belt to that braces: if a future child ever refuses to shrink, it
-   overflows off the *end*, where an ellipsis would have been, rather than
-   losing the first word too. */
-.graph-trace-note > * {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.graph-trace-note:hover,
-.graph-trace-note:is(:focus-visible, :has(:focus-visible)) {
-  background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
-  text-decoration: none;
-}
-
-/* Generate from path: the filled button recipe; after `.graph-trace-note` to win. */
-.story-mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  --button-ground: var(--accent-surface);
-  background: var(--button-ground);
-  color: var(--on-accent);
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  /* It carries `.graph-trace-note` (graph.js), whose 12rem cap clipped the label to "Generate Story fr…". */
-  max-width: none;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: nowrap;
-}
-
-/* A `<summary>` shows a disclosure triangle by default, and this one already
-   carries an explicit caret icon, two markers on one control. */
-.graph-trace-story > .story-mode-btn {
-  list-style: none;
-  cursor: pointer;
-}
-
-.graph-trace-story > .story-mode-btn::-webkit-details-marker {
-  display: none;
-}
-
-.story-mode-btn:is(:hover, :focus-visible, :has(:focus-visible)) {
-  --button-ground: var(--accent-surface-hover);
-  text-decoration: none;
-}
-
 /* :not(.hidden) so these never override the hide rule, an ID selector would
    otherwise beat .hidden and leave every tab visible at once. */
 /* #tab-graph:not(.hidden:not(.page-ahead)),
@@ -166,6 +72,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   /* The head still runs to the card's edge. */
   #tab-notes #ask > .dock {
     margin-right: calc(-1px - var(--scroll-top-clearance) - var(--space-3));
+  }
+  /* AI Skills' arrow stands left of its history column, over the cards: the same gutter (L-ui-modernisation-9650). */
+  #library-view-skills #skills-dashboard-list {
+    padding-inline-end: var(--scroll-top-clearance);
   }
 }
 
@@ -3189,6 +3099,22 @@ i.category-mark:not([data-emoji=""])::before {
 .chat-dock .att-chip-pill .att-chip-stem {
   max-width: 28ch;
 }
+/* The kind stands whole ("[Note]", not "[…"), and on a phone the pill takes the row: a name is read, not guessed at. */
+.att-chip-pill .att-chip-facts {
+  flex: 0 0 auto;
+}
+@media (max-width: 599.98px) {
+  .chat-dock .att-chip-pill {
+    max-width: 100%;
+  }
+  .chat-dock .att-chip-pill .att-chip-stem {
+    max-width: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+  }
+}
 
 /* --- the writing room -------------------------------------------------------- */
 #writing-room {
@@ -6208,4 +6134,18 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 .ask-again-tail > .chip {
   min-width: 0;
+}
+
+/* A theme's preview notice on a phone is one row, the words then Apply and Cancel: stacked it stood 110px tall
+   over the themes being tried (L-ui-modernisation-9650). */
+@media (max-width: 599.98px) {
+  .toast.theme-preview-notice {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .toast.theme-preview-notice > .toast-actions {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
 }

@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from tessellate.ai import fact_dates, recognise
+from tessellate.ai import fact_dates, general_ask, recognise
 from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.entry.timewords import TENS
 
@@ -562,9 +562,9 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
     spans = _spans(facts) + _spans(question) + fact_dates.dated_spans(facts, now)
     if not _dates_kept(prose, f"{facts} {question}", now):
         return False
-    if _denies_facts(prose, facts, question):
+    if _denies_facts(prose, facts, question) or _talks_round(prose, facts, question):
         return False
-    if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts):
+    if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts) or not _today_tied(prose, facts):
         return False
     if not all(_kept(value, noun, counts, every, stated, spans) for value, noun in said):
         return False
@@ -582,6 +582,27 @@ def _denies_facts(prose: str, facts: str, question: str) -> bool:
     if not _MISS_WORDS.search(prose) or not says_nothing_found(prose, question) or not _FACT_ROW.search(facts):
         return False
     return not _NEGATION.search(SENTENCE_GAP.split(facts.strip(), maxsplit=1)[0].lower())
+
+
+#: The app's workings named in a reply: the person sees one answer, not a block the app handed over.
+_WORKINGS = re.compile(r"\b(?:the |this )?app(?:'s logic| (?:has )?(?:already |just )?(?:worked|calculated|solved|figured))\b|\b(?:data|facts?) ?blocks?\b|\btheblock\b", re.I)
+_LACKS = re.compile(
+    r"\b(?:notes?|notebook|records?) (?:\w+ )?(?:do not|does not|don't|doesn't|never) (?:\w+ )?(?:mention|say|tell|show|include|list|give|contain|cover|specify|record)\b"
+    r"|\bno (?:mention|record)\b|\b(?:can't|cannot|can not|couldn't|unable to) (?:\w+ )?(?:tell|say|find|determine|confirm)\b", re.I)
+_ALL_CLEAR = re.compile(r"\b(?:clear|free|empty)\b", re.I)
+
+
+def _talks_round(prose: str, facts: str, question: str) -> bool:
+    """A reply with no wrong figure in it that still is not the facts: it tells of the app's workings, says the notes
+    lack what was asked when the facts give it, or leaves out that the app could not tell ("I'll just say: the app has
+    already worked out exactly how much you paid", over "I could not tell which were spent on the new tyres")."""
+    if _WORKINGS.search(prose) and not _WORKINGS.search(f"{facts} {question}"):
+        return True
+    if _NEGATION.search(facts.lower()):
+        bare = not re.search(r"\d", facts) and not _FACT_ROW.search(facts)
+        return bare and not _NEGATION.search(prose.lower()) and not _ALL_CLEAR.search(prose)
+    asked = general_ask.subject_stems(question)
+    return any(_LACKS.search(s) and asked & general_ask.subject_stems(s) for s in SENTENCE_GAP.split(prose))
 
 
 _CLAUSE = re.compile(r"[.;!?\n]+")
@@ -632,6 +653,16 @@ def _counts_tied(prose: str, facts: str) -> bool:
         lambda line: [v for v, n in _figures(line) if n and not _is_span(n)],
         lambda v, have: v in set(have),
     )
+
+
+def _today_tied(prose: str, facts: str) -> bool:
+    """A count of today's reminders is the count of the listed rows the engine says are today's (L-chat-7408)."""
+    rows = [line for line in facts.split("\n") if _FACT_ROW.match(line)]
+    if not rows:
+        return True
+    due = sum(recognise.says_today(line) for line in rows)
+    return all(value == str(due) for clause in _COUNT_CLAUSE.split(prose) if recognise.says_today(clause)
+               for value, noun in _figures(clause) if noun == "reminder")
 
 
 def _dates_kept(prose: str, stated: str, now: datetime | None) -> bool:
@@ -688,6 +719,11 @@ def _invents(sentences: list[str], text: str, asked: str) -> bool:
         return True
     names = (w.lower() for s in sentences for w in re.findall(r"(?<=[\s,;:(])([A-Z][\w'-]*)", s))
     return any(w not in asked and w not in _APP_WORDS for w in names)
+
+
+def is_negative(sentence: str) -> bool:
+    """Whether a sentence says no, not or nothing of something, or asks something back."""
+    return sentence.endswith("?") or bool(_NEGATION.search(sentence.lower()))
 
 
 def _plain_negative(sentence: str) -> bool:

@@ -356,12 +356,17 @@
     const now = new Map();
     for (const a of buddy.getAnimations({ subtree: true })) if (a.animationName) now.set(a.effect?.target, [...(now.get(a.effect?.target) || []), a]);
     const swap = new Map();
+    const back = [];
     for (const k of kept || []) {
       const n = (now.get(k.el) || []).find((a) => a.animationName === k.name && (a.effect.pseudoElement || null) === k.pseudo);
       if (!n) continue;
-      if (k.t !== null) n.currentTime = k.t;
-      if (k.paused && n.playState !== "paused") n.pause();
       swap.set(k.a, n);
+      back.push([k, n, k.paused && n.playState !== "paused"]);
+    }
+    //: Every state is read before the first is written: read in turn, each settled the style again (62 times a scroll).
+    for (const [k, n, pause] of back) {
+      if (k.t !== null) n.currentTime = k.t;
+      if (pause) n.pause();
     }
     for (const held of [atlasTailCalm.scroll.held, atlasTailCalm.rest.held]) {
       if (held) for (let i = 0; i < held.length; i += 1) held[i] = swap.get(held[i]) || held[i];

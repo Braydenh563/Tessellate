@@ -10,8 +10,9 @@
 // the top overlay and puts the history back where it was.
 
 //: The manual and Statistics are places too (INBOX 1335): overlays that push an
-//: entry on open, as Settings does; their own close steps back off it.
-const OVERLAY_TABS = { Manual: 1, Statistics: 1 };
+//: entry on open, as Settings does; their own close steps back off it. A meeting's page is one (`#/meetings/71`): a
+//: reload in the middle of one dropped to the notes list.
+const OVERLAY_TABS = { Manual: 1, Statistics: 1, Meeting: 1 };
 //: They read as `#/manual` and `#/statistics` while open (B43), and a pasted one
 //: opens them at load: both are routes in router.js (`ROUTE_TABS`, `routeEntry`,
 //: `routerRestore`), so they hold in the first seconds, before this file loads.
@@ -20,7 +21,7 @@ const routerBack = { swallow: 0, timer: 0, browse: null };
 //: The top overlay, closed the way its own Escape closes it. True when one was
 //: open. Topmost first: a sheet or a dialog sits over the palettes. Settings is
 //: not here: it has a history entry of its own, and Back already closes it.
-//: `.place` names the manual or Statistics when the history is on it: only what
+//: `.place` names the manual, Statistics or a meeting when the history is on it: only what
 //: lies over it closes here, never it or what it was opened from.
 function routerCloseTopOverlay() {
   const place = routerCloseTopOverlay.place;
@@ -64,11 +65,13 @@ function routerCloseTopOverlay() {
     if (!sheets.length) return false;
     //: A dialog the phone shows as a sheet (PHONE_SHEET_DIALOGS, the OCR reader) keeps its own X and has no `.sheet-close`: Back pressed nothing and kept the step (W12 at 390, 8 of 9).
     const top = sheets[sheets.length - 1];
+    if (place === "Meeting" && top.dataset.sheet === "meeting") return false;
     const own = document.getElementById(OVERLAY_CLOSE_BUTTONS[top.id]);
     const x = top.querySelector(".sheet-close") || own;
-    //: A `<sheet-host>` (quick note, New goal, templates) draws no X of the sheet's: close the host, as Escape does.
+    //: A headless sheet (a `<sheet-host>`, a meeting's page) draws no X of the sheet's: closed as Escape does it. A
+    //: meeting had neither, so Back changed the address and left it open.
     if (x) x.click();
-    else top.querySelector("sheet-host:not([hidden])")?.close();
+    else top.closeSheet?.();
     if (own && !top.classList.contains("hidden") && !top.querySelector(".sheet-close")) top.classList.add("hidden");
     return true;
   };
@@ -95,7 +98,6 @@ function routerCloseTopOverlay() {
   }
   const closers = [
     ["sketch-overlay", "closeSketch"],
-    ["palette-overlay", "closePalette"],
     ["finder-overlay", "closeFinder"],
     ["shortcuts-overlay", "closeShortcuts"],
     ["features-overlay", "closeFeatures"],
@@ -216,11 +218,14 @@ function overlayClosed(name, { stay = false } = {}) {
 
 //: `openHistoryEntry`'s first step. The manual and Statistics open over what is
 //: under them (a manual opened from Settings keeps Settings behind it); any
-//: other entry closes both. True when the entry was one of the two.
+//: other entry closes both, and a meeting's page. True when the entry was one of them.
 async function overlayGo(entry) {
   if (entry.tab !== "Manual") (typeof manualOpen !== "undefined" ? manualOpen : null)?.close?.();
   if (entry.tab !== "Statistics" && typeof statsCard !== "undefined") statsCard.close?.();
-  if (entry.tab === "Manual") {
+  if (entry.tab !== "Meeting") window.MeetingsKit?.closeMeeting?.();
+  if (entry.tab === "Meeting") {
+    if (await ensureModule("meetings")) await openMeetingSheet(Number(entry.section.slice("meeting:".length)));
+  } else if (entry.tab === "Manual") {
     if (await lazyScript("/js/manual.js")) await openManual();
   } else if (entry.tab === "Statistics") {
     openStatistics(null, true);

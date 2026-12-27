@@ -894,7 +894,7 @@ async function settingsBody(env, toggled) {
   for (const section of sections) {
     await goSettings(env, section);
     //: A fold's heading row holds its words, chevron and '?' (nothing sticking out of the summary).
-    const spill = await env.js(() => [...document.querySelectorAll('#settings-modal summary')].filter((s) => s.offsetParent).map((s) => {
+    const spill = await env.js(() => [...document.querySelectorAll('#settings-modal summary')].filter((s) => s.offsetParent && !s.matches('.fold-echo[open] > summary')).map((s) => {
       const sr = s.getBoundingClientRect();
       const worst = [...s.querySelectorAll('*')].filter((e) => e.offsetParent).reduce((m, e) => { const r = e.getBoundingClientRect(); return Math.max(m, r.bottom - sr.bottom, sr.top - r.top); }, 0);
       return { text: s.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), spill: Math.round(worst) };

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import model_errors
+from tessellate.ai import model_errors, presets
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient
 
@@ -172,7 +172,7 @@ def from_model(words: str, name: str, current: str, taken: list[str], models: Mo
         ask += f"\nIt is already called {name}: keep that name."
     if current.strip():
         ask += f"\nWrite a different voice from this one: {_clean(current)[:1200]}"
-    reply = ollama.chat(models.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": ask}])
+    reply = ollama.chat(models.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": ask}], mode=presets.BACKGROUND_MODE)
     text = str(reply.get("content") or "")
     #: A real 7B left the "Voice:" label off half its drafts and wrote the voice itself.
     voice = re.search(r"\bVoice\W*:\W*(.+)", text, re.I | re.S) or re.search(r"^\W*(You are\b.+)", text, re.I | re.S | re.M)

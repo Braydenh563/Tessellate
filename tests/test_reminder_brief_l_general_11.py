@@ -189,4 +189,4 @@ def test_a_private_spaces_reminder_says_nothing_of_its_promises(client, session,
 def test_the_toast_asks_for_both_and_keeps_whichever_came():
     notify = frontend_text("reminder-notify.js")
     ask = notify[notify.index("async function reminderBrief(") : notify.index("async function reminderBriefSheet(")]
-    assert "/brief`" in ask and "/brief/promises`" in ask and "Promise.all(" in ask
+    assert "/brief`" in ask and "/brief/promises`" in ask and "/brief/contacts`" in ask and "Promise.all(" in ask

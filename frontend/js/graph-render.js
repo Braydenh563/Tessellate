@@ -563,6 +563,7 @@
   const GRAPH_WHOLE_FLOOR = 0.05;
   function gcFitFloor(s) {
     if (s.fitWhole) return GRAPH_WHOLE_FLOOR;
+    if (GraphCanvasKit.gcGroupsOn(s)) return GRAPH_WHOLE_FLOOR; // named clouds are read whole, however small their dots
     return s.tree?.radial ? GRAPH_WHOLE_FLOOR : GRAPH_FIT_FLOOR;
   }
 
@@ -639,6 +640,8 @@
   //: screen): the map opens on its part, and the button, 0 and the menu's row bring every note in.
   const GRAPH_PART_MIN = 150;
   const GRAPH_PART_K = 0.9;
+  //: Named clouds say something whole on a phone, so that map opens on all of it (graph-canvas-groups.js).
+  const graphOpensOnPart = (small) => !GraphCanvasKit.gcGroupsOn(gcTab) && window.matchMedia?.(small)?.matches;
   function graphFitWhole() {
     if (!graphNodesRef?.length) return;
     gcTab.fitWhole = true;
@@ -744,7 +747,7 @@
     const floor = tab ? gcFitFloor(gcTab) : GRAPH_FIT_FLOOR;
     let fit = graphFitFrame(box, width, height, insets, over, floor);
     if (all) GraphCanvasKit.gcZoomFloor(gcTab);
-    const crowd = all && nodes.length > GRAPH_PART_MIN && !gcTab.fitWhole && window.matchMedia?.("(pointer: coarse)")?.matches;
+    const crowd = all && nodes.length > GRAPH_PART_MIN && !gcTab.fitWhole && graphOpensOnPart("(pointer: coarse)");
     const part = crowd && fit.k < GRAPH_PART_K * 0.5 ? graphDensestBox(nodes, width, height, insets, GRAPH_PART_K) : null;
     if (part) fit = graphFitFrame(part, width, height, insets, over);
     else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius, floor, all);

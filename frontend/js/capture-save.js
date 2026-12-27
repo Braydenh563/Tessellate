@@ -339,6 +339,12 @@ function nextCapture(sent, contentBox, titleBox) {
   if (!left.title && !left.tags) focusCaptureBox();
 }
 
+//: What a note takes with it when it is saved: its pictures, uploaded, and the reminders its own chips made.
+async function captureCarries(payload, content) {
+  payload.content = rewriteStagedUrls(content, await commitCaptureImages(content));
+  payload.reminder_ids = (await window.noteRings?.ids()) || [];
+}
+
 async function saveEntry() {
   const contentBox = $("entry-content");
   const titleBox = $("entry-title");
@@ -358,7 +364,7 @@ async function saveEntry() {
     captureNeedsWords();
     return;
   }
-  if (captureNeedsWords.overLimit(content)) return;
+  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then((ok) => ok && captureNeedsWords.offerDocument(content, $("save-status")));
   //: One save at a time, Save and Save as draft together (L-ui-modernisation-436):
   //: a double-click reached the POST twice because the button was only disabled after awaits.
   if (saveEntry.busy) return;
@@ -411,8 +417,7 @@ async function saveEntry() {
     //: A failure throws out of here and the save stops with the reason, a note
     //: saved with a dead `staged:` url in it would be a broken picture forever,
     //: and dropping the picture silently would be worse.
-    const stagedUrls = await commitCaptureImages(content);
-    payload.content = rewriteStagedUrls(content, stagedUrls);
+    await captureCarries(payload, content);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     status.textContent = filedByText(saved);
     //: Which note this line is about: three notes saved in a row each poll
@@ -494,7 +499,7 @@ async function saveEntryAsDraft() {
     captureNeedsWords();
     return;
   }
-  if (captureNeedsWords.overLimit(content)) return;
+  if (captureNeedsWords.overLimit(content)) return lazyScript("/js/note-over-limit.js").then((ok) => ok && captureNeedsWords.offerDocument(content, $("save-status")));
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
 
   if (saveEntry.busy) return;
@@ -507,8 +512,7 @@ async function saveEntryAsDraft() {
   try {
     //: Same commit-then-write order as a full save, a draft is a note with
     //: an id, so its pictures are real from the same moment.
-    const stagedUrls = await commitCaptureImages(content);
-    payload.content = rewriteStagedUrls(content, stagedUrls);
+    await captureCarries(payload, content);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     status.textContent = "Saved as a draft, find it later under Drafts in the sidebar.";
     nextCapture(sent, contentBox, titleBox);

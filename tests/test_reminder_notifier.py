@@ -203,6 +203,35 @@ def test_ticks_after_the_first_announce_nothing_and_a_snooze_brings_it_back(clie
     assert len(calls) == 2
 
 
+def test_a_reminder_about_a_note_is_shown_and_names_the_note_but_never_a_private_or_deleted_one(client, tmp_path, monkeypatch):
+    """One reminder on a note stopped every notification: a note has no `title`, and the whole check failed on it."""
+    freeze_reminder_clock(monkeypatch, notifier=True)
+    client.headers["X-Auth-Token"] = client.post("/auth/setup", json={"password": "testpassword123"}).json()["token"]
+    calls = []
+    notifier = rn.ReminderNotifier(
+        rn.FiredStore(tmp_path / rn.STORE_NAME), "osascript", notebook_open=lambda session: True, run=lambda argv, **kw: calls.append(argv[-1])
+    )
+    gone = client.post("/entries", json={"content": "Old boiler"}).json()["id"]
+    for minute, (text, note) in enumerate(
+        (
+            ("Ring Idris", client.post("/entries", json={"content": "# Boiler man\n\nIdris Vale"}).json()["id"]),
+            ("Open the gate", client.post("/entries", json={"content": "The gate code is 7741", "private": True}).json()["id"]),
+            ("Fetch the ladder", gone),
+            ("Stretch", None),
+        ),
+        start=1,
+    ):
+        due = FIXED_NOW + timedelta(minutes=minute)
+        made = client.post("/reminders", json={"text": text, "due_at": due.isoformat(), "entry_id": note})
+        assert made.status_code == 201
+    client.delete(f"/entries/{gone}")
+    for minute in range(1, 5):
+        notifier.tick(FIXED_NOW.replace(tzinfo=None) + timedelta(minutes=minute, seconds=1))
+    assert calls[0] == "Ring Idris, from your note \u201cBoiler man\u201d."
+    assert calls[1] == rn.PRIVATE_REMINDER and calls[-1] == "Stretch"
+    assert "7741" not in str(calls) and "Old boiler" not in str(calls)
+
+
 def test_a_locked_notebook_shows_no_reminder_text(client, tmp_path, monkeypatch):
     freeze_reminder_clock(monkeypatch, notifier=True)
     calls = []

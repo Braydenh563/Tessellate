@@ -21,11 +21,12 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import presets
 from tessellate.api import bounds, contact_between
 from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
 from tessellate.ai.embeddings_pairs import similar_pairs
-from tessellate.core import activity, cjk, companion_events
+from tessellate.core import activity, companion_events, note_words
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
@@ -102,7 +103,7 @@ def _words(entry: Entry) -> int:
     """A node's length in words; nothing to count while the note is sealed."""
     if manager.note_is_sealed(entry.is_private):
         return 0
-    return _word_count(manager_text.readable_content(entry))
+    return note_words.count(manager_text.readable_content(entry))
 
 
 def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
@@ -121,10 +122,10 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
             if manager.note_is_sealed(e.is_private):
                 out[e.id] = (PRIVATE_LABEL, 0, PRIVATE_LABEL)
             elif e.is_private:  # open vault: the count is real, the words are not shown
-                out[e.id] = (PRIVATE_LABEL, _word_count(manager_text.readable_content(e)), PRIVATE_LABEL)
+                out[e.id] = (PRIVATE_LABEL, note_words.count(manager_text.readable_content(e)), PRIVATE_LABEL)
             else:  # one read for both numbers
                 text = manager_text.readable_content(e)
-                out[e.id] = (_preview(text), _word_count(text), _preview(text, FULL_TITLE_CHARS))
+                out[e.id] = (_preview(text), note_words.count(text), _preview(text, FULL_TITLE_CHARS))
             if not e.is_private:
                 fresh[key] = (e.updated_at, out[e.id])
                 continue
@@ -626,11 +627,6 @@ def _add_kept_nodes(session: Session, entries: list, nodes: list[dict], edges: l
     )
     key = lambda end: end[1] if end[0] == "note" else f"{end[0]}:{end[1]}"  # noqa: E731
     edges.extend({"source": key(one), "target": key(other), "kind": "kept"} for one, other in ties)
-
-
-def _word_count(text: str | None) -> int:
-    """Words in a note's text, for the map's size-by-length rule."""
-    return cjk.word_count(text)
 
 
 def _payload_key(session: Session, similarity: bool, include_maps: bool, include_tags: bool) -> tuple:
@@ -1540,6 +1536,7 @@ def topic_summary(body: TopicSummaryBody, session: Session = Depends(get_session
                     {"role": "system", "content": topic_finder.SUMMARY_SYSTEM},
                     {"role": "user", "content": f"{hint}The notes:\n" + "\n".join(lines)},
                 ],
+                mode=presets.BACKGROUND_MODE,
             )
         # Small local models write `&#39;` and `&amp;` (B71, Qwen2.5-1.5B): shown as the characters meant.
         summary = " ".join(html.unescape(str(reply.get("content") or "")).split()).strip("\"' ")

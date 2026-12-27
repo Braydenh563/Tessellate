@@ -290,7 +290,7 @@
     if (!window.Worker || !HTMLCanvasElement.prototype.transferControlToOffscreen) return null;
     const files = await screensaverDo("files", rec.scene);
     const view = Object.assign(document.createElement("div"), { className: "screensaver-view", ariaHidden: "true" });
-    const canvases = ["back", "front"].map((name) => Object.assign(document.createElement("canvas"), { className: `screensaver-${name}` }));
+    const canvases = [Object.assign(document.createElement("canvas"), { className: "screensaver-back" })];
     view.append(...canvases);
     layer.prepend(view);
     layer.dataset.kind = rec.scene;
@@ -299,10 +299,11 @@
     const say = (act, value, given) => worker.postMessage({ act, value }, given);
     let done;
     const ready = new Promise((go) => { done = go; });
-    const size = () => [view.clientWidth || 1, view.clientHeight || 1];
     //: The box's own size, after a layout and only when it changed: the window's event came twice for one resize, and once
     //: before there was a box, which had the picture drawn at 1 by 1.
-    let drawn = String(size());
+    //: The first is the window's, which the layer covers: read off the box just made, it laid the page out in the press.
+    const size = [innerWidth, innerHeight];
+    let drawn = String(size);
     const sized = {
       read: ([entry]) => [Math.round(entry.contentRect.width), Math.round(entry.contentRect.height)],
       write(box) {
@@ -345,7 +346,7 @@
     const { flat: plain = false, seed = 0, hold: skies = null } = window.screensaverScene || {};
     const given = canvases.map((canvas) => canvas.transferControlToOffscreen());
     const kept = { "screensaver-sky": prefs.json("screensaver-sky", {}) };
-    say("draw", { files, size: size(), ratio: window.devicePixelRatio, accent, kept, rec, how, set: { flat: plain, seed, hold: skies }, canvases: given }, given);
+    say("draw", { files, size, ratio: window.devicePixelRatio, accent, kept, rec, how, set: { flat: plain, seed, hold: skies }, canvases: given }, given);
     window.screensaverHeld?.add(hold);
     HANDS.forEach((type) => window.addEventListener(type, hand, { capture: true, passive: true }));
     return { ready, stop, alone: (on) => say("alone", on), lean: (to) => say("lean", to), wake: (on) => say("wake", on) };

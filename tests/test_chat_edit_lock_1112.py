@@ -24,7 +24,6 @@ def _seed(client):
     "rename the gym log note to Strength plan",
     "add buy chalk to the gym log note",
     "add pay rent to my todo list",
-    "tick off buy milk",
 ])
 def test_a_text_edit_card_carries_the_hash_it_read(client, said):
     _seed(client)
@@ -32,6 +31,17 @@ def test_a_text_edit_card_carries_the_hash_it_read(client, said):
     assert card, said
     edits = [s for s in card["steps"] if s["name"] == "edit_note" and "content" in s["arguments"]]
     assert edits and all(s["arguments"].get("base_hash") for s in edits), card["steps"]
+
+
+def test_a_tick_keeps_what_was_written_after_its_card(client):
+    """A tick names the job and finds it when it runs, so it carries no copy of the note to put back."""
+    _seed(client)
+    card = _card(client, "tick off buy milk")
+    note = card["steps"][0]["arguments"]["note_id"]
+    client.put(f"/entries/{note}", json={"content": "# Later\n\n- [ ] buy eggs\n- [ ] buy milk\n- written meanwhile"})
+    ran = client.post("/chat/command/run", json={"steps": card["steps"], "skipped": []})
+    assert ran.json()["ok"]
+    assert client.get(f"/entries/{note}").json()["content"] == "# Later\n\n- [ ] buy eggs\n- [x] buy milk\n- written meanwhile"
 
 
 def test_a_note_edited_after_the_card_is_not_overwritten(client):

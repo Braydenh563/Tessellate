@@ -431,7 +431,7 @@
       docIdeChordEnd();
       event.preventDefault();
       event.stopImmediatePropagation();
-      window.closePalette?.();
+      window.closeFinder?.();
       docIdeOpenKeys();
       return;
     }
@@ -444,7 +444,7 @@
   //: not a second one.
   async function docIdeOpenPalette() {
     await openPalette();
-    const input = $("palette-input");
+    const input = $("finder-input");
     if (!input) return false;
     input.value = "> ";
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -496,6 +496,7 @@
         CM.view.lineNumbers(),
         CM.view.highlightActiveLine(),
         CM.view.highlightActiveLineGutter(),
+        window.DocsCmKit.lineDirections(CM),
         //: The native caret unless several ranges or an unfocused selection (L342).
         ...docCmParts.drawSelectionWhenNeeded(CM, new CM.state.Compartment()),
         CM.language.bracketMatching(),

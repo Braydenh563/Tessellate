@@ -42,6 +42,20 @@ async function addReminder(text, dueValue, entryId = null, opts = {}) {
   return made; // the alarm keeps its id (utility-tools.js)
 }
 
+//: Create's inverse is the bin, and its redo the bin's restore, so the
+//: reminder that comes back is the same one, its id and target kept.
+//: Two said in one sentence (`also`, from /reminders/parse) are one act, undone together.
+function reminderMadeUndo(reminder) {
+  if (!reminder?.id) return;
+  const ids = [reminder.id, reminder.also?.id].filter(Boolean);
+  const call = (path, method) => async () => {
+    for (const id of ids) await apiJson(`/reminders/${id}${path}`, { method });
+    loadReminders();
+  };
+  pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
+  lazyScript("/js/reminder-notify.js").then((ok) => ok && offerStartWith());
+}
+
 //: A sentence made into its reminder, or its two, by the server's reader: this person's clock and order of a date
 //: ("tomorrow evening", "3/4"), one call for a selection, an answer's offer and Quick add.
 //: It is on the undo bar at once, both of two in one step; `own` is a caller that offers its own Undo.

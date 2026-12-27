@@ -39,7 +39,8 @@
     //: Newest first, no duplicates (case aside), two letters at least.
     push(scope, query) {
       const text = String(query || "").trim().replace(/\s+/g, " ");
-      if (text.length > 1) prefs.setJSON(searchRecent.key(scope), [text, ...searchRecent.load(scope).filter((q) => q.toLowerCase() !== text.toLowerCase())].slice(0, SEARCH_RECENT_MAX));
+      //: ">zoom" asks for commands, not for notes: it is not a search to offer again.
+      if (text.length > 1 && !text.startsWith(">")) prefs.setJSON(searchRecent.key(scope), [text, ...searchRecent.load(scope).filter((q) => q.toLowerCase() !== text.toLowerCase())].slice(0, SEARCH_RECENT_MAX));
     },
     remove(scope, query) {
       prefs.setJSON(searchRecent.key(scope), searchRecent.load(scope).filter((q) => q.toLowerCase() !== String(query).toLowerCase()));
@@ -179,7 +180,7 @@
   //: recent searches while the pane is empty.
   function searchSuggestCovers(input) {
     const pane = input?.dataset?.suggestPane;
-    return Boolean(pane && document.getElementById(pane)?.querySelector(".finder-row"));
+    return Boolean(pane && document.getElementById(pane)?.querySelector(".finder-row:not(.finder-offer)"));
   }
 
   function searchSuggestItems(input) {
@@ -332,7 +333,7 @@
     if (!state) return; // Find anything asks again when its rows are drawn, open or not
     const { input, list, foot } = state;
     //: Find anything draws its own results under the box: a list over them repeated its first rows and took an Escape of its own (L-chat-958).
-    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row"));
+    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row:not(.finder-offer)"));
     const items = state.quiet || underResults ? [] : searchSuggestItems(input);
     const rows = [];
     const nodes = [];

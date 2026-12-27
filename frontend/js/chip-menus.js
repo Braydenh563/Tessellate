@@ -82,11 +82,7 @@
   //: "Check this" (L-general-3201): why the app asks, the category it would try next, keep it, or the full choice.
   //: `after` is told once an answer landed, for a surface that draws the note itself (the graph's panel).
   async function openFilingCheckMenu(chipEl, entry, after = () => {}) {
-    if (entry.filing_choices === undefined) {
-      const got = await apiJson(`/entries/filing-offer/choices?ids=${entry.id}`, { silent: true }).catch(() => ({}));
-      entry.filing_choices = got[entry.id] || null;
-    }
-    const { check = "It is not sure where this goes.", categories = [] } = entry.filing_choices || {};
+    const { check = "It is not sure where this goes.", categories = [] } = (await filingChoiceChips.of(entry)) || {};
     const answer = (run) => async () => (await run()) && after();
     const choose = () => chooseNoteCategory([entry.id], entry.category);
     openChipMenu(

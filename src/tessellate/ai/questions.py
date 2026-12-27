@@ -34,7 +34,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import facts, learning
-from tessellate.ai.composer_frame import note_title
+from tessellate.ai.study import note_title
 from tessellate.core.database import DerivedFact, Entry, utcnow
 from tessellate.core.jsontext import json_dict
 

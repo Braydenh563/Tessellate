@@ -767,9 +767,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
   const boxes = seen?.[1]?.length ? seen[1] : window.skeletonGuess?.(container, count);
   for (let i = 0; i < (boxes?.length || count); i++) {
-    const el = document.createElement(tag);
-    el.className = "skeleton";
-    el.setAttribute("aria-hidden", "true");
+    const el = skeletonBox(tag);
     if (boxes) {
       const [left, top, width, height] = boxes[i];
       Object.assign(el.style, { position: "absolute", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, margin: "0" });

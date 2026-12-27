@@ -915,7 +915,7 @@
   //: (companioncpu.js: 10 to 11 ms a wheel step more with Atlas shown). A wheel or a touch drag pauses every loop that
   //: never ends (`pause()`: each keeps its phase, so nothing jumps) and the morph draws nothing. After `quiet` ms
   //: with no scroll since the last `scrollend` (or input, where it never fires) it plays back the ones it paused and no other. A scroll with no wheel
-  //: or touch (the chat following a streamed answer) holds nothing. Collected a task after the input, so a loop the
+  //: or touch (the chat following a streamed answer) holds nothing. Collected a frame after the input, so a loop the
   //: rest's wake plays (`atlasTailCalm.rest.wake`) is held too. `atlasRigFrame.held` is the rig's copy (atlas-motion.js loads alone too).
   atlasTailCalm.scroll = { on: false, held: null, timer: 0, quiet: 200 };
   atlasTailCalm.scroll.start = () => {
@@ -940,7 +940,7 @@
     clearTimeout(s.timer);
     //: The live figure back first, in the pose the picture showed, then its loops.
     atlasTailCalm.flat?.release();
-    for (const a of s.held || []) if (a.playState === "paused") a.play();
+    for (const a of (s.held || []).filter((a) => a.playState === "paused")) a.play();
     s.on = false;
     s.held = null;
     //: The tail's and the rig's frames stopped where they stood (`atlasTailFrame`, `atlasRigFrame`); they take up from there.
@@ -960,8 +960,10 @@
         s.timer = setTimeout(s.end, s.quiet);
         return;
       }
-      if (type === "scroll") return s.on && s.start();
-      setTimeout(s.start, 0);
+      if (type === "scroll" || s.on) return s.on && s.start();
+      //: The loops are asked for once the wheel's own frame is drawn: `getAnimations` settles the page's style, and a task
+      //: after the input that was all the scroll had just written (97 of 100 ms on a timer in the owner's log).
+      if (!s.asked) (s.asked = true), afterFrames(() => setTimeout(() => ((s.asked = false), s.start()), 0), 1);
     }, { passive: true, capture: true });
   }
   //: End of the scroll hold.

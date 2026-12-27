@@ -205,3 +205,85 @@ watchBackups.say = (check) => {
     sticky: true,
   });
 };
+
+//: A dialog written in index.html (Connections, History) comes before every sheet `openSheet` appends, on the same
+//: layer, so from a phone's note page it was painted under the page: nothing seemed to happen. The one just opened
+//: goes to the end of the body, where it is drawn on top and Escape and Back find it first.
+function liftOpenedDialogs() {
+  for (const overlay of document.querySelectorAll(".modal-overlay:not([data-sheet])")) {
+    const open = !overlay.classList.contains("hidden");
+    if (open === "wasOpen" in overlay.dataset) continue;
+    if (!open) {
+      delete overlay.dataset.wasOpen;
+      continue;
+    }
+    overlay.dataset.wasOpen = "";
+    const under = [...document.querySelectorAll(".sheet-overlay[data-sheet]:not(.hidden)")].some(
+      (sheet) => overlay.compareDocumentPosition(sheet) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    if (!under) continue;
+    const focused = document.activeElement;
+    document.body.append(overlay);
+    if (overlay.contains(focused)) focused.focus();
+  }
+}
+
+//: Those already open before this file came in were not opened just now: a sheet over them stays on top.
+for (const overlay of document.querySelectorAll(".modal-overlay:not([data-sheet]):not(.hidden)")) overlay.dataset.wasOpen = "";
+
+//: With no pointer a faded notice is gone, and in a sheet its button still took the tap: an Undo is read at the top of
+//: the window instead (after a tick on a name's page). A notice that stays stands aside as before.
+function toastLifts(box, area) {
+  const lift = area?.role == "dialog" && [...box.children].some((t) => t.toastUndo) && matchMedia("(hover: none)").matches;
+  if (lift) box.classList.add("is-above");
+  return lift;
+}
+
+//: **A toast that stays until the work it is announcing finishes.**
+//:
+//: Reported of OCR: *"if i close the lightbox as I am generating ocr, then it
+//: stops and I have to restart it again. also ocr generation is slow and i
+//: dont even know if it is working."* The second half is this function's job.
+//: Every other toast in the app is a six-second notice about something that
+//: already happened; a job that takes thirty seconds needs the opposite, a
+//: notice that persists *while* it happens and then reports what it found.
+//:
+//: Returns a handle rather than a node: the caller finishes the job, and
+//: finishing it is one call rather than a DOM edit at each of its exits.
+function toastProgress(message) {
+  const box = toastHost();
+  const note = document.createElement("div");
+  note.className = "toast";
+  const text = document.createElement("span");
+  text.className = "toast-msg";
+  setLabel(text, `ph:spin ${message}`);
+  note.append(text);
+  toastMark(note, null, { text: String(message) });
+  toastStack(box, () => box.appendChild(note));
+  return {
+    say(next) {
+      setLabel(text, `ph:spin ${toast.oneStop(next)}`);
+    },
+    //: What it was waiting for is on the screen, and says so itself.
+    drop: () => dismissToast(note),
+    //: `done` swaps the spinner for the outcome and starts the ordinary
+    //: six-second life every other toast has, so a finished job does not
+    //: leave a permanent line on screen.
+    //: Its action is the toast recipe's button and is kept in the bell like
+    //: any other (INBOX 584: a bare link here read "this file.Show it").
+    done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
+      finalMessage = toast.oneStop(finalMessage);
+      //: A new element for a failure: an alert is heard on arrival, not when added later.
+      const words = isError ? text.cloneNode() : text;
+      toast.words(words, finalMessage, isError);
+      text.replaceWith(words);
+      note.classList.toggle("error", Boolean(isError));
+      if (actionLabel && onAction) {
+        note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
+      }
+      note.toastLife = toast.life(isError, onAction);
+      note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife);
+      note.appendChild(toastCloseButton(note, note.toastTimer));
+    },
+  };
+}
