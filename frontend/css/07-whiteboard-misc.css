@@ -14995,6 +14995,20 @@ input[type="file"]:active::file-selector-button {
 :where(.library-filters):is(.library-filters, #tab-notes .layout > .tab-main) {
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
+  /* A chip that Tab brings in from the side stops short of the edge by its ring. */
+  scroll-padding-inline: var(--ring-room);
+}
+
+/* The clock drawn in a widget: Start stands on its list's right and foot. */
+.clock-inline .clock-list {
+  margin: calc(-1 * var(--ring-room));
+  padding: var(--ring-room);
+}
+
+/* The chat list's first row, a folder or a day's heading. */
+#conversation-list {
+  margin-top: calc(-1 * var(--ring-room));
+  padding-top: var(--ring-room);
 }
 
 @media (max-width: 599.98px) {

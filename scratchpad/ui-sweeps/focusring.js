@@ -7,6 +7,14 @@ const { boot } = require('./lib.js');
 (async () => {
   const { browser, page } = await boot({ viewport: { width: +(process.env.W || 1440), height: 900 } });
   const STOPS = +(process.env.STOPS || 40);
+  //: ALL=1: every Dashboard widget shown and one chat folder made (both put back after), so their controls are stops too.
+  const before = process.env.ALL && await page.evaluate(async () => {
+    const was = prefsCache?.dashboard_layout || { order: [], hidden: [], wide: [], sizes: {} };
+    await saveDashLayout({ ...dashLayout(), hidden: [] });
+    const chat = await apiJson('/conversations', { method: 'POST', body: JSON.stringify({ question: 'Ring sweep', answer: 'Yes' }) });
+    await apiJson(`/conversations/${chat.id}/folder`, { method: 'PUT', body: JSON.stringify({ folder: 'Rings' }) });
+    return { was, id: chat.id };
+  });
   // The ring's colour transitions in (0.12s): read at the start of it, every
   // stop looked ringless. A constructed sheet, since the CSP refuses <style>.
   await page.evaluate(() => {
@@ -70,5 +78,6 @@ const { boot } = require('./lib.js');
   for (const x of [...new Set(none)].slice(0, 12)) console.log('  none ' + x);
   for (const x of [...new Set(weak)].slice(0, 12)) console.log('  weak ' + x);
   for (const x of [...new Set(clipped)].slice(0, +(process.env.MOST || 30))) console.log('  cut ' + x);
+  if (before) await page.evaluate(async ({ was, id }) => { await saveDashLayout(was); await apiJson(`/conversations/${id}`, { method: 'DELETE' }); }, before);
   await browser.close();
 })();
