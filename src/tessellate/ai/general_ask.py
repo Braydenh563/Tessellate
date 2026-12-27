@@ -21,6 +21,8 @@ NOT_FROM_NOTES = "This is general knowledge from the model, not from your notes.
 
 #: Under something the model made or reworked (a poem, a translation), which is no knowledge at all.
 WRITTEN = "Written by the model, not from your notes."
+#: Under something it wrote with a note in hand (a letter with the council's reference in it).
+WRITTEN_WITH = "Written by the model with your notes to hand. Check what it says before you use it."
 #: Under an answer that used a note and added to it.
 PARTLY = "Part of this is general knowledge from the model, not from your notes."
 #: Under an answer that may be about one thing of the person's ("when is the boiler service") and no note holds: told to
@@ -29,7 +31,9 @@ A_GUESS = "None of your notes say this. It is general knowledge from the model, 
 #: Under an answer about the person that states nothing any note holds (`own_facts`), and may still be right.
 NOT_SAID = "Your notes don't say this, so check it before you rely on it."
 #: Every line the app itself puts under a model's answer to say where it is from.
-MARKS = (NOT_FROM_NOTES, WRITTEN, PARTLY, A_GUESS)
+MARKS = (NOT_FROM_NOTES, WRITTEN, WRITTEN_WITH, PARTLY, A_GUESS)
+#: The ones that say no note is behind the answer at all.
+NONE_USED = (NOT_FROM_NOTES, WRITTEN, A_GUESS)
 #: Ends a question the person sent on to the model after their notes had no answer: the one press From your notes
 #: offers (`offered`), read back here (`sent_on`), and typed by hand just as well.
 FROM_KNOWLEDGE = "from general knowledge"
@@ -88,6 +92,8 @@ _NEAR_NOW = re.compile(
     r"|" + WEEKDAY_ALT_LOWER + r")\b",
     re.IGNORECASE,
 )
+#: "Best way to learn guitar", with no asking word before it.
+_BEST_WAY = r"(?:the )?(?:best|easiest|quickest|fastest|cheapest|simplest|safest|right) (?:ways?|method|places?|time|exercises?|foods?) (?:to|for|of)"
 #: How a question or a request for a thing to be made opens. Anything else ("the boiler is broken") keeps the notes' path.
 _ASKS = re.compile(
     r"^(?:teach|explain|define|describe|compare|contrast|write|compose|draft|invent|suggest|recommend|solve|prove|derive|convert|outline|translate|(?:the )?differences? between|(?:the )?(?:definition|meaning) of|(?:some )?(?:tips|ideas|advice) (?:for|on)"
@@ -100,7 +106,8 @@ _ASKS = re.compile(
     r"|(?:make|create|build|plan|design) (?:me |us )?(?:an?|some)|(?:quiz|test) (?:me|us) on|summari[sz]e the (?:\w+ ){0,2}(?:plot|story|book|novel|play|film|movie|theory|history|causes?|arguments?)"
     #: A thing asked for by its name alone.
     r"|(?:the )?(?:main |key )?(?:difference|differences|similarities) between|pros and cons|(?:dis)?advantages|(?:the )?(?:meaning|definition|history|causes|origin|formula|recipe|symptoms|benefits|rules|etymology) (?:of|for)"
-    r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways|alternatives) (?:for|of|on|to|about|with))\b",
+    r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways|alternatives) (?:for|of|on|to|about|with)"
+    rf"|{_BEST_WAY})\b",
     re.IGNORECASE,
 )
 #: A sum or an equation on its own.
@@ -266,6 +273,17 @@ def brings_its_work(question: str) -> bool:
     return bool(_HANDS_OVER.match(_LEAD.sub("", _tidy(question)))) and is_general(question)
 
 
+def asks_help_with_work(question: str) -> bool:
+    """"Can you help me with my homework", the work itself not in the message yet: help with that, not the app's help page."""
+    text = _LEAD.sub("", _tidy(question))
+    return bool(re.match(r"help (?:me|us)\b", text, re.IGNORECASE) and _MY_WORK.search(text)) and is_general(question)
+
+
+def is_kept(question: str) -> bool:
+    """Whether what is made is to be put somewhere ("... and save it"), which is a tool's work."""
+    return bool(_KEPT.search(_tidy(question)))
+
+
 def is_topic(question: str) -> bool:
     """A subject and nothing else ("photosynthesis", "Pythagoras theorem"): looked for in the notes first."""
     text = _tidy(question).rstrip("?.! ")
@@ -305,7 +323,7 @@ def the_things(question: str) -> list[set[str]]:
 
 #: What is asked of a thing, and says nothing of which thing: "when is rent paid" is about the rent.
 _ASKED_OF_IT = frozenset(meaning.stem(w) for w in (
-    "paid due live lives end start begin happen meet open close come go doing going take land leave arrive renew run out keep called located born die held time day date"
+    "paid due live lives end start begin happen meet open close come go doing going take land leave arrive renew run out keep called located born die held time day date next"
 ).split())
 
 
@@ -325,10 +343,12 @@ _LESSON = re.compile(
     r"|why\b|how (?:do|does|did|can|could|should|would) (?:(?:i|we|you|people|an?|\w+s) )?(?!.*\bthe \w+[?.! ]*$)|(?:what|who)(?:'s| is| are) (?:an? )"
     r"|(?:tell|show|walk|talk) (?:me|us) (?:how|why|through|about)|i (?:want|need|like|don't|dont|do not|can't|cannot)"
     r"|(?:the )?(?:main |key )?(?:difference|differences|similarities) between|pros and cons|(?:dis)?advantages|(?:the )?(?:meaning|definition|history|causes|origin|formula|symptoms|benefits|rules|etymology) (?:of|for)"
-    r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways) (?:for|of|on|to|about|with)|what does \w+ mean)\b",
+    r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways) (?:for|of|on|to|about|with)|what does \w+ mean"
+    rf"|{_BEST_WAY})\b",
     re.IGNORECASE,
 )
-_WHEN_WHERE = re.compile(r"^(?:when|where|what (?:time|day|date)|which)\b|^\w+(?:'s| is| are| does) \w+'s\b", re.IGNORECASE)
+#: "Whose birthday is next", "who has the next birthday": a turn among the person's own people, never "whose theory is relativity".
+_WHEN_WHERE = re.compile(r"^(?:when|where|what (?:time|day|date)|which)\b|^whose [\w-]+ (?:is|are|was) (?:it|next|first|last|due|coming|in|on)\b|^who(?:'s| is| has| gets) (?:the )?next\b|^\w+(?:'s| is| are| does) \w+'s\b", re.IGNORECASE)
 #: "The dentist appointment", up to the word that ends the naming.
 _THE_THING = re.compile(
     r"\b(?:the|that|this|my|our) ((?:(?!(?:of|in|on|at|for|to|from|with|by|be|is|are|was|were|go|going|do|doing|need|needs|get|and|or|should|due|booked|paid)\b)[\w'-]+ ?){1,3})",
@@ -393,8 +413,22 @@ def is_made(question: str) -> bool:
     return bool(_MADE.match(_LEAD.sub("", _tidy(question))))
 
 
+_A_THING = re.compile(r"^what(?:'s| is| are) an? \w", re.IGNORECASE)
+
+
+def asks_what_a_thing_is(question: str) -> bool:
+    """"What is a linked list": a meaning asked for."""
+    return is_general(question) and bool(_A_THING.match(_tidy(question)))
+
+
+def is_work(question: str) -> bool:
+    """Whether the turn is work to do on the spot (words to make, a sum, something handed over), which no search answers."""
+    text = _LEAD.sub("", _tidy(question))
+    return is_made(question) or asks_help_with_work(question) or is_general(question) and bool(_SUM.match(text) or _HANDS_OVER.match(text))
+
+
 _MADE = re.compile(
-    r"^(?:write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick))\b",
+    r"^(?:help (?:me|us) (?:to )?)?(?:write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick)|give (?:me|us) (?:\w+ ){0,2}(?:ideas|suggestions|names))\b",
     re.IGNORECASE,
 )
 

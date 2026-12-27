@@ -182,7 +182,7 @@
           side: "top",
           tab: "chat",
           title: "Ask anything",
-          text: "Type a question here. Atlas answers from your notes and names the ones it read.",
+          text: "Type a question here, about your notes, the app or anything else. Atlas names the notes it read.",
         },
         {
           target: "#chat-mode-seg",

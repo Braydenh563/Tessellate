@@ -142,7 +142,7 @@ def _rows(told: list[moved_on.Change]) -> list[dict]:
     return out
 
 
-def events(session: Session, question: str, now: datetime, to_you: Callable[[str], str]) -> list[dict] | None:
+def events(session: Session, question: str, now: datetime, to_you: Callable[[str], str] = str) -> list[dict] | None:
     """`to_you` says a note's own sentence to the person who wrote it ("I use" to "you use")."""
     said, told = _answer(session, question, now, to_you)
     rows = _rows(told)

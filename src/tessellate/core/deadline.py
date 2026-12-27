@@ -96,7 +96,7 @@ def ran_out() -> float | None:
 
 
 @contextmanager
-def background() -> Iterator[StopEvent]:
+def background() -> Iterator[Deadline]:
     """Run one background model call: alone, after any interactive one, and cut
     (its stop flag set, so `provider_http` closes the socket) when one begins."""
     stop = current() or Deadline()  # `ran_out` and `heard` are asked of whatever flag is bound

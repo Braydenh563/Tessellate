@@ -63,7 +63,7 @@ _ASKS = (
     #: "what are my sketch notes" is about sketch: its frame was once the
     #: subject ("There are two notes on what are my sketch").
     lazy_compile(
-        r"^\s*(?:(?:what|which|where)\s+(?:are|is)\s+|(?:list|find|see|read)\s+)?(?:all\s+)?(?:of\s+)?(?:my\s+|the\s+)?"
+        r"^\s*(?:(?:what|which|where)\s+(?:are|is)\s+|(?:list|find|see|read|recap|summari[sz]e|sum\s+up)\s+)?(?:all\s+)?(?:of\s+)?(?:my\s+|the\s+)?"
         r"(?P<t>[\w'][\w' -]{1,40}?)\s+notes\s*\??$",
         re.I,
     ),

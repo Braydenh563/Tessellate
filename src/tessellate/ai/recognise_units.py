@@ -281,6 +281,22 @@ def stopwatch_times(text: str) -> list[tuple[int, int, int]]:
     return out
 
 
+#: How far or how long a run was: under a note's name for it, a run done ("Running: 5k in 27:40").
+_HOW_FAR = lazy_compile(r"\b\d+(?:\.\d+)? ?(?:k|km|kms|mi|miles?|laps?|lengths?|min|mins|minutes?|hours?)\b|\b\d{1,2}:\d\d\b", re.I)
+#: "Bake at 220 for 25 minutes": an oven's figure with no degree sign, never a weight or a time.
+_OVEN_AT = lazy_compile(r"\b(?:bak\w+|roast\w*|cook\w*|oven|preheat\w*|grill\w*)\b[^.;\n]{0,24}?\b(?:at|to|on)\s+([1-4]\d0)\b(?!\s?(?:g|ml|kg|grams?|minutes?|mins?)\b)", re.I)
+
+
+def says_how_far(text: str) -> bool:
+    """Whether a line gives a distance, a length of time or a stopwatch time."""
+    return bool(_HOW_FAR.search(text))
+
+
+def oven_figure(text: str) -> str:
+    """The heat an oven is set to where no degree sign is written; "" for none."""
+    return found[1] if (found := _OVEN_AT.search(text)) else ""
+
+
 #: A bill is an amount said as money beside "due"; a recipe is two or more kitchen measures (filing_first reads both through here).
 _BILL = lazy_compile(r"\b(?:over)?due\b[^.\n]{0,60}?(?:[$£€]\s?\d|\b\d+(?:\.\d{2})?\s?(?:dollars|bucks|pounds|euros)\b)", re.I)
 _KITCHEN = lazy_compile(r"\b\d+(?:[./]\d+)?\s?(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|g|kg|ml|grams?|cloves?|eggs?)\b|\bpinch of\b", re.I)
@@ -345,6 +361,9 @@ _AT_STAKE = lazy_compile(
     r"\s+(?:on|at|in|from) (?:the |a |my |some )?(?:horses?|dogs|bets?|betting|races|casino|poker|cards|slots|lottery|bingo|shares?|stocks?|sale|deal|market|crypto\w*|investments?)\b", re.I)
 #: "It was 12 pounds, paid in cash": how it was paid, said straight after.
 _PAID_HOW = lazy_compile(r"\s*[,(-]?\s*(?:paid )?(?:in cash|by card|on (?:my |the )?card|with cash|by cheque)\b", re.I)
+#: "45 pounds a time": what is charged for each, which no weight is said by.
+_CHARGED_EACH = lazy_compile(r"\s+(?:a|per|each|every) (?:time|session|visit|lesson|class)\b", re.I)
+_FED = lazy_compile(r"\b(?:feed\w*|fed|eats?|eating|portions?|dos(?:e|es|ing)|scoops?)\b", re.I)
 #: Where one statement ends and the next begins, for what is said of an amount.
 _CLAUSE_END = lazy_compile(r"[;!?\n]|[.,](?!\d)|\b(?:and|but|since|because|so|while|when|we|i)\b", re.I)
 #: "A 10 pound turkey" is its weight, "30 pounds cat sitting" and "20 pound joint fee" are paid; "of" after either is a weight.
@@ -367,7 +386,7 @@ def _is_paid(raw: str, start: int, end: int, beside: str) -> bool:
         return True
     if _WEIGHS.search(before):
         return False
-    if _PAID_HOW.match(raw, end):
+    if _PAID_HOW.match(raw, end) or (_CHARGED_EACH.match(raw, end) and not _WEIGHS.search(after) and not _FED.search(before)):
         return True
     heading = _HEADING.match(raw)
     return bool(_PAYS.search(sentence) or (not _WEIGHS.search(after) and _PAYS.search(f"{after} {heading[0] if heading else ''} {beside}")))
