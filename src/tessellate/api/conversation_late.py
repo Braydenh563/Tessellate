@@ -8,6 +8,7 @@ its own row wherever that is, and over no other.
 from __future__ import annotations
 
 import json
+import threading
 from datetime import timedelta
 from typing import Protocol
 
@@ -21,6 +22,8 @@ from tessellate.entry import private_answers
 RECENT = 20
 #: The longest wait believed: a page whose clock was put back or forward says anything.
 LONGEST_MS = 90 * 86_400_000
+#: Held while a chat is looked for and made: two tabs send one held question at once.
+BEGINNING = threading.Lock()
 
 
 class _Turn(Protocol):

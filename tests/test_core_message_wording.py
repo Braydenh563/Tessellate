@@ -448,6 +448,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_recordings.py", "sealed_files.LOOKS_SEALED_DETAIL"): "core/sealed_files.py LOOKS_SEALED_DETAIL, checked in SOURCES (L-world-class-52)",
     # INBOX 1556: the same sentence, now beside its reason code so the panel can offer to start SearXNG.
     ("routes_websearch.py", "detail"): "str(exc) of WebSearchError (search/websearch.py) and SearxngError (search/searxng_*.py), with exc.reason as `code`",
+    ("wb_items.py", "{'detail': detail, 'code': 'changed_since'}"): "a fixed sentence in wb_items.py _unless_changed, beside the server's copy (L-general-6552)",
 }
 
 

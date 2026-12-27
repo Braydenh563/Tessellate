@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import json
 
+from datetime import timedelta
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
+from sqlalchemy import select
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database_base import utcnow
+from tessellate.core.database_models_more import AuditLog
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.core import deps, events
@@ -103,12 +107,28 @@ def _add_node(db: Session, node_in: WhiteboardNodeBase) -> WhiteboardNode:
     return node
 
 
+#: A change that waited for the app is resent with how long it waited, in milliseconds.
+HeldFor = Header(None, alias="X-Held-For", ge=0, le=10**11)
+
+
+def _unless_changed(db: Session, kind: str, row_id: int, held_for: int | None, current) -> None:
+    """Refuse a held change (`held_for`) whose row has an event newer than it: it was made over an older copy."""
+    if held_for is None:
+        return
+    newer = select(AuditLog.id).where(AuditLog.entity_type == kind, AuditLog.entity_id == row_id)
+    if db.scalar(newer.where(AuditLog.created_at > utcnow() - timedelta(milliseconds=held_for)).limit(1)) is None:
+        return
+    detail = {"message": "That item was changed since.", "current": current().model_dump(mode="json")}
+    raise HTTPException(status_code=409, detail={"detail": detail, "code": "changed_since"})
+
+
 @router.put("/nodes/{node_id}", response_model=WhiteboardNodeOut)
 @events.writes("whiteboard_node", "edited")
 def update_node(
-    node_id: int, node_in: WhiteboardNodeBase, db: Session = Depends(get_session)
+    node_id: int, node_in: WhiteboardNodeBase, db: Session = Depends(get_session), held_for: int | None = HeldFor
 ) -> WhiteboardNode:
     node = deps.get_or_404(db, WhiteboardNode, node_id, "That node could not be found.")
+    _unless_changed(db, "whiteboard_node", node_id, held_for, lambda: WhiteboardNodeOut.model_validate(node))
     _require_entry(db, node_in.entry_id)
     _require_board(db, node_in.board_id)
     _save_node(db, node, node_in)
@@ -209,9 +229,10 @@ def _add_sketch(db: Session, sketch_in: WhiteboardSketchIn) -> WhiteboardSketch:
 @router.put("/sketches/{sketch_id}", response_model=WhiteboardSketchOut)
 @events.writes("whiteboard_sketch", "edited")
 def update_sketch(
-    sketch_id: int, sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
+    sketch_id: int, sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session), held_for: int | None = HeldFor
 ) -> WhiteboardSketch:
     sketch = deps.get_or_404(db, WhiteboardSketch, sketch_id, "That sketch could not be found.")
+    _unless_changed(db, "whiteboard_sketch", sketch_id, held_for, lambda: WhiteboardSketchOut.model_validate(sketch))
     _require_board(db, sketch_in.board_id)
     _save_sketch(db, sketch, sketch_in)
     db.commit()
@@ -327,9 +348,10 @@ def _add_object(db: Session, body: WhiteboardObjectBase) -> WhiteboardObject:
 @router.put("/objects/{object_id}", response_model=WhiteboardObjectOut)
 @events.writes("whiteboard_object", "edited")
 def update_object(
-    object_id: int, body: WhiteboardObjectBase, db: Session = Depends(get_session)
+    object_id: int, body: WhiteboardObjectBase, db: Session = Depends(get_session), held_for: int | None = HeldFor
 ) -> WhiteboardObjectOut:
     obj = deps.get_or_404(db, WhiteboardObject, object_id, "That item could not be found.")
+    _unless_changed(db, "whiteboard_object", object_id, held_for, lambda: _object_to_out(obj))
     _require_board(db, body.board_id)
     _require_object_data(body)
     _require_diagram_row(db, body)

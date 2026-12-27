@@ -35,7 +35,8 @@
   function noteOutbox() {
     try {
       const list = prefs.json(NOTE_OUTBOX_KEY, []);
-      return (Array.isArray(list) ? list : []).map((item) => (item.sealed ? { ...item, ...(outboxOpen.get(item.client_key) || { shut: true }) } : item));
+      //: A sealed row's `chat` is the newer: it is written outside the seal once the chat is made.
+      return (Array.isArray(list) ? list : []).map((item) => (item.sealed ? { ...item, ...(outboxOpen.get(item.client_key) || { shut: true }), ...(item.chat && { chat: item.chat }) } : item));
     } catch {
       return [];
     }
@@ -50,7 +51,7 @@
     if (!sealed && body.turn) sealed = await heldFilesKeep.sealer?.()?.(words);
     if (!sealed) return null;
     outboxOpen.set(client_key, body);
-    return { client_key, edit_id, queued_at, sealed };
+    return { client_key, edit_id, queued_at, sealed, began: body.began, chat: body.chat };
   }
 
   //: What waits sealed, opened after a load or an unlock; a private one an older version left readable is sealed.
@@ -70,7 +71,7 @@
   //: one case the outbox cannot help, and the caller then keeps the words on
   //: screen instead of clearing them.
   function writeNoteOutbox(list) {
-    const rows = list.map(({ client_key, edit_id, queued_at, sealed, ...body }) => (sealed ? { client_key, edit_id, queued_at, sealed } : { ...body, client_key, edit_id, queued_at }));
+    const rows = list.map(({ client_key, edit_id, queued_at, sealed, ...body }) => (sealed ? { client_key, edit_id, queued_at, sealed, began: body.began, chat: body.chat } : { ...body, client_key, edit_id, queued_at }));
     if (rows.length) {
       if (!prefs.set(NOTE_OUTBOX_KEY, JSON.stringify(rows))) return false;
     } else prefs.remove(NOTE_OUTBOX_KEY);
@@ -97,12 +98,12 @@
 
   //: Hold a note for later, `error` being why it did not land. Answers whether it is held; with `held` ({images,
   //: files}) a promise of that.
-  function noteOutboxAdd(body, held, error) {
+  function noteOutboxAdd(body, held, error, space = activeSpaceId()) {
     waitsFor = heldUntil(error) || waitsFor;
     const key = body.client_key || newNoteClientKey();
-    //: `held_space`: it goes into the space it was written in, wherever the person is when the server answers.
+    //: `held_space`: it goes into the space it was written in (`space`, taken as the request left), wherever the person is now.
     const push = async (extra) => {
-      const row = await outboxRow({ ...body, ...extra, held_space: activeSpaceId(), client_key: key, queued_at: Date.now() }, noteIsPrivate(body));
+      const row = await outboxRow({ ...body, ...extra, held_space: space, client_key: key, queued_at: Date.now() }, noteIsPrivate({ ...body, held_space: space }));
       const written = Boolean(row) && writeNoteOutbox([...noteOutbox(), row]);
       scheduleNoteOutboxFlush();
       return written;
@@ -119,13 +120,13 @@
   //: same retry, the same notice. One held edit per note: the newest words go
   //: out with the `base_hash` of the text the form first opened on, so a change
   //: made elsewhere meanwhile is still refused, not overwritten.
-  async function noteEditOutboxAdd(id, body, shut, error) {
+  async function noteEditOutboxAdd(id, body, shut, error, space = activeSpaceId()) {
     waitsFor = heldUntil(error) || waitsFor;
     const earlier = noteOutbox().find((item) => item.edit_id === id);
     //: The one that waits is sealed and not open here: its `base_hash` is not to be had, so the form keeps the words.
     if (earlier?.shut) return false;
     //: `held_space` as a new note's: from another space the server has no such note, and the words went into Capture's box there.
-    const held = { ...body, edit_id: id, held_space: activeSpaceId(), client_key: earlier?.client_key || `e-${newNoteClientKey()}`, queued_at: Date.now() };
+    const held = { ...body, edit_id: id, held_space: space, client_key: earlier?.client_key || `e-${newNoteClientKey()}`, queued_at: Date.now() };
     if (earlier) held.base_hash = earlier.base_hash;
     const row = await outboxRow(held, shut || Boolean(earlier?.sealed));
     const written = Boolean(row) && writeNoteOutbox([...noteOutbox().filter((item) => item.client_key !== held.client_key), row]);
@@ -142,12 +143,13 @@
   async function createNoteSafely(body, { online = false, heldReminder = null, held = null } = {}) {
     const payload = { defer_filing: true, inline_tags: true, ...body };
     payload.client_key = payload.client_key || newNoteClientKey();
+    const space = activeSpaceId();
     try {
       const urls = held?.images.length ? await quickNoteFiles.upload(held.images, noteIsPrivate(payload)) : {};
       return { saved: await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...payload, content: rewriteStagedUrls(payload.content, urls) }) }) };
     } catch (error) {
       //: `online`: the caller needs the new note's id (files to attach), so it is never held for later.
-      if (online || !heldUntil(error) || !(await noteOutboxAdd(heldReminder ? { ...payload, held_reminder: heldReminder } : payload, held, error))) throw error;
+      if (online || !heldUntil(error) || !(await noteOutboxAdd(heldReminder ? { ...payload, held_reminder: heldReminder } : payload, held, error, space))) throw error;
       return { queued: heldUntil(error) };
     }
   }
@@ -156,29 +158,29 @@
   //: `turn` is the saved turn's body, `chat` the chat's id, `began` the first held turn of a chat with none yet.
   //: Always sealed: an answer may quote a private note, and only the app can tell (`private_answers.py`).
   //: Answers null when there is no room, else what the page keeps of it: `landed` once it is in, `drop()` to let it go.
-  const heldTurns = new Map(); // key -> { conv, landed }, while this page is open
-  const begun = new Map(); // `began` -> the chat it made
+  const heldTurns = new Map(); // key -> { conv, landed, row }, while this page is open
   const isTurn = (item) => item.client_key.startsWith("c-");
-  createNoteSafely.turn = async (turn, { conv, replaces = false, landed }) => {
+  createNoteSafely.turn = async (turn, { conv, replaces = false, space, landed }) => {
     const key = `c-${turn.turn_key}`;
     if (conv.id === null) conv.began ||= key;
-    const row = { turn, chat: conv.id, began: conv.began, replaces, held_space: activeSpaceId(), client_key: key, queued_at: Date.now() };
+    const row = { turn, chat: conv.id, began: conv.began, replaces, held_space: space ?? activeSpaceId(), client_key: key, queued_at: Date.now() };
     const kept = await outboxRow(row, true);
-    const drop = () => writeNoteOutbox(noteOutbox().filter((item) => item.client_key !== key));
+    const drop = () => (heldTurns.delete(key), writeNoteOutbox(noteOutbox().filter((item) => item.client_key !== key)));
     if (!kept || !writeNoteOutbox([...noteOutbox().filter((item) => item.client_key !== key), kept])) return null;
     const held = { drop, landed: false };
-    heldTurns.set(key, { conv, landed: (...told) => ((held.landed = true), landed(...told)) });
+    heldTurns.set(key, { conv, row, landed: (...told) => ((held.landed = true), landed(...told)) });
     scheduleNoteOutboxFlush();
     return held;
   };
   //: As a question goes out, while the app still answers: the keys its answer would be sealed with.
   createNoteSafely.ready = async () => (await ensureModule("heldFiles")) && heldFilesKeep.scope().catch(() => null);
 
+  //: The chat a first answer makes is written on the others that began with it, so a reload makes no second one.
   async function sendHeldTurn({ turn, chat, began, replaces, client_key: key, queued_at: at }, headers) {
-    const id = chat ?? begun.get(began) ?? null;
+    const id = chat ?? heldTurns.get(key)?.conv.id ?? null;
     const [method, path] = id === null ? ["POST", "/conversations"] : replaces ? ["PUT", `/conversations/${id}/turns/last`] : ["POST", `/conversations/${id}/turns`];
     const saved = await apiJson(path, { method, body: JSON.stringify({ ...turn, waited_ms: Math.max(0, Date.now() - at) }), silent: true, headers });
-    if (id === null) begun.set(began, saved.id);
+    if (id === null) writeNoteOutbox(noteOutbox().map((row) => (isTurn(row) && row.began === began ? { ...row, chat: saved.id } : row)));
     const live = heldTurns.get(key);
     heldTurns.delete(key);
     if (!live) return;
@@ -186,12 +188,20 @@
     live.landed(saved, id === null);
   }
 
+  //: Another tab may have sent this page's answer: sent again (saved once), so this chat learns where it went.
+  async function sendHeldElsewhere() {
+    for (const [key, { row }] of heldTurns) {
+      if (waitsForItsSpace(row.held_space) || noteOutbox().some((item) => item.client_key === key)) continue;
+      await sendHeldTurn(row, heldFor(row.held_space)).catch((error) => api.later(error) || heldTurns.delete(key));
+    }
+  }
+
   let noteOutboxTimer = 0;
   let noteOutboxFlushing = null;
 
   function scheduleNoteOutboxFlush() {
     clearTimeout(noteOutboxTimer);
-    if (noteOutbox().length) noteOutboxTimer = setTimeout(flushNoteOutbox, NOTE_OUTBOX_RETRY_MS);
+    if (noteOutbox().length || heldTurns.size) noteOutboxTimer = setTimeout(flushNoteOutbox, NOTE_OUTBOX_RETRY_MS);
   }
 
   async function remindHeld(saved, reminder, headers) {
@@ -204,11 +214,14 @@
   //: time, so a resend can never race itself.
   function flushNoteOutbox() {
     if (noteOutboxFlushing) return noteOutboxFlushing;
-    if (!noteOutbox().length || !authToken()) return Promise.resolve(0);
+    if ((!noteOutbox().length && !heldTurns.size) || !authToken()) return Promise.resolve(0);
     noteOutboxFlushing = (async () => {
       let sent = 0;
       await openNoteOutbox();
-      for (const item of noteOutbox()) {
+      for (const { client_key: next } of noteOutbox()) {
+        //: Read afresh: another tab may have sent it, or the first answer of its chat has named the chat since.
+        const item = noteOutbox().find((row) => row.client_key === next);
+        if (!item) continue;
         const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, held_space: space, sealed: _sealed, shut, ...payload } = item;
         //: Sealed, and its lock is shut; or a private space's, which only goes in from there.
         if (shut || waitsForItsSpace(space)) continue;
@@ -252,19 +265,10 @@
             break;
           }
           if (error.status === 423) continue; // its private space is shut
-          //: Answered and refused (a note over the size cap, say): resending
-          //: would be refused forever, so the words go back where they can be
-          //: fixed, Capture's box, after anything already in it.
-          writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
-          if (isTurn(item)) {
-            toast(`An answer kept on this device was refused (${error.message}).`, true, { action: ["Copy the answer", () => copyToClipboard(item.turn.answer)] });
-            continue;
-          }
-          hasFiles && quickNoteFiles.drop(item.client_key);
-          returnNoteToCapture(bytes ? item.content : stripStagedUrls(payload.content), error.message, Boolean(item.sealed));
-          if (bytes) quickNoteFiles.toCaptureAgain(bytes);
+          giveBack(item, bytes, payload, error);
         }
       }
+      await sendHeldElsewhere();
       if (sent) {
         toast(sent === 1 ? "What was kept on this device is in your notebook now." : `The ${sent} things kept on this device are in your notebook now.`);
         loadEntries().catch(() => {});
@@ -278,16 +282,29 @@
     return noteOutboxFlushing;
   }
 
-  function returnNoteToCapture(content, reason, shut) {
+  //: Answered and refused (a note over the size cap, say): resending would be
+  //: refused forever, so the words go back where they can be fixed, Capture's
+  //: box, after anything already in it. The row goes only once they are there.
+  function giveBack(item, bytes, payload, error) {
+    const words = isTurn(item) ? `${item.turn.question}\n\n${item.turn.answer}` : bytes ? item.content : stripStagedUrls(payload.content);
+    if (!returnNoteToCapture(words, error.message, Boolean(item.sealed), isTurn(item) ? "An answer" : "A note")) return;
+    heldTurns.delete(item.client_key);
+    writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
+    if (item.blobs) quickNoteFiles.drop(item.client_key);
+    if (bytes) quickNoteFiles.toCaptureAgain(bytes);
+  }
+
+  function returnNoteToCapture(content, reason, shut, what) {
     const box = $("entry-content");
-    if (!box || !content) return;
+    if (!box) return false;
     if (shut) { // a private note's words stay one's
       prefs.set("captureDraftPrivate", true);
       createNoteSafely.lock.sync($("entry-private"), true);
     }
-    box.value = box.value.trim() ? `${box.value}\n\n${content}` : content;
+    if (content) box.value = box.value.trim() ? `${box.value}\n\n${content}` : content;
     box.dispatchEvent(new Event("input", { bubbles: true }));
-    toastAction(`A note kept on this device was refused (${reason}). It is back in Capture.`, "Open Capture", () => startNewNote(), { go: { open: "capture" } });
+    toastAction(`${what} kept on this device was refused (${reason}). It is back in Capture.`, "Open Capture", () => startNewNote(), { go: { open: "capture" } });
+    return true;
   }
 
   //: One notice above the Capture box while anything is held, with a way to
@@ -717,6 +734,7 @@
       new MutationObserver(() => {
         if (lock.classList.contains("hidden")) return void flushNoteOutbox();
         outboxOpen.clear();
+        heldTurns.clear();
         $("quick-note").close();
         appChannel?.postMessage({ type: "locked" }); // the quick capture window empties too (capture.js)
       }).observe(lock, { attributes: true, attributeFilter: ["class"] });

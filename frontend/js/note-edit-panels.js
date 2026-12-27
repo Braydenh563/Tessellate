@@ -406,7 +406,7 @@
           //: "take theirs" puts that text in the form to go on from.
           let base = entry.content_hash;
           let saved = null;
-          const sent = JSON.stringify(fields());
+          const sent = JSON.stringify(fields()), space = activeSpaceId();
           for (;;) {
             try {
               saved = await api(`/entries/${entry.id}`, {
@@ -417,7 +417,7 @@
             } catch (error) {
               //: The edit cannot land yet (audit 1031 N47, `heldUntil`): it is kept on this device like a new note and goes in by itself.
               if (offerRestore(error, entry.id, li, saveButton)) return;
-              if (heldUntil(error) && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private, error))) return;
+              if (heldUntil(error) && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private, error, space))) return;
               if (!isEditConflict(error)) throw error;
               const current = error.detail.current;
               const answer = await editConflictPrompt({ noun: "note", mine: after.content, theirs: current.content || "" });
@@ -674,9 +674,9 @@
   //: Hold an edit the server could not take and close the form on it. False
   //: when it cannot be held (storage full or blocked), so the form stays and
   //: says what failed.
-  async function holdNoteEdit(id, body, shut, error) {
+  async function holdNoteEdit(id, body, shut, error, space) {
     await ensureModule("quickNote");
-    if (!(await noteEditOutboxAdd(id, body, shut, error))) return false;
+    if (!(await noteEditOutboxAdd(id, body, shut, error, space))) return false;
     toast(voiceLine("done", `Saved on this device. The change goes into your notebook as soon as ${heldUntil(error)}`));
     await closeNoteForm();
     focusNoteRow(id);

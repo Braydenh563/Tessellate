@@ -717,15 +717,15 @@ def unarchive_conversation(
 @router.post("", status_code=201)
 def create_conversation(body: TurnBody, session: Session = Depends(get_session)) -> dict:
     """First turn of a new chat, the question becomes the title."""
-    if (begun := conversation_late.earlier(session, body)) is not None:
+    with conversation_late.BEGINNING:
+        if (begun := conversation_late.earlier(session, body)) is None:
+            title = first_line.question_title(body.question)
+            conversation = Conversation(title=title, messages=json.dumps(_turn_messages(body)))
+            conversations_repo.add(session, conversation)
+            log_action(session, "created", "conversation", conversation.id)
+            session.commit()
+    if begun is not None:
         return append_turn(begun.id, body, session)
-    title = first_line.question_title(body.question)
-    conversation = Conversation(
-        title=title, messages=json.dumps(_turn_messages(body))
-    )
-    conversations_repo.add(session, conversation)
-    log_action(session, "created", "conversation", conversation.id)
-    session.commit()
     _process_committed_media(session, body)
     run_chat.saved(body.question, conversation.id)
     return _summary(conversation)

@@ -306,7 +306,7 @@ function filedByText(saved) {
 async function heldOffline(error, body, contentBox, titleBox, sent) {
   if (!heldUntil(error)) return false;
   const status = $("save-status");
-  if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }, error))) {
+  if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }, error, sent.space))) {
     status.textContent = `This could not be saved. Your note is kept here. Save again as soon as ${heldUntil(error)}.`;
     status.classList.add("error");
     return true;
@@ -320,7 +320,7 @@ async function heldOffline(error, body, contentBox, titleBox, sent) {
 }
 
 //: What the form holds as a save starts, for `heldOffline.left` when it ends.
-heldOffline.form = () => ({ content: $("entry-content").value, title: $("entry-title")?.value || "", tags: $("entry-tags").value });
+heldOffline.form = () => ({ space: activeSpaceId(), content: $("entry-content").value, title: $("entry-title")?.value || "", tags: $("entry-tags").value });
 
 //: What is in the form beside what was `sent`. The box takes keys while the save is away, so words added after
 //: the sent ones stay as the next note, and text changed any other way stays whole: nothing typed is dropped.
