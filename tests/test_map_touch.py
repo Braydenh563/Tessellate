@@ -88,7 +88,8 @@ const el = (r, buttons = []) => ({ getBoundingClientRect: () => r, querySelector
 const WB_PHONE = { matches: false };
 const own = el(rect(500, 300, 80, 30), [el(rect(470, 340, 28, 28))]);
 const wbInstances = { query: (s) => (s.includes("edge") ? null : own), container: () => ({ querySelectorAll: () => [] }) };
-const [x, y] = wbMapStripClearOfHandle({ id: 1 }, { left: 400, y: 338, w: 420, h: 38, hostRect: rect(0, 0, 1440, 900), gapBelow: 8, bottom: 330, minY: 60, maxY: 850, held: null });
+const at = { left: 400, y: 338, w: 420, h: 38, hostRect: rect(0, 0, 1440, 900), gapBelow: 8, bottom: 330, minY: 60, maxY: 850, held: null };
+const [x, y] = wbMapStripClearOfHandle({ id: 1 }, at);
 console.log(x < 498 && x + 420 > 470 && y < 368 && y + 38 > 340 ? "covered" : "clear");
 """
     run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
