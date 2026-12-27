@@ -29,7 +29,8 @@ const open = (before = {}) => {
   const kept = flashEntry.inPlace(2, { of: "All notes", words: "", marked: { id: null, terms: [] }, ...before });
   return [kept, drawn.join(), list.dataset.stale || ""];
 };
-const out = { stands: open(), marked: open({ marked: { id: 3, terms: ["pear"] } }), searched: open({ words: "pear" }), other: open({ of: "Drafts" }), stale: open({ stale: "1" }) };
+const out = { stands: open(), marked: open({ marked: { id: 3, terms: ["pear"] } }), searched: open({ words: "pear" }),
+  other: open({ of: "Drafts" }), stale: open({ stale: "1" }) };
 list.menu = {}; out.menu = open(); list.menu = null;
 editing = 1; out.editing = open(); editing = null;
 now = [[a, 0], [{ id: 2 }, 0], [c, 1]]; out.edited = open();

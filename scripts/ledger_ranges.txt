@@ -85,5 +85,5 @@ claude/w-small7-1226 10450
 claude/w-import-1227 10550
 claude/w-roam-opus9-1227 10600
 claude/w-roam-sonnet12-1227 10650
-claude/w-speedsix-1227 10900
 claude/w-citethree-1227 10900
+claude/w-speedsix-1227 10950

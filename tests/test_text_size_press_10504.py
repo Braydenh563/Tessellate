@@ -1,4 +1,5 @@
-"""A press on Text size styles the page once, and not the cards nobody can see (L-general-8555).
+"""Source text: how often a browser styles a page cannot be asserted in node, so the rules that spare it are held here. A press on
+Text size styles the page once, and not the cards nobody can see (L-general-8555).
 
 At 4x CPU on 3,000 notes, Settings on Appearance with every fold open (1920x1080), the press took 865 to 1,070 ms over the
 Library and 660 to 725 with these; over Notes 990 to 1,040, then 866."""

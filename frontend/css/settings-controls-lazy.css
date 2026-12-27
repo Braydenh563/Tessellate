@@ -486,6 +486,7 @@ summary .fold-now {
   }
   /* The intro line's cap counted the head's room as its own, and a line of 88 characters took two. */
   #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + p.muted {
+    --pane-head-w: inherit;
     max-width: calc(68ch + var(--pane-head-w));
   }
   /* Peek holds the head's buttons in the clear while the pane behind them is faded. */
