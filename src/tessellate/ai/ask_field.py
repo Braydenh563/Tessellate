@@ -19,6 +19,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
+from tessellate.core.config import days_from_today
 from tessellate.ai import ask_claim, ask_focus, recognise
 from tessellate.core.request_words import ASK_LEAD
 
@@ -36,6 +37,8 @@ _LABEL = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?:\*\*)?(?P<label>[A-Z][\w &/'�
 #: The same said as a sentence ("Budget is 4,500 pounds"), read only for a day or a sum, which the value has to hold.
 _IS = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?P<label>(?:(?:The|Our|My)\s)?[A-Z\w][\w &/'’-]{0,40}?)\s(?:is|was)\s(?P<value>\S.*?)(?=[.!?](?:\s|$)|$)", re.M)
 _KINDS = {"when": ("date", "datetime"), "sum": ("money", "number")}
+#: "Harbor: ask for the deadline to move" is a note on Harbor, and gives no deadline.
+_SAYS = {"when": re.compile(r"\b(?:deadline|due)\b", re.I), "sum": re.compile(r"\bbudget\b", re.I)}
 _ROLE = re.compile(r"(?P<name>[A-Z][\w'’-]+(?:\s[A-Z][\w'’-]+){0,2})\s\((?P<role>[^()\n]{2,40})\)")
 #: Who a value opens with: a person or a firm ("Delgado & Sons", "Dr. Imani Hughes").
 _NAMED = re.compile(r"^(?:(?:Dr|Mr|Mrs|Ms|Prof)\.?\s)?[A-Z][\w'’-]*(?:\s(?:(?:&|and|de|van|von)\s)?[A-Z][\w'’-]*)*")
@@ -97,7 +100,8 @@ def _fields(words: ask_claim.Words, asked: Asked, content: str, about: set[str])
             if set(re.findall(r"[a-z]+", label.lower())) & _GROUP and _all_held(asked.held, about | stems):
                 yield m["value"], quote
         elif stems and stems <= set(asked.held) and _all_held(asked.held, about | stems):
-            yield m["value"], quote
+            if asked.shape not in _KINDS or _SAYS[asked.shape].search(label) or _typed(asked, m["value"]):
+                yield m["value"], quote
 
 
 def _stated(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) -> Iterator[tuple[str, str]]:
@@ -115,6 +119,27 @@ def _typed(asked: Asked, value: str) -> str:
     #: Read from a fixed morning: only the words are kept, never the day they come to.
     spans = [s for s in recognise.recognise(value, now=datetime(2000, 1, 1, 9)) if s.rank == 0 and s.kind in _KINDS[asked.shape]]
     return spans[0].text if len(spans) == 1 else ""
+
+
+def _how_far(asked: Asked, value: str, now: datetime) -> str:
+    """", in 44 days" after the day a deadline falls on; "" for any other value."""
+    if asked.shape != "when":
+        return ""
+    day = next((s.value for s in recognise.recognise(value, now=now) if s.rank == 0 and s.kind in _KINDS["when"]), None)
+    if day is None:
+        return ""
+    return f", {days_from_today(day.date() if isinstance(day, datetime) else day, now.date())}"
+
+
+def _also(session: Session, words: ask_claim.Words, asked: Asked, best: Fact) -> str:
+    """The line another note has on the same deadline, which a day alone leaves out: "the bricks are late"."""
+    if asked.shape != "when":
+        return ""
+    for note_id, content, _title, sentences in ask_claim.notes(session, words):
+        line = next((s for s in sentences if note_id != best.note_id and _all_held(asked.held, set(words(s)))), None)
+        if line:
+            return f"\n\n**Also:** {ask_focus.quoted(line)}, {ask_focus._cited(note_id, content)}."  # noqa: SLF001
+    return ""
 
 
 def _roles(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) -> Iterator[tuple[str, str]]:
@@ -178,4 +203,5 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
     if not facts or len({f.value for f in facts if f.rank == facts[0].rank}) > 1:
         return None
     best = facts[0]
-    return f"{best.value}: {ask_focus.quoted(best.quote)}, {ask_focus._cited(best.note_id, best.content)}.", best.note_id, " ".join(asked.held)  # noqa: SLF001
+    text = f"{best.value}{_how_far(asked, best.value, now)}: {ask_focus.quoted(best.quote)}, {ask_focus._cited(best.note_id, best.content)}."  # noqa: SLF001
+    return text + _also(session, words, asked, best), best.note_id, " ".join(asked.held)

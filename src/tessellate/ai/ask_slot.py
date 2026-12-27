@@ -21,7 +21,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import arithmetic, ask_claim, ask_focus, recognise
+from tessellate.ai import arithmetic, ask_claim, ask_focus, recognise, standing_amounts
 
 _ASKS = re.compile(
     r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<ask>how much|where|who)\s+(?P<aux>is|are|was|were|am|do|does|did|will|would)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
@@ -86,9 +86,25 @@ def _whole(sentence: str, best) -> str:  # noqa: ANN001
     return f"{re.sub(r'[0-9.,]+', '', best.text).strip()}{found[1]:,.10g} ({found[0]} x {best.text})" if found else ""
 
 
-def _amount(slot: Slot, sentence: str, spans: list, typed: list) -> str:
+#: "How much do I pay for Disney" of "Cancelled Disney, 7.99 a month".
+_NOTHING_NOW = "nothing now"
+
+
+def _beside(words: ask_claim.Words, slot: Slot, sentence: str) -> str:
+    """The standing amount beside the thing asked about: "32 a month" of "Netflix is 10.99 a month, gym 32", asked of the gym."""
+    asked = [w for w in slot.about if w != "subscription"]
+    for amount in standing_amounts.read(sentence, lambda name: any(ask_claim.same(w, set(words(name))) for w in asked)):
+        if any(ask_claim.same(w, set(words(amount.clause))) for w in asked):
+            figure = ask_focus._figure(amount.value, amount.sign)  # noqa: SLF001
+            return _NOTHING_NOW if amount.over and slot.doing else f"{figure} a {amount.per}"
+    return ""
+
+
+def _amount(words: ask_claim.Words, slot: Slot, sentence: str, spans: list, typed: list) -> str:
     if _DEBT.search(sentence) and "owe" not in slot.about:
         return ""
+    if beside := _beside(words, slot, sentence):
+        return beside
     #: A bare number is an amount only where the sentence prices it ("cost 340", "is 60"): "terminal 2" is a name.
     typed = [s for s in typed if s.kind != "number" or _PRICED.search(sentence[: s.start])]
     best = (typed or [None])[0]
@@ -110,7 +126,7 @@ def _span(words: ask_claim.Words, slot: Slot, sentence: str, now: datetime) -> s
     fresh = [s for s in spans if not set(words(s.text)) & set(slot.about)]
     typed = [s for s in fresh if s.kind in _KINDS[slot.ask]]
     if slot.ask == "how much":
-        return _amount(slot, sentence, spans, typed)
+        return _amount(words, slot, sentence, spans, typed)
     named = _named(slot, sentence, fresh, typed)
     return named[0].text if named else _done_to(words, slot, sentence)
 

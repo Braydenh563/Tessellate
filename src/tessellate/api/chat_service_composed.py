@@ -507,6 +507,9 @@ def _of_the_world(req: _StreamRequest) -> str:
     if general_ask.is_work(req.question or ""):
         return personal.MADE_REPLY if off else composer_choice.say(personal.MADE_REPLY)
     said = personal.general_reply(allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and not off, no_model=off)
+    #: "Tell me about quokkas" asks the notes first: they have no word of it, and what the world says is the other reading.
+    if topic := personal.told_about(req.question or ""):
+        return said.replace("That's general knowledge rather than something in your notes", f"There's nothing in your notes about {topic}", 1)
     #: "How do I learn python" is told what was looked for by its name.
     thing = question_source.how_to(req.question or "")
     return said.replace("That's general knowledge", f"{thing} is general knowledge", 1) if thing else said

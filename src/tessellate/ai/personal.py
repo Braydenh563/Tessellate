@@ -526,6 +526,15 @@ def the_thing(question: str) -> tuple[str, str] | None:
     return (f"{m['ask']} {m['x']} {'is' if m['be'] == chr(39) + 's' else m['be'].strip()}", m["x"]) if m else None
 
 
+_TOLD_ABOUT = lazy_compile(r"^(?:(?:please|can you|could you) )*tell me (?:something |more |all |everything )?(?:about|of) (?P<x>[^?.!]{2,60}?)[?.! ]*$", re.I)
+
+
+def told_about(question: str) -> str:
+    """"quokkas" of "tell me about quokkas"; "" for any other question."""
+    asked = _TOLD_ABOUT.match(" ".join((question or "").split()))
+    return asked["x"] if asked else ""
+
+
 def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
     """The miss for `the_thing`: what the notes do not say, then the web only as the other reading; "" for any other question."""
     found = the_thing(question)

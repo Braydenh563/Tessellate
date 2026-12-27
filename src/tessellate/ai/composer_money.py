@@ -17,7 +17,7 @@ import re
 from datetime import date
 from typing import NamedTuple
 
-from tessellate.ai import arithmetic, composer_money_goal, composer_money_scan, realise
+from tessellate.ai import arithmetic, composer_money_goal, composer_money_scan, realise, standing_amounts
 from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, _window_asked
 #: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
@@ -486,83 +486,23 @@ def _only_priced(out, items: list[Item]) -> bool:  # noqa: ANN001
     return True
 
 
-#: "Rent is $1,200 a month", "groceries about $80 a week": a standing amount,
-#: said as the rate it is, never as money paid (audit 1031 C30).
-_PER = lazy_compile(r"\s*(?:/|(?:a|per|each|every)\s+)(?P<per>day|week|fortnight|month|quarter|year|time|session|visit|lesson|class)\b", re.I)
-#: "Netflix is 10.99 a month, Spotify 11.99, gym 32": the rest of a list is by the same period as its first.
-_NEXT_RATE = lazy_compile(r"\s*(?:,|\band\b)\s*(?:and\s+)?(?P<name>[a-z][a-z'+ -]{1,30}?)\s+(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)(?P<own>\s*(?:/|(?:a|per)\s+)(?:day|week|month|year)\b)?(?=\s*(?:[,;.)\n]|\band\b|$))(?!\.\d)", re.I)
-#: What makes a thing with a figure after it no priced name: "paid since 2019", "I am 34", "renews on 14", "walked 12".
-_NO_NAME = lazy_compile(r"\b(?:i|i'm|we|he|she|it|am|is|are|was|were|be|since|on|in|at|by|until|till|for|of|from|to|about|over|under|age|aged|room|page|week|day|chapter|no|number|\w{3,}ed|read|ran|did|got)\b", re.I)
-_CANCELLED = lazy_compile(r"\b(?:cancel\w*|stopped|ended|quit|dropped|no longer|used to)\b", re.I)
 _APPROX = lazy_compile(r"\b(?:about|around|roughly|approximately|approx|~)\b", re.I)
-_RATE_FILLER = lazy_compile(r"\b(?:is|are|was|were|cost|costs|runs|about|around|roughly|approximately|approx|at|of|comes to|come to)\b|~", re.I)
-#: A period typed with the ask ("what do I spend on rent a month") is no part of the subject.
-_PERIOD_ASKED = lazy_compile(r"\b(?:(?:a|per|each|every) (?:day|week|fortnight|month|quarter|year)|daily|weekly|monthly|yearly|annually)\b", re.I)
-
-
-class _Rate(NamedTuple):
-    said: str
-    sign: str
-    value: float
-    per: str
-    start: int
-
-
-def _rates_in(text: str) -> list[_Rate]:
-    """The standing amounts of a sentence, "$300 a week", "1,150 pounds a month" and "10.99 a month" alike, and the rest of
-    a list that gives its period once."""
-    sums = [(m.at, m.end, m[1], m[2]) for m in recognise.measures(text) if m[0] == "money"]
-    bare = [(at, end, value, "") for value, at, end in recognise.bare_prices(text) if not any(a <= at < e or a <= end <= e for a, e, *_ in sums)]
-    found: list[_Rate] = []
-    for at, end, value, sign in sorted(sums + bare):
-        if per := _PER.match(text, end):
-            found.append(_Rate(text[at:per.end()], sign, value, per["per"].lower(), at))
-            found += _listed_after(text, per.end(), found[-1])
-    return found
-
-
-def _listed_after(text: str, at: int, first: _Rate) -> list[_Rate]:
-    """What a list goes on to price by `first`'s period: each named, with `first`'s sign or, after a figure with none, none."""
-    more: list[_Rate] = []
-    while (m := _NEXT_RATE.match(text, at)) and (m["sign"] or not first.sign) and not _PERIOD_ASKED.search(m["name"]):
-        gone = _CANCELLED.search(m["name"])
-        #: A whole figure is a price once the list has gone on to another: "walked 12" after the first is none.
-        if not gone and (_NO_NAME.search(m["name"]) or not (m["sign"] or m["own"] or "." in m["n"] or more)):
-            break
-        if not gone:
-            per = _PER.match(m["own"])["per"].lower() if m["own"] else first.per
-            more.append(_Rate(m[0].strip(" ,"), m["sign"] or first.sign, float(m["n"]), per, m.start("sign")))
-        at = m.end()
-    return more
-
-
-#: What stands right after an amount and ends it. "Cancelled the gym" after a comma names something else.
-_GIVEN_UP_AFTER = lazy_compile(r"[\s,;:(–-]*(?:but |now |and |since |which i |i )*(?:cancell?ed|stopped|ended|given up|gave (?:it )?up)(?: (?:it|this|that|in|on|last|from|since|this)\b|\W*$|[).;,])", re.I)
-
-
-def _is_over(text: str, rate: _Rate) -> bool:
-    """Whether the amount is of something given up: "cancelled Netflix, it was 10.99 a month", "The Economist £240 a year,
-    cancelled in March"."""
-    own = _clause_at(text, rate)
-    said_after = _GIVEN_UP_AFTER.match(text, text.find(rate.said, rate.start) + len(rate.said)) if rate.said in text[rate.start:] else None
-    if said_after:
-        return True
-    return bool(_CANCELLED.search(own) or (re.match(r"\s*(?:it|that|which|was)\b", own, re.I) and _CANCELLED.search(text[: rate.start])))
 
 
 def _a_rate(item: Item) -> bool:
     """"Rent is $300 a week": a standing amount, never added to what was paid (L-chat-320)."""
-    return any(rate.value == item.value for rate in _rates_in(item.sentence.text))
+    return any(rate.value == item.value for rate in standing_amounts.read(item.sentence.text))
 
 
-def _clause_at(text: str, rate: _Rate) -> str:
-    """The clause before a standing amount: "Rent is $300 a week and I earn $420 a week" is two (L-chat-320)."""
-    return re.split(r"[;,]|\band\b", text[: rate.start])[-1]
-
-
-def _rates_paid(text: str) -> list[_Rate]:
+def _rates_paid(text: str, subject: list[str] | tuple = ()) -> list[standing_amounts.Amount]:
     """The standing amounts still paid: none earned, owed, aimed at or given up."""
-    return [r for r in _rates_in(text) if not _NOT_SPENT.search(_clause_at(text, r) + r.said) and not _is_over(text, r)]
+    found = standing_amounts.read(text, (lambda name: bool(set(subject) & set(composer._words(name)))) if subject else None)
+    return [r for r in found if not _NOT_SPENT.search(r.clause + r.said) and not r.over]
+
+
+def _priced_elsewhere(view, sentence, subject: list[str]) -> bool:  # noqa: ANN001
+    """Whether another line of the note is the one that prices the subject: "Netflix is 10.99 a month. Gym is 32."."""
+    return any(s is not sentence and set(subject) & set(s.words) and re.search(r"\d", s.text) for s in view.sentences)
 
 
 def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
@@ -572,17 +512,17 @@ def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     for view in views:
         if _only_looked_at(view):
             continue
-        for sentence in view.sentences:
-            hits = _rates_paid(sentence.text)
+        paid = [(sentence, _rates_paid(sentence.text, subject)) for sentence in view.sentences]
+        #: A list with a capital past its first word is of names: "Netflix 10.99 a month, Spotify 11.99".
+        named = any(r.name[:1].isupper() for _, hits in paid for r in hits[1:])
+        for sentence, hits in paid:
             if not hits or not _about(view, sentence, subject):
                 continue
-            #: A list with a capital past its first word is of names: "Netflix 10.99 a month, Spotify 11.99".
-            named = any(_clause_at(sentence.text, r).strip()[:1].isupper() for r in hits[1:])
             #: "What do I pay for the gym" is the gym's figure, not the first of the list it stands in.
-            for hit in [r for r in hits if set(subject) & set(composer._words(_clause_at(sentence.text, r)))] or hits:
-                before = _clause_at(sentence.text, hit)
-                label = " ".join(_RATE_FILLER.sub(" ", before).split()).strip(" :-,") or _note_name(view).partition(":")[0]  # noqa: SLF001
-                said = f"{label if named else label.lower()} {'about ' if _APPROX.search(before) else ''}{_money(hit.sign, hit.value)} a {hit.per}"
+            own = [r for r in hits if set(subject) & set(composer._words(r.clause))]
+            for hit in own or ([] if subject and _priced_elsewhere(view, sentence, subject) else hits):
+                label = hit.name or _note_name(view).partition(":")[0]  # noqa: SLF001
+                said = f"{label if named else label.lower()} {'about ' if _APPROX.search(hit.clause) else ''}{_money(hit.sign, hit.value)} a {hit.per}"
                 found.append((said, Item(label, hit.sign, hit.value, view, sentence)))
     return found
 
@@ -656,7 +596,7 @@ def _say_unsummed(out, rates: list, items: list) -> None:  # noqa: ANN001
 
 def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
-    subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
+    subject, said = _subject(standing_amounts.PERIOD_ASKED.sub(" ", rest))
     every = _items(views, win, subject)
     items = [i for i in spent_only(every, today) if not _a_rate(i)]
     on = f" on {said}" if said else ""
@@ -1419,7 +1359,7 @@ def records_amounts(text: str, measured: bool = True) -> bool:
     """A note that names spending, a refund or a budget and holds an amount, or (`measured`) holds a measure: "500 g strong
     flour" is no part of what was spent."""
     #: A standing amount ("£412 a year") is an amount a note records, whatever its words (R9-10).
-    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(_rates_in(text)) or composer_money_goal.holds_savings(text) or measured and any(m[0] != "money" for m in recognise.measures(text))
+    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(standing_amounts.read(text)) or composer_money_goal.holds_savings(text) or measured and any(m[0] != "money" for m in recognise.measures(text))
 
 
 def recorded_notes(list_page, holds=None) -> Scanned:  # noqa: ANN001

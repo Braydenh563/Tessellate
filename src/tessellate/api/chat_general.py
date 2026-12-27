@@ -44,7 +44,10 @@ def _for_draft(question: str, entries: list) -> list:
 def floored(session: Session, question: str, found, held: bool, as_of, widen: int, more: bool = False) -> None:  # noqa: ANN001
     """Leaves on `found` only the notes that bear on the question."""
     if _searched(found, question, held, as_of, widen):
-        found.entries = _for_draft(question, found.entries) if drafting.names_whom(question) else relevance.keep(session, question, found, deps.get_embeddings(), more, found.theirs)
+        if drafting.names_whom(question):
+            found.entries = _for_draft(question, found.entries)
+        else:
+            found.entries = relevance.keep(session, question, found, deps.get_embeddings(), more, found.theirs)
         found.connected_ids = found.connected_ids & {e.id for e in found.entries}
 
 

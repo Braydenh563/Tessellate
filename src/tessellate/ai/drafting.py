@@ -39,7 +39,9 @@ _AND_DO = re.compile(
 def is_only_written(question: str) -> bool:
     """A draft and nothing done with it, so no tool has a part in it: handed the toolbox for "help me write to the council
     about the bins", a 1.5B model wrote about the tool it would call and no letter."""
-    return asks_draft(question) and not _A_NOTE.search(question) and not _AND_DO.search(question) and not general_ask.is_kept(question) and not general_ask.needs_today(question)
+    if not asks_draft(question) or _A_NOTE.search(question) or _AND_DO.search(question):
+        return False
+    return not general_ask.is_kept(question) and not general_ask.needs_today(question)
 
 
 #: Whom it is to, past a title: "to Mr Osei" is to Osei.

@@ -52,12 +52,13 @@ _LED = re.compile(r"(?P<lead>[^“”\n]+?)(?P<mark>[:.]) “(?P<quote>[^“”\
 
 def _said_again(text: str, attempt: int) -> str:
     """The same fact in the other order for every second press of Try again, as the composer's own answers do."""
-    led = _LED.fullmatch(text) if attempt % 2 else None
+    first, gap, rest = text.partition("\n\n")
+    led = _LED.fullmatch(first) if attempt % 2 else None
     if led is None:
         return text
     #: What the quote says already is not said before it too; a "No" or a worked-out figure still leads.
     lead = "" if led["lead"].lower() in led["quote"].lower() else f"{led['lead']}{led['mark']} "
-    return f"{lead}{'your' if lead.endswith(': ') else 'Your'} {led['note']} says “{led['quote']}”."
+    return f"{lead}{'your' if lead.endswith(': ') else 'Your'} {led['note']} says “{led['quote']}”.{gap}{rest}"
 
 
 def _rows(text: str) -> list[dict]:
