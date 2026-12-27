@@ -73,13 +73,22 @@ function deskFramesSheet() {
   return sheet;
 }
 
+//: What a still picture is drawn from: every computed property but the custom ones (each is already
+//: resolved into the property that uses it) and the animation and transition ones (the copy is a frozen
+//: moment, and the picture has no keyframes). On Windows 48 frames took 27 to 30 s, most of it here
+//: (L-general-10350): 672 names, 192 of them custom, read for each of 65 elements in each frame.
+function deskFramesProps() {
+  if (!deskFrames.props) deskFrames.props = [...getComputedStyle(document.documentElement)].filter((p) => !/^(--|animation|transition)/.test(p));
+  return deskFrames.props;
+}
+
 //: A frame's text of a pseudo-element, when it draws one.
 function deskFramesPseudo(el, which) {
   const cs = getComputedStyle(el, which);
   const content = cs.content;
   if (!content || content === "none" || content === "normal") return null;
   const box = document.createElement("span");
-  for (const prop of cs) box.style.setProperty(prop, cs.getPropertyValue(prop));
+  for (const prop of deskFramesProps()) box.style.setProperty(prop, cs.getPropertyValue(prop));
   box.style.setProperty("display", cs.display === "inline" ? "inline-block" : cs.display);
   const quoted = /^"(.*)"$/.exec(content);
   if (quoted) box.textContent = quoted[1];
@@ -105,9 +114,7 @@ function deskFramesBare(el, host) {
     if (svg) home = home.querySelector("svg") || home.appendChild(document.createElementNS(el.namespaceURI, "svg"));
     const node = home.appendChild(document.createElementNS(el.namespaceURI, el.localName));
     const cs = getComputedStyle(node);
-    const values = new Map();
-    for (const prop of cs) values.set(prop, cs.getPropertyValue(prop));
-    bare.set(key, values);
+    bare.set(key, deskFramesProps().map((prop) => cs.getPropertyValue(prop)));
   }
   return bare.get(key);
 }
@@ -123,17 +130,19 @@ function deskFramesBake(el, withPseudo = true, parent = null, host = null) {
   copy.removeAttribute("style");
   copy.removeAttribute("id");
   const bare = parent && host ? deskFramesBare(el, host) : null;
-  for (const prop of cs) {
-    const value = cs.getPropertyValue(prop);
-    if (bare && bare.get(prop) === value && parent.getPropertyValue(prop) === value) continue;
-    copy.style.setProperty(prop, value);
+  const props = deskFramesProps();
+  const mine = new Array(props.length);
+  for (let i = 0; i < props.length; i += 1) {
+    const value = (mine[i] = cs.getPropertyValue(props[i]));
+    if (bare && bare[i] === value && parent[i] === value) continue;
+    copy.style.setProperty(props[i], value);
   }
   if (withPseudo && el.namespaceURI === "http://www.w3.org/1999/xhtml") {
     const before = deskFramesPseudo(el, "::before");
     if (before) copy.appendChild(before);
   }
   for (const child of el.childNodes) {
-    if (child.nodeType === 1) copy.appendChild(deskFramesBake(child, withPseudo, cs, host));
+    if (child.nodeType === 1) copy.appendChild(deskFramesBake(child, withPseudo, mine, host));
     else if (child.nodeType === 3) copy.appendChild(child.cloneNode());
   }
   if (withPseudo && el.namespaceURI === "http://www.w3.org/1999/xhtml") {

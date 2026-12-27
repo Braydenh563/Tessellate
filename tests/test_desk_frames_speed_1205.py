@@ -74,6 +74,17 @@ def test_a_frame_does_not_wait_for_the_one_before_to_load() -> None:
     assert _node(script) == {"under_way": 8, "left": 4}
 
 
+def test_custom_animation_and_transition_names_are_not_read_for_a_still_picture() -> None:
+    """Windows, 2026-12-27: 48 frames in 27 s (limit 15), most of it reading 672 names an element a frame."""
+    script = (
+        "const deskFrames = {}; const document = {documentElement: {}};\n"
+        "function getComputedStyle() { return ['--accent', 'animation-name', 'transition-delay', 'transform', 'fill']; }\n"
+        + _fn(SOURCE, "deskFramesProps") + "\n"
+        "process.stdout.write(JSON.stringify({names: deskFramesProps()}));"
+    )
+    assert _node(script) == {"names": ["transform", "fill"]}
+
+
 def test_a_baked_copy_leaves_out_what_it_would_compute_anyway() -> None:
     """A value is written only when it differs from the bare default or from the parent's; the root keeps all."""
     script = (
@@ -82,7 +93,8 @@ def test_a_baked_copy_leaves_out_what_it_would_compute_anyway() -> None:
         "  values, childNodes: kids, cloneNode() { const c = {written: {}, kids: [], style: {setProperty(k, v) { c.written[k] = v; }},\n"
         "  removeAttribute() {}, appendChild(k) { c.kids.push(k); return k; }}; return c; }}; }\n"
         "function getComputedStyle(e) { const v = e.values; return Object.assign(Object.keys(v), {getPropertyValue: (k) => v[k]}); }\n"
-        "function deskFramesBare() { return new Map([['fill', 'black'], ['opacity', '1'], ['box-sizing', 'content-box']]); }\n"
+        "function deskFramesProps() { return ['fill', 'opacity', 'box-sizing']; }\n"
+        "function deskFramesBare() { return ['black', '1', 'content-box']; }\n"
         + _fn(SOURCE, "deskFramesBake") + "\n"
         "const child = el('path', {fill: 'black', opacity: '0.5', 'box-sizing': 'content-box'});\n"
         "const root = el('g', {fill: 'red', opacity: '1', 'box-sizing': 'content-box'}, [child]);\n"

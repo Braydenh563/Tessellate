@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Windows: the desktop companion's own frames are drawn about three times faster (the same pictures), so a minimised window is no longer slow to hand them over.
 - Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
 - Notices place themselves clear of the page's bars again: every one had been failing to, silently.
