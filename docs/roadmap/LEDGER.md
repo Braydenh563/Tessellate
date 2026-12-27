@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 18 | 4 | 1 | 21 | 22 |
 | whiteboard | 0 | 4 | 0 | 0 | 2 | 4 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
-| mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
+| mindmap | 0 | 3 | 0 | 2 | 7 | 3 |
 | ui-modernisation | 0 | 19 | 4 | 1 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 46 | 8 | 0 | 15 | 54 |
-| all | 0 | 108 | 19 | 4 | 95 | 127 |
+| general | 0 | 47 | 8 | 0 | 15 | 55 |
+| all | 0 | 110 | 19 | 4 | 95 | 129 |
 
 ## Dispatch
 
@@ -110,6 +110,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-8500** `mindmap` owner-call, M: Branches taper from thick to thin again, plainly visible, on the new look too. From owner, 2026-12-26 ~16:44Z. Evidence: Owner: 'what happened to the thick to not so thick lines?? are they still there in the map? I liked them'. whiteboard-map-notes.js WB_MAP_RIBBON_CALM cut the taper from 6.5 to 2 (WIDE, THIN) down to 3.5 to 2 on main branches and 2 to 1.75 on the rest (decision 49) Built and held 2026-12-26: a revert of this repo's commit "Hold: the new mind map lines" brings it back; waits for the owner's look at the pictures.
 - [ ] **L-mindmap-8501** `mindmap` owner-call, M: Line styles for the whole map and one branch, picked from small drawings: tapered, even, dotted, dashed, double, hand-drawn, curved, elbow, straight. From owner, 2026-12-26 ~16:46Z. Evidence: Owner: 'can there be line styles??'. The Branch line menu has thickness, shape (curved, elbow, straight), dashed and arrowhead, for one topic, as word lists Built and held 2026-12-26: a revert of this repo's commit "Hold: the new mind map lines" brings it back; waits for the owner's look at the pictures.
 - [ ] **L-mindmap-8503** `mindmap` open, S: A map line's bend handle dragged behind a topic can no longer be pressed. From red sweeps agent, 2026-12-26. Evidence: maplinkcue run on ce1d6e960
+- [ ] **L-mindmap-10820** `mindmap` open, S: A two-sided 500-topic map's zoom-out step sits at the 50ms frame budget: paint per cull frame is the cost, level of detail is the next cut. From w-sweeps mapperf. Evidence: mapperf 500, 7 of 9 runs under 50ms, misses 50.5 to 72ms
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.
@@ -194,6 +195,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10302** `general` open, S: A suggestion chip ignores the first press after Open beside is closed with Esc. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 1440px: no request; the Connections column stays hidden until that press, which moves the card under the pointer (3 times; not rechecked)
 - [ ] **L-general-10303** `general` open, S: A long category name is cut to 40 characters without saying so. From w-notefix2 blind test 2026-12-27. Evidence: blind tester: 121 typed, 'Moved 1 note to “A very long category name that keeps goi”'
 - [ ] **L-general-10304** `general` open, S: Phone: the editor's two toolbar rows overlap after Save. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 390x844 dark: rows at y 124-168 and 152-196 (16px overlap), seen twice; not rechecked
+- [ ] **L-general-10820** `general` open, S: Settings, Show new looks: once a second press sent no save and it stayed on (writes: []); not seen in 3 reruns. From w-sweeps deepflows SHARD=1. Evidence: frontend/surfaces/settings.html looks-new-toggle, 1 of 4 runs
 
 ## Owner calls
 - [ ] **L-general-3820** `general` open, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release. Built 2026-12-26 on agent/updsign-1226 (`tests/test_update_signed_version_l3820.py`; the real 0.7.0 installer offered as 9.9.9 passed before and is refused now). Open until the trial pre-release has run the new release step with the real key, and until the old form is deleted at `OLD_FORM_ENDS` (0.10.0). That deletion takes no way back with it: 0.8.0 and before cannot open a newer notebook, so they are refused before the download (L-general-7051). Independent review 2026-12-26 (w-start): no way found to run an unsigned file or an older installer signed as another version than the one asked for; the real 0.7.0 and 0.8.0 `.sig` files verify and are refused under any later number. Its one gap, a stable press not held to the version shown, is fixed (`apply_tag` always; `tests/test_update.py`). Left: the trial pre-release with the real key (no published release has a `.manifest` yet, and no Windows run of the step), then delete the old form at 0.10.0.
