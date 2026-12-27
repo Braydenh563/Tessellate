@@ -358,7 +358,7 @@ def import_markdown(
         )
     made: list = []
     #: A row in Activity with its count and Stop: a big zip is one request (L-general-3193).
-    with jobruns.job_run("import", origin="you") as run, activity.track("import", "Importing notes", ledger=False) as job:
+    with importer.WRITING, jobruns.job_run("import", origin="you") as run, activity.track("import", "Importing notes", ledger=False) as job:
 
         def going_on(done: int, total: int) -> bool:
             run.step(done, total, "Writing notes")

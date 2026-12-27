@@ -233,9 +233,6 @@ def _refuse_open_private_while_locked(source: str, notes: list) -> None:
 DROPPED_LABEL = "dropped files"
 
 
-_IMPORT_LOCK = threading.Lock()
-
-
 @router.post("/import/app", status_code=201)
 def import_app(
     response: Response,
@@ -261,7 +258,7 @@ def import_app(
     `update=0` brings an edited page of this notebook's own folder in beside its note."""
     left_out = _excluded(exclude)
     #: One import writes at a time: two windows sending the same vault would each find nothing already here.
-    turn = contextlib.nullcontext() if dry_run else _IMPORT_LOCK
+    turn = contextlib.nullcontext() if dry_run else importer.WRITING
     label = DROPPED_LABEL if dropped else None
     if not batch:
         source = app_import.own_source(source, ((upload.filename or "", upload.file) for upload in files))
@@ -318,7 +315,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     if dry_run:
         response.status_code = 200  # nothing was made
-        seen = _worded(app_import.preview(session, source, read.notes)) | vault_whole.preview(session, source, read.extra)
+        plain = dir_import.by_markdown(session, source, read.notes)
+        seen = _worded(app_import.preview(session, source, read.notes, plain=plain)) | vault_whole.preview(session, source, read.extra)
         seen["notes"] += seen.pop("rows")
         return {"source": source, "label": label, "found": len(read.notes) + seen["boards"], "skipped": read.skipped[:50], **seen}
     vault_whole.leave_out(read.extra, left_out)
@@ -334,7 +332,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
             written = export_folder.write(session, read, deps.get_config().uploads_dir, progress, update=update)
         else:
             written = app_import.write(
-                session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else ""
+                session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else "",
+                plain=dir_import.by_markdown(session, source, read.notes),
             )
         made = written.pop("entries")
         vault_whole.write(session, source, read.extra, read.skipped, written, loose=loose, folders=folders)

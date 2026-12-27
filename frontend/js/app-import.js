@@ -348,16 +348,15 @@
     refreshJobRuns();
   }
 
-  async function importFromApp(spec, handed = null) {
-    $("import-app-status").classList.remove("error"); //: a file chosen before this loaded skipped the button's own
+  async function importFromApp(spec, handed = null, status = $("import-app-status")) {
+    status.classList.remove("error"); //: a file chosen before this loaded skipped the button's own
     const input = $(spec.input);
-    const status = $("import-app-status");
     const picked = handed || [...input.files];
     const nothing = `${spec.none || `No ${spec.label} notes`} in what you chose.`;
     input.value = "";
     const { files, unused } = spec.folder ? await pickedFolder(picked, spec.whole) : { files: picked, unused: 0 };
     if (!files.length) {
-      $("import-app-status").textContent = nothing;
+      status.textContent = nothing;
       return;
     }
     //: **Sent in parts** (L-world-class-891): one body of 5,000 files took the
@@ -551,7 +550,7 @@
   }
   //: What Import files or Import a whole folder found to be a vault: From Obsidian's own run on the same pick. A zip
   //: takes its zip's way (the folder's would drop it unread).
-  const importVault = (files) => importFromApp(APP_IMPORTS.find((spec) => spec.source === "obsidian" && spec.folder === Boolean(files[0]?.webkitRelativePath)), files);
+  const importVault = (files, status) => importFromApp(APP_IMPORTS.find((spec) => spec.source === "obsidian" && spec.folder === Boolean(files[0]?.webkitRelativePath)), files, status);
   //: A picked folder holding more than notes (outside its dot folders).
   const vaultFolder = (files) => files.some((file) => /\//.test(file.webkitRelativePath) && !/(^|\/)\.|\.(md|markdown|txt)$/i.test(file.webkitRelativePath));
   Object.assign(window, { importPreview, openImportReport, importVault, vaultFolder, pickedMarkdown, watchImport });

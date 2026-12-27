@@ -656,7 +656,8 @@ const binnedItems = async () => (await apiJson("/library").catch(() => null))?.i
 // The bin's own controls, on the bin's own screen.
 onSurface("library", () => {
   $("library-bin-restore").addEventListener("click", async () => {
-    await bringBack(await binnedItems());
+    const restored = await bringBack(await binnedItems(), binnedItems);
+    if (restored) toast(`Restored ${nounCount(restored, "item")}.`);
   });
   $("library-bin-empty").addEventListener("click", async () => {
     const count = libraryCounts.archived || 0;

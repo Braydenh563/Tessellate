@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 55 | 8 | 0 | 18 | 63 |
-| all | 0 | 110 | 15 | 1 | 98 | 125 |
+| general | 0 | 56 | 8 | 0 | 18 | 64 |
+| all | 0 | 111 | 15 | 1 | 98 | 126 |
 
 ## Dispatch
 
@@ -173,6 +173,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12752** `general` open, S: Re-import preview counts a board as a note. From blind test w-loose2 2026-12-27. Evidence: preview says '21 notes from Tessellate' for 20 notes and 1 board (app-import.js importWords: board rows without row.board)
 - [ ] **L-general-12753** `general` open, S: Import a whole folder of markdown only, after From Obsidian, offers the same notes again. From blind test w-loose2 2026-12-27. Evidence: settings-data.js importVault only for folders with non-note files; dir_import.already_imported knows no obsidian: keys
 - [ ] **L-general-12754** `general` open, S: After an export, Recent exports says nothing was saved. From blind test w-loose2 2026-12-27. Evidence: export toast says downloads, Recent exports says 'Nothing saved here yet ... data/exports'
+- [ ] **L-general-12755** `general` open, S: Empty the bin undercounts reminders and keeps device leftovers past 200 binned notes. From w-loose2. Evidence: library-cards.js binnedItems reads /library, capped at 200 a kind: the reminder sentence and undoStoreClear.purged miss binned notes past 200
 - [ ] **L-general-14100** `general` open, S: test_reopening_the_sheet_never_starts_a_second_model_call is flaky in parallel. From w-reds5 1227. Evidence: tests/test_timeline_span_digest.py, failed once under -n 4, 18 passed alone
 - [ ] **L-general-14101** `general` open, S: Reset to default button crowds the top of the Mode row on a phone. From w-reds5 1227. Evidence: scratchpad/ui-sweeps/gaps.js SHARD=3/8 THEME=dark, settings/appearance at 390: button 3.2px from its row top (div.look-now-top .setting-modified)
 
