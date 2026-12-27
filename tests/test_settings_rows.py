@@ -102,7 +102,6 @@ def test_import_refuses_a_file_that_is_not_settings(client):
 #: Preferences with no row of their own, each with why. A key added to
 #: PreferencesBody lands in the registry or here; the test below fails otherwise.
 NO_ROW = {
-    "style_sets": "the document's own sets, kept, renamed and removed in its Styles panel (documents-styles.js)",
     "embedder_idle_unload_minutes": "an advanced key (decision 62), set by hand; 0 keeps the model loaded",
     "week_start_locale": "reported by the browser at startup; the First day of the week row overrides it",
     "season_locale": "reported by the browser at startup; the Seasons row overrides it",
@@ -111,6 +110,7 @@ NO_ROW = {
     "semantic_choice_made": "set by the one-time download question; Download search by meaning is the row that changes the answer",
     # Edited as lists or documents in their own panes, not one control.
     "writing_dictionary": "the dictionary editor (Documents)",
+    "style_sets": "the named sets in a document's Styles pane, where each is used, renamed and deleted (documents-styles.js)",
     "sensitive_filing": "a list of topic rules made from the sensitive hold, each with a button that stops it (L-general-599)",
     "link_offer_ignored": "the Ignore answer on a link offer, with its count and reset in Settings, Writing",
     "word_tune": "the weights the word suggestions learn per user, with its reset in Settings, Writing",

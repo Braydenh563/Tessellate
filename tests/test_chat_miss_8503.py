@@ -121,5 +121,6 @@ def test_a_thing_done_is_met_and_not_searched_for(ask, told):
 def test_remember_i_is_kept_as_remember_that_i_is(client, ask):
     from tessellate.ai import commands_notes
 
-    assert commands_notes._new_note("remember I owe Tom twenty pounds") == commands_notes._new_note("remember that I owe Tom twenty pounds") != None  # noqa: E711
+    kept = commands_notes._new_note("remember I owe Tom twenty pounds")
+    assert kept is not None and kept == commands_notes._new_note("remember that I owe Tom twenty pounds")
     assert commands_notes._new_note("remember I went to Kyoto?") is None

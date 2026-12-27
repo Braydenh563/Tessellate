@@ -12,7 +12,9 @@ CANVAS = with_pieces("graph-canvas.js")
 
 def test_label_items_are_cut_to_a_budget_before_the_per_note_pass():
     assert "GC_LABEL_ITEMS_MAX" in CANVAS
-    assert "seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX)" in FRAME
+    # A list (Tree, Treemap) has a larger budget of its own: still a budget, set beside the other.
+    assert "seatable = labelled.slice(0, list ? GC_LABEL_LIST_MAX : GC_LABEL_ITEMS_MAX)" in FRAME
+    assert "const GC_LABEL_LIST_MAX = " in CANVAS
     assert "for (const node of seatable)" in FRAME
     assert "labelsWanted = labelled.length" in FRAME
 

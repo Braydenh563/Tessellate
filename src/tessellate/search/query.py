@@ -510,6 +510,11 @@ def _parse_operators(
     return remainder, filters, phrases, excluded, since, until
 
 
+def date_operators(question: str) -> list[str]:
+    """The date operators typed in the query, as they stand (`after:2026-03-01`)."""
+    return _DATED.findall(question or "")
+
+
 def undated(question: str, asked: Understood) -> str:
     """The query with its dates taken out, or "" when it named none or nothing else: what an empty dated search offers."""
     if asked.since is None and asked.until is None:
@@ -588,14 +593,15 @@ def _is_the_topic(text: str, phrase: str, quoted: list[str]) -> bool:
     return recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in quoted)
 
 
-def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
+def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True, ahead: bool = False) -> Understood:
     """Read a question for a time range and a subject.
 
     Never raises and never returns nothing: a question it cannot read comes
     back as its own subject with no range, which is exactly what searching did
     before this existed. `locale` (a browser tag such as "en-US") orders a
     numeric date: "3/4" is 3 April, or 4 March where the month is written first.
-    `dates=False` leaves a day or month in the text as the word it is.
+    `dates=False` leaves a day or month in the text as the word it is. `ahead`: what is asked has days to come (the
+    Timeline), so a window that has not happened yet is kept.
     """
     text = (question or "").strip()
     if not text:
@@ -620,7 +626,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
     #: **A window that has not happened yet filters nothing** (1324): no note was written next month, so "my running
     #: plan for next month" searches for its subject; the date stays in the question for the composer to read.
-    if since is not None and since > today and not operator_dates and _has_content(subject):
+    if not ahead and since is not None and since > today and not operator_dates and _has_content(subject):
         since = until = None
         phrase = ""
     # Only filler left once the date came out: the question was *only* about time ("what did I save last week"),

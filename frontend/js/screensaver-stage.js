@@ -105,15 +105,15 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
 
   // --- noise the shaders read instead of working it out ------------------------------------
   //: 256 by 256, repeating: soft clouds in red and green, creases in blue, white noise in alpha.
-  let noisePixels = null;
-  function noisePicture() {
-    if (noisePixels) return noisePixels;
+  //: Made in steps, a turn for as many as fit in one (`grained`): in one go it was 80 ms of a start's first task at 4x.
+  let [noisePixels, noiseMaking] = [null, null];
+  function* noiseSteps() {
     const N = 256;
     const roll = screensaverPaint.dice(20261222);
     //: Each column's place in the grid is worked out once an octave, not once a pixel: the sky's first frame waited 225ms
     //: at 4x on this loop (65,536 pixels, five octaves, two planes), with a closure and two arrays made at every pixel.
     const [left, right, ease] = [new Int32Array(N), new Int32Array(N), new Float64Array(N)];
-    const plane = () => {
+    const plane = function* () {
       const out = new Float32Array(N * N);
       for (let cells = 4, amp = 0.5; cells <= 64; cells *= 2, amp *= 0.5) {
         const grid = Float32Array.from({ length: cells * cells }, () => roll());
@@ -134,6 +134,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
             out[row + x] += (top * (1 - sy) + low * sy) * amp;
           }
         }
+        yield;
       }
       let [min, max] = [1, 0];
       for (const v of out) {
@@ -142,15 +143,16 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       }
       return out.map((v) => (v - min) / (max - min));
     };
-    const [r, g] = [plane(), plane()];
-    noisePixels = new Uint8Array(N * N * 4);
+    const [r, g] = [yield* plane(), yield* plane()];
+    yield;
+    const pixels = new Uint8Array(N * N * 4);
     for (let i = 0; i < N * N; i += 1) {
-      noisePixels[i * 4] = r[i] * 255;
-      noisePixels[i * 4 + 1] = g[i] * 255;
-      noisePixels[i * 4 + 2] = (1 - Math.abs(r[i] * 2 - 1)) ** 3 * 255;
-      noisePixels[i * 4 + 3] = roll() * 255;
+      pixels[i * 4] = r[i] * 255;
+      pixels[i * 4 + 1] = g[i] * 255;
+      pixels[i * 4 + 2] = (1 - Math.abs(r[i] * 2 - 1)) ** 3 * 255;
+      pixels[i * 4 + 3] = roll() * 255;
     }
-    return noisePixels;
+    noisePixels = pixels;
   }
 
   // --- the WebGL2 stage --------------------------------------------------------------------
@@ -196,8 +198,19 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       this.noise = gl.createTexture();
+    }
+    //: The noise, before the first frame and again with a context that is back; `spent` gives the turn up when its share is
+    //: gone and says whether the scene is still on. Two stages, or two scenes, make one picture between them.
+    async grained(spent) {
+      while (!noisePixels) {
+        noiseMaking ??= noiseSteps();
+        noiseMaking.next();
+        if (!(await spent())) return;
+      }
+      const { gl } = this;
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.noise);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noisePicture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noisePixels);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     }

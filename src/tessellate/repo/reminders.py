@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_holidays, recognise_reminders, recognise_rules, recognise_windows, reminder_detail
 from tessellate.core import clock, config, deps, ics_zones
-from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
+from tessellate.core.database import AuditLog, Document, Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
@@ -67,6 +67,16 @@ def its_note(session: Session, reminder: Reminder) -> Entry | None:
     """The note a reminder is about, or None (no note, or a missing id).
     Deleted and private notes come back as they are: callers decide."""
     return session.get(Entry, reminder.entry_id) if reminder.entry_id is not None else None
+
+
+def abouts(session: Session, reminders: list[Reminder]) -> list[Entry | Document]:
+    """The notes and documents a page of reminders is about, in one reading of each. Hold the answer while the rows
+    are written out: the session keeps only what somebody holds, so each row read its note twice (400 queries a page)."""
+    held: list[Entry | Document] = []
+    for kind, ids in ((Entry, {r.entry_id for r in reminders}), (Document, {r.document_id for r in reminders})):
+        if wanted := ids - {None}:
+            held += session.scalars(select(kind).where(kind.id.in_(wanted)))
+    return held
 
 
 def get(session: Session, reminder_id: int) -> Reminder:

@@ -50,3 +50,9 @@ def test_only_the_kept_runs_that_fit_are_put_back():
     source = frontend_text("agent-activity.js")
     body = source[source.index("async function restoreAgentRuns(") :][:1200]
     assert "unseen.length - Math.max(0, AGENT_RUN_LIMIT - agentRuns.length)" in body
+
+
+def test_a_run_waiting_for_an_answer_is_kept(client):
+    """A skill that paused on a question ends "paused": the PUT was refused (422) and the run vanished on reload."""
+    kept = client.put("/activity/runs/run-p", json=_run(state="paused"))
+    assert kept.status_code == 200
