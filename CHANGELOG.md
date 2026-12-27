@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A `[[document]]` link in a note now shows the document; it opened it behind the Notes page.
+- Bookmarks: the same address written another way (with or without www, a trailing slash) is one bookmark.
+- Files: "Read this" is offered only for files that can be read; another file's row saves a copy.
+- First run: entering your name no longer pulls the cursor out of a quick note you have started.
+- Settings: the notebook folder now says that contacts and goals are only in the full backup.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
