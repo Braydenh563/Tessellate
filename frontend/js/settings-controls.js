@@ -810,6 +810,8 @@
     status.textContent = "";
     const ask = "Make every note private? Private notes are locked with your password and left out of Ask, chat, filing and meaning search. You can make one readable again from its menu.";
     if (!(await confirmDialog(ask, { confirmLabel: "Make all private", danger: false }))) return;
+    //: Signed in without a password, the key is not loaded: asked for before the line says it has begun.
+    if (!(await ensureVaultOpen())) return;
     //: Two thousand notes take the better part of a minute: the line says it is under way, and a second press waits.
     status.textContent = "Making every note private. Many notes can take a minute.";
     $("account-make-all-private").disabled = true;

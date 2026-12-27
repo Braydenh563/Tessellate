@@ -249,7 +249,7 @@ async function api(path, options = {}) {
     //: status, which shows "slow" and asks again) not even that.
     if (networkErr?.name !== "AbortError" && !(silent && networkErr?.name === "TimeoutError")) {
       recordBrowserLog(networkErr?.name === "TimeoutError" ? "WARN" : "ERROR", [
-        `[Network] ${fetchOptions.method || 'GET'} ${path}: ${networkErr.message}`
+        `[Network] ${fetchOptions.method || "GET"} ${path}: ${networkErr.message}`
       ]);
     }
     //: **The backend is not there to answer, not just this one request.** A `TimeoutError` is a slow answer (see the comment above), not proof the server is down, so it does not raise the banner; every other `fetch()` throw here (connection refused, DNS failure, offline) does. `noteServerDown` (status.js) is idempotent, so the dozen requests a busy tab fires while the server is stopped raise one banner, not twelve.
@@ -284,7 +284,7 @@ async function api(path, options = {}) {
     locked.isLockout = true;
     throw locked;
   }
-  if (!response.ok) await api.refuse(response, path, fetchOptions, silent, write && !silent);
+  if (!response.ok && (await api.refuse(response, path, fetchOptions, silent, write && !silent))) return api(path, { ...options, unlocked: true });
   //: A write that can leave a model running on a background thread gets the task poll looked at now, rather than up to ten seconds from now. Reported as *"notifications dont appear when generating image captions"*, and the cause is a cadence, not a missing notification. `refreshModelStatus` idles at 10s (120s behind a hidden tab), and `noticeTaskTransitions` can only announce a job it has actually *seen* in a `/tasks` payload. A caption is one model round-trip, often shorter than the gap between two idle polls, so it began and ended unobserved: no "Started" line, no status-bar job slot, nothing. The long jobs this panel was built for (a re-index, a model pull) never hit this because they outlive any poll interval.
   if (write && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
@@ -293,19 +293,23 @@ async function api(path, options = {}) {
 }
 api.retries = 0;
 api.epoch = 0;
-//: The refusal half of `api`: reads the server's detail, logs it, and always throws.
+//: The refusal half of `api`: reads the server's detail, logs it, and throws. Or answers true, "send it again": the one
+//: refusal a password mends (signed in without one, so private notes are locked) asks for it here, once for every way to
+//: write a private note. Nothing was written, so sending it again is safe; `unlocked` keeps it to one more turn.
 api.refuse = async (response, path, fetchOptions, silent, write) => {
   const detail = await response.json().catch(() => ({}));
-  const rawMsg = typeof detail.detail === 'string' ? detail.detail : JSON.stringify(detail.detail);
+  const rawMsg = typeof detail.detail === "string" ? detail.detail : JSON.stringify(detail.detail);
+  if (detail.code === "private_locked" && write && !fetchOptions.unlocked) {
+    vaultOpen = false;
+    if (await ensureVaultOpen()) return true;
+  }
   let errMsg = plainHttpError(response.status, detail.detail);
   //: **Out of space is the one failure the person can act on, so the part that says how travels with it.** The server answers 507 with a `hint` naming the folder, the room left and roughly how much to free up (INBOX 266, item 6); every call site in this app toasts `error.message` and nothing has ever read `hint`, so the actionable half was being thrown away at this line. Appended here rather than at fifty call sites, which is the only version that cannot be forgotten by the next one.
-  if (response.status === 507 && typeof detail.hint === 'string' && detail.hint) {
-    errMsg = `${errMsg} ${detail.hint}`;
-  }
+  if (response.status === 507 && detail.hint) errMsg += ` ${detail.hint}`;
   if (!silent) {
     // Log HTTP errors so they always appear in Settings, Logs for debugging.
     recordBrowserLog("ERROR", [
-      `[HTTP ${response.status}] ${fetchOptions.method || 'GET'} ${path}: ${rawMsg}`
+      `[HTTP ${response.status}] ${fetchOptions.method || "GET"} ${path}: ${rawMsg}`
     ]);
   }
   //: The status and the structured detail travel on the error, so a

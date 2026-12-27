@@ -924,7 +924,7 @@ def make_all_private(body: MakeAllPrivateBody, session: Session = Depends(get_se
         raise HTTPException(status_code=400, detail="Confirm first: this locks every note.")
     sealed = entry_service.make_all_private(session)
     if sealed is None:
-        raise HTTPException(status_code=409, detail="Unlock the app first: the encryption key isn't loaded.")
+        raise HTTPException(status_code=409, detail=vault.LOCKED)
     return {"sealed": len(sealed), "ids": sealed}
 
 
@@ -938,7 +938,7 @@ def set_privacy_many(body: PrivacyManyIn, session: Session = Depends(get_session
     left some private and some not. `changed` leaves out those gone, in the bin, already so, or kept by a private space."""
     changed = entry_service.set_privacy_many(session, body.ids, body.private)
     if changed is None:
-        raise HTTPException(status_code=409, detail="Unlock the app first: the encryption key isn't loaded.")
+        raise HTTPException(status_code=409, detail=vault.LOCKED)
     return {"changed": changed}
 
 
@@ -958,7 +958,7 @@ def set_entry_privacy(
     if not entry_service.set_privacy(session, entry, body.private):
         raise HTTPException(
             status_code=409,
-            detail="Unlock the app first: the encryption key isn't loaded.",
+            detail=vault.LOCKED,
         )
     return entry_out.to_out(session, entry)
 

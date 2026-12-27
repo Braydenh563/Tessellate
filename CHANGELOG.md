@@ -14,6 +14,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A picture in a note linked by its folder (`![Bed](pics/bed.png)`) shows as the picture, once, and opens when clicked. A small file says its size, not "0 KB", and every "+3" says what it counts.
 - Restore all in the Bin, and its Undo, is all or nothing. A failure part way no longer leaves half of it restored with no way back.
 - Making many notes private, or opening them again, is all or nothing too: if the app locks part way, no note changes.
+- Saving a private note while private notes are locked asks for your password and then saves it, wherever you write it. Before, it said "Unlock the app first" in an app that was open. Settings' Make all private does the same.
 - After an import is undone and restored from the Bin, categories keep their colours and the report offers Undo again, not an empty "Bring back".
 - Import: a failed import says it failed, the report's Undo button is no longer a large square, and "Untick any you do not want" is gone when nothing can be unticked.
 - Two windows importing the same files at once make one copy, not two.

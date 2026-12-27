@@ -28,6 +28,7 @@ from tessellate.core import (
     origin,
     spare_room,
     validation_copy,
+    vault,
 )
 
 
@@ -101,6 +102,8 @@ def _register_client_error_handlers(app: FastAPI) -> None:
             code = detail.get("code", code)
             hint = detail.get("hint", hint)
             detail = detail.get("detail", detail)
+        elif detail == vault.LOCKED:
+            code = "private_locked"  # the page asks for the password and sends it again (`api.refuse`)
         return JSONResponse(
             status_code=exc.status_code,
             content={"detail": detail, "code": code, "hint": hint},
