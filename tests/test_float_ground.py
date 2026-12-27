@@ -20,9 +20,11 @@ def test_settings_card_dock_and_panel_floor():
     ground = re.search(r"\{\n  background: ([^;]*);\n  backdrop-filter: var\(--glass-filter-float\);\n\}\n([^{}]*)\{\n  --glass-filter-float: blur\(max\(var\(--glass-blur\), 6px\)\);\n\}", css)
     assert ground and "max(var(--glass-opacity), 0.08)" in ground.group(1)
     head = css[: ground.start()]
-    for name in (LAYER, STUCK[0], STUCK[1], ".appearance-panel:not(.peeking)"):
+    for name in (LAYER, ".appearance-panel:not(.peeking)"):
         assert GUARD + name in head[head.rindex("/* Glass on:"):]
-    # The window and the panel take the 6px floor; the two bars have their own, harder one (the next test).
+    # The window and the panel take the 6px floor; the two bars have a fuller ground and a harder blur (the next test).
+    stuck = [body for names, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css) if all(GUARD + name in names for name in STUCK)]
+    assert any("max(var(--glass-opacity), 0.94)" in body for body in stuck)
     for name in (LAYER, ".appearance-panel:not(.peeking)"):
         assert GUARD + name in ground.group(2)
 
