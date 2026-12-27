@@ -9,9 +9,27 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, drop_if_empty, missing_category, outside_agent, outside_reminder_clauses, put_stamp, stamp, stamped
+from tessellate.ai.tools._common import (
+    DEFAULT_LIST_LIMIT,
+    ToolError,
+    _clip,
+    _limit_arg,
+    _note_summary,
+    _refresh_embedding,
+    _require_note,
+    _undo_edit,
+    drop_if_empty,
+    missing_category,
+    outside_agent,
+    outside_reminder_clauses,
+    put_stamp,
+    stamp,
+    stamped,
+)
 from tessellate.core.database import Reminder
 from sqlalchemy.orm import Session
+from datetime import datetime
+from tessellate.core.database import Entry
 from tessellate.core import deps
 from sqlalchemy import func, select
 from tessellate.entry import manager, private_space, tagnames
@@ -74,13 +92,26 @@ def _refuse_stale(entry, args: dict, noun: str = "note") -> None:  # noqa: ANN00
             raise ToolError(f"That {noun} changed since this was prepared, so nothing was written. Ask again to add to the latest text.")
 
 
+def _made_category(session: Session, args: dict) -> dict:
+    """What an Undo takes away with the edit: the category, when the edit makes it."""
+    wanted = str(args.get("category") or "")
+    return {"drop_category": wanted} if wanted and missing_category(session, wanted) else {}
+
+
+def _finish_stamp(session: Session, entry: Entry, args: dict, found: datetime | None) -> None:
+    """An Undo's own write: the note's stamp back, and the category the act made gone."""
+    put_stamp(entry, args.get("stamp"), found)
+    session.commit()
+    if args.get("drop_category"):
+        drop_if_empty(session, str(args["drop_category"]))
+
+
 def _edit_note(session: Session, args: dict) -> dict:
     entry = _require_note(session, args)
     _refuse_stale(entry, args)
     undo = _undo_edit(session, entry)  # before the write, or it undoes nothing
     before, found = stamp(entry), entry.edited_at
-    wanted = str(args.get("category") or "")
-    made = wanted if wanted and missing_category(session, wanted) else ""
+    made = _made_category(session, args)
     content = args.get("content")
     content_changed = content is not None and str(content) != entry.content
     before_category = manager.category_name_for(session, entry)
@@ -94,11 +125,8 @@ def _edit_note(session: Session, args: dict) -> dict:
     )
     if content_changed:
         _refresh_embedding(session, entry)
-    put_stamp(entry, args.get("stamp"), found)
-    session.commit()
-    if args.get("drop_category"):
-        drop_if_empty(session, str(args["drop_category"]))
-    undo["arguments"].update(stamp=stamped(before, entry), **({"drop_category": made} if made else {}))
+    _finish_stamp(session, entry, args, found)
+    undo["arguments"].update(stamp=stamped(before, entry), **made)
     result = _note_summary(session, entry)
     #: What changed, and the category it is still in when that did not
     #: (Qwen2.5-3B, 2026-10-05: "Move the plumber note to Home" sent the

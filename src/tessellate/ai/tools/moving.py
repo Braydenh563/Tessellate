@@ -128,6 +128,31 @@ def _stamps(previous: list[dict], entries: list, stamps: dict) -> list[dict]:
     return [{**row, "stamp": stamped(stamps[row["id"]], now[row["id"]])} for row in previous]
 
 
+def _made(session: Session, category: str) -> dict:
+    """What an Undo takes away with the move: the category, when the move makes it."""
+    return {"drop_category": category} if missing_category(session, category) else {}
+
+
+def _to_category(session: Session, args: dict, entries: list, category: str) -> dict:
+    made = _made(session, category)
+    stamps = {e.id: stamp(e) for e in entries}
+    try:
+        previous = moving.to_category(session, entries, category)
+    except ValueError as exc:
+        raise ToolError(str(exc)) from exc
+    _describe(session, category, str(args.get("description") or ""))
+    if not previous:
+        return {"moved": 0, "category": category, "label": f"ph:folder Already in “{category}”"}
+    return {
+        "moved": len(previous),
+        "category": category,
+        "ids": [row["id"] for row in previous],
+        "label": f"ph:folder Moved {numbered(len(previous), 'note')} to “{category}”",
+        "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": _titled(_stamps(previous, entries, stamps), entries),
+                                                     **made}},
+    }
+
+
 def _move_notes(session: Session, args: dict) -> dict:
     """Move notes into a category (by name, made when new) or into a space."""
     restored = _put_back(session, args)
@@ -140,23 +165,7 @@ def _move_notes(session: Session, args: dict) -> dict:
         raise ToolError("Say where they go: either a category or a space, not both.")
     entries = _live_notes(session, ids, bool(args.get("include_binned")))
     if category:
-        made = missing_category(session, category)
-        stamps = {e.id: stamp(e) for e in entries}
-        try:
-            previous = moving.to_category(session, entries, category)
-        except ValueError as exc:
-            raise ToolError(str(exc)) from exc
-        _describe(session, category, str(args.get("description") or ""))
-        if not previous:
-            return {"moved": 0, "category": category, "label": f"ph:folder Already in “{category}”"}
-        return {
-            "moved": len(previous),
-            "category": category,
-            "ids": [row["id"] for row in previous],
-            "label": f"ph:folder Moved {numbered(len(previous), 'note')} to “{category}”",
-            "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": _titled(_stamps(previous, entries, stamps), entries),
-                                                         **({"drop_category": category} if made else {})}},
-        }
+        return _to_category(session, args, entries, category)
     target = _find_space(session, space)
     try:
         result = moving.to_space(session, target.id, ids)

@@ -31,7 +31,8 @@ _SAYS = lazy_compile(r"\b(?:about|mention(?:s|ing)?|that says?|saying|containing
 _WORD = lazy_compile(r"[^\W_]+")
 _QUOTED = lazy_compile(r"[\"“][^\"“”]*[\"”]")
 #: A part that is a name in quotes and nothing that narrows it ("the “wifi” one").
-_QUOTED_NAME = lazy_compile(r"^(?:(?:the|my|our|a|an|that|those|these|one|notes?|ones?|called|named|titled)\s+)*[\"“](?P<name>[^\"“”]+)[\"”](?:\s+(?:notes?|ones?|entry|entries))?$", re.IGNORECASE)
+_QUOTED_NAME = lazy_compile(r"^(?:(?:the|my|our|a|an|that|those|these|one|notes?|ones?|called|named|titled)\s+)*"
+                            r"[\"“](?P<name>[^\"“”]+)[\"”](?:\s+(?:notes?|ones?|entry|entries))?$", re.IGNORECASE)
 #: Words that name no note by themselves.
 #: "The second newest" is one note along, which no reader here counts to.
 _ONE_ALONG = lazy_compile(r"\b\w*(?:nd|rd|th)[ -](?:to )?(?:newest|oldest|latest|last|longest|shortest|most recent)\b|\blast but \w+\b|\bpenultimate\b", re.IGNORECASE)
