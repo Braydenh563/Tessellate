@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 
 from tessellate.core.database import (
+    NOTES_WRITTEN,
     UNCATEGORISED,
     Category,
     Entry,
@@ -854,7 +855,9 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
         #: and edited yesterday is 4 August, never yesterday (L-chat-371).
         if entry.created_at is not None and entry.created_at.date() < now.date():
             now = entry.created_at
-        session.execute(delete(EntryDate).where(EntryDate.entry_id == entry.id).execution_options(synchronize_session="fetch"))
+        session.execute(
+            delete(EntryDate).where(EntryDate.entry_id == entry.id).execution_options(synchronize_session="fetch", **{NOTES_WRITTEN: (entry.id,)})
+        )
         resolved = []
         for mention in _days_named(entry.content or "", now):
             session.add(

@@ -31,13 +31,14 @@ const puts = [], undo = [], drawn = [], focused = [];
 const appState = { get: () => editing }, setEditingNote = (id) => { editing = id; };
 const commitTag = () => {}, resolveCategoryChoice = async () => categorySelect.value, stripFrontmatter = (t) => t, withTitle = (t) => t;
 const fillCategoryOptions = (select, name) => { select.value = name; }, drawCategoryChip = () => {};
-const li = {}, saveButton = {}, offerRestore = () => false, toast = () => {}, offerWikiRename = () => {}, refreshEntries = async () => refreshing, focusNoteRow = (id) => focused.push(id), voiceLine = (a, b) => b;
+const toast = () => {}, offerWikiRename = () => {}, refreshEntries = async () => refreshing, focusNoteRow = (id) => focused.push(id), voiceLine = (a, b) => b;
 const pushEntryPutUndo = (...args) => undo.push(args), forgetNoteEditLocally = () => { kept = 0; }, drawTagChips = () => drawn.push(tagsInput.value);
 const isEditConflict = (error) => Boolean(error.detail), editConflictPrompt = async () => "theirs", holdNoteEdit = async () => false;
 const noteFormParts = (content) => ({ block: "", title: "", body: content });
 const api = (path, { body }) => { puts.push(JSON.parse(body)); return new Promise((ok, no) => answer.push({ ok, no })); };
 const settle = async () => { for (let i = 0; i < 30; i++) await null; };
 function renderEditForm() {}
+const li = { isConnected: true }, saveButton = { click: () => {} };
 const allEntries = [{ id: 1, content: "Body" }], gone = [], list = { swaps: true, redraw: null };
 const swapNoteRows = (id) => list.swaps && Boolean(gone.push(id)), row = { inert: false }, noteRowFor = () => row;
 const renderEntries = () => new Promise((done) => { list.redraw = done; }), document = { activeElement: null };
@@ -52,6 +53,9 @@ def _node(script: str):
     helpers = source[fields : source.index("\n", fields)] if fields else ""
     take = source.index("    const takeText = (current) => {")
     helpers += "\n" + source[take : source.index("\n    };\n", take) + 8]
+    #: The binned-elsewhere question the save asks first (`offerRestore`); without it and the row (`li`) the stub threw and "theirs" was never read.
+    binned = source.index("  const BINNED_REFUSAL = ")
+    helpers += "\n" + source[binned : source.index("\n  }\n", binned) + 5]
     close = source.index("  async function closeNoteForm() {")
     helpers += "\n" + source[close : source.index("\n  }\n", close) + 5]
     listed = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")

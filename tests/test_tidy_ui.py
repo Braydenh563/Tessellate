@@ -263,3 +263,14 @@ def test_desktop_sheets_open_at_one_height():
     css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "01-forms-settings.css").read_text()
     rule = css[css.index(".modal-overlay.sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) {") :]
     assert rule[: rule.index("}")].count("align-items: flex-start;") == 1 and "padding-top: 10dvh;" in rule
+
+
+def test_the_palette_says_each_thing_once():
+    """Source text: a row says its sentence and key, and no pane beside the list says them again (L-ui-modernisation-6974, 9).
+
+    The pane went when the palette and Find anything became one box; this keeps a second telling from coming back."""
+    front = Path(__file__).resolve().parent.parent / "frontend"
+    assert "palette-preview" not in "".join(p.read_text(encoding="utf-8") for p in sorted((front / "css").glob("*.css")))
+    assert "palette-preview" not in (front / "index.html").read_text(encoding="utf-8")
+    for name in ("app-palette.js", "find-box.js"):
+        assert "richPickerPreview(" not in _read(name), name

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import text_memo
 from tessellate.entry.manager_text import (
     embed_only,
     embeds_named,
@@ -61,6 +62,8 @@ CLIP_WINDOW = 4000
 _CAPTION_ECHO = re.compile(r"^([^\n!][^\n]{0,200})\n+!\[\1\]\([^)\n]{0,500}\)[ \t]*$", re.MULTILINE)
 
 
+#: Kept: a visit to the Library clips 1,200 texts, 0.1 ms each.
+@text_memo.by_text(8192)
 def _clip(text: str, limit: int = PREVIEW_CHARS) -> str:
     # A note's or document's `---` properties block is data about it, never
     # its opening words (GRAPH_PLAN, "After KG1 to KG9").

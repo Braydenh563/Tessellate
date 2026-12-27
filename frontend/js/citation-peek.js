@@ -374,6 +374,9 @@
   //: What pressing the card's Open does for an address in the Library.
   function itemDoor(word, id, label, item) {
     if (word === "image") return () => openUpload(id, label);
+    //: A note's own file opens in the viewer. Through `openLibraryItem` it came straight back here (`openThing`, this
+    //: card's door) and asked the Library for it without end, so nothing opened (L-general-10652).
+    if (word === "file" && item) return () => openLightbox([{ filename: item.title || label, getUrl: () => mediaSrc(`/files/${id}`) }], 0);
     return item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => itemGone(word);
   }
 

@@ -29,6 +29,7 @@ const ctx = {
   allEntries: Array.from({ length: 100 }, (_, i) => ({ id: i + 1, content: `note ${i + 1}` })),
   lastOpenedEntryId: null, activeCategory: "x", draftsOnly: true, favouritesOnly: true, noteSearch: "q",
   notesCurrentPage: 1, expandedRows: new Set(), noteEngine: { jumpId: null },
+  tabHistory: { stack: [], index: 0 },
   switchTab: () => log.push("switchTab"), showNotesSection: () => {}, noteLabel: () => "label",
   recordTabVisit: (...args) => log.push(["visit", ...args]), $: () => null,
   resolveNotePage: () => 0, renderSidebar: () => {},

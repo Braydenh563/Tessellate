@@ -817,7 +817,6 @@ function applyPalette(id, remember = true) {
   //: A palette chosen is worn in both modes and all day, until dark mode or the clock is given it again.
   if (remember) prefs.set("palette", id || "default"), prefs.remove("palette-dark"), prefs.remove("palette-follow");
   LOOK.show(id || "default");
-  if (!/^(utilitarian|paper|mono)$/.test(id)) ensureModule("lookReach");
   // The generative background paints from the accent, so it has to be rebuilt, 
   // and so does the dashboard constellation, for the same reason.
   if (bgArtOn()) startBgArt();

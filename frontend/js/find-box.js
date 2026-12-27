@@ -29,7 +29,7 @@
       const name = kept || q;
       return { label: `ph:door-open Everything about ${kept || `“${q}”`}`, about: "Its own page: notes, tasks and what is new.", run: () => openRoom(name) };
     }
-    if (row.special === "all") return { label: `ph:list-magnifying-glass Show all ${row.total.toLocaleString()}`, stay: true, run: showAll };
+    if (row.special === "all") return { label: `ph:list-magnifying-glass Show ${finderState.capped ? "the best" : "all"} ${row.total.toLocaleString()}`, stay: true, run: showAll };
     if (row.special === "new") {
       return {
         label: `ph:plus New note called “${q}”`,
@@ -202,7 +202,7 @@
     }
     const shown = rows.filter((row) => !row.special && (!hits || row.section === "notebook")).length;
     const total = hits ? Math.max(finderState.total || 0, finderHits.length) : shown;
-    const count = total > shown ? `${shown} of ${total} results` : nounCount(shown, "result");
+    const count = total > shown ? `${shown} of ${total}${finderState.capped ? "+" : ""} results` : nounCount(shown, "result");
     const answer = rows[0]?.group === "Answer" ? `Answer: ${rows[0].why.replace(/\.$/, "")}. ` : "";
     const corrected = finderState.corrected ? `, showing results for “${finderState.corrected}”` : "";
     return `${answer}${count}${corrected}${notices.length ? `. ${notices.join(" ")}` : ""}`;
