@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._browsers import browser_run
+
 ROOT = Path(__file__).resolve().parents[1]
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -42,7 +44,7 @@ def seen(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
 
-        done = subprocess.run(["node", str(ROOT / "tests" / "_bg_lean_live.js")], capture_output=True, text=True, env=node_env, timeout=240)
+        done = browser_run(["node", str(ROOT / "tests" / "_bg_lean_live.js")], capture_output=True, text=True, env=node_env, timeout=240)
     finally:
         server.terminate()
         server.wait(timeout=10)
