@@ -237,3 +237,10 @@ def test_the_bin_and_the_archive_open_without_a_menu_over_them():
     targets = (JS_DIR / "reveal-targets.js").read_text(encoding="utf-8")
     assert "library-filter-menu" not in targets
     assert targets.count("#library-filters [aria-pressed=\"true\"]") == 2
+
+
+def test_the_newest_change_is_folded_into_the_now_card():
+    """Source text: the sheet is drawn in a browser; a row that only said "This is the note as it is now" is now the
+    "Now" card's own line (measured in the app: Now · edited just now, then the older versions)."""
+    history = (JS_DIR / "note-history.js").read_text(encoding="utf-8")
+    assert "made.content === entry.content" in history and "addEvents(events.slice(1))" in history

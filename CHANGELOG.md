@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A note's Earlier versions no longer repeat the newest change as an empty row; the "Now" card says when it was made and by whom.
 - A reminder typed as "Dinner 7pm sat" is called Dinner, and "report due end of month" keeps its small letters.
 - The "Tessellate is not running" page opens your notebook again by itself once Tessellate starts; no need to press Retry.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.

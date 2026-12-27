@@ -246,7 +246,21 @@ async function openEntryHistory(entry) {
   };
 
   list.appendChild(more);
-  addEvents(events);
+  //: The newest change that made the words on screen is said on the "Now" card, not as a row that only repeats it.
+  const made = events[0];
+  if (made && !made.compacted && made.action !== "filed" && made.content === entry.content) {
+    currentHead.textContent = `Now \u00b7 ${(HISTORY_ACTION_WORDS[made.action] || made.action).toLowerCase()} ${relativeTime(made.created_at)}`;
+    currentHead.title = whenText(made.created_at);
+    const by = historyActorLabel(made.actor);
+    if (by) {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chipWords(chip, by);
+      currentHead.append(" ", chip);
+    }
+    shown += 1;
+    addEvents(events.slice(1));
+  } else addEvents(events);
   renderMore();
 
   // The snapshots are the same versions the events already show, one row
