@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph: every layout is fitted to the room the bars, the key, the zoom buttons and its own names leave, and stands in the middle of it. A Tree no longer starts under the top bar or stands far to the right, its category names have their room, and one too tall for a phone opens at its first rows; Fit to screen then shows every note.
+- Graph: a Treemap box is a list, the most linked notes first, with every name it has room for, wrapped and not cut; nothing runs under the zoom buttons.
+- Graph: the Galaxy and the Brain come to rest clear of the key, and a map seen whole no longer keeps a column for the minimap it has hidden.
+- **Graph: the Matrix is easier to read.** Every row and column has its name, each category its own block, name and colour, and a small key says what the squares are. Point at a square, tap it or walk with the arrow keys: its row and column light up and it says who the two notes are and whether they are linked; Enter opens the link. Names stay in view when you zoom in, and a notebook too big for a row each shows how many links join two categories.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.

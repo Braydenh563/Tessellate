@@ -3098,13 +3098,13 @@ html {
    which point the map is a corner of the canvas and a click target that says
    nothing (`graphMinimapFrame` sets this class). Not `display: none`: it
    comes back the moment you zoom in, and a box that appears and disappears
-   from the layout would shift the canvas under the pointer. Still reachable
-   on hover, so the drag and the wheel stay available to someone who wants
-   them. */
+   from the layout would shift the canvas under the pointer. */
 /* 0, not 0.12 (L-ui-modernisation-1369): at 0.12 it was a ghost box with an edge in the map's corner at
-   every fit, the one piece of furniture on the canvas that read as unfinished. Hover still finds it. */
+   every fit, the one piece of furniture on the canvas that read as unfinished. Nor does it take the pointer
+   (2026-12-26): it came up over the note pointed at in that corner, which could not be opened. Tab finds it. */
 .graph-minimap-redundant:not(:hover):not(:focus-within) {
   opacity: 0;
+  pointer-events: none;
 }
 .graph-minimap-dragging {
   cursor: grabbing;

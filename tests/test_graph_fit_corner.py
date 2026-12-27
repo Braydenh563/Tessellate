@@ -104,7 +104,7 @@ def test_a_fit_with_nothing_under_the_minimap_is_left_alone(fitted, width):
     assert fitted[width]["same"] and fitted[width]["awaySame"], fitted[width]
 
 
-def test_the_minimap_is_a_corner_for_the_force_fit_and_a_band_for_a_tree():
+def test_the_minimap_is_a_corner_for_the_force_fit_and_nothing_to_a_tree():
     insets = CANVAS[
         CANVAS.index("function gcFitInsets(") : CANVAS.index("function gcRefitForPanels(")
     ]
@@ -112,10 +112,11 @@ def test_the_minimap_is_a_corner_for_the_force_fit_and_a_band_for_a_tree():
     assert "insets.corner = {" in insets
     assert "graphFitClear(graphFitFrame(box, W, H, insets, over, floor)" in CANVAS
     assert (
-        "else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius, floor);"
+        "else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius, floor, all);"
         in GRAPH
     )
-    assert "gcFitInsets(gcTab, true)" in GRAPH
+    #: Changed 2026-12-26 (the owner: a Tree "is quite to the right"): a tree seen whole hides the minimap, so it keeps no band.
+    assert "gcFitInsets(gcTab, true)" not in GRAPH
 
 
 CENTRE = "\n".join(

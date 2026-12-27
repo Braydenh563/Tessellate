@@ -180,7 +180,8 @@ gcBalanceFit(s, names());
 out.next = marginsOf(false);
 const balanced = moves.length;
 const frame = graphFitFrame({ minX: -5, maxX: 995 }, 1000, 600, null, out.next);
-s.transform = { k: frame.k * 0.98, x: 0, y: 0 };
+//: On the frame's own middle: a map off it is framed again whatever its size (2026-12-26).
+s.transform = { k: frame.k * 0.98, x: frame.x + 495 * frame.k * 0.02, y: 0 };
 gcBalanceFit(s, names());
 out.second = moves.length - balanced;
 s.layoutKind = "radial";

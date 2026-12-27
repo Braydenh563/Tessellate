@@ -61,8 +61,9 @@ def test_names_stay_out_from_under_the_maps_overlays() -> None:
     assert "gcReadOverlays(s" in _function(CANVAS, "gcOverlayBoxes")
     body = _function(CANVAS, "gcReadOverlays")
     fit = CANVAS[CANVAS.index("const GC_FIT_OVERLAYS = [") :]
-    assert "#graph-zoom" in body and "GC_FIT_OVERLAYS" in body
-    assert "#graph-minimap" in fit[: fit.index("];")]
+    assert "GC_FIT_OVERLAYS" in body
+    #: The zoom buttons joined the fit's own list on 2026-12-26.
+    assert all(name in fit[: fit.index("];")] for name in ("#graph-minimap", "#graph-zoom"))
     assert "...gcOverlayBoxes(s" in CANVAS, "the label pass blocks the overlays"
 
 
@@ -70,9 +71,10 @@ def test_two_notes_with_one_title_are_told_apart() -> None:
     script = (
         "const GC_LABEL_FULL = 80; const gcKeyboardId = () => null;\n"
         "const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);\n"
-        "const GC_LABEL_SMALL_WORDS = new Set();\n"
+        "const GC_LABEL_SMALL_WORDS = new Set(), GC_FILED = new Set(['tree', 'treemap']);\n"
         + _function(CANVAS, "gcLabelCut")
         + _function(CANVAS, "gcLabelTail")
+        + _function(CANVAS, "gcTreeReach")
         + _function(CANVAS, "gcLabelText")
         + """
 const s = { tree: null, hoveredId: null, adj: new Map(), dupTitles: new Set(["Ice Breakers:"]) };
@@ -136,6 +138,7 @@ def test_a_big_maps_overview_names_are_short_and_zooming_in_restores_them() -> N
         "const GC_LABEL_SMALL_WORDS = new Set();\n"
         + _function(CANVAS, "gcLabelCut")
         + _function(CANVAS, "gcLabelTail")
+        + _function(CANVAS, "gcTreeReach")
         + _function(CANVAS, "gcLabelText")
         + """
 const note = { id: 1, preview: "Quarterly planning with the whole team" };

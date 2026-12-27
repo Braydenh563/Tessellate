@@ -26,6 +26,7 @@ def test_the_header_starts_past_an_overlay_on_its_band() -> None:
     assert "ctx.fillText(line, start," in draw
     # The minimap is among the overlays a drawn name keeps out from under (one of the fit's own, read by `gcReadOverlays`).
     boxes = CANVAS[CANVAS.index("function gcReadOverlays(") :]
-    assert '...GC_FIT_OVERLAYS, ...GC_FLOATING, "#graph-zoom"' in boxes[: boxes.index("\n}\n")]
+    assert '...GC_FIT_OVERLAYS, ...GC_FLOATING' in boxes[: boxes.index("\n}\n")]
     fit = CANVAS[CANVAS.index("const GC_FIT_OVERLAYS = [") :]
-    assert '"#graph-minimap"' in fit[: fit.index("];")]
+    #: The zoom strip is in the fit's own list since 2026-12-26.
+    assert all(name in fit[: fit.index("];")] for name in ('"#graph-minimap"', '"#graph-zoom"'))
