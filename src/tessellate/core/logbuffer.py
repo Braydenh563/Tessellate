@@ -163,10 +163,10 @@ class BufferHandler(logging.Handler):
                     "time": clock.utc().isoformat(),
                     "level": record.levelname,
                     "logger": record.name,
-                    "message": sanitise(message),
+                    "message": sanitise(_scrubbed(message)),
                     # Kept as real multi-line text: the viewer renders it in a
                     # fold, not as rows, so it can't forge a record.
-                    "trace": trace[:8000],
+                    "trace": _scrubbed(trace[:8000]),
                 }
             )
 
@@ -251,6 +251,12 @@ def scrub_query_strings(text: str) -> str:
     says which route and which parameters were used.
     """
     return _FEED_TOKEN.sub(r"\1[redacted]", _PATH_QUERY.sub(lambda m: f"{m.group(1)}?{_scrub_query_string(m.group(2))}", text))
+
+
+def _scrubbed(text: str) -> str:
+    """The finished line, whatever its words were made of: an argument that is an address object (httpx2 logs one) or an
+    error naming the page it asked for is no `str`, so the filters below pass it by."""
+    return scrub_query_strings(_scrub_token(text)) if "?" in text or ".ics" in text else text
 
 
 #: A quoted span in a log line: `%r` of a question, a run's title, a note's
