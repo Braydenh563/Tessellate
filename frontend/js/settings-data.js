@@ -192,22 +192,26 @@
   //: **Where the disk went** (BACKLOG section 26, the owner: "can the user see a
   //: visual depiction of the storage size the application takes up"). One bar,
   //: a segment per kind as wide as its share, and the same numbers as a legend,
-  //: which is also the bar's accessible name. `GET /storage` is a cached walk on
-  //: the server, so opening About costs one request and no tree walk.
+  //: which is also the bar's accessible name. Weighed afresh: a person who has just emptied the Bin
+  //: or deleted backups comes back to see the difference, and the server's answer is a minute old.
   const STORAGE_KINDS = [
     ["database_bytes", "Notebook"],
-    ["uploads_bytes", "Attached files"],
-    ["media_bytes", "Pictures"],
-    ["backups_bytes", "Backups"],
-    ["extras_bytes", "Optional features"],
+    ["uploads_bytes", "Attached files", () => storageTo("library-files")],
+    ["media_bytes", "Pictures", () => storageTo("library-images")],
+    ["bin_bytes", "Files in the Bin", () => storageTo("library-bin")],
+    ["backups_bytes", "Backups", () => openSettingsModal("data", "backup-list")],
+    ["extras_bytes", "Optional features", () => openSettingsModal("packages")],
+    ["other_bytes", "Everything else"],
   ];
+
+  const storageTo = (place) => (closeSettingsModal(), revealFeature(place));
 
   async function renderStorageBreakdown() {
     const bar = $("storage-bar");
     const legend = $("storage-legend");
     if (!bar || !legend) return;
     lazyScript("/css/settings-data-lazy.css");
-    const storage = await apiJson("/storage", { silent: true }).catch(() => null);
+    const storage = await apiJson("/storage?fresh=true", { silent: true }).catch(() => null);
     bar.replaceChildren();
     legend.replaceChildren();
     if (!storage) {
@@ -215,9 +219,10 @@
       legend.textContent = "Couldn't read the sizes.";
       return;
     }
-    const kinds = STORAGE_KINDS.map(([key, label]) => ({ key, label, bytes: Number(storage[key]) || 0 }));
+    const kinds = STORAGE_KINDS.map(([key, label, go]) => ({ key, label, go, bytes: Number(storage[key]) || 0 }))
+      .filter((kind) => kind.bytes > 0).sort((a, b) => b.bytes - a.bytes); // the biggest first: it is what a full disk asks about
     const total = kinds.reduce((sum, kind) => sum + kind.bytes, 0);
-    for (const kind of kinds.filter((k) => k.bytes > 0)) {
+    for (const kind of kinds) {
       const segment = document.createElement("span");
       segment.className = "storage-seg";
       segment.dataset.kind = kind.key;
@@ -230,9 +235,13 @@
       swatch.className = "storage-swatch";
       swatch.dataset.kind = kind.key;
       swatch.setAttribute("aria-hidden", "true");
-      item.append(swatch, `${kind.label} ${humanBytes(kind.bytes)}`);
+      //: A kind with anything in it opens where it is cleared: "Find room" ends on something to press (L-general-10604).
+      const name = kind.go ? Object.assign(document.createElement("button"), { type: "button", className: "link-button", textContent: kind.label, onclick: kind.go }) : kind.label;
+      item.append(swatch, name, ` ${humanBytes(kind.bytes)}`);
       legend.appendChild(item);
     }
+    const named = (storage.other || []).map((one) => `${one.name} (${humanBytes(one.bytes)})`);
+    $("storage-other").textContent = named.length ? `Everything else is mostly ${new Intl.ListFormat("en-GB").format(named)}, in ${storage.data_dir}.` : "";
     const words = `${kinds.map((k) => `${k.label} ${humanBytes(k.bytes)}`).join(", ")}. Together ${humanBytes(total)}.`;
     bar.setAttribute("aria-label", `Storage by kind: ${words}`);
     const sum = document.createElement("li");
@@ -418,14 +427,17 @@
   // Retention: fetched apart from renderBackups(); its bounds live on GET /storage.
   //: **Say it before a save is the thing that says it** (INBOX 266, item 6). On a
   //: data dir filled to 100%, `data_dir_writable` stayed `true`, a reassurance the
-  //: app could not keep. The threshold is the server's (`low_space_bytes`), and the
-  //: line names the folder and what is worth deleting, not only the number.
+  //: app could not keep. The threshold is the server's (`low_space_bytes`). A full disk is called
+  //: full here too (the notice did, and this said "Only 14.9 MB left"), and the way out is what
+  //: takes the space, measured, not a guess that it is backups (L-general-10604).
   function renderStorageSpaceNotice(storage) {
     const line = $("storage-space-notice");
     if (!line) return;
     const free = storage && typeof storage.free_bytes === "number" ? storage.free_bytes : null;
     const limit = (storage && storage.low_space_bytes) || 0;
-    if (free === null || !limit || free >= limit) {
+    const full = typeof storage?.low_disk === "number";
+    $("backup-now").disabled = full;
+    if (free === null || !limit || (free >= limit && !full)) {
       line.classList.add("hidden");
       line.replaceChildren();
       return;
@@ -433,10 +445,11 @@
     line.classList.remove("hidden");
     setLabel(
       line,
-      `ph:warning Only ${humanBytes(free)} left where your notebook is kept ` +
-        `(${storage.data_dir}). Deleting old backups below, or exports in ` +
-        "Import and export, is usually the quickest space to find."
+      full
+        ? `ph:warning This disk is full. Notes still save, in the ${humanBytes(storage.low_disk)} kept for this. Backups wait for room. `
+        : `ph:warning Only ${humanBytes(free)} left on the disk your notebook is on. `
     );
+    line.appendChild(Object.assign(document.createElement("button"), { type: "button", className: "link-button", textContent: "See what takes the space", onclick: () => openSettingsModal("about", "storage-bar") }));
   }
 
   //: The notebook file's check at start (WORLD_CLASS 25e), beside the list

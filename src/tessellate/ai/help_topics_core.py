@@ -619,10 +619,9 @@ HELP_TOPICS: list[dict] = [
             "- Export notebook folder saves each note as markdown with its attachments. Unzipped, Obsidian opens it as a vault: titles, links and boards work.\n"
             "- It also saves documents, boards, pictures, recordings and bookmarks.\n- From a Tessellate folder reads it back. A note you changed in the files comes in beside the one here.\n"
             "## When the disk is full\n- Notes still save: room is kept aside in the folder for this. Pictures, files and backups wait.\n"
-            "- Delete old backups there or empty the bin; the notice goes once there is room, and the room is kept aside again.\n"
+            "- Find room, on the notice, lists what takes the space. Press a kind to clear some.\n- The notice goes once there is room, and the room is kept aside again.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
-            "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
-            "- The five add up to less than the folder, which also holds the search index, logs and working files."
+            "- Health also lists where the space goes, by kind: the notebook, files, pictures, the bin, what only backups hold, optional features and everything else, its biggest things by name."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },

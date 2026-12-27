@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **What's new, in About, shows every release's heading:** where a page of it ran to the end of a month, the next month's first release lost its number and date.
+- **Find room says what takes the space:** every kind in the notebook's folder, biggest first, each a link to where it is cleared, with the largest other files by name. It is weighed again each time you look. A full disk is called full in Settings too, and "Back up now" waits there for room.
+- **Home no longer says you wrote what you imported.** "1,200 notes came in today" instead of "You have written 1000 notes today"; the day's summary counts the two apart and quotes yours first.
 - **After an import is undone, everything that speaks of it agrees:** Last run says "undone since", the bell leads to its report instead of "Undo expired", Library redraws by itself, and the words say what is in the Bin. A report lists the other imports, so an older one can be taken back too.
 - **A notification you dismiss stays dismissed.** A finished job's row came back within seconds, after Clear all too. An import has one row there, not two, and on a phone the panel uses the height it has.
 - Bringing the same vault in again no longer offers files the Library has; a folder that only holds pictures or attachments makes no category; "order timber @2031-03-04" is a reminder to order timber, without the "@".

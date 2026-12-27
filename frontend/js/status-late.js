@@ -275,9 +275,9 @@ function sayLowDisk(on) {
     toast("There is room on this disk again. Everything saves as before.");
     return;
   }
-  //: To how many backups are kept, with the list under it: fewer of them is room, and "Back up now" is refused.
-  toastAction("This disk is full. Your notes still save, in room kept for this. Pictures, files and backups wait.", "Find room", () => openSettingsModal("data", "backup-retention"), {
-    go: { settings: "data", focus: "backup-retention" },
+  //: To what takes the space, each kind a link to where it is cleared (L-general-10604: it opened one 21 KB backup).
+  toastAction("This disk is full. Your notes still save, in room kept for this. Pictures, files and backups wait.", "Find room", () => openSettingsModal("about", "storage-bar"), {
+    go: { settings: "about", focus: "storage-bar" },
     about: "low-disk",
     sticky: true,
   });

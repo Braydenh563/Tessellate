@@ -6506,7 +6506,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Data folder</span>
-                  <small class="muted">Everything this notebook keeps on disk, with the search index, logs and working files.</small>
+                  <small class="muted">The folder this notebook is kept in, with everything in it.</small>
                 </div>
                 <span class="setting-control muted" id="health-data-dir">, </span>
               </div>
@@ -6520,11 +6520,12 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Files on disk</span>
-                  <small class="muted">Where most of the space goes: the notebook, files, pictures, what only the backups still hold, and optional features.</small>
+                  <small class="muted">Everything this notebook keeps, by kind. Press one to see it and clear some.</small>
                 </div>
                 <div class="setting-control storage-breakdown">
                   <div class="storage-bar" id="storage-bar" role="img" aria-label="Storage by kind"></div>
                   <ul class="storage-legend muted" id="storage-legend"></ul>
+                  <small class="muted" id="storage-other"></small>
                 </div>
               </div>
               <div class="setting-row hidden" id="media-orphans-row">

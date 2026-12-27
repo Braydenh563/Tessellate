@@ -1739,7 +1739,10 @@ def _add_changelog_route(app: FastAPI, locked: list) -> None:
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
-            nxt = end if end < len(lines) or older else None
+                #: The next month's first heading stands on this month's last, empty line: ended there, the window
+                #: gave the empty line and the heading was in neither.
+                _changelog_reach(lines, older, end)
+            nxt = end if end < len(lines) else None
             headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
             return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)
         except OSError:

@@ -474,7 +474,7 @@ def _due(note: dict, s: Sentence) -> date | None:
 
 
 def _count_word(n: int) -> str:
-    return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
+    return NUMBERS[n] if 0 <= n < len(NUMBERS) else f"{n:,}"
 
 
 #: The conversation's salt and turn, set by `compose` for the length of one

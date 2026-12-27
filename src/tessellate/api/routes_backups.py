@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, backup_files, backup_read, backup_records, backup_tidy, daily_backup, deps, diskspace, extras, jobruns, jobs, older_notebook, selfcheck, spare_room, stream_steps, sync_state
+from tessellate.core import backup, backup_bundle, backup_files, backup_read, backup_records, backup_tidy, daily_backup, deps, diskspace, extras, jobruns, jobs, older_notebook, selfcheck, space_used, spare_room, stream_steps, sync_state
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.api.this_computer import is_another_device, this_computer_only, without_folders
@@ -55,18 +55,21 @@ class RetentionBody(BaseModel):
 
 
 @router.get("/storage")
-def storage_location(request: Request) -> dict:
+def storage_location(request: Request, fresh: bool = False) -> dict:
     """Where everything actually lives on disk.
 
     "Where are my documents stored?" was asked outright, and the app had no
     answer anywhere in its interface. For a local-first app that is close to
     the whole promise: a notebook you can't locate is not obviously yours,
     and someone who can't see the file has no reason to believe a document
-    they wrote is still there.
+    they wrote is still there. `fresh` weighs the folders again: somebody who has just cleared some looks for the difference.
     """
+    if fresh:
+        diskspace.forget_sizes()
     config = deps.get_config()
     db_path = Path(config.db_path)
     kept = backup_files.space(Path(config.data_dir) / "backups")
+    other_bytes, other = space_used.rest(config.data_dir, db_path)
     return {
         "data_dir": without_folders(request, str(Path(config.data_dir).resolve())),
         "database": without_folders(request, str(db_path.resolve())),
@@ -86,6 +89,10 @@ def storage_location(request: Request) -> dict:
         #: The optional features' own files (Settings, Packages), so the bar in
         #: Settings, About can show what a feature costs before it is kept.
         "extras_bytes": extras.installed_bytes(),
+        #: The rest of the folder, its biggest things by name, so "Find room" can say what takes it (`space_used`).
+        "bin_bytes": diskspace.dir_bytes(Path(config.data_dir) / "undo-bin"),
+        "other_bytes": other_bytes,
+        "other": [] if is_another_device(request) else other,
         "backup_retention_count": _retention(config),
         "backup_retention_min": MIN_RETENTION,
         "backup_retention_max": MAX_RETENTION,
@@ -110,6 +117,8 @@ def storage_location(request: Request) -> dict:
         "disk_total_bytes": diskspace.total_bytes(config.data_dir),
         #: The threshold is the server's to decide, not four call sites'.
         "low_space_bytes": diskspace.LOW_SPACE_BYTES,
+        #: Set while the disk is full and notes save in the room kept for it, as the notice says (`sayLowDisk`).
+        "low_disk": spare_room.left(config.data_dir),
         "integrity": backup.check_at_boot(db_path),
     }
 

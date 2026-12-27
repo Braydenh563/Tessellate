@@ -141,7 +141,7 @@ def test_the_notice_comes_once_and_goes_with_the_last_change_it_is_true_of():
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
     said = json.loads(out)
     assert said[0] == "Find room low-disk true"
-    # Where room is made, not "Back up now", which a full disk refuses.
-    assert said[1] == "data backup-retention"
+    # What takes the space, each kind a link to where it is cleared, not "Back up now", which a full disk refuses.
+    assert said[1] == "about storage-bar"
     assert said[2] == "over low-disk"
     assert len(said) == 4 and "room" in said[3]
