@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, vault
+from tessellate.core import crypto, first_line, vault
 from tessellate.core.database import AskTurn, Conversation, Document, Space, Vault, impersonate_workspace
 from tessellate.core.database_base import stamp
 from tessellate.core.jsontext import json_list
@@ -51,10 +51,13 @@ class Shut:
     ids: set[int] = field(default_factory=set)
     words: set[tuple[str, ...]] = field(default_factory=set)
     questions: set[str] = field(default_factory=set)
+    #: Each word that says something, and each figure: what a chat's title may have been drawn from.
+    single: set[str] = field(default_factory=set)
 
     def add_note(self, entry_id: int, text: str) -> None:
         self.ids.add(entry_id)
         self.words |= _word_runs(text)
+        self.single |= _telling_words(text)
         from tessellate.ai import study
 
         self.questions.update(card.q for card in study.cards(text, facts=True))
@@ -133,6 +136,12 @@ def _word_runs(text: str) -> set[tuple[str, ...]]:
     return {tuple(words[i : i + _QUOTE_WORDS]) for i in range(len(words) - _QUOTE_WORDS + 1)}
 
 
+def _telling_words(text: str) -> set[str]:
+    from tessellate.ai import general_ask
+
+    return general_ask.subject_stems(text or "")
+
+
 def _ids_in(value) -> set[int]:  # noqa: ANN001
     """Every note id a stored answer's bookkeeping names: plain ids, and the
     `id` / `note_id` of each dict (raw results, grounding marks)."""
@@ -202,4 +211,13 @@ def _redact_conversation(conversation: Conversation, shut: Shut) -> int:
         message.update(keep, content=PRIVATE_ANSWER_REDACTED, redacted=True)
     if quoting:
         conversation.messages = json.dumps(messages)
+        _retitle(conversation, messages, shut)
     return len(quoting)
+
+
+def _retitle(conversation: Conversation, messages: list, shut: Shut) -> None:
+    """A chat is named by the model from its first answer ("PIN 4417"): one with a word of the note that the person did
+    not type goes back to their question."""
+    typed = [str(m.get("content") or "") for m in messages if isinstance(m, dict) and m.get("role") == "user"]
+    if _telling_words(conversation.title) & shut.single - _telling_words(" ".join(typed)):
+        conversation.title = first_line.question_title(typed[0] if typed else "") or "Private chat"

@@ -707,7 +707,7 @@ def unarchive_conversation(
 @router.post("", status_code=201)
 def create_conversation(body: TurnBody, session: Session = Depends(get_session)) -> dict:
     """First turn of a new chat, the question becomes the title."""
-    title = _question_title(body.question)
+    title = first_line.question_title(body.question)
     conversation = Conversation(
         title=title, messages=json.dumps(_turn_messages(body))
     )
@@ -851,13 +851,6 @@ TITLE_PROMPT = (
 )
 
 
-def _question_title(question: str) -> str:
-    """A question as a chat's name: one line, a stray trailing backslash (a
-    pasted escape, "what is there about a gaming mouse?\\") dropped, cut at 60."""
-    text = " ".join((question or "").split()).rstrip("\\ ")
-    return text if len(text) <= 60 else text[:59].rstrip() + "…"
-
-
 def _clean_title(raw: str) -> str | None:
     text = first_line.of(raw)
     text = text.strip().strip("\"'`*#").rstrip(".!,;:\\").strip()
@@ -883,7 +876,7 @@ def retitle_conversation(
     first_question = next(
         (m["content"] for m in messages if m.get("role") == "user"), ""
     )
-    fallback = _question_title(first_question)
+    fallback = first_line.question_title(first_question)
 
     title = None
     ollama = deps.get_ollama()

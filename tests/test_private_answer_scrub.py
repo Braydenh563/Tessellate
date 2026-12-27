@@ -91,3 +91,20 @@ def test_ask_history_shows_the_redaction(client):
     client.post(f"/entries/{note}/privacy", json={"private": True})
     body = client.get(f"/ask-history/{cited}").json()
     assert body["answer"] == private_answers.PRIVATE_ANSWER_REDACTED
+
+
+@pytest.mark.parametrize("title, after", [
+    ("Quokkatown Spare Key", "where is my key"),  # the model named the chat from the answer
+    ("PIN 4417", "where is my key"),
+    ("House keys", "House keys"),  # the person's, or nothing of the note
+    ("Where is my key", "Where is my key"),
+])
+def test_a_title_drawn_from_the_answer_goes_with_it(client, title, after):
+    note, ids = _seed(client)
+    with deps.get_db().session() as s:
+        s.get(Conversation, ids[3]).title = title
+        s.commit()
+    client.post(f"/entries/{note}/privacy", json={"private": True})
+    with deps.get_db().session() as s:
+        assert s.get(Conversation, ids[3]).title == after
+        assert s.get(Conversation, ids[5]).title == "bread"
