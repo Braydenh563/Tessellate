@@ -48,3 +48,9 @@ def test_order_is_not_offered_on_a_laid_out_map():
     assert 'if (wbCtxOrderStands(mapNodeForMenu)) subItem("Order", wbCtxOrderRows);' in WB_JS
     start = WB_JS.index("function wbCtxOrderStands(")
     assert 'wbMapLayout() === "free"' in WB_JS[start : start + 300]
+
+
+def test_exporting_the_map_offers_a_picture():
+    """Source text: the folder a phone opens for this held six text formats and no picture."""
+    source = (ROOT / "frontend" / "js" / "whiteboard-map-edit.js").read_text(encoding="utf-8")
+    assert 'row("Export the map", "ph:image Export as a picture…", () => wbExportBoard()' in source

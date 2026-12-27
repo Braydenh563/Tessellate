@@ -981,7 +981,7 @@
         const rect = el.getBoundingClientRect();
         d.rotation = wbAngleFromCenterDeg(
           rect.left + rect.width / 2, rect.top + rect.height / 2,
-          event.sourceEvent.clientX, event.sourceEvent.clientY,
+          wbEventPoint(event).clientX, wbEventPoint(event).clientY,
           event.sourceEvent.shiftKey
         );
         el.style.transform = wbItemTransform(d);

@@ -216,6 +216,7 @@ REMINDER_COUNT_IDS_MAX = 60
 def reminder_counts(
     ids: str = Query(default="", description="Comma-separated note ids"),
     include_done: bool = False,
+    binned: bool = False,
     session: Session = Depends(get_session),
 ) -> dict:
     """How many live reminders each of these notes has, for one page at once.
@@ -246,6 +247,9 @@ def reminder_counts(
     counts = {str(entry_id): 0 for entry_id in wanted}
     for entry_id, count in found.items():
         counts[str(entry_id)] = count
+    #: `binned`: with those in the bin because their note is, for the warning before it is deleted for good.
+    for entry_id, count in (reminder_repo.gone_by_note(session, wanted) if binned else {}).items():
+        counts[str(entry_id)] += count
     return {"counts": counts}
 
 
@@ -534,8 +538,10 @@ def list_reminders(
     paging.finish(response, offset, limit, total)
     moved = moved_out.for_rows(session, rows)
     stepped = private_step_reminders(session, [r.id for r in rows])  # read once for the page, not once a row
-    held = reminder_repo.abouts(session, rows)  # noqa: F841  (what the rows are about, kept while they are written)
-    return [_to_out(session, r, moved, stepped) for r in rows]
+    held = reminder_repo.abouts(session, rows)  # what the rows are about, so each is read once
+    written = [_to_out(session, r, moved, stepped) for r in rows]
+    held.clear()  # let go only now: the session forgets what nobody holds
+    return written
 
 
 @router.post("", status_code=201)

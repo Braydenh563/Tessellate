@@ -22,6 +22,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, BinaryIO, Callable, Coroutine, Iterable, Iterator
 
+import contextlib
 import json
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
@@ -194,6 +195,8 @@ def _excluded(text: str) -> set[str]:
 @router.post("/import/markdown/preview")
 def preview_markdown_zip(files: list[UploadFile], session: Session = Depends(get_session)) -> dict:
     """The notes in the picked zips, for the preview: the browser reads a loose .md itself, a zip it cannot."""
+    if importer.is_vault(files) or app_import.own_source("obsidian", [(f.filename or "", f.file) for f in files]) == "memorymap":
+        return {"vault": True, "notes": [], "more": 0, "skipped": []}
     rows, more, skipped = [], 0, []
     known, kept_in = dir_import.already_imported(session), importer.folders(files)
     try:
@@ -230,6 +233,9 @@ def _refuse_open_private_while_locked(source: str, notes: list) -> None:
 DROPPED_LABEL = "dropped files"
 
 
+_IMPORT_LOCK = threading.Lock()
+
+
 @router.post("/import/app", status_code=201)
 def import_app(
     response: Response,
@@ -254,11 +260,14 @@ def import_app(
     `loose=0` leaves a vault's files no note points at where they are;
     `update=0` brings an edited page of this notebook's own folder in beside its note."""
     left_out = _excluded(exclude)
+    #: One import writes at a time: two windows sending the same vault would each find nothing already here.
+    turn = contextlib.nullcontext() if dry_run else _IMPORT_LOCK
     label = DROPPED_LABEL if dropped else None
     if not batch:
         source = app_import.own_source(source, ((upload.filename or "", upload.file) for upload in files))
         received = _received(files, source)
-        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped, update=update)
+        with turn:
+            return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped, update=update)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
@@ -268,7 +277,8 @@ def import_app(
     peek.close()
     staged = _staged_files(folder, names)
     try:
-        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped, update=update)
+        with turn:
+            return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped, update=update)
     finally:
         staged.close()  # closes the one file still open if the read stopped part way
         if not dry_run:
@@ -329,6 +339,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         made = written.pop("entries")
         vault_whole.write(session, source, read.extra, read.skipped, written, loose=loose, folders=folders)
         written["boards"] = _boards(made) + (written.get("boards") or [])
+        dir_import.link_imported(session, made, source)
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
                 break
@@ -356,19 +367,19 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
 
 
 @router.get("/import/reports/{report_id}")
-def import_report_page(report_id: str) -> dict:
+def import_report_page(report_id: str, session: Session = Depends(get_session)) -> dict:
     """One import's report: the counts and every skipped item with its reason."""
     found = import_report.load(deps.get_config().data_dir, report_id)
     if found is None:
         raise HTTPException(status_code=404, detail="That import report is no longer kept.")
-    return found
+    return import_undo.standing(session, found)
 
 
 @router.get("/import/latest")
-def latest_import() -> dict:
+def latest_import(session: Session = Depends(get_session)) -> dict:
     """The newest report that can still be undone or brought back, for Settings after a reload."""
     found = import_report.load(deps.get_config().data_dir, import_report.latest(deps.get_config().data_dir))
-    return found if found and "made" in found and any(found["made"].values()) else {}
+    return import_undo.standing(session, found) if found and "made" in found and any(found["made"].values()) else {}
 
 
 @router.post("/import/reports/{report_id}/undo")

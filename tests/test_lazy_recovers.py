@@ -40,6 +40,7 @@ const location = {};
 eval(BACK);
 (async () => {
   heard.error({ target: { tagName: 'LINK', rel: 'preload', ownerDocument: document, getAttribute: () => '/vendor/hint.js' } }); // a hint is not lost
+  heard.error({ target: { tagName: 'SCRIPT', ownerDocument: document, getAttribute: () => '/vendor/codemirror/codemirror.min.js' } }); // it has a textarea
   heard.load({ target: els[0] });
   heard.load({ target: els[2] });
   heard.error({ target: els[1] });

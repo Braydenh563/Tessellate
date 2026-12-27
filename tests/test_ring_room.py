@@ -91,6 +91,9 @@ RING_ROOM: list[tuple[str, str, str]] = [
     ("Bookmarks' group chips", ".bookmark-group-chips", "room"),
     ("the Contents jump rail's rows fill it", ".contents-rail-jump", "inset"),
     ("the sidebar's storage line fills its width", ".doc-storage-toggle", "inset"),
+    # The 2026-12-27 sweep by Tab (focusring.js ALL=1: every widget shown, a chat folder made; 1440 and 390).
+    ("a clock widget's list, Start on its right and foot", ".clock-inline .clock-list", "room"),
+    ("the chat list's first row", "#conversation-list", "room"),
 ]
 
 #: A pill track with an edge: its segments fill its inside, never the
@@ -232,3 +235,8 @@ def test_a_clip_margin_is_never_a_space_token():
              for line in path.read_text(encoding="utf-8").splitlines()
              if re.match(r"\s*overflow-clip-margin:[^;]*var\(--space-", line)]
     assert not found, found
+
+
+def test_a_chip_that_tab_scrolls_in_stops_short_of_the_edge():
+    # Padding alone leaves the ring of a chip scrolled in from the side cut by 4.1px on a phone (focusring.js W=390).
+    assert any(".library-filters" in sel and "scroll-padding-inline: var(--ring-room)" in body for sel, body in _rules(_section()))

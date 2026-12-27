@@ -597,6 +597,16 @@ def gone_with(session: Session, entry: Entry) -> int:
     return sum(row.deleted_at == entry.deleted_at for row in on_note_with_binned(session, entry.id))
 
 
+def gone_by_note(session: Session, entry_ids: list[int]) -> dict[int, int]:
+    """`gone_with` for many notes at once: {note id: how many are in the bin because it is}."""
+    theirs = (
+        select(Reminder.entry_id, func.count(Reminder.id)).join(Entry, Entry.id == Reminder.entry_id)
+        .where(Reminder.entry_id.in_(entry_ids), Reminder.deleted_at == Entry.deleted_at).group_by(Reminder.entry_id)
+    )
+    with including_binned(session):
+        return dict(session.execute(theirs).all())
+
+
 def gone_with_bin(session: Session) -> int:
     """How many reminders are in the bin because their note is, over the whole bin."""
     theirs = select(func.count(Reminder.id)).join(Entry, Entry.id == Reminder.entry_id).where(Reminder.deleted_at == Entry.deleted_at)

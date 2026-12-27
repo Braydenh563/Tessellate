@@ -2,7 +2,7 @@
 sweep named below measures them; these hold the rules that sweep rests on. The
 status bar speaks when something changed (L-ui-modernisation-6975).
 
-At rest the bar drew 15 controls at 1440. The six that only open something
+At rest the bar drew 15 controls at 1440. The seven that only open something
 sit behind one ⋯; each comes back out while it has something to say. Measured
 with `scratchpad/ui-sweeps/statusmore.js` at 1440, 1024, 820, 700, 600 and 390, both
 modes, keyboard only.
@@ -22,8 +22,9 @@ INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 FOOTER = INDEX.split('<footer id="status-bar"', 1)[1].split("</footer>", 1)[0]
 STATUS = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
 
+#: The Guide joined them so the bar is back to three doorways (`test_control_counts_646`).
 #: Behind the ⋯ at rest, and the way each says it has news.
-TUCKED = {"status-notes", "status-command", "status-agent", "status-tray", "status-lan", "status-nav-history"}
+TUCKED = {"status-notes", "status-command", "status-agent", "status-guide", "status-tray", "status-lan", "status-nav-history"}
 
 
 def _tag(ident: str) -> str:
@@ -32,7 +33,7 @@ def _tag(ident: str) -> str:
     return found.group(0)
 
 
-def test_the_six_that_only_open_something_are_tucked_and_nothing_else_is():
+def test_the_seven_that_only_open_something_are_tucked_and_nothing_else_is():
     """Source text: which controls carry `data-tuck`."""
     tucked = {re.search(r'id="([^"]+)"', tag).group(1) for tag in re.findall(r"<button[^>]*\bdata-tuck\b[^>]*>", FOOTER)}
     assert tucked == TUCKED
@@ -112,3 +113,11 @@ def test_the_more_menu_is_read_after_the_frame_not_in_the_observers_turn():
     source = frontend_text("status-bar.js")
     assert "if (ours.length) syncSoon();" in source
     assert "if (!due) afterFrames(() => ((due = false), sync()));" in source
+
+
+def test_a_bar_still_over_after_shedding_drops_the_guide_label():
+    """Source text: 600px with an agent running cut Redo by 23px (statusmore.js)."""
+    js = frontend_text("js/shell-reminders.js")
+    assert 'bar.classList.add("status-tight")' in js
+    assert 'bar.classList.remove("status-tight")' in js
+    assert "#status-bar.status-tight #status-guide > span" in SHELL

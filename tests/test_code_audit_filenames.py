@@ -50,7 +50,7 @@ def test_a_plain_extension_still_drops_from_the_title(client):
 def test_an_unknown_text_file_imports_as_plain_text(client):
     """L-documents-212: `.kts` and a name with no extension are text."""
     for name in ("k.kts", "LICENSE", "a.zzq"):
-        #: Its own words each: the same words again answer with the first document (L-general-8512).
+        # Words of its own: the same words again are the document already here.
         doc = _import(client, name, f"some text in {name}\n".encode())
         assert doc["file_type"] == "txt" and doc["title"] == name
 

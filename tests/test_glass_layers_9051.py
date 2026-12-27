@@ -31,7 +31,7 @@ def test_no_control_has_a_backdrop_filter():
 
 
 def test_a_dim_does_not_blur_behind_a_window_that_does():
-    scrims = [s for _n, s in _blurred() if re.search(r"(\.modal|#palette|#sketch|#improve)-overlay(?![\w-])[^ ]*$|::backdrop", s)]
+    scrims = [s for _n, s in _blurred() if re.search(r"(\.modal|\.finder|\.command-palette|#sketch|#improve)-overlay(?![\w-])[^ ]*$|::backdrop", s)]
     assert not scrims, scrims
 
 
@@ -55,7 +55,12 @@ def test_an_open_dialog_stops_the_panes_below():
     body = body.split("}", 1)[0]
     assert all(f"{t}: none;" in body for t in ("--glass-filter", "--glass-filter-float", "--bar-blur"))
     nav = Path("frontend/js/navigation-scroll.js").read_text(encoding="utf-8")
-    assert "#palette-overlay" in re.search(r"const OVERLAY_SELECTOR = [^;]+;", nav).group(0)
+    assert ".lock-overlay[aria-modal]" in re.search(r"const OVERLAY_SELECTOR = [^;]+;", nav).group(0)
+    #: The Find box and the agent popup are that kind of dialog (`#palette-overlay`, which the Find box replaced, is gone).
+    page = Path("frontend/index.html").read_text(encoding="utf-8")
+    for name in ("finder-overlay", "command-palette-overlay"):
+        tag = re.search(rf'<div id="{name}"[^>]*>', page).group(0)
+        assert "lock-overlay" in tag and "aria-modal" in tag, tag
 
 
 def test_page_cards_blur_only_over_moving_art():

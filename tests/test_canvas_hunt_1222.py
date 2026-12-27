@@ -201,10 +201,10 @@ def test_a_rename_asks_for_room_only_when_the_topics_height_changed() -> None:
     got = _node(f"""
     let pressed = false, asked = 0, release = null;
     const box = {{ offsetWidth: 120, offsetHeight: 44 }}, text = {{ closest: () => box }};
-    const wbBuildMapNode = {{}}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
+    const wbBuildMapNode = {{ nameMap: () => {{}} }}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
     const wbMapInlineText = (el, words) => {{ box.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}}, wbTextLinks = () => {{}};
-    const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn, n) => (n > 1 ? (release = fn) : fn()) }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
-    const document = {{ querySelector: () => (pressed ? {{}} : null) }}, setTimeout = (fn) => {{ release = fn; }};
+    const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn, wait) => (wait === 12 ? (release = fn) : fn()) }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
+    const document = {{ querySelector: () => (pressed ? {{}} : null) }};
     {body}
     const live = {{ id: 2, data: {{ content: "Short" }} }};
     wbBuildMapNode.rename(text, live, "Other"); out.push(asked);

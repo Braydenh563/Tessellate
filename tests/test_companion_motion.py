@@ -547,6 +547,8 @@ def test_the_companion_shows_and_hides_from_anywhere() -> None:
     panes = (ROOT / "frontend" / "js" / "settings-panes.js").read_text(encoding="utf-8") + (ROOT / "frontend" / "js" / "app-features.js").read_text(encoding="utf-8")
     # The row names which it will do (tests/test_companion_toggle.py).
     assert "Show companion\", chord: \"toggleCompanion\", act: () => nameMarkBuddyToggle()" in panes
+    #: L-general-11602: without its own words the row lost the tie to settings rows and fell past the eighth.
+    assert 'nameMarkBuddyToggle(), keywords: "companion' in panes
     toggle = _fn("nameMarkBuddyToggle")
     assert 'prefs.get("nm-buddy-last", null)' in toggle
     assert 'prefs.set("nm-buddy-last", was)' in _fn("nameMarkBuddyHide")

@@ -42,22 +42,27 @@ def umount(place: Path) -> None:
     if os.name != "nt":
         _ran("umount", "-l", str(place))
         return
-    #: Windows can hold the image a moment after its last file closes: detach and delete again, then leave it in Temp.
+    #: Not diskpart: its `detach vdisk` answered "already detached" 20 times while the image stayed held (run
+    #: 52090234379). Windows can hold the image a moment after its last file closes: delete again, then leave it in Temp.
+    image = str(_image(place)).replace("'", "''")
+    _ran("powershell", "-NoProfile", "-Command", f"Dismount-DiskImage -ImagePath '{image}'")
     for _ in range(20):
-        _diskpart(f'select vdisk file="{_image(place)}"', "detach vdisk")
         try:
             _image(place).unlink(missing_ok=True)
             return
         except PermissionError:
             time.sleep(0.5)
-    print(f"left behind, still attached: {_image(place)}", flush=True)
+    asked = subprocess.run(["powershell", "-NoProfile", "-Command", f"(Get-DiskImage -ImagePath '{image}').Attached"],
+                           capture_output=True, text=True, check=False)
+    print(f"left behind, attached {asked.stdout.strip() or 'unknown'}: {_image(place)}", flush=True)
 
 
 def writable(place: Path, on: bool) -> bool:
-    """Turn the disk read-only, or back. On Windows the disk itself refuses: a deny rule on the folder let a write through."""
+    """Turn the disk read-only, or back. On Windows the volume itself refuses: a deny rule on the folder let a write through."""
     if os.name != "nt":
         return _ran("mount", "-o", f"remount,{'rw' if on else 'ro'}", str(place))
-    return _diskpart(f'select vdisk file="{_image(place)}"', f"attributes disk {'clear' if on else 'set'} readonly")
+    #: By its mount folder: `select vdisk` selects no disk or volume for `attributes` to act on (run 52086815409).
+    return _diskpart(f'select volume="{place}"', f"attributes volume {'clear' if on else 'set'} readonly")
 
 
 if __name__ == "__main__":

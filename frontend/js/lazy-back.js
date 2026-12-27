@@ -13,6 +13,8 @@
     if (!["SCRIPT", "LINK"].includes(el.tagName) || el.ownerDocument !== document || !src(el)) return;
     //: A preload is only a hint: whatever needs the file asks for it itself, and is seen here if that fails.
     if (el.rel === "preload") return;
+    //: The editor bundle has its own fallback (`docCmBroken`): called lost, the app said the server was down and refused writes.
+    if (src(el).startsWith("/vendor/codemirror/")) return;
     keep(el);
     lazyLoadFailed.at = Date.now(); // one message: the banner's, not a toast as well
     if (!asking) ask();
