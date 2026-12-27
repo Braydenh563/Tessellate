@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tests: five checks that no longer matched the app follow it (a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
 - Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
 - Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.

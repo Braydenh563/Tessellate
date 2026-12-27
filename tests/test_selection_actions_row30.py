@@ -70,7 +70,8 @@ def test_the_markdown_export_takes_a_selection(client):
     response = client.get("/export/markdown", params={"ids": str(a["id"])})
     assert response.status_code == 200
     names = zipfile.ZipFile(io.BytesIO(response.content)).namelist()
-    assert len(names) == 1 and names[0].endswith(".md") and f"/{a['id']}-" in names[0]
+    #: Named by its title in its category's folder, as the exported folder names its files.
+    assert names == ["Uncategorised/Alpha.md"]
 
 
 def test_the_selection_bar_offers_both():

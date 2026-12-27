@@ -8,7 +8,7 @@ attachments one note at a time."""
 
 from __future__ import annotations
 
-from sqlalchemy import event
+from sqlalchemy import event, text
 
 from tessellate.entry import manager
 
@@ -52,7 +52,9 @@ def test_counting_notes_as_used_writes_no_index_rows(client, session):
     inserts = [p for s, p in writes if "(SEARCH_INDEX, ROWID" not in s.upper()]
     #: The chat itself is saved and searchable: its one row is the only write.
     assert len(inserts) <= 1 and len(deletes) <= 1, (len(inserts), len(deletes))
-    assert all(p[1] == "what do I know about running" for p in inserts), inserts  # the chat's own row
+    #: The index reads the words back from the row, so the write names its rowid only: the chat's own row.
+    kinds = [session.execute(text("SELECT kind, title FROM search_docs WHERE rowid = :r"), {"r": p[0]}).one() for p in inserts]
+    assert all(kind == "chat" and title == "what do I know about running" for kind, title in kinds), kinds
 
 
 def test_a_pool_is_read_in_a_fixed_number_of_queries(client, session):
