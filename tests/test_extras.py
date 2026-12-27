@@ -787,7 +787,6 @@ def test_the_installer_page_runs_the_apps_own_installer():
     assert "pending-extras.txt" in iss and "GetSelectedExtras('')" in iss
     assert "waituntilterminated runasoriginaluser; Check: HasSelectedExtras" not in iss
     assert "install-extras.ps1" not in iss
-    import re
 
     #: Every id the page can hand over, whether a box sends one or several
     #: ("documents,pdfpages," since Brief 42), is a real extra.

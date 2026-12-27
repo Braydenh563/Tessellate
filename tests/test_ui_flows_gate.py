@@ -1,4 +1,6 @@
-"""UI flows runs for a push that touches a flow, not for every push of a pull request (L-general-11800)."""
+"""Source text: the gate is a step in a workflow, which only GitHub runs, so its script is read from the file and run here.
+
+UI flows runs for a push that touches a flow, not for every push of a pull request (L-general-11800)."""
 import os
 import stat
 import subprocess
