@@ -46,9 +46,11 @@
   async function outboxRow({ client_key, edit_id, queued_at, ...body }, shut) {
     if (!shut) return { ...body, client_key, edit_id, queued_at };
     const words = JSON.stringify(body);
-    let sealed = (await ensureModule("heldFiles")) ? await heldFilesKeep.seal(words).catch(() => null) : null;
+    //: Under the lock of the note's own space, or not at all: never whichever key the space on screen used.
+    const lock = lockFor(body.held_space ?? activeSpaceId());
+    let sealed = (await ensureModule("heldFiles")) ? await heldFilesKeep.seal(words, lock).catch(() => null) : null;
     //: A phone on the plain address has only the seal a lock uses. An answer may use it too: its connection goes most.
-    if (!sealed && body.turn) sealed = await heldFilesKeep.sealer?.()?.(words);
+    if (!sealed && body.turn) sealed = await heldFilesKeep.sealer?.(lock)?.(words);
     if (!sealed) return null;
     outboxOpen.set(client_key, body);
     return { client_key, edit_id, queued_at, sealed, began: body.began, chat: body.chat };
@@ -92,13 +94,19 @@
   //: A held note of a private space goes in from there alone; while the spaces are not known yet, any space may be one.
   const waitsForItsSpace = (id) => id !== undefined && id !== activeSpaceId() && (!spacesCache.length || spaceIsPrivate(id));
   const heldFor = (id) => (id === undefined ? {} : { "X-Workspace-ID": id });
-  const noteIsPrivate = (body) => (body.private ?? Boolean(prefsCache?.new_notes_private)) || spaceIsPrivate(body.held_space ?? activeSpaceId());
+  //: While the spaces are not known, any but the default may be private.
+  const mayBePrivate = (id) => (spacesCache.length ? spaceIsPrivate(id) : Boolean(id) && id !== "default");
+  const noteIsPrivate = (body) => (body.private ?? Boolean(prefsCache?.new_notes_private)) || mayBePrivate(body.held_space ?? activeSpaceId());
+  const lockFor = (space) => (mayBePrivate(space) ? "space" : "vault");
+  //: A held row's own space, never "all": what All makes goes into the default one (deps.py), so it says so.
+  const ownSpace = (space) => (space === "all" || space === undefined ? "default" : space);
 
   let waitsFor = "the app answers"; // as the last failure had it, for the notice and the rows
 
   //: Hold a note for later, `error` being why it did not land. Answers whether it is held; with `held` ({images,
   //: files}) a promise of that.
-  function noteOutboxAdd(body, held, error, space = activeSpaceId()) {
+  function noteOutboxAdd(body, held, error, from = activeSpaceId()) {
+    const space = ownSpace(from);
     waitsFor = heldUntil(error) || waitsFor;
     const key = body.client_key || newNoteClientKey();
     //: `held_space`: it goes into the space it was written in (`space`, taken as the request left), wherever the person is now.
@@ -110,7 +118,7 @@
       return written;
     };
     if (!held || !(held.images.length || held.files.length)) return push({});
-    return quickNoteFiles.put(key, held).then(async (stored) => {
+    return quickNoteFiles.put(key, held, lockFor(space)).then(async (stored) => {
       if (stored && (await push({ blobs: true }))) return true;
       stored && quickNoteFiles.drop(key);
       return false;
@@ -121,7 +129,8 @@
   //: same retry, the same notice. One held edit per note: the newest words go
   //: out with the `base_hash` of the text the form first opened on, so a change
   //: made elsewhere meanwhile is still refused, not overwritten.
-  async function noteEditOutboxAdd(id, body, shut, error, space = activeSpaceId()) {
+  async function noteEditOutboxAdd(id, body, shut, error, from = activeSpaceId()) {
+    const space = ownSpace(from);
     waitsFor = heldUntil(error) || waitsFor;
     const earlier = noteOutbox().find((item) => item.edit_id === id);
     //: The one that waits is sealed and not open here: its `base_hash` is not to be had, so the form keeps the words.
@@ -165,7 +174,7 @@
   createNoteSafely.turn = async (turn, { conv, replaces = false, space, landed }) => {
     const key = `c-${turn.turn_key}`;
     if (conv.id === null) conv.began ||= key;
-    const row = { turn, chat: conv.id, began: conv.began, replaces, held_space: space ?? activeSpaceId(), client_key: key, queued_at: Date.now() };
+    const row = { turn, chat: conv.id, began: conv.began, replaces, held_space: ownSpace(conv.space ?? space ?? activeSpaceId()), client_key: key, queued_at: Date.now() };
     const kept = await outboxRow(row, true);
     const drop = () => (heldTurns.delete(key), writeNoteOutbox(noteOutbox().filter((item) => item.client_key !== key)));
     if (!kept || !writeNoteOutbox([...noteOutbox().filter((item) => item.client_key !== key), kept])) return null;
@@ -227,7 +236,8 @@
         const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, held_space: space, sealed: _sealed, shut, ...payload } = item;
         //: Sealed, and its lock is shut; or a private space's, which only goes in from there.
         if (shut || waitsForItsSpace(space)) continue;
-        const headers = heldFor(space);
+        //: Said as a resend: a 404 for one is then never read as gone while a private space is shut (app_guards.py).
+        const headers = { ...heldFor(space), "X-Held-For": String(Math.max(0, Date.now() - item.queued_at)) };
         let files = [];
         let bytes = null;
         try {
@@ -335,7 +345,10 @@
     if (!list) return;
     for (const old of list.querySelectorAll(":scope > li.pending-note")) old.remove();
     const filtered = noteSearch || activeCategory || draftsOnly || favouritesOnly;
-    const held = filtered ? [] : noteOutbox().filter((item) => !item.edit_id && !isTurn(item));
+    //: This space's alone; in All, none of a private space's, opened or not.
+    const here = activeSpaceId();
+    const shown = (item) => (here === "all" ? !mayBePrivate(item.held_space) : (item.held_space ?? here) === here);
+    const held = filtered ? [] : noteOutbox().filter((item) => !item.edit_id && !isTurn(item) && !item.shut && shown(item));
     if (!held.length) return;
     const rows = document.createDocumentFragment();
     //: Newest first, as the list is.

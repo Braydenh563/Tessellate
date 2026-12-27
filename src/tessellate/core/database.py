@@ -355,6 +355,9 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
     if link is not None:
         owner = session.get(link[0], getattr(obj, link[1])) if getattr(obj, link[1]) is not None else None
         return owner is not None and _sealed_owner_private(session, owner, private_spaces, boards)
+    #: A scratch board item has no board to be private with: its own space says (it was stored readable).
+    if isinstance(obj, (WhiteboardNode, WhiteboardSketch, WhiteboardObject)) and obj.board_id is None and _sealed_by_space(session, obj, private_spaces):
+        return True
     owners = {getattr(obj, "board_id", None), getattr(obj, "entry_id", None)} - {None}  # a board item, a note's revision (L-general-779), a card's thread (L-whiteboard-204)
     return any(note_private(session, owner, boards) for owner in owners)
 

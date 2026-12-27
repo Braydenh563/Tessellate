@@ -494,6 +494,7 @@ def _seal_private_spaces(session: Session, request: Request, workspace_id: str |
     if not private:
         return
     session.info["sealed_workspaces"] = private
+    request.state.sealed_some = True
     if (
         workspace_id in private
         and request.method not in ("GET", "HEAD", "OPTIONS")

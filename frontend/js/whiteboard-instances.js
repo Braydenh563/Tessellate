@@ -411,7 +411,7 @@
   //: "2 drawings, 1 card and 1 move": each noun once, in the order first kept, moves last.
   function say() {
     const counts = new Map();
-    for (const job of live().sort((a, b) => !a.create - !b.create)) counts.set(noun(job), (counts.get(noun(job)) || 0) + 1);
+    for (const job of live().filter((j) => !j.refused).sort((a, b) => !a.create - !b.create)) counts.set(noun(job), (counts.get(noun(job)) || 0) + 1);
     const parts = [...counts].map(([one, n]) => plural(n, one));
     for (const t of document.querySelectorAll("#toast-box .toast")) if (t.wbOutbox) dismissToast(t);
     if (!parts.length) return;
@@ -425,8 +425,18 @@
   //: sent with its key (the Undo comes when it lands, `sendOne`). Answers the row for the caller to put on the board.
   //: `note`, for a card that makes its note first (a note card's clone, a branch; L-whiteboard-118), is that note's
   //: body: made first under its own key; offline the two wait as one job, the card reading the note's words.
+  //: **A held change keeps its own space, never "all"** (the security read of 2026-12-27): sent under "all" with the
+  //: private spaces shut, a private item read as deleted and its words went into the default space, readable. The
+  //: item's own; else the one on screen; else its board's (the scratch board All draws on is the default's).
+  const spaceOf = (item, boardId, on = activeSpaceId()) => {
+    if (item?.workspace_id) return item.workspace_id;
+    if (on !== "all") return on;
+    if (boardId == null) return "default";
+    const rows = ["objects", "nodes", "sketches"].flatMap((list) => wbState?.[list] || []);
+    return (window.currentBoardId === boardId && wbState?.space) || rows.find((r) => r.board_id === boardId && r.workspace_id)?.workspace_id || "default";
+  };
   async function create(kind, body, note = null) {
-    const key = newKey(), space = activeSpaceId();
+    const key = newKey(), space = spaceOf(null, body.board_id ?? null);
     try {
       check(body);
       if (note) body = { ...body, entry_id: (await makeNote(note, key, space)).id };
@@ -435,7 +445,7 @@
       return res;
     } catch (err) {
       if (!api.later(err)) throw err;
-      const item = { ...body, id: `pending-${key}`, created_at: new Date().toISOString(), ...(note && body.entry_id == null ? { note } : {}) };
+      const item = { ...body, workspace_id: space, id: `pending-${key}`, created_at: new Date().toISOString(), ...(note && body.entry_id == null ? { note } : {}) };
       add({ create: true, kind, key, item, boardId: body.board_id ?? null, space });
       return item;
     }
@@ -450,7 +460,8 @@
   function keepFile(file) {
     const url = URL.createObjectURL(file);
     files.set(url, file);
-    ensureModule("heldFiles").then((ok) => ok && files.has(url) && heldFilesKeep.hold(file)); // a reload offers it back (L-general-3340)
+    const lock = lockFor(spaceOf(null, window.currentBoardId ?? null));
+    ensureModule("heldFiles").then((ok) => ok && files.has(url) && heldFilesKeep.hold(file, lock)); // a reload offers it back (L-general-3340)
     return url;
   }
   //: A picture for a board item's address (a replaced picture, a fill, a topic's picture): its stored address, or
@@ -469,11 +480,11 @@
     const words = JSON.stringify(body ?? null);
     if (holds(body) || live().some((job) => job.create && words.includes(job.item.id))) throw new TypeError("what it names is still on this tab");
   }
-  async function store(file, space = activeSpaceId()) {
+  async function store(file, space = spaceOf(null, window.currentBoardId ?? null)) {
     const form = new FormData();
     form.append("file", file);
     form.append("board", "true"); // board-only until Save to Library, as a picture placed online (K18)
-    return (await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: { ...authHeaders(), ...inSpace(space) }, body: form }))).url;
+    return (await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: { ...authHeaders(), ...inSpace(space) }, body: form }), lockFor(space))).url;
   }
   //: The pictures an item names that are still on this tab go up first; the item then names the stored copies.
   async function sendFiles(item, space) {
@@ -496,7 +507,10 @@
   function hold(err, kind, item, space = activeSpaceId()) {
     if (!(api.later(err) || err?.status === 423) || !item) return false;
     if (jobs.some((j) => j.item === item)) keepCopy();
-    else add({ kind, key: newKey(), item, boardId: item.board_id ?? window.currentBoardId ?? null, space });
+    else {
+      const boardId = item.board_id ?? window.currentBoardId ?? null;
+      add({ kind, key: newKey(), item, boardId, space: spaceOf(item, boardId, space) });
+    }
     return true;
   }
   //: A pending item saves nothing itself: its create carries what it holds when it is sent.
@@ -509,7 +523,7 @@
     const here = activeSpaceId();
     for (const job of jobs) {
       if (job.boardId !== (boardId ?? null)) continue;
-      if (here !== "all" && job.space !== here && !(job.space === "all" && here === "default")) continue;
+      if (here !== "all" && job.space !== here) continue;
       const list = WB_KIND_INFO[job.kind].list;
       const rows = state[list] || (state[list] = []);
       if (job.create) {
@@ -570,7 +584,8 @@
   const after = ({ boardId, space }, kind, item) => ({ kind, key: newKey(), item, boardId, space, at: Date.now() });
   async function sendOne(job) {
     if (job.dropped) return;
-    const headers = inSpace(job.space);
+    //: Every resend says it is one: a 404 for one is never "gone" while a private space is shut (app_guards.py).
+    const headers = { ...inSpace(job.space), "X-Held-For": String(Math.max(0, Date.now() - job.at)) };
     await sendFiles(job.item, job.space);
     if (job.create) {
       const { kind, item } = job;
@@ -591,8 +606,7 @@
       return;
     }
     const info = WB_KIND_INFO[job.kind];
-    const waited = { ...headers, "X-Held-For": String(Math.max(0, Date.now() - job.at)) };
-    const saved = await apiJson(`${info.base}/${job.item.id}`, { method: "PUT", body: JSON.stringify(info.payload(job.item)), headers: waited });
+    const saved = await apiJson(`${info.base}/${job.item.id}`, { method: "PUT", body: JSON.stringify(info.payload(job.item)), headers });
     Object.assign(job.item, saved);
   }
   const wordsOf = (item) => item.note?.content || (typeof item.data === "object" && item.data?.content) || "";
@@ -607,8 +621,9 @@
     if (list && (window.currentBoardId ?? null) === boardId) list.push(copy);
     toast(`A text box was ${gone ? "deleted" : "changed since"} while Tessellate was out of reach: your words are beside it, in a new one.`, "info");
   }
-  //: Refused. Nothing is lost without a word: a text box whose item was changed or deleted meanwhile goes beside what
-  //: is there now, a change the server already has is let go, and the rest is said, with its words to copy.
+  //: **Refused, and kept** until it is sent or the owner says: a text box whose item was changed or deleted
+  //: meanwhile goes beside what is there now, a change the server already has is let go, and the rest stays, not
+  //: resent by itself, with its words to copy and a way to discard it. True when nothing is left to keep.
   function refused(job, err) {
     const { kind, item, create: made } = job;
     const info = WB_KIND_INFO[job.kind];
@@ -617,15 +632,29 @@
     const changed = !made && err.status === 409 && err.body?.code === "changed_since";
     const now = changed && err.detail.current;
     const mine = info.payload(item);
-    if (now && Object.keys(mine).every((key) => !(key in now) || same(mine[key], now[key]))) return;
+    if (now && Object.keys(mine).every((key) => !(key in now) || same(mine[key], now[key]))) return true;
     const gone = !made && err.status === 404;
     const words = wordsOf(item);
     const shown = list?.find((row) => row.id === item.id);
     if (now && shown) Object.assign(shown, now);
-    if (kind === "object" && words && (gone || (now && wordsOf(now) !== words))) return void beside(job, mine, list, gone);
-    if (changed) return void toast("A board change made while Tessellate was out of reach was not applied: that item was changed since.", "info");
-    if (made && list) wbState[info.list] = list.filter((row) => row !== item);
-    toast(voiceLine("failed", "save a change made while offline", err.message), true, words ? { action: ["Copy its words", () => copyToClipboard(words)] } : undefined);
+    if (kind === "object" && words && (gone || (now && wordsOf(now) !== words))) {
+      beside(job, mine, list, gone);
+      return true;
+    }
+    job.refused = changed ? "that item was changed since" : err.message;
+    askAbout(job);
+    return false;
+  }
+  function discard(job) {
+    if (drop(job.item)) return;
+    jobs.splice(jobs.indexOf(job), 1);
+    keepCopy();
+  }
+  function askAbout(job) {
+    const words = wordsOf(job.item);
+    const text = `${voiceLine("failed", "save a change made while offline", job.refused)} It is kept on this tab.`;
+    const offer = () => toast("Discard the change kept on this tab?", false, { exempt: true, action: ["Discard it", () => discard(job)] });
+    toast(text, false, { exempt: true, action: words ? ["Copy its words", () => (copyToClipboard(words), offer())] : ["Discard it", () => discard(job)] });
   }
   //: Each in turn. One the server cannot take now (its private space shut, a fault on that row) waits and the rest
   //: go, with what names a create still waiting; no answer at all, or the password asked for, stops the lot.
@@ -633,7 +662,7 @@
     const stuck = [];
     for (let at = 0; at < jobs.length; ) {
       const job = jobs[at];
-      if (!job.dropped && stuck.some((id) => JSON.stringify(job.item).includes(id))) {
+      if (job.refused || (!job.dropped && stuck.some((id) => JSON.stringify(job.item).includes(id)))) {
         at++;
         continue;
       }
@@ -647,12 +676,17 @@
           continue;
         }
         if (api.later(err)) break;
-        refused(job, err);
+        if (!refused(job, err)) {
+          if (job.create) stuck.push(job.item.id);
+          keepCopy();
+          at++;
+          continue;
+        }
       }
       jobs.splice(at, 1);
       keepCopy();
     }
-    if (jobs.length) {
+    if (jobs.some((job) => !job.refused)) {
       clearTimeout(sent.again); // the next sign of the app sends the rest, and so does time
       sent.again = setTimeout(flush, 15000);
       return;
@@ -684,12 +718,12 @@
       return null; // blocked or full
     }
   }
-  //: Which keys a space's words may rest under, best first. A space the list cannot name (all spaces, or a list not
-  //: read) takes the private key when it is here: never whichever key was fetched last.
+  //: The one key a space's words may rest under. A space the list cannot name is taken for private while any may
+  //: be: no key for it is no copy, said on screen, never another space's key.
   function lockFor(space) {
     const one = spacesCache.find((row) => row.id === space);
-    if (one) return [one.is_private ? "space" : "vault"];
-    return spacesCache.length && !spacesCache.some((row) => row.is_private) ? ["vault"] : ["space", "vault"];
+    if (one) return one.is_private ? "space" : "vault";
+    return space === "default" || (spacesCache.length && !spacesCache.some((row) => row.is_private)) ? "vault" : "space";
   }
   let shutSaid = 0; // how many rows were last said to wait for the private spaces
   async function writeCopy() {
@@ -698,15 +732,15 @@
     for (const lock of ["space", "vault"]) now[lock] = window.heldFilesKeep?.sealer?.(lock);
     const ready = !live().length || (await ensureModule("heldFiles"));
     for (const job of live()) {
-      const { create: made, kind, key, item, boardId, space, at } = job;
+      const { create: made, kind, key, item, boardId, space, at, refused: no } = job;
       if (holds(item)) {
         job.row = null; // names a picture whose bytes are in this window alone
         continue;
       }
-      const words = JSON.stringify({ create: made, kind, key, item, boardId, space, at });
+      const words = JSON.stringify({ create: made, kind, key, item, boardId, space, at, refused: no });
       if (job.row && job.words === words) continue;
-      let sealed = null;
-      for (const lock of ready ? lockFor(space) : []) sealed ||= await (now[lock] || ((text) => heldFilesKeep.seal(text, lock)))(words).catch(() => null);
+      const lock = lockFor(space);
+      const sealed = ready ? await (now[lock] || ((text) => heldFilesKeep.seal(text, lock)))(words).catch(() => null) : null;
       job.words = words;
       job.row = sealed ? { key, sealed } : null;
     }
@@ -729,7 +763,9 @@
       const words = await heldFilesKeep.unseal(row.sealed).catch(() => null);
       if (!words) continue;
       unopened = unopened.filter((one) => one !== row);
-      jobs.push({ ...JSON.parse(words), row, words });
+      const job = { ...JSON.parse(words), row, words };
+      jobs.push(job);
+      if (job.refused) askAbout(job);
       back++;
     }
     const shut = unopened.filter((row) => row.sealed.scope === "space").length;
@@ -744,6 +780,7 @@
     flush();
   }
   const carriedBack = () => inTurn(readCopy);
+  document.addEventListener("private-spaces-open", () => inTurn(async () => {}).then(flush));
   for (const name of ["typed-words-keep", "pagehide"]) (name === "pagehide" ? window : document).addEventListener(name, keepCopy);
   for (const name of ["tab-words-changed", "private-spaces-open", "spacechange", "server-back"]) document.addEventListener(name, carriedBack);
   //: Signed in again: a restarted app asks for the password before it takes what waited here.

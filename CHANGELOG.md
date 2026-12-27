@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Fixed: changes kept while the app was away, in private spaces.** A board change made from All could be written into the default space in readable text, or lost, when the private spaces were shut after a restart. Each now keeps its own space and its own lock, a private item on a space's scratch board is now sealed in the notebook, and a change the app refuses stays on the tab until you discard it.
 - **Fixed: board changes kept while the app was away** could land in another space, leave a private board's words readable in the browser, or be lost by locking and reloading. Each now waits sealed, goes to its own space, and never writes over a newer change. An answer the app refuses is put in Capture, and two tabs make one chat of one held question.
 - **Fixed: a notebook from an old release opens whole.** One from v0.1.0 answered an error for every list of notes; one from v0.3.2 to v0.7.0 had each note in the word index twice; a first start that ended while the search index was filling left old notes out of search for good. Notebooks already left so are mended by the next start.
 - **Fixed: a note made private in v0.3.2 or before** left its words readable in the notebook file's change log. They are sealed the next time you unlock.

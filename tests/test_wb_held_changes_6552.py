@@ -62,7 +62,7 @@ function page(state = {}) {
     WB_KIND_INFO: { object: kind("object"), sketch: kind("sketch"), node: kind("node") },
     wbZoom: {}, wbState: null, wbPushUndo() {}, wbRemapUndoIds() {}, wbScheduleRender() {}, wbIsLinkSketch: () => false,
     refreshEntries: async () => {}, toast: (text, error, more) => p.toasts.push({ text, more }), dismissToast() {},
-    voiceLine: (a, b, c) => `${b}: ${c}`, recordBrowserLog() {},
+    voiceLine: (a, b, c) => `${b}: ${c}`, recordBrowserLog() {}, copyToClipboard() {},
   };
   ctx.window.window = ctx.window;
   vm.createContext(ctx); vm.runInContext(code, ctx);
@@ -219,14 +219,49 @@ say(one.toasts.filter((t) => t.more?.action).map((t) => [t.text, t.more.action[0
     assert got and got[0][1] == "Copy its words", got
 
 
-def test_a_space_the_list_cannot_name_is_sealed_under_the_private_lock_when_its_key_is_here():
-    """All spaces, or a list that could not be read: the private key first, never whichever was fetched last."""
+def test_a_space_the_list_cannot_name_is_sealed_under_the_private_lock():
+    """A list that could not be read: the private key, never whichever was fetched last, and no key is no copy. What
+    is made in All is the default space's (which cannot be private), so it rests under the vault's: it waited for a
+    private unlock after a restart (the security read of 2026-12-27)."""
     got = _page("""
 const one = page({ away: true, space: "all" }); await rest();
 await one.make("seen under all"); await rest();
 one.ctx.spacesCache = []; one.space = "home"; await one.make("no list"); await rest();
 say(JSON.parse(store.get("wb-outbox")).map((r) => r.sealed.scope))""")
-    assert got == ["space", "space"]
+    assert got == ["vault", "space"]
+
+
+def test_a_change_never_goes_out_under_all():
+    """Its own space: the item's, else the board's, else the default one. Sent under All with the private spaces
+    shut, a private item read as deleted and its words were made again in the default space."""
+    got = _page("""
+const one = page({ away: true, space: "all" }); await rest();
+one.ctx.wbState = { space: "shed", objects: [], nodes: [], sketches: [] };
+one.ctx.window.currentBoardId = 4;
+const item = { id: 7, kind: "text", data: { content: "private" }, board_id: null, workspace_id: "shed", x: 1, y: 1 };
+one.outbox.hold(new TypeError("away"), "object", item, "all");
+await one.make("on the shed board", 4); await one.make("on the scratch board"); await rest();
+one.away = false; await one.outbox.flush(); await rest();
+say(server.calls.map((c) => [c.method, c.space, c.held !== undefined]))""")
+    assert got == [["PUT", "shed", True], ["POST", "shed", True], ["POST", "default", True]]
+
+
+def test_a_refused_change_stays_until_the_owner_discards_it():
+    """A 404 took it out of the list with only a toast: nothing held is dropped until it is sent or discarded."""
+    got = _page("""
+const one = page({ away: true }); await rest();
+await one.make("osprey nest", 4); one.move(7, "", 10);
+server.fail = () => refusal(404, "That board could not be found.");
+one.away = false; await one.outbox.flush(); await rest(); await one.outbox.flush(); await rest();
+const kept = [one.outbox.size, JSON.parse(store.get("wb-outbox")).length];
+const two = page({ away: true }); await rest(); await rest();
+const after = two.outbox.size;
+for (const t of two.toasts.filter((t) => t.more?.action?.[0] === "Discard it")) t.more.action[1]();
+for (const t of two.toasts.filter((t) => t.more?.action?.[0] === "Copy its words")) t.more.action[1]();
+for (const t of two.toasts.filter((t) => t.more?.action?.[0] === "Discard it")) t.more.action[1]();
+await rest();
+say([kept, after, two.outbox.size, store.get("wb-outbox") ?? null])""")
+    assert got == [[2, 2], 2, 0, None]
 
 
 def test_a_change_that_waits_for_the_private_unlock_is_said():

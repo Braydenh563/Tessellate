@@ -30,6 +30,7 @@
   const unwritten = new Map(); // the same, of every file whose turn to be written has not come
   const locks = new Map(); // "slot:key" -> the lock it is under: a private space's own ("space"), or the vault's
   const takers = new Map(); // slot -> what puts its files back in the box
+  const lockOf = new WeakMap(); // a File to the lock of the space its holder named, not the one on screen
 
   navigator.locks?.request?.(`held-files-${by}`, () => new Promise(() => {})).catch(() => {});
 
@@ -134,7 +135,8 @@
   //: and cannot be. With sign-in off nothing is: `{ scope: "", text }`. `scope`: the lock of the space they were typed
   //: in, which the person may have left since.
   async function sealWords(text, scope = null) {
-    const held = scope && ring?.[scope] ? ring : await sealing();
+    //: Asked again for a lock the ring lacks: fetched before the private unlock, it has no private key.
+    const held = scope ? (ring?.[scope] ? ring : await keys()) : await sealing();
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
     const use = scope || held.use, key = held[use];
@@ -195,8 +197,8 @@
 
   //: What a box holds now, `[{ file, key? }]`: called wherever the box redraws its files. A new one is written, one
   //: this window kept and the box no longer has is removed. `("uploads", file, send)` is `heldFileSend`.
-  function heldFilesKeep(slot, items, send) {
-    if (send) return heldFileSend(items, send);
+  function heldFilesKeep(slot, items, send, lock) {
+    if (send) return heldFileSend(items, send, lock);
     if (locked()) return chain;
     const held = had(slot);
     const now = new Map(items.filter((item) => item.file).map((item) => [keyOf(item), item.file]));
@@ -210,7 +212,7 @@
       if (held.has(key)) continue;
       held.add(key);
       unwritten.set(`${slot}:${key}`, [slot, key, file]);
-      locks.set(`${slot}:${key}`, lockHere());
+      locks.set(`${slot}:${key}`, lockOf.get(file) || lockHere());
       inTurn(() => write(slot, key, file));
     }
     return chain;
@@ -311,8 +313,8 @@
 
   //: Send a file that goes up the moment it is put in, holding it until it is there: a reload, a crash or a server
   //: that is gone in between offers it again (`offerUnfinished`) instead of losing it.
-  async function heldFileSend(file, send) {
-    heldFileHold(file);
+  async function heldFileSend(file, send, lock) {
+    heldFileHold(file, lock);
     try {
       const answer = await send();
       heldFileLetGo(file);
@@ -324,7 +326,8 @@
   }
   const sending = new Set();
   //: Held with no upload under way: a board's picture, waiting for the server on that tab.
-  function heldFileHold(file) {
+  function heldFileHold(file, lock) {
+    if (lock) lockOf.set(file, lock);
     sending.add(file);
     heldFilesKeep("uploads", [...sending].map((one) => ({ file: one })));
   }
@@ -437,11 +440,11 @@
 
   //: The outbox's files go through the same seal (quick-note-files.js `put`): `{images: [{key, file}], files}` in,
   //: `null` when they have to be sealed and cannot be.
-  async function heldFilesPack({ images = [], files = [] }) {
-    const open = await sealing();
+  async function heldFilesPack({ images = [], files = [] }, lock = null) {
+    const open = lock && !ring?.[lock] ? await keys() : await sealing();
     const out = { images: [], files: [] };
-    for (const { key, file } of images) out.images.push({ key, held: await pack(file, open) });
-    for (const file of files) out.files.push({ held: await pack(file, open) });
+    for (const { key, file } of images) out.images.push({ key, held: await pack(file, open, lock) });
+    for (const file of files) out.files.push({ held: await pack(file, open, lock) });
     return [...out.images, ...out.files].every((item) => item.held) ? out : null;
   }
 
@@ -470,6 +473,12 @@
     if (lockHere() === "space") heldFilesRestore();
   });
   document.addEventListener("spaceleave", left);
+  //: Opened: the ring in hand was fetched with them shut and has no private key.
+  document.addEventListener("private-spaces-open", () => {
+    stale = true;
+    inTurn(keys);
+    heldFilesRestore();
+  });
   document.addEventListener("private-spaces-closed", () => {
     if (ring) ring.space = null;
     for (const one of ring?.tab || []) one.space = null;

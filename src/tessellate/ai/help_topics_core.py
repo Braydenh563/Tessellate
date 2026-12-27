@@ -615,6 +615,7 @@ HELP_TOPICS: list[dict] = [
             "- Export notebook folder saves each note as markdown with attachments and a .json of every field.\n"
             "- It also saves documents, boards, pictures, recordings and bookmarks; From a Tessellate folder reads it back.\n"
             "## When a save cannot land\n- With the app away, the disk full or the drive unplugged, a note waits on this device and goes in by itself.\n"
+            "- A board change waits the same way. One the app refuses stays on the tab until you discard it.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
             "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
             "- The five add up to less than the folder, which also holds the search index, logs and working files."

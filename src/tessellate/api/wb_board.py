@@ -27,6 +27,8 @@ def get_whiteboard_state(
         board = BOARDS.find_any(db, board_id)
         if board is None or BOARDS.is_binned(db, board):
             raise NotFound("That board is in the bin." if board else "That board could not be found.")
+    else:
+        board = None
     nodes = whiteboard_repo.rows_on(db, WhiteboardNode, board_id)
     sketches = whiteboard_repo.rows_on(db, WhiteboardSketch, board_id)
     objects = whiteboard_repo.rows_on(db, WhiteboardObject, board_id)
@@ -42,6 +44,7 @@ def get_whiteboard_state(
         nodes=[n for n in nodes if n.entry_id not in binned],
         sketches=list(sketches),
         objects=[_object_to_out(o) for o in objects],
+        space=board.workspace_id if board else None,
         background=_board_background(whiteboard_repo.entry(db, board_id)) if board_id else {},
         layers=_board_layers(whiteboard_repo.entry(db, board_id)) if board_id else [],
     )
