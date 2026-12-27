@@ -651,7 +651,7 @@ HELP_TOPICS: list[dict] = [
             "- \"study flashcards from\" shows one at a time: flip, then got it or again.\n"
             "- \"What are the key terms in lecture 5\" lists definitions; \"summarise lecture 5\" shortens by section.\n"
             "- Say \"more\" or \"shorter\" to adjust the summary.\n"
-            "- \"What's due this week\", \"what's left to do\", \"plan my week\" read reminders, dates and checklists; \"what's still to book\" lists one thing you do.\n"
+            "- \"What's due this week\", \"what's left to do\", \"plan my week\" read dates and lists.\n"
             "- \"Which days did I write in May\", \"did I write every day\": days written on.\n"
             "- \"The oldest tasks\", \"newest checklist items\", then \"and the newest one\": open items by the day written.\n"
             "- So do \"when is my exam\" and \"how long until the exam\".\n"

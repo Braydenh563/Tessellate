@@ -96,7 +96,7 @@
  "menus.js::mutation-observer": 2,
  "menus.js::raf": 0,
  "mermaid-draw.js::mutation-observer": 1,
- "navigation-scroll.js::mutation-observer": 2,
+ "navigation-scroll.js::mutation-observer": 1,
  "navigation-scroll.js::raf": 1,
  "navigation-tabs.js::raf": 1,
  "navigation.js::mutation-observer": 1,

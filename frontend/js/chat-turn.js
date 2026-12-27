@@ -1706,5 +1706,5 @@
   }
 
   Object.assign(Kit, { commitStagedImages, appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, mountChatTimer, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
-  Object.assign(window, { addBubble, appendRunResumeControls, assistantMessageActions, chatSendTurn, markFollowup, renderRecordsDetails });
+  Object.assign(window, { addBubble, appendRunResumeControls, assistantMessageActions, chatSendTurn, markFollowup });
 })();

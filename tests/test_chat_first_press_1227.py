@@ -1,4 +1,6 @@
-"""The first press on the Chat tab restyles Chat, not the app (L-general-8150).
+"""Source text: how much a press restyles is measured in a browser; what a test here can hold is the three causes staying out.
+
+The first press on the Chat tab restyles Chat, not the app (L-general-8150).
 
 At 4x CPU the press was one task of 177 to 196 ms, and 384 elements were styled in it for a page of 83: 226 because the
 back-to-top button was pulled out from among the body's children into Chat, which never shows it; 213 because the page
