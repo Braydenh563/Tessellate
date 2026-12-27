@@ -39,8 +39,8 @@ from tessellate.core.lazyre import lazy_compile
 
 #: The verb of a part that would open a view, said as a listing instead.
 _SHOW = lazy_compile(r"^(?:(?:can|could) you |please )?(?:show(?: me)?|open|go to|take me to|bring up|pull up) ", re.I)
-#: A part that names someone or something only by a pronoun leans on the part before.
-_POINTS_BACK = lazy_compile(r"\b(?:he|she|they|him|her|them|his|hers|their|it|its)\b", re.I)
+#: A part that names someone or something only by a pronoun leans on the part before ("how many people live there").
+_POINTS_BACK = lazy_compile(r"\b(?:he|she|they|him|her|them|his|hers|their|it|its|(?<!is )(?<!are )(?<!was )(?<!were )there)\b", re.I)
 #: Events said once for the whole reply, from the first part that has one.
 _ONCE = frozenset({"status", "offer", "held"})
 #: Events joined at the end, or dropped: a reply of several parts stays in Chat, so no part navigates
@@ -204,7 +204,7 @@ class _Reply:
         if grounding := _grounding(of("grounding")):
             yield grounding
         if used := onebox.merged([str(e.get("used")) for e in of("source")]):
-            yield onebox.event(used)
+            yield onebox.event(used, "" if any(e.get("label") == "" for e in of("source")) else None)
         if whys := [line for e in of("why") for line in e.get("lines") or []]:
             yield {"type": "why", "lines": [{"at": 0, "text": f"Read the message as {self.count} asks, answered one by one."}, *whys]}
         yield {"type": "done"}

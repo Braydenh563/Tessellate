@@ -1360,6 +1360,20 @@ def content_words(question: str) -> list[str]:
     return [w for w in re.findall(r"[a-z]+", question.lower()) if w not in _FRAME and len(w) > 2]
 
 
+_HOW_WORKS = lazy_compile(r"^\s*how\s+(?:do|does)\s+(?:the\s+|my\s+)?(?P<thing>\w+(?:[ -]\w+){1,2})\s+works?\W*$", re.I)
+
+
+def names_how_it_works(question: str, notes: list[dict]) -> bool:
+    """"How do table numbers work" asks about the app in a topic's own words, unless the notes hold those words."""
+    working = _HOW_WORKS.match(question or "")
+    if not working:
+        return False
+    thing = working["thing"].lower()
+    if any(thing in f"{n.get('title') or ''} {n.get('content') or ''}".lower() for n in notes):
+        return False
+    return any(thing in t["keywords"] for t in _matching_topics(question))
+
+
 def names_app(question: str) -> bool:
     """Whether a how-to the notes could not answer plainly names a part of the
     app: a keyword of several words ("connect a model"), or two keywords of

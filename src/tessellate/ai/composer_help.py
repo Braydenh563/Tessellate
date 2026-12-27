@@ -415,7 +415,7 @@ _EXCEPTION_LISTED = lazy_compile(
 #: Where a sentence's subject ends: its first verb or clause break. A comma
 #: inside a list is not one: "A deleted note, board, document, reminder goes
 #: to the bin" has a subject of four things, and the ask names any of them.
-_SUBJECT_END = lazy_compile(r"\s(?:goes|go|is|are|has|have|keeps|makes|lets|shows|says|covers|opens|adds|removes|moves|finds|takes|asks|puts|sets|clears|deletes|gives|needs|offers|lists|reads|saves)\b|[,;:]")
+_SUBJECT_END = lazy_compile(r"\s(?:goes|go|is|are|has|have|keeps|makes|lets|shows|says|covers|opens|adds|removes|moves|finds|takes|asks|puts|sets|clears|deletes|gives|ends|needs|offers|lists|reads|saves)\b|[,;:]")
 #: A comma inside a list of single words ("note, board, document or reminder").
 _LIST_COMMA = lazy_compile(r"(?<=\w), (?=\w+(?:,| or | and ))")
 
@@ -451,13 +451,15 @@ def _act_sentence(question: str, topics: list[dict], act: str) -> tuple[str, str
     topic's id; None when no matched topic names the act."""
     from tessellate.ai import help_chat
 
-    stems = _help_act_stems()[act]
+    stems, acts = _help_act_stems()[act], _HELP_ACTS[act]
     best: tuple[float, str, str] | None = None
     for order, topic in enumerate(topics):
         ask = _help_ask(question, topic)
         for index, line in enumerate(help_chat.help_sentences(str(topic.get("body") or ""))):
-            words = [_stem(w) for w in re.findall(r"[a-z]+", line.lower())]
-            at = next((i for i, w in enumerate(words) if w in stems), None)
+            #: "A deleted note ..." opens on the act as "Delete ..." does (`_help_one`), so a line that opens on the bin's
+            #: place in the sidebar does not lead over it.
+            words = re.findall(r"[a-z]+", line.lower())
+            at = next((i for i, w in enumerate(words) if _stem(w) in stems or any(_help_one(a, w) for a in acts)), None)
             if at is None:
                 continue
             score = _act_score(line, at, ask, stems, topic, (order, index))

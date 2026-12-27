@@ -48,3 +48,13 @@ def test_a_phone_number_is_still_a_phone_number(go, session):
     session.commit()
     text, _ = go("what is the number for the dentist")
     assert "020 7946 0011" in text, text
+
+
+@pytest.mark.parametrize("said", ["how do I number a table", "can I number my figures"])
+def test_numbering_a_table_is_the_documents_doing(go, said):
+    assert go(said)[0].startswith("A document numbers its figures and tables."), go(said)[0]
+
+
+def test_a_figure_number_is_not_the_corner_companion(go):
+    assert "companion" not in go("what is the figure number")[0]
+    assert "companion" in go("what is the figure in the corner")[0]

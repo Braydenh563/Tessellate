@@ -134,3 +134,5 @@ claude/w-sweeps3-1227 13150
 claude/hub-a-1226 14150
 claude/w-reds7-1226 14250
 claude/hub-b-1226 14300
+claude/w-reds6-1226 14150
+agent/money-1227 14200

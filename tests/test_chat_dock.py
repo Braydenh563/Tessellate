@@ -279,7 +279,7 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     const el = (more) => ({ hidden: false, checked: false, title: "Agent", dataset: {}, attrs: {}, setAttribute(n, v) { this.attrs[n] = v; },
       classList: { toggle(name, on) { if (name === "hidden") el_.hidden = on; } }, ...more });
     let el_;
-    const appName = { fill: (text) => text.replaceAll("{name:pkgTools}", PKG_TOOLS) };
+    const aiIsOff = () => true, appName = { fill: (text) => text.replaceAll("{name:pkgTools}", PKG_TOOLS) };
     const hint = { hidden: true, classList: { toggle: (name, on) => (hint.hidden = on) } };
     const agentButton = el({ classList: { toggle: () => {} } }), toggle = { checked: false };
     const document = { getElementById: (id) => ({ "chat-agent-hint": hint, "tools-toggle": toggle })[id] || null,

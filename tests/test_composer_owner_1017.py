@@ -278,7 +278,8 @@ def test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it(client, sessio
         text = _ask(client, "how do I connect a model", **body)["text"]
         assert text.startswith("Connect a model in Settings, Models"), (body, text)
         text = _ask(client, "how do I learn python", **body)["text"]
-        assert "Settings" not in text and "python" in text.lower(), (body, text)
+        #: Never the app's help: it is named for what it is, whatever would answer it (web search, a model) after it.
+        assert text.startswith("How to learn python is general knowledge"), (body, text)
 
 
 def test_a_misspelt_what_can_you_do_gets_the_capability_reply(ai_client, session):
