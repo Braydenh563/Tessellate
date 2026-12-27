@@ -23,6 +23,7 @@ from tessellate.ai import composer, composer_digest_words, composer_doings, comp
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
+from tessellate.search import query
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
@@ -572,7 +573,22 @@ def _say_taste(out, view, said: list, today: date) -> None:  # noqa: ANN001
         composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
 
 
+def _of_the_days(rest: str, views: list, today: date) -> tuple[str, list]:
+    """"Did we move house in June" is asked of June's notes: the days leave the thing's name when a note written then holds
+    it, and only those notes are read (L-chat-9655). Else both stay: the note may say the day itself."""
+    asked = query.understand(rest, today)
+    named = asked.when_phrase and re.search(rf"\s*\b{re.escape(asked.when_phrase)}\b", rest, re.I)
+    if not (asked.since and named):
+        return rest, views
+    left = (rest[: named.start()] + rest[named.end():]).strip()
+    then = [v for v in views if v.written and asked.since <= v.written <= (asked.until or today)]
+    words = left.split()
+    obj = _stems(_asked_thing(words)) if len(words) > 1 else []
+    return (left, then) if obj and _first_did(then, frozenset(), obj) else (rest, views)
+
+
 def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
+    rest, views = _of_the_days(rest, views, today)
     words = rest.split()
     if len(words) < 2:
         return False
