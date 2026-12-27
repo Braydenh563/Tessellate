@@ -8,6 +8,7 @@
 
   const GC_CLOUD_LEAST = 3; //: Two notes are a pair, not a region.
   const GC_CLOUD_CORE = 0.8; //: The share of a category's notes, nearest its middle, that is its cloud: strays do not move its name.
+  const GC_CLOUD_OWN = 0.5; //: The least share of the dots in its middle half that are its own: under it the category is scattered, not a cloud.
   const GC_HUB_CUT = 34;
   const GC_NAME_PX = 15;
   const GC_MOST_LEAST_W = 900; //: Under this the longer line of a name runs past the map's side (820 px: two of seven).
@@ -33,7 +34,13 @@
       if (notes.length < GC_CLOUD_LEAST) continue;
       const [x, y] = [gcMedian(notes.map((n) => n.x)), gcMedian(notes.map((n) => n.y))];
       const far = (n) => (n.x - x) ** 2 + (n.y - y) ** 2;
-      const near = notes.map((n) => [far(n), n]).sort((a, b) => a[0] - b[0]).slice(0, Math.ceil(notes.length * GC_CLOUD_CORE));
+      const outward = notes.map((n) => [far(n), n]).sort((a, b) => a[0] - b[0]);
+      //: A name set down among other categories' dots says they are its own (21 unlinked notes: "General" stood in grey ones).
+      const half = outward[notes.length >> 1][0];
+      let within = 0;
+      for (const others of by.values()) for (const n of others) within += far(n) <= half;
+      if ((notes.length >> 1) + 1 < within * GC_CLOUD_OWN) continue;
+      const near = outward.slice(0, Math.ceil(notes.length * GC_CLOUD_CORE));
       const cloud = { category, count: notes.length, x, y, r: Math.sqrt(near.at(-1)[0]), x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, hub: null };
       for (const [, n] of near) {
         const r = n.r || 6;

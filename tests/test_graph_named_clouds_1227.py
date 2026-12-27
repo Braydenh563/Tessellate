@@ -68,6 +68,12 @@ def test_a_big_map_seen_whole_names_its_clouds_their_counts_and_their_best_conne
     assert (got["ribbons"], got["hidden"]) == (2, 9)
 
 
+def test_a_category_scattered_among_the_others_is_not_named() -> None:
+    #: Work's notes are strewn over Home's cloud: a name there would claim Home's dots.
+    got = _run("nodes.forEach((n, i) => { if (n.category === 'Work') { n.x = 900 + 900 * Math.cos(i); n.y = 900 * Math.sin(i * 1.7); } });" + SEEN)
+    assert "Work" not in got["texts"] and {"Home", "Unfiled"} <= set(got["texts"])
+
+
 def test_a_small_map_and_a_near_one_keep_every_line_and_note_name() -> None:
     for near in ({"n": 90}, {"k": 1.2}):
         got = _run(SEEN, **near)
