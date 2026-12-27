@@ -29,9 +29,11 @@ def test_read_only_is_the_disks_own(disk, tmp_path):
     assert module.writable(tmp_path, True) and ran[-1][-1] == "attributes volume clear readonly"
 
 
-def test_an_image_still_held_is_not_detached_twice(disk, tmp_path, monkeypatch, capsys):
-    module, ran = disk
+def test_an_image_still_held_says_whether_it_is_attached(disk, tmp_path, monkeypatch, capsys):
+    module, _ = disk
     monkeypatch.setattr(module.Path, "unlink", lambda self, missing_ok=False: (_ for _ in ()).throw(PermissionError()))
     monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+    asked: list[list[str]] = []
+    monkeypatch.setattr(module.subprocess, "run", lambda command, **_: asked.append(command) or type("Done", (), {"returncode": 0, "stdout": "False\n"}))
     module.umount(tmp_path)
-    assert len(ran) == 1 and "left behind, detached:" in capsys.readouterr().out
+    assert "Dismount-DiskImage" in asked[0][-1] and "left behind, attached False:" in capsys.readouterr().out

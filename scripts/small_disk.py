@@ -42,17 +42,19 @@ def umount(place: Path) -> None:
     if os.name != "nt":
         _ran("umount", "-l", str(place))
         return
-    #: Windows can hold the image a moment after its last file closes: delete again, then leave it in Temp. A detach
-    #: that has worked is not repeated (diskpart fails it as "already detached").
-    detached = False
+    #: Not diskpart: its `detach vdisk` answered "already detached" 20 times while the image stayed held (run
+    #: 52090234379). Windows can hold the image a moment after its last file closes: delete again, then leave it in Temp.
+    image = str(_image(place)).replace("'", "''")
+    _ran("powershell", "-NoProfile", "-Command", f"Dismount-DiskImage -ImagePath '{image}'")
     for _ in range(20):
-        detached = detached or _diskpart(f'select vdisk file="{_image(place)}"', "detach vdisk")
         try:
             _image(place).unlink(missing_ok=True)
             return
         except PermissionError:
             time.sleep(0.5)
-    print(f"left behind, {'detached' if detached else 'still attached'}: {_image(place)}", flush=True)
+    asked = subprocess.run(["powershell", "-NoProfile", "-Command", f"(Get-DiskImage -ImagePath '{image}').Attached"],
+                           capture_output=True, text=True, check=False)
+    print(f"left behind, attached {asked.stdout.strip() or 'unknown'}: {_image(place)}", flush=True)
 
 
 def writable(place: Path, on: bool) -> bool:
