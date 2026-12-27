@@ -8,6 +8,8 @@ from datetime import datetime
 
 import pytest
 
+from tessellate.ai import promises
+from tessellate.core.database import Entry
 from tests._clock import SUITE_NOW, pin_clock
 from tests.test_moved_readers_1227 import ask
 
@@ -162,3 +164,21 @@ def test_an_archived_notes_move_no_longer_counts(client):
     moved = client.post("/entries", json={"content": "Pilates is cancelled"}).json()["id"]
     assert client.post(f"/entries/{moved}/archive").status_code == 200
     assert "pilates" in ask(client, "What is on this week?").lower()
+
+
+@pytest.mark.parametrize(
+    ("said", "open_still"),
+    [("I paid Bo back", False), ("Paid Bo back the £40", False), ("I paid Bo £10 back", True), ("I might pay Bo back tomorrow", True), ("I haven't paid Bo back", True)],
+)
+def test_a_sum_paid_back_is_no_longer_owed(session, said, open_still):
+    for content in ("I owe Bo £40", said):
+        session.add(Entry(content=content, created_at=datetime(2026, 12, 27, 9)))
+        session.commit()
+    assert bool(promises.Ledger(session).of("open")) is open_still
+
+
+@pytest.mark.parametrize("said", ["Loan repayment moved to 8 January", "Loan repayment is now due 8 January"])
+def test_the_list_of_days_leaves_out_what_moved(client, said):
+    for note in ("Loan repayment of £100 on 30 December", said):
+        client.post("/entries", json={"content": note})
+    assert "30 december: loan" not in ask(client, "What is due this week?").lower()

@@ -25,6 +25,7 @@ from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.chat_ranking import STATS_BY
 from tessellate.entry import manager
+from tessellate.api import chat_loaders
 from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent
 from tessellate.api.chat_cited import _closing_name
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
@@ -549,7 +550,9 @@ def _current_notes(req: _StreamRequest, notes: list[dict]) -> tuple[list[dict], 
     out, and those left out (O11, `ai/supersede.py`)."""
     from tessellate.ai import supersede
 
-    return supersede.current(req.question or "", notes)
+    current, older = supersede.current(req.question or "", notes)
+    #: Copies with what moved off each day, for the readers that list days; what is sent and saved stays.
+    return chat_loaders._as_changed(req.session, [dict(note) for note in current]), older
 
 
 def _older_dates(req: _StreamRequest, current: list[dict], result: dict, older: list) -> list:

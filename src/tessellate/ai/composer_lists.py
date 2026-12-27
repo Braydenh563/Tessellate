@@ -631,7 +631,9 @@ def _upcoming(views: list, today: date) -> list[tuple[date, object, object]]:
     for view in views:
         for day, at in _dated(view, today, "future"):
             sentence = _sentence_at(view, at)
-            if sentence is not None and (view.id, sentence.start, day) not in seen:
+            gone = view.note.get("gone_days", {}).get(day)
+            #: What a later note moved or called off is not ahead (`moved_on`).
+            if sentence is not None and (view.id, sentence.start, day) not in seen and (gone is None or gone.still(sentence.text) is not None):
                 seen.add((view.id, sentence.start, day))
                 items.append((day, view, sentence))
     return sorted(items, key=lambda i: (i[0], i[1].rank))
