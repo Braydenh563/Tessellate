@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 
 def test_create_and_list_bookmark(client):
     created = client.post(
@@ -139,3 +141,21 @@ def test_a_normalised_duplicate_is_still_caught(client):
     first = client.post("/bookmarks", json={"url": "https://dup.com"}).json()
     second = client.post("/bookmarks", json={"url": "dup.com"}).json()
     assert second["duplicate_of"] == first["id"]
+
+
+@pytest.mark.parametrize(
+    "second",
+    ["example.com/docs", "https://example.com/docs/", "HTTPS://Example.COM/docs", "http://example.com/docs", "https://www.example.com/docs", "https://example.com/docs#part", "https://example.com/docs?utm_source=x"],
+)
+def test_the_same_page_typed_another_way_is_a_duplicate(client, second):
+    """Audit: a missing https://, a trailing slash, www or the host's case made a second bookmark with no warning."""
+    first = client.post("/bookmarks", json={"url": "https://example.com/docs"}).json()
+    made = client.post("/bookmarks", json={"url": second}).json()
+    assert made.get("duplicate_of") == first["id"]
+
+
+@pytest.mark.parametrize("other", ["https://example.com/Docs", "https://example.com/docs?page=2", "https://example.org/docs", "https://example.com:8443/docs"])
+def test_a_different_page_is_not_a_duplicate(client, other):
+    client.post("/bookmarks", json={"url": "https://example.com/docs"})
+    made = client.post("/bookmarks", json={"url": other}).json()
+    assert "duplicate_of" not in made

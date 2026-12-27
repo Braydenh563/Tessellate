@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 56 | 8 | 0 | 18 | 64 |
-| all | 0 | 111 | 15 | 1 | 98 | 126 |
+| general | 0 | 61 | 8 | 0 | 18 | 69 |
+| all | 0 | 116 | 15 | 1 | 98 | 131 |
 
 ## Dispatch
 
@@ -158,6 +158,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12900** `general` open, L: Windows start: the first half minute is starved by the start-up jobs; plain files take 3 to 5 s and the Dashboard's reads 13 s. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; clearing old private copies ran 54 s and started over once, housekeeping 3 minutes, warming the insight reads 115 s for 46 notes, the first health check timed out at 1 s
 - [ ] **L-general-12901** `general` open, M: Every press on a large screen paints 100 to 250 ms late, light and dark 350 to 500 ms, Reset 400 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; 2560x1504 at twice the scale; scripts are short, the time is after the handlers; forced layout 150 to 280 ms in toggleTheme and reset-ask.js
 - [ ] **L-general-12902** `general` open, M: The desktop companion draws late: a frame every 49 ms at best, up to 182 ms, and single pictures of 20 to 104 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; overlay runner, draw part
+- [ ] **L-general-14050** `general` open, M: The notebook folder should carry contacts (vcf) and goals and lists, and Import should read them back. From free roam 16. Evidence: src/tessellate/entry/folder_files.py:67 contacts and goals in LEFT_OUT; /export/folder zip from 5 notes held no contacts.vcf or goals file
+- [ ] **L-general-14051** `general` open, S: Quick note pressed right after unlock keeps every letter typed. From free-roam-16. Evidence: Alt+N within 3 s of unlock: first letter typed is lost while the quick note module loads
+- [ ] **L-general-14052** `general` open, S: The reminder toast says 1 h 30 min, not a rounded hour. From free-roam-16. Evidence: reminder 'in 90 minutes' toasts 'in 1 hour'
+- [ ] **L-general-14053** `general` open, S: A bookmark address with spaces and no dot is refused, not saved encoded. From free-roam-16. Evidence: blind test: 'not a url' saves as not%20a%20url
+- [ ] **L-general-14054** `general` open, M: Goals offers notes written as goals, the way Bookmarks offers links from notes. From free-roam-16. Evidence: a note starting 'Goal:' is not offered on the Goals page
 - [ ] **L-general-12853** `general` open, S: Ask again offers a long question as two halves nobody typed: log the line as typed, once. From blind tester, w-setbars, 2026-12-27. Evidence: `POST /chat/stream` with one long question logs `queried` twice (`_stream_prepare` in `chat_service.py`): "What have I written about the spare key" and "where did I leave it, because ..."
 - [ ] **L-general-12854** `general` open, S: Ask History panel stops 50px short of the page's right edge. From blind tester, w-setbars, 2026-12-27. Evidence: 1366 wide: the panel's right edge is at 1368 of 1418, the lists above it end at 1418
 - [ ] **L-general-12855** `general` open, S: An Ask that fails offline leaves an empty companion card instead of saying what happened. From blind tester, w-setbars, 2026-12-27. Evidence: Ask with the server stopped: the companion's card opens empty with only a retry icon

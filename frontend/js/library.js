@@ -412,7 +412,8 @@ filterLibraryImagesGallery.steps = {
     //: longer a reason to send a document to the image viewer.
     const openThisRow = () => {
       if (image._isImage) openLightbox(libraryLightboxItems(images), images.indexOf(image));
-      else openOcrWorkspace(image, images);
+      else if (ocrCanOpen(image)) openOcrWorkspace(image, images);
+      else t.save.click(); //: Nothing here can show it, so a press saves a copy.
     };
     img.addEventListener("click", openThisRow);
     //: **The card's own action was pointer-only** (INBOX 164, the fourth report
@@ -438,7 +439,7 @@ filterLibraryImagesGallery.steps = {
     img.setAttribute("tabindex", "0");
     img.setAttribute(
       "aria-label",
-      image._isImage ? `Open ${pictureName(image)}` : `Read ${pictureName(image)}`
+      image._isImage ? `Open ${pictureName(image)}` : ocrCanOpen(image) ? `Read ${pictureName(image)}` : `Save a copy of ${pictureName(image)}`
     );
     //: Enter *and* Space, because a `role="button"` element gets neither for
     //: free: a real `<button>` is what turns those keys into a click, and the
@@ -505,7 +506,7 @@ filterLibraryImagesGallery.steps = {
     const cap = document.createElement("figcaption");
     cap.textContent = pictureName(image);
     //: The stored name is in the picture's details; the line's own title is the whole of what the line may have cut.
-    cap.title = image._isImage ? pictureName(image) : `${pictureName(image)}\n\nClick to open by page.`;
+    cap.title = image._isImage ? pictureName(image) : `${pictureName(image)}\n\n${ocrCanOpen(image) ? "Click to open by page." : "Click to save a copy."}`;
     //: The title is the row's name, so it opens the row, the same click the
     //: thumbnail takes. Not while it is being renamed: `rename` replaces the
     //: caption's contents with an `<input>`, and a click into a text field
@@ -875,7 +876,7 @@ filterLibraryImagesGallery.steps = {
     openBtn.className = "ghost small library-image-open";
     openBtn.title = image._isImage
       ? `Open “${pictureName(image)}” at full size`
-      : `Open “${pictureName(image)}” page by page, beside the text`;
+      : ocrCanOpen(image) ? `Open “${pictureName(image)}” page by page, beside the text` : `Save a copy of “${pictureName(image)}”`;
     openBtn.addEventListener("click", (event) => {
       event.stopPropagation();
       openThisRow();
@@ -945,10 +946,14 @@ filterLibraryImagesGallery.steps = {
   actionsMenu(t) {
     const { captionBtn, copyRef, del, image, ocrBtn, ocrOpenBtn, openBtn, openUse, rename, save, useIcon, visionOcrBtn, writeCaption, writeReading } = t;
     const menuActions = [
-      {
-        button: openBtn,
-        label: image._isImage ? "ph:arrows-out Open full size" : wordCount(mediaReading(image)) ? "ph:book-open-text Open reader" : "ph:scan Read this",
-      },
+      ...(ocrCanOpen(image)
+        ? [
+            {
+              button: openBtn,
+              label: image._isImage ? "ph:arrows-out Open full size" : wordCount(mediaReading(image)) ? "ph:book-open-text Open reader" : "ph:scan Read this",
+            },
+          ]
+        : []),
       ...(image._isAttachment
         ? []
         : [{ button: copyRef, label: "ph:code {name:copyNoteLink}" }]),
@@ -1225,6 +1230,7 @@ filterLibraryImagesGallery.steps = {
     });
     t.showReading(openRowReadings.has(mediaRowKey(image)));
     fig.append(img, cap, facts, t.captionField, read, when, actions, visionField);
+    if (!words && !ocrCanOpen(image)) read.remove(); //: No offer to read what cannot be read.
     grid.appendChild(fig);
   },
 
