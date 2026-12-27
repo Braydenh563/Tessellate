@@ -787,11 +787,11 @@
   //: Each in turn, once. One the server cannot take now (its private space shut, a fault on that row) waits and the rest
   //: go, with what names a create still waiting; no answer at all, or the password asked for, stops the lot.
   //: True when this one change has to wait while the others go on: its space is shut, or the server fails on it. Failed
-  //: on `FAULTS_MOST` times with the app there, it is stopped and the person asked.
+  //: on `FAULTS_MOST` times by the server itself, it is stopped and the person asked; a dropped connection is not counted.
   async function waits(job, err) {
     if (err.status === 423 || err.status === 429) return true;
     if (!(err.status >= 500 || (!err.status && (await answers())))) return false;
-    if (![503, 507].includes(err.status)) job.faults = (job.faults || 0) + 1;
+    if (err.status && ![503, 507].includes(err.status)) job.faults = (job.faults || 0) + 1;
     if (job.faults >= FAULTS_MOST) job.stopped = err.message;
     return true;
   }

@@ -496,6 +496,19 @@ say([before, said.text.includes("boom"), said.more.action[0], server.calls.map((
     assert got == [8, True, "Try again", ["8", "7"], 0, 0]
 
 
+def test_a_connection_that_keeps_dropping_is_never_given_up_on() -> None:
+    """The health check answered while each write was dropped: eight strokes used the tries up in seconds, and the first
+    changes then waited for a click when the connection was back."""
+    got = _page("""
+const one = page({ away: true }); await rest();
+one.move(7, "", 10); await rest();
+server.fail = (c) => (c.path === "/health" ? null : new TypeError("dropped"));
+one.away = false; for (let n = 0; n < 12; n++) await one.outbox.flush();
+const kept = one.outbox.size; server.fail = () => null; await one.outbox.flush(); await rest();
+say([kept, server.calls.map((c) => c.path.split("/").pop()), one.outbox.size, one.toasts.filter((t) => t.more?.action?.[0] === "Try again").length])""")
+    assert got == [1, ["7"], 0, 0]
+
+
 def test_a_request_that_only_ever_breaks_does_not_hold_up_the_rest() -> None:
     """A body the connection drops each time answers like a server that is gone, while the server is there."""
     got = _page("""
