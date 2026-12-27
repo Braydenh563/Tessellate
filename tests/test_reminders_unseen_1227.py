@@ -65,20 +65,20 @@ def test_the_rest_of_a_big_notebook_waits_for_the_page_on_its_way():
     1,300 ms for 110 and the page was shown at its 1.5 s cap, at 1.9 s; now 0.8 s."""
     source = frontend_text("notes-list-load.js")
     load = _cut(source, "async function _loadEntries()", "\n}\n")
-    assert load.index("if (!first) await notesListIdle()") < load.index("superseded while it waited")
+    assert load.index("if (!first) await notesListIdle(entriesEarly.lifted)") < load.index("superseded while it waited")
     idle = _cut(source, "const notesListIdle = ", "\n};\n")
     ran = subprocess.run([NODE, "-e", f"""
-        let up; const window = {{}}, entriesEarly = {{ lifted: true }};
-        const pageArrives = {{ live: new Set([1]), after: (go) => {{ up = go; }} }};
+        let up; const window = {{}};
+        const pageArrives = {{ live: new Set([1]), after: (go) => {{ if (pageArrives.live.size) up = go; else go(); }} }};
         {idle}
         (async () => {{
           let went = false;
-          const waiting = notesListIdle().then(() => {{ went = true; }});
+          const waiting = notesListIdle(true).then(() => {{ went = true; }});
           await new Promise((go) => setTimeout(go, 20));
           const beside = went;
           up(); await waiting;
           pageArrives.live.clear(); up = null;
-          await notesListIdle();
+          await notesListIdle(true);
           console.log(JSON.stringify([beside, went, up]));
         }})();
     """], capture_output=True, text=True, timeout=30)
