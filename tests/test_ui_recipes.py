@@ -7958,7 +7958,8 @@ def test_a_status_bar_popover_has_the_one_close_head() -> None:
     assert 'kinds.delete("native")' in press[:400]
     html = frontend_text("index.html")
     assert 'id="finder-close"' in html
-    assert 'getElementById("finder-close")?.addEventListener("click", closeFinder)' in frontend_text("js/search.js")
+    # Wrapped: a bare closeFinder would take the click event for its `now` and skip the closing motion.
+    assert 'getElementById("finder-close")?.addEventListener("click", () => closeFinder())' in frontend_text("js/search.js")
 
 
 def test_no_settings_field_height_reaches_a_search_fields_input() -> None:
