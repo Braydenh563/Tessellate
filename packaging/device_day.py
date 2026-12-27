@@ -121,9 +121,21 @@ def lan_held(page, words: str) -> str:  # noqa: ANN001
     return until(lambda: words in page.evaluate(read) and page.evaluate(read), 30, f"Settings saying {words!r}").strip()
 
 
+#: Why the card may be missing: its script asked for or not, loaded or not, and how long that took.
+NO_CARD = """() => ({
+  overlay: document.querySelector('#lock-overlay').className, mode: document.querySelector('#lock-overlay').dataset.mode,
+  asked: lazyModuleLoads.has('lockPrompt'), ran: ensureModule.ready.has('lockPrompt'),
+  script: performance.getEntriesByType('resource').filter((e) => e.name.includes('lock-prompt')).map((e) => [Math.round(e.startTime), Math.round(e.duration)]),
+  now: Math.round(performance.now()),
+})"""
+
+
 def password_card(page) -> None:  # noqa: ANN001
     """The lock card in prompt mode: one action's password."""
-    page.wait_for_selector("#lock-password", state="visible", timeout=20_000)
+    try:
+        page.wait_for_selector("#lock-password", state="visible", timeout=20_000)
+    except Exception:  # noqa: BLE001 - said below, with what the page holds
+        need(False, f"no password card: {page.evaluate(NO_CARD)}")
     page.fill("#lock-password", PASSWORD)
     page.click("#lock-submit")
     page.wait_for_selector("#lock-password", state="hidden", timeout=20_000)

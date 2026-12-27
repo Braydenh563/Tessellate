@@ -109,3 +109,12 @@ def test_a_tracked_change_arrives_with_its_author_and_date_as_the_stamp(tmp_path
     bare = f'<w:ins w:id="3" w:author="Cy">{_r("bare ")}</w:ins>'
     text = _read(tmp_path, _p(_r("Keep ") + ins + gone + bare + _r("end")))
     assert text.strip() == "Keep {++new ++}{>>Ann Lee, 2026-11-14T09:30:00Z<<}{--gone --}{>>Box, 2026-11-15T00:00:00Z<<}{++bare ++}end"
+
+
+def test_a_code_style_is_a_code_block_in_any_face(tmp_path):
+    """The app's own Word file names the style and not the face, and with tracked changes in it this reader is the one
+    that opens it: its code came back as loose paragraphs, unindented (found driving docs42d.js, 2026-12-27)."""
+    got = _read(tmp_path, _p(_r("Before")), _p(_r("def f():"), "Code-py"), _p(_r("    return 1"), "Code-py"), _p(_r("After")))
+    assert got == "Before\n\n```py\ndef f():\n    return 1\n```\n\nAfter\n"
+    assert _read(tmp_path, _p(_r("  a"), "Code")) == "```\n  a\n```\n"
+    assert _read(tmp_path, _p(_r("run ") + _r("ls", '<w:rStyle w:val="CodeChar"/>'))) == "run `ls`\n"

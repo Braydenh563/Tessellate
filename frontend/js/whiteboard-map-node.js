@@ -245,8 +245,9 @@ wbBuildMapNode.rename = function (text, live, edited) {
   wbMapNodeSizeCache?.delete(live.id);
   const step = wbStacks.undo[wbStacks.undo.length - 1];
   const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);
-  if (document.querySelector(":active")) window.addEventListener("pointerup", run, { once: true });
-  else run();
+  //: Looked at again rather than waited for: after a finger's tap `:active` outlives the pointerup (L-general-10301).
+  const settle = () => (document.querySelector(":active") ? setTimeout(settle, 200) : run());
+  settle();
 };
 
 //: A topic's branch keys while typing (Escape, Tab, Enter gestures), split from `wbBuildMapNode`; run with the text as `this`.
@@ -388,6 +389,14 @@ wbMapLevelOf.words = (d, index) => {
   return words.filter(Boolean).map((word) => `, ${word}`).join("");
 };
 
+//: Whether this topic's parent is to its right. Also the only thing about position in a topic's paint
+//: key: keyed on x, a move repainted all 500 topics of a two-sided map (112ms a zoom frame).
+function wbMapMirrored(d, layout, index) {
+  if (layout !== "tree-both") return layout === "tree-left";
+  const parent = index?.byId.get(d.parent_id);
+  return Boolean(parent) && d.x + (d.width || WB_MAP_NODE_W) / 2 < parent.x + (parent.width || WB_MAP_NODE_W) / 2;
+}
+
 //: The half that changes: label, branch colour, chevron, badge. Runs for
 //: every visible map node on every render, so it does no work that the enter
 //: selection could have done once.
@@ -470,13 +479,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   //: belongs to points at nothing, which is the reason the downward case
   //: exists at all. Per node rather than per view, because both-sides has
   //: topics of both kinds on one map.
-  const layout = d._bl || wbMapLayout();
-  let mirrored = layout === "tree-left";
-  if (layout === "tree-both" && index) {
-    const parent = index.byId.get(d.parent_id);
-    if (parent) mirrored = d.x + (d.width || WB_MAP_NODE_W) / 2 < parent.x + (parent.width || WB_MAP_NODE_W) / 2;
-  }
-  el.classed("wb-map-node-mirrored", Boolean(mirrored));
+  el.classed("wb-map-node-mirrored", wbMapMirrored(d, d._bl || wbMapLayout(), index));
   const place = wbMapNumberOf(index, d.id);
   const number = wbMapCache.part(node, "number", Boolean(place));
   if (number) {

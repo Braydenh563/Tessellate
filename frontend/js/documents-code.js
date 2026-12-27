@@ -1485,6 +1485,17 @@ function docCodeIndentAt(cx, pos) {
   return level * cx.unit;
 }
 
+//: Enter after a line that ends a Python block (`return`, `pass`, `break`, `continue`, `raise`) steps back one level,
+//: as VS Code does; the grammar kept the next line inside it. An unfinished line (an open bracket, a `\`) is left to it.
+function docPyDedentAt(cx, pos) {
+  if (cx.simulatedBreak === null || cx.simulatedBreak === undefined) return undefined;
+  const line = cx.state.doc.lineAt(pos);
+  const code = line.text.slice(0, pos - line.from).replace(/(["'])(?:\\.|(?!\1)[^\\])*\1/g, '""').replace(/#.*/, "").trimEnd();
+  if (!/^\s*(?:return|pass|break|continue|raise)(?![\w=])/.test(code) || code.endsWith("\\")) return undefined;
+  const open = (code.match(/[([{]/g) || []).length - (code.match(/[)\]}]/g) || []).length;
+  return open > 0 ? undefined : Math.max(0, cx.lineIndent(line.from) - cx.unit);
+}
+
 //: Pairs, Enter and the unit, for the open code document. Part of
 //: `docCodeTools`, so it is in the same compartment and follows the file
 //: type and Plain the same way the diagnostics do.
@@ -1523,6 +1534,7 @@ function docCodeEditing(CM, type) {
     parts.push(CM.state.EditorState.languageData.of(() => data));
   }
   if (DOC_CODE_INDENT_OWN.has(ext)) parts.push(CM.language.indentService.of(docCodeIndentAt));
+  if (ext === "py") parts.push(CM.language.indentService.of(docPyDedentAt));
   return parts;
 }
 

@@ -113,12 +113,17 @@ function renderLibrary(options) {
     grid.replaceChildren();
     grid.classList.toggle("library-list", libraryView() === "list" || libraryKind === "activity");
     rowActions.sameOnEvery(grid, items.map((item) => libraryCard.age(item))); // `.library-card-when`
+    //: The cards below the window are skipped while the Library is away (`windowRows.lead`): `content-visibility: auto` draws every
+    //: card within 3,000px of it, 460 elements of 752 on each return, 144 ms a press at 4x CPU and 104 without them.
+    renderLibrary.lead?.stop();
+    renderLibrary.lead = windowRows.lead?.(null, (card) => card.contains(document.activeElement), nearestScrollParent(grid), grid);
     // Same incremental renderer the Notes list uses. The Library holds notes, documents, images, chats and
     // skills together, so it is the one list that can be larger than any single collection in the app.
     renderIncrementally(grid, items, (item, i) => {
       const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => (item.day ? libraryLog.heading(item) : libraryCard(item)));
       //: A run of one time says it once (`.library-card-when-repeat`); a log line is its time.
       card.classList.toggle("library-card-when-repeat", libraryKind !== "activity" && i > 0 && libraryCard.age(items[i - 1]) === libraryCard.age(item));
+      renderLibrary.lead?.see([card]);
       return card;
     }, {
       //: The first chunk is one screen's cards, not sixty (audit 1029 X15): sixty cards were 3,300 nodes built in one

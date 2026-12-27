@@ -321,6 +321,76 @@ function swapNoteRows(...ids) {
   return true;
 }
 
+//: **A whiteboard or a mind map, living in a note as an object** (INBOX 309). One card, drawn by the one
+//: preview renderer (`mapPreview`, MINDMAP_PLAN §5 item 12: "one `mapChip()` and one `mapPreview()`"), and the
+//: whole card is one `<button>`: a picture with a separate "open" link is two tab stops for one action.
+//:
+//: **Filled twice when the index is not loaded yet.** `mapPreview` draws from `/whiteboard/boards`
+//: (`loadMapBoardIndex`), which a document or transcript has usually never asked for, and this function is
+//: synchronous inside a render pass. So an unloaded index draws the resting card, asks for the index, and
+//: fills in place. It cannot loop: `loadMapBoardIndex` de-duplicates and caches for eight seconds.
+//: The board ids a forced index refresh has been asked about: a promise while
+//: that walk is in flight, `true` once it answered without finding the board.
+//: See `fill` below: this is what keeps a dead reference from costing a
+//: request per render, and what lets a second render of the same note wait on
+//: the walk the first one started instead of calling its card a tombstone.
+const boardEmbedForced = new Map();
+
+function boardEmbedElement(ref) {
+  const box = document.createElement("div");
+  box.className = "note-embed board-embed";
+  //: The id this card points at, so a sweep (and a reader with the inspector
+  //: open) can tell which board a preview claims to be without reading the
+  //: note's source.
+  box.dataset.boardRef = String(ref.id || "");
+  //: **A miss is not a tombstone until the index has been asked again.**
+  //: `mapBoardIndexCache` is eight seconds old at most but is only *rebuilt*
+  //: when something asks for it, so a board made after this session's index
+  //: was built is missing from it: drawing "this board is no longer in your
+  //: notebook" over a board somebody created a minute ago is the worst thing
+  //: this card could say. So a miss asks once more, with the index refreshed,
+  //: and only then writes the tombstone. `final` is what tells the two apart,
+  //: and it cannot loop: the retry always passes true.
+  const fill = (final) => {
+    const found = boardEmbedFill(box, ref, final);
+    if (found) {
+      //: It is here after all, so a later deletion gets its own forced look
+      //: rather than inheriting this one's answer.
+      boardEmbedForced.delete(ref.id);
+      return;
+    }
+    if (final) return;
+    //: A reference a forced refresh has already failed to find is not asked
+    //: about again: without this, every re-render of a note holding a dead
+    //: object would walk `/whiteboard/boards` from the top.
+    let walk = boardEmbedForced.get(ref.id);
+    if (walk === true) {
+      fill(true);
+      return;
+    }
+    //: **A walk still in flight is waited on, not read as an answer.** The
+    //: list re-renders a note a few milliseconds after drawing it (a second
+    //: `loadEntries`, a poll), and that second card used to find the id
+    //: already marked, skip the wait and write the tombstone while the
+    //: walk that would have found the board was still on the wire; the first
+    //: card, the one that was waiting, had already left the page. Measured
+    //: (`noteobject.js`): a board made a second earlier drawn as "no longer
+    //: in your notebook" in the note that holds it, every run.
+    if (!walk) {
+      walk = loadMapBoardIndex(true)
+        .catch(() => null)
+        .then(() => {
+          boardEmbedForced.set(ref.id, true);
+        });
+      boardEmbedForced.set(ref.id, walk);
+    }
+    walk.then(() => fill(true));
+  };
+  //: The card's fill (`boardEmbedFill`, board-embed.js) is lazy, for the boot gzip.
+  ensureModule("boardEmbed").then((ok) => ok && fill(false));
+  return box;
+}
+
 //: The part of a note a link's `#` names: `^id` its one block (a list item is a block), a heading its section, "" all of it.
 //: Null when the note has no such part.
 function noteSection(text, part = "") {
@@ -643,7 +713,7 @@ async function resolveCategoryChoice(select) {
   if (select.value !== "__new__") return select.value;
   // promptDialog resolves to trimmed text, or "" for cancel: one shape for
   // both, so there is no null to check the way window.prompt needed.
-  const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create" });
+  const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create", check: categoryNameProblem });
   return name || undefined;
 }
 
@@ -682,26 +752,10 @@ function mdTocEntries(text) {
   const entries = [];
   let fenced = false;
   for (const line of String(text || "").split("\n")) {
-    if (MD_CODE_FENCE.test(line)) {
-      fenced = !fenced;
-      continue;
-    }
-    if (fenced) continue;
-    const heading = /^(#{1,6})\s+(.*\S)\s*$/.exec(line);
-    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/\s+#+$/, "") });
+    if (MD_CODE_FENCE.test(line)) fenced = !fenced;
+    const heading = !fenced && /^(#{1,6})\s+(.*\S)/.exec(line);
+    //: A comment, an index mark and a block's `^id` are not the heading's words.
+    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/%%.*?%%|(\s+(#+|\^[\w-]+))+$/g, "").trim() });
   }
   return entries;
-}
-
-//: The reference a note carries for one board, the one place the text form is
-//: written. Read by the "/" menu and by the board's own "Add to a note", so
-//: the two cannot write two different spellings of the same object.
-function boardEmbedMarkdown(board) {
-  const isMap = board?.type !== "board";
-  const title = String(board?.title || (isMap ? "Untitled map" : "Untitled board"))
-    .replace(/[[\]|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 80);
-  return `![[${isMap ? "map" : "board"}:${board?.id}|${title}]]`;
 }

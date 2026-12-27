@@ -204,7 +204,15 @@ const SURFACES = [
       // about. Doing both in one pass compared a control measured at the top of
       // the page with one measured after a scroll, and invented collisions
       // between controls a screen apart.
-      const boxes = controls.map((control) => target(control).getBoundingClientRect());
+      //: A chip painted 24px high takes a tap over `--target-min` through a transparent overhang (DESIGN.md, Hit
+      //: targets), so the size asked about is the paint joined with a positioned `::after` that takes presses.
+      const tapBox = (el) => {
+        const box = el.getBoundingClientRect();
+        const over = getComputedStyle(el, '::after');
+        if (over.content === 'none' || over.position !== 'absolute' || over.pointerEvents === 'none') return box;
+        return new DOMRect(box.x, box.y, Math.max(box.width, parseFloat(over.width) || 0), Math.max(box.height, parseFloat(over.height) || 0));
+      };
+      const boxes = controls.map((control) => tapBox(target(control)));
 
       // A sideways row's end arrows follow its scroll on the next frames (they
       // hide at the end they have scrolled to), so a control scrolled to the
@@ -216,7 +224,8 @@ const SURFACES = [
         if (box.width + 0.5 < MIN || box.height + 0.5 < MIN) {
           small.push(`${name(control)} ${box.width.toFixed(1)}x${box.height.toFixed(1)}`);
         }
-        const key = `${Math.round(box.left + box.width / 2)},${Math.round(box.top + box.height / 2)}`;
+        const paint = target(control).getBoundingClientRect();
+        const key = `${Math.round(paint.left + paint.width / 2)},${Math.round(paint.top + paint.height / 2)}`;
         if (seen.has(key)) shared.push(`${name(control)} shares ${key} with ${seen.get(key)}`);
         else seen.set(key, name(control));
       });

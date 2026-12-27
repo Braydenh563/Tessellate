@@ -10,16 +10,25 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from tessellate.core.calendar_words import MONTHS
 from tessellate.core.listing import listed as said_as_list
 
 #: Each style and what it calls its list; "numbers" is the numbered notes a document has when it names no style.
-STYLES = {"numbers": "", "apa": "References", "harvard": "Reference list", "mla": "Works cited", "chicago": "References"}
+STYLES = {"numbers": "", "apa": "References", "apa6": "References", "harvard": "Reference list", "mla": "Works cited", "chicago": "References"}
+#: What each is called wherever it is named, with the edition its wording follows (the Guide reads these).
+NAMES = {
+    "numbers": "Numbered notes", "apa": "APA 7", "apa6": "APA 6", "harvard": "Harvard (Cite Them Right 12)",
+    "mla": "MLA 9", "chicago": "Chicago 18 (author-date)",
+}
+_APA = ("apa", "apa6")
 
 _HEADING = re.compile(r"^#{1,6}\s+(?:references?|reference list|works cited|bibliography)\s*#*\s*$", re.I)
 _DEFINITION = re.compile(r"^\[@([^\]\s]{1,40})\]:[ \t]*(.*)$")
-_MARK = re.compile(r"\[(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?\](?!\()")
+_BRACKET = re.compile(r"\[(-?@[^\]\n]{1,300})\](?!\()")
+_ITEM = re.compile(r"(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?")
+_BETWEEN = re.compile(r"(;[ \t]*)(?=-?@)")
 _FACTS = re.compile(r"\((\d{4}(?:-\d{2}(?:-\d{2})?)?|n\.d\.)\)\. [\"“]([^\"”]{1,400})[\"”]\.")
 _FENCE = re.compile(r"^\s*(?:```|~~~)")
 _CODE = re.compile(r"`[^`\n]*`")
@@ -75,16 +84,16 @@ class _Source:
 
 
 def style_of(text: str) -> str:
-    """The style named by `citations: apa` in the document's properties, else "numbers"."""
+    """The style named by `citations: apa` in the document's properties (an added style's slug too), else "numbers"."""
     lines = (text or "").split("\n", 200)[:200]
     if not re.match(r"---[ \t]*$", lines[0]):
         return "numbers"
     for line in lines[1:]:
         if re.match(r"---[ \t]*$", line):
             break
-        said = re.match(r"citations[ \t]*:[ \t]*[\"']?([a-z]+)", line, re.I)
+        said = re.match(r"citations[ \t]*:[ \t]*[\"']?([a-z0-9-]+)", line, re.I)
         if said:
-            return said.group(1).lower() if said.group(1).lower() in STYLES else "numbers"
+            return said.group(1).lower()
     return "numbers"
 
 
@@ -151,18 +160,25 @@ def _plain(text: str) -> str:
     return re.sub(r"[\W_]+", " ", kept.lower()).strip()
 
 
-def _initials(given: str) -> str:
+def _initials(given: str, gap: str = " ") -> str:
     words = [word for word in re.split(r"[\s.]+", given) if word]
-    return " ".join("-".join(f"{bit[0].upper()}." for bit in word.split("-") if bit) for word in words)
+    return gap.join("-".join(f"{bit[0].upper()}." for bit in word.split("-") if bit) for word in words)
 
 
-def _inverted(one: tuple[str, str], short: bool = False) -> str:
-    family, given = one
-    return f"{family}, {_initials(given) if short else given}" if given else family
+def _suffixed(given: str) -> tuple[str, str]:
+    """`Martin Luther, Jr.`: what follows the last comma is no given name (`King, M. L., Jr.`)."""
+    found = re.match(r"(.*?),\s*((?:jr|sr)\.?|i{2,3}|iv)$", given, re.I)
+    return (found.group(1), found.group(2)) if found else (given, "")
+
+
+def _inverted(one: tuple[str, str], short: bool = False, gap: str = " ") -> str:
+    given, after = _suffixed(one[1])
+    return ", ".join(bit for bit in (one[0], _initials(given, gap) if short else given, after) if bit)
 
 
 def _natural(one: tuple[str, str]) -> str:
-    return " ".join(bit for bit in (one[1], one[0]) if bit)
+    given, after = _suffixed(one[1])
+    return " ".join(bit for bit in (given, one[0], after) if bit)
 
 
 def _stop(text: str) -> str:
@@ -205,15 +221,17 @@ def _oxford(names: list[str], word: str) -> str:
     return ", ".join([*names[:-1], f"{word} {names[-1]}"] if len(names) > 1 else names)
 
 
-def _apa_names(people: list[tuple[str, str]]) -> str:
+def _apa_names(people: list[tuple[str, str]], six: bool = False) -> str:
+    """APA 7 lists 20 names, APA 6 seven; past that the first 19 or six, ". . ." and the last."""
+    most, kept = (7, 6) if six else (20, 19)
     names = [_inverted(one, short=True) for one in people]
-    if len(names) > 20:
-        return f"{', '.join(names[:19])}, . . . {names[-1]}"
+    if len(names) > most:
+        return f"{', '.join(names[:kept])}, . . . {names[-1]}"
     return _oxford(names, "&")
 
 
 def _harvard_names(people: list[tuple[str, str]]) -> str:
-    names = [_inverted(one, short=True) for one in people]
+    names = [_inverted(one, short=True, gap="") for one in people]
     return f"{names[0]} *et al.*" if len(names) > 3 else said_as_list(names)
 
 
@@ -237,12 +255,27 @@ def _dated(facts: Facts, letter: str, none: str) -> str:
     return facts.year + letter if facts.year else none + (f"-{letter}" if letter else "")
 
 
-def _apa_where(facts: Facts, names: str) -> str:
+def _apa_address(facts: Facts, six: bool) -> str:
+    """The address as APA ends an entry: retrieved on a day when undated, "Retrieved from" in APA 6, a DOI bare."""
+    if not facts.url:
+        return ""
+    shown = f"<{facts.url}>"
+    if _DOI.search(facts.url):
+        #: Both editions give a DOI as https://doi.org/, whichever way it was copied.
+        return re.sub(r"^<https?://(?:dx\.)?doi\.org/", "<https://doi.org/", shown, flags=re.I)
+    if not facts.date and facts.read:
+        return f"Retrieved {_day(facts.read, MONTHS)}, {facts.read[:4]}, from {shown}"
+    return f"Retrieved from {shown}" if six else shown
+
+
+def _apa_where(facts: Facts, names: str, six: bool) -> str:
     n = _numbered(facts.detail)
     tail = facts.detail
     if n:
         volume = _italic(n[0]) + (f"({n[1]})" if n[1] else "") if n[0] else ""
-        tail = ", ".join(_some(volume, n[2] if n[0] else _pp(n[2])))
+        #: APA 7 names an article number.
+        pages = f"Article {n[2]}" if not six and re.match(r"e\d+$", n[2], re.I) else n[2]
+        tail = ", ".join(_some(volume, pages if n[0] else _pp(n[2])))
     site = "" if facts.where == names else facts.where
     if facts.part and n and not n[0]:
         #: Pages with no volume are a chapter's.
@@ -250,15 +283,19 @@ def _apa_where(facts: Facts, names: str) -> str:
     return ", ".join(_some(_italic(site) if facts.part else site, tail))
 
 
-def _apa(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
-    names = _apa_names(people)
+def _apa(facts: Facts, people: list[tuple[str, str]], letter: str, six: bool = False) -> list[str]:
+    names = _apa_names(people, six)
     #: A numbered volume says which issue it was, so a journal's day is left out.
     said = "" if facts.part and _VOLUME.match(facts.detail) else _day(facts.date, MONTHS)
     when = f"({_dated(facts, letter, 'n.d.')}{f', {said}' if said else ''})."
     title = _stop(facts.title if facts.part else _italic(facts.title))
-    where = _apa_where(facts, names)
+    where = _apa_where(facts, names, six)
     opening = [_stop(names), when, title] if names else [title, when]
-    return [*opening, where and _stop(where), facts.url and f"<{facts.url}>"]
+    return [*opening, where and _stop(where), _apa_address(facts, six)]
+
+
+def _apa6(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
+    return _apa(facts, people, letter, six=True)
 
 
 def _harvard_where(facts: Facts) -> str:
@@ -286,7 +323,8 @@ def _harvard(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[s
 
 
 def _short_link(url: str) -> str:
-    shown = re.sub(r"^https?://(?:www\.)?", "", url, flags=re.I)
+    #: MLA 9 keeps a DOI's https://; other addresses are written without it.
+    shown = url if _DOI.search(url) else re.sub(r"^https?://(?:www\.)?", "", url, flags=re.I)
     return f"[{re.sub(r'[][]', '', re.sub(r'/$', '', shown))}]({url})" if url else ""
 
 
@@ -324,7 +362,7 @@ def _chicago(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[s
     return [*opening, where and _stop(where), said and _stop(said), read, facts.url and f"<{facts.url}>."]
 
 
-_ENTRY = {"numbers": _apa, "apa": _apa, "harvard": _harvard, "mla": _mla, "chicago": _chicago}
+_ENTRY = {"numbers": _apa, "apa": _apa, "apa6": _apa6, "harvard": _harvard, "mla": _mla, "chicago": _chicago}
 
 
 def _shorten(title: str) -> str:
@@ -332,16 +370,20 @@ def _shorten(title: str) -> str:
     return " ".join(words[:4] if len(words) > 5 else words)
 
 
-def _called(one: _Source, style: str) -> str:
-    """What stands for the author in the sentence: the family names, or a short title when nobody is named."""
+def _called(one: _Source, style: str, first: bool = False) -> str:
+    """What stands for the author in the sentence: the family names, or a short title when nobody is named. APA 6 names
+    three to five authors in full the `first` time a source is cited."""
     if not one.people:
         title = _shorten(one.facts.title)
-        quoted = one.facts.part or (style not in ("apa", "harvard") and one.facts.is_page)
+        quoted = one.facts.part or (style not in (*_APA, "harvard") and one.facts.is_page)
         return f'"{title}"' if quoted else _italic(title)
     names = [family for family, _ in one.people]
-    if len(names) > (3 if style == "harvard" else 2):
-        return f"{names[0]} et al."
-    return said_as_list(names, "&" if style == "apa" else "and")
+    most = 3 if style == "harvard" else 5 if style == "apa6" and first else 2
+    if len(names) > most:
+        return f"{names[0]} {'*et al.*' if style == 'harvard' else 'et al.'}"
+    if style in _APA and len(names) > 2:
+        return _oxford(names, "&")
+    return said_as_list(names, "&" if style in _APA else "and")
 
 
 def _place(locator: str, style: str) -> str:
@@ -353,9 +395,9 @@ def _place(locator: str, style: str) -> str:
     return pages if style in ("mla", "chicago") else _pp(pages)
 
 
-def _mention(one: _Source, quiet: bool, locator: str, style: str) -> str:
+def _mention(one: _Source, quiet: bool, locator: str, style: str, first: bool) -> str:
     at = _place(locator, style) if locator else ""
-    name = "" if quiet else _called(one, style)
+    name = "" if quiet else _called(one, style, first)
     if style == "mla":
         return " ".join(_some(name, at))
     when = _dated(one.facts, one.letter, "no date" if style == "harvard" else "n.d.")
@@ -414,17 +456,70 @@ def _defined(body: str, masked: str) -> tuple[dict[str, _Source], list[tuple[int
     return sources, lines
 
 
-def _grouped(found: list[re.Match[str]], sources: dict[str, _Source], style: str) -> list[tuple[int, int, str, list[str]]]:
-    """The citations in the text, those that touch as one: `(Lee, 2020; Walker, 2017)`."""
-    marks: list[tuple[int, int, list[str], list[str]]] = []
+def _grouped(
+    text: str, found: list[_Cite], sources: dict[str, _Source], style: str, order: list[str]
+) -> list[tuple[int, int, str, list[str]]]:
+    """The citations in the text, those side by side as one: `(Lee, 2020; Walker, 2017)`.
+
+    APA has them in the list's order and Harvard the earliest first; Chicago and MLA leave the order to the writer.
+    """
+    groups: list[tuple[int, int, list[tuple[str, str]], list[str]]] = []
+    cited: set[str] = set()
     for m in found:
-        words = _mention(sources[m.group(2)], bool(m.group(1)), m.group(3) or "", style)
-        if marks and marks[-1][1] == m.start():
-            start, _, said, keys = marks[-1]
-            marks[-1] = (start, m.end(), said + _some(words), [*keys, m.group(2)])
+        key = m.key
+        said = (key, _mention(sources[key], m.quiet, m.locator, style, key not in cited))
+        cited.add(key)
+        #: A space typed between two is still one place in the sentence.
+        if groups and not text[groups[-1][1] : m.start].strip(" \t"):
+            start, _, before, keys = groups[-1]
+            groups[-1] = (start, m.end, [*before, said], [*keys, key])
         else:
-            marks.append((m.start(), m.end(), _some(words), [m.group(2)]))
-    return [(start, end, f"({'; '.join(said)})" if said else "", keys) for start, end, said, keys in marks]
+            groups.append((m.start, m.end, [said], [key]))
+    marks = []
+    for start, end, said, keys in groups:
+        if style in _APA:
+            said = sorted(said, key=lambda one: order.index(one[0]))
+        elif style == "harvard":
+            said = sorted(said, key=lambda one: (sources[one[0]].facts.year or "9999", order.index(one[0])))
+        words = "; ".join(text for _, text in said if text)
+        marks.append((start, end, f"({words})" if words else "", keys))
+    return marks
+
+
+def _listed(found: list[_Cite], sources: dict[str, _Source], style: str) -> list[_Source]:
+    """The list's sources in its order, lettered where two would read alike: the cited ones, or all when none is."""
+    listed = [sources[key] for key in dict.fromkeys(m.key for m in found)] or list(sources.values())
+    if style != "numbers":
+        listed.sort(key=lambda one: one.sort)
+    _letters(listed, style)
+    return listed
+
+
+class _Cite(NamedTuple):
+    start: int
+    end: int
+    quiet: bool
+    key: str
+    locator: str
+
+
+def _found(masked: str, sources: dict[str, _Source], taken: set[int]) -> list[_Cite]:
+    """Each citation of a defined source: `[@key]`, or Pandoc's `[@a, p. 3; -@b]`, whose items' spans meet and cover
+    the bracket. One key with no source leaves its bracket as typed."""
+    found: list[_Cite] = []
+    for bracket in _BRACKET.finditer(masked):
+        parts = _BETWEEN.split(bracket.group(1))
+        items = [_ITEM.fullmatch(part) for part in parts[::2]]
+        if bracket.start() in taken or not all(item and item.group(2) in sources for item in items):
+            continue
+        starts = [bracket.start()]
+        at = bracket.start() + 1
+        for i in range(0, len(parts) - 1, 2):
+            at += len(parts[i]) + len(parts[i + 1])
+            starts.append(at)
+        ends = [*starts[1:], bracket.end()]
+        found += [_Cite(a, b, bool(m.group(1)), m.group(2), m.group(3) or "") for a, b, m in zip(starts, ends, items, strict=True)]
+    return found
 
 
 def plan(text: str, style: str | None = None) -> Plan | None:
@@ -433,51 +528,87 @@ def plan(text: str, style: str | None = None) -> Plan | None:
     if "[@" not in body:
         return None
     style = style or style_of(body)
+    if style not in STYLES:
+        return None  #: an added style: only the page can write it (design 3)
     masked = _mask(body)
     sources, lines = _defined(body, masked)
     if not sources:
         return None
     starts = {start for start, _ in lines}
-    found = [m for m in _MARK.finditer(masked) if m.start() not in starts and m.group(2) in sources]
-    listed = [sources[key] for key in dict.fromkeys(m.group(2) for m in found)] or list(sources.values())
-    if style != "numbers":
-        listed.sort(key=lambda one: one.sort)
-    _letters(listed, style)
+    found = _found(masked, sources, starts)
+    listed = _listed(found, sources, style)
     return Plan(
         style=style,
         heading=STYLES[style],
-        marks=_grouped(found, sources, style),
+        marks=_grouped(body, found, sources, style, [one.key for one in listed]),
         entries=[(one.key, one.facts.typed or " ".join(_some(*_ENTRY[style](one.facts, one.people, one.letter)))) for one in listed],
         lines=lines,
     )
 
 
+def _paged(found: list[_Cite], taken: set[str]) -> dict[str, dict[str, str]]:
+    """Each page a source is cited at, with the note it gets: `{key: {"p. 47": note}}`."""
+    notes: dict[str, dict[str, str]] = {}
+    for m in found:
+        place = _place(m.locator, "apa") if m.locator else ""
+        if not place or place in notes.setdefault(m.key, {}):
+            continue
+        said = re.sub(r"[^\w]+|_+", "", place)
+        stem = f"{m.key[:24]}-{said[:12]}"
+        note, n = stem, 2
+        while note in taken:
+            note, n = f"{stem}-{n}", n + 1
+        taken.add(note)
+        notes[m.key][place] = note
+    return notes
+
+
+def _notes_of(line: str, paged: dict[str, dict[str, str]], said: list[str]) -> list[tuple[str, str]]:
+    """The notes one source's line becomes, `(name, words)`: itself, and one for each page of it that is cited."""
+    found = _DEFINITION.match(line)
+    key, text = found.group(1), found.group(2)
+    facts = parse(text)
+    if facts:
+        text = " ".join(_some(*_apa(facts, [_person(name) for name in facts.authors], "")))
+    places = paged.pop(key, {})
+    whole = [(key, text)] if key in said or not places else []
+    stem = text.removesuffix(".")
+    return whole + [(note, f"{stem}, {place.removesuffix('.')}.") for place, note in places.items()]
+
+
 def _as_notes(body: str, planned: Plan) -> str:
-    """Numbered notes: each mark a footnote, a page beside its number, each source line written out."""
-    entries = dict(planned.entries)
+    """Numbered notes in a file, where nothing can stand inside a note's number: each page cited is a note of its own
+    that ends with the page. A source cited only by its pages needs no note without one."""
     masked = _mask(body)
     starts = {start for start, _ in planned.lines}
-    defined = {_DEFINITION.match(body[start:end]).group(1) for start, end in planned.lines}
+    sources, _ = _defined(body, masked)
+    found = _found(masked, sources, starts)
+    paged = _paged(found, set(sources))
+    said = [paged[m.key][_place(m.locator, "apa")] if m.locator else m.key for m in found]
+    notes = [note for start, end in planned.lines for note in _notes_of(body[start:end], paged, said)]
+    #: The notes stand in the order they are cited, over the lines the sources were typed on.
+    first = {note: index for index, note in reversed(list(enumerate(said)))}
+    notes.sort(key=lambda one: first.get(one[0], len(said)))
+    listed = [f"[^{note}]: {text}" for note, text in notes]
+    last = len(planned.lines) - 1
+    edits = [(m.start, m.end, f"[^{note}]") for m, note in zip(found, said, strict=True)]
+    edits += [(start, end, "\n".join(listed[i : i + 1] if i < last else listed[i:])) for i, (start, end) in enumerate(planned.lines)]
+    return _spliced(body, edits)
+
+
+def _pad(body: str, start: int) -> str:
+    """Words in brackets stand a space from the word before, however close the mark was typed."""
+    return " " if start and not re.match(r"[\s(\[{\"'“‘\u2014–-]", body[start - 1]) else ""
+
+
+def _spliced(text: str, edits: list[tuple[int, int, str]]) -> str:
+    """The text with each `(from, to, words)` put in place of what stands there."""
     out: list[str] = []
     at = 0
-    paged = -1  # where the last mark that names a page ends: a mark right after it is set apart from it
-    for m in _MARK.finditer(masked):
-        if m.group(2) not in defined:
-            continue
-        out.append(body[at : m.start()])
-        if m.start() in starts:
-            line = _DEFINITION.match(body[m.start() :].split("\n", 1)[0])
-            facts = parse(line.group(2)) if line else None
-            out.append(f"[^{m.group(2)}]")
-            at = m.end()
-            if facts:
-                out.append(f": {entries.get(m.group(2)) or ' '.join(_some(*_apa(facts, [_person(n) for n in facts.authors], '')))}")
-                at = m.start() + len(line.group(0))
-            continue
-        out.append((", " if m.start() == paged else "") + f"[^{m.group(2)}]" + (f" ({_place(m.group(3), 'apa')})" if m.group(3) else ""))
-        paged = m.end() if m.group(3) else -1
-        at = m.end()
-    return "".join([*out, body[at:]])
+    for start, end, words in sorted(edits):
+        out += [text[at:start], words]
+        at = end
+    return "".join([*out, text[at:]])
 
 
 def list_at(lines: list[str]) -> tuple[int, int] | None:
@@ -504,6 +635,61 @@ def _unnamed(text: str) -> str:
     return f"---\n{kept}---\n{rest}" if kept.strip() else rest.lstrip("\n")
 
 
+def _written(body: str, edits: list[tuple[int, int, str]], defined: list[tuple[int, int]], heading: str, entries: list[str]) -> str:
+    """`body` with each mark's words put in, the source lines taken out and the list under its heading."""
+    out: list[str] = []
+    at = 0
+    for start, end, words in sorted([*edits, *((start, end, "\x00") for start, end in defined)]):
+        out += [body[at:start], words]
+        at = end
+    lines = [line for line in "".join([*out, body[at:]]).split("\n") if "\x00" not in line]
+    listed = "\n\n".join(entries)
+    #: A footnote style with no bibliography has notes and no list.
+    if not listed:
+        return "\n".join(lines).rstrip() + "\n"
+    found = list_at(lines)
+    if found is None:
+        return "\n".join(lines).rstrip() + f"\n\n## {heading}\n\n{listed}\n"
+    head, end = found
+    rest = "\n".join(lines[end:]).rstrip()
+    return "\n".join(lines[: head + 1]) + f"\n\n{listed}\n" + (f"\n{rest}\n" if rest else "")
+
+
+def _spans(source: str, marks: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+    """The page's marks, counted in UTF-16 as a browser counts, as places in `source`; a ValueError when one is not a citation."""
+    encoded = source.encode("utf-16-le", "surrogatepass")
+    found: list[tuple[int, int, str]] = []
+    last = 0
+    for start, end, words in marks:
+        if not last <= start < end <= len(encoded) // 2:
+            raise ValueError("out of order")
+        a = len(encoded[: 2 * start].decode("utf-16-le", "replace"))
+        b = a + len(encoded[2 * start : 2 * end].decode("utf-16-le", "replace"))
+        said = source[a:b]
+        if not (said.startswith("[") and said.endswith("]") and "@" in said) or "\n" in words:
+            raise ValueError("not a citation")
+        found.append((a, b, words))
+        last = end
+    return found
+
+
+def worded(source: str, marks: list[tuple[int, int, str]], entries: list[str], heading: str, notes: list[str]) -> str | None:
+    """A document in an added style, written with the wording the page worked out (only the page runs those styles).
+
+    None when the document's style is one this file writes itself, or it cites nothing: the wording is then not used."""
+    if style_of(source) in STYLES or "[@" not in source:
+        return None
+    _, lines = _defined(source, _mask(source))
+    if not lines:
+        return None
+    spans = _spans(source, marks)
+    if any(start < line_end and line_start < end for start, end, _ in spans for line_start, line_end in lines):
+        raise ValueError("a source line")
+    title = " ".join(heading.split()) or "References"
+    written = _unnamed(_written(source, spans, lines, title, [" ".join(entry.split()) for entry in entries]))
+    return written + "".join(f"\n[^csl-{index}]: {' '.join(note.split())}\n" for index, note in enumerate(notes, 1))
+
+
 def for_export(text: str) -> str:
     """The document with its citations written out, as Read view shows them: a file no other program needs a key for."""
     body = _unnamed(text or "")
@@ -512,17 +698,5 @@ def for_export(text: str) -> str:
         return text or ""
     if planned.style == "numbers":
         return _as_notes(body, planned)
-    out: list[str] = []
-    at = 0
-    edits = [(start, end, words) for start, end, words, _ in planned.marks] + [(start, end, "\x00") for start, end in planned.lines]
-    for start, end, words in sorted(edits):
-        out += [body[at:start], words]
-        at = end
-    lines = [line for line in "".join([*out, body[at:]]).split("\n") if "\x00" not in line]
-    listed = "\n\n".join(entry for _, entry in planned.entries)
-    found = list_at(lines)
-    if found is None:
-        return "\n".join(lines).rstrip() + f"\n\n## {planned.heading}\n\n{listed}\n"
-    head, end = found
-    rest = "\n".join(lines[end:]).rstrip()
-    return "\n".join(lines[: head + 1]) + f"\n\n{listed}\n" + (f"\n{rest}\n" if rest else "")
+    edits = [(start, end, _pad(body, start) * bool(words) + words) for start, end, words, _ in planned.marks]
+    return _written(body, edits, planned.lines, planned.heading, [entry for _, entry in planned.entries])

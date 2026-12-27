@@ -114,10 +114,12 @@ def test_a_backup_zip_comes_in_once_with_its_due_times(client):
     assert (again["imported"], again["already"], again["reminders"]) == (0, 2, [])
 
 
-def test_undo_takes_the_reminders_too():
-    page = frontend_text("settings-data.js")
-    undo = page[page.index("function undoImport") :][:3200]
-    assert "send(id, \"reminders\")" in undo and "result.reminders" in undo
+def test_undo_takes_the_reminders_too(client):
+    #: L-general-10201: Undo is the server's, from the report, so it works after a reload too.
+    made = _post(client, [("Party.csv", TODOIST)])
+    assert made["reminders"] and client.get("/reminders").json()
+    client.post(f"/import/reports/{made['report']}/undo")
+    assert client.get("/reminders").json() == []
 
 
 def test_the_way_in_is_where_the_others_are():

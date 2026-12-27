@@ -27,6 +27,7 @@ globalThis.noteSearch = "";
 globalThis.loadEntries = globalThis.lazyScript = async () => {};
 globalThis.savedWords = { read: async () => {} };
 globalThis.renderSidebar = globalThis.toast = () => {};
+globalThis.categoryNameProblem = () => ""; //: notes-list.js's, a boot file; the cap has its own test.
 globalThis.nounCount = (n, w) => `${n} ${w}`;
 globalThis.offerUndo = (_, said, back, again) => undos.push({ back, again });
 globalThis.sheetRow = (icon, name, run) => Object.assign(el(), { name, run, children: [{ before() {} }] });
