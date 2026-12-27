@@ -16,7 +16,8 @@ from types import SimpleNamespace
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import moved_on, promises, reminder_parser, study
+from tessellate.ai import moved_on, promises, reminder_parser, repeats_noted, study
+from tessellate.ai.recognise_repeats import turn_words
 from tessellate.core import clock, config, ring_times
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_END
 from tessellate.repo import address_book
@@ -158,8 +159,30 @@ def _one(row, entry, now: datetime, start: int) -> tuple[dict | None, int]:  # n
         "until": row.until.date().isoformat() if row.until else None,
         "precision": row.precision,
         "at": _instant(row.at, now) if row.precision == "minute" else None,
+        "repeats": turn_words(remind["recurring"], row.at),
         "remind": remind,
     }, read_to
+
+
+def _repeat(said: dict, now: datetime) -> dict:
+    """A turn that comes round again ("Rent is due on the 1st of every month"), listed on its next day."""
+    entry, due = said["entry"], said["due"]
+    alerts = said["clock"] and due - timedelta(minutes=_ALERT_MINUTES) > now.replace(tzinfo=None)
+    return {
+        "key": said["key"],
+        "entry_id": entry.id,
+        "note_title": study.note_title(entry.content or "", size=_TEXT_MOST),
+        "text": said["text"][:_TEXT_MOST],
+        "on": due.date().isoformat(),
+        "until": None,
+        "precision": "minute" if said["clock"] else "day",
+        "at": _instant(due, now) if said["clock"] else None,
+        "repeats": turn_words(said["recurring"], due),
+        "remind": {
+            "text": said["text"][:_TEXT_MOST], "due_at": _instant(due, now), "entry_id": entry.id, "recurring": said["recurring"],
+            **({"alert_minutes": _ALERT_MINUTES} if alerts else {}),
+        },
+    }
 
 
 def _instant(wall: datetime, now: datetime) -> str:
@@ -179,12 +202,15 @@ def _standing(session: Session, rows: list, kept_back: set[str]) -> list:
     return out
 
 
-def noted(session: Session, kept_back: set[str]) -> list[dict]:
-    """Every such day, soonest first, one a note a day."""
+def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> list[dict]:
+    """Every such day, soonest first, one a note a day, and the next turn of what a note says comes round again."""
     now = config.loaded_user_now()
     rows = _standing(session, timeline_repo.dates_from(session, now.replace(tzinfo=None)), kept_back)
-    if not rows:
+    repeats = repeats_noted.noted(session, now, kept_back)
+    if not rows and not repeats:
         return []
+    #: "Renew the insurance every year on 12 March" names a day as well: listed once, as the repeat.
+    turns = {(said["entry"].id, said["due"].date()) for said in repeats}
     changed = moved_on.ledger(session)
     #: A reminder carried over from the note that first named the day is this day's.
     before = {(entry.id, row.at.date()): changed.moved_here(entry.id, row.at.date(), kept_back) for row, entry in rows}
@@ -201,7 +227,7 @@ def noted(session: Session, kept_back: set[str]) -> list[dict]:
         day = row.at.date()
         place = (entry.id, row.phrase)
         item, read_to[place] = _one(row, entry, now, read_to.get(place, 0))
-        if item is None or item["key"] in kept_back or (entry.id, day) in kept:
+        if item is None or item["key"] in kept_back or (entry.id, day) in kept or (entry.id, day) in turns:
             continue
         if any(day - timedelta(days=_LEAD_MOST) <= due <= day for note_id in (entry.id, *before.get((entry.id, day), ())) for due in reminded.get(note_id, [])):
             continue
@@ -210,4 +236,6 @@ def noted(session: Session, kept_back: set[str]) -> list[dict]:
             continue
         seen |= marks
         out.append(item)
-    return out
+    if with_repeats:
+        out.extend(_repeat(said, now) for said in repeats)
+    return sorted(out, key=lambda item: (item["on"], item["at"] or ""))

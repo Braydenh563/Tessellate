@@ -1363,11 +1363,23 @@ function relativeWhen(iso) {
   const diff = when.getTime() - Date.now();
   const mins = Math.abs(diff) / 60000;
   if (mins < 0.75) return diff >= 0 ? "now" : "just now";
-  const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"]
-    : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : mins < 496800 ? [mins / 43200, "month"] : [mins / 525960, "year"];
+  const start = (day) => new Date(day).setHours(0, 0, 0, 0);
+  if (mins >= 1440) return relativeDays(Math.round((start(when) - start(Date.now())) / 86400000));
+  return relativeSpan(...(mins < 60 ? [mins, "minute"] : [mins / 60, "hour"]), diff >= 0);
+}
+
+//: From a day away it is the calendar's days that are counted, never the hours: 10 on Monday was "in 1 day" on Saturday night.
+function relativeDays(days) {
+  const far = Math.abs(days);
+  if (far < 2) return days > 0 ? "tomorrow" : days < 0 ? "yesterday" : "today";
+  const [amount, unit] = far < 7 ? [far, "day"] : far < 60 ? [far / 7, "week"] : far < 345 ? [far / 30, "month"] : [far / 365.25, "year"];
+  return relativeSpan(amount, unit, days > 0);
+}
+
+function relativeSpan(amount, unit, ahead) {
   const value = Math.round(amount);
   const label = `${value} ${unit}${value === 1 ? "" : "s"}`;
-  return diff >= 0 ? `in ${label}` : `${label} ago`;
+  return ahead ? `in ${label}` : `${label} ago`;
 }
 
 // Convert an ISO timestamp to the value a <input type=datetime-local> wants.

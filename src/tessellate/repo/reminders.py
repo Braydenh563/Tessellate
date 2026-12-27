@@ -481,6 +481,14 @@ def set_already(session: Session, entry_ids: list[int], since: datetime) -> list
     return [(row[0], row[1], row[2]) for row in session.execute(query)]
 
 
+def repeating(session: Session) -> set:
+    """What already repeats: the words of every open repeating reminder, and (note, rule) of each made from a note."""
+    rows = session.execute(select(Reminder.entry_id, Reminder.recurring, Reminder.text).where(
+        Reminder.deleted_at.is_(None), Reminder.done.is_(False), Reminder.recurring.is_not(None), Reminder.recurring.not_in(("", "none"))
+    )).all()
+    return {row[2].casefold() for row in rows} | {(row[0], row[1]) for row in rows if row[0] is not None}
+
+
 def open_on_notes(session: Session, entry_ids: list[int]) -> list[Reminder]:
     """The reminders on these notes still pending, soonest first."""
     if not entry_ids:

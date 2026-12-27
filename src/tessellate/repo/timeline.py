@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Select, String, func, select
+from sqlalchemy import Select, String, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.core.database import Attachment, Entry, EntryDate, MediaUpload, Space
@@ -32,20 +32,29 @@ def dates_of(session: Session, entry_ids: list[int]) -> list[EntryDate]:
     return list(session.scalars(select(EntryDate).where(EntryDate.entry_id.in_(entry_ids)).order_by(EntryDate.id)))
 
 
+def _own_plans() -> tuple:
+    """A page saved from the web, a draft, a board, an archived or a private note is not where your plans are read from."""
+    return (*visible_notes().whereclause.clauses, Entry.is_draft.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None),
+            Entry.source_url.is_(None))
+
+
+def plans_saying(session: Session, words: tuple[str, ...], since: datetime) -> list[Entry]:
+    """Your own notes touched since `since` that hold any of these words, newest first."""
+    held = or_(*(Entry.content.ilike(f"%{word}%") for word in words))
+    return list(session.scalars(select(Entry).where(*_own_plans(), held, func.coalesce(Entry.edited_at, Entry.created_at) >= since)
+                                .order_by(Entry.id.desc())))
+
+
 def dates_from(session: Session, since_wall: datetime) -> list[tuple[EntryDate, Entry]]:
-    """Every day a note of your own names on or after `since_wall`, soonest first: a week or a year is too loose to be a
-    day, and a page saved from the web, a draft, a board and an archived note are not your plans."""
+    """Every day a note of your own names on or after `since_wall`, soonest first: a week or a year is too loose to be
+    a day."""
     query = (
         select(EntryDate, Entry)
         .join(Entry, Entry.id == EntryDate.entry_id)
         .where(
             EntryDate.at >= since_wall,
             EntryDate.precision.not_in(("week", "year")),
-            *visible_notes().whereclause.clauses,
-            Entry.is_draft.is_(False),
-            Entry.is_board.is_(False),
-            Entry.archived_at.is_(None),
-            Entry.source_url.is_(None),
+            *_own_plans(),
         )
         .order_by(EntryDate.at, EntryDate.id)
     )
