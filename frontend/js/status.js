@@ -1010,7 +1010,7 @@ function toastYield(target = document.activeElement) {
   const box = $("toast-box");
   const bare = (el) => !el || el === document.body;
   //: Nothing focused: the open sheet is still where the work is. On CI the focus never reached the import preview, so the box was never measured (E2E import, 2026-11-02: no class at all).
-  if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
+  if (bare(target)) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
   if (bare(target)) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden), .note-picker-panel:not(.hidden)") || target;
@@ -1022,7 +1022,8 @@ function toastYield(target = document.activeElement) {
   target = panelOf(target);
   //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
   const inToast = () => box?.contains(target);
-  if (inToast()) return box.classList.remove("is-yielding");
+  //: Nor is `is-yielding` on touch, where it holds the toast at the top: the first press on Undo there was lost.
+  if (inToast()) return matchMedia("(hover: none)").matches || box.classList.remove("is-yielding");
   if (!box?.children.length || bare(target)) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
@@ -1567,17 +1568,7 @@ function settleUndoFromToast(action) {
 // removed from the body, a tag/category change from the edit form), since
 // all of them are just this one request with a different body.
 function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
-  pushUndo(
-    label,
-    async () => {
-      await api(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify(beforeBody) });
-      await refreshEntries([entryId]);
-    },
-    async () => {
-      await api(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify(afterBody) });
-      await refreshEntries([entryId]);
-    }
-  );
+  return pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
 }
 
 //: **Whose stack a press belongs to.** The board keeps its own history

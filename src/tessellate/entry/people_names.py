@@ -74,6 +74,12 @@ _ACCENTS = "\u0300-\u036f"
 _APOSTROPHES = "['\u2018\u2019]"
 
 
+#: A capital word straight after a first name is somebody's surname: "Sam Price" is not the one Sam you know, though
+#: "Sam I owe" and "Sam Monday" say no more than Sam.
+SURNAME = r"[ \t]+(?!I\b|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b|To(?:day|morrow|night)\b)[^\W\d_a-z]"
+SURNAME_NEXT = re.compile(SURNAME)
+
+
 def clean(name: object) -> str:
     """A name as kept: one line, no `@` or quotes round it, at most `NAME_MAX`."""
     return " ".join(unicodedata.normalize("NFC", str(name or "")).split()).strip("@\"'“”‘’ ,;.")[:NAME_MAX].strip()

@@ -91,7 +91,7 @@ class _FakeOllama:
     def __init__(self, content):
         self.content = content
 
-    def chat(self, model, messages):
+    def chat(self, model, messages, mode=None):
         return {"content": self.content}
 
 

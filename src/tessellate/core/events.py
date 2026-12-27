@@ -43,7 +43,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import event_words, private_turn, question_seal, sealed_tags
-from tessellate.core.actor import ACTOR_USER, current_actor
+from tessellate.core.actor import ACTOR_AGENT_PREFIX, ACTOR_USER, current_actor
 from tessellate.core.actor import actor as _actor
 from tessellate.core.database import (
     Entry,
@@ -95,7 +95,6 @@ def acting_as(actor: str):
 #: Atlas, and the activity panel's "who did this" matters most there. `agent:<what>@<who>`: the tool it
 #: called (or `api`) and the name it gave (MCP `clientInfo.name`, or the `X-MemoryMap-Agent` header).
 #: Self-declared, so attribution, not authentication: anyone able to write already holds the token.
-ACTOR_AGENT_PREFIX = "agent:"
 _AGENT_NAME = re.compile(r"[^A-Za-z0-9 ._-]+")
 _agent: ContextVar[str] = ContextVar("memorymap_event_agent", default="")
 

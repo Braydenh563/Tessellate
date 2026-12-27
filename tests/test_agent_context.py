@@ -171,6 +171,8 @@ def test_the_round_s_reasoning_is_carried_into_the_next_one(monkeypatch, app_sta
     # Marked, so the model reads it as its own note rather than as something
     # the user said.
     assert "my reasoning so far" in assistant[-1]["content"]
+    # In the tag the provider reads as thinking: a 2B model that copied the note back showed it as its answer.
+    assert assistant[-1]["content"].startswith("<think>") and "</think>" in assistant[-1]["content"]
 
 
 def test_carried_reasoning_is_clipped(monkeypatch, app_state):

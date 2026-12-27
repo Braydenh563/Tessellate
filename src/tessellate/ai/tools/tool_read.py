@@ -9,7 +9,11 @@ from __future__ import annotations
 
 from tessellate.ai.context import CHARS_PER_TOKEN
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _listed
+from tessellate.ai.tools._common import (
+    DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, read_more,
+    _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said,
+    _span_not_category, _listed,
+)
 import tessellate.ai.tools.names as names
 import tessellate.ai.tools.windows as windows
 from sqlalchemy.orm import Session
@@ -21,7 +25,7 @@ from tessellate.repo import memberships
 from tessellate.search import search_manager
 from tessellate.entry.properties import strip as strip_properties
 from datetime import timedelta
-from tessellate.ai.tools.tool_list_page import count_matching, describe_filters, page_of_notes, span_facts, unknown_category_hint
+from tessellate.ai.tools.tool_list_page import count_matching, describe_filters, mentioning, page_of_notes, span_facts, unknown_category_hint
 
 # --- handlers (session, args) -> result dict -----------------------------------
 # Results always include a human "label" on success; the UI shows it
@@ -68,7 +72,7 @@ def _search_notes(session: Session, args: dict) -> dict:
         "found": 0 if fell_back else len(entries),
         "search_mode": found.mode,
         "notes": notes,
-        "how_to_read_more": _READ_MORE,
+        **read_more(notes),
         "label": f"ph:magnifying-glass Searched notes for “{_clip(str(args['query']), 40)}”",
     }
     if fell_back:
@@ -542,6 +546,14 @@ def _scope_label(args: dict) -> str:
     return " ".join(parts)
 
 
+def _no_such_category(session: Session, name: str) -> dict:
+    """What a listing of a category that is not one adds: that it is not, and the notes that say the word."""
+    if not unknown_category_hint(session, name):
+        return {}
+    said = [_note_summary(session, e) for e in mentioning(session, name)]
+    return {"note_to_model": unknown_category_hint(session, name, bool(said)), **({"notes_that_mention_it": said} if said else {})}
+
+
 def _list_notes(session: Session, args: dict) -> dict:
     """Walk the notebook: filter, page, previews only.
 
@@ -584,7 +596,7 @@ def _list_notes(session: Session, args: dict) -> dict:
         "offset": offset,
         "has_more": has_more,
         "previews_only": True,
-        "how_to_read_more": _READ_MORE,
+        **read_more(notes),
         "label": f"ph:books Listed notes{f' ({described})' if described else ''}",
     }
     if has_more:
@@ -594,8 +606,8 @@ def _list_notes(session: Session, args: dict) -> dict:
             f"offset={offset + len(rows)} for the next page, do not assume "
             "these are all the notes."
         )
-    elif category and not total and (hint := unknown_category_hint(session, category)):
-        result["note_to_model"] = hint
+    elif category and not total:
+        result.update(_no_such_category(session, category))
     return result
 
 
@@ -908,6 +920,11 @@ def _summarize_notes(session: Session, args: dict) -> dict:
 
     query = select(Entry).where(*_listed())
     period = "all time"
+    #: In the query, not after it: the newest notes were taken first and the category looked for among them, so one whose
+    #: notes are older summed up to nothing.
+    wanted = str(args.get("category") or "").strip()
+    if wanted:
+        query = query.where(_category_clause(session, wanted))
     days = _since_days(args.get("days"))
     if days is not None:
         query = query.where(Entry.created_at >= utcnow() - timedelta(days=days))
@@ -919,17 +936,19 @@ def _summarize_notes(session: Session, args: dict) -> dict:
     )
     capped = len(rows) > SUMMARY_NOTE_LIMIT
     rows = rows[:SUMMARY_NOTE_LIMIT]
-    wanted = args.get("category")
-    if wanted:
-        rows = [e for e in rows if manager.category_name_for(session, e) == str(wanted)]
+    hint = unknown_category_hint(session, wanted) if wanted and not rows else None
+    if hint and (said := mentioning(session, wanted)):
+        rows, hint, period = said, unknown_category_hint(session, wanted, True), f"notes that say {wanted}"
+    elif wanted:
         period = f"{period}, {wanted}"
     dates_by_id = manager.entry_dates_bulk(session, [e.id for e in rows])
     also_by_id, marked = memberships.also_in_bulk(session, rows), done_jobs.Marked(session)
+    notes = [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, []), marked=marked) for e in rows]
     result = {
         "period": period,
         "count": len(rows),
-        "notes": [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, []), marked=marked) for e in rows],
-        "how_to_read_more": _READ_MORE,
+        "notes": notes,
+        **read_more(notes),
         "label": "ph:note-pencil Gathered notes to summarise",
     }
     if capped:
@@ -938,4 +957,6 @@ def _summarize_notes(session: Session, args: dict) -> dict:
             "are older ones. Say your summary covers the recent ones, or use "
             "list_notes to page through the rest."
         )
+    elif hint:
+        result["note_to_model"] = hint
     return result

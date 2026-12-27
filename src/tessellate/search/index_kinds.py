@@ -189,7 +189,8 @@ def _snippet_row(item) -> Row | None:  # noqa: ANN001
 def _goal_row(goal) -> Row | None:  # noqa: ANN001
     """A goal or a list: its title and its items' lines. Raw SQL for the items, as
     `_board_words` does: this runs inside a flush."""
-    if goal is None or getattr(goal, "deleted_at", None) is not None:
+    #: Sealed, or private of its own: neither is indexed, open or not.
+    if goal is None or any((getattr(goal, "deleted_at", None), getattr(goal, "is_private", False), _in_private_space(goal))):
         return None
     session = object_session(goal)
     lines: list[str] = []
@@ -206,6 +207,8 @@ def _goal_row(goal) -> Row | None:  # noqa: ANN001
         tags=getattr(goal, "term", "") or "",
         flags="done" if getattr(goal, "done_at", None) else "open",
         written=_written(getattr(goal, "created_at", None)),
+        #: "" is a goal in no space: every space's search finds it (`engine`).
+        space=getattr(goal, "workspace_id", None) or "",
     )
 
 

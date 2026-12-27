@@ -7,7 +7,6 @@ AI's retrieved context unless the user asks for them by name.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import re
@@ -25,7 +24,6 @@ from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.downloads import attachment_headers
 from tessellate.core.safe_filename import safe_filename
 from pydantic import BaseModel, Field, ValidationError, field_validator
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.api.edit_conflicts import refuse_if_stale
@@ -581,7 +579,7 @@ def create_document(
     parent_id = _parent_or_refuse(session, None, body.parent_id)
     _within_limit(body.file_type, body.content)
     title = body.title.strip() or "Untitled"
-    if body.imported and (here := _already_here(session, title, body.content)):
+    if body.imported and (here := document_repo.already_here(session, deps.get_config().data_dir, title, body.content)):
         return _kept(session, here)
     document = document_repo.create(
         session,
@@ -696,37 +694,6 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
 
 
 #: A bundle's pictures are stored afresh on each import, so their addresses are not part of "the same".
-_MEDIA_ADDRESS = re.compile(r"\]\(/media/[^)\s]*")
-
-
-def _picture_bytes(content: str) -> list[bytes | None]:
-    """What each picture the words name holds: two uploads of one picture have two addresses."""
-    folder = deps.get_config().data_dir / "media"
-    files = [folder / Path(address).name for address in re.findall(r"\]\((/media/[^\s)]+)", content)]
-    return [hashlib.sha256(f.read_bytes()).digest() if f.is_file() else None for f in files]
-
-
-def _already_here(session: Session, title: str, content: str) -> Document | None:
-    """The oldest document of this space with these words: an import answers with it, no second copy (L-general-8512).
-
-    Private documents are left out: their titles and words stay behind the lock."""
-    text = content.strip()
-    if not text:
-        return None
-    pictured = "](/media/" in text
-    query = select(Document).where(
-        Document.deleted_at.is_(None), Document.is_private.is_(False),
-        Document.title == title if pictured else func.trim(Document.content, " \t\r\n") == text,
-    ).order_by(Document.id)
-    for other in session.scalars(query):
-        if private_space.is_private_space(session, other.workspace_id):
-            continue
-        if not pictured or (_MEDIA_ADDRESS.sub("](", other.content.strip()) == _MEDIA_ADDRESS.sub("](", text)
-                            and _picture_bytes(other.content) == _picture_bytes(text)):
-            return other
-    return None
-
-
 def _kept(session: Session, document: Document) -> dict:
     return {**_full(document, session), "already_here": {"id": document.id, "title": document.title}}
 
@@ -752,7 +719,7 @@ def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
     here = None
     try:
         with document_bundle.opened(data, name, session, MAX_IMPORT_BYTES, _check_saveable) as (title, content):
-            if here := _already_here(session, title, content):
+            if here := document_repo.already_here(session, deps.get_config().data_dir, title, content):
                 raise _AlreadyHere  # inside the block, so the pictures just stored are taken back
             document = document_repo.create(session, title=title, content=content, file_type="md")
             log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
@@ -849,7 +816,7 @@ def import_document(
 
     title = document_files.import_title(name, suffix, viewed)
     said = _said_of_import(viewed, suffix)
-    if here := _already_here(session, title, viewed.text):
+    if here := document_repo.already_here(session, deps.get_config().data_dir, title, viewed.text):
         return {**_kept(session, here), **said}
     document = document_repo.create(
         session,

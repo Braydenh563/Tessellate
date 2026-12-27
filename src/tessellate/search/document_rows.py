@@ -17,12 +17,13 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 
-from sqlalchemy import event, text
+from sqlalchemy import text
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
 from tessellate.core import filetypes
 from tessellate.core.database import Document
+from tessellate.core.session_events import on_session
 from tessellate.search.index_kinds import _document_kind
 
 logger = logging.getLogger(__name__)
@@ -66,7 +67,7 @@ def _changed(doc: object) -> tuple[bool, ...]:
     return False, bool(moved & {"title", "content"}), bool(moved)
 
 
-@event.listens_for(Session, "after_flush")
+@on_session("after_flush")
 def _mark(session: Session, _flush_context) -> None:  # noqa: ANN001
     """Raw SQL through the flush's own connection, as `index._index_on_flush` writes the words."""
     gone = {doc.id for doc in session.deleted if isinstance(doc, Document)}
@@ -90,7 +91,7 @@ def _mark(session: Session, _flush_context) -> None:  # noqa: ANN001
     left["gone"] |= gone
 
 
-@event.listens_for(Session, "after_commit")
+@on_session("after_commit")
 def _after_commit(session: Session) -> None:
     left = session.info.pop(_INFO, None)
     if left is None:
@@ -101,7 +102,7 @@ def _after_commit(session: Session) -> None:
         _above["nudge"]()
 
 
-@event.listens_for(Session, "after_rollback")
+@on_session("after_rollback")
 def _after_rollback(session: Session) -> None:
     session.info.pop(_INFO, None)
 

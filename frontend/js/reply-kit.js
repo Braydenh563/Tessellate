@@ -1111,7 +1111,8 @@
   //: shut, whose summary is its gist: the first sentence cut to a line, and how
   //: long the whole is. Open, it reads in an inset panel capped and scrolling,
   //: as the web reader does. The words are all still there, for copy and for
-  //: find; nothing is rewritten. **Text the composer wrote, never a model's
+  //: find; nothing is rewritten. Never the reply's first block, which is what
+  //: was asked for. **Text the composer wrote, never a model's
   //: answer** (CHAT_PLAN B1, the owner: "the whole response from my ai model
   //: just got placed in a dropdown collapsed box": one 145-word paragraph).
   const REPLY_FOLD_CHARS = 600;
@@ -1123,7 +1124,8 @@
 
   function replyFoldLong(answer) {
     for (const block of [...answer.children]) {
-      if (!block.matches("p, pre, blockquote")) continue;
+      //: The opening block is the answer: folding it left only its ending open.
+      if (block === answer.firstElementChild || !block.matches("p, pre, blockquote")) continue;
       const text = block.textContent.trim();
       if (text.length < REPLY_FOLD_CHARS) continue;
       const words = wordCount(text);
