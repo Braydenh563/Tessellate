@@ -20,7 +20,7 @@ def _header(said: str) -> str:
 
 
 @pytest.mark.parametrize(("question", "header"), [
-    ("table of my reminders: name, due date, status", "| Reminder | Due date | Status |"),
+    ("table of my reminders: name, due date, status", "| Reminder | Due | Status |"),
     ("my boards as a table with kind and items", "| Board | Kind | Items |"),
     ("the last 3 notes as a table with date and category", "| Note | Made | Category |"),
     ("finished reminders as a table with the date I did them", "| Reminder | Finished |"),

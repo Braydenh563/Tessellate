@@ -105,13 +105,13 @@ def test_finished_reminders_as_a_table_have_the_done_day(ask):
 
 #: question -> (header row, rows in order as "name | cell | cell").
 TABLES = {
-    "show my reminders as a table with due date and status": ("| Reminder | Due date | Status |", BY_DUE),
+    "show my reminders as a table with due date and status": ("| Reminder | Due | Status |", BY_DUE),
     "reminders as a table with status": ("| Reminder | Status |", BY_DUE),
-    "table of my reminders: name, due date, status": ("| Reminder | Due date | Status |", BY_DUE),
+    "table of my reminders: name, due date, status": ("| Reminder | Due | Status |", BY_DUE),
     "list all my reminders with their status as a table": ("| Reminder | Status |", BY_DUE),
     "my open reminders as a table with when I made them": ("| Reminder | Made |", OPEN),
-    "overdue reminders as a table with due date": ("| Reminder | Due date |", ("Book car service", "Renew passport")),
-    "reminders as a table with due date and status, latest first": ("| Reminder | Due date | Status |", None),
+    "overdue reminders as a table with due date": ("| Reminder | Due |", ("Book car service", "Renew passport")),
+    "reminders as a table with due date and status, latest first": ("| Reminder | Due | Status |", None),
     "reminders due in December as a table with status": ("| Reminder | Status |", BY_DUE[1:]),
 }
 
@@ -136,7 +136,7 @@ def test_a_table_has_the_columns_asked(ask, question):
 def test_the_status_table_reads_each_row(ask):
     said = ask("show my reminders as a table with due date and status")
     rows = [line for line in said.splitlines() if line.startswith("| ") and "---" not in line]
-    assert rows[0] == "| Reminder | Due date | Status |", said
+    assert rows[0] == "| Reminder | Due | Status |", said
     assert "| Book flights to Tokyo | Friday 20 November at 9am | done |" in rows, said
     assert "| Call the bank | today at 4pm | due today |" in rows, said
     assert "| Renew passport | yesterday at 9am | overdue |" in rows, said

@@ -379,8 +379,8 @@ class _Teller:
     def table(self, rows: list[dict]) -> str:
         """The rows under the columns asked for, or the two a list of these says first."""
         asked = [key for key in self.plan.table if key in self.fields and key not in ("title", "name")]
-        keys = asked or [key for key in dict.fromkeys(([self.plan.sort] if self.plan.sort else []) + list(self.kind.shows)) if key in self.fields][:2]
-        head = [self.kind.one.capitalize(), *(self.fields[key].called[0].capitalize() for key in keys)]
+        keys = asked or [key for key in dict.fromkeys(([self.plan.sort] if self.plan.sort else []) + list(self.kind.shows)) if key in self.fields and any(self.under(row, key) for row in rows)][:2]
+        head = [self.kind.one.capitalize(), *("Due" if key == "due_at" else self.fields[key].called[0].capitalize() for key in keys)]
         cells = [[self.name(row), *(self.under(row, key) for key in keys)] for row in rows]
         return "\n".join("| " + " | ".join(cell.replace("|", "\\|") for cell in line) + " |" for line in (head, ["---"] * len(head), *cells))
 

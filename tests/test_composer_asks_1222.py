@@ -114,7 +114,8 @@ def test_a_table_of_reminders_has_the_day_each_is_due(ask, client, session):
     for text, due in (("Pay the rent", "2027-01-01T09:00:00Z"), ("Water the houseplants", "2026-12-23T18:00:00Z")):
         made = client.post("/reminders", json={"text": text, "due_at": due})
         assert made.status_code < 300, made.text
-    said = ask("make a table of my reminders", [])
+    #: The name is a link that opens the reminder (L-chat-7400); the words are what is read here.
+    said = re.sub(r"\[\*\*(.+?)\*\*\]\([^)]*\)", r"\1", ask("make a table of my reminders", []))
     assert "| Reminder | Due |" in said and "| Pay the rent | Friday 1 January 2027 at 9am |" in said, said
 
 

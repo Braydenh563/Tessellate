@@ -27,7 +27,7 @@ _WHEN = {r"(?:when|the (?:date|day)|date|day) i (?:did|finished|completed|ticked
          r"(?:when|the (?:date|day)|date|day) i (?:made|added|created|set|wrote) (?:them|it|each)": "created_at",
          r"due dates?": "due_at"}
 
-_NEWEST_FIRST = re.compile(rf"\b{_VERB}(?:from |the )*(?:{_NEW})(?: ones?)? (?:first|to (?:the )?(?:{_OLD}))\b|\b{_VERB}(?:in )?(?:reverse (?:chronological|date) order|descending(?: order)?)\b")
+_NEWEST_FIRST = re.compile(rf"\b{_VERB}(?:from |the )*(?:{_NEW})(?: ones?)? (?:first|to (?:the )?(?:{_OLD}))\b|\b{_VERB}(?:in )?(?:reverse (?:(?:chronological|date) )?order|descending(?: order)?)\b")
 _OLDEST_FIRST = re.compile(rf"\b{_VERB}(?:from |the )*(?:{_OLD})(?: ones?)? (?:first|to (?:the )?(?:{_NEW}))\b|\b{_VERB}(?:in )?(?:chronological(?:ly)?(?: order)?|(?:date )?order|ascending(?: order)?)(?=\W*$)")
 _EDITED = re.compile(rf"\b{_VERB}(?:by )?(?:most )?recently (?:edited|changed|updated)(?: first)?(?=\W*$)")
 #: "Sort my documents by words": the asking itself.
