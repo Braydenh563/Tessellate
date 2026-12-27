@@ -2393,15 +2393,21 @@ def check_fullscreen() -> str:
             hwnd = windows_of(title="Fit check")[0][0]
             toggle = window_fit.fullscreen_toggle(window)
             for name, maximise in (("maximised", True), ("small", False)):
-                u.ShowWindow(hwnd, 3 if maximise else 9)
+                u.ShowWindow(hwnd, 9)
                 time.sleep(1)
+                small = rect_of(hwnd)
+                if maximise:
+                    u.ShowWindow(hwnd, 3)
+                    time.sleep(1)
                 before = rect_of(hwnd)
-                toggle()
-                time.sleep(2)
+                way_in = rects_while(hwnd, toggle)
                 full = rect_of(hwnd)
-                way_back = rects_while(hwnd, toggle)
-                result[name] = (before, full, rect_of(hwnd), bool(u.IsZoomed(hwnd)), way_back)
                 shot(f"fullscreen-{name}-{system_dpi()}")
+                way_back = rects_while(hwnd, toggle)
+                zoomed = bool(u.IsZoomed(hwnd))
+                u.ShowWindow(hwnd, 9)  # the title bar's restore
+                time.sleep(1)
+                result[name] = (before, full, way_in, way_back, zoomed, small, rect_of(hwnd))
         except Exception as exc:  # noqa: BLE001 - reported below
             result["error"] = repr(exc)
         finally:
@@ -2409,12 +2415,13 @@ def check_fullscreen() -> str:
 
     webview.start(run)
     need("error" not in result and len(result) == 2, f"{result}")
-    for name, (before, full, after, zoomed, way_back) in result.items():
+    for name, (before, full, way_in, way_back, zoomed, small, restored) in result.items():
         need(full != before, f"{name}: full screen did not change the window")
-        need(after == before, f"{name}: {before} came back as {after}")
-        need(zoomed == (name == "maximised"), f"{name}: maximised reads {zoomed}")
+        need(way_in == [before, full], f"{name}: entering full screen went through {way_in}, more than one move")
         need(way_back == [full, before], f"{name}: leaving full screen went through {way_back}, a second jump")
-    return f"at {system_dpi()} dpi, one move back: {({k: v[:4] for k, v in result.items()})}"
+        need(zoomed == (name == "maximised"), f"{name}: maximised reads {zoomed}")
+        need(restored == small, f"{name}: restore gave {restored}, the window before was {small}")
+    return f"at {system_dpi()} dpi, one move each way: {({k: v[:2] for k, v in result.items()})}"
 
 
 def check_tray_maximised() -> str:
