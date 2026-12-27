@@ -166,12 +166,12 @@
       const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) anchor(box, at - (card[1] - box.getBoundingClientRect().top));
     }
-    settle(box);
+    settle(box, elsewhere && modal);
   }
 
-  function settle(box) {
+  function settle(box, sheet) {
     window.toastYield?.();
-    if (elsewhere) underHead(box, modal);
+    if (sheet) underHead(box, sheet);
     hold(box);
   }
 
