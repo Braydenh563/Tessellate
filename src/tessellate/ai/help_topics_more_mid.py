@@ -693,7 +693,7 @@ MID_TOPICS.extend(
             "body": (
                 "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
                 "## The two buttons\n- One is the sources (Sources, or Also read); the other is Evidence.\n"
-                "- Evidence holds this trail, patterns to check and Elsewhere in your notebook: up to three linked notes, each with why. Its button says how many.\n"
+                "- Evidence holds this trail and patterns to check.\n- Elsewhere in your notebook, under the answer: up to three linked notes, each with why.\n"
                 "- The filled chips after Next: are questions to ask.\n"
                 "- In Chat and the popup agent the row ends with the time; Copy and other actions sit at the end.\n"
                 "- Each opens its part below, one at a time.\n"

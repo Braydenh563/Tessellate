@@ -211,16 +211,27 @@ def test_the_page_draws_the_thing_first_and_its_reason_whole_under_it():
     }
 
 
-def test_the_chip_over_it_says_there_are_related_notes_and_how_many():
-    """A tester took "Evidence" for the quotes alone, and its tooltip ran every row's words together."""
-    got = run(function("answer-foot.js", "relatedCount") + function("answer-foot.js", "footGroupLabel") + function("answer-foot.js", "footPartTitle"),
-              "const answerFootChipLabel = () => 'ph:compass Elsewhere in your notebook';", """
-        const part = (...kinds) => [{ spec: { key: "related", label: () => "ph:compass Elsewhere in your notebook" }, parts: [{ querySelector: () => null, items: kinds.map((kind) => ({ kind })) }] }];
-        const why = { spec: { key: "why" }, parts: [{ querySelector: () => ({ textContent: " Why this answer " }) }] };
-        return [footGroupLabel("evidence", [...part("note", "note"), why]), footGroupLabel("evidence", part("note")), footGroupLabel("evidence", part("note", "document")),
-          footGroupLabel("evidence", [why]), footPartTitle(part("note")[0]), footPartTitle(why)];""")
-    assert got == ["ph:list-checks Evidence and 2 related notes", "ph:list-checks Evidence and 1 related note", "ph:list-checks Evidence and 2 related items",
-                   "ph:list-checks Evidence", "Elsewhere in your notebook", "Why this answer"]
+def test_the_section_stands_in_the_open_and_gives_way_to_the_panel_beside_the_chat():
+    """Inside the Evidence button a tester did not look for it: it is somewhere to go, not how the answer was made."""
+    found = function("answer-foot.js", "answerFootFound")
+    got = run(found, "const ANSWER_FOOT_PARTS = []; let beside; const ensureModule = { chatAside: { holds: () => beside } };", """
+        const part = {}, scope = { querySelectorAll: () => [part] };
+        return [undefined, true, false].map((held) => { beside = held; answerFootFound(scope); return part.hidden; });""")
+    assert got == [False, True, False]
+    css = (CSS / "answer-foot-lazy.css").read_text(encoding="utf-8")
+    assert ".answer-related[hidden] {\n  display: none;" in css
+
+
+def test_what_a_foot_button_opens_is_under_it_and_not_under_the_section():
+    page = (JS.parent / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    assert page.index('id="ask-why"') < page.index('id="ask-answer-related"') < page.index('id="ask-followups"')
+
+
+def test_a_chips_tooltip_names_its_parts_and_not_all_they_hold():
+    got = run(function("answer-foot.js", "footPartTitle"), "const answerFootChipLabel = (spec) => spec.label();", """
+        const patterns = { spec: { label: () => "ph:lightbulb 2 patterns to check" }, parts: [{ querySelector: () => null, textContent: "all it holds" }] };
+        return [footPartTitle(patterns), footPartTitle({ spec: {}, parts: [{ querySelector: () => ({ textContent: " Why this answer " }) }] })];""")
+    assert got == ["2 patterns to check", "Why this answer"]
 
 
 def test_a_reason_is_never_cut_and_the_old_chips_are_gone():

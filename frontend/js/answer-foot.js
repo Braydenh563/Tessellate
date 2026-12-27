@@ -38,7 +38,6 @@
         return `ph:lightbulb ${!open ? all : open === parts.length ? `${all} to check` : `${all}, ${open} to check`}`;
       },
     },
-    { key: "related", find: ".answer-related", label: () => "ph:compass Elsewhere in your notebook" },
     //: By its holders: `renderAskWhy` stays the one file naming the fold (B30).
     { key: "why", find: ".why-trail > details, #ask-why > details" },
   ];
@@ -49,19 +48,13 @@
   //: an answer's sentences came from are listed beside it (answer-sources.js);
   //: the Sources chip holds what else was read.
   const footGroup = (spec) => (spec.key === "sources" ? "sources" : "evidence");
-  //: " and 3 related notes": Evidence alone hid that there was anything to open (a tester, L-chat-8506).
-  function relatedCount(items) {
-    const rows = items.find(({ spec }) => spec.key === "related")?.parts.flatMap((part) => part.items || []) || [];
-    const noun = rows.every((row) => row.kind === "note") ? "note" : "item";
-    return rows.length ? ` and ${rows.length} related ${noun}${rows.length === 1 ? "" : "s"}` : "";
-  }
   //: A part's own head in plain words: its fold's summary, else its name, never all it holds.
   function footPartTitle({ spec, parts }) {
     return (parts[0].querySelector(":scope > summary")?.textContent || answerFootChipLabel(spec, parts).replace(/^ph:\S+ /, "")).trim();
   }
   function footGroupLabel(key, items, none) {
     //: What was read and backs none of the answer is not its sources.
-    if (key !== "sources") return `ph:list-checks Evidence${relatedCount(items)}`;
+    if (key !== "sources") return "ph:list-checks Evidence";
     return answerFootChipLabel(items[0].spec, items[0].parts).replace("Sources:", none ? "It read:" : "Sources:");
   }
   //: A phone's one line has no room for the words: a count in place of them, never "E…" (audit b1).
@@ -91,11 +84,12 @@
     };
     //: On a wide window the chat's side panel shows the sources and the notes linked to them (chat-aside.js): not twice.
     const held = ensureModule.chatAside?.holds(scope);
+    //: "Elsewhere in your notebook" is somewhere to go, not how the answer was made: under it in the open, no chip (L-chat-8506).
+    scope.querySelectorAll(".answer-related").forEach((part) => (part.hidden = Boolean(held)));
     const found = [];
     for (const spec of ANSWER_FOOT_PARTS) {
       const parts = [...scope.querySelectorAll(spec.find)].filter((el) => !el.closest(".answer-foot-bar") && !off(el));
-      if (held && spec.key === "related") parts.forEach((part) => (part.hidden = true));
-      else if (parts.length) found.push({ spec, parts });
+      if (parts.length) found.push({ spec, parts });
     }
     return { held, found };
   }
