@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat and Ask: an answer about a board, or quoting a line with bold or a link in it, no longer says "Edited since this answer" on a note nobody touched.
 - Dashboard: asking for the week's unused feature no longer sends some 250 names on every visit. It asks whether one is due, and sends the names only when it is, in the request body.
 - Sidebar: Most used says "12 views" where it said "×12", and the graph's tooltip uses the same word.
 - Notifications: the bell counts each due reminder once. The "9 reminders are due" popup was filed beside their rows and counted again.

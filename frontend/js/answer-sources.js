@@ -318,7 +318,7 @@
   //: A source pressed opens the note at the line, read beside the answer (L-general-4801: the Notes list lost the
   //: place in a chat); a document, recording or board opens as itself.
   function openSource(state, g, li) {
-    if (Kit.isItemRow(g) || g.kind === "board" || g.kind === "map") return void Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line });
+    if (Kit.isItemRow(g) || isBoard(g)) return void Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line });
     //: Opening a source after asking teaches the search, as it did from the chips this list replaced.
     if (state.question) {
       tellQuietly("/learned/corrections", { kind: "open_after_ask", subject: { question: state.question, entry_id: g.note_id } }).catch(() => {});
@@ -328,8 +328,31 @@
     openBeside("note", g.note_id, lit?.classList.contains("answer-source-why") ? "" : (lit?.textContent || "").slice(1, -1));
   }
 
+  const isBoard = (g) => g.kind === "board" || g.kind === "map";
+
+  //: A board's words are its objects', not its own entry's: laid out as the server read them for the answer
+  //: (`chat_attach._outline_into`, `chat_pool._board_rows`), so its places and lines are found in it.
+  function boardOutline(tree) {
+    const lines = [];
+    const walk = (nodes, indent) => nodes.forEach((node) => {
+      const mark = node.kind === "topic" || node.kind === "text" ? "" : ` [${node.kind}]`;
+      lines.push(`${indent}- ${node.text || "(untitled)"}${mark}`);
+      walk(node.children || [], `${indent}  `);
+    });
+    walk(tree.roots || [], "");
+    return lines.length ? `# ${tree.title}\n\n${lines.join("\n")}` : tree.title;
+  }
+
+  async function boardNow(g) {
+    const note = await fullEntry(g.note_id).catch(() => null);
+    if (!note || locked(note)) return note;
+    const tree = await apiJson(`/whiteboard/boards/${g.note_id}/tree`, { silent: true }).catch(() => null);
+    return tree ? { ...note, content: boardOutline(tree) } : note;
+  }
+
   //: The note as it is now; null where it is in the bin or gone.
   function currentSource(g) {
+    if (isBoard(g)) return boardNow(g);
     if (["document", "diagram", "code"].includes(g.kind)) return apiJson(`/documents/${g.note_id}`, { silent: true }).catch(() => null);
     if (Kit.isItemRow(g)) return Promise.resolve(undefined);
     return fullEntry(g.note_id).catch(() => null);
@@ -356,7 +379,9 @@
     const before = was ?? now?.content ?? "";
     const line = g.source ? { text: g.source } : citedLine(before, said, g.start, g.end);
     if (!line) return { why: "No single line of this note says it." };
-    const fold = (text) => String(text).replace(/\s+/g, " ").toLowerCase();
+    //: Marks are not words: the server's line has some of them off, the note has them all.
+    const fold = (text) => String(text).replace(/!?\[([^[\]]*)\]\([^()\s]*\)/g, "$1").replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
+      .replace(/[*_`~]+/g, "").replace(/\s+/g, " ").toLowerCase();
     if (now && !fold(now.content).includes(fold(line.text))) return { why: "Edited since this answer. Open the note to check." };
     return { line: plainText(line.text) };
   }
@@ -365,8 +390,8 @@
     const now = await currentSource(row.g);
     if (states.get(state.scope) !== state) return;
     const was = state.snapshots.get(key);
-    //: A clipped list row holds its first characters, not the note.
-    const before = was?.content_truncated ? undefined : was?.content;
+    //: A clipped list row holds its first characters, and a board's entry none of its words: neither is the note.
+    const before = was?.content_truncated || isBoard(row.g) ? undefined : was?.content;
     row.content = now?.content ?? before;
     //: Documents and items keep the name their row came with; a note is renamed from what it says today.
     if (!row.g.title && !Kit.isItemRow(row.g)) nameRow(row, now);
@@ -752,7 +777,7 @@
   };
   //: The notes the list shows, so the sources fold below does not show them twice.
   drawAnswerSources.cited = (rows) => new Set(evidenceChecksKnown === false ? [] : [...(rows || []).map((g) => Kit.citeKey(g.kind, g.note_id)), ...(foundFor.get(rows) || [])]);
-  drawAnswerSources.pure = { citedLine, claimsSomething, sourceSentences, supportedLine, sourcesFootLine, quoteFor };
+  drawAnswerSources.pure = { boardOutline, citedLine, claimsSomething, sourceSentences, supportedLine, sourcesFootLine, quoteFor };
 
   lazyScript("/css/answer-sources-lazy.css");
   Kit.answerSources = drawAnswerSources;
