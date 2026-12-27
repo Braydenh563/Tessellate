@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map: "Export the map" now offers a picture (PNG, SVG or PDF), not only text formats.
 - Mind maps on a phone: a new map says to tap + instead of naming keys, and the notice no longer covers the tools.
 - Mind maps on a phone open with the centre and every main branch across the screen (two-sided maps were cut off at both edges at 75%).
 - Mind map: renaming the centre topic names an untitled map, whenever it happens, not only in the first editor.
