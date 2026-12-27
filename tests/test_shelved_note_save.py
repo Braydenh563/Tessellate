@@ -17,13 +17,6 @@ def test_the_binned_refusal_is_offered_a_way_back():
     assert '"Restore and save"' in js
 
 
-def test_every_binned_refusal_toast_leads_to_the_bin():
-    found = re.search(r'\[/( is in the bin.+?)/, "Go to bin"', app_js_text())
-    assert found
-    for noun in ("note", "board", "document", "file"):
-        assert re.search(found.group(1), BINNED.format(noun=noun))
-
-
 def test_a_kept_edit_of_a_binned_or_purged_note_has_a_way_back():
     js = (JS_DIR / "note-edit-kept.js").read_text(encoding="utf-8")
     assert "?deleted=true`, { silent: true }" in js

@@ -220,10 +220,8 @@
   const BINNED_REFUSAL = /\bis in the bin\. /;
   function offerRestore(error, id, li, saveButton) {
     if (error.status !== 409 || !BINNED_REFUSAL.test(error.message)) return false;
-    const restore = () => api(`/entries/${id}/restore`, { method: "POST" });
     toastAction(error.message, "Restore and save", async () => {
-      await restore();
-      pushUndo("Restore and save", () => api(`/entries/${id}`, { method: "DELETE" }), restore);
+      await keepNoteEditLocally.restore(id);
       if (li.isConnected) saveButton.click();
     }, { sticky: true });
     return true;

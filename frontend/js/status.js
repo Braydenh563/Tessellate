@@ -1259,8 +1259,7 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   }
   if (!exempt && !isError && notificationsMuted()) return;
   //: C35: a "Settings, Packages" notice gets an Open button.
-  const way = !action && toast.ways.find(([words]) => words.test(message));
-  if (way) return toastAction(message, way[1], () => way[2](message));
+  if (!action && /[,→] Packages/.test(message)) return toastAction(message, "Open packages", () => packagesNoticeOpen(message));
   const key = `${isError ? "1" : "0"}:${message}`;
   if (key === lastToastKey) return;
   lastToastKey = key;
@@ -1317,12 +1316,6 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
-//: A notice that names a place gets a button to it: "Restore it first" (a board or document binned in another window)
-//: goes to the bin, and C35's "Settings, Packages" opens that pane.
-toast.ways = [
-  [/ is in the bin\. Restore it first\./, "Go to bin", () => revealFeature("library-bin")],
-  [/[,→] Packages/, "Open packages", (message) => packagesNoticeOpen(message)],
-];
 //: A change the server refused that nothing caught is still said: a press that does nothing reads as done. A read is not: nobody asked.
 window.addEventListener("unhandledrejection", ({ reason: error }) => {
   if (error?.write) toast(error.message, true);

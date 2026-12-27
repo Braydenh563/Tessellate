@@ -68,6 +68,13 @@
   });
   document.addEventListener("server-back", () => sendKeptDocuments());
 
+  //: Out of the bin, undoably: the edit form's refused save and a kept edit both use it.
+  keepNoteEditLocally.restore = async (id) => {
+    const restore = () => api(`/entries/${id}/restore`, { method: "POST" });
+    await restore();
+    pushUndo("Restored a note", () => api(`/entries/${id}`, { method: "DELETE" }), restore);
+  };
+
   //: The note a kept edit belongs to may be binned since (restored first, or its form cannot open), or gone for
   //: good (the words become a new note). Answers whether there is a note to open.
   async function bringBackKept(kept, note, binned) {
@@ -81,9 +88,7 @@
       return false;
     }
     if (binned) {
-      const restore = () => api(`/entries/${kept.id}/restore`, { method: "POST" });
-      await restore();
-      pushUndo("Restored a note", () => api(`/entries/${kept.id}`, { method: "DELETE" }), restore);
+      await keepNoteEditLocally.restore(kept.id);
       await refreshEntries([kept.id]);
     }
     return true;
