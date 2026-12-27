@@ -184,45 +184,6 @@ function wbBuildMapNode(el, d) {
       wbMapOpenReference(wbMapLiveDatum(d));
     });
   }
-
-  const stopDrag = (event) => event.stopPropagation();
-  //: **Two ways to grow the map, in one row.** `+` makes a topic; the second
-  //: button makes a node that *points at* a real note, document, file or link
-  //: (§5 item 11: the half §10.4 recorded as missing: "a reference node was
-  //: never placed by hand", so the kind rendered and was unreachable outside
-  //: the AI tools).
-  //:
-  //: A second button rather than a mode on `+`: the two are different acts,
-  //: not two settings of one, and a `+` that sometimes opens a dialog is the
-  //: "a second modal that only appears after you commit the first" shape
-  //: CLAUDE.md records costing five reports on bookmark URLs. Both are also
-  //: in the node's context menu, because a right-click is where people look
-  //: for "what can I do with this" and these only appear on hover.
-  //:
-  //: A flex row rather than two absolutely-positioned buttons: two of them
-  //: hand-placed off the same corner is how they come to overlap by a few
-  //: pixels that a screenshot does not show, which this file has already had
-  //: to fix twice for the count badge.
-  //:
-  //: A board's reference card is built here too, and has no tree to add a child to.
-  if (!wbIsMap()) return;
-  const actions = el.append("div").attr("class", "wb-map-actions");
-  for (const [cls, title, label, icon, act] of [
-    ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph ph-plus", wbMapAddChild],
-    ["wb-map-ref", "Add a child from the library…", "Add a child that points at anything you keep", "ph ph-link-simple", wbMapAddReference],
-  ]) {
-    actions.append("button")
-      .attr("type", "button")
-      .attr("class", `ghost small icon-only ${cls}`)
-      .attr("title", title)
-      .attr("aria-label", label)
-      .on("pointerdown", stopDrag)
-      .on("click", (event) => {
-        event.stopPropagation();
-        act(d.id);
-      })
-      .append("i").attr("class", icon).attr("aria-hidden", "true");
-  }
 }
 
 //: A new name written and saved. One that changes the topic's size has it
@@ -239,6 +200,7 @@ wbBuildMapNode.rename = function (text, live, edited) {
   const before = size();
   live.data = { ...live.data, content: edited };
   wbSaveObject(live);
+  wbBuildMapNode.nameMap(live);
   wbMapInlineText(text, edited);
   wbTextLinks(text);
   if (size() === before) return;
@@ -248,6 +210,22 @@ wbBuildMapNode.rename = function (text, live, edited) {
   //: Looked at again rather than waited for: after a finger's tap `:active` outlives the pointerup (L-general-10301). Through `defer`, so a board switch drops it.
   const settle = () => (document.querySelector(":active") ? wbMapCache.defer(settle, 12) : run());
   settle();
+};
+
+//: **A map nobody has named takes its centre topic's words**, whenever they are typed (a new map's first
+//: words, or a rename later). A name a person gave stays.
+wbBuildMapNode.nameMap = async function (live) {
+  if (wbMapIndex().roots[0]?.id !== live.id) return;
+  const boardId = window.currentBoardId;
+  const was = wbBoardTitleForExport();
+  const title = String(live.data.content || "").replace(/\s+/g, " ").trim().slice(0, 100);
+  if (!/^Untitled map( \d+)?$/.test(was) || !title || title === was || title === WB_MAP_NEW_TOPIC) return;
+  try {
+    const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title }) });
+    await refreshBoardList(board);
+    wbBoardPutStep(`Named the map “${board.title}”`, boardId, { title: was }, { title: board.title });
+    offerWikiRename(boardId, { renamed_from: was });
+  } catch (err) { /* the map keeps its number; the topic kept its words */ }
 };
 
 //: A topic's branch keys while typing (Escape, Tab, Enter gestures), split from `wbBuildMapNode`; run with the text as `this`.

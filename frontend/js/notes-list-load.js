@@ -9,10 +9,26 @@ skeletonPlace.scrolled = (el) => {
   for (let p = el.parentElement; p; p = p.parentElement) by += p.scrollTop;
   return by;
 };
+//: Read off the layout, not the rectangles: a dialog still scaling in reads those short (9px on Skills). A line said
+//: once (`data-passing`) is left out: remembered, it put the next placeholders under where their rows came.
 skeletonPlace.lead = (container) => {
   const page = container.closest("[id^='library-view-'], .settings-section, .tab-page, .modal-card");
-  const from = (el) => el.getBoundingClientRect().top + skeletonPlace.scrolled(el);
-  return page ? Math.round(from(container) - from(page)) : 0;
+  if (!page) return 0;
+  const from = (el) => {
+    let top = 0;
+    for (let p = el; p; p = p.offsetParent) top += p.offsetTop + (p.offsetParent?.clientTop || 0);
+    return top;
+  };
+  const at = from(container);
+  let lead = at - from(page);
+  for (const line of page.querySelectorAll("[data-passing]")) {
+    if (!line.offsetHeight || from(line) >= at) continue;
+    let next = line.nextElementSibling;
+    while (next && !next.offsetHeight) next = next.nextElementSibling;
+    //: The room it took, its margin or its parent's gap included.
+    lead -= next ? next.offsetTop - line.offsetTop : line.offsetHeight;
+  }
+  return Math.round(lead);
 };
 
 //: A list has a shape for each way it is drawn: each width and density, cards or rows, and each Library sub-tab.
@@ -712,8 +728,6 @@ function scheduleNotesRail(browse) {
     delete rail.dataset.section;
     rail.hidden = false;
   }
-  const handle = rail && renderNotesRail.handle;
-  if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
   //: 120 ms only for a walk down the list: beside one just drawn it moves in the list's own write (a space switch: 0.101).
   const still = document.getElementById("notes-rail")?.hidden || !allEntries.length;
@@ -778,7 +792,8 @@ async function renderNotesRail() {
   body.dataset.asked = key;
   //: The rows are drawn by connections.js (the sheet's own bundle), which also draws the answer (`drawNotesRail`).
   return (renderNotesRail.asked = Promise.all([ensureModule("connections"), spy]).then(() => {
-    if (!mark) window.notesRailMark?.(entry); // the first draw: its text comes with it too
+    //: The first draw: its text comes with it too. Left meanwhile, the next draw marks it: a kept width is read off the column drawn.
+    if (!mark && !rail.hidden) window.notesRailMark?.(entry);
     return drawNotesRail(entry, key);
   }));
 }

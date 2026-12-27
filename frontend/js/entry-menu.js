@@ -43,7 +43,8 @@
       const made = await apiJson("/review/notes", { method: "POST", body });
       if (!made.added) return toast("Nothing new to add: this note has no questions and answers, or they are all in the queue.");
       let ids = made.card_ids;
-      toast(`${nounCount(made.added, "card")} added to your review.`);
+      //: The next step is on the notice: the review was only reachable by knowing its name.
+      toastAction(`${nounCount(made.added, "card")} added to your review.`, "Review", () => ensureModule("utilities").then(() => ensureModule.review()));
       pushUndo("Add to review", async () => { await apiJson("/review/drop", { method: "POST", body: JSON.stringify({ card_ids: ids }) }); },
         async () => { ids = (await apiJson("/review/notes", { method: "POST", body })).card_ids; });
     } catch (error) {
@@ -631,6 +632,8 @@
     inlineAction = open ? null : { id: entry.id, kind };
     notePageClose?.();
     renderEntries();
+    //: The form opens under its row, which may be the last one on screen (L-general-12203).
+    setTimeout(() => $("entry-list").querySelector(".inline-action")?.scrollIntoView({ block: "nearest" }));
   }
 
   //: **Translate a note from where it is read** (INBOX 405). Writing room

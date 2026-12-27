@@ -434,10 +434,10 @@ def repair(reading: Reading | None, *, error: str | None = None, composed: str |
         return None
     if band == "unsure" and reading.question:
         return Repair("ask", reading.question)
-    from tessellate.ai import commands
+    from tessellate.ai import act_registry
 
     lead = f"The closest I have is {closest}. " if closest else f"{NO_MATCH} "
-    return Repair("no_match", lead + commands.CAPABILITY_LINE)
+    return Repair("no_match", lead + act_registry.capability_short())  # one line: Chat's whole list is markup
 
 
 #: The reading without the reference step, for the turns a reference leans on.

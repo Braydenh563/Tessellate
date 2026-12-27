@@ -406,11 +406,14 @@ async function flashEntry(id, { terms = [], from = 0, search = "" } = {}) {
   renderNotesRail();
   whenRowStill(id, (card) => {
     arrived();
+    //: In the bin, not gone: its read-only page offers Restore. Not a note at all (audit 1031 N48): back to the list.
     if (!card) {
-      //: Not a note after all (audit 1031 N48): the address goes back to the list rather than naming a dead id, and the last "Showing note" line leaves the live region.
-      recordTabVisit("notes", "browse", "", { refine: true });
-      announce("");
-      return toast("No such note.");
+      return apiJson(`/entries/${id}?deleted=true`, { silent: true }).catch(() => null).then((gone) => {
+        if (gone?.deleted_at) return ensureModule("libraryList").then(() => openBinnedNote(id));
+        recordTabVisit("notes", "browse", "", { refine: true });
+        announce("");
+        return toast("No such note.");
+      });
     }
     //: A long way is a jump, not a glide: the Notes list is windowed
     //: (notes-list.js), and every row built on the way draws at its own
@@ -461,7 +464,7 @@ function openNoteAtPassage(id, from) {
 }
 
 async function flashReminder(id, keepFilter = false) {
-  switchTab("reminders");
+  await switchTab("reminders"); // on screen first: a list nobody sees is not drawn (`loadReminders`)
   loadReminders.view?.("list");
   // The change that brought us here (setting or completing a reminder) may
   // not match whatever filter was last active, "open" is the default, and
@@ -602,24 +605,6 @@ function retryAnswer() {
 
 async function copyAnswer() {
   if (await copyToClipboard($("ai-answer").textContent, $("copy-btn"))) toast("Answer copied.");
-}
-
-async function loadSuggestions() {
-  const box = document.getElementById("suggested-questions");
-  // Only meaningful before the first answer of a conversation.
-  if (!box || !document.getElementById("chat-results").classList.contains("hidden")) return;
-  const picks = await apiJson("/chat/suggestions").catch(() => []);
-  box.replaceChildren();
-  box.classList.toggle("hidden", picks.length === 0);
-  if (picks.length === 0) return;
-  const label = document.createElement("span");
-  label.className = "muted";
-  label.textContent = "Try asking:";
-  box.appendChild(label);
-  for (const question of picks) {
-    const chipEl = chip(question, "", () => askQuestion(question));
-    box.appendChild(chipEl);
-  }
 }
 
 async function loadAskHistoryBadge(cacheMs = 0) {

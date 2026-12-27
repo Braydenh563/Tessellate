@@ -85,6 +85,10 @@
    drawn so the journal always has a today to write into; the line says which
    of "nothing happened" and "nothing loaded" this is, because an empty section
    under a date reads as a fault otherwise. */
+/* A phone's week draws all seven days: an empty one is its heading. */
+.timeline-feed[data-week] .timeline-bucket-empty {
+  display: none;
+}
 .timeline-bucket-empty {
   margin: 0 0 var(--space-4);
   padding: 0 var(--space-3);
@@ -2737,7 +2741,7 @@
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-filter-float);
   -webkit-backdrop-filter: var(--glass-filter-float);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow);
 }
 /* Reported directly, with a screenshot: the colour swatch and the
    stroke-width slider read as touching, and the slider ran up against the
@@ -3436,6 +3440,10 @@ aside[data-resizable="1"] {
   gap: var(--space-2);
 }
 /* A line longer than a phone ends in an ellipsis, not at the card's edge. */
+/* No chip shown, no row (and no gap for one). */
+.timeline-shown:not(:has(> button:not(.hidden))) {
+  display: none;
+}
 .timeline-recall > .library-chip {
   max-width: 100%;
 }
@@ -3452,11 +3460,6 @@ aside[data-resizable="1"] {
   align-items: center;
   gap: var(--space-3) var(--space-5);
   margin: 0 0 var(--space-4);
-}
-.timeline-daystrip-name {
-  margin-inline-end: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--muted);
 }
 .timeline-daystrip-head {
   display: flex;
@@ -3553,6 +3556,10 @@ aside[data-resizable="1"] {
 .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
 }
+/* The day the list was sent to. */
+.timeline-days .timeline-day.ghost.small[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
 .timeline-day-name {
   font-size: var(--text-sm);
   color: var(--muted);
@@ -3611,6 +3618,19 @@ aside[data-resizable="1"] {
 /* The Timeline's dock on a phone is two rows (DESIGN.md, "Page anatomy"): the title with its `?`, the feed, table and
    calendar switch (L-general-4722: Calendar was inside Options); then the search, Kinds and Options, their icons
    alone, and Today. */
+/* The kinds button keeps one width whatever it says (L-timeline-13101). */
+.dock[data-dock-name="timeline"] #timeline-kinds-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.dock[data-dock-name="timeline"] #timeline-kinds-label::after {
+  content: attr(data-widest);
+  visibility: hidden;
+  height: 0;
+}
+
 @media (max-width: 599.98px) {
   .dock[data-dock-name="timeline"] .dock-find,
   .dock[data-dock-name="timeline"] .dock-arrange,
@@ -3629,8 +3649,7 @@ aside[data-resizable="1"] {
     flex: 1 1 9rem;
     max-width: none;
   }
-  .dock[data-dock-name="timeline"] :where(.dock-menu):is(.dock-menu, #timeline-filter-clear),
-  .dock[data-dock-name="timeline"] #timeline-filter-clear {
+  .dock[data-dock-name="timeline"] .dock-menu {
     order: 1;
   }
   .dock[data-dock-name="timeline"] #timeline-jump-today {
@@ -3642,6 +3661,7 @@ aside[data-resizable="1"] {
   }
   .dock[data-dock-name="timeline"] #timeline-kinds-label {
     position: absolute;
+    display: block;
     clip-path: inset(50%);
   }
   .dock[data-dock-name="timeline"] :is(.timeline-options-word, .dock-menu > summary > .dock-menu-caret) {
@@ -3658,19 +3678,29 @@ aside[data-resizable="1"] {
    rule (40%, `phonechrome.js`), and 4.8px less puts it at 335. */
 @media (max-width: 599.98px) {
   .timeline-daystrip {
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-2) var(--space-1);
+    justify-content: space-between;
     margin-bottom: var(--space-2);
   }
-  .timeline-daystrip-name {
+  /* The day's page is offered once a day is pressed: at rest the head's one row is full. */
+  .timeline-day-page:not(.is-picked) {
     display: none;
+  }
+  /* After the days, so pressing a day never moves the strip under the finger (L-timeline-13105). */
+  .timeline-day-page {
+    order: 2;
+    flex: 1 1 100%;
   }
   /* Room to scroll the last row clear of the floating Today button. */
   #timeline-scroll {
     padding-bottom: calc(var(--target-min) + var(--space-5));
   }
   .timeline-daystrip-head {
+    display: contents;
+  }
+  .timeline-days {
+    order: 1;
     flex: 1 1 100%;
-    justify-content: space-between;
   }
   /* Four items in 330px: the month gives up some of its fixed width (the
      later arrow still stays put while it changes) so the year menu stays in

@@ -470,7 +470,7 @@ def _flat(said: str, timed: bool) -> bool:
         return False
     if _THEIRS.search(said) or _ARRANGED.search(said) or _ahead(said, bool(_WITHIN.search(said))) is not True or _GENERAL.search(_CLAUSE.split(said)[0]):
         return False
-    if re.match(r"(?:\W|and |but |so )*(?:you|don't|turn|add|put|leave|feed|bake|set)\b", said):
+    if re.match(r"^(?:\W|and |but |so )*(?:you|don't|turn|add|put|leave|feed|bake|set)\b", said):
         return False
     if _HEDGED.search(said) or _SHOULD.search(said):
         return True

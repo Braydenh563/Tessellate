@@ -736,8 +736,6 @@ Link to another note with [[its first few words]], or name somebody with @."></t
             <button id="ask-history-more" class="ghost small hidden" type="button">Load more</button>
           </div>
           <div id="ask-offline" class="ai-offline-note notice hidden"></div>
-          <div id="suggested-questions" class="recent hidden"></div>
-          <div id="recent-questions" class="recent hidden"></div>
           <p id="ask-status" class="status" role="status"></p>
           <!-- Shown until the first answer arrives, hidden by `showAskIdle`
   (app.js) from then on. A tab whose whole body is `hidden` until
@@ -835,6 +833,11 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               <div id="ask-threads" class="ask-threads hidden" role="group" aria-label="Threads in this answer"></div>
               <ul id="raw-results" class="entry-list"></ul>
             </div>
+          </div>
+          <!-- What to try and what was asked before, one piece (ask-starters.js). After the answer, so its showing puts them away in CSS. -->
+          <div class="ask-starters">
+            <section id="suggested-questions" class="ask-starter hidden"><h3>Try asking</h3><ul></ul></section>
+            <section id="recent-questions" class="ask-starter hidden"><h3>Ask again</h3><ul></ul></section>
           </div>
         </section>
 
@@ -1246,6 +1249,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 placeholder="Add a note" aria-label="Add a note: opens the note card">
               <!-- The Note / To-do seg left the row (INBOX 1572): at rest the bar is one quiet line, and
   To-do is an icon that opens the card in that mode. The card keeps the seg. -->
+              <button type="button" id="capture-bar-meeting" data-empty-action="meeting" class="ghost icon-only capture-bar-icon hidden" title="Start a meeting" aria-label="Start a meeting"><i class="ph ph-microphone" aria-hidden="true"></i></button>
               <button type="button" id="capture-bar-list" class="ghost icon-only capture-bar-icon capture-bar-list" title="Write a to-do list" aria-label="Start a to-do list"><i class="ph ph-list-checks" aria-hidden="true"></i></button>
               <button type="button" id="capture-bar-picture" class="ghost icon-only capture-bar-icon capture-bar-picture" title="Attach files" aria-label="Attach files to a new note"><i class="ph ph-paperclip" aria-hidden="true"></i></button>
             </div>
@@ -1267,6 +1271,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
             <p class="empty-title">No notes match your filter</p>
             <p class="muted">Try a different word, or clear the search box.</p>
             <button class="small hidden" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add a note</button>
+            <button class="small hidden" type="button" data-empty-action="meeting"><i class="ph ph-microphone ph-lead" aria-hidden="true"></i> Start a meeting</button>
             <button class="ghost small" type="button" data-empty-action="clear-filter"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
             <button class="ghost small" type="button" data-empty-action="search-everything"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Search everything</button>
           </div>

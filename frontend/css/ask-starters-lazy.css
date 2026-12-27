@@ -1,0 +1,49 @@
+/* The Ask page before an answer: what to try and what was asked before, one block of two lists (ask-starters.js, L-general-12852).
+   Plain rows on one left edge each, no boxes: nine outlined chips in two alignments read as a form. */
+.ask-starters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4) var(--space-6);
+  max-width: 48rem;
+  margin: var(--space-6) auto 0;
+}
+/* One list alone stands under the middle of the page as the two together do. */
+.ask-starters:has(> .ask-starter.hidden) {
+  max-width: 24rem;
+}
+#ask-idle.hidden ~ .ask-starters,
+#chat-results:not(.hidden) ~ .ask-starters {
+  display: none;
+}
+.ask-starter {
+  min-width: 0;
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+/* Its words come after the page has: they fade in where they will stand. */
+@starting-style {
+  .ask-starter:not(.hidden) { opacity: 0; }
+}
+.ask-starters > .ask-starter > h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-h);
+  margin: 0;
+  padding-inline-start: calc(var(--space-3) + 1px); /* and a row's edge */
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.ask-starter > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+button.ghost.ask-starter-row {
+  min-height: max(var(--target-min), var(--control-h));
+  align-content: center;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}

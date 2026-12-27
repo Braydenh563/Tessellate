@@ -149,9 +149,9 @@ wbMapCrossLinkLook.built = function (parsed, source, target, index, colors, layo
     data: { edge_style: style, edge_line: style === "curve" ? "tapered" : "even", edge_from: sideOf(parsed.sourceAnchor), edge_to: sideOf(parsed.targetAnchor) },
   };
   const line = wbMapEdgePathD(source, ghost, layout);
-  const round = wbMapLevelLooks.calm() && !ghost.data.edge_from && !ghost.data.edge_to
-    ? wbMapCrossLinkLook.round(source, target, index, layout, line)
-    : null;
+  const free = !ghost.data.edge_from && !ghost.data.edge_to;
+  const round = free && (wbMapLevelLooks.calm() && wbMapCrossLinkLook.round(source, target, index, layout, line)
+    || wbMapCrossLinkLook.overCentre(source, target, index, line));
   if (round) return { line: round, d: round, ribbon: false, colour, width: 2 * wbMapEdgeWeight(ghost) };
   const ribbon = wbMapEdgeIsRibbon(ghost);
   return {
@@ -274,6 +274,19 @@ wbMapCrossLinkLook.bow = function (from, to, others, plain, centre) {
 
 //: How many of these boxes a drawn line passes through, read at `steps` points of its own path (one cubic, or a run
 //: of straight pieces).
+//: **A link between the two main branches ran behind the centre box**, so it could not be seen: it bows over it.
+wbMapCrossLinkLook.overCentre = function (source, target, index, line) {
+  const root = index.roots[0];
+  if (!root || root === source || root === target) return null;
+  const box = (o) => {
+    const { w, h } = wbMapNodeSize(o);
+    return { l: o.x, r: o.x + w, t: o.y, b: o.y + h };
+  };
+  const centre = box(root);
+  if (!wbMapCrossLinkLook.through(line, [centre], false, 48)) return null;
+  return wbMapCrossLinkLook.bow(box(source), box(target), [centre], 1, centre);
+};
+
 wbMapCrossLinkLook.through = function (line, boxes, down, steps = 24) {
   const nums = String(line).match(/-?\d*\.?\d+(?:e-?\d+)?/gi)?.map(Number) || [];
   const pts = [];

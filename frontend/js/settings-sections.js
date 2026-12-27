@@ -53,8 +53,12 @@
     let job = headRoom.get(box);
     if (!job) {
       job = {
-        read: () => [...dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")]
-          .reduce((sum, el) => sum + (el.offsetWidth ? el.offsetWidth + 8 : 0), 0),
+        //: With the dock's own gap between them: counted as 8 each, the words under them ran up to the first button.
+        read: () => {
+          const shown = [...dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")]
+            .map((el) => el.offsetWidth).filter(Boolean);
+          return shown.reduce((sum, width) => sum + width + (parseFloat(getComputedStyle(dock).columnGap) || 0), 0);
+        },
         write: (width) => {
           box.classList.toggle("pane-head-over", width > 0);
           observeSize.vars(box, { "--pane-head-w": `${width}px` });

@@ -2558,7 +2558,7 @@ dialog::backdrop {
   display: none;
 }
 /* One empty state with no model (L-chat-15): the no-model notice and its
-   "Try asking" chips already say what Ask does, so the idle card steps aside
+   "Try asking" list already say what Ask does, so the idle card steps aside
    while the notice shows and returns when it is dismissed. */
 #ask-offline:not(.hidden) ~ .ask-idle {
   display: none;
@@ -2575,10 +2575,8 @@ dialog::backdrop {
    sits on. `--space-4` is the token that 9.6 is, and it is the token the
    capture rows already name, so the two cards cannot drift apart by one of
    them being edited in pixels.
-   The chip rows carry it as a top margin rather than the `.recent` recipe's
-   own 0.5rem, which is shared with the sidebar's most-used list. */
+   The two lists that were those chip rows are one block of their own now (ask-starters-lazy.css). */
 #ask > .ask-query-row,
-#ask > .recent,
 #ask > .ask-idle {
   margin-top: var(--space-4);
   margin-bottom: 0;
@@ -5441,7 +5439,7 @@ rect.board-minimap-card,
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-filter-float);
   -webkit-backdrop-filter: var(--glass-filter-float);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow);
 }
 .wb-topbar-left {
   flex: 1 1 auto;
@@ -5672,7 +5670,7 @@ rect.board-minimap-card,
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-filter-float);
   -webkit-backdrop-filter: var(--glass-filter-float);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow);
   /* Wraps rather than runs off the canvas: a multi-selection shows the
      twelve arrange actions, which is wider than a phone. The rail's own
      answer (scroll sideways) does not work for a bar that floats over the
@@ -6956,7 +6954,7 @@ input[type="file"] {
   border-radius: var(--radius-pill);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-shadow);
   white-space: nowrap;
 }
 .wb-map-strip-menu .wb-menu-row {
@@ -9527,10 +9525,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .dock .dock-identity h2:where(:not(.dock-chip)) {
   flex: 0 0 auto;
   min-width: max-content;
-}
-/* A counted title (`nounCount.dock`) holds the width of its longest count, so a search does not push its own box along. */
-.dock .dock-identity h2:where([style*="--dock-count-w"]) {
-  min-width: var(--dock-count-w);
+  /* A counted title (`nounCount.dock`) also holds the width of its longest count, set on the element. */
   font-variant-numeric: tabular-nums;
 }
 
@@ -11896,6 +11891,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
+/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag" or "Add tags" after it takes no
+   pull-in: any left it lying 2px over that box (gaps.js, 390). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.untagged {
+    margin-inline-start: 0;
+  }
+}
+
 /* The note's links and files, the row under the facts: the same quiet
    voice, a hairline outline rather than a filled pill, so a link still
    reads as a thing you can open without competing with the note. */
@@ -14989,6 +14992,20 @@ input[type="file"]:active::file-selector-button {
 :where(.library-filters):is(.library-filters, #tab-notes .layout > .tab-main) {
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
+  /* A chip that Tab brings in from the side stops short of the edge by its ring. */
+  scroll-padding-inline: var(--ring-room);
+}
+
+/* The clock drawn in a widget: Start stands on its list's right and foot. */
+.clock-inline .clock-list {
+  margin: calc(-1 * var(--ring-room));
+  padding: var(--ring-room);
+}
+
+/* The chat list's first row, a folder or a day's heading. */
+#conversation-list {
+  margin-top: calc(-1 * var(--ring-room));
+  padding-top: var(--ring-room);
 }
 
 @media (max-width: 599.98px) {
@@ -16127,6 +16144,9 @@ header#top-bar[data-scrolled="1"],
   #entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {
     margin-block: 0;
   }
+  #entry-list:not(.is-rows) .note-meta > .chip.filing-offer {
+    margin-block-start: var(--space-1);
+  }
   #entry-list .note-meta > .chip.filing-offer {
     flex: 1 1 7rem;
     min-width: 0;
@@ -16173,18 +16193,6 @@ header#top-bar[data-scrolled="1"],
   body:not(.scroll-top-visible) #ask > .notice {
     margin-right: calc(var(--card-pad-x) - var(--scroll-top-clearance) - var(--space-3));
   }
-}
-#ask > #suggested-questions:not(.hidden) {
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: center;
-}
-#ask > #suggested-questions > span {
-  flex-basis: 100%;
-  text-align: center;
-}
-#ask > #suggested-questions > .chip-interactive {
-  flex: 0 0 auto;
 }
 
 /* A phone's bar keeps one row: the filled action says "+ New", its name says what (L-ui-modernisation-8254). */

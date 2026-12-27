@@ -484,6 +484,27 @@ li.priority-low .reminder-text {
 #reminder-groups .entry-list > li {
   overflow: visible;
 }
+/* A row off screen is not styled (DESIGN.md, "A long list"): every reminder is drawn, so showing the page restyled 6,600
+   elements for the dozen on screen. 3.75rem is a row's measured height (60 px), its padding apart. A skipping row clips what it paints and
+   what it can be pressed on to its own box, so the box is wider by the tick's reach, taken back by its margin, and the
+   hairline still starts where the words do. */
+#reminder-groups .entry-list > li {
+  margin-inline: calc((1.25rem - var(--target-min)) / 2);
+  padding-inline: calc((var(--target-min) - 1.25rem) / 2);
+  border-image:
+    linear-gradient(to right, transparent calc((var(--target-min) - 1.25rem) / 2),
+      var(--divider) 0 calc(100% - (var(--target-min) - 1.25rem) / 2), transparent 0) 1;
+}
+#reminder-groups .entry-list > li:not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(3.75rem - 2 * var(--space-3));
+}
+/* Narrower, the facts wrap and the acts take a line: 101 px measured, from a phone to 800. */
+@media (max-width: 819.98px) {
+  #reminder-groups .entry-list > li:not(:focus-within) {
+    contain-intrinsic-size: auto calc(6.325rem - 2 * var(--space-3));
+  }
+}
 /* A row being edited is the add form's own fields in the row's place. The row pads it: padding of its own
    left 24px under the heading and 48 before the next one. */
 @media (min-width: 820px) {

@@ -23,6 +23,8 @@ def test_undo_names_the_boards_that_were_deleted():
     script = (
         """
 const calls = [];
+const lazyScript = async () => {};
+const remindersStay = async () => "";
 let step = null;
 const libraryBoardsSelection = new Map([[1, { id: 1 }], [2, { id: 2 }], [3, { id: 3 }]]);
 const apiJson = async (path, { method }) => { if (path === "/entries/1") throw new Error("busy"); calls.push(`${method} ${path}`); };

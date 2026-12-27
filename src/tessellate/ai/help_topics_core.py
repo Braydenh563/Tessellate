@@ -92,6 +92,7 @@ HELP_TOPICS: list[dict] = [
             "## Ask a question\n- The notes it used sit beside the answer, each saying why it is there.\n"
             "- Enter asks and Escape clears the question.\n"
             "- The clock button answers from your notes as they were on a day you pick.\n"
+            "- Before the first answer, Try asking offers questions your notes can answer and Ask again your own; its ... menu forgets one or all.\n"
             "- An empty chat greets you with what is due today or your newest note.\n"
             "## Who answers\n- The AI switch picks who answers. Off, or with no model running, the answer is quoted from your notes.\n"
             "- That answer is marked Composer, from your notes; press the badge to read how.\n"
@@ -120,7 +121,7 @@ HELP_TOPICS: list[dict] = [
             "## Run one\n- Built-in skills ship with the app; add your own in Settings, Skills (New skill).\n"
             "- A skill uses the AI's tools, so it does the work, not just describes it.\n"
             "- Start a Chat message with dry run: and Atlas says what it would change, without changing it.\n"
-            "- A finished run ends with Run again: the last run's inputs reopen, and OK starts it.\n"
+            "- A step that asks you something waits for your reply; a finished run ends with Run again.\n"
             "- Untick a wrong tag or link, then Confirm.\n"
             "- A skill can also be a Markdown file saved in the skills folder that Settings, Skills names; it is listed without a restart.\n"
             "- A skill another program saved is marked From and its name in the Library.\n"
@@ -373,27 +374,28 @@ HELP_TOPICS: list[dict] = [
     },
     {
         "id": "timeline",
-        "keywords": ("timeline",),
+        "keywords": ("timeline", "search the timeline", "search a month", "find a week"),
         "body": (
             "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the finest grouping that reads well.\n"
-            "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has an Add.\n"
+            "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has Add.\n"
             "- It shows as a feed, a sortable table, or a calendar of a month, a week or a day.\n"
-            "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off until you pick them).\n"
+            "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off at first).\n"
             "- A plain note has no icon; every other kind, and a note placed by a date it names or a meeting, does.\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
-            "- Time range has On this day. On this day shows today's date in earlier months and years.\n"
+            "- On this day shows today's date in earlier months and years (Time range).\n"
+            "- Search takes days too: March 2026, invoices last month (\"the past month\" is 30 days).\n- A chip says which days; press it for all.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
-            "- The thin strip at the feed's right edge shows how much you wrote. Press or drag it to jump.\n"
-            "- Options, Dates beside the strip hides its month or year labels.\n"
-            "- Shift and drag reads a span, with the notes beside it. Options, Review some days asks for two days instead.\n"
-            "- The chip under the daily strip turns On this day on and off, and the year menu beside the month narrows the list to one year.\n"
+            "- Press or drag the strip at the right edge to jump.\n"
+            "- Options, Dates beside the strip hides its labels.\n"
+            "- Shift and drag, or Options, Review some days, reads a span with its notes beside it.\n"
+            "- The chip under the daily strip turns On this day on and off, and the menu beside the month narrows to one year or goes back.\n"
             "## Where a note sits\n- A note that names a day (\"on Friday\") sits there and says All day. One with a time shows the time.\n"
             "- A note that names more days is on each, once a day, with the line that names it.\n"
             "- A range (\"away 3 to 7 March\") sits on its first day and runs through the last in the calendar.\n"
             "- A daily note is an ordinary note whose title is its day, such as 2026-09-13.\n"
-            "- The strip under the bar opens or starts one, and its head steps a day back or on.\n"
-            "- After two days running with a daily note, the strip's head says how many days in a row.\n"
-            "- A week or more with nothing written shows a line. Its What happened here? starts a page for the first empty day.\n"
+            "- The button beside the strip's month opens or starts one, and the note's head steps a day back or on.\n"
+            "- After two days running with a daily note, the strip's head counts the days in a row.\n"
+            "- A week or more with nothing written shows a line. What happened here? starts its first day's page.\n"
             "- A follow-on note branches off the line."
         ),
         "badge": {"label": "Timeline", "tab": "timeline"},
@@ -759,11 +761,12 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("undo", "redo", "recycle bin", "restore", "deleted", "trash"),
         "body": (
             "Undo and Redo cover everything you change in your notebook.\n"
-            "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back.\n"
+            "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back; Restore all takes every one, or those you tick.\n"
             "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
-            "- Bin ends the Notes sidebar. In the Library: Filter, then Include the bin. {keys:palette} has Open the bin.\n"
+            "- The Notes sidebar ends with Bin. In the Library: Filter, then Include the bin. {keys:palette} has Open the bin.\n"
             "- A note's toast has Go to bin.\n"
             "- In the bin's strip, Restore all brings back everything at once, with one Undo. Empty the bin clears it for good, after asking.\n"
+            "- Reminders of a deleted note stay set, and the notice says so. Deleting it for good unlinks them, after asking.\n"
             "- A deleted space, board library, past question or learned note (even after Forget everything) is kept for two weeks.\n"
             "## Undo and redo\n- {keys:undo} undoes, {keys:redo} or Ctrl+Y redoes, and the status bar's buttons do the same.\n"
             "- An open board, mind map or document has its own history. Elsewhere it is the app's.\n"

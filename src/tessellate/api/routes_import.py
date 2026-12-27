@@ -197,6 +197,8 @@ def _excluded(text: str) -> set[str]:
 @router.post("/import/markdown/preview")
 def preview_markdown_zip(files: list[UploadFile], session: Session = Depends(get_session)) -> dict:
     """The notes in the picked zips, for the preview: the browser reads a loose .md itself, a zip it cannot."""
+    if importer.is_vault(files) or app_import.own_source("obsidian", [(f.filename or "", f.file) for f in files]) == "memorymap":
+        return {"vault": True, "notes": [], "more": 0, "skipped": []}
     rows, more, skipped = [], 0, []
     known, kept_in = dir_import.already_imported(session), importer.folders(files)
     try:

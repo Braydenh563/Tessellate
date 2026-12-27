@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_steps, consent_store, fence, followups, presets, tools
@@ -18,8 +18,8 @@ from tessellate.api.chat_recent import (
     ASK_SURFACE,
     EMPTY_STARTERS,
     STARTER_SUGGESTIONS,
+    SUGGESTIONS_SHOWN,
     _about,
-    _asked_key,
     _fill,
     _recent_questions,
     own_subjects,
@@ -75,23 +75,23 @@ def remember_recent_question(body: RememberBody, session: Session = Depends(get_
 
 
 @router.get("/suggestions", response_model=list[str])
-def suggestions(session: Session = Depends(get_session)) -> list[str]:
+def suggestions(limit: int = Query(SUGGESTIONS_SHOWN, ge=1, le=SUGGESTIONS_SHOWN), session: Session = Depends(get_session)) -> list[str]:
     """Recommended questions: content-aware ones built from the user's own
     categories, falling back to generic starters for an empty notebook."""
     rows = categories_repo.note_counts(session, Entry.is_deleted == False)  # noqa: E712
     #: A name holding a fence marker is a planted instruction, not a topic: no chip offers it (L-chat-512).
     categories = [name for name, _count in rows if name != UNCATEGORISED and not fence.carries_marker(name)]
 
-    asked = {_asked_key(question) for question in _recent_questions(session)}
+    asked = _recent_questions(session)
 
     if not categories:
         if not notes_repo.any_live(session):
             #: Actions, not questions already answered: pressed or not, all four stay while nothing is saved.
-            return list(EMPTY_STARTERS)
+            return EMPTY_STARTERS[:limit]
         #: No category yet: the notebook's own tags, then the generic three (L-chat-773: 46 tagged notes got only those).
         own = [f"What have I saved about {subject}?" for subject in own_subjects(session)]
         #: The generics again at the end: four cards, however many were already asked (two columns, L-chat-3664).
-        return _fill([*own, *STARTER_SUGGESTIONS], asked if own else set())
+        return _fill([*own, *STARTER_SUGGESTIONS], asked if own else [], limit)
 
     # The first four are what this endpoint has always offered, in the order it
     # offered them. The rest are reserves, reached only when one of the four is
@@ -107,7 +107,7 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
     candidates += [f"What have I saved about {_about(name)}?" for name in categories[2:6]]
     candidates += [f"Summarise my notes in {name}." for name in categories[1:3]]
     candidates.append("What are my most common topics?")
-    return _fill(candidates, asked)
+    return _fill(candidates, asked, limit)
 
 
 @router.get("/welcome", response_model=dict)

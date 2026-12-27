@@ -532,6 +532,15 @@
     return { open: phone ? 0.75 : 1, pad: phone ? 16 : 64, phone };
   }
 
+  //: A phone's scale for a map it opens on: what shows the centre and every main branch across, between
+  //: 0.75 (easy words) and 0.6 (the main branches' words 9.6px). At 0.75 a map of four showed none whole.
+  function wbMapPhoneOpenScale(root, free, scales) {
+    const mains = wbMapIndex().nodes.filter((o) => o.parent_id === root.id);
+    const boxes = [root, ...mains].map((o) => wbItemBBox("object", o)).filter(Boolean);
+    const across = Math.max(...boxes.map((b) => b.maxX)) - Math.min(...boxes.map((b) => b.minX));
+    return Math.max(0.6, Math.min(scales.open, (free.right - free.left - 8) / Math.max(across, 1)));
+  }
+
   //: Does this map read fitted, at `floor` or more (L-mindmap-52)? A wide or a very big one takes the frame
   //: on its root instead: fitted, a 250-topic map stood at 10% with words 1.4px (L-mindmap-6653).
   function wbMapFitReads(bounds, free, pad, floor) {
@@ -566,7 +575,8 @@
       return;
     }
     wbFit.on = false;
-    const target = wbMapOpenTarget(bounds, wbItemBBox("object", root), wbFreeArea(container), scales.open, scales.phone ? scales.pad : 48, scales.phone);
+    const open = scales.phone ? wbMapPhoneOpenScale(root, wbFreeArea(container), scales) : scales.open;
+    const target = wbMapOpenTarget(bounds, wbItemBBox("object", root), wbFreeArea(container), open, scales.phone ? scales.pad : 48, scales.phone);
     d3.select(container).call(wbZoom.transform, d3.zoomIdentity.translate(target.x, target.y).scale(target.k));
   }
 

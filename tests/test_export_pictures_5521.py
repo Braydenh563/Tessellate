@@ -199,11 +199,11 @@ SAVES = {
     "lightbox-read.js": "the words read from a picture, under the picture's name",
     "attachment-actions.js": "an attached file as it was given, not a picture of something in the app",
     "documents-dictionary.js": "the writing dictionary, a list of words",
+    "look-picture.js": "a look: the picture is read back by Import look, so nothing goes round or over it",
     "private-spaces.js": "a space, under its own name",
     "library-cards.js": "the activity list, a spreadsheet",
     "library-selectbars.js": "bookmarks, in the browsers' own format",
     "diag-report.js": "diagnostics",
-    "look-picture.js": "tessellate-look.png: a card with the look in the squares along its foot, read back by where they are, so no frame goes round it",
     "web-copy.js": "notes as one web page, under the name asked for: the page opens on its title",
     "settings-controls-data.js": "a backup",
     "settings-late.js": "the support bundle",
@@ -220,8 +220,9 @@ def test_every_file_that_saves_is_known_here():
 
 def test_one_frame_for_every_picture():
     """Only picture-frame.js turns a drawing into a picture to save: an exporter with a canvas of its own is a second frame."""
-    #: A photograph put in another format, or onto a board: nothing in the app was drawn. Nor in a look's card, which carries settings.
-    converts = {"attachment-actions.js", "documents-word.js", "sketch-host.js", "web-copy.js", "look-picture.js"}
+    #: A photograph put in another format, or onto a board: nothing in the app was drawn.
+    #: A look carries its own settings in its pixels, so a frame would spoil it.
+    converts = {"attachment-actions.js", "documents-word.js", "look-picture.js", "sketch-host.js", "web-copy.js"}
     second = {path.name for path in JS.glob("*.js") if path.name in SAVES and re.search(r"\.toBlob\(", path.read_text(encoding="utf-8"))}
     assert sorted(second - converts) == []
 

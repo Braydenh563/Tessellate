@@ -93,8 +93,11 @@ def test_poll_health_hits_the_open_health_route_with_a_timeout() -> None:
     screen, the same route the startup probe already uses."""
     app = app_js_text()
     poll = _function(app, "pollServerHealth")
-    assert 'fetch("/health"' in poll
-    assert "AbortSignal.timeout(4000)" in poll
+    assert "await serverAnswers()" in poll
+    #: One question, asked by the poll and by lazy-back.js (a file that did not load).
+    asked = next(line for line in app.splitlines() if line.startswith("const serverAnswers ="))
+    assert 'fetch("/health"' in asked
+    assert "AbortSignal.timeout(4000)" in asked
 
 
 def test_a_write_while_the_server_is_down_is_refused_with_the_banners_message() -> None:

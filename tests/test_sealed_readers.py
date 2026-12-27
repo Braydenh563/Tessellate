@@ -73,6 +73,8 @@ THROUGH = {
 #: Hands the folder or a path in it to a function above (or to one that
 #: refuses a sealed file with a 409), and reads nothing itself.
 HANDS_ON = {
+    "api/document_files.py::_stored": "seals with sealed_files.append, as a pasted upload is (private_files.lands_sealed)",
+    "api/document_files.py::stored": "as _stored, the writer inside it",
     "entry/folder_files.py::take_note_files": "copy_plain reads each file through sealed_files",
     "entry/import_files.py::beside": "write_files seals a private space's file",
     "api/chat_attach.py::_picture_sizes": "core/imagesize reads the header through sealed_files",

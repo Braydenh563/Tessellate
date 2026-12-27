@@ -10,6 +10,7 @@ code is 1 when any failed. Run by .github/workflows/device-checks.yml.
 from __future__ import annotations
 
 import argparse
+import collections
 import contextlib
 import ctypes
 import ctypes.wintypes
@@ -1180,7 +1181,8 @@ def check_companion_card() -> str:
     data = data_folder(desktop_companion=True, close_to_tray=False)
     env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
     u = user32()
-    python = str(ROOT / ".venv" / "Scripts" / "python.exe")
+    venv = ROOT / ".venv" / "Scripts" / "python.exe"  # made by the launcher checks, which a picked run may not hold
+    python = str(venv if venv.exists() else sys.executable)
     with (OUT / "companion-card.log").open("w") as log:
         subprocess.Popen([python, "-c", CARD_APP], cwd=ROOT, env=env, stdout=log, stderr=log)
         window = wait_for(main_window, 120, "a main window titled Tessellate")[0]
@@ -1207,7 +1209,7 @@ def check_companion_card() -> str:
         said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", json.dumps(signed_in(port)("/logs?limit=500")))
         need(said, "the Logs screen does not say why the card is used")
     end_app(port)
-    return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; the log says {said[1]!r}"
+    return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; this check forces the card, so the log says {said[1]!r}"
 
 
 def signed_in(port: int):  # noqa: ANN201
@@ -1621,12 +1623,21 @@ def check_companion_late() -> str:
     with driven(data, port, "late") as (window, _, ask):
         user32().ShowWindow(window[0], 6)
         wait_for(figure_up, 90, "the late figure")
+
+        def ready() -> list:
+            """The "overlay: ready" lines so far, each with the look it drew."""
+            return re.findall(r"overlay: ready, look=[^,\"]*", json.dumps(ask("/logs?limit=500")))
+
+        # Frames drawn during the late start restart the figure, and that start is late too: waited for, not read at once.
+        try:
+            wait_for(lambda: any("look=c-" in line for line in ready()), 60, "the late figure in your own companion's look")
+        except AssertionError as error:
+            raise AssertionError(f"{error}; ready lines: {ready()}") from None
         time.sleep(5)
         card_away()
         said = json.dumps(ask("/logs?limit=500"))
         need("still waiting for it" in said, "the start was not late, so this proves nothing")
         need("setup failed" not in said, "the late window failed to set up")
-        need(re.search(r"overlay: ready, look=c-", said), "the late figure is not your own companion")
         shot("companion-late")
     return "a start 12 s late: the figure came in your own companion's look, one window, no card left"
 
@@ -1941,8 +1952,13 @@ def served(data: Path, port: int, name: str):  # noqa: ANN201
             wait_for(lambda: health(port), 90, "the server answering /health")
             yield signed_in(port)
         finally:
-            kill_tree(proc)
-            wait_for(lambda: not health(port), 30, "the server stopping")
+            stopped(proc, port)
+
+
+def stopped(proc: subprocess.Popen, port: int) -> None:
+    """End the server and wait until its port no longer answers."""
+    kill_tree(proc)
+    wait_for(lambda: not health(port), 30, "the server stopping")
 
 
 def check_served_packages() -> str:
@@ -2329,8 +2345,15 @@ def check_installed_snap() -> str:
                 time.sleep(0.5)
             shot(f"snap-{how.replace('+', '-').replace(' ', '-')}")
             need(all(abs(a - b) <= 2 for a, b in zip(drawn(), want, strict=True)), f"after {how} the window is {drawn()}, the {side} half is {want}")
-            tap(0x1B)  # Snap Assist, if it is offering the other windows
-            time.sleep(1)
+            time.sleep(1)  # Snap Assist comes a moment after the snap, and holds the keyboard until it is gone
+
+            def ours() -> bool:
+                if u.GetForegroundWindow() == hwnd:
+                    return True
+                tap(0x1B)
+                return False
+
+            wait_for(ours, 10, f"Snap Assist closing after {how}")
 
         u.GetForegroundWindow.restype = ctypes.c_void_p
         u.SetForegroundWindow(hwnd)
@@ -2345,7 +2368,9 @@ def check_installed_snap() -> str:
         time.sleep(1)
         tap(0x5B, 0x25)
         flush("left", "Win+Left")
+        left = drawn()
         tap(0x5B, 0x27)  # from the left half, Right restores
+        wait_for(lambda: drawn() != left, 8, f"Win+Right leaving the left half ({left})")
         time.sleep(1)
         tap(0x5B, 0x27)
         flush("right", "Win+Right")
@@ -2549,7 +2574,6 @@ def check_llama_server() -> str:
 def check_overlay() -> str:
     """The desk companion's real window: it starts, finds windows to stand on, and survives twenty toggles."""
     import logging
-    from collections import Counter
 
     logging.basicConfig(filename=str(OUT / "overlay.log"), level=logging.INFO, force=True)
     from tessellate.core.overlay import host, win32
@@ -2573,7 +2597,7 @@ def check_overlay() -> str:
         mine = u.FindWindowW(host.CLASS_NAME, None)
         need(mine, "no overlay window")
         mons = [m[0] for m in win32.monitors(w)]
-        tally: Counter = Counter()
+        tally: collections.Counter = collections.Counter()
         found = win32.windows(w, os.getpid(), mine, mons, tally)
         stand = [i for i in found if i.perch]
         say(f"window scan: {len(found)} listed, {len(stand)} standable, {dict(tally)}")
@@ -3269,11 +3293,12 @@ def press_install(page, base: str) -> str:  # noqa: ANN001
 @functools.cache
 def reliability_tree() -> Path:
     """The reliability work before it lands: `RELIABLE_REF`'s tree in a folder of its own, this run's kill points beside it."""
-    ref = os.environ.get("RELIABLE_REF", "claude/w-reliable-1226")
+    ref = os.environ.get("RELIABLE_REF", "claude/w-reliable3-1226")
     tree = Path(tempfile.mkdtemp()) / "reliable"
     subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", ref], cwd=ROOT, check=True)
     subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tree), "FETCH_HEAD"], cwd=ROOT, check=True)
-    shutil.copy(ROOT / "scripts/kill_points_windows.py", tree / "scripts")
+    for name in ("kill_points_windows.py", "bad_days.py", "bad_days_browser.js", "small_disk.py", "no_message_box.py"):
+        shutil.copy(ROOT / "scripts" / name, tree / "scripts")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pytest"], check=True)
     return tree
 
@@ -3281,26 +3306,32 @@ def reliability_tree() -> Path:
 def script_check(command: list[str], name: str) -> str:
     """One bad-day run in that tree, its whole output kept beside the report."""
     tree = reliability_tree()
-    done = subprocess.run(command, cwd=tree, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1200,
-                          env={**os.environ, "PYTHONPATH": str(tree / "src"), "PYTHON": sys.executable, "PYTHONUTF8": "1",
-                               "NODE_PATH": str(tree / "node_modules")}, check=False)
-    (OUT / f"{name}.log").write_text(done.stdout + done.stderr, encoding="utf-8")
-    say(done.stdout[-4000:])
-    need(done.returncode == 0, f"{name} ended {done.returncode}: {(done.stdout + done.stderr).strip()[-600:]}")
-    return done.stdout.strip().splitlines()[-1] if done.stdout.strip() else f"{name} passed"
+    log = OUT / f"{name}.log"
+    #: Straight to the file: a run stopped by its limit still leaves what it said, the stuck test's stack included.
+    with log.open("wb") as out:
+        done = subprocess.run(command, cwd=tree, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
+                              env={**os.environ, "PYTHONPATH": os.pathsep.join([str(tree / "src"), str(tree / "scripts")]), "PYTHON": sys.executable, "PYTHONUTF8": "1",
+                                   "PYTHONUNBUFFERED": "1", "NODE_PATH": str(tree / "node_modules")})
+    said = log.read_text(encoding="utf-8", errors="replace").strip()
+    say(said[-4000:])
+    need(done.returncode == 0, f"{name} ended {done.returncode}: {said[-600:]}")
+    #: A day whose small disk would not mount checked nothing, and ends 0 all the same.
+    left_out = [line.strip() for line in said.splitlines() if "skipped:" in line]
+    need(not left_out, f"{name} left a day out: {'; '.join(left_out)}")
+    return said.splitlines()[-1] if said else f"{name} passed"
 
 
 def check_reliable_lock() -> str:
     """Two copies' save lock, the start check and a backup from a newer version, on this system's own files."""
     tests = [f"tests/test_{n}.py" for n in ("save_lock_two_copies_1226", "start_check_1222", "newer_backup_1227")]
-    return script_check([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *tests], "reliable-lock")
+    return script_check([sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider", "-p", "no_message_box", "-o", "faulthandler_timeout=120", *tests], "reliable-lock")
 
 
 def check_reliable_days() -> str:
-    """The bad days that need no Linux mount. Windows has no SIGKILL: ending a process is the same call as SIGTERM."""
+    """Every bad day, the small disks made by `small_disk.py`. Windows has no SIGKILL: ending a process is the same call as SIGTERM."""
     shim = ("import runpy, signal, sys; signal.SIGKILL = getattr(signal, 'SIGKILL', signal.SIGTERM); "
-            "sys.argv[0] = 'scripts/bad_days.py'; runpy.run_path(sys.argv[0], run_name='__main__')")
-    return script_check([sys.executable, "-c", shim, "two_copies", "held_by_another", "torn_files", "clock_and_zone"], "reliable-days")
+            "sys.path.insert(0, 'scripts'); sys.argv[0] = 'scripts/bad_days.py'; runpy.run_path(sys.argv[0], run_name='__main__')")
+    return script_check([sys.executable, "-c", shim, "full_disk", "read_only", "two_copies", "held_by_another", "torn_files", "clock_and_zone"], "reliable-days")
 
 
 def check_reliable_kills() -> str:
@@ -3313,6 +3344,58 @@ def check_reliable_browser() -> str:
     for command in (["npm", "install", "--no-save", "--no-package-lock", "playwright"], ["npx", "playwright", "install", "chromium"]):
         subprocess.run([shutil.which(command[0]), *command[1:]], cwd=tree, check=True)
     return script_check([shutil.which("node"), "scripts/bad_days_browser.js"], "reliable-browser")
+
+
+def trace_summary(events: list[dict], top: int = 10) -> str:
+    """The renderer main thread's costliest trace events by self time, in ms."""
+    mains = {(e["pid"], e["tid"]) for e in events if e.get("name") == "thread_name" and e["args"].get("name") == "CrRendererMain"}
+    spans = sorted((e for e in events if e.get("ph") == "X" and (e["pid"], e["tid"]) in mains), key=lambda e: (e["pid"], e["tid"], e["ts"], -e.get("dur", 0)))
+    spent: collections.Counter = collections.Counter()
+    stack: list[tuple[tuple, float, str]] = []
+    for e in spans:
+        thread = (e["pid"], e["tid"])
+        while stack and (stack[-1][0] != thread or stack[-1][1] <= e["ts"]):
+            stack.pop()
+        ms = e.get("tdur", e.get("dur", 0)) / 1000
+        if stack:
+            spent[stack[-1][2]] -= ms
+        spent[e["name"]] += ms
+        stack.append((thread, e["ts"] + e.get("dur", 0), e["name"]))
+    return ", ".join(f"{name} {ms:.0f}" for name, ms in spent.most_common(top))
+
+
+def check_map_zoom() -> str:
+    """A two-sided 500-topic mind map's pan and zoom frames in Chromium on this system (L-mindmap-11350)."""
+    node_dir = Path(tempfile.mkdtemp())
+    for command in (["npm", "install", "--no-save", "--no-package-lock", "playwright"], ["npx", "playwright", "install", "chromium"]):
+        subprocess.run([shutil.which(command[0]), *command[1:]], cwd=node_dir, check=True)
+    port, data = 8786, data_folder()
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), TESSELLATE_DATA_DIR=str(data), TESSELLATE_NO_AUTO_INSTALL="1", HF_HUB_OFFLINE="1")
+    log = OUT / "map-zoom.log"
+    with (OUT / "map-zoom-server.log").open("w") as served:
+        app = subprocess.Popen([sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)],
+                               cwd=ROOT, env=env, stdout=served, stderr=served)
+        try:
+            wait_for(lambda: health(port), 90, "the server answering /health")
+            with log.open("wb") as out:
+                subprocess.run([shutil.which("node"), "scratchpad/ui-sweeps/mapperf.js"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
+                               env=dict(env, BASE=f"http://127.0.0.1:{port}", SIZES="500", HALF="1", STEPS="1", NODE_PATH=str(node_dir / "node_modules"),
+                                        SCRATCH=str(node_dir)))
+            #: A second open under a timeline trace (which slows it, so not the measured one): where the time goes here.
+            trace = OUT / "map-open-trace.json"
+            with (OUT / "map-open-trace.log").open("wb") as out:
+                subprocess.run([shutil.which("node"), "scratchpad/ui-sweeps/mapperf.js"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
+                               env=dict(env, BASE=f"http://127.0.0.1:{port}", SIZES="500", HALF="1", STEPS="1", TRACE_OF="open", PAN_TRACE=str(trace),
+                                        NODE_PATH=str(node_dir / "node_modules"), SCRATCH=str(node_dir)))
+        finally:
+            app.kill()
+    if trace.exists():
+        say("open, main-thread self time: " + trace_summary(json.loads(trace.read_text(encoding="utf-8"))["traceEvents"]))
+    said = log.read_text(encoding="utf-8", errors="replace")
+    say(said[-4000:])
+    frames = [line for line in said.splitlines() if "zoom med/worst" in line or line.strip().startswith("500 |")]
+    need("checks passed" in said and frames, f"mapperf did not finish: {said[-600:]}")
+    return f"measured: {frames[-1].strip()}; {said.strip().splitlines()[-1]}"
 
 
 def main() -> int:

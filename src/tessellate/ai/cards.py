@@ -162,7 +162,7 @@ def _board_item(row: dict) -> dict | None:
     """A whiteboard or mindmap board.
 
     **`None` is a real board id**, the default board, which is what every
-    whiteboard tool means when `board_id` is absent (`_whiteboard_board_filter`
+    whiteboard tool means when `board_id` is absent (`_board_filter`
     exists because `== None` renders as SQL `= NULL` and matches nothing). So
     this cannot use "no id" as its rejection test the way the others do; it
     accepts a missing id and lets the front end open the default board.

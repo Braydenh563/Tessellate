@@ -528,7 +528,10 @@ def list_reminders(
     paging.finish(response, offset, limit, total)
     moved = moved_out.for_rows(session, rows)
     stepped = private_step_reminders(session, [r.id for r in rows])  # read once for the page, not once a row
-    return [_to_out(session, r, moved, stepped) for r in rows]
+    held = reminder_repo.abouts(session, rows)  # what the rows are about, so each is read once
+    written = [_to_out(session, r, moved, stepped) for r in rows]
+    held.clear()  # let go only now: the session forgets what nobody holds
+    return written
 
 
 @router.post("", status_code=201)

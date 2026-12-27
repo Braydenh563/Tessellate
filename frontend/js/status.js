@@ -659,21 +659,13 @@ async function checkDueReminders() {
   //: reminder-notify.js, lazy, so a hidden tab's notification goes through
   //: the service worker with Done and Snooze on it.
   lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders(fresh));
-  loadReminders().catch(() => {});
+  if (!loadReminders.unseen()) loadReminders().catch(() => {}); // it moves to Overdue; nothing was written, so nothing else to read
 }
 
-//: **Once per page, however many unlocks** (audit 2026-10-05, FE-08). Every
-//: unlock runs `startApp()` again, and so does any 401 that routes through
-//: the lock screen, so this added another one-minute poll and two more
-//: listeners each time: after four lock and unlock cycles an idle minute
-//: asked `/reminders` five times. The first call wires everything; a later
-//: one only checks now, which is what an unlock wants.
 //: The status bar's Other devices panel (INBOX 896) from the shortcut, the
 //: palette and a notice's Review: lan-watch.js draws it.
 function openLanPanel() {
-  lazyScript("/js/lan-watch.js").then((ok) => {
-    if (ok && typeof lanOpenPanel === "function") lanOpenPanel();
-  });
+  lazyScript("/js/lan-watch.js").then((ok) => ok && lanOpenPanel());
 }
 
 //: Windows High Contrast gets its own small sheet (audit 1028 S15); everyone
@@ -681,6 +673,12 @@ function openLanPanel() {
 if (window.matchMedia("(forced-colors: active)").matches) lazyScript("/css/forced-colors-lazy.css");
 
 let reminderWatchStarted = false;
+//: **Once per page, however many unlocks** (audit 2026-10-05, FE-08). Every
+//: unlock runs `startApp()` again, and so does any 401 that routes through
+//: the lock screen, so this added another one-minute poll and two more
+//: listeners each time: after four lock and unlock cycles an idle minute
+//: asked `/reminders` five times. The first call wires everything; a later
+//: one only checks now, which is what an unlock wants.
 function startReminderWatch() {
   checkDueReminders();
   //: Other devices asking to sign in, and a network nobody allowed (INBOX
@@ -1250,16 +1248,6 @@ function voiceLine(key, what = "", why = "") {
   why = String(why || "").trim();
   return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
-
-//: Every import: says what was cut, or that the words are already held (L-general-8512).
-toast.importFile = async (path, init) => {
-  const made = await apiJson(path, init);
-  const cut = made.truncated ? `${toastName(made.title)} cut to ${made.kept_chars?.toLocaleString("en")} characters.` : made.encoding_note;
-  cut && toast(cut, "info");
-  const was = made.already_here;
-  was && toastAction(`Already in Documents: ${toastName(was.title)}`, "Open", () => openDocumentFromNote(made.id));
-  return made;
-};
 
 //: A plain toast's life (UI_MODERNISATION decision 21: the transient channel,
 //: six seconds). An error keeps 9 s; a kept toast (the server-down banner) none.

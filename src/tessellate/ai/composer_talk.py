@@ -30,9 +30,11 @@ from sqlalchemy.orm import Session
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
-from tessellate.ai import composer_offers as offers  # noqa: F401  # what an answer offered, read through this door
-from tessellate.ai import recognise_questions
+from tessellate.ai import composer_offers, recognise_questions
 from tessellate.ai.realise import numbered
+
+#: What an answer offered: the chat reads it through this door (tests/test_composer_boundary.py).
+offers = composer_offers
 
 #: The charts the app can already draw from the notes, in the order offered.
 CHARTS = ("time", "tag", "category", "weekday")
@@ -99,7 +101,7 @@ _JOB_LINE = re.compile(r"^- (?:\*\*[^*\n]{1,60}\*\*: )?\[?(?P<job>[^\n(\[\]]{3,6
 
 
 #: A note linked by its name, not by a sentence of it.
-_NOTE_NAMED = re.compile(r"\[\**(?!your note\])(?P<name>[^\]\[*“”…]{2,32}?)\**\]\(#/notes/\d+\)")
+_NOTE_NAMED = re.compile(r"\[\**(?!your note\b)(?P<name>[^\]\[*“”…]{2,32}?)\**\]\(#/notes/\d+\)")
 
 
 def _kind_of_answer(answer: str) -> Prev | None:

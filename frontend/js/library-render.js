@@ -311,7 +311,9 @@ function libraryActions(item) {
       // note and take you back to the old panel to get rid of it, which is the
       // two-places problem the move was for.
       makeMenuItem("ph:trash Delete for good", `Permanently delete this ${bin.noun}`, async () => {
-        if (!(await confirmDialog(`Delete this ${bin.noun} permanently?\n\nThis cannot be undone.`))) return;
+        await lazyScript("/js/status-late.js");
+        const stays = bin.noun === "note" ? await remindersStay([item.id], true) : "";
+        if (!(await confirmDialog(`Delete this ${bin.noun} permanently?\n\nThis cannot be undone.${stays}`))) return;
         const gone = await apiJson(bin.purge, { method: "DELETE" }).catch((e) => toast(e.message, true));
         if (gone) undoStoreClear.purged(bin.noun, item.id);
         reload();
@@ -402,7 +404,8 @@ function libraryActions(item) {
           refreshEntries([item.id]);
         };
         const action = pushUndo("Moved a note to the bin", restoreIt, binIt);
-        toastAction(`Moved ${toastName(item.title, "the note")} to the bin.`, "Undo", async () => {
+        await lazyScript("/js/status-late.js");
+        toastAction(`Moved ${toastName(item.title, "the note")} to the bin.${await remindersStay([item.id])}`, "Undo", async () => {
           settleUndoFromToast(action);
           await restoreIt();
           toast(`Restored ${toastName(item.title, "the note")}.`);

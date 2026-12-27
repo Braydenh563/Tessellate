@@ -425,7 +425,7 @@ function edgeFadeRead(bar) {
   const overflow = getComputedStyle(bar).overflowX;
   const hidden = overflow === "auto" || overflow === "scroll" ? bar.scrollWidth - bar.clientWidth : 0;
   const shed = bar.id === "status-bar" && (bar.scrollWidth > bar.clientWidth || !!bar.querySelector("#status-clock[hidden], #status-lan[hidden], #status-tray[hidden]"));
-  const at = bar.matches(".scroll-row") && [bar.offsetTop + bar.clientHeight / 2, bar.offsetLeft, bar.offsetWidth];
+  const at = bar.matches(".scroll-row") && [bar.offsetTop + bar.clientHeight / 2, bar.offsetLeft, bar.offsetWidth, bar.scrollWidth];
   return { overflow, hidden, left: bar.scrollLeft, shed, at };
 }
 function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
@@ -434,7 +434,11 @@ function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   if (seen.shed) {
     const shed = ["status-clock", "status-lan", "status-tray"].map($).filter(Boolean);
     for (const item of shed) item.hidden = false;
-    if (overflow === "visible") for (const item of shed) if (bar.scrollWidth > bar.clientWidth && !item.classList.contains("hidden")) item.hidden = true;
+    bar.classList.remove("status-tight");
+    //: Out of room, Guide drops to its compass first (no news is lost), then the bar sheds.
+    const over = () => overflow === "visible" && bar.scrollWidth > bar.clientWidth;
+    if (over()) bar.classList.add("status-tight");
+    for (const item of shed) if (over() && !item.classList.contains("hidden")) item.hidden = true;
     seen = edgeFadeRead(bar);
   }
   // 1px of slack at each end: sub-pixel layout makes scrollWidth exceed
@@ -445,7 +449,7 @@ function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   bar.classList.toggle("fade-end", hidden - seen.left > 1);
   //: scroll-row.js, the arrows, is fetched by the first row that overflows.
   if (bar.matches(".scroll-row")) {
-    if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1, seen.at);
+    if (window.scrollRowArrows) window.scrollRowArrows(bar, hidden > 1, seen.at);
     else if (hidden > 1) lazyScript("/js/scroll-row.js").then(() => syncEdgeFade(bar));
   }
 }
@@ -465,7 +469,8 @@ function edgeFadeWire(bar) {
   //: style and 14 of layout on a Dashboard press at 4x, INBOX 1534).
   //: And the status bar's zones, which an item showing resizes.
   const seen = { read: () => edgeFadeRead(bar), write: (got) => syncEdgeFade(bar, got) };
-  for (const box of [bar, ...bar.querySelectorAll("[data-status-zone]")]) observeSize(box, seen);
+  //: And a row's own tabs (`.scroll-rail`): a count or a tab arriving later grows what the row holds and not its box.
+  for (const box of [bar, ...bar.querySelectorAll("[data-status-zone]"), ...bar.querySelectorAll(".scroll-rail > button")]) observeSize(box, seen);
   bar.addEventListener("scroll", () => syncEdgeFade(bar));
   //: And the tab the keyboard reaches (L419): `focus()` leaves a half-shown
   //: tab where it is, its ring cut by the strip's edge. Both events, as
@@ -963,6 +968,7 @@ async function loadReminders() {
   //: done list pages on the server, so it asks with `q` and its total counts the matches.
   const typed = ($("reminder-search")?.value || "").trim();
   const open = openReminders(0);
+  if (await loadReminders.readOnly(open)) return;
   //: A slip in the box ("pasport") is read as the word an open reminder has.
   const q = await loadReminders.spelled(typed, open);
   if (token !== remindersDone.token) return;
@@ -979,6 +985,7 @@ async function loadReminders() {
       .catch(() => null),
     //: What the notes hold on whoever each names. An extra: without it the list is whole.
     apiJson("/reminders/briefs", { silent: true }).catch(() => null),
+    lazyScript("/js/reminder-edit.js"), // `loadReminders.draw`
   ]);
   if (token !== remindersDone.token) return;
   clearSkeletons($("reminder-groups"));
@@ -1002,21 +1009,25 @@ async function loadReminders() {
 
   const groups = loadReminders.group(reminders);
   loadReminders.say(groupsBox, typed, q, reminders);
-
-  // Nothing in this filter, but reminders do exist elsewhere.
-  if ((everything || q) && !reminders.length) {
-    const none = document.createElement("p");
-    none.className = "muted";
-    none.textContent = loadReminders.none(q);
-    groupsBox.appendChild(none);
-  }
-
+  if (!reminders.length) loadReminders.none(groupsBox, q, everything);
   if (!wantDone && !q && openRows.length <= REMINDERS_SHORT) groups["Done recently"] = donePage.rows;
   loadReminders.draw(groupsBox, groups, donePage.total);
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
   lazyScript("/js/dates-ahead.js").then((ok) => ok && datesAhead.onReminders(reminderFilter !== "done" && !q));
 }
+//: **Not drawn while nobody can see it** (L-general-8553): a reminder that came due during a start drew the whole list,
+//: 212 rows, under the dashboard, and so did each one set from a note. The badge, the status bar and the timer follow
+//: the read; the page is drawn when it opens (`switchTab`), or by this call if it opened meanwhile (false).
+loadReminders.readOnly = async (open) => {
+  if (!loadReminders.unseen()) return false;
+  reminderCountsCache.clear();
+  const left = await open.catch(() => null);
+  if (!loadReminders.unseen()) return false;
+  if (left) loadReminders.dropGone?.(left); // with the page's own file: before it, no row was ever drawn
+  return true;
+};
+loadReminders.unseen = () => document.getElementById("tab-reminders")?.classList.contains("hidden") === true;
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
 //: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;
 //: one "Upcoming" held everything after today). Counted day by day, so a clock change moves nothing.
@@ -1032,41 +1043,6 @@ loadReminders.group = function groupReminders(reminders) {
     else groups[later[ends.filter((end) => new Date(reminder.due_at) >= end).length]].push(reminder);
   }
   return groups;
-};
-//: One heading and keyed list per non-empty group; Done counts the server's total, not the page on screen.
-loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
-  for (const label of ["Overdue", "Today", "Tomorrow", "Next 7 days", "Later", "Done", "Done recently"]) {
-    const items = groups[label] || [];
-    if (!items.length) continue;
-    const heading = document.createElement("h3");
-    heading.className = `reminder-group-head${label === "Overdue" ? " group-overdue" : ""}`;
-    const text = document.createElement("span");
-    text.textContent = label;
-    const count = document.createElement("span");
-    count.className = "group-count";
-    //: Done counts the server's total, not the page on screen.
-    count.textContent = label === "Done" ? doneTotal : items.length;
-    heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
-    if (label === "Overdue") {
-      const triage = smallButton("ph:funnel Sort out", "Keep, bin or reschedule each", () =>
-        loadReminders.act("triage", items)
-      );
-      heading.appendChild(triage);
-    }
-    groupsBox.appendChild(heading);
-    const ul = document.createElement("ul");
-    ul.className = "entry-list";
-    ul.dataset.group = label;
-    //: Keyed by id (L462): an unchanged row is the node already drawn, so only a changed row is rebuilt.
-    //: The signature carries what the row shows that the reminder does not: its group, its "in 5 minutes", the edit form.
-    for (const reminder of items) {
-      //: The row being edited is never rebuilt under the words being typed (every minute, or as it came due).
-      const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
-      ul.appendChild(reminderRows.row(reminder.id, sig, () => reminderItem(reminder, label)));
-    }
-    groupsBox.appendChild(ul);
-    if (label === "Done") lazyScript("/js/reminder-edit.js").then(() => remindersDone.watch(ul));
-  }
 };
 
 //: Which row holds focus, by id, its place in the list and whether it is the tick box.
@@ -1095,7 +1071,6 @@ loadReminders.matches = function (r, q) {
   const hay = loadReminders.words(r);
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
 };
-loadReminders.none = (q) => (q ? `No reminders match “${q}”.` : reminderFilter === "done" ? "Nothing completed yet." : "All clear: nothing open.");
 loadReminders.say = (box, typed, q, rows) => window.meaningSay?.(box, q !== typed && rows.length && q);
 //: `typed`, or it with its slips put right when it finds nothing open as typed (meaning.js).
 loadReminders.spelled = async (typed, open) =>
@@ -1258,7 +1233,7 @@ function reminderItem(reminder, label) {
     //: Bin with Undo, in the lazy reminder-edit.js: only a press needs it.
     { label: "ph:trash Move to bin", run: late(() => loadReminders.binOne(reminder)), group: "remove", danger: true }
   );
-  actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`));
+  actions.appendChild(kebabMenu.late(menuItems, `Actions for the reminder “${reminder.text}”`));
   row.appendChild(actions);
   li.appendChild(row);
   return li;
@@ -1345,7 +1320,7 @@ function relativeWhen(iso) {
   if (!when) return "";
   const diff = when.getTime() - Date.now();
   const mins = Math.abs(diff) / 60000;
-  if (mins < 0.75) return diff >= 0 ? "now" : "just now";
+  if (mins < 0.75) return diff >= 0 ? "in under a minute" : "just now";
   if (mins < 60) return relativeSpan(diff / 60000, "minute");
   if (mins < 1440) return relativeSpan(diff / 3600000, "hour");
   return relativeDays(Math.round((new Date(when).setHours(0, 0, 0, 0) - new Date(Date.now()).setHours(0, 0, 0, 0)) / 86400000));
@@ -1360,7 +1335,9 @@ function relativeDays(days) {
 
 //: "auto" is "tomorrow" and "yesterday" where "always" is "in 1 day".
 function relativeSpan(amount, unit, numeric = "always") {
-  return new Intl.RelativeTimeFormat("en", { numeric }).format(Math.round(amount), unit);
+  //: Two in all, kept: making one is most of the cost of using it.
+  const kept = (relativeSpan[numeric] ??= new Intl.RelativeTimeFormat("en", { numeric }));
+  return kept.format(Math.round(amount), unit);
 }
 
 // Convert an ISO timestamp to the value a <input type=datetime-local> wants.
@@ -1420,7 +1397,9 @@ function presetDate(preset) {
 presetDate.time = () => prefsCache?.reminder_time || "09:00";
 presetDate.usual = (day) => (day.setHours(...presetDate.time().split(":").map(Number), 0, 0), day);
 presetDate.says = (clock = presetDate.time()) => {
-  if (!new Intl.DateTimeFormat([], { hour: "numeric", ...clockOptions() }).resolvedOptions().hour12) return clock;
+  const own = clockOptions(); // each clock setting asked once: a row says the time four times over
+  const twelve = (presetDate.twelve ??= {});
+  if (!(twelve[own.hourCycle || "auto"] ??= new Intl.DateTimeFormat([], { hour: "numeric", ...own }).resolvedOptions().hour12)) return clock;
   const [h, m] = clock.split(":").map(Number);
   return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
 };
@@ -1465,45 +1444,6 @@ function syncDueFromParts() {
   // isn't, so that combination is left alone until a date is picked.
   $("reminder-due").value = date ? `${date}T${time}` : "";
   updateDueReadout();
-}
-
-// A plain-English echo of whatever is in the datetime field. The raw
-// "27/07/2026 11:20 AM" is hard to sanity-check at a glance; "in about 3
-// hours: Monday 27 July, 11:20" is not (user-reported).
-function updateDueReadout() {
-  const readout = $("reminder-due-readout");
-  if (!readout) return;
-  const raw = $("reminder-due").value;
-  if (!raw) {
-    readout.textContent = "No time set";
-    readout.classList.add("muted");
-    return;
-  }
-  const when = new Date(raw);
-  if (Number.isNaN(when.getTime())) {
-    readout.textContent = "That date doesn't look right";
-    return;
-  }
-  const minutes = Math.round((when.getTime() - Date.now()) / 60000);
-  const pretty = clockOptions.day(when, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-    ...clockOptions(),
-  });
-  let relative;
-  if (minutes < 0) relative = "in the past";
-  else if (minutes < 1) relative = "in under a minute";
-  else if (minutes < 60) relative = `in ${minutes} min`;
-  else if (minutes < 60 * 24) relative = `in about ${Math.round(minutes / 60)} h`;
-  else {
-    const days = Math.round(minutes / (60 * 24));
-    relative = `in ${nounCount(days, "day")}`;
-  }
-  setLabel(readout, `ph:alarm ${relative}: ${pretty}`);
-  readout.classList.toggle("error", minutes < 0);
 }
 
 // True when the compose form is untouched, nothing typed anywhere. Only then

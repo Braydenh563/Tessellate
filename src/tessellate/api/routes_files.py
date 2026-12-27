@@ -54,7 +54,8 @@ from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager, manager_purge, private_files
-from tessellate.repo import categories as categories_repo, library_meta, uploads as uploads_repo
+from tessellate.repo import categories as categories_repo
+from tessellate.repo import library_meta, uploads as uploads_repo
 from tessellate.repo.content import FILES
 
 logger = logging.getLogger(__name__)

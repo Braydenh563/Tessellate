@@ -21,7 +21,9 @@ from tessellate.core.database import Entry, MediaUpload, WhiteboardNode, Whitebo
 from tessellate.core.picture_kinds import DRAWN
 from tessellate.entry import app_import, import_bin, manager, vault_import
 from tessellate.entry.import_folders import folders_of, kept_folder
-from tessellate.repo import imports, uploads as uploads_repo, whiteboard as board_repo
+from tessellate.repo import imports
+from tessellate.repo import uploads as uploads_repo
+from tessellate.repo import whiteboard as whiteboard_repo
 
 #: Why a loose file is not in the notebook when the person left the switch off.
 LEFT = "no note points at it, so it stayed in the folder"
@@ -178,7 +180,7 @@ def _drawn(session: Session, found: int | None, board: dict, key: str) -> Entry:
     """The board to draw on: a new one, or the one an import that was cut off had begun, cleared."""
     if found is not None:
         return imports.cleared_board(session, found)
-    return board_repo.add_row(session, Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=key))
+    return whiteboard_repo.add_row(session, Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=key))
 
 
 def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[dict], tuple[str, object]], extra: dict, skipped: list[str]) -> dict:
@@ -191,7 +193,7 @@ def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[di
             what, found = file_shape(shape)
             if what == "note":
                 row = WhiteboardNode(board_id=board_id, entry_id=found, z=z, **place)
-                board_repo.add_rows(session, [row])
+                whiteboard_repo.add_rows(session, [row])
                 rows[shape["id"]] = ("node", row)
                 continue
             kind, data = _file_box(session, shape["words"], found, extra, board["key"], skipped)
@@ -204,7 +206,7 @@ def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[di
         elif shape["colour"] and kind == "text":
             data |= {"bg": shape["colour"], "bg_alpha": 0.15, "border_color": shape["colour"]}
         row = WhiteboardObject(board_id=board_id, kind=kind, data=json.dumps(data), z=z, **place)
-        board_repo.add_rows(session, [row])
+        whiteboard_repo.add_rows(session, [row])
         rows[shape["id"]] = ("object", row)
     session.flush()
     return rows
@@ -246,4 +248,4 @@ def _connect(session: Session, board_id: int, line: dict, rows: dict) -> None:
     data |= {cap: "arrow" for cap, on in (("startCap", line["from_arrow"]), ("endCap", line["to_arrow"])) if on}
     if line["label"]:
         data["label"] = line["label"]
-    board_repo.add_rows(session, [WhiteboardSketch(board_id=board_id, data=json.dumps(data), z=0)])
+    whiteboard_repo.add_rows(session, [WhiteboardSketch(board_id=board_id, data=json.dumps(data), z=0)])

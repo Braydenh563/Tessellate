@@ -13,7 +13,7 @@ import sys
 from collections import Counter
 
 w, theme = sys.argv[1], sys.argv[2]
-EXCLUDE = {"onboarding-overlay", "confirm-dialog", "palette-overlay", "chat-model-panel",
+EXCLUDE = {"onboarding-overlay", "confirm-dialog", "finder-overlay", "chat-model-panel",
            "status-clock-detail", "help-popover", "graph-help-panel", "graph-options", "ocr-workspace"}
 PROPS = ["radius", "padding", "border", "headH", "titleSize", "titleWeight", "closeKind", "closeW", "closeRight", "closeTop"]
 # On a phone a sheet is full width and a panel docks to the edge, so the

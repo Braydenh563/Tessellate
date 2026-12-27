@@ -18,7 +18,7 @@ EDIT = frontend_text("reminder-edit.js")
 
 def test_the_row_being_edited_is_not_rebuilt_by_the_clock():
     """Its signature held `relativeWhen`, so the form was made again every minute with the saved words."""
-    assert 'const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(' in SHELL
+    assert 'const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(' in EDIT
 
 
 def test_an_open_form_is_given_back_until_save_or_cancel():

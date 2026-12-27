@@ -47,7 +47,7 @@ def test_the_sample_is_a_picture_a_mouse_can_try_and_the_keyboard_passes_by():
 def test_the_sample_card_wears_the_glass_it_shows():
     css = (ROOT / "frontend/css/settings-controls-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index(':not([data-contrast="on"]) .glass-sample > .card.glass-sample-card {') :]
-    assert "var(--glass-face)" in rule[: rule.index("}")] and "var(--glass-rim)" in rule[: rule.index("}")]
+    assert "var(--glass-face)" in rule[: rule.index("}")] and "inset" not in rule[: rule.index("}")]
 
 
 def test_high_contrast_asks_for_no_blur_in_any_tier():

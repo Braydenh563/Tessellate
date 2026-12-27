@@ -35,9 +35,10 @@ def test_a_wrapped_question_keeps_clear_of_the_words_under_a_finger():
     assert '[data-bit="patterns"] {\n    row-gap: var(--space-6);' in css
 
 
-def test_ask_again_s_menu_rides_with_the_last_question():
-    """Source text: needs a laid out row; the menu wrapped alone at 12 of 12 phone widths."""
-    assert 'tail.className = "ask-again-tail";' in JS
+def test_ask_again_s_menu_never_stands_on_a_line_of_its_own():
+    """Source text: needs a laid out row; the menu wrapped alone at 12 of 12 phone widths. On the list's heading since the
+    questions became a list (L-general-12852)."""
+    assert 'box.querySelector("h3").append(kebabMenu(items, "Ask again options"));' in JS
 
 
 def test_the_dashboard_says_what_has_no_category():

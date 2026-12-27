@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
 from tessellate.core import parse_guard, textdecode, zipread
-from tessellate.entry import manager_text, properties
+from tessellate.entry import manager_text, properties, vault_import
 from tessellate.entry.import_folders import folders_of, kept_folder
 
 INSTALL_HINT = (
@@ -151,6 +151,16 @@ def _members(archive: zipfile.ZipFile) -> tuple[list[zipfile.ZipInfo], int]:
     real = [info for info in archive.infolist() if not _is_junk(info.filename.replace("\\", "/"))]
     notes = [info for info in real if info.filename.lower().endswith(NOTE_SUFFIXES)]
     return notes, len(real) - len(notes)
+
+
+def is_vault(files: list) -> bool:
+    """A zip that is a vault (a canvas, `.obsidian/`, an attachments folder): read as one, so its boards and files come
+    in with the notes. A stray file among loose markdown does not make it one. (The route asks about our own export.)"""
+    for archive in _opened_zips(files).values():
+        names = [f"/{name.lower()}" for name in archive.namelist()] if archive is not None else []
+        if any(name.endswith(vault_import.CANVAS) or "/.obsidian/" in name or "/attachments/" in name for name in names):
+            return True
+    return False
 
 
 def _read_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo, limit: int) -> tuple[str, str, str]:

@@ -188,6 +188,15 @@ with its owner named in the entry.
    03:20Z: "Push harder to finish everything open and then go through the full audit, free roam, refinement, polish, optimisation, fix, redesign, expand etc process after until nothing is left to fix or improve. Keep progressing and don't get stuck you know the drill" (hub 21: the order of work as it stands; every free slot filled)
    03:22Z: "Continue the free roam agents. How is everything else coming along? What's been done? How are the designs going??" (hub 21: two fresh roams started; designs answered from design/blend/HANDOVER.md)
    03:36Z: "Alright I'm back to work" (hub 21: decisions stay with the hubs; a short summary when the owner is next free)
+   07:35Z: "how do I see the new look?? are the new designs implemented yet?" (hub 24: answered with before and after pictures and the address that turns it on; a switch in Settings and the design, still off, into the main pull request: the ledger row of this day.)
+   07:36Z: "no vertical gap, also on the documents the dropdown chevron button on the left of the text have no horizontal gap, also on the reminders, will there be a multi-line text box and more advanced form to add a reminder like th eold one has? why does it fade in colour like that half way down?" (with pictures of the new design: Documents over a title, Reminders, the open category in Notes) (hub 24: L-ui-modernisation-12052, to the designer)
+   07:38Z: "there are a lot of issues with spacing and centring in the quick nav menu bars in the settings pages and there's this odd glow or border on glass panels" (hub 24: L-general-12850, L-general-12851)
+   07:40Z: "other than that please go ahead with the new design. push to finish everything left open" (hub 24: the new design is approved; L-ui-modernisation-12053)
+   07:41Z: "also I dont like this in the ask tab" (a picture of Try asking centred over Ask again on the left, nine boxes) (hub 24: L-general-12852)
+   07:43Z: a log of a Windows start (kept out of the repo) (hub 24: L-general-12900, 12901, 12902)
+   09:28Z: "What's thw update?? How much is left?" (hub 25: answered with the count, 117 open and 15 partly, 94% of the week used)
+   09:35Z: "Try to round everything currently being worked on off for when I reach 98/99% usage. Then we'll continue everything when it resets" (hub 25: both hubs and every worker told; nothing new starts, every branch is pushed with what it still needs)
+   09:38Z: "Don't cut anything short though and do everything properly. Please get everything in pr399 if possible. Impress me and keep progressing" (hub 25: what is in flight is finished, reviewed and landed in #399; no new rows before that)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

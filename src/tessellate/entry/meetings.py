@@ -79,7 +79,8 @@ _SECTION_ALIASES = {
     "transcript": NOTES,
 }
 
-_HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?(?<![ \t])|[ \t])[ \t]*(?:#{1,60}[ \t]*)?$")
+#: The gap and the closing hashes come off in `heading_words`, so no run is read two ways.
+_HEADING = re.compile(r"^(#{1,6})[ \t](.+)$")
 #: A markdown task: `- [ ]`, `* [x]`, `1. [ ]`, the shape the editor writes
 #: and the Dashboard's Outstanding widget reads (`dashboard.js`).
 #: Only the marker is a regex; the words after it are read by hand
@@ -268,6 +269,17 @@ def _body_offset(content: str) -> tuple[int, list[str]]:
     return str(content)[:end].count("\n"), lines
 
 
+def heading_words(after: str) -> str:
+    """A heading's words, from what follows its hashes and first blank: less the blanks and the closing hashes (up to
+    sixty), never down to nothing."""
+    words = after.lstrip(" \t")
+    if not words:
+        return after[-1]
+    words = words.rstrip(" \t")
+    closing = min(len(words) - len(words.rstrip("#")), 60, len(words) - 1)
+    return words[: len(words) - closing].rstrip(" \t")
+
+
 def _sections(content: str) -> dict[str, tuple[int, int]]:
     """`{section: (first line after its heading, line its next heading is on)}`,
     in whole-text line numbers. The first heading of a name wins."""
@@ -279,7 +291,7 @@ def _sections(content: str) -> dict[str, tuple[int, int]]:
         match = _HEADING.match(lines[index])
         if not match:
             continue
-        level, name = len(match.group(1)), _section_of(match.group(2))
+        level, name = len(match.group(1)), _section_of(heading_words(match.group(2)))
         #: A deeper heading is part of its section (a point's `### Cabinet` under Notes, where any name is one).
         if open_name is not None and level > open_level and (name is None or open_name == NOTES):
             continue
@@ -378,7 +390,7 @@ def section_text(content: str, section: str) -> str:
     return "\n".join(str(content or "").split("\n")[span[0] : span[1]]).strip()
 
 
-_EMPTY_BULLET = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]*")
+_EMPTY_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]*")
 
 
 def _is_placeholder(line: str) -> bool:
@@ -622,7 +634,7 @@ def _named_commit(text: str, names: set[str]) -> bool:
 
 
 #: A transcript's own line ("[0:14] Priya: I will send it"): its "I" is that person.
-_SPOKEN = re.compile(r"^[ \t]*(?:\[[\d:]+\][ \t]*)?([A-Z][\w'-]{1,39}):[ \t]+(.+)$", re.M)
+_SPOKEN = re.compile(r"^[ \t]*(?:\[[\d:]+\][ \t]*)?([A-Z][\w'-]{1,39}):[ \t]+([^ \t\n].*|[ \t]$)", re.M)
 _I_WILL = re.compile(r"(?:I will|I'll|I\u2019ll|I am going to|I'm going to) ")
 
 

@@ -107,7 +107,8 @@ nearestScrollParent.reveal = function revealRow(row, box = row && nearestScrollP
   if (box === document.documentElement) return row.scrollIntoView({ block: "nearest" }), 0;
   //: The edge seen: a sidebar taller than the window ends at the window.
   const rect = box.getBoundingClientRect();
-  const have = { top: Math.max(rect.top, 0), bottom: Math.min(rect.bottom, innerHeight) };
+  //: Nor under what stands over its top (`scroll-padding`: the Settings list's own search field).
+  const have = { top: Math.max(rect.top + (parseFloat(getComputedStyle(box).scrollPaddingTop) || 0), 0), bottom: Math.min(rect.bottom, innerHeight) };
   const at = row.getBoundingClientRect();
   if (have.bottom <= have.top || !at.height) return 0;
   const room = Math.min(at.height, Math.max(0, (have.bottom - have.top - at.height) / 2));

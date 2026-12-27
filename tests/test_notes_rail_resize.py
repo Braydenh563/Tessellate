@@ -20,6 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SPY = ROOT / "frontend" / "js" / "notes-rail-spy.js"
+SHEET = ROOT / "frontend" / "css" / "page-aside-lazy.css"
 ASIDE = unwrapped_copy(ROOT / "frontend" / "js" / "page-aside.js")
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
@@ -72,8 +73,9 @@ def test_the_width_is_the_grid_track_and_the_handle_follows_the_rail() -> None:
     assert "grid-auto-columns: clamp(17rem, 21vw, 20rem)" in css, "the stylesheet's own width is what Home restores"
     js = ASIDE.read_text(encoding="utf-8")
     assert "layout.style.gridAutoColumns" in js and "gridArea" in js
-    js = SPY.read_text(encoding="utf-8")
-    assert "notesRail.handle.hidden = !entry" in js, "no handle without the rail (no empty track)"
+    # The stylesheet says it once (L-general-12852): a flag of its own, set late, left the handle and an empty track.
+    assert "[hidden] + .notes-rail-resize {\n  display: none;" in SHEET.read_text(encoding="utf-8"), "no handle without the rail"
+    assert "panel.after(handle);" in js and "handle.hidden" not in js + SPY.read_text(encoding="utf-8")
 
 
 def test_the_recipe_and_the_guide_say_it() -> None:

@@ -33,6 +33,7 @@ const [SHARD, SHARDS] = (process.env.SHARD || '1/1').split('/').map(Number);
 //: **Joined on purpose**, one line per recipe: a pair inside one of these, or a thing at the edge of one, may touch.
 const JOINED = {
   '.seg, .seg-multi, [role="radiogroup"], .doc-view-cluster, #improve-modes': 'a segmented control: one track, its cells side by side',
+  '.code-actions': "a code or table bar's buttons: the same grammar, one tinted pill with a 2px inset (05-sidebars-themes.css)",
   '[role="tablist"], .tab-bar, .tabs-line, #phone-tab-dock': 'a tab row: one strip',
   '[role="menu"], [role="listbox"], .action-menu, .doc-dock-menu-list, .sheet-list': 'menu rows: each row is a full-width hover target, the row pads the words',
   'table, [role="grid"], .timeline-days': 'table and calendar cells: the lines are the grid',
@@ -370,6 +371,15 @@ async function sweep(W) {
     await page.evaluate(INSTALL, [Object.keys(JOINED), Object.keys(ROWS)]);
   };
   const setText = () => TEXT !== 100 && page.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, TEXT);
+  //: A code block and a table in the notes, whatever the server already holds: the bar over each is only measured
+  //: when there is one, so a shard's result must not depend on what an earlier sweep left behind (L-general-11801).
+  await page.evaluate(async () => {
+    const have = await apiJson('/entries?limit=50');
+    if (!(have.items || have).some((e) => String(e.content || '').startsWith('Gaps code'))) {
+      await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: 'Gaps code\n\n```python\nprint(1)\n```\n\n| a | b |\n| --- | --- |\n| 1 | 2 |', defer_filing: true }) });
+      await refreshEntries();
+    }
+  });
   await setText();
   await page.keyboard.press('Shift');
   await ready();

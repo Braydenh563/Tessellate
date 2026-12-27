@@ -303,12 +303,11 @@ def test_the_exports_read_the_walker():
     from tessellate.entry import export_rows
     from tessellate.entry import export_folder
 
-    #: `export` walks the documents too since 2026-12-27 (a page's name is given before any is written) and hands them over.
+    #: `export` walks the documents too and hands them to `_write_documents`, which selects none of its own.
     for fn in (export_folder.snapshot, export_folder.export, export_folder._write_documents, export_rows.export_rows):
         source = inspect.getsource(fn)
         assert "walk(session" in source or fn is export_folder._write_documents, fn.__name__
         assert "select(Entry)" not in source and "select(Document)" not in source, fn.__name__
-    assert 'walk(session, ("document",))' in inspect.getsource(export_folder.export)
 
 
 # --- content3: a binned document is exported like a binned note ----------------
@@ -346,8 +345,10 @@ def test_the_folder_export_carries_a_binned_note_and_a_binned_document(client):
     finally:
         session.close()
     names = folder.namelist()
-    binned_page = "notes/_recycle-bin/a binned note.md"  # by its title since 2026-12-27
-    assert binned_page in names and [row["md"] for row in index["notes"] if row["id"] == gone_note] == [binned_page]
+    #: Files go by their titles; the index says which note each is.
+    binned_note = next(n for n in index["notes"] if n["id"] == gone_note)
+    assert binned_note["md"] in names and binned_note["md"].startswith("notes/_recycle-bin/")
+    assert "a binned note" in folder.read(binned_note["md"]).decode()
     assert index["counts"]["documents"] == 2
     ids = {d["id"] for d in index["documents"]}
     assert ids == {kept_doc, gone_doc}

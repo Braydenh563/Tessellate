@@ -18,9 +18,9 @@ from types import SimpleNamespace
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, first_line, vault
+from tessellate.core import clock, first_line, text_memo, vault
 from tessellate.core.database import Contact, Entity, Entry, writes_total
-from tessellate.core.read_scope import once
+from tessellate.core.read_scope import once, scope
 from tessellate.entry import by_address, contact_people, name_matching, people_names, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
@@ -499,7 +499,7 @@ def note_sets(session: Session, entities: Iterable[Entity], within: set[int]) ->
     found: dict[int, set[int]] = {entity.id: set() for entity in entities}
     if not found:
         return found
-    for entity_id, note_id in entities_repo.mention_pairs(session, list(within)):
+    for entity_id, note_id in entities_repo.mentions_within(session, within):
         if entity_id in found:
             found[entity_id].add(note_id)
     texts = [(i, text, text.casefold()) for i, text in references_repo.notes_saying(session, ["%"], within)]
@@ -513,8 +513,19 @@ def note_sets(session: Session, entities: Iterable[Entity], within: set[int]) ->
     return found
 
 
+#: The counts for the last few lists of names, by everything they hang on: a save makes the next one read the notes again.
+_COUNTS = text_memo.Rows(4)
+
+
 def note_counts(session: Session, entities: Iterable[Entity]) -> dict[int, int]:
     entities = list(entities)
+    if session.new or session.dirty or session.deleted:
+        return _note_counts(session, entities)
+    key = (scope(session), writes_total(), vault.key() is None, tuple(entity.id for entity in entities))
+    return dict(_COUNTS.get(key) or _COUNTS.put(key, _note_counts(session, entities)))
+
+
+def _note_counts(session: Session, entities: list[Entity]) -> dict[int, int]:
     visible = entities_repo.visible_note_ids(session) if entities else set()
     return {entity_id: len(ids) for entity_id, ids in note_sets(session, entities, visible).items()}
 

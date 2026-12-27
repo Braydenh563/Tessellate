@@ -17,17 +17,16 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, '../../tests/fixture
 const WIDTH = Number(process.env.WIDTH || 1440);
 const phone = WIDTH < 600;
 
-const FIELD = { reminder: '#reminder-magic', note: '#quick-note-text', meeting: '#meeting-new-title', timeline: '#timeline-search', palette: '#palette-input' };
+const FIELD = { reminder: '#reminder-magic', note: '#quick-note-text', meeting: '#meeting-new-title', palette: '#finder-input' };
 
 async function openSurface(page, surface) {
   await page.evaluate(async (s) => {
     document.querySelectorAll('[data-sheet] .sheet-close, [data-sheet] [aria-label="Close"]').forEach((b) => b.click());
     if (document.getElementById('quick-note')?.open) document.getElementById('quick-note').close();
-    if (!document.getElementById('palette-overlay').classList.contains('hidden')) closePalette();
+    if (!document.getElementById('finder-overlay').classList.contains('hidden')) closeFinder();
     if (s === 'reminder') { await switchTab('reminders'); openReminderCompose(); }
     if (s === 'note') await openQuickNote();
     if (s === 'meeting') await openNewMeeting();
-    if (s === 'timeline') await switchTab('timeline');
     if (s === 'palette') await openPalette();
     await ensureModule('quickAdd');
   }, surface);
@@ -95,7 +94,8 @@ async function score(page) {
   const rows = [];
   //: First letters compared without case: the reader writes "Pay rent".
   const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
-  for (const row of FIX.phrases) {
+  //: The Timeline reads its own box (`timelineSearch`): tests/test_timeline_when_words_11150.py.
+  for (const row of FIX.phrases.filter((one) => one.surface !== 'timeline')) {
     //: Back to the set's "now" for every phrase, so "in 20 minutes" is read
     //: from the same minute however long the run has taken.
     await page.clock.setSystemTime(new Date(FIX.now));
@@ -106,14 +106,8 @@ async function score(page) {
     let got = {};
     let ok = false;
     let chipOk = true;
-    if (row.surface === 'timeline') {
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(400);
-      got = await page.evaluate(() => ({ start: $('timeline-start-date').value, end: $('timeline-end-date').value, rest: $('timeline-search').value, days: $('timeline-days').value }));
-      ok = got.days === 'custom' && got.start === e.range.start && got.end === e.range.end && got.rest === e.rest;
-      await page.evaluate(() => { $('timeline-days').value = '30'; $('timeline-days').dispatchEvent(new Event('change')); $('timeline-search').value = ''; $('timeline-start-date').value = ''; $('timeline-end-date').value = ''; });
-    } else if (row.surface === 'palette') {
-      const first = await page.evaluate(() => document.querySelector('#palette-list [role="option"], #palette-list li:not(.palette-group-header)')?.textContent.trim() || '');
+    if (row.surface === 'palette') {
+      const first = await page.evaluate(() => document.querySelector('#finder-results [role="option"], #finder-results li:not(.palette-group-header)')?.textContent.trim() || '');
       got.first = first;
       if (!e.act) ok = !/^Remind you/.test(first);
       else {
@@ -186,7 +180,7 @@ async function score(page) {
 }
 
 async function layout(page) {
-  const SAMPLE = { reminder: 'call mum tomorrow at 6pm every week', note: 'remind me to call the plumber tomorrow at 10am #house #work', meeting: 'Kickoff with Priya and Sam on 22 october at 9:30am', timeline: 'harbor last week', palette: 'remind me friday 9 dentist' };
+  const SAMPLE = { reminder: 'call mum tomorrow at 6pm every week', note: 'remind me to call the plumber tomorrow at 10am #house #work', meeting: 'Kickoff with Priya and Sam on 22 october at 9:30am', palette: 'remind me friday 9 dentist' };
   const out = [];
   for (const surface of Object.keys(SAMPLE)) {
     await openSurface(page, surface);

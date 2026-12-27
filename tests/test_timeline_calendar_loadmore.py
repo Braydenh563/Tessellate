@@ -21,7 +21,7 @@ import pytest
 from tests._app_js import frontend_text
 
 HARNESS = r"""
-const timelineRenders = { n: 1 };
+const timelineRenders = { n: 1, landed: 1 };
 let timelineNextCursor = "next";
 let timelineRows = [];
 let timelineById = new Map();

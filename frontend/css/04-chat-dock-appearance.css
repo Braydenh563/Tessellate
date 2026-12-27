@@ -471,10 +471,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      shadow reaches into the gap" this rule can honestly answer: `--shadow-
      sm`, not a one-off, is DESIGN.md's own smaller tier ("resting cards")
      for exactly a pane that -- uniquely among this app's cards -- never
-     floats over a neighbour below it. `--glass-rim` stays: the inset
-     specular lip is about the top edge reading as glass, not about how far
-     the drop shadow reaches. */
-  box-shadow: var(--shadow-sm), var(--glass-rim);
+     floats over a neighbour below it. */
+  box-shadow: var(--shadow-sm);
 }
 
 #chat-messages {
@@ -3542,11 +3540,7 @@ i.category-mark:not([data-emoji=""])::before {
    2. The thread's mark was an icon in a tinted accent square (the same
       metric-card tell as the stat tiles). In the flat looks it is the icon
       alone, in muted ink. */
-/* 3. "Ask again" and "Try asking" sit on the same Ask screen and were two
-      chips: the history ones the filled accent-soft generic chip, the
-      suggestions this hairline (INBOX 394 a). One style for both; a past
-      question is told apart by its clock icon (`loadRecentQuestions`). */
-:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive {
+#chat-suggest > .chip-interactive {
   /* A question you press is an action, so it has the button's corner rather
      than a label's (DESIGN.md, "Pills are rare"). */
   border-radius: var(--radius-md);
@@ -3842,6 +3836,14 @@ i.category-mark:not([data-emoji=""])::before {
    and other elements in its row arent aligned". */
 .doc-dock .seg {
   margin: 0;
+  /* Wrapped, Read sat 48px under Edit over the page (L-general-10304); the model pill gives way instead. */
+  flex-wrap: nowrap;
+}
+.doc-dock .doc-actions > :is(.doc-view-cluster) {
+  flex-shrink: 0;
+}
+.doc-dock .doc-actions > #doc-ai-model-pill {
+  min-width: 0;
 }
 
 .doc-dock .ghost.small {
@@ -6026,7 +6028,7 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
   /* Follows the Glass opacity slider from its 55% ceiling to a floor of 30% of that (L-ui-modernisation-464). */
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
   border-color: var(--glass-border);
-  box-shadow: var(--glass-rim);
+  box-shadow: none;
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
 }
@@ -6131,18 +6133,6 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 /* The SearXNG state chip sat at 4.28:1 on the chip fill; ink-leaning text clears 4.5. */
 #searxng-host-state.chip {
   color: var(--ink);
-}
-
-/* The last "Ask again" question and the row's ⋯, one unit that wraps together. */
-.ask-again-tail {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  max-width: 100%;
-  min-width: 0;
-}
-.ask-again-tail > .chip {
-  min-width: 0;
 }
 
 /* A theme's preview notice on a phone is one row, the words then Apply and Cancel: stacked it stood 110px tall
