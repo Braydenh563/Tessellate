@@ -5716,12 +5716,7 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     status = app_js_text()
     start = status.index("function renderAiOfflineNotice(")
     body = status[start : status.index("\n}\n", start)]
-    order = [
-        body.index('setLabel(container, "ph:plugs")'),
-        body.index("container.append(text, link)"),
-        body.index("container.append(close)"),
-    ]
-    assert order == sorted(order), "the row's order is icon, sentence, button, close"
+    assert 'setLabel(container, "ph:plugs")' in body  # the row's order is run in tests/test_ui_1017b.py
     assert 'text.className = "ai-offline-text"' in body
     assert "detail" in body and "link.title" in body, "the long half lives in the button's title"
 
@@ -5755,8 +5750,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.ai-offline-note\.notice \{(.*?)\n  \}(.*?)\n\}\n", css, re.S)
     assert phone and "display: grid" in phone.group(1), "under 600px (599.98px) the row is a grid"
     assert re.search(r"\.icon-only\) \{[^}]*grid-area: 2 / 2", phone.group(2)), "the button sits under the sentence"
-    assert re.search(r"\.ai-offline-note > \.icon-only \{[^}]*grid-area: 1 / 3", phone.group(2)), (
-        "the close stays at the end of the first row on a phone"
+    assert re.search(r"\.ai-offline-note > \.notice-end \{[^}]*grid-area: 2 / 3", phone.group(2)), (
+        "the eye and the close sit beside the button, so the sentence has the whole first row"
     )
 
 
@@ -9350,14 +9345,6 @@ def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
         if nav >= 0 and dock >= 0 and nav < dock:
             early.append(name)
     assert not early, early
-
-
-def test_the_no_model_banner_action_is_one_control_pushed_to_the_banner_end() -> None:
-    """L-ui-modernisation-472: the Connect split took the notice's grow rule (measured 480px wide at 1440, label
-    mid-pill, 6px short of the close only by luck of the text); it is `flex: none` at the end of the row."""
-    css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    rule = css.split(".ai-offline-note.notice > .ai-offline-split {", 1)[1].split("}", 1)[0]
-    assert "flex: none;" in rule and "margin-inline-start: auto;" in rule
 
 
 def test_the_no_model_banners_say_no_model_is_needed() -> None:

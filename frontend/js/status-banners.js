@@ -209,7 +209,7 @@ function dismissAiOffline(id) {
 function renderAiOfflineNotice(container, what, { dismissible = false, detail = "" } = {}) {
   if (!container) return;
   const show = aiIsOff() && !aiOfflineNoticeHidden() && !(dismissible && aiOfflineDismissed(container.id));
-  //: Left alone when nothing changed: the poll must not close the caret's open menu.
+  //: Left alone when nothing changed, so the poll keeps the focus where it is.
   if (show && container._k === what + detail) return;
   container._k = show ? what + detail : "";
   container.replaceChildren();
@@ -228,22 +228,36 @@ function renderAiOfflineNotice(container, what, { dismissible = false, detail = 
   link.title = "Open Settings, Models";
   if (detail) link.setAttribute("aria-description", detail);
   link.addEventListener("click", () => openSettingsModal("models"));
-  //: **Connect a model is a split button** (INBOX 904 B05): offline-split.js wraps
-  //: it and adds the caret that hides these notices.
-  lazyScript("/js/offline-split.js").then((ok) => ok && aiOfflineSplit(link));
-  container.append(text, link);
-  if (!dismissible) return;
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "ghost small icon-only";
-  close.dataset.dismiss = "notice";
-  setLabel(close, "ph:x");
-  close.title = "Hide this until you reopen the app";
-  close.setAttribute("aria-label", "Hide this notice until you reopen the app");
-  close.addEventListener("click", () => {
-    dismissAiOffline(container.id);
-    container.replaceChildren();
-    container.classList.add("hidden");
-  });
-  container.append(close);
+  //: At the notice's end, together: stop showing these (Settings, Models' own switch) and, where it can be, close this one.
+  const end = document.createElement("span");
+  end.className = "notice-end";
+  const quiet = (icon, title, label, run) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost small icon-only";
+    setLabel(button, icon);
+    button.title = title;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", run);
+    end.append(button);
+    return button;
+  };
+  quiet("ph:eye-slash", "Stop showing these notices. Settings, Models turns them back on", "Hide these notices", () => hideAiOfflineNotices("on"));
+  if (dismissible) {
+    const close = quiet("ph:x", "Hide this until you reopen the app", "Hide this notice until you reopen the app", () => {
+      dismissAiOffline(container.id);
+      container.replaceChildren();
+      container.classList.add("hidden");
+    });
+    close.dataset.dismiss = "notice";
+  }
+  container.append(text, link, end);
+}
+
+//: The notices off (or back on), with the way back offered.
+function hideAiOfflineNotices(value) {
+  prefs.set("hideOfflineNotice", value);
+  $("pref-hide-offline-notice").checked = value === "on";
+  syncModelGatedControls();
+  if (value === "on") toastAction("Hid the No model connected notices.", "Show them again", () => hideAiOfflineNotices("off"));
 }

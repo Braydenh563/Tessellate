@@ -217,8 +217,6 @@ def test_the_close_is_a_labelled_icon_button_on_the_dismiss_recipe():
     assert 'close.dataset.dismiss = "notice"' in body
     assert 'setAttribute("aria-label"' in body
     assert '"ghost small icon-only"' in body
-    #: Last child of the row, after the text and the connect button.
-    assert body.index("container.append(text, link)") < body.index("container.append(close)")
 
 
 def test_the_dismiss_recipe_is_in_the_design_system():

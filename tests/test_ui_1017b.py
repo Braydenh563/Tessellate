@@ -34,49 +34,42 @@ def test_b01_first_steps_stay_reachable_from_customise_and_the_bell():
     assert "firstStepsBellRow" in notif
 
 
-def test_b05_connect_a_model_is_a_split_button_with_a_hide_row():
-    """The caret half holds Hide these notices, the Settings preference, so the
-    switch need not be found in Settings, Models. Run: the notice is drawn, the
-    lazy split wraps its button, and the menu's row hides and brings back.
-    """
-    source = function("status-banners.js", "renderAiOfflineNotice") + "\n" + (ROOT / "frontend" / "js" / "offline-split.js").read_text(encoding="utf-8")
+def test_b05_the_no_model_notice_has_its_own_hide_button():
+    """Hide these notices is the Settings preference, so the switch need not be found in Settings, Models. It was a menu of
+    one row on a caret (two menus of one item, L-general-6364): now a plain button at the notice's end. Run: the notice is
+    drawn, the button hides and the toast brings the notices back."""
+    source = function("status-banners.js", "renderAiOfflineNotice") + "\n" + function("status-banners.js", "hideAiOfflineNotices")
     stands = """
-    const window = globalThis, AI_OFFLINE_HINT = "Connect a model", aiIsOff = () => true, aiOfflineNoticeHidden = () => false;
+    const AI_OFFLINE_HINT = "Connect a model", aiIsOff = () => true, aiOfflineNoticeHidden = () => false, aiOfflineDismissed = () => false;
     const element = () => {
-      const names = new Set();
-      const el = { kids: [], isConnected: true, dataset: {}, parentElement: null,
-        classList: { add: (...c) => c.forEach((x) => names.add(x)), remove: (...c) => c.forEach((x) => names.delete(x)),
-          contains: (c) => names.has(c), toggle() {} },
-        get className() { return [...names].join(" "); }, set className(v) { names.clear(); v.split(" ").forEach((x) => names.add(x)); },
-        setAttribute() {}, addEventListener() {}, querySelector: () => el.kids[0],
-        append(...kids) { kids.forEach((k) => { k.parentElement = el; el.kids.push(k); }); },
-        replaceChildren() { el.kids.length = 0; },
-        replaceWith(other) { const at = el.parentElement.kids.indexOf(el); el.parentElement.kids[at] = other; other.parentElement = el.parentElement; } };
+      const el = { kids: [], dataset: {}, attrs: {}, classList: { toggle() {}, add() {} },
+        setAttribute(name, value) { el.attrs[name] = value; }, addEventListener(type, fn) { el["on" + type] = fn; },
+        append(...kids) { el.kids.push(...kids); }, replaceChildren() { el.kids.length = 0; } };
       return el;
     };
     const document = { createElement: element }, setLabel = () => {}, openSettingsModal = () => {};
-    const lazyScript = () => Promise.resolve(true), stored = {}, prefs = { set: (k, v) => (stored[k] = v) };
-    const box = element(), checkbox = {}, $ = () => checkbox, syncModelGatedControls = () => {}, toasts = [];
+    const stored = {}, prefs = { set: (k, v) => (stored[k] = v) };
+    const checkbox = {}, $ = () => checkbox, syncModelGatedControls = () => {}, toasts = [];
     const toastAction = (said, label, run) => toasts.push({ label, run });
-    let rows; const kebabMenu = (items) => { rows = items; const menu = element(); menu.append(element()); return menu; };
     """
     seen = run(source, stands, """
-    const notice = element();
-    renderAiOfflineNotice(notice, "No model connected.");
-    await new Promise((r) => setTimeout(r));
-    const split = notice.kids.find((k) => k.classList.contains("split-button"));
-    const [main, slot] = split.kids, caret = slot.kids[0].kids[0];
-    const halves = [main.classList.contains("split-button-main"), main.textContent, caret.classList.contains("split-button-caret")];
-    rows[0].run();
+    const read = (dismissible) => {
+      const notice = element();
+      renderAiOfflineNotice(notice, "No model connected.", { dismissible });
+      const [words, connect, end] = notice.kids;
+      return { order: [words.className, end.className, end.kids.at(-1).dataset.dismiss || ""], connect: connect.textContent, end: end.kids.map((b) => b.attrs["aria-label"]), hide: end.kids[0] };
+    };
+    const plain = read(false), closable = read(true);
+    closable.hide.onclick();
     const hidden = [stored.hideOfflineNotice, checkbox.checked, toasts[0].label];
     toasts[0].run();
-    return [halves, rows[0].label, hidden, [stored.hideOfflineNotice, checkbox.checked], split.classList.contains("ai-offline-split")];
+    return [plain.connect, plain.end, closable.end, hidden, [stored.hideOfflineNotice, checkbox.checked], closable.order];
     """)
-    assert seen[0] == [True, "Connect a model", True]
-    assert "Hide these notices" in seen[1]
-    assert seen[2] == ["on", True, "Show them again"] and seen[3] == ["off", False] and seen[4]
-    css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    assert re.search(r"\.ai-offline-split[^{}]*\{", css), "the pair has no rule of its own"
+    assert seen[0] == "Connect a model"
+    assert seen[1] == ["Hide these notices"]
+    assert seen[2] == ["Hide these notices", "Hide this notice until you reopen the app"]
+    assert seen[3] == ["on", True, "Show them again"] and seen[4] == ["off", False]
+    assert seen[5] == ["ai-offline-text", "notice-end", "notice"], "words, button, then the end with the close last"
 
 
 def test_b76_the_drafting_spinner_is_on_the_atlas_side():

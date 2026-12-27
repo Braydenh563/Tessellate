@@ -67,7 +67,7 @@
     if (label) label.title = off ? `${cause} Answers use your notes only.` : ASK_AI_ON_TITLE;
     //: The Ask notice says the same sentence as the other surfaces (L-chat-777: one builder, no product
     //: name or address in the words); the exact cause waits in the action's hover text.
-    const action = document.querySelector("#ask-offline .ai-offline-split > button, #ask-offline > button");
+    const action = document.querySelector("#ask-offline > button");
     if (action && off && !action.title.includes(cause)) action.title = `${cause} ${action.title}`;
   }
 

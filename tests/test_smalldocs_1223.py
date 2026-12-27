@@ -85,13 +85,12 @@ def test_connections_count_the_documents_and_files_a_note_names(client):
 
 
 def test_the_composers_offline_action_lines_up_with_its_sentence_on_a_phone():
-    """L-ui-modernisation-3102: at 390 the sentence started at x 49 and its frameless action's label at x 62. The action has
-    its frame in every place since 2026-12-26 (one notice, one drawing), so the frame starts where the words do, with no pull."""
-    css = (ROOT / "frontend/css/offline-split-lazy.css").read_text(encoding="utf-8")
-    phone = css.split("@media (max-width: 599.98px)")[1]
-    rule = phone.split(".ai-offline-note.notice > .ai-offline-split {")[1].split("}")[0]
+    """Source text: L-ui-modernisation-3102, at 390 the sentence started at x 49 and its action's label at x 62. The action has
+    its frame in every place, so the frame starts where the words do, with no pull."""
+    css = (ROOT / "frontend/css/03-dashboard-widgets.css").read_text(encoding="utf-8")
+    phone = next(b for b in css.split("@media (max-width: 599.98px)") if ".ai-offline-note.notice > .ghost" in b)
+    rule = phone.split(".ai-offline-note.notice > .ghost:not(.icon-only) {")[1].split("}")[0]
     assert "justify-self: start;" in rule and "margin-inline-start: 0;" in rule
-    assert ".chat-dock" not in css
 
 
 def test_the_assistants_mode_strip_shares_its_row_with_nothing():

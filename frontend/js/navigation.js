@@ -151,7 +151,7 @@ function rowMenuAtEvent(event) {
   if (target.closest("#entry-list img") && !target.closest(".att-card")) return null;
   const host = target.closest(ROW_MENU_HOSTS);
   if (!host) return null;
-  const opener = [...host.querySelectorAll('.menu-wrap > [aria-haspopup="menu"]')].find(
+  const opener = [...host.querySelectorAll('.menu-wrap > [aria-haspopup="menu"], .menu-wrap[data-row-menu] > button')].find(
     (button) => button.closest(ROW_MENU_HOSTS) === host
   );
   return opener ? { host, opener } : null;
