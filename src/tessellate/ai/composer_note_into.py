@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_draft_letters as letters
 from tessellate.ai import composer_openlinks, composer_write, study
+from tessellate.core import task_line
 from tessellate.core.database import Entry
 
 _LEAD = r"^(?:(?:please|can you|could you|pls|and|now|so|ok|okay),? )*"
@@ -28,7 +29,7 @@ _VERSE = re.compile(r"poem|haiku|song|story", re.I)
 
 def _lines(body: str) -> list[str]:
     """The note's own lines, or its sentences when it is prose."""
-    lines = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*(?:\[[ xX]\]\s*)?", "", x).strip() for x in body.split("\n") if x.strip()]
+    lines = [re.sub(rf"^\s*(?:[-*•]|\d+[.)])\s*(?:{task_line.BOX}\s*)?", "", x).strip() for x in body.split("\n") if x.strip()]
     return lines if len(lines) > 1 else [s.rstrip(".") for s in composer_write.sentences(body)]
 
 

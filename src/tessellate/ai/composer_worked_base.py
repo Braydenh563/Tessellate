@@ -7,13 +7,14 @@ from __future__ import annotations
 
 from tessellate.ai import composer_frame, composer_study, study
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 
 #: "£1,150", "82.4", "260": the figure and its sign.
 AMOUNT = r"(?P<cur>[£$€])?\s?(?P<n>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
 _SPLIT = lazy_compile(r"(?<=[.!?])\s+(?=[A-Z0-9(£$€\-])|\n+")
-_MARK = lazy_compile(r"^\s*(?:[-*]\s*)?(?:\[[ xX]\]\s*)?")
-_TICKED = lazy_compile(r"^\s*(?:[-*]\s*)?\[[xX]\]")
+_MARK = lazy_compile(rf"^\s*(?:[-*]\s*)?(?:{task_line.BOX}\s*)?")
+_TICKED = lazy_compile(rf"^\s*(?:[-*]\s*)?\[{task_line.DONE}\]")
 
 
 def number(text: str) -> float:

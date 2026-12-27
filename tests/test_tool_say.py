@@ -26,7 +26,7 @@ GOLD = json.loads((ROOT / "tests" / "fixtures" / "composer" / "tool_results_1011
 CASES = [(name, n, case) for name, cases in sorted(GOLD.items()) for n, case in enumerate(cases)]
 #: Ids of the things a result names: a note, a document, a board, a chat.
 _ITEM_KEYS = ("id", "note_id", "document_id", "board_id", "card_id")
-_LINK = re.compile(r"\]\((#/[a-z/0-9-]+|https?://[^)\s]+)\)")
+_LINK = re.compile(r"\]\((#/[a-z/0-9-]+(?:\?[a-z]+=[^)\s]+)?|https?://[^)\s]+)\)")
 
 
 def _prose(text: str) -> str:

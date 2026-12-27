@@ -222,9 +222,13 @@ def _counts_their_own(question: str, exact: bool) -> bool:
     return bool(_COUNTED.match(question)) and not exact
 
 
+#: When it is done or how it stands, which a note says its own way ("after 2pm" for "late").
+_OF_THE_TIME = frozenset("late early today tonight now still ok okay after before".split())
+
+
 def _off_the_point(result: dict, words: list[str], held: set[str], exact: bool) -> bool:
-    """`exact`: on health, safety or the law, a note that lacks one of the words asked is no answer."""
-    return exact and len(held) < len(words) or _only_shares_a_word(result, words, held)
+    """`exact`: on health, safety or the law, a note that lacks a word of what is asked about is no answer."""
+    return exact and bool(set(words) - held - _OF_THE_ASKING - _OF_THE_TIME) or _only_shares_a_word(result, words, held)
 
 
 #: What a yes or no question is asked of: "is biscuit overweight", "does Lena eat fish".

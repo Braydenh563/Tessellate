@@ -86,7 +86,8 @@ def _mended(word: str) -> str:
 
 def unwrapped(question: str) -> str:
     """The request without its greeting, its "can you please" and its thanks."""
-    text = str(question or "").replace("’", "'").strip()
+    #: A long run of blanks is one: the wrapping patterns below try every start inside it (10 s on a paste of 20,000).
+    text = re.sub(r"([ \t])[ \t]{7,}", r"\1", str(question or "").replace("’", "'").strip())
     while (cut := _WRAP.sub("", text, count=1)) != text and cut.strip():
         text = cut.strip()
     cut = _TAIL.sub("", text).strip()
