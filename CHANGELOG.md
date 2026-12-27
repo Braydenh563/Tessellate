@@ -8,6 +8,8 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Chat, Ask and Statistics read notes, boards, documents, reminders, goals, tags and categories with one reader, not two: "as a table: name, due date, status", "skip the first 2 and show me the next 3", "from most words to fewest", "the 5 notes I edited most recently" and "notes tagged running with their links" are answered from the rows themselves, every row counted. A board counts as edited when a card or drawing on it changes.
+- Chat: a list is put in order by any date or size its kind has, in any words ("goals by target date", "documents by last edited", "boards by items"), and "which document did I edit last" goes by the edit.
+- Chat: a run is told on the day it was where you are; a morning run in Australia had been given the day before.
 - The oldest tasks, in Chat and in Statistics, both leave out a task a later note says is done, however old its note is and whatever its capitals; "what is left" had missed those typed in small letters.
 - Flashcards, entities, note groups and earlier versions can be counted and listed like notes ("flashcards due today", "how many people are in my notes").
 - A chat turn that runs out of time says the model did not answer in time, not that it is off; no message names Ollama when you use another server.
