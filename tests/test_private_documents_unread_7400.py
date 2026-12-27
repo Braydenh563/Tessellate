@@ -45,10 +45,12 @@ def asked(client, session, monkeypatch, request):
 
     made("/documents", title="Harbour page", content="Five plain words of it.")
     hidden = made("/spaces", name="Hidden", is_private=True)
-    assert client.post("/private-spaces/unlock", json={"secret": PASSWORD}).status_code == 200
+    unlocked = client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    assert unlocked.status_code == 200
     flagged, code, moved = document("quokka"), document("bilby", file_type="py"), document("numbat")
     document("wombat", hidden)
-    assert client.post(f"/spaces/{hidden}/move", json={"kind": "document", "ids": [moved]}).status_code == 200
+    put = client.post(f"/spaces/{hidden}/move", json={"kind": "document", "ids": [moved]})
+    assert put.status_code == 200
     session.expire_all()
     with vault.acting_for(client.headers["X-Auth-Token"]):
         for row in (flagged, code):
