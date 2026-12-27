@@ -76,8 +76,10 @@ def lift_rows(rows: list[dict], best: float, typed: str) -> tuple[list[dict], li
 
 
 def listed(made: list) -> list:
-    """The hits of `(hit, tier)` pairs, best tier first, then by score; a tie lists by kind and the newest."""
-    return [hit for hit, _level in sorted(made, key=lambda pair: (-pair[1], -pair[0].score, pair[0].kind, -pair[0].ref_id))]
+    """The hits of `(hit, tier)` pairs, best tier first, then by score; a tie lists the newest first, whatever
+    its kind (ties used to go by kind name, so every bookmark led every note; L-search-10651)."""
+    newest = sorted(made, key=lambda pair: (pair[0].row["written"] or "", pair[0].ref_id), reverse=True)
+    return [hit for hit, _level in sorted(newest, key=lambda pair: (-pair[1], -pair[0].score))]
 
 
 def title_first(items: list, typed: str | None, title_of) -> list:  # noqa: ANN001
