@@ -15936,7 +15936,8 @@
   aspect-ratio: 261 / 204;
   margin: 0 auto 1.75rem;
 }
-:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"]) .open-tiles {
+:root[data-design="blend"] #lock-overlay:not([data-mode="prompt"]) .open-tiles,
+[data-boot] .boot-splash > .open-tiles {
   --motion-slow: 0s;
 }
 :root[data-design="blend"] .boot-splash > :is(.boot-splash-mark, .boot-splash-progress),

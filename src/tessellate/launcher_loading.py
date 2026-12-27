@@ -33,7 +33,8 @@ from tessellate.core import launch_status, opening
 
 
 def _art() -> str:
-    """The notebook as tiles: every outline, then each tile over its own, in the order they are laid."""
+    """The notebook as tiles: every outline, then each tile over its own, in the order they are laid. The page between
+    this window and the app shows the same drawing whole (frontend/open-tiles.svg; tests/test_opening.py)."""
     shape = "l" + " ".join(f"{x2 - x1:g} {y2 - y1:g}" for (x1, y1), (x2, y2) in zip(opening.TILE, opening.TILE[1:], strict=False)) + "z"
     tiles = [(f"M{x:g} {y + opening.TILE[0][1]:g}{shape}", kind) for x, y, kind in opening.tiles()]
     return (

@@ -147,6 +147,24 @@ def test_every_window_draws_the_same_tiles():
     assert launcher_loading._LOADING_HTML.count('<path class="tile"') == 81
 
 
+def test_the_page_between_shows_the_picture_whole():
+    """The desktop window goes through origin-bridge.html on its way to the app; it showed the old mark for a moment
+    between two copies of the same picture."""
+    svg = (REPO / "frontend" / "open-tiles.svg").read_text(encoding="utf-8")
+    shapes = re.findall(r'<path fill="var\(--t(\d+)\)" d="([^"]+)"/>', launcher_loading._art().replace('class="tile" ', ""))
+    assert re.findall(r'<path class="t(\d+)" d="([^"]+)"/>', svg) == shapes and len(shapes) == 81
+    light, dark = svg[: svg.index("</style>")].split("@media (prefers-color-scheme:dark)")
+    for mode, rules in (("light", light), ("dark", dark)):
+        assert re.findall(r"\.t\d+\{fill:(#[0-9a-f]{6})\}", rules) == opening.tile_colours(mode), mode
+        assert f".edge{{fill:none;stroke:{opening.PAPER[mode]['line']}}}" in rules
+    bridge = (REPO / "frontend" / "origin-bridge.html").read_text(encoding="utf-8")
+    assert 'src="/open-tiles.svg"' in bridge and "Your notes, pieced together" in bridge
+    rule = SHELL_CSS[SHELL_CSS.index(".boot-splash.is-bridge {"):][:700]
+    assert f"light-dark({opening.PAPER['light']['ground']}, {opening.PAPER['dark']['ground']})" in rule
+    for line in ("flex-basis: calc(50% - 17.5rem);", "width: min(16rem, 34dvh);", "height: calc(min(16rem, 34dvh) * 204 / 261 + 1.75rem);"):
+        assert line in rule, line
+
+
 def test_the_tiles_wear_the_pages_colours():
     shades = {m: opening.SHADES[m] for m in ("light", "dark")}
     for at, prop in ((0, "--tile-new"), (1, "--tile-old")):

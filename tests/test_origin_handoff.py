@@ -239,7 +239,7 @@ def test_the_bridge_page_draws_in_the_systems_colours_and_font(client):
     L-general-587 (owner) settled which sheet: the splash's own, so the page wears the splash's colours
     and type (its dark scheme included) rather than a separate system-colours sheet."""
     page = client.get("/origin-bridge.html")
-    assert '/css/00-tokens-shell.css' in page.text and 'class="boot-splash"' in page.text
+    assert '/css/00-tokens-shell.css' in page.text and 'class="boot-splash is-bridge"' in page.text
     css = client.get("/css/00-tokens-shell.css")
     assert css.status_code == 200 and "prefers-color-scheme: dark" in css.text and "system-ui" in css.text
 
