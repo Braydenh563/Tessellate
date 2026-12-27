@@ -67,6 +67,9 @@ def answer(out, q: str, views: list) -> bool:  # noqa: ANN001
     if not said:
         return False
     codes = [n for n in names[1:] if n.lower() != subject]
+    #: "ACC2100: need to study chapters 4 to 7" under "For ACC2100": the label is said once.
+    own = re.compile(rf"^(?:{'|'.join(map(re.escape, names))}):\s*", re.I)
+    said = [(own.sub("", text), view, s) for text, view, s in said]
     label = f"{', '.join(codes)} ({word})" if codes else word
     line = f"For {label}, {'; '.join(t for t, _, _ in said[:4])}."
     out.lines.append(line)

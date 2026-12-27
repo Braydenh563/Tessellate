@@ -387,7 +387,7 @@ class _Capitals(str):
     def format(self, *args, **kwargs) -> str:  # noqa: D102
         for k, v in list(kwargs.items()):
             if isinstance(v, str) and "{" + k.capitalize() + "}" in self:
-                kwargs[k.capitalize()] = v[:1].upper() + v[1:]
+                kwargs[k.capitalize()] = realise.opening(v)
         return str.format(_DATE_CLAUSE.sub(r"\1" if _TIMED.get() else "", self), *args, **kwargs)
 
 
@@ -922,7 +922,7 @@ def _clause_list(said: str) -> str:
     clauses = [c.strip() for c in said.rstrip(". ").split("; ")]
     if len(clauses) < 3 or any(len(c.split()) < 3 for c in clauses):
         return ""
-    return "\n".join(f"- {c[:1].upper() + c[1:]}" for c in clauses)
+    return "\n".join(f"- {realise.opening(c)}" for c in clauses)
 
 
 _WHEN_ASK: ContextVar[bool] = ContextVar("composer_when_ask", default=False)

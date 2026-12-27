@@ -44,7 +44,7 @@ _SHOWN = re.compile(r"^(?:> |[-*+] |\d+\. )(?P<said>.*\S)", re.M)
 
 
 #: Where the line is from, which is no part of the line.
-_SOURCE = re.compile(r", from your \[[^\]]*\]\([^)]*\) \w+\.$")
+_SOURCE = re.compile(r", from your \[(?P<name>[^\]]*)\]\([^)]*\) \w+\.$")
 
 
 def _rows(text: str) -> list[dict]:
@@ -56,4 +56,8 @@ def _rows(text: str) -> list[dict]:
     if quoted:
         return [{"note_id": i, "sentence": q} for i, q in zip(led, quoted, strict=False)]
     shown = [m["said"] for m in _SHOWN.finditer(text)]
-    return [{"note_id": led[0], "sentence": s} for s in shown or [_SOURCE.sub("", text)]]
+    said, source = _SOURCE.sub("", text), _SOURCE.search(text)
+    #: "$120, from your [Signed up for swimming lessons, 8 weeks, $120] note": the note's name is the line it stands in.
+    if source and said.lower() in source["name"].lower():
+        said = source["name"].rstrip("…")
+    return [{"note_id": led[0], "sentence": s} for s in shown or [said]]

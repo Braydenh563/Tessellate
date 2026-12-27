@@ -9,6 +9,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 - **New: an answer names the note it speaks of, and the name opens it.** "Your Harlow note of 11 December", or the note's first words when it has no title, in Ask, Chat and the lines about what changed; it used to say only "your note of December 11".
 - **New: Chat answers "which note did I link to the IT one?"**, "what is Harlow linked to" and "what do I know about IT": a name in capitals is read as the name, not the small word.
+- **New: Chat follows on.** After a listed answer: "which is newest?", "total them", "how many of them are over 10", "sort them by date", "which was fastest?", "how many runs?". After a note: "how much will it cost", "for how long", "to who", "what days", and it says so when the note does not say. "Actually never mind" lets it go.
+- Chat: "what are my subscriptions" lists every line of that note; "how many" and "cheapest subscription" work from the same lines. "Who am I going with", "when do I fly" and "what money did I lend Tom" answer with the one thing asked. A run logged as "Tuesday" is dated by that Tuesday, not by the day the note was written.
 - Chat: an answer about something that changed ("what is my rent" after it went up) lists the notes it was read from under it; it showed no source.
 - Chat: a deadline a note writes on its own line is said once, not the day and then the same line again.
 - Chat: days counted from a holiday or a date ("the week after Christmas eve", "two days before 9 January") are read as those days, and a count of overdue reminders is checked against the reminders.

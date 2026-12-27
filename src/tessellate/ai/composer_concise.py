@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import realise
 from tessellate.ai import composer_tidy, proofread
 
 #: Returned as typed: code, `$maths$`, links of each kind, addresses, tags and
@@ -90,7 +91,7 @@ _MARKER = re.compile(r"^\s*(?:(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?)?[*_]{0,
 
 
 def _like(typed: str, made: str) -> str:
-    return made[:1].upper() + made[1:] if typed[:1].isupper() else made
+    return realise.opening(made) if typed[:1].isupper() else made
 
 
 def _starts(text: str, at: int) -> bool:

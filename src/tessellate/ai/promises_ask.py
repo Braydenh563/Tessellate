@@ -52,13 +52,15 @@ _LISTS = (
     (THEIRS, rf"what does {_WHO} (?:still )?owe me"),
     (THEIRS, rf"what (?:did|has|have) {_WHO} promise(?:d)?(?: me)?(?: to do)?"),
     (THEIRS, rf"what did {_WHO} say (?:he|she|they)(?:'d|’d| would) do(?: for me)?"),
-    (_LENT, r"(?:what|who) (?:have i|did i) (?:lent|lend)(?: (?:out|things to|to))?|(?:have i lent|did i lend) (?:anyone )?anything(?: out)?|who has (?:my things|my stuff|something of mine)"),
+    (_LENT, r"(?:what(?: money)?|how much(?: money)?|who) (?:have i|did i) (?:lent|lend)(?: (?:out|(?:things |money )?to|anyone|people))?"
+     r"|(?:have i lent|did i lend) (?:(?:anyone |anybody |people )?(?:anything|(?:any )?money)|money to (?:anyone|anybody|people))(?: out)?|who has (?:my things|my stuff|something of mine)"),
+    (_LENT, rf"(?:what|how much)(?: money)? (?:have i|did i) (?:lent|lend) (?:to )?{_WHO}"),
     ("", rf"what(?:'s|’s| is)?(?: still)? (?:open|outstanding|unfinished|pending|between me|between us|left)(?: and| with| between me and) {_WHO}"),
     ("", rf"(?:(?:is there|do i have|have i got) )?(?:anything|something)(?: else)?(?: still)? (?:open|outstanding|unfinished|pending|left)(?: to do)? (?:with|for|between me and) {_WHO}"),
     ("", rf"what (?:do|have) {_WHO} and i (?:still )?(?:owe each other|have open|outstanding|got open)"),
     ("", r"(?:what are|show(?: me)?|list|read|do i have any|any)(?: all)? (?:my |the )?(?:open |outstanding )?(?:promises|commitments)|(?:my|open|outstanding) (?:open |outstanding )?(?:promises|commitments)"),
 )
-_ASKED = tuple((side, re.compile(_LEAD + ways + _END, re.I)) for side, ways in _LISTS)
+_ASKED = tuple((side, re.compile(f"{_LEAD}(?:{ways}){_END}", re.I)) for side, ways in _LISTS)
 
 #: "Did I ever send Lena the case studies", "has Tom approved the second invoice yet".
 _DID = re.compile(
@@ -178,6 +180,7 @@ def _one(ledger: Ledger, side: str, said_name: str) -> str | None:
     if not any(key in p.everyone for p in ledger.promises):
         return None
     name = ledger.people.name(key)
+    side = {_LENT: THEIRS}.get(side, side)
     found = {way: [*ledger.of("open", way, key), *ledger.of("quiet", way, key)] for way in (MINE, THEIRS) if side in ("", way)}
     heads = {MINE: f"You owe {name} {{}}:", THEIRS: f"{name} owes you {{}}:"}
     parts = [f"{heads[way].format(_count(rows))}\n\n{_rows(ledger, rows, name=False)}" for way, rows in found.items() if rows]
@@ -260,5 +263,7 @@ def answer(session: Session, question: str) -> str | None:
             return _handed(promises.ledger(session), handed) if handed else _everyone(promises.ledger(session), side)
         if (said := _one(promises.ledger(session), side, names[0])) is not None:
             return said
+        if side == _LENT:
+            return f"Your notes show nothing lent to {realise.opening(names[0])}."
     m = _DID.match(text)
     return _did(promises.ledger(session), m) if m else None

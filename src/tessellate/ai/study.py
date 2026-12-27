@@ -334,7 +334,7 @@ def _describes(term: str, body: str, words: int = 4) -> bool:
 
 def _answer_text(body: str) -> str:
     body = clean(body).strip(" ")
-    return body[0].upper() + body[1:] if body else body
+    return realise.opening(body) if body else body
 
 
 def _definition(sentence: str) -> tuple[str, str, str] | None:

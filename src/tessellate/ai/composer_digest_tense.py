@@ -78,7 +78,7 @@ def _wrote(body: str, i: int) -> str:
         return _as_you(body)
     if _CALENDAR_WORD.match(first.capitalize()) or (first.lower() in _IMPERATIVES and not (len(body.split()) >= 2 and body.split()[1].lower() in _NOUN_AFTER)):
         #: Quoted as written, capital and all: it is the note's sentence.
-        said = _DAY_NAME.sub(lambda m: m.group(0).capitalize(), body[:1].upper() + body[1:].rstrip("."))
+        said = _DAY_NAME.sub(lambda m: m.group(0).capitalize(), realise.opening(body).rstrip("."))
         if _SHIFTED.search(said):
             #: Already said in the reader's words ("We ship Friday??" as "Friday, you ship?"):
             #: no longer the note's own, so reported, never put inside quote marks (L-chat-330).
@@ -88,7 +88,7 @@ def _wrote(body: str, i: int) -> str:
     #: A noun phrase is what the note says, not a speech act ("You jotted
     #: down Dentist appointment on 4 November": audit 1031 C32). The quote
     #: is the note, so no unnamed "Your note says" (INBOX 1512).
-    return f"{_QUOTED_AS[i % len(_QUOTED_AS)]} {_in_quotes(body[:1].upper() + body[1:].rstrip('.'))}"
+    return f"{_QUOTED_AS[i % len(_QUOTED_AS)]} {_in_quotes(realise.opening(body).rstrip('.'))}"
 
 
 #: A note's own words quoted whole, with the one plain verb (fable-composer-1110 F7: a rotation of verbs read as a table).

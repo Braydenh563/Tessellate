@@ -14,7 +14,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_compare, ask_focus, recognise
+from tessellate.ai import ask_claim, ask_compare, ask_focus, realise, recognise, study
 from tessellate.core.request_words import ASK_LEAD
 
 _END = r"[?.!\s]*$"
@@ -22,8 +22,14 @@ _TOP = r"most expensive|priciest|dearest|most|highest"
 _LOW = r"cheapest|least expensive|least|lowest"
 #: "Which tiles are the cheapest", "which subscription costs most".
 _WHICH = re.compile(rf"{ASK_LEAD}(?:which|what)\s+(?:one )?(?:of (?:my|the|our) )?(?P<what>[^,?]+?)\s+(?:is|are|was|were|costs?)\s+(?:me\s+)?(?:the\s+)?(?:(?P<low>{_LOW})|(?P<top>{_TOP})){_END}", re.I)
-#: "What's my cheapest subscription", "what is the most expensive tile".
-_NAMED = re.compile(rf"{ASK_LEAD}(?:what|which)(?:'s|’s|\s+is|\s+are|\s+was|\s+were)\s+(?:my|the|our)\s+(?:(?P<low>cheapest|least expensive)|(?P<top>most expensive|priciest|dearest))\s+(?P<what>[^,?]+?){_END}", re.I)
+#: "What's my cheapest subscription", "what is the most expensive tile", "cheapest subscription".
+_NAMED = re.compile(rf"{ASK_LEAD}(?:(?:what|which)(?:'s|’s|\s+is|\s+are|\s+was|\s+were)\s+)?(?:(?:my|the|our)\s+)?(?:(?P<low>cheapest|least expensive)|(?P<top>most expensive|priciest|dearest))\s+(?P<what>[^,?]+?){_END}", re.I)
+#: "How many subscriptions do I have": the lines of the note that lists them.
+_MANY = re.compile(rf"{ASK_LEAD}how many (?P<what>[a-z][a-z -]{{2,30}}?) (?:do i (?:have|pay for)|have i got|am i paying for|are there){_END}", re.I)
+#: "List my subscriptions", "what subscriptions do I have": the whole of that note's list.
+_ALL = re.compile(
+    rf"{ASK_LEAD}(?:(?:list|show(?: me)?|give me|what(?:'s|’s| are| is))\s+(?:all )?(?:of )?my (?P<what>[a-z][a-z -]{{2,30}}?)"
+    rf"|(?:what|which) (?P<held>[a-z][a-z -]{{2,30}}?) (?:do i (?:have|pay for)|have i got|am i paying for)){_END}", re.I)
 _PICK = re.compile(
     rf"{ASK_LEAD}(?:how much|what)\s+(?:will|would|does|do|is|are)\s+(?:the |my |our )?(?P<what>[^,?]+?) (?:(?:cost(?: me| us)?|be) )?"
     rf"(?:if|when) (?:i|we)\s+(?:pick|choose|go (?:with|for)|use|buy|get|take)\s+(?:the |a |an )?(?P<one>[^,?]+?){_END}", re.I)
@@ -83,7 +89,7 @@ def _lists(session: Session, about: list[str], now: datetime, words: ask_claim.W
 
 def _shown(item: Item) -> str:
     name, figure, _ = item
-    return f"{ask_focus.opening(name)}, {figure.shown}"
+    return f"{realise.opening(name)}, {figure.shown}"
 
 
 def _cite(item: Item, note_id: int, content: str) -> str:
@@ -98,8 +104,33 @@ def _most(m: re.Match, session: Session, now: datetime, words: ask_claim.Words) 
     items, note_id, content = lists[0]
     best = (min if m["low"] else max)(i[1].value for i in items)
     first, *tied = [i for i in items if i[1].value == best]
-    named = f"{_shown(first)}" if not tied else f"{ask_focus.opening(first[0])} and {tied[0][0]}, {first[1].shown} each"
+    named = f"{_shown(first)}" if not tied else f"{realise.opening(first[0])} and {tied[0][0]}, {first[1].shown} each"
     return f"{named}: {_cite(first, note_id, content)}.", note_id, " ".join(about)
+
+
+def _titled(session: Session, about: list[str], now: datetime, words: ask_claim.Words) -> tuple[list[Item], int, str] | None:
+    """The one note titled for the thing that lists it with prices; two such notes are no one list."""
+    held = [row for row in _lists(session, about, now, words) if set(words(study.note_title(row[2]))) == set(about)]
+    return held[0] if len(held) == 1 else None
+
+
+def _all(m: re.Match, session: Session, now: datetime, words: ask_claim.Words) -> Said | None:
+    about = words(m["what"] or m["held"])
+    if (held := _titled(session, about, now, words)) is None:
+        return None
+    items, note_id, content = held
+    lines = "\n".join(f"- {realise.opening(line)}" for line in dict.fromkeys(re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", i[2]) for i in items))
+    return f"{realise.count_word(len(items)).capitalize()}, {ask_focus._cited(note_id, content)}:\n\n{lines}", note_id, " ".join(about)  # noqa: SLF001
+
+
+def _many(m: re.Match, session: Session, now: datetime, words: ask_claim.Words) -> Said | None:
+    """"How many subscriptions do I have" over a note titled so: three, by name."""
+    about = words(m["what"])
+    if (held := _titled(session, about, now, words)) is None:
+        return None
+    items, note_id, content = held
+    names = realise.listed([i[0] for i in items])
+    return f"{realise.count_word(len(items)).capitalize()}: {names}, {ask_focus._cited(note_id, content)}.", note_id, " ".join(about)  # noqa: SLF001
 
 
 def _picked(m: re.Match, session: Session, now: datetime, words: ask_claim.Words) -> Said | None:
@@ -142,7 +173,7 @@ def _nights(m: re.Match, session: Session, now: datetime, words: ask_claim.Words
 def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> Said | None:
     """(the answer, the note it quotes, what was asked about), else None."""
     asked = " ".join((question or "").split())
-    for pattern, reader in ((_PICK, _picked), (_WHICH, _most), (_NAMED, _most), (_NIGHTS, _nights)):
+    for pattern, reader in ((_PICK, _picked), (_MANY, _many), (_WHICH, _most), (_NAMED, _most), (_NIGHTS, _nights), (_ALL, _all)):
         if m := pattern.match(asked):
             return reader(m, session, now, words)
     return None

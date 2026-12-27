@@ -229,7 +229,7 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     elif said := _from_name(lead, body, today, question):
         out.lines.append(said)
     else:
-        out.lines.append(_from_source(lead.view, body[0].upper() + body[1:], today))
+        out.lines.append(_from_source(lead.view, realise.opening(body), today))
     out.rows.append(_row(body, lead))
     _dated_last(out, lead, today, question)
 
@@ -324,7 +324,7 @@ def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
     #: Said as a person would (INBOX 1483): "On 8 October, about three weeks
     #: ago, you ...", "Yesterday, you ...", never a bare date to "when did I".
     when = _when_gone(said, day, today) if today and day < today else said
-    out.lines.append(f"{when[:1].upper()}{when[1:]}, you {body}.")
+    out.lines.append(f"{realise.opening(when)}, you {body}.")
     row = _row(out.lines[-1], lead)
     #: The mark sits after the day it vouches for ("On 17 July[1], you ...").
     row["anchor"] = out.lines[-1].split(",", 1)[0]
@@ -378,7 +378,7 @@ def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: 
         _say_fact_ahead(out, lead, today, question)
         return [f for f in rest if f.view.id == lead.view.id]
     said = days.group(0).strip(" ,")
-    out.lines.append(_from_source(lead.view, said[0].upper() + said[1:], today))
+    out.lines.append(_from_source(lead.view, realise.opening(said), today))
     out.rows.append(_row(said, lead))
     rest = [f for f in rest if re.search(r"\b(mon|tues|wednes|thurs|fri|satur|sun)days\b|\bafternoons\b|\bmornings\b|\bevenings\b", f.sentence.text, re.I)]
     return [Fact(f.view, f.sentence, "Also on your week", f.body, f.action) for f in rest]
@@ -416,7 +416,7 @@ def _against_aim(said: str, facts: list[Fact], lead: Fact) -> tuple[str, list[Fa
     $100 a week", which no one note says. Returns the line and the facts left."""
     spent = re.search(r"\$\s?(\d+(?:\.\d+)?)", said)
     aim = next((m for f in facts for m in [re.search(r"\bunder \$\s?(\d+(?:\.\d+)?)((?: a| per) (?:week|month|day))?", f.sentence.text)] if m), None)
-    line = said[0].upper() + said[1:]
+    line = realise.opening(said)
     if not (spent and aim):
         return line, facts
     key = "aim_under" if float(spent.group(1)) <= float(aim.group(1)) else "aim_over"
@@ -576,7 +576,7 @@ def _property_lead(out: _Out, question: str, members, facts: list[Fact], lead: F
         return lead
     named = _your_note(lead.view)
     # A person or a business asked for is denied in the notebook's name, not by the lead note alone (R3-2).
-    line = f"None of your notes give a phone number for {whose}." if whose else f"{named[:1].upper()}{named[1:]} has no {composer_property.noun(prop)}."
+    line = f"None of your notes give a phone number for {whose}." if whose else f"{realise.opening(named)} has no {composer_property.noun(prop)}."
     out.lines.append(line)
     out.rows.append(_row(line, lead))
     return None
@@ -697,7 +697,7 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
         if v.titled and re.match(rf"{re.escape(name)}\s*:", body, re.I) and not _defines(v, name.split()):
             body = f"your {v.title} note has {body}"
         body = re.sub(r"^(You|Your)\b", lambda m: m.group().lower(), body)
-        told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
+        told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{realise.opening(body)}.")
         #: Each line cites its own note (second eye F2: one row, for the lead, stood behind sentences taken from several notes).
         out.rows.append({"sentence": body, "note_id": v.note.get("source_id", v.id), "source": s2.text, "start": s2.start, "end": s2.end, "score": 1.0, "digest": True})
     out.lines.append(" ".join([count_line, *told]))  # one paragraph: the lead says who (L-chat-1893)
@@ -729,7 +729,7 @@ def _who_fact(view, s) -> str:  # noqa: ANN001
         return f"your note reads “{text.rstrip('.')}”"
     if _PRONOUN_LEAD.match(text):
         said = _your_note(view)
-        return f"{said[:1].upper() + said[1:]} says “{text.rstrip('.')}”"
+        return f"{realise.opening(said)} says “{text.rstrip('.')}”"
     return _tidy(_second_person(text), view.written)
 
 
@@ -737,7 +737,7 @@ def _name_said(name: str, *, first: bool = True) -> str:
     """The name the frame says: "my landlord" is "Your landlord" (E22), not a
     quoted "My landlord", and the first letter has its capital."""
     said = re.sub(r"^my\b", "your", name, flags=re.I)
-    return said[:1].upper() + said[1:] if first else said
+    return realise.opening(said) if first else said
 
 
 def _role_line(view, name: str, fact: str) -> str:  # noqa: ANN001
@@ -871,8 +871,8 @@ def _compare(out: _Out, a: str, b: str, views, today: date, names: set[str]) -> 
     winner, why_view, why = _leaning(sentences, sides, a, b, names)
     if not winner:
         return False
-    out.lines.append(PHRASES["pick"].format(side=winner[:1].upper() + winner[1:], why=why))
-    out.offer = _note_offer(PHRASES["pick_note"].format(side=winner[:1].upper() + winner[1:]), f"My pick: the {full[winner]}")
+    out.lines.append(PHRASES["pick"].format(side=realise.opening(winner), why=why))
+    out.offer = _note_offer(PHRASES["pick_note"].format(side=realise.opening(winner)), f"My pick: the {full[winner]}")
     out.rows.append({"sentence": why, "note_id": why_view.note.get("source_id", why_view.id), "source": why, "score": 1.0, "digest": True})
     table = _compare_table(sentences, sides, full, a, b, today)
     if table:
@@ -905,7 +905,7 @@ def _stands_for(out: _Out, abbr: str, views: list, today: date) -> bool:
     view, sentence, both = found
     #: Said outright ("Cloud Computing (CC)") or only seen beside it: the second is a reading, and the answer says so.
     line = PHRASES["stands_for" if both else "stands_for_seen"].format(abbr=abbr, phrase=phrase, name=_your_note(view), day=_day(view.written, today))
-    out.lines.append(line[:1].upper() + line[1:])
+    out.lines.append(realise.opening(line))
     out.rows.append(_row(line.rstrip("."), Fact(view, sentence, "", phrase)))
     using = [v for v in dated if re.search(rf"\b{re.escape(abbr)}\b", str(v.note.get("content") or ""))]
     if len(using) > 1 and using[-1].written:
@@ -1396,9 +1396,9 @@ def _show_checklist(out: _Out, view: composer.NoteView) -> None:
     total = realise.count_word(len(tasks))
     name = _your_note(view)
     done = f"{realise.count_word(ticked)} of {total}" if ticked else f"none of its {total}"
-    opening = f"{name[0].upper()}{name[1:]} has {done} checklist items done"
+    opening = f"{realise.opening(name)} has {done} checklist items done"
     boxes = [
-        f"- [{'x' if s.done else ' '}] {s.text[:1].upper()}{s.text[1:]}"
+        f"- [{'x' if s.done else ' '}] {realise.opening(s.text)}"
         + (composer_done.done_later_note(later[id(s)], today) if id(s) in later else "")
         for s in tasks
     ]
@@ -1613,7 +1613,7 @@ def _points_block(out: _Out, said: list, title: str) -> str:
     for text, fact in said:
         label = f"**{fact.label}:** " if fact.label and fact.label.lower() != title.lower() else ""
         tick = " (ticked)" if fact.sentence.kind == "task" and fact.sentence.done else ""
-        points.append(f"- {label}{text[:1].upper() + text[1:]}{tick}{'' if text.endswith(('.', '。', '！', '？')) else '.'}")
+        points.append(f"- {label}{realise.opening(text)}{tick}{'' if text.endswith(('.', '。', '！', '？')) else '.'}")
         out.rows.append(_row(text, fact))
     return "\n".join(points)
 

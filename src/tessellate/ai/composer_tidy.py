@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import realise
 from tessellate.core import note_marks, sentence_end
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 
@@ -63,14 +64,10 @@ def unlinked(text: str) -> str:
     return _WIKI.sub(lambda m: (m.group(2) or m.group(1)).strip(), text or "")
 
 
-def _cap(text: str) -> str:
-    return text[:1].upper() + text[1:] if text else text
-
-
 def _matched_case(word: str, plain: str) -> str:
     if word.isupper() and len(word) > 1:
         return plain.upper()
-    return _cap(plain) if word[:1].isupper() else plain
+    return realise.opening(plain) if word[:1].isupper() else plain
 
 
 #: "the majority of the plants" is "most of the plants", never "most the plants".
@@ -149,7 +146,7 @@ def _like(word: str, made: str) -> str:
     """`made` in the case `word` was typed in."""
     if word.isupper() and len(word) > 1:
         return made.upper()
-    return made[:1].upper() + made[1:] if word[:1].isupper() else made
+    return realise.opening(made) if word[:1].isupper() else made
 
 
 def same(a: str, b: str) -> bool:
@@ -211,7 +208,7 @@ def _tidy_lines(lines: list[str]) -> list[str]:
             out.append(line)
         elif item:
             fixed = _fix_line(item.group(2))
-            out.append(item.group(1) + fixed[:1].upper() + fixed[1:])
+            out.append(item.group(1) + realise.opening(fixed))
         else:
             out.append(_ended(_fix_line(line)))
     return out
@@ -265,7 +262,7 @@ def _formal_line(line: str) -> str:
     marker = _BULLET.match(said)
     if marker:
         return lead + marker.group(1).lstrip() + marker.group(2)[:1].upper() + marker.group(2)[1:]
-    return lead + said[:1].upper() + said[1:]
+    return lead + realise.opening(said)
 
 
 def named(text: str, names) -> str:  # noqa: ANN001

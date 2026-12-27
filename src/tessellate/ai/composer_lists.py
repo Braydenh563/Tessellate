@@ -413,7 +413,7 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         return False
     view, day, sentence = found
     the, verb = _the_and_verb(subject)
-    the = the[:1].upper() + the[1:]
+    the = realise.opening(the)
     n = abs((day - today).days)
     if n == 0:
         line = f"{the} {verb} today." if tense == "future" else f"{the} was today."

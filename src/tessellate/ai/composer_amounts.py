@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from tessellate.ai import realise
 from tessellate.ai import composer_frame, composer_money, composer_study, study
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.core.sentence_end import SENTENCE_END
@@ -279,7 +280,7 @@ def _yearly(ctx: Ctx, text: str) -> Reply | None:
     price = float((monthly.group("n") or monthly.group("m")).replace(",", ""))
     cur = monthly.group("cur") or monthly.group("cur2")
     say = composer_money._money  # noqa: SLF001
-    said = f"{say(cur, price * 12)} a year. {name[:1].upper() + name[1:]} is {say(cur, price)} a month, and a year is twelve of those ({composer_study._link(note)})."  # noqa: SLF001
+    said = f"{say(cur, price * 12)} a year. {realise.opening(name)} is {say(cur, price)} a month, and a year is twelve of those ({composer_study._link(note)})."  # noqa: SLF001
     plain = _YEARLY_PRICE.search(str(note.get("content") or ""))
     if plain:
         said += f" The note also names {say(plain.group('cur') or plain.group('cur2'), float((plain.group('n') or plain.group('m')).replace(',', '')))} for a year."

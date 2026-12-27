@@ -57,7 +57,7 @@ OBJECT_HEADS = frozenset(
     """about on for of with from to by at in into under onto over below beside near inside within towards toward than regarding re called named
     titled tagged like as the a an my our your his her their this that these
     those see saw seen meet met call text texted email emailed ask asked tell
-    told find search show open visit remind message pay paid owe thank invite
+    told lend lent give gave send sent find search show open visit remind message pay paid owe thank invite
     help mention mentioned add remove delete tag file read watch buy bought
     get got need want use is was are were be am has have had do did does
     know knew love like hate say said write wrote and or than vs versus against""".split()

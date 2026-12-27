@@ -395,7 +395,7 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
             by_label[item.label] = by_label.get(item.label, 0) + item.value
         listed = realise.listed([f"{label.lower() if i else label} {_money(symbol, v)}" for i, (label, v) in enumerate(by_label.items())])
         return f"You spent {_money(symbol, total)}{on}{when}, going by {next(iter(by_note))}: {listed}.", total
-    listed = composer_lists.listed_most(by_note, lambda name, v: f"{name[:1].upper()}{name[1:]} {_money(symbol, v)}")
+    listed = composer_lists.listed_most(by_note, lambda name, v: f"{realise.opening(name)} {_money(symbol, v)}")
     return f"Your notes record {_money(symbol, total)} spent{on}{when}: {listed}.", total
 
 
@@ -613,7 +613,7 @@ def _total_rest(q: str):  # noqa: ANN202
         if " and " in (m.group("thing") or ""):
             return None
         return " ".join(x for x in (m.group("subject"), m.group("rest"), m.group("thing"), m.group("all")) if x)
-    if (kind := _kind_spent(q)) and not re.search(r"\b(?:did|do|does|i|we)\b", kind[0], re.I):
+    if (kind := _kind_spent(q)) and not re.search(r"\b(?:did|do|does|i|we|will|would|could|can|should|might)\b", kind[0], re.I):
         return f"{kind[0]} {kind[1]}"
     if m := _LISTING.match(q):
         return " ".join(x.strip() for x in m.groups() if x and x.strip())

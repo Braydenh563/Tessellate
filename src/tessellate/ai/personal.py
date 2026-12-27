@@ -244,7 +244,7 @@ def _by(fact: Fact, today: date) -> str:
 
 
 def _line(fact: Fact, today: date) -> str:
-    return f"{fact.said[0].upper() + fact.said[1:]}{_by(fact, today)}."
+    return f"{realise.opening(fact.said)}{_by(fact, today)}."
 
 
 def _row(fact: Fact, line: str) -> dict:
@@ -287,7 +287,7 @@ def _favourite(what: str, held: list[Fact], today: date) -> tuple:
     hit = next((f for f in favs if f.value.split("=")[0].rstrip("s") in (what, f"{what}s")), None)
     if hit:
         value = hit.value.split("=", 1)[1]
-        line = f"{value[0].upper() + value[1:]}{_by(hit, today)}."
+        line = f"{realise.opening(value)}{_by(hit, today)}."
         return [line], [_row(hit, line)]
     if not favs:
         return [f"Your notes don't name a favourite {what}."], []
@@ -317,7 +317,7 @@ def _learning(_what: str, held: list[Fact], today: date) -> tuple:
     if not found:
         return ["Your notes don't say you're learning anything yet."], []
     line = f"{realise.join_items([f.value for f in found])}, going by {realise.join_items(list(dict.fromkeys(cite_marks.named(f.note, _written(f.note), today) for f in found)))}."
-    return [line[0].upper() + line[1:]], [_row(f, line[0].upper() + line[1:]) for f in found]
+    return [realise.opening(line)], [_row(f, realise.opening(line)) for f in found]
 
 
 _ORDER = ("live", "work", "birthday", "born", "person", "learning", "favourite")
@@ -330,7 +330,7 @@ def _profile(_what: str, held: list[Fact], today: date) -> tuple:
     lines = [f"From your notes, {realise.count_noun(len(shown), 'thing')} about you:"]
     rows = []
     for f in shown:
-        item = f"- {f.said[0].upper() + f.said[1:]}."
+        item = f"- {realise.opening(f.said)}."
         lines.append(item)
         rows.append(_row(f, item[2:]))
     return ["\n".join(lines)], rows

@@ -603,7 +603,7 @@ def question(plan: Plan, book: Book) -> str:
     if plan.agg == "tell":
         return _asked_of_one(plan, teller)
     out = _asked_sorted(plan, teller) if plan.sort else _asked_plain(plan, teller)
-    return out[:1].upper() + out[1:]
+    return realise.opening(out)
 
 
 def _asked_of_one(plan: Plan, teller: _Teller) -> str:

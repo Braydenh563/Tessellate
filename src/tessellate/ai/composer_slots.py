@@ -139,7 +139,7 @@ def _say_recorded(out, views: list, done: list, today: date) -> None:  # noqa: A
     for v, task in done:
         if task.done or not (got := recorded_later(views, v, task)):
             continue
-        out.lines.append(f"{_cap(_note_of(got[0], today))} records {realise.in_quotes(_DOING_END.split(_task_name(task), 1)[0])} as done, though its box is not ticked.")
+        out.lines.append(f"{realise.opening(_note_of(got[0], today))} records {realise.in_quotes(_DOING_END.split(_task_name(task), 1)[0])} as done, though its box is not ticked.")
         composer_lists._cite(out, got[0], got[1], out.lines[-1])  # noqa: SLF001
 
 
@@ -415,14 +415,9 @@ def _say_noted(out, view, s, said: str, own: str, today: date) -> None:  # noqa:
     text = _MARKED.sub("", s.text).strip()
     if not cite_marks.is_its_name(_noted(view), text):
         note = _note_of(view, today)
-        return _say_line(out, view, s, said.replace("{note}", note).replace("{Note}", _cap(note)))
+        return _say_line(out, view, s, said.replace("{note}", note).replace("{Note}", realise.opening(note)))
     out.lines.append(f"{own}: {cite_marks.quoted(_noted(view), text, view.written, today)}.")
     return composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
-
-
-def _cap(text: str) -> str:
-    """First letter up, the rest as written (a note's title keeps its capitals)."""
-    return text[:1].upper() + text[1:]
 
 
 def _imperative_of(text: str, verb_word: str) -> bool:
@@ -468,17 +463,17 @@ def _not_said(out, views: list, obj, words: list[str], today: date, verb: frozen
     if seen:
         _say_noted(out, *seen, f"No note of yours says so. {{Note}} mentions {thing}", f"No note of yours says so. This one mentions {thing}", today)
     elif empty := next((v for v in views if not v.sentences and _titled_for(v, obj)), None):
-        line = f"{_cap(cite_marks.named(_noted(empty)))} has a title but nothing written under it, so it does not say."
+        line = f"{realise.opening(cite_marks.named(_noted(empty)))} has a title but nothing written under it, so it does not say."
         out.lines.append(line)
         out.rows.append({"sentence": line, "note_id": empty.note.get("source_id", empty.id), "source": empty.title,
                          "start": 0, "end": 0, "score": 1.0, "digest": True})
     elif titled := _titled_first(views, obj, verb):
-        _say_line(out, *titled, f"{_cap(cite_marks.named(_noted(titled[0])))} does not say it outright, but it has")
+        _say_line(out, *titled, f"{realise.opening(cite_marks.named(_noted(titled[0])))} does not say it outright, but it has")
     elif near := _nearest(views, obj):
         _say_noted(out, *near, "No note of yours says so. The closest is {note}", "No note of yours says so. The closest is", today)
     elif words[0].lower() in _TRIP_VERBS and (place := _titled_any(views, obj)):
         #: "have I been to Tokyo" with a Tokyo trip note: the note is the nearest thing, not "nothing" (R3-21, E3).
-        _say_line(out, *place, f"No note of yours says so. {_cap(cite_marks.named(_noted(place[0])))} only has")
+        _say_line(out, *place, f"No note of yours says so. {realise.opening(cite_marks.named(_noted(place[0])))} only has")
     else:
         out.lines.append(f"I found nothing in your notes about {thing}.")
 

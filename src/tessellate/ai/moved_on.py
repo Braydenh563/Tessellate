@@ -20,6 +20,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import realise
 from tessellate.ai import cite_marks, study, supersede
 from tessellate.core import config, text_memo
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
@@ -435,7 +436,7 @@ def spoken(change: Change, today: date) -> str:
         said = f"{cite_marks.named(old, was.note.at.date(), today)} says “{was.quoted}” and then “{now.quoted}”."
     else:
         said = f"{cite_marks.says(new, f'“{now.quoted}”', now.at.date(), today)}; before that, {cite_marks.says(old, f'“{was.quoted}”', was.at.date(), today, verb='said')}."
-    return said[:1].upper() + said[1:]
+    return realise.opening(said)
 
 
 def _wall(moment: datetime) -> datetime:

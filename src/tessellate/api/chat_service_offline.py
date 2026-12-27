@@ -13,7 +13,10 @@ from datetime import timezone
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
+from tessellate.ai import (
+    ask_focus, address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware,
+    composer_digest_sentences, composer_suggest, find_it, personal, run_query,
+)
 from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise, utilities
 from tessellate.ai import (
     intent,
@@ -492,6 +495,8 @@ def _unplaced_events(req: _StreamRequest) -> list[dict]:
     web search the person did not ask for."""
     if (by_name := chat_by_name.events(req, None, composer._words, composer_unplaced.unplaced)) is not None:
         return by_name
+    if unsaid := ask_focus.unsaid(req.session, req.question or "", req.history, user_now(deps.get_config())):
+        return [{"type": "answer", "delta": unsaid}]
     web_on = _web_pref_on()
     said = composer_unplaced.clarify(req.question or "", web_on=web_on, voice=_composer_voice(), seed=_reply_seed(req)[1])
     asks = composer_unplaced.chips(req.question or "", web_on=web_on, previous=composer_talk.stumped_asks(req.session, req.history, user_now(deps.get_config()).date()))

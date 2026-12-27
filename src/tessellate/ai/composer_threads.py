@@ -212,7 +212,7 @@ def caption_form(caption: str) -> tuple[bool, str]:
     said = caption_said(text)
     if said.lower() != bare.lower():
         return False, said
-    bare = bare[:1].upper() + bare[1:]
+    bare = realise.opening(bare)
     if _SENTENCE_BREAK.search(bare):
         return True, bare
     for n, word in enumerate(w.strip(",;:\"'()").lower() for w in bare.split()):
@@ -312,8 +312,8 @@ def link_said(a: str, b: str, reason: str, i: int, back: bool) -> str:
     tail = f": {said}" if said else ""
     if back:
         return LINK_BACK[i % len(LINK_BACK)].format(tail=tail) if said else LINK_BARE[i % len(LINK_BARE)]
-    line = LINK_NAMED[i % len(LINK_NAMED)].format(a=a, b=b, A=a[:1].upper() + a[1:], tail=tail)
-    return line[:1].upper() + line[1:]
+    line = LINK_NAMED[i % len(LINK_NAMED)].format(a=a, b=b, A=realise.opening(a), tail=tail)
+    return realise.opening(line)
 
 
 # --- the lead -----------------------------------------------------------------

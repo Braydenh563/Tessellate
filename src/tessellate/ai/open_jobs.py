@@ -11,6 +11,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import realise
 from tessellate.ai import promises, promises_deeds, promises_read
 from tessellate.ai.done_jobs import job_words, same_job
 from tessellate.core import clock
@@ -97,7 +98,7 @@ def of_plans(session: Session, about: frozenset[str], title, done: bool = False,
                 continue
             words = plan_words(sentence) or _ordered(sentence, verb)
             if words and about <= promises_read.words_of(words) and (marks.get((note.id, promises.key_of(sentence)), ("",))[0] == "done") == done:
-                found.append({"kind": "plan", "id": note.id, "text": words[:1].upper() + words[1:], "where": f"in {title(note)}", "said": [(note.id, sentence)], "at": clock.aware_utc(note.created_at)})
+                found.append({"kind": "plan", "id": note.id, "text": realise.opening(words), "where": f"in {title(note)}", "said": [(note.id, sentence)], "at": clock.aware_utc(note.created_at)})
     return found
 
 

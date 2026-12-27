@@ -38,7 +38,7 @@ class Fact:
 def _reminder_words(text: str) -> str:
     """A reminder's own words cut to a name's length; a note's name comes from `study.note_title` (F13; outside the composer boundary)."""
     flat = realise.cut_title(str(text or "").strip().rstrip(".!?"), 60)
-    return flat[:1].upper() + flat[1:]
+    return realise.opening(flat)
 
 
 def _quoted(text: str) -> str:

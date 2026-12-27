@@ -20,6 +20,7 @@ from tessellate.api import chat_layout, chat_table_gate
 from tessellate.api import chat_by_people, chat_moved
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
+from tessellate.core.note_marks import NOTE_LINK
 from tessellate.core.config import user_now, week_first_day
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -644,7 +645,9 @@ def read_events(session: Session, question: str, *, model: bool = False) -> list
         return None
     if found is None:
         return None
-    return [{"type": "answer", "delta": found}]
+    #: The notes the answer names are what the next turn is about ("to who", "how much"); facts for a model need no frame.
+    ids = [] if model else list(dict.fromkeys(int(i) for i in NOTE_LINK.findall(found)))[:3]
+    return [{"type": "answer", "delta": found}, *([{"type": "frame", "frame": {"note_ids": ids, "subject": "", "refs": []}}] if ids else [])]
 
 
 def name_events(session: Session, question: str) -> list[dict] | None:

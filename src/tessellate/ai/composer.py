@@ -130,7 +130,7 @@ def _multi(question: str, parts: list[str], notes: list[dict], **kwargs) -> dict
         if i:
             pieces.append(("template", PHRASES["para"]))
         label = part.rstrip("?.! ")
-        pieces += [("template", PHRASES["bold"]), ("asked", label[0].upper() + label[1:]), ("template", PHRASES["qmark"])]
+        pieces += [("template", PHRASES["bold"]), ("asked", realise.opening(label)), ("template", PHRASES["qmark"])]
         pieces += [("template", PHRASES["bold"]), ("template", PHRASES["space"])]
         pieces += list(answer["parts"])
         for row in answer["grounding"]:

@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_shown, composer_working_table, fact_check
+from tessellate.ai import composer_shown, composer_working_table, fact_check, composer_line_figures, realise
 from tessellate.ai.composer_study_base import Ctx, Reply
 from tessellate.core import request_words
 from tessellate.core.sentence_end import SENTENCE_END
@@ -18,13 +18,25 @@ _DAY_FIRST = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)? (jan|feb|mar|apr|may|jun|j
 _MONTH_FIRST = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{1,2})(?:st|nd|rd|th)?\b", re.I)
 #: A sentence that only says where the answer came from, or how it was made ("The model stopped ..."), is no row.
 _ATTRIBUTION = re.compile(r"^(?:from|that comes|this comes|that is in|it comes|that is from)\b|^i count\b|^the model stopped before\b|^(?:the )?search by meaning is\b", re.I)
+#: "I found two notes about “running”." counts the lines under it, and "It's your only note on that so far." counts none: no line of either.
+_COUNTED = re.compile(r"^(?:i found|you have|there are|here are) [\w-]+ notes?\b|^(?:it's|it is|this is|that is|that's) (?:the|your) only note on\b", re.I)
+_LISTED_NOTE = re.compile(r"^- .*?(?P<link>\[[^\]\n]+\]\(#/notes/(?P<id>\d+)\)).*$", re.M)
 _FROM_NOTE = re.compile(r",? (?:from|in|as) your [^.]{0,60}? note(?: has it)?(?=\.?$)", re.I)
 _LEAD_IN = re.compile(r"^(?:also:?|you wrote:?|this is what you wrote:?|you wrote down:?)\s*", re.I)
-_MONEY = re.compile(r"([$£€])\s?(\d[\d,]*(?:\.\d+)?)")
 _ORD = {"first": 0, "second": 1, "third": 2, "fourth": 3, "fifth": 4, "last": -1}
 _SORT = re.compile(rf"{request_words.SET_LEAD}(?:sort|order|rank|list) (?:them|these|those|it)(?: (?:by|in order of|in) (?:the )?(?:date|day|time|when))?\W*$", re.I)
+#: A list of notes goes in any order a note has: its words, or its name.
+_SORT_BY = re.compile(rf"{request_words.SET_LEAD}(?:sort|order|rank|arrange) (?:them|these|those|it) (?:by (?P<how>words?|word count|length|size|title|name)|(?P<az>alphabetically|a to z))\W*$", re.I)
 _WHICH = re.compile(rf"{request_words.SET_LEAD}which (?:one )?(?:is|was)(?: the)? (?P<w>earliest|oldest|soonest|next|newest|most recent|latest|furthest)(?: one)?\W*$", re.I)
 _HOW_MANY = re.compile(rf"{request_words.SET_LEAD}how many (?:of (?:them|those|these) |are there |is there )?(?:(?:are|is|do|mention) )?(?:(?:about|on|for|with|mention(?:s|ing)?|say|says) )?(?P<x>[\w' -]{{0,40}}?)\W*$", re.I)
+_OVER = re.compile(
+    rf"{request_words.SET_LEAD}how many (?:of (?:them|those|these) )?(?:are |is |cost |were |was )?"
+    r"(?P<way>over|above|more than|longer than|at least|under|below|less than|shorter than|cheaper than|at most) (?P<sign>[$£€])?(?P<n>\d[\d,]*(?:\.\d+)?) ?(?P<unit>[a-z]+)?\W*$", re.I)
+_WAYS = {"over": "o", "above": "o", "more than": "o", "longer than": "o", "at least": "ge", "under": "u", "below": "u", "less than": "u", "shorter than": "u",
+         "cheaper than": "u", "at most": "le"}
+#: How a typed unit names one of the lines' ("minutes" is their time).
+_UNIT_WORDS = {"time": "min", "km": "k", "mi": "mi", "$": "dollar", "£": "pound", "€": "euro"}
+_MOST = re.compile(rf"{request_words.SET_LEAD}(?:which|what)(?: one| of (?:them|those|these))?(?:'s| is| was| costs?| were)?(?: the)? (?P<w>{'|'.join(composer_line_figures.WORDS)})(?: one| of (?:them|those|these))?\W*$", re.I)
 _TOTAL = re.compile(rf"{request_words.SET_LEAD}(?:total|sum|add up) (?:them|those|these|it)(?: up)?\W*$|{request_words.SET_LEAD}what(?:'s| is) the total\W*$", re.I)
 _COMPARE = re.compile(rf"{request_words.SET_LEAD}compare (?:them|those|these)\W*$", re.I)
 _NTH = re.compile(rf"{request_words.SET_LEAD}(?:which (?:one )?is |what(?:'s| is) )?(?:the )?(?P<n>first|second|third|fourth|fifth|last)(?: one)?\W*$", re.I)
@@ -45,12 +57,14 @@ def rows(answer: str) -> list[str]:
         for part in re.split(SENTENCE_END + r"\s+(?=[A-Z“\"])", _plain(line)):
             part = _FROM_NOTE.sub("", _LEAD_IN.sub("", part.strip(" -•“”\"")).strip().rstrip(".")).strip()
             part += "" if part.endswith(("?", "!")) else "."
-            if len(part.split()) >= 3 and not _ATTRIBUTION.search(part) and part not in found:
+            if len(part.split()) >= 3 and not _ATTRIBUTION.search(part) and not (_COUNTED.search(part) and len(lines) > 1) and part not in found:
                 found.append(part)
     return found
 
 
-_PICKED = re.compile(r"^The (?:first|second|third|fourth|fifth|last) one: ")
+#: What a turn over the lines says of them: that turn is no new list, so "sort them" still means the list before it.
+_OF_THE_LINES = re.compile(r"\bThat is the [a-z ]+ of the \d+\b|\bamounts add up to\b|^None of those \d+ |^Together they come to\b")
+_PICKED = re.compile(r"^(?:The (?:first|second|third|fourth|fifth|last) one|There is only the one): ")
 
 
 def _said_rows(turn: dict) -> list[str]:
@@ -64,7 +78,7 @@ def listed_turn(ctx: Ctx) -> dict:
     """The latest turn whose answer listed lines: a turn that picked one of them ("the second one") leaves the list as the set."""
     for turn in reversed(ctx.history or []):
         said = str(turn.get("answer") or "")
-        if not _PICKED.match(said) and len(_said_rows(turn)) >= 2:
+        if not _PICKED.match(said) and not (_OF_THE_LINES.search(said) and "\n- " not in said) and len(_said_rows(turn)) >= 2:
             return turn
     return {"question": (ctx.history or [{}])[-1].get("question"), "answer": ctx.last_answer or ""}
 
@@ -95,6 +109,42 @@ def _list(items: list[str]) -> str:
     return "\n".join(f"- {r}" for r in items)
 
 
+def _written(ctx: Ctx, turn: dict) -> dict[str, date]:
+    """Each line of a list of notes with the day its note was written, for lines that name no day themselves."""
+    made = {n.get("id"): str(n.get("created_at") or "")[:10] for n in ctx.notes}
+    out = {}
+    for found in _LISTED_NOTE.finditer(str(turn.get("answer") or "")):
+        if (row := rows(found[0])) and (day := made.get(int(found["id"]))):
+            out[row[0]] = date.fromisoformat(day)
+    return out
+
+
+def _by_note(ctx: Ctx, turn: dict, word: str) -> Reply | None:
+    """"Which is newest", "sort them by date" over a list of notes whose lines give no day: by when each was written."""
+    written = _written(ctx, turn)
+    if len(written) < 2 or sum(bool(when(r, ctx.now.date())) for r in written) > 1:
+        return None
+    order = sorted(written.items(), key=lambda x: x[1])
+    links = {rows(m[0])[0]: m["link"] for m in _LISTED_NOTE.finditer(str(turn.get("answer") or "")) if rows(m[0])}
+    if not word:
+        listed = "\n".join(f"- {links[r]}, {realise.day_and_month(d)}" for r, d in order)
+        return Reply(f"By the day you wrote them, earliest first:\n{listed}")
+    row, day = order[0 if word in ("oldest", "earliest") else -1]
+    return Reply(f"{links[row]}, written {realise.day_and_month(day)}. That is the {word} of the {len(order)}.")
+
+
+def _by_words(ctx: Ctx, turn: dict, how: str) -> Reply | None:
+    """"Sort them by words", "by title" over a list of notes: the notes shown, never the whole notebook."""
+    held = {n.get("id"): str(n.get("content") or "") for n in ctx.notes}
+    shown = [(m["link"], held[int(m["id"])]) for m in _LISTED_NOTE.finditer(str(turn.get("answer") or "")) if int(m["id"]) in held]
+    if len(shown) < 2:
+        return None
+    if how in ("title", "name", ""):
+        return Reply("By name:\n" + _list(sorted((link for link, _ in shown), key=lambda link: _plain(link).lower())))
+    counted = sorted(((link, len(text.split())) for link, text in shown), key=lambda x: -x[1])
+    return Reply("By length, longest first:\n" + _list([f"{link}, {n} {'word' if n == 1 else 'words'}" for link, n in counted]))
+
+
 def _sorted(items: list[str], today: date) -> Reply | None:
     dated = sorted((r for r in items if when(r, today)), key=lambda r: when(r, today))
     if len(dated) < 2:
@@ -122,19 +172,68 @@ def _count(items: list[str], what: str) -> Reply | None:
 
 
 def _total(items: list[str]) -> Reply | None:
-    amounts = [(s, float(n.replace(",", ""))) for r in items for s, n in _MONEY.findall(r)]
-    if not amounts:
-        return Reply("There are no amounts in the lines of my last answer.")
-    if len({s for s, _ in amounts}) != 1:
+    units = composer_line_figures.by_unit(items)
+    if not units:
+        alone = sum(len(composer_line_figures.of(r)) for r in items)
+        return Reply("Only one of those lines has an amount, so there is nothing to add it to." if alone == 1 else "There are no amounts in the lines of my last answer.")
+    money = [u for u in units if u not in ("km", "mi", "time")]
+    if len(money) > 1:
         return None
-    total = sum(v for _, v in amounts)
-    return Reply(f"{len(amounts)} amounts add up to {amounts[0][0]}{total:,.2f}".replace(".00", "") + ".")
+    if money:
+        rows = units[money[0]]
+        left = len(items) - len(rows)
+        rest = f" {realise.count_word(left).capitalize()} of the lines {'has' if left == 1 else 'have'} no amount." if left else ""
+        return Reply(f"{len(rows)} amounts add up to {composer_line_figures.said(sum(v for _, v in rows), money[0])}.{rest}")
+    sums = [composer_line_figures.said(sum(v for _, v in rows), unit) for unit, rows in units.items()]
+    return Reply(f"Together they come to {' in '.join(sums)}.")
+
+
+def _past(items: list[str], found: re.Match) -> Reply | None:
+    """"How many of them are over 10": the lines whose figure is past the one named, never the ones that hold the words."""
+    units = composer_line_figures.by_unit(items)
+    said = (found["sign"] or found["unit"] or "").lower().rstrip("s")
+    unit = next((u for u in units if said and (u == said or said.startswith(_UNIT_WORDS.get(u, "?")))), None if said else next(iter(units), None))
+    if unit is None:
+        return None
+    line, way = float(found["n"].replace(",", "")) * (60 if unit == "time" else 1), found["way"].lower()
+    held = [r for r, v in units[unit] if {"o": v > line, "u": v < line, "ge": v >= line, "le": v <= line}[_WAYS[way]]]
+    shown = f"{way} {composer_line_figures.said(line, unit)}"
+    if not held:
+        return Reply(f"None of those {len(items)} is {shown}.")
+    return Reply(f"{realise.count_word(len(held)).capitalize()} of those {len(items)} {'is' if len(held) == 1 else 'are'} {shown}:\n{_list(held)}")
+
+
+def _most(items: list[str], word: str, today: date) -> Reply | None:
+    """"Which is cheapest", "which was fastest": the line that wins, and by what."""
+    weighed = composer_line_figures.measure(word, items)
+    if weighed is None:
+        return None
+    rows, say, least = weighed
+    #: "Which was faster" of two runs whose lines give no day: the two notes compared name each by its day.
+    if word.endswith("er") and len(rows) == 2 and not any(when(r, today) for r, _ in rows) and "time" in composer_line_figures.by_unit(items):
+        return None
+    best = (min if least else max)(v for _, v in rows)
+    won = [r for r, v in rows if v == best]
+    if len(won) > 1:
+        return Reply(f"{realise.count_word(len(won)).capitalize()} are level at {say(best)}:\n{_list(won)}")
+    others = sorted((v for _, v in rows if v != best), reverse=not least)
+    told = say(best)
+    by = f", at {told}" if told not in won[0] else ""
+    against = f" The {'other' if len(others) == 1 else 'next'} is {say(others[0])}."
+    return Reply(f"{won[0]} That is the {word} of the {len(rows)}{by}.{against}")
 
 
 def _nth(ctx: Ctx, turn: dict, items: list[str], said: str) -> Reply | None:
     if _ORD[said] >= len(items) or _notes_shown(ctx, turn):
         return None
     return Reply(f"The {said} one: {items[_ORD[said]]}")
+
+
+def _only(items: list[str], asked: str) -> Reply | None:
+    """"Which is newest", "total them" after an answer of one line: it is the only one."""
+    if len(items) != 1 or not (_WHICH.match(asked) or _MOST.match(asked) or _TOTAL.match(asked)):
+        return None
+    return Reply(f"There is only the one: {items[0]}")
 
 
 def answer(ctx: Ctx) -> Reply | None:
@@ -144,13 +243,23 @@ def answer(ctx: Ctx) -> Reply | None:
         return tabled
     listed = listed_turn(ctx)
     items = _said_rows(listed)
-    if len(items) < 2 or not ctx.history:
+    if not ctx.history:
         return None
+    if len(items) < 2:
+        before = [t for t in reversed(ctx.history) if not _PICKED.match(str(t.get("answer") or ""))]
+        return _only(next(filter(None, map(_said_rows, before)), []), asked)
     today = ctx.now.date()
     if _SORT.match(asked):
-        return _sorted(items, today)
+        return _by_note(ctx, listed, "") or _sorted(items, today)
+    if found := _SORT_BY.match(asked):
+        return _by_words(ctx, listed, (found["how"] or "").lower())
     if found := _WHICH.match(asked):
-        return _pick(items, today, found["w"].lower())
+        word = found["w"].lower()
+        return (_by_note(ctx, listed, word) if word not in ("soonest", "next", "furthest") else None) or _pick(items, today, word)
+    if (found := _MOST.match(asked)) and (won := _most(items, found["w"].lower(), today)):
+        return won
+    if (found := _OVER.match(asked)) and (past := _past(items, found)):
+        return past
     if _TOTAL.match(asked):
         return _total(items)
     if _COMPARE.match(asked):

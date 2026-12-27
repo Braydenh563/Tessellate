@@ -14,6 +14,7 @@ import contextvars
 import re
 from datetime import date
 
+from tessellate.ai import realise
 from tessellate.ai.composer_sides import heading_name
 from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph, composer_versus, question_noise, utilities, when as when_words
 from tessellate.ai.composer_named_days import _days_named
@@ -528,10 +529,6 @@ def _only_lead(out: _Answer, sides: tuple[str, ...], counts: list[int]) -> None:
         out.asked(label)
 
 
-def _capital(word: str) -> str:
-    return word[:1].upper() + word[1:]
-
-
 def _compare_lead(out: _Answer, sides: tuple[str, ...], counts: list[int]) -> None:
     sides = tuple(_cased(out, label) for label in sides)
     if 0 in counts and any(counts):
@@ -555,7 +552,7 @@ def _compare_counts(out: _Answer, sides: tuple[str, ...], counts: list[int], *, 
         if again:
             out.asked(label).t("side_in" if i else "comes_up_in").m(out.count(n)).t("side_note" if n == 1 else "side_notes")
             continue
-        out.m(_capital(out.count(n)) if not (i or led) else out.count(n))
+        out.m(realise.opening(out.count(n)) if not (i or led) else out.count(n))
         out.t(*((("side_note" if n == 1 else "side_notes"),) if not i else ())).t("mentions_one" if n == 1 else "mention_many").asked(label)
 
 
@@ -670,7 +667,7 @@ def _compare_side(out: _Answer, label: str, side: list, side_terms) -> None:  # 
     """One side's heading and its lines."""
     name = heading_name(_cased(out, label))  # "Deep Work" as the notes write it, not "Deep work" (L-chat-487)
     #: Starts the line it heads, so it takes a capital as the note's title does (audit 1031 C24).
-    out.t("para", "bold").asked(name[:1].upper() + name[1:]).t("bold")
+    out.t("para", "bold").asked(realise.opening(name)).t("bold")
     #: The lead said each side's count ("one mentions Lisbon and two
     #: mention Porto"); the heading does not say it again (decision 52).
     previous = None

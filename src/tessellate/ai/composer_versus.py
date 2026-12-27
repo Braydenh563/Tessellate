@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import realise
 from tessellate.ai.composer_plan_tense import MONTH_NAMED
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
@@ -354,7 +355,7 @@ def named_two(out, question: str, names: tuple[str, ...], views: list) -> bool: 
     rows.sort(key=lambda r: r[0], reverse=not rel[1])
     (_a, shown_a, _c, name_a, view_a), (_b, shown_b, _d, name_b, view_b) = rows
     verb = SAID[rel[2]].strip(" :")
-    out.parts.append(("template", f"{name_a[:1].upper() + name_a[1:]} {verb}: "))
+    out.parts.append(("template", f"{realise.opening(name_a)} {verb}: "))
     out.m(shown_a)
     out.parts.append(("template", " against "))
     out.m(shown_b)
@@ -423,7 +424,7 @@ def said(versus: Versus, name) -> str:  # noqa: ANN001
     text = f"{name(first.view)}{SAID[versus.key]}{first.shown}"
     for i, row in enumerate(rest):
         text += (SAID["figure_against"] if not i else " and ") + f"{row.shown}{SAID['figure_for']}{name(row.view)}"
-    return text[:1].upper() + text[1:] + "."
+    return realise.opening(text) + "."
 
 
 def write(out, versus: Versus) -> None:  # noqa: ANN001
@@ -458,5 +459,5 @@ def table(names: list[str], sides: list[list], today: date) -> str:
     rows = _table_rows(views, today)
     if len(rows) < 2:
         return ""
-    head = "| | " + " | ".join(n[:1].upper() + n[1:] for n in names) + " |"
+    head = "| | " + " | ".join(realise.opening(n) for n in names) + " |"
     return "\n".join([head, "|" + " --- |" * (len(names) + 1), *("| " + label + " | " + " | ".join(cells) + " |" for label, cells in rows)])

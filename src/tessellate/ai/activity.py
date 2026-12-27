@@ -551,7 +551,7 @@ def _head(asked: Asked, today: date) -> str:
     when = _window_said(asked)
     #: "In October (1 to 31 October)" says the month twice: a window that names its month needs no span.
     named = any(m in (asked.phrase or "").lower() for m in MONTHS_LOWER)
-    return f"{when[:1].upper()}{when[1:]}" + (f" ({_span(asked.start, asked.end, today)})" if asked.start != asked.end and not named else "")
+    return f"{realise.opening(when)}" + (f" ({_span(asked.start, asked.end, today)})" if asked.start != asked.end and not named else "")
 
 
 _HEADING = re.compile(r"^\s*#{1,6}\s")
@@ -607,7 +607,7 @@ def _recap_lines(rows: list[_Event], asked: Asked, today: date, glosses: dict[st
     by_day = _by_day(rows, glosses if asked.start != asked.end else None)
     if asked.start == asked.end:
         #: One day: the head already says which, so no day label per line.
-        said = [f"- {clause[:1].upper()}{clause[1:]}." for clause in by_day.get(asked.start, [])]
+        said = [f"- {realise.opening(clause)}." for clause in by_day.get(asked.start, [])]
         if glosses:
             said = [f"- {glosses[r[3]]}" if r[1] == "made" and r[3] in glosses else line for r, line in zip(rows[:_LIMIT], said)]
         return said
@@ -702,7 +702,7 @@ def _theme_group(notes: list[tuple[str, dict[str, str], dict[str, str]]]) -> tup
     while len(found) < _THEME_MOST and (best := _theme_best(notes, left)):
         stem, held = best
         word = next(notes[i][1][stem] for i in held if stem in notes[i][1])
-        found.append((word[:1].upper() + word[1:].lower(), [notes[i][0] for i in held]))
+        found.append((realise.opening(word).lower(), [notes[i][0] for i in held]))
         left = [i for i in left if i not in held]
     return found, [notes[i][0] for i in left]
 

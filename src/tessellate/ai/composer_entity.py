@@ -41,4 +41,4 @@ def card(name: str, found: list, today: date) -> str:
     near = f"named beside {realise.listed(top)}" if top else ""
     if dated and near:
         return f"{dated}; {near}."
-    return f"{dated}." if dated else (f"{near[:1].upper()}{near[1:]}." if near else "")
+    return f"{dated}." if dated else (f"{realise.opening(near)}." if near else "")

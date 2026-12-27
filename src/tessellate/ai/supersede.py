@@ -221,7 +221,7 @@ def changes_line(found: Replaced, today: date) -> str:
     now = cite_marks.says(found.newer, _you(found.now), _day(found.newer), today)
     said = f"{now}; before that, {cite_marks.says(found.older, _you(found.value), found.written, today, verb='said')}."
     subject = _subject_of(found)
-    return f"{subject}: {said}" if subject else said[0].upper() + said[1:]
+    return f"{subject}: {said}" if subject else realise.opening(said)
 
 
 def _subject_of(found: Replaced) -> str:
@@ -230,7 +230,7 @@ def _subject_of(found: Replaced) -> str:
         m = _COLON.match(sentence) or _COPULA.match(sentence)
         if m and m.group(2).strip() == found.value:
             words = _you(re.sub(r"^(My|Our|Mine)\b", lambda w: w.group(1).lower(), m.group(1).strip()))
-            return words[0].upper() + words[1:]
+            return realise.opening(words)
     return ""
 
 

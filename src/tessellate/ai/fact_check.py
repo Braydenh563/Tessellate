@@ -677,7 +677,8 @@ def _says_asked(said: list[tuple[str, str | None]], facts: str, question: str, e
 #: A reply to "nothing matched" (`says_nothing_found`). The figure check above reads numbers, and that answer has none,
 #: so a model saying "here is what I found" over it could not be caught; this one reads the negative itself.
 _NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|n't\b")
-_PIVOT = re.compile(r"\b(?:but|however|although|though|except|apart from|other than|instead|meanwhile)\b")
+#: "I looked, but nothing answers that" turns to nothing else: the "but" is the miss itself.
+_PIVOT = re.compile(r"\b(?:but(?! (?:nothing|found nothing|no note|there(?:'s| is) nothing)\b)|however|although|though|except|apart from|other than|instead|meanwhile)\b")
 _APP_WORDS = {"notes", "note", "chat", "library", "tessellate", "settings", "ask", "documents", "reminders", "boards", "search", "i", "i'm", "i've", "i'd", "you", "you'll", "you've"}
 _LIST_LINE = re.compile(r"^[^\S\n]*(?:[-*•]|\d+[.)])\s", re.M)
 _MAX_SENTENCES = 3

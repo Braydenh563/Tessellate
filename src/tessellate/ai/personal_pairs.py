@@ -13,6 +13,7 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from tessellate.ai import realise
 from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
@@ -126,4 +127,4 @@ def second_person(sentence: str) -> str:
     """The note's first-person sentence said to the person ("I started golf" to "You started golf")."""
     for old, new in _FLIP:
         sentence = re.sub(rf"\b{old}\b", new, sentence)
-    return sentence[:1].upper() + sentence[1:]
+    return realise.opening(sentence)

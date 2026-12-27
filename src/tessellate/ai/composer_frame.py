@@ -405,7 +405,7 @@ def name_rest(note: dict, body: str) -> str:
         #: A name cut mid-sentence is carried on ("…sore."), a name that ends a sentence is followed by the next.
         mid = untitled and body[len(name):len(name) + 1] not in ".!?:;"
         body = body[len(name):].lstrip(" .:-,;")
-        body = ("…" + body if mid else body[:1].upper() + body[1:]) if body else ""
+        body = ("…" + body if mid else realise.opening(body)) if body else ""
     return body + "." if body and body[-1] not in ".!?”\"" else body
 
 
@@ -718,7 +718,7 @@ def group_line(group: Group, notes: list[dict], topic: str, lower=_lower, i: int
     named = composer_casing.own_casing(group.name, [by_id[i].get("content") for i in group.ids if i in by_id]) if group.name else ""
     theme = f"your {named} notes" if named else "two of your notes" if len(group.ids) == 2 else "some of your notes"
     line = _group_clause(group, topic, theme, by_id, lower, i)
-    line = line[:1].upper() + line[1:] + "."
+    line = realise.opening(line) + "."
     return f"{line} {linked}" if linked else line
 
 

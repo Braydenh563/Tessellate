@@ -86,7 +86,7 @@ def _capital(m: re.Match) -> str:
         return m.group(0)
     known = _dictionary()
     if word in ("a", "i") or word in _WEEKDAY_WORDS or (known and len(word) > 1 and word in known):
-        return f"{m.group(1) or ''}{word[0].upper()}{word[1:]}"
+        return f"{m.group(1) or ''}{realise.opening(word)}"
     return m.group(0)
 
 

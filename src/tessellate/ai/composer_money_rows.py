@@ -209,7 +209,7 @@ def _pivot(ask: Ask, rows: list, sign: str, today: date) -> tuple[list, list]:
     cats = ask.cats or sorted({r.category for r in rows})
     grid = _by_month(rows)
     months = sorted(grid, reverse=bool(ask.order and ask.order[1]))
-    head = ["Month", *[c[:1].upper() + c[1:] for c in cats]]
+    head = ["Month", *[realise.opening(c) for c in cats]]
     return head, [[_month(m, today, True), *[_money(grid[m][c], sign) if c in grid[m] else "" for c in cats]] for m in months]
 
 
@@ -217,7 +217,7 @@ def _flat(ask: Ask, rows: list, sign: str, today: date) -> tuple[list, list]:
     """A record a row, in the columns asked."""
     cols = ask.columns or ["month", "category", "amount"]
     cell = {"month": lambda r: _month(r.month, today, True), "category": lambda r: r.category, "amount": lambda r: _money(r.amount, sign), "note": _link}
-    return [c[:1].upper() + c[1:] for c in cols], [[cell[c](r) for c in cols] for r in _sorted(rows, ask)]
+    return [realise.opening(c) for c in cols], [[cell[c](r) for c in cols] for r in _sorted(rows, ask)]
 
 
 def _table(ask: Ask, rows: list, sign: str, today: date) -> str:
@@ -277,10 +277,10 @@ def _sum(ask: Ask, rows: list, sign: str, today: date) -> str:
     grid = _by_month(rows)
     least = "at least " if ask.unplaced else ""
     if len(grid) < 2:
-        lead = f"{what[:1].upper()}{what[1:]} in {_month(next(iter(grid)), today)} comes to {least}{_money(total, sign)}:"
+        lead = f"{realise.opening(what)} in {_month(next(iter(grid)), today)} comes to {least}{_money(total, sign)}:"
     else:
         parts = realise.join_items([f"{_money(sum(grid[m].values()), sign)} in {_month(m, today)}" for m in sorted(grid)])
-        lead = f"{what[:1].upper()}{what[1:]} comes to {least}{_money(total, sign)} in total, {parts}:"
+        lead = f"{realise.opening(what)} comes to {least}{_money(total, sign)} in total, {parts}:"
     return "\n".join([lead, "", *_summed(rows, sign, today, len(grid) > 1), *_unplaced(ask)])
 
 
@@ -291,7 +291,7 @@ def _average(ask: Ask, rows: list, sign: str, today: date) -> str:
         return _money(round(mean, 2), sign)
     what = _what(ask, rows)
     months = realise.join_items([_month(m, today) for m in sorted(grid)])
-    return f"{what[:1].upper()}{what[1:]} averages {_money(round(mean, 2), sign)} a month over {realise.count_word(len(grid))} months ({months})."
+    return f"{realise.opening(what)} averages {_money(round(mean, 2), sign)} a month over {realise.count_word(len(grid))} months ({months})."
 
 
 def _count(ask: Ask, rows: list, sign: str, today: date) -> str:
@@ -301,7 +301,7 @@ def _count(ask: Ask, rows: list, sign: str, today: date) -> str:
     when = f" in {_month(ask.first, today)}" if ask.first and ask.last and (ask.last - ask.first).days < 32 else ""
     said = realise.join_items([f"{r.category} {_money(r.amount, sign)}" for r in _sorted(rows, ask)])
     word = realise.count_word(n)
-    return f"{word[:1].upper()}{word[1:]} amount{'s' if n != 1 else ''}{when}: {said}."
+    return f"{realise.opening(word)} amount{'s' if n != 1 else ''}{when}: {said}."
 
 
 def _single(cat: str, step: tuple, sign: str, today: date) -> str:

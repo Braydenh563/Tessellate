@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from tessellate.ai import realise
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.core import paths
 
@@ -79,7 +80,7 @@ def _title_case(text: str) -> str:
     out = []
     for i, w in enumerate(words):
         low = w.lower()
-        out.append(low if (0 < i < last and low in _SMALL) else low[:1].upper() + low[1:])
+        out.append(low if (0 < i < last and low in _SMALL) else realise.opening(low))
     return " ".join(out)
 
 

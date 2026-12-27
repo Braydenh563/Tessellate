@@ -252,7 +252,7 @@ def _fill(text: str, facts: dict) -> str:
     #: (audit 1028 E27: "Done. created note ...").
     what = facts.get("what")
     if isinstance(what, str) and what[:1].islower() and re.search(r"(?:^|[.!?] )\{what\}", text):
-        facts = {**facts, "what": what[0].upper() + what[1:]}
+        facts = {**facts, "what": realise.opening(what)}
     return text.format(**facts)
 
 
@@ -320,7 +320,7 @@ def span_phrase(span: str) -> str:
 
 
 def sentence_case(text: str) -> str:
-    return text[:1].upper() + text[1:] if text else text
+    return realise.opening(text) if text else text
 
 
 def _clause(lead: str, text: str) -> str:
@@ -367,7 +367,7 @@ def _empty_welcome(mood: Mood, hour: int, question: str, bare: bool) -> str:
     new = frame("welcome_new", mood)
     if bare:
         new = re.sub(r"^Welcome[.,;] ?", "", new)
-        return new[:1].upper() + new[1:]
+        return realise.opening(new)
     hello = frame("hello", mood, tod=greeted_as(question, hour))
     #: Never "welcome back" to a notebook with nothing in it.
     hello = re.sub(r",? and welcome back", "", hello)

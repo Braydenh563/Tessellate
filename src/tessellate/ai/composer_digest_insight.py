@@ -114,7 +114,7 @@ def _say_insight(out: _Out, item, row: dict, members, said: str) -> None:  # noq
         #: The count is the opening's; what is new is the hedge.
         hedge = str(item.slots.get("hedge") or "")
         if hedge != composer_tables.INSIGHT_HEDGES["recurs"]:
-            out.closing.insert(0, hedge[:1].upper() + hedge[1:] + ".")
+            out.closing.insert(0, realise.opening(hedge) + ".")
         row["in_answer"] = True
     else:
         out.closing.insert(0, item.text)

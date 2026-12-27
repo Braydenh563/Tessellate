@@ -250,7 +250,7 @@ def _compare(ask: Ask, desk: Desk) -> Counted:
 
 def _side_facts(key: str, sides: list, counts: list[int], labels: list[str]) -> list[dict]:
     return [
-        {"label": label[0].upper() + label[1:], "count": n, "opens": opens(key, period, narrow)}
+        {"label": realise.opening(label), "count": n, "opens": opens(key, period, narrow)}
         for (period, narrow), n, label in zip(sides, counts, labels, strict=True)
     ]
 
@@ -291,7 +291,7 @@ def _named_side(ask: Ask, sides: list, counts: list[int], labels: list[str]) -> 
     if not of_days:
         name = name.removeprefix("in ") if sides[0][1].category or sides[1][1].category else name.removeprefix("that mention ")
     gap = abs(counts[0] - counts[1])
-    return f"{name[0].upper() + name[1:]}, {_gap(ask.things[0], -gap if fewer else gap)}. "
+    return f"{realise.opening(name)}, {_gap(ask.things[0], -gap if fewer else gap)}. "
 
 
 def _average(ask: Ask, desk: Desk) -> Counted:
@@ -524,7 +524,7 @@ def _summary(ask: Ask, desk: Desk) -> Counted:
     counts = {key: n for key in _SUMMED if (n := desk.count(key, period)) or key in ("notes", "words")}
     said = [amount(THINGS[key], n) + (" finished" if key == "reminders_done" else "") for key, n in counts.items()]
     name = _whole_said(period, desk) + ("" if period.whole else " so far") if period else "all of it"
-    text = f"{name[0].upper() + name[1:]}: {', '.join(said)}."
+    text = f"{realise.opening(name)}: {', '.join(said)}."
     tags = stats_group.grouped(desk.book, desk.session, "notes", period or stats_period.named("all", desk.today), Narrow(), "tag")
     if tags and tags[0].value >= 3:  # a tag on one or two notes is not a finding
         text += f" Most used tag: {tags[0].label} ({amount(THINGS['notes'], tags[0].value)})."

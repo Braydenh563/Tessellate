@@ -589,6 +589,11 @@ def bullets(items: list[str]) -> str:
     return "\n".join(f"- {_cell(item)}" for item in items)
 
 
+def opening(text: str) -> str:
+    """The text as it opens a sentence: a capital first, but a name that starts small on purpose stays ("iCloud", "eBay")."""
+    return text if re.match(r"[a-z][A-Z]", text or "") else text[:1].upper() + text[1:]
+
+
 def say_day(day: date, today: date | None = None, *, weekday: bool = True, short: bool = False) -> str:
     """The one way an answer says a day: "Wednesday 9 December" ("Wed 9 Dec" short), the year
     only when it is not `today`'s (the clock's when not given), in the person's date order (L-chat-335, L-general-8501)."""

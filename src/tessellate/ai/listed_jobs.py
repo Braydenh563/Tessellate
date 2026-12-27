@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import realise
 from tessellate.core.lazyre import lazy_compile
 
 _DO = (
@@ -41,4 +42,4 @@ def read(question: str) -> list[str]:
     wanted = (_COUNTS.get(counted["n"].lower()) or int(counted["n"])) if counted else len(parts)
     if len(parts) != wanted or not 2 <= wanted <= 6 or not all(map(_clean, parts)) or any(map(_LEANS.search, parts[1:])):
         return []
-    return [part[:1].upper() + part[1:] for part in parts]
+    return [realise.opening(part) for part in parts]

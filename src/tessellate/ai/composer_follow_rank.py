@@ -81,10 +81,12 @@ _ORDER_THEM = lazy_compile(
     r"^(?:(?:ok(?:ay)?|and|so|now|can you|could you|please)[, ]+)*(?P<verb>sort|order|rank|arrange)\s+(?:them|these|those)\s+(?P<rest>(?:by|on|in)\b.+)$", re.I
 )
 _LISTED_KIND = lazy_compile(r"\b(documents|notes)\b", re.I)
+#: "My notes about running": "them" is those notes, not every note; `composer_working_set` sorts the lines shown.
+_KIND_NARROWED = lazy_compile(r"\bnotes (?:about|on|with|mentioning|tagged|for|from)\b", re.I)
 
 
 def order_them(text: str, previous: str) -> str | None:
     """The question "order them by words" means after `previous` listed documents or notes, else None."""
     got = _ORDER_THEM.match((text or "").strip().rstrip(" ?.!"))
-    kinds = _LISTED_KIND.findall(previous or "") if got else []
+    kinds = _LISTED_KIND.findall(previous or "") if got and not _KIND_NARROWED.search(previous or "") else []
     return f"{got.group('verb').lower()} my {kinds[-1].lower()} {got.group('rest')}" if kinds else None

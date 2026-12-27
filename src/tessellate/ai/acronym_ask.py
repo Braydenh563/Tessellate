@@ -51,7 +51,7 @@ def answer(session: Session, question: str, today) -> str | None:  # noqa: ANN00
     for row, said in held[:_TOLD]:
         note = {"id": row.id, "content": row.content}
         told = cite_marks.says(note, said.rstrip("."), config.loaded_users_clock(row.created_at).date(), today)
-        lines.append(f"- {told[:1].upper()}{told[1:]}.")
+        lines.append(f"- {realise.opening(told)}.")
     if len(held) == 1:
         return lines[0][2:]
     more = f"\n\n{len(held) - _TOLD} more mention it." if len(held) > _TOLD else ""

@@ -161,5 +161,5 @@ def _sentence(text: str) -> str:
     text = text.strip()
     if not text:
         return ""
-    text = text[0].upper() + text[1:]
+    text = realise.opening(text)
     return text if text[-1] in ".?:" else text + "."

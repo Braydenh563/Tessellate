@@ -286,7 +286,7 @@ def _lead(q: Query, src: Source, shown: int, total: int) -> str:
     more = f" (the first {shown} shown)" if shown < total else ""
     if _tag_listing(q) and not more:  # the tag listing's own words, model or none (tests/test_composer_five_1031.py)
         return f"Here are your {realise.counted(total, one, many)} tagged #{q.where[0].value}{tail}:"
-    return f"{count[0].upper()}{count[1:]}{scope}{more}{tail}:"
+    return f"{realise.opening(count)}{scope}{more}{tail}:"
 
 
 def _tag_listing(q: Query) -> bool:
@@ -385,7 +385,7 @@ def _answer(res: Result, rows: list[dict], q: Query, src: Source, sources: dict[
         return res
     if q.count:
         n = realise.counted(len(rows), one, many)
-        res.sentence = res.text = f"{n[0].upper()}{n[1:]}{_scope(q, src)}."
+        res.sentence = res.text = f"{realise.opening(n)}{_scope(q, src)}."
         return res
     if q.pick:
         res.rows = [rows[0]]
@@ -407,7 +407,7 @@ def _aggregated(value: float | None, q: Query, src: Source, measure: str, n: int
     said = unit + _number(round(value, 1)) if value is not None else "no"
     how = {"sum": "in total", "avg": "on average", "min": "at the least", "max": "at the most"}[q.agg]
     header = "" if unit and value is not None else f" {src.columns[measure].header.lower()}"
-    return f"{counted[0].upper()}{counted[1:]}{_scope(q, src)}, with {said}{header} {how}."
+    return f"{realise.opening(counted)}{_scope(q, src)}, with {said}{header} {how}."
 
 
 def _plain(value: object) -> object:

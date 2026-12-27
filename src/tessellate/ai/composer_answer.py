@@ -311,7 +311,7 @@ class _Answer:
         shifted = realise.past_plan(shifted, _due(note.note, s), self.today)
         shifted = composer_stale.mend_how(shifted)  # the writer's slip, "how busy with assignments you have been relaxing" (L-chat-671)
         if text[:1].isupper():
-            shifted = shifted[:1].upper() + shifted[1:]
+            shifted = realise.opening(shifted)
         return shifted
 
     def _pinned(self, s: Sentence, said: str) -> str | None:

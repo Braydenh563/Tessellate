@@ -109,7 +109,7 @@ def _feature_instead(question: str, absent: list[str]) -> dict | None:
     said = absent[0] if absent else " ".join(words)
     #: The feature first: "Nothing in your notes mentions timer" was a
     #: not-found answer to a request for the timer (INBOX 1357, class B).
-    lead = _undo_lead(words) or f"“{said[:1].upper()}{said[1:]}” is one of the app's own tools, not something in your notes. "
+    lead = _undo_lead(words) or f"“{realise.opening(said)}” is one of the app's own tools, not something in your notes. "
     return _result([("template", lead), ("help", _short_line(*best), best[1])], "help")
 
 
@@ -560,7 +560,7 @@ def _clauses(sentence: str) -> list[str]:
         elif part:
             out.append(part)
     ended = [c if c.endswith((".", "!", "?", "。", "！", "？")) else c + "." for c in out]
-    return [c[:1].upper() + c[1:] for c in ended]
+    return [realise.opening(c) for c in ended]
 
 
 _JA_STOP = lazy_compile(r"([。！？])\.")

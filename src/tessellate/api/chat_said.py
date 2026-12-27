@@ -125,7 +125,7 @@ def _count_lead(result: dict, args: dict, counted: str) -> str:
     total = int(result.get("total") or result.get("count") or 0)
     where = ""
     if counted:
-        where = f" in {args['category'][:1].upper() + args['category'][1:]}" if "category" in args else f" tagged {args['tag']}"
+        where = f" in {realise.opening(args['category'])}" if "category" in args else f" tagged {args['tag']}"
     lead = f"You have {total} note{'' if total == 1 else 's'}{where}."
     per = result.get("by_category") or {}
     if not counted and len(per) > 1:

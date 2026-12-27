@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, time
 
 from tessellate.ai import recognise
 from tessellate.ai.recognise_units import stopwatch_times
@@ -121,7 +121,7 @@ def _duration(piece: str, measure: recognise.Measure) -> tuple[int, str] | None:
 
 
 def _day(piece: str, made: date) -> date:
-    """The day a log line names ("15 Nov: 5km"), else the day the note was made."""
+    """The day a line names: "15 Nov: 5km", "on Tuesday" or "yesterday" from the day it was written, else that day."""
     for year, month, number, _weekday in recognise.date_mentions(piece):
         if month is None:
             continue
@@ -129,10 +129,13 @@ def _day(piece: str, made: date) -> date:
             day = date(year or made.year, month, number)
         except ValueError:
             continue
-        if year is None and day > made:
+        #: A log kept in one note goes on after the day it was begun: "17 October" in a note of 3 October is this October's.
+        if year is None and day > made and day > clock.wall().date():
             day = date(made.year - 1, month, number)
         return day
-    return made
+    spans = recognise.recognise(piece, now=datetime.combine(made, time(12)))
+    named = [s.value for s in spans if s.kind == "date" and s.rank == 0 and type(s.value) is date and s.value <= made]
+    return named[0] if named else made
 
 
 def _place(piece: str, cut: list[tuple[int, int]]) -> str:

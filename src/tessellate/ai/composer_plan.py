@@ -399,7 +399,7 @@ _DAY_LINE = lazy_compile(r"\s*(?:[-*]\s*)?(?:mon|tues|wednes|thurs|fri|satur|sun
 def _sentence_case(text: str) -> str:
     """A clause lifted out of a line written in lower case: a capital to open it and on its weekdays."""
     text = re.sub(r"\b(mon|tues|wednes|thurs|fri|satur|sun)day\b", lambda m: m.group(0).capitalize(), text)
-    return text[:1].upper() + text[1:]
+    return realise.opening(text)
 
 
 def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
