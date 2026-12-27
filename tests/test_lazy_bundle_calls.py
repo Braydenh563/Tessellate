@@ -1170,7 +1170,8 @@ def _top_level_data(source: str) -> frozenset[str]:
     return frozenset(names)
 
 
-def _top_level_bindings(path: Path) -> tuple[set[str], set[str]]:
+@functools.lru_cache(maxsize=None)  # asked 300,000 times a run, of about 150 files that do not change under it
+def _top_level_bindings(path: Path) -> tuple[frozenset[str], frozenset[str]]:
     """Column-zero functions, and the top level's const/let/class names, destructured and chained ones included
     (the reads are scoped by `_ShadowIndex`, so a local of the same name is not mistaken for them)."""
     source = path.read_text(encoding="utf-8")
@@ -1245,6 +1246,10 @@ def lazy_to_lazy_gaps(used: set[str] | None = None) -> list[str]:
     for _, files in chains:
         for f in files:
             names_of.setdefault(f, _globals_of(FRONTEND / "js" / f))
+    for files in lazy.values():  # read once each: asked per route, the path alone was most of the minute
+        for f in files:
+            if f.endswith(".js") and f not in names_of and (FRONTEND / "js" / f).exists():
+                names_of[f] = _globals_of(FRONTEND / "js" / f)
     funcs_in: dict[str, set[str]] = {}
     data_in: dict[str, set[str]] = {}
     for file_name in universe:
@@ -1265,13 +1270,13 @@ def lazy_to_lazy_gaps(used: set[str] | None = None) -> list[str]:
         out: list[set[str]] = []
         for bundle, files in lazy.items():
             if file_name in files:
-                out.append(set().union(*(names_of.get(f) or _globals_of(FRONTEND / "js" / f) for f in files if f.endswith(".js") and (FRONTEND / "js" / f).exists())))
+                out.append(set().union(*(names_of.get(f, ()) for f in files)))
         for host, files in chains:
             if file_name in files and file_name != host:
                 before = set().union(*(names_of[f] for f in files[: files.index(file_name) + 1]))
                 out += [before | names_of.get(host, set()) | r for r in (host_routes(host, seen) or [set()])]
         for host, awaited, with_it in direct.get(file_name, ()):
-            loaded = set().union(set(), *(set().union(*(names_of.get(f) or _globals_of(FRONTEND / "js" / f) for f in lazy[b] if f.endswith(".js"))) for b in awaited if b in lazy))
+            loaded = set().union(set(), *(set().union(*(names_of.get(f, ()) for f in lazy[b])) for b in awaited if b in lazy))
             loaded |= set().union(set(), *(names_of.get(f) or _globals_of(FRONTEND / "js" / f) for f in with_it))
             out += [names_of.get(file_name, set()) | names_of.get(host, set()) | loaded | r for r in (host_routes(host, seen) or [set()])]
         routes_memo[file_name] = out

@@ -22,7 +22,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
-from tessellate.core import crypto, deps, extras, jobs, selfcheck, taskhistory, vault
+from tessellate.core import afterunlock, crypto, deps, extras, jobs, selfcheck, taskhistory, vault
 from tessellate.core.database_manager import DatabaseManager
 from tests import _no_model_server, _one_copy, _own_data, _test_map
 from tests._surface_assets import inline_surfaces
@@ -411,6 +411,9 @@ def app_state(tmp_path, monkeypatch, _db_template):
     # ("couldn't be decrypted" where "unlock to read it" was asserted), which
     # only showed once the suite ran in parallel and the order changed.
     vault.close()
+    # So is the time of the last request: left from the test before, it made this one's start-up work wait out the
+    # calm second on the main thread, a second of sleep in thousands of tests (L-general-7501).
+    afterunlock.pulse["at"] = 0.0
     # Process-global like the log buffer, so it leaks between tests exactly the
     # way the job registry does, and a test asserting "no jobs have finished"
     # would otherwise pass or fail on what ran before it.
