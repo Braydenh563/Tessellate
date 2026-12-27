@@ -1252,7 +1252,9 @@ openHistoryEntry.section = async (entry) => {
   if (entry.tab === "notes" && entry.section) {
     //: The list, scrolled to a note and lit, or filtered by a tag.
     const [, kind, of] = /^(note|tag):(.*)$/.exec(entry.section) || [];
-    ({ note: (id) => flashEntry(Number(id), { search: entry.search }), tag: filterNotesByTag }[kind] || showNotesSection)(of || entry.section);
+    if (kind === "note") flashEntry(Number(of), { search: entry.search });
+    else if (kind === "tag") filterNotesByTag(of);
+    else showNotesSection(entry.section);
   } else if (entry.tab === "library") {
     // Reuses the real click handler (whiteboard.js) rather than
     // duplicating its section-show/whiteboard-landing/gallery-render

@@ -189,7 +189,7 @@ _NEITHER = re.compile(r"No notes mention .+ and none mention ")
 
 
 #: "What books do i want to read", "do i have any allergies": theirs, so no card stands in.
-_OF_THEIR_OWN = re.compile(r"^(?:(?:what|which) \w+ (?:do|did) i|do i have)\b", re.I)
+_OF_THEIR_OWN = re.compile(r"^(?:(?:what|which) \w+ (?:do|did) i|do i have|how (?:much|many|often|far)(?: \w+){0,2} (?:did|have) i)\b", re.I)
 
 
 def beside_the_point(req, result: dict, missed: bool, today, seed: str) -> list[dict] | None:  # noqa: ANN001
