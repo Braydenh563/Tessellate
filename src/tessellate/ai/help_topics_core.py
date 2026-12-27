@@ -756,7 +756,7 @@ HELP_TOPICS: list[dict] = [
             "Undo and Redo cover everything you change in your notebook.\n"
             "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back.\n"
             "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
-            "- In the Library press Filter, then Include the bin. {keys:palette} has Open the bin too.\n"
+            "- Bin ends the Notes sidebar. In the Library: Filter, then Include the bin. {keys:palette} has Open the bin.\n"
             "- A note's toast has Go to bin.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
             "- A deleted space, board library, past question or learned note (even after Forget everything) is kept for two weeks.\n"

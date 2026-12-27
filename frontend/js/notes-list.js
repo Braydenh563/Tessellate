@@ -1722,6 +1722,9 @@ onViewportResize({ write: () => (notesScroller.kept = null) });
 
 //: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873).
 const NOTE_WINDOW = { first: 12, run: 50 };
+//: **Read before the list is emptied** (`resetNoteList`): on a phone `innerWidth` lays the page out, and a layout
+//: of an emptied list clamps the scroll to 0, so Save changes threw the reader to the top (a tester, 390px).
+noteWindow.screenful = () => (noteWindow.first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first));
 //: **Note `id`'s row in the Notes list**, built or a shell, its run opened if
 //: it was folded into one (L-world-class-873). Every lookup of a Notes row by
 //: id comes here: a query alone misses a row inside a run.
@@ -1783,8 +1786,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   noteWindow.fill = win.fill;
   //: The first screenful is always built, so a row new at the top is not an empty shell that grows under the pointer; a
   //: redraw also builds the rows built before it and the note jumped to or edited.
-  const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
-  win.add(list, items, (item, i) => i < first || keep.has(item[0].id));
+  win.add(list, items, (item, i) => i < noteWindow.first || keep.has(item[0].id));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }
