@@ -3266,7 +3266,7 @@ def press_install(page, base: str) -> str:  # noqa: ANN001
 @functools.cache
 def reliability_tree() -> Path:
     """The reliability work before it lands: `RELIABLE_REF`'s tree in a folder of its own, this run's kill points beside it."""
-    ref = os.environ.get("RELIABLE_REF", "claude/w-reliable2-1226")
+    ref = os.environ.get("RELIABLE_REF", "claude/w-reliable3-1226")
     tree = Path(tempfile.mkdtemp()) / "reliable"
     subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", ref], cwd=ROOT, check=True)
     subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tree), "FETCH_HEAD"], cwd=ROOT, check=True)

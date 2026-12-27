@@ -890,3 +890,17 @@ def test_frames_drawn_while_a_slow_start_holds_the_lock_still_restart_the_figure
     starter.join(5)
     drawer.join(5)
     assert restarts == ["start"]
+
+
+def test_where_the_figure_is_looking_is_not_part_of_its_cache_key():
+    """L-general-11650: the gaze and pose variables were hashed with the figure, so every start could give a new key
+    and draw all the frames again, with Atlas standing in meanwhile."""
+    pattern = re.search(r"replace\(/(.+?)/g,''\)", dc.capture.FIGURE_JS).group(1)
+
+    def keyed(style: str) -> str:
+        return re.sub(pattern, "", f'<span class="nm-eyes" style="left: 7%; {style}">')
+
+    looking = "--nmb-ex: 1.00; --nmb-ey: 0.04; --nmb-hx: 0.80; --nmb-hy: 0.10; --nmb-lean: 2deg; --nmb-tilt: 1deg; --nmb-sink: 1px;"
+    ahead = "--nmb-ex: 0; --nmb-ey: 0; --nmb-hx: 0; --nmb-hy: 0; --nmb-lean: 0deg; --nmb-tilt: 0deg; --nmb-sink: 0px;"
+    assert keyed(looking) == keyed(ahead)
+    assert "left: 7%" in keyed(looking)
