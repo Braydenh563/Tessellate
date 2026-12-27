@@ -16,7 +16,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import query_answer, query_kinds, query_run, realise
+from tessellate.ai import query_answer, query_kinds, query_run, query_trends_more, realise
 from tessellate.ai.query_read import Plan
 from tessellate.core.lazyre import lazy_compile
 
@@ -368,7 +368,7 @@ def _unfinished(text: str, book: Book, now: datetime) -> Told | None:
 
 _DETAIL = r"(?:details?|info(?:rmation)?|facts|contact details|saved)"
 _WHO = lazy_compile(
-    rf"^(?:who|which (?:contact|person)|what contact)(?: do| have)? i (?:have |got |know |saved? )+(?:the )?(?P<way>more|most|least|fewer|fewest|less)(?: {_DETAIL})?(?: (?:for|about|on|of))?(?P<names>(?:[,:]? .+? or .+)?)$"
+    rf"^(?:who|which (?:contact|person)|what contact)(?: do| have)? i (?:have |got |know |saved? )+(?:the )?(?P<way>best|more|most|least|fewer|fewest|less)(?: {_DETAIL})?(?: (?:for|about|on|of))?(?P<names>(?:[,:]? .+? or .+)?)$"
     rf"|^(?:who|which (?:contact|person)|what contact)(?: of my contacts)? has (?:the )?(?P<way2>more|most|least|fewer|fewest) {_DETAIL}(?P<names2>(?:[,:]? .+? or .+)?)$", re.IGNORECASE)
 #: A contact's own details, in the order they are said.
 _DETAILS = (("phone", "phone"), ("email", "email"), ("address", "address"), ("birthday", "birthday"), ("link", "link"), ("description", "a line about them"))
@@ -506,7 +506,25 @@ def asks(question: str) -> bool:
     """Whether the words are one of these, whatever the notebook holds: they are of the notes, not of how the app works
     (`question_source`), though the Guide has the same words as its examples."""
     text = _bare(question)
-    return bool(text) and any(pattern.match(text) for pattern in _ASKED)
+    return bool(text) and (any(pattern.match(text) for pattern in _ASKED) or query_trends_more.asks(text))
+
+
+def _of_a_subject(text: str, book: Book, now: datetime) -> Told | None:
+    """How much is written of one subject, month by month; what a count cannot say ("better") is said."""
+    asked = query_trends_more.of_a_subject(text)
+    if asked is None or _kind_of(asked[0]) or asked[0].lower() in ("writing", "note taking", "notebook"):
+        return None
+    subject, way = asked
+    rows = query_trends_more.titled(subject, book.rows("note"))
+    if not rows and way != "better":
+        named = _notes_of(f"my {subject} notes", book)
+        rows = named[0] if named and len(named[0]) > 1 else []
+    if not rows:
+        return None
+    made = _amount(rows, query_kinds.KINDS["note"], now, up=way != "less", either=way in ("", "better"))
+    lead = f"I can count your notes about {subject}, not judge how it is going. " if way == "better" else f"Your notes about {subject}: "
+    latest = f"\n\nThe latest: {_some(list(reversed(rows)), 3)}."
+    return Told(lead + (made.text if way == "better" else made.text[0].lower() + made.text[1:]) + latest, [f"What do my notes say about {subject}?"])
 
 
 def said(question: str, session: Session, now: datetime) -> Told | None:
@@ -515,4 +533,7 @@ def said(question: str, session: Session, now: datetime) -> Told | None:
     if not text:
         return None
     book = query_kinds.book(session, now)
-    return _trend(text, book, now) or _goals(text, book) or _missing(text, book) or _unfinished(text, book, now) or _known_best(text, book) or _titles(text, book) or _picked(text, book)
+    for got in (query_trends_more.keeping(text, book, now, _link), query_trends_more.forgotten(text, book, now, _link), query_trends_more.mentioned(text, book)):
+        if got is not None:
+            return Told(*got)
+    return _of_a_subject(text, book, now) or _trend(text, book, now) or _goals(text, book) or _missing(text, book) or _unfinished(text, book, now) or _known_best(text, book) or _titles(text, book) or _picked(text, book)
