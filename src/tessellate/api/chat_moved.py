@@ -30,6 +30,9 @@ _LATEST = re.compile(
 _COMING_BACK = re.compile(r"\b(?:back|return(?:ing)?|home|leave|leaving|end(?:s|ing)?|finish(?:es)?)\b", re.I)
 #: "The latest on the fence price" is its amount alone, though the fence has a new supplier too.
 _PRICED = re.compile(r"\b(?:price|cost|costs|quote|budget|fee|rent|deposit)\b", re.I)
+#: "What did I decide" of a note that says the mind was changed is the decision reader's: it says so, and what was held before.
+_DECIDE = re.compile(r"\bdecid(?:e|ed)\b", re.I)
+_REVERSED = re.compile(r"\bchanged (?:my|our) mind\b", re.I)
 _ASKS = ((_LATEST, (moved_on.DATE, moved_on.OFF, moved_on.AMOUNT, moved_on.PICK)), (_WHEN, (moved_on.DATE, moved_on.OFF)), (_MUCH, (moved_on.AMOUNT,)), (_CHOSE, (moved_on.PICK,)))
 #: What a question says besides the thing it asks about.
 _ASKING = frozenset(study.content_stems(
@@ -112,6 +115,8 @@ def answer(session: Session, question: str, now: datetime) -> str:
     if change is None:
         return _each(held, today) if _LATEST.search(question.strip()) else ""
     was = change.was
+    if _DECIDE.search(question) and _REVERSED.search(change.now.quoted):
+        return ""
     if change.kind == moved_on.DATE and change.now.value.date() < today:
         return ""
     before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {_note(was.note, was.at, today)} said “{was.quoted}”."
