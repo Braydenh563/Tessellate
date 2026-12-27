@@ -463,3 +463,69 @@ def test_what_was_somebodys_and_came_to_me_is_mine(client, keep, thing, texts):
 def test_an_adjective_is_no_second_person(client, keep, question):
     keep("My brother finally moved out today.")
     assert "206 days ago" in _chat(client, question)
+
+
+_JUNK = ("Started the washing machine and left for work.", "Told the boss I might resign today.", "Quit smoking. Day one.")
+
+
+def _asked(client, keep, question: str, *texts: str) -> str:
+    for text in (*texts, "Soup and the crossword."):
+        keep(text, "2026-06-03")
+    return _chat(client, question)
+
+
+@pytest.mark.parametrize("question", ["how long have we lived here", "how long have we been here", "how long have we lived in this house",
+                                      "how long since we moved in", "when did we move in", "when did we last move"])
+def test_an_end_word_of_something_else_is_no_move(client, keep, question):
+    answer = _asked(client, keep, question, "We moved in today!", *_JUNK)
+    assert not any(word in answer for word in ("washing", "resign", "smoking"))
+
+
+@pytest.mark.parametrize("question", ["how long have we lived here", "when did we move in"])
+def test_with_no_moving_note_the_notes_do_not_say(client, keep, question):
+    answer = _asked(client, keep, question, *_JUNK)
+    assert not any(word in answer for word in ("washing", "resign", "smoking"))
+
+
+@pytest.mark.parametrize("question, start, planning", [
+    ("how long have i worked here", "Started work at the bakery today.", "Might ask about starting work earlier."),
+    ("how long have i been married", "We got married today.", "Booked the venue for the wedding.")])
+def test_a_state_is_told_by_its_start_never_its_planning(client, keep, question, start, planning):
+    answer = _asked(client, keep, question, start, planning, "Left work early.", "Planning the wedding speeches.")
+    assert start.rstrip(".") in answer or "you got married" in answer
+    assert not any(word in answer for word in ("Booked", "Planning", "Might ask", "Left work"))
+
+
+def test_no_word_is_made_up_for_where_i_have_worked(client, keep):
+    assert "workeded" not in _asked(client, keep, "how long have i worked here", "Told the boss I might resign today.")
+
+
+def test_since_when_is_how_long(client, keep):
+    assert "3 June" in _asked(client, keep, "since when have i had the dog", "We got a dog today.")
+
+
+@pytest.mark.parametrize("question, note", [("how many months have i had the bike", "Bought a bike today."),
+                                            ("how many months have we had the dog", "We got a dog today.")])
+def test_months_are_no_missing_word(client, keep, question, note):
+    assert "“months”" not in _asked(client, keep, question, note)
+
+
+@pytest.mark.parametrize("thing, note", [("printer", "Got annoyed about the printer today."), ("washing machine", _JUNK[0]),
+                                         ("horse", "I dreamt we got a horse.")])
+def test_a_mention_is_not_when_it_was_got(client, keep, thing, note):
+    answer = _asked(client, keep, f"how long have we had the {thing}", note)
+    assert "do not say" in answer or "nearest" in answer
+
+
+@pytest.mark.parametrize("question, note", [("when did i get married", "My brother got married today."), ("when did i have surgery", "My mum had surgery today."),
+                                            ("when did i have a baby", "My sister had a baby today."), ("when did i quit my job", "My brother quit his job today."),
+                                            ("when did i buy a house", "My sister bought a house today.")])
+def test_anothers_event_is_not_mine(client, keep, question, note):
+    answer = _asked(client, keep, question, note)
+    assert "do not say" in answer
+    assert "our brother" not in answer and "our sister" not in answer and "our mum" not in answer
+
+
+@pytest.mark.parametrize("question, note", [("when was I given the watch", "Mum gave me her watch today."), ("when did I get the ring", "Mum gave me a photo of the ring.")])
+def test_what_names_me_is_not_somebody_elses(client, keep, question, note):
+    assert "somebody else" not in _asked(client, keep, question, note)

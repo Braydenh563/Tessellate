@@ -832,6 +832,8 @@ def _forms(verb: str) -> set[str]:
 def _done(verb: str) -> str:
     if verb in _PAST:
         return _PAST[verb][1]
+    if verb.endswith("ed") and not verb.endswith("eed"):
+        return verb
     return verb + ("d" if verb.endswith("e") else "ed")
 
 
@@ -873,7 +875,7 @@ def _measure(out, asked: _Measure, views: list, today: date) -> bool:  # noqa: A
     win = _window_asked(asked.after, today, views)
     subject, said = _subject(asked.after)
     prep = re.match(r"\s*(on|for|with|to|at|in)\s", asked.after)
-    tail = (f" {_done(asked.verb)}" if asked.verb else "") + (f" {prep.group(1) if prep else 'on'} {said}" if said else "") + (f" {win.said}" if win else "")
+    tail = (f" {_done(asked.verb)}" if asked.verb else "") + (("" if said in ("here", "there") and not prep else f" {prep.group(1) if prep else 'on'}") + f" {said}" if said else "") + (f" {win.said}" if win else "")
     items = _items(views, win, subject, dimension=asked.dimension, forms=frozenset(_forms(asked.verb) if asked.verb else ()))
     if not items:
         out.lines.append(f"I found no {asked.unit or _DIMENSION_NOUN[asked.dimension]}{tail} in your notes.")

@@ -115,7 +115,9 @@ def _said_by_shape(term: str, quoted_text: str) -> bool:
 #: Named as "not mentioned" they told the person a note was missing a word
 #: no note would hold (audit 1030 Z16: "turn", "seen", "total", "him").
 _FRAME_SHAPES = lazy_compile(
-    r"\bhow (?!to\b)(\w+)"
+    #: "how many months have I had the bike": no note is missing "months".
+    r"\bhow many (days|weeks|months|years)\b"
+    r"|\bhow (?!to\b)(\w+)"
     #: "key points of Harbor": no note is missing a "key" (L-chat-2232).
     r"|\b(key|main|big|core) (?:points?|ideas?|takeaways?) (?:of|from|about|on|in)\b"
     r"|\b(?:do|does|did|can|could|should|would|will|have|has|had|am|is|are|was|were) (?:i|we|you) (?:\w+ly )?(?!a\b|an\b|the\b)(\w+)"

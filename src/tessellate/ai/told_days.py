@@ -147,6 +147,12 @@ def say(story: list[Told], beside: list[Told], more: int, today: date, *, says: 
     return said + (f"\n\n{realise.counted(more, 'more note').capitalize()} {'mentions' if more == 1 else 'mention'} it." if more else ""), cited
 
 
+def of_another(it: Told, today: date) -> tuple[str, list[dict]]:
+    """Every note that has it says it of somebody else: theirs is shown, and no day is called mine."""
+    said = f"{_SAYS_NOT} when that was for you. The nearest is somebody else's, in your [n{_named(it, today).rstrip(',')}: {_quoted(it.words)}"
+    return said, [{"note_id": it.note["id"], "sentence": it.words}]
+
+
 def still_open(it: Told, today: date) -> tuple[str, list[dict]]:
     """Only a to-do that is not ticked names it: no day of it is the doing's."""
     said = f"Your notes do not say when that was. It is still open in your [n{_named(it, today).rstrip(',')}: {_quoted(it.words)}"

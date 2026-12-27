@@ -18,7 +18,7 @@ _SUBJECT = re.compile(r"\b(?:about|with|on|alongside|around|of|in)\s+(?:my |the 
 _STREAK = re.compile(r"\bstreaks?\b|\bweeks? (?:in a row|running)\b|\bevery week\b", re.I)
 _LOAD = re.compile(r"\b(?:busiest|heaviest|biggest|most (?:productive|active))\s+(?:week|stretch)\b|\bwhich week\b.*\bmost\b", re.I)
 _TIME = re.compile(r"\bafter work\b|\bin the (?:morning|evening)s?\b|\bmorning or evening\b|\bwhat time of day\b|\bwhat part of the day\b", re.I)
-_SPAN = re.compile(r"\bhow long have i been (?:writing|noting|keeping notes)\b|\bsince when (?:do|did|have) i\b|\bfirst and last (?:time|mention)\b", re.I)
+_SPAN = re.compile(r"\bhow long have i been (?:writing|noting|keeping notes)\b|\bsince when (?:do|did|have) i\b(?! (?:had|owned|known|lived|worked|been(?! (?:writing|noting|keeping)))\b)|\bfirst and last (?:time|mention)\b", re.I)
 _TOGETHER = re.compile(r"\bwhat (?:goes|comes up|do i (?:write|mention)) (?:with|alongside|next to)\b|\bwhat (?:else )?(?:goes|comes up) with\b|\bco-?occur", re.I)
 _SILENCE = re.compile(
     r"\bwhat (?:have i (?:stopped |not )|haven'?t i |did i (?:stop |not )|didn'?t i )(?:writ\w+|mention\w*|note\w*)\b[^?]*\b(?:lately|recently|for a while|any ?more)\b|\bwhat have i stopped\b"

@@ -67,7 +67,7 @@ _LASTED = lazy_compile(
     r"\b(?:have|has|had|'ve)\b.*\b(?:since|for \w+ (?:days?|weeks?|months?|years?))\b|\bin a row\b|\b(?:day|week|month) \w+ of\b", re.I)
 #: Said of a doing not done, or not yet, in its own clause. It only orders the notes: each is shown in its own words.
 _NOT_DONE = lazy_compile(
-    r"\b(?:not|never|no|nobody|cannot|\w+n't|nearly|almost|forgot|missed|if|hop(?:e|ing)|must|need\w*|should|would|could|will(?! \w+ed\b)|might|want\w*|plan(?:s|ned|ning)?|tomorrow|yet"
+    r"\b(?:not|never|no|nobody|cannot|dream(?:t|ed|ing)?|imagin\w+|pretend\w*|\w+n't|nearly|almost|forgot|missed|if|hop(?:e|ing)|must|need\w*|should|would|could|will(?! \w+ed\b)|might|want\w*|plan(?:s|ned|ning)?|tomorrow|yet"
     r"|(?:have|has|time|got|remember) to)\b|\?", re.I)
 #: A sum of doings ("Ran twice", in a week's review) is not the day of one, unless it says so.
 _TALLY = lazy_compile(r"\b(?:twice|times)\b", re.I)
@@ -79,11 +79,27 @@ _STATED = lazy_compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)? (?:{'|'.join(MONTHS)})\b",
 _MOVED_THERE = lazy_compile(
     r"\b(?:our|the|my) mov(?:e|ing)\b|"
     rf"\bmov(?:ed?|ing) (?:(?:back |over )?(?:in|out|into|to) (?!(?:the )?(?:{_DAY}|\d)\w)|again\b)|\bwe moved(?=[,.;!?]|$)", re.I)
-_SOMEBODY = frozenset("he she they his her their you mum mom dad sister brother son daughter friend friends neighbour neighbours door parents who".split())
+_SOMEBODY = frozenset(("he she they his her their you mum mom dad sister brother son daughter friend friends neighbour neighbours door parents who "
+                       "cousin aunt uncle gran nan grandma grandpa boss colleague flatmate").split())
 _BETWEEN = {*"have has had just got then also all both today yesterday now already we i morning afternoon evening".split(), *map(str.lower, WEEKDAYS)}
 _WHOSE = lazy_compile(r"'s$|^(?:his|her|their|your)$", re.I)
 #: An apostrophe that owns nothing: "today's dog walk", "here's the van".
 _NO_OWNER = frozenset("today's yesterday's tonight's it's that's here's there's let's what's".split())
+#: With no thing named a state is told by what says it in so many words: "Started the washing machine and left for
+#: work" starts no job and ends no home, and "Booked the venue for the wedding" is no wedding.
+_ITSELF = {
+    "married": lazy_compile(r"\b(?:got married|been married|married (?:today|yesterday|this|last|in|on|to|at|for|since)|our wedding (?:day|was)|wedding day|the wedding was (?:today|yesterday)|wed (?:today|yesterday))\b", re.I),
+    "engaged": lazy_compile(r"\b(?:got engaged|engaged (?:today|yesterday|this|last|to|since)|proposed)\b", re.I),
+    "worked": lazy_compile(
+        r"\b(?:(?:started|beg[au]n|joined) (?:(?:at|my|the|a|new) )*(?:job|work(?:ing)?(?! (?:on|out|through|from)\b))|first day (?:at|in|as|of work)|started (?:at|as) (?!\d|the (?:top|bottom|end)\b))\b", re.I)}
+_ENDED = {
+    "married": lazy_compile(r"\b(?:divorc\w+|(?:we|i)(?:'ve| have)? separated(?! the)\b)", re.I),
+    "engaged": lazy_compile(r"\b(?:broke up|(?:we|i) got married)\b", re.I),
+    "worked": lazy_compile(r"\b(?:left (?:my |the )?job|resigned|retired|last (?:day|shift) at)\b", re.I)}
+#: "Got annoyed about the printer", "the printer got jammed", "started the washing machine": it was had already.
+_HAD_ALREADY = lazy_compile(
+    r"\b(?:got|gets?|getting) (?!(?:delivered|installed|adopted|fitted)\b)(?:\w+ed\b(?! (?:a|an|the|our|my|some|\d))|(?:\w+ )?(?:about|at|with|by|of|for|on|to)\b)"
+    r"|\bstart(?:s|ed|ing)? (?:the|my|our) (?!(?:new|job|role|course)\b)", re.I)
 #: The most notes read word by word: a dog walked daily for years is counted, not read whole.
 _READ = 300
 
@@ -102,6 +118,8 @@ class Ask:
     typed: tuple[str, ...] = ()  #: the question's own words, which a note may spell as they do
     who: tuple[str, ...] = ()  #: somebody asked about ("my dad break his wrist"): my own wrist is no part of it
     counted: bool = False  #: "how many days since the exam": a day the note states is counted by the calculator
+    state: str = ""  #: "married", "worked": what `ends` is the end of, with no thing named
+    so_long: bool = False  #: "how long have I been married": told by the state's own words (`_ITSELF`)
 
 
 def _plain(text: str) -> str:
@@ -203,8 +221,8 @@ def _done(words: list[str], aux: str = "") -> Ask | None:
     #: "Have a haircut" says no more than "a haircut", and "go to a wedding" than "a wedding".
     acts = frozenset() if _only_been(words[at], words) else _family(words[at] + (" born" if "baby" in words else ""))
     ask = _made(acts, words[:at] + words[at + 1:])
-    ends = next((ended for began, ended in _HELD.values() if ask and _family(began.split()[0]) & ask.acts), "")
-    return ask and replace(ask, ends=_family(ends), mine=mine)
+    state, ends = next(((state, ended) for state, (began, ended) in _HELD.items() if ask and _family(began.split()[0]) & ask.acts), ("", ""))
+    return ask and replace(ask, ends=_family(ends), mine=mine, state="" if ask.thing else state)
 
 
 def _who(ask: Ask, words: list[str]) -> tuple[str, ...]:
@@ -242,10 +260,12 @@ def _held(verb: str, what: list[str]) -> Ask | None:
     if still and any(w.endswith("ing") for w in what):
         return None  # "been learning Spanish": a habit, not a thing one has
     home = (still or verb == "lived") and bool({"here", *_HOME} & {*what})
-    began_in = "lived" if home else state
+    began_in = "lived" if home else state or ("worked" if verb == "worked" else "")
     began, ended = _HELD[began_in or verb]
     ask = _made(_family(began), [w for w in what if w != state])
-    return replace(ask, ends=_family(ended), mine=True) if ask and (ask.thing or began_in) else None
+    #: A home is told by a move (`_names_it`), the other states only by what says them.
+    itself = "" if home or not ask or ask.thing else began_in
+    return replace(ask, ends=_family(ended), mine=True, state=itself, so_long=bool(itself)) if ask and (ask.thing or began_in) else None
 
 
 def _made(acts: frozenset[str], words: list[str]) -> Ask | None:
@@ -299,7 +319,7 @@ def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
     words = _words(sentence)
     held = {*map(_key, words)} | _TICKED[box.lower() == "x"]
     named = _names_it(ask, sentence, words, held)
-    ended = 2 if ask.ends & held and (named or not ask.thing) else 0
+    ended = 2 if (ask.ends & held and named if ask.thing else ask.state in _ENDED and _ENDED[ask.state].search(sentence)) else 0
     if not (named or ended):
         return None
     turn = ended or int(_TURN.search(sentence) is not None)
@@ -313,6 +333,8 @@ def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
 def _names_it(ask: Ask, sentence: str, words: list[str], held: set[str]) -> bool:
     if ask.thing:
         return ask.thing[-1] in held and not _is_anothers_own(ask, sentence)
+    if ask.so_long and ask.state in _ITSELF:
+        return _ITSELF[ask.state].search(sentence) is not None
     #: "We moved the piano" is no move of ours.
     moved = _key("move") not in ask.acts or _HOME & {w.lower() for w in words} or _MOVED_THERE.search(sentence)
     return bool(ask.acts & held and moved)
@@ -329,6 +351,8 @@ def _level(ask: Ask, sentence: str, words: list[str], box: str) -> int:
     """How surely a sentence that has the thing and the doing tells of it."""
     clause = next((c for c in _CLAUSE.split(sentence) if {_key(w) for w in _words(c)} & (ask.acts or {*ask.thing})), sentence)
     if _anothers(ask, words, _words(clause)):
+        return NEAR
+    if _key("get") in ask.acts and ask.thing and _HAD_ALREADY.search(clause):
         return NEAR
     if _part_of(ask, sentence):
         return HALF if ask.acts and ask.thing else NEAR
@@ -365,9 +389,12 @@ def _anothers(ask: Ask, words: list[str], clause: list[str]) -> bool:
     if _is_owned(ask, words):
         return True
     keys = [*map(_key, clause)]
-    before = {*map(str.lower, clause[:min((keys.index(k) for k in ask.acts if k in keys), default=0)])}
+    at = [keys.index(k) for k in ask.acts if k in keys]
+    before = {*map(str.lower, clause[:min(at, default=0)])}
     if not ask.mine or before & {"i", "we", "i've", "we've"}:
         return False
+    if not at:  # "My mum had surgery": no doing to stand before, so whoever the sentence opens on
+        return [w.lower() for w in clause[:3] if w.lower() not in ("my", "our", "the")][:1] in [[w] for w in _SOMEBODY]
     #: "The lab ran over" is no run of ours.
     if before & _SOMEBODY or not ask.thing and len(before) > 1 and clause[0].lower() == "the":
         return True
@@ -424,6 +451,20 @@ def _is_owned(ask: Ask, words: list[str]) -> bool:
     if not owned or owned[0].lower() in _SMALL or _key(owned[0]) in ask.acts:
         return False
     return not {_key(w) for w in owned} & {*ask.thing} - {keys[at]}
+
+
+def only_anothers(ask: Ask, rows: list[dict]) -> Told | None:
+    """The note to show when every word `rows` have on it is of somebody else's: "My brother got married" is no wedding
+    of mine."""
+    if not ask.mine:
+        return None
+    of_it = ask.thing[-1:] or ask.acts
+    said = [(row, s) for row in rows for _, _, s, _ in sentences(str(row["content"] or "")) if {*map(_key, _words(s))} & {*of_it}]
+    #: "Mum gave me her watch" has me in it, whoever opens it.
+    if not said or not all(_anothers(ask, w := _words(s), w) and not {x.lower() for x in w} & {"i", "we", "me", "us"} for _, s in said):
+        return None
+    lines = list(sentences(str(said[0][0]["content"])))
+    return as_told(said[0][0], lines, next(i for i, line in enumerate(lines) if line[2] == said[0][1]), NEAR)
 
 
 def _speaks_of(ask: Ask, text: str) -> bool:

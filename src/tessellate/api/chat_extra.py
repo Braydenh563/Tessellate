@@ -412,6 +412,14 @@ def _told_rows(session: Session, probes: tuple[str, ...], only: set[int] | None 
     return [{"id": i, "content": text, "created_at": _wall(made), "edited_at": _wall(changed), "brought": brought} for i, text, made, changed, brought in found if made]
 
 
+def _of_another(session: Session, ask: told_when.Ask, older: str, cited: set[int], today: date) -> tuple[str, list[dict]] | None:
+    """An older answer that gives as mine the day of somebody else's doing is replaced."""
+    if not (ask.mine and cited and told_days.dated(older)):
+        return None
+    theirs = told_when.only_anothers(ask, _told_rows(session, told_when.probes(ask), cited))
+    return told_days.of_another(theirs, today) if theirs else None
+
+
 def _stands(session: Session, ask: told_when.Ask, older: str, cited: set[int]) -> bool:
     """Whether an older answer is kept, decided before the notebook is read: it is dated and a note it cites tells it as
     done. "The last time" may be newer than what it cites."""
@@ -443,16 +451,17 @@ def told_when_events(session: Session, question: str, now: datetime, as_of: bool
         return None
     older, cited = instead_of or ("", set())
     try:
-        if _stands(session, ask, older, cited):
+        theirs = _of_another(session, ask, older, cited, now.date())
+        if theirs is None and _stands(session, ask, older, cited):
             return None
-        said = _told(session, ask, asked.since, asked.until, now, older)
+        said = theirs or _told(session, ask, asked.since, asked.until, now, older)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the notes could not be read for when a thing was")
         return None
     if not said or not said[0]:
         return None
     telling = {r["note_id"] for r in said[1] if r.pop("tells", False)}
-    if instead_of and not told_days.leaves_open(*instead_of, telling):
+    if instead_of and not theirs and not told_days.leaves_open(*instead_of, telling):
         return None
     frame = {"note_ids": [r["note_id"] for r in said[1]], "subject": told_when.subject(ask, question), "ask": question, "person": "", "dates": [], "window": [], "items": []}
     return [{"type": "answer", "delta": said[0]}, _cites_event(said[1]), {"type": "frame", "frame": frame}]
