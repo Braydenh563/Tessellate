@@ -562,18 +562,17 @@ onDomReady(() => onSurface("library", () => {
 async function importLibraryDocuments(files, asFile) {
   const made = [];
   for (const file of files) {
-    const form = new FormData();
-    form.append("file", file);
     try {
-      //: A Word file is read here by Mammoth (documents-word.js, Brief 42),
-      //: which keeps its headings, lists and tables; the server's extraction
-      //: keeps only the words. One with tracked changes goes to the server,
-      //: whose reader keeps them as suggestions (`docWordHasRevisions`). The converter
-      //: it hands the words to is documents.js's, so the library bundle comes first.
-      const word = /\.docx$/i.test(file.name) && (await ensureModule("library")) && (await lazyScript("/js/documents-word.js")) && !(await docWordHasRevisions(file))
+      //: A Word file is read here by Mammoth (documents-word.js, Brief 42), which keeps its headings, lists and tables;
+      //: the server's extraction keeps only the words. One with tracked changes goes to the server, whose reader keeps
+      //: them as suggestions, with its fields already lines (`upload`). The converter Mammoth's page is handed to is
+      //: documents.js's, so the library bundle comes first.
+      const word = /\.docx$/i.test(file.name) && (await ensureModule("library")) && (await lazyScript("/js/documents-word.js"))
         ? await docWordImport(file)
         : null;
-      const document_ = word
+      const form = new FormData();
+      form.append("file", word?.upload || file);
+      const document_ = word && !word.upload
         ? await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: word.title, content: word.content, file_type: "md" }) })
         : await apiJson("/documents/import", {
           method: "POST",

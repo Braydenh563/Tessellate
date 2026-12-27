@@ -393,8 +393,8 @@
   }
 
   //: Numbered notes in a file, where nothing can stand inside a note's number: each page cited is a note of its own that
-  //: ends with the page. A source cited only by its pages needs no note without one.
-  function asFileNotes(text, planned) {
+  //: ends with the page. A source cited only by its pages needs no note without one. `dress` puts a note's words on.
+  function asFileNotes(text, planned, dress = (words) => words) {
     const marks = planned.marks.flatMap((group) => group.marks);
     const taken = new Set(planned.defs.keys());
     const paged = new Map();
@@ -414,8 +414,8 @@
       const facts = parse(line.text);
       const words = facts ? entry(facts, "numbers") : line.text;
       const places = planned.defs.get(line.key) === line ? [...(paged.get(line.key) || [])] : [];
-      const own = said.includes(line.key) || !places.length ? [[line.key, words]] : [];
-      return [...own, ...places.map(([at, id]) => [id, `${words.replace(/\.$/, "")}, ${/\.$/.test(at) ? at : `${at}.`}`])];
+      const own = said.includes(line.key) || !places.length ? [[line.key, dress(words, line.key, "")]] : [];
+      return [...own, ...places.map(([at, id]) => [id, dress(`${words.replace(/\.$/, "")}, ${/\.$/.test(at) ? at : `${at}.`}`, line.key, at)])];
     });
     //: The notes stand in the order they are cited, over the lines the sources were typed on.
     const first = ([id]) => (said.includes(id) ? said.indexOf(id) : said.length);
@@ -509,15 +509,17 @@
   //: sources in that style's order.
   const styleEdits = (text, wanted) => [...headingEdits(text, wanted), ...placeEdits(text, wanted), ...orderEdits(text, wanted)].sort((a, b) => a.from - b.from || a.to - b.to);
 
-  //: The document with its citations written out, for a file no other program needs a key for (`for_export` in the twin).
-  function written(text) {
+  //: The document with its citations written out, for a file no other program needs a key for (`for_export` in the twin). A Word
+  //: file keeps them as fields too: `dress` is what it puts round a mark's words (`mark`), a note's and the list's.
+  function written(text, dress = {}) {
     const body = unnamed(String(text || ""));
     const planned = plan(body, styleOf(text).id);
     if (!planned) return String(text || "");
-    if (planned.style === "numbers") return asFileNotes(body, planned);
-    const edits = [...planned.marks.map((mark) => [mark.from, mark.to, mark.pad + mark.words]), ...planned.lines.map((line) => [line.from, line.to, "\0"])];
+    if (planned.style === "numbers") return asFileNotes(body, planned, dress.note);
+    const edits = [...planned.marks.map((mark) => [mark.from, mark.to, mark.pad + (dress.mark ? dress.mark(mark) : mark.words)]), ...planned.lines.map((line) => [line.from, line.to, "\0"])];
     const lines = spliced(body, edits).split("\n").filter((line) => !line.includes("\0"));
-    const listed = planned.entries.map((one) => one.text).join("\n\n");
+    const entries = planned.entries.map((one) => one.text);
+    const listed = (dress.list ? dress.list(entries) : entries).join("\n\n");
     const found = listAt(lines);
     if (!found) return `${lines.join("\n").trimEnd()}\n\n## ${planned.heading}\n\n${listed}\n`;
     const rest = lines.slice(found.end).join("\n").trimEnd();
@@ -525,5 +527,5 @@
   }
   // CITE-ENGINE-END
 
-  window.CiteEngine = { STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, numbers, parse, person, place, plan, spliced, style, styleEdits, styleOf, write, written };
+  window.CiteEngine = { STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, numbered, numbers, parse, person, place, plan, spliced, style, styleEdits, styleOf, write, written };
 })();

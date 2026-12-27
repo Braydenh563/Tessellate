@@ -117,7 +117,7 @@
  "documents-tablemenu.js::docBlockMoveEdit#0": 35,
  "documents-wiring.js::mountNoteSurface#0": 28,
  "documents-word.js::docWordBlocks#0": 35,
- "documents-word.js::docWordRuns#0": 29,
+ "documents-word.js::docWordRuns#0": 28,
  "documents-word.js::walk#0": 33,
  "documents.js::<arrow>#5": 29,
  "editor-selection-bar.js::selectionBarShow#0": 28,

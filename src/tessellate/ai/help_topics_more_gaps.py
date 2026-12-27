@@ -407,7 +407,7 @@ GAPS_TOPICS.append({
         "## Citation styles\n- Insert, Citation style (also in the form and in Properties) has Numbered notes, APA, Harvard, MLA or Chicago.\n"
         "- Another style rewrites every citation and puts the sources in its order: by name, or as first cited for numbers.\n"
         "- Sources cited side by side share one mark: 1, 2 or (Ito, 2019; Lee, 2020). A page stands inside it.\n"
-        "- Print, Word and Markdown files are written in the same style.\n"
+        "- Print, Word and Markdown files are written in the same style. Word's References tab can edit them, and a .docx added in the Library brings them back.\n"
         "## As text\n- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
         "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
         "- Any other wording is kept and listed as typed. A cited key with no source reads key (no source yet).\n"
