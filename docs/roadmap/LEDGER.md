@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 45 | 8 | 0 | 17 | 53 |
-| all | 0 | 95 | 17 | 1 | 97 | 112 |
+| general | 0 | 44 | 8 | 0 | 17 | 52 |
+| all | 0 | 94 | 17 | 1 | 97 | 111 |
 
 ## Dispatch
 
@@ -165,7 +165,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
 - [ ] **L-general-10741** `general` open, S: gaps.js flags the .code-actions pill's intended 2px seg as touching, and only when the server's data holds a code block, so shards go red by what earlier sweeps left; seed the views it walks and decide the seg once. From w-ci4 2026-12-27.
 - [ ] **L-general-10742** `general` open, M: Sweeps red at c6352ecb on a 4-core box and after: toursteps (390 settings walks 2 of 3 cards), deepflows (palette not open in 4 s; 'Show new looks' does not stay put back), mapperf (zoom frame 104 ms of 50). From w-ci4 2026-12-27.
-- [ ] **L-general-10743** `general` open, S: Packages ticked in Setup install about 3 min late when the app is in use: each start-up maintenance step before them waits the 12 s hold ceiling (run 52064320739 log); start the install before the housekeeping steps. From w-ci4 2026-12-27.
 
 ## Owner calls
 

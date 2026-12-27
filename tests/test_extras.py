@@ -8,6 +8,8 @@ of validating the string afterwards makes it safe.
 
 from __future__ import annotations
 
+import inspect
+import re
 import pytest
 
 from tessellate.api import routes_tasks
@@ -959,3 +961,14 @@ def test_pip_started_after_a_stop_is_terminated_at_once(client, monkeypatch):
     extras._run_install(extras.EXTRAS_BY_ID["rapidocr"], reinstall=False)
     assert seen["terminated"] is True
     assert extras._state.outcome == "cancelled"
+
+
+def test_the_setup_pick_starts_before_the_housekeeping(app_state, monkeypatch):
+    """Each step can wait 12 s for a calm moment, so a later place was minutes late (L-general-10743)."""
+    from tessellate.api import app as app_module
+
+    ran = []
+    for name in re.findall(r'\("(_\w+)",', inspect.getsource(app_module._startup_maintenance)):
+        monkeypatch.setattr(app_module, name, lambda name=name: ran.append(name))
+    app_module._startup_maintenance()
+    assert ran[0] == "_install_pending_extras"
