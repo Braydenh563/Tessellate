@@ -203,3 +203,27 @@ def test_an_index_an_earlier_upgrade_filled_twice_is_mended_by_the_next_start(tm
     assert not _word_index_is_sound(path)
     DatabaseManager(path).engine.dispose()
     assert _word_index_is_sound(path)
+
+
+@pytest.mark.parametrize("release", RELEASES)
+def test_an_old_release_s_backup_is_restored_into_this_one(client, release):
+    """The notebook file is what those releases' backups are: a copy of it, under the older name."""
+    client.post("/entries", json={"content": "here before the restore"})
+    folder = Path(deps.get_config().data_dir) / "backups"
+    folder.mkdir(exist_ok=True)
+    name = "memorymap-20260901-120000.db"  # brand: keep
+    _written_by(release, folder / name)
+    torn = (folder / name).read_bytes()
+    (folder / "memorymap-20260902-120000.db").write_bytes(torn[: 4096 * 9] + b"\x5a" * 4096 * 6 + torn[4096 * 15 :])  # brand: keep
+
+    refused = client.post("/backups/restore", json={"name": "memorymap-20260902-120000.db"})  # brand: keep
+    assert refused.status_code == 422 and "have not been touched" in refused.json()["detail"]
+    assert [e["content"] for e in client.get("/entries").json()] == ["here before the restore"]
+
+    assert client.post("/backups/restore", json={"name": name}).status_code == 200
+    token = client.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
+    client.headers["X-Auth-Token"] = token
+    notes = {e["content"] for e in client.get("/entries?limit=100").json()}
+    assert {"soakword00 a line the owner wrote", "soaksecret a private line"} <= notes
+    assert client.get("/graph").status_code == 200
+    assert client.get("/search?q=soakword01").json()["hits"]

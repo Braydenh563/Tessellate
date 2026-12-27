@@ -38,6 +38,9 @@ class Server {
     throw new Error("the server did not start");
   }
   kill() {
+    // Already gone (a day that stopped while it was away): its exit is not told twice, and a wait for it ended the run
+    // with no line and exit 0.
+    if (this.child.exitCode !== null || this.child.signalCode !== null) return null;
     return new Promise((resolve) => { this.child.once("exit", resolve); this.child.kill("SIGKILL"); });
   }
 }
@@ -105,7 +108,7 @@ const DAYS = {
     await wait(1500);
     say(await heard(page));
     await page.evaluate(() => document.querySelector('#notes-subtabs [data-section="capture"]').click());
-    await page.locator("#entry-content, .cm-content[aria-label='New note']").locator("visible=true").first().click();
+    await page.locator(".cm-content[aria-label='New note']").click();
     await page.keyboard.type("A new note while away.");
     await page.click("#save-btn");
     await wait(1500);
