@@ -65,7 +65,7 @@ class PointIn(BaseModel):
     text: str = Field(min_length=1, max_length=20_000, pattern=r"\S")
     #: The line of the note it stood on, for one put back.
     line: int | None = Field(default=None, ge=0)
-    #: The note that went to the bin with it, its last point: it comes back rather than a new one.
+    #: The note it was in, which may have gone to the bin with it: it goes back there.
     entry_id: int | None = None
 
 
@@ -243,7 +243,7 @@ def join_contact(contact_id: int, body: JoinIn, session: Session = Depends(get_s
     """Bring another contact into this one. `joined` is what `/part` needs to undo it."""
     keep = contacts.get(session, contact_id)
     other = contacts.get(session, body.other_id)
-    points = points_kept.of(session, other)
+    points = points_kept.all_of(session, other)
     joined = contact_join.join(session, keep, other)
     points_kept.joined(session, points, keep)
     session.commit()
@@ -325,10 +325,9 @@ def contact_wiki_rename(contact_id: int, body: WikiRenameIn, session: Session = 
 @router.post("/{contact_id}/privacy")
 def set_privacy(contact_id: int, body: PrivacyIn, session: Session = Depends(get_session)) -> dict:
     contact = contacts.get(session, contact_id)
-    points = points_kept.of(session, contact)
     contacts.set_private(session, contact, body.private)
     if body.private:
-        points_kept.shut(session, points)
+        points_kept.shut(session, contact)
     else:
         points_kept.opened(session, contact)
     session.commit()

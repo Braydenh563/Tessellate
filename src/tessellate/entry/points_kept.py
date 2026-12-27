@@ -1,33 +1,43 @@
 """The note "To raise with <name>": the points kept for a person until you meet (L-general-8508).
 
-An ordinary note, so its lines are read and edited like any other. Whose it is stands in its properties as a link with
-the contact's number, `raise with: "[[@Sam Lee#12|@Sam Lee]]"`, and that number alone says it: a name is never looked
-up, so the points of somebody private or gone are not shown for another person of that name. Only a join hands them on:
-the one kept goes first in the property and the one they were for stays behind it, which is what parting takes back."""
+An ordinary note, so its lines are read and edited like any other. Whose it is stands in its properties, as a link and
+when that contact was added: `raise with: "[[@Sam Lee#12|@Sam Lee]]"`, `contact added: 2026-12-27T00:10:05.123456`. The
+moment says it: it is the same on every computer the contact is synced to, where the number is not, and a name is never
+looked up. So the points of somebody private, gone or not here are shown for nobody. Only a join hands them on: the one
+kept goes first in both and the one they were for stays behind it, which is what parting takes back."""
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import task_line
+from tessellate.core import clock, task_line
 from tessellate.core.database import Entry
-from tessellate.entry import editing, manager_private, moving, people, private_space, properties
+from tessellate.entry import editing, manager, manager_private, moving, people, private_space, properties
 from tessellate.entry.manager_text import bare_line, plain_label, readable_content
 from tessellate.entry.schemas import EntryUpdate
-from tessellate.repo import references
+from tessellate.repo import contacts, references
 from tessellate.repo.contacts import Contact
 
 TITLE = "To raise with "
 PROPERTY = "raise with"
-#: On a note made private because its person was: what makes it ordinary again with them, and leaves one you hid alone.
-WITH_THEM = "private with them"
+ADDED = "contact added"
 LINK = re.compile(r"^\[\[@(?P<name>[^\]|#]+)#(?P<id>\d{1,12})(?:\|[^\]]*)?\]\]$")
 #: A line of a list, its words in the one group.
 ITEM = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(.*)$")
+
+
+@dataclass(frozen=True)
+class Whom:
+    """The link as written, what it names, and when that contact was added."""
+
+    link: str
+    name: str
+    number: int
+    added: str
 
 
 @dataclass(frozen=True)
@@ -40,40 +50,58 @@ class Point:
     text: str
 
 
-def _link(name: str, number: int) -> str:
-    plain = people.mention_key(name)
-    return f"[[@{plain}#{number}|@{plain}]]"
+def _whom(contact: Contact) -> Whom:
+    plain = people.mention_key(contact.name)
+    return Whom(f"[[@{plain}#{contact.id}|@{plain}]]", plain, contact.id, clock.naive_utc(contact.created_at).isoformat())
 
 
-def _links(note: Entry) -> list[re.Match]:
+def _written(whom: list[Whom]) -> dict[str, object]:
+    links, added = [w.link for w in whom], [w.added for w in whom]
+    return {PROPERTY: links, ADDED: added} if len(whom) > 1 else {PROPERTY: links[0], ADDED: added[0]}
+
+
+def _links(note: Entry) -> list[Whom]:
     """Whom the note is for, then whom it was for before each join; [] for any other note."""
-    values = properties.split(readable_content(note) or "")[0].get(PROPERTY) or []
-    return [link for value in values if (link := LINK.match(value.strip()))]
+    found = properties.split(readable_content(note) or "")[0]
+    pairs = zip(found.get(PROPERTY) or [], found.get(ADDED) or [])
+    return [Whom(link[0], link["name"], int(link["id"]), added.strip()) for value, added in pairs if (link := LINK.match(value.strip()))]
 
 
-def _is(link: re.Match, number: int, names: Iterable[str]) -> bool:
-    #: The name too: a note that came from another computer holds that one's numbers.
-    return int(link["id"]) == number and link["name"].strip().casefold() in {people.mention_key(n).casefold() for n in names}
+def _is(session: Session, whom: Whom, contact: Contact) -> bool:
+    here = _whom(contact)
+    #: The number and the name only part two added in one moment.
+    return whom.added == here.added and (
+        whom.number == here.number or (whom.name.strip().casefold() == here.name.casefold() and contacts.added_alone(session, contact)))
 
 
-def every(session: Session) -> dict[int, tuple[Entry, re.Match]]:
-    """Each note kept for somebody by its id, with the link that says for whom."""
+def every(session: Session) -> dict[int, tuple[Entry, Whom]]:
+    """Each note a page may read that is kept for somebody, by its id, with the link that says for whom."""
     rows = [(note, _links(note)) for note in references.entries_holding(session, f"%{PROPERTY}:%") if not note.is_board]
     return {note.id: (note, links[0]) for note, links in rows if links}
 
 
-def theirs(kept: dict[int, tuple[Entry, re.Match]], directory: people.Directory, contact_id: int) -> list[Entry]:
-    """The ones kept for this contact, the oldest first; none for a private one, whom `directory` leaves out."""
-    person = next((p for p in directory.people if p.contact == contact_id), None)
-    return [note for note, link in kept.values() if person and _is(link, contact_id, person.names)]
+def theirs(session: Session, kept: dict[int, tuple[Entry, Whom]], contact: Contact) -> list[Entry]:
+    """The ones kept for this contact, the oldest first; none for a private one."""
+    if people.hidden(session, contact):
+        return []
+    return [note for note, link in kept.values() if _is(session, link, contact)]
 
 
 def of(session: Session, contact: Contact) -> list[Entry]:
-    return theirs(every(session), people.known(session), contact.id)
+    return theirs(session, every(session), contact)
 
 
-def came_with_a_join(note: Entry) -> bool:
-    return len(_links(note)) > 1
+def all_of(session: Session, contact: Contact) -> list[Entry]:
+    """Every note of theirs, also a private one and one in the bin: each may be opened or restored later. A private one
+    is read only while the private notes are unlocked."""
+    rows = [(note, _links(note)) for note in references.notes_marked(session, f"%{PROPERTY}:%")]
+    return [note for note, links in rows if links and _is(session, links[0], contact)]
+
+
+def to_write_in(notes: list[Entry], entry_id: int | None) -> list[Entry]:
+    """Where one more point goes: the note it came from (Undo), else one of their own. One that came with a join is the
+    other contact's, and goes back with them."""
+    return [note for note in notes if note.id == entry_id] or [note for note in notes if len(_links(note)) == 1]
 
 
 def points(notes: list[Entry]) -> Iterator[Point]:
@@ -90,7 +118,7 @@ def points(notes: list[Entry]) -> Iterator[Point]:
 
 def new(contact: Contact, line: str) -> str:
     """The text of a first note for them."""
-    return properties.write(f"# {TITLE}{contact.name}\n\n- {line}", {PROPERTY: _link(contact.name, contact.id)})
+    return properties.write(f"# {TITLE}{contact.name}\n\n- {line}", _written([_whom(contact)]))
 
 
 def add(session: Session, note: Entry, line: str, at: int | None = None) -> None:
@@ -110,71 +138,63 @@ def without(point: Point) -> str | None:
     return left if [line for line in said if not plain_label(line, 200).startswith(TITLE)] else None
 
 
-def _for(note: Entry, contact: Contact, before: list[str]) -> str:
+def _for(note: Entry, contact: Contact) -> str:
     """The note's text as theirs, by the name they have now; a title the app gave it takes that name."""
-    found, body = properties.split(note.content or "")
-    link = _links(note)[0]
+    found, body = properties.split(readable_content(note))
+    link, *before = _links(note)
     title, rest = (body.split("\n", 1) + [""])[:2]
-    if plain_label(title, 200).casefold() == f"{TITLE}{link['name'].strip()}".casefold():
+    if plain_label(title, 200).casefold() == f"{TITLE}{link.name.strip()}".casefold():
         title = f"# {TITLE}{contact.name}"
-    found.pop(WITH_THEM, None)
-    return properties.write(f"{title}\n{rest}", {**found, PROPERTY: [_link(contact.name, contact.id), *before]})
-
-
-def _earlier(note: Entry) -> list[str]:
-    return [link[0] for link in _links(note)[1:]]
+    return properties.write(f"{title}\n{rest}", {**found, **_written([_whom(contact), *before])})
 
 
 def _write(session: Session, note: Entry, content: str) -> None:
-    if content != note.content:
+    if content == readable_content(note):
+        return
+    if note.is_deleted:  # in the bin: none of the work a read note's edit sets going
+        manager.update_entry(session, note, content=content)
+    else:
         editing.update(session, note, EntryUpdate(content=content))
+
+
+def _set(session: Session, note: Entry, values: dict[str, object]) -> None:
+    found, body = properties.split(readable_content(note))
+    _write(session, note, properties.write(body, {**found, **values}))
 
 
 def renamed(session: Session, contact: Contact, old: str) -> None:
     """Their notes take the new name with them, in the link and in the title the app gave it. A private contact's name
     is written nowhere, so theirs wait until they are ordinary again (`opened`)."""
-    if old == contact.name or people.hidden(session, contact):
-        return
-    for note, link in every(session).values():
-        if _is(link, contact.id, [old]):
-            _write(session, note, _for(note, contact, _earlier(note)))
+    if old != contact.name and not people.hidden(session, contact):
+        for note in all_of(session, contact):
+            _write(session, note, _for(note, contact))
 
 
 def joined(session: Session, notes: list[Entry], keep: Contact) -> None:
     """The notes of a contact just joined into `keep` are theirs, and still say whose they were."""
     for note in notes:
-        found, body = properties.split(note.content or "")
-        links = [_link(keep.name, keep.id), *(link[0] for link in _links(note))]
-        _write(session, note, properties.write(body, {**found, PROPERTY: links}))
+        _set(session, note, _written([_whom(keep), *_links(note)]))
 
 
 def parted(session: Session, keep: Contact, other: Contact) -> None:
     """The notes that came with `other` go back with them; what was added since for `keep` is in a note of its own."""
-    for note, link in every(session).values():
-        before = _earlier(note)
-        if int(link["id"]) == keep.id and before and int(LINK.match(before[0])["id"]) == other.id:
-            found, body = properties.split(note.content or "")
-            _write(session, note, properties.write(body, {**found, PROPERTY: before}))
+    for note in all_of(session, keep):
+        before = _links(note)[1:]
+        if before and _is(session, before[0], other):
+            _set(session, note, _written(before))
 
 
-def _with_them(session: Session, contact: Contact) -> list[Entry]:
-    """The notes that went private with them."""
-    return [
-        note for note in references.sealed_entries(session)
-        if (links := _links(note)) and int(links[0]["id"]) == contact.id and WITH_THEM in properties.split(readable_content(note) or "")[0]
-    ]
-
-
-def _mark(session: Session, notes: list[Entry]) -> None:
+def _mark(session: Session, contact: Contact) -> list[Entry]:
+    """Their ordinary notes, each marked to be ordinary again with them. One hidden by hand is left as it is."""
+    notes = [note for note in all_of(session, contact) if not note.is_private]
     for note in notes:
-        found, body = properties.split(note.content or "")
-        _write(session, note, properties.write(body, {**found, WITH_THEM: True}))
+        _set(session, note, {manager_private.WITH_THEM: True})
+    return notes
 
 
-def shut(session: Session, notes: list[Entry]) -> None:
-    """Their person was made private: the title names them, so the notes go private too."""
-    _mark(session, notes)
-    for note in notes:
+def shut(session: Session, contact: Contact) -> None:
+    """They were made private: the title names them, so the notes go private too."""
+    for note in _mark(session, contact):
         manager_private.set_private(session, note, True)
 
 
@@ -182,17 +202,17 @@ def opened(session: Session, contact: Contact) -> None:
     """Ordinary again: so are the notes that went private with them, under the name they have now."""
     if people.hidden(session, contact):
         return
-    for note in _with_them(session, contact):
-        manager_private.set_private(session, note, False)
-        _write(session, note, _for(note, contact, _earlier(note)))
+    for note in all_of(session, contact):
+        if note.is_private and manager_private.WITH_THEM in properties.split(readable_content(note))[0]:
+            manager_private.set_private(session, note, False)
+        _write(session, note, _for(note, contact))
 
 
 def going(session: Session, contact: Contact, into_private: bool) -> list[int]:
     """The notes that go where they go, asked before they move to another space."""
-    notes = of(session, contact)
     if into_private:
-        _mark(session, notes)
-    return [note.id for note in [*notes, *_with_them(session, contact)]]
+        _mark(session, contact)
+    return [note.id for note in all_of(session, contact)]
 
 
 def gone_to(session: Session, contact: Contact, notes: list[int], space_id: str) -> None:

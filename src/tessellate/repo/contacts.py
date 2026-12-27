@@ -564,6 +564,12 @@ def _space_private_cached(contact: Contact) -> bool:
     return bool(session) and _space_private(session, contact.workspace_id)
 
 
+def added_alone(session: Session, contact: Contact) -> bool:
+    """Whether no other contact here was added in that very moment, as two of one import can be on a coarse clock."""
+    twin = select(Contact.id).where(Contact.created_at == contact.created_at, Contact.id != contact.id)
+    return session.scalar(twin.limit(1)) is None
+
+
 def create(
     session: Session,
     *,

@@ -197,8 +197,8 @@ function fillCategoryOptions(select, selected) {
 // Anything else is a plain word: all of them must appear, in any order.
 
 //: KG7: the structural terms, `-` included, quoted or [[bracketed]] values whole.
-//: And `prop:key="a value"` whole (query.py's `_TOKEN`).
-const LIVE_QUERY_RE = /(^|\s)(-?(?!type:notes?(?:\s|$))(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
+//: And `prop:key="a value"` whole, the key quoted when it has a space (query.py's `_TOKEN`).
+const LIVE_QUERY_RE = /(^|\s)(-?(?!type:notes?(?:\s|$))(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"=<>!]{1,60}"[=<>!]{1,2}(?:"[^"]{1,200}"|[^\s"]{1,200})|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
 //: The ids the server gives for these terms, or null while it is asked.
 function liveQueryIds(q) {
   return noteEngine.ask(noteEngine.live, q, () => apiJson(`/entries/query?q=${encodeURIComponent(q)}`, { silent: true }).then((body) => ({ ids: new Set(body.ids || []) })), new Set());

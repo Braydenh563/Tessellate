@@ -131,6 +131,13 @@ def sealed_entries(session: Session) -> list[Entry]:
     return list(session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(True))))
 
 
+def notes_marked(session: Session, like: str) -> list[Entry]:
+    """Every note that may hold the LIKE pattern, the binned ones too: the plain ones that do, and each private one,
+    whose text only its reader can search."""
+    query = select(Entry).where(Entry.is_board.is_(False), or_(Entry.is_private.is_(True), Entry.content.ilike(like, escape=LIKE_ESCAPE)))
+    return list(session.scalars(query.order_by(Entry.id)))
+
+
 def privately_linked(session: Session, entry_id: int) -> bool:
     """Whether a live private note holds a `[[link]]` connection to this one."""
     query = (
