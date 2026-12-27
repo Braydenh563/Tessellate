@@ -46,7 +46,7 @@ def dict_list(stored: str | None) -> list[dict]:
     return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
-def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[str]) -> dict:  # noqa: ANN001
+def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[str], media_names: dict[str, str]) -> dict:  # noqa: ANN001, PLR0913
     """Write them into `archive`; the manifest's counts. `kept` is what the Library holds (`folder_files.kept`)."""
     loose = select(Reminder).where(Reminder.entry_id.is_(None), Reminder.document_id.is_(None)).order_by(Reminder.id)
     reminders = [record(r, spaces) for r in session.scalars(loose)]
@@ -58,7 +58,7 @@ def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[
         archive.writestr(f"{base}.json", json.dumps(kept_chat, ensure_ascii=False, indent=1))
         archive.writestr(f"{base}.md", transcript(chat.title, chat.messages))
         chats += 1
-    return {"reminders": len(reminders), "chats": chats, **folder_files.export(session, archive, spaces, kept, missing)}
+    return {"reminders": len(reminders), "chats": chats, **folder_files.export(session, archive, spaces, kept, missing, media_names)}
 
 
 def place(rel: str, base: str, ext: str, data: bytes, groups: dict) -> bool:

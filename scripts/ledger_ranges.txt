@@ -73,3 +73,4 @@ claude/w-roam-opus6-1226 9650
 claude/w-roam-sonnet11-1227 10100
 claude/w-realskills-1227 10150
 claude/w-roam-opus8-1227 10200
+worktree-agent-aa2742085f7ac17ac 10580

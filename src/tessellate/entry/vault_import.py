@@ -50,7 +50,7 @@ def without_sidecars(files: list[tuple[str, bytes]], manifest: str, made: str) -
 
     def kept(name: str) -> bool:
         stem, ext = posixpath.splitext(name)
-        ours = any(name.startswith(f"{root}/" if root else "") and not name[len(root):].lstrip("/").startswith("notes/") for root in roots)
+        ours = any(name.startswith(f"{root}/" if root else "") and not name[len(root):].lstrip("/").startswith(("notes/", "attachments/")) for root in roots)
         return ext != ".json" or not (ours or f"{stem}.md" in names)
 
     return [(name, data) for name, data in files if kept(name)], called

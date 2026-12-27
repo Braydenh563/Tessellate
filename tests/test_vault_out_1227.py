@@ -150,7 +150,7 @@ def test_it_reads_as_a_vault_with_each_file_once(client, session):
         session.commit()
         client.post(f"/entries/{note.id}/files", files={"file": ("plan.png", data, "image/png")}).raise_for_status()
     files = _folder(client)
-    assert "![[Two/plan.png]] and [[Two/plan.png|the plan]]" in files["notes/Projects/Kitchen/Two.md"].decode(), "each its own plan"
+    assert "![[plan (2).png]] and [[plan (2).png|the plan]]" in files["notes/Projects/Kitchen/Two.md"].decode(), "each its own plan"
     read = app_import.read("obsidian", [(f"Export/{name}", data) for name, data in files.items()], parse_frontmatter)
     two = next(note for note in read.notes if note.title == "Two")
     assert "memorymap" not in two.body and list(two.files.values()) == [b"\x89PNG 2"]
