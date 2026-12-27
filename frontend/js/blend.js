@@ -73,30 +73,41 @@ const blend = {
     const a = blend.el("a", "blend-said", item.name.replace(/\s*\([^)]*\)$/, ""));
     const note = item.note === undefined ? item.id : item.note;
     a.href = note ? `#/notes/${note}` : "#/reminders";
+    a.style.setProperty("--subject", categoryDotColour(item.subject));
     a.addEventListener("click", (e) => (e.preventDefault(), blend.open(item)));
     return a;
   },
 };
 
-//: **The opening sentence**, in place of a greeting, a count of reminders and a streak: what you last wrote and what is
-//: next, each a link. By rule, from your own titles; no model, and nothing said that a press does not open.
+//: **The opening sentence**, in place of a greeting, a count of reminders and a streak: the one thing that matters most
+//: now, and two things to do about it. By rule, from your own titles; no model, and nothing said that a press does not open.
 blend.sentence = ({ notes, due }, now = new Date()) => {
-  const out = [];
-  const today = notes.filter((n) => blend.dayGap(n.at, now) === 0);
   const last = notes.at(-1);
-  if (today.length > 2) out.push("You wrote ", blend.link(last), ` and ${today.length - 1} more today. `);
-  else if (today.length === 2) out.push("You wrote ", blend.link(today[0]), " and ", blend.link(today[1]), " today. ");
-  else if (last) out.push("You wrote ", blend.link(last), ` ${blend.when(last.at, now)}. `);
-  else return ["Nothing written yet. Write the first line and it starts from there."];
   const late = due.filter((r) => r.at < now);
-  const next = due.find((r) => r.at >= now);
-  if (late.length) out.push(blend.link(late[0]), late.length > 1 ? ` and ${late.length - 1} more are overdue. ` : " is overdue. ");
+  const next = due.find((r) => r.at >= now && blend.dayGap(now, r.at) < 7);
+  if (late.length) {
+    const more = late.length > 1 ? `, and ${late.length - 1} more ${late.length > 2 ? "are" : "is"} late` : "";
+    return { words: [blend.link(late[0]), ` was due ${blend.when(late[0].at, now)}${more}.`], on: late[0], acts: [["Mark it done", () => blend.act.done(late[0])], blend.act.move(late[0], now)] };
+  }
   if (next) {
-    out.push("Next is ", blend.link(next), `, ${blend.when(next.at, now)}`);
-    const same = due.filter((r) => r !== next && blend.dayGap(r.at, next.at) === 0 && r.at >= now).length;
-    out.push(same ? `, with ${same} more that day.` : ".");
-  } else if (!late.length) out.push("Nothing is waiting.");
-  return out;
+    const same = due.filter((r) => r !== next && r.at >= now && blend.dayGap(r.at, next.at) === 0).length;
+    const words = ["Next is ", blend.link(next), `, ${blend.when(next.at, now)}${same ? `, with ${same} more that day` : ""}.`];
+    return { words, on: next, acts: [next.note ? ["Open the note", () => blend.open(next)] : ["Mark it done", () => blend.act.done(next)], blend.act.move(next, now)] };
+  }
+  if (last) return { words: ["You last wrote ", blend.link(last), `, ${blend.when(last.at, now)}. Nothing is waiting.`], on: last, acts: [["Carry on with it", () => blend.open(last)], ["Write something new", blend.act.write]] };
+  return { words: ["Nothing is written here yet. A note takes one line, and it files itself."], on: null, acts: [["Write the first one", blend.act.write], ["Bring notes in", () => revealFeature("set-import-md")]] };
+};
+blend.act = {
+  write: () => blend.one.open(),
+  done: (item) => lazyScript("/js/reminder-follow.js").then(() => followReminder.done(item.id)),
+  //: To the day after the one it is on, or after today when that has gone, at the hour it already had.
+  move(item, now) {
+    const to = new Date(Math.max(blend.dayStart(item.at), blend.dayStart(now)));
+    to.setDate(to.getDate() + 1);
+    to.setHours(item.at.getHours(), item.at.getMinutes(), 0, 0);
+    const day = blend.dayGap(now, to) === 1 ? "tomorrow" : to.toLocaleDateString(undefined, { weekday: "long" });
+    return [`Move it to ${day}`, () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo(item.reminder, to))];
+  },
 };
 
 blend.subject = async (name) => {
@@ -326,20 +337,19 @@ blend.shell = () => {
   const title = blend.el("strong", "blend-title");
   title.role = "heading";
   title.ariaLevel = "1";
-  //: **One Find**: the box that has your notes first, then what the app can do; its last row is the search of everything.
-  const find = blend.button("magnifying-glass", "Find or do anything", () => openPalette(), "blend-find");
-  const chord = chordLabel(shortcuts.palette.keys);
+  //: **The one box** (blend.one): a press anywhere on it opens it; the button at its end is what this page makes.
+  blend.one();
+  const find = blend.button("magnifying-glass", "Write, find or ask", () => blend.one.open(document.body.dataset.tab === "reminders" ? "remind" : ""), "blend-find");
   find.id = "blend-find";
-  find.title = `Find or do anything (${chord})`;
-  find.append(blend.el("kbd", "", chord));
-  $("palette-input").placeholder = "Find or do anything";
+  find.title = `Write, find or ask (${chordLabel(shortcuts.palette.keys)})`;
+  find.setAttribute("aria-haspopup", "dialog");
   const main = blend.el("div", "blend-main");
+  const one = blend.el("div", "blend-one", find, main);
   const parts = blend.el("div", "blend-parts");
   const busy = blend.el("div", "blend-busy");
   const foot = blend.el("div", "blend-foot");
-  //: Dashboard's box already takes a note, so its button holds the rest: your own Quick access, by name.
-  const own = blend.button("plus", "New", () => blend.menu(own, blend.quick), "blend-new");
-  own.setAttribute("aria-haspopup", "menu");
+  //: Where a page has nothing of its own to make, the button writes; your Quick access is behind the box's plus.
+  const own = blend.button("pencil-simple", "Write", () => blend.one.open(), "blend-new");
   main.append(own);
   const more = blend.button("dots-three", "More", () => blend.more(more));
   more.setAttribute("aria-haspopup", "menu");
@@ -375,7 +385,7 @@ blend.shell = () => {
     if (node && node.parentElement !== main) main.append(blend.borrow(node)), (node.dataset.main = here);
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
     bar.place(tab);
-    document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + everyPart.offsetWidth + 32}px`);
+    document.documentElement.style.setProperty("--line-end", `${one.offsetWidth + everyPart.offsetWidth + 32}px`);
     if (tab === "notes") blend.shell.show(document.querySelector("#notes-subtabs > .active"), parts);
   };
   blend.shell.phoneHead = blend.phoneHead();
@@ -399,13 +409,14 @@ blend.shell = () => {
     everyPart.remove();
     everyKind.remove();
     if (wide) {
-      line.append(title, bar.slots[0], everyPart, bar.slots[1], find, main);
+      line.append(title, bar.slots[0], everyPart, bar.slots[1], one);
       parts.append(blend.borrow($("notes-subtabs")));
       busy.append(...["status-task", "status-timer", "status-activity"].map($).filter(Boolean).map(blend.borrow));
       foot.prepend(blend.borrow($("notif-btn").closest(".notif-wrap")));
     } else {
       document.querySelector("#top-bar .space-switcher").after(bar.slots[0], title);
-      document.querySelector("#top-bar .header-controls").prepend(find, bar.slots[1]);
+      document.querySelector("#top-bar .header-controls").prepend(bar.slots[1]);
+      document.body.append(one);
       $("notes-subtabs").after(everyPart);
       //: The app floated the page's main button before this gave it back: asked again, it takes its place at the head.
       floatPrimaryActions(matchMedia(PHONE_FAB).matches);
@@ -414,11 +425,13 @@ blend.shell = () => {
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
     blend.two.matches ? $("app-main").before(side) : $("tab-library").prepend(side);
     if (!blend.two.matches) side.after(everyKind);
-    const floor = $("blend-floor");
-    if (floor) blend.two.matches ? document.body.append(floor) : document.querySelector(".blend-box").after(floor);
     blend.shell.place();
   };
   blend.shell.fit();
+  const space = $("space-current-name");
+  const inSpace = () => document.documentElement.toggleAttribute("data-space", space.textContent.trim() !== "All spaces");
+  blend.watch(space, { childList: true, characterData: true, subtree: true }, inSpace);
+  inSpace();
   const parted = { attributes: true, attributeFilter: ["class"] };
   for (const id of ["library-subtabs", "notes-subtabs"]) blend.watch($(id), { ...parted, subtree: true }, () => blend.shell.place());
   for (const part of [document.body, $("library-view-whiteboard"), $("wb-canvas-view")]) part && blend.watch(part, parted, () => blend.shell.place());
@@ -671,7 +684,7 @@ blend.keys = () => {
     put($("blend-find"), "F");
     const open = document.querySelector(".modal:not(.hidden), dialog[open]");
     const room = open || document;
-    const rest = room.querySelectorAll(open ? "button, input, select, textarea" : ".blend-main button, .blend-foot button, .blend-parts button, .tab-page:not(.hidden) :is(.dock, .blend-page-bar, .blend-box, .chat-dock, .library-filters) :is(button, input, select, textarea, summary)");
+    const rest = room.querySelectorAll(open ? "button, input, select, textarea" : ".blend-main button, .blend-foot button, .blend-parts button, .tab-page:not(.hidden) :is(.dock, .blend-page-bar, .blend-today, .chat-dock, .library-filters) :is(button, input, select, textarea, summary)");
     for (const node of rest) {
       const name = `${node.getAttribute("aria-label") || node.innerText || node.placeholder || ""}`.toUpperCase().replace(/[^A-Z]/g, "");
       put(node, [...name, ..."QWZXJKVYBPUHMIOASE"].find((l) => !shown.has(l) && !theirs.has(l)));
@@ -720,8 +733,7 @@ blend.offerNoteUndo = (id, text) => {
     async () => {
       await api(`/entries/${id}`, { method: "DELETE" });
       //: The words are yours again, where you wrote them, unless you have begun on others.
-      const field = $("blend-box-text");
-      if (!field.value) (field.value = text), field.dispatchEvent(new Event("input"));
+      if (!prefs.get("boxDraft", "")) prefs.set("boxDraft", text);
       await again();
     },
     async () => {
@@ -730,156 +742,157 @@ blend.offerNoteUndo = (id, text) => {
     }
   );
 };
-//: **The one box.** Enter does what the lit word says; a question lights Ask, "remind me" lights Remind, a press overrides.
-//: Under a finger there is no Shift: Return is a new line of the note, and the button, which is always there to see, keeps it.
-blend.box = () => {
-  const box = blend.el("form", "blend-box");
-  const field = blend.el("textarea");
-  field.id = "blend-box-text";
+//: **The one box**, in one place on every screen: what you type is found while you type it, and four words under it say
+//: what else can be done with it. The lit word is what Enter does, so nothing has to be learnt: a question asks, a day or
+//: "remind me" reminds, a long line is kept, a short one finds. A press on another word wins until the box is empty.
+//: It is Find or do anything (app-palette.js) with a field that takes more than a line and these words; none of that is made twice.
+blend.one = () => {
+  const card = $("palette-card");
+  const old = $("palette-input");
+  const field = blend.el("textarea", old.className);
+  for (const a of old.attributes) if (a.name !== "type") field.setAttribute(a.name, a.value);
   field.rows = 1;
-  field.placeholder = "Write it down, or ask";
-  field.setAttribute("aria-label", field.placeholder);
-  const foot = blend.el("div", "blend-box-foot");
-  foot.setAttribute("role", "radiogroup");
-  foot.setAttribute("aria-label", "What Enter does");
-  const go = blend.el("button", "blend-box-go");
-  //: What a reminder will be, said while it is typed: the server's own reading, and nothing is made.
-  const says = blend.el("span", "blend-box-when");
+  field.placeholder = "Write, find or ask";
+  old.replaceWith(field);
+  const acts = blend.el("div", "blend-one-acts");
+  acts.setAttribute("role", "group");
+  acts.setAttribute("aria-label", "What to do with these words");
+  const says = blend.el("p", "blend-one-says");
   says.setAttribute("aria-live", "polite");
-  field.value = prefs.get("boxDraft", "");
-  const finger = matchMedia("(pointer: coarse)");
-  let kind = "note";
-  let chosen = false;
-  let asked = 0;
-  const said = (at) => {
-    const words = blend.when(at);
-    return words[0].toUpperCase() + words.slice(1) + (/ at |^this/.test(words) ? "" : ` at ${blend.clock(at)}`);
-  };
-  const when = () => {
-    clearTimeout(asked);
+  const does = { remind: ["Remind me", blend.one.remind], note: ["Keep as a note", blend.one.keep], ask: ["Ask", blend.one.ask], find: ["Find", null] };
+  let kind = "find";
+  let chosen = "";
+  let read = 0;
+  const run = async (name) => {
     const text = field.value.trim();
-    if (kind !== "remind" || !text) return void (says.textContent = text && kind === "note" && !finger.matches ? "Shift+Enter for a new line" : "");
-    asked = setTimeout(async () => {
-      await ensureModule("dateField");
-      const read = await dateFieldWire.read(text, false, { silent: true, readOnly: true }).catch(() => null);
-      if (field.value.trim() === text && kind === "remind") says.textContent = read ? said(new Date(`${read.date}T${read.time}`)) : "Say a day or a time";
-    }, 250);
-  };
-  const kinds = { note: ["Note", "Keep note"], ask: ["Ask", "Ask your notes"], remind: ["Remind me", "Set reminder"] };
-  const set = (name) => {
-    kind = name;
-    for (const b of foot.querySelectorAll("[role=radio]")) b.setAttribute("aria-checked", String(b.dataset.kind === name));
-    go.replaceChildren(kinds[name][1], ...(finger.matches ? [] : [blend.el("kbd", "", "Enter")]));
-    field.enterKeyHint = finger.matches && name === "note" ? "enter" : "send";
-    go.hidden = !field.value.trim();
-    when();
-  };
-  for (const [name, [word]] of Object.entries(kinds)) {
-    const b = blend.el("button", "", word);
-    b.type = "button";
-    b.dataset.kind = name;
-    b.setAttribute("role", "radio");
-    b.addEventListener("click", () => ((chosen = true), set(name), field.focus()));
-    foot.append(b);
-  }
-  //: On a phone the line has no New, so what else can be started stands at the end of the box's own row.
-  const other = blend.button("dots-three", "Something else", () => blend.menu(other, blend.quick), "blend-other");
-  other.setAttribute("aria-haspopup", "menu");
-  other.setAttribute("aria-label", other.textContent);
-  foot.append(says, other, go);
-  const read = () => {
-    const text = field.value.trim();
-    text ? prefs.set("boxDraft", field.value) : prefs.remove("boxDraft"); // unsent words outlive a reload
-    if (!text) chosen = false;
-    if (!chosen) set(/\?$/.test(text) ? "ask" : /^remind me\b/i.test(text) ? "remind" : "note");
-    else set(kind);
-  };
-  field.addEventListener("input", read);
-  field.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && field.enterKeyHint === "send") e.preventDefault(), box.requestSubmit();
-  });
-  box.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const text = field.value.trim();
-    if (!text) return;
-    const doing = kind;
-    //: Emptied as it is sent, not when the answer comes: what is typed next is the next thing, and none of it is lost.
-    field.value = "";
-    read();
+    if (!text) return field.focus();
+    if (name === "find") return $("palette-list").querySelector("li[data-index]")?.click();
+    prefs.remove("boxDraft");
+    closePalette();
     try {
-      if (doing === "ask") {
-        switchTab("chat");
-        $("chat-new").click();
-        await sendChatMessage(text);
-      } else if (doing === "remind") {
-        toast(reminderMadeUndo.says(await reminderMadeUndo.make(text)));
-      } else {
-        const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: text, defer_filing: true }) });
-        blend.floor.fresh = made.id;
-        blend.offerNoteUndo(made.id, text);
-      }
-      if (doing !== "ask") blend.data = null, blend.dashboard(), loadEntries().then(() => renderDashboard({ refresh: true }));
+      await does[name][1](text);
     } catch (error) {
+      prefs.set("boxDraft", text); // the words are in the box when it is opened again
       toast(error.message, true);
-      field.value = [text, field.value].filter(Boolean).join("\n"); // the words come back to the box
-      chosen = true;
-      set(doing);
-      read();
     }
+  };
+  for (const [name, [word]] of Object.entries(does)) {
+    const b = blend.el("button", "blend-word", word);
+    b.type = "button";
+    b.dataset.does = name;
+    b.addEventListener("click", () => run(name));
+    acts.append(b);
+  }
+  const more = blend.button("plus", "Something else", () => blend.menu(more, blend.quick), "blend-one-more");
+  more.setAttribute("aria-haspopup", "menu");
+  more.title = more.ariaLabel = "Something else that can be new";
+  acts.append(more);
+  const light = (name) => {
+    kind = name;
+    for (const b of acts.querySelectorAll("[data-does]")) b.classList.toggle("is-lit", b.dataset.does === name), b.dataset.does === name ? b.setAttribute("aria-keyshortcuts", "Enter") : b.removeAttribute("aria-keyshortcuts");
+  };
+  const guess = (text, day) => {
+    if (chosen) return chosen;
+    if (/\?$/.test(text)) return "ask";
+    if (/^remind me\b/i.test(text) || day) return "remind";
+    return text.split(/\s+/).length > 6 || text.includes("\n") ? "note" : "find";
+  };
+  const typed = () => {
+    const text = field.value.trim();
+    if (!text) chosen = blend.one.starts || "";
+    card.classList.toggle("is-empty", !text);
+    says.textContent = "";
+    light(guess(text));
+    kind === "note" ? prefs.set("boxDraft", field.value) : prefs.remove("boxDraft");
+    const at = ++read;
+    if (text.includes(" ") && !text.startsWith(">")) quickAddSlots(field).then((slots) => {
+      if (at !== read || !slots?.due) return;
+      light(guess(text, true));
+      const due = new Date(slots.due);
+      says.textContent = `${due.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}, ${blend.clock(due)}`;
+    }).catch(() => {});
+  };
+  field.addEventListener("input", typed);
+  //: An arrow into the list means the row, whatever the words were; otherwise Enter is the lit word.
+  let rowed = false;
+  field.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") rowed = true;
+    else if (e.key !== "Enter") rowed = false;
+    if (e.key !== "Enter" || e.isComposing) return;
+    if (e.shiftKey) return e.stopImmediatePropagation();
+    if (rowed || kind === "find" || field.value.startsWith(">")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    run(kind);
   });
-  box.append(field, foot);
-  read();
-  return box;
+  card.querySelector(".palette-head").after(says, acts);
+  blend.watch($("palette-overlay"), { attributes: true, attributeFilter: ["class"] }, () => {
+    const open = !$("palette-overlay").classList.contains("hidden");
+    $("blend-find")?.setAttribute("aria-expanded", String(open));
+    if (!open) return void (chosen = blend.one.starts = "", rowed = false);
+    chosen = blend.one.starts || "";
+    const draft = prefs.get("boxDraft", "");
+    if (draft && !field.value) (field.value = draft), field.select(), field.dispatchEvent(new Event("input"));
+    typed();
+  });
+};
+//: Opened to do one thing (Write, a reminder), it says so from the first letter.
+blend.one.open = (starts = "note") => {
+  blend.one.starts = starts;
+  openPalette();
+};
+blend.one.again = () => ((blend.data = null), blend.dashboard(), loadEntries().then(() => renderDashboard({ refresh: true })));
+blend.one.keep = async (text) => {
+  const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: text, defer_filing: true }) });
+  blend.floor.fresh = made.id;
+  blend.offerNoteUndo(made.id, text);
+  blend.one.again();
+};
+blend.one.remind = async (text) => {
+  toast(reminderMadeUndo.says(await reminderMadeUndo.make(text)));
+  blend.one.again();
+};
+blend.one.ask = async (text) => {
+  switchTab("chat");
+  $("chat-new").click();
+  await sendChatMessage(text);
 };
 
-//: **The floor**: one tile a note, one patch a subject. A patch grows outward from its middle, so its oldest notes are its
-//: heart and what is new is at its edge, still bright. Point at a tile and the notes it is joined to light up with it: the
-//: constellation, on a floor. From the keyboard it is one stop of the Tab walk and the arrows step to the nearest tile.
-blend.floor = (host, { notes, due, byId }) => {
+//: **The land on the Dashboard** (blend-land.js draws it). Point at a tile and it says its name, and the notes it is joined
+//: to light up with it. From the keyboard it is one stop of the Tab walk and the arrows step to the nearest tile.
+blend.floor = (host, { notes, due }, hero) => {
+  const says = blend.floor.says(host);
   const W = host.clientWidth;
-  const H = host.clientHeight;
-  if (!W || !H) return;
-  //: What the words under the tiles take: no tile and no name stands behind them.
-  const room = H - (W < 500 ? 112 : 88);
-  const { shown, r, cells, seeds, tiles } = blend.floor.lay(notes, W, H, room);
-  const points = (x, y, size) => [0, 1, 2, 3, 4, 5].map((i) => `${(x + size * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(y - size * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
-  const svg = blend.svg("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "application", "aria-label": `${shown.length} notes as tiles. Arrow keys move, Enter opens.` });
-  const ground = blend.svg("path", { class: "blend-cell", d: cells.map((c) => `M${points(c.x, c.y, r).replaceAll(" ", "L")}Z`).join("") }, svg);
-  ground.setAttribute("aria-hidden", "true");
-  const now = Date.now();
+  const H = host.clientHeight - says.offsetHeight - 12;
+  if (!W || H < 40) return;
+  const land = blend.land(notes, W, H, { hero });
+  const { tiles, per } = land;
+  const svg = blend.svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, tabindex: 0, role: "application", "aria-label": `${nounCount(notes.length, "note")} as tiles. Arrow keys move, Enter opens.` });
+  blend.land.draw(svg, land);
   const at = new Map();
-  for (const t of tiles) {
-    const days = (now - t.note.at) / 86400000;
-    //: New is vivid and settles towards the ground it lies on: down into the dark, up into the paper.
-    const age = Math.min(1, Math.sqrt(Math.max(0, days) / 30));
-    t.shape = blend.svg("polygon", { points: points(t.x, t.y, r - 1.25), class: `blend-tile${t.note.id === blend.floor.fresh ? " is-new" : ""}` }, svg);
-    t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${(blend.dark() ? 0.72 - 0.36 * age : 0.66 + 0.2 * age).toFixed(3)} ${(blend.dark() ? 0.12 - 0.072 * age : 0.13 - 0.085 * age).toFixed(3)} h)`;
-    at.set(t.note.id, t);
-  }
+  for (const t of tiles) for (const n of t.notes) at.set(n.id, t);
+  at.get(blend.floor.fresh)?.shape.classList.add("is-fresh");
   const joins = blend.svg("path", { class: "blend-joins" }, svg);
-  const named = blend.floor.names(svg, seeds);
+  const dots = [];
   for (const d of due) {
     const t = at.get(d.note);
     if (!t || t.due) continue;
     t.due = d;
-    //: At the foot of its tile, or at the head of it where a subject's name runs across the foot.
-    const foot = t.y + r * 0.52;
-    const under = named.some((n) => Math.abs(n.x - t.x) < n.wide / 2 + 4 && foot > n.y - 18 && foot < n.y + 8);
-    blend.svg("circle", { cx: t.x, cy: under ? t.y - r * 0.52 : foot, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
+    dots.push({ x: t.x, y: t.y, r: 8 });
+    blend.svg("circle", { cx: t.x, cy: t.y, r: land.r > 30 ? 5 : 3.5, class: "blend-due-dot" }, svg);
   }
-  const says = blend.el("div", "blend-floor-says");
-  const words = blend.el("p", "");
-  says.append(words);
-  if (document.querySelector('#dash-grid > [data-widget="art"]')) says.append(blend.floor.views());
-  const rest = () => words.replaceChildren(blend.el("b", "", `${nounCount(notes.length, "note")}, a tile each`), blend.el("span", "", due.length ? "Strong colour is new. A dot is due." : "Strong colour is new."));
+  blend.land.write(svg, blend.land.names(land, { W, H, clear: dots, size: W < 500 ? 15 : blend.land.is.name }), blend.subject);
+  const words = says.firstChild;
+  const each = per === 1 ? "a tile each" : `${per} to a tile`;
+  const rest = () => (words.textContent = notes.length ? `${nounCount(notes.length, "note")}, ${each}. Strong colour is new${dots.length ? ", a dot is due" : ""}.` : "Each note becomes a tile here.");
   let picked = null;
   //: Pointing at a subject's name lights its whole patch and says what a press does.
   const patch = (name) => {
-    const own = name ? tiles.filter((t) => t.note.subject === name) : [];
+    const own = name ? tiles.filter((t) => t.patch.name === name) : [];
     host.classList.toggle("is-patch", own.length > 0);
     if (!own.length) return rest();
     for (const t of tiles) t.shape.classList.toggle("is-lit", own.includes(t));
-    words.replaceChildren(blend.el("b", "", name), blend.el("span", "", `${nounCount(own.length, "note")}. Press to open the subject.`));
+    words.textContent = `${name}, ${nounCount(own[0].patch.notes.length, "note")}. Press to open the subject.`;
   };
   const pick = (t) => {
     if (host.classList.contains("is-patch")) patch(null);
@@ -888,73 +901,28 @@ blend.floor = (host, { notes, due, byId }) => {
     picked = t;
     host.classList.toggle("is-picking", Boolean(t));
     if (!t) return joins.setAttribute("d", ""), rest();
-    const near = [...new Set([...t.note.to, ...notes.filter((n) => n.to.includes(t.note.id)).map((n) => n.id)])].map((id) => at.get(id)).filter(Boolean);
+    const near = [...new Set(blend.land.joined(t.note, notes).map((id) => at.get(id)))].filter((n) => n && n !== t);
     t.shape.classList.add("is-picked", "is-lit");
     for (const n of near) n.shape.classList.add("is-lit");
-    joins.setAttribute("d", near.map((n) => `M${t.x},${t.y}L${n.x},${n.y}`).join(""));
-    words.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
+    joins.setAttribute("d", near.map((n) => blend.land.curve(t, n)).join(""));
+    const facts = [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`, t.notes.length > 1 && `and ${t.notes.length - 1} more on this tile`];
+    words.replaceChildren(blend.el("b", "", t.note.name), ` ${facts.filter(Boolean).join(", ")}`);
   };
-  blend.floor.hands(svg, { tiles, r, pick, patch, picked: () => picked });
+  blend.floor.hands(svg, { tiles, r: land.r, pick, patch, picked: () => picked });
   rest();
-  host.replaceChildren(...host.querySelectorAll(":scope > .dash-body"), svg, says);
+  host.querySelector(":scope > svg")?.remove();
+  host.prepend(svg);
   blend.floor.fresh = null;
 };
-//: Where each note's tile stands: a patch for each subject, grown cell by cell from its seed.
-blend.floor.lay = (notes, W, H, room) => {
-  const shown = notes.slice(-600);
-  const groups = new Map();
-  for (const n of shown) groups.set(n.subject, [...(groups.get(n.subject) || []), n]);
-  const subjects = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length);
-  const r = Math.max(9, Math.min(34, Math.sqrt((W * room * 0.7) / (Math.max(shown.length, 24) * 2.6))));
-  const step = r * Math.sqrt(3);
-  const cells = [];
-  for (let row = -1; row * r * 1.5 < H + r; row++) for (let col = -1; col * step < W + step; col++) cells.push({ x: col * step + (row & 1 ? step / 2 : 0), y: row * r * 1.5 });
-  //: Seeds on a sunflower spiral, the largest in the middle; each patch then takes its nearest free cell in its turn.
-  const seeds = subjects.map((name, i) => {
-    const far = subjects.length > 1 ? Math.sqrt((i + 0.35) / subjects.length) : 0;
-    const turn = i * 2.39996 - 0.9;
-    return { name, x: W / 2 + Math.cos(turn) * far * W * 0.38, y: room * 0.5 + Math.sin(turn) * far * room * 0.42, left: [...groups.get(name)] };
-  });
-  const free = new Set(cells.filter((c) => c.y > r * 0.6 && c.y < room - r * 0.8 && c.x > step * 0.6 && c.x < W - step * 0.6));
-  const tiles = [];
-  //: The patch furthest behind its share takes the next cell, so all of them close together and none is walled in; a cell
-  //: that touches its own patch is worth a longer reach than one that does not.
-  for (const s of seeds) (s.all = s.left.length), (s.own = []);
-  while (free.size) {
-    const s = seeds.filter((x) => x.left.length).sort((x, y) => x.own.length / x.all - y.own.length / y.all)[0];
-    if (!s) break;
-    let best = null;
-    let near = Infinity;
-    for (const c of free) {
-      const touches = !s.own.length || s.own.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < step * 1.1);
-      const d = Math.hypot(c.x - s.x, c.y - s.y) + (touches ? 0 : 1e4);
-      if (d < near) (near = d), (best = c);
-    }
-    free.delete(best);
-    const tile = { note: s.left.shift(), ...best };
-    s.own.push(tile);
-    tiles.push(tile);
-  }
-  return { shown, r, cells, seeds, tiles };
-};
-//: Each patch's name, on its heart.
-blend.floor.names = (svg, seeds) => {
-  const named = [];
-  for (const s of seeds) {
-    //: The name stands on the patch's heart, its oldest and darkest tiles.
-    const own = s.own.slice(0, 3);
-    if (!own.length) continue;
-    const mid = { x: own.reduce((a, t) => a + t.x, 0) / own.length, y: own.reduce((a, t) => a + t.y, 0) / own.length + 5, wide: s.name.length * 9.5 };
-    //: Two small patches side by side can put their names on one line: the later one steps down clear of it.
-    for (const n of named) if (Math.abs(n.x - mid.x) < (n.wide + mid.wide) / 2 && Math.abs(n.y - mid.y) < 20) mid.y = n.y + (mid.y < n.y ? -20 : 20);
-    //: A patch at the edge keeps its whole name inside the picture.
-    mid.x = Math.max(mid.wide / 2 + 4, Math.min(svg.viewBox.baseVal.width - mid.wide / 2 - 4, mid.x));
-    named.push(mid);
-    const word = blend.svg("text", { class: "blend-patch-name", x: mid.x, y: mid.y }, svg);
-    word.textContent = s.name;
-    word.addEventListener("click", () => blend.subject(s.name));
-  }
-  return named;
+//: The one line under the land: what a tile is, and what the one under the pointer is.
+blend.floor.says = (host) => {
+  let says = host.querySelector(":scope > .blend-floor-says");
+  if (!says) host.append((says = blend.el("div", "blend-floor-says", blend.el("p"))));
+  const views = says.querySelector(".blend-views");
+  const both = document.querySelector('#dash-grid > [data-widget="art"]') || host.querySelector(".dash-body");
+  if (both && !views) says.append(blend.floor.views());
+  else if (!both) views?.remove();
+  return says;
 };
 //: The pointer and the keys on the floor: `pick` lights a tile, `picked` says which is lit.
 blend.floor.hands = (svg, { tiles, r, pick, patch, picked }) => {
@@ -967,7 +935,7 @@ blend.floor.hands = (svg, { tiles, r, pick, patch, picked }) => {
   };
   svg.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
-    const name = e.target.closest(".blend-patch-name")?.textContent;
+    const name = e.target.closest(".blend-patch-name")?.dataset.subject;
     pick(name ? null : under(e));
     if (name) patch(name);
   });
@@ -1019,6 +987,7 @@ blend.floor.sky = () => {
   floor.prepend(fresh);
   window.dispatchEvent(new Event("resize"));
 };
+//: **The first view is today and nothing else**: the sentence, its two acts and the land. The rest is one press down.
 blend.dashboard = async () => {
   const page = $("tab-dashboard");
   let open = $("blend-open");
@@ -1027,18 +996,27 @@ blend.dashboard = async () => {
     open.id = "blend-open";
     const floor = blend.el("section", "blend-floor");
     floor.id = "blend-floor";
-    floor.setAttribute("aria-label", "Your notebook as a floor of tiles");
-    page.querySelector(".dash-head").after(open, blend.box(), $("dash-submessage"));
-    //: Wide, it stands beside the page and does not scroll with it; on a phone it is the next thing down.
-    blend.two.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
+    floor.setAttribute("aria-label", "Your notebook, a tile a note");
+    const down = blend.button("arrow-down", "", () => $("dash-submessage").scrollIntoView({ behavior: document.documentElement.dataset.motion === "reduced" ? "auto" : "smooth", block: "start" }), "blend-down");
+    page.querySelector(".dash-head").after(blend.el("section", "blend-today", blend.el("div", "blend-say", open, blend.el("div", "blend-acts")), floor, down), $("dash-submessage"));
     blend.watch($("dash-grid"), { childList: true }, () => blend.floor.sky());
-    observeSize(floor, { write: () => blend.dashboard.data && blend.floor(floor, blend.dashboard.data) });
+    observeSize(floor, { write: () => blend.dashboard.data && blend.floor(floor, blend.dashboard.data, blend.dashboard.on) });
   }
   const data = await blend.read();
   if (blend.dashboard.data === data) return;
   blend.dashboard.data = data;
-  open.replaceChildren(...blend.sentence(data));
-  blend.floor($("blend-floor"), data);
+  const { words, on, acts } = blend.sentence(data);
+  open.replaceChildren(...words);
+  blend.dashboard.on = on ? (on.note === undefined ? on.id : on.note) : null;
+  page.querySelector(".blend-acts").replaceChildren(...acts.map(([word, act], i) => {
+    const b = blend.el("button", i ? "blend-word" : "blend-act", word);
+    b.type = "button";
+    b.addEventListener("click", act);
+    return b;
+  }));
+  const week = data.notes.filter((n) => blend.dayGap(n.at, new Date()) < 7).length;
+  page.querySelector(".blend-down > span").textContent = week ? `This week, ${nounCount(week, "note")}` : "Everything else";
+  blend.floor($("blend-floor"), data, blend.dashboard.on);
 };
 
 // --- Notes -------------------------------------------------------------------------------------------------------------

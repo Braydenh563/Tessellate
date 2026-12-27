@@ -1,12 +1,9 @@
-/* The blended design (design/blend/system.md). Loaded only with `data-design="blend"` on the root, beside the look it is
-   compared with. One idea runs through it: the app is grey, and colour belongs to your subjects. One rail, one line, one
-   ground: no cards, no pills, no picture before a word that already says it, nothing under 14px. */
 
 :root[data-design="blend"] {
-  --rail: 6.25rem;
+  --rail: 6rem;
   /* A theme's own solid surface is the ground, and the rail is worked out from it, so all of them hold in both modes. */
   --ground: rgb(from var(--modal-bg) r g b);
-  --rail-ground: color-mix(in srgb, var(--ink) 5%, var(--ground));
+  --rail-ground: color-mix(in srgb, var(--ink) 6%, var(--ground));
   --card: var(--ground);
   --inner: var(--ground);
   --modal-bg-opaque: var(--ground);
@@ -29,26 +26,29 @@
   /* The blend's two row heights: a rail or page-bar control, and a list head or full-width row. Neither grows for touch. */
   --control-h-rail: 2.25rem;
   --control-h-row: 2.75rem;
+  /* The one thing to press on a screen is ink on the ground: no colour of yours is ever a button. */
+  --act: var(--ink);
+  --on-act: var(--ground);
 }
 :root[data-design="blend"][data-palette="utilitarian"] {
   --ground: #ffffff;
-  --rail-ground: #f3f3f1;
+  --rail-ground: #f0f1f2;
   --card: #ffffff;
   --inner: #ffffff;
   --modal-bg: #ffffff;
   --modal-bg-opaque: #ffffff;
-  --ink: #1b1b1a;
-  --muted: #595855;
+  --ink: #1a1b1e;
+  --muted: #56585e;
 }
 :root[data-design="blend"][data-palette="utilitarian"][data-mode="dark"] {
-  --ground: #181817;
-  --rail-ground: #111110;
-  --card: #181817;
-  --inner: #181817;
-  --modal-bg: #222221;
-  --modal-bg-opaque: #222221;
-  --ink: #ebeae6;
-  --muted: #aeaca6;
+  --ground: #1c1d1f;
+  --rail-ground: #121315;
+  --card: #1c1d1f;
+  --inner: #1c1d1f;
+  --modal-bg: #242527;
+  --modal-bg-opaque: #242527;
+  --ink: #ebecee;
+  --muted: #a7a9ae;
 }
 
 :root[data-design="blend"][data-mode="dark"]:not([data-palette="utilitarian"]) {
@@ -72,7 +72,7 @@
     --topbar-h: 0rem;
     --header-h: 0rem;
     --status-bar-h: 0rem;
-    --bar: 3.5rem;
+    --bar: 5.5rem;
   }
   :root[data-design="blend"] body {
     padding-left: var(--rail);
@@ -86,12 +86,15 @@
     flex-flow: column nowrap;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 0.75rem;
-    padding: 0.5rem 0.35rem;
+    gap: 0.5rem;
+    padding: 0.75rem 0.25rem;
     background: var(--rail-ground, var(--ground));
     border: 0;
     backdrop-filter: none;
     box-shadow: none;
+  }
+  :root[data-design="blend"] #top-bar::after {
+    content: none;
   }
   :root[data-design="blend"] #top-bar > h1 {
     position: absolute;
@@ -103,10 +106,10 @@
   /* The emblem is the way to your spaces: the mark over the name of the one you are in. */
   :root[data-design="blend"] #top-bar #brand-logo {
     position: absolute;
-    top: 0.75rem;
+    top: 1.25rem;
     left: 50%;
-    width: 2rem;
-    height: 2rem;
+    width: 2.25rem;
+    height: 2.25rem;
     margin: 0;
     translate: -50% 0;
     pointer-events: none;
@@ -120,8 +123,8 @@
     justify-content: flex-end;
     width: 100%;
     min-width: 0;
-    height: 4rem;
-    padding: 0 0.15rem 0.2rem;
+    height: 4.25rem;
+    padding: 0 0.15rem 0.1rem;
     background: none;
     border: 0;
     border-radius: var(--radius);
@@ -139,6 +142,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* The name of the space you are in; in none of them there is nothing to say, and the button still tells a reader so. */
+  :root[data-design="blend"]:not([data-space]) #top-bar .space-switcher-name {
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"]:not([data-space]) #top-bar .space-switcher-btn.ghost {
+    height: 3.5rem;
   }
   :root[data-design="blend"] #top-bar #tab-bar {
     display: flex;
@@ -209,9 +219,13 @@
     color: var(--ink);
   }
   :root[data-design="blend"] #top-bar #tab-bar > button[role="tab"].active {
-    background: var(--ink) !important;
-    color: var(--ground) !important;
+    background: none !important;
+    color: var(--ink) !important;
     font-weight: 600;
+  }
+  /* Where you are is ink, heavier, and its picture filled: three signs, and no block of colour to pull the eye. */
+  :root[data-design="blend"] #top-bar #tab-bar > button[role="tab"].active .tab-icon {
+    font-family: "Phosphor Fill", Phosphor, "Phosphor Full" !important;
   }
   /* The foot: three words. Everything else the bars held is in More, each by its name. */
   :root[data-design="blend"] .blend-foot {
@@ -280,25 +294,9 @@
     align-items: center;
     gap: 0.5rem;
     height: var(--bar);
-    padding-right: 1rem;
+    padding-right: 2rem;
   }
-  :root[data-design="blend"] .blend-find {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    width: 15rem;
-    height: var(--control-h-rail);
-    min-height: var(--control-h-rail);
-    padding: 0 0.6rem;
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
-    border: 0;
-    border-radius: var(--radius);
-    box-shadow: none;
-    color: var(--muted);
-    font-size: var(--text-base);
-    font-weight: 400;
-    white-space: nowrap;
-  }
+  
   /* Its own renderer writes this button, so its word is drawn; the name read aloud is its own. */
   :root[data-design="blend"] #notif-btn.icon-only::after {
     content: "Alerts";
@@ -325,47 +323,8 @@
     line-height: 1.3;
     text-align: center;
   }
-  :root[data-design="blend"] .blend-find:hover {
-    background: color-mix(in srgb, var(--ink) 12%, transparent);
-    color: var(--ink);
-  }
-  :root[data-design="blend"] .blend-find kbd {
-    margin-left: auto;
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-    color: inherit;
-    font: 400 var(--text-sm) var(--ui-font);
-  }
-  :root[data-design="blend"] .blend-main {
-    position: relative;
-    flex: none;
-    min-width: 9.5rem;
-  }
-  :root[data-design="blend"] .blend-main > * {
-    display: none !important;
-  }
-  :root[data-design="blend"] .blend-main > .is-here {
-    display: flex !important;
-    justify-content: center;
-    min-width: 100%;
-    margin: 0;
-  }
-  :root[data-design="blend"] .blend-main button:not([role]) {
-    justify-content: center;
-    width: 100%;
-    height: var(--control-h-rail);
-    min-height: var(--control-h-rail);
-    margin: 0;
-    background: var(--accent);
-    border: 0;
-    border-radius: var(--radius);
-    box-shadow: none;
-    color: var(--on-accent, #fff);
-    font-size: var(--text-base);
-    font-weight: 600;
-  }
+
+  
   :root[data-design="blend"] .tab-page > .dock:first-child,
   :root[data-design="blend"] .tab-page > .card:first-child > .dock:first-child {
     height: var(--bar);
@@ -521,33 +480,118 @@
   outline-offset: 2px;
 }
 
-/* --- Dashboard: one sentence, one box, one floor of tiles --------------------------------------------------------- */
+/* --- the one box: the same place on every screen, and one dark button at its end ----------------------------------- */
+:root[data-design="blend"] .blend-one {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: 20.5rem;
+  height: 3rem;
+  padding: 0 0.375rem 0 0;
+  background: var(--rail-ground);
+  border-radius: 14px;
+  transition: background-color var(--ui-fast) var(--ease-out);
+}
+:root[data-design="blend"] .blend-one:has(> .blend-find:hover) {
+  background: color-mix(in srgb, var(--ink) 9%, var(--ground));
+}
+:root[data-design="blend"] .blend-one > .blend-find {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 1rem;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  cursor: text;
+}
+:root[data-design="blend"] .blend-one > .blend-find > i {
+  display: none;
+}
+:root[data-design="blend"] .blend-main {
+  position: relative;
+  flex: none;
+}
+:root[data-design="blend"] .blend-main > :not(.is-here) {
+  display: none !important;
+}
+:root[data-design="blend"] .blend-main > .is-here {
+  display: flex !important;
+  min-width: 0;
+  margin: 0;
+  background: none;
+}
+:root[data-design="blend"] .blend-main button:not([role]) {
+  justify-content: center;
+  height: var(--control-h-rail);
+  min-height: var(--control-h-rail);
+  margin: 0;
+  padding: 0 1rem;
+  background: var(--act);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--on-act);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+:root[data-design="blend"] .blend-main button:not([role]):hover {
+  background: color-mix(in srgb, var(--act) 86%, var(--ground));
+}
+:root[data-design="blend"] .blend-main button:not([role]) > i:not(:only-child) {
+  display: none;
+}
+:root[data-design="blend"] .blend-main i {
+  color: inherit !important;
+}
+:root[data-design="blend"] .blend-main.is-quiet button {
+  background: none;
+  color: var(--ink);
+}
+
+/* --- Dashboard: today, and nothing else until you ask for it -------------------------------------------------------- */
 :root[data-design="blend"] #tab-dashboard {
   gap: 0;
 }
-:root[data-design="blend"] .dash-head {
+@media (min-width: 820px) {
+  :root[data-design="blend"] #tab-dashboard {
+    padding-left: clamp(2rem, 4.7vw, 4rem);
+  }
+}
+:root[data-design="blend"] #tab-dashboard > .dash-head {
   display: flex;
-  flex-direction: row;
+  flex-flow: row nowrap;
   align-items: center;
-  gap: 1rem;
-  min-height: var(--bar);
+  gap: 0.5rem;
+  height: var(--bar);
   margin: 0;
   padding: 0;
   background: none;
   border: 0;
   box-shadow: none;
 }
+/* The day, then the greeting: one quiet line, and pressing it is the greeting's own menu. */
 :root[data-design="blend"] #dash-hero {
-  display: block;
+  position: relative;
+  display: flex;
   flex: 0 1 auto;
+  align-items: baseline;
+  gap: 0.6rem;
   width: auto;
+  min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0;
-}
-:root[data-design="blend"] .dash-head :is(.dash-dock, .dock-actions, .dash-customise, .dash-more) {
-  display: flex;
-  align-items: center;
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 :root[data-design="blend"] #dash-hero > :not(.dash-clock, .dash-hero-text),
 :root[data-design="blend"] .dash-hero-text > .dash-wordmark,
@@ -556,45 +600,41 @@
 :root[data-design="blend"] #dash-quicklinks {
   display: none;
 }
-/* The greeting is the app speaking: one line at the head, the day beside it, its own menu when you reach for it. */
-:root[data-design="blend"] #dash-hero {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: stretch;
-  gap: 0;
-  min-width: 0;
-  white-space: nowrap;
+:root[data-design="blend"] .dash-clock {
+  display: block;
+  order: -1;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  text-align: start;
+}
+:root[data-design="blend"] .dash-clock-date {
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.4;
 }
 :root[data-design="blend"] .dash-hero-text {
-  display: flex;
-  align-items: center;
+  display: block;
+  min-width: 0;
   padding: 0;
 }
 :root[data-design="blend"] .dash-hero-text > .dash-greeting {
-  margin: 0;
-  color: var(--ink);
-  font: 600 var(--text-body) / 1.35 var(--ui-font);
-  letter-spacing: 0;
-}
-/* The greeting is its own menu's button: press the words. */
-:root[data-design="blend"] .dash-hero-text {
-  position: relative;
-  min-width: 0;
-}
-:root[data-design="blend"] .dash-hero-text > .dash-greeting {
   overflow: hidden;
+  margin: 0;
+  color: inherit;
+  font: 400 var(--text-sm) / 1.4 var(--ui-font);
+  letter-spacing: 0;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-:root[data-design="blend"] .dash-hero-text:hover > .dash-greeting {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+:root[data-design="blend"] #dash-hero:hover {
+  color: var(--ink);
 }
 :root[data-design="blend"] .dash-hero-menu {
   position: absolute;
-  inset: 0;
+  inset: -0.5rem;
   opacity: 1;
-  transition: opacity var(--ui-fast) var(--ease-out);
 }
 :root[data-design="blend"] .dash-hero-menu > button {
   width: 100%;
@@ -606,239 +646,288 @@
 :root[data-design="blend"] .dash-hero-menu > button > i {
   display: none;
 }
-:root[data-design="blend"] .dash-clock-date {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: 1.4;
-}
-:root[data-design="blend"] .dash-dock {
-  flex: 0 0 auto;
+:root[data-design="blend"] .dash-head .dash-dock {
+  display: flex;
+  flex: none;
+  align-items: center;
   margin: 0;
   padding: 0;
 }
-:root[data-design="blend"] .blend-open {
-  align-self: flex-start;
-  max-width: 36rem;
-  margin: 1.5rem 0 1.25rem;
-  font: 500 2rem / 1.28 var(--own-words);
-  letter-spacing: -0.01em;
+:root[data-design="blend"] .blend-today {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+:root[data-design="blend"] #blend-open {
+  max-width: 30rem;
+  margin: 0;
+  font: 400 1.75rem / 1.3 var(--ui-font);
+  letter-spacing: -0.012em;
   text-wrap: pretty;
 }
+/* Your own words, in your own letters, on the colour of their subject: the same mark a found word has everywhere. */
 :root[data-design="blend"] .blend-said {
   display: inline;
   min-height: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 0.1em;
+  background: linear-gradient(var(--tile-swipe), var(--tile-swipe)) 0 88% / 100% 42% no-repeat;
   border: 0;
-  border-radius: 2px;
-  background: none;
+  border-radius: 0;
   box-shadow: none;
+  box-decoration-break: clone;
   color: inherit;
-  font: inherit;
+  font-family: var(--own-words);
+  font-size: 1em;
+  font-weight: 600;
+  line-height: inherit;
+  text-decoration: none;
   letter-spacing: inherit;
-  text-align: left;
+  text-align: start;
   white-space: normal;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: color-mix(in srgb, var(--ink) 38%, transparent);
-  text-underline-offset: 0.16em;
+  transition: background-size var(--ui-base) var(--ease-out);
 }
 :root[data-design="blend"] .blend-said:hover {
-  background: none;
-  text-decoration-color: currentColor;
+  background-size: 100% 92%;
 }
-
-/* The one box. It says what Enter will do before you press it. */
-:root[data-design="blend"] .blend-box {
-  align-self: stretch;
-  max-width: none;
-  margin: 0 0 1.75rem;
-  background: color-mix(in srgb, var(--ink) 6%, var(--ground));
-  border: 1px solid color-mix(in srgb, var(--ink) 46%, transparent);
-  border-radius: 8px;
-}
-:root[data-design="blend"] .blend-box:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
-:root[data-design="blend"] .blend-box textarea {
-  display: block;
-  width: 100%;
-  min-height: 3.75rem;
-  max-height: 14rem;
-  margin: 0;
-  padding: 0.85rem 1rem 0.25rem;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  outline: 0;
-  color: var(--ink);
-  font: 400 1.125rem / 1.5 var(--own-words);
-  field-sizing: content;
-  resize: none;
-}
-:root[data-design="blend"] .blend-box textarea::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-:root[data-design="blend"] .blend-box-foot {
+:root[data-design="blend"] .blend-acts {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.35rem 0.4rem 0.4rem 0.5rem;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.75rem;
 }
-:root[data-design="blend"] .blend-box-foot > button,
-:root[data-design="blend"] .blend-box-foot .menu-wrap > button {
+:root[data-design="blend"] .blend-act {
+  min-height: var(--control-h-row);
+  margin: 0;
+  padding: 0 1.25rem;
+  background: var(--act);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  color: var(--on-act);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-act:hover {
+  background: color-mix(in srgb, var(--act) 86%, var(--ground));
+}
+:root[data-design="blend"] .blend-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   min-height: var(--control-h-rail);
   margin: 0;
-  padding: 0 0.7rem;
+  padding: 0 0.75rem;
   background: none;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 10px;
   box-shadow: none;
-  color: var(--muted);
-  font-size: var(--text-base);
-  font-weight: 400;
-}
-:root[data-design="blend"] .blend-box-foot > button:hover {
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
   color: var(--ink);
-}
-:root[data-design="blend"] .blend-box-foot > button[aria-checked="true"] {
-  color: var(--ink);
+  font-size: var(--text-sm);
   font-weight: 600;
+}
+:root[data-design="blend"] .blend-word:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+:root[data-design="blend"] .blend-down {
+  justify-self: start;
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--control-h-rail);
+  margin: 0 0 0 -0.75rem;
+  padding: 0 0.75rem;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-down:hover > i {
+  translate: 0 2px;
+}
+:root[data-design="blend"] .blend-down > i {
+  transition: translate var(--ui-fast) var(--ease-out);
+}
+
+/* --- the land: a tile a note, a patch a subject (blend-land.js) ------------------------------------------------------ */
+/* Every step is worked out from the subject's own colour, so a colour you choose works here at once, in both lights. */
+.blend-subject,
+.blend-said {
+  --tile-new: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76) h);
+  --tile-old: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37) h);
+  --tile-swipe: oklch(from var(--subject) 0.87 calc(min(c, 0.13) * 0.63) h);
+}
+:root[data-mode="dark"] :is(.blend-subject, .blend-said) {
+  --tile-new: oklch(from var(--subject) 0.56 calc(min(c, 0.13) * 0.76) h);
+  --tile-old: oklch(from var(--subject) 0.325 calc(min(c, 0.13) * 0.34) h);
+  --tile-swipe: oklch(from var(--subject) 0.44 calc(min(c, 0.13) * 0.58) h);
+}
+:root[data-design="blend"] .blend-floor {
+  position: relative;
+  min-width: 0;
+  height: 23rem;
+}
+:root[data-design="blend"] .blend-floor > svg {
+  display: block;
+  border-radius: 12px;
+  font-family: var(--ui-font);
+  touch-action: manipulation;
+}
+.blend-tile {
+  fill: var(--tile-old);
+  cursor: pointer;
+  transition: opacity var(--ui-base) var(--ease-out), fill var(--ui-base) var(--ease-out);
+}
+.blend-tile.is-new {
+  fill: var(--tile-new);
+}
+.blend-tile.is-mid {
+  fill: color-mix(in oklab, var(--tile-new) 46%, var(--tile-old));
+}
+.blend-borders {
+  fill: none;
+  stroke: var(--ground);
+  pointer-events: none;
+}
+.blend-hero {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.is-picking .blend-tile:not(.is-lit) {
+  opacity: 0.35;
+}
+.is-picking .blend-patch-name {
+  opacity: 0;
+}
+.is-patch .blend-tile:not(.is-lit) {
+  opacity: 0.4;
+}
+.blend-tile.is-picked {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.blend-tile.is-fresh {
+  animation: blend-lay var(--ui-slow) var(--ease-out) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes blend-lay {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+:where(:root[data-motion="reduced"]) .blend-tile.is-fresh {
+  animation: none;
+}
+.blend-joins {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.blend-due-dot {
+  fill: var(--ink);
+  pointer-events: none;
+}
+.blend-patch-name {
+  fill: var(--ink);
+  font-weight: 600;
+  text-anchor: middle;
+  cursor: pointer;
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+.blend-patch-name:hover {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.4em;
+  text-underline-offset: 3px;
 }
-:root[data-design="blend"] .blend-box-foot > .blend-box-go {
-  margin-left: auto;
-  background: var(--accent);
-  color: var(--on-accent, #fff);
-  font-weight: 600;
+:root[data-design="blend"] .blend-floor-says {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
 }
-:root[data-design="blend"] .blend-box-go > kbd {
+:root[data-design="blend"] .blend-floor-says > p {
+  display: -webkit-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+:root[data-design="blend"] .blend-floor-says b {
+  color: var(--ink);
+  font: 600 var(--text-base) / 1.4 var(--own-words);
+}
+/* Two words that change what is drawn: the chosen one is ink, the other waits. */
+:root[data-design="blend"] .blend-views {
+  display: flex;
+  flex: none;
+  gap: 0;
   padding: 0;
   background: none;
   border: 0;
-  box-shadow: none;
-  color: inherit;
-  font: 400 var(--text-sm) var(--ui-font);
 }
-:root[data-design="blend"] .blend-box-foot > .blend-box-go:hover {
-  background: color-mix(in srgb, var(--accent), white 8%);
-  color: var(--on-accent, #fff);
-}
-:root[data-design="blend"] .blend-box-foot > .blend-box-go:disabled {
+:root[data-design="blend"] .blend-views > button {
+  min-height: var(--target-min);
+  padding: 0 0.6rem;
   background: none;
-  color: var(--muted);
-  font-weight: 400;
-  opacity: 1;
-}
-
-/* The floor: a tile a note, a patch a subject, growing outward. New tiles are bright and settle as they age. */
-:root[data-design="blend"] .blend-floor {
-  position: relative;
-  overflow: hidden;
-  background: var(--rail-ground, var(--ground));
-}
-:root[data-design="blend"] .blend-floor svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  font-family: var(--ui-font);
-}
-.blend-cell { fill: none; stroke: color-mix(in srgb, var(--ink) 7%, transparent); }
-.blend-tile { cursor: pointer; transition: opacity var(--ui-base) var(--ease-out); }
-.is-picking .blend-tile:not(.is-lit) { opacity: 0.28; }
-.is-picking .blend-patch-name { opacity: 0; }
-.is-patch .blend-tile:not(.is-lit) { opacity: 0.4; }
-.is-patch .blend-patch-name { transition: opacity var(--ui-base) var(--ease-out); }
-.is-patch .blend-patch-name:hover { text-decoration: underline; text-underline-offset: 3px; }
-.blend-tile.is-picked { stroke: var(--ink); stroke-width: 3; }
-.blend-tile.is-new { animation: blend-lay var(--ui-slow) var(--ease-out) both; transform-box: fill-box; transform-origin: center; }
-@keyframes blend-lay { from { transform: scale(0.2); opacity: 0; } }
-:where(:root[data-motion="reduced"]) .blend-tile.is-new { animation: none; }
-.blend-joins { fill: none; stroke: var(--ink); stroke-width: 1.75; pointer-events: none; }
-.blend-due-dot { fill: var(--ink); stroke: var(--ground); stroke-width: 1.5; pointer-events: none; }
-.blend-patch-name {
-  fill: var(--ink);
-  font-size: 1rem;
-  font-weight: 600;
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: color-mix(in srgb, var(--ground) 60%, transparent);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  cursor: pointer;
-}
-:root[data-design="blend"] .blend-floor-says {
-  position: absolute;
-  inset: auto 1rem 1rem;
-  padding: 0.7rem 0.9rem;
-  background: var(--ground);
-  border-radius: 8px;
-  font-size: var(--text-base);
-  pointer-events: none;
-}
-:root[data-design="blend"] .blend-floor-says b {
-  display: block;
-  font: 600 1.0625rem / 1.35 var(--own-words);
-}
-:root[data-design="blend"] .blend-floor-says span {
+  border: 0;
+  box-shadow: none;
   color: var(--muted);
   font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] .blend-views.seg > button.active {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 600;
 }
 @media (min-width: 820px) {
-  :root[data-design="blend"] {
+  :root[data-design="blend"] .blend-today {
+    grid-template: 1fr auto / minmax(18rem, 29.5rem) minmax(0, 1fr);
+    gap: 0 clamp(2rem, 6vw, 7rem);
+    min-height: calc(100dvh - var(--bar));
+    padding-bottom: 1.25rem;
+    box-sizing: border-box;
   }
-  :root[data-design="blend"] #tab-dashboard {
-    --page-gutter: 2.25rem;
-    padding-right: calc(41vw + 2.25rem);
+  :root[data-design="blend"] .blend-say {
+    padding-top: clamp(1.25rem, 6dvh, 4rem);
   }
-  :root[data-design="blend"] body:not([data-tab="dashboard"]) > .blend-floor {
-    display: none;
+  :root[data-design="blend"] #blend-open {
+    font-size: 2.25rem;
   }
-  :root[data-design="blend"] body > .blend-floor {
-    position: fixed;
-    inset: var(--bar) 0 0 auto;
-    width: 41vw;
-  }
-}
-@media (max-width: 819.98px) {
   :root[data-design="blend"] .blend-floor {
-    height: 19rem;
-    margin: 0 calc(-1 * var(--page-gutter, 1rem)) 1.5rem;
-  }
-  :root[data-design="blend"] .blend-open {
-    margin: 0.75rem 0 1rem;
-    font-size: 1.5rem;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    height: auto;
+    contain: size;
   }
 }
-/* Widgets: columns of the page, each under one line. */
-:root[data-design="blend"] #dash-grid:not(.is-editing) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  align-items: start;
-  gap: 0 2.5rem;
-}
-:root[data-design="blend"] #dash-grid:not(.is-editing) > .dash-widget {
-  break-inside: avoid;
-  margin: 0 0 1.75rem;
-}
-/* The constellation stands where the floor does, by the switch under them; while you arrange widgets it is one of them. */
-:root[data-design="blend"] #dash-grid:not(.is-editing) > [data-widget="art"] {
-  display: none;
-}
+
+/* The constellation stands where the land does, by the words under them; while you arrange widgets it is one of them. */
+:root[data-design="blend"] #dash-grid:not(.is-editing) > [data-widget="art"],
 :root[data-design="blend"] .blend-floor > .dash-body {
   display: none;
 }
 :root[data-design="blend"][data-floor="sky"] .blend-floor > .dash-body {
+  position: absolute;
+  inset: 0 0 3.5rem;
   display: flex;
   flex-direction: column;
-  position: absolute;
-  inset: 0 0 5.75rem;
   max-height: none;
   margin: 0;
   padding: 0;
@@ -852,18 +941,46 @@
 }
 :root[data-design="blend"] .blend-floor .art-foot {
   flex: none;
-  padding: 0 1rem;
+  padding: 0;
 }
 :root[data-design="blend"][data-floor="sky"] .blend-floor > svg {
   visibility: hidden;
 }
-:root[data-design="blend"] #dash-grid > .dash-widget {
-  padding: 0.75rem 0 0;
-  border-top: 1px solid var(--line);
+
+/* What is below the first view. The streak and what the app noticed are one line at its head, then the parts you chose. */
+:root[data-design="blend"] #dash-submessage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  max-width: none;
+  margin: 1.5rem 0 1.25rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
-:root[data-design="blend"] #dash-grid > .dash-widget > h2,
+:root[data-design="blend"] #dash-submessage > :is([data-bit="notes"], [data-bit="reminders"]) {
+  display: none;
+}
+:root[data-design="blend"] #dash-submessage a {
+  color: inherit;
+}
+:root[data-design="blend"] #dash-grid:not(.is-editing) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  align-items: start;
+  gap: 2.5rem 3.5rem;
+  padding-bottom: 4rem;
+}
+:root[data-design="blend"] #dash-grid:not(.is-editing) > .dash-widget {
+  break-inside: avoid;
+  margin: 0;
+}
+:root[data-design="blend"] #dash-grid > .dash-widget {
+  padding: 0;
+  border: 0;
+}
 :root[data-design="blend"] #dash-grid .dash-widget h2 {
-  font-size: var(--text-h3);
+  font-size: var(--text-h2);
 }
 :root[data-design="blend"] #dash-grid .dash-widget h2 .ph {
   display: none;
@@ -1357,23 +1474,8 @@
   :root[data-design="blend"] .tab-page {
     --page-gutter: 1rem;
   }
-  :root[data-design="blend"] .dash-head {
-    flex-wrap: nowrap;
-    gap: 0.5rem;
-    padding-top: 0.25rem;
-  }
-  :root[data-design="blend"] #dash-hero {
-    flex: 1 1 auto;
-    order: 0;
-  }
-  :root[data-design="blend"] .dash-dock {
-    flex: none;
-    order: 1;
-  }
-  :root[data-design="blend"] .blend-open {
-    margin-top: 0.25rem;
-    font-size: 1.375rem;
-  }
+
+  
   :root[data-design="blend"] #dash-quicklinks .launch-row {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -2131,12 +2233,7 @@
   :root[data-design="blend"] #reminder-groups {
     max-width: 52rem;
   }
-  :root[data-design="blend"] .blend-main > * {
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-    white-space: nowrap;
-  }
+  
 }
 /* A thing in the Library is its name and when, under its own picture where it has one. */
 :root[data-design="blend"] .library-card {
@@ -2241,9 +2338,7 @@
     width: auto;
     background: var(--ground);
   }
-  :root[data-design="blend"] #reminder-list-card .entry-list > li.is-picked .entry-actions {
-    background: color-mix(in srgb, var(--ink) 13%, var(--ground));
-  }
+  
 }
 /* A view is a word at every width, never a picture to be learned. */
 :root[data-design="blend"] #timeline-view-seg i {
@@ -2376,32 +2471,7 @@
     display: none;
   }
 }
-@media (max-width: 599.98px) {
-  /* Under the picture there is room for its two buttons; what a tap does is found by tapping. */
-  :root[data-design="blend"] .blend-floor .art-words {
-    display: none;
-  }
-  :root[data-design="blend"] .blend-floor .art-foot {
-    justify-content: flex-end;
-  }
-  :root[data-design="blend"][data-floor="sky"] .blend-floor > .dash-body {
-    bottom: 6.75rem;
-  }
-  :root[data-design="blend"] .dash-hero-text > .dash-greeting {
-    white-space: normal;
-    text-wrap: balance;
-  }
-}
-:root[data-design="blend"] .dash-clock {
-  flex-flow: row wrap;
-  align-items: baseline;
-  justify-content: flex-start;
-  text-align: start;
-}
-/* The words under the floor are the tiles' own. */
-:root[data-design="blend"][data-floor="sky"] .blend-floor-says > p > span {
-  display: none;
-}
+
 /* One main action a page: the form's own button is the quiet one beside New reminder. */
 :root[data-design="blend"] #reminder-form button[type="submit"] {
   background: none;
@@ -2436,20 +2506,6 @@
 }
 :root[data-design="blend"] #chat-offline .ai-offline-connect {
   font-weight: 400;
-}
-:root[data-design="blend"] .blend-main i {
-  color: inherit !important;
-}
-.blend-floor-says {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.blend-floor-says > p {
-  display: grid;
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
 }
 
 /* === every width ===================================================================================================
@@ -2504,21 +2560,13 @@
   :root[data-design="blend"] body[data-tab="notes"] .blend-title {
     visibility: hidden;
   }
-  :root[data-design="blend"] .blend-find {
-    justify-content: center;
-    width: 2.75rem;
-  }
-  :root[data-design="blend"] .blend-find > :not(i) {
-    display: none;
-  }
+
   :root[data-design="blend"] .blend-parts {
     right: calc(var(--line-end) + 0.5rem);
     overflow-x: auto;
     scrollbar-width: none;
   }
-  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline, #tab-graph, #tab-chat, #tab-dashboard, #tab-notes) {
-    padding-top: var(--bar);
-  }
+  
   :root[data-design="blend"] .blend-side {
     top: var(--bar);
   }
@@ -2535,10 +2583,7 @@
   :root[data-design="blend"] #chat-main > .chat-toolbar {
     padding-right: 1rem;
   }
-  :root[data-design="blend"] .dash-head {
-    height: auto;
-    padding: 0;
-  }
+  
   :root[data-design="blend"] #tab-timeline .dock {
     flex-wrap: wrap;
     height: auto !important;
@@ -2563,11 +2608,7 @@
   :root[data-design="blend"] .blend-note.blend-note {
     display: none;
   }
-  :root[data-design="blend"] #tab-dashboard > .blend-floor {
-    position: relative;
-    flex: none;
-    height: min(24rem, 52dvh);
-  }
+  
   :root[data-design="blend"] #tab-library > .blend-side {
     display: flex;
     align-items: center;
@@ -2647,20 +2688,7 @@
   :root[data-design="blend"] body:not([data-tab="chat"]) #top-bar .ai-status-wrap {
     display: none;
   }
-  :root[data-design="blend"] #top-bar .blend-find {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: var(--control-h-row);
-    padding: 0;
-    background: none;
-    border: 0;
-    color: var(--ink);
-    font-size: 1.125rem;
-  }
-  :root[data-design="blend"] #top-bar .blend-find > :not(i) {
-    display: none;
-  }
+
   :root[data-design="blend"] :is(.blend-line, .blend-parts, .blend-foot) {
     display: none;
   }
@@ -2980,79 +3008,15 @@
     font-weight: 600;
   }
 }
-/* What the app has noticed, under the sentence: a streak and a pattern. The counts are in the sentence already. */
-:root[data-design="blend"] #dash-submessage {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.5rem;
-  max-width: none;
-  margin: 0.75rem 0 0;
-  color: var(--muted);
-  font-size: var(--text-base);
-}
-/* The words alone, without the kind of thing they are; the streak after them. */
-:root[data-design="blend"] #dash-submessage .dash-pattern-words {
-  font-size: 0;
-}
-:root[data-design="blend"] #dash-submessage .dash-pattern-words > * {
-  font-size: var(--text-base);
-}
-:root[data-design="blend"] #dash-submessage > [data-bit="patterns"] {
-  flex: 0 1 auto;
-  order: -1;
-  width: auto;
-  margin: 0;
-}
-:root[data-design="blend"] #dash-submessage:has(> [data-bit="patterns"]) {
-  margin: 0.25rem 0 -0.5rem;
-}
-@media (min-width: 1100px) {
-  :root[data-design="blend"] #dash-submessage > [data-bit="patterns"] {
-    display: flex;
-    flex-wrap: nowrap;
-    white-space: nowrap;
-  }
-}
-:root[data-design="blend"] #dash-submessage > :is([data-bit="notes"], [data-bit="reminders"]) {
-  display: none;
-}
-:root[data-design="blend"] #dash-submessage a {
-  color: inherit;
-}
-:root[data-design="blend"] .blend-box-foot > .blend-other {
-  display: none;
-}
+
 @media (max-width: 599.98px) {
-  :root[data-design="blend"] .blend-box-foot > .blend-other {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    margin-left: auto;
-    padding: 0;
-  }
-  :root[data-design="blend"] .blend-other > span,
-  :root[data-design="blend"] .blend-box-foot:has(> .blend-box-go:not([hidden])) > .blend-other {
+  :root[data-design="blend"] .blend-other > span {
     display: none;
   }
 }
-:root[data-design="blend"] #dash-submessage .dash-pattern-open {
-  padding-inline: 0;
-}
-@media (min-width: 1100px) {
-  :root[data-design="blend"] #dash-submessage {
-    gap: 0 1.25rem;
-    margin-bottom: 1rem !important;
-  }
-  :root[data-design="blend"] #dash-submessage > * {
-    flex: none;
-  }
-}
+
 /* --- it answers on the press ---------------------------------------------------------------------------------------- */
-:root[data-design="blend"]:not([data-motion="reduced"]) :is(.blend-main button, .blend-find, #tab-bar > button, .blend-foot > button, .blend-box-go, .seg > button, .blend-side button, .modal-nav button):active {
-  scale: 0.97;
-  transition: scale var(--ui-fast) var(--ease-out);
-}
+
 /* A menu grows from the button that opened it, and leaves faster than it came. */
 :root:not([data-motion="reduced"]) .blend-more-menu {
   transition: opacity var(--ui-fast) var(--ease-out), scale var(--ui-fast) var(--ease-out);
@@ -3150,9 +3114,6 @@
 :root[data-design="blend"] :is(.note-page-list, .blend-page-list) input[type="checkbox"] {
   accent-color: var(--muted);
 }
-:root[data-design="blend"] #dash-submessage {
-  flex: none;
-}
 
 /* === the other parts of Notes: Capture, Writing room, Ask, Questions, Goals, Tasks, Promises ========================== */
 /* The line already names the part, so the part does not say it again; its own controls stand under the line at the end. */
@@ -3174,11 +3135,7 @@
   :root[data-design="blend"] #tab-notes section:is(#capture, #writing-room, #ask, #questions, #goals, #tasks, #promises) > .dock h2 {
     font-size: var(--text-h2);
   }
-  /* A part with one main button of its own beside what it makes: the line's stands back. */
-  :root[data-design="blend"] .blend-main.is-quiet button {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
-  }
+  
 }
 /* One line for the model that is not there: words and a link, never a box in the page. */
 :root[data-design="blend"] .ai-offline-note.notice {
@@ -3444,39 +3401,146 @@
   box-shadow: none;
 }
 
-/* === Find ============================================================================================================= */
-/* One box over the page: your notebook first, commands after; the words that matched are heavier, not blue. */
-:root[data-design="blend"] #palette-overlay {
-  background: rgb(0 0 0 / 0.45);
+/* === The one box, open ================================================================================================ */
+/* It grows from where the box is. The page behind steps back but stays readable; nothing is black. */
+:root[data-design="blend"] #palette-overlay:not(.hidden) {
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 1.25rem 2rem;
+  background: color-mix(in srgb, var(--ground) 62%, transparent);
+  backdrop-filter: none;
 }
 :root[data-design="blend"] #palette-card {
   gap: 0;
+  width: min(35rem, 100%);
+  max-width: none;
+  max-height: calc(100dvh - 2.5rem);
+  margin: 0;
   padding: 0;
   overflow: hidden;
-  background: var(--modal-bg-opaque);
+  background: var(--ground);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 48px rgb(0 0 0 / 0.16);
+  transform-origin: calc(100% - 10rem) 1.5rem;
 }
-:root[data-design="blend"] #palette-card .palette-head {
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--line);
+:root[data-design="blend"]:not([data-motion="reduced"]) #palette-overlay:not(.hidden) > #palette-card {
+  animation: blend-open var(--ui-base) var(--ease-out);
+}
+@keyframes blend-open {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 calc(100% - 3rem) calc(100% - 20.5rem) round 14px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 20px);
+  }
+}
+:root[data-design="blend"] #palette-card > .palette-head {
+  align-items: flex-start;
+  gap: 0;
+  padding: 1rem 0.75rem 0 1.5rem;
+  border: 0;
 }
 :root[data-design="blend"] #palette-card .palette-head .search-field {
+  min-height: 0;
   background: none;
   border: 0;
   box-shadow: none;
   outline: 0;
 }
+:root[data-design="blend"] #palette-card .palette-head .search-field-icon {
+  display: none;
+}
 :root[data-design="blend"] #palette-card #palette-input {
-  height: var(--control-h-touch);
+  height: auto;
+  max-height: 12rem;
+  padding: 0.2rem 0 !important; /* its base keeps room for a picture that is not here */
   background: none;
+  border: 0;
   outline: 0;
-  font: 400 1.25rem / 1.4 var(--own-words);
+  box-shadow: none;
+  color: var(--ink);
+  font: 400 1.375rem / 1.4 var(--own-words);
+  field-sizing: content;
+  resize: none;
+}
+:root[data-design="blend"] #palette-card #palette-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+:root[data-design="blend"] #palette-card > .qa-chips {
+  padding: 0 1.5rem;
+}
+:root[data-design="blend"] .blend-one-says {
+  margin: 0.35rem 1.5rem 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+:root[data-design="blend"] .blend-one-says:empty {
+  display: none;
+}
+:root[data-design="blend"] .blend-one-acts {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.85rem 0.75rem 0.85rem 0.75rem;
+}
+:root[data-design="blend"] .blend-one-acts > .is-lit {
+  padding: 0 1rem;
+  margin-inline: 0.75rem 0.25rem;
+  background: var(--act);
+  color: var(--on-act);
+}
+:root[data-design="blend"] #palette-card.is-empty .blend-one-acts > [data-does] {
+  color: var(--muted);
+  background: none;
+  margin-inline: 0;
+  padding: 0 0.75rem;
+}
+:root[data-design="blend"] .blend-one-acts > .menu-wrap,
+:root[data-design="blend"] .blend-one-acts > .blend-one-more {
+  margin-left: auto;
+}
+:root[data-design="blend"] .blend-one-acts .blend-one-more {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: var(--control-h-rail);
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+:root[data-design="blend"] .blend-one-more > span {
+  display: none;
+}
+:root[data-design="blend"] .blend-one-more:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
 }
 :root[data-design="blend"] #palette-card .palette-body {
+  display: block;
+  min-height: 0;
+  margin: 0;
   padding: 0;
-  gap: 0;
+  background: linear-gradient(var(--line), var(--line)) center top / calc(100% - 3rem) 1px no-repeat;
+  overflow-y: auto;
+}
+:root[data-design="blend"] #palette-card #palette-list {
+  max-height: none;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  overflow: visible;
+}
+/* What a row is and does is said on the row; the pane beside it would say it twice in this width. */
+:root[data-design="blend"] #palette-card #palette-preview {
+  display: none;
 }
 :root[data-design="blend"] #palette-card .palette-group-header {
   padding: 0.9rem 0.75rem 0.3rem;
@@ -3485,13 +3549,17 @@
   letter-spacing: 0;
   text-transform: none;
 }
+:root[data-design="blend"] #palette-card .palette-group-header.is-things {
+  display: none;
+}
 :root[data-design="blend"] #palette-card .rich-picker-row {
-  padding: 0.4rem 0.75rem;
+  min-height: var(--control-h-row);
+  padding: 0.35rem 0.75rem;
   border: 0;
-  border-radius: 0;
+  border-radius: 10px;
 }
 :root[data-design="blend"] #palette-card .rich-picker-row.active {
-  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 :root[data-design="blend"] #palette-card .rich-picker-tile {
   width: 1.5rem;
@@ -3509,50 +3577,6 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-
-/* What it says before you open it: the pane is as tall as the box, and the foot's line as wide. */
-:root[data-design="blend"] #palette-card #palette-input {
-  line-height: var(--control-h-touch);
-}
-:root[data-design="blend"] #palette-card #palette-preview {
-  align-self: stretch;
-  width: 18rem;
-  max-height: none;
-  padding: 0.9rem 1rem;
-}
-:root[data-design="blend"] #palette-card #palette-preview::after {
-  content: none;
-}
-:root[data-design="blend"] #palette-card .rich-picker-preview-head > .rich-picker-tile {
-  display: none;
-}
-:root[data-design="blend"] #palette-card .rich-picker-preview-about > b {
-  color: var(--subject);
-  font-weight: 500;
-}
-:root[data-design="blend"] #palette-card .blend-peek {
-  display: grid;
-  gap: 0.45rem;
-  font: 400 1rem / 1.55 var(--own-words);
-}
-:root[data-design="blend"] #palette-card .blend-peek > * {
-  margin: 0;
-}
-:root[data-design="blend"] #palette-card .blend-peek > b {
-  margin-top: 0.35rem;
-  font: 600 var(--text-sm) / 1.5 var(--ui-font);
-}
-.blend-peek-picture {
-  max-width: 100%;
-  max-height: 18rem;
-  object-fit: contain;
-  object-position: left top;
-  border-radius: var(--radius-sm);
-}
-/* Yours come as one list, each saying at its end what it is; a heading is for what the app can do. */
-:root[data-design="blend"] #palette-card .palette-group-header.is-things {
-  display: none;
-}
 :root[data-design="blend"] #palette-card .rich-picker-row[data-kind]::after {
   content: attr(data-kind);
   flex: none;
@@ -3561,11 +3585,11 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
-:root[data-design="blend"] #palette-card .palette-head .search-field {
-  min-height: var(--control-h-touch);
-}
-:root[data-design="blend"] #palette-card > .palette-hint.palette-hint {
+:root[data-design="blend"] #palette-card > .palette-hint {
   max-width: none;
+  margin: 0;
+  padding: 0.6rem 1.5rem 0.8rem;
+  font-size: var(--text-sm);
 }
 
 /* === Alerts =========================================================================================================== */
@@ -3691,27 +3715,11 @@
 :root[data-design="blend"] .goal-card .task-bar {
   height: 3px;
 }
-/* Find's foot is one quiet line inside the box. */
-:root[data-design="blend"] #palette-card > :last-child:not(.palette-body) {
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-}
-:root[data-design="blend"] #palette-card .palette-body > * + * {
-  background: none;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0;
-}
+
 :root[data-design="blend"] .notif-panel .empty-state {
   min-height: 0;
 }
-:root[data-design="blend"] .blend-main .split-button > :is(button, .split-button-slot, .split-button-slot button),
-:root[data-design="blend"] .blend-main .split-button .menu-wrap > button {
-  height: var(--target-min);
-  min-height: var(--target-min);
-}
+
 :root[data-design="blend"] :is(.empty-state, #questions .empty-state, .dash-list > .empty-state, .notif-panel .empty-state) {
   align-items: flex-start;
   justify-content: flex-start;
@@ -3725,9 +3733,7 @@
 :root[data-design="blend"] .library-chip > span:has(> i) {
   display: none;
 }
-:root[data-design="blend"] #dash-submessage .dash-pattern-open {
-  margin-left: 0;
-}
+
 /* Boards: how they are sorted and drawn stands at the end of the row that says which. */
 @media (min-width: 600px) {
   :root[data-design="blend"] #wb-boards-landing > section > .dock {
@@ -3749,11 +3755,7 @@
     grid-column: 2;
   }
 }
-/* The streak without the dot that joined it to a sentence no longer there. */
-:root[data-design="blend"] #dash-submessage > [data-bit="streak"] {
-  clip-path: inset(0);
-  text-indent: -0.6em;
-}
+
 :root[data-design="blend"] .notif-panel .notif-empty {
   display: block;
   padding: 0.5rem 0 1.25rem;
@@ -3777,10 +3779,7 @@
   border: 0;
   box-shadow: none;
 }
-:root[data-design="blend"] #dash-submessage .dash-pattern-words {
-  gap: 0;
-  padding-left: 0;
-}
+
 @media (max-width: 599.98px) {
   /* Back stands before the name of the place it leaves. */
   :root[data-design="blend"] #top-bar > .header-cluster-nav {
@@ -4019,9 +4018,6 @@
 :root[data-design="blend"] .lock-overlay {
   background: var(--ground);
 }
-:root[data-design="blend"] .blend-floor-says > * {
-  pointer-events: auto;
-}
 
 /* === skills: a list to read down, with what runs each one always in sight =========================================== */
 :root[data-design="blend"] #library-skills-section .skill-card {
@@ -4088,19 +4084,7 @@
   :root[data-design="blend"] #graph-stats {
     max-width: none;
   }
-  :root[data-design="blend"] #tab-dashboard .dash-head {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 1rem;
-    min-height: 0;
-    padding: 0.5rem 0;
-  }
-  :root[data-design="blend"] #dash-hero {
-    flex: 1 1 14rem;
-  }
-  :root[data-design="blend"] .dash-dock {
-    margin-inline: -0.75rem auto;
-  }
+
   :root[data-design="blend"] .blend-page-bar .blend-day-of {
     white-space: nowrap;
   }
@@ -4123,9 +4107,7 @@
   :root[data-design="blend"] #library-skills-section .skill-card {
     --skill-fact-h: 2.75rem;
   }
-  :root[data-design="blend"] :is(.blend-main button:not([role]), .blend-find, .blend-side button, .blend-parts button, .blend-box button, .blend-floor-says button, .blend-more, .contents-heading, .timeline-row-title.timeline-row-open, .legend-item) {
-    min-height: var(--target-min);
-  }
+  
 }
 @media (min-width: 600px) and (max-width: 1099.98px) {
   /* The row of parts runs on under the edge, and says so. */
@@ -4174,9 +4156,7 @@
   :root[data-design="blend"] #tab-timeline .timeline-scrubber {
     display: none;
   }
-  :root[data-design="blend"] #dash-hero {
-    white-space: normal;
-  }
+  
 }
 :root[data-design="blend"] #chat-mode-seg > button {
   border-radius: var(--radius);
@@ -4368,9 +4348,7 @@
     opacity: 0.7;
   }
 }
-:root[data-design="blend"] #palette-card #palette-list {
-  max-height: min(34rem, 100dvh - 14rem);
-}
+
 /* A tick on a picture is a ring you can see through, not a black square on the view. */
 :root[data-design="blend"] .library-image-tile > .library-tile-tick:not(:checked)::before {
   background: rgb(0 0 0 / 35%);
@@ -5043,10 +5021,7 @@
   width: 6rem;
   min-width: 6rem;
 }
-/* What sticks while the page scrolls under it is the page's own ground, not a strip of another grey. */
-:root[data-design="blend"] :is(#tab-notes, #tab-timeline, #tab-library, #tab-dashboard) :is(.capture-commit-row, .note-edit-foot, .timeline-bucket-head, .contents-heading, .sidebar-head, .dash-editbar, .timeline-table th) {
-  --modal-bg-opaque: var(--ground);
-}
+
 /* A phone on its side: the seven places stand in the rail whole, and the rest is a flick below them. */
 @media (min-width: 600px) and (max-height: 540px) {
   :root[data-design="blend"] #top-bar {
@@ -5614,34 +5589,7 @@
     border-top: 1px solid var(--line);
   }
 }
-/* The day a reminder will come, beside the button that sets it. */
-:root[data-design="blend"] .blend-box-when {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-:root[data-design="blend"] .blend-box-when ~ .blend-box-go {
-  margin-left: 0.75rem;
-}
-:root[data-design="blend"] .blend-box-when:empty ~ .blend-box-go {
-  margin-left: auto;
-}
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] .blend-box-foot {
-    flex-wrap: wrap;
-  }
-  :root[data-design="blend"] .blend-box-when {
-    order: 1;
-    flex: 1 0 50%;
-    padding-left: 0.7rem;
-  }
-  :root[data-design="blend"] .blend-box-when ~ .blend-box-go {
-    order: 2;
-  }
-}
-:root[data-design="blend"] .blend-box-when:empty {
-  display: none;
-}
+
 /* === Find anything ==================================================================================================== */
 /* The same box as Find's: what you type is the largest thing in it, the kinds are words, a result is a line of your own. */
 :root[data-design="blend"] .finder-overlay {
@@ -5922,29 +5870,7 @@
   margin-right: 0;
   white-space: nowrap;
 }
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] .dash-head {
-    padding-inline: 0;
-  }
-}
-@media (max-width: 599.98px) {
-  /* The words under the map are part of its foot, edge to edge, so they stay on two lines. */
-  :root[data-design="blend"] .blend-floor-says {
-    inset: auto 0 0;
-    padding: 0.6rem 0;
-    border-radius: 0;
-  }
-}
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] .dash-head,
-  :root[data-design="blend"] .dash-head :is(.dash-dock, .dock-actions) {
-    gap: 0;
-  }
-  :root[data-design="blend"] .dash-head :is(.dash-dock, .dock-actions) {
-    flex: none;
-    flex-wrap: nowrap;
-  }
-}
+
 /* The whole of a row that runs past the edge, at its end. */
 :root[data-design="blend"] .blend-all.blend-all {
   position: sticky;
@@ -6106,10 +6032,7 @@
     translate: calc(-50% - 0.45rem) -50%;
   }
 }
-/* A quiet button's words start where the text around it starts. */
-:root[data-design="blend"] #dash-submessage .dash-pattern-ask {
-  margin-left: -0.5rem;
-}
+
 @media (min-width: 820px) and (max-width: 1099.98px) {
   :root[data-design="blend"] #dash-customise {
     margin-left: -1.05rem;
@@ -6239,14 +6162,7 @@
   :root[data-design="blend"] body:not(.blend-picking) :is(.library-card-tick, .doc-list-tick, .library-tile-tick):not(:checked, .is-choosing *) {
     display: none;
   }
-  /* The page's "?" is in the head's menu; it keeps its place so its card opens from the head. */
-  :root[data-design="blend"] .tab-page :is(.dock, .blend-page-bar, .dash-dock) .graph-help-toggle.graph-help-toggle {
-    position: fixed;
-    top: 0.5rem;
-    right: 0.75rem;
-    opacity: 0;
-    pointer-events: none;
-  }
+  
 }
 :root[data-design="blend"] #top-bar > .blend-word {
   display: none;
@@ -6381,9 +6297,7 @@
   position: absolute;
   inset: -0.5rem;
 }
-:root[data-design="blend"] :is(#reminder-groups li.is-picked, .task-row.is-picked > .task-line):not(#glide) {
-  background: color-mix(in srgb, var(--ink) 13%, transparent);
-}
+
 /* A row being chosen makes room for its box. */
 :root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id].selectable:not(textarea, :where(.is-editing, .is-writing)) {
   padding-left: 2.9rem;
@@ -6636,13 +6550,6 @@
   }
 }
 @media (min-width: 600px) and (max-width: 1099.98px) {
-  /* The greeting and what acts on the page share one line: Customise is its picture here, its name on hover. */
-  :root[data-design="blend"] #tab-dashboard > .dash-head {
-    flex-wrap: nowrap;
-  }
-  :root[data-design="blend"] #blend-open.blend-open {
-    font-size: 1.65rem;
-  }
   :root[data-design="blend"] #dash-greeting#dash-greeting {
     font-size: 1rem;
     white-space: normal;
@@ -6655,11 +6562,7 @@
   :root[data-design="blend"] #tab-reminders#tab-reminders .dock.dock > .dock-actions {
     margin-left: auto;
   }
-  :root[data-design="blend"] #tab-dashboard .dash-head :is(.dash-dock, .dock-actions) {
-    flex: none;
-    flex-wrap: nowrap;
-    width: auto;
-  }
+  
   :root[data-design="blend"] #dash-customise .dock-word {
     position: absolute;
     width: 1px;
@@ -6675,9 +6578,6 @@
 }
 /* A phone held sideways: the words lead at reading size, and the composer is one line that leaves room for what is above it. */
 @media (min-width: 600px) and (max-height: 540px) {
-  :root[data-design="blend"] #blend-open.blend-open {
-    font-size: 1.5rem;
-  }
   :root[data-design="blend"] #timeline-daystrip-days,
   :root[data-design="blend"] #chat-messages .chat-empty > .empty-title,
   :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
@@ -6694,12 +6594,7 @@
     clip-path: inset(50%);
   }
 }
-/* The Dashboard's own controls end where its column ends, over the box, not in the middle of the bar. */
-@media (min-width: 600px) {
-  :root[data-design="blend"] .dash-head > .dash-dock {
-    margin-left: auto;
-  }
-}
+
 /* A chosen part is underlined in ink wherever parts stand in a row. */
 :root[data-design="blend"] .tabs-line.tabs-line > button:is(.active, [aria-selected="true"])::after {
   background: var(--ink);
@@ -6925,29 +6820,7 @@
 :root[data-design="blend"] body.settings-open .blend-foot > .is-settings > .ph {
   font-family: "Phosphor Fill", Phosphor, "Phosphor Full" !important;
 }
-/* One blue for the main action, wherever it stands. */
-:root[data-design="blend"] :is(#chat-send, #save-btn, .blend-box-go, .dock-fab.dock-fab, .dock-fab.dock-fab > .split-button-main):not(:disabled):not(:hover) {
-  background-color: var(--accent);
-}
-/* A tablet held upright: the tiles lie along the foot of the page, and the words above them have its whole width. */
-@media (min-width: 820px) and (max-width: 1099.98px) and (orientation: portrait) {
-  :root[data-design="blend"] #tab-dashboard {
-    padding-right: 2.25rem;
-  }
-  :root[data-design="blend"] #tab-dashboard.tab-page {
-    padding-bottom: 38dvh;
-  }
-  :root[data-design="blend"] body > .blend-floor {
-    inset: auto 0 0 var(--rail);
-    width: auto;
-    height: 36dvh;
-    border-top: 1px solid var(--line);
-  }
-}
-/* What was written since yesterday is named once: the two titles and the count of the rest stand under Recently added. */
-:root[data-design="blend"] #dash-grid:has(> [data-widget="recent-notes"]) .digest-day-lines > li:not(:first-child) {
-  display: none;
-}
+
 /* The part of the year in view is the bright edge; nothing lies over the dates. */
 :root[data-design="blend"] .timeline-scrubber-window {
   background: none;
@@ -7532,9 +7405,7 @@
   :root[data-design="blend"] .blend-here > [data-of="graph"] > .dock-chip {
     display: none;
   }
-  :root[data-design="blend"] .blend-main > * {
-    min-width: 0;
-  }
+  
   /* Two short lines, each whole: what looks through it, then where you are in time. */
   :root[data-design="blend"] .timeline-daystrip-head > .blend-seek {
     flex: 1 0 100%;
@@ -7578,17 +7449,7 @@
     display: flex;
   }
 }
-/* One rule under the bar, from the rail to the edge, on every page. */
 @media (min-width: 600px) {
-  :root[data-design="blend"] body:not([data-tab="documents"]) > .blend-line::before {
-    content: "";
-    position: fixed;
-    top: calc(var(--bar) - 1px);
-    right: 0;
-    left: var(--rail);
-    border-top: 1px solid var(--line);
-    pointer-events: none;
-  }
   :root[data-design="blend"] body[data-tab] > .blend-line.blend-line {
     border-bottom: 0;
   }
@@ -7624,18 +7485,10 @@
   }
   :root[data-design="blend"] #top-bar#top-bar > .header-cluster-nav,
   :root[data-design="blend"] #top-bar#top-bar .ai-status-wrap,
-  :root[data-design="blend"] #top-bar#top-bar #header-more,
-  :root[data-design="blend"] body:not([data-tab="dashboard"]) #top-bar#top-bar > #brand-logo {
+  :root[data-design="blend"] #top-bar#top-bar #header-more {
     display: none;
   }
-  :root[data-design="blend"] body:not([data-tab="dashboard"]) #top-bar .space-switcher.space-switcher {
-    position: absolute;
-    left: 1rem;
-    width: 1px;
-  }
-  :root[data-design="blend"] body:not([data-tab="dashboard"]) #top-bar .space-switcher-btn.space-switcher-btn {
-    visibility: hidden;
-  }
+
   :root[data-design="blend"] #top-bar#top-bar > .blend-title {
     order: 2;
     padding: 0;
@@ -7670,9 +7523,7 @@
   :root[data-design="blend"] #top-bar .blend-tools :is(summary, .kebab-opener) > :not(.ph-dots-three) {
     display: none;
   }
-  :root[data-design="blend"] #top-bar .blend-find.blend-find {
-    font-size: 1.25rem;
-  }
+  
   /* What the page makes is the one glyph in colour: a sign, not a block. */
   :root[data-design="blend"] :is(.dock-fab.dock-fab.dock-fab.dock-fab, #top-bar#top-bar > .blend-make) {
     right: 0.5rem;
@@ -7810,9 +7661,7 @@
     padding: 0 1rem;
     border: 0;
   }
-  :root[data-design="blend"] #tab-dashboard #dash-greeting#dash-greeting {
-    margin-top: 0.5rem;
-  }
+  
   /* The head and the views under it are one block: the rule comes when something has gone under it. */
   :root[data-design="blend"] #top-bar#top-bar {
     border-bottom-color: transparent;
