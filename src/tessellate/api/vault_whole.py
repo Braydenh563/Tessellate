@@ -15,7 +15,7 @@ from typing import BinaryIO, Callable
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_files
+from tessellate.api import media_kinds, routes_files
 from tessellate.core import events, zipread
 from tessellate.core.database import Entry, MediaUpload, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.picture_kinds import DRAWN
@@ -26,6 +26,8 @@ from tessellate.repo import uploads as uploads_repo
 #: Why a loose file is not in the notebook when the person left the switch off.
 LEFT = "no note points at it, so it stayed in the folder"
 _LINE_COLOUR = "#888888"
+#: How many loose files the preview names.
+NAMED = 8
 
 
 def preview(session: Session, source: str, extra: dict) -> dict:
@@ -34,7 +36,12 @@ def preview(session: Session, source: str, extra: dict) -> dict:
     here = app_import._already_here(session, [app_import.source_key(source, board["key"]) for board in boards])  # noqa: SLF001
     rows = [{"key": board["key"], "title": board["title"], "snippet": "", "path": board["key"], "tags": [], "folder": "", "board": True,
              "items": len(board["shapes"]), "already": app_import.source_key(source, board["key"]) in here, "files": 0, "missing": 0} for board in boards]
-    return {"rows": rows, "loose": len(extra.get("loose") or []), "boards": len(boards)}
+    called = extra.get("called") or {}
+    loose = [posixpath.basename(called.get(name, name)) for name, _ in extra.get("loose") or []]
+    #: What the Library's upload refuses whatever is in it: named before the press, not only in the report after it.
+    refused = [name for name in loose if posixpath.splitext(name)[1].lower() in media_kinds.UNSHOWN_PICTURES]
+    return {"rows": rows, "loose": len(loose) - len(refused), "loose_names": [name for name in loose if name not in refused][:NAMED],
+            "refused": refused[:NAMED], "boards": len(boards)}
 
 
 def leave_out(extra: dict, left_out: set[str]) -> None:

@@ -89,3 +89,8 @@ def test_undo_takes_back_all_the_import_made_and_nothing_else_and_redo_brings_it
 
 def test_a_report_that_is_not_there_cannot_be_undone(client):
     assert client.post("/import/reports/20260101-000000000000-obsidian/undo").status_code == 404
+
+
+def test_the_preview_names_the_loose_files_and_the_ones_that_will_be_refused(client):
+    seen = _send(client, VAULT | {"v/a.csv": b"a\n", "v/raw.heic": b"heic"}, dry_run=1).json()
+    assert seen["loose"] == 1 and seen["loose_names"] == ["a.csv"] and seen["refused"] == ["raw.heic"]

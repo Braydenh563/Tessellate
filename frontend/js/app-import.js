@@ -78,7 +78,7 @@
   const LOOSE_OFF = "&loose=0";
 
   //: Resolves to the keys left unticked, or null when it was closed.
-  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more), choices = {}, loose = 0 }) {
+  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more), choices = {}, loose = 0, looseNames = [], refused = [] }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -168,7 +168,7 @@
             detail.className = "muted task-detail";
             const say = () => {
               li.hidden = !shows(at);
-              detail.textContent = asks.state(row) + (row.folder ? `${row.folder}: ` : "") + around(row, needle);
+              detail.textContent = asks.state(row) + [row.folder, around(row, needle)].filter(Boolean).join(": ");
             };
             say();
             drawn.push(say);
@@ -206,8 +206,10 @@
           actions.append(smallButton("Cancel", asks.stop, close), run);
           const left = document.createElement("p");
           left.className = "muted small";
-          left.textContent = skipped;
-          left.hidden = !skipped;
+          const named = looseNames.length && `No note shows ${looseNames.join(", ")}${loose > looseNames.length ? ` and ${loose - looseNames.length} more` : ""}.`;
+          const no = refused.length && `${refused.join(", ")} cannot be shown here, so ${refused.length === 1 ? "it stays" : "they stay"} in the folder.`;
+          left.textContent = [skipped, named, no].filter(Boolean).join(" ");
+          left.hidden = !left.textContent;
           card.append(summary, left, ...(asks.find ? [findWell(asks.find, narrow), none] : []), tools, list, actions);
           refresh();
         },
@@ -312,7 +314,7 @@
     if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
     if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
     if (unused) parts.push(`${nounCount(unused, "file")} no note points at stayed in the folder.`);
-    if (!body.found && !body.library && !body.boards?.length) parts.splice(0, parts.length, nothing);
+    if (!body.found && !body.library && !body.boards?.length && !body.already) parts.splice(0, parts.length, nothing);
     if (body.stopped) parts.unshift("Stopped part way.");
     return parts.join(" ");
   }
@@ -347,6 +349,7 @@
     let batch = "";
     const drop = () => batch && api(`/import/app/batches/${batch}`, { method: "DELETE", silent: true }).catch(() => {});
     let left = [];
+    let here = 0; //: already here and left unticked: not sent, so the server never counts them
     const choices = { query: "" };
     try {
       setLabel(status, `ph:spin Reading ${spec.label}…`);
@@ -358,18 +361,19 @@
         await api.upload(`/import/app/batches/${batch}?source=${spec.source}`, part);
       }
       const seen = await (await api.upload(`/import/app?source=${spec.source}&dry_run=1&batch=${batch}`)).json();
-      if (!seen.found && !seen.loose) {
+      if (!seen.found && !seen.loose && !seen.refused?.length) {
         drop();
         status.textContent = nothing;
         return;
       }
-      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, loose: seen.loose, choices });
+      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, loose: seen.loose, looseNames: seen.loose_names, refused: seen.refused, choices });
       if (chosen === null) {
         drop();
         status.textContent = "Nothing was imported.";
         return;
       }
       left = chosen;
+      here = seen.notes.filter((row) => row.already && chosen.includes(row.key)).length;
     } catch (error) {
       drop();
       status.textContent = error.message || `Couldn't read ${spec.label}.`;
@@ -383,7 +387,7 @@
       //: `api.upload` throws the server's own words on a refusal; the catch
       //: below shows them.
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
-      await importedWithUndo(await response.json().catch(() => ({})), status, (body) => importedLine(body, spec.label, nothing, unused));
+      await importedWithUndo(await response.json().catch(() => ({})), status, (body) => importedLine({ ...body, already: (body.already || 0) + here }, spec.label, nothing, unused));
     } catch (error) {
       status.textContent = error.message || `Couldn't import from ${spec.label}.`;
       status.classList.add("error");

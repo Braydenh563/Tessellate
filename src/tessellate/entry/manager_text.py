@@ -379,14 +379,12 @@ _EMBED = re.compile(r"!\[\[([^\]\n|#]{1,300})\]\]")
 
 
 def readable_embeds(text: str) -> str:
-    """A diagram embed as words for a preview: `Diagram: Trip map`, or the title alone when it starts with Diagram
-    (dgbt-1109 12: the Library printed "!Diagram 2026-11-09 19:11"). An image embed is left alone."""
+    """An embed of a note, board or diagram as its title for a preview (dgbt-1109 12: the Library printed
+    "!Diagram 2026-11-09 19:11"). The title alone: the text cannot say which of the three it names. A picture is left alone."""
 
     def label(m: re.Match) -> str:
         title = m.group(1).strip(" \t")
-        if not title or re.search(r"\.\w{2,5}$", title):
-            return m.group(0)
-        return title if title.lower().startswith("diagram") else f"Diagram: {title}"
+        return m.group(0) if not title or re.search(r"\.\w{2,5}$", title) else title
 
     return _EMBED.sub(label, text)
 

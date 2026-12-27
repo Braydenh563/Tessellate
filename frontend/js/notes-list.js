@@ -747,7 +747,7 @@ function attachmentCard(spec) {
   const glyph = document.createElement("i");
   glyph.className = `ph ${attachmentIconClass(url, label) || "ph-file"}`;
   tile.append(glyph);
-  if (kind === "image" && url) {
+  if (kind === "image" && url && !spec.shownAbove) {
     const img = document.createElement("img");
     img.className = "att-card-thumb";
     img.alt = "";
