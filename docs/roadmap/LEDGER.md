@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
-| world-class | 0 | 6 | 3 | 0 | 18 | 9 |
+| world-class | 0 | 5 | 3 | 0 | 18 | 8 |
 | general | 0 | 39 | 7 | 0 | 21 | 46 |
-| all | 0 | 103 | 18 | 4 | 106 | 121 |
+| all | 0 | 102 | 18 | 4 | 106 | 120 |
 
 ## Dispatch
 
@@ -138,7 +138,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here.
-- [ ] **L-world-class-7735** `world-class` open, M: Filing corrections are measured only on notes a model already files right: measure them on a person's own habits. From w-realmodel-1226, from L-world-class-1026. Evidence: The 67 notes of tests/_tag_eval.py carry the category anyone would pick, so a 3B is right on 87 of 94 and a 7B on 89 of 94 before any correction and there is nothing to learn. Corrections matter where a person's own habit differs from the obvious one (gym notes under Health, recipes under Home). Build a set with such habits, 20 corrections, two folds, none / related on the 3B and 7B; then decide whether the block earns its prompt tokens. WORLD_CLASS_PLAN I7's gate (20 corrections, 10 points better) is still not met: L-world-class-1026 closed with the eval asking only that corrections cost nothing (43 to 44 and 44 to 43 of 47 on a 3B), so the gate is judged here, on that set Measured 2026-12-26 on Qwen2.5-3B (tests/test_filing_habits_evals.py, 40 habit notes, two folds): of 20 held out, right 0 and 1 before, 10 and 10 with the corrected notes moved, 14 and 14 with the corrections block too; plain notes 5 of 6 throughout; prompt 447 to 697 characters. The block earns its tokens, keep it. Left: the same run on a 7B, then close
 
 ## general
 - [ ] **L-general-553** `general` open, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72) Owner, 2026-12-26: "do whatever you think is best. Ill leave it to your judgement": no longer waits for a trace: hub A looks for it at the owner's sizes with 6x and 20x CPU and a large notebook, before and after. 2026-12-26 (w-speedtwo-1226, 2,000 notes, 1280x752): forced layout in a press frame at 6x at most 19 ms (Dashboard) and 60 ms (Notes); at 20x 83 and 109. Still not reproduced.
