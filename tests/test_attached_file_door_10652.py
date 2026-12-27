@@ -12,3 +12,8 @@ def test_an_attached_file_opens_in_the_viewer_not_back_through_the_library() -> 
     door = frontend_text("citation-peek.js").split("function itemDoor", 1)[1].split("//:", 2)
     body = "".join(door)[:700]
     assert 'word === "file" && item) return () => openLightbox(' in body
+
+
+def test_a_library_row_for_an_attached_picture_is_addressed_as_a_file() -> None:
+    """The Library's rows say `source: "attachment"`; addressed as an image it was looked for among uploads and called gone."""
+    assert 'ROUTE_SOURCE_KINDS = { attachment: "file",' in frontend_text("router.js")
