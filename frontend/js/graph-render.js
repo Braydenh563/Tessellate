@@ -282,7 +282,49 @@
     return best;
   }
 
-  function focusGraphNode(node, { announceIt = true } = {}) {
+  //: An arrow key in a Matrix: to the next square of it, the pair said. False in every other layout.
+  function graphStepSquare(current, direction) {
+    const to = gcTab.tree?.step?.(gcTab, current, direction);
+    if (!to) return false;
+    if (to.node !== current) focusGraphNode(to.node, { announceIt: false, spot: to.spot });
+    else gcRequestDraw(), graphKeepInView(to.spot);
+    announce(to.words);
+    return true;
+  }
+
+  //: Enter, as a click: while Trace is on, pick the note or take it back; a Matrix's linked square opens its link; else
+  //: by kind, so a category selects its notes.
+  function graphEnterNode(current) {
+    if (traceModeActive && !current.isGroup) {
+      pickTraceEnd(current);
+      return;
+    }
+    const link = gcTab.tree?.pairEdge?.(gcTab, current);
+    if (link) {
+      const { clientX, clientY } = graphNodeScreenPoint(current);
+      openGraphLinkPeek(link, { clientX, clientY }, gcTab.nodes);
+      return;
+    }
+    if (graphPopupShows(current)) closeGraphPopup(true);
+    else GraphCanvasKit.gcClickNode({ ...graphNodeScreenPoint(current), stopPropagation() {} }, current, gcTab);
+  }
+
+  //: **The camera follows the keyboard** (L-graph-39, WCAG 2.4.11): zoomed in,
+  //: six of six arrow moves left the focused note off the canvas. The least
+  //: pan that brings it a margin inside the edge, and none while it is in view.
+  //: The edge is the bars' and the key's, not the canvas's: a note under them is as lost.
+  function graphKeepInView({ x, y }) {
+    if (!graphSvg || !graphZoom || !Number.isFinite(x)) return;
+    const t = d3.zoomTransform(graphSvg.node());
+    const bars = GraphCanvasKit.gcFitInsets(gcTab, false);
+    const head = gcTab.tree?.matrix?.head;
+    const inside = (v, lo, hi) => (v < lo ? lo - v : v > hi ? hi - v : 0);
+    const dx = inside(x * t.k + t.x, head ? head.L + 24 : 48 + bars.left, graphDims.w - 48 - bars.right);
+    const dy = inside(y * t.k + t.y, head ? head.T + 24 : 48 + bars.top, graphDims.h - (head ? 24 : 48) - bars.bottom);
+    if (dx || dy) graphGlide(graphSvg, graphZoom, "translateBy", [dx / t.k, dy / t.k], 150);
+  }
+
+  function focusGraphNode(node, { announceIt = true, spot = node } = {}) {
     if (!node) return;
     graphKeyboardId = node.id;
     // Reuse the hover spotlight: keyboard focus and pointer hover mean the same
@@ -292,19 +334,9 @@
     // The canvas renderer rings `graphKeyboardId` in the same pass as the hover
     // ring, so moving the keyboard focus is one more frame.
     gcRequestDraw();
-    //: **The camera follows the keyboard** (L-graph-39, WCAG 2.4.11): zoomed in,
-    //: six of six arrow moves left the focused note off the canvas. The least
-    //: pan that brings it a margin inside the edge, and none while it is in view.
     const solid = typeof gcTab !== "undefined" ? gcTab.tree?.solid : null;
-    const t = !solid && graphSvg && graphZoom && Number.isFinite(node.x) ? d3.zoomTransform(graphSvg.node()) : null;
     if (solid) solid.look(node);
-    else if (t) {
-      const m = 48;
-      const inside = (v, size) => (v < m ? m - v : v > size - m ? size - m - v : 0);
-      const dx = inside(node.x * t.k + t.x, graphDims.w);
-      const dy = inside(node.y * t.k + t.y, graphDims.h);
-      if (dx || dy) graphGlide(graphSvg, graphZoom, "translateBy", [dx / t.k, dy / t.k], 150);
-    }
+    else graphKeepInView(spot);
     if (announceIt) {
       const links = graphAdjacency?.get(node.id)?.size || 0;
       announce(
@@ -404,6 +436,7 @@
     });
     box.addEventListener("blur", () => {
       graphHoveredId = null;
+      if (gcTab.tree?.unpoint) gcTab.tree.unpoint(), gcRequestDraw();
       applyGraphHighlight();
     });
 
@@ -467,6 +500,8 @@
       // instead of navigating back. Bare arrows still work exactly as before.
       if (directions[event.key] && !event.altKey) {
         event.preventDefault();
+        //: A Matrix is walked by its rows and columns, and the pair is said.
+        if (graphStepSquare(current, directions[event.key])) return;
         const next = graphNeighbourInDirection(current, directions[event.key]);
         // No node that way is not an error, say so rather than silently
         // doing nothing, which reads as the keys not working.
@@ -476,13 +511,7 @@
       }
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        //: As a click: while Trace is on, pick the note or take it back; else by kind, so a category selects its notes.
-        if (traceModeActive && !current.isGroup) {
-          pickTraceEnd(current);
-          return;
-        }
-        if (graphPopupShows(current)) closeGraphPopup(true);
-        else GraphCanvasKit.gcClickNode({ ...graphNodeScreenPoint(current), stopPropagation() {} }, current, gcTab);
+        graphEnterNode(current);
         return;
       }
       // Step through this note's own connections: the relationship the map is
@@ -579,8 +608,12 @@
   //: `gcFitInsets`) is drawn in about its own centre until they clear, or framed below (or above) the
   //: minimap's band, whichever is larger; left and right stay even either way. A side column is the last
   //: resort, for a map neither clears.
-  function graphFitClear(fit, box, width, height, insets, over, nodes, rad, floor = GRAPH_FIT_FLOOR) {
+  //: **Of `all` the notes, in view whole, there is nothing to clear**: the minimap is gone then
+  //: (`graph-minimap-redundant`), and room kept for it shrank the map or stood it 40 px off its middle.
+  function graphFitClear(fit, box, width, height, insets, over, nodes, rad, floor = GRAPH_FIT_FLOOR, all = false) {
     const c = insets?.corner;
+    const inside = (at, lo, hi, room) => at + lo * fit.k >= 0 && at + hi * fit.k <= room;
+    if (all && inside(fit.x, box.minX, box.maxX, width) && inside(fit.y, box.minY, box.maxY, height)) return fit;
     const hits = (f) => nodes.some((n) => {
       const x = f.x + n.x * f.k, y = f.y + n.y * f.k, r = rad(n) * f.k;
       return x + r > c.left && x - r < c.right && y + r > c.top && y - r < c.bottom;
@@ -610,6 +643,13 @@
     if (!graphNodesRef?.length) return;
     gcTab.fitWhole = true;
     gcTab.tree?.solid?.upright();
+    //: A tree laid out to be read a part at a time is laid out again to be seen whole (`treeWrap.layout`).
+    if (gcTab.layoutKind === "tree" && gcTab.tree?.whole === false) {
+      gcTab.userZoomed = false;
+      GraphCanvasKit.gcSetAutoFitDone(gcTab, false);
+      renderGraph();
+      return;
+    }
     if (gcTab.layoutRunning) gcTab.fitAgainAtEnd = true; //: Pressed while the notes still spread: framed once more at rest.
     fitGraphToView(graphSvg, graphZoom, graphNodesRef, graphDims.w, graphDims.h);
   }
@@ -683,7 +723,7 @@
     //: goes through `frameTree` and its rectangles. A subset (a group) still
     //: frames its own dots.
     const whole = typeof gcTab !== "undefined" && gcTab.svg === svg ? gcTab : null;
-    if (GraphCanvasKit.gcFitSolid(whole, instant, nodes)) return;
+    if (GraphCanvasKit.gcFitSolid(whole, instant, nodes)) return void GraphCanvasKit.gcSayPart(false);
     if (whole?.tree && nodes.length >= whole.nodes.length) {
       frameTree(svg, zoomBehavior, gcTreeFrameNodes(whole.tree, whole.nodes), width, height, whole.tree.radial, whole.tree.arc, instant);
       return;
@@ -707,13 +747,8 @@
     const crowd = all && nodes.length > GRAPH_PART_MIN && !gcTab.fitWhole && window.matchMedia?.("(pointer: coarse)")?.matches;
     const part = crowd && fit.k < GRAPH_PART_K * 0.5 ? graphDensestBox(nodes, width, height, insets, GRAPH_PART_K) : null;
     if (part) fit = graphFitFrame(part, width, height, insets, over);
-    else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius, floor);
-    if (all && Boolean(part) !== Boolean(gcTab.fitPart)) {
-      gcTab.fitPart = Boolean(part);
-      //: Said only while the Graph is on screen: a fit that finishes after a tab switch
-      //: put this toast over Notes (L-ui-modernisation-445). "info", so leaving the Graph takes it down (`infoOff`).
-      if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part of the map. Press Fit to screen to see every note.", "info");
-    }
+    else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius, floor, all);
+    if (all) GraphCanvasKit.gcSayPart(Boolean(part));
     const scale = fit.k;
     const tx = fit.x;
     const ty = fit.y;

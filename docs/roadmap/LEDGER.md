@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 4 | 0 | 0 | 7 | 4 |
+| graph | 0 | 1 | 0 | 0 | 7 | 1 |
 | chat | 0 | 35 | 4 | 1 | 21 | 39 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 6 | 0 | 0 | 2 | 6 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 52 | 7 | 0 | 21 | 59 |
-| all | 0 | 127 | 18 | 1 | 107 | 145 |
+| all | 0 | 124 | 18 | 1 | 107 | 142 |
 
 ## Dispatch
 
@@ -474,7 +474,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-timeline-9200** `timeline` open, S: A document of only a picture or a table reads as empty in the timeline: a note's row says what it holds (entry/holds.py), a document's does not. From worker skymap, 2026-12-26. Evidence: routes_timeline.py _place_documents sends no holds
 - [ ] **L-general-9801** `general` open, S: On a phone's Dashboard the companion has no place clear of words. From worker w-landa 2026-12-26. Evidence: 390 by 844, eight notes: of 79 perches none is clear of words. A figure stands at 0.75 over two lines of the greeting (fox with a hat, x 102 to 164, y 91 to 176), and a phone has no status bar to tuck behind. Pick: a small tuck over the bottom tab bar, as at 1440.
 - [ ] **L-general-9802** `general` open, S: In a 700 by 500 window with no clear perch the companion's First steps card perch covers a reply. From w-speed 2026-12-26, split from L-general-8510 at the merge. Evidence: measured there; at 390, 768, 1024, 1280 and 1920 wide nothing is covered. Pick: with nothing clear it sinks behind the bottom bar, as on a phone.
-- [ ] **L-graph-8501** `graph` open, S: Tree: Fit shows the whole tree, clear of the top bar and centred, its labels counted in its size. From owner, 2026-12-26. Evidence: INBOX 1999, picture at 2000 wide, 42 notes: the first rows sit under the top bar and about 350 px stand empty at the left
 - [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
 - [ ] **L-chat-8506** `chat` open, M: Elsewhere in your notebook is redrawn: the note first, its reason under it in full, only links worth a look. From owner, 2026-12-26. Evidence: INBOX 1999, picture: a reason line over each button, a reason cut at the edge, weak reasons (Both notes reference a student), four full-width bars
 - [ ] **L-general-9650** `general` open, S: Most used shows a bare count with nothing that says it is times opened. From roam-1226-blind-tester. Evidence: Most used rows read x4, x5
@@ -491,5 +490,3 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-documents-8505** `documents` open, L: Word's References tab and Styles, whole: one place for contents, footnotes, sources, captions, lists of figures and tables, cross-references and an index, and a styles gallery, all kept in a Word export. From owner, 2026-12-26. Evidence: INBOX 1999: contents list, footnotes, Cite a source in five styles and the reference list exist; a search of documents-*.js and the Guide finds no list of figures, no source manager, no cross-reference to a figure or heading, no gallery of paragraph styles
 - [ ] **L-ui-modernisation-9650** `ui-modernisation` open, S: Back to top covers a card's words at 1280, and the first theme toast covers a card on a phone. From roam-1226-blind-tester. Evidence: 44x44 at 924,687 at 1280x800; toast 370x109 at 390
 - [ ] **L-ui-modernisation-9009** `ui-modernisation` open, S: Measure the dashboard head's blur over a moving background on a real graphics card, and drop it where it costs a frame. From owner 2026-12-26, w-backgrounds. Evidence: glass-bars-lazy.css .dash-head backdrop-filter; only software GL was available
-- [ ] **L-graph-8502** `graph` open, S: Every layout's Fit keeps clear of the zoom buttons, measured in every layout and at every width. From owner, 2026-12-26. Evidence: INBOX 1999, picture: the zoom buttons cover the last treemap box
-- [ ] **L-graph-8503** `graph` open, M: Matrix is easy to read: every row named, the row and column under the pointer lit, cells that say what they are. From owner, 2026-12-26. Evidence: INBOX 1999, picture: every second row has no name, no line leads from a name to its cell, links are hollow squares, dots mark the diagonal

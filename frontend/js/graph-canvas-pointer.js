@@ -607,6 +607,7 @@
     });
     s.canvas.addEventListener("pointerleave", () => {
       s.pointerMove = null;
+      if (s.tree?.pointAt?.(s, NaN, NaN)) gcRequestDraw(s);
       if (s.hoveredId == null && !s.hoverEdge && !s.hoverPlate && s.hoverCat == null) return;
       if (s.hoverCat != null) s.hoverCat = null;
       gcSetHovered(s, null);
@@ -619,7 +620,13 @@
     });
   }
 
-  const gcEdgeTitle = (edge, s) => edge.why || (s.tree?.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection");
+  const gcEdgeTitle = (edge, s) => (s.tree?.pointAt ? "" : edge.why) || (s.tree?.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection");
+
+  //: The note under a move or a press. A Matrix lights the row and column there too, and a note's name answers as its dot.
+  function gcPointedNote(x, y, s) {
+    if (s.tree?.pointAt?.(s, x, y)) gcRequestDraw(s);
+    return gcNodeAtWorld(x, y, s) || s.tree?.noteAt?.(s, x, y) || null;
+  }
 
   //: The pointer's last move this frame: what is under it is hovered, titled and ringed. A move that
   //: keeps the same note, line, plate and band under it changes nothing and draws nothing.
@@ -628,7 +635,7 @@
     s.pointerMove = null;
     if (!event || s.panning || s.dragNode) return;
     const [x, y] = gcWorldPoint(event, s);
-    const node = gcNodeAtWorld(x, y, s);
+    const node = gcPointedNote(x, y, s);
     const id = node ? node.id : null;
     //: A line answers the pointer only where no note does, and only on the
     //: tab, whose click opens the peek (`openGraphLinkPeek`, graph.js).
@@ -676,7 +683,7 @@
   function gcWireClicks(s) {
     s.canvas.addEventListener("click", (event) => {
       const [x, y] = gcWorldPoint(event, s);
-      const hit = gcNodeAtWorld(x, y, s);
+      const hit = gcPointedNote(x, y, s);
       if (hit) {
         //: **A node is clicked here in every layout but force.** Reported:
         //: "the note node popups dont show on any of the graph views when I
