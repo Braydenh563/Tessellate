@@ -9,7 +9,6 @@ marker with the id now and the server seals the words (`held`, /kept-words) unti
 from __future__ import annotations
 
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -108,19 +107,19 @@ def _node(script: str) -> dict:
 
 def _function(source: str, head: str) -> str:
     start = source.index(head)
+    if head.startswith("const "):  # a one-line helper
+        return source[start : source.index("\n", start) + 1]
     return source[start : source.index("\n}\n", start) + 3]
 
 
 def _notes(steps: str, held: dict | None = None, note: dict | None = None) -> dict:
     source = frontend_text("note-edit-kept.js")
-    heads = ("function keepNoteEditLocally(draft, now", "function forgetNoteEditLocally() {", "async function offerKeptNoteEdit() {")
+    heads = ("function keepNoteEditLocally(draft, now", "function forgetNoteEditLocally() {", "const keptName = ", "const keptLabel = ", "async function offerKeptNoteEdit() {")
     return _node(
         PAGE.replace("HELD", json.dumps(held or {}))
         + 'const NOTE_EDIT_KEPT = "note-edit-draft", keptEdit = { awaitsUnlock: false, timer: 0 };\n'
         + f"const NOTE = {json.dumps(note or {'id': 4, 'content': 'old', 'is_private': True})};\n"
         + "const appState = { get: () => null }, apiJson = async () => NOTE, withTitle = (text) => text;\n"
-        + "\n".join(re.findall(r"(?m)^ *const kept(?:Name|Label) = .+$", source))
-        + "\n"
         + "\n".join(_function(source, head) for head in heads)
         + f"\n(async () => {{ {steps}\nconsole.log(JSON.stringify({{ store, sent, toasts }})); }})();"
     )
@@ -162,7 +161,7 @@ def test_a_plain_copy_from_before_is_sealed_when_the_page_opens():
 
 def _docs(steps: str, held: dict | None = None, private: bool = True) -> dict:
     source = frontend_text("documents-kept.js")
-    heads = ("function docKeptDrafts() {", "function docStoreDrafts(", "function keepDocEditLocally() {", "function forgetDocEditLocally(id) {", "function offerKeptDocEdit(doc) {", "async function offerHeldDocEdit(doc) {")
+    heads = ("function docKeptDrafts() {", "function docThisWindow() {", "function adoptKeptDocEdit(id) {", "function docStoreDrafts(", "function keepDocEditLocally() {", "function forgetDocEditLocally(id, landed) {", "function offerKeptDocEdit(doc) {", "async function offerHeldDocEdit(doc) {")
     doc = {"id": 7, "title": "Plan", "content": "old", "content_hash": "h", "is_private": private}
     return _node(
         PAGE.replace("HELD", json.dumps(held or {}))
