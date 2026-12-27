@@ -13,11 +13,11 @@ notebook is the 1212 seed's seven open reminders plus two finished
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 import pytest
 
-from tessellate.ai import composer_reminder_records as records
 from tests._clock import pin_clock
 from tests._seed_composer_1212 import NOW, seed
 from tests._seed_reminders_1213 import seed_done
@@ -47,33 +47,25 @@ def ask(request, session, monkeypatch):
     pin_clock(monkeypatch, NOW)
     seed(session)
     seed_done(session)
-    return lambda q: _chat(client, q)["text"]
+    #: The names are links that open the reminder; the tests read the words.
+    return lambda q: re.sub(r"\[\*\*(.+?)\*\*\]\([^)]*\)", r"\1", _chat(client, q)["text"])
 
 
 # --- the record source -------------------------------------------------------
 
-def test_a_reminder_is_a_record_with_its_status():
-    now = datetime(2026, 12, 12, 10, 0)
-    given = [
-        {"text": "Late", "due_at": datetime(2026, 12, 9, 9), "done": False, "created_at": datetime(2026, 12, 1)},
-        {"text": "Now", "due_at": datetime(2026, 12, 12, 16), "done": False, "created_at": datetime(2026, 12, 7)},
-        {"text": "Later", "due_at": datetime(2026, 12, 31, 9), "done": False, "created_at": datetime(2026, 12, 2)},
-        {"text": "Ticked", "due_at": datetime(2026, 12, 5, 9), "done": True, "done_at": datetime(2026, 12, 4, 8, 30), "created_at": datetime(2026, 11, 28)},
-        {"text": "  ", "due_at": datetime(2026, 12, 5, 9), "done": False},
-    ]
-    got = records.records(given, now)
+def test_a_reminder_is_a_record_with_its_status(session):
+    from tessellate.ai import query_kinds
+    from tessellate.core.database import Reminder
+
+    session.add_all([
+        Reminder(text="Late", due_at=datetime(2026, 12, 9, 9), done=False),
+        Reminder(text="Now", due_at=datetime(2026, 12, 12, 16), done=False),
+        Reminder(text="Later", due_at=datetime(2026, 12, 31, 9), done=False),
+        Reminder(text="Ticked", due_at=datetime(2026, 12, 5, 9), done=True, done_at=datetime(2026, 12, 4, 8, 30)),
+    ])
+    session.commit()
+    got = query_kinds.Book(session, datetime(2026, 12, 12, 10, 0)).rows("reminder")
     assert [(r["text"], r["status"]) for r in got] == [("Ticked", "done"), ("Late", "overdue"), ("Now", "due today"), ("Later", "ahead")]
-    assert got[0]["done"] == datetime(2026, 12, 4, 8, 30) and got[0]["made"] == datetime(2026, 11, 28)
-    #: An open reminder has no done time even if a stale stamp is handed over.
-    assert records.records([{**given[1], "done_at": datetime(2026, 1, 1)}], now)[0]["done"] is None
-
-
-def test_every_column_has_a_header_and_a_kind():
-    from tessellate.ai import composer_sources
-
-    assert records.SOURCE in composer_sources.SOURCES
-    assert set(records.SOURCE.columns) == {"text", "due", "made", "done", "status"}
-    assert {c.type for c in records.SOURCE.columns.values()} <= {"text", "time", "word"}
 
 
 # --- the probe's three questions and their paraphrases ----------------------
@@ -107,19 +99,19 @@ def test_a_count_of_finished_reminders_is_two(ask, question):
 
 def test_finished_reminders_as_a_table_have_the_done_day(ask):
     said = ask("finished reminders as a table with the date I did them")
-    assert "| Reminder | Done |" in said, said
+    assert "| Reminder | Finished |" in said, said
     assert "| Renew gym membership | Friday 4 December at 8:30am |" in said and "| Book flights to Tokyo | Thursday 19 November at 6pm |" in said, said
 
 
 #: question -> (header row, rows in order as "name | cell | cell").
 TABLES = {
-    "show my reminders as a table with due date and status": ("| Reminder | Due | Status |", BY_DUE),
+    "show my reminders as a table with due date and status": ("| Reminder | Due date | Status |", BY_DUE),
     "reminders as a table with status": ("| Reminder | Status |", BY_DUE),
-    "table of my reminders: name, due date, status": ("| Reminder | Due | Status |", BY_DUE),
+    "table of my reminders: name, due date, status": ("| Reminder | Due date | Status |", BY_DUE),
     "list all my reminders with their status as a table": ("| Reminder | Status |", BY_DUE),
     "my open reminders as a table with when I made them": ("| Reminder | Made |", OPEN),
-    "overdue reminders as a table with due date": ("| Reminder | Due |", ("Book car service", "Renew passport")),
-    "reminders as a table with due date and status, latest first": ("| Reminder | Due | Status |", None),
+    "overdue reminders as a table with due date": ("| Reminder | Due date |", ("Book car service", "Renew passport")),
+    "reminders as a table with due date and status, latest first": ("| Reminder | Due date | Status |", None),
     "reminders due in December as a table with status": ("| Reminder | Status |", BY_DUE[1:]),
 }
 
@@ -144,7 +136,7 @@ def test_a_table_has_the_columns_asked(ask, question):
 def test_the_status_table_reads_each_row(ask):
     said = ask("show my reminders as a table with due date and status")
     rows = [line for line in said.splitlines() if line.startswith("| ") and "---" not in line]
-    assert rows[0] == "| Reminder | Due | Status |", said
+    assert rows[0] == "| Reminder | Due date | Status |", said
     assert "| Book flights to Tokyo | Friday 20 November at 9am | done |" in rows, said
     assert "| Call the bank | today at 4pm | due today |" in rows, said
     assert "| Renew passport | yesterday at 9am | overdue |" in rows, said

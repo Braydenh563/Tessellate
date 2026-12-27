@@ -353,6 +353,13 @@ def _own_fields(book: Book, kind: str) -> dict[str, Field]:
     return {key: Field(key, "number" if all(isinstance(v, (int, float)) for v in held) else "text", (key[4:],)) for key, held in found.items()}
 
 
+def _status(row: dict, now: datetime) -> str:
+    """Where a reminder stands, in a word: "done", "overdue", "due today" or "ahead"."""
+    if row["done"] or not row["due_at"]:
+        return "done" if row["done"] else "ahead"
+    return "overdue" if row["due_at"] < now else "due today" if row["due_at"].date() == now.date() else "ahead"
+
+
 def _reminders(book: Book) -> list[dict]:
     #: Off the table itself: a session that reads for the AI is shown no private document, so it cannot say which are.
     papers = Document.__table__.c
@@ -367,6 +374,7 @@ def _reminders(book: Book) -> list[dict]:
             continue
         row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=titles.get(row["entry_id"], ""), space=_spaces(book).get(row["workspace_id"], ""))
         row["recurring"] = "" if (row["recurring"] or "none") == "none" else row["recurring"]
+        row["status"] = _status(row, book.now.replace(tzinfo=None))
         out.append(row)
     return out
 
@@ -384,6 +392,7 @@ def _documents(book: Book) -> list[dict]:
 
 def _boards(book: Book) -> list[dict]:
     from tessellate.entry import private_board
+    from tessellate.repo import whiteboard as whiteboard_repo
 
     live = (Entry.is_board.is_(True), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.archived_at.is_(None))
     maps = {i for i, settings in book.session.execute(select(Entry.id, private_board.SETTINGS_COLUMN).where(*live)) if '"map"' in (settings or "")}
@@ -392,16 +401,15 @@ def _boards(book: Book) -> list[dict]:
     for board, entry in book.session.execute(select(WhiteboardNode.board_id, WhiteboardNode.entry_id).order_by(WhiteboardNode.id)):
         if entry not in _hidden(book):
             cards[board].append(notes.get(entry, "a card"))
-    drawn: dict[int, int] = defaultdict(int)
-    for model in (WhiteboardSketch, WhiteboardObject):
-        for board, n in book.session.execute(select(model.board_id, func.count()).group_by(model.board_id)):
-            drawn[board] += n
+    _nodes, sketches, objects, _link_sketches, touched = whiteboard_repo.board_stats(book.session)
     rows = book.select(Entry, *live, order=Entry.created_at)
     for row in rows:
         _placed(book, row)
         name = next(iter((row["content"] or "").strip().splitlines()), "").lstrip("# ")
-        row.update(_title=name or "Untitled board", title=name, _open=f"#/library/board/{row['id']}", cards=cards.get(row["id"], []), drawn=drawn.get(row["id"], 0), map=row["id"] in maps)
-        row["things"] = len(row["cards"]) + row["drawn"]
+        row.update(_title=name or "Untitled board", title=name, _open=f"#/library/board/{row['id']}", cards=cards.get(row["id"], []), drawn=sketches.get(row["id"], 0) + objects.get(row["id"], 0), map=row["id"] in maps)
+        #: A board is changed by its cards, drawings and objects, and not only by its own row (L-chat-636).
+        row.update(things=len(row["cards"]) + row["drawn"], type="mind map" if row["map"] else "whiteboard",
+                   updated_at=max(filter(None, (row["updated_at"], book.local(touched.get(row["id"])))), default=None))
     return rows
 
 
@@ -596,12 +604,12 @@ _KINDS = [
                  _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "todo", "to do", "checkboxes", "left to do"), _of("boxes", "checklist", "checklists", "tick list")), shows=("words", "category", "created_at"),
          parts=(Part("checklist", "checklists", ("checklists", "checklist", "tick lists", "tick list"), "checklist", True),)),
     Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "recurring", "priority", "location"),
-         worked=(_NOTE, _SPACE), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
+         worked=(_NOTE, _SPACE, _of("status:text", "status", "state")), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
     Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS), parts=(Part("code file", "code files", ("code files", "code file", "scripts", "script"), "code", True),)),
-    Kind("board", Entry, "board", "boards", ("boards", "board", "whiteboards", "whiteboard"), _boards, size="things", holds="things", shows=("cards", "created_at"),
-         worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _of("cards", "cards", "card"), _of("things:number", "things on it", "things", "items")),
-         parts=(Part("mind map", "mind maps", ("mind maps", "mind map", "mindmaps", "mindmap", "maps", "map"), "map", True),)),
+    Kind("board", Entry, "board", "boards", ("boards", "board"), _boards, size="things", holds="things", shows=("type", "things", "created_at"),
+         worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _of("cards", "cards", "card"), _of("things:number", "items", "item", "things on it", "things"), _of("type:text", "kind", "type")),
+         parts=(Part("mind map", "mind maps", ("mind maps", "mind map", "mindmaps", "mindmap", "maps", "map"), "map", True), Part("whiteboard", "whiteboards", ("whiteboards", "whiteboard"), "map", False))),
     Kind("file", Attachment, "file", "files", ("files", "file", "attachments", "attachment", "uploads"), _files, size="size", shows=("size", "note"),
          worked=(_NOTE, _TAGS, _CATEGORY, _SPACE), parts=(Part("image", "images", _TYPED, "mime", "image"), Part("PDF", "PDFs", ("pdfs", "pdf", "pdf files"), "mime", "PDF"),
                                                       Part("video", "videos", ("videos", "video"), "mime", "video"))),

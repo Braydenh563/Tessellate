@@ -236,11 +236,12 @@ def test_spending_by_category(ask):
     assert "| Category |" in said and "| groceries | 2 |" in said and "| eating out | 2 |" in said, said
 
 
-def test_a_compare_is_not_a_subject():
+def test_a_compare_is_not_a_subject(session):
     """'notes over 300 words' is a compare, never a search for "300" (the shared reader, found on money)."""
-    from tessellate.ai import composer_records, composer_sources
+    from tessellate.ai import composer_records, composer_sources, query_answer, query_kinds
     from tests._seed_composer_1212 import NOW
 
     q = composer_records.parse("amounts over $200", NOW.date(), composer_sources.SOURCES)
     assert q.table == "money" and q.subject == "" and q.where[0].op == ">" and q.where[0].value == 200
-    assert composer_records.parse("notes over 300 words", NOW.date(), composer_sources.SOURCES).subject == ""
+    read = query_answer.understood("notes over 300 words", query_kinds.Book(session, NOW))
+    assert [(c.key, c.op, c.value) for c in read.conds] == [("words", "over", 300)]

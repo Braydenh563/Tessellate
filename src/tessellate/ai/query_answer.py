@@ -12,7 +12,7 @@ from functools import cache
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import intent, note_order, query_follow, query_kinds, query_read, query_run, query_say, query_tell
+from tessellate.ai import intent, note_order, query_follow, query_kinds, query_layout, query_read, query_run, query_say, query_tell
 from tessellate.ai.query_read import Cond, Plan, Unread
 from tessellate.ai.query_say import Said
 
@@ -75,7 +75,7 @@ def _another_readers(text: str, before: Plan | None) -> bool:
 
 def understood(question: str, book: query_kinds.Book, before: Plan | None = None) -> Plan | Unread | None:
     """The question as a plan, what stopped it when it is plainly one of these, or None when it is not."""
-    text = query_read.plain(question)
+    text = query_read.plain(query_layout.counted_sentence(question))
     #: "How many words in “the quick brown fox”" is of the words in the question, not of the notebook.
     if _another_readers(text, before):
         return None
@@ -175,7 +175,7 @@ _KEY = {"created_at": "date"}
 
 def _columns(plan: Plan, kind: query_kinds.Kind, fields: dict[str, query_kinds.Field]) -> list[str]:
     """What is shown beside each name: what was asked about, then what this kind shows by itself."""
-    asked = [plan.sort, *(c.key for c in plan.conds if c.op != "lacks"), *plan.tells]
+    asked = [*plan.table, plan.sort, *(c.key for c in plan.conds if c.op != "lacks"), *plan.tells]
     keys = [*(["created_at"] if kind.key == "note" else []), *(k for k in asked if k not in ("title", "name")), *kind.shows]
     return [k for k in dict.fromkeys(keys) if k in fields and fields[k].type != "dates"]
 

@@ -15,9 +15,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from tessellate.ai import composer, toolwords, composer_query, composer_records, composer_sources
+from tessellate.ai import composer, toolwords, composer_records, composer_sources
 from tessellate.ai.composer_digest_sentences import asked_part
 from tessellate.ai.composer_long import asked_parts
+from tests._rows_1227 import add_boards, answered
 from tests.test_chat_quiz_route_l283 import _chat
 
 NOW = dt.datetime(2026, 12, 13, 10, 0)
@@ -51,24 +52,25 @@ def test_two_asks_still_part():
 
 BOARDS = [
     {"id": 1, "title": "Roadmap", "kind": "board", "created_at": dt.datetime(2026, 11, 6), "updated_at": dt.datetime(2026, 11, 13), "items": 3},
-    {"id": 2, "title": "Trip", "kind": "map", "created_at": dt.datetime(2026, 11, 11), "updated_at": dt.datetime(2026, 11, 11), "items": 0},
+    {"id": 2, "title": "Trip", "kind": "map", "created_at": dt.datetime(2026, 11, 10), "updated_at": dt.datetime(2026, 11, 11), "items": 0},
     {"id": 3, "title": "Kitchen", "kind": "board", "created_at": dt.datetime(2026, 11, 9), "updated_at": dt.datetime(2026, 11, 20), "items": 1},
 ]
 
 
-def _say(question: str) -> str:
-    res = composer_query.answer(question, NOW.date(), composer_sources.SOURCES, composer_records.Fetch(boards=lambda: BOARDS))
-    return res.text if res else ""
+@pytest.fixture
+def say(session):
+    add_boards(session, BOARDS)
+    return lambda question: answered(session, question, NOW)
 
 
-def test_edited_between_reads_the_edited_date_newest_edit_first():
-    said = _say("which boards and maps did I edit between 8 November and 14 November")
+def test_edited_between_reads_the_edited_date_newest_edit_first(say):
+    said = say("which boards and maps did I edit between 8 November and 14 November")
     assert "Roadmap" in said and "Trip" in said and "Kitchen" not in said, said
     assert said.index("Roadmap") < said.index("Trip"), said
 
 
-def test_made_between_still_reads_the_made_date():
-    said = _say("which boards did I make between 8 November and 14 November")
+def test_made_between_still_reads_the_made_date(say):
+    said = say("which boards did I make between 8 November and 14 November")
     assert "Kitchen" in said and "Trip" in said and "Roadmap" not in said, said
 
 
@@ -95,9 +97,15 @@ def test_a_stats_table_never_rides_under_an_early_answer(session):
 
 
 @pytest.mark.parametrize("question", ["show every decision I made", "list each board I have"])
-def test_every_row_of_the_kind_is_a_list_not_a_grouping(question):
-    assert composer_records.parse(question, NOW.date(), composer_sources.SOURCES).group == ""
+def test_every_row_of_the_kind_is_a_list_not_a_grouping(session, question):
+    if "board" in question:
+        add_boards(session, BOARDS)
+        said = answered(session, question, NOW)
+        assert " by " not in said and all(board["title"] in said for board in BOARDS), said
+    else:
+        assert composer_records.parse(question, NOW.date(), composer_sources.SOURCES).group == ""
 
 
-def test_a_grouping_by_a_column_still_groups():
-    assert composer_records.parse("my boards by kind", NOW.date(), composer_sources.SOURCES).group == "kind"
+def test_a_grouping_by_a_column_still_groups(say):
+    said = say("my boards by kind")
+    assert "whiteboard (2)" in said and "mind map (1)" in said, said

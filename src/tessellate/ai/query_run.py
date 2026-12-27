@@ -300,6 +300,8 @@ def usual_order(plan: Plan) -> str:
     kind = KINDS[plan.kind]
     if kind.key in ("reminder", "goal") and any(c.key == "done" and c.op == "true" for c in plan.conds):
         return "done_at"
+    if any(c.key == "updated_at" and c.op == "within" for c in plan.conds):  # "which boards did I edit in May"
+        return "updated_at"
     return "target_date" if plan.kind == "goal" else kind.size if plan.kind in ("tag", "category", "space") else kind.when
 
 

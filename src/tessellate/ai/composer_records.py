@@ -39,8 +39,7 @@ The query object (`Query`): `table`, `subject` (matched as words and by meaning)
 (`Where(column, op, value)`, op one of = != like starts ends > < >= <=), `start`/`end`/`period`,
 `order` ("oldest" or "newest", on the source's `when`), `sort` and `direction` (any column, "asc" or
 "desc"), `limit`, `offset`, `pick` ("first" or "last"), `count`, `agg` ("sum", "avg", "min", "max"
-on `measure` or a named column), `group` (a column, or "month", "year", "day"), `join` (other
-sources sharing `_note`), `only` (flags), `source` ("meeting"), `shape` ("list" or "table"),
+on `measure` or a named column), `group` (a column, or "month", "year", "day"), `only` (flags), `source` ("meeting"), `shape` ("list" or "table"),
 `columns` (as named, in the order said).
 """
 
@@ -103,13 +102,14 @@ _SORT = re.compile(r"\b(?:(?:sort(?:ed)?|order(?:ed)?|rank(?:ed)?|arrange[d]?|li
 #: "my documents from most words to fewest": a sort said as a range with its measure inside and no verb (L-chat-1604).
 _FROM_RANGE = re.compile(r"\bfrom\s+(?:the\s+)?(?P<a>most|highest|biggest|largest|longest|fewest|least|lowest|smallest|shortest)\s+(?P<c>[a-z]+)\s+to\s+(?:the\s+)?(?:most|highest|biggest|largest|longest|fewest|least|lowest|smallest|shortest)\b", re.I)
 _GROUP = re.compile(r"\b(?:group(?:ed)? by|by|per|for each|for every|each|every|broken down by|split by)\s+(?P<g>month|year|day|week|[\w ]{2,20}?)(?=$|[,.?]|\s+(?:and|as|with|in|from|then|sorted|oldest|newest)\b)", re.I)
-_JOIN = re.compile(r"\b(?:with|and|plus|including|alongside) (?:their|its|the|each one's|each note's) (?P<j>[\w ,]+?)(?=$|[.?]|\s+(?:as|sorted|in|from|oldest|newest)\b)", re.I)
 _LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|mentions|contain|contains|say|says|include|includes)|mentioning|with the (?:word|words|phrase)|matching|(?<!'d )(?<!’d )(?<!would )(?<!\bi )like(?! to\b)|starting with|that start with|beginning with|ending with|that end with)\s+"
                    r"(?:the (?:word|words|phrase) )?(?P<q>\"[^\"]+\"|'[^']+'|[\w%.+-]+(?: [\w%.+-]+){0,3}?)(?=$|[,.?]|\s+(?:as|sorted|in|from|oldest|newest|with|and|by|say|says|said)\b)", re.I)
 _CMP = re.compile(rf"\b(?P<op>more than|longer than|farther than|further than|bigger than|larger than|over|above|greater than|at least|less than|shorter than|smaller than|under|below|fewer than|at most|exactly)\s+[$£€]?(?P<v>\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?|\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
 _TAGGED = re.compile(r"\b(?:tagged|with the tag|labelled|labeled)\s+#?(?P<t>[\w-]+)", re.I)
 _FILED = re.compile(r"\b(?:in|filed (?:under|in)|from) (?:the )?(?:category|folder) (?P<c>[\w &-]{2,30}?)(?=$|[,.?]|\s+(?:as|sorted|oldest|newest|with|and|by)\b)"
                     r"|\b(?:in|filed under) (?!(?:each|every|all|any|which|what|this|that|a|the)\b)(?P<c2>[\w&-]+) (?:category|folder)\b", re.I)
+#: "My runs with their notes": a column asked for in a list.
+_WITH_THEIR = re.compile(r"\bwith (?:their|its)\b", re.I)
 _MEANING = re.compile(r"\bby meaning\b|\bsimilar to\b|\brelated to\b|\blike (?:the one|ones) about\b", re.I)
 
 
@@ -132,12 +132,6 @@ class Where:
 @dataclass(frozen=True)
 class Fetch:
     notes: Callable[[], list[dict]] = list
-    reminders: Callable[[], list[dict]] = list
-    goals: Callable[[], list[dict]] = list
-    documents: Callable[[], list[dict]] = list
-    links: Callable[[], list[dict]] = list
-    boards: Callable[[], list[dict]] = list
-    stats: Callable[[], dict] = dict
     #: Runs as rows, read outside the composer (`run_query.rows`, L-chat-629).
     runs: Callable[[], list[dict]] = list
     meaning: Callable[[str], list[int] | None] = lambda _text: None
@@ -152,8 +146,6 @@ class Source:
     rows: Callable[[Fetch, date], list[dict]]
     default: tuple[str, ...] = ()
     label: str = ""
-    #: The number column a list is ranked by, most first, when no order is asked (tags: by notes).
-    rank: str = ""
     #: The column whose cell is the link to the record's note (`_link`); a list line ends with it when not shown.
     link: str = ""
     when: str = "date"
@@ -166,11 +158,6 @@ class Source:
     #: Optional: (query) -> True for the queries the kind's own readers answer, not the engine ("total spending" is
     #: `composer_money`'s sum over the notes' sentences, L-chat-628).
     leaves: Callable[[Query], bool] | None = None
-    #: The engine answers a plain listing, count or period too ("my boards", "how many mind maps do I have"): a kind with
-    #: no `say` and no older reader of its own that says it better (boards, L-chat-636).
-    plain: bool = False
-    #: The nouns a flag says instead of `noun` ("mind maps" for the boards flagged `map`).
-    flag_nouns: dict[str, tuple[str, str]] = field(default_factory=dict)
 
     def words(self) -> dict[str, tuple[str, ...]]:
         return {k: (k, *c.words) for k, c in self.columns.items()}
@@ -201,7 +188,6 @@ class Query:
     offset: int = 0
     agg: str = ""  # "sum", "avg", "min", "max"
     group: str = ""
-    join: tuple[str, ...] = ()
     #: The wording the query was read from, for a source's own `say` (reminders read "next" and "made first").
     text: str = ""
 
@@ -213,7 +199,7 @@ class Query:
     @property
     def exacting(self) -> bool:
         """Whether the wording asks what only a query answers: a number of rows, a sort, a group, a sum, a filter, columns."""
-        return bool(self.limit or self.offset or self.sort or self.group or self.agg or self.where or self.join or self.shape == "table"
+        return bool(self.limit or self.offset or self.sort or self.group or self.agg or self.where  or self.shape == "table"
                     or self.order or self.columns)
 
 
@@ -282,18 +268,16 @@ def read(question: str, today: date, *, kind: re.Pattern[str], words: dict[str, 
     return Query(
         subject=subject(rest, kind), start=start, end=end, period=period, order=order, pick=_pick(rest, order),
         count=bool(_COUNT.search(_SORT.sub(" ", rest))), only=only, source="meeting" if _MEETING.search(rest) else "",
-        shape="table" if table else "list", columns=columns(rest, words or {}) if table else (), listed=bool(_LIST.search(rest)),
+        shape="table" if table else "list", columns=columns(rest, words or {}) if table or _WITH_THEIR.search(rest) else (), listed=bool(_LIST.search(rest)),
     )
 
 
 # The general reader: one source, every clause.
 
-def table_of(text: str, sources: list[Source]) -> tuple[Source | None, list[Source]]:
-    """The source the question is over (the first named) and the others it names (joins)."""
-    named = sorted((m.start(), s.name, s) for s in sources for m in [s.names.search(text)] if m)
-    if not named:
-        return None, []
-    return named[0][2], [s for _at, _n, s in named[1:]]
+def table_of(text: str, sources: list[Source]) -> Source | None:
+    """The source the question is over: the first it names."""
+    named = [(m.start(), at, s) for at, s in enumerate(sources) if (m := s.names.search(text))]
+    return min(named)[2] if named else None
 
 
 def _limit(text: str) -> tuple[int | None, str]:
@@ -353,14 +337,6 @@ def _group(text: str, src: Source) -> str:
     return ""
 
 
-def _joins(text: str, src: Source, others: list[Source]) -> tuple[str, ...]:
-    found = _JOIN.search(text)
-    if not found:
-        return ()
-    asked = found.group("j")
-    return tuple(o.name for o in others if o.name != src.name and o.names.search(asked))
-
-
 def _wheres(text: str, src: Source) -> list[Where]:
     out: list[Where] = []
     for found in _LIKE.finditer(text):
@@ -404,27 +380,11 @@ def _only(text: str, src: Source) -> str:
 _SUPER_FIRST = re.compile(r"\b(?P<s>biggest|largest|longest|highest|most|smallest|shortest|lowest|least|fewest)\b[\w ]{0,25}?\bfirst\b", re.I)
 
 
-def _one_by_measure(rest: str, src: Source) -> str:
-    """ "the biggest board", "which board has the most items": one row of a plain source picked by its measure ("most" or "fewest")."""
-    named = src.names.search(rest)
-    if not (src.plain and src.measure and named) or named.group(0).lower().endswith("s") or _COUNT.search(rest):
-        return ""
-    return "most" if _HIGH.search(rest) else "fewest" if _LOW.search(rest) else ""
-
-
-def _ordered(rest: str, src: Source, limit: int | None, end: str) -> tuple[str, str, str]:
-    """The sort, its direction and whether one row is picked by it ("most" or "fewest")."""
-    one_by = "" if (limit or _SORT.search(rest)) else _one_by_measure(rest, src)
-    if one_by:
-        return src.measure, "desc" if one_by == "most" else "asc", one_by
-    return (*_sorting(rest, src, limit, end), "")
-
-
 def _sorting(rest: str, src: Source, limit: int | None, end: str) -> tuple[str, str]:
     sort, direction = _sort(rest, src)
     if not sort and src.measure and (said := _SUPER_FIRST.search(rest)):
         return src.measure, "desc" if _HIGH.search(said.group("s")) else "asc"
-    if not sort and (limit or src.plain or _TABLE.search(rest)):
+    if not sort and (limit or _TABLE.search(rest)):
         #: "biggest" alone is the notebook's own answer (`notebook_stats`); with a number or a table it is a sort.
         sort, direction = _extreme(rest, src, end)
     return sort, direction
@@ -446,7 +406,7 @@ def _subject(said: str, wheres: list[Where], rest: str) -> str:
 def _counted_sentence(text: str, sources: list[Source]) -> str:
     """The one sentence that asks for a counted list, or all of it: "What have I been writing lately? Show me my twelve
     most recent notes" is twelve, not the eight "lately" holds (L-general-720)."""
-    asks = [one for one in re.split(r"(?<=[.?!]) ", text) if _limit(one)[0] and table_of(one, sources)[0]]
+    asks = [one for one in re.split(r"(?<=[.?!]) ", text) if _limit(one)[0] and table_of(one, sources)]
     return asks[0] if len(asks) == 1 else text
 
 
@@ -454,23 +414,23 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     """The question as one query over the source it names, or None when it names none."""
     said = " ".join((question or "").split())
     text = _counted_sentence(order_first(said), sources)
-    src, others = table_of(text, sources)
+    src = table_of(text, sources)
     if src is None:
         return None
     base = read(text, today, kind=src.names, words=src.words())
     rest = _period(text, today)[3]
     limit, end = _limit(rest)
-    sort, direction, one_by = _ordered(rest, src, limit, end)
+    sort, direction = _sorting(rest, src, limit, end)
     only = base.only or _only(rest, src)
     #: "my next two reminders": the ones still to come, soonest first, not the newest made.
     order = base.order or ("oldest" if end in ("first", "oldest", "earliest") or (limit and only == "upcoming") else "newest" if end else "")
-    pick = one_by or ("" if (limit or sort) else base.pick)
+    pick = "" if (limit or sort) else base.pick
     agg = _agg(rest)
     wheres = _wheres(rest, src)
     subject_said = _subject(base.subject or _leading(text, src), wheres, rest)
     listed = base.listed or bool(re.search(rf"\b{src.noun[1]}\b", rest, re.I))
     return Query(**{**base.__dict__, "table": src.name, "listed": listed, "order": order, "pick": pick, "limit": limit, "offset": _offset(rest),
-                    "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src), "join": _joins(rest, src, others),
+                    "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src),
                     "where": tuple(wheres), "subject": _clean(subject_said), "meaning": bool(_MEANING.search(rest)) or bool(subject_said),
                     "only": only, "text": said})
 

@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from functools import lru_cache
 
-from tessellate.ai import question_noise, recognise_holidays, recognise_units, recognise_windows, spelling
+from tessellate.ai import query_layout, question_noise, recognise_holidays, recognise_units, recognise_windows, spelling
 from tessellate.ai.query_kinds import KINDS, Book, Field, Kind, Part
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import DAY_PARTS, day_said
@@ -57,6 +57,9 @@ class Plan:
     """Two or more plans set against each other, or counted together (`agg` "both")."""
     asks_any: bool = False
     """"any untitled notes?": answered yes or no first."""
+    table: tuple[str, ...] = ()
+    beside: tuple[str, ...] = ()  # "with their links": told in full beside each name
+    """The columns of a table asked for, beside each name; one empty string where none was named."""
 
 
 @dataclass(frozen=True)
@@ -74,7 +77,13 @@ _TOUCHED = "touched|changed|edited|updated|opened|read|looked at|viewed"
 _SAME = ((r"\bso far\b", " "), (r"[\u2018\u2019]", "'"), (r"[\u201c\u201d]", '"'), (r"\b(?:ive|i've)\b", "i have"), (r"\b(what|who|which|when|where|how)(?:'?s|'re)\b", r"\1 is"), (r"\bwats\b", "what is"),
          (r"\b(have|has|had|are|is|was|were|do|does|did)n'?t\b", r"\1 not"), (r"\bi'?m\b", "i am"), (r"\bcant\b|\bcan't\b", "can not"), (r"\ba(?:in|i)n?'?t\b(?=\s+(?:tagged|in))", "are not"), (r"\bthat'?s\b", "that is"), (r"\bthere'?s\b", "there is"),
          (r"\b(do|have) not i\b", r"i \1 not"), (r"\bcan not\b", "do not"), (r"\bun-(?=\w)", "un"), (r"\bnot yet\b", "not"), (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(?:an?|one) (week|month|year)\b", r"not \1\2 in the last \3"),
-         (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(\w+ (?:day|week|month|year)s)\b", r"not \1\2 in the last \3"), (r"\bfrom ((?:\S+ ){1,3})on(?:wards?)?(?=\W*$)", r"since \1"), (r"\be-mail", "email"), (r"\b(?:what|which) (?:different )?(\w+) are (?:all )?(?:my |the )?(\w+) in(?=\W*$)", r"\2 by \1"), (r"\bdo i (?:open|read|look at)(?: the)? (most|least)\b", r"is \1 opened"), (r"\bgimme\b", "give me"), (r"\b(?:yep|yeah|ok|okay|so|um|hey|hi|hmm|well|then|pls|plz|please|thanks|thx)\b[, ]*", " "))
+         (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(\w+ (?:day|week|month|year)s)\b", r"not \1\2 in the last \3"), (r"\bfrom ((?:\S+ ){1,3})on(?:wards?)?(?=\W*$)", r"since \1"), (r"\be-mail", "email"), (r"(?<!\w)'([^']+)'(?!\w)", r'"\1"'),
+         (r"\b(?:dozen|\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty)(?= [\w-]+ i (?:wrote|added|made|saved|created|took) (?:most recently|last|latest)[?.! ]*$)", r"\g<0> newest"),
+         (r"(?<= newest )([\w-]+) i (?:wrote|added|made|saved|created|took) (?:most recently|last|latest)[?.! ]*$", r"\1"),
+         (r"\b(?:which |what |the |my )?((?:(?:dozen|\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty) )?[\w-]+) i (edited|changed|updated) (?:most recently|last|latest)[?.! ]*$", r"last \1 i \2"),
+         (r"^(?:(?:please|can you|could you) )*(?:pull|bring|dig|call) up\b", "show me"), (r"\breminders? i(?:'ve| have)? set\b", "reminder i made"), (r"^((?:which|what) (?:[\w-]+ ){1,3})did i (edit|open)\b", r"\1i \2ed"), (r"^((?:which|what) (?:[\w-]+ ){1,3})did i (change|update)\b", r"\1i \2d"), (r"\bin (?:the )?category (\w+)\b", r"in the \1 category"), (r"\b(per \w+) ?, (?=(?:19|20)\d\d\W*$)", r"\1 in "),
+         #: "What are my notebook statistics? Also show me my last 5 notes": the rows are the part a list answers.
+         (r"^(?:what (?:is|are) |give me |show me )?(?:my |the )?(?:notebook )?(?:statistics|stats)\b[,?. ]*(?:and |also )+(?=.*\bshow\b)", ""), (r"\b(?:white)?boards? (?:and|or|&) (?:mind ?)?maps?\b", "boards"), (r"\b(?:what|which) (?:different )?(\w+) are (?:all )?(?:my |the )?(\w+) in(?=\W*$)", r"\2 by \1"), (r"\bdo i (?:open|read|look at)(?: the)? (most|least)\b", r"is \1 opened"), (r"\bgimme\b", "give me"), (r"\b(?:yep|yeah|ok|okay|so|um|hey|hi|hmm|well|then|pls|plz|please|thanks|thx)\b[, ]*", " "))
 _MONTHS = "|".join(m.lower() for m in month_name[1:])
 #: The counts `recognise_windows.spoken_counts` knows, as a shape and not one by one: 500 of them, ten times a pattern, took a second and a half to compile.
 _NUM = rf"(?:\d[\d,]*(?:\.\d+)?|(?:a|one) hundred(?: and {recognise_windows.NUMBER_WORD_PATTERN})?|{recognise_windows.NUMBER_WORD_PATTERN})"
@@ -346,7 +355,7 @@ class _Reading:
     # -- the phrases, in the order they are read
     def read(self) -> Plan:
         self._ages()
-        for step in (self._quoted, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._habits, self._spelt, self._dates, self._flags, self._negated, self._placed, self._says,
+        for step in (self._quoted, self._laid_out, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._habits, self._spelt, self._dates, self._flags, self._negated, self._placed, self._says,
                      self._group, self._holding, self._average, self._ends, self._nouns, self._valued, self._figures, self._rest):
             step()
         return self.plan
@@ -358,6 +367,9 @@ class _Reading:
             self.add("", "says", found["what"], f"that mention {found['what']}")
         if found := self.words.take(r"(?:without|lacking|missing|with no|(?:that |which )?(?:do|does)(?: not|n't) (?:have|use|contain|include)) (?:the (?:words?|phrase)|(?:any |a )?mention of) (?P<what>[\w'-]+)"):
             self.add("", "silent", found["what"], f"that do not mention {found['what']}")
+
+    def _laid_out(self) -> None:
+        query_layout.read(self)
 
     def _linked_to(self) -> None:
         if "links" not in self.fields:
@@ -773,6 +785,8 @@ class _Reading:
 
     def _ends(self) -> None:
         """"longest", "the 3 newest", "second oldest", "most linked", "least used", "due soonest"."""
+        if self.plan.sort:  # "oldest first" (`_laid_out`)
+            return
         for step in (self._last_time, self._next_birthday, self._ago, self._in_order, self._due_ends, self._superlative):
             if step():
                 return
@@ -823,6 +837,9 @@ class _Reading:
         if not due:
             return False
         #: "Which reminder did I make first" is of the day it was made, not of the day it is due.
+        nouns = _any_of(self.kind.called)
+        if found := self.words.take(rf"(?:the |my )*(?:(?P<end>newest|latest|last|most recent|first|oldest|earliest)(?: (?P<n>{_NUM}))?)(?= (?:{nouns}) (?:that )?(?:i|i have) (?:{_VERBS['created_at']})\b)"):
+            return self._sorted("created_at", found["end"] not in ("first", "oldest", "earliest"), int(_amount(found["n"])) if found["n"] else 1)
         if found := self.words.take(rf"(?:did i |i )?(?:{_VERBS['created_at']}|make|create|add|set)(?: up)? (?P<end>first|last)"):
             return self._sorted("created_at", found["end"] == "last")
         if self.words.take(r"(?:is |are )?(?:the )?(?:closest|nearest) to (?:its |the |their |being )?(?:deadline|due(?: date)?|end(?: date)?|finish(?:ing)?|target(?: date)?)|(?:is |are )?(?:due )?(?:the )?(?:soonest|next|first due|due first|coming up next|up next|next up)(?: (?:on|in|due))?"):
@@ -1095,7 +1112,7 @@ def _still_to_do(kind: str, plan: Plan, text: str) -> bool:
     said = {c.key for c in plan.conds} | {c.op for c in plan.conds}
     if "ahead" in said:
         return True
-    if kind not in ("reminder", "goal") or said & {"done_at", "late"}:
+    if kind not in ("reminder", "goal") or said & {"done_at", "late"} or "status" in plan.table:
         return False
     if plan.agg and (not plan.group or _COUNT.search(text)):
         #: The reminders a person has this week are those still to do; "were due" and "did I have" are of them all.

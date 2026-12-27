@@ -10,7 +10,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
-from tessellate.core import cjk, deps, text_memo
+from tessellate.core import deps, text_memo
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Category, Entry, writes
 from tessellate.core.read_scope import scope
@@ -135,33 +135,6 @@ def _reminders(session: Session) -> list[dict]:
              "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": _wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
              "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates,
              "repeat_zone": r.repeat_zone} for r in rows]
-
-
-def _links(session: Session) -> list[dict]:
-    from tessellate.repo import relations as relations_repo
-
-    return [{"source": r.source_entry_id, "target": r.target_entry_id, "reason": r.reason, "created_at": _wall(r.created_at)} for r in relations_repo.all_rows(session)]
-
-
-def _documents(session: Session) -> list[dict]:
-    from tessellate.repo import documents as documents_repo
-
-    return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": _wall(d.created_at), "updated_at": _wall(getattr(d, "updated_at", None)),
-             "words": cjk.prose_word_count(d.content)} for d in documents_repo.live(session, limit=200)]
-
-
-def _boards(session: Session) -> list[dict]:
-    """Every board and mind map that is not private, with how many cards, sketches and objects it holds (L-chat-636)."""
-    from tessellate.ai import activity
-    from tessellate.repo import visible_notes
-    from tessellate.repo import whiteboard as whiteboard_repo
-
-    nodes, sketches, objects, _links_, touched = whiteboard_repo.board_stats(session)
-    rows = visible_notes.all_rows(session, boards=True)
-    #: A board is changed by its cards, sketches and objects, not only its own row: "edited between" reads both.
-    return [{"id": e.id, "title": activity._title_of(e.content), "kind": e.board_kind, "created_at": _wall(e.created_at),  # noqa: SLF001
-             "updated_at": max(filter(None, (e.updated_at, touched.get(e.id))), default=None),
-             "items": nodes.get(e.id, 0) + sketches.get(e.id, 0) + objects.get(e.id, 0)} for e in rows]
 
 
 def _near(session: Session):  # noqa: ANN202

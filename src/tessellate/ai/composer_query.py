@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from tessellate.ai import clock_words, composer_records, toolwords, note_recency, realise
+from tessellate.ai import clock_words, composer_records, toolwords, realise
 from tessellate.ai.composer_records import Fetch, Query, Source, Where
 
 #: A list answer names at most this many rows; the sentence says how many there were.
@@ -121,17 +121,6 @@ def _kept(rows: list[dict], q: Query, src: Source) -> list[dict]:
     return rows
 
 
-def _joined(rows: list[dict], q: Query, sources: dict[str, Source], fetch: Fetch, today: date) -> list[dict]:
-    for name in q.join:
-        other = sources[name]
-        by_note: dict[object, list[str]] = {}
-        for r in other.rows(fetch, today):  # a row with `_ends` (a link) joins to both its notes, naming the other one
-            for note, said in (r.get("_ends") or {r.get("_note"): r.get(other.label)}).items():
-                by_note.setdefault(note, []).append(str(said or ""))
-        rows = [{**r, name: by_note.get(r.get("_note"), [])} for r in rows]
-    return rows
-
-
 def _sort_key(col: str) -> Callable[[dict], tuple]:
     def key(row: dict) -> tuple:
         value = row.get(col)
@@ -147,8 +136,6 @@ def _sorted(rows: list[dict], q: Query, src: Source) -> list[dict]:
     if q.sort:
         present = [r for r in rows if r.get(q.sort) is not None]
         return sorted(present, key=_sort_key(q.sort), reverse=q.direction == "desc") + [r for r in rows if r.get(q.sort) is None]
-    if src.rank and not q.order and not q.pick:
-        return sorted(rows, key=lambda r: (-(r.get(src.rank) or 0), str(r.get(src.label) or "").lower()))
     if not src.when:
         return rows
     oldest = q.order == "oldest" or q.pick == "first"
@@ -247,11 +234,10 @@ def _scope(q: Query, src: Source) -> str:
 
 
 def _shown_columns(q: Query, src: Source) -> tuple[str, ...]:
-    named = tuple(c for c in q.columns if c in src.columns or c in q.join)
+    named = tuple(c for c in q.columns if c in src.columns)
     cols = named or (src.default or tuple(src.columns))
-    extra = tuple(j for j in q.join if j not in cols)
     sort = (q.sort,) if q.sort and q.sort not in cols and q.sort in src.columns else ()
-    return cols + extra + sort
+    return cols + sort
 
 
 def _header(key: str, src: Source, sources: dict[str, Source]) -> str:
@@ -284,20 +270,12 @@ def _lead(q: Query, src: Source, shown: int, total: int) -> str:
     count = realise.counted(total, one, many)
     tail = _tail(q, src)
     more = f" (the first {shown} shown)" if shown < total else ""
-    if _tag_listing(q) and not more:  # the tag listing's own words, model or none (tests/test_composer_five_1031.py)
-        return f"Here are your {realise.counted(total, one, many)} tagged #{q.where[0].value}{tail}:"
     return f"{count[0].upper()}{count[1:]}{scope}{more}{tail}:"
-
-
-def _tag_listing(q: Query) -> bool:
-    return q.table == "notes" and len(q.where) == 1 and q.where[0].column == "tags" and not (q.subject or q.order or q.sort or q.shape == "table" or q.join)
 
 
 def _tail(q: Query, src: Source) -> str:
     if q.sort and q.sort in src.columns:
         return f", by {src.columns[q.sort].header.lower()}"
-    if src.rank and not q.order:
-        return f", most {src.columns[src.rank].header.lower()} first"
     return f", {'oldest' if q.order == 'oldest' else 'newest'} first" if src.when else ""
 
 
@@ -342,20 +320,16 @@ def _picked(rows: list[dict], q: Query, src: Source, today: date) -> str:
     cols = tuple(c for c in _shown_columns(q, src) if c != src.label)
     detail = ", ".join(x for x in (_listed(row, c, src, today) for c in cols) if x)
     label = _cell(row, src.label, src, today) if src.label else ""
-    if q.pick in ("most", "fewest"):  # "which board has the most items"
-        return f"Your {src.noun[0]} with the {q.pick} {src.columns[q.sort].header.lower()}: {label}{f' ({detail})' if detail else ''}."
     return f"Your {q.pick} {src.noun[0]}{_scope(q, src)}: {label}{f' ({detail})' if detail else ''}."
 
 
 def _general(q: Query) -> bool:
     """Whether the query uses a clause only the engine answers (the kind's own words answer the rest)."""
-    return bool(q.limit or q.offset or q.sort or q.group or q.agg or q.where or q.join)
+    return bool(q.limit or q.offset or q.sort or q.group or q.agg or q.where)
 
 
 def run(q: Query, sources: dict[str, Source], fetch: Fetch, today: date) -> Result:
     src = sources[q.table]
-    if q.only in src.flag_nouns:
-        src = replace(src, noun=src.flag_nouns[q.only])
     res = Result(table=src.name, noun=src.noun, agg=q.agg, group=q.group)
     res.ranked = q.sort if q.sort in src.columns and src.columns[q.sort].type == "number" else ""
     if src.say and not _general(q):
@@ -364,7 +338,7 @@ def run(q: Query, sources: dict[str, Source], fetch: Fetch, today: date) -> Resu
         return res
     rows = _kept(src.rows(fetch, today), q, src)
     rows = _where(_about(rows, q, src, fetch), q, src)
-    rows = _sorted(_joined(rows, q, sources, fetch, today), q, src)
+    rows = _sorted(rows, q, src)
     res.total = len(rows)
     return _answer(res, rows, q, src, sources, today)
 
@@ -426,99 +400,14 @@ def published(res: Result) -> dict:
     }
 
 
-def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, ask: bool = False, model_up: bool = False) -> Result | None:
-    """The question's answer when it is a query over a known source and asks what only a query answers. `ask`: the
-    Ask surface, whose composer readers answer a plain notes ask; Chat's is the reader's rows (L-chat-631)."""
+def answer(question: str, today: date, sources: list[Source], fetch: Fetch) -> Result | None:
+    """The question's answer when it is a query over a known source and asks what only a query answers."""
     q = composer_records.parse(question, today, sources)
     if q is None:
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or ((src.say or src.plain) and (q.structured or q.count or q.subject or q.listed))) or (src.leaves and src.leaves(q)) or _left_to_others(question, q, src, ask=ask, model_up=model_up):
+    if not (q.exacting or (src.say and (q.structured or q.count or q.subject or q.listed))) or (src.leaves and src.leaves(q)):
         return None
     res = run(q, by_name, fetch, today)
     return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle
-
-
-#: "which notes have a table": the kind of note, not the answer's shape.
-_KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid|checklist|check list)s?\b", re.I)
-
-
-#: "What do my notes mentioning Lisbon say": what the notes say, which the composer reads; the reader lists rows.
-#: "What do my notes containing test have in them" asks what they say, as "... say" does (1487).
-_SAYS = re.compile(r"\bwhat (?:do|does|did)\b.*\b(?:say|says|said|ha(?:ve|s) in (?:them|it))\W*$", re.I)
-#: "How many notes in each category": the statistics' one-line count; "count my notes by category" is the table.
-_EACH = re.compile(r"\b(?:in|for) each\b", re.I)
-#: "Notes by tag recipes": a value after the grouping, which the reader would drop and group the whole notebook.
-_VALUED_GROUP = re.compile(r"\bby (?:tags?|categor(?:y|ies)|folders?)\s+#?(?!(?:and|as|with|in|from|then|sorted|oldest|newest|for|of|over)\b)[\w-]+", re.I)
-#: "Chart my notes by category": the chart reader draws it and says what it shows (`chat_said._chart_line`).
-_CHARTED = re.compile(r"\b(?:chart|graph|plot|visuali[sz]e)\b", re.I)
-#: "What's on my revision board": one board's cards, the board reader's, never the board listed (class F, 1357).
-_ON_ONE = re.compile(r"\bwhat(?:'s|’s|s| is)? (?:on|in) (?:my|the|this) .*\b(?:board|map)\W*$", re.I)
-
-
-def _another_shape(question: str, q: Query) -> bool:
-    """What notes say, a kind of note, a count in each group, a value or a chart after a group, a bare table."""
-    if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):
-        return True
-    return bool(q.group and (_VALUED_GROUP.search(question) or _CHARTED.search(question))) or _bare_table(q)
-
-
-def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up: bool = False) -> bool:
-    """A notes ask the reader would answer short of what it says, left to the composer's own readers. On either
-    surface: what notes say, a count in each category or tag, a grouping with a value after it, and a chart. On Ask, whose composer readers answer a
-    plain notes ask (Chat's is the reader's rows, tests/test_composer_records_l631.py; hub 2026-12-13): a word
-    before "notes" it cannot place ("my 2 latest baking notes", "sum up my biology notes"), a subject or a tag,
-    category or word filter with nothing a query adds ("notes tagged baking", "how many notes are tagged work",
-    "notes mentioning Lisbon"), a bare "notes" and nothing else ("what does mulch mean in my notes": a measure needs a group to be one), or a table that is a
-    kind of note."""
-    if src.name == "boards":
-        return bool(_SAYS.search(question) or _ON_ONE.search(question))
-    if src.name != "notes":
-        return False
-    if _another_shape(question, q):
-        return True
-    if note_recency.names_one_note(question, q.agg == "sum" or re.search(r"\btotal\b", question, re.I) is not None):
-        return True
-    return ask and _left_on_ask(question, q, src, model_up=model_up)
-
-
-def _left_on_ask(question: str, q: Query, src: Source, *, model_up: bool = False) -> bool:
-    if _unplaced(question, src) or _counted_by_group(q):
-        return True
-    laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
-    #: With a model up a counted recency list is the reader's too: the rows and cards the model's `read_records` reads (L-chat-634).
-    if not laid_out and not model_up and _counted_recency(question):
-        return True
-    return not (q.limit or q.offset or q.sort or laid_out) and _nothing_added(q)
-
-
-def _counted_recency(question: str) -> bool:
-    """"My 3 oldest notes", "my 2 newest notes about baking": the recency reader's counted list."""
-    recent = note_recency.recency(question)
-    return recent is not None and recent.said_count
-
-
-def _counted_by_group(q: Query) -> bool:
-    """"How many notes in each category": the statistics' own one-line counted list (tests/test_model_writes_facts_1027.py)."""
-    return q.count and q.group in ("category", "tags") and not (q.where or q.subject or q.join or q.shape == "table" or q.columns or q.limit or q.period)
-
-
-def _bare_table(q: Query) -> bool:
-    """"Show my notes as a table": the newest notes drawn as a table (`tool_say._list_notes_table`, L-chat-253), never
-    every note in the notebook; a column, filter, order or count asked for is the reader's ("the last 3 notes as a table")."""
-    added = (q.columns, q.where, q.subject, q.limit, q.offset, q.sort, q.order, q.group, q.join, q.period, q.start, q.end,
-             q.count, q.only, q.pick, q.agg, q.meaning, q.source)
-    return q.shape == "table" and not any(added)
-
-
-def _nothing_added(q: Query) -> bool:
-    """An ask with nothing a query adds: a subject, a tag, category or word filter, or a bare "notes"."""
-    plain_filter = bool(q.where) and all(w.op in ("=", "like", "starts", "ends") and w.column in ("", "tags", "category") for w in q.where)
-    return plain_filter or bool(q.subject) or not (q.where or q.order or q.pick or q.count or q.period or q.only or q.source)
-
-
-def _unplaced(question: str, src: Source) -> bool:
-    """A word before the source's noun the reader cannot place: "baking" in "my 2 latest baking notes"."""
-    words = re.findall(r"[a-z0-9']+", question.lower())
-    return any(not (words[i - 1].isdigit() or words[i - 1] in note_recency.BEFORE_NOUN) for i, w in enumerate(words) if i and w in src.noun)

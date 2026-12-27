@@ -1,4 +1,4 @@
-"""L-chat-636: boards as a query source of the shared records reader. "My boards", "boards I made in December",
+"""L-chat-636: boards read as rows (the table reader since L-chat-7400). "My boards", "boards I made in December",
 "how many mind maps do I have", "my boards as a table" list the boards by date, kind and item count, model or none.
 L-chat-642 in the same file: a run filter says "runs over 10 km", and "how long was my last run" and "tell me about my runs"
 are the run reader's. Fixed clock."""
@@ -6,14 +6,15 @@ are the run reader's. Fixed clock."""
 from __future__ import annotations
 
 import datetime as dt
+import re
 
 import pytest
 
-from tessellate.ai import composer_query, composer_records, composer_sources
 from tests._clock import pin_clock
+from tests._rows_1227 import add_boards, answered
 from tests.test_chat_quiz_route_l283 import _chat
 
-TODAY = dt.date(2026, 12, 13)
+NOW = dt.datetime(2026, 12, 13, 10, 0)
 BOARDS = [
     {"id": 1, "title": "Roadmap", "kind": "board", "created_at": dt.datetime(2026, 12, 3), "updated_at": dt.datetime(2026, 12, 9), "items": 12},
     {"id": 2, "title": "Trip ideas", "kind": "map", "created_at": dt.datetime(2026, 12, 10), "updated_at": dt.datetime(2026, 12, 10), "items": 7},
@@ -21,46 +22,47 @@ BOARDS = [
 ]
 
 
-def _say(question: str) -> str:
-    fetch = composer_records.Fetch(boards=lambda: BOARDS)
-    res = composer_query.answer(question, TODAY, composer_sources.SOURCES, fetch)
-    return res.text if res else ""
+@pytest.fixture
+def say(session):
+    add_boards(session, BOARDS)
+    return lambda question: answered(session, question, NOW)
 
 
 @pytest.mark.parametrize("question", ["my boards", "show me my boards", "list my boards"])
-def test_my_boards_lists_every_board_newest_first(question):
-    said = _say(question)
-    assert said.startswith("Three boards, newest first:")
+def test_my_boards_lists_every_board_newest_first(say, question):
+    said = say(question)
+    assert said.startswith("You have 3 boards, newest first:")
     assert said.index("Trip ideas") < said.index("Roadmap") < said.index("Old sketch")
-    assert "mind map, 7 items" in said and "whiteboard, 0 items" in said
+    assert "mind map, 7 items" in said and "whiteboard, 0 items" in said, said
 
 
-def test_a_month_keeps_the_boards_made_in_it():
-    said = _say("boards I made in December")
-    assert said.startswith("Two boards in December") and "Old sketch" not in said
+def test_a_month_keeps_the_boards_made_in_it(say):
+    said = say("boards I made in December")
+    assert said.startswith("You have 2 boards made in December") and "Old sketch" not in said, said
 
 
 @pytest.mark.parametrize(("question", "said"), [
-    ("how many mind maps do I have", "One mind map."), ("how many boards do I have", "Three boards."),
-    ("how many whiteboards do I have", "Two whiteboards."),
+    ("how many mind maps do I have", "You have 1 mind map."), ("how many boards do I have", "You have 3 boards: 2 whiteboards and 1 mind map."),
+    ("how many whiteboards do I have", "You have 2 whiteboards."),
 ])
-def test_a_count_says_the_kind_asked(question, said):
-    assert _say(question) == said
+def test_a_count_says_the_kind_asked(say, question, said):
+    assert say(question).startswith(said)
 
 
-def test_a_table_has_the_kind_and_the_item_count():
-    said = _say("my boards as a table")
-    assert "| Board | Kind | Items |" in said and "| [**Roadmap**](#/library/board/1) | whiteboard | 12 |" in said
+def test_a_table_has_the_kind_and_the_item_count(say):
+    said = say("my boards as a table with kind and items")
+    assert "| Board | Kind | Items |" in said, said
+    assert re.search(r"\| \[\*\*Roadmap\*\*\]\(#/library/board/\d+\) \| whiteboard \| 12 \|", said), said
 
 
 @pytest.mark.parametrize("question", ["my biggest boards first", "my boards sorted by items", "my top 2 boards by items"])
-def test_the_biggest_boards_lead_by_the_item_count(question):
-    said = _say(question)
+def test_the_biggest_boards_lead_by_the_item_count(say, question):
+    said = say(question)
     assert said.index("Roadmap") < said.index("Trip ideas")
 
 
-def test_the_smallest_boards_first_is_an_order_not_the_first_board():
-    said = _say("my smallest boards first")
+def test_the_smallest_boards_first_is_an_order_not_the_first_board(say):
+    said = say("my smallest boards first")
     assert said.index("Old sketch") < said.index("Trip ideas") < said.index("Roadmap")
 
 

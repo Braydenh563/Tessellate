@@ -30,17 +30,11 @@ def test_a_named_note_is_searched_not_listed(client, session, monkeypatch):
     assert "newest first" not in said, said
 
 
-def test_the_reader_leaves_a_named_note_and_keeps_its_own_asks():
-    from datetime import date
+def test_the_reader_leaves_a_named_note_and_keeps_its_own_asks(session):
+    from tests import _seed_composer_1212 as base
+    from tests._rows_1227 import answered
 
-    from tessellate.ai import composer_query, composer_records, composer_sources
-
-    today = date(2026, 12, 20)
-    sources = composer_sources.SOURCES
-
-    def parsed(question):
-        return composer_query._left_to_others(question, composer_records.parse(question, today, sources), sources[-1], ask=False)  # noqa: SLF001
-
-    assert parsed("From my shop prices note, what do the bicycle and the helmet cost?")
-    assert not parsed("list my 3 latest notes with their cost")
-    assert not parsed("what was in the newest note, as a table")
+    base.seed(session)
+    assert not answered(session, "From my shop prices note, what do the bicycle and the helmet cost?", base.NOW)
+    assert answered(session, "list my 3 latest notes", base.NOW).startswith("Your three newest notes:")
+    assert "| Note |" in answered(session, "the newest 3 notes, as a table", base.NOW)

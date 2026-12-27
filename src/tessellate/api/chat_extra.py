@@ -17,7 +17,7 @@ from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
 from tessellate.api import chat_moved
-from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
+from tessellate.api.chat_loaders import _documents_made, _documents_of, _documents_read, _goals, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
 from tessellate.repo import categories as categories_repo
@@ -112,7 +112,7 @@ def _figures_first(session: Session, question: str, *, now: datetime, bare: str)
 
 
 #: What a question over the tables is not: the notes' own words on a subject, which the composer reads and cites.
-_OF_THE_WORDS = re.compile(r"\bwhat (?:do|does|did|have|has) .*\b(?:say|says|said|written|know|learn(?:ed|t)?)\b|\b(?:summari[sz]e|summary|sum up|recap|overview|explain|tell me (?:about|more)|everything (?:about|on|i|we|you|that)|remind me|draft|quiz|table|chart|graph|plot|csv|spreadsheet)\b", re.I)
+_OF_THE_WORDS = re.compile(r"\bwhat (?:do|does|did|have|has) .*\b(?:say|says|said|written|know|learn(?:ed|t)?)\b|\b(?:summari[sz]e|summary|sum up|recap|overview|explain|tell me (?:about|more)|everything (?:about|on|i|we|you|that)|remind me|draft|quiz|chart|graph|plot|csv)\b", re.I)
 
 
 def _an_act(question: str, now: datetime) -> bool:
@@ -175,6 +175,9 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         return None
 
 
+_A_TABLE = re.compile(r"\b(?:table|spreadsheet)\b", re.I)
+
+
 def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask: bool) -> list[dict] | None:
     if query_answer.by_its_place(question) or chat_table_gate.picks_from_the_composer(question, earlier, session, now):
         return None
@@ -183,6 +186,8 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
     if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question, ask=ask) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
         return None
+    if _A_TABLE.search(question) and not said.plan.table:
+        return None  # "which notes have a table", "what does the table say": a table in the notes, and not the answer's shape
     if note_open and chat_table_gate.of_the_open_note(said, question):
         return None
     result = query_answer.result(said, book)
@@ -225,14 +230,12 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
         pool = pool if pool is not None else _notes(session)
         return pool
 
-    fetch = composer_extra.composer_records.Fetch(notes=notes, reminders=lambda: _reminders(session), goals=lambda: _goals(session), documents=lambda: _documents(session),
-                                                  links=lambda: _links(session), boards=lambda: _boards(session), meaning=_near(session),
-                                                  runs=lambda: run_query.rows(notes()))
+    fetch = composer_extra.composer_records.Fetch(notes=notes, meaning=_near(session), runs=lambda: run_query.rows(notes()))
     try:
         sources = composer_extra.composer_sources.SOURCES
         if run_query.owns(question, composer_extra.composer_records.parse(question, now.date(), sources), now):
             return None  # the run's own words answer it, model or none (`chat_service_retrieve._runs`, L-chat-629)
-        res = engine.answer(question, now.date(), sources, fetch, ask=ask, model_up=model_up)
+        res = engine.answer(question, now.date(), sources, fetch)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the records reader failed")
         return None

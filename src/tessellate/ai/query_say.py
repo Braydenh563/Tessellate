@@ -19,7 +19,7 @@ from tessellate.ai.stats_phrase import size as bytes_said
 LISTED = 25
 #: What each field is called when a thing leads or trails by it: (most, least).
 _ENDS = {"words": ("longest", "shortest"), "duration_ms": ("longest", "shortest"), "messages": ("longest", "shortest"), "size": ("biggest", "smallest"), "size_bytes": ("biggest", "smallest"),
-         "created_at": ("newest", "oldest"), "due_at": ("latest", "earliest"), "notes": ("most used", "least used"), "links": ("most linked", "least linked"), "access_count": ("most opened", "least opened")}
+         "created_at": ("newest", "oldest"), "due_at": ("latest", "earliest"), "notes": ("most used", "least used"), "links": ("most linked", "least linked"), "updated_at": ("last changed", "longest unchanged"), "done_at": ("last", "first"), "access_count": ("most opened", "least opened")}
 
 
 @dataclass(frozen=True)
@@ -149,9 +149,21 @@ class _Teller:
 
     def cells(self, row: dict) -> list[str]:
         """What is said of a thing in a list, after its name."""
-        keys = list(dict.fromkeys([*([self.plan.sort] if self.plan.sort else []), *(c.key for c in self.plan.conds if c.op in ("over", "under", "least", "most", "exactly", "within", "late", "ahead", "month", "has", "any")), *self.plan.tells, *self.kind.shows]))
-        cells = [_cell(row, self.fields[key], self.today, counts=key == self.plan.sort) for key in keys[: 3 + len(self.plan.tells)] if key in self.fields]
+        finished = ["done_at"] if any(c.key == "done" and c.op == "true" for c in self.plan.conds) else []
+        shows = [key for key in self.kind.shows if key != "type" or not self.plan.part]  # each is a mind map
+        keys = list(dict.fromkeys([*([self.plan.sort] if self.plan.sort else []), *finished, *(c.key for c in self.plan.conds if c.op in ("over", "under", "least", "most", "exactly", "within", "late", "ahead", "month", "has", "any")), *self.plan.tells, *shows]))
+        beside = [key for key in self.plan.beside if key in self.fields]
+        keys = [*beside, *(key for key in keys if key not in beside)]
+        cells = [self._told(row, key) if key in beside else _cell(row, self.fields[key], self.today, counts=key == self.plan.sort)
+                 for key in keys[: 3 + len(self.plan.tells) + len(beside)] if key in self.fields]
         return [said for said in dict.fromkeys(cells) if said]
+
+    def _told(self, row: dict, key: str) -> str:
+        """A field asked for beside each name: the names of the notes linked to it, and not how many there are."""
+        one, value = self.fields[key], row.get(key)
+        if one.type == "names" and value and key not in ("tags", "space"):
+            return f"{one.called[0]}: {realise.join_items([str(v) for v in value])}"
+        return _cell(row, one, self.today)
 
     def noun(self, n: float, plan: Plan | None = None) -> str:
         plan = plan or self.plan
@@ -341,9 +353,14 @@ class _Teller:
         return f"{word} {self.scope(1, but=next((c for c in self.plan.conds if c.op == 'ahead'), None))}"
 
     def listing(self) -> str:
-        total, rows, plan = self.found.total, self.found.rows[:LISTED], self.plan
+        plan, total = self.plan, self.found.total
+        rows = self.found.rows[: LISTED * 2 if plan.table or plan.sort and not plan.limit else LISTED]  # put in order, or laid out, to be read through
         order = self.order()
-        if plan.limit and len(rows) < total:
+        if plan.skip and len(rows) > 1:
+            lead = f"{self.noun(2).capitalize()} {plan.skip + 1} to {plan.skip + len(rows)} of {_number(total)}{order}"
+        elif plan.limit and (ahead := next((c for c in plan.conds if c.op == "ahead"), None)) and not plan.down:
+            lead = f"Your next {realise.count_word(len(rows))} {self.scope(len(rows), but=ahead)}"
+        elif plan.limit and len(rows) < total:
             lead = f"Your {realise.count_word(len(rows))} {_ENDS.get(plan.sort, ('top', 'bottom'))[0 if plan.down else 1]} {self.scope(len(rows))}"
         else:
             lead = f"{self.have(total)}{order if total > 1 else ''}"
@@ -353,17 +370,42 @@ class _Teller:
             lead = f"Yes, {lead[:1].lower()}{lead[1:]}"
             if total == 1:
                 return f"Yes, one: {self.line(rows[0])}."
+        if plan.table:
+            return f"{lead}:\n\n{self.table(rows)}"
         if total == 1:
             return f"{self.have(1, 'one')}: {self.line(rows[0])}."
         return f"{lead}:\n\n" + "\n".join(f"- {self.line(r)}" for r in rows)
 
+    def table(self, rows: list[dict]) -> str:
+        """The rows under the columns asked for, or the two a list of these says first."""
+        asked = [key for key in self.plan.table if key in self.fields and key not in ("title", "name")]
+        keys = asked or [key for key in dict.fromkeys(([self.plan.sort] if self.plan.sort else []) + list(self.kind.shows)) if key in self.fields][:2]
+        head = [self.kind.one.capitalize(), *(self.fields[key].called[0].capitalize() for key in keys)]
+        cells = [[self.name(row), *(self.under(row, key) for key in keys)] for row in rows]
+        return "\n".join("| " + " | ".join(cell.replace("|", "\\|") for cell in line) + " |" for line in (head, ["---"] * len(head), *cells))
+
+    def under(self, row: dict, key: str) -> str:
+        """A field as its column says it: "Friday at 9am" and not "due Friday at 9am", which the heading says."""
+        one, value = self.fields[key], row.get(key)
+        if one.type == "date":
+            return _day(value, self.today, clock=key in ("due_at", "done_at")) if value else ""
+        if one.type == "flag":
+            return "yes" if value else "no"
+        if one.type == "number":
+            return _number(value or 0)
+        if one.type == "names" and key not in ("tags", "space"):
+            return _number(len(value or ()))
+        return ", ".join(map(str, value or ())) if one.type == "names" else _cell(row, one, self.today)
+
     def order(self) -> str:
         plan = self.plan
         if plan.sort:
-            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first"), "notes": (("most used first", "least used first") if plan.kind == "tag" else ("most first", "fewest first"))}.get(plan.sort) or tuple(f"{end} first" for end in _ENDS.get(plan.sort, ("most", "fewest")))
+            pair = {"words": ("longest first", "shortest first"), "things": ("biggest first", "smallest first"), "updated_at": ("last changed first", "longest unchanged first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first"), "notes": (("most used first", "least used first") if plan.kind == "tag" else ("most first", "fewest first"))}.get(plan.sort) or tuple(f"{end} first" for end in _ENDS.get(plan.sort, ("most", "fewest")))
             return f", {pair[0 if plan.down else 1]}"
         if any(c.key == "done" and c.op == "true" for c in plan.conds):
             return ", latest first"
+        if any(c.key == "updated_at" and c.op == "within" for c in plan.conds):
+            return ", last changed first"
         return {"reminder": ", soonest first", "goal": "", "tag": ", most used first", "category": ", biggest first", "contact": "", "space": ""}.get(plan.kind, ", newest first")
 
     def groups(self) -> str:
