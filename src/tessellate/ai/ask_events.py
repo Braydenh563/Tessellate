@@ -11,7 +11,9 @@ from tessellate.core.note_marks import NOTE_LINK
 from tessellate.ai import ask_claim, ask_compare, ask_field, ask_finished, ask_focus, ask_item, ask_meals, ask_people, ask_priced, ask_sentence, ask_shape, ask_slot
 
 
-def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None, frame_of=None, attempt: int = 0) -> list[dict] | None:  # noqa: ANN001
+def events(
+    session: Session, question: str, history: list[dict] | None, now: datetime, words=None, frame_of=None, attempt: int = 0,  # noqa: ANN001
+) -> list[dict] | None:
     """`said` as the turn's events, with a model or none (CHAT_PLAN decision 75): the answer, the note
     it quoted as its grounding, and the frame before with that note leading, so the next "it" is the
     same subject. `frame_of`: the composer's frame of a question read once, handed in by the chat route
