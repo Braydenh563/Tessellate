@@ -3253,26 +3253,53 @@ def press_install(page, base: str) -> str:  # noqa: ANN001
     raise AssertionError("SearXNG installed and answered no question with a result")
 
 
-def script_check(args: list[str], name: str, env: dict[str, str] | None = None) -> str:
-    """One of the repository's bad-day runs, its whole output kept beside the report."""
-    done = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=1500,
-                          env={**os.environ, "PYTHONPATH": str(ROOT / "src"), **(env or {})}, check=False)
+@functools.cache
+def reliability_tree() -> Path:
+    """The reliability work before it lands: `RELIABLE_REF`'s tree in a folder of its own, this run's kill points beside it."""
+    ref = os.environ.get("RELIABLE_REF", "claude/w-reliable-1226")
+    tree = Path(tempfile.mkdtemp()) / "reliable"
+    subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", ref], cwd=ROOT, check=True)
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tree), "FETCH_HEAD"], cwd=ROOT, check=True)
+    shutil.copy(ROOT / "scripts/kill_points_windows.py", tree / "scripts")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pytest"], check=True)
+    return tree
+
+
+def script_check(command: list[str], name: str) -> str:
+    """One bad-day run in that tree, its whole output kept beside the report."""
+    tree = reliability_tree()
+    done = subprocess.run(command, cwd=tree, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1200,
+                          env={**os.environ, "PYTHONPATH": str(tree / "src"), "PYTHON": sys.executable, "PYTHONUTF8": "1",
+                               "NODE_PATH": str(tree / "node_modules")}, check=False)
     (OUT / f"{name}.log").write_text(done.stdout + done.stderr, encoding="utf-8")
     say(done.stdout[-4000:])
-    need(done.returncode == 0, f"{name} ended {done.returncode}: {(done.stdout + done.stderr).strip()[-300:]}")
+    need(done.returncode == 0, f"{name} ended {done.returncode}: {(done.stdout + done.stderr).strip()[-600:]}")
     return done.stdout.strip().splitlines()[-1] if done.stdout.strip() else f"{name} passed"
 
 
-def check_kill_points() -> str:
-    return script_check(["scripts/kill_points_windows.py"], "kill-points")
-
-
-def check_start_and_backups() -> str:
+def check_reliable_lock() -> str:
     """Two copies' save lock, the start check and a backup from a newer version, on this system's own files."""
-    named = ("save_lock_two_copies_1226", "start_check_1222", "newer_backup_1227")
-    tests = [f"tests/test_{n}.py" for n in named if (ROOT / f"tests/test_{n}.py").is_file()]
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pytest"], check=True)
-    return f"{len(tests)} of {len(named)} files: " + script_check(["-m", "pytest", "-q", "-p", "no:cacheprovider", *tests], "start-and-backups")
+    tests = [f"tests/test_{n}.py" for n in ("save_lock_two_copies_1226", "start_check_1222", "newer_backup_1227")]
+    return script_check([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *tests], "reliable-lock")
+
+
+def check_reliable_days() -> str:
+    """The bad days that need no Linux mount. Windows has no SIGKILL: ending a process is the same call as SIGTERM."""
+    shim = ("import runpy, signal, sys; signal.SIGKILL = getattr(signal, 'SIGKILL', signal.SIGTERM); "
+            "sys.argv[0] = 'scripts/bad_days.py'; runpy.run_path(sys.argv[0], run_name='__main__')")
+    return script_check([sys.executable, "-c", shim, "two_copies", "held_by_another", "torn_files", "clock_and_zone"], "reliable-days")
+
+
+def check_reliable_kills() -> str:
+    return script_check([sys.executable, "scripts/kill_points_windows.py"], "reliable-kills")
+
+
+def check_reliable_browser() -> str:
+    """All the days of `bad_days_browser.js`, in Chromium."""
+    tree = reliability_tree()
+    for command in (["npm", "install", "--no-save", "--no-package-lock", "playwright"], ["npx", "playwright", "install", "chromium"]):
+        subprocess.run([shutil.which(command[0]), *command[1:]], cwd=tree, check=True)
+    return script_check([shutil.which("node"), "scripts/bad_days_browser.js"], "reliable-browser")
 
 
 def main() -> int:
