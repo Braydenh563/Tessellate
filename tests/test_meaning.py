@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import meaning
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
@@ -112,32 +113,57 @@ vm.runInContext(require("fs").readFileSync({json.dumps(str(JS / "meaning.js"))},
         assert page[q] == meaning.alts(q), q
 
 
+#: The real layer with a table of one group, and one row per box that says "bin" and never "trash".
+BOX_STANDS = r"""
+globalThis.window = globalThis;
+const apiJson = async () => ({ groups: [["bin", "trash"]], filler: [] });
+const nounCount = (n, noun) => `${n} ${noun}s`;
+const node = () => ({ classList: { toggle(name, on) { if (name === "hidden") this.owner.hidden = on; } }, hidden: false, textContent: "" });
+const made = () => { const el = node(); el.classList.owner = el; return el; };
+const document = { dispatchEvent() {}, querySelectorAll: () => [] };
+const PALETTE_ALIASES = {}, PALETTE_FILLER = new Set(), paletteUsage = new Map(), PALETTE_WHY = [], HELP_RUNNER_UP = 0.85;
+const palettePrefixPicks = () => ({}), paletteFeature = (row) => row.label, escapeForFind = (t) => t, helpTopicPaint = () => {};
+const MANUAL_STOP = new Set();
+let helpOpenBefore = null;
+const setting = (text) => ({ text, haystack: text.toLowerCase(), section: "data", sectionLabel: "Data", keys: "", synonyms: [] });
+const settingRows = () => [setting("Empty the bin"), setting("Text size")];
+"""
+
+
 def test_every_search_box_calls_the_layer():
-    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
-    bundles = entries[entries.index("const LAZY_MODULES") :]
-    assert '"/js/meaning.js", "/js/settings-find.js"' in bundles
-    assert '"/js/meaning.js", "/js/screensaver-list.js", "/js/app-features.js"' in bundles
-    for name in ("settings-find.js", "app-palette.js", "manual.js"):
-        assert "meaningAlts(" in (JS / name).read_text(encoding="utf-8"), name
+    #: Settings search, the Guide's own search, the palette and the manual, each asked for "trash" over rows that
+    #: only say "bin": the real functions and the real meaning.js, in node.
+    palette = ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteHolds", "paletteScore", "paletteVocab",
+               "paletteTier", "paletteWhy", "paletteRanked")
+    finder = ("settingRowIsTopic", "settingVocab", "settingVocab.joined", "findSettings", "helpQueryTerms", "helpMatches", "helpApplySearch")
+    source = "\n".join(
+        [(JS / "meaning.js").read_text(encoding="utf-8"), "let settingVocabCache = null;"]
+        + [function("settings-find.js", name) for name in finder]
+        + ["settingVocab.seen = new WeakSet();"]
+        + [function("app-palette.js", name) for name in palette]
+        + [function("manual.js", name) for name in ("manualWords", "manualMatches", "manualByName", "manualFilter")]
+    )
+    found = run(source, BOX_STANDS, """
+    meaningAsk();
+    await new Promise((done) => setTimeout(done, 0));
+    const settings = findSettings("trash").map((row) => row.text);
+    const topics = ["empty the bin", "dark theme"].map((words) => Object.assign(made(), { _help: words, _named: words, open: false }));
+    const list = { children: topics, append() {}, parentElement: made() };
+    const box = { querySelectorAll: (sel) => (sel === ".help-accordion" ? [list] : []) };
+    globalThis.$ = (id) => (id === "help-topics" ? box : null);
+    helpApplySearch("trash");
+    const commands = paletteRanked([{ group: "x", label: "Open the bin" }, { group: "x", label: "Text size" }], "trash").map((row) => row.label);
+    const manual = ["The bin", "Dark theme"].map((title) => ({ topic: { title, lead: "", path: "", body: "", find: "" }, el: made() }));
+    manualFilter({ sections: [{ section: made(), jump: made(), rows: manual }], topics: {}, follow() {} }, "trash", made(), made());
+    return { settings, guide: topics.map((d) => !d.hidden), commands, manual: manual.map((row) => !row.el.hidden) };
+    """)
+    assert found == {"settings": ["Empty the bin"], "guide": [True, False], "commands": ["Open the bin"], "manual": [True, False]}
 
-
-class _Letters:
-    """An embedder by letter counts: "bin" is near "Open the bin"."""
-
-    def is_ready(self) -> bool:
-        return True
-
-    def embed_many(self, texts):  # noqa: ANN001, ANN201
-        import numpy as np
-
-        out = []
-        for text in texts:
-            row = np.zeros(26, dtype="float32")
-            for ch in text.lower():
-                if "a" <= ch <= "z":
-                    row[ord(ch) - 97] += 1
-            out.append(row)
-        return out
+    #: And every lazy bundle that carries one of those boxes carries the layer (manual.js fetches it itself).
+    bundles = run(function("lazy-entries.js", "LAZY_MODULES"), "", "return Object.values(LAZY_MODULES);")
+    for box_file in ("/js/settings-find.js", "/js/app-palette.js"):
+        holding = [bundle for bundle in bundles if box_file in bundle]
+        assert holding and all("/js/meaning.js" in bundle for bundle in holding), box_file
 
 
 def test_close_in_meaning_says_when_no_model_is_on(client, monkeypatch):
