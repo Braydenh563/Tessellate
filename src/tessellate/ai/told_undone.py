@@ -212,8 +212,24 @@ def marked_done(session: Session, names: list[str], title) -> list[dict]:  # noq
 
 
 def asked_first(denial: Denial, jobs: list[dict]) -> bool:
-    """Whether to ask before the job is opened: several fit, or nothing in the message says that the tick was wrong."""
-    return len(jobs) > 1 or not (denial.slip or denial.deed is None)
+    """Whether to ask before the job is opened: several fit, nothing in the message says that the tick was wrong, or it
+    says more or less than the job does ("the landlord's wife" of "email the landlord")."""
+    if len(jobs) > 1:
+        return True
+    return denial.deed is not None and not (denial.slip and _just_said(denial, jobs[0]))
+
+
+#: "A car like that" is not the car.
+_ONLY_LIKE = re.compile(r"\blike (?:that|this|it|those|these)\b", re.I)
+
+
+def _just_said(denial: Denial, job: dict) -> bool:
+    """Whether the message names the job and nothing besides. A job ordered back ("the plants one") may be named by less."""
+    said = denial.deed
+    if _ONLY_LIKE.search(said.said) or told_near.shared(said.words, job)[1]:
+        return False
+    thing = open_jobs.verb_and_words(job["text"])[1]
+    return denial.order or not told_near.shared(thing, {"text": " ".join(said.words)})[1]
 
 
 def offer(jobs: list[dict]) -> tuple[str, list[str]]:
@@ -269,11 +285,16 @@ def is_chore(verb: str) -> bool:
 _A_NAME = re.compile(r"^(?:the|a|an|my|our|your|his|her|their|some|any|this|that|\d+)\b|^\S+['’]s?\b", re.I)
 
 
-def _as_reminder(job: dict, plain: str) -> str:
-    """"to call the vet", or "about the tent" of a job that names a thing and no doing."""
+def names_doing(plain: str) -> bool:
+    """Whether a job opens on a doing ("call the vet"), and is no bare thing ("the tent", "dentist at 3")."""
     first, _, rest = plain.partition(" ")
     verb = first.casefold()
-    if not (job["kind"] in ("promise", "plan") or rest and (verb in _CHORES or promises_deeds.is_known(verb) or factgraph.is_verb(verb)) or _A_NAME.match(rest) and not _A_NAME.match(plain)):
+    return bool(rest and (verb in _CHORES or promises_deeds.is_known(verb) or factgraph.is_verb(verb)) or _A_NAME.match(rest) and not _A_NAME.match(plain))
+
+
+def _as_reminder(job: dict, plain: str) -> str:
+    """"to call the vet", or "about the tent" of a job that names a thing and no doing."""
+    if not (job["kind"] in ("promise", "plan") or names_doing(plain)):
         return f"about {plain}" if _A_NAME.match(plain) else f"about the {plain[:1].lower()}{plain[1:]}"
     to = f" to {job['who']}" if job.get("who") and promises_deeds.kind(promises_deeds.longest(plain.casefold())[0]) in ("hand", "back") else ""
     return f"to {plain[:1].lower()}{plain[1:]}{to}"

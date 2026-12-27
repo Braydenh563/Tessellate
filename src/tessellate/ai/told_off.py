@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import open_jobs, plain_typing, promises_read, told_done, told_near
+from tessellate.ai import open_jobs, plain_typing, promises_read, told_done, told_near, told_undone
 
 INTENTS = frozenset({"told_off"})
 SKIP, OFF, GOOD, WHICH = "Skip this one?", "Take it off your list?", "Take it off for good?", "Which one is off?"
@@ -38,10 +38,22 @@ _NOT_YET = re.compile(r"\?|\b(?:yet|until|till|before|unless|without|instead of)
 
 @dataclass(frozen=True)
 class CallOff:
-    """What a message calls off: the stems of its name, and whether for good."""
+    """What a message calls off: the stems of its name, whether for good, and whether it is told to go ("skip the plants")
+    and not only said to be off ("the landlord has cancelled")."""
 
     words: frozenset[str]
     for_good: bool
+    order: bool = False
+
+
+#: "Skip", "cancel" and "forget about" are said of a job by its thing alone.
+_ORDER = re.compile(rf"^{_ME}(?:skip|cancel|call|scrap|drop|ditch|bail|forget|giv)", re.I)
+#: Doings that are the thing itself: "the run is off" is "go for a run", and never "email the running club".
+_ATTENDS = frozenset("go attend do have meet see visit join run play watch host be start".split())
+#: What a job says after its name: "Long run, 14 km", "Dentist at 3", "Portfolio review for the designer role".
+_DETAIL = re.compile(r"\s*(?:[,;:(]|\s[-–]\s|\b(?:at|on|for|with|by|from|before|after|about|in|every|until|this|next)\b|\d).*$", re.I)
+#: "Dentist appointment" goes by "the dentist".
+_OCCASION = re.compile(r" (?:appointment|appt|session|class|lesson|meeting|visit|check-?up|booking|trip|practice|event)s?$", re.I)
 
 
 def read(text: str) -> CallOff | None:
@@ -58,7 +70,7 @@ def read(text: str) -> CallOff | None:
         return None
     thing = next(filter(None, found.groupdict().values()), "")
     words = promises_read.words_of(told_near.without_kind(_WHOSE_DAY.sub("", re.sub(r"^(?:the|my|our) ", "", _ends(thing), flags=re.I))))
-    return CallOff(frozenset(words), for_good) if words else None
+    return CallOff(frozenset(words), for_good, bool(_ORDER.match(clause))) if words else None
 
 
 def _ends(said: str) -> str:
@@ -73,8 +85,25 @@ def jobs(session: Session, off: CallOff, title) -> list[dict]:  # noqa: ANN001
     from tessellate.ai import task_acts
 
     rows = [i for i in task_acts.open_items(session, title) if i["kind"] in ("reminder", "checklist") and open_jobs.verb_and_words(i["text"])[0] != "cancel"]
-    found = told_near.about(off.words, rows)
+    found = told_near.about(off.words, [i for i in rows if _is_it(off, i["text"])])
     return found if len(found) < told_done.MOST else []
+
+
+def _is_it(off: CallOff, text: str) -> bool:
+    """Whether what is off is the job itself, and not a thing the job is only about: the bus is not "renew the bus pass",
+    and the landlord is not "email the landlord"."""
+    name = " ".join(_DETAIL.sub("", text).split())
+    verb, rest = open_jobs.verb_and_words(name)
+    if rest and told_undone.names_doing(name) and verb not in _ATTENDS:
+        said = told_near.shared(promises_read.words_of(verb), {"text": " ".join(off.words)})[0] > 0
+        return said and _has_last(off, name) or off.order and rest <= off.words
+    return _has_last(off, name)
+
+
+def _has_last(off: CallOff, name: str) -> bool:
+    """Whether the message has the word the name ends on, which says what the thing is: "run" of "long run"."""
+    last = (_OCCASION.sub("", name).split() or [""])[-1]
+    return told_near.shared(promises_read.words_of(last), {"text": " ".join(off.words)})[0] > 0
 
 
 def offer(found: list[dict], off: CallOff) -> tuple[str, list[str]]:

@@ -14,6 +14,12 @@ from tessellate.core.lazyre import lazy_compile
 _LOOKS_FOR = lazy_compile(r"^(?:know|find|see|look|understand|remember|recall|check|learn|work out|figure|ask you|admit|say|agree|confess|be|have|get (?:to|a sense)|go through)\b", re.I)
 _MUST = lazy_compile(r"^(?:i|we) (?:really |just |still |also )*(?:need to|have to|must|'ve got to|got to|gotta) ", re.I)
 
+#: "Ring the optician, what did I say it was about": the errand sets the scene, and the question is what is asked.
+_ENDS_ASKING = lazy_compile(
+    r"(?:\b(?:what|when|where|who|whom|which|how|why)(?: \w+){0,2}|[,;](?: (?:and|but|so|or))?) (?:did|do|does|is|are|was|were|can|could|should|would|will|have|has|had)(?:n't)?"
+    r" (?:i|you|we|he|she|they|it|there|the|my|our|your|his|her|their|that|this)\b"
+    r"|\b(?:what|when|where|who|how|why)'s\b", re.I)
+
 
 def read(question: str, now) -> tuple[str, bool] | None:  # noqa: ANN001
     """The job the message says is to be done, and whether it says when. None when it asks, tells more than that, or only
@@ -24,7 +30,7 @@ def read(question: str, now) -> tuple[str, bool] | None:  # noqa: ANN001
     must = _MUST.match(said)
     lead = must or reminder_parser._INTENDS.match(said)  # noqa: SLF001
     job = said[lead.end():] if lead else ""
-    if not job or len(said) > 160 or "?" in said or re.search(r"[.!;:]\s", said) or _LOOKS_FOR.match(job):
+    if not job or len(said) > 160 or "?" in said or re.search(r"[.!;:]\s", said) or _ENDS_ASKING.search(job) or _LOOKS_FOR.match(job):
         return None
     dated = reminder_suggest.suggest(said, now) is not None
     return (job, dated) if must or dated else None

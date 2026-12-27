@@ -75,9 +75,9 @@ class Deed:
 
 
 _ASKS = re.compile(
-    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|remind|search|any|got any(?:thing)?|anything|all|everything|"
+    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|remind|search|get|let['’]?s|make sure|any|got any(?:thing)?|anything|all|everything|"
     #: "Did the washing" is a thing done and "did Tom pay" is asked.
-    r"did (?!the|my|our|some|all|a|an|both|that|this)\w+)\b", re.I)
+    r"did (?!(?:the|my|our|some|all|a|an|another|both|that|this)\b)\w+)\b", re.I)
 #: A past verb and a thing with no "I" and no article: as likely words to look for.
 _BARE_ONLY = re.compile(r"^(?:paid|sent|\w+ed) \w+(?: \w+)?$", re.I)
 
@@ -188,13 +188,17 @@ def split_question(text: str) -> tuple[str, str]:
     return text[: found.start()].rstrip(" ,"), f"{asked[:1].upper()}{asked[1:]}?"
 
 
+#: "Watered myself instead of the allotment": what comes after it is what was not done.
+_INSTEAD = re.compile(r"[\s,]+(?:instead of|rather than|except(?: for)?|apart from|but not) [^.!;\n]*", re.I)
+
+
 def _told(text: str) -> list[str]:
     """The sentences that say something of the past, without what opens them. "Mark buy milk done" asks for the tick."""
     from tessellate.ai import task_acts
 
     if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
         return []
-    kept = (_LEAD.sub("", piece.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", plain_typing.spelled(text or "")) for piece in _pieces(s))
+    kept = (_LEAD.sub("", piece.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", _INSTEAD.sub("", plain_typing.spelled(text or ""))) for piece in _pieces(s))
     #: "Stuff done today" asks what was done, as `activity` reads it.
     return [s for s in kept if s and not _ASKS.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= _RUNS_ON and not _NOT_DONE.search(_GOES_ON.sub("", s))]
 
@@ -213,13 +217,22 @@ def settled(deed: Deed, job: dict) -> bool:
     if first and first <= deed.words:  # "Passport", "Dentist at 3": the job names its thing and no verb
         words, verbs = named, {""}
     thing = (named if job.get("full") else words).difference(*map(promises_read.words_of, verbs))
-    if not thing or not (deed.words <= thing or thing <= deed.words):
+    if not thing or not (deed.words <= thing or thing <= deed.words) or _only_beside(deed, thing):
         return False
     #: Less said than the job names ("I called mum", of the party) is it by the same kind of deed; "I bought a car" is not
     #: "book the car service".
     if deed.words < thing and "do" not in (deed.verb, *verbs) and promises_deeds.kind(deed.verb) not in map(promises_deeds.kind, verbs):
         return False
     return _does(deed.verb, verbs)
+
+
+_BESIDE = re.compile(r"\b(?:about|for|with|from|to|near|by)\b", re.I)
+
+
+def _only_beside(deed: Deed, thing) -> bool:  # noqa: ANN001
+    """Whether the job's thing is only what the deed was about: "I called my sister about the vet" is no call to the vet."""
+    done_to = promises_read.words_of(_BESIDE.split(deed.said, maxsplit=1)[0]) & deed.words
+    return bool(done_to) and not done_to & thing
 
 
 def _does(verb: str, verbs) -> bool:  # noqa: ANN001
