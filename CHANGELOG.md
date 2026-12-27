@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.
 - Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
 - Live captions: Translate names the installed language pair; it said Spanish whichever one was installed.
@@ -535,8 +536,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: a board or mind map of more than 150 items opens in short steps, and a board shows what is in the window before it builds the rest, so a slow computer no longer stops for so long on the open (longest stall at a quarter of the processor speed: 300 text boxes 155 to 84 ms, a 250-topic map 227 to 117). Fitted to the window, such a board can appear up to 0.2 s later; smaller boards open as before (L-whiteboard-180).
 - Mind map: suggested branches have Add and Drop buttons, so a touch screen or a mouse can add them; Add says how many are taken (L-mindmap-7250).
 - Mind map: a topic's menu says less, 9 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and Look is one row. The Look commands are also on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
-## [Unreleased]
-
 - An empty bin is headed Bin, not "Items in the bin".
 - Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
 - Agent mode with a small model looks for more notes only when there is one it has not read: "when is the dentist" went on for two minutes after its answer, and showed its own reasoning in the reply.

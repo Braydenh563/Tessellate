@@ -98,3 +98,4 @@ claude/w-reliable3-1226 11450
 claude/w-harness4-1226 11400
 claude/w-lifetimes2-1226 11500
 claude/w-remind2-1226 11550
+claude/w-slop10-1226 11600
