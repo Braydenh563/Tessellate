@@ -322,18 +322,8 @@ filterLibraryImagesGallery.steps = {
     fig.className = "library-image-tile";
     //: A picture is staged by its media row, a note's attachment as `file`, an upload that is no picture (a PDF) as `upload`: the two tables number their rows apart (obj-ref.js).
     Object.assign(fig.dataset, { obj: `${image._isAttachment ? "file" : image._isImage ? "image" : "upload"}:${image.id}`, objTitle: pictureName(image), objUrl: image.url || "" });
-    // **A PDF is not an image, and rendering one as an <img> is why files
-    // "dont appear anywhere".** Reported directly, and this is the whole
-    // mechanism: every `/media/upload` row was rendered into an `<img
-    // src="/media/…">` regardless of type, so a PDF failed to decode, the
-    // `error` handler below fired, and the tile *deleted itself*, silently,
-    // with no message, from the only screen that lists uploads at all. The
-    // file was on disk and in the database the entire time.
-    //
-    // The gallery already knew how to open one: the lightbox sniffs a
-    // non-image `/media/…` url and hands it to the document viewer. Only the
-    // tile was missing, so this gives a non-image its own tile instead of an
-    // image that cannot exist.
+    // A PDF drawn as an `<img>` fails to decode, and the `error` handler below then removed the tile: a non-image gets a
+    // tile of its own, and the lightbox hands it to the document viewer.
     // `image._isImage` (set in renderLibraryImagesGallery), not
     // `isImageUrl(image.url)`: an Attachment row's url is `/files/{id}`, 
     // served by id, no file extension at all, so the url-sniffing test
@@ -416,25 +406,9 @@ filterLibraryImagesGallery.steps = {
       else t.save.click(); //: Nothing here can show it, so a press saves a copy.
     };
     img.addEventListener("click", openThisRow);
-    //: **The card's own action was pointer-only** (INBOX 164, the fourth report
-    //: on these cards: "the image cards in the library images subtab need a
-    //: massive improvement in ui and ux"). Opening the picture is the whole
-    //: point of a gallery, and it was a click handler on an `<img>` and another
-    //: on the filename: neither focusable, neither announced, no key binding.
-    //: Measured with `scratchpad/ui-sweeps/imagecard4.js`: the two controls a
-    //: keyboard could reach on a resting card were the selection tick and the
-    //: Rename button, so a keyboard could select a picture and rename it but
-    //: could not open one, and a screen reader was read the file's `alt` with
-    //: nothing to say it did anything.
-    //:
-    //: So the thumbnail becomes the control it already behaved like. `role` and
-    //: `tabindex` on the picture rather than a `<button>` wrapped round it: the
-    //: frame positions the image absolutely at `inset: 0` (00-tokens-shell.css)
-    //: and a wrapper would need that geometry copied onto it, and the filename
-    //: inside the same frame is its own click target, which may not be nested
-    //: inside a button. The name is the file's, with the verb in front, because
-    //: "card4-full.png" announced on a control says what it is about and not
-    //: what pressing it does.
+    //: The thumbnail is the control it behaves like (INBOX 164), so a keyboard and a screen reader can open it. `role` and
+    //: `tabindex` on the picture, not a `<button>` round it: the frame places the image at `inset: 0`, and the filename in
+    //: the same frame is its own click target. Its name has the verb in front, since a bare filename says nothing of the press.
     img.setAttribute("role", "button");
     img.setAttribute("tabindex", "0");
     img.setAttribute(
