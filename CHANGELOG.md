@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- On a phone the tour of Settings shows all its cards again; the companion's was passed over.
+- Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
+- Chat: "I finished everything on my list" is held against the list itself again.
 - A note with no title read beside the page shows its first words once, not as the heading and again as the text.
 - An empty bin is headed Bin, not "Items in the bin".
 - A note one line longer than its card shows that line instead of a Show more button taller than it, so a list of four keeps its fourth item.
