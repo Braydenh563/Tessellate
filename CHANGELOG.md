@@ -21,6 +21,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Sidebar: Most used says "12 views" where it said "×12", and the graph's tooltip uses the same word.
 - Notifications: the bell counts each due reminder once. The "9 reminders are due" popup was filed beside their rows and counted again.
 - Reminders: a reminder for a debt or a promise that a later note says is done ("Paid Priyanka the $45 today") says so on its row, with Tick it.
+- A dropped connection while part of the app loads no longer leaves that screen dead until a reload: the next open loads what is missing.
+- A note shown inside another reads "Embedded: Shopping list" in the Library and list previews; every embed was called a diagram.
+- A category name over 40 characters is refused with its length said, where it was cut without a word.
+- The Connections column comes back when a panel beside the page closes; it stayed away until the next press, which then moved what was being pressed.
+- Phone: a tapped note link goes to its note at once. The jump waited for the next press, so Back landed with the note you came from off screen.
 - On a phone the tour of Settings shows all its cards again; the companion's was passed over.
 - Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
 - Chat: "I finished everything on my list" is held against the list itself again.

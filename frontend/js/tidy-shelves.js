@@ -108,12 +108,11 @@
       name.type = "text";
       name.className = "shelf-name";
       name.value = group.name;
-      name.maxLength = 80;
       name.autocomplete = "off";
       name.setAttribute("aria-label", `Name for the ${group.name} category`);
       name.addEventListener("input", () => {
         group.name = name.value;
-        name.setAttribute("aria-invalid", String(name.value.trim().toLowerCase() === "uncategorised"));
+        name.setAttribute("aria-invalid", String(name.value.trim().toLowerCase() === "uncategorised" || !!categoryNameProblem(name.value)));
         shelvesFoot(state);
       });
     }
@@ -221,12 +220,14 @@
     const stay = document.createElement("span");
     stay.className = "muted tidy-count";
     stay.setAttribute("role", "status");
-    stay.textContent = state.unfiled > filing ? `${notesWord(state.unfiled - filing)} ${state.unfiled - filing === 1 ? "stays" : "stay"} unfiled` : "";
+    //: A name over the cap is said here, not cut by the server.
+    const long = chosen.filter((g) => !g.existing).map((g) => categoryNameProblem(g.name)).find(Boolean);
+    stay.textContent = long || (state.unfiled > filing ? `${notesWord(state.unfiled - filing)} ${state.unfiled - filing === 1 ? "stays" : "stay"} unfiled` : "");
     const end = document.createElement("span");
     end.className = "tidy-foot-end";
     const apply = smallButton(`ph:check ${applyWords(chosen)}`, "Make the categories and file the ticked notes", () => shelvesApply(state, apply), false);
     apply.id = "shelves-apply";
-    apply.disabled = !filing;
+    apply.disabled = !filing || !!long;
     end.appendChild(apply);
     state.foot.replaceChildren(stay, end);
     state.foot.hidden = false;

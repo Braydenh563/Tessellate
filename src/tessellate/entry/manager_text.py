@@ -369,19 +369,21 @@ def _picture_words(alt: str) -> str:
     return " ".join(caption) or name.strip()
 
 
-#: `![[Title]]`: a diagram written into a document (documents-mermaid.js). Not a block embed (`#^id`) and not a file (`.png`).
+#: `![[Title]]`: another note, document, board or diagram shown in place. Not a block embed (`#^id`) and not a file (`.png`).
 _EMBED = re.compile(r"!\[\[([^\]\n|#]{1,300})\]\]")
 
 
 def readable_embeds(text: str) -> str:
-    """A diagram embed as words for a preview: `Diagram: Trip map`, or the title alone when it starts with Diagram
-    (dgbt-1109 12: the Library printed "!Diagram 2026-11-09 19:11"). An image embed is left alone."""
+    """An embed as words for a preview: `Embedded: Shopping list` (dgbt-1109 12: the Library printed "!Diagram 2026-11-09
+    19:11"). A preview is made from the words alone and cannot know a diagram from a note, so it names neither
+    (L-general-10300: a note was called a diagram); a title that starts with Diagram says it itself. A file embed is
+    left alone."""
 
     def label(m: re.Match) -> str:
         title = m.group(1).strip(" \t")
         if not title or re.search(r"\.\w{2,5}$", title):
             return m.group(0)
-        return title if title.lower().startswith("diagram") else f"Diagram: {title}"
+        return title if title.lower().startswith("diagram") else f"Embedded: {title}"
 
     return _EMBED.sub(label, text)
 

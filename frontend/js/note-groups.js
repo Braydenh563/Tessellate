@@ -233,7 +233,7 @@
           }));
         };
         list.appendChild(sheetRow("ph ph-plus", "New category…", async () => {
-          const name = await promptDialog("Name the category", "", { confirmLabel: "Add" });
+          const name = await promptDialog("Name the category", "", { confirmLabel: "Add", check: categoryNameProblem });
           if (name && name.trim() && !chosen.has(name.trim())) await save(name.trim(), true);
         }));
         const names = [...categoryMeta.keys()].filter((n) => n !== entry.category && n !== "Uncategorised");
