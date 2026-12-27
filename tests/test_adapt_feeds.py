@@ -186,7 +186,8 @@ def test_a_quiet_hour_offers_nothing_unprompted(client, session, clock, monkeypa
     assert client.get("/insights/patterns?unprompted=1").json() == {"patterns": []}
     assert client.get("/entries/tensions/known?limit=3&unprompted=1").json()["tensions"] == []
     assert client.get("/tidy").json()["quiet"] is True
-    assert client.get("/usage/offer?known=tab:graph").json() == {"name": ""}
+    assert client.post("/usage/offer", json={"known": ["tab:graph"]}).json() == {"name": ""}
+    assert client.get("/usage/offer").json() == {"due": False}
     # Asked for on purpose: still there.
     assert client.get("/resurface?limit=3").json()["items"]
     assert client.get("/insights/patterns").json()["patterns"]
