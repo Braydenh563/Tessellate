@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 19 | 4 | 1 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 46 | 8 | 0 | 15 | 54 |
-| all | 0 | 111 | 19 | 4 | 95 | 130 |
+| general | 0 | 47 | 8 | 0 | 15 | 55 |
+| all | 0 | 112 | 19 | 4 | 95 | 131 |
 
 ## Dispatch
 
@@ -197,6 +197,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10806** `general` open, S: A reminder chip tapped offline says Retrying, then the chip is gone and nothing was made. From w-remind blind test 2026-12-27.
 - [ ] **L-general-10807** `general` open, S: 404 on /reminders/{id}/brief/contacts in the console. From w-remind blind test 2026-12-27.
 - [ ] **L-general-10808** `general` open, S: Reminder leftovers: restoring one from the bin while its note is binned leaves it on a binned note; the restore notice does not say reminders came back; 'what have I done' omits ticked repeats. From w-remind blind test 2026-12-27.
+- [ ] **L-general-10800** `general` open, S: Undo on a binning toast after the note was deleted for good: says 'That note could not be found.' but leaves an uncaught rejection (note-cards-late.js restoreIt). From w-remind drive 2026-12-27.
 
 ## Owner calls
 - [ ] **L-general-3820** `general` open, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release. Built 2026-12-26 on agent/updsign-1226 (`tests/test_update_signed_version_l3820.py`; the real 0.7.0 installer offered as 9.9.9 passed before and is refused now). Open until the trial pre-release has run the new release step with the real key, and until the old form is deleted at `OLD_FORM_ENDS` (0.10.0). That deletion takes no way back with it: 0.8.0 and before cannot open a newer notebook, so they are refused before the download (L-general-7051). Independent review 2026-12-26 (w-start): no way found to run an unsigned file or an older installer signed as another version than the one asked for; the real 0.7.0 and 0.8.0 `.sig` files verify and are refused under any later number. Its one gap, a stable press not held to the version shown, is fixed (`apply_tag` always; `tests/test_update.py`). Left: the trial pre-release with the real key (no published release has a `.manifest` yet, and no Windows run of the step), then delete the old form at 0.10.0.

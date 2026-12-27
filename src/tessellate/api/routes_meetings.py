@@ -59,7 +59,7 @@ def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
         return {"id": entry.id, "is_meeting": True, "locked": True}
     content = manager_text.readable_content(entry)
     parts = meeting_page.read_page(content)
-    held = _held_at(content) or routes_reminders._their_clock(0).replace(tzinfo=None)
+    held = _held_at(content) or routes_reminders.their_clock(routes_reminders.utcnow(), 0).replace(tzinfo=None)
     lines = content.split("\n")
     actions = [
         {
@@ -215,7 +215,7 @@ def remind_action(entry_id: int, body: RemindBody, session: Session = Depends(ge
     if existing is not None:
         return routes_reminders._to_out(session, existing)
     #: Their zone, not only today's offset: "6 January at 9" said in summer is nine in January.
-    local_now = routes_reminders._their_clock(body.tz_offset_minutes)
+    local_now = routes_reminders.their_clock(routes_reminders.utcnow(), body.tz_offset_minutes)
     zone = local_now.tzinfo
     due = _read_due(body.when, local_now) if body.when.strip() else _read_due(item["text"], local_now)
     if due is None:

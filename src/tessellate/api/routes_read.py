@@ -10,13 +10,14 @@ from __future__ import annotations
 
 import logging
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import offers, personal, reading
+from tessellate.core.config import their_clock
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_config, get_session
 
@@ -27,7 +28,7 @@ MAX_CHARS = 2000
 
 
 def _clock(tz_offset_minutes: int, now: str) -> datetime:
-    clock = utcnow().astimezone(timezone(timedelta(minutes=tz_offset_minutes)))
+    clock = their_clock(utcnow(), tz_offset_minutes)
     try:
         given = datetime.fromisoformat(now) if now else None
     except ValueError:

@@ -918,7 +918,7 @@
             recurring: offer.value.recurring || "none",
           }),
         });
-        if (!state.opts.entryId) noteRings.made.push({ making, said: offer.said });
+        if (!state.opts.entryId) noteRings.made.push({ making, line: offer.line });
         const reminder = await making;
         loadReminders();
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));
@@ -936,7 +936,7 @@
   const noteRings = {
     made: [],
     async ids(saved) {
-      const held = noteRings.made.filter((one) => saved.includes(one.said));
+      const held = noteRings.made.filter((one) => saved.includes(one.line));
       return (await Promise.allSettled(held.map((one) => one.making))).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
     },
   };

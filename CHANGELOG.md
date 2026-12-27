@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminder offers: a repeat already set is not offered again; a reminder made before saving joins only the note with that line; times are read in your own zone across a clock change; another person's habit is not offered.
 - Reminders: one weekday's repeat no longer hides another's offer; a note deleted for good gives its reminder back; undoing a merge moves reminders back; a past or somebody else's habit is not offered; a reminder made from a box then emptied is no longer given to the next note.
 - **Fixed: "the next few days" stopped at the third day, and said sentences had no source.** It names what waits just past them, and a day heading is not counted as a sentence.
 - **Fixed: a binned note left its reminders ringing.** They go to the bin with it, the notice says how many, and restoring the note brings them back. Merging notes moves them to the one kept.

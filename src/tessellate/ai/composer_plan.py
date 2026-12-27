@@ -619,7 +619,8 @@ def _what_comes_after(ctx: Ctx, end: date, named: list[Event] | None = None) -> 
         named += later[:1]
     if not later:
         return []
-    said_day = f"{_long(later[0].day)} {later[0].day.year}"
+    said, year = _long(later[0].day), str(later[0].day.year)
+    said_day = said if said.endswith(year) else f"{said} {year}"
     line = compose.sentence_case(compose.frame("next_due", ctx.mood, what=later[0].text.rstrip(". "), when=said_day))
     #: "Deadline: Monday 16 November 2026 for the launch (Monday 16 November 2026)" says the day twice; so does its date alone (L-chat-467).
     #: Either order: a day is said "30 December" or "December 30" by the reader's locale, and the note may write the other.

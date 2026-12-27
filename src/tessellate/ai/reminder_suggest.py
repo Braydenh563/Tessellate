@@ -101,8 +101,9 @@ _NO_TURN = re.compile(r"\b(?:used to|no longer|stopped|cancelled|canceled|closed
 #: A telling, not a plan: what happened ("came every Sunday"), what a named person does, what nature does on its own.
 _TOLD = re.compile(
     r"(?i:\b(?:came|went|ran|rang|was|were|had|took|got|met|did|ate|swam|drove|sang|visited|played|walked|called|happened)\b.*\b(?:every|each)\b)"
-    r"|^(?!(?:The|A|An|This|That|Our|My)\b)[A-Z][a-z]+ (?:goes|has|does|plays|works|swims|runs|visits|takes|sees|attends|teaches|walks|rides|sings|dances|trains|volunteers|studies|practi[cs]es|comes)\b"
+    r"|^(?!(?:The|A|An|This|That|Our|My)\b)[A-Z][a-z]+ (?:goes|has|does|plays|works|swims|runs|visits|takes|sees|attends|teaches|walks|rides|sings|dances|trains|volunteers|studies|practi[cs]es|comes|leads|runs|mows|hosts|chairs|takes|makes|cooks|cleans|drives|drops|picks|brings|waters|washes|feeds)\b"
     r"|^(?i:the|a|an) (?:\w+ )?\w+ (?:rises|sets|shines|sings|crows|barks|chirps|howls)\b"
+    r"|^(?i:our|my|the) (?i:neighbou?r|boss|brother|sister|friend|flatmate|son|daughter|partner|wife|husband|landlord|manager|colleague|teacher) \w+s\b"
 )
 
 

@@ -2,7 +2,7 @@
 
 One reader: the chat's chip, the note editor's chip and the reminder box read the same words the same way."""
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
@@ -98,3 +98,35 @@ def test_setting_one_days_repeat_keeps_the_other_days_offer(client):
     first, second = offers({"content": text, "entry_id": note})
     client.post("/reminders", json={**first["value"], "entry_id": note})
     assert [o["label"] for o in offers({"content": text, "entry_id": note})] == [second["label"]]
+
+
+@pytest.mark.parametrize("line", ["Check the smoke alarm every month", "Water the plants every week", "Invoice the client every other month", "Bins go out every Tuesday"])
+def test_a_repeat_already_set_is_not_offered_again_later_or_once_moved(client, session, line):
+    note = client.post("/entries", json={"content": line}).json()["id"]
+    [first] = [o for o in offers.offers(session, line, now=NOW, entry_id=note) if o["kind"] == "reminder"]
+    made = client.post("/reminders", json={**first["value"], "due_at": "2031-01-01T09:00:00+00:00", "entry_id": note})
+    assert made.status_code == 201 or made.status_code == 200
+    later = NOW + timedelta(days=9)
+    assert [o for o in offers.offers(session, line, now=later, entry_id=note) if o["kind"] == "reminder"] == []
+
+
+@pytest.mark.parametrize("said", ["Priya leads standup every Monday", "Our neighbour mows the lawn every Saturday"])
+def test_another_persons_habit_is_not_offered(said):
+    assert reminder_suggest.suggest(said, NOW) is None
+
+
+def test_a_note_offer_reads_the_persons_zone_across_the_clock_change(client, monkeypatch):
+    """A fixed offset set 10:00 London for a day after the clocks went forward."""
+    from tessellate.api import routes_read
+    from tessellate.core import deps
+
+    deps.get_config().set_preference("timezone", "Europe/London")
+    monkeypatch.setattr(routes_read, "utcnow", lambda: datetime(2027, 3, 27, 12, 0, tzinfo=timezone.utc))
+    found = client.post("/read/offers", json={"content": "every other Tuesday put the bins out"}).json()["offers"]
+    [offer] = [o for o in found if o["kind"] == "reminder"]
+    assert offer["value"]["due_at"] == "2027-03-30T09:00+01:00"
+
+
+def test_a_note_offer_carries_the_line_it_was_read_from(session):
+    [offer] = [o for o in offers.offers(session, "Notes\n- Call mum tomorrow\nBye", now=NOW) if o["kind"] == "reminder"]
+    assert offer["line"] == "- Call mum tomorrow"

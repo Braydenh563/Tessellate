@@ -25,7 +25,7 @@ from tessellate.ai import adapt_answers_use, dates_ahead, recognise as rec
 from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, ics_zones, netbind, reminder_feed, reminder_token, ring_times, textdecode
-from tessellate.core.config import on_users_clock
+from tessellate.core.config import their_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, paper_private, private_step_reminders, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space, reminders
@@ -626,7 +626,7 @@ def suggest_reminder(body: SuggestBody) -> dict:
     clock, so "on Friday" is their Friday."""
     from tessellate.ai import reminder_suggest
 
-    now = _their_clock(body.tz_offset_minutes)
+    now = their_clock(utcnow(), body.tz_offset_minutes)
     found = reminder_suggest.suggest(body.text, now)
     if found is None:
         return {"suggestion": None}
@@ -644,14 +644,6 @@ def suggest_reminder(body: SuggestBody) -> dict:
             "guess": bool(found.get("guess")),
         }
     }
-
-
-def _their_clock(offset_minutes: int | None) -> datetime:
-    """Now on the person's clock: the zone the browser reported to Settings, when its offset now is the one sent here, so
-    "1 April at 9am" said in a London December is nine in summer time; else the offset alone, or UTC with neither."""
-    now, zone = utcnow(), timezone(timedelta(minutes=offset_minutes or 0))
-    local = on_users_clock(deps.peek_config(), now, zone)
-    return local if offset_minutes is None or local.utcoffset() == zone.utcoffset(None) else now.astimezone(zone)
 
 
 #: What a sentence with no time the rules or the model can read is answered with.
@@ -691,7 +683,7 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
         deps.get_or_404(session, Entry, body.entry_id, "That note could not be found.")
     #: A clock that carries its real zone, never local time labelled UTC: a model that answers with an offset of its own is
     #: then answering the same question ("in half an hour" was once put out by the person's whole offset).
-    now = _their_clock(body.tz_offset_minutes)
+    now = their_clock(utcnow(), body.tz_offset_minutes)
     with typed_line.minding(session, body.text):
         parsed = _said_reminder(body, now)
     made = []
@@ -717,7 +709,7 @@ class LinesBody(MagicAddBody):
 def add_lines(body: LinesBody, session: Session = Depends(get_session)) -> dict:
     """A reminder on each line of a many-line box (L-general-4709). Without `save` nothing is made: `lines` says what
     each one reads as, or why it cannot, so they are listed before saving. With `save`, all of them or none."""
-    now = _their_clock(body.tz_offset_minutes)
+    now = their_clock(utcnow(), body.tz_offset_minutes)
     lines = []
     for said in filter(None, (line.strip() for line in body.text.split("\n"))):
         try:

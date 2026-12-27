@@ -101,9 +101,11 @@ def _due(span: recognise.Span, now: datetime) -> tuple[datetime, bool] | None:
     return (due, said) if due > now else None
 
 
-def _reminder_offer(span: recognise.Span, label: str, reason: str, value: dict) -> dict:
+def _reminder_offer(text: str, span: recognise.Span, label: str, reason: str, value: dict) -> dict:
     # B72: the reminder is the timeline's row and the calendar's chip; say so.
-    return {"kind": "reminder", "start": span.start, "end": span.end, "said": span.text, "label": label,
+    head, tail = _sentence(text, span.start, span.end)
+    #: `line`: the whole line, which a reminder made before the note is saved is tied to it by (`noteRings`).
+    return {"kind": "reminder", "start": span.start, "end": span.end, "said": span.text, "line": text[head:tail].strip(), "label": label,
             "reason": f"{reason}; a reminder goes on the timeline and the calendar", "value": value}
 
 
@@ -124,7 +126,7 @@ def _repeat_offer(text: str, span: recognise.Span, now: datetime) -> dict | None
     due = said["due_at"] if said["due_at"].tzinfo else said["due_at"].replace(tzinfo=now.tzinfo)
     when = span.text + (f" at {due:%H:%M}" if said.get("clock_unsaid") else "")
     return _reminder_offer(
-        span, f"Remind me {when}", f"“{span.text}” comes round again",
+        text, span, f"Remind me {when}", f"“{span.text}” comes round again",
         {"text": said["text"][:120], "due_at": due.isoformat(timespec="minutes"), "recurring": said["recurring"]},
     )
 
@@ -152,7 +154,7 @@ def _day_offers(text: str, spans: list[recognise.Span], now: datetime) -> Iterat
         words = _reminder_words(text, span) or "this note"
         when = span.read_as + ("" if due[1] else f" at {ring_times.default_clock()}")
         yield _reminder_offer(
-            span, f"Remind me {when}", f"“{span.text}” reads as {span.read_as}" + ("" if due[1] else "; no time was said"),
+            text, span, f"Remind me {when}", f"“{span.text}” reads as {span.read_as}" + ("" if due[1] else "; no time was said"),
             {"text": words, "due_at": due[0].isoformat(timespec="minutes")},
         )
 
@@ -170,17 +172,45 @@ def _same_turn(rule: str, at: datetime, due: datetime) -> bool:
 
 
 def _not_set(session: Session, found: Iterator[dict], entry_id: int | None) -> Iterator[dict]:
-    """The reminder offers the note being edited has no open reminder for already: same moment, same job. A repeat is held
-    by the same job on the same repeat, whenever its next turn now is."""
+    """The reminder offers the note being edited has no open reminder for already."""
     held = [
         (clock.naive_utc(reminder.due_at), reminder.text, reminder.recurring)
         for reminder in (reminder_repo.open_on_notes(session, [entry_id]) if entry_id else [])
     ]
-    for offer in found:
-        due = clock.naive_utc(datetime.fromisoformat(offer["value"]["due_at"]))
-        repeat = offer["value"].get("recurring", "none")
-        if not any((at == due if repeat == "none" else rule == repeat and _same_turn(rule, at, due)) and done_jobs.same_job(offer["value"]["text"], words) for at, words, rule in held):
-            yield offer
+    offered = list(found)
+    gone = _set_already([offer["value"] for offer in offered], held)
+    yield from (offer for i, offer in enumerate(offered) if i not in gone)
+
+
+def _set_already(values: list[dict], held: list[tuple]) -> set[int]:
+    """Which offers a reminder already covers: same moment, same job. A repeat is held by the same job on the same repeat,
+    whenever its next turn now is (ticked on, moved, or read another day); each reminder holds the offer of its own day
+    first, so "Gym every Friday" is still offered once Tuesday's is set."""
+    repeats = [value.get("recurring", "none") for value in values]
+    dues = [clock.naive_utc(datetime.fromisoformat(value["due_at"])) for value in values]
+    same = [_holding(value, repeat, due, held) for value, repeat, due in zip(values, repeats, dues, strict=True)]
+    used: set[int] = set()
+    gone: set[int] = set()
+    for i, mine in enumerate(same):
+        own = [n for n in mine if repeats[i] == "none" or _same_turn(repeats[i], held[n][0], dues[i])]
+        if own:
+            gone.add(i)
+            used.add(own[0])
+    for i, mine in enumerate(same):
+        if i not in gone and repeats[i] != "none":
+            spare = next((n for n in mine if n not in used), None)
+            if spare is not None:
+                gone.add(i)
+                used.add(spare)
+    return gone
+
+
+def _holding(value: dict, repeat: str, due: datetime, held: list[tuple]) -> list[int]:
+    """The reminders that are this offer's job, on its repeat (or, once only, at its moment)."""
+    return [
+        n for n, (at, words, rule) in enumerate(held)
+        if (at == due if repeat == "none" else rule == repeat) and done_jobs.same_job(value["text"], words)
+    ]
 
 
 def _sum_offer(sum_: re.Match, equals: re.Match | None, worked: float, said: str | None) -> dict:

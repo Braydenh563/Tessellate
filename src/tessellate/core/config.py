@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
-from datetime import datetime, timezone, tzinfo
+from datetime import datetime, timedelta, timezone, tzinfo
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from typing import Any
@@ -623,6 +623,15 @@ def loaded_users_clock(stored: datetime) -> datetime:
     """A stored moment (UTC, naive or not) on the same clock as `loaded_user_now`."""
     deps = sys.modules.get("tessellate.core.deps")
     return on_users_clock(deps.peek_config() if deps else None, clock.aware_utc(stored))
+
+
+def their_clock(instant: datetime, offset_minutes: int | None) -> datetime:
+    """`instant` on the person's clock: the zone the browser reported to Settings, when its offset then is the one sent, so
+    "1 April at 9am" said in a London December is nine in summer time; else the offset alone, or UTC with neither."""
+    deps = sys.modules.get("tessellate.core.deps")
+    zone = timezone(timedelta(minutes=offset_minutes or 0))
+    local = on_users_clock(deps.peek_config() if deps else None, instant, zone)
+    return local if offset_minutes is None or local.utcoffset() == zone.utcoffset(None) else instant.astimezone(zone)
 
 
 def user_now(config: "ConfigManager | None") -> datetime:
