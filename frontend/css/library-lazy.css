@@ -5463,10 +5463,16 @@ textarea.has-gutter {
 
 /* The map's topic bar is one row on a phone too (it was two rows of three in
    a pill): the words carry it, so the carets, the divider and the size's
-   picture go, and "Branch line" is "Branch". Measured 390 and 360. */
+   picture go, and "Branch line" is "Branch". Reset waits in the topic's own
+   menu ("Reset branch styling"): with it the row was 370px in a 348px tray, its
+   two ends past the edge. */
 @media (max-width: 599.98px) {
   .wb-map-strip {
     flex-wrap: nowrap;
+    max-width: calc(100% - var(--space-3));
+  }
+  .wb-map-strip > #wb-map-reset {
+    display: none;
   }
   .wb-map-strip :where(.wb-topbar-divider):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),
   .wb-map-strip :where(.wb-menu-caret):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),

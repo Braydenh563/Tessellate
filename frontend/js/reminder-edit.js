@@ -22,6 +22,58 @@
   //: or Edit pressed on another row gives the form back with the words typed in it.
   const forms = new Map();
 
+  //: **A half-typed edit outlives a reload** (L-general-10100), as the add form's words do: written as the page goes, one
+  //: entry per form with what each box held when it opened (`was`), so only what was typed is put back over a reminder
+  //: another window changed. Sealed at a lock with the add form's (vault-unlock.js KEPT_TEXT_KEYS).
+  const EDITS = "reminder-edits";
+  const boxes = (form) => [...form.querySelectorAll("input, select, textarea")];
+  const read = (form) => boxes(form).map((box) => (box.type === "checkbox" ? box.checked : box.value));
+  const changed = (form) => JSON.stringify(read(form)) !== JSON.stringify(form.was);
+  const KEEP_FOR = 14 * 864e5; // a reminder deleted since would keep its words for ever
+  function keepEdits() {
+    //: One not opened again since the last reload is kept as it was.
+    const kept = Object.fromEntries(Object.entries(prefs.json(EDITS, {}) || {}).filter(([, one]) => one.at > Date.now() - KEEP_FOR));
+    for (const [id, form] of forms) {
+      if (changed(form)) kept[id] = { at: Date.now(), was: form.was, now: read(form) };
+      else delete kept[id];
+    }
+    Object.keys(kept).length ? prefs.setJSON(EDITS, kept) : prefs.remove(EDITS);
+    return kept;
+  }
+  addEventListener("pagehide", keepEdits);
+  //: A lock seals what is kept and then loads the page afresh: written first, and not again as the page goes.
+  document.addEventListener("typed-words-keep", () => (keepEdits(), forms.clear()));
+  //: The one that was open is open again, once this file is in (the Reminders tab): nobody would think to press Edit to look.
+  const reopen = () => {
+    const [id] = Object.keys(prefs.json(EDITS, {}) || {});
+    if (id && editingReminderId === null) (editingReminderId = Number(id)), loadReminders();
+  };
+  document.addEventListener("typed-words-back", reopen);
+  setTimeout(reopen, 0);
+
+  //: What it held when it opened, then what was typed in it before a reload.
+  function openedAs(form, id) {
+    form.was = read(form);
+    const kept = prefs.json(EDITS, {})?.[id];
+    if (!kept) return;
+    forgetEdit(id);
+    const all = boxes(form);
+    if (kept.now.length !== all.length) return;
+    //: The tick first: it moves the days and times, which then take their own.
+    const order = [...all.keys()].sort((a, b) => (all[b].type === "checkbox") - (all[a].type === "checkbox"));
+    for (const i of order) {
+      if (kept.now[i] === kept.was[i]) continue;
+      all[i][all[i].type === "checkbox" ? "checked" : "value"] = kept.now[i];
+      if (all[i].type === "checkbox") all[i].dispatchEvent(new Event("change"));
+    }
+    toast("What you had typed here is back. Save keeps it, Cancel drops it.", "info");
+  }
+
+  function forgetEdit(id) {
+    const { [id]: gone, ...left } = prefs.json(EDITS, {}) || {};
+    if (gone) Object.keys(left).length ? prefs.setJSON(EDITS, left) : prefs.remove(EDITS);
+  }
+
   //: A control under its name, the add form's own field.
   function editField(name, control, width = "is-half") {
     const field = document.createElement("label");
@@ -182,7 +234,6 @@
     importanceSelect.title = "Importance";
     importanceSelect.setAttribute("aria-label", "Importance");
     const peopleOf = (text) => text.split(",").map((name) => name.trim()).filter(Boolean);
-    const written = () => JSON.stringify([...wrap.querySelectorAll("input, select, textarea")].map((field) => (field.type === "checkbox" ? field.checked : field.value)));
     const row = document.createElement("div");
     row.className = "row";
     row.appendChild(
@@ -267,7 +318,7 @@
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        close(written() !== asOpened);
+        close(changed(wrap));
       } else if ((event.key === "Enter" && event.target.tagName === "INPUT") || (event.key.toLowerCase() === "s" && (event.ctrlKey || event.metaKey))) {
         //: Ctrl+S saves the form too (L-world-class-102), before the global chord says "nothing here".
         event.preventDefault();
@@ -275,7 +326,7 @@
         row.querySelector("button")?.click();
       }
     });
-    const asOpened = written();
+    openedAs(wrap, reminder.id);
     setTimeout(() => textInput.focus(), 0);
     return wrap;
   }
@@ -729,6 +780,54 @@
     if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
     return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
   }
+  //: One heading and keyed list per non-empty group; Done counts the server's total, not the page on screen.
+  loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
+    for (const label of ["Overdue", "Today", "Tomorrow", "Next 7 days", "Later", "Done", "Done recently"]) {
+      const items = groups[label] || [];
+      if (!items.length) continue;
+      const heading = document.createElement("h3");
+      heading.className = `reminder-group-head${label === "Overdue" ? " group-overdue" : ""}`;
+      const text = document.createElement("span");
+      text.textContent = label;
+      const count = document.createElement("span");
+      count.className = "group-count";
+      //: Done counts the server's total, not the page on screen.
+      count.textContent = label === "Done" ? doneTotal : items.length;
+      heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
+      if (label === "Overdue") {
+        const triage = smallButton("ph:funnel Sort out", "Keep, bin or reschedule each", () =>
+          loadReminders.act("triage", items)
+        );
+        heading.appendChild(triage);
+      }
+      groupsBox.appendChild(heading);
+      const ul = document.createElement("ul");
+      ul.className = "entry-list";
+      ul.dataset.group = label;
+      //: Keyed by id (L462): an unchanged row is the node already drawn, so only a changed row is rebuilt.
+      //: The signature carries what the row shows that the reminder does not: its group, its "in 5 minutes", the edit form.
+      for (const reminder of items) {
+        //: The row being edited is never rebuilt under the words being typed (every minute, or as it came due).
+        const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
+        ul.appendChild(reminderRows.row(reminder.id, sig, () => reminderItem(reminder, label)));
+      }
+      groupsBox.appendChild(ul);
+      if (label === "Done") remindersDone.watch(ul);
+    }
+  };
+  //: Nothing in this filter, but reminders do exist elsewhere.
+  loadReminders.none = (groupsBox, q, everything) => {
+    if (!everything && !q) return;
+    const none = document.createElement("p");
+    none.className = "muted";
+    none.textContent = q ? `No reminders match “${q}”.` : reminderFilter === "done" ? "Nothing completed yet." : "All clear: nothing open.";
+    groupsBox.appendChild(none);
+  };
+  //: A row ticked or binned from elsewhere is gone from the list when the page opens, before its own read is back.
+  loadReminders.dropGone = (open) => {
+    const held = new Set(open.map((r) => String(r.id)));
+    for (const row of document.querySelectorAll("#reminder-groups li[data-id]")) if (!held.has(row.dataset.id)) row.remove();
+  };
   window.reminderPutUndoably = reminderPutUndoably;
   setTimeout(() => ensureModule("reminderMonth"), 0);
 })();

@@ -187,6 +187,7 @@
     const label = `${date.toLocaleDateString(undefined, { weekday: "short" })} ${date.getDate()}`;
     const head = smallButton(label, `${timelineCal.parts.label(key, day)}: show this day`, () => {
       timelineCal.focus = key;
+      timelineCal.stepped = false;
       timelineCal.parts.span("day");
     });
     head.classList.add("timeline-cal-dayhead");
@@ -212,10 +213,30 @@
     else if (!same) pane.scrollTop = 0;
   }
 
+  //: **A phone's week** (L-timeline-11156): its seven days one under another, the empty ones a heading alone.
+  function weekList(box, all, days, first, same) {
+    const last = timelineDayShift(first, 6);
+    const later = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also && row.event));
+    const rows = [...all, ...later].filter((row) => {
+      const key = timelineBucketKey(row.when, "day");
+      return key >= first && key <= last;
+    });
+    box.append(...[window.timelineHolidays?.list(first, last)].filter(Boolean));
+    paintTimelineFeed(rows.sort((a, b) => a.when - b.when), first, Array.from({ length: 7 }, (_, n) => timelineDayShift(first, n)));
+    const pane = $("timeline-scroll");
+    if (timelineCal.keep !== undefined) pane.scrollTop = timelineCal.keep;
+    else if (!same) {
+      pane.scrollTop = 0;
+      //: Opened on the day it was asked for (today, most often: 2,600px down on a Sunday); stepped to, on its Monday.
+      timelineCal.toDay = !timelineCal.stepped && timelineCal.focus !== first;
+    }
+  }
+
   //: The app's one month grid (date-field.js), its days 44px for a finger; the head above it holds the steps and the name.
   function phoneMonth(picked, counts) {
     const go = (key) => {
       timelineCal.focus = key;
+      timelineCal.stepped = false;
       $("timeline-calendar").dataset.refocus = "1";
       paintTimelineCalendar();
     };
@@ -227,6 +248,8 @@
         day.dataset.calDay = key;
         const n = counts.get(key);
         day.classList.toggle("is-written", Boolean(n));
+        //: One dot, two from two items, three from five: a full day reads apart from a day with one thing on it.
+        if (n > 1) day.dataset.dots = n < 5 ? "2" : "3";
         day.setAttribute("aria-label", timelineCal.parts.label(key) + (n ? `, ${nounCount(n, "item")}` : ""));
       },
     });
@@ -380,21 +403,30 @@
     timelineCal.url = "";
     timelineCal.keep = $("timeline-scroll").scrollTop;
     if (timelineViewMode() === "calendar") paintTimeline();
-    else renderTimeline();
+    else renderTimeline().then(() => shown($("timeline-calendar")));
     loadReminders();
     seen = remindersDone.token; // drawn above already
   }
 
   //: What was just added is scrolled to once it is drawn, and only if it is not in sight already (L-general-4717).
   function reveal(made) {
-    if (made?.id) timelineCal.reveal = `reminder:${made.id}`;
+    if (!made?.id) return;
+    timelineCal.reveal = `reminder:${made.id}`;
+    //: Put on a day the calendar is not showing: it turns there.
+    const day = made.due_at && timelineBucketKey(parseServerTime(made.due_at), "day");
+    const span = paintTimelineCalendar.sweep.timelineCalSpan();
+    const { first, last } = paintTimelineCalendar.paper(span.replace("agenda", "month").replace("weeklist", "week"));
+    if (day && (day < (span === "agenda" ? timelineCal.focus : first) || day > last)) Object.assign(timelineCal, { focus: day, stepped: false });
   }
 
   function shown(box) {
     const key = timelineCal.reveal;
     timelineCal.reveal = null;
     const found = key && (box.querySelector(`[data-cal-key="${key}"]`) || $("timeline-feed").querySelector(`[data-key="${key}"]`));
-    found?.scrollIntoView({ block: "nearest" });
+    if (!found) return;
+    //: To the middle: at the nearest edge it stood under the day's own heading, which stays at the top.
+    const [pane, at] = [$("timeline-scroll").getBoundingClientRect(), found.getBoundingClientRect()];
+    if (at.top < pane.top + at.height || at.bottom > pane.bottom) found.scrollIntoView({ block: "center" });
   }
 
   //: The period's name opens the app's date picker: a month grid, and words ("march 2027", "next friday") (L-general-4716).
@@ -411,6 +443,7 @@
     input.addEventListener("change", () => {
       if (!input.value) return;
       timelineCal.focus = input.value;
+      timelineCal.stepped = false;
       $("timeline-calendar").dataset.refocus = "1";
       paintTimelineCalendar();
     });
@@ -426,5 +459,5 @@
     if (timelineViewMode() === "calendar" && $("timeline-calendar").offsetParent) paintTimelineCalendar();
   });
 
-  Object.assign(window, { timelineBlocks: { lay, openAt, weekGrid, agenda, card, keyLength, refresh, reveal, shown, jump } });
+  Object.assign(window, { timelineBlocks: { lay, openAt, weekGrid, weekList, agenda, card, keyLength, refresh, reveal, shown, jump } });
 })();

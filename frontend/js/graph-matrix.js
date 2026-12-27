@@ -73,11 +73,14 @@
   //: read visually"). Screen px at zoom `k` in a room of `w` by `h`: `L` the row names, `T` the column names, `R` the
   //: categories down the right. A name has what it asks for as far as the room allows; what the grid leaves is the names' too.
   const isNamed = (m, k) => m.mode !== "groups" && m.cell * k >= NAMED;
+  //: The column names' share of the height when the grid overflows it anyway: at 0.3 they were cut with room above.
+  const HEAD_SHARE = 0.42;
+
   function headRoom(m, w, h, k) {
     const long = isNamed(m, k) ? m.wide.notes : m.wide.groups;
     const R = m.mode === "groups" ? 10 : Math.max(48, Math.min(m.wide.groups + 6, w * 0.16));
     const side = (least, share, most, spare) => Math.min(long, Math.max(least, share, Math.min(most, spare)));
-    return { L: side(96, w * 0.27, 300, w - R - m.extent * k), T: side(84, h * 0.3, 260, h - m.extent * k), R };
+    return { L: side(96, w * 0.27, 300, w - R - m.extent * k), T: side(84, h * HEAD_SHARE, 300, h - m.extent * k), R };
   }
 
   //: The zoom that shows the whole grid: with every name if its rows are tall enough for them, else by category.
@@ -86,7 +89,7 @@
     const fit = (guess) => {
       const { L, T, R } = headRoom(m, w, h, guess);
       //: What a name may take past its share is what the grid leaves, so the share alone is counted here.
-      return Math.max(0.02, Math.min(1, (w - R - Math.min(L, Math.max(96, w * 0.27))) / extent, (h - Math.min(T, Math.max(84, h * 0.3))) / extent));
+      return Math.max(0.02, Math.min(1, (w - R - Math.min(L, Math.max(96, w * 0.27))) / extent, (h - Math.min(T, Math.max(84, h * HEAD_SHARE))) / extent));
     };
     const named = fit(1);
     if (m.mode === "groups" || isNamed(m, named)) return named;

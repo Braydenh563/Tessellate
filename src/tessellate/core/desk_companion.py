@@ -1032,7 +1032,8 @@ class DeskCompanion:
             self._rendering.discard(key)
         logger.info("desk companion: drew %d frames for %s in %.1f s", len(capture.CAPTURED), key, time.monotonic() - started)
         logger.info("desk companion: the page spent %.1f s building, %.1f s waiting for pictures, %.1f s reading them out", *spent)
-        self._restart_shown("companion frames drawn")
+        #: Waited for, however long a slow start holds the lock: skipped, Atlas would stand in for the frames just drawn.
+        self._restart_shown("companion frames drawn", wait=-1)
 
     def _overlay_size(self, scale: float) -> None:
         """The figure's handle set a size (on a worker): the app window keeps it as its own handle would, so Appearance
@@ -1292,10 +1293,10 @@ class DeskCompanion:
         walking = self._ask_main(WALK_SCRIPT, "the walk setting") is True
         return self._restart_shown("let it walk", walk_forced=not walking)
 
-    def _restart_shown(self, what: str, walk_forced: bool | None = None) -> bool:
+    def _restart_shown(self, what: str, walk_forced: bool | None = None, wait: float | None = None) -> bool:
         """The runner restarted for whatever the app window now says (look, motion), where
         it stood, and shown again when it was; a failed start falls back to the card."""
-        if not _lock.acquire(timeout=LOCK_WAIT):
+        if not _lock.acquire(timeout=LOCK_WAIT if wait is None else wait):
             logger.warning("desk companion: busy, %s was skipped", what)
             return False
         try:

@@ -192,7 +192,7 @@
     }
     const all = prefs.json("doc-edit-drafts", {}) || {};
     //: Typed on in another window meanwhile: that newer copy stays.
-    if (all[kept.id]?.at === kept.at) delete all[kept.id];
+    for (const place of Object.keys(all)) if (all[place].id === kept.id && all[place].at === kept.at) delete all[place];
     if (Object.keys(all).length) prefs.setJSON("doc-edit-drafts", all);
     else prefs.remove("doc-edit-drafts");
     offerUndo(`Saved kept changes to “${name}”`, `Your unsaved changes to “${name}” are in your notebook now.`, () => back(was.title, was.content), () => back(kept.title, content));
