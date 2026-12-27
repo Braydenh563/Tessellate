@@ -369,3 +369,30 @@ def test_the_months_last_day_stays_the_last_day(start, turns):
 )
 def test_a_note_line_that_is_asked_or_refused_offers_nothing(session, line):
     assert [o for o in offers.offers(session, line, now=NOW) if o["kind"] == "reminder"] == []
+
+
+@pytest.mark.parametrize(
+    "said, words, repeat",
+    [
+        ("Every second Friday submit the timesheet", "Submit the time sheet", "FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"),
+        ("Bins go out every Tuesday and rent is due on the 1st of every month", "Bins go out", "weekly"),
+        ("Gym every Monday and swim every Thursday", "Gym", "weekly"),
+        ("Mum's birthday is on 14 March", "Mum's birthday", "yearly"),
+        ("It's Sam's birthday on 3 May", "Sam's birthday", "yearly"),
+        ("My passport expires on 14/1", "My passport expires", None),
+        ("I need to buy a birthday present for Sam by Friday", "Buy a birthday present for Sam", None),
+    ],
+)
+def test_the_chat_offers_what_a_note_would(said, words, repeat):
+    found = reminder_suggest.suggest(said, NOW)
+    assert found and (found["text"], found.get("recurring") if found.get("recurring") != "none" else None) == (words, repeat)
+
+
+def test_a_line_with_two_repeats_offers_each_in_the_editor(session):
+    found = _offered(session, "Gym every Monday and swim every Thursday")
+    assert [o["value"]["text"] for o in found] == ["Gym", "Swim"]
+
+
+def test_a_birthday_in_a_note_is_offered_every_year(session):
+    (found,) = _offered(session, "Mum's birthday is on 14 March")
+    assert (found["value"]["text"], found["value"]["recurring"]) == ("Mum's birthday", "yearly")

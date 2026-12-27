@@ -125,7 +125,8 @@ def _repeat_offer(text: str, span: recognise.Span, now: datetime) -> dict | None
     box = LINE_MARK.match(text[text.rfind("\n", 0, span.start) + 1:tail]).group("box")
     if (box or " ") != " ":
         return None
-    said = reminder_suggest.suggest(_line(text, span), now)
+    line = _line(text, span)
+    said = reminder_suggest.suggest(next((c for c in reminder_suggest.clauses(line) if span.text in c), line), now)
     if said is None or said.get("recurring", "none") == "none":
         return None
     due = said["due_at"] if said["due_at"].tzinfo else said["due_at"].replace(tzinfo=now.tzinfo)
@@ -148,7 +149,10 @@ def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: li
     taken: list[tuple[int, int]] = []
     for span in [s for s in spans if s.kind == "recurrence"][:_MOST_REPEATS]:
         if not _held(taken, span.start) and (offer := _repeat_offer(text, span, now)):
-            taken.append(_sentence(text, span.start, span.end))
+            head, tail = _sentence(text, span.start, span.end)
+            clause = next((c for c in reminder_suggest.clauses(text[head:tail]) if span.text in c), text[head:tail])
+            at = text.find(clause, head)
+            taken.append((at, at + len(clause)))
             yield offer
     yield from _day_offers(text, [s for s in spans if s.kind in ("date", "datetime") and not _held(taken, s.start)], now)
 
@@ -162,7 +166,7 @@ def _day_offers(text: str, spans: list[recognise.Span], now: datetime) -> Iterat
         when = span.read_as + ("" if due[1] else f" at {ring_times.default_clock()}")
         yield _reminder_offer(
             text, span, f"Remind me {when}", f"“{span.text}” reads as {span.read_as}" + ("" if due[1] else "; no time was said"),
-            {"text": words, "due_at": due[0].isoformat(timespec="minutes")},
+            reminder_suggest.yearly(_line(text, span), {"text": words, "due_at": due[0].isoformat(timespec="minutes")}),
         )
 
 

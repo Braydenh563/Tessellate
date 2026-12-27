@@ -18,7 +18,7 @@ import re
 from datetime import datetime, timedelta
 
 from tessellate.ai import recognise, reminder_parser
-from tessellate.ai.recognise_repeats import says_repeat
+from tessellate.ai.recognise_repeats import says_repeat, second_question
 from tessellate.ai.recognise_rules import next_occurrence
 from tessellate.core import ring_times
 from tessellate.core.sentence_end import SENTENCE_END
@@ -54,7 +54,7 @@ _IMPERATIVE = re.compile(
 )
 #: A dated fact is a thing to be there for: "exam on 24 november at 9am", "the plumber is coming thursday".
 _EVENT = re.compile(
-    r"(?:\b(?:is|are)|\bit's) (?:coming|arriving|visiting|due|on|at|starting)\b|\b(?:arrives|starts|ends|opens|closes)\b|^(?:the |my |our )?"
+    r"(?:\b(?:is|are)|\bit's) (?:coming|arriving|visiting|due|on|at|starting)\b|\b(?:arrives|starts|ends|opens|closes|expires|runs out|birthday|anniversary)\b|^(?:the |my |our )?"
     r"(?:exam|test|interview|appointment|meeting|flight|deadline|party|wedding|concert|lesson|class|dentist|doctor)\b",
     re.IGNORECASE,
 )
@@ -62,6 +62,11 @@ _PAST = re.compile(
     r"\b(?:i|we)\s+(?:(?!need\b)\w+ed|went|saw|had|was|got|did|made|took|met|paid|sent|bought)\b|\b(?:was|were|had|did)\b",
     re.IGNORECASE,
 )
+#: The day itself, not its party or present: it comes round every year.
+_YEARLY = re.compile(r"\b(?:birthday|anniversary)\b(?=\s+(?:is|falls|on)\b|\s*(?:[:,-]|$))", re.IGNORECASE)
+_HOW_OFTEN = re.compile(r"\b(?:every|each|daily|weekly|monthly|quarterly|yearly|annually|fortnightly|nightly|\w+days)\b", re.IGNORECASE)
+_JOIN = re.compile(r",? and |, |; ", re.IGNORECASE)
+_SECOND = re.compile(r"\b(every|each) (?:second|2nd) (?=\w+day\b)", re.IGNORECASE)
 #: What the date reader leaves behind once it takes the date out.
 #: The hanging word alone; the separators before it are checked in code, so a
 #: long blank run is never rescanned from every start (CodeQL 2134).
@@ -107,6 +112,28 @@ def _sentences(text: str) -> list[str]:
 def _imperative(sentence: str) -> bool:
     """A command to oneself: the verb leads, so nothing before it says who, whether or when it was."""
     return bool(_IMPERATIVE.match(sentence)) and not _NOUN_HEAD.match(sentence)
+
+
+def clauses(sentence: str) -> list[str]:
+    """A line with two repeats in it, cut between them ("Gym every Monday and swim every Thursday")."""
+    if len(_HOW_OFTEN.findall(sentence)) < 2:
+        return [sentence]
+    spans = [s for s in recognise.recognise(sentence, now=datetime(2026, 1, 1), tense="future") if s.kind == "recurrence" and not s.rank]
+    out, at = [], 0
+    for first, second in zip(spans, spans[1:]):
+        joins = list(_JOIN.finditer(sentence, first.end, second.start + 1))
+        if joins:
+            out.append(sentence[at:joins[-1].start()])
+            at = joins[-1].end()
+    return [*out, sentence[at:]]
+
+
+def yearly(said: str, parsed: dict) -> dict:
+    """A birthday or anniversary repeats every year, and is named without the verb that dated it."""
+    if _YEARLY.search(said) and not (_imperative(said) or _INTENT.search(said)) and parsed.get("recurring", "none") == "none":
+        parsed["recurring"] = "yearly"
+        parsed["text"] = re.sub(r"^(?:it'?s |it is )|\s+(?:(?:is|falls)(?: on)?|on)$", "", parsed["text"], flags=re.IGNORECASE)
+    return parsed
 
 
 def over(sentence: str) -> bool:
@@ -284,10 +311,11 @@ def _read(sentence: str, now: datetime) -> dict | None:
         return parsed
     if _EVENT.search(sentence):
         #: A fact reads as itself: the words before its time, not the parser's remains.
-        phrases = recognise.find(sentence)
+        phrases = recognise.find(sentence) or [
+            (x.start, x.end, x.text) for x in recognise.recognise(sentence, now=now, tense="future") if x.kind in ("date", "datetime")]
         #: "is coming thursday": the recogniser takes "coming thursday" as the date, but "coming" is the fact's verb.
         cut = phrases[0][0] + (len("coming") if phrases[0][2].lower().startswith("coming ") else 0) if phrases else len(sentence)
-        parsed["text"] = reminder_parser.worded(sentence[:cut])
+        parsed["text"] = _tidy(reminder_parser.worded(sentence[:cut]))
         return parsed
     return None
 
@@ -297,15 +325,20 @@ def suggest(text: str, now: datetime) -> dict | None:
     that states a dated intention to come, or a thing that comes round, else None. `now` is the person's
     clock, as everywhere a time is read."""
     said = " ".join((text or "").replace("’", "'").split())[:_MAX]
-    for sentence in _sentences(said):
+    for sentence in (part for line in _sentences(said) for part in clauses(line)):
         if reminder_parser.reminder_head(sentence)[1] is not None:
             continue
         #: The task is what follows the intention: "I should email Priya
         #: tomorrow" is "Email Priya", whatever the verb that carried it.
         said_by_them = _own_words(sentence)
+        #: "Every second Friday" is every two weeks to most: offered as that, marked a guess, the repeat said on the chip.
+        said_by_them, guessed = _SECOND.subn(r"\1 other ", said_by_them) if second_question(said_by_them) else (said_by_them, 0)
         parsed = None if no_duty(said_by_them) else _read(said_by_them, now)
+        if parsed is not None and guessed:
+            parsed["guess"] = True
         if parsed is not None:
             parsed["text"] = _tidy(parsed["text"]) or parsed["text"]
+            yearly(said_by_them, parsed)
         #: A repeat's turn that is now or gone has a next one.
         if parsed is not None and parsed.get("recurring", "none") != "none" and parsed["due_at"] is not None:
             due = parsed["due_at"]

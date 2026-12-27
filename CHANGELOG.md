@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Reminder offers read a sentence's shape (who, when, asked, done): commands with a "not", "May 3" lines, "Book it for Friday" and the like are offered again; repeats "starting" this month begin at the next turn; "every quarter" repeats every three months; a board sticky's month-end repeat keeps its words.
+- Reminder offers read a sentence's shape (who, when, asked, done): commands with a "not", "May 3" lines, "Book it for Friday" and the like are offered again; repeats "starting" this month begin at the next turn; "every quarter" repeats every three months; a board sticky's month-end repeat keeps its words. "Every second Friday" is offered as every two weeks (marked a guess), a line with two repeats offers its own, and birthdays (yearly) and "expires on" are offered in chat.
 - **Fixed: reminder offers on lines that asked for none.** "Bins don't go out every Tuesday", "Every Monday is awful", "Sort my notes from Monday", quotes and questions offer nothing; "at month end every month" stays on the last day; "starting January" starts then.
 - **Fixed: ticked repeats and reminders of a deleted note.** A private note's ticked repeat is listed again; deleting a note for good says its reminder stays; undoing a merge onto a note that is gone says so.
 - Reminder offers: a repeat already set is not offered again; a reminder made before saving joins only the note with that line; times are read in your own zone across a clock change; another person's habit is not offered.
