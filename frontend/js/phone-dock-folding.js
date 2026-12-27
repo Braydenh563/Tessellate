@@ -200,6 +200,16 @@
   //: In the menu it is a menu row (`.doc-dock-menu-item`), and an icon-only
   //: control gets its accessible name written beside its icon, since a row of
   //: bare icons in a list is a row of guesses.
+  //: In the menu's classes, or its row's own again. `hidden` is the page's to say, whichever it wears: kept with the
+  //: rest, "Clear done" came back to a wide bar with nothing done, and pushed Open, All and Done into the ⋯.
+  function dressAction(control, menuClass) {
+    const hidden = control.classList.contains("hidden");
+    if (menuClass) control.dataset.rowClass = control.className;
+    control.className = menuClass || control.dataset.rowClass || "";
+    if (!menuClass) delete control.dataset.rowClass;
+    control.classList.toggle("hidden", hidden);
+  }
+
   function foldDockActions(dock, fold) {
     const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
     if (!menu) return;
@@ -212,8 +222,7 @@
         slot.hidden = true;
         slot.dataset.for = control.id;
         control.replaceWith(slot);
-        control.dataset.rowClass = control.className;
-        control.className = "doc-dock-menu-item dock-folded-action";
+        dressAction(control, "doc-dock-menu-item dock-folded-action");
         //: A worded control (Select) shows its own short word in the menu, not
         //: its title as a second one: the title ran 437px wide on a phone and
         //: pushed the menu off the window (audit 1028 S21).
@@ -235,8 +244,7 @@
       for (const control of menu.querySelectorAll(":scope > .dock-folded-action")) {
         const slot = dock.querySelector(`:scope > * > .dock-action-slot[data-for="${control.id}"]`);
         if (!slot) continue;
-        control.className = control.dataset.rowClass || "";
-        delete control.dataset.rowClass;
+        dressAction(control, null);
         const kept = control.querySelector(":scope > .dock-folded-word[data-folded]");
         if (kept) {
           kept.classList.replace("dock-folded-word", "dock-word");

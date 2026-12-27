@@ -4,6 +4,7 @@
 
 (() => {
   const FEW = 5;
+  const MOST = 200;
   let all = false;
   let turn = 0;
   let press = -1; // the button pressed, by its place: focus goes to the one now there
@@ -102,11 +103,12 @@
     );
     const list = document.createElement("ul");
     list.className = "entry-list";
-    list.append(...found.dates.map(row));
+    list.append(...found.dates.slice(0, all ? undefined : FEW).map(row));
     box.append(head, list);
-    if (found.total > found.dates.length) {
+    if (found.total > list.children.length) {
       box.append(smallButton(`Show all ${found.total}`, "Every date to come in your notes", () => {
         all = true;
+        press = FEW; // the first of those it brings
         onReminders(true);
       }));
     }
@@ -126,8 +128,10 @@
     const shown = $("dates-ahead");
     if (!show) return shown?.remove();
     if (shown) place(shown);
-    const found = await apiJson(`/reminders/noted?limit=${all ? 200 : FEW}`, { silent: true }).catch(() => null);
+    const found = await apiJson(`/reminders/noted?limit=${MOST}`, { silent: true }).catch(() => null);
     if (mine !== turn || !found) return;
+    //: The month beside the list marks these days too (reminder-month.js).
+    appState.set("datesNoted", found.dates);
     $("dates-ahead")?.remove();
     if (!found.total) return;
     place(section(found));

@@ -6,7 +6,7 @@ are the statements. See `repo/__init__.py` for the rules every repository keeps.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import Select, String, func, or_, select
 from sqlalchemy.orm import Session, aliased
@@ -59,6 +59,14 @@ def dates_from(session: Session, since_wall: datetime) -> list[tuple[EntryDate, 
         .order_by(EntryDate.at, EntryDate.id)
     )
     return [(row[0], row[1]) for row in session.execute(query)]
+
+
+def days_named(session: Session, entry_ids: list[int]) -> set[tuple[int, date]]:
+    """(note, day) for every single day these notes name, past ones too."""
+    query = select(EntryDate.entry_id, EntryDate.at).where(
+        EntryDate.entry_id.in_(entry_ids), EntryDate.precision.not_in(("week", "month", "year"))
+    )
+    return {(row[0], row[1].date()) for row in session.execute(query)}
 
 
 def space_names(session: Session) -> dict[str, str]:

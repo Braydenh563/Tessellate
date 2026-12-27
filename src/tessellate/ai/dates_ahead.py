@@ -202,6 +202,13 @@ def _standing(session: Session, rows: list, kept_back: set[str]) -> list:
     return out
 
 
+def _rings_for(day: date, phrase: str, due: date, words: str, due_is_named: bool) -> bool:
+    """Whether a reminder on the note is this day's: on it, or ahead of it. Ahead of it on another day the note names
+    it is that day's ("plumber on the 8th, bulbs by the 12th"), unless its own words say this one."""
+    ahead = day - timedelta(days=_LEAD_MOST) <= due < day
+    return due == day or (ahead and (not due_is_named or phrase in words))
+
+
 def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> list[dict]:
     """Every such day, soonest first, one a note a day, and the next turn of what a note says comes round again."""
     now = config.loaded_user_now()
@@ -214,12 +221,14 @@ def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> l
     changed = moved_on.ledger(session)
     #: A reminder carried over from the note that first named the day is this day's.
     before = {(entry.id, row.at.date()): changed.moved_here(entry.id, row.at.date(), kept_back) for row, entry in rows}
-    reminded: dict[int | None, list[date]] = {}
+    reminded: dict[int | None, list[tuple[date, str]]] = {}
     seen: set = set()
-    for entry_id, due, words in reminder_repo.set_already(session, list({entry.id for _, entry in rows}.union(*before.values())), clock.naive_utc(now)):
+    notes = list({entry.id for _, entry in rows}.union(*before.values()))
+    for entry_id, due, words in reminder_repo.set_already(session, notes, clock.naive_utc(now)):
         day = config.loaded_users_clock(due).date()
-        reminded.setdefault(entry_id, []).append(day)
+        reminded.setdefault(entry_id, []).append((day, words))
         seen.add((day, words.casefold()))
+    named = timeline_repo.days_named(session, notes)
     kept = _kept_promises(session)
     out: list[dict] = []
     read_to: dict[tuple[int, str], int] = {}
@@ -229,7 +238,8 @@ def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> l
         item, read_to[place] = _one(row, entry, now, read_to.get(place, 0))
         if item is None or item["key"] in kept_back or (entry.id, day) in kept or (entry.id, day) in turns:
             continue
-        if any(day - timedelta(days=_LEAD_MOST) <= due <= day for note_id in (entry.id, *before.get((entry.id, day), ())) for due in reminded.get(note_id, [])):
+        own = [(note_id, *one) for note_id in (entry.id, *before.get((entry.id, day), ())) for one in reminded.get(note_id, [])]
+        if any(_rings_for(day, row.phrase, due, words, (note_id, due) in named) for note_id, due, words in own):
             continue
         marks = {item["key"], (day, item["text"].casefold())}
         if marks & seen or _contacts_own(session, item):
