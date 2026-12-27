@@ -26,7 +26,7 @@ def test_a_new_width_lets_go_of_the_placements_before_the_columns_are_counted() 
     read = read[read.index("sizeDashWidgets.read = ") :]
     read = read[: read.index("\n};\n")]
     assert read.index("sizeDashWidgets.letGo(grid, [") < read.index("getComputedStyle(grid)")
-    helper = frontend_text("dashboard-widgets.js")
+    helper = frontend_text("dashboard.js")
     helper = helper[helper.index("sizeDashWidgets.letGo = ") :][:600]
     assert 'card.style.gridArea = ""' in helper and "grid.clientWidth !== sizeDashWidgets.width" in helper
 
@@ -35,11 +35,19 @@ def test_a_report_of_the_grids_height_alone_asks_for_no_sizing() -> None:
     js = frontend_text("dashboard.js")
     job = js[js.index("dashSizeJob.read = ") : js.index("dashSizeJob.write = ")]
     assert "sizeDashWidgets.held(entries, grid)" in job
-    helper = frontend_text("dashboard-widgets.js")
+    helper = frontend_text("dashboard.js")
     assert "entry.target === grid" in helper[helper.index("sizeDashWidgets.held = ") :][:200]
 
 
 def test_the_saved_layout_is_not_written_by_the_width_follow() -> None:
-    helper = frontend_text("dashboard-widgets.js")
+    helper = frontend_text("dashboard.js")
     helper = helper[helper.index("sizeDashWidgets.letGo = ") :][:600]
     assert "pins" not in helper and "setPreference" not in helper and "saveDashLayout" not in helper
+
+
+def test_the_sizing_and_what_it_calls_are_one_file() -> None:
+    """The grid's sizing could run between the two files: "sizeDashWidgets.letGo is not a function" at 390."""
+    from tests._app_js import frontend_text
+
+    source = frontend_text("dashboard.js")
+    assert source.index("sizeDashWidgets.letGo =") < source.index("sizeDashWidgets.read =")

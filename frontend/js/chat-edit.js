@@ -111,7 +111,7 @@ function editAndResend(bubble, text) {
         }
         const result = await apiJson(`/conversations/${chatConv.id}/truncate`, {
           method: "POST",
-          body: JSON.stringify({ from_turn: turnIndex }),
+          body: JSON.stringify({ from_turn: turnIndex, question: chatConv.turns[turnIndex]?.question }),
         });
         cut = result;
         if (result.conversation_deleted) chatConv.id = null;
@@ -130,7 +130,9 @@ function editAndResend(bubble, text) {
     const [words, carried] = questionForBubble.again(questionForBubble.carried(bubble), bubble.dataset.sent, edited);
     await sendChatMessage(words, { priorVersions, again: true, ...carried });
     //: Once the new answer is in, so the step knows the chat it landed in.
-    if (cut) chatWriteRecord("chatEditUndo", wasId, turnIndex, cut, chatConv.id);
+    if (cut) chatWriteRecord("chatEditUndo", wasId, cut.from_turn ?? turnIndex, cut, chatConv.id);
+    //: Another window had changed the chat: the edit found its question where it now stands, and the rest is read again.
+    if (cut?.from_turn != null && cut.from_turn !== turnIndex) openConversation(chatConv.id);
   });
 
   body.classList.add("hidden");
@@ -213,7 +215,7 @@ async function regenerateFrom(bubble, opts = {}) {
     try {
       await apiJson(`/conversations/${chatConv.id}/truncate`, {
         method: "POST",
-        body: JSON.stringify({ from_turn: turnIndex + (unsaved ? 0 : 1) }),
+        body: JSON.stringify({ from_turn: turnIndex + (unsaved ? 0 : 1), ...(unsaved ? {} : { turn: turnIndex, question: chatConv.turns[turnIndex]?.question }) }),
       });
       chatConv.turns = chatConv.turns.slice(0, turnIndex + (unsaved ? 0 : 1));
     } catch (error) {

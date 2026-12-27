@@ -18,11 +18,14 @@ cd "$ROOT"
 
 # One line per run: its seconds, the sweep's name, then its env, a `|` token expanded.
 # Sweeps that measure no timing share the box (L-general-7501): LANES of them at
-# once, each lane with its own server and data dir. The rest run after, alone,
-# on a server of their own: the shared ones leave notes, boards and settings
-# behind. A sweep that times anything stays off this.
-SHARED=" errors fontmatrix deepflows contrast "
-LANES="${LANES:-2}"
+# once. Each lane has two servers with their own data dirs: one for the walkers
+# (WALKERS: they leave notes, boards and settings behind, which broke later
+# sweeps), one for the other layout sweeps. A sweep that times anything (frames,
+# animation, heap, scrolling) stays out of both lists and runs after, alone, on a
+# server of its own. A new sweep runs alone until it is listed.
+WALKERS=" errors fontmatrix deepflows contrast "
+SHARED=" errors fontmatrix deepflows contrast gaps spacing keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders wbphone draftreadonly hoveronly wbtopbar820 docdaily docfallback doctabs mindmapcurve tagoffer imagecardfoot maptwokinds mapdoors canvasconventions wbshapetext calheadalign maplayouts maptheme mapviewmenu maplinkcue wbexportimage ctrlwheelzoom graphphone wbtopbar noteobject docks libreadingfoot libreader doccodecopy dockeyboard doctoolbarstate slashicons uitrio spinners touch phonesidebar phonecapture tourdim toursteps profilelook iconfloor noteeditrerender wbpresentcursor "
+LANES="${LANES:-3}"
 
 runs() {
   while read -r name secs env; do
@@ -42,9 +45,9 @@ runs() {
 # counts 1/LANES of its own), so the shares come out within one run of each
 # other. The runs keep the list's order.
 plan() {
-  if [ -z "${SLICE:-}" ]; then runs | cut -d' ' -f2- | sed 's/  */ /g; s/ $//'; return; fi
+  if [ -z "${SLICE:-}" ]; then runs | sed 's/  */ /g; s/ $//'; return; fi
   runs | awk -v k="${SLICE%/*}" -v n="${SLICE#*/}" -v lanes="$LANES" -v shared="$SHARED" '
-    { secs[NR] = index(shared, " " $2 " ") ? $1 / lanes : $1; $1 = ""; line[NR] = substr($0, 2) }
+    { secs[NR] = index(shared, " " $2 " ") ? $1 / lanes : $1; line[NR] = $0 }
     END {
       for (i = 1; i <= NR; i++) order[i] = i
       for (i = 2; i <= NR; i++) for (j = i; j > 1 && secs[order[j]] > secs[order[j-1]]; j--) { t = order[j]; order[j] = order[j-1]; order[j-1] = t }
@@ -53,11 +56,11 @@ plan() {
       for (i = 1; i <= NR; i++) if (mine[i]) print line[i]
     }' | sed 's/  */ /g; s/ $//'
 }
-if [ "${1:-}" = "--plan" ]; then plan; exit 0; fi
+if [ "${1:-}" = "--plan" ]; then plan | cut -d' ' -f2-; exit 0; fi
 # --runs NAME: the env of each run of one sweep, one line per run (an empty
 # line for a sweep with no env, or one not on the list), for gate.sh --sweeps.
 if [ "${1:-}" = "--runs" ]; then
-  out=$(SLICE="" plan | awk -v name="$2" '$1 == name { $1 = ""; print substr($0, 2) }')
+  out=$(SLICE="" plan | awk -v name="$2" '$2 == name { $1 = $2 = ""; print substr($0, 3) }')
   printf '%s\n' "$out"; exit 0
 fi
 
@@ -67,19 +70,17 @@ LOGS="${SWEEP_LOGS:-$ROOT/.sweeps}"
 mkdir -p "$LOGS"
 : > "$LOGS/failed"
 
-# A server per lane: lane i on PORT+i with its own data dir; lane LANES is the lone runs'.
-for ((i = 0; i <= LANES; i++)); do
-  bash scratchpad/ui-sweeps/serve.sh $((PORT + i)) "$DATA_ROOT/lane$i" || exit 1
-done
-
-# sweep <lane> <number> <name> [VAR=value ...]
+# sweep <server> <number> <name> [VAR=value ...]
 sweep() {
-  local lane="$1" n="$2" name="$3"; shift 3
+  local srv="$1" n="$2" name="$3"; shift 3
   local env="$*" label="$name${*:+ $*}" log="$LOGS/$n-$name.log" start
   start=$(date +%s)
   # The seeded sweeps (libreader, libreadingfoot) write their readings into the
   # served notebook's database, so they are told where it is.
-  export DATA="$DATA_ROOT/lane$lane" BASE="http://127.0.0.1:$((PORT + lane))"
+  export DATA="$DATA_ROOT/srv$srv" BASE="http://127.0.0.1:$((PORT + srv))"
+  # A server that does not start leaves no dir: nothing runs against, or kills,
+  # whatever else holds the port.
+  [ -d "$DATA" ] || bash scratchpad/ui-sweeps/serve.sh $((PORT + srv)) "$DATA" || { rm -rf "$DATA"; echo "FAIL  $label  no server"; echo "$label" >> "$LOGS/failed"; return; }
   # shellcheck disable=SC2086  # env is VAR=value words by design
   if env $env \
       timeout 300 node "scratchpad/ui-sweeps/$name.js" < /dev/null > "$log" 2>&1; then
@@ -90,32 +91,48 @@ sweep() {
   fi
 }
 
+# Which lane each shared run goes to: longest first, to the lane with the fewest
+# seconds; a lane then runs its own in the list's order. Lines: lane number name env.
 mapfile -t all < <(plan)
 shared=() alone=()
 for i in "${!all[@]}"; do
+  read -r secs name env <<< "${all[$i]}"
   case "$SHARED" in
-    *" ${all[$i]%% *} "*) shared+=("$((i + 1)) ${all[$i]}") ;;
-    *) alone+=("$((i + 1)) ${all[$i]}") ;;
+    *" $name "*) shared+=("$secs $((i + 1)) $name $env") ;;
+    *) alone+=("$((i + 1)) $name $env") ;;
   esac
 done
-# Each lane takes every LANES-th shared run.
+load=() queue=()
+for ((lane = 0; lane < LANES; lane++)); do load+=(0); queue+=(""); done
+while read -r secs n rest; do
+  [ -n "$n" ] || continue
+  best=0
+  for ((lane = 1; lane < LANES; lane++)); do ((load[lane] < load[best])) && best=$lane; done
+  load[best]=$((load[best] + secs))
+  queue[best]+="$n $rest"$'\n'
+done < <(printf '%s\n' "${shared[@]}" | sort -k1,1nr -k2,2n)
+# Servers: lane for the walkers, LANES + lane for the rest, 2 * LANES for the lone runs.
 for ((lane = 0; lane < LANES; lane++)); do
   (
-    for ((j = lane; j < ${#shared[@]}; j += LANES)); do
-      # shellcheck disable=SC2086  # number, name and env are words
-      sweep "$lane" ${shared[$j]}
-    done
+    while read -r n name env; do
+      [ -n "$n" ] || continue
+      srv=$((LANES + lane))
+      case "$WALKERS" in *" $name "*) srv=$lane ;; esac
+      # shellcheck disable=SC2086  # env is words
+      sweep "$srv" "$n" "$name" $env
+    done < <(printf '%s' "${queue[lane]}" | sort -n)
   ) &
 done
 wait
 for run in "${alone[@]}"; do
   # shellcheck disable=SC2086
-  sweep "$LANES" $run
+  sweep $((2 * LANES)) $run
 done
 
-for ((i = 0; i <= LANES; i++)); do
+for ((i = 0; i <= 2 * LANES; i++)); do
+  [ -d "$DATA_ROOT/srv$i" ] || continue
   pgrep -f "[u]vicorn.*--port $((PORT + i))\b" | xargs -r kill
-  cp "$DATA_ROOT/lane$i/server.log" "$LOGS/server-$i.log" 2>/dev/null
+  cp "$DATA_ROOT/srv$i/server.log" "$LOGS/server-$i.log" 2>/dev/null
 done
 mapfile -t failed < "$LOGS/failed"
 echo "failed: ${failed[*]:-none}"
