@@ -331,8 +331,12 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   onSurface("settings-help", () => window.helpPage?.credits());
   showSettingsSection(section);
   arrival?.ready();
-  await openSettingsModal.models();
+  const models = openSettingsModal.models();
   if (scrollToId) {
+    //: **The landing waits for what its own section draws, not for the models**: it scrolled once `/models/suggested`
+    //: had answered, so on a slow computer the page moved under a press already begun and the press was lost
+    //: (Account, Forget PIN on a Mac; 1.5 s late here with that answer held 1.5 s).
+    await openSettingsModal.drawnFor(section, models);
     requestAnimationFrame(() => {
       const found = $(scrollToId);
       if (!found) return;
@@ -360,7 +364,10 @@ async function openSettingsModal(section = "general", scrollToId = null) {
       // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }
+  await models;
 }
+//: What a link's landing waits for: the Models pane is drawn by the models' answer, any other by its own reads.
+openSettingsModal.drawnFor = (section, models) => (section === "models" ? models : openSettingsModal.drawn);
 openSettingsModal.models = async () => {
   if (!suggestedCatalog) {
     suggestedCatalog = await apiJson("/models/suggested").catch(() => null);

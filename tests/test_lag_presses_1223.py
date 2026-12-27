@@ -226,3 +226,17 @@ def test_opening_the_read_view_does_not_lay_out_the_text_it_is_about_to_replace(
     asked = view.index('const shown = !$("doc-preview").classList.contains("hidden")')
     assert asked < view.index('$("doc-preview").classList.toggle("hidden"') < view.index("renderDocPreview({ shown })")
     assert "keep(preview, currentDoc?.id, shown)" in _read("documents-preview.js")
+
+
+def test_a_link_into_settings_lands_when_its_section_is_drawn_not_when_the_models_answer() -> None:
+    """The landing waited for `/models/suggested`: with that answer held 1.5 s the page moved 1.5 s after it was shown,
+    under a press already begun (the Mac run's Forget PIN: the pointer went down on it and up on the field above)."""
+    settings = _read("settings.js")
+    opening = settings[settings.index("async function openSettingsModal(") : settings.index("openSettingsModal.models = async")]
+    landing = opening[opening.index("const models = openSettingsModal.models();") :]
+    assert "await openSettingsModal.models()" not in opening
+    waits = landing.index("await openSettingsModal.drawnFor(section, models);")
+    assert '(section === "models" ? models : openSettingsModal.drawn);' in settings
+    assert waits < landing.index("flashRevealed(target)") < landing.index("await models;")
+    sections = _read("settings-sections.js").split("function openSettingsSection(name) {", 1)[1].split("\n  }\n", 1)[0]
+    assert "openSettingsModal.drawn = ready ? early.work : Promise.all(sectionAhead.works);" in sections
