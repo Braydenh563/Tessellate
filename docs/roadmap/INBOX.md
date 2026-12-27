@@ -208,6 +208,7 @@ with its owner named in the entry.
    16:19Z: "the design session is nearly finished so wait for it then once it is done, push everything and merge everything into pr 399. When my usage resets Ill begin a new pr, should I merge pr 399 after it goes green into main?" (hub 25: the push waits for the design session's last word; answered yes, once every check is green on the merged head; what is left goes into the new pull request)
    17:05Z: "are you going to merge the othe rpr into 399?" (hub 25: yes, #427 is merged locally at 5f5684841b and lands with the push)
    17:14Z: "once the design session finishes please merge and push immediately, dont waste time. then drive green after that and commit and push as you go" (hub 25: the push goes out with the design's last head, and the 45 minutes between pushes no longer hold while #399 is driven green)
+   17:18Z: "New design on" (hub 25: the owner's answer to whether the new design is on by default when #399 goes into main; it is, since 55eaee24fc, and the old one is a switch in Settings, Appearance)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

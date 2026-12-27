@@ -10,7 +10,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: the check of every list's placeholders opens three screens at a time on a runner of its own; one by one it outlasted the whole browser job.
 - Chat: a long repeated line in a note can no longer hold up a question about what something costs now.
 - Dashboard: with a slow local model, the day's lines no longer stop with an error when they are asked for again.
-- A new design, as a preview: Settings, Appearance, "New design, preview" lays every page out afresh, with every tool kept; the same switch puts the old one back.
 - A new design: every page is laid out afresh, with every tool kept. To go back to the old one, turn off "New design" in Settings, Appearance; the app says so once after the update.
 - Boxes for a sentence (Ask, the Guide, a note's title, the writing room's Refine, Improve, a comment's reply, a rule for answers and others) grow with what you type or paste instead of showing one line of it. Enter does what it did; Shift+Enter starts a new line where the words may have one. The buttons beside a grown box stay at its foot.
 - The launcher's opening, the loading window and the page between them are drawn afresh in the notebook's own paper and tiles, light or dark, so one picture stays from the first frame to the lock screen.
