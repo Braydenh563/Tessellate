@@ -20,6 +20,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
+    and_,
     or_,
     true,
     ForeignKey,
@@ -272,13 +273,26 @@ INCLUDE_BINNED = "include_binned"
 @event.listens_for(Session, "do_orm_execute")
 def _hide_binned(execute_state):
     """A binned document, reminder, recording, bookmark, goal or contact is out of every read (WORLD_CLASS_PLAN
-    5 item 10): the bin's own routes ask for them with `including_binned`.
+    5 item 10): the bin's own routes ask for them with `including_binned`. A binned note's or document's reminder
+    is out with it, and back when it is restored (`_reminder_live`).
     Selects only: a bulk UPDATE or DELETE that names them by id still reaches
     them, which is what a purge's clean-up needs."""
     if not execute_state.is_select or execute_state.session.info.get(INCLUDE_BINNED):
         return
     execute_state.statement = execute_state.statement.options(
-        *(with_loader_criteria(kind, kind.deleted_at.is_(None), include_aliases=True) for kind in (Document, Reminder, Recording, Bookmark, Goal, Contact))
+        *(with_loader_criteria(kind, kind.deleted_at.is_(None), include_aliases=True) for kind in (Document, Recording, Bookmark, Goal, Contact)),
+        with_loader_criteria(Reminder, _reminder_live(), include_aliases=True),
+    )
+
+
+def _reminder_live():
+    """Not in the bin itself, nor hung on a note or a document that is. Table columns: a mapped `Document` in the
+    subquery would take the filter above and never find a binned one."""
+    notes, documents = Entry.__table__.c, Document.__table__.c
+    return and_(
+        Reminder.deleted_at.is_(None),
+        or_(Reminder.entry_id.is_(None), Reminder.entry_id.notin_(select(notes.id).where(or_(notes.is_deleted.is_(True), notes.deleted_at.is_not(None))))),
+        or_(Reminder.document_id.is_(None), Reminder.document_id.notin_(select(documents.id).where(documents.deleted_at.is_not(None)))),
     )
 
 

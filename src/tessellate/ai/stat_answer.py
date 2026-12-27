@@ -65,9 +65,11 @@ class StatAnswer:
 
 
 def shown_categories(query):
-    """A query over categories, without the ones only private notes are filed in: their number and names tell of them."""
-    filed = select(Entry.category_id).where(Entry.category_id.is_not(None), Entry.deleted_at.is_(None))
-    return query.where(or_(Category.id.notin_(filed.where(Entry.is_private.is_(True))), Category.id.in_(filed.where(Entry.is_private.is_(False)))))
+    """A query over categories, without the ones only private or binned notes are filed in: their number and names
+    tell of them. One nothing was ever filed in stays."""
+    filed = select(Entry.category_id).where(Entry.category_id.is_not(None))
+    shown = filed.where(Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None))
+    return query.where(or_(Category.id.notin_(filed), Category.id.in_(shown)))
 
 
 def _visible(query, archived: bool = False):

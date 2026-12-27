@@ -6,6 +6,13 @@ from __future__ import annotations
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+#: A binned note's or document's reminder keeps its row (nothing rewrites it on the way to the bin or back), so
+#: every read leaves it out here instead.
+NOT_ON_A_BINNED_THING = (
+    "AND NOT (kind = 'reminder' AND ref_id IN (SELECT id FROM reminders WHERE "
+    "entry_id IN (SELECT id FROM entries WHERE is_deleted = 1) OR document_id IN (SELECT id FROM documents WHERE deleted_at IS NOT NULL)))"
+)
+
 
 def indexed(session: Session, keys: list[tuple[str, str, int]]) -> dict[tuple[str, str, int], dict]:
     """`{(kind, source, ref_id): {title, body, source, written}}` for each key the
@@ -18,7 +25,7 @@ def indexed(session: Session, keys: list[tuple[str, str, int]]) -> dict[tuple[st
         marks = ", ".join(f":i{n}" for n in range(len(ids)))
         params = {"kind": kind, "source": source, **{f"i{n}": i for n, i in enumerate(ids)}}
         rows = session.execute(
-            text(f"SELECT ref_id, source, title, body, written FROM search_rows WHERE kind = :kind AND source = :source AND ref_id IN ({marks})"),  # noqa: S608  # only placeholders are formatted in
+            text(f"SELECT ref_id, source, title, body, written FROM search_rows WHERE kind = :kind AND source = :source AND ref_id IN ({marks}) {NOT_ON_A_BINNED_THING}"),  # noqa: S608  # only placeholders are formatted in
             params,
         ).mappings()
         for row in rows:
@@ -30,7 +37,7 @@ def newest(session: Session, kinds: list[str], cap: int) -> dict[tuple[str, str,
     """The `cap` newest indexed rows of `kinds`, keyed as `indexed` keys them, newest first."""
     marks = ", ".join(f":k{n}" for n in range(len(kinds)))
     rows = session.execute(
-        text(f"SELECT kind, ref_id, source, title, body, written FROM search_rows WHERE kind IN ({marks}) ORDER BY written DESC LIMIT :cap"),  # noqa: S608  # only placeholders are formatted in
+        text(f"SELECT kind, ref_id, source, title, body, written FROM search_rows WHERE kind IN ({marks}) {NOT_ON_A_BINNED_THING} ORDER BY written DESC LIMIT :cap"),  # noqa: S608  # only placeholders are formatted in
         {**{f"k{n}": kind for n, kind in enumerate(kinds)}, "cap": cap},
     ).mappings()
     return {(row["kind"], row["source"], int(row["ref_id"])): {key: row[key] for key in ("title", "body", "source", "written")} for row in rows}
@@ -43,5 +50,5 @@ def titles(session: Session, kinds: list[str], cap: int) -> list[tuple[str, str,
     params = {**{f"k{n}": kind for n, kind in enumerate(kinds)}, "cap": cap}
     space = " ".join(engine._space_clause(engine._session_space(session), params))
     marks = ", ".join(f":k{n}" for n in range(len(kinds)))
-    rows = session.execute(text(f"SELECT kind, source, ref_id, title FROM search_docs WHERE kind IN ({marks}) {space} ORDER BY written DESC LIMIT :cap"), params)  # noqa: S608  # only placeholders are formatted in
+    rows = session.execute(text(f"SELECT kind, source, ref_id, title FROM search_docs WHERE kind IN ({marks}) {space} {NOT_ON_A_BINNED_THING} ORDER BY written DESC LIMIT :cap"), params)  # noqa: S608  # only placeholders are formatted in
     return [(row[0], row[1], int(row[2]), row[3]) for row in rows]

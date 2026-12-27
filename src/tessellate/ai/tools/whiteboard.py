@@ -251,7 +251,7 @@ def _board_title(session: Session, board_id: int | None) -> str:
     board_entry = session.get(Entry, board_id)
     # Same rule as a card's own note: a board is itself an Entry, and it can
     # be marked private after being used as one.
-    if board_entry is not None and not board_entry.is_private:
+    if board_entry is not None and not (board_entry.is_private or board_entry.is_deleted):
         return manager_text.extract_title(board_entry.content) or _clip(board_entry.content, 40)
     return "Default board"
 
@@ -267,6 +267,9 @@ def _read_whiteboard(session: Session, args: dict) -> dict:
 
     raw_board_id = args.get("board_id")
     board_id = int(raw_board_id) if raw_board_id not in (None, "") else None
+    #: A binned or private board's cards, drawing and objects are gone with it, as if it never was.
+    board = None if board_id is None else session.get(Entry, board_id)
+    hidden = board is not None and (board.is_private or board.is_deleted)
 
     nodes = list(session.scalars(select(WhiteboardNode).where(_board_filter(WhiteboardNode, board_id))))
     sketches = list(
@@ -276,6 +279,8 @@ def _read_whiteboard(session: Session, args: dict) -> dict:
         session.scalars(select(WhiteboardObject).where(_board_filter(WhiteboardObject, board_id)))
     )
 
+    if hidden:
+        nodes, sketches, objects = [], [], []
     entry_ids = [n.entry_id for n in nodes]
     entries = (
         {e.id: e for e in session.scalars(select(Entry).where(Entry.id.in_(entry_ids)))} if entry_ids else {}
@@ -951,7 +956,7 @@ def _map_node_board_and_kind(session: Session, args: dict) -> tuple[int, str]:
         raise ToolError("board_id is required: call create_mindmap or read_mindmap first.")
     board_id = int(raw_board_id)
     board = session.get(Entry, board_id)
-    if board is None or board.is_deleted:
+    if board is None or board.is_deleted or board.is_private:
         raise ToolError(f"No board with id {board_id}")
 
     kind = str(args.get("kind") or MAP_TOPIC_KIND).strip() or MAP_TOPIC_KIND

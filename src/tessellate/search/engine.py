@@ -69,6 +69,7 @@ from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
 from tessellate.search import query_habits
 from tessellate.search import related_pass, rerank, search_manager, title_rank
+from tessellate.search.index_read import NOT_ON_A_BINNED_THING
 from tessellate.search.index_store import ENTRY_KINDS
 from tessellate.search.query import HAS_VALUES
 from tessellate.search.scored import WEIGHTS, Scored, score_for
@@ -866,6 +867,7 @@ def _narrow(
         params[f"flag{index}"] = f" {flag} "
     if "deleted" not in flags:
         sql.append("AND instr(' ' || flags || ' ', ' deleted ') = 0")
+        sql.append(NOT_ON_A_BINNED_THING)
     #: `tag:` in the query, not after it (Brief 47's bench): filtered over the
     #: newest `depth` rows instead, `tag:tag3` alone found 5 of the ~110 notes
     #: a 5,000-note notebook tags with it. The same substring test the
@@ -1682,6 +1684,7 @@ def _meaning_rows(session: Session, nearest: list[int], wanted: list[str], space
         + ")"
     ]
     sql.extend(_space_clause(space, params))
+    sql.append(NOT_ON_A_BINNED_THING)
     if asked.since is not None:
         sql.append("AND (written = '' OR written >= :since)")
         params["since"] = asked.since.isoformat()

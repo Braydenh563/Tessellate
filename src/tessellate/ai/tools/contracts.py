@@ -157,7 +157,7 @@ def _pre_rename_differs(session: Session, args: dict) -> str | None:
 
 def _pre_restorable(session: Session, args: dict) -> str | None:
     entry = session.get(Entry, _ids(args.get("note_id"))[0]) if _ids(args.get("note_id")) else None
-    if entry is not None and not entry.is_deleted:
+    if entry is not None and not (entry.is_private or entry.is_deleted):
         return f"Note #{entry.id} is not in the bin, so there is nothing to restore."
     return None
 

@@ -171,13 +171,14 @@ def count(session: Session) -> int:
 
 
 def counts_for_notes(session: Session, entry_ids: list[int], *, include_done: bool) -> dict[int, int]:
-    """How many reminders each of these notes has, in one query."""
-    filters = [Reminder.entry_id.in_(entry_ids)]
+    """How many reminders each of these notes has, in one query: a binned note's too, for the toast that says they went with it."""
+    filters = [Reminder.entry_id.in_(entry_ids), Reminder.deleted_at.is_(None)]
     if not include_done:
         filters.append(Reminder.done.is_(False))
-    rows = session.execute(
-        select(Reminder.entry_id, func.count(Reminder.id)).where(*filters).group_by(Reminder.entry_id)
-    ).all()
+    from tessellate.entry.bin import including_binned  # noqa: PLC0415 - bin imports this repo
+
+    with including_binned(session):
+        rows = session.execute(select(Reminder.entry_id, func.count(Reminder.id)).where(*filters).group_by(Reminder.entry_id)).all()
     return {entry_id: int(n) for entry_id, n in rows if entry_id is not None}
 
 

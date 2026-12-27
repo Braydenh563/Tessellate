@@ -26,6 +26,7 @@ from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.ai.reminder_private import own_space, spoken
 from tessellate.core import cjk, clock, filetypes, task_line, vault
 from tessellate.core.database import (
+    _reminder_live,
     Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
     NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED,
 )
@@ -245,11 +246,11 @@ def _names(raw: object) -> list[str]:
 # --- the rows of each kind
 def _categories(book: Book) -> dict[int, str]:
     """Each category by its name; the row a note not filed yet is given is the lack of one. One that only unread
-    notes use is as private as they are; one that holds nothing is named."""
+    or binned notes use is as hidden as they are; one that holds nothing is named."""
 
     def make() -> dict[int, str]:
         filed = select(Entry.__table__.c.category_id).distinct()
-        unread = set(book.session.scalars(filed)) - set(book.session.scalars(filed.where(*_visible(book, Entry))))
+        unread = set(book.session.scalars(filed)) - set(book.session.scalars(filed.where(*_visible(book, Entry), Entry.__table__.c.deleted_at.is_(None))))
         found = book.session.execute(select(Category.id, Category.name).where(Category.name != UNCATEGORISED)).all()
         return {ident: name for ident, name in found if ident not in unread}
 
@@ -408,7 +409,7 @@ def _status(row: dict, now: datetime) -> str:
 def _reminders(book: Book) -> list[dict]:
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
     #: `spoken` reads the rows' `.entry_id` and the rest, and `select` gives dicts.
-    found = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
+    found = book.select(Reminder, _reminder_live(), order=Reminder.due_at)  # a column select: the ORM filter misses it
     titled = select(Document.id, Document.title).where(Document.id.in_(select(Reminder.document_id)), Document.deleted_at.is_(None), *_visible(book, Document))
     documents = {i: title or "Untitled" for i, title in book.session.execute(titled)}
     #: A private one is left out whole, not counted (`reminder_private.spoken`, which reads attributes).

@@ -45,10 +45,10 @@ async function binNoteWithUndo(entry) {
     (heir || empty || document.getElementById("capture-bar-input"))?.focus();
   }
   window.nameMarkBuddyReact?.("binned");
-  //: Its reminders are not binned with it (L-general-10051), so the toast says so; a count that fails says nothing.
+  //: Its open reminders go quiet with it and come back with it (L-general-10051), so the toast says so; a count that fails says nothing.
   const open = await apiJson(`/reminders/counts?ids=${entry.id}`, { silent: true }).then((r) => r.counts?.[entry.id] || 0).catch(() => 0);
-  const stays = open === 1 ? " Its reminder stays set." : open ? ` Its ${open} reminders stay set.` : "";
-  toastAction(`Moved “${noteNamePlain(entry.content, 40) || "a note"}” to the bin.${stays}`, "Undo", async () => {
+  const went = open === 1 ? " Its reminder went with it." : open ? ` Its ${open} reminders went with it.` : "";
+  toastAction(`Moved “${noteNamePlain(entry.content, 40) || "a note"}” to the bin.${went}`, "Undo", async () => {
     settleUndoFromToast(action);
     await restoreIt();
     toast(`Restored “${noteNamePlain(entry.content, 40) || "a note"}”.`);
