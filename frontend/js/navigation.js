@@ -405,6 +405,7 @@ function mdAppLinkRow(container, para) {
 
 function renderMarkdown(container, text, depth = 0, base = 0) {
   container.replaceChildren();
+  text = stripBlockIds(text);
   let lines = unlatex(text).replace(/\r\n/g, "\n").split("\n");
   const footnotes = depth === 0 ? mdFootnotePrepare(lines) : null;
   //: A render of its own (a note card, a chat answer) indexes its own equation labels (a document indexes its whole text first, documents.js).

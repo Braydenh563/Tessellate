@@ -199,3 +199,14 @@ def test_remarks_are_kept_until_a_write_lands(client, monkeypatch):
     client.post("/entries", json={"content": "A new note"})
     client.get("/insights/remarks")
     assert len(calls) == 2
+
+
+def test_a_note_linked_twice_from_one_note_is_one_connection(client):
+    """Two links to two parts of one note, written before it was: the second read the first's row as `None`, a 500."""
+    diary = client.post("/entries", json={"content": "Diary\n\n[[Site visit#Wiring]] and [[Site visit#Drain|the drain]]"}).json()
+    visit = client.post("/entries", json={"content": "# Site visit\n\n## Wiring\nA\n\n## Drain\nB"}).json()
+    reply = client.get(f"/entries/{diary['id']}/connections")
+    assert reply.status_code == 200
+    assert [(row["id"], row["reason"]) for row in reply.json()["outgoing"]] == [(visit["id"], "Links to it")]
+    back = client.get(f"/entries/{visit['id']}/connections").json()["incoming"]
+    assert [row["id"] for row in back] == [diary["id"]], "the note linked by its parts says so"

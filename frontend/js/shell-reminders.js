@@ -827,7 +827,7 @@ function wikiLinkShown(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
   const bar = text.indexOf("|");
-  if (bar === -1) return text;
+  if (bar === -1) return text.replace(/(.)#\^[A-Za-z0-9-]+$/, "$1"); // a block's address is not words
   return text.slice(bar + 1).trim() || text.slice(0, bar).trim();
 }
 
@@ -858,13 +858,26 @@ function stripFrontmatter(text) {
   return source;
 }
 
+//: A ` ^drain` at the end of a line is an address (`[[Site visit#^drain]]` points at it), never words. A bare number is left
+//: ("x ^2"), and so is a fence, where it is code. The server's twin is `plain_line._MD_BLOCK_ID`.
+function stripBlockIds(text) {
+  const source = String(text ?? "");
+  if (!source.includes("^")) return source;
+  let fenced = false;
+  return source.split("\n").map((line) => {
+    if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
+    return fenced ? line : line.replace(/(^|[ \t])\^(?=[A-Za-z0-9-]{2,32}[ \t]*$)(?=\d*[A-Za-z])[A-Za-z0-9-]+[ \t]*$/, "");
+  }).join("\n");
+}
+
 //: What a one-line preview cannot draw (audit 1031 N38): a fence's own line,
 //: a block formula, a table's divider row and its pipes, a task's box. One pass for both
 //: preview helpers (`notePreviewText` here, `stripMarkdownPreview` in
 //: navigation.js), so a table reads "a · b" in the timeline, the rail, the
 //: dashboard and chat alike, and never as "| a | b | |---|---|".
 function previewBlocks(text) {
-  return String(text || "")
+  return stripBlockIds(text || "")
+    .replace(/!?(\[\[[^\]\n|#]+)#\^[A-Za-z0-9-]+(?=[|\]])/g, "$1")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
     .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")

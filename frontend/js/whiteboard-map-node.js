@@ -354,8 +354,12 @@ function wbMapAccentInk() {
   return wbMapCache.accentInk || null;
 }
 
-function wbCoreInkFor(colour) {
-  const channels = wbColourChannels(colour);
+//: A fill seen through (`share`, the Format panel's opacity) is read as it looks, over the board: a card at 15% on a
+//: dark board took black words for its solid colour (1.4:1).
+function wbCoreInkFor(colour, opacity) {
+  const share = opacity ?? 1;
+  const board = share < 1 ? wbColourChannels(wbBoardBg()) : null;
+  const channels = wbColourChannels(colour)?.map((c, at) => (board ? c * share + board[at] * (1 - share) : c));
   if (!channels) return null;
   const l = wbRelativeLuminance(channels);
   const onDark = (l + 0.05) / 0.05;

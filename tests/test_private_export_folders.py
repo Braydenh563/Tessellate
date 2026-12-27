@@ -53,7 +53,7 @@ def test_the_boards_notes_folder_never_carries_a_private_note(client, two):
 def test_the_notebook_folder_names_and_marks_a_private_note(client, two):
     files = _files(client.get("/export/folder"))
     assert not [name for name in files if WORDS in name], list(files)
-    md = next(text for name, text in files.items() if name.endswith("-private.md"))
+    md = next(text for name, text in files.items() if name.endswith("/Private note.md"))
     assert "private: true" in md and WORDS in md
 
 

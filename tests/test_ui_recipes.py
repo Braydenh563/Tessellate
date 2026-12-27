@@ -5216,7 +5216,7 @@ JS_YET_LINES_OFF_RECIPE = {
     # library.js split (this branch): the same two lines, moved.
     "library-ocr-tools.js:ocr": "the reading panel's own block (`ocr-empty-title`)",
     "library-readings.js:ocr": "the reading panel's own block (`library-image-ocr-empty`)",
-    "markdown.js": "an embed's body, inside the note",
+    "notes-list-late.js": "an embed's body, inside the note (moved from markdown.js with the embed)",
     "note-edit-panels.js": "the related panel's whole text",
     "settings-data.js": "a row of the recent-changes list (`li`)",
     "timeline.js": "a day's bucket on the timeline",

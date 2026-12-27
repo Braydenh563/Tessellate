@@ -1679,6 +1679,11 @@ math .math-xcancel {
   border-radius: var(--radius-md);
   background: var(--inner);
 }
+/* A clamped note's lines stop inside the embed, whose code block went on being painted over the words after it.
+   `clip`, not `hidden`: that would start a box of its own, whose lines the clamp does not count. */
+.entry-clamped .note-embed {
+  overflow: clip;
+}
 .note-embed-head {
   display: flex;
   align-items: center;
