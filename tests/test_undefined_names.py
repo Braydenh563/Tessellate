@@ -35,3 +35,10 @@ def test_the_check_sees_a_local_left_behind(tmp_path):
         "function hold({ shared } = {}) { return shared; }\n", encoding="utf-8")
     (tmp_path / "b.js").write_text("let shared = 2;\nfunction read() { return shared; }\n", encoding="utf-8")
     assert _found(tmp_path) == ["a.js:2 modal"]
+
+
+def test_the_check_sees_a_function_that_is_gone(tmp_path):
+    """2026-12-27: each side of a merge dropped another of two like copies of `noteClampRefit`, and it took both out."""
+    (tmp_path / "a.js").write_text(
+        "function open() { refit(); matchMedia('print'); if (typeof extra === 'function') extra(); }\n", encoding="utf-8")
+    assert _found(tmp_path) == ["a.js:1 refit"]

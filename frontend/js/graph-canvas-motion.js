@@ -72,6 +72,19 @@
   //: fixed rather than scaled with the dots.
   //: `passes` more are allowed after this one: a new zoom places a different
   //: set of names, so a second look settles what the first changed.
+  //: How far the middle of the drawing would move on screen, in px, from the view `t` to the view `to`.
+  function gcOffMiddle(to, t, box) {
+    const [midX, midY] = [(box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2];
+    return Math.hypot(to.x - t.x + midX * (to.k - t.k), to.y - t.y + midY * (to.k - t.k));
+  }
+
+  //: Within a pixel and a percent is already balanced: no motion for nothing. After one fit, so is a map a little small
+  //: for its frame, unless it is off its middle by more than a dot's width: a Radial rested 40 px left.
+  function gcNearFrame(to, t, box, settled) {
+    if (Math.abs(to.k / t.k - 1) < 0.01 && Math.abs(to.x - t.x) < 1.5 && Math.abs(to.y - t.y) < 1.5) return true;
+    return Boolean(settled) && to.k >= t.k && to.k < t.k * 1.04 && gcOffMiddle(to, t, box) < 16;
+  }
+
   function gcBalanceFit(s, placed, passes = 0) {
     //: Not gated on `userZoomed`: the Fit button is pressed after a pan, and
     //: a gesture after the fit clears `fitCheck` instead (the zoom handler).
@@ -95,12 +108,10 @@
     s.fitOver = { over, kind: s.layoutKind };
     const insets = gcFitInsets(s);
     const floor = gcFitFloor(s);
-    const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over, floor), box, W, H, insets, over, shown, (n) => n.r || 6, floor);
+    const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over, floor), box, W, H, insets, over, shown, (n) => n.r || 6, floor, true);
     if (!graphMinimapFinite(x, y, k)) return;
-    //: Within a pixel and a percent is already balanced: no motion for nothing.
-    if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
-    if (settled && k >= t.k && k < t.k * 1.04) return;
-    if (gcStands(box, over, insets, s, passes, k)) return;
+    if (gcNearFrame({ x, y, k }, t, box, settled)) return;
+    if (gcOffMiddle({ x, y, k }, t, box) < 16 && gcStands(box, over, insets, s, passes, k)) return;
     const framed = d3.zoomIdentity.translate(x, y).scale(k);
     const still = gcStill();
     //: **A costly map balances in one step** (L-graph-82): each pass and each 220 ms glide frame was a
@@ -128,7 +139,9 @@
   //: nodes). INBOX 802 kept it out because a 178px box reserved a column and
   //: put a fitted map 132px off centre; it folds to one button now and the
   //: fit takes the box that is showing (its fade does not count, so the frame
-  //: never depends on it). The zoom strip stays corner furniture.
+  //: never depends on it).
+  //: **The zoom buttons are one too** (the owner, 2026-12-26: "some graphs clash with the zoom buttons"): they were
+  //: clear only while the key stood beside them, and with it folded the Treemap ran under them to the map's edge.
   const GC_FIT_OVERLAYS = [
     "#graph-card > .graph-overlay > .dock",
     "#graph-card .graph-legend-row",
@@ -136,6 +149,7 @@
     "#graph-trace",
     "#graph-topic",
     "#graph-minimap",
+    "#graph-zoom",
   ];
 
   //: **A menu is not a panel** (the owner, 2026-10-11, and 2026-12-22: "idk if the layout should even
@@ -180,9 +194,11 @@
   function gcReadOverlays(s, c) {
     s._overlayAt = performance.now();
     s._overlayRects = [];
-    for (const selector of [...GC_FIT_OVERLAYS, ...GC_FLOATING, "#graph-zoom"]) {
+    for (const selector of [...GC_FIT_OVERLAYS, ...GC_FLOATING]) {
       const b = gcShownRect(selector);
       if (!b || !b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
+      //: A minimap faded out over a map seen whole hides no name: the Treemap's widest box had its name pushed in for it.
+      if (selector === "#graph-minimap" && document.querySelector(".graph-minimap-redundant:not(:hover, :focus-within)")) continue;
       s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top, floats: GC_FLOATING.includes(selector) });
     }
   }
@@ -215,7 +231,7 @@
         right: c.right - b.left,
       };
       const cost = (side) => depth[side] / (side === "top" || side === "bottom" ? c.height : c.width);
-      const side = ["top", "bottom", "left", "right"].reduce((best, next) => (cost(next) < cost(best) ? next : best));
+      const side = selector === "#graph-zoom" ? "bottom" : ["top", "bottom", "left", "right"].reduce((best, next) => (cost(next) < cost(best) ? next : best));
       insets[side] = Math.max(insets[side], depth[side] + GC_FIT_GAP);
     }
     const room = (s.fitRoom = gcFitRoom(s, c)); // kept for the names, which ask on every frame (`gcRowNames`)

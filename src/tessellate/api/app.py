@@ -54,6 +54,7 @@ from tessellate.core import (
     diagring,
     egress,
     events,
+    gcpace,
     jobruns,
     jobs,
     logbuffer,
@@ -958,20 +959,37 @@ def _warm_routes(app) -> None:
             lazy = getattr(app.state, "lazy_routes", None)
             if lazy is not None:
                 lazy.load_all(rest=afterunlock.hold_for_calm, first=FIRST_SCREEN)
+            gcpace.settle()
             asyncio.run(app(scope, receive, send))
             warm_static(rest=afterunlock.hold_for_calm)
             _warm_code()
+            gcpace.settle()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
     jobs.thread("route warm", warm)
 
 
+def _prewarm_answers() -> None:
+    """The slow answers the first page asks for (the model list, the search engine's state, the text readers),
+    each found on a thread of its own. Their route modules are imported here, on the warm-up's thread: in the
+    lifespan they held the port shut for a third of a second (L-general-6366)."""
+
+    def ask() -> None:
+        from tessellate.api import routes_files_ocr, routes_models, routes_websearch
+
+        routes_models.prewarm_installed()
+        routes_websearch.prewarm_status()
+        routes_files_ocr.READERS_ANSWER.prewarm()
+
+    jobs.thread("first answers", ask)
+
+
 def _warm_code() -> None:
     """The one-time costs that read no note: the word lists, the spelling pairs, the recognisers' patterns and the
     topic words. The first dashboard paid them inside its own requests (about a second on the owner's PC), since
     the work that filled them waited for the unlock; only the notes themselves have to (L-general-8551)."""
-    from tessellate.ai import spelling, taxonomy, warm_reads
+    from tessellate.ai import promises_read, spelling, taxonomy, warm_reads
     from tessellate.core import power
 
     if not (deps.get_config().get_preference("warm_search_model_at_launch", True) and power.allowed("warmup")):
@@ -981,6 +999,8 @@ def _warm_code() -> None:
         warm_reads.warm_code()
     with afterunlock.turn():
         taxonomy.topic_hits("golf and a dentist")
+    with afterunlock.turn():
+        promises_read.make_ready(afterunlock.Turns().rest)
 
 
 def _start_autonomous_loop() -> None:
@@ -1060,11 +1080,9 @@ def _start_services() -> Path:
     # `egress.FLUSH_DELAY` of what it saw.
     egress.configure(ledger_path)
     egress.set_offline_lock(bool(deps.get_config().get_preference("offline_lock", False)))
-    from tessellate.ai import mcp_tools
     from tessellate.core import bundled_extras
 
     bundled_extras.settle_earlier_answer(deps.get_config())
-    mcp_tools.sync()  # outside tools the person switched on (L-chat-2033); none under the Offline lock
     # The bin purge, the event-log compaction and the daily backup used to
     # run here, before the port opened: measured 4.45 s from launch to first
     # byte at 5,000 notes, the day's first launch copying the whole database
@@ -1153,14 +1171,18 @@ def _warm_extras_footprints() -> None:
 
 def _warm_tidy_at_launch() -> None:
     """The Notes badge's first `GET /tidy`, paid after the boot reads settle
-    rather than queued behind them (L-general-1112)."""
+    rather than queued behind them (L-general-1112). On a thread: with no password this is called inside the
+    launch, where waiting for a turn was 450 of the 980 ms before the first page."""
     from tessellate.core import power
 
-    if power.allowed("warmup"):
+    def warm() -> None:
         from tessellate.api import routes_tidy
 
         with afterunlock.turn():
             routes_tidy.warm_summary()
+
+    if power.allowed("warmup"):
+        jobs.thread("tidy-warmup", warm)
 
 
 def _warm_reads() -> None:
@@ -1169,6 +1191,10 @@ def _warm_reads() -> None:
     from tessellate.core import power
 
     if power.allowed("warmup"):
+        #: These put their own readings on `warm_reads.READERS` as they load. The routes load behind the lock screen, and a
+        #: quick unlock came before them: the first look at Still open and the first question then read every note.
+        from tessellate.api import chat_pool, routes_still_open  # noqa: F401
+
         warm_reads.warm_in_background(deps.get_db().session)
 
 
@@ -1349,6 +1375,8 @@ class _LazyRouters(BaseRoute):
         # Rows tried, whether or not they came in: a row that failed to import is logged
         # once and not retried at every request.
         self.settled = [False] * len(ROUTER_ROWS)
+        self._tools_ready = False
+        self._tools_lock = threading.Lock()
         self.by_segment: dict[str, list[int]] = {}
         for index, row in enumerate(ROUTER_ROWS):
             for segment in row.segments.split():
@@ -1379,7 +1407,26 @@ class _LazyRouters(BaseRoute):
 
         return load_then_route
 
+    def _load_tools(self) -> None:
+        """Once, before any route here can answer: the agent's tool table, what importing it registers (a goal's
+        reminder listener, the bin's restores) and the outside tools switched on (L-chat-2033, none under the
+        Offline lock). Half a second of the start, so it follows the port opening (L-general-6366): the launch
+        warm-up or the first request pays it, never the wait for the window."""
+        with self._tools_lock:
+            if self._tools_ready:
+                return
+            try:
+                from tessellate.ai import mcp_tools
+
+                mcp_tools.sync()
+                self._tools_ready = True
+            except Exception:  # noqa: BLE001  # the rows still come in; a row that needs it fails and is logged by name
+                logging.getLogger("tessellate.startup").error("the tool table failed to load", exc_info=True)  # tried again next request
+
     def load(self, indexes) -> None:
+        #: The open rows do not wait for it, so an unlock does not (`/mcp`, open too, loads it in its own route).
+        if any(ROUTER_ROWS[index].gate != OPEN for index in indexes):
+            self._load_tools()
         for index in indexes:
             if self.settled[index]:
                 continue
@@ -1621,6 +1668,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
         if here or security._session_is_live(request.headers.get("x-auth-token") or ""):
             body.update(
                 source_commit=build_stamp.source_commit(),
+                source_date=build_stamp.source_date(),
                 started_at=build_stamp.STARTED_AT,
                 data_dir_id=instance_lock.data_dir_id(resolved_data_dir())[:12],
                 data_dir_writable=build_stamp.data_dir_writable(resolved_data_dir()),
@@ -1742,17 +1790,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         # tests/test_flaw_class_lints.py): it is the app's housekeeping, a
         # quiet kind, after the server is up (ARCH-19).
         concurrency.apply_worker_limit()
-        from tessellate.api import routes_models
-
-        routes_models.prewarm_installed()
         if not os.environ.get("PYTEST_CURRENT_TEST"):
             _warm_extras_footprints()
+            _prewarm_answers()
         _warm_routes(_app)
-        if not os.environ.get("PYTEST_CURRENT_TEST"):
-            from tessellate.api import routes_files_ocr, routes_websearch
-
-            routes_websearch.prewarm_status()
-            routes_files_ocr.READERS_ANSWER.prewarm()
         wal_flush.start(lambda: deps.get_config().db_path)
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name=STARTUP_HOUSEKEEPING))
         afterunlock.defer("daily-backup", daily_backup.start)

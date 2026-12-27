@@ -37,7 +37,7 @@ def _names(width: int, k: float, gap: float) -> list:
         KIT
         + _function("gcLabelCut")
         + _function("gcLabelTail")
-        + "\n".join(_function(name) for name in ("gcLabelRoomCut", "gcLabelText", "gcLabelRooms"))
+        + "\n".join(_function(name) for name in ("gcLabelRoomCut", "gcTreeReach", "gcLabelText", "gcLabelRooms"))
         + f"""
 const title = "Cooking note 8: a weeknight stew with lentils and greens";
 const a = {{ id: 1, preview: title, x: 0, y: 0, r: 6 }};

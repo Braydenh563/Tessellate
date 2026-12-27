@@ -71,7 +71,7 @@ def test_the_map_of_meaning_is_balanced_on_its_plates_as_a_radial_is():
 const svg = {{ interrupt() {{ return this; }}, call() {{ return this; }} }};
 const graphZoomFloor = () => {{}}, gcRequestDraw = () => {{}};
 const gcFitInsets = () => ({{ left: 0, right: 0, top: 0, bottom: 0 }});
-const GraphCanvasKit = {{ gcTreeNameWidth: () => 0 }};
+const GraphCanvasKit = {{ gcTreeNameWidth: () => 0, gcSayPart() {{}} }};
 const gcLayouts = {{ treeWrap: {{ fit: (both) => both }} }};
 const d3 = {{ zoomIdentity: {{ translate: (x, y) => ({{ scale: (k) => ({{ x, y, k }}) }}) }} }};
 const nodes = [{{ x: 0, y: 0, depth: 0 }}, {{ x: 300, y: 200, depth: 1 }}];

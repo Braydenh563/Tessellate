@@ -467,12 +467,18 @@
 
   //: Tried in order, the first that covers no topic and no line handle wins: the place chosen (centred over the
   //: topic), under it, then either of those slid sideways past what stands there. If none fits, the first stands.
-  function wbMapStripClearOfHandle(node, { left, y, w, h, hostRect, gapBelow, bottom, minY, maxY }) {
+  function wbMapStripClearOfHandle(node, { left, y, w, h, hostRect, gapBelow, bottom, minY, maxY, held }) {
     if (WB_PHONE.matches) {
       //: On a phone the strip takes the tool bar's line (the sheet hides the bar meanwhile), so it covers no topic.
-      const rail = document.getElementById("wb-tool-group")?.getBoundingClientRect();
-      return [8, (rail?.height ? rail.bottom - hostRect.top : hostRect.height - 8) - h];
+      //: Whatever the board is doing: skipped while a move held one measure, it floated over a new branch until the
+      //: next press (L-whiteboard-9601). The line is read once a hold.
+      const line = () => {
+        const rail = document.getElementById("wb-tool-group")?.getBoundingClientRect();
+        return [8, (rail?.height ? rail.bottom - hostRect.top : hostRect.height - 8) - h];
+      };
+      return held ? (held.pin ||= line()) : line();
     }
+    if (held) return [left, y];
     const blocks = [];
     const add = (el, margin) => {
       const b = el?.getBoundingClientRect();
@@ -915,9 +921,9 @@
       const canvasBottom = rect.bottom - hostRect.top;
       y = Math.min(y, canvasBottom - h - gapBelow);
       y = Math.max(y, Math.max(floor, canvasTop + gapBelow));
-      if (active === strip && !held) {
+      if (active === strip) {
         [left, y] = wbMapStripClearOfHandle(mapNode, {
-          left, y, w, h, hostRect, gapBelow, bottom,
+          left, y, w, h, hostRect, gapBelow, bottom, held,
           minY: Math.max(floor, canvasTop + gapBelow), maxY: canvasBottom - h - gapBelow,
         });
       }

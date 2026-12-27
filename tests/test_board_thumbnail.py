@@ -211,3 +211,29 @@ def test_a_picture_from_before_the_looks_is_cleared_by_the_next_one(tmp_path):
     assert board_thumbs.find(tmp_path, 7) is None
     board_thumbs.save(tmp_path, 7, "a" * 16, "image/webp", WEBP, "dark")
     assert not old.exists() and [p.name for p in folder.iterdir()] == [f"7-dark-{'a' * 16}.webp"]
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [{"theme": {"font": "serif"}}, {"theme": {"font_size": 25}}, {"theme": {"rainbow": True}}, {"layout": "fishbone"}, {"background": {"color": "#123456"}}],
+    ids=["font", "text size", "rainbow", "layout", "background"],
+)
+def test_a_change_of_how_the_board_draws_retires_its_picture(client, patch):
+    """L-mindmap-9350: a map's theme font or text size moved no row, so its card kept the old picture."""
+    bid = _board(client)
+    client.post(f"/whiteboard/boards/{bid}/nodes", json={"kind": "topic", "parent_id": None, "text": "x"})
+    #: A look already named, so the change under test moves no look name (the key had only that).
+    named = client.put(f"/whiteboard/boards/{bid}", json={"theme": {"hierarchy": "classic", "palette": "classic"}})
+    assert named.status_code == 200
+    fp = _state(client, bid)["fp"]
+    stored = _put(client, bid, WEBP, fp=fp)
+    assert stored.status_code == 200
+
+    def card():
+        return next(b for b in client.get("/whiteboard/boards").json() if b["id"] == bid)
+
+    assert card()["thumb_v"] == fp
+    changed = client.put(f"/whiteboard/boards/{bid}", json=patch)
+    assert changed.status_code == 200
+    assert _state(client, bid)["fp"] != fp
+    assert card()["thumb_v"] is None and card()["thumb_looks"] == []

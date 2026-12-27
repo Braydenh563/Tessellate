@@ -1,6 +1,6 @@
 """Source text: part of this reads the shipped CSS, markup or script, whose effect needs a browser this suite does not run; what was measured in the app is below.
 
-LEDGER L479: the On this day row no longer pushes the phone's list down 44px.
+LEDGER L479 and L-general-7301: the On this day row no longer pushes the list down.
 
 The chips are asked for a second after the rows, so on a phone they arrived
 into a hidden row and moved everything under it. The day's answer is
@@ -16,14 +16,14 @@ JS = frontend_text("timeline.js")
 CSS = (ROOT / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
 
 
-def test_the_recall_slot_is_held_from_the_remembered_answer_on_a_phone():
+def test_the_recall_slot_is_held_from_the_remembered_answer_at_every_width():
     hold = JS[JS.index("timelineRecall.hold = () =>") :][:600]
-    assert "max-width: 599.98px" in hold
+    assert "matchMedia" not in hold  # the desktop's list jumped 48px too (L-general-7301)
     assert 'prefs.get("timeline-recall-day", "") === `${timelineRecall.today()}:1`' in hold
     assert 'row.classList.toggle("is-held", held);' in hold
-    # Held before the rows paint, remembered once the chips are known.
-    show = JS.index("timelineRecall.hold();\n  paintTimeline();")
-    assert show > 0
+    # Held before the placeholders are placed (the browser half is tests-e2e/specs/skeletons.spec.js).
+    render_rows = JS[JS.index("async function renderTimeline()") :]
+    assert render_rows.index("timelineRecall.hold();") < render_rows.index("showSkeletons(feed")
     render = JS[JS.index("async function renderTimelineRecall()") :][:4200]
     assert 'row.classList.remove("is-held");' in render
     assert 'prefs.set("timeline-recall-day", `${md}:${chips.length ? 1 : 0}`);' in render

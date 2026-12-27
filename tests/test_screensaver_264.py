@@ -25,7 +25,7 @@ def test_the_lock_screen_asks_for_the_screensaver_once_it_has_stood_a_while():
     arm = ENTRIES[ENTRIES.index("const screensaverArm") :]
     arm = arm[: arm.index("\n};")]
     assert 'classList.contains("hidden") || screensaverDo("arm", wait)' in arm and "20000" in arm
-    assert 'LAZY_MODULES.screensaver = ["/css/screensaver-lazy.css", "/js/screensaver-list.js", "/js/screensaver-control.js"];' in ENTRIES
+    assert 'LAZY_MODULES.screensaver = ["/js/status-late.js", "/css/screensaver-lazy.css", "/js/screensaver-list.js", "/js/screensaver-control.js"];' in ENTRIES
     assert 'installStandIns({ screensaver: ["screensaverDo"] })' in ENTRIES
 
 

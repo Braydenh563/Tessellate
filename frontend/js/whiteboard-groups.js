@@ -367,8 +367,21 @@
   function wbRefitIfFitted() {
     const container = wbInstances.container();
     //: Not under a slide: a refit still waiting from a panel that shut moved the first one off the screen.
-    if (!wbFit.on || document.querySelector("#library-view-whiteboard.wb-presenting") || !container || !container.offsetParent || !container.clientWidth) return;
-    wbZoomToFit({ padding: wbFit.padding });
+    if (document.querySelector("#library-view-whiteboard.wb-presenting") || !container || !container.offsetParent || !container.clientWidth) return;
+    const grew = container.clientHeight > wbRefitIfFitted.height;
+    wbRefitIfFitted.height = container.clientHeight;
+    if (wbFit.on) wbZoomToFit({ padding: wbFit.padding });
+    //: **The keyboard borrows the view and gives it back** (tester, 2026-12-26, a phone): adding topics slid the
+    //: map up into the space above the keys, and it stayed there once they had gone, its top off the screen and the
+    //: lower half empty. A canvas that grows again brings a map down by no more than the room below it.
+    else if (grew && wbIsMap()) {
+      const bounds = wbContentBounds();
+      if (!bounds) return;
+      const t = d3.zoomTransform(container);
+      const area = wbFreeArea(container);
+      const down = Math.min(area.top + 24 - (t.y + t.k * bounds.minY), area.bottom - 24 - (t.y + t.k * bounds.maxY));
+      if (down > 0) d3.select(container).transition().duration(200).call(wbZoom.translateBy, 0, down / t.k);
+    }
   }
 
   /**

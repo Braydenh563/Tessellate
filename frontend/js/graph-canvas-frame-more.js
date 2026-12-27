@@ -29,10 +29,11 @@
     //: twelve arbitrary dots. They join the queue below as ordinary labels:
     //: the collision pass decides whether each has room.
     if (!labelsOn || labelled.length >= drawn.length) return;
-    if (s.tree?.map) return GC.gcAddMapLabels(s, labelled, drawn);
+    if (GC.gcNamesItself(s)) return GC.gcAddMapLabels(s, labelled, drawn);
     //: **A tree's rows and columns are spaced for names** (graph-tree-wrap.js), so every note asks for its place beside
     //: its dot (the owner, 2026-12-22: most dots had none; the third below queued 21 of 63) and takes it where free.
-    if (s.layoutKind === "tree") return GC.gcAddEveryLabel(f, labelled, drawn);
+    //: A Treemap's rows the same.
+    if (GC.GC_LISTS.has(s.layoutKind)) return GC.gcAddEveryLabel(f, labelled, drawn);
     if (k <= labelZoom && s.nodes.length > GC_LABEL_ALL_SMALL) {
       const already = new Set(labelled.map((node) => node.id));
       const degree = (node) => GC.gcNameWeight(node, s);
@@ -440,6 +441,7 @@
       //: A tree keeps its one place (beside), which its row spacing is built
       //: around.
       const r = gcDotR(node, s);
+      const tall = GC.gcNameTall(seat, size);
       const half = size / 2 + padY;
       const alts = beside ? [] : gcLabelAlts(node, r, k, width, padX, half);
       // The id and the rank ride along with the geometry because the only
@@ -452,8 +454,8 @@
         force: gcNamedAnyway(node, rank, forceHits),
         left,
         right: left + width + padX * 2,
-        top: y - size / 2 - padY,
-        bottom: y + size / 2 + padY,
+        top: y - tall - padY,
+        bottom: y + tall + padY,
         text,
         x,
         y,

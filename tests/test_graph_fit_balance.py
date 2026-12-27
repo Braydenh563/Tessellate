@@ -56,6 +56,8 @@ SCRIPT = "\n".join(
         _function(CANVAS, "gcDotsBox"),
         _function(CANVAS, "gcOverhang"),
         _function(CANVAS, "gcStands"),
+        _function(CANVAS, "gcOffMiddle"),
+        _function(CANVAS, "gcNearFrame"),
         _function(CANVAS, "gcBalanceFit"),
         _function(CANVAS, "gcStill"),
         _const(CANVAS, "GC_GLIDE_COST_MS"),
@@ -63,6 +65,7 @@ SCRIPT = "\n".join(
         """
 const document = { documentElement: { dataset: {} } };
 const gcFitInsets = () => null;
+const GraphCanvasKit = { gcGroupsOn: () => false }; // a map with no named clouds
 const reducedMotionWanted = () => false;
 const gcVisibleAtTime = () => true;
 let got = null;
