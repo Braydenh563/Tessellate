@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 19 | 4 | 1 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 45 | 8 | 0 | 15 | 53 |
-| all | 0 | 107 | 19 | 4 | 95 | 126 |
+| general | 0 | 44 | 8 | 0 | 15 | 52 |
+| all | 0 | 106 | 19 | 4 | 95 | 125 |
 
 ## Dispatch
 
@@ -190,7 +190,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10200** `general` open, M: Notes tab press is over 100 ms warm at 2,000 notes. From w-proven, 2026-12-27. Evidence: scratchpad/ui-sweeps/lagbudget.js on 2,000 notes, 1440x900, headless, one run: Notes warm input 104 ms (budget 100), Graph 128 (L-graph-8550)
 - [ ] **L-general-7840** `general` open, S: Windows check: desktop companion frame interval. From L-general-692 item 12. Evidence: On Windows let the desktop companion walk over a minute, open Settings, Logs: expect 'overlay: frame interval' p50 near 16.7 ms, p95 at most about 19.7 Runner: check_overlay_interval on Windows keeps the companion walking for over a minute and asserts the "overlay: frame interval" log line reads p50 within 1 ms of 16.7 ms and p95 at most 19.7 ms.
 - [ ] **L-general-7842** `general` open, S: Windows check: desktop companion shows from the tray (B63). From L-general-692 item 17. Evidence: Tick tray 'Show desktop companion', wait 10 s: expect the figure; if missing or a square card, send the 'overlay:' lines from Settings, Logs 2026-12-27 (w-win7, 79fc50c6): check installed-tray-companion written (real tray menu), never run; device-checks run 52036533743 was queued. Read its line; fix what fails. Run 52036533743: FAIL installed-tray-companion "timed out after 20 s: the tray's menu" (packaging/device_check.py menu_of). Next: likely EnumWindows does not list #32768 menus; use FindWindowW("#32768", None) (unverified). Nothing after that line has run.
-- [ ] **L-general-10302** `general` open, S: A suggestion chip ignores the first press after Open beside is closed with Esc. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 1440px: no request; the Connections column stays hidden until that press, which moves the card under the pointer (3 times; not rechecked)
 - [ ] **L-general-10303** `general` open, S: A long category name is cut to 40 characters without saying so. From w-notefix2 blind test 2026-12-27. Evidence: blind tester: 121 typed, 'Moved 1 note to “A very long category name that keeps goi”'
 - [ ] **L-general-10304** `general` open, S: Phone: the editor's two toolbar rows overlap after Save. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 390x844 dark: rows at y 124-168 and 152-196 (16px overlap), seen twice; not rechecked
 
