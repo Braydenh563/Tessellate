@@ -93,21 +93,25 @@ function propQuery(key, value) {
 //: **A list comes back as the rows that were on screen** (L-general-553): hidden with every row the window had built, 15
 //: where 8 fit and 40 once it had been scrolled, its next arrival styled and laid out all of them before it could be shown.
 //: The rows off screen keep their place and height and skip their contents (`contain-intrinsic-height`,
-//: 01-forms-settings.css), and are let back two a frame once the list is seen.
-windowRows.lead = (info, stays, root) => {
+//: 01-forms-settings.css), and are let back two a frame once the list is seen. `grid` is a list no window keeps (the Library's
+//: cards, `renderLibrary`): it says here itself that it was hidden or came back.
+windowRows.lead = (info, stays, root, grid = null) => {
+  const shown = () => (grid || root).checkVisibility();
+  const rows = new Set(); //: `grid`'s
   const waiting = new Set();
   const away = new WeakSet(); //: the rows last seen off screen; one not reported yet is shown
   const show = (li) => (waiting.delete(li), li.style.removeProperty("content-visibility"));
   const eye = new IntersectionObserver((seen) => {
-    if (!root.checkVisibility()) return;
+    if (!shown()) return grid && hide(rows);
+    if (grid) wake();
     for (const { target, isIntersecting } of seen) {
       away[isIntersecting ? "delete" : "add"](target);
       if (isIntersecting) show(target);
       if (!target.isConnected) eye.unobserve(target);
     }
-  }, { root, rootMargin: "400px 0px" });
+  }, { root, rootMargin: "120px 0px" });
   function see(live) {
-    for (const li of live) eye.observe(li);
+    for (const li of live) eye.observe(li), grid && rows.add(li);
   }
   function hide(live) {
     for (const li of live) {
@@ -121,7 +125,7 @@ windowRows.lead = (info, stays, root) => {
     for (const li of [...waiting].slice(0, 2)) show(li);
     if (framed || !waiting.size) return;
     framed = true;
-    afterFrames(() => ((framed = false), root.checkVisibility() && wake()), 1);
+    afterFrames(() => ((framed = false), shown() && wake()), 1);
   }
   return { see, hide, show, wake, stop: () => eye.disconnect() };
 };

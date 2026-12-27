@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: going back to the Library or to Notes draws only what is on the screen first (press to picture at 4x CPU, 3,000 notes: Library 104 ms from 128 to 144, Notes 112 from 128) (L-general-1107).
 - Screensavers: Lanterns, Cave, Isles, Balloons and Library have their pictures in the picker at every hour of the day.
 - Speed: a screensaver or an animated background comes up without holding the app (Notebook constellation's longest hold at 4x CPU 175 ms from 544, Night hill 120 from 288, Dusk hills 104 from 289, Above the Earth 211 from 369, Koi pond 189 from 277) (L-general-6801).
 - Speed: going back to Notes after scrolling down it takes about half the time (click to picture at 4x CPU, 3,000 notes: 232 ms from 416), and the place is kept as before (L-general-553).
