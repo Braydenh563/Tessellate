@@ -75,7 +75,7 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/picture-name.js", "/js/media-busy.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
+  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/picture-name.js", "/js/media-busy.js", "/js/notes-list-view-late.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: Capture's template picker (note-templates.js's header).
   noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
@@ -139,7 +139,8 @@ const LAZY_MODULES = {
     "/js/documents-prose-grammar.js",
     "/js/documents-prose-suggest.js",
     "/js/documents-prose-fill.js",
-    "/js/cite-engine.js", "/js/documents-cite.js",
+    "/js/cite-engine.js", "/js/documents-cite.js", "/js/documents-refs.js", "/js/documents-refs-view.js", "/js/documents-refs-menu.js",
+    "/css/doc-styles-lazy.css", "/js/documents-styles.js",
     "/js/documents-spell.js",
     "/js/documents-languagetool.js",
     "/css/print-lazy.css", "/js/print-pages.js", "/js/documents-print.js",
@@ -209,9 +210,8 @@ Object.assign(LAZY_MODULES, {
   settingsControls: ["/css/settings-controls-lazy.css", "/css/row-edit.css", "/js/row-edit.js", "/js/status-late.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/look-reach.js", "/js/glass-material.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
   //: The six flat palettes' rules, fetched as text and adopted (ai-tools.js `fetchLookCss`), and your own palette's maker.
   paletteSheet: ["/css/palettes-lazy.css"],
-  //: A look's reach (the selection, caret, scrollbar and code colour) and the page material: every look but Quiet,
-  //: Paper and Mono, or a material chosen.
-  lookReach: ["/css/look-reach-lazy.css", "/js/look-reach.js"],
+  //: The page material, when one is chosen.
+  lookReach: ["/js/look-reach.js"],
   ownPalette: ["/js/own-palette.js"],
   //: d3 (90 KB gzipped) comes with the two surfaces that use it, not at boot (audit FE-07); `ensureModule` fetches a file once whichever bundle names it first. Listed here, not in app.js (its gzip cap), with graph.js's split-out pieces (L-world-class-914).
   //: graph-tessellate.js before graph.js: it only defines `gcTess` at load, and the bundle's files run one by one with
@@ -264,6 +264,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-map-node.js", //: After whiteboard-map-dialogs.js: a topic's inline text, its node build and paint, task tallies, numbers and branch drop targets.
     "/js/whiteboard-map-drag.js", //: After whiteboard-map-node.js: a topic's branch drag, its drop targets and sibling slots.
     "/js/whiteboard-map-link.js", //: After whiteboard-map-node.js: topic transplant and link joins, node sizes, edge plus buttons, new topics and typeahead.
+    "/js/board-embed.js", //: `boardEmbedMarkdown`, for "Add to a note".
     "/js/whiteboard-map-edit.js", //: After whiteboard-map-link.js: map paste, outline export, palette commands, and adding, moving, revealing, editing and deleting topics.
     "/js/whiteboard-map-tidy.js", //: After whiteboard-map-edit.js: restoring deleted rows, the tidy tree walk, column layouts and the layout positions.
     "/js/whiteboard-map-radial.js", //: After whiteboard-map-tidy.js: the tidy scope, cross-link looks, the radial ring, stamps, topic styles, line style, branch structures and boundaries.
@@ -399,7 +400,7 @@ Object.assign(LAZY_MODULES, {
   //: Improve (improve-panel.js) and a note's re-check and attach actions (lightbox-actions.js).
   noteActions: ["/css/improve-lazy.css", "/js/picture-name.js", "/js/improve-panel.js", "/js/lightbox-actions.js"],
   //: The Library item picker (library-pick.js).
-  libraryPick: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/pick-row.js", "/js/library-pick.js", "/js/pick-things.js"],
+  libraryPick: ["/js/picture-name.js", "/js/pick-row.js", "/js/library-pick.js", "/js/board-embed.js", "/js/pick-things.js"],
   statusPanels: ["/js/settings-late.js", "/js/status-panels.js"],
   featureModelSheet: ["/js/phone-shell-late.js", "/js/ai-tools-late.js", "/js/feature-model-sheet.js"],
   //: The composer's model picker: search, Recent, a row per source, pins (model-menu.js's header; INBOX 1477).
@@ -458,7 +459,7 @@ Object.assign(LAZY_MODULES, {
   linkCards: ["/css/link-cards-lazy.css", "/js/link-cards.js"],
   //: Ticking a checkbox where a text is read (read-tasks.js): the document's Read has it in its bundle, a note's reading view asks for it.
   readTasks: ["/css/read-tasks-lazy.css", "/js/read-tasks.js"],
-  //: A `![[board]]` card's fill (board-embed.js): `boardEmbedElement` (markdown.js) waits for it.
+  //: A `![[board]]` card's fill (board-embed.js): `boardEmbedElement` (notes-list-late.js) waits for it.
   boardEmbed: ["/js/board-embed.js"],
   //: A row's expand chevron and the bell's untagged and review nudges (notes-lazy.js).
   notesLazy: ["/js/notes-list-late.js", "/js/chat-agent-late.js", "/js/notes-lazy.js"],
@@ -658,7 +659,7 @@ installStandIns({
   mathEditor: ["openMathEditor"],
   mathField: ["openMathInPlace"],
   gestureKit: ["openChatModelPanel", "editChatAnswer", "explainNote", "commitExtractPreview", "toggleDictation", "recordThought", "pasteHighlight", "showAskAsOf", "openKebabSheet", "clearNotifications"],
-  notesLazy: ["toggleRowExpanded", "fullEntry", "nudgeUntaggedNotes", "nudgeReviewQueue", "refreshNoteSearchWhy", "loadSemanticEntries", "noMatchHint", "liveQueryBar", "saveCurrentSearch", "renderSavedSearches", "persistSavedSearches"],
+  notesLazy: ["openNoteEditor", "toggleRowExpanded", "fullEntry", "nudgeUntaggedNotes", "nudgeReviewQueue", "refreshNoteSearchWhy", "loadSemanticEntries", "noMatchHint", "liveQueryBar", "saveCurrentSearch", "renderSavedSearches", "persistSavedSearches"],
   quickAdd: ["reminderComposeAdd"],
   featureRows: ["renderQuickLinks"],
   loadFailed: ["surfaceFailed"],
@@ -948,10 +949,11 @@ document.addEventListener("keydown", (e) => {
 });
 const screensaverArm = () => {
   const wait = sessionStorage.getItem("screensaver-now") ? 0 : 20000;
-  setTimeout(() => document.getElementById("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);
+  setTimeout(() => $("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);
 };
 
-lazyScript("/js/lazy-back.js"); // what fetches a lost file again, in before any bundle is
+//: What fetches a lost file again, in before any bundle is.
+lazyScript("/js/lazy-back.js");
 
 //: **A door stays a stand-in until its whole bundle is in.** The files run one by one, so a press in the gap reached the
 //: real function before its neighbours: an Ask in the app's first second stopped at `digestMore is not defined`, its Stop
@@ -1012,7 +1014,7 @@ function lazyBundleRuns(files) {
   const LAZY_RUN_MAX = 8;
   let cur = [];
   for (const f of [...files, ""]) {
-    const joins = f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f) && !lazyBundleRuns.modules?.has(f);
+    const joins = f.startsWith("/js/") && !lazyFileLoads.has(f) && !lazyBundleRuns.modules?.has(f);
     if (joins) cur.push(f);
     if (cur.length && (!joins || cur.length === LAZY_RUN_MAX)) (runs.push(cur), (cur = []));
   }

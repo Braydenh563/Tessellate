@@ -75,6 +75,7 @@ LEFT_OUT = (
     Left("binned_readings", "readings in the bin"),
     Left("note_types", "kinds of note"),
     Left("relation_types", "kinds of link"),
+    Left("citation_styles", "added citation styles"),
 )
 WORKED_OUT = {
     "users": "this install's password", "vault": "this install's key", "web_pages": "a week's cache",

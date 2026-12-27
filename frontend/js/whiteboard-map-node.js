@@ -245,8 +245,9 @@ wbBuildMapNode.rename = function (text, live, edited) {
   wbMapNodeSizeCache?.delete(live.id);
   const step = wbStacks.undo[wbStacks.undo.length - 1];
   const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);
-  if (document.querySelector(":active")) window.addEventListener("pointerup", run, { once: true });
-  else run();
+  //: Looked at again rather than waited for: after a finger's tap `:active` outlives the pointerup (L-general-10301).
+  const settle = () => (document.querySelector(":active") ? setTimeout(settle, 200) : run());
+  settle();
 };
 
 //: A topic's branch keys while typing (Escape, Tab, Enter gestures), split from `wbBuildMapNode`; run with the text as `this`.
@@ -448,6 +449,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
     badge.setAttribute("aria-expanded", "false");
   }
   el.classed("wb-map-collapsed", collapsed);
+  el.classed("wb-map-leaf", children.length === 0);
   el.classed("wb-map-pinned", Boolean(d.data?.pinned));
   //: The fill (`wbMapFills`): here rather than in `wbPaintMapNodeStyle`
   //: because it can come from an ancestor, which only the render's one walk

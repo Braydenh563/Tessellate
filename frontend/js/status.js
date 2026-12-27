@@ -1335,9 +1335,6 @@ toast.words = (el, message, isError) => {
   setLabel(el, `ph:warning-circle ${message}`);
 };
 
-// A toast with one action button, used for Undo (Wave J). The button
-// stays until clicked or the toast times out (a bit longer than usual,
-// since the user has to react to it).
 //: **A notification's actions are their own row** (INBOX 847: "notification
 //: buttons are still in line with the x close button ... it looks weird"): the
 //: message and the close button are the first row, the actions sit under the
@@ -1369,6 +1366,7 @@ function toastActionButton(note, label, run, title = "", category = "") {
   return button;
 }
 
+//: A toast with one action button, used for Undo (Wave J). It stays until pressed or timed out, a bit longer than usual.
 //: `opts`: `go`, where the action leads as plain data, so its row in the
 //: bell still works after a reload; `record: false` for a notice that is
 //: already in the bell (`keepToastAction`); `also: {label, run}`, a second
@@ -1405,20 +1403,9 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
 
 //: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
 function watchBackups(wait = 120000) {
-  apiJson("/backups/integrity", { silent: true }).then(watchBackups.say).catch(() => {});
+  apiJson("/backups/integrity", { silent: true }).then(async (check) => (await lazyScript("/js/status-late.js")) && watchBackups.say(check)).catch(() => {});
   setTimeout(watchBackups, wait, 6 * 3600 * 1000);
 }
-
-watchBackups.say = (check) => {
-  //: Once for each start that mended it, not once a page: `at` names the start.
-  if (check?.index_mended && prefs.get("indexMendedAt") !== check.at) {
-    prefs.set("indexMendedAt", check.at);
-    toast(check.index_mended);
-  }
-  lowDisk(check?.low_disk);
-  //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
-  if (check?.ok === false || check?.stale_backup) lazyScript("/js/status-late.js").then(() => sayBackupTrouble(check));
-};
 
 //: A full disk (core/spare_room.py): `left` is what notes can still use, null once there is room again. Every change's
 //: answer carries it (`X-Low-Disk`), so the notice comes with the first save it is true of and goes with the last.
@@ -1520,8 +1507,8 @@ function settleUndoFromToast(action) {
 // kind of note-content edit (a manual text correction, an image attached or
 // removed from the body, a tag/category change from the edit form), since
 // all of them are just this one request with a different body.
-function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
-  return pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
+async function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
+  return await pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
 }
 
 //: **Whose stack a press belongs to.** The board keeps its own history
@@ -1588,7 +1575,11 @@ function appStackIsNewer(dir) {
 const historyQueue = { step: Promise.resolve() };
 
 function historyTurn(now) {
-  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(now);
+  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(() => {
+    //: The step's own notice goes first: "Linked" must not stand beside "Undone".
+    for (const note of toastHost().children) if (note.toastUndo) dismissToast(note);
+    return now();
+  });
   historyQueue.step = run.catch(() => {});
   return run;
 }
@@ -1616,7 +1607,7 @@ async function performUndoNow() {
     await action.undo();
     action.undoneAt = Date.now();
     redoStack.push(action);
-    toast(`Undone: ${action.label}`);
+    toast(`Undone: ${action.label}`, "info");
   } catch (error) {
     // Nothing changed: put it back rather than silently dropping it off
     // the stack, so a transient network error doesn't cost the undo itself.
@@ -1640,7 +1631,7 @@ async function performRedoNow() {
     if (action.space && !(await spaceEnterFor(action))) throw new Error("Couldn't go back to the space it was made in.");
     await action.redo();
     undoStack.push(action);
-    toast(`Redone: ${action.label}`);
+    toast(`Redone: ${action.label}`, "info");
   } catch (error) {
     if (!error.refused) redoStack.push(action);
     toast(error.message || voiceLine("failed", "redo that"), true);

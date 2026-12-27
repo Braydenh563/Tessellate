@@ -52,7 +52,7 @@ HELP_TOPICS: list[dict] = [
             "- Or type into \"Capture a thought\" and Save.\n"
             "- Save as draft keeps it unfiled under Drafts. After saving, Write another takes you back to the box.\n"
             "- A local AI files it into a category and suggests tags; you can re-file or edit anytime.\n"
-            "- Earlier notes like this one, under Save: up to three as you write (or a count by Save).\n- Press one to read it; Link writes its name at the end.\n"
+            "- Earlier notes like this one, under Save: up to three as you write (or a count by Save).\n- Press to read (Back closes); Link writes its name at the end.\n"
             "## Add more to a note\n- Add pictures and files (any the chat takes) by paperclip, paste or drop. They wait as removable chips until you save.\n"
             "- There is also Draw for a sketch, a colour, tags and a reminder bell.\n"
             "- Use a template, dictate with the microphone icon or sketch with the palette icon.\n"
@@ -388,6 +388,7 @@ HELP_TOPICS: list[dict] = [
             "- Shift and drag reads a span, with the notes beside it. Options, Review some days asks for two days instead.\n"
             "- The chip under the daily strip offers On this day, and the year menu beside the month narrows the list to one year.\n"
             "## Where a note sits\n- A note that names a day (\"on Friday\") sits there and says All day. One with a time shows the time.\n"
+            "- A note that names more days is on each, once a day, with the line that names it.\n"
             "- A range (\"away 3 to 7 March\") sits on its first day and runs through the last in the calendar.\n"
             "- A daily note is an ordinary note whose title is its day, such as 2026-09-13.\n"
             "- The strip under the bar opens or starts one, and its head steps a day back or on.\n"
@@ -761,7 +762,7 @@ HELP_TOPICS: list[dict] = [
             "Undo and Redo cover everything you change in your notebook.\n"
             "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back.\n"
             "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
-            "- In the Library press Filter, then Include the bin. {keys:palette} has Open the bin too.\n"
+            "- Bin ends the Notes sidebar. In the Library: Filter, then Include the bin. {keys:palette} has Open the bin.\n"
             "- A note's toast has Go to bin.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
             "- A deleted space, board library, past question or learned note (even after Forget everything) is kept for two weeks.\n"
@@ -929,7 +930,7 @@ HELP_TOPICS: list[dict] = [
         "id": "command-palette",
         "keywords": ("command palette", "jump anywhere", "quick actions", "jump to", "answer in the palette"),
         "body": (
-            "{keys:palette} opens the box that finds things and runs commands, the same one as Find anything ({keys:findAnything}).\n"
+            "{keys:palette} opens the command palette, the box that finds things and runs commands: the same one as Find anything ({keys:findAnything}).\n"
             "## Run something\n- Your notebook comes first. Commands sit under Do, or start with > to see only them.\n"
             "- A command or place typed by its full name is first.\n"
             "- Words match by meaning too (\"trash\" finds the bin), and a word a letter out offers the nearest.\n"
@@ -1156,6 +1157,7 @@ HELP_TOPICS: list[dict] = [
             "Tessellate can find two of your notes that disagree and show them side by side with dates.\n"
             "## A later note that changes an earlier one\n- A day, a price or a choice you changed (\"launch has to be 23 February now\") is quoted under the earlier note as Since then. No model is needed.\n"
             "- A reminder still set for the old day moves with one press, or goes to the bin when the thing is off.\n"
+            "- A debt or a promise a later note says is done has Tick it on its reminder.\n"
             "- Not the same thing, on its ⋯ menu, stops it for those two notes.\n"
             "- Ask Chat when it is, how much it is, what you chose, or \"what's the latest on the fence\": it answers with the newer note and quotes the earlier one.\n"
             "## Run a review\n- Open Suggestions (the Tensions widget's Review disagreements, or the command palette).\n"

@@ -491,8 +491,8 @@ function dispositionName(disposition) {
 
 //: The three steps of every download: ask, read the name off the header, save the blob. Refusals are thrown to the caller,
 //: which says them where it stands; the response goes back for its other headers.
-async function saveFromApi(path, fallbackName) {
-  const response = await api(path);
+async function saveFromApi(path, fallbackName, request) {
+  const response = await api(path, request);
   await saveFile(dispositionName(response.headers.get("Content-Disposition")) || fallbackName, await response.blob());
   return response;
 }

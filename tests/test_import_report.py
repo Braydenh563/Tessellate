@@ -79,7 +79,7 @@ def test_the_report_is_reachable_from_the_activity_panel(client, folder_with_bad
     #: import's is the one with a report, listed once.
     finished = [row for row in client.get("/activity").json()["finished"] if row.get("report")]
     assert [row["report"] for row in finished] == [report_id]
-    assert "imported 23 notes" in finished[0]["detail"]
+    assert "Imported 23 notes" in finished[0]["detail"]
     assert client.get("/import/reports/../../etc").status_code == 404
     assert client.get("/import/reports/20260101-000000000000-nope").status_code == 404
 

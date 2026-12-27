@@ -86,7 +86,7 @@
 
   screensaverPlaces.pond = (kit) => {
     const { roll, cells } = kit;
-    const water = art(kit, "ripples", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([90, 150, 150])) : 172, dark: false, density: 0.35, fine: 0.24 });
+    const water = art(kit, "ripples", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([90, 150, 150])) : 172, dark: false, density: 0.35, fine: 0.24, begun: true });
     const wide = () => kit.size[0];
     const fish = L.list(9, (i) => ({ x: roll() * 1.6, y: roll.of(0.1, 0.9), a: roll() * P.TAU, v: roll.of(26, 52), s: roll.of(1.15, 2), coat: i % COATS.length, beat: roll() * 9, up: roll() * 9, turn: 0, want: 0, wait: 0 }));
     const pads = L.list(11, (i) => { const [side, r] = [i % 2, roll.of(90, 190)]; return { x: side ? roll.of(0.72, 1.02) : roll.of(-0.02, 0.24), y: side ? 0.32 + 0.68 * (i + roll()) / 11 : (i + roll()) / 11, r, turn: roll() * P.TAU, bloom: r > 100 && roll() < 0.7, p: roll() * 9, n: i % 4 }; });

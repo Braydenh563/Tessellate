@@ -63,6 +63,8 @@ def test_the_map_of_meaning_is_balanced_on_its_plates_as_a_radial_is():
     """Its topic plates stand outside the dots' box: at 1920x1080 one was 4 px under the dock."""
     start = GRAPH.index("\nfunction frameTree(")
     frame = GRAPH[start : GRAPH.index("\n}\n", start) + 2]
+    start = GRAPH.index("\nfunction frameByLayout(")
+    frame += GRAPH[start : GRAPH.index("\n}\n", start) + 2]
     start = GRAPH.index("\nfunction graphMinimapFinite(")
     finite = GRAPH[start : GRAPH.index("\n}\n", start) + 2]
     got = _node(f"""

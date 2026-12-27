@@ -8,6 +8,12 @@
   // embedded note wait the same way, and the bundles that carry answer-kit.js list
   // it first (`clickableResult` draws a card).
 
+  //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+  function noteClampRefit(content) {
+    noteClampFit.unobserve(content);
+    noteClampFit.observe(content);
+  }
+
   //: **One listener per kind on the host, not one per control per row** (L-general-507, 509: a row carried 15 and
   //: a search repaint added 865). Controls file their handlers here; the host runs them from the target outwards,
   //: stopping where one stops the event, as the browser did. A tag chip's hold rides one `wireLongPress` per host.
@@ -400,7 +406,7 @@
     renderNoteInline.files = files;
     //: Heading hashes are source, not words (dogfood item 18). Run on the
     //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
-    renderNoteText(host, stripBlockIds(text), terms, (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•"));
+    renderNoteText(host, text, terms, (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•"));
     renderNoteInline.files = null;
   }
 
@@ -1570,11 +1576,5 @@
   entryItem.dropRepeatedTitle = dropRepeatedTitle;
 
   entryItem.heldMark = heldCategoryMark;
-  //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
-  function noteClampRefit(content) {
-    noteClampFit.unobserve(content);
-    noteClampFit.observe(content);
-  }
-
   Object.assign(window, { entryItem, noteCardBody });
 })();

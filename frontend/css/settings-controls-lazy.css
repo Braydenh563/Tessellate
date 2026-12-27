@@ -456,6 +456,8 @@ summary .fold-now {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Not inherited: a new text size moves the head's width, and only the row beside it reads that (L-general-8555). */
+@property --pane-head-w { syntax: "*"; inherits: false; }
 /* From 820px the head keeps no row either (L-ui-modernisation-8250): what it still holds, a '?' and the pane's
    actions, stands over the end of the jump row, stuck with it. Below 820 the rules after this block say. */
 @media (min-width: 820px) {
@@ -479,10 +481,12 @@ summary .fold-now {
     & > .dock-actions { margin-inline-start: 0; }
   }
   #settings-modal .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
+    --pane-head-w: inherit;
     padding-inline-end: var(--pane-head-w);
   }
   /* The intro line's cap counted the head's room as its own, and a line of 88 characters took two. */
   #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + p.muted {
+    --pane-head-w: inherit;
     max-width: calc(68ch + var(--pane-head-w));
   }
   /* Peek holds the head's buttons in the clear while the pane behind them is faded. */
@@ -1596,8 +1600,8 @@ summary .fold-now {
 }
 /* A link inside a sentence is the sentence's line, as in a help paragraph. */
 #settings-modal #privacy-your-data .linklike {
-  display: inline;
   min-height: 0;
+  padding-block: 0;
 }
 /* A finger needs the whole target, so on touch the sentence's lines open up to it and the two never overlap. */
 @media (pointer: coarse) {

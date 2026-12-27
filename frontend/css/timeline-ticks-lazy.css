@@ -1,13 +1,7 @@
 /* timeline-ticks-lazy.css: the labels beside the density strip
    (timeline-ticks.js, TIMELINE_PLAN 10 row 6), loaded with that file rather
-   than at boot. The strip grows a label gutter on its left once there is
-   something to put in it; the density shape keeps 2rem. */
-.timeline-scrubber.has-ticks {
-  position: relative;
-  box-sizing: border-box;
-  width: 5.25rem;
-  padding-inline-start: 3.25rem;
-}
+   than at boot. The gutter they stand in is `.has-ticks`
+   (06-timeline-dialogs.css), whose room is held before this file is here. */
 .timeline-ticks {
   position: absolute;
   inset-block: 0;

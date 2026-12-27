@@ -8,9 +8,10 @@ from datetime import datetime, timezone
 import pytest
 
 from tessellate.ai import personal, stats_book
-from tessellate.api import chat_loaders, remarks_warm, routes_duplicates, routes_entries_relations, routes_tidy
-from tessellate.core import deps
-from tessellate.entry import tidy
+from tessellate.api import chat_loaders, chat_pool, remarks_warm, routes_entries_relations, routes_tidy
+from tessellate.core import deps, text_memo
+from tessellate.core.database import Entry
+from tessellate.entry import duplicates, tidy
 from tessellate.repo import tags as tags_repo
 from tests._clock import SUITE_NOW, pin_clock
 
@@ -35,7 +36,7 @@ READERS = {
     "statistics": (lambda s: stats_book.book(s, SUITE_NOW).all("notes"), len),
     "personal notes": (personal.notes_of, len),
     "chat pool": (chat_loaders._notes, len),
-    "duplicate groups": (lambda s: routes_duplicates._groups(s, 0.8), lambda g: len(g) + 1),
+    "duplicate groups": (lambda s: duplicates.kept_duplicates(s, 0.8), lambda g: len(g) + 1),
     "duplicates count": (tidy._count_duplicates, lambda n: n + 1),
     "tidy summary": (routes_tidy._summary, lambda found: 1 + next(r["count"] for r in found["reviews"] if r["key"] == "duplicates")),
 }
@@ -54,6 +55,19 @@ def test_tag_counts_and_remarks_are_kept_per_space(spaces, monkeypatch):
     monkeypatch.setattr(tags_repo, "writes", lambda model: 1)
     assert set(tags_repo.counts(here)) == {"home"} and set(tags_repo.counts(there)) == {"garden"}
     assert remarks_warm.memo_key(here, NOW) != remarks_warm.memo_key(there, NOW)
+
+
+def test_the_abbreviations_are_the_spaces_own_and_go_with_a_lock(spaces, monkeypatch):
+    here, there = spaces
+    here.add(Entry(content="Cloud Computing (CC) is on Monday.", workspace_id="default"))
+    here.commit()
+    #: The same count of writes, notes and edits in both: only the space tells them apart.
+    monkeypatch.setattr(chat_pool.chat_pool_repo, "glossary_key", lambda _session: (1, None))
+    assert chat_pool._glossary(here) == {"CC": "Cloud Computing"}
+    assert chat_pool._glossary(there) == {}
+    chat_pool._glossary(here)
+    text_memo.forget()
+    assert not chat_pool._GLOSSARY["terms"]
 
 
 def test_a_private_space_shut_since_is_another_reading(spaces):

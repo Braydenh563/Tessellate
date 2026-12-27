@@ -51,3 +51,8 @@ def test_a_card_that_fits_is_drawn_once(seen: dict) -> None:
 def test_a_phone_chip_line_is_drawn_once(seen: dict) -> None:
     got = seen["phone"]
     assert got["offers"] and got["first"] == got["later"], got
+
+
+def test_a_tapped_note_link_draws_its_note_at_once(seen: dict) -> None:
+    """L-general-10301: the draw waited for the next press, so it landed under the Back that followed."""
+    assert seen["tap"] == {"shown": True, "peek": False}, seen["tap"]

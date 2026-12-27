@@ -194,11 +194,10 @@ def test_an_open_edit_keeps_its_text_through_a_redraw():
 
 
 def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
-    notes = frontend_text("notes-list.js")
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     assert 'event.key !== "Escape"' in form and "noteFormMayClose()" in form
     assert "A note needs some text" in form
-    assert "noteFormMayClose(" in _function(notes, "openNoteEditor")
+    assert "noteFormMayClose(" in _function(frontend_text("notes-lazy.js"), "openNoteEditor")
     # Every edit entry point goes through the guard.
     for name in ("entry-card.js", "entry-menu.js", "answer-tools.js"):
         source = _read(name)
@@ -514,14 +513,16 @@ def test_the_category_menu_leads_with_why_the_note_is_there() -> None:
     code = helper + """
 const t = (e) => categoryWhyHere(e);
 process.stdout.write(JSON.stringify([t({ user_filed: true, ai_confidence: 80 }), t({ ai_confidence: 59, filing_state: "words" }),
-  t({ ai_confidence: 70 }), t({ category: "Uncategorised", ai_confidence: 0 }), t({ category: "Work" })]));
+  t({ ai_confidence: 70 }), t({ category: "Uncategorised", ai_confidence: 0 }), t({ category: "Work" }), t({ category: "Uncategorised", filing_state: "pending" })]));
 """
     import json
     import subprocess
 
     out = subprocess.run(["node", "-e", code], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr[-800:]
-    assert json.loads(out.stdout) == ["You filed it here", "Filed from your words, 59% sure", "Filed by Atlas, 70% sure", "Waiting for a category", "Filed without a score"]
+    assert json.loads(out.stdout) == ["You filed it here", "Filed from your words, 59% sure", "Filed by Atlas, 70% sure", "Nothing could file it yet", "Filed without a score", "Waiting for a category"]
+    #: A note with no category is not offered "another" one, nor asked whether it is right (a tester).
+    assert 'name === "Uncategorised" ? "ph:folder-open Move to a category…"' in src and '"Choose one" : "Not right? Move it"' in src
     assert re.search(r"\[\n\s+\{ label: `ph:info \$\{categoryWhyHere\(entry\)\}`", src), "the why row leads the menu"
 
 

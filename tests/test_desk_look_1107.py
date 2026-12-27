@@ -107,7 +107,7 @@ def test_the_panel_says_when_frames_are_being_drawn_and_when_they_could_not_be(o
     over.main_window.evaluate_js = silent
     clock = Clock()
     real = capture.fetch_frames
-    monkeypatch.setattr(capture, "fetch_frames", lambda ask: real(ask, sleep=clock.sleep, clock=clock))
+    monkeypatch.setattr(capture, "fetch_frames", lambda ask, **more: real(ask, sleep=clock.sleep, clock=clock, **more))
     held.pop()()  # the worker runs against a page that does not answer
     failed = api.companion_choices()["note"]
     assert failed == "Your companion could not be summoned to the desk yet, so Atlas stays. It will try again."

@@ -104,8 +104,9 @@ def activity_history(session: Session = Depends(get_session)) -> dict:
     """Every AI and background run the app remembers, newest first (L669):
     what started it, what it was, when, how long it took, how it ended and
     why. The runs in flight come first, then the stored history."""
-    rows = [_history_row(run, "running") for run in reversed(jobruns.live())]
-    rows.extend(_history_row(run, run.get("outcome", "completed")) for run in jobruns.history())
+    rows = [_history_row(run, "running") for run in reversed(jobruns.live()) if not jobruns.own_start_up(run)]
+    rows.extend(_history_row(run, run.get("outcome", "completed")) for run in jobruns.history()
+                if not jobruns.own_start_up(run, run.get("outcome", "completed")))
     return {"runs": activity_names.dressed(session, deps.get_db(), rows)}
 
 
@@ -153,7 +154,11 @@ def finished_rows(now: float | None = None) -> list[dict]:
     as well"): every run in the ledger with its outcome, start, end, length
     and lines."""
     cutoff = (time.time() if now is None else now) - RECENT_SECONDS
-    rows = [_finished_run_row(run) for run in jobruns.finished() if (run.get("ended") or 0.0) >= cutoff]
+    rows = [
+        _finished_run_row(run)
+        for run in jobruns.finished()
+        if (run.get("ended") or 0.0) >= cutoff and not jobruns.own_start_up(run, run.get("outcome", "completed"))
+    ]
     rows.sort(key=lambda row: row.get("finished") or 0.0, reverse=True)
     return rows[:FINISHED_ROWS]
 

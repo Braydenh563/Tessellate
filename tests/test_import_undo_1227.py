@@ -13,6 +13,7 @@ from tessellate.api import import_undo, routes_import, vault_whole
 from tessellate.core import deps
 from tessellate.core.database import Bookmark, Category, Conversation, Document, Entry, MediaUpload, Reminder, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import app_import, export_folder, import_report, manager
+from tests._wait import wait_for
 from tests.test_import_cut_off_10600 import _killed_at, _restart
 
 VAULT = {"v/Trips/one.md": b"# One\n\nfirst", "v/Trips/two.md": b"# Two\n\nsecond", "v/Trips/loose.csv": b"a,b\n1,2\n", "v/other.csv": b"c,d\n3,4\n",
@@ -144,6 +145,8 @@ def test_undo_reaches_the_space_the_import_went_into_from_another(client, sessio
 
 def test_a_category_the_filing_made_for_its_notes_goes_too_but_not_one_with_more_in_it(client, session):
     done = _send(client, {"v/a.md": b"alpha", "v/b.md": b"beta"})
+    #: The app's own filing first, or it settles over the state set here.
+    assert wait_for(lambda: not (session.expire_all() or session.query(Entry).filter_by(filing_state="pending").count()), 10)
     for entry_id, name in zip(done["ids"], ("Filed one", "Filed two"), strict=True):
         entry = session.get(Entry, entry_id)
         manager.set_category(session, entry, name)

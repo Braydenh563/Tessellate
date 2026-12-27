@@ -1,7 +1,7 @@
 // board-embed.js: what a `![[board]]` card in a note draws (`boardEmbedFill`):
 // the board's preview, or the tombstone once a forced look has not found it.
 // Moved out of markdown.js on 2026-11-14 for the boot gzip budget
-// (tests/test_static_compression.py); `boardEmbedElement` (markdown.js) waits
+// (tests/test_static_compression.py); `boardEmbedElement` (notes-list-late.js) waits
 // for the bundle `boardEmbed` (lazy-entries.js) before its first fill.
 
 function boardEmbedFill(box, ref, final) {
@@ -77,4 +77,17 @@ function boardEmbedFill(box, ref, final) {
   });
   box.appendChild(open);
   return board;
+}
+
+//: The reference a note carries for one board, the one place the text form is
+//: written. Read by the "/" menu and by the board's own "Add to a note", so
+//: the two cannot write two different spellings of the same object.
+function boardEmbedMarkdown(board) {
+  const isMap = board?.type !== "board";
+  const title = String(board?.title || (isMap ? "Untitled map" : "Untitled board"))
+    .replace(/[[\]|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
+  return `![[${isMap ? "map" : "board"}:${board?.id}|${title}]]`;
 }

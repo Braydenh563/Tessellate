@@ -160,6 +160,8 @@ CSS_FILES = [
     #: The ```graph and ```base blocks of a document (`LAZY_MODULES.docGraph`, `LAZY_MODULES.docBase`).
     CSS_DIR / "doc-graph-lazy.css",
     CSS_DIR / "doc-base-lazy.css",
+    #: A document's styles and their gallery (documents-styles.js, the library bundle).
+    CSS_DIR / "doc-styles-lazy.css",
     #: Editing one item in its own row (row-edit.js, the settingsControls bundle).
     CSS_DIR / "row-edit.css",
     #: The paper every print and its preview wear, and the print dialog (print-pages.js, print-dialog.js).
@@ -237,7 +239,6 @@ CSS_FILES = [
     #: Settings, Appearance, Glass controls: icon buttons in glass (lazy-entries.js `glassControls`, INBOX 1409).
     CSS_DIR / "glass-controls-lazy.css",
     #: The selection, caret, scrollbar and code colour in a look's own accent (lazy-entries.js `lookReach`).
-    CSS_DIR / "look-reach-lazy.css",
     #: The Appearance quick panel (lazy-entries.js `appearancePanel`, INBOX 1435): the Settings
     #: rules copied under #appearance-panel (scripts/appearance_panel_css.py), then its own.
     CSS_DIR / "appearance-panel-lazy.css",

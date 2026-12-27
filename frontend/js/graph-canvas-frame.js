@@ -248,7 +248,7 @@
     const tess = Boolean(s.tree && s.tree.tess);
     const inView = tess
       ? (n) => gcTess.inView(n, view)
-      : (n) => n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
+      : (n) => !(over && s.tree?.under?.(n)) && n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its

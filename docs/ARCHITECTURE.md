@@ -667,7 +667,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_board_history` | `/whiteboard/history` | a board's time machine: its event log, one event, and restoring the board or the selection to a moment |
 | `routes_map_suggest` · `routes_map_from_notes` | `/whiteboard/boards/{id}/nodes/{id}/suggest` and `/branches` and `/summary`, `/whiteboard/maps/from-notes` | grow a map topic from the notebook, and make a mind map from the graph's own structure |
 | `routes_bench` | `/models/bench` | run the model bench and read its report |
-| `routes_usage` | `/usage`, `/capture` | the local usage ledger's door, and `GET /capture/command`, the exact `--capture` command line for this install |
+| `routes_usage` | `/usage`, `/capture` | the local usage ledger's door (`/usage/offer`: GET asks whether one is due, POST names the features), and `GET /capture/command`, the exact `--capture` command line for this install |
 | `routes_capabilities` | `/capabilities` | what this install can do, asked once |
 | `routes_board_library` | `/board-library` | the whiteboard's object library: built-in sets, favourites, your own saved pieces |
 | `routes_privacy` | `/privacy` | the privacy receipt: what left this machine, from the app's own egress record |

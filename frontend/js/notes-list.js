@@ -114,35 +114,12 @@ function restoreNoteControl(held) {
   });
 }
 
-//: Every "edit this note" goes through here, so a form with changes is
-//: never swapped for another note's without asking.
-async function openNoteEditor(id, { focusTags = false } = {}) {
-  const prevEditing = appState.get("note");
-  const formWasOpen = prevEditing !== null;
-  if (prevEditing !== id) {
-    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
-    noteFormDirty = false;
-    noteFormDraft = null;
-    //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
-    //: nobody has opened yet stays, and its note's form restores it (L-general-461).
-    if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
-  }
-  setEditingNote(id);
-  //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
-  notePageClose?.();
-  //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
-  if (focusTags) focusTagsAfterRender = id;
-  else focusBodyAfterRender = id;
-  //: The swap (notes-list-late.js) comes with the cards it swaps.
-  if (!globalThis.entryItem || !swapNoteRows(prevEditing, id)) await renderEntries();
-  //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
-  //: Asked by class, not by `offsetParent`: that laid the redrawn list out at once (83 of a 285ms step at 4x, L-general-3212).
-  if (noteRowFor(id)?.closest(".hidden, details:not([open])") !== null) {
-    await refreshEntries([id]);
-    await flashEntry(id);
-  }
-  requestAnimationFrame(() => scrollEditingEntryIntoView(id));
-  return true;
+//: Said before the server would cut it (L-general-10303): every box that names a category asks here.
+function categoryNameProblem(name) {
+  const max = prefs.limits.category_name_max;
+  //: Counted as the server keeps it (`clean_category_name`): code points, with spacing collapsed.
+  const length = [...name.replace(/\s+/g, " ").trim()].length;
+  return length > max ? `A category name is ${max} characters at most; this one is ${length}.` : "";
 }
 
 // Category <select> shared by capture (guided mode) and the edit form.
@@ -1730,6 +1707,9 @@ onViewportResize({ write: () => (notesScroller.kept = null) });
 
 //: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873).
 const NOTE_WINDOW = { first: 12, run: 50 };
+//: **Read before the list is emptied** (`resetNoteList`): on a phone `innerWidth` lays the page out, and a layout
+//: of an emptied list clamps the scroll to 0, so Save changes threw the reader to the top (a tester, 390px).
+noteWindow.screenful = () => (noteWindow.first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first));
 //: **Note `id`'s row in the Notes list**, built or a shell, its run opened if
 //: it was folded into one (L-world-class-873). Every lookup of a Notes row by
 //: id comes here: a query alone misses a row inside a run.
@@ -1775,7 +1755,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
       li.setAttribute("aria-setsize", noteWindow.items.length);
       return li;
     },
-    stays: (li) => li.contains(document.activeElement) || Number(li.dataset.id) === appState.get("note")
+    stays: (li) => li.contains(document.activeElement) || [appState.get("note"), noteEngine.jumpId].includes(Number(li.dataset.id))
       || li.matches(':has(textarea, details[open], [contenteditable="true"], .action-menu:not(.hidden))'),
     lead: true,
     //: Every row the window builds or folds back is placed again in the Cards gallery (notes-list-view-late.js).
@@ -1792,8 +1772,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   noteWindow.fill = win.fill;
   //: The first screenful is always built, so a row new at the top is not an empty shell that grows under the pointer; a
   //: redraw also builds the rows built before it and the note jumped to or edited.
-  const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
-  win.add(list, items, (item, i) => i < first || keep.has(item[0].id));
+  win.add(list, items, (item, i) => i < noteWindow.first || keep.has(item[0].id));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }

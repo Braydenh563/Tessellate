@@ -60,7 +60,7 @@ from tessellate.core.database import Attachment, EmbeddingRecord, Entry, EntryLi
 from tessellate.core.session_events import on_session
 from tessellate.entry.highlights import has_highlight
 from tessellate.entry.task_lines import has_task
-from tessellate.entry.manager_text import readable_embeds, strip_bidi, unpictured
+from tessellate.entry.manager_text import display_title, readable_embeds, strip_bidi, unpictured
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks, date_words, derived_is, document_rows, document_vectors, filed_rows
 from tessellate.search import matrix_hooks, name_terms
@@ -1412,6 +1412,8 @@ def _hit_for(scored: Scored, terms: list) -> Hit:
     #: A code file quotes the line it matched, with its own spacing, and says which line that is.
     found = code_line(row["body"], terms) if row["source"] == "code_files" else _section_line(row, terms)
     title = row["title"] or _snippet(row["body"], terms, 60)
+    if row["kind"] == "note":  # named as the list and the graph name it: no heading marks, no [[brackets]]
+        title = display_title(row["body"] or "", 120)
     snippet = found[1] if found and found[1] else _own_snippet(row, terms)
     return Hit(
         kind=row["kind"],
@@ -1543,6 +1545,8 @@ def search_with_reach(
     and that one is counted when asked, without writing a hit."""
     found = _ranked(session, q, ctx, limit, hybrid, kinds, CANDIDATE_DEPTH)
     count = functools.partial(_reach_count, found, session, q, ctx, limit, reach, hybrid, kinds)
+    #: Words read a pool of `CANDIDATE_DEPTH` rows: a ranking that filled it is a floor, not a total (L-search-10650).
+    count.capped = not found[2] and len(found[0]) >= CANDIDATE_DEPTH  # type: ignore[attr-defined]
     #: The same ranking per kind, for the finder's chips: a kind's count is what the search reaches, not the first page's share (L-chat-1605).
     count.by_kind = lambda: dict(collections.Counter(scored.row["kind"] for scored in found[0][:reach]))  # type: ignore[attr-defined]
     return rerank.apply([_hit_for(scored, found[1]) for scored in found[0][:limit]], q), count
