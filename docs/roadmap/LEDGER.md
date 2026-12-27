@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 43 | 8 | 0 | 17 | 51 |
-| all | 0 | 92 | 17 | 1 | 97 | 109 |
+| general | 0 | 42 | 8 | 0 | 17 | 50 |
+| all | 0 | 91 | 17 | 1 | 97 | 108 |
 
 ## Dispatch
 
@@ -311,7 +311,6 @@ A minute or less each; the installer checks are L-general-4525. Report by row id
 - [ ] **L-general-10721** `general` open, M: CI: the UI sweeps are red (palette, gaps, libreader). From w-notefix3 from hub B, 2026-12-27. Evidence: Not started. UI sweeps red on 99392f792 and 0434020b: jobs 160935810427, 160921012622, 160921012500: palette not open in 4 s (1440 light and dark, 390; check the key press against 78e359f00d), gaps.js shards 1,2,3,6,7,8 of 8, libreader.js 390 page pane 0 wide, 500s in those logs
 - [ ] **L-general-10450** `general` blocked-hardware, M: Notes tab press at 2,000 notes is over 100 ms only at 2560x1440 with software drawing: needs a trace with a graphics card. From w-small7-1226 2026-12-27. Evidence: 2,000 notes: scratchpad/ui-sweeps/lagbudget.js (1440x900) passes, Notes warm 72 ms in three runs; at 2560x1440 software drawing the press is 96 to 112 ms (120 to 144 after scrolling), main thread about 50 ms (style 19, layout 9, paint 13 over 2,311 elements), the rest compositor draws of 28 to 45 ms; content-visibility on the rows did not help (112); hiding the list gives 72
 - [ ] **L-general-7840** `general` open, S: Windows check: desktop companion frame interval. From L-general-692 item 12. Evidence: On Windows let the desktop companion walk over a minute, open Settings, Logs: expect 'overlay: frame interval' p50 near 16.7 ms, p95 at most about 19.7 Runner: check_overlay_interval on Windows keeps the companion walking for over a minute and asserts the "overlay: frame interval" log line reads p50 within 1 ms of 16.7 ms and p95 at most 19.7 ms. 2026-12-27 (w-win11): the named check_overlay_interval did not exist; written now (screen group, overlay-interval). Left: its first run.
-- [ ] **L-general-10304** `general` open, S: Phone: the editor's two toolbar rows overlap after Save. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 390x844 dark: rows at y 124-168 and 152-196 (16px overlap), seen twice; not rechecked Not reproduced 2026-12-27 (w-notefix3, 390x844 dark, button rects after Save): note edit, capture, writing room (Save disabled, nothing drafted), a Markdown document in Live with its bar, a code file: no two rows overlap (nearest: dock 125-169 over tabs 183-227). Needs the tester's surface.
 - [ ] **L-general-10650** `general` open, M: Search ignores a kind word in 'reminders about X' and 'documents about X'; only kind: or type: narrows. From w-roam-sonnet12-1227. Evidence: src/tessellate/search/query.py understand; 'reminders about boiler' is not narrowed to reminders
 - [ ] **L-general-10651** `general` open, M: A bare trailing month name applies no date filter. From w-roam-sonnet12-1227. Evidence: src/tessellate/search/query.py understand; 'lisbon september' 93 results, 'lisbon in september' 7
 - [ ] **L-general-10652** `general` open, M: Entity room Dates lists the oldest vague phrases first. From w-roam-sonnet12-1227. Evidence: entity room Dates list; 'before monday' listed first
