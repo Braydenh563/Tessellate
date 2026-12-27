@@ -201,7 +201,8 @@ def test_a_finished_goals_open_steps_stop_ringing_and_reopening_brings_them_back
     client.patch(f"/goals/{goal['id']}", json={"done": True})
     client.patch(f"/goals/{goal['id']}", json={"done": False})
     assert _open_reminders(client) == [reminder] and _shown(client, goal)["reminder_id"] == reminder
-    assert ticked in [row["id"] for row in client.get("/reminders?include_done=true").json()], "a done one was never moved"
+    kept = client.get("/reminders?include_done=true").json()
+    assert ticked in [row["id"] for row in kept], "a done one was never moved"
 
 
 def test_a_goal_finished_then_deleted_and_restored_still_reopens_with_its_reminders(client, monkeypatch):

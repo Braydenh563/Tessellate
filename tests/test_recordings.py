@@ -298,5 +298,7 @@ def test_two_windows_each_adding_a_mark_keep_both(client):
     client.post(f"/recordings/{made['id']}/finish", json={"duration_ms": 9000, "markers": [2000]})
     where = f"/recordings/{made['id']}"
     client.patch(where, json={"mark": {"at": 4000, "note": "first window"}})
-    assert client.patch(where, json={"mark": {"at": 6000}}).json()["markers"] == [2000, 4000, 6000]
-    assert client.patch(where, json={"unmark": 4000}).json()["markers"] == [2000, 6000]
+    both = client.patch(where, json={"mark": {"at": 6000}}).json()
+    assert both["markers"] == [2000, 4000, 6000]
+    less = client.patch(where, json={"unmark": 4000}).json()
+    assert less["markers"] == [2000, 6000]

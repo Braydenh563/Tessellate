@@ -26,11 +26,12 @@ def test_a_picture_whose_note_moved_to_another_space_is_kept(ai_client):
     shown, spare = _upload(ai_client, **HOME), _upload(ai_client, "spare.png", **HOME)
     note = ai_client.post("/entries", json={"content": f"Kiln ![k]({shown['url']})"}, headers=HOME).json()
     garden = ai_client.post("/spaces", json={"name": "Garden"}).json()["id"]
-    assert ai_client.post(f"/spaces/{garden}/move-notes", json={"ids": [note["id"]]}, headers=HOME).status_code == 200
+    moved = ai_client.post(f"/spaces/{garden}/move-notes", json={"ids": [note["id"]]}, headers=HOME)
+    assert moved.status_code == 200
     assert _unused(ai_client, **HOME) == {spare["url"]}
     ai_client.delete("/media/orphans", headers=HOME)
-    assert ai_client.get(shown["url"]).status_code == 200
-    assert ai_client.get(spare["url"]).status_code == 404
+    kept, gone = ai_client.get(shown["url"]), ai_client.get(spare["url"])
+    assert (kept.status_code, gone.status_code) == (200, 404)
 
 
 def test_a_picture_a_binned_document_shows_is_kept(ai_client):
@@ -49,8 +50,8 @@ def test_a_picture_in_a_sealed_chat_blocks_the_sweep(ai_client, session):
     session.execute(text("UPDATE conversations SET messages = :m WHERE id = :i"), {"m": crypto.encrypt(key, stored.messages), "i": stored.id})
     session.commit()
     vault.close()
-    assert ai_client.get("/media/orphans").json()["skipped_private"] is True
-    assert ai_client.delete("/media/orphans").json()["deleted"] == 0
+    listed, swept = ai_client.get("/media/orphans").json(), ai_client.delete("/media/orphans").json()
+    assert listed["skipped_private"] is True and swept["deleted"] == 0
 
 
 @pytest.mark.parametrize(

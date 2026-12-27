@@ -8,13 +8,11 @@ routes keep their request and response shapes; nothing here knows about HTTP.
 
 from __future__ import annotations
 
-import importlib
-
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Attachment, Entry, EntryLink, NoteScore, Reminder, Space, impersonate_workspace
-from tessellate.entry import manager
+from tessellate.entry import manager, moving_pictures
 
 
 def to_category(
@@ -123,7 +121,7 @@ def to_space(session: Session, space_id: str, ids: list[int]) -> dict:
     _move_entries(session, entries, space_id)
     _move_dependents(session, moved_ids, space_id)
     session.flush()
-    importlib.import_module("tessellate.entry.moving_things").bring_pictures(session, moved_ids, space_id)
+    moving_pictures.bring_pictures(session, moved_ids, space_id)
     log_placed(session, f"{len(entries)} note{'' if len(entries) == 1 else 's'} to the space {space_id}", entry=moved_ids)
     session.commit()
     return {"moved": len(entries), "from": before, "linked": linked}

@@ -16,6 +16,36 @@
     return list;
   }
 
+  //: One line of a transcript, pressed to play or to pick: its time, who says it and the words.
+  function recordingLineButton(seg) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "recording-line";
+    button.dataset.start = String(seg.start);
+    button.setAttribute("aria-pressed", "false");
+    const at = document.createElement("span");
+    at.className = "muted recording-line-at";
+    at.textContent = meetingClockText(seg.start);
+    const said = document.createElement("span");
+    said.textContent = seg.text;
+    //: A speaker only when the model named the turns (row 11).
+    if (seg.speaker) {
+      const who = document.createElement("span");
+      who.className = "recording-line-who";
+      who.textContent = seg.speaker;
+      button.append(at, who, said);
+    } else button.append(at, said);
+    return button;
+  }
+
+  //: What the row above the lines says: how many are picked, or how to pick them here.
+  function pickedLinesNote(count, picking) {
+    if (count) return `${nounCount(count, "line")} picked`;
+    if (picking) return "Press each line to pick it";
+    if (matchMedia("(pointer: coarse)").matches) return "Copy lines or say who speaks them";
+    return "Shift-click picks a run of lines to copy or give to a speaker";
+  }
+
   async function recordingTranscriptFill(rec, audio, list) {
     let body = null;
     try {
@@ -48,13 +78,7 @@
     note.className = "muted";
     const buttons = [];
     const sync = () => {
-      note.textContent = picked.size
-        ? `${nounCount(picked.size, "line")} picked`
-        : picking
-          ? "Press each line to pick it"
-          : matchMedia("(pointer: coarse)").matches
-            ? "Copy lines or say who speaks them"
-            : "Shift-click picks a run of lines to copy or give to a speaker";
+      note.textContent = pickedLinesNote(picked.size, picking);
       buttons.forEach((button, i) => {
         const on = picked.has(i);
         button.classList.toggle("is-picked", on);
@@ -84,23 +108,7 @@
     const lines = segs.map((seg, i) => {
       const li = document.createElement("li");
       li.className = "recording-line-row";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "recording-line";
-      button.dataset.start = String(seg.start);
-      button.setAttribute("aria-pressed", "false");
-      const at = document.createElement("span");
-      at.className = "muted recording-line-at";
-      at.textContent = meetingClockText(seg.start);
-      const said = document.createElement("span");
-      said.textContent = seg.text;
-      //: A speaker only when the model named the turns (row 11).
-      if (seg.speaker) {
-        const who = document.createElement("span");
-        who.className = "recording-line-who";
-        who.textContent = seg.speaker;
-        button.append(at, who, said);
-      } else button.append(at, said);
+      const button = recordingLineButton(seg);
       button.addEventListener("click", async (event) => {
         if (picking || event.shiftKey || event.ctrlKey || event.metaKey) {
           if (event.shiftKey && anchor >= 0) {

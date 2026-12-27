@@ -494,44 +494,10 @@
       .value.split(",")
       .map((t) => t.trim())
       .filter(Boolean);
-    //: Where the words came from: the server decides from this whether what is saved is private.
-    const from = { from_desk: true, from_note_id: draftFromNote, from_ids: draftSources.map((s) => Number(s.id)) };
     try {
-      let entry;
-      let writeTo = draftNoteId;
-      let madeApart = false;
-      if (writeTo !== null) {
-        // Carried on from a note, so it goes back to that note. A second copy
-        // of a note you asked to continue is not a save, it is a fork, and the
-        // two would drift from the moment it was made. The same undo entry the
-        // rest of the app records for an edited note, so this is as reversible
-        // as any other change to it.
-        // The tags field only ever *adds* here: sending an empty list would
-        // strip the tags the note already carries, and an empty box on this
-        // desk means "I did not type any", never "take that note's tags off".
-        try {
-          entry = await writeBack(writeTo, tags.length ? { content, tags, ...from } : { content, ...from });
-          if (!entry) return;
-        } catch (error) {
-          //: Private words and a readable note: that note is left as it is, and they are filed apart.
-          if (error.status !== 409 || (await refusedShut(error))) throw error;
-          writeTo = null;
-          madeApart = true;
-        }
-      }
-      if (writeTo === null) {
-        // **A note by default, a draft when the caret says so** (owner,
-        // 2026-10-17: "the translated note I filed got filed as a draft"). The
-        // press says "Save as note" and now does it: filed in the background
-        // like any capture. "Save as draft" keeps the old behaviour, findable
-        // in the Drafts filter (sidebar, Library) like the text-selection
-        // popup's draft.
-        entry = await apiJson("/entries", {
-          method: "POST",
-          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, ...from }),
-        });
-      }
-      const wroteBack = writeTo !== null;
+      const saved = await fileDesk(content, tags, asDraft);
+      if (!saved) return;
+      const { entry, wroteBack, madeApart } = saved;
       foldedThoughts = "";
       $("draft-thinking").classList.add("hidden");
       markDraftComposed(false);
@@ -564,6 +530,43 @@
     } finally {
       saveDraftAsNote.busy = false;
     }
+  }
+
+  //: The desk's words into the notebook: back to the note they carry on, or a new note. Null when the person was asked
+  //: about a change made meanwhile and kept to the desk.
+  async function fileDesk(content, tags, asDraft) {
+    //: Where the words came from: the server decides from this whether what is saved is private.
+    const from = { from_desk: true, from_note_id: draftFromNote, from_ids: draftSources.map((s) => Number(s.id)) };
+    let madeApart = false;
+    if (draftNoteId !== null) {
+      // Carried on from a note, so it goes back to that note. A second copy
+      // of a note you asked to continue is not a save, it is a fork, and the
+      // two would drift from the moment it was made. The same undo entry the
+      // rest of the app records for an edited note, so this is as reversible
+      // as any other change to it.
+      // The tags field only ever *adds* here: sending an empty list would
+      // strip the tags the note already carries, and an empty box on this
+      // desk means "I did not type any", never "take that note's tags off".
+      try {
+        const entry = await writeBack(draftNoteId, tags.length ? { content, tags, ...from } : { content, ...from });
+        return entry ? { entry, wroteBack: true, madeApart } : null;
+      } catch (error) {
+        //: Private words and a readable note: that note is left as it is, and they are filed apart.
+        if (error.status !== 409 || (await refusedShut(error))) throw error;
+        madeApart = true;
+      }
+    }
+    // **A note by default, a draft when the caret says so** (owner,
+    // 2026-10-17: "the translated note I filed got filed as a draft"). The
+    // press says "Save as note" and now does it: filed in the background
+    // like any capture. "Save as draft" keeps the old behaviour, findable
+    // in the Drafts filter (sidebar, Library) like the text-selection
+    // popup's draft.
+    const entry = await apiJson("/entries", {
+      method: "POST",
+      body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, ...from }),
+    });
+    return { entry, wroteBack: false, madeApart };
   }
 
   //: The spinner and its words while a pass runs, in the Atlas column's head

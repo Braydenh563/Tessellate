@@ -127,6 +127,11 @@ def _named(app_state, fake_ollama, monkeypatch) -> tuple[TestClient, str]:
     return client, where
 
 
+def _put_lines(client, where: str, was: list, now: list) -> int:
+    rec = where.rsplit("/", 1)[1]
+    return client.put(f"/recordings/{rec}/speakers/lines", json={"was": was, "now": now}).status_code
+
+
 def _who(client, where) -> list:
     return [s["speaker"] for s in client.get(f"{where}/transcript").json()["segments"]]
 
@@ -136,14 +141,14 @@ def test_two_speakers_made_one_by_a_rename_come_apart_again(app_state, fake_olla
     before = _who(client, where)
     kept = client.put(f"{where}/speakers", json={"from_name": "Sam", "to_name": "Priya"}).json()
     assert set(_who(client, where)) == {"Priya"} and kept["was"] == before
-    assert client.put(f"{where}/speakers/lines", json={"was": kept["now"], "now": kept["was"]}).status_code == 200
+    assert _put_lines(client, where, kept["now"], kept["was"]) == 200
     assert _who(client, where) == before
 
 
 def test_one_line_heard_wrongly_is_given_to_somebody_else(app_state, fake_ollama, monkeypatch) -> None:
     client, where = _named(app_state, fake_ollama, monkeypatch)
     was = _who(client, where)
-    client.put(f"{where}/speakers/lines", json={"was": was, "now": [was[0], "  Ana  Lee ", None, *was[3:]]})
+    _put_lines(client, where, was, [was[0], "  Ana  Lee ", None, *was[3:]])
     assert _who(client, where) == ["Sam", "Ana Lee", None, "Priya", "Sam"]
 
 
@@ -151,8 +156,8 @@ def test_an_undo_over_labels_changed_since_is_refused_and_writes_nothing(app_sta
     client, where = _named(app_state, fake_ollama, monkeypatch)
     was = _who(client, where)
     client.put(f"{where}/speakers", json={"from_name": "Sam", "to_name": "Samir"})
-    for body in ({"was": was, "now": was}, {"was": _who(client, where), "now": was[:2]}):
-        assert client.put(f"{where}/speakers/lines", json=body).status_code == 409
+    for held, now in ((was, was), (_who(client, where), was[:2])):
+        assert _put_lines(client, where, held, now) == 409
     assert _who(client, where) == ["Samir", "Samir", "Priya", "Priya", "Samir"]
 
 

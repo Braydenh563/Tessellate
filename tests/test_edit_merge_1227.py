@@ -82,5 +82,7 @@ def test_one_bookmark_is_read_on_its_own(client):
     made = client.post("/bookmarks", json={"url": "https://example.com/a", "title": "A", "tags": ["x"]}).json()
     said = client.get(f"/bookmarks/{made['id']}")
     assert said.status_code == 200 and said.json()["title"] == "A" and said.json()["tags"] == ["x"]
-    assert client.get("/bookmarks/9999").status_code == 404
-    assert client.get("/bookmarks/export").status_code == 200
+    missing = client.get("/bookmarks/9999")
+    assert missing.status_code == 404
+    exported = client.get("/bookmarks/export")
+    assert exported.status_code == 200

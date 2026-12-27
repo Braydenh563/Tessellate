@@ -158,4 +158,5 @@ def test_a_goal_link_taken_off_after_the_join_stays_off_when_parted(client):
     joined = _join(client, kept["id"], gone["id"]).json()
     client.delete(f"/goals/{goal['id']}/links/contact/{kept['id']}")
     client.post(f"/contacts/{kept['id']}/part", json=joined["joined"])
-    assert client.get("/goals").json()["goals"][0]["linked"] == []
+    goals = client.get("/goals").json()["goals"]
+    assert goals[0]["linked"] == []
