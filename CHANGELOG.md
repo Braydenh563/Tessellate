@@ -113,7 +113,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Restoring a backup: the page no longer reloads to the lock screen before it has said "Restored" and what came with it.
 
 - Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.
-- Looks, listed once Show new looks is on: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
+- Looks: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
 - Glass: the dashboard's greeting and tiles wear the chosen kind, Frosted's grain covers the notes list in the dark, and Light has a pale sheet there that tells it from Clear.
 - Glass, in Settings: a pale window in light mode instead of a grey one with two white bands, a heading nothing reads through, a sample that shows the chosen glass, and no stray line over switches. High contrast now has no blur at all, as it says.
 - Library, under glass: the bar that sticks over the list blurs what passes behind it, so card titles no longer read through its words.
