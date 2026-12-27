@@ -75,4 +75,4 @@ def test_no_change_is_listed_twice():
             if line in seen:
                 twice.append(line[:90])
             seen.add(line)
-    assert not twice, twice
+    assert not twice, f"run python scripts/by_month.py, which drops the second copy: {twice}"

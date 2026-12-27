@@ -500,6 +500,32 @@ def test_apply_status_reports_idle_before_anything_runs(client):
 # --- POST /update/apply?tag=...: picking a specific release ---------------
 
 
+def test_a_press_cannot_install_another_release_than_the_one_shown(client, app_state, monkeypatch):
+    """The listing may be edited between the check and the press (L-general-3820's review): the press names the
+    version that was shown, and when that one is gone nothing is downloaded, whatever "latest" now says."""
+    app_state.set_preference("update_check_enabled", True)
+    app_state.set_preference("auto_update_enabled", True)
+    monkeypatch.setattr(routes_update.sys, "platform", "win32")
+    monkeypatch.setattr(routes_update.sys, "frozen", True, raising=False)
+    asked = []
+    listing = {"latest": RELEASE_WITH_ASSET}
+
+    def _fake_get(url, **kwargs):
+        asked.append(url)
+        now = listing["latest"]
+        return _FakeResponse(now if url.endswith("/latest") else [now])
+
+    monkeypatch.setattr(routes_update.requests, "get", _fake_get)
+    shown = client.get("/update/check").json()["apply_tag"]
+    assert shown == RELEASE_WITH_ASSET["tag_name"]
+    listing["latest"] = {**RELEASE_WITH_ASSET, "tag_name": "v9.9.8"}
+    del asked[:]
+
+    pressed = client.post("/update/apply", params={"tag": shown})
+    assert pressed.status_code == 404 and "no longer listed" in pressed.json()["detail"], pressed.json()
+    assert asked == [f"{routes_update.GITHUB_REPO_API}/releases"], "something was downloaded"
+
+
 def test_apply_with_a_specific_tag_hits_the_tagged_release_not_latest(
     client, app_state, monkeypatch, tmp_path
 ):

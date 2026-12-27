@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -247,3 +248,26 @@ def test_a_zone_with_no_iana_name_exports_and_reads_back(book, zone):
     again = _only(book)
     assert (again["repeat_zone"], again["recurring"]) == (zone, "weekly")
     assert again["due_at"].startswith("2027-03-09T15:00")
+
+
+#: Google takes a named zone only, so a kept zone with no name is sent as the named zone that rings at the same moments.
+@pytest.mark.parametrize("zone, wall", [("Custom-3.2.6.2.0.-240_11.1.6.2.0.-300", "20270309T100000"),
+                                        ("UTC+0530", "20270309T203000"), ("UTC+0545", "20270309T204500")])
+def test_the_google_link_repeats_a_zone_with_no_name_of_its_own(book, zone, wall):
+    made = book.post("/reminders", json={"text": "Call", "due_at": "2027-03-09T15:00:00Z", "recurring": "weekly", "repeat_zone": zone}).json()
+    assert not made["google_once"]
+    link = parse_qs(urlsplit(book.get(f"/reminders/{made['id']}/calendar-links").json()["google"]).query)
+    assert link["recur"] == ["RRULE:FREQ=WEEKLY"] and link["dates"][0].startswith(wall)
+    named = ZoneInfo(link["ctz"][0])
+    kept = ics_zones.zone_named(zone)
+    days = [datetime(2027, 3, 9, 10) + timedelta(days=n) for n in range(0, 3000, 1)]
+    assert all(day.replace(tzinfo=named).utcoffset() == day.replace(tzinfo=kept).utcoffset() for day in days)
+
+
+def test_a_zone_like_no_other_says_google_gets_it_once(book):
+    made = book.post("/reminders", json={"text": "Odd", "due_at": "2027-03-09T15:00:00Z", "recurring": "weekly", "repeat_zone": "UTC+0217"}).json()
+    assert made["google_once"]
+    link = book.get(f"/reminders/{made['id']}/calendar-links").json()["google"]
+    assert "recur=" not in link and "20270309T150000Z" in link
+    named = book.post("/reminders", json={"text": "Even", "due_at": "2027-03-09T15:00:00Z", "recurring": "weekly"}).json()
+    assert not named["google_once"]

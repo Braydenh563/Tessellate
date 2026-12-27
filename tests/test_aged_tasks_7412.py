@@ -91,3 +91,22 @@ def test_nothing_open_is_said(client, session):
 ])
 def test_other_questions_are_left_alone(question):
     assert aged_tasks.asked(question) is None
+
+
+@pytest.mark.parametrize("box", ["- [ ] book the vet", "- [ ] book the **vet**"])
+def test_a_task_a_later_note_records_as_done_is_in_neither_answer(client, session, box):
+    session.add(Entry(content=f"# Cat\n{box}", created_at=datetime(2026, 1, 5, 10)))
+    session.add(Entry(content="I booked the vet this morning.", created_at=datetime(2026, 2, 5, 10)))
+    session.commit()
+    counted = client.post("/statistics/ask", json={"question": "the oldest tasks"}).json()["text"]
+    for said in (_say(client, "the oldest tasks"), counted):
+        assert "vet" not in said and "book the ferry" in said, said
+
+
+def test_the_oldest_task_is_checked_past_the_newest_notes_too(client, session):
+    """The note with the box is older than the 400 notes a chat turn reads."""
+    session.add(Entry(content="# Cat\n- [ ] book the vet", created_at=datetime(2024, 1, 5, 10)))
+    session.add_all(Entry(content=f"Day {n}, nothing much.", created_at=datetime(2025, 1, 5, 10)) for n in range(400))
+    session.add(Entry(content="I booked the vet this morning.", created_at=datetime(2026, 2, 5, 10)))
+    session.commit()
+    assert "book the ferry" in _say(client, "what is my oldest task")

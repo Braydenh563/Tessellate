@@ -217,13 +217,18 @@ def owe_scrub(session: Session) -> None:
     backup_tidy.owe_scrub(session.connection())
 
 
+def scrub_after_commit(session: Session) -> None:
+    """Words that were plain are being sealed: no copy of them stays in the file once this commits."""
+    owe_scrub(session)
+    session.info[_SCRUB] = True
+
+
 def _embed(session: Session, names: set[str]) -> None:
     if not names:
         return
     for row in _uploads(session, names):
         if not row.in_private_note:
-            owe_scrub(session)
-            session.info[_SCRUB] = True  # its words were plain until now: the log still holds them
+            scrub_after_commit(session)  # its words were plain until now: the log still holds them
         row.in_private_note = True
         seal_row(row, every_column=True)
         _queue(session, row)

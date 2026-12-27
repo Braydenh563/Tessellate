@@ -276,6 +276,19 @@ def series_zone(kept: str | None, mine):  # noqa: ANN001, ANN201
     return (zone_named(kept) if kept else None) or mine
 
 
+@lru_cache(maxsize=256)
+def named_like(kept: str, hour: int, minute: int, year: int) -> str | None:
+    """The place whose clock reads as the kept zone's at this time of day, every day of ten years from `year`; None
+    where no place does. For a calendar page that takes a named zone only."""
+    zone = zone_named(kept)
+    walls = [datetime(year, 1, 1, hour, minute) + timedelta(days=day) for day in range(3653)]
+    for name, _ in WINDOWS.values():
+        place = _iana(name)
+        if place and all(wall.replace(tzinfo=place).utcoffset() == wall.replace(tzinfo=zone).utcoffset() for wall in walls):
+            return name
+    return None
+
+
 def zone_words(kept: str) -> str:
     """"New York time", for a repeat that keeps another zone."""
     if kept.startswith(_CUSTOM):
