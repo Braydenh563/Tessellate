@@ -315,6 +315,7 @@
       t.ranOutOfRounds = false;
       t.stoppedAtStep = null;
       t.pausedForManual = false;
+      t.waiting = false;
       const startedAt = performance.now();
       const toolEvents = []; // {label, ok}: persisted so chips survive a reload
       //: Everything this turn opened, deduped on kind+id, for the Sources panel.
@@ -421,6 +422,8 @@
       //
       // The user's own words go in the bubble; the planning instruction is appended
       // for the model only. `displayText` already exists for exactly this.
+      //: Whatever is sent while a skill waits for an answer is that answer, and the run goes on (L-chat-10100).
+      opts = withSkillAnswer(opts, typed);
       const planned = opts.plan || opts.skipPlanMode ? null : applyPlanMode(typed);
       let question = planned || typed;
       const base = question;
@@ -1083,20 +1086,7 @@
         })
       );
     } else if (!stopped && stoppedAtStep !== null && spec.skill && pausedForManual) {
-      bubble.appendChild(
-        manualPauseControls({
-          onContinue: (note) =>
-            sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
-              skill: spec.skill,
-              skillInputs: spec.skillInputs || {},
-              skillCleanSig: spec.cleanSig,
-              skillFromStep: stoppedAtStep,
-              skillManual: true,
-              skillManualNote: note,
-              skipPlanMode: true,
-            }),
-        })
-      );
+      bubble.appendChild(pausedControls(spec, stoppedAtStep));
     } else if (!stopped && stoppedAtStep !== null && spec.skill) {
       bubble.appendChild(
         continueRunControls({
@@ -1677,6 +1667,52 @@
     why.textContent = "Paused: step by step mode.";
     row.append(why, note, button);
     return row;
+  }
+
+  //: A paused run: waiting on a question, or stopped between steps in step by step mode.
+  function pausedControls(spec, step) {
+    if (spec.waiting) return skillWaitControls(spec, step);
+    return manualPauseControls({
+      onContinue: (note) =>
+        sendChatMessage(`${spec.skill}: from step ${step + 1}`, {
+          skill: spec.skill,
+          skillInputs: spec.skillInputs || {},
+          skillCleanSig: spec.cleanSig,
+          skillFromStep: step,
+          skillManual: true,
+          skillManualNote: note,
+          skipPlanMode: true,
+        }),
+    });
+  }
+
+  //: A run that asked something (L-chat-10100): the next message answers it, by
+  //: the composer or the question card, and the button carries on without one.
+  function skillWaitControls(spec, step) {
+    const row = document.createElement("div");
+    row.className = "run-continue run-continue-waiting";
+    row.skillWait = { skill: spec.skill, skillInputs: spec.skillInputs || {}, skillCleanSig: spec.cleanSig, skillFromStep: step };
+    const why = document.createElement("span");
+    why.className = "muted";
+    why.textContent = "Waiting for your answer. Reply below.";
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "small ghost";
+    setLabel(skip, "ph:skip-forward Carry on without answering");
+    skip.addEventListener("click", () => {
+      skip.disabled = true;
+      sendChatMessage(`${spec.skill}: from step ${step + 1}`, { ...row.skillWait, skipPlanMode: true });
+    });
+    row.append(why, skip);
+    return row;
+  }
+
+  //: Only the newest answer can be waiting: a question somebody has talked past is over.
+  function withSkillAnswer(opts, typed) {
+    if (opts.skill || typed.startsWith("/")) return opts;
+    const bubbles = document.querySelectorAll("#chat-messages .msg.assistant");
+    const wait = bubbles[bubbles.length - 1]?.querySelector(".run-continue-waiting")?.skillWait;
+    return wait ? { ...opts, ...wait, skillManualNote: typed, skipPlanMode: true } : opts;
   }
 
   function markFollowup(userBubble, ref) {

@@ -439,14 +439,21 @@ async function drawNotesRail(entry, key) {
   const shown = buildConnectionGroups(body, "entries", { ...answer.links, similar: null });
   //: One chip, the panel head's one fact: how many things this note is
   //: joined to.
-  //: Unlinked mentions are offers, not links, so they are not counted.
-  const linked = shown - ["mentions", "numbers", "same_person"].reduce((sum, key) => sum + (answer.links[key] || []).length, 0);
+  const linked = drawNotesRail.joined(answer.links, shown);
   count.textContent = linked === 1 ? "1 link" : `${linked} links`;
   //: "0 links" over a list of offers read as a contradiction; the
   //: empty line below says it once there is nothing at all (dog3-1026 row 14).
   count.hidden = !linked;
   await buildConnectionGroups.addSimilar(body, answer.links, { shown, current: () => seq === notesRailSeq });
 }
+
+//: How many things a note is joined to, of `shown` rows. Unlinked mentions are offers, not links, so they are not counted;
+//: two notes that link to each other are one thing joined, as on the graph (87 here against its 69).
+drawNotesRail.joined = function joinedCount(links, shown) {
+  const to = new Set((links.outgoing || []).map((l) => l.id));
+  const both = (links.incoming || []).filter((l) => to.has(l.id)).length;
+  return shown - both - ["mentions", "numbers", "same_person"].reduce((sum, key) => sum + (links[key] || []).length, 0);
+};
 
 //: What one note is joined to, and its strip among notes of the same name: read for the Notes column and the phone's
 //: note page. `open(id)` is where a turn of the strip goes.

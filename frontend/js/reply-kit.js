@@ -1002,9 +1002,13 @@
       timer = setTimeout(() => {
         if (badge.getAttribute("aria-expanded") === "true") return;
         openedAt = Date.now();
+        const typing = document.activeElement;
         badge.click();
+        if (typing?.matches?.("input, textarea, [contenteditable]")) typing.focus({ preventScroll: true }); //: looked at, not asked for: the words being typed keep the keyboard
       }, 350);
     };
+    //: An answer that arrives scrolls its badge under a mouse at rest, which is no look at it: only a mouse that moves asks.
+    const moved = (event) => (event.movementX || event.movementY) && !openedAt && open();
     const leave = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
@@ -1019,7 +1023,7 @@
       }
       if (event.isTrusted) openedAt = 0;
     }, true);
-    badge.addEventListener("mouseenter", open);
+    badge.addEventListener("mousemove", moved);
     badge.addEventListener("mouseleave", leave);
     panel.addEventListener("mouseenter", () => clearTimeout(timer));
     panel.addEventListener("mouseleave", leave);

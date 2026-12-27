@@ -121,7 +121,7 @@ HELP_TOPICS: list[dict] = [
             "## Run one\n- Built-in skills ship with the app; add your own in Settings, Skills (New skill).\n"
             "- A skill uses the AI's tools, so it does the work, not just describes it.\n"
             "- Start a Chat message with dry run: and Atlas says what it would change, without changing it.\n"
-            "- A finished run ends with Run again: the last run's inputs reopen, and OK starts it.\n"
+            "- A step that asks you something waits for your reply; a finished run ends with Run again.\n"
             "- Untick a wrong tag or link, then Confirm.\n"
             "- A skill can also be a Markdown file saved in the skills folder that Settings, Skills names; it is listed without a restart.\n"
             "- A skill another program saved is marked From and its name in the Library.\n"
@@ -374,27 +374,28 @@ HELP_TOPICS: list[dict] = [
     },
     {
         "id": "timeline",
-        "keywords": ("timeline",),
+        "keywords": ("timeline", "search the timeline", "search a month", "find a week"),
         "body": (
             "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the finest grouping that reads well.\n"
-            "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has an Add.\n"
+            "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has Add.\n"
             "- It shows as a feed, a sortable table, or a calendar of a month, a week or a day.\n"
             "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off until you pick them).\n"
             "- A plain note has no icon; every other kind, and a note placed by a date it names or a meeting, does.\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
-            "- Time range has On this day. On this day shows today's date in earlier months and years.\n"
+            "- Time range, On this day shows today's date in earlier months and years.\n"
+            "- Search takes days too: March 2026, yesterday, invoices last week.\n- A chip says which days. Press it for every day.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
-            "- The thin strip at the feed's right edge shows how much you wrote. Press or drag it to jump.\n"
+            "- Press or drag the strip at the right edge to jump.\n"
             "- Options, Dates beside the strip hides its month or year labels.\n"
-            "- Shift and drag reads a span, with the notes beside it. Options, Review some days asks for two days instead.\n"
-            "- The chip under the daily strip turns On this day on and off, and the year menu beside the month narrows the list to one year.\n"
+            "- Shift and drag, or Options, Review some days, reads a span with its notes beside it.\n"
+            "- The chip under the daily strip turns On this day on and off, and the menu beside the month narrows the list to one year or goes back.\n"
             "## Where a note sits\n- A note that names a day (\"on Friday\") sits there and says All day. One with a time shows the time.\n"
             "- A note that names more days is on each, once a day, with the line that names it.\n"
             "- A range (\"away 3 to 7 March\") sits on its first day and runs through the last in the calendar.\n"
-            "- A daily note is an ordinary note whose title is its day, such as 2026-09-13.\n"
-            "- The strip under the bar opens or starts one, and its head steps a day back or on.\n"
+            "- A daily note is a note whose title is its day, such as 2026-09-13.\n"
+            "- The button beside the strip's month opens or starts one, and the note's head steps a day back or on.\n"
             "- After two days running with a daily note, the strip's head says how many days in a row.\n"
-            "- A week or more with nothing written shows a line. Its What happened here? starts a page for the first empty day.\n"
+            "- A week or more with nothing written shows a line. What happened here? starts its first day's page.\n"
             "- A follow-on note branches off the line."
         ),
         "badge": {"label": "Timeline", "tab": "timeline"},

@@ -19,6 +19,7 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import date, datetime
+from functools import cached_property
 
 from sqlalchemy.orm import Session
 
@@ -114,6 +115,10 @@ class Note:
             at = edited
         return at
 
+    @cached_property
+    def told(self) -> frozenset[str]:
+        return frozenset(study.content_stems(self.content))
+
 
 @dataclass(frozen=True)
 class Fact:
@@ -135,9 +140,28 @@ class Fact:
     #: It says an earlier day stands again.
     restores: bool = False
 
-    @property
+    #: Each is read off the fact once and kept with it: one fact is held against hundreds of others (a million pairs in
+    #: 5,000 notes, 24 s of an unlock's reading ahead; L-general-10761).
+    @cached_property
     def at(self) -> datetime:
         return self.note.wrote(self.said)
+
+    @cached_property
+    def numbers(self) -> frozenset[str]:
+        return frozenset(w for w in self.about if w.isdigit())
+
+    @cached_property
+    def owners(self) -> frozenset[str]:
+        return supersede._owners(self.clause)
+
+    @cached_property
+    def runs(self) -> list[list[str]]:
+        """The stems of its clause, a list for each run of words with no stop in it."""
+        return [study.content_stems(run) for run in re.split(r"[:;,.()]", self.clause)]
+
+    @cached_property
+    def phrase_words(self) -> frozenset[str]:
+        return frozenset(re.findall(r"\w+", self.phrase.lower()))
 
     @property
     def quoted(self) -> str:
@@ -544,21 +568,23 @@ def _may_change(content: str) -> bool:
     return _ANY_CHANGE.search(content) is not None
 
 
-def _follows(words: str, one: str, about: frozenset[str]) -> bool:
+def _follows(f: Fact, one: str, about: frozenset[str]) -> bool:
     """Whether a stem of `about` comes straight after `one`, with no stop between ("the Lisbon trip: flying out" is no compound)."""
-    runs = (study.content_stems(run) for run in re.split(r"[:;,.()]", words))
-    return any(first == one and after in about for run in runs for first, after in zip(run, run[1:], strict=False))
+    return any(first == one and after in about for run in f.runs for first, after in zip(run, run[1:], strict=False))
 
 
-def _apart(was: Fact, now: Fact, names: list[set[str]]) -> bool:
+def _apart(was: Fact, now: Fact, names: list[frozenset[str]]) -> bool:
     """Whether a number, an owner or a name says these are two things ("invoice 102", "Sam's call", "the Kiln site")."""
-    numbers = [{w for w in f.about if w.isdigit()} for f in (was, now)]
-    if all(numbers) and not numbers[0] & numbers[1]:
+    if was.numbers and now.numbers and not was.numbers & now.numbers:
         return True
-    owners = [supersede._owners(f.clause) for f in (was, now)]
-    if all(owners) and owners[0] != owners[1]:
+    if was.owners and now.owners and was.owners != now.owners:
         return True
     return all(names) and not names[0] & names[1] and was.note.id != now.note.id
+
+
+@text_memo.lru(8192)
+def _stems(name: str) -> tuple[str, ...]:
+    return tuple(study.content_stems(name))
 
 
 def _more_said(f: Fact, other: Fact, shared: frozenset[str], called: frozenset[str]) -> bool:
@@ -566,20 +592,19 @@ def _more_said(f: Fact, other: Fact, shared: frozenset[str], called: frozenset[s
     extra = f.about - other.about - called - SAYS_NO_MORE
     if not extra:
         return False
-    if any(_follows(f.clause, one, extra) for one in shared):
+    if any(_follows(f, one, extra) for one in shared):
         return True
-    told = set(study.content_stems(other.note.content))
-    return any(_follows(f.clause, one, shared) and one not in told for one in extra)
+    return any(one not in other.note.told and _follows(f, one, shared) for one in extra)
 
 
 def _one_thing(was: Fact, now: Fact, book: _Book) -> bool:
     """Whether both name the same thing in the same words."""
-    if not was.about or not now.about:
+    if not was.about & now.about:
         return False
-    names = [book.names(f.note) - set(re.findall(r"\w+", f.phrase.lower())) for f in (was, now)]
+    names = [book.names(f.note) - f.phrase_words for f in (was, now)]
     if _apart(was, now, names):
         return False
-    called = frozenset(study.content_stems(" ".join(names[0] | names[1])))
+    called = frozenset(stem for name in names[0] | names[1] for stem in _stems(name))
     shared = (was.about & now.about) - called
     #: The same person or place in both lets a little more be said around the thing.
     enough = 0.5 if names[0] & names[1] else 0.6

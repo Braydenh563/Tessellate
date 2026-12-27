@@ -204,8 +204,21 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     if note_open and chat_table_gate.of_the_open_note(said, question):
         return None
     result = query_answer.result(said, book)
-    asks = [{**grounding.listed_event([]), "next": said.next}] if said.next and not for_model else []
-    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+    rows = _drawn_rows(session, said, result, for_model)
+    if for_model:
+        return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *rows]
+    asks = [{**grounding.listed_event([]), "next": said.next}] if said.next else []
+    text = "\n\n".join(filter(None, [said.text, composer_kinds.besides(session, question, now.date())]))
+    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *rows, *_drawn_bar(session, said, now), *asks]
+
+
+def _drawn_bar(session: Session, said: query_say.Said, now: datetime) -> list[dict]:
+    """Every category or tag listed comes with its bar, as `/categories` and `/tags` draw it."""
+    plan = said.plan
+    if plan.kind not in ("tag", "category") or plan.agg or plan.group or plan.conds or plan.limit:
+        return []
+    drawn = composer_talk.drawing(session, plan.kind, now.date())
+    return [drawn] if drawn else []
 
 
 #: The questions the counts by day answer better than a table does.

@@ -20,7 +20,7 @@ import pytest
 from tests._app_js import frontend_text
 
 HARNESS = r"""
-const timelineRenders = { n: 1 };
+const timelineRenders = { n: 1, landed: 1 };
 let timelineNextCursor = "old";
 let timelineRows = [];
 let timelineById = new Map();
@@ -38,12 +38,19 @@ const paintTimeline = () => {};
 (async () => {
   const first = timelineLoadMore(200);            // the old range's page, in flight
   timelineRenders.n = 2;                          // the range changes
+  const early = timelineLoadMore(200);            // asked before the new range's first rows: the cursor is the old range's
+  const askedEarly = asked.length;
+  timelineRenders.landed = 2;
   timelineNextCursor = "new";
   const second = timelineLoadMore(200);           // the new range's next page
   const askedBeforeAnswers = asked.length;
   pending.forEach((resolve, i) => resolve({ next_cursor: null, rows: [{ key: "r" + i, at: "2026-01-0" + (i + 1) }] }));
-  await Promise.all([first, second]);
-  process.stdout.write(JSON.stringify({ askedBeforeAnswers, appended, cursor: timelineNextCursor }));
+  await Promise.all([first, early, second]);
+  timelineNextCursor = "more";
+  const third = timelineLoadMore(200);            // a page that repeats a row the list holds
+  pending.at(-1)({ next_cursor: null, rows: [{ key: "r1", at: "2026-01-02" }, { key: "r9", at: "2026-01-01" }] });
+  await third;
+  process.stdout.write(JSON.stringify({ askedEarly, held: timelineRows.map((r) => r.key), askedBeforeAnswers, appended, cursor: timelineNextCursor }));
 })();
 """
 
@@ -57,4 +64,8 @@ def test_the_new_range_asks_for_its_rest_while_the_old_page_is_in_flight():
     script = HARNESS % ((state.group(0) if state else "") + "\nconst TIMELINE_PAGE = 300;\n" + func.group(0))
     out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert out["askedBeforeAnswers"] == 2, "the new range never asked for the rest of its first page"
-    assert out["appended"] == ["r1"], "only the new range's page is appended; the old range's is dropped"
+    #: L-timeline-11151: the page asked in that gap took the old range's cursor, so rows were missed or came twice.
+    assert out["askedEarly"] == 1, "a page was asked with the old range's cursor"
+    #: L-timeline-11151: a row a page repeats was kept out of the list and drawn a second time.
+    assert out["appended"] == ["r1", "r9"], "only the new range's rows are drawn, each once; the old range's are dropped"
+    assert out["held"] == ["r1", "r9"]

@@ -137,10 +137,7 @@ def _best(session: Session, slot: Slot, now: datetime, words: ask_claim.Words) -
     """(rank, span, sentence, note id, content) of the sentence that fills the slot best; None when no sentence
     does, or two notes fill it as well as each other: that is a sum or a choice, and the composer's readers lay it out."""
     best, tied = None, 0
-    for note_id, content, title, sentences in ask_claim.notes(session, words):
-        noted = {w for s in sentences for w in words(s)} | set(title)
-        if not all(ask_claim.same(w, noted) for w in slot.about):
-            continue
+    for note_id, content, title, sentences in ask_claim.notes(session, words, slot.about):
         for at, sentence in enumerate(sentences):
             filled = _filled(words, slot, now, title, at, sentence)
             if filled is None:

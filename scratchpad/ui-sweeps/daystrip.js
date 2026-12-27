@@ -92,9 +92,13 @@ const key = (d) =>
     await page.locator('#timeline-jump-today').click();
     await page.waitForTimeout(900);
 
-    // An unwritten day starts the composer and writes nothing.
+    // A press shows the day in the list; the button beside the month is its page. An unwritten one starts the composer and writes nothing.
     const before = await page.evaluate(async () => (await apiJson('/entries?limit=1000')).length ?? 0).catch(() => -1);
     await page.locator('#timeline-daystrip .timeline-day:not(.is-written)').first().click();
+    await page.waitForTimeout(900);
+    const stays = await page.evaluate(() => [localStorage.getItem('activeTab'), document.querySelectorAll('#timeline-daystrip .timeline-day[aria-pressed="true"]').length]);
+    check(`${w} a day pressed stays on the Timeline and reads as pressed`, stays[0] === 'timeline' && stays[1] === 1, stays);
+    await page.locator('#timeline-day-page').click();
     await page.waitForTimeout(900);
     const composer = await page.evaluate(() => ({
       tab: localStorage.getItem('activeTab'),
@@ -104,10 +108,12 @@ const key = (d) =>
     check(`${w} an unwritten day opens the composer with its date`, composer.tab === 'notes' && /^\d{4}-\d{2}-\d{2}$/.test(composer.title || ''), composer);
     check(`${w} and writes no note`, before === after, { before, after });
 
-    // A written day opens its note.
+    // A written day's page is its note.
     await page.evaluate(() => switchTab('timeline'));
     await page.waitForTimeout(1200);
     await page.locator('#timeline-daystrip .timeline-day.is-today').click();
+    await page.waitForTimeout(900);
+    await page.locator('#timeline-day-page').click();
     // The note list paints after the Notes tab's own fetch: wait for the card.
     await page.waitForFunction(() => document.querySelector('#entry-list .entry-title'), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(800);

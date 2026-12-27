@@ -25,7 +25,8 @@ def test_a_reminder_snoozes_ten_minutes_an_hour_and_to_tomorrow():
 
 
 def test_the_reminder_row_is_the_notes_row_recipe():
-    groups = JS[JS.index('const groupsBox = $("reminder-groups");') :]
+    edit = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "reminder-edit.js").read_text(encoding="utf-8")
+    groups = edit[edit.index("loadReminders.draw = ") :]
     assert 'ul.className = "entry-list";' in groups
     row = JS[JS.index("function reminderItem(") :]
     assert 'row.className = "entry-meta";' in row

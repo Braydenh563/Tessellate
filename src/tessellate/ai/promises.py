@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, promises_deeds, promises_owned, stance
+from tessellate.ai import address, promises_deeds, promises_owned, recognise, stance
 from tessellate.ai import promises_read as read
 from tessellate.ai.promises_read import MINE, THEIRS, Line, guess_key, key_of, who_key
 from tessellate.ai.study import note_title
@@ -256,7 +256,7 @@ class _Notes:
             written = note.created_at.astimezone(self._zone)
             edited = self._edited(note, written)
             held = frozenset(self._held.get(note.id, ()))
-            key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), edited, held)
+            key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), edited, held, recognise._reads_month_first(None))
             lines = self._recall(key, note.content)
             if lines is None:
                 lines = promises_owned.over(read.read_note(note.content, written, self._known, (), held), note.content, written)
@@ -273,7 +273,7 @@ class _Notes:
             lines, written = found[entry_id]
             if entry_id in before:
                 here = [(text, until.astimezone(self._zone)) for text, until in before[entry_id]]
-                lines = promises_owned.over(read.read_note(content, written, self._known, here, key[-1]), content, written)
+                lines = promises_owned.over(read.read_note(content, written, self._known, here, key[3]), content, written)
                 found[entry_id] = lines, written
             self._keep(key, content, lines)
         return found
@@ -706,7 +706,7 @@ def ledger(session: Session, space: str | None = None) -> Ledger:
     if seen is None:
         return Ledger(session, space)
     now = config.loaded_user_now()
-    key = (*seen, now.date(), str(now.tzinfo), address.loaded_name())
+    key = (*seen, now.date(), str(now.tzinfo), address.loaded_name(), recognise._reads_month_first(None))
     return _LEDGERS.get(key) or _LEDGERS.put(key, Ledger(session, space))
 
 
