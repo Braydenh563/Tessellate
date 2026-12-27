@@ -1473,6 +1473,7 @@ watchBackups.say = (check) => {
     prefs.set("indexMendedAt", check.at);
     toast(check.index_mended);
   }
+  lowDisk(check?.low_disk);
   //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
   const words = check?.ok === false ? integrityWords() : check?.stale_backup;
   if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
@@ -1482,6 +1483,26 @@ watchBackups.say = (check) => {
     sticky: true,
   });
 };
+
+//: A full disk (core/spare_room.py): `left` is what notes can still use, null once there is room again. Every change's
+//: answer carries it (`X-Low-Disk`), so the notice comes with the first save it is true of and goes with the last.
+function lowDisk(left) {
+  const was = lowDisk.on;
+  lowDisk.on = left != null;
+  if (was === lowDisk.on) return;
+  if (was) {
+    toast.over("low-disk");
+    toast("There is room on this disk again. Everything saves as before.");
+    return;
+  }
+  if (!lowDisk.on) return;
+  toastAction("This disk is full. Your notes still save, in room kept for this. Pictures, files and backups wait.", "Find room", () => openSettingsModal("data", "backup-now"), {
+    go: { settings: "data", focus: "backup-now" },
+    about: "low-disk",
+    sticky: true,
+  });
+}
+lowDisk.on = false;
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so

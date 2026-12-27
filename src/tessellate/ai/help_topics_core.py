@@ -614,6 +614,8 @@ HELP_TOPICS: list[dict] = [
             "- Restore from a file reads a full backup.\n"
             "- Export notebook folder saves each note as markdown with attachments and a .json of every field.\n"
             "- It also saves documents, boards, pictures, recordings and bookmarks; From a Tessellate folder reads it back.\n"
+            "## When the disk is full\n- Notes still save: room is kept aside in the folder for this. Pictures, files and backups wait.\n"
+            "- Delete old backups there or empty the bin; the notice goes once there is room, and the room is kept aside again.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
             "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
             "- The five add up to less than the folder, which also holds the search index, logs and working files."
@@ -1252,6 +1254,7 @@ _KEYWORDS_ADD: dict[str, tuple[str, ...]] = {
         "back up",
         "disk space",
         "disk",
+        "disk is full",
         "where is my data",
         "data stored",
         "export everything",

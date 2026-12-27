@@ -859,6 +859,13 @@ def _check_data_folder() -> None:
         session.close()
 
 
+def _keep_spare_room() -> None:
+    """Notes still save on a full disk (`core/spare_room.py`)."""
+    from tessellate.core import spare_room
+
+    spare_room.hold(deps.get_config().data_dir)
+
+
 def _keep_older_notebook() -> None:
     """`memorymap.db` written again after the rename (`core/older_notebook.py`)."""
     from tessellate.core import older_notebook
@@ -1750,6 +1757,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         if not os.environ.get("PYTEST_CURRENT_TEST"):
             from tessellate.api import routes_files_ocr, routes_websearch
 
+            jobs.thread("spare room", _keep_spare_room)
             routes_websearch.prewarm_status()
             routes_files_ocr.READERS_ANSWER.prewarm()
         wal_flush.start(lambda: deps.get_config().db_path)

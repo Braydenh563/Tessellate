@@ -22,7 +22,7 @@ from pathlib import Path
 
 from tessellate.core import backup_age, backup_turn, clock, database_ids, filecheck
 from tessellate.core import backup_files as kept_files
-from tessellate.core import paths
+from tessellate.core import paths, spare_room
 from tessellate.core.aside import set_aside_database
 from tessellate.core.filecheck import optimize_fts
 from tessellate.core.backup_records import (
@@ -296,6 +296,7 @@ def backup_now(  # noqa: ANN001
     #: `run` is the `jobruns.Run` of the caller, when it has one: the steps
     #: and lines the Background tasks row shows while this works.
     run = run if run is not None else _NoRun()
+    spare_room.check_backup(data_dir, Path(db_path).stat().st_size)
     keep = keep_when_making(origin, keep)
     aside = copy_dir(data_dir)
     run.plan(["Copy the database", "Check the copy", "Keep the pictures and files"] + (["Copy to your folder"] if aside else []) + ["Remove old backups"])
