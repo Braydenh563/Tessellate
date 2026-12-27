@@ -9,7 +9,6 @@ recogniser itself reads it.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise import recognise, resolve
@@ -215,7 +214,7 @@ def _days_back(match: re.Match, today: date) -> tuple[date, date]:
 
 
 #: Each named stretch's first and last day, by its kind in `_QUESTION_RANGES`.
-_NAMED_RANGES: dict[str, Callable[[date], tuple[date, date]]] = {
+_NAMED_RANGES = {
     "today": lambda today: (today, today),
     "yesterday": lambda today: (today - timedelta(days=1), today - timedelta(days=1)),
     "this_week": lambda today: (today - timedelta(days=today.weekday()), today),
