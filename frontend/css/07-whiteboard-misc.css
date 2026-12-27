@@ -10185,6 +10185,8 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 .finder-row {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: max(var(--row-h), var(--target-min));
   align-items: flex-start;
   gap: var(--space-1);
   width: 100%;

@@ -4766,6 +4766,10 @@ html[data-chrome="native"] #top-bar #brand-logo {
   border-bottom: 1px solid var(--divider);
 }
 
+.doc-dictionary-list > .doc-dictionary-row {
+  min-height: max(var(--row-h), var(--target-min));
+}
+
 .doc-dictionary-section {
   margin: var(--space-5) 0 var(--space-2);
   color: var(--muted);
