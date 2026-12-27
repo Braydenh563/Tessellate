@@ -3329,6 +3329,32 @@ def check_reliable_browser() -> str:
     return script_check([shutil.which("node"), "scripts/bad_days_browser.js"], "reliable-browser")
 
 
+def check_map_zoom() -> str:
+    """A two-sided 500-topic mind map's pan and zoom frames in Chromium on this system (L-mindmap-11350)."""
+    node_dir = Path(tempfile.mkdtemp())
+    for command in (["npm", "install", "--no-save", "--no-package-lock", "playwright"], ["npx", "playwright", "install", "chromium"]):
+        subprocess.run([shutil.which(command[0]), *command[1:]], cwd=node_dir, check=True)
+    port, data = 8786, data_folder()
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), TESSELLATE_DATA_DIR=str(data), TESSELLATE_NO_AUTO_INSTALL="1", HF_HUB_OFFLINE="1")
+    log = OUT / "map-zoom.log"
+    with (OUT / "map-zoom-server.log").open("w") as served:
+        app = subprocess.Popen([sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)],
+                               cwd=ROOT, env=env, stdout=served, stderr=served)
+        try:
+            wait_for(lambda: health(port), 90, "the server answering /health")
+            with log.open("wb") as out:
+                subprocess.run([shutil.which("node"), "scratchpad/ui-sweeps/mapperf.js"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
+                               env=dict(env, BASE=f"http://127.0.0.1:{port}", SIZES="500", HALF="1", STEPS="1", NODE_PATH=str(node_dir / "node_modules"),
+                                        SCRATCH=str(node_dir)))
+        finally:
+            app.kill()
+    said = log.read_text(encoding="utf-8", errors="replace")
+    say(said[-4000:])
+    frames = [line for line in said.splitlines() if "zoom med/worst" in line or line.strip().startswith("500 |")]
+    need("checks passed" in said and frames, f"mapperf did not finish: {said[-600:]}")
+    return f"measured: {frames[-1].strip()}; {said.strip().splitlines()[-1]}"
+
+
 def main() -> int:
     global OUT
     # A runner's console is cp1252: one Greek letter in a result line ended the run with the check unreported.
