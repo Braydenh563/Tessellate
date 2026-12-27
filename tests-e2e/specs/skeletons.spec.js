@@ -67,7 +67,7 @@ const astray = (page, held) => page.evaluate((boxes) => boxes.flatMap(({ list, b
 
 //: Pages at work on the views at once: one after another they are a quarter of an hour, past the test's own limit
 //: (2026-12-27). One test still, so what was compared is counted over them all.
-const LANES = 3;
+const LANES = Number(process.env.LANES || 3);
 //: TESSELLATE_E2E_VIEWS: only the views whose names it matches, for a run by hand.
 const ONLY = new RegExp(process.env.TESSELLATE_E2E_VIEWS || "");
 
@@ -100,6 +100,15 @@ test("every list's placeholders stand where its rows come", async ({ page, brows
       holding = hold;
       await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, view.press);
       await page.waitForTimeout(hold ? 2000 : 1500);
+      if (hold) return;
+      //: What a list showed is kept a second after its rows are drawn (skeleton-memory.js): left before that, the next
+      //: visit has the usual row's shape and not this list's.
+      let kept, was;
+      do {
+        was = kept;
+        await page.waitForTimeout(1200);
+        kept = await page.evaluate(() => localStorage.getItem("skeleton-seen"));
+      } while (kept !== was);
     };
     await openApp(page, home);
     for (let view = left.shift(); view; view = left.shift()) {

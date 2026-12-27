@@ -89,7 +89,7 @@ def test_a_browser_spec_the_flows_leave_out_runs_in_another_job() -> None:
     text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     config = (ROOT / "tests-e2e" / "playwright.config.js").read_text(encoding="utf-8")
     skipped = re.search(r"BUDGETS_APART\s*\?\s*\[(.*?)\]", config, re.S).group(1)
-    patterns = [re.compile(p) for p in re.findall(r"/((?:\\.|[^/])+)/", skipped)]
+    patterns = [re.compile(p) for p in re.findall(r"/((?:\\.|[^/\\])+)/", skipped)]
     apart = [f.name for f in (ROOT / "tests-e2e" / "specs").glob("*.spec.js")
              if f.name != "first-run.spec.js" and any(p.search(f.name) for p in patterns)]
     assert {"budgets.spec.js", "skeletons.spec.js"} <= set(apart)
