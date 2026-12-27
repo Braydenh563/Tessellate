@@ -196,6 +196,7 @@ SAVES = {
     "whiteboard-ink-replay.js": "a moving picture of the ink as it was drawn, named by wbExportFileName: no frame is wrapped round a film",
     "whiteboard-library.js": "a library of shapes, under its own name",
     "documents-export.js": "a document as a web page: its title line is on the page unless its text opens on one",
+    "look-picture.js": "a picture of a look itself, read back by the app: its name says so",
     "lightbox-read.js": "the words read from a picture, under the picture's name",
     "attachment-actions.js": "an attached file as it was given, not a picture of something in the app",
     "documents-dictionary.js": "the writing dictionary, a list of words",
@@ -220,7 +221,9 @@ def test_every_file_that_saves_is_known_here():
 def test_one_frame_for_every_picture():
     """Only picture-frame.js turns a drawing into a picture to save: an exporter with a canvas of its own is a second frame."""
     #: A photograph put in another format, or onto a board: nothing in the app was drawn.
-    converts = {"attachment-actions.js", "documents-word.js", "sketch-host.js", "web-copy.js"}
+    converts = {"attachment-actions.js", "documents-word.js", "sketch-host.js", "web-copy.js",
+                #: A look's swatches over the bit rows it is read back from: a frame would not be read back.
+                "look-picture.js"}
     second = {path.name for path in JS.glob("*.js") if path.name in SAVES and re.search(r"\.toBlob\(", path.read_text(encoding="utf-8"))}
     assert sorted(second - converts) == []
 
