@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A screensaver starts in smaller steps: its grain is made a little at a time, its canvases are sized once and the companion that comes in is styled once, not twice; the longest wait at a start is half what it was (L-general-10850).
+- Notes scrolls with less work: the cards a scroll comes near are drawn ahead and put in six at a time, and cards that ask where a note could be filed share one question. Fifty turns of the wheel over 3,000 notes took 3.6 s and take 2.5 s on a slowed-down computer (L-general-10950).
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.

@@ -28,7 +28,8 @@ def test_the_row_pump_reads_no_layout_in_its_frame():
     assert "getBoundingClientRect" not in pump and "offset" not in pump
     near = _body(ROW_WINDOW, "near")
     assert "boundingClientRect" in near and "rootBounds" in near
-    assert "queue.near(target, entry)" in ROW_WINDOW
+    assert "queue.near(target, entry, now)" in ROW_WINDOW
+    assert "scrollTop" not in pump
 
 
 def test_the_breathing_marks_hold_while_the_feed_scrolls():
