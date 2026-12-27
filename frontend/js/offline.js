@@ -6,8 +6,33 @@
 (() => {
   const retry = document.getElementById("offline-retry");
   if (!retry) return;
-  retry.addEventListener("click", () => {
+  const load = () => {
     if (location.pathname === "/offline.html") location.assign("/");
     else location.reload();
-  });
+  };
+  retry.addEventListener("click", load);
+
+  //: Starting Tessellate should be enough: ask on a timer, slower the longer it is down, and at once when the
+  //: machine says the network is back. A hidden page does not ask. The cap is 8 s, so a start is seen soon after.
+  let wait = 1500;
+  let asking = false;
+  let timer = null;
+  //: One timer at a time: an `online` event moves the next ask up, it never starts a second chain.
+  const schedule = (ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(check, ms);
+  };
+  const check = async () => {
+    if (asking) return;
+    asking = true;
+    try {
+      //: A server that accepts and never answers must not end the asking.
+      const ask = { cache: "no-store", signal: AbortSignal.timeout(5000) };
+      if (document.visibilityState !== "hidden" && (await fetch("/health", ask)).ok) return load();
+    } catch { /* still down */ } finally { asking = false; }
+    wait = Math.min(wait * 1.5, 8000);
+    schedule(wait);
+  };
+  schedule(wait);
+  window.addEventListener("online", () => { wait = 1500; schedule(0); });
 })();

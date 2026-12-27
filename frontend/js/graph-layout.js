@@ -295,11 +295,15 @@ function layoutTreemap(nodes, width, height, info) {
   //: links, capped at 12 so one hub cannot take the page; no `info` weighs
   //: every note 1, which is the plain count.
   const weightOf = (note) => 1 + Math.min((info && info.degree && info.degree.get(note.id)) || 0, 12);
+  //: **A box of two notes is still a box with names**: no category is given less than `least` of the page (Shed, 2
+  //: of 413, was a 22 px sliver with neither a heading nor a name).
+  const weights = new Map([...byCategory].map(([category, notes]) => [category, notes.reduce((n, note) => n + weightOf(note), 0)]));
+  const least = 0.025 * [...weights.values()].reduce((a, b) => a + b, 0);
   const root = d3
     .hierarchy({
       children: [...byCategory].map(([category, notes]) => ({ category, children: notes.map((note) => ({ note })) })),
     })
-    .sum((d) => (d.note ? weightOf(d.note) : 0))
+    .sum((d) => (d.note ? weightOf(d.note) * Math.max(1, least / weights.get(d.note.category)) : 0))
     .sort((a, b) => b.value - a.value);
   //: A category header is one line (18) when the name fits the rectangle's
   //: width and two (32) when it must wrap at a space or end on a whole word and
