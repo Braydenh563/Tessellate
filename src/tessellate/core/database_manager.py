@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import logging
 import os
+import re
 import sqlite3
 import sys
 import zlib
@@ -41,6 +42,11 @@ def _migrations_root() -> Path:
         return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
     return Path(__file__).resolve().parents[3]
 
+
+#: A migration script's header, as `script.py.mako` writes it (`_script_heads`).
+_REVISION_LINE = re.compile(r"""^revision\b[^=\n]*=\s*['"](\w+)['"]""", re.M)
+_DOWN_LINE = re.compile(r"""^down_revision\b[^=\n]*=\s*(\([^)]*\)|['"]\w+['"]|None)""", re.M)
+_QUOTED_ID = re.compile(r"""['"](\w+)['"]""")
 
 #: Rows set aside from `alembic_version` because this build did not know them.
 _SET_ASIDE = "alembic_version_set_aside"
@@ -160,6 +166,35 @@ def from_newer_version(db_path: Path) -> bool:
     return bool(row and ours) and not any(row[0] in text for text in ours)
 
 
+def _script_heads(versions: Path) -> set[str]:
+    """The migration scripts' heads, read from their two header lines. Empty when a script
+    cannot be read that way, so the caller asks Alembic."""
+    revisions: set[str] = set()
+    parents: set[str] = set()
+    for path in versions.glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        own, down = _REVISION_LINE.search(text), _DOWN_LINE.search(text)
+        if not own or not down:
+            return set()
+        revisions.add(own[1])
+        parents.update(_QUOTED_ID.findall(down[1]))
+    return revisions - parents
+
+
+def _at_head(db_path: Path) -> bool:
+    """Whether the notebook is stamped exactly at this build's heads with no row set aside:
+    the ordinary launch, which has nothing for Alembic to do. Importing it and loading
+    every script to learn that was 0.2 s before the port opened (L-general-6366)."""
+    try:
+        with closing(sqlite3.connect(db_path)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (_SET_ASIDE,)).fetchone():
+                return False
+            current = {row[0] for row in db.execute("SELECT version_num FROM alembic_version")}
+        return bool(current) and current == _script_heads(_migrations_root() / "migrations" / "versions")
+    except (sqlite3.Error, OSError, UnicodeDecodeError):
+        return False
+
+
 def _ensure_alembic_baseline(db_path: Path) -> None:
     """Make Alembic aware of this exact database, without ever running DDL
     against one that doesn't need it.
@@ -199,6 +234,8 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
     not in here, so `tests/test_alembic_baseline.py` can call this function
     directly and actually exercise it.
     """
+    if _at_head(db_path):
+        return
     try:
         from alembic import command
         from alembic.config import Config
