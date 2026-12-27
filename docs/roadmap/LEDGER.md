@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 43 | 8 | 0 | 17 | 51 |
-| all | 0 | 93 | 17 | 1 | 97 | 110 |
+| general | 0 | 44 | 8 | 0 | 17 | 52 |
+| all | 0 | 94 | 17 | 1 | 97 | 111 |
 
 ## Dispatch
 
@@ -164,6 +164,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10950** `general` open, M: Notes scrolls at 40 to 55 ms a frame at 4x CPU, glass or not. From hub A brief, w-speedsix-1227, 2026-12-27. Evidence: 4x CPU, 3,000 notes, 1440x900, headless: 50 ms a frame against 34 is not reproduced as a cost of glass on the page's own thread. Default glass 42 to 46 ms a frame, off 42 to 44; clear dark glass with sheen and background art 51 to 57 against 44, and the main thread does the same work: the extra is the graphics process drawing in software (2,550 ms against 670 over 200 frames), which a graphics card does. Sheen, shadow, chip clips and blur were each switched off alone, one at a time: all inside the noise. Fixed on the way: the arrow's search for form buttons and the look for open menus walked the whole page on every frame (script of 80 notches 1,710 to 1,410 ms). What a notch costs now, both looks: script 17, paint 11 to 18, layers 10, style 11, layout 9 ms. Left: each icon's nudge is a transform of its own (204 in view; without them the layer pass read 7.9 from 11.1 in one run, not repeated); a trace from the owner's PC with glass on
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
 - [ ] **L-general-11802** `general` open, M: Sweeps red at c6352ecb on a 4-core box and after: toursteps (390 settings walks 2 of 3 cards), deepflows (palette not open in 4 s; 'Show new looks' does not stay put back), mapperf (zoom frame 104 ms of 50). From w-ci4 2026-12-27. 2026-12-27 (w-ci5): toursteps passes here, whole and at 390 under six busy loops, so not reproduced; its fault line now names the cards. Palette is general 10721, mapperf and Show new looks are w-sweeps' (mindmap 11350, general 11350). Left: close with those, or a toursteps red that names the dropped card.
+- [ ] **L-general-11804** `general` open, S: The Setup package install must also be unheld: run 52063773531 (installed-needle) shows each start-up step 25 to 60 s apart, so even first it waits its turn(); call _install_pending_extras outside afterunlock.turn(). From w-win15 2026-12-27.
 
 ## Owner calls
 
