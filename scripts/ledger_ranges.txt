@@ -88,8 +88,7 @@ claude/hub-b-1227 10700
 claude/w-flame-1227 10750
 claude/w-speedseven-1227 11000
 claude/w-design-blend2-1227 11050
-claude/w-win9-1226 10550
-claude/w-win10-1226 10700
 claude/w-citethree-1227 10900
-claude/w-realskills-1227 10100
 claude/w-timefinish-1227 11150
+claude/w-roam-sonnet13-1227 11100
+claude/w-sheets-1227 11200
