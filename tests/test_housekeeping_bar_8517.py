@@ -1,4 +1,4 @@
-"""Start-up housekeeping is not something the person started, so the running bar does not hold the page's foot for it (L-general-8517).
+"""Source text and node: the filter is one expression inside a poll that needs the whole app. Start-up housekeeping is not something the person started, so the running bar does not hold the page's foot for it (L-general-8517).
 
 Measured on a fresh 390 x 780 phone: "1 running: Housekeeping" took 52px for minutes after every unlock, as each of its
 steps waits for a calm moment. The Activity panel still lists it, and housekeeping the person starts is still in the bar.

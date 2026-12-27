@@ -162,6 +162,22 @@
   };
   const WB_RUN_SIZES = [12, 16, 20, 28, 40];
 
+  const runRow = (words, buttons) => {
+    const box = document.createElement("div");
+    box.className = "wb-colour-actions";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", words);
+    box.append(...buttons);
+    return box;
+  };
+  //: A press on the menu must not take focus from the box: that ends the
+  //: edit (the blur saves and drops the editing surface) before the pick runs.
+  //: The selection bar's own buttons are `mousedown` for the same reason.
+  const keepFocus = (el) => {
+    el.addEventListener("mousedown", (event) => event.preventDefault());
+    return el;
+  };
+
   //: **The selection bar's Text style** (INBOX 1403): size, font, text colour
   //: and highlight colour for the selected words only, as a run in the text.
   //: The picks go through the editing surface (`wbSpliceEditable`, so the
@@ -192,21 +208,6 @@
     const head = document.createElement("p");
     head.className = "wb-colour-head";
     head.textContent = "Text style";
-    const row = (words, buttons) => {
-      const box = document.createElement("div");
-      box.className = "wb-colour-actions";
-      box.setAttribute("role", "group");
-      box.setAttribute("aria-label", words);
-      box.append(...buttons);
-      return box;
-    };
-    //: A press on the menu must not take focus from the box: that ends the
-    //: edit (the blur saves and drops the editing surface) before the pick runs.
-    //: The selection bar's own buttons are `mousedown` for the same reason.
-    const keepFocus = (el) => {
-      el.addEventListener("mousedown", (event) => event.preventDefault());
-      return el;
-    };
     const choice = (words, title, patch, face) => {
       const b = keepFocus(document.createElement("button"));
       b.type = "button";
@@ -256,11 +257,11 @@
     });
     menu.replaceChildren(
       head,
-      wbColourHeading("Size"), row("Size", sizes),
-      wbColourHeading("Font"), row("Font", fonts),
+      wbColourHeading("Size"), runRow("Size", sizes),
+      wbColourHeading("Font"), runRow("Font", fonts),
       wbColourHeading("Text colour"), colours("Text colour", "ink", "Default"),
       wbColourHeading("Highlight"), colours("Highlight colour", "hl", "None"),
-      wbColourHeading("Script"), row("Script", scripts),
+      wbColourHeading("Script"), runRow("Script", scripts),
       whole
     );
     closeActionMenus();
