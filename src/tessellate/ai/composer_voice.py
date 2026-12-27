@@ -931,6 +931,10 @@ def _top_tags(recent: list[NoteView]) -> tuple[Counter, dict[str, int]]:
     return tags, first_of
 
 
+#: A note named for where it is kept is no subject: "What is the latest on Inbox?" asks nothing (L-general-12852).
+_NO_SUBJECT = {"inbox", "general", "uncategorised", "misc", "other", "notes", "note", "untitled", "to do", "todo", "scratch", "ideas"}
+
+
 def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> list[dict]:
     """Searches worth trying, from the notebook's recent notes: the latest on
     the newest titled note, a tag the week's notes share, what is open in a
@@ -944,7 +948,8 @@ def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> lis
         if len(out) < limit and all(r["query"] != query for r in out):
             out.append({**v.done("search"), "query": query})
 
-    titled = [w for w in recent if str(w.note.get("content") or "").lstrip().startswith("#") and w.title.strip("# ") and len(w.title.split()) <= 6]
+    titled = [w for w in recent if str(w.note.get("content") or "").lstrip().startswith("#") and w.title.strip("# ") and len(w.title.split()) <= 6
+              and w.title.strip("# ").casefold() not in _NO_SUBJECT]
     if titled:
         w = titled[0]
         v = _Voice({w.id: w}, today)

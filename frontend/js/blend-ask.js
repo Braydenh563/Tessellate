@@ -10,9 +10,9 @@
   //: The longest run of words the two share: four at least, two of them long enough to mean something.
   const shared = (said, note) => {
     let best = null;
-    let last = new Uint16Array(note.length + 1);
+    let last = Array(note.length + 1).fill(0);
     for (let i = 0; i < said.length; i++) {
-      const row = new Uint16Array(note.length + 1);
+      const row = Array(note.length + 1).fill(0);
       for (let j = 0; j < note.length; j++) {
         if (said[i].word !== note[j].word) continue;
         row[j + 1] = last[j] + 1;
@@ -77,11 +77,18 @@
     list.after(more);
   };
   const BLOCKS = ":scope > :is(p, table, blockquote, h2, h3, h4), :scope > :is(ul, ol) > li";
+  //: The note's own words under its name, unless the answer says them itself.
+  const unsaid = (li, block) => {
+    const plainly = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const above = plainly((block.closest("ul, ol") || block).parentElement.textContent);
+    const line = [...li.querySelectorAll(".answer-source-line")].map((l) => l.textContent.replace(/^“|”$/g, "")).find((l) => !above.includes(plainly(l)));
+    return line ? [blend.el("q", "", line)] : [];
+  };
   //: Where there is no room beside, the note a line came from stands under the line: a press is its own row's press.
   const from = (block, own) => {
     const rows = own.map(({ li, colour }) => {
       const name = li.querySelector(".answer-source-title").textContent;
-      const b = blend.el("button", "blend-from", blend.el("b", "", name), blend.el("small", "", li.querySelector(".answer-source-day").textContent), blend.el("q", "", (li.querySelector(".answer-source-line")?.textContent || "").replace(/^“|”$/g, "")));
+      const b = blend.el("button", "blend-from", blend.el("b", "", name), blend.el("small", "", li.querySelector(".answer-source-day").textContent), ...unsaid(li, block));
       b.type = "button";
       if (colour) b.style.setProperty("--subject", colour);
       b.addEventListener("click", () => li.querySelector(".answer-source-open").click());
@@ -244,6 +251,12 @@
       soon ||= setTimeout(settle, 120);
     };
     blend.watch(page, { attributes: true, subtree: true, attributeFilter: ["class"] }, draw);
+    //: A list's name stands over it, not before it on its line, so it needs no colon.
+    const named = () => {
+      for (const word of page.querySelectorAll(":scope > .recent > span:first-child, #ask-followups > span:first-child")) if (word.textContent.endsWith(":")) word.textContent = word.textContent.slice(0, -1);
+    };
+    for (const list of [$("suggested-questions"), $("recent-questions"), $("ask-followups")]) blend.watch(list, { childList: true }, named);
+    named();
     blend.watch(results, { childList: true, subtree: true }, () => (soon ||= setTimeout(settle, 120)));
     //: The heading says the question, so the box is free for the next one.
     blend.watch($("ask-btn"), { attributes: true, attributeFilter: ["class"] }, () => {

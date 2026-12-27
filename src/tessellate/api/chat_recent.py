@@ -10,6 +10,7 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 from __future__ import annotations
 
 import logging
+import re
 
 from sqlalchemy.orm import Session
 
@@ -90,10 +91,29 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
         elif row.detail and row.detail != question_seal.QUESTION_HIDDEN and _asked_key(row.detail) not in passed:
             #: One question however it was typed, as it was last: "What do I need" and "what do I need" stood side by side.
             passed.add(_asked_key(row.detail))
-            questions.append(row.detail)
+            if _worth_asking_again(row.detail):
+                questions.append(row.detail)
         if len(questions) == limit:
             break
     return questions
+
+
+#: "Which notes mention beans" reads as an act over notes, and is a question.
+_ASKS = re.compile(r"\s*(?:what|which|who|whose|when|where|why|how)\b", re.I)
+#: An earlier turn for `follow_on` to lean on: what reads as a reply to it means nothing on its own.
+_A_TURN = [{"question": "what do I know about the garden", "answer": "You have three notes about the garden.", "frame": {}}]
+
+
+def _worth_asking_again(question: str) -> bool:
+    """A question that means the same tomorrow (the owner, 2026-12-27: "I dont like this in the ask tab", over a row of
+    throwaway questions): not a hello or "ok", not an order already carried out, not "why" or "what about Tuesday"."""
+    from tessellate.ai import composer_dialogue, intent
+
+    kind = intent.classify(question)
+    if kind in (intent.SMALLTALK, intent.ABOUT_APP) or (kind == intent.ACT and not _ASKS.match(question)):
+        return False
+    leaning = composer_dialogue.follow_on(question, _A_TURN)
+    return leaning is None or leaning.kind == "subject"  # "what about the beans" names what it asks of
 
 
 def _asked_key(question: str) -> str:

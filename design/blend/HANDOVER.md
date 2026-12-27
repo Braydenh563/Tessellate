@@ -19,6 +19,8 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 - Rejected before, do not bring back: a ten icon foot strip, a Library bar with a row of pills, the composer's mixed row, stacked control rows on a phone, Ask's box at the top of a phone, rows that cross the whole page, gold rings, stars, navy.
 - Liked: Chat, Timeline, Reminders, Settings' direction, tiles, shelves.
 
+**The switch exists:** Settings, Appearance, "New design, preview", off by default (`prefs.design`, status-late.js; `blend.js` says the way back once). The wider lint set (`scripts/gate.sh --list-lints`) was run over the whole layer on 2026-12-27 and its 21 reds were fixed at the cause, no cap raised.
+
 ## Built, surface by surface
 
 | Surface | State | Still to check or fix |
@@ -31,7 +33,7 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 | Windows, forms, messages | built (`system.md` 12c), 20 windows seen at 1366, 4 at 390 | note's colour picker, print, first run, import sheet, quick access |
 | Timeline | built (`blend-days.js`, `blend-time.js`), done at every width: the river is named Trends, since Calendar has a Year of its own; a phone's names take a second line before they lose their end; now is ink in the calendar too; on a tablet a day's words have its whole width; arrows walk the rows, Enter opens, Escape closes; least contrast 6.29 light, 6.17 dark, sideways 0 | a calendar's chips are 24 tall (spaced, the app's own), Month is offered from 1024 as in the ordinary look |
 | Graph, every view and trace | built (`blend-land.js`, `blend-ways.js`, `blend-graph.js`), done at every width: one count of notes and links in every view; its loading picture leaves as soon as the tiles stand (6.6 s before, 0.4 to 0.6 s now); several notes chosen are a column of words at the side, or two lines at the foot; a path is read beside the map, or under it below 820, never over it; the small map is on the margin; 3,000 notes: middle frame 17 ms, 95th 33 ms; least contrast 6.29 light, 7.17 dark, sideways 0 | saved views, the tour of a scene on a phone; its loading picture is still the old one (step 7) |
-| Ask | built (`blend-ask.js`) | 820, 1024, 1920, with a model on, 844x390 |
+| Ask | built (`blend-ask.js`), done at every width: the note about no model stands as Chat's does; a passing word and the back to top arrow stay over the box; a source's quote is left out where the answer already says it; marks are 12px; only questions that stand alone come back under Ask again (the server's rule, both looks) | with a model on |
 | Chat | built (`blend-chat.js`); its foot note stands in the box's own width, its dots beside the one box; by touch a chat's dots are always there | attachments, folders, web panel, Select |
 | Settings | built (`blend-settings.js`) | contrast and target numbers, keyboard walk |
 | Document | built (`blend-doc.js`, source of its styles `src/check/css/doc.css`) | split view and an open base at 820; resolved remarks by touch |
