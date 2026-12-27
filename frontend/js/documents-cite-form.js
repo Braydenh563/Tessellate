@@ -275,6 +275,17 @@
     return button;
   }
 
+  //: What the fields say, as a source's facts.
+  function said(it, kind, start) {
+    const facts = {
+      title: it.title.input.value.trim(), authors: namesIn(it.authors.input.value), date: dateIn(it.date.input.value) ?? "",
+      part: kind === "article", where: it.where.input.value.trim(), detail: kind === "article" ? it.detail.input.value.trim() : "",
+      url: it.url.input.value.trim(), kept: start.kept || "",
+    };
+    facts.read = kind === "page" && facts.url ? start.read || today() : start.read || "";
+    return facts;
+  }
+
   //: **The form.** Resolves with `{facts, page, style}`, or null when it is left. `citing` asks which page is cited.
   function open(start, { title, confirm, citing = true, page = "", style = "numbers" }) {
     return new Promise((resolve) => {
@@ -294,12 +305,7 @@
       const it = fieldsOf(start, page);
       const { preview, shown, picked } = previewBox(style);
 
-      const read = () => {
-        const facts = {
-          title: it.title.input.value.trim(), authors: namesIn(it.authors.input.value), date: dateIn(it.date.input.value) ?? "",
-          part: kind === "article", where: it.where.input.value.trim(), detail: kind === "article" ? it.detail.input.value.trim() : "",
-          url: it.url.input.value.trim(), kept: start.kept || "",
-        };
+      const read = () => said(it, kind, start);
         facts.read = kind === "page" && facts.url ? start.read || today() : start.read || "";
         return facts;
       };
