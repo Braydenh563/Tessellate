@@ -222,7 +222,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     const facts = [kindName, link.space_name ? `In ${link.space_name}` : "", cue].filter(Boolean).join(" · ");
     const sub = { fact: facts, category: cue ? "" : link.category, why: link.why };
     const tip = `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}`;
-    return row(label, tip, () => flashEntry(link.id, { from: data.subject }), sub);
+    return row(label, tip, () => (data.open || flashEntry)(link.id, { from: data.subject }), sub);
   }
   function withContext(item, context) {
     if (!context) return item;
@@ -233,7 +233,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
   function mentionRow(m) {
     const isDoc = m.kind === "document";
     const item = row(`${isDoc ? "ph:file-text" : "ph:note"} ${m.title}`, isDoc ? `Open “${m.title}”` : "Open this note", () =>
-      isDoc ? openDocumentFromNote(m.id) : flashEntry(m.id, { from: data.subject }), isDoc ? "Document" : "Note"
+      isDoc ? openDocumentFromNote(m.id) : (data.open || flashEntry)(m.id, { from: data.subject }), isDoc ? "Document" : "Note"
     );
     const foot = document.createElement("div");
     foot.className = "doc-backlink-foot";
@@ -346,13 +346,8 @@ async function drawNotesRail(entry, key) {
       await new Promise((resolve) => setTimeout(resolve, 300));
       if (seq !== notesRailSeq) return;
     }
-    const [links, back, again] = await Promise.all([
-      apiJson(`/entries/${entry.id}/connections`, { silent: true }).catch(() => null),
-      apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null),
-      lazyScript("/js/note-again.js").then((ok) => ok && noteAgain(entry.id, ({ id }) => flashEntry(id))),
-    ]);
-    answer = { links: withBacklinks(links, back, entry.id), again };
-    if (links) notesRailCache.set(key, answer);
+    answer = await drawNotesRail.joins(entry.id, flashEntry);
+    if (answer.links) notesRailCache.set(key, answer);
   }
   if (notesRailWide.matches) await window.notesRailMark?.text(); // the note's own text, in the same frame
   if (seq !== notesRailSeq) return;
@@ -393,4 +388,25 @@ async function drawNotesRail(entry, key) {
     body.appendChild(empty);
   }
 }
+
+//: What one note is joined to, and its strip among notes of the same name: read for the Notes column and the phone's
+//: note page. `open(id)` is where a turn of the strip goes.
+drawNotesRail.joins = async (id, open) => {
+  const read = (path) => apiJson(`/entries/${id}/${path}`, { silent: true }).catch(() => null);
+  const [links, back, again] = await Promise.all([
+    read("connections"),
+    read("backlinks"),
+    lazyScript("/js/note-again.js").then((ok) => ok && noteAgain(id, (turn) => open(turn.id))),
+  ]);
+  return { links: withBacklinks(links, back, id), again };
+};
+
+//: **On a phone the joined notes are under the note** (a blind tester, 2026-12-26: the other notes about one person were
+//: four taps away, under a page mostly empty). Nothing joined draws nothing. `open(id)` shows another note in the page.
+drawNotesRail.page = async (host, entry, leave, open) => {
+  const { links, again } = await drawNotesRail.joins(entry.id, open);
+  if (!host.isConnected || !(links || again)) return;
+  if (again) host.append(again);
+  buildConnectionGroups(host, "entries", { ...links, subject: entry.id, open }, leave);
+};
 

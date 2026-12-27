@@ -36,6 +36,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import presets
 from tessellate.core.listing import listed
 from tessellate.core import activity, deps, events
 from tessellate.core.database import Entry, WhiteboardObject
@@ -150,6 +151,7 @@ def _ask_model(topic: str, parent: str, rows: list[tuple[Entry, str, str]]) -> l
             {"role": "system", "content": system},
             {"role": "user", "content": f"Topic: {where}\n\nNotes:\n{listing}"},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     out = []
     for line in str(reply.get("content") or "").splitlines():
@@ -424,6 +426,7 @@ def _ask_for_summary(outline: list[tuple[int, str]]) -> str:
     reply = deps.get_ollama().chat(
         deps.get_model_manager().utility_model(),
         [{"role": "system", "content": system}, {"role": "user", "content": f"The branch:\n{text}"}],
+        mode=presets.BACKGROUND_MODE,
     )
     lines = [line.strip() for line in str(reply.get("content") or "").splitlines() if line.strip()]
     #: A first line that only announces ("Summary:", "Here is a summary:") goes.

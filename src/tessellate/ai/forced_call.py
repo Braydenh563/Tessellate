@@ -21,6 +21,17 @@ from tessellate.ai.provider import extract_text_tool_calls, normalise_tool_calls
 CALL_LINE = "Reply with the one tool call this request needs, as JSON. Tools: "
 
 
+#: How much prose a forced round may write before it is stopped and the schema asked: a sentence before the call is
+#: kept, a reply is not waited for. It is held back, so the agent's reply cap never sees it, and a 1.5B wrote its whole
+#: 2,048 tokens (235 s on two cores) before the ask that got the call.
+PROSE_CHARS = 200
+
+
+def is_prose(client, unshown: str, buckets: dict) -> bool:  # noqa: ANN001
+    """Whether a forced round has come back as a reply. Never on a server that refused the schema: that reply is all there is."""
+    return len(unshown) > PROSE_CHARS and not buckets and "<tool_call" not in unshown and not client.schema_refused
+
+
 def call_schema(tools: list[dict]) -> dict:
     """One `{"name", "arguments"}` object per offered tool, its arguments the tool's own parameters."""
     shapes = []
@@ -61,6 +72,7 @@ def schema_retry(client, model: str, messages: list[dict], tools: list[dict], mo
         response = client._post(payload, stream=False)
         if response.status_code >= 400:
             response.close()
+            client.schema_refused = True
             return None
         message = (response.json()["choices"][0] or {}).get("message") or {}
     except Exception:  # noqa: BLE001 - a failed second ask leaves the first answer standing
@@ -85,8 +97,9 @@ def settle(raw_calls: list[dict], content: str, tools: list[dict]) -> tuple[list
     return calls, raw_calls, clean
 
 
-def settle_round(client, raw_calls, content, tools, forced, model, messages, mode):  # noqa: ANN001, PLR0913
-    """`settle`, then for a forced round that settled on prose, the schema ask (L-chat-1544)."""
+def settle_round(client, raw_calls, content, tools, forced, model, messages, mode, cut=False):  # noqa: ANN001, PLR0913
+    """`settle`, then for a forced round that settled on prose, the schema ask (L-chat-1544). None when the prose
+    was cut and no call came of it: half a reply is not an answer."""
     settled = settle(raw_calls, content, tools)
     if not forced or settled[0]:
         return settled
@@ -94,4 +107,4 @@ def settle_round(client, raw_calls, content, tools, forced, model, messages, mod
     if retried:
         logging.getLogger("tessellate.agent").info("forced round: prose, the call schema asked again: %s",
                                                     json.dumps([c["name"] for c in retried[0]]))
-    return retried or settled
+    return retried or (None if cut else settled)

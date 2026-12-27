@@ -67,7 +67,7 @@ def test_a_taught_answer_that_makes_something_in_words_has_no_heads_up(ai_client
     """A general answer runs no tool, and "I've added an example" says nothing of the notebook's changed."""
     fake_ollama.librarian_reply = reply
     said = "".join(e.get("delta", "") for e in _events(ai_client, "write me something funny about cats"))
-    assert "Heads up" not in said and "general knowledge" in said
+    assert "Heads up" not in said and "not from your notes" in said
 
 
 def test_a_plain_answer_to_an_act_sentence_is_left_alone(ai_client, fake_ollama):

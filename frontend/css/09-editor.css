@@ -1419,6 +1419,23 @@ sheet-host[hidden] {
   padding-inline: 0;
 }
 
+/* What the note is joined to, under it (`drawNotesRail.page`); nothing joined leaves the page as it was. */
+.sheet-card-page > .note-page-list > .note-page-joins:empty {
+  display: none;
+}
+.sheet-card-page > .note-page-list > .note-page-joins {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+}
+
+/* Its first words are its name and stand right below: the head keeps them for a screen reader alone. */
+.sheet-card-page.is-title-said > .sheet-head > .sheet-title {
+  max-block-size: var(--target-min);
+  overflow: hidden;
+  opacity: 0;
+}
+
 .sheet-card-page > .note-page-bar {
   display: flex;
 }

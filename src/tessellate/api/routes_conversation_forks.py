@@ -17,6 +17,7 @@ from tessellate.api import bounds
 from tessellate.api.routes_conversations import _existing, _summary
 from tessellate.core.database import Conversation
 from tessellate.core.deps import get_session
+from tessellate.entry import private_answers
 from tessellate.entry.manager import log_action
 from tessellate.repo import conversations as conversations_repo
 
@@ -72,9 +73,14 @@ def fork_conversation(
         messages = messages[: max(0, (body.up_to + 1) * 2)]
     #: The name says where it came from, because a Library listing two
     #: identically-named chats is the thing that makes forking unusable.
-    title = (body.title or "").strip() or f"{conversation.title} ({(body.suffix or '').strip() or 'fork'})"
+    named, suffix = (body.title or "").strip(), (body.suffix or "").strip() or "fork"
+    if named or not conversation.sealed_title:
+        title, sealed_title = (named or f"{conversation.title} ({suffix})")[:120], ""
+    else:
+        title, sealed_title = private_answers.copied_title(conversation, suffix)
     fork = Conversation(
-        title=title[:120],
+        title=title,
+        sealed_title=sealed_title,
         messages=json.dumps(messages),
         workspace_id=conversation.workspace_id,
         #: The parent and the last turn kept, for the fork mark and the tree (L-chat-1654);
@@ -115,7 +121,7 @@ def fork_tree(conversation_id: int, session: Session = Depends(get_session)) -> 
     def node(conversation: Conversation) -> dict:
         return {
             "id": conversation.id,
-            "title": conversation.title,
+            "title": private_answers.title_of(conversation),
             "turns": len(json.loads(conversation.messages)) // 2,
             "forked_at_turn": conversation.forked_at_turn,
             "archived": conversation.archived_at is not None,

@@ -322,6 +322,8 @@ _SEVERAL_JOBS = lazy_compile(
 )
 
 
+#: "Open note 9999": the number is the call's whole argument.
+_NOTE_NUMBER = lazy_compile(r"^\s*(?:please\s+|can you\s+)?(?:open|read|get|fetch|show(?:\s+me)?|look at)\s+(?:my\s+)?note\s+(?:number\s+|no\.?\s*|id\s+)?#?\d+\b", re.IGNORECASE)
 #: A web address as it is typed, its trailing stop included.
 WEB_ADDRESS = r"(?:https?://|www\.)[^\s<>\"“”]+"
 #: "Open https://..." and "on the page you have open, find ...": a 7B said there was no page (L-general-720).
@@ -341,8 +343,9 @@ def _browser_move(text: str) -> str | None:
 
 def named_move(question: str) -> str | None:
     """The one tool a request calls for in so many words, or None: `ask_user` ("ask me which"), `make_plan` (several
-    jobs listed) or `calculate` (a sum, conversion or date count the app can work out). A 7B was offered all three and
-    reached for none (L-chat-1904), so the small-model turn offers the named one and requires it on its first round."""
+    jobs listed), `get_note` (a note by its number, which a 1.5B said it would open and did not) or `calculate` (a sum, conversion or date count the
+    app can work out). A 7B was offered all three and reached for none (L-chat-1904), so the small-model turn offers the
+    named one and requires it on its first round."""
     text = (question or "").strip()
     if not text:
         return None
@@ -352,6 +355,8 @@ def named_move(question: str) -> str | None:
         return "ask_user"
     if _SEVERAL_JOBS.search(text):
         return "make_plan"
+    if _NOTE_NUMBER.search(text):
+        return "get_note"
     if browser := _browser_move(text):
         return browser
     from tessellate.ai import utilities
