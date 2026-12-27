@@ -150,10 +150,12 @@ def test_a_normalised_duplicate_is_still_caught(client):
 def test_the_same_page_typed_another_way_is_a_duplicate(client, second):
     """Audit: a missing https://, a trailing slash, www or the host's case made a second bookmark with no warning."""
     first = client.post("/bookmarks", json={"url": "https://example.com/docs"}).json()
-    assert client.post("/bookmarks", json={"url": second}).json().get("duplicate_of") == first["id"]
+    made = client.post("/bookmarks", json={"url": second}).json()
+    assert made.get("duplicate_of") == first["id"]
 
 
 @pytest.mark.parametrize("other", ["https://example.com/Docs", "https://example.com/docs?page=2", "https://example.org/docs", "https://example.com:8443/docs"])
 def test_a_different_page_is_not_a_duplicate(client, other):
     client.post("/bookmarks", json={"url": "https://example.com/docs"})
-    assert "duplicate_of" not in client.post("/bookmarks", json={"url": other}).json()
+    made = client.post("/bookmarks", json={"url": other}).json()
+    assert "duplicate_of" not in made

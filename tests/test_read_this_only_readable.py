@@ -20,5 +20,5 @@ def test_the_row_button_and_menu_use_that_answer():
     from tests._app_js import frontend_text
 
     js = frontend_text("library.js")
-    assert "...(words || ocrCanOpen(image) ? [read] : [])" in js
+    assert "if (!words && !ocrCanOpen(image)) read.remove();" in js
     assert "...(ocrCanOpen(image)\n        ? [" in js

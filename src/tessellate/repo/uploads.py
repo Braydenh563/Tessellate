@@ -39,11 +39,6 @@ def by_filename(session: Session, filename: str) -> MediaUpload | None:
     return session.query(MediaUpload).filter(MediaUpload.filename == filename).first()
 
 
-def is_listed(session: Session, filename: str) -> bool:
-    """True when an upload row carries this stored filename in the request's reads."""
-    return session.scalar(select(MediaUpload.id).where(MediaUpload.filename == filename)) is not None
-
-
 def notes_embedding(session: Session, url: str) -> list[Entry]:
     """Live, non-private notes whose text contains `url`; the caller's regex decides.
 

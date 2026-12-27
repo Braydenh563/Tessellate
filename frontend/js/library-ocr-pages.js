@@ -668,5 +668,5 @@
     return { text: await res.text(), kind: "plain", source: "file" };
   }
 
-  Object.assign(window, { closeOcrWorkspace, ocrCanOpen, ocrFirstLook, ocrIsTextFile, ocrLoadPage, ocrLoadSiblings, ocrPageCounts, ocrPageLeft, openPageReader });
+  Object.assign(window, { closeOcrWorkspace, ocrFirstLook, ocrLoadPage, ocrLoadSiblings, ocrPageCounts, ocrPageLeft, openPageReader });
 })();

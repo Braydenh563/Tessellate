@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import webclip
 from tessellate.entry.schemas import HEX_COLOUR
-from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, like_escape, stamp, utcnow
+from tessellate.core.database import LIKE_ESCAPE, Bookmark, DocumentBookmark, EntryBookmark, like_escape, stamp, utcnow
 from tessellate.core.jsontext import json_dict
 from tessellate.entry import manager_purge
 from tessellate.entry.manager import log_action
@@ -179,7 +179,7 @@ def create(session: Session, **fields) -> tuple[Bookmark, int | None]:
     fields = clean_fields(fields)
     wanted = address_key(fields["url"])
     host = wanted.split("/")[0].split("?")[0]
-    near = session.execute(select(Bookmark.id, Bookmark.url).where(Bookmark.url.ilike(f"%{like_escape(host)}%", escape="\\"))).all() if wanted else []
+    near = session.execute(select(Bookmark.id, Bookmark.url).where(Bookmark.url.ilike(f"%{like_escape(host)}%", escape=LIKE_ESCAPE))).all() if wanted else []
     twin = next((i for i, url in near if address_key(url) == wanted), None) if wanted else None
     if not wanted:
         twin = session.scalar(select(Bookmark.id).where(Bookmark.url == fields["url"]).limit(1))

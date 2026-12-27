@@ -413,10 +413,8 @@ filterLibraryImagesGallery.steps = {
     const openThisRow = () => {
       if (image._isImage) openLightbox(libraryLightboxItems(images), images.indexOf(image));
       else if (ocrCanOpen(image)) openOcrWorkspace(image, images);
-      else saveThisRow(); //: Nothing here can show it, so a press saves a copy.
+      else t.save.click(); //: Nothing here can show it, so a press saves a copy.
     };
-    //: The app's own save path rather than a clicked `<a download>`, which the desktop window swallows (see `saveFile`).
-    const saveThisRow = () => downloadFromApi(image._isAttachment ? `/files/${image.id}` : image.url, image.original_name || "file");
     img.addEventListener("click", openThisRow);
     //: **The card's own action was pointer-only** (INBOX 164, the fourth report
     //: on these cards: "the image cards in the library images subtab need a
@@ -466,7 +464,7 @@ filterLibraryImagesGallery.steps = {
       syncLibraryMediaSelectbar();
     });
     fig.appendChild(tick);
-    Object.assign(t, { openThisRow, saveThisRow });
+    Object.assign(t, { openThisRow });
   },
 
   thumbDelete(t) {
@@ -857,7 +855,9 @@ filterLibraryImagesGallery.steps = {
     setLabel(save, "ph:download-simple");
     save.addEventListener("click", (event) => {
       event.stopPropagation();
-      t.saveThisRow();
+      //: The app's own save path rather than a clicked `<a download>`, which
+      //: the desktop window swallows (see `saveFile`).
+      downloadFromApi(image._isAttachment ? `/files/${image.id}` : image.url, image.original_name || "file");
     });
 
     //: **The card's own way into the picture at full size.** Reported as the
@@ -1229,7 +1229,8 @@ filterLibraryImagesGallery.steps = {
       else openOcrWorkspace(image, libraryImagesCache);
     });
     t.showReading(openRowReadings.has(mediaRowKey(image)));
-    fig.append(img, cap, facts, t.captionField, ...(words || ocrCanOpen(image) ? [read] : []), when, actions, visionField);
+    fig.append(img, cap, facts, t.captionField, read, when, actions, visionField);
+    if (!words && !ocrCanOpen(image)) read.remove(); //: No offer to read what cannot be read.
     grid.appendChild(fig);
   },
 

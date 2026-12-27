@@ -1,4 +1,6 @@
-"""The Notebook folder row says which of the person's things are not in the folder.
+"""Source text: the sentence lives in static markup; nothing runs it.
+
+The Notebook folder row says which of the person's things are not in the folder.
 
 Contacts and goals are counted as left out in the manifest, which nobody reads."""
 

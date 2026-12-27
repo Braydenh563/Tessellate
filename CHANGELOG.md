@@ -7,8 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Files: saving an uploaded file gives it the name it came in with, not an internal id.
 - A `[[document]]` link in a note now shows the document; it opened it behind the Notes page.
-- Bookmarks: the same address written another way (with or without www, a trailing slash) is one bookmark.
+- Bookmarks: the same address written another way (with or without www, a trailing slash) is recognised as one you already have.
 - Files: "Read this" is offered only for files that can be read; another file's row saves a copy.
 - First run: entering your name no longer pulls the cursor out of a quick note you have started.
 - Settings: the notebook folder now says that contacts and goals are only in the full backup.
