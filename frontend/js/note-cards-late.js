@@ -458,8 +458,10 @@ function notePropRows(table, props, press, verb) {
     const dt = Object.assign(document.createElement("dt"), { textContent: key });
     const dd = document.createElement("dd");
     for (const value of (values || []).filter(Boolean)) {
-      const shown = wikiLinks.name(value);
-      const find = chip(shown, "refs", (event) => (event.stopPropagation(), press(key, shown)));
+      //: A link shows the words it was given (`[[@Sam Lee#12|@Sam Lee]]`); the search asks for the whole of it.
+      const whole = wikiLinks.name(value);
+      const shown = /^\[\[.*\]\]$/.test(value) ? whole.split("|").at(-1) : whole;
+      const find = chip(shown, "refs", (event) => (event.stopPropagation(), press(key, whole)));
       find.title = `${verb} the notes whose ${key} is ${shown}`;
       dd.append(find);
     }

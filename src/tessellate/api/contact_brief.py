@@ -296,7 +296,7 @@ def brief(session: Session, page: dict) -> dict:
     now, who = config.loaded_user_now(), _Who(page, others)
     #: The notes kept for anybody, and the ones that are for them.
     kept = points_kept.every(session)
-    own = points_kept.theirs(kept, directory, contact.id)
+    own = points_kept.theirs(session, kept, contact)
     notes = [note for note in people.notes_naming(session, contact) if note.id not in kept][:NOTES_READ]
     events, met = contacts.events_with(session, contact), _meetings(session, page)
     last, meeting = _last(page, events, met, now)
@@ -328,18 +328,17 @@ def _put_back(session: Session, contact: contacts.Contact, entry_id: int | None,
     return {"entry_id": entry_id, "text": point.raw, "title": contacts.title_of(point.entry), "added": True}
 
 
-def add_point(session: Session, contact: contacts.Contact, text: str, line_at: int | None = None, binned: int | None = None) -> dict:
+def add_point(session: Session, contact: contacts.Contact, text: str, line_at: int | None = None, entry_id: int | None = None) -> dict:
     """One more line of the note kept for them, made with its first; `added` is False for one waiting there already.
-    `line_at` puts back a line where it was, and `binned` the note that went with it (Undo)."""
+    `line_at` puts back a line where it was and `entry_id` in the note it was in, out of the bin if need be (Undo)."""
     if people.hidden(session, contact):
         raise HTTPException(status_code=422, detail="A private contact's name is never written into a note, so nothing was added.")
     line = " ".join(text.split())
-    if back := _put_back(session, contact, binned, line):
+    if back := _put_back(session, contact, entry_id, line):
         return back
     kept = points_kept.of(session, contact)
     there = next((p for p in _waiting(kept, _meetings(session, {"id": contact.id})) if _key(p.text) == _key(line)), None) if kept else None
-    #: One that came with a join is the other contact's, and goes back with them.
-    own = [note for note in kept if not points_kept.came_with_a_join(note)]
+    own = points_kept.to_write_in(kept, entry_id)
     if there is None and not own:
         made = routes_entries.create_entry(EntryCreate(content=points_kept.new(contact, line)), session)
         return {"entry_id": made.id, "text": line, "title": points_kept.TITLE + contact.name, "added": True}

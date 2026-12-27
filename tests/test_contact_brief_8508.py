@@ -4,11 +4,18 @@ private or binned note lends nothing, and a locked contact says nothing."""
 
 from __future__ import annotations
 
-from datetime import datetime
+import itertools
+from datetime import datetime, timedelta
 
 import pytest
+from sqlalchemy import event
 
+from tessellate.core.database import Contact, Entry, impersonate_workspace
+from tessellate.entry import points_kept
 from tests._clock import pin_clock
+from tests.test_sync_media_1223 import every
+from tests.test_sync_people_1223 import person
+from tests.test_sync_segments import pair  # noqa: F401
 
 NOW = datetime(2026, 12, 21, 10, 30)
 NAME = "Beatriz Lemos"
@@ -16,7 +23,16 @@ NAME = "Beatriz Lemos"
 
 @pytest.fixture(autouse=True)
 def _clock(monkeypatch):
+    """The day stands still, but no two contacts are added in one microsecond, as none are in use."""
     pin_clock(monkeypatch, NOW)
+    after = itertools.count(1)
+
+    def added(_mapper, _connection, contact):
+        contact.created_at = contact.created_at or NOW + timedelta(microseconds=next(after))
+
+    event.listen(Contact, "before_insert", added)
+    yield
+    event.remove(Contact, "before_insert", added)
 
 
 def _post(client, path, body, status=(200, 201)):
@@ -259,8 +275,8 @@ def test_an_action_item_with_their_name_is_said_once_with_its_day_and_done_ticks
 # ---- a point is kept, seen and taken off by whose it is, not by how it is spelled ---------------------------------
 
 
-def _raise(client, contact_id, text):
-    return _post(client, f"/contacts/{contact_id}/raise", {"text": text})
+def _raise(client, contact_id, text, **where):
+    return _post(client, f"/contacts/{contact_id}/raise", {"text": text, **where})
 
 
 def _take_off(client, contact_id, point, text=None):
@@ -579,3 +595,141 @@ def test_the_last_point_put_back_is_in_the_same_note(client):
     back = _post(client, f"/contacts/{who}/raise", {"text": gone["text"], "line": gone["line"], "entry_id": gone["entry_id"]})
     assert back["entry_id"] == first["entry_id"] and back["added"] is True
     assert _raised(client, who) == ["one"]
+
+
+# ---- the third review: the bin, notes hidden by hand, Undo after a join, and a paired computer ------------------
+
+
+def _hide(client, entry_id, private=True):
+    answer = client.post(f"/entries/{entry_id}/privacy", json={"private": private})
+    assert answer.status_code == 200
+
+
+def _stored(session, entry_id):
+    session.expire_all()
+    return session.get(Entry, entry_id)
+
+
+def test_a_binned_points_note_goes_private_with_its_person_and_comes_back_so(client, session, unlocked_vault):
+    who = _contact(client, "Sam Lee")
+    kept = _raise(client, who, "The surprise party")
+    assert _take_off(client, who, kept).json()["deleted"] is True
+    _post(client, f"/contacts/{who}/privacy", {"private": True})
+    note = _stored(session, kept["entry_id"])
+    assert note.is_private and "surprise party" not in note.content and "Sam Lee" not in note.content
+    _post(client, f"/bin/note/{kept['entry_id']}/restore", {})
+    assert _stored(session, kept["entry_id"]).is_private
+    _post(client, f"/contacts/{who}/privacy", {"private": False})
+    assert _raised(client, who) == ["The surprise party"]
+
+
+def test_a_note_still_in_the_bin_is_ordinary_again_with_its_person(client, session, unlocked_vault):
+    who = _contact(client, "Sam Lee")
+    kept = _raise(client, who, "The surprise party")
+    _take_off(client, who, kept)
+    for private in (True, False):
+        _post(client, f"/contacts/{who}/privacy", {"private": private})
+    note = _stored(session, kept["entry_id"])
+    assert note.is_deleted and not note.is_private and "private with" not in note.content
+
+
+def test_a_binned_points_note_is_sealed_on_a_move_into_a_private_space(client, session):
+    client.headers["X-Auth-Token"] = client.post("/auth/setup", json={"password": "correct horse"}).json()["token"]
+    who = _contact(client, "Sam Lee")
+    kept = _raise(client, who, "The surprise party")
+    _take_off(client, who, kept)
+    space = _post(client, "/spaces", {"name": "Shed", "is_private": True})["id"]
+    _post(client, "/private-spaces/unlock", {"secret": "correct horse"})
+    _post(client, f"/spaces/{space}/move", {"kind": "contact", "ids": [who]})
+    with impersonate_workspace(session, ""):
+        note = _stored(session, kept["entry_id"])
+        assert note.is_private and note.is_deleted and note.workspace_id == space
+        assert "surprise party" not in note.content
+
+
+@pytest.mark.parametrize("texts", [["alpha", "beta"], ["beta"]])
+def test_undo_after_a_join_puts_a_point_back_in_the_note_it_came_from(client, texts):
+    keep, gone = _contact(client, "Kay"), _contact(client, "Gee")
+    kept = [_raise(client, gone, text) for text in texts][-1]
+    _raise(client, keep, "mine")
+    joined = _post(client, f"/contacts/{keep}/join", {"other_id": gone})
+    took = _take_off(client, keep, kept).json()
+    back = _raise(client, keep, took["text"], line=took["line"], entry_id=took["entry_id"])
+    assert back["entry_id"] == kept["entry_id"]
+    _part(client, keep, joined)
+    assert (_raised(client, keep), _raised(client, gone)) == (["mine"], texts)
+
+
+@pytest.mark.parametrize("parted", [False, True])
+def test_a_join_hands_on_a_points_note_hidden_by_hand(client, unlocked_vault, parted):
+    keep, gone = _contact(client, "Kay"), _contact(client, "Gee")
+    kept = _raise(client, gone, "The surprise party")
+    _hide(client, kept["entry_id"])
+    joined = _post(client, f"/contacts/{keep}/join", {"other_id": gone})
+    if parted:
+        _part(client, keep, joined)
+    assert client.get(f"/entries/{kept['entry_id']}").json()["is_private"] is True
+    _hide(client, kept["entry_id"], private=False)
+    assert _raised(client, gone if parted else keep) == ["The surprise party"]
+
+
+@pytest.mark.parametrize("parted", [False, True])
+def test_a_join_hands_on_a_points_note_in_the_bin(client, parted):
+    keep, gone = _contact(client, "Kay"), _contact(client, "Gee")
+    kept = _raise(client, gone, "The spring dates")
+    _take_off(client, gone, kept)
+    joined = _post(client, f"/contacts/{keep}/join", {"other_id": gone})
+    if parted:
+        _part(client, keep, joined)
+    _post(client, f"/bin/note/{kept['entry_id']}/restore", {})
+    assert _raised(client, gone if parted else keep) == ["The spring dates"]
+
+
+def test_a_note_unhidden_by_hand_forgets_that_it_went_private_with_its_person(client, unlocked_vault):
+    who = _contact(client, "Sam Lee")
+    kept = _raise(client, who, "The surprise party")
+    _post(client, f"/contacts/{who}/privacy", {"private": True})
+    _hide(client, kept["entry_id"], private=False)
+    assert "private with" not in _content(client, kept["entry_id"])
+    _hide(client, kept["entry_id"])
+    _post(client, f"/contacts/{who}/privacy", {"private": False})
+    assert client.get(f"/entries/{kept['entry_id']}").json()["is_private"] is True
+
+
+def _points_of(book, contact):
+    return [p.text for p in points_kept.points(points_kept.of(book.session, contact))]
+
+
+def test_on_a_paired_computer_two_of_a_name_with_their_numbers_swapped_keep_their_own_points(pair):  # noqa: F811
+    a, b, pull, _ = pair
+    first, second = person(a), person(a, minute=2)
+    a.write(points_kept.new(first, "The surprise party"), 3)
+    assert _points_of(a, first) == ["The surprise party"]
+    #: The other computer has them already, numbered the other way round.
+    for row in (second, first):
+        b.session.add(Contact(name=row.name, created_at=row.created_at, updated_at=row.updated_at))
+        b.session.commit()
+    pull(b)
+    here = {row.created_at: row for row in every(b, Contact)}
+    assert len(here) == 2 and here[first.created_at].id != first.id
+    assert _points_of(b, here[second.created_at]) == []
+    assert _points_of(b, here[first.created_at]) == ["The surprise party"]
+
+
+def test_a_points_note_whose_person_is_not_here_is_shown_for_nobody(pair):  # noqa: F811
+    a, b, _, _ = pair
+    away, namesake = person(a), person(b, minute=9)
+    b.write(points_kept.new(away, "The surprise party"), 3)
+    assert (away.id, away.name) == (namesake.id, namesake.name)
+    assert _points_of(b, namesake) == []
+
+
+def test_contacts_added_in_one_moment_keep_their_own_points(client, session):
+    one, two, alone = _contact(client, "Sam Lee"), _contact(client, "Sam Lee"), _contact(client, "Kay")
+    for who in (one, two, alone):
+        session.get(Contact, who).created_at = NOW
+    session.commit()
+    _raise(client, one, "The spring dates")
+    assert [_raised(client, who) for who in (one, two, alone)] == [["The spring dates"], [], []]
+    client.delete(f"/contacts/{one}")
+    assert [_raised(client, who) for who in (two, alone)] == [[], []]
