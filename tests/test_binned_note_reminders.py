@@ -1,11 +1,21 @@
 """A binned note's reminders go with it, are said by count, and come back with it (L-general-10051)."""
 
 from datetime import timedelta
+from itertools import count
 
 import pytest
 
-from tessellate.core.database import Reminder, utcnow
+from tessellate.core import database
+from tessellate.core.database import Reminder
 from tessellate.entry import tidy
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _pinned(monkeypatch):
+    #: Moving, not still: two things binned apart in time are told apart by when.
+    seconds = count()
+    pin_clock(monkeypatch, lambda: SUITE_NOW + timedelta(seconds=next(seconds)))
 
 
 def _note(client, text="Dentist on Friday at 3pm"):
@@ -13,7 +23,7 @@ def _note(client, text="Dentist on Friday at 3pm"):
 
 
 def _reminder(client, entry_id, text="Call the dentist", **more):
-    due = (utcnow() + timedelta(days=3)).replace(tzinfo=None).isoformat() + "+00:00"
+    due = (database.utcnow() + timedelta(days=3)).replace(tzinfo=None).isoformat() + "+00:00"
     return client.post("/reminders", json={"text": text, "due_at": due, "entry_id": entry_id, **more}).json()["id"]
 
 

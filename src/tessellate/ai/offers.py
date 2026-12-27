@@ -17,7 +17,7 @@ import re
 from bisect import bisect_right
 from collections.abc import Iterator
 from datetime import date, datetime
-from itertools import islice
+from itertools import chain, islice
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -172,45 +172,55 @@ def _same_turn(rule: str, at: datetime, due: datetime) -> bool:
 
 
 def _not_set(session: Session, found: Iterator[dict], entry_id: int | None) -> Iterator[dict]:
-    """The reminder offers the note being edited has no open reminder for already."""
+    """The reminder offers the note being edited has no open reminder for already. The repeats come first and are few
+    (`_MOST_REPEATS`), so they are weighed together; the days are taken one by one, only as far as the row shows."""
     held = [
         (clock.naive_utc(reminder.due_at), reminder.text, reminder.recurring)
         for reminder in (reminder_repo.open_on_notes(session, [entry_id]) if entry_id else [])
     ]
-    offered = list(found)
-    gone = _set_already([offer["value"] for offer in offered], held)
-    yield from (offer for i, offer in enumerate(offered) if i not in gone)
+    repeats: list[dict] = []
+    once: Iterator[dict] = iter(())
+    for offer in found:
+        if offer["value"].get("recurring", "none") == "none":
+            once = chain([offer], found)
+            break
+        repeats.append(offer)
+    gone = _repeats_set([offer["value"] for offer in repeats], held)
+    yield from (offer for i, offer in enumerate(repeats) if i not in gone)
+    yield from (offer for offer in once if not _once_set(offer["value"], held))
 
 
-def _set_already(values: list[dict], held: list[tuple]) -> set[int]:
-    """Which offers a reminder already covers: same moment, same job. A repeat is held by the same job on the same repeat,
-    whenever its next turn now is (ticked on, moved, or read another day); each reminder holds the offer of its own day
-    first, so "Gym every Friday" is still offered once Tuesday's is set."""
-    repeats = [value.get("recurring", "none") for value in values]
-    dues = [clock.naive_utc(datetime.fromisoformat(value["due_at"])) for value in values]
-    same = [_holding(value, repeat, due, held) for value, repeat, due in zip(values, repeats, dues, strict=True)]
-    used: set[int] = set()
-    gone: set[int] = set()
+def _once_set(value: dict, held: list[tuple]) -> bool:
+    """A reminder already stands for this job at this moment."""
+    due = clock.naive_utc(datetime.fromisoformat(value["due_at"]))
+    return any(at == due and done_jobs.same_job(value["text"], words) for at, words, _rule in held)
+
+
+def _repeats_set(values: list[dict], held: list[tuple]) -> set[int]:
+    """Which repeat offers a reminder already covers: the same job on the same repeat, whenever its next turn now is
+    (ticked on, moved, or read another day). Each reminder holds the offer of its own day first, so "Gym every Friday"
+    is still offered once Tuesday's is set."""
+    same = [_same_repeats(value, held) for value in values]
+    own = [_own_day(value, mine, held) for value, mine in zip(values, same, strict=True)]
+    gone = {i for i, mine in enumerate(own) if mine is not None}
+    used = {mine for mine in own if mine is not None}
     for i, mine in enumerate(same):
-        own = [n for n in mine if repeats[i] == "none" or _same_turn(repeats[i], held[n][0], dues[i])]
-        if own:
+        spare = next((n for n in mine if n not in used), None)
+        if i not in gone and spare is not None:
             gone.add(i)
-            used.add(own[0])
-    for i, mine in enumerate(same):
-        if i not in gone and repeats[i] != "none":
-            spare = next((n for n in mine if n not in used), None)
-            if spare is not None:
-                gone.add(i)
-                used.add(spare)
+            used.add(spare)
     return gone
 
 
-def _holding(value: dict, repeat: str, due: datetime, held: list[tuple]) -> list[int]:
-    """The reminders that are this offer's job, on its repeat (or, once only, at its moment)."""
-    return [
-        n for n, (at, words, rule) in enumerate(held)
-        if (at == due if repeat == "none" else rule == repeat) and done_jobs.same_job(value["text"], words)
-    ]
+def _same_repeats(value: dict, held: list[tuple]) -> list[int]:
+    """The reminders that are this offer's job, on its repeat."""
+    return [n for n, (_at, words, rule) in enumerate(held) if rule == value["recurring"] and done_jobs.same_job(value["text"], words)]
+
+
+def _own_day(value: dict, mine: list[int], held: list[tuple]) -> int | None:
+    """The one of `mine` whose turn falls on this offer's day."""
+    due = clock.naive_utc(datetime.fromisoformat(value["due_at"]))
+    return next((n for n in mine if _same_turn(value["recurring"], held[n][0], due)), None)
 
 
 def _sum_offer(sum_: re.Match, equals: re.Match | None, worked: float, said: str | None) -> dict:

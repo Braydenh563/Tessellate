@@ -2,11 +2,19 @@
 
 from datetime import timedelta
 
-from tessellate.core.database import utcnow
+import pytest
+from tessellate.core import database
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _pinned(monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
+
 
 
 def _make(client, text="Bins go out", recurring="weekly"):
-    due = (utcnow().replace(microsecond=0, tzinfo=None) + timedelta(days=1)).isoformat() + "+00:00"
+    due = (database.utcnow().replace(microsecond=0, tzinfo=None) + timedelta(days=1)).isoformat() + "+00:00"
     return client.post("/reminders", json={"text": text, "due_at": due, "recurring": recurring}).json()
 
 

@@ -4,8 +4,16 @@ L-chat-10051: "the next few days" said only three, and the day headings were cou
 
 from datetime import timedelta
 
-from tessellate.core.database import utcnow
+import pytest
+
+from tessellate.core import database
 from tests._app_js import app_js_text
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _pinned(monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def _answer(client, question):
@@ -14,7 +22,7 @@ def _answer(client, question):
 
 
 def _seed(client):
-    day = lambda n: (utcnow() + timedelta(days=n)).strftime("%B %-d")  # noqa: E731
+    day = lambda n: (database.utcnow() + timedelta(days=n)).strftime("%B %-d")  # noqa: E731
     for content in (f"Dentist on {day(1)} at 3pm.", f"Pay the rent on {day(5)}."):
         client.post("/entries", json={"content": content})
 
@@ -24,7 +32,7 @@ def test_a_few_days_also_says_what_waits_just_past_them(client):
     said = _answer(client, "What's coming up in the next few days?")
     assert "Dentist" in said and "Pay the rent" in said
     #: said once, not "... on December 30 (Wednesday 30 December 2026)"
-    assert "Pay the rent on" in said and "20" + str(utcnow().year)[2:] + ")" not in said
+    assert "Pay the rent on" in said and "20" + str(database.utcnow().year)[2:] + ")" not in said
 
 
 def test_a_bold_line_is_a_heading_not_a_claim():

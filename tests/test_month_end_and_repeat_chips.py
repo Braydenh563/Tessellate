@@ -8,6 +8,7 @@ import pytest
 
 from tessellate.ai import offers, recognise, reminder_parser, reminder_suggest
 from tessellate.entry import timewords
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 12, 10, 10, 0, tzinfo=timezone.utc)
 
@@ -117,11 +118,10 @@ def test_another_persons_habit_is_not_offered(said):
 
 def test_a_note_offer_reads_the_persons_zone_across_the_clock_change(client, monkeypatch):
     """A fixed offset set 10:00 London for a day after the clocks went forward."""
-    from tessellate.api import routes_read
     from tessellate.core import deps
 
     deps.get_config().set_preference("timezone", "Europe/London")
-    monkeypatch.setattr(routes_read, "utcnow", lambda: datetime(2027, 3, 27, 12, 0, tzinfo=timezone.utc))
+    pin_clock(monkeypatch, datetime(2027, 3, 27, 12, 0, tzinfo=timezone.utc))
     found = client.post("/read/offers", json={"content": "every other Tuesday put the bins out"}).json()["offers"]
     [offer] = [o for o in found if o["kind"] == "reminder"]
     assert offer["value"]["due_at"] == "2027-03-30T09:00+01:00"
