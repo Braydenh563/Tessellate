@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Phone: "Add tags" no longer lies over the "more suggestions" chip on a note.
 - Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
 - CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
 - **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
