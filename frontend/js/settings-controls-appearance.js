@@ -602,7 +602,24 @@
   });
   wire("look-surprise").addEventListener("click", () => settingsLook.lookFile.surpriseNow());
   wire("look-export").addEventListener("click", () => settingsLook.lookFile.exportNow());
-  wire("look-import").addEventListener("click", () => pickJsonFile("look-import-file", (data) => settingsLook.lookFile.importNow(data)));
+  const lookPicture = async () => (await lazyScript("/js/look-picture.js")) && settingsLook.picture;
+  wire("look-picture").addEventListener("click", async () => (await lookPicture())?.save());
+  //: One press takes either: a look file, or a picture of one. The input is opened inside the press.
+  wire("look-import").addEventListener("click", () => {
+    const input = $("look-import-file");
+    input.onchange = async () => {
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      if (file.type.startsWith("image/")) return (await lookPicture())?.importPicture(file);
+      try {
+        settingsLook.lookFile.importNow(JSON.parse(await file.text()));
+      } catch {
+        toast("That file isn't a Tessellate look.", "info");
+      }
+    };
+    input.click();
+  });
   wire("look-copy").addEventListener("click", () => settingsLook.lookText.copy());
   wire("look-paste").addEventListener("click", () => settingsLook.lookText.paste());
   wire("look-text").addEventListener("input", () => settingsLook.lookText.preview());

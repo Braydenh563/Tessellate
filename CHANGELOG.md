@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Settings, Appearance: Save as picture writes your look into a picture, and Import look reads it back, even resized.
 - Dialog list rows keep one height: search results, a chat's forks, overdue reminders, tidy history, your dictionary and the Features list stand on the app's row heights.
 - Compact mind maps: a topic's + and link buttons step back to one + before they reach the next topic, and a mirrored topic's touch area grows away from its words.
 - Settings, Appearance, Colour: Change colours lets the palette follow the time of day (four parts) or the season, from the first paint; choosing a palette by hand keeps that one.
