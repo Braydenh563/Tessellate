@@ -18,17 +18,11 @@ from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 from tessellate.entry import manager_text
+from tessellate.entry.board_state import _board_filter
 from tessellate.entry.properties import strip as strip_properties
 
 from .undo_inverses import board_card_removed, board_note_binned
 from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _limit_arg, _require_note, board_top_z, mark_outside
-
-def _whiteboard_board_filter(model, board_id: int | None):
-    """Same rule `routes_whiteboard.py`'s own `_board_filter` uses: `== None`
-    renders as SQL `= NULL`, never true for any row, so the default board
-    would read as empty however much was actually on it."""
-    return model.board_id.is_(None) if board_id is None else model.board_id == board_id
-
 
 # --- the event log for the AI's own board writes (Brief 7, item 4) ----------
 #
@@ -274,12 +268,12 @@ def _read_whiteboard(session: Session, args: dict) -> dict:
     raw_board_id = args.get("board_id")
     board_id = int(raw_board_id) if raw_board_id not in (None, "") else None
 
-    nodes = list(session.scalars(select(WhiteboardNode).where(_whiteboard_board_filter(WhiteboardNode, board_id))))
+    nodes = list(session.scalars(select(WhiteboardNode).where(_board_filter(WhiteboardNode, board_id))))
     sketches = list(
-        session.scalars(select(WhiteboardSketch).where(_whiteboard_board_filter(WhiteboardSketch, board_id)))
+        session.scalars(select(WhiteboardSketch).where(_board_filter(WhiteboardSketch, board_id)))
     )
     objects = list(
-        session.scalars(select(WhiteboardObject).where(_whiteboard_board_filter(WhiteboardObject, board_id)))
+        session.scalars(select(WhiteboardObject).where(_board_filter(WhiteboardObject, board_id)))
     )
 
     entry_ids = [n.entry_id for n in nodes]
@@ -416,7 +410,7 @@ def _add_whiteboard_card(session: Session, args: dict) -> dict:
     existing = session.scalar(
         select(WhiteboardNode).where(
             WhiteboardNode.entry_id == entry.id,
-            _whiteboard_board_filter(WhiteboardNode, board_id),
+            _board_filter(WhiteboardNode, board_id),
         )
     )
     if existing is not None:
@@ -629,7 +623,7 @@ def _diagram_positions(
         positions = {}
         for card_id in dict.fromkeys(attach.values()):
             anchor = session.scalar(
-                select(WhiteboardNode).where(WhiteboardNode.id == card_id, _whiteboard_board_filter(WhiteboardNode, board_id))
+                select(WhiteboardNode).where(WhiteboardNode.id == card_id, _board_filter(WhiteboardNode, board_id))
             )
             if anchor is None:
                 raise ToolError(f"There is no card {card_id} on that board. read_whiteboard lists the card ids.")
@@ -677,7 +671,7 @@ def _diagram_cards(session: Session, board_id: int | None, entries: dict[str, En
         existing = session.scalar(
             select(WhiteboardNode).where(
                 WhiteboardNode.entry_id == entry.id,
-                _whiteboard_board_filter(WhiteboardNode, board_id),
+                _board_filter(WhiteboardNode, board_id),
             )
         )
         cards[ref] = _place_card(session, entry, board_id, x, y, existing)

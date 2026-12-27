@@ -619,21 +619,6 @@ def compact(
     return {"entities": entities, "events": stripped}
 
 
-def payload_bytes(session: Session) -> int:
-    """How much of the database `audit_log`'s payloads are, in bytes.
-
-    The number compaction exists to move, so it is measurable from the app
-    rather than only from a script: `length()` on a JSON column is the length
-    of the text SQLite stores it as.
-    """
-    return int(
-        session.scalar(
-            select(func.coalesce(func.sum(func.length(AuditLog.payload)), 0))
-        )
-        or 0
-    )
-
-
 def tags_of(entry: Entry) -> list[str]:
     """An entry's tags as a list, whatever is in the column.
 
