@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Asking the contacts of a reminder that is gone answers an empty list, not an error.
 - Saying a reminder in chat no longer gets "I am not sure I can do that" beside its chip.
 - "What's coming up" lists a short tail instead of "And 2 more", and a long one says where the rest is.
 - Accepting a reminder chip for one you already have now says there are two.

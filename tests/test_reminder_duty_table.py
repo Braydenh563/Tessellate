@@ -408,3 +408,7 @@ def test_a_short_tail_of_days_is_listed_not_counted():
 @pytest.mark.parametrize("said", ["call mum on sunday", "book the car in for Tuesday"])
 def test_a_reminder_said_in_chat_is_not_answered_with_not_sure(said):
     assert "Make this a reminder" in said_where.to_do(said, NOW, True)[0]["delta"]
+
+
+def test_a_gone_reminder_has_no_contacts_and_no_404(client):
+    assert client.get("/reminders/9999/brief/contacts").json() == {"contacts": []}

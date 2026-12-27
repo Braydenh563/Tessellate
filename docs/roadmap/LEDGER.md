@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 0 | 0 | 21 | 15 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 46 | 9 | 0 | 17 | 55 |
-| all | 0 | 97 | 16 | 1 | 97 | 113 |
+| general | 0 | 45 | 9 | 0 | 17 | 54 |
+| all | 0 | 96 | 16 | 1 | 97 | 112 |
 
 ## Dispatch
 
@@ -148,7 +148,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-11601** `general` open, S: Split view of a large document can throw: renderMarkdown.tasks missing. From w-slop10 2026-12-27. Evidence: scratchpad/ui-sweeps/doctype.js at 2,000 notes, twice: setDocView('split') throws TypeError reading 'keep' (renderDocPreview, renderMarkdown.tasks undefined, though read-tasks.js is listed before documents-preview.js). A small document through the same calls did not throw. Cause not found
 - [ ] **L-general-10805** `general` open, S: A note's offers stop at two reminders: four repeating lines offer two, and taking one reveals no third. From w-remind blind test 2026-12-27.
 - [ ] **L-general-10806** `general` open, S: A reminder chip tapped offline says Retrying, then the chip is gone and nothing was made. From w-remind blind test 2026-12-27.
-- [ ] **L-general-10807** `general` open, S: 404 on /reminders/{id}/brief/contacts in the console. From w-remind blind test 2026-12-27.
 - [ ] **L-general-10808** `general` open, S: Reminder leftovers: restoring one from the bin while its note is binned leaves it on a binned note; the restore notice does not say reminders came back; 'what have I done' omits ticked repeats. From w-remind blind test 2026-12-27.
 - [ ] **L-general-10809** `general` open, S: Undo on a binning toast after the note was deleted for good: says 'That note could not be found.' but leaves an uncaught rejection (note-cards-late.js restoreIt). From w-remind drive 2026-12-27.
 

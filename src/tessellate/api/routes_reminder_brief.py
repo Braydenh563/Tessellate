@@ -101,8 +101,9 @@ def reminder_promises(reminder_id: int, session: Session = Depends(get_session))
 def reminder_contacts(reminder_id: int, session: Session = Depends(get_session)) -> dict:
     """The contacts it is with, for their page before you meet (`contact_brief`): named among its people, with an `@`,
     or in its words. A private contact is never one, nor anybody in a private space's reminder."""
-    reminder = _existing(session, reminder_id)
-    if _notice(session, reminder) is not None:
+    #: A row still on screen may be of a reminder since deleted: nobody to meet, not a 404 in the console.
+    reminder = reminder_repo.find(session, reminder_id)
+    if reminder is None or _notice(session, reminder) is not None:
         return {"contacts": []}
     called = [*reminder_detail.people_out(reminder.people), *meeting_reminder.coming(session, reminder)]
     return {"contacts": people.contacts_in(session, reminder.text, called)}

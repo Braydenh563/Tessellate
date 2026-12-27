@@ -215,6 +215,7 @@ Built 1ea8d741 (backend), 91ec8247 (UI). Brief. Decisions (do not re-decide): (1
 Reminders key their rows by id (`windowRows.keyed`); 0 of 120 rows re-created per refresh (was 120); a row added after first paint fades in and a removed one fades out (opacity, --ui-fast, off under reduced motion). Other lists remain on the L462 row.
 
 ## Moved from the LEDGER
+- [x] **L-general-10807** `general` open, S: 404 on /reminders/{id}/brief/contacts in the console. From w-remind blind test 2026-12-27. Built: w-remind3, test_a_gone_reminder_has_no_contacts_and_no_404
 - [x] **L-chat-10804** `chat` open, S: A reminder statement gets 'I am not sure I can do that' beside its correct chip. From w-remind blind test 2026-12-27. Built: w-remind3, tests/test_reminder_duty_table.py
 - [x] **L-chat-10803** `chat` open, S: 'What's coming up this week?' ends 'And 2 more.', which cannot be opened. From w-remind blind test 2026-12-27. Built: w-remind3, tests/test_reminder_duty_table.py
 - [x] **L-chat-10801** `chat` open, S: Saying the same repeat again and accepting makes a second identical reminder with nothing said. From w-remind blind test 2026-12-27. Built: w-remind3, tests/test_reminder_duty_table.py
