@@ -491,11 +491,19 @@
     const feed = $("timeline-feed");
     const today = timelineBucketKey(new Date(), feed.dataset.scale || "day");
     const section = feed.querySelector(`.timeline-bucket[data-bucket="${today}"]`) || feed.firstElementChild;
-    const box = $("timeline-scroll");
+    timelineLandOn(section);
+    return section;
+  }
+
+  //: Today, or a day picked, at the top of the feed's window.
+  function timelineLandOn(section) {
+    const [feed, box] = [$("timeline-feed"), $("timeline-scroll")];
     //: Today is the top row on open, the days ahead above it (INBOX 1300 C39). A feed shorter than its window
     //: cannot scroll that far, so the missing distance is space under the feed; rows below Today change height
     //: as they are scrolled past, hence the second read.
-    const gap = () => section.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    //: A row lands under its section's heading, which sticks to the top and covered it (L-timeline-13250).
+    const head = section?.matches(".timeline-bucket") ? null : section?.closest(".timeline-bucket")?.querySelector(".timeline-bucket-head");
+    const gap = () => section.getBoundingClientRect().top - box.getBoundingClientRect().top - (head?.offsetHeight || 0);
     if (section) {
       //: One layout, not two (L705): room for Today to reach the top goes under the feed first (`innerHeight`
       //: needs no layout), so the one read after it is the only layout; a scroll invalidates none.
@@ -505,7 +513,6 @@
       box.scrollTop += gap();
       feed.style.paddingBottom = `${Math.max(0, Math.min(room, box.scrollTop + box.clientHeight - (box.scrollHeight - room)))}px`;
     }
-    return section;
   }
 
   //: **Search filters, it does not dim** (decision 2). Dimming left every row in
@@ -898,5 +905,5 @@
     }
   });
 
-  Object.assign(window, { drawTimelineScrubber, drawTimelineWindow, openTimelineTableDetail, paintTimelineTable, syncTimelineSelectUi, syncTimelineViewSeg, timelineCalendarCall, timelineForgetRows, timelineScrollToToday, timelineTableRow, timelineViewMode, timelineWatchRow });
+  Object.assign(window, { drawTimelineScrubber, drawTimelineWindow, timelineLandOn, openTimelineTableDetail, paintTimelineTable, syncTimelineSelectUi, syncTimelineViewSeg, timelineCalendarCall, timelineForgetRows, timelineScrollToToday, timelineTableRow, timelineViewMode, timelineWatchRow });
 })();

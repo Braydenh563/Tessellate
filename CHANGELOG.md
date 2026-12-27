@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Timeline: a day picked in the month under the month name now moves the list to that day, clear of the sticky month heading; before, only the strip of days moved.
 - Keyboard: the focus ring is whole on a clock widget's Start, the first row of the chat list and the Library's kind chips on a phone; an edge was cut off it.
 - Boards: a shape drawn while a board was still loading left the screen until the next open; it stays now, and a new board is asked for once instead of twice.
 - Searching "last month" or "last year" means the calendar's month or year, as Chat already counts them; "the past month" is still the last 30 days.

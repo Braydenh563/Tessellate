@@ -1547,6 +1547,12 @@ function timelineDayPicked(key) {
   button.onclick = () => openDayPage(of);
 }
 
+//: A day chosen, in the strip or in the month: marked, and the list goes to it.
+function timelineShowDay(key) {
+  timelineDayPicked(key);
+  timelineCalendarCall("timelineCalendarOn", key, { feed: true });
+}
+
 async function renderTimelineDayStrip({ fresh = false } = {}) {
   const host = $("timeline-daystrip-days");
   if (!host) return;
@@ -1614,17 +1620,13 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     dot.className = "timeline-day-dot";
     dot.setAttribute("aria-hidden", "true");
     button.append(name, num, dot);
-    button.addEventListener("click", () => {
-      timelineDayPicked(key);
-      timelineCalendarCall("timelineCalendarOn", key, { feed: true });
-    });
+    button.addEventListener("click", () => timelineShowDay(key));
     host.appendChild(button);
   }
   //: Known for the days in view only: past them the page is opened, which starts one that is not there.
   timelineMonth.pages = (key) => (hasPage && inView(key) ? hasPage(key) : null);
   timelineDayPicked(timelineMonth.picked);
-  //: A day picked in the month popover lands here with the focus on it, so a
-  //: keyboard user who chose a day is on that day and Enter shows it.
+  //: The arrow keys walked past an end: the focus stays on the day they reached.
   if (timelineMonth.focus || held) {
     host.querySelector(`[data-key="${stop}"]`)?.focus({ preventScroll: true });
     timelineMonth.focus = null;
@@ -1658,8 +1660,7 @@ function timelineDayKeys(event) {
 //: past the seven is two presses away, not a week of arrows. It is the popover
 //: tier (`wireHelpPopover`: lifted to the body, placed under its button with a
 //: caret, closed by Escape, a press elsewhere or a second press), and what is
-//: in it is its own. A day here moves the strip to that day and focuses it, and
-//: the strip's button shows it. Days after the last one with something on it are
+//: in it is its own. A day here moves the strip and the list to that day. Days after the last one with something on it are
 //: not offered. The grid is a group of buttons with one Tab stop (roving), and
 //: the arrow keys walk it: left and right a day, up and down a week, Home and
 //: End the week's ends, Page Up and Page Down a month.
@@ -1682,14 +1683,18 @@ function timelineMonthShift(month, delta) {
   return timelineBucketKey(day, "day");
 }
 
-function timelineJumpToDay(key) {
-  //: The picked day sits a few days in from the strip's right edge, so the
-  //: days around it show, unless that would pass the last one.
+//: The strip's last day, for a strip that shows `key`. The day sits a few days in from the right edge, so the days
+//: around it show, unless that would pass the last one.
+timelineMonth.endFor = (key) => {
   const [last, ahead] = [timelineMonth.last(), timelineDayShift(key, 3)];
-  timelineStripEnd = ahead > last ? last : ahead;
-  timelineMonth.focus = key;
+  return ahead > last ? last : ahead;
+};
+
+function timelineJumpToDay(key) {
+  timelineStripEnd = timelineMonth.endFor(key);
   closeHelpPopovers();
   renderTimelineDayStrip();
+  timelineShowDay(key); //: it moved the strip alone, and the list stayed where it was (L-timeline-13250)
 }
 
 //: Built synchronously (the popover opens on it, so it is placed at its real
