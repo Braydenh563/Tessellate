@@ -8,6 +8,7 @@ currency rates stay in `utilities` with their date.
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
 
@@ -389,8 +390,6 @@ SUM_OF_MONEY = lazy_compile(
     #: "€1.200,50" and "1.200.000", then "12,50", then "1,200.50".
     r"([$£€¥])\s?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?(?!\d|[.,]\d)|\d+,\d{1,2}(?!\d|[.,]\d)|\d[\d,]*(?:\.\d+)?)"
     r"((?:k|m|mn|bn|b|tn)\b(?!\s?&)|\s?(?:thousand|grand|mil|million|billion|trillion)\b)?", re.I)
-#: A price and what it is by, as a person writes one down: "$1.2k", "£650 a month" (`moved_on` sets two of them side by side).
-MONEY_WITH_RATE = lazy_compile(r"(?P<c>[£$€])\s?(?P<n>\d[\d,]*(?:\.\d{1,2})?)(?P<k>k\b)?(?:\s*(?:an?|per|/)\s*(?P<per>month|week|year|day|hour)\b)?", re.I)
 _TIMES = {"k": 1e3, "thousand": 1e3, "grand": 1e3, "m": 1e6, "mn": 1e6, "mil": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "tn": 1e12, "trillion": 1e12}
 
 
@@ -402,6 +401,28 @@ def sum_of(symbol: str, figure: str, times: str | None) -> float:
     elif figure.count(".") > 1 or symbol == "€" and re.fullmatch(r"\d{1,3}\.\d{3}", figure):
         figure = figure.replace(".", "")
     return float(figure.replace(",", "")) * _TIMES.get((times or "").strip().lower(), 1)
+
+
+#: What a sum is for each of: "£1,200 a month", "$40/hour".
+_FOR_EACH = lazy_compile(r"\s*(?:\b(?:an?|per)|/)\s*(month|week|year|day|hour)\b", re.I)
+
+
+class RatedSum(NamedTuple):
+    """A sum of money where it stands in the text, with what it is for each of ("" when it is one sum)."""
+
+    start: int
+    end: int
+    said: str
+    value: tuple[str, float, str]
+
+
+def rated_sums(text: str) -> list[RatedSum]:
+    out = []
+    for found in SUM_OF_MONEY.finditer(text):
+        each = _FOR_EACH.match(text, found.end())
+        end = each.end() if each else found.end() - (found.group().endswith(","))
+        out.append(RatedSum(found.start(), end, text[found.start():end], (found.group(1), sum_of(*found.groups()), each.group(1).lower() if each else "")))
+    return out
 
 
 #: An address, a number to ring (8 to 15 digits in groups, no date) and a formula ("A = P(1 + r/n)"): each is the
