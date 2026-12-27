@@ -81,6 +81,14 @@ class CaptureError(Exception):
     """The app window could not give the frames; the message says why, for the log."""
 
 
+def _add_spent(data: Any, spent: list[float]) -> None:
+    """The page's milliseconds for each frame of an answer, added to `spent` in seconds."""
+    for item in data if isinstance(data, list) else [data]:
+        ms = item.get("ms") if isinstance(item, dict) else None
+        if isinstance(ms, list) and len(ms) == len(spent) and all(isinstance(v, (int, float)) for v in ms):
+            spent[:] = [total + v / 1000 for total, v in zip(spent, ms, strict=True)]
+
+
 def _frames_of(answer: str, spent: list[float] | None = None) -> list[tuple[str, Any]] | None:
     """One poll's answer as [(name, image), ...] (the page answers every frame it has ready, owner 2026-12-05:
     a round trip a frame took 70 s for 48), None at the end; CaptureError for anything else."""
@@ -89,10 +97,7 @@ def _frames_of(answer: str, spent: list[float] | None = None) -> list[tuple[str,
     except (TypeError, ValueError) as exc:
         raise CaptureError("a frame answer was not readable") from exc
     if spent is not None:
-        for item in data if isinstance(data, list) else [data]:
-            ms = item.get("ms") if isinstance(item, dict) else None
-            if isinstance(ms, list) and len(ms) == len(spent) and all(isinstance(v, (int, float)) for v in ms):
-                spent[:] = [total + v / 1000 for total, v in zip(spent, ms, strict=True)]
+        _add_spent(data, spent)
     if isinstance(data, list) and data:
         got = [_frame_of(item) for item in data]
         if any(g is None for g in got):

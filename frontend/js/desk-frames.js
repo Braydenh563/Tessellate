@@ -266,7 +266,8 @@ function deskFramesDraw(job) {
     const ms = [];
     deskFramesShot(job.clone, ms).then((png) => {
       job.busy = false;
-      job.results.push(JSON.stringify({ name: frame.name, png, width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE, ms }));
+      const size = { width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE };
+      job.results.push(JSON.stringify({ name: frame.name, png, ...size, ms }));
       if (!job.done && job.queue.length) deskFramesDraw(job);
     }, fail);
   } catch (e) {
