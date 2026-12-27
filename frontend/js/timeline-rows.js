@@ -42,6 +42,16 @@
       }
       return line;
     },
+    //: Something still ahead with a contact in it leads to their page before you meet (contact-brief.js); `place` is
+    //: where the buttons go, once the server has said who it is with.
+    async meet(row, place) {
+      //: One that says no end is an hour long, as the page itself counts it (`meeting_people.USUAL`).
+      if (row.done || (row.end || new Date(+row.when + 36e5)) < new Date()) return;
+      const { contacts = [] } = await apiJson(`/reminders/${row.id}/brief/contacts`, { silent: true }).catch(() => ({}));
+      for (const who of contacts.slice(0, 3)) {
+        place.append(smallButton(`ph:address-book Before you meet ${who.name}`, "What is open between you, the last time, and what to raise", () => (closeHelpPopovers(), openContact(who.id, "before"))));
+      }
+    },
   };
 
   function timelineDensitySpanOf(density, head = -Infinity) {

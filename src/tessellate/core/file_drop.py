@@ -15,10 +15,10 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from tessellate.core import undo_bin
+from tessellate.core.session_events import on_session
 
 _PENDING = "files_to_drop"
 _LANDED = "files_awaiting_their_row"
@@ -49,7 +49,7 @@ def _take_away(path: Path) -> None:
         logger.warning("couldn't take back the file of a row that did not save (%s)", type(exc).__name__)
 
 
-@event.listens_for(Session, "after_soft_rollback")
+@on_session("after_soft_rollback")
 def _savepoint_undone(session: Session, previous) -> None:  # noqa: ANN001
     """A savepoint rolled back: only the files written inside it go."""
     landed = session.info.get(_LANDED, [])
@@ -59,7 +59,7 @@ def _savepoint_undone(session: Session, previous) -> None:  # noqa: ANN001
         _take_away(item[0])
 
 
-@event.listens_for(Session, "after_transaction_end")
+@on_session("after_transaction_end")
 def _never_committed(session: Session, transaction) -> None:  # noqa: ANN001
     """The whole ended, by a rollback, a failed commit or a plain close; `_drop` has already
     forgotten what was committed."""
@@ -68,7 +68,7 @@ def _never_committed(session: Session, transaction) -> None:  # noqa: ANN001
             _take_away(path)
 
 
-@event.listens_for(Session, "after_commit")
+@on_session("after_commit")
 def _drop(session: Session) -> None:
     if session.in_nested_transaction():  # a savepoint released: the whole may still roll back
         return
@@ -82,6 +82,6 @@ def _drop(session: Session) -> None:
             logger.warning("couldn't delete the file of a removed row (%s)", type(exc).__name__)
 
 
-@event.listens_for(Session, "after_rollback")
+@on_session("after_rollback")
 def _keep(session: Session) -> None:
     session.info.pop(_PENDING, None)

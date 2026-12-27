@@ -55,7 +55,8 @@ def test_what_is_about_something_is_left_to_the_notes(session, asked):
 
 @pytest.mark.parametrize("asked", ["how many meetings did I have this month", "how many meetings have I had"])
 def test_chat_and_the_ask_box_give_the_same_count(client, session, asked):
-    assert "You h" in client.post("/chat", json={"question": asked}).json()["ai_response"]
-    assert "meeting" in client.post("/chat", json={"question": asked}).json()["ai_response"].split("\n")[2]
+    first, again = (client.post("/chat", json={"question": asked}).json()["ai_response"] for _ in range(2))
+    assert "You h" in first
+    assert "meeting" in again.split("\n")[2]
     boxed = stats_ask.ask(asked, session, datetime(2026, 12, 24, 10, 30), {})
     assert boxed.text.startswith("You h") and "2 meetings" in boxed.text

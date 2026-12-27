@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass
 
 from tessellate.ai import act_synonyms, composer_calendar
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 #: The act runner's `propose` (acts.py), set when acts.py is imported: the
@@ -361,16 +362,52 @@ FEATURE_GAPS: dict[str, str] = {}
 # --- what the surfaces say, generated -------------------------------------------------------
 
 
+#: Undoing acts ("take a tag off") are the same change the other way: a list names the doing once.
+UNDOING = frozenset({"untag", "unpin", "unlink"})
+
+#: The changes by kind, the everyday ones first in each; an act under none is the last kind's.
+_CHANGE_HEADS = (
+    ("Reminders and events", ("reminder", "event", "complete", "snooze", "reschedule", "uncomplete", "cancel", "reminder_rename", "to_reminders")),
+    ("Notes", ("new_note", "append", "rename", "edit_text", "pin", "link", "meeting", "fact_edit")),
+    ("Filing", ("tag", "move", "archive", "delete", "restore", "tag_many", "unarchive")),
+    ("Tags and categories", ("create_category", "rename_tag", "merge_categories", "rename_category", "delete_category", "delete_tag", "topic_rename", "topic_merge")),
+    ("Boards and mind maps", ("board_card", "make_map", "board_shape", "make_board", "board_library", "board_link", "board_move", "board_words",
+                              "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "board_rename", "board_copy")),
+    ("Documents and templates", ("make_document", "doc_append", "make_template", "doc_replace", "doc_rename", "delete_document", "template_section",
+                                 "delete_template")),
+    ("Goals and lists", ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_rename", "goal_link", "goal_set")),
+    ("Chats and contacts", ("contact_add", "contact_log", "chat_rename", "chat_sort", "chat_group", "chat_pin", "chat_folder", "contact_nickname",
+                            "contact_unnickname")),
+    ("The app", ()),
+)
+#: How many of a kind are named before the press.
+_SHOWN = 3
+
+
+def _changes_by_kind(writes: dict[str, str]) -> list[tuple[str, list[str]]]:
+    """Each heading with the labels of its acts; the heading with none named takes the rest."""
+    placed = {intent for _, intents in _CHANGE_HEADS for intent in intents}
+    rest = tuple(i for i in writes if i not in placed)
+    kinds = [(head, [writes[i] for i in intents or rest if i in writes]) for head, intents in _CHANGE_HEADS]
+    return [(head, said) for head, said in kinds if said]
+
+
+def changes_list() -> tuple[str, str]:
+    """Every change the registry makes: a short line a kind, and the whole list
+    as a fold to press (`[!toggle]`), so an answer is never one long wall."""
+    writes = {a.intent: a.label for a in _ACTS if a.writes and a.intent not in UNDOING}
+    kinds = _changes_by_kind(writes)
+    short = "\n".join(f"- **{head}**: {', '.join(said[:_SHOWN])}{' and more' if len(said) > _SHOWN else ''}." for head, said in kinds)
+    full = "\n".join(f"> - **{head}**: {listed(said)}." for head, said in kinds)
+    return short, f"> [!toggle]- All {len(writes)} changes\n{full}"
+
+
 def capability_line() -> str:
-    """Agent mode with no model, for a sentence that is not an act: every
-    write act the registry has, in order, and one example."""
-    said = [a.label for a in _ACTS if a.writes and a.intent not in ("untag", "unpin", "unlink", "append", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "delete", "link", "pin", "set_name", "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned")]
-    single = "pin, link, rename or delete a note, rename a tag or category, make a category, merge or delete one, delete a tag, replace a note\'s text, turn its open lines into reminders, restore a note from the bin, delete a document or a saved skill, put a note on the whiteboard, draw, connect, move or take items off it, make a mind map and add or link its topics, draw a tree of notes, write a document, save a skill, check what it learned, remember a preference, switch the theme (each after you confirm)"
-    reads = "find or open a note"
+    """Agent mode with no model, for a sentence that is not an act."""
+    short, full = changes_list()
     return (
-        "With no model running I can do these myself: "
-        + ", ".join([*said[:4], reads, *said[4:]])
-        + f", {single}. For example: {ACTS['reminder'].example}."
+        f"With no model running I can do these myself, each after you confirm:\n\n{short}\n\n"
+        f"I can also find or open a note. For example: {ACTS['reminder'].example}.\n\n{full}"
     )
 
 

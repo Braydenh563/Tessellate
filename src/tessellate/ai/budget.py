@@ -88,6 +88,11 @@ ASSUMED_ROUND_TOKENS = 500
 #: meets it. A skill may declare a lower cap (`skills.BUDGET_CAPS`).
 DEFAULT_CALLS_PER_STEP = 40
 
+#: How many steps' worth a chat turn may spend. It resends the whole conversation each round and may take twelve
+#: (`agent_policy.MAX_ROUNDS` and as many earned): seven rounds measured 42,659 tokens at a 32k window (2026-12-26),
+#: so one step's 20,000 cut a working turn off at its fourth. Twelve at that growth come to about 107,000.
+TURN_STEPS = 6
+
 #: The caps a skill may declare, and the most it may declare for each, so a
 #: skill file cannot buy itself an unbounded run by writing a large number.
 #: `steps` counts step attempts (a retried or re-planned step counts again).
@@ -112,7 +117,7 @@ class RunBudget:
     seconds: float = DEFAULT_SECONDS
     #: How many steps this budget is paying for. `tokens` is the allowance for
     #: one of them, so the run's own allowance is the product: see the note on
-    #: the defaults above. One for an ordinary turn, which has no steps.
+    #: the defaults above. `TURN_STEPS` for a chat turn, which has none.
     steps: int = 1
     #: Caps a skill declared on top of the settings; 0 is none. `tool_calls`
     #: is for the whole run, `max_steps` counts step attempts.
@@ -128,6 +133,9 @@ class RunBudget:
     steps_run: int = 0
     started_at: float = field(default_factory=time.monotonic)
     stopped: str = ""
+    #: What is being paid for and the button that carries it on, for the sentences below.
+    what: str = "run"
+    again: str = "Resume"
     #: Set by Stop (the run's Activity job shares it). The loop reads it between
     #: rounds, and a write tool reads it before it runs, because the thread
     #: cannot be interrupted mid-call: a model reply that returned just after
@@ -163,7 +171,7 @@ class RunBudget:
             return ""
         used = self.tool_counts.get(tool, 0)
         if used >= limit:
-            return f"This run's cap of {limit} {cap[1]} is used up. Answer from what you have read."
+            return f"This {self.what}'s cap of {limit} {cap[1]} is used up. Answer from what you have read."
         self.tool_counts[tool] = used + 1
         return ""
 
@@ -220,7 +228,7 @@ class RunBudget:
         if self.stop_requested():
             self.stopped = (
                 "you pressed Stop. Its changes so far are kept and can be undone; "
-                "Resume picks up from here."
+                f"{self.again} picks up from here."
             )
             return self.stopped
         self.stopped = self._over_count()
@@ -229,14 +237,14 @@ class RunBudget:
         allowed = self.allowance()
         if allowed and self.spent_tokens >= allowed:
             self.stopped = (
-                f"this run reached its budget of {allowed:,} tokens after "
-                f"{self.rounds} rounds. Resume picks up from here, or raise the "
+                f"this {self.what} reached its budget of {allowed:,} tokens after "
+                f"{self.rounds} rounds. {self.again} picks up from here, or raise the "
                 "budget in Settings, under Tools, Run budget."
             )
         elif self.seconds and self.elapsed() >= self.seconds:
             self.stopped = (
-                f"this run reached its time budget of {int(self.seconds)} seconds. "
-                "Resume picks up from here, or raise the budget in Settings, "
+                f"this {self.what} reached its time budget of {int(self.seconds)} seconds. "
+                f"{self.again} picks up from here, or raise the budget in Settings, "
                 "under Tools, Run budget."
             )
         return self.stopped
@@ -248,14 +256,14 @@ class RunBudget:
         #: result; the check is between rounds, so it overshoots by one round.
         if self.calls > self.call_allowance():
             return (
-                f"this run reached its cap of {self.call_allowance()} tool calls. "
-                "Its changes so far are kept and can be undone; Resume picks up "
+                f"this {self.what} reached its cap of {self.call_allowance()} tool calls. "
+                f"Its changes so far are kept and can be undone; {self.again} picks up "
                 "from here."
             )
         if self.max_steps and self.steps_run > self.max_steps:
             return (
-                f"this run reached its limit of {self.max_steps} step attempt{'' if self.max_steps == 1 else 's'}. "
-                "Its changes so far are kept and can be undone; Resume picks up "
+                f"this {self.what} reached its limit of {self.max_steps} step attempt{'' if self.max_steps == 1 else 's'}. "
+                f"Its changes so far are kept and can be undone; {self.again} picks up "
                 "from here."
             )
         return ""
@@ -267,8 +275,7 @@ _current: ContextVar[RunBudget | None] = ContextVar("memorymap_run_budget", defa
 def current() -> RunBudget | None:
     """The budget the code running right now is spending, if any.
 
-    None for an ordinary chat turn, which is bounded per turn already and has
-    no notion of a run to belong to.
+    None outside a skill run and a chat's agent turn (a background job, a test).
     """
     return _current.get()
 
@@ -335,6 +342,13 @@ def from_settings(config, steps: int = 1) -> RunBudget:
         seconds=float(_number("run_budget_seconds", float(DEFAULT_SECONDS))),
         steps=max(1, int(steps)),
     )
+
+
+def for_turn(config) -> RunBudget:
+    """The budget of one agent turn in Chat, from the same two settings as a run's."""
+    spend = from_settings(config, steps=TURN_STEPS)
+    spend.what, spend.again = "turn", "Continue"
+    return spend
 
 
 def _tighter(setting: float, declared: int) -> float:

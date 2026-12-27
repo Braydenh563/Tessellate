@@ -29,6 +29,7 @@ from tessellate.ai import (
     greeting_voice,
     librarian,
     presets,
+    think_limit,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
@@ -363,6 +364,7 @@ def _ai_greeting(config, ollama, block: str, fallback: dict, pressed: bool = Fal
                     {"role": "system", "content": system},
                     {"role": "user", "content": ask},
                 ],
+                mode=presets.BACKGROUND_MODE,
             )
     except Exception:  # noqa: BLE001  # any model failure degrades to fallback
         if stop is not None and model_gate.gave_way(stop):
@@ -910,8 +912,9 @@ def weekly_digest_stream(composed: bool = False, session: Session = Depends(get_
             ),
         )
         answer = []
+        model = model_manager.utility_model()
         try:
-            for piece in ollama.chat_stream(model_manager.utility_model(), messages):
+            for piece in think_limit.enough(lambda how: ollama.chat_stream(model, messages, how), None, model):
                 if "content_delta" in piece:
                     answer.append(piece["content_delta"])
                     yield event({"type": "answer", "delta": piece["content_delta"]})
@@ -980,6 +983,8 @@ def weekly_digest(session: Session = Depends(get_session)) -> dict:
         persona_prompt=None,
         use_utility_model=True,  # a background job, keep the chat model free
     )
+    if librarian.is_apology(digest):
+        return {"digest": composed_week(session), "thinking": None, "cacheable": False, "source": NO_AI_LABEL}
     # The same trim the stream applies (see there).
     return {
         "digest": trim_assistant_padding(digest),
