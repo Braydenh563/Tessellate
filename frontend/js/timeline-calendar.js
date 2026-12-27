@@ -116,11 +116,10 @@
   //: The feed's own query for a window: its grouping and kinds, the range
   //: as the UTC instants of the local days' edges (rows are stored in UTC).
   function timelineCalUrl(first, last) {
-    const utc = (key, time) => new Date(`${key}T${time}`).toISOString().slice(0, 19);
     const kinds = timelineCal.only ? [timelineCal.only] : timelineKindChoice();
     const kind = kinds.length < TIMELINE_KINDS.length || kinds.includes("photo") ? `&kind=${kinds.join(",")}` : "";
-    return `/timeline?scale=day&group=${$("timeline-group").value}&start=${utc(first, "00:00:00")}`
-      + `&end=${utc(last, "23:59:59")}&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}`;
+    return `/timeline?scale=day&group=${$("timeline-group").value}${timelineSpanAsked(first, last)}`
+      + `&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}`;
   }
 
   async function timelineCalFetch(url, pages) {
@@ -194,6 +193,8 @@
       const key = timelineCalTail(row);
       if (key) (dayOf(key).tails ||= []).push({ ...row, key: `${row.key}@${key}`, also: true, span: true, from: row.when, until: key });
     }
+    //: A range said in the search box holds here too, whichever month is stepped to.
+    for (const key of [...days.keys()]) if (!timelineSpanAsked.holds(key)) days.delete(key);
     //: An event's own reminder (the add sheet's "Remind me at the start") is
     //: the event's chip, said in its title, not a second chip saying the same.
     for (const day of days.values()) {
@@ -214,6 +215,10 @@
   async function paintTimelineCalendar() {
     const box = $("timeline-calendar");
     const span = timelineCalSpan();
+    //: "March 2026" in the search box turns the calendar to March, once: the steps still walk away from it.
+    const said = timelineRenders.asked?.when ? timelineRenders.asked : null;
+    if (said && said !== timelineCal.said) Object.assign(timelineCal, { focus: said.since || said.until, stepped: said.since !== said.until });
+    timelineCal.said = said;
     const [first, last] = timelineCalRange(span === "agenda" ? "month" : span, timelineCal.focus);
     //: A phone's list runs two weeks past its month, so the 30th is not followed by nothing; a day
     //: reads the next one too, so the free time offered on it (timeline-cal-fit.js) misses what is there.
@@ -267,7 +272,7 @@
     //: A row whose first day is outside the window came in for a later day it names.
     const rows = all.filter((row) => {
       const key = timelineBucketKey(row.when, "day");
-      return key >= first && key <= last;
+      return key >= first && key <= last && timelineSpanAsked.holds(key);
     });
     const ghosts = [...days.entries()].reduce((n, [key, day]) => n + (key >= first && key <= last ? day.rows.filter((r) => r.also).length : 0), 0);
     const head = timelineCalHead(span, first);
@@ -282,7 +287,7 @@
     const stood = timelineCal.painted === drawn ? box.querySelector(".timeline-cal-hours")?.scrollTop : undefined;
     if (span === "agenda") {
       timelineCalMount(box, head);
-      timelineBlocks.agenda(box, all, days, timelineCal.painted === drawn);
+      timelineBlocks.agenda(box, all.filter((row) => timelineSpanAsked.holds(timelineBucketKey(row.when, "day"))), days, timelineCal.painted === drawn);
     } else {
       feed.replaceChildren();
       const grid = span === "year" ? timelineYear.grid(first, last, days)

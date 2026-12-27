@@ -373,7 +373,7 @@ HELP_TOPICS: list[dict] = [
     },
     {
         "id": "timeline",
-        "keywords": ("timeline",),
+        "keywords": ("timeline", "search the timeline", "search a month", "find a week"),
         "body": (
             "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the finest grouping that reads well.\n"
             "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has an Add.\n"
@@ -382,6 +382,7 @@ HELP_TOPICS: list[dict] = [
             "- A plain note has no icon; every other kind, and a note placed by a date it names or a meeting, does.\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
             "- Time range has On this day. On this day shows today's date in earlier months and years.\n"
+            "- Search takes days too: March 2026, yesterday, invoices last week.\n- A chip above the list says which days. Press it to look for the words instead.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
             "- The thin strip at the feed's right edge shows how much you wrote. Press or drag it to jump.\n"
             "- Options, Dates beside the strip hides its month or year labels.\n"

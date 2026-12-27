@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Timeline: the search box takes days as well as words. "March 2026", "yesterday" or "invoices last week" shows those days in the feed, the table and the calendar as you type, and a chip says which days they are. What the list is narrowed to stands above it, so the search box keeps its width.
+- Timeline: a custom range starts and ends at your own midnight, not at midnight UTC.
+- Timeline: a row a later page repeats is drawn once, and coming back to the tab keeps the place and the open note.
 - A chat window left behind another one deletes, edits and regenerates the message you pressed, never the one that moved into its place.
 - Two windows with unsaved words in the same document each keep their own copy, and both are offered back.
 - A half-typed change to a reminder is still there after a reload or a restart.

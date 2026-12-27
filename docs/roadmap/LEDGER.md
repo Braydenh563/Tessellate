@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
 | ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
-| timeline | 0 | 14 | 0 | 0 | 3 | 14 |
+| timeline | 0 | 12 | 0 | 0 | 3 | 12 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 40 | 8 | 0 | 17 | 48 |
-| all | 0 | 91 | 17 | 1 | 97 | 108 |
+| all | 0 | 89 | 17 | 1 | 97 | 106 |
 
 ## Dispatch
 
@@ -108,8 +108,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## timeline
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).
-- [ ] **L-timeline-11150** `timeline` open, M: Timeline search with a date's words finds only notes that write the date. From blind tester and drive, w-timefinish 2026-12-27. Evidence: "March 2026": 2 of 270 where the calendar holds 8; "yesterday", "last week", "last month" find nothing (1366, 390). A range said in words should be the range, its chip on.
-- [ ] **L-timeline-11151** `timeline` open, S: Timeline feed lists a row twice after leaving the tab during a search. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Tester, 3 of 3 at 1366: search "queued" (25 of 270), Notes, back: "Bug hunt, Dec 8" twice, 26 rows, count "25 items". Not reproduced by the worker; cause unknown.
 - [ ] **L-timeline-11152** `timeline` open, S: Timeline: Any year after a year reads Everything, though the page opened on Last year. From blind tester and drive, w-timefinish 2026-12-27. Evidence: 270 items on load, 383 after a year then Any year; nothing on the page names the range in use.
 - [ ] **L-timeline-11153** `timeline` open, M: Timeline: Open in editor goes to the Notes list, and Back loses the place. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Lands on the note card, not its editor, unmarked at 390; Back puts the feed at today (5137 to 2737 px) with the note closed.
 - [ ] **L-timeline-11154** `timeline` open, M: Timeline kinds: the menu closes at every switch, and a filter in use is easy to miss. From blind tester and drive, w-timefinish 2026-12-27. Evidence: At 390 the funnel looks the same with Notes off and the calendar says "Nothing for today yet"; at 1366 the button names four kinds and search goes 450 to 186 px.

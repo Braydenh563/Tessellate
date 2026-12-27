@@ -407,7 +407,7 @@
     cell.appendChild(detail);
     holder.appendChild(cell);
     tr.after(holder);
-    openTimelineRowDetail(detail, row);
+    return openTimelineRowDetail(detail, row);
   }
 
   //: The Select mode, in the Options menu because the row is at its
@@ -528,21 +528,34 @@
 
   //: The feed and table rows' keys: arrows move between rows, Enter and Space open one, Escape closes it.
   function timelineRowKeys(event) {
-    const row = event.target.closest?.(".timeline-row");
-    if (!row || event.target !== timelineRowStop(row)) return;
-    const rows = timelineRowEls();
+    const gap = event.target.closest?.(".timeline-gap");
+    const detail = event.target.closest?.(".timeline-detail-row");
+    const row = gap || detail?.previousElementSibling || event.target.closest?.(".timeline-row");
+    if (!row) return;
+    if (!gap && event.target !== timelineRowStop(row)) {
+      //: From inside an open row, Escape closes it and gives the focus back to its title; a box being typed in keeps its own.
+      const typing = event.target.closest("textarea, input:not([type=checkbox]), [contenteditable=true]");
+      if (event.key !== "Escape" || event.defaultPrevented || typing || !timelineRowIsOpen(row)) return;
+      event.preventDefault();
+      closeTimelineRow(row);
+      timelineRowStop(row).focus();
+      return;
+    }
+    //: A gap's button is a stop of the walk, not of Tab: from a row, Tab went to a gap three months down (L-timeline-11158).
+    const rows = [...$("timeline-scroll").querySelectorAll(".timeline-row, .row-shell, .timeline-gap")];
     const at = rows.indexOf(row);
     const go = (index) => {
       const next = rows[Math.max(0, Math.min(rows.length - 1, index))];
-      if (next) {
-        event.preventDefault();
-        focusTimelineRow(next.dataset.key);
-      }
+      if (!next) return;
+      event.preventDefault();
+      if (next.dataset.key) focusTimelineRow(next.dataset.key);
+      else next.querySelector("button").focus();
     };
     if (event.key === "ArrowDown") return go(at + 1);
     if (event.key === "ArrowUp") return go(at - 1);
     if (event.key === "Home") return go(0);
     if (event.key === "End") return go(rows.length - 1);
+    if (gap) return;
     if (event.key === " " && selectMode && row.tagName === "TR") {
       event.preventDefault();
       const model = timelineById.get(row.dataset.key);
@@ -569,6 +582,50 @@
       event.preventDefault();
       timelineStepScale(event.key === "-" ? 1 : -1);
     }
+  }
+
+  //: **What the search box says** (L-timeline-11150): a range in words ("March 2026", "queued last week") is the range,
+  //: its chip on, and the rest is looked for in it. The range is the server's reading (`/timeline/when`, the search's own),
+  //: so the box agrees with Find. The chip's press, or a range with none of the words in it, looks for the text as typed.
+  async function timelineSearch({ literal = false } = {}) {
+    const box = $("timeline-search");
+    const text = box.value.trim();
+    const was = timelineRenders.asked;
+    if (was?.text === text && !literal) return;
+    let read = null;
+    if (text && !literal) {
+      const asks = new URLSearchParams({ q: text.slice(0, 400), tz: -new Date().getTimezoneOffset(), locale: navigator.language || "" });
+      read = await apiJson(`/timeline/when?${asks}`, { silent: true }).catch(() => null);
+      if (box.value.trim() !== text) return; //: typed on since: that text's own answer is coming
+    }
+    const said = read?.when ? read : null;
+    timelineRenders.asked = text ? { text, words: said ? said.words : text, when: said?.when || "", since: said?.since, until: said?.until } : null;
+    syncTimelineWhenChip();
+    if (said || was?.when) {
+      await renderTimeline();
+      await timelineReadAll();
+      const none = said?.words && timelineRenders.asked?.text === text && !timelineVisibleRows().length;
+      if (none && timelineViewMode() !== "calendar") return timelineSearch({ literal: true });
+      return;
+    }
+    paintTimeline();
+    //: What is found is read from its first match, and an emptied box goes back to today: the list kept the place it
+    //: stood at, so on a notebook with days ahead the newest matches were above the edge.
+    if (timelineViewMode() !== "calendar") text ? ($("timeline-scroll").scrollTop = 0) : timelineScrollToToday();
+    timelineReadAll();
+  }
+
+  //: The range said in words, beside the box, and the way to look for the words themselves.
+  function syncTimelineWhenChip() {
+    const said = timelineRenders.asked?.when ? timelineRenders.asked : null;
+    const chip = $("timeline-when-clear");
+    chip.classList.toggle("hidden", !said);
+    if (!said) return;
+    const day = (key) => TIMELINE_ROW_FULL_DATE.format(new Date(`${key}T00:00:00`));
+    const days = !said.since ? `Until ${day(said.until)}` : !said.until ? `From ${day(said.since)}`
+      : said.since === said.until ? day(said.since) : `${day(said.since)} to ${day(said.until)}`;
+    setLabel(chip, `ph:x ${days}`);
+    chip.title = `Showing ${days}. Press to look for the words "${said.when}" instead`;
   }
 
   onSurface("timeline", () => {
@@ -772,31 +829,15 @@
       timelineFocusFirstIn(timelineScrollToToday());
     });
     $("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"));
-    //: What is found is read from its first match, and an emptied box goes back to today: the list kept the place it
-    //: stood at, so on a notebook with days ahead the newest matches were above the edge.
-    const paintSearched = () => {
-      paintTimeline();
-      if (timelineViewMode() === "calendar") return;
-      if ($("timeline-search").value.trim()) $("timeline-scroll").scrollTop = 0;
-      else timelineScrollToToday();
-    };
-    //: A search reads the whole range, not the pages scrolled to so far (L-general-10654).
-    $("timeline-search").addEventListener("input", debounced(async () => {
-      paintSearched();
-      const box = $("timeline-search");
-      const asked = box.value;
-      while (asked.trim() && box.value === asked && timelineNextCursor) {
-        const held = timelineRows.length;
-        if (timelineRenders.pagingFor === timelineRenders.n) await new Promise((done) => setTimeout(done, 100));
-        else {
-          await timelineLoadMore(TIMELINE_PAGE);
-          if (timelineRows.length === held) break;
-        }
-      }
-    }));
+    //: A paste and a key held down ask once.
+    $("timeline-search").addEventListener("input", debounced(() => timelineSearch()));
+    $("timeline-when-clear").addEventListener("click", () => {
+      timelineSearch({ literal: true });
+      $("timeline-search").focus();
+    });
     $("timeline-clear-search")?.addEventListener("click", () => {
       $("timeline-search").value = "";
-      paintSearched();
+      timelineSearch();
       $("timeline-search").focus();
     });
     //: The count line is its own tooltip: under 1100 the chip ellipsises ("11 items

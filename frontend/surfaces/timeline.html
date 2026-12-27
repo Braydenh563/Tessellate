@@ -46,11 +46,6 @@
               title="Which kinds of thing the journal shows"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i> <span id="timeline-kinds-label">Kinds</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
             <div class="doc-dock-menu-list dock-menu-list" id="timeline-kinds" role="group" aria-label="Kinds of thing to show"></div>
           </details>
-          <!-- The one filter here that *is* removable, and therefore the one
- chip: the band ("show only Work"). It read as a ghost button
- sitting among four chips before, which is the other half of the
- same report. -->
-          <button id="timeline-filter-clear" class="library-chip active hidden" type="button" title="Show everything again"><i class="ph ph-x" aria-hidden="true"></i> <span>Show: all</span></button>
         </div>
         <div class="dock-group dock-arrange">
           <!-- Two views of one array (TIMELINE_PLAN decision 2): the feed for
@@ -200,6 +195,12 @@
  `#timeline-year` select in the strip's head, not a row of its own.
  Built by `renderTimelineRecall`; hidden while it has nothing to say. -->
       <div class="library-filters timeline-recall hidden" id="timeline-recall" role="group" aria-label="On this day and the years"></div>
+      <!-- What the list is narrowed to, each a chip with the way out of it. A row of its own above the list: in the dock
+ they took the search box from 409px to 92 the moment a range was said in it. No chip, no row. -->
+      <div class="library-filters timeline-shown" role="group" aria-label="What is shown">
+        <button id="timeline-when-clear" class="library-chip active hidden" type="button"><i class="ph ph-x" aria-hidden="true"></i> <span>These days</span></button>
+        <button id="timeline-filter-clear" class="library-chip active hidden" type="button" title="Show everything again"><i class="ph ph-x" aria-hidden="true"></i> <span>Show: all</span></button>
+      </div>
       <div class="timeline-monthpop hidden" id="timeline-month-pop" role="dialog" aria-label="Pick a day">
         <div class="timeline-monthpop-head">
           <button type="button" id="timeline-month-prev" class="ghost small icon-only" title="Earlier month" aria-label="Earlier month"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
