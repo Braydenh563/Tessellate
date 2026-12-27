@@ -201,6 +201,7 @@ def test_the_grip_stays_half_on_its_own_card_under_a_tick():
         """
 const window = { addEventListener() {} };
 const hide = () => {}, objTopAt = () => null;
+""" + _cut("obj-drag.js", "function objGripLeft(", "\n  }\n") + """
 function place(cardTall, tickAt) {
   let card = null;
   const grip = { offsetWidth: 28, offsetHeight: 28, style: {}, classList: { add() {}, toggle: (name, on) => on } };

@@ -55,7 +55,8 @@ def test_an_open_dialog_stops_the_panes_below():
     body = body.split("}", 1)[0]
     assert all(f"{t}: none;" in body for t in ("--glass-filter", "--glass-filter-float", "--bar-blur"))
     nav = Path("frontend/js/navigation-scroll.js").read_text(encoding="utf-8")
-    assert "#palette-overlay" in re.search(r"const OVERLAY_SELECTOR = [^;]+;", nav).group(0)
+    #: The one Find box replaced the palette, and no `#palette-overlay` is left to name.
+    assert ".modal-overlay" in re.search(r"const OVERLAY_SELECTOR = [^;]+;", nav).group(0)
 
 
 def test_page_cards_blur_only_over_moving_art():

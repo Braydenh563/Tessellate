@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The status bar at rest is back to three doorways: the Guide is a row of its ⋯ again, so Find stays one press.
 - Chat with no model: "tick the first one" ticks the first line listed, a promise by what was promised; "what is the table number" is asked of the notes, not the help; a date asked of one thing ("Jo's passport") is no longer read off another's line; the category and tag lists keep their chart.
 - Checks: `scripts/ci_red.py` reads the newest finished test job, names the commit it tested, and says how many jobs are still going.
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.

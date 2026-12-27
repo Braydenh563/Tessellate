@@ -12,9 +12,10 @@ import unicodedata
 from fastapi import HTTPException
 
 from tessellate.core.citations import STYLES
+from tessellate.core.limits import STYLE_MB
 from tessellate.core.safe_xml import parse_xml_document
 
-MAX_BYTES = 1024 * 1024
+MAX_BYTES = STYLE_MB * 1024 * 1024
 SLUG_MAX = 40
 _NS = "{http://purl.org/net/xbiblio/csl}"
 
@@ -26,7 +27,7 @@ def _refuse(sentence: str) -> HTTPException:
 def read(text: str) -> tuple[str, bool]:
     """`(title, is it a footnote style)` of a whole style; a 422 with a plain sentence otherwise."""
     if len(text.encode("utf-8", "replace")) > MAX_BYTES:
-        raise _refuse("That file is larger than 1 MB. A citation style is far smaller.")
+        raise _refuse(f"That file is larger than {STYLE_MB} MB. A citation style is far smaller.")
     nothing = "There is no style in that file. A citation style is a .csl file."
     if not text.strip():
         raise _refuse(nothing)

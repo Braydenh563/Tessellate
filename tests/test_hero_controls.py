@@ -123,7 +123,8 @@ def test_a_phone_leads_with_the_position_and_tab_leaves_to_the_greeting() -> Non
 def test_the_calendars_arrows_stand_together_before_the_date() -> None:
     """After the title, Later moved 87px between Month and Day."""
     js = (ROOT / "frontend/js/timeline-calendar.js").read_text(encoding="utf-8")
-    assert "head.prepend(back, on, title);" in js
+    #: A feed chip follows the title, so only the order up to the date is the rule.
+    assert "head.prepend(back, on, title," in js
 
 
 @needs_node
