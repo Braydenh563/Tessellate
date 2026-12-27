@@ -660,10 +660,10 @@ onSurface("library", () => {
     if (!ok) return;
     //: The binned ids, asked for before they are gone, so what this device kept of
     //: each goes with it (`undoStoreClear.purged`).
-    const binned = (await apiJson("/library").catch(() => null))?.items?.filter((item) => item.kind === "archived") || [];
+    const binned = (await apiJson("/bin").catch(() => null))?.rows || {};
     try {
       await apiJson("/recycle-bin/empty", { method: "POST" });
-      for (const item of binned) undoStoreClear.purged(binRoutes(item).noun, item.id);
+      for (const [kind, ids] of Object.entries(binned)) for (const id of ids) undoStoreClear.purged(kind, id);
     } catch (e) {
       // Was unconditional before: a failed request still showed "The bin is
       // empty." right under its own error toast, one saying it worked and one

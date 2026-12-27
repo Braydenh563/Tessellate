@@ -24,7 +24,8 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_documents, routes_entries_history, routes_files, routes_recordings, routes_reminders
+from tessellate.api import routes_bin, routes_entries_history, routes_files
+from tessellate.api.routes_bin import asked
 from tessellate.core import clock, deps, media_gc, undo_bin
 from tessellate.core.database import Bookmark, Category, Conversation, Document, Entry, EntryRevision, Filed, MediaUpload, Recording, Reminder
 from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
@@ -32,7 +33,7 @@ from tessellate.entry import import_report, manager, manager_categories
 from tessellate.entry.bin import including_binned
 from tessellate.entry.filing_check import WORDS_FILED
 from tessellate.entry.made_rows import MadeRows
-from tessellate.repo import NotFound, bookmarks, content, conversations
+from tessellate.repo import content, conversations
 
 _AT_ONCE = 500
 _CHAT = "imported chat"
@@ -40,18 +41,10 @@ _CHAT = "imported chat"
 _ONE = threading.Lock()
 
 
-def _bin_bookmark(row_id: int, session: Session) -> bool:
-    bookmarks.delete(session, row_id)
-    session.commit()
-    return True
-
-
 #: The kinds with a bin of their own: `{kind: (table, into the bin, its name in the undo table)}`.
 _BINNED: dict[str, tuple[type, Callable, str]] = {
-    "documents": (Document, routes_documents.delete_document, "document"),
-    "recordings": (Recording, routes_recordings.bin_recording, "recording"),
-    "bookmarks": (Bookmark, _bin_bookmark, "bookmark"),
-    "reminders": (Reminder, routes_reminders.delete_reminder, "reminder"),
+    f"{name}s": (model, routes_bin.INTO[name], name)
+    for name, model in (("document", Document), ("recording", Recording), ("bookmark", Bookmark), ("reminder", Reminder))
 }
 _OTHERS = {kind: model for kind, (model, _, _) in _BINNED.items()} | {"media": MediaUpload, "chats": Conversation}
 
@@ -194,7 +187,7 @@ def _undo(session: Session, report: dict, done: dict) -> None:
         for row in _live(session, model, wanted[kind]):
             stays = row.id in kept.get(kind, ()) or (kind == "reminders" and row.entry_id in kept["notes"])
             done["kept"] += kind == "documents" and stays
-            if not stays and _asked(take, row.id, session=session) is not None:
+            if not stays and asked(take, row.id, session=session) is not None:
                 done[kind].append(row.id)
     for row in _by_id(session, Conversation, wanted["chats"]):
         if row.id in kept["chats"]:
@@ -211,14 +204,6 @@ def _undo(session: Session, report: dict, done: dict) -> None:
     done["categories"] += _drop_categories(session, wanted, done["notes"])
 
 
-def _asked(route: Callable, *args: object, **kwargs: object) -> object | None:
-    """A route's own act on one thing; None for one that is gone, or where it was going already."""
-    try:
-        return route(*args, **kwargs)
-    except (HTTPException, NotFound):
-        return None
-
-
 def _take_media(session: Session, report: dict, done: dict) -> None:
     """The files out of the Library, but not one that something still here shows."""
     rows = _by_id(session, MediaUpload, report["made"]["media"])
@@ -230,7 +215,7 @@ def _take_media(session: Session, report: dict, done: dict) -> None:
         if any((place["kind"], place["id"]) not in went for place in used.get(row.filename, ())):
             continue
         under = row.category_id
-        gone = _asked(routes_files.delete_media, row.id, strip_references=False, session=session)
+        gone = asked(routes_files.delete_media, row.id, strip_references=False, session=session)
         if gone:
             done["media"].append([gone["undo_token"], under])
             _keep(report)
@@ -240,7 +225,7 @@ def _put_back(session: Session, updated: list) -> list:
     """Each note an edited page wrote over, given its old words again; answers `[note, the version holding the new ones]`."""
     out = []
     for entry_id, revision_id, *_ in updated:
-        if _asked(routes_entries_history.restore_revision, entry_id, revision_id, session=session) is None:
+        if asked(routes_entries_history.restore_revision, entry_id, revision_id, session=session) is None:
             continue
         out.append([entry_id, session.scalar(select(func.max(EntryRevision.id)).where(EntryRevision.entry_id == entry_id))])
     return out
@@ -288,7 +273,7 @@ def _redo(session: Session, report: dict, done: dict) -> dict:
     wanted["categories"] = [again.get(old, old) for old in wanted["categories"]]
     media = []
     for token, under in done["media"]:
-        found = _asked(routes_files.restore_media, routes_files.RestoreBody(token=token), session=session)
+        found = asked(routes_files.restore_media, routes_files.RestoreBody(token=token), session=session)
         if found is None:
             continue
         media.append(found.id)
@@ -296,7 +281,7 @@ def _redo(session: Session, report: dict, done: dict) -> dict:
             session.get(MediaUpload, found.id).category_id = again[under]
     session.commit()
     notes = manager.move_many(session, done["notes"], back=True)
-    others = {kind: sum(_asked(content.restore, session, name, row_id) is not None for row_id in done[kind]) for kind, (_, _, name) in _BINNED.items()}
+    others = {kind: sum(asked(content.restore, session, name, row_id) is not None for row_id in done[kind]) for kind, (_, _, name) in _BINNED.items()}
     others["chats"] = sum(_chat_back(session, data_dir, token) for token in done["chats"])
     for pair in _put_back(session, done["updated"]):
         changed = next(old for old in wanted["updated"] if old[0] == pair[0])

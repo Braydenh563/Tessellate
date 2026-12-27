@@ -77,7 +77,7 @@ function renderLibrary(options) {
     cutNote.classList.toggle("hidden", Boolean(query) || !cut.length);
     cutNote.textContent = cut.length
       ? `Showing ${cut
-          .map((k) => `${shown(k)} of ${libraryTruncated[k]} ${LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k}`)
+          .map((k) => `${shown(k)} of ${libraryTruncated[k].toLocaleString()} ${k === "archived" ? "in the bin" : LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k}`)
           .join(", ")}. Search to reach the rest.`
       : "";
   }

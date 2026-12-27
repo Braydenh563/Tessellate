@@ -764,7 +764,7 @@ HELP_TOPICS: list[dict] = [
             "- It holds reminders, bookmarks, goals, contacts, pictures, files, recordings and OCR readings too, and each comes back whole.\n"
             "- Bin ends the Notes sidebar. In the Library: Filter, then Include the bin. {keys:palette} has Open the bin.\n"
             "- A note's toast has Go to bin.\n"
-            "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
+            "- In the bin's strip, Restore all brings back everything at once, with one Undo. Empty the bin clears it for good, after asking.\n"
             "- A deleted space, board library, past question or learned note (even after Forget everything) is kept for two weeks.\n"
             "## Undo and redo\n- {keys:undo} undoes, {keys:redo} or Ctrl+Y redoes, and the status bar's buttons do the same.\n"
             "- An open board, mind map or document has its own history. Elsewhere it is the app's.\n"

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 49 | 8 | 0 | 17 | 57 |
-| all | 0 | 99 | 17 | 1 | 97 | 116 |
+| general | 0 | 48 | 8 | 0 | 17 | 56 |
+| all | 0 | 98 | 17 | 1 | 97 | 115 |
 
 ## Dispatch
 
@@ -166,7 +166,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10601** `general` open, S: Undo of Make all notes private, and Seal private notes, send one request per note and can stop half done. From free roam Opus 9, 2026-12-27. Evidence: private-check.js sealNow and settings-controls.js make-all-private Undo call /entries/{id}/privacy once per note: a page closed part way leaves some private and some not, and says nothing. POST /entries/bin-many is the pattern
 - [ ] **L-general-10602** `general` open, M: The way back after sleep mid-edit and after Stop in the other bulk acts is not yet tried. From free roam Opus 9, 2026-12-27. Evidence: not probed: a computer that sleeps or locks in the middle of an edit, and Stop pressed part way in the other bulk acts (filing, tidy, merge, export)
 - [ ] **L-general-10604** `general` open, M: Find room should say what takes the space, and the disk's words should agree. From blind tester, free roam Opus 9, 2026-12-27. Evidence: Find room opens Backups; with one 21 KB backup and no exports it frees nothing, and a 102 MB file in the notebook's folder is not named. The full disk notice says full while Settings says Only 14.9 MB left (the kept 24 MB was let go). Back up now is live and then fails 507
-- [ ] **L-general-10606** `general` open, S: The Bin has no Restore all, and lists 200 of what it holds. From blind tester, free roam Opus 9, 2026-12-27. Evidence: Bin with 900 notes lists 200 and has only Empty the bin and tick by tick restore; the count is true since 2026-12-27
 - [ ] **L-general-10607** `general` open, S: Home counts imported notes as written today. From blind tester, free roam Opus 9, 2026-12-27. Evidence: Home after an import of 1,000: You have written 1000 notes today, without the thousands comma used beside it
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
 

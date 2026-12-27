@@ -238,8 +238,9 @@ def test_a_private_note_keeps_its_attachments_out_of_the_library(client, session
     assert "secret.pdf" not in json.dumps(body)
 
 
-def test_a_private_note_stays_out_of_the_archive_too(client, session):
-    """Deleting a private note does not make it public."""
+def test_a_private_notes_words_stay_out_of_the_archive_too(client, session):
+    """Deleting a private note does not make it public. It is listed as "Private note", as a live one is: left out, it
+    could not be restored once its Undo had gone, and Empty the bin deleted it uncounted (L-general-10606)."""
     entry = Entry(content="private and binned")
     entry.is_private = True
     entry.is_deleted = True
@@ -247,7 +248,9 @@ def test_a_private_note_stays_out_of_the_archive_too(client, session):
     session.commit()
 
     body = client.get("/library").json()
-    assert _of_kind(body, "archived") == []
+    assert [item["title"] for item in _of_kind(body, "archived")] == ["Private note"]
+    assert "private and binned" not in json.dumps(body)
+    assert "private and binned" not in json.dumps(client.get("/library", params={"q": "binned"}).json())
 
 
 def test_a_malformed_conversation_costs_its_preview_not_the_library(client, session):

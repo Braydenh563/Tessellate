@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **The Bin has Restore all:** everything in it comes back at once, with one Undo. A search there now looks at all of it and not the newest 200, the last deleted stands first, and a deleted private note is listed (by that name only) so it can be brought back.
 - **An import the app closed in the middle of finishes itself.** The next start says which import was cut off, brings in the rest and keeps one report for the whole of it. Before, 3,000 files stopped at 600 notes with no word of it.
 - **An import can be taken back at any time, from its report, and brought back again**, after a reload too: its notes, boards, documents, files, links, chats and reminders, the categories it made, and the old words of the pages it updated, in both halves of an import the app closed in the middle of. What you have changed since stays as it is, and the report says how many before you press.
 - Undoing an import, or moving many selected notes to the bin, is one change: 3,000 notes take seconds rather than some nine minutes, and a page closed meanwhile no longer leaves half of them behind.
