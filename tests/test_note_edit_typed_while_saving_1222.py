@@ -31,7 +31,7 @@ const puts = [], undo = [], drawn = [], focused = [];
 const appState = { get: () => editing }, setEditingNote = (id) => { editing = id; };
 const commitTag = () => {}, resolveCategoryChoice = async () => categorySelect.value, stripFrontmatter = (t) => t, withTitle = (t) => t;
 const fillCategoryOptions = (select, name) => { select.value = name; }, drawCategoryChip = () => {};
-const li = {}, saveButton = {}, offerRestore = () => false, toast = () => {}, offerWikiRename = () => {}, refreshEntries = async () => refreshing, focusNoteRow = (id) => focused.push(id), voiceLine = (a, b) => b;
+const toast = () => {}, offerWikiRename = () => {}, refreshEntries = async () => refreshing, focusNoteRow = (id) => focused.push(id), voiceLine = (a, b) => b;
 const pushEntryPutUndo = (...args) => undo.push(args), forgetNoteEditLocally = () => { kept = 0; }, drawTagChips = () => drawn.push(tagsInput.value);
 const isEditConflict = (error) => Boolean(error.detail), editConflictPrompt = async () => "theirs", holdNoteEdit = async () => false;
 const noteFormParts = (content) => ({ block: "", title: "", body: content });
