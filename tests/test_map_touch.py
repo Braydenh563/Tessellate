@@ -114,3 +114,30 @@ console.log(got && wbMapCrossLinkLook.through(got, boxes, false, 100), wbMapCros
 """
     run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert run.stdout.strip() == "0 null", run.stderr + run.stdout
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_an_untitled_map_takes_its_centre_topics_words() -> None:
+    """A topic renamed later (the new map's first editor left without typing) kept "Untitled map 1".
+    A map the person named keeps its own name, and so does any topic but the centre."""
+    source = (JS / "whiteboard-map-node.js").read_text(encoding="utf-8")
+    fn = re.search(r"^wbBuildMapNode\.nameMap = async function.*?\n\};\n", source, re.S | re.M)
+    assert fn
+    script = r"""
+const wbBuildMapNode = {}, window = { currentBoardId: 7 }, WB_MAP_NEW_TOPIC = "New topic";
+let title, sent = [];
+const wbBoardTitleForExport = () => title;
+const wbMapIndex = () => ({ roots: [{ id: 1 }] });
+const apiJson = async (u, o) => (sent.push(JSON.parse(o.body).title), { title: JSON.parse(o.body).title });
+const refreshBoardList = async () => {}, wbBoardPutStep = () => {}, offerWikiRename = () => {};
+""" + fn.group(0) + r"""
+(async () => {
+  for (const [was, id, words] of [["Untitled map 1", 1, "Holiday\nplans"], ["My trip", 1, "Other"], ["Untitled map", 2, "Leaf"], ["Untitled map 2", 1, "New topic"]]) {
+    title = was;
+    await wbBuildMapNode.nameMap({ id, data: { content: words } });
+  }
+  console.log(JSON.stringify(sent));
+})();
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert run.stdout.strip() == '["Holiday plans"]', run.stderr + run.stdout

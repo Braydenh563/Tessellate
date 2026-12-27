@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map: renaming the centre topic names an untitled map, whenever it happens, not only in the first editor.
 - Mind map: a link between the two main branches arcs over the centre topic instead of running behind it.
 - Mind map: the style bar stays off the selected topic's own +, link and fold buttons, and off the topics around it.
 - Mind map on a phone: the resize grip of a selected topic hangs under its corner, not over its words, and when zoomed out the + takes a full 44 px touch.

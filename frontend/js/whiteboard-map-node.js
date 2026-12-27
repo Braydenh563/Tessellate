@@ -239,6 +239,7 @@ wbBuildMapNode.rename = function (text, live, edited) {
   const before = size();
   live.data = { ...live.data, content: edited };
   wbSaveObject(live);
+  wbBuildMapNode.nameMap(live);
   wbMapInlineText(text, edited);
   wbTextLinks(text);
   if (size() === before) return;
@@ -247,6 +248,22 @@ wbBuildMapNode.rename = function (text, live, edited) {
   const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);
   if (document.querySelector(":active")) window.addEventListener("pointerup", run, { once: true });
   else run();
+};
+
+//: **A map nobody has named takes its centre topic's words**, whenever they are typed (a new map's first
+//: words, or a rename later). A name a person gave stays.
+wbBuildMapNode.nameMap = async function (live) {
+  if (wbMapIndex().roots[0]?.id !== live.id) return;
+  const boardId = window.currentBoardId;
+  const was = wbBoardTitleForExport();
+  const title = String(live.data.content || "").replace(/\s+/g, " ").trim().slice(0, 100);
+  if (!/^Untitled map( \d+)?$/.test(was) || !title || title === was || title === WB_MAP_NEW_TOPIC) return;
+  try {
+    const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title }) });
+    await refreshBoardList(board);
+    wbBoardPutStep(`Named the map “${board.title}”`, boardId, { title: was }, { title: board.title });
+    offerWikiRename(boardId, { renamed_from: was });
+  } catch (err) { /* the map keeps its number; the topic kept its words */ }
 };
 
 //: A topic's branch keys while typing (Escape, Tab, Enter gestures), split from `wbBuildMapNode`; run with the text as `this`.

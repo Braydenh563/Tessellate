@@ -439,20 +439,7 @@
     }
     const root = wbMapIndex().roots[0];
     if (!root) return;
-    wbMapEditNode(root.id);
-    requestAnimationFrame(() => {
-      const label = wbInstances.query(`.wb-object[data-id="${root.id}"] .wb-map-text`);
-      label?.addEventListener("blur", () => setTimeout(async () => {
-        const typed = (label.textContent || "").trim();
-        if (!typed || typed === name || window.currentBoardId !== boardId) return;
-        try {
-          const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });
-          await refreshBoardList(board);
-          wbBoardPutStep(`Named the map “${board.title}”`, boardId, { title: name }, { title: board.title });
-          offerWikiRename(boardId, { renamed_from: name });
-        } catch (err) { /* the map keeps its number; the topic kept its words */ }
-      }), { once: true });
-    });
+    wbMapEditNode(root.id); // what is typed names the map (`wbBuildMapNode.nameMap`)
   }
 
   function wbRememberedBoardKind() {
