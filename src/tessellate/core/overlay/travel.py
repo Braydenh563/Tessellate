@@ -14,15 +14,18 @@ Where it comes to *rest* is still never the middle third (`in_middle`, `out_of_m
 
 from __future__ import annotations
 
+import math
 import random
 from typing import NamedTuple
 
 Rect = tuple[float, float, float, float]
 
 #: Every way it travels. "walk" is a ground companion's, "glide" a floater's; the rest are for either.
-MODES = ("walk", "run", "glide", "swoop", "portal", "puff", "edge", "jump", "climb", "fade", "blink", "cloud", "bubble")
-#: The rides: the figure travels the whole time it is drawn in its cloud or bubble, not in a vanish and an arrival.
-RIDES = ("cloud", "bubble")
+MODES = ("walk", "run", "glide", "swoop", "portal", "puff", "edge", "jump", "climb", "fade", "blink", "cloud", "bubble", "ride")
+#: The rides ("ride" is one of the figure's own, `life.Life.ride_for`): the figure travels the whole time it is drawn in its cloud or bubble, not in a vanish and an arrival.
+RIDES = ("cloud", "bubble", "ride")
+#: What a quick ride of its own (a rocket) takes of the time any other would.
+QUICK = 0.72
 #: The ways it gets to a new spot between presence spells, and the ones it steps aside from the caret in (never a walk).
 VISIBLE = ("blink", "cloud", "bubble", "portal")
 #: A leg longer than this share of the work area's width is a long one (a run; a little likelier to flourish).
@@ -54,6 +57,7 @@ WARPS = {
     "blink": Warp(0.80, 0.05, 0.80),  # sparkles gather, it is gone, sparkles scatter: long enough to be seen (1.5 s)
     "cloud": Warp(0.80, 0.0, 0.80),
     "bubble": Warp(0.90, 0.0, 0.90),
+    "ride": Warp(0.90, 0.0, 0.90),
 }
 #: A ride is this long at least (seconds) and this much longer per 1000 logical px of the leg, at most RIDE_MAX.
 RIDE_MIN, RIDE_PER_KPX, RIDE_MAX = 1.6, 1.4, 3.4
@@ -140,7 +144,7 @@ def padded(r: Rect, by: float) -> Rect:
 
 def _by_mood(table: dict[str, float], mood: str) -> None:
     for mode in list(table):
-        if mode in ("bubble", "blink") and mood in ("happy", "curious", "proud"):
+        if mode in ("bubble", "blink", "ride") and mood in ("happy", "curious", "proud"):
             table[mode] *= 1.4
         if mode == "cloud" and mood in ("sleepy", "bored"):
             table[mode] *= 1.5
@@ -169,14 +173,21 @@ def _mode_table(body: str, fast: str, long_leg: bool, edge_ok: bool, run_ok: boo
 
 def pick_mode(
     rng: random.Random, *, gait: str, long_leg: bool, mood: str, recent: list[str], edge_ok: bool, run_ok: bool = True,
-    between: bool = False,
+    between: bool = False, ride: float = 0.0, hops: bool = False,
 ) -> str:
     """One mode for a leg (INBOX 1683 u, the owner: it "only ever poofs" and "needs a lot of expansion"): by
     distance and mood, a walk or a glide, a run or a swoop, a portal out and in, or a walk off one screen
     edge and in from the other; a puff only rarely (under one leg in ten). The mode just used is never
-    used again (a leg too short for a run may walk twice)."""
+    used again (a leg too short for a run may walk twice). `ride` is the weight of the figure's own rides (`life`), and
+    one that `hops` along (a rabbit, a frog) mostly does."""
     body, fast = ("glide", "swoop") if gait == "float" else ("walk", "run")
     table = _mode_table(body, fast, long_leg, edge_ok, run_ok, between)
+    if ride == math.inf:  # asked for by name
+        return "ride"
+    if ride:
+        table["ride"] = ride
+    if hops and table.get("jump"):
+        table["jump"] *= 4.0
     _by_mood(table, mood)
     if recent and (run_ok or recent[-1] != body):
         table[recent[-1]] = 0.0

@@ -522,6 +522,11 @@
     $("doc-editor")?.addEventListener(type, marginSchedule);
   }
   marginKeys(marginDocHost);
+  //: One brought back in Settings (L-ui-modernisation-9500): the place's list is read again, and its paragraph.
+  document.addEventListener("margin-hidden-changed", () => {
+    marginState.place = marginState.asked = marginState.judged = "";
+    marginSchedule();
+  });
   //: Another document, or none: its notes go with it.
   document.addEventListener("doc-shown", () => {
     if (marginNote()) return;

@@ -99,15 +99,6 @@ function withTitle(content, title) {
   return trimmed ? `${content.slice(0, content.length - body.length)}# ${trimmed}\n\n${body.replace(/^\n+/, "")}` : content;
 }
 
-// **Tag suggestions while composing, not just after saving.** Reported
-// directly: "the ai and application doesnt suggest tags either before
-// creating a new note or after". `/entries/suggest-tags` needs only the
-// draft's text and title (INBOX 781: the same engine as the note card's and
-// Tag and file with Atlas), so it runs on the Capture box, debounced.
-let captureTagSuggestTimer = null;
-let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
-// to an earlier, shorter draft must never overwrite what a newer one asked for.
-
 //: Says an empty note cannot be saved, and wipes that line as soon as the person answers it. Bound
 //: once per complaint rather than at startup, so a composer that never
 //: errored carries no listener at all, and `{ once: true }` means the pair

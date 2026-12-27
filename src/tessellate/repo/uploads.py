@@ -113,6 +113,11 @@ def create_upload(session: Session, stored_name: str, original_name: str, size: 
     return upload
 
 
+def of_size(session: Session, size: int) -> list[MediaUpload]:
+    """The uploads holding exactly this many bytes, for an import asking whether a file is here already."""
+    return list(session.scalars(select(MediaUpload).where(MediaUpload.size_bytes == size)))
+
+
 def delete_upload(session: Session, upload: MediaUpload) -> None:
     session.delete(upload)
 

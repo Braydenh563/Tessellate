@@ -23,6 +23,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from tessellate.ai import quote_marks, realise, recognise, recognise_units, study
+from tessellate.core import text_memo
 from tessellate.core.request_words import ASK_LEAD, IT
 from tessellate.core.sentence_end import SENTENCE_GAP
 
@@ -151,8 +152,9 @@ def answer(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) 
     return reader(ask, notes, subject, now)
 
 
-def _sentences(content: str) -> list[str]:
-    return [s.strip() for s in SENTENCE_GAP.split(content) if s.strip() and not s.lstrip().startswith("#")]
+@text_memo.by_text(8192)
+def _sentences(content: str) -> tuple[str, ...]:
+    return tuple(s.strip() for s in SENTENCE_GAP.split(content) if s.strip() and not s.lstrip().startswith("#"))
 
 
 def quoted(sentence: str) -> str:

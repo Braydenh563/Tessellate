@@ -709,8 +709,9 @@ function askAtlas(question) {
   const input = $("help-chat-input");
   //: An empty question is the plain "open Atlas" door (the palette command,
   //: the shortcut): open the sheet, put the caret in the field, ask nothing.
+  //: A frame on, as `openHelpChat` does: in the press it laid out the sheet just opened (50 ms at 4x).
   if (!question) {
-    input?.focus();
+    afterFrames(() => input?.focus(), 1);
     return;
   }
   if (composerQueue("guide").take(question)) return;

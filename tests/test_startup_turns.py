@@ -164,3 +164,45 @@ def test_the_word_warm_up_reads_no_note_and_leaves_the_notes_to_the_unlock(monke
     monkeypatch.setitem(warm_reads._DONE, "ran", False)
     warm_reads.warm_code()
     assert warm_reads._DONE["ran"] is False
+
+
+def test_behind_the_lock_screen_a_piece_waits_only_for_the_answer_and_a_blink(clock, monkeypatch):
+    """The lock screen's few requests held the imports a second each, and the first page then paid for them."""
+    monkeypatch.setitem(afterunlock._state, "armed", True)
+    monkeypatch.setitem(afterunlock._state, "fired", False)
+    afterunlock.pulse["at"] = 100.0
+    with afterunlock.turn():
+        assert 100 + afterunlock.LOCKED_CALM_SECONDS <= clock[0] < 100.3
+    monkeypatch.setitem(afterunlock._state, "fired", True)
+    afterunlock.pulse["at"] = clock[0]
+    began = clock[0]
+    with afterunlock.turn():
+        assert clock[0] >= began + afterunlock.CALM_SECONDS
+
+
+def test_a_request_counts_as_waiting_until_its_answer_begins(monkeypatch):
+    """The page itself holds no session, so nothing else said it was still being made; a log stream never ends."""
+    import asyncio
+
+    from tessellate.api.app_guards import RequestPulse
+
+    monkeypatch.setitem(afterunlock.pulse, "waiting", 0)
+    seen = []
+
+    async def streams(scope, receive, send):
+        seen.append(afterunlock.pulse["waiting"])
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        seen.append(afterunlock.pulse["waiting"])
+
+    async def breaks(scope, receive, send):
+        raise RuntimeError("no answer")
+
+    async def send(_message):
+        return None
+
+    scope = {"type": "http", "method": "GET", "path": "/x", "headers": [], "client": ("127.0.0.1", 1), "query_string": b""}
+    asyncio.run(RequestPulse(streams)(dict(scope), None, send))
+    assert seen == [1, 0]
+    with pytest.raises(RuntimeError):
+        asyncio.run(RequestPulse(breaks)(dict(scope), None, send))
+    assert afterunlock.pulse["waiting"] == 0

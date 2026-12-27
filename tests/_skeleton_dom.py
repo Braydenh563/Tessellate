@@ -46,7 +46,7 @@ function node([x, y, w, h], { cls = "", painted = true, kids = [], id = "" } = {
     querySelector: (s) => el.querySelectorAll(s)[0] || null,
     setAttribute(name) { if (name === "aria-busy") el.ariaBusy = "true"; },
     removeAttribute(name) { if (name === "aria-busy") el.ariaBusy = null; },
-    appendChild(c) { c.parentElement = el; c.isConnected = true; el.children.push(c); },
+    appendChild(c) { c.parentElement = el; c.isConnected = true; el.children.push(c); return c; },
     remove() { el.parentElement.children = el.parentElement.children.filter((c) => c !== el); el.isConnected = false; },
     addEventListener() {},
   };
@@ -75,7 +75,9 @@ def _source() -> str:
     load = frontend_text("js/notes-list-load.js")
     memory = frontend_text("js/skeleton-memory.js") + load[load.index("const skeletonPlace = {};") : load.index("\n}\n", load.index("\nfunction clearSkeletons")) + 3]
     view = frontend_text("js/notes-list-view.js")
-    show = view[view.index("showSkeletons.most = ") : view.index("\n}\n", view.index("function showSkeletons(")) + 3]
+    tabs = frontend_text("js/navigation-tabs.js")
+    box = tabs[tabs.index("function skeletonBox(") :].split("\n}\n", 1)[0] + "\n}\n"
+    show = box + view[view.index("showSkeletons.most = ") : view.index("\n}\n", view.index("function showSkeletons(")) + 3]
     return show + memory
 
 

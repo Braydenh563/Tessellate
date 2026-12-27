@@ -15,6 +15,7 @@ named exactly that sat at 18 of 39, below "Titled note 191".
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from tessellate.core import text_memo
 from tessellate.entry.properties import strip as strip_properties
@@ -76,8 +77,17 @@ def lift_rows(rows: list[dict], best: float, typed: str) -> tuple[list[dict], li
 
 
 def listed(made: list) -> list:
-    """The hits of `(hit, tier)` pairs, best tier first, then by score; a tie lists by kind and the newest."""
-    return [hit for hit, _level in sorted(made, key=lambda pair: (-pair[1], -pair[0].score, pair[0].kind, -pair[0].ref_id))]
+    """The hits of `(hit, tier)` pairs, best tier first, then by score; a tie lists the newest first, whatever
+    its kind (ties used to go by kind name, so every bookmark led every note; L-search-10651). A day still to come
+    (a reminder's) is not "newest": it lists after what has been written, or next month's chores would lead."""
+    today = date.today().isoformat()
+
+    def written(pair: tuple) -> tuple[str, int]:
+        day = pair[0].row["written"] or ""
+        return ("" if day[:10] > today else day), pair[0].ref_id
+
+    newest = sorted(made, key=written, reverse=True)
+    return [hit for hit, _level in sorted(newest, key=lambda pair: (-pair[1], -pair[0].score))]
 
 
 def title_first(items: list, typed: str | None, title_of) -> list:  # noqa: ANN001

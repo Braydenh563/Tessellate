@@ -264,7 +264,8 @@ const noteClampFit = new ResizeObserver((seen) => {
   //: fourth behind a button taller than it (a tester). Not in a one-line row, nor for a cut preview.
   function nothingWorthHiding(target) {
     const over = target.scrollHeight - target.clientHeight;
-    if (over <= 2) return true;
+    //: A tenth over is a tick box's taller line, not a hidden one.
+    if (over <= Math.max(2, target.clientHeight * 0.1)) return true;
     if (target.wholeWords) return false;
     const line = parseFloat(getComputedStyle(target).lineHeight);
     return over <= line + 2 && target.clientHeight > 2 * line;
@@ -281,9 +282,6 @@ const noteClampFit = new ResizeObserver((seen) => {
   //: when it may fit, and a really long note keeps its toggle without a read.
   for (const [target, whole] of fits) whole === null ? target.unclip() : whole ? target.fillWhole() : noteClampFit.unobserve(target);
 });
-
-
-
 
 //: The page size each of those lists is asked for, matching the server's own
 //: default (routes_documents.DOCUMENTS_PAGE_SIZE and routes_files

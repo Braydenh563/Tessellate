@@ -318,7 +318,7 @@
     }
     function rowFor(key) {
       const el = els.get(key);
-      if (el?.isConnected) return el;
+      if (el?.isConnected) return ahead?.show(el), el; //: a row to go to is there to go to
       const run = rowWindowRunHolding(o, runs, info, key);
       if (!run) return null;
       open(run);
@@ -338,6 +338,7 @@
       o.onFill?.(li);
       return li;
     }
+    let ahead = null; //: the rows off screen, empty while the list is hidden (`windowRows.lead`, notes-list-view-late.js)
     const queue = rowWindowQueue(runs, fill, () => off, o.batch);
     const queued = queue.shells;
     function settle() {
@@ -354,6 +355,7 @@
       }
       if (o.run) for (const list of owned) fold(list, box);
       held();
+      if (o.lead) (ahead ||= windowRows.lead?.(info, o.stays, root))?.see(live);
       o.onSettle?.();
     }
     const fold = (list, box) => (list.isConnected
@@ -361,6 +363,8 @@
       : owned.delete(list));
     const observer = new IntersectionObserver((seen) => {
       if (off) return;
+      if (ahead && !root.checkVisibility()) return ahead.hide(live);
+      ahead?.wake();
       for (const entry of seen) {
         const { target, isIntersecting } = entry;
         const at = info.get(target);
@@ -399,6 +403,7 @@
       observer.disconnect();
       clearTimeout(timer);
       queue.stop();
+      ahead?.stop();
       runs.clear();
       els.clear();
       owned.clear();

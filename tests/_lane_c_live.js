@@ -177,7 +177,7 @@ const SCENARIOS = {
     await page.focus(opener);
     await page.keyboard.press('Enter');
     await page.waitForTimeout(300);
-    const item = page.locator('.action-menu:not(.hidden) [role="menuitem"]', { hasText: 'Delete' });
+    const item = page.locator('.action-menu:not(.hidden) [role="menuitem"]', { hasText: 'Move to bin' });
     await item.focus();
     await page.keyboard.press('Enter');
     await page.waitForFunction((id) => !document.querySelector(`#recordings-list [data-recording-id="${id}"]`), firstId, { timeout: 10000 });

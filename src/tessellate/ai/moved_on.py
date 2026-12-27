@@ -15,7 +15,9 @@ Both sides are given as the sentences the person wrote, never as a claim of the 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field, replace
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
@@ -23,6 +25,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import cite_marks, realise, study, supersede
 from tessellate.ai.recognise_units import rated_sums
 from tessellate.core import config, text_memo
+from tessellate.core.database import note_commit, notes_written_since
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
 from tessellate.repo import promises as rows
 
@@ -138,37 +141,144 @@ class Change:
         return f"moved:{self.was.note.id}:{self.now.note.id}"
 
 
-@dataclass
-class _Book:
-    """What the rules look up about the notes as a whole."""
+#: `{the earlier note: [(which of the later note's facts, the change)]}` of one later note.
+_Pairs = dict[int, list[tuple[int, Change]]]
+#: A word that a name could be, written without its capital.
+_SMALL = re.compile(r"\w{3,}")
 
-    notes: list[Note]
-    facts: dict[int, tuple[Fact, ...]] = field(default_factory=dict)
-    proper: dict[str, bool] = field(default_factory=dict)
+
+def _small_words(content: str) -> set[str]:
+    return {word for word in _SMALL.findall(content) if word == word.lower() and not word[0].isdigit()}
+
+
+@dataclass(frozen=True)
+class _Row:
+    """One note as it was read."""
+
+    #: Where it stands among the others: when it was written, then its number.
+    place: tuple
+    size: int
+    #: None for a saved web page, somebody else's words, and for a note with none.
+    note: Note | None
+
+
+def _noted(rows: Iterable[_Row]) -> list[Note]:
+    """The notes of `rows` that have words to read."""
+    return [row.note for row in rows if row.note]
+
+
+class _Book:
+    """The notes as a whole, and which line of one changes which line of another.
+
+    Never changed once made: `after` gives the book as it stands when some notes are written, looking again only at what
+    those can touch. That is the pairs they are in, and the pairs of a note whose names are read otherwise now: "launch"
+    is a name until somebody writes it small."""
+
+    def __init__(self) -> None:
+        self.rows: dict[int, _Row] = {}
+        #: How many notes write a word small, and how many write it with a capital inside a sentence.
+        self._small: Counter[str] = Counter()
+        self._inside: Counter[str] = Counter()
+        #: The names of each note they were asked of.
+        self._names: dict[int, frozenset[str]] = {}
+        #: The facts of each note that could change another, and what they do change, by its number.
+        self._turning: dict[int, list[tuple[int, Fact]]] = {}
+        self._pairs: dict[int, _Pairs] = {}
+
+    def agrees(self, count: int, ids: int, size: int) -> bool:
+        """Whether these are the notes the database counts: after a write nobody told of, all of them are read again."""
+        return (len(self.rows), sum(self.rows), sum(row.size for row in self.rows.values())) == (count, ids, size)
+
+    def after(self, written: set[int], rows: dict[int, _Row]) -> _Book:
+        """This book with the notes `written` as `rows` has them; one that is not in `rows` is gone."""
+        new = _Book()
+        new.rows = {number: row for number, row in self.rows.items() if number not in written} | rows
+        new._small, new._inside, new._names = self._small.copy(), self._inside.copy(), self._names.copy()
+        gone = [self.rows[number] for number in written if number in self.rows]
+        turned = new._recount(_noted(gone), _noted(rows.values()))
+        again = written | new._renamed(written, turned)
+        new._turning = {number: facts for number, facts in self._turning.items() if number not in again}
+        new._pairs = {now: {was: found for was, found in pairs.items() if was not in again} for now, pairs in self._pairs.items() if now not in again}
+        new._look_again(_noted(new.rows[number] for number in again if number in new.rows))
+        return new
+
+    def _look_again(self, fresh: list[Note]) -> None:
+        """Pair the notes `fresh` with every note, both ways round."""
+        self._pair(self._turning, fresh)
+        turning = {note.id: facts for note in fresh if _may_change(note.content) and (facts := [(n, f) for n, f in enumerate(read(note)) if f.changes])}
+        self._turning.update(turning)
+        if turning:
+            self._pair(turning, _noted(self.rows.values()))
+
+    def _recount(self, gone: list[Note], come: list[Note]) -> set[str]:
+        """Count the words of the notes that went and came; the words that were in no note and now are, or the other way."""
+        turned: set[str] = set()
+        for count, words in ((self._small, _small_words), (self._inside, lambda content: capitals(content)[0])):
+            change: Counter[str] = Counter()
+            for note in gone:
+                change.subtract(words(note.content))
+            for note in come:
+                change.update(words(note.content))
+            for word, by in change.items():
+                before = count[word]
+                if (before > 0) != (before + by > 0):
+                    turned.add(word)
+                count[word] = before + by
+        return turned
+
+    def _renamed(self, written: set[int], turned: set[str]) -> set[int]:
+        """The other notes whose names are read otherwise since the words `turned`."""
+        for number in written:
+            self._names.pop(number, None)
+        out = set()
+        for number, names in list(self._names.items()):
+            note = self.rows[number].note
+            if not turned.isdisjoint(frozenset().union(*capitals(note.content))):
+                del self._names[number]
+                if self.names(note) != names:
+                    out.add(number)
+        return out
+
+    def _pair(self, turning: dict[int, list[tuple[int, Fact]]], notes: list[Note]) -> None:
+        """Every fact of `turning` that changes one in `notes`."""
+        lowered = [(note, note.content.lower()) for note in notes]
+        for number, facts in turning.items():
+            for n, now in facts:
+                for other in _could_name(now, lowered):
+                    for was in read(other):
+                        if was.kind != OFF and _later(now, was) and _replaces(was, now, self):
+                            self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(now.kind, was, now)))
+
+    @property
+    def notes(self) -> list[Note]:
+        return _noted(self.rows[number] for number in self._in_order(self.rows))
 
     def of(self, note: Note) -> tuple[Fact, ...]:
-        if note.id not in self.facts:
-            self.facts[note.id] = read(note)
-        return self.facts[note.id]
+        return read(note)
 
     def names(self, note: Note) -> frozenset[str]:
         """The people, firms and products a note names: words written with a capital inside a sentence, and never without."""
-        inside, opens = capitals(note.content)
-        words = inside | {w for w in opens if self._is_name(w)}
-        return frozenset(w for w in words if w not in _DAYS_AND_MONTHS and self._never_small(w))
+        if note.id not in self._names:
+            inside, opens = capitals(note.content)
+            #: A word that opens a line is a name when it has its capital inside a sentence somewhere else.
+            words = inside | {w for w in opens if self._inside[w] > 0}
+            self._names[note.id] = frozenset(w for w in words if w not in _DAYS_AND_MONTHS and self._small[w] <= 0)
+        return self._names[note.id]
 
-    def _never_small(self, word: str) -> bool:
-        if word not in self.proper:
-            small = re.compile(rf"\b{re.escape(word)}\b")
-            self.proper[word] = not any(word in n.content and small.search(n.content) for n in self.notes)
-        return self.proper[word]
+    def changes(self) -> list[Change]:
+        """Every fact a later note (or a later line of its own) changed, each once, with the newest that did."""
+        found: dict[tuple, Change] = {}
+        for number in self._in_order(self._pairs):
+            pairs = self._pairs[number]
+            for _, change in sorted((pair for was in self._in_order(pairs) for pair in pairs[was]), key=lambda pair: pair[0]):
+                was = change.was
+                key = (was.note.id, was.place, was.kind, was.phrase)
+                if key not in found or _later(change.now, found[key].now):
+                    found[key] = change
+        return sorted(found.values(), key=lambda c: (c.now.at, c.now.note.id, c.was.at))
 
-    def _is_name(self, word: str) -> bool:
-        """Whether a word that opens a line is written with a capital inside a sentence somewhere else."""
-        key = f"^{word}"
-        if key not in self.proper:
-            self.proper[key] = any(word in capitals(n.content)[0] for n in self.notes if word.capitalize() in n.content)
-        return self.proper[key]
+    def _in_order(self, notes: Iterable[int]) -> list[int]:
+        return sorted(notes, key=lambda number: self.rows[number].place)
 
 
 @text_memo.lru(4096)
@@ -409,19 +519,13 @@ def _could_name(now: Fact, lowered: list[tuple[Note, str]]) -> list[Note]:
     return [note for note, text in lowered if any(w in text for w in words)]
 
 
+def _book(rows: dict[int, _Row]) -> _Book:
+    return _Book().after(set(rows), rows)
+
+
 def changes(notes: list[Note]) -> list[Change]:
-    """Every fact a later note (or a later line of its own) changed, each once, with the newest that did."""
-    book = _Book(notes)
-    turning = [f for n in notes if _may_change(n.content) for f in book.of(n) if f.changes]
-    lowered = [(n, n.content.lower()) for n in notes]
-    found: dict[tuple, Change] = {}
-    for now in turning:
-        for was in (f for note in _could_name(now, lowered) for f in book.of(note)):
-            key = (was.note.id, was.place, was.kind, was.phrase)
-            newest = key not in found or _later(now, found[key].now)
-            if newest and was.kind != OFF and _later(now, was) and _replaces(was, now, book):
-                found[key] = Change(now.kind, was, now)
-    return sorted(found.values(), key=lambda c: (c.now.at, c.now.note.id, c.was.at))
+    """What the notes of one list, oldest first, changed in each other."""
+    return _book({note.id: _Row((n,), len(note.content), note) for n, note in enumerate(notes)}).changes()
 
 
 def spoken(change: Change, today: date) -> str:
@@ -439,30 +543,54 @@ def _wall(moment: datetime) -> datetime:
     return config.loaded_users_clock(moment).replace(tzinfo=None)
 
 
-def _notes(session: Session) -> list[Note]:
-    """The notes a session may read, each with its dates and what it said before an edit; a saved web page is none of theirs."""
+#: More changed notes than this and all are read: an import, a sync, a bulk change.
+_FEW = 200
+
+
+def _read(session: Session, only: list[int] | None = None) -> dict[int, _Row]:
+    """The notes a session may read (or those of `only`), each with its dates and what it said before an edit."""
     dates: dict[int, list[tuple]] = {}
-    for entry_id, phrase, at, until in rows.named_days(session):
+    for entry_id, phrase, at, until in rows.named_days(session, only):
         dates.setdefault(entry_id, []).append((phrase, at.replace(tzinfo=None), until and until.replace(tzinfo=None)))
-    pages = rows.saved_pages(session)
-    held = [row for row in rows.notes(session) if row.content and row.id not in pages]
-    before = rows.versions(session, [row.id for row in held if row.edited_at])
-    return [
-        Note(row.id, row.content, _wall(row.created_at), tuple(dates.get(row.id, ())), tuple((said, _wall(at)) for said, at in before.get(row.id, ())))
-        for row in held
-    ]
+    pages = rows.saved_pages(session, only)
+    found = rows.notes(session, only=only)
+    own = {row.id for row in found if row.content and row.id not in pages}
+    before = rows.versions(session, [row.id for row in found if row.id in own and row.edited_at])
+
+    def note(row) -> Note:  # noqa: ANN001
+        said = tuple((content, _wall(at)) for content, at in before.get(row.id, ()))
+        return Note(row.id, row.content, _wall(row.created_at), tuple(dates.get(row.id, ())), said)
+
+    return {row.id: _Row((row.created_at, row.id), len(row.content or ""), note(row) if row.id in own else None) for row in found}
+
+
+def _caught_up(session: Session, who: tuple, tally: tuple[int, int, int]) -> _Book:
+    """The book of every note `who` may read, from the one kept: only the notes written since are read again."""
+    commit = note_commit()
+    kept: tuple[int, _Book] | None = _BOOKS.get(who)
+    written = notes_written_since(kept[0]) if kept else None
+    if written is not None and len(written) <= _FEW:
+        book = kept[1].after(written, _read(session, sorted(written))) if written else kept[1]
+        if book.agrees(*tally):
+            _BOOKS.put(who, (commit, book))
+            return book
+    return _BOOKS.put(who, (commit, _book(_read(session))))[1]
 
 
 def book(session: Session) -> _Book:
     """The notes a session may read with their facts and names, for a reader that joins two of them."""
-    return _Book(_notes(session))
+    seen = rows.notes_state(session)
+    if seen is None:
+        #: This session holds writes nobody else can see yet, so nothing of it is kept.
+        return _book(_read(session))
+    return _caught_up(session, (*seen.reader, str(config.loaded_user_now().tzinfo)), seen.tally)
 
 
 class Ledger:
     """Every change between the notes a session may read, looked up by either note."""
 
-    def __init__(self, session: Session) -> None:
-        self.changes = changes(_notes(session))
+    def __init__(self, book: _Book) -> None:
+        self.changes = book.changes()
         self.of: dict[int, list[Change]] = {}
         for change in self.changes:
             for note_id in {change.was.note.id, change.now.note.id}:
@@ -483,12 +611,17 @@ class Ledger:
 
 _KEEP = 4
 _LEDGERS = text_memo.Rows(_KEEP)
+_BOOKS = text_memo.Rows(_KEEP)
 
 
 def ledger(session: Session) -> Ledger:
     """The changes as the notes stand, from memory while no note has changed. Read it, and change nothing in it."""
     seen = rows.notes_state(session)
     if seen is None:
-        return Ledger(session)
-    key = (*seen, str(config.loaded_user_now().tzinfo))
-    return _LEDGERS.get(key) or _LEDGERS.put(key, Ledger(session))
+        return Ledger(book(session))
+    zone = str(config.loaded_user_now().tzinfo)
+    key = (*seen, zone)
+    found = _LEDGERS.get(key)
+    if found is None:
+        found = _LEDGERS.put(key, Ledger(book(session)))
+    return found

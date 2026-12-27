@@ -263,6 +263,9 @@
   only while the strip is hidden (`applyDocToolbarCollapsed`). -->
             <button id="doc-format-show" class="ghost small doc-format-show hidden" type="button"
               title="Formatting toolbar (Ctrl+Shift+X)" aria-label="Show the formatting toolbar (Ctrl+Shift+X)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span>Formatting</span></button>
+            <!-- Citing was behind `/cit` alone (L-documents-9604): prose documents only (library-lazy.css). -->
+            <button id="doc-cite" class="ghost small" type="button" title="Cite a source at the cursor"
+              aria-label="Cite a source"><i class="ph ph-quotes ph-lead" aria-hidden="true"></i> <span>Cite</span></button>
             <button id="doc-ai-model-pill" class="chat-usage chat-model-button" data-feature-pill="documents" type="button" hidden
               title="Documents model" aria-description="The model Atlas runs on in documents, click to change it"></button>
             <button id="doc-ai" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one." class="ghost small" type="button"
