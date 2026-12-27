@@ -55,7 +55,7 @@ def _as_changed(session: Session, shaped: list[dict]) -> list[dict]:
     """Each note with the days a later note moved or called off (`moved_on`), for the readers that list days."""
     gone = moved_on.ledger(session).gone_days(set(library_offers.kept_back()))
     for note in shaped:
-        note["gone_days"] = gone.get(note["id"], frozenset())
+        note["gone_days"] = gone.get(note["id"], {})
     return shaped
 
 

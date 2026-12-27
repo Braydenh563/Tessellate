@@ -22,7 +22,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import cite_marks, realise, study, supersede
+from tessellate.ai import cite_marks, moved_line, realise, stance, study, supersede
 from tessellate.ai.recognise_units import rated_sums
 from tessellate.core import config, text_memo
 from tessellate.core.database import note_commit, notes_written_since
@@ -36,12 +36,18 @@ BACK = "back"
 _MOVED = re.compile(
     r"\b(?:now|mov(?:e|es|ed|ing)|push(?:ed|es)?|put (?:back|off|forward)|br(?:ought|ing) forward|shift(?:s|ed)?|slip(?:s|ped)?|reschedul\w+"
     r"|postpon\w+|delay(?:s|ed)?|chang(?:e|es|ed|ing)|instead|swapped|new date)\b|\bnot (?:on |by )?(?:the )?\d", re.I)
-#: "Back on 6 January after all": an earlier day stands again. A hedge or a question takes nothing back.
-_TAKEN_BACK = re.compile(r"\bback (?:on|to)\b|(?<!^)\bafter all\b|\bon again\b|\bas (?:originally|before)\b|\b(?:original|old) (?:date|day|time)\b", re.I)
-_HEDGED = re.compile(r"\?\s*$|\b(?:might|maybe|perhaps|could|hopefully|if|whether)\b", re.I)
+#: "Back on 6 January after all": an earlier day stands again, when it is asserted (`stance`). "Got back to me" and
+#: "a lovely idea after all" are not it: "back to" and "after all" want the day beside them.
+_A_DAY = r"(?:the )?(?:\d{1,2}(?:st|nd|rd|th)?\b|(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|(?:original|old) (?:date|day|time)\b)"
+_TAKEN_BACK = re.compile(
+    r"(?<!\bgot )(?<!\bget )(?<!\bcame )(?<!\bcome )(?<!\bwent )\bback on\b(?! to (?:me|us)\b)"
+    rf"|\bback to (?={_A_DAY})"
+    r"|(?:\d(?:st|nd|rd|th)?(?: [a-z]+)?|day)(?: at [\d:]+)? after all\b|\b(?:is|are|'s)(?: still)? on after all\b"
+    r"|\bon again\b|\bas (?:originally(?: planned)?|before)\b"
+    r"|\b(?:original|old) (?:date|day|time)\b(?=[^.;]{0,20}(?:after all|stands|is on|again))", re.I)
 _REPRICED = re.compile(
     r"\b(?:now|(?:goes|go|went|gone|going) (?:up|down)|ris(?:es|en|ing)|rose|increas\w+|(?:up|down) to|drop(?:s|ped)?|reduced|cut to|chang(?:e|es|ed)|instead)\b", re.I)
-_OFF = re.compile(r"\b(?:cancel(?:led|ed|s)|call(?:ed)? off|not happening|no longer happening|(?:is|are|'s) off(?= *(?:$|[,.;!]|now\b))|fell through)", re.I)
+_OFF = re.compile(r"\b(?:cancel(?:led|ed|s)|call(?:ed)? off|not happening|no longer happening|(?:is|are|'s) off(?= *(?:$|[,.;!]|now\b|after all\b))|fell through)", re.I)
 _RESTATED = re.compile(r"\b(?:now|no longer|chang(?:e|es|ed)|new)\b", re.I)
 #: The value a change is away from: "from 2 March to 23 February", "not Webflow", "instead of 2 March".
 _AWAY = re.compile(r"\b(?:from|not(?: on| by)?|instead of|rather than)\s+(?:the\s+|on\s+)?$", re.I)
@@ -253,7 +259,10 @@ class _Book:
             for n, now in facts:
                 for other in _could_name(now, lowered):
                     for was in read(other):
-                        if was.kind != OFF and _later(now, was) and _replaces(was, now, self):
+                        if now.kind == BACK:
+                            if was.kind == OFF and _later(now, was) and supersede._owners(was.clause) == supersede._owners(now.clause) and _one_thing(was, now, self):
+                                self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(BACK, was, now)))
+                        elif was.kind != OFF and _later(now, was) and _replaces(was, now, self):
                             self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(now.kind, was, now)))
                         elif now.restores and _later(now, was) and _takes_back(was, now, self):
                             self._pairs.setdefault(number, {}).setdefault(other.id, []).append((n, Change(BACK, was, now)))
@@ -285,16 +294,27 @@ class _Book:
                 was = change.was
                 key = (was.note.id, was.place, was.kind, was.phrase)
                 if change.kind == BACK:
+                    #: A call-off lifted is found by the line that called it off.
+                    if was.kind == OFF:
+                        key = (was.note.id, was.place, OFF)
                     if key not in stands or _later(change.now, stands[key]):
                         stands[key] = change.now
                     continue
+                #: "The recital on 29 December is off", said of the day it has already left, leaves the move standing.
+                if key in found and found[key].kind == DATE and change.kind == OFF and change.now.value and change.now.value.date() == was.value.date():
+                    continue
                 if key not in found or _later(change.now, found[key].now):
                     found[key] = change
-        kept = (c for key, c in found.items() if key not in stands or _later(c.now, stands[key]))
+        kept = (c for key, c in found.items() if (key not in stands or _later(c.now, stands[key])) and not _lifted(c, stands))
         return sorted(kept, key=lambda c: (c.now.at, c.now.note.id, c.was.at))
 
     def _in_order(self, notes: Iterable[int]) -> list[int]:
         return sorted(notes, key=lambda number: self.rows[number].place)
+
+
+def _lifted(change: Change, stands: dict[tuple, Fact]) -> bool:
+    said = stands.get((change.now.note.id, change.now.place, OFF))
+    return change.kind == OFF and said is not None
 
 
 @text_memo.lru(4096)
@@ -359,6 +379,12 @@ def _landed(phrase: str, at: datetime, clause: str, here: list) -> tuple[datetim
     return at, False
 
 
+def _said_so(words: re.Pattern, sentence: str, clause: str = "") -> bool:
+    """Whether `words` are in the sentence (in `clause` of it) and asserted there."""
+    found = words.search(clause or sentence)
+    return bool(found) and stance.asserted(sentence, max(sentence.find(clause), 0) + found.start())
+
+
 def _date(note: Note, place: int, sentence: str, clause: str, before: str, here: list) -> Fact | None:
     held = [(phrase, at) for phrase, at, _ in here if phrase in clause]
     away = [at for phrase, at in held if _AWAY.search(clause[: clause.find(phrase)])]
@@ -368,8 +394,8 @@ def _date(note: Note, place: int, sentence: str, clause: str, before: str, here:
     phrase, first = stays[-1]
     at, ranged = _landed(phrase, first, clause, here)
     about, words = _named(clause, before, *(p for p, _, _ in here))
-    moved = bool(_MOVED.search(clause) or (words != clause and _MOVED.search(words)))
-    restores = bool(_TAKEN_BACK.search(sentence)) and not _HEDGED.search(sentence)
+    moved = _said_so(_MOVED, sentence, clause) or (words != clause and _said_so(_MOVED, sentence, words))
+    restores = _said_so(_TAKEN_BACK, sentence)
     return Fact(note, DATE, about, words, sentence, place, at, phrase, moved or restores, frozenset([*away, first] if ranged else away), restores=restores)
 
 
@@ -423,7 +449,7 @@ def _colours(note: Note, place: int, sentence: str) -> list[Fact]:
     """"Paint the hallway blue", then "the hallway will be grey, not blue": one colour that stands, and what it was."""
     away = frozenset(c.lower() for c in _COLOUR_AWAY.findall(sentence))
     stays = [c.lower() for c in _COLOURS.findall(sentence) if c.lower() not in away]
-    if len(set(stays)) != 1 or not _PAINTED.search(sentence) or _HEDGED.search(sentence):
+    if len(set(stays)) != 1 or not _PAINTED.search(sentence) or not stance.asserted(sentence):
         return []
     about = _about(_OF_COLOUR.sub(" ", _COLOURS.sub(" ", sentence)))
     changes = bool(away or _RESTATED.search(sentence))
@@ -440,11 +466,19 @@ def _states(note: Note, place: int, sentence: str) -> list[Fact]:
 def _calls_off(note: Note, place: int, sentence: str) -> list[Fact]:
     out = []
     for clause, before in _clauses(sentence):
-        if _OFF.search(clause) and not _HEDGED.search(sentence) and not note.content[place:].lstrip().startswith(">"):
+        if _said_so(_OFF, sentence, clause) and not note.content[place:].lstrip().startswith(">"):
             named = [(p.strip(" .,;"), at) for p, at, _ in note.dates if p.strip(" .,;") in clause]
             about, words = _named(clause, before, *(p for p, _ in named))
             out.append(Fact(note, OFF, about, words, sentence, place, named[0][1] if named else None, "", True))
     return out
+
+
+def _lifts(note: Note, place: int, sentence: str) -> list[Fact]:
+    """"Choir is back on": no day given, so all it undoes is a call-off."""
+    if any(phrase.strip(" .,;") in sentence for phrase, _, _ in note.dates) or not _said_so(_TAKEN_BACK, sentence):
+        return []
+    about = _about(_TAKEN_BACK.sub(" ", sentence))
+    return [Fact(note, BACK, about, sentence, sentence, place, None, "", True, restores=True)]
 
 
 @text_memo.lru(8192)
@@ -453,7 +487,7 @@ def read(note: Note) -> tuple[Fact, ...]:
     out: list[Fact] = []
     for place, sentence in _sentences(note.content):
         off = _calls_off(note, place, sentence)
-        out += off or [*_dates(note, place, sentence), *_amounts(note, place, sentence), *_picks(note, place, sentence), *(_states(note, place, sentence) or _colours(note, place, sentence))]
+        out += off or _lifts(note, place, sentence) or [*_dates(note, place, sentence), *_amounts(note, place, sentence), *_picks(note, place, sentence), *(_states(note, place, sentence) or _colours(note, place, sentence))]
     return tuple(out)
 
 
@@ -651,17 +685,26 @@ class Ledger:
         """The notes whose day this one moved to `day`: a reminder of theirs set for it is this day's too."""
         return [c.was.note.id for c in self.of.get(note_id, ()) if c.kind == DATE and c.now.note.id == note_id and c.now.value.date() == day and c.key not in no]
 
-    def gone_days(self, no: set[str]) -> dict[int, set[date]]:
-        """The days of each note that a list of what is coming must leave out: moved away from, or called off (there
-        also on the line that calls it off)."""
-        out: dict[int, set[date]] = {}
+    def gone_days(self, no: set[str]) -> dict[int, dict[date, list[tuple[str, frozenset[str]]]]]:
+        """What a list of what is coming must leave out of each note's days: the thing moved away from or called off
+        (there also on the line that calls it off), as `moved_line.still` takes it."""
+        out: dict[int, dict[date, list]] = {}
         for change in self.changes:
             if change.kind not in (DATE, OFF) or change.key in no:
                 continue
-            out.setdefault(change.was.note.id, set()).add(change.was.value.date())
-            if change.kind == OFF and change.now.value:
-                out.setdefault(change.now.note.id, set()).add(change.now.value.date())
+            was, now = change.was, change.now
+            day = was.value.date()
+            out.setdefault(was.note.id, {}).setdefault(day, []).append((was.said, was.about))
+            if change.kind == OFF and now.value:
+                out.setdefault(now.note.id, {}).setdefault(now.value.date(), []).append((now.said, now.about or was.about))
         return out
+
+    def holds_more(self, change: Change) -> bool:
+        """Whether the note that lost this day still has something else on it."""
+        day, note = change.was.value.date(), change.was.note
+        words = [phrase.strip(" .,;") for phrase, at, _ in note.dates if at.date() == day]
+        gone = [(change.was.said, change.was.about)]
+        return any(moved_line.still(s, gone) is not None for _, s in _sentences(note.content) if any(w in s for w in words))
 
     def moved_day(self, note_id: int, day: date, no: set[str]) -> Change | None:
         """What a later line did to a day this note names: moved it, or called it off. `no`: the changes said not to be."""

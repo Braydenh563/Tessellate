@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, promises_deeds, promises_owned
+from tessellate.ai import address, promises_deeds, promises_owned, stance
 from tessellate.ai import promises_read as read
 from tessellate.ai.promises_read import MINE, THEIRS, Line, guess_key, key_of, who_key
 from tessellate.ai.study import note_title
@@ -346,13 +346,18 @@ def _done(promise: Promise, line: Line) -> bool:
     return any(promises_deeds.settles(line.deed, deed) for deed in promise.deeds)
 
 
+#: Back to me: "back to the shop" and "back to Ines" are on their way, not here.
+_CAME_BACK = re.compile(r"\bback\b(?! (?:to|with|at) (?!(?:me|us|my|mine)\b))", re.I)
+
+
 def _taken_back(promise: Promise, line: Line) -> bool:
     """"Dan picked up the drill" is his doing, and what you owed him."""
     if not line.who or promise.side != MINE:
         return False
     #: "Get my drill back" is done by whoever brings it back, a thing only dropped or posted is not back.
     if promise.what.startswith("Get ") and promise.what.endswith(" back"):
-        return bool(re.search(r"\bback\b", line.quote))
+        back = _CAME_BACK.search(line.quote)
+        return bool(back) and stance.asserted(line.quote, back.start(), any_denial=True)
     return line.what in _TOOK and promise.what.startswith("Give back")
 
 

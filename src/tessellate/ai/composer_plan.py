@@ -20,7 +20,7 @@ from datetime import date, datetime, timedelta
 
 from tessellate.core import task_line
 from tessellate.entry import task_lines
-from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
+from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, moved_line, question_noise, realise, recognise, study
 from tessellate.ai import act_registry, open_work, recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
@@ -433,7 +433,19 @@ def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[E
     held = meeting_days.row(content)
     own = [Event(held[0], held[1], "note", note.get("id"), title, held[2], minute=held[3], shown=shown, noun=meeting_days.NOUN)] if held else []
     said = [Event(day, text, "note", note.get("id"), title, shown=shown) for day, text in _note_days(note, now)]
-    return [e for e in own + said if start <= e.day <= end and e.day not in note.get("gone_days", ())]
+    gone = note.get("gone_days", {})
+    return [kept for e in own + said if start <= e.day <= end and (kept := _still_on(e, gone.get(e.day, []), e in own))]
+
+
+def _still_on(event: Event, gone: list, meeting: bool) -> Event | None:
+    """The event less what moved off its day; a meeting note is one thing, gone when it is what moved."""
+    if not gone:
+        return event
+    if meeting:
+        named = _stems(f"{event.title} {event.text}")
+        return None if any(about <= named for _, about in gone) else event
+    left = moved_line.still(event.text, gone)
+    return None if left is None else event if left == event.text else replace(event, text=_sentence_case(left))
 
 
 def note_events(ctx: Ctx, start: date, end: date) -> list[Event]:

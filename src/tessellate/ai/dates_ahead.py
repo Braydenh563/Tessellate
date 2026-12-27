@@ -219,7 +219,8 @@ def _standing(session: Session, rows: list, kept_back: set[str]) -> list:
     changed = moved_on.ledger(session)
     out = []
     for row, entry in rows:
-        if changed.moved_day(entry.id, row.at.date(), kept_back):
+        change = changed.moved_day(entry.id, row.at.date(), kept_back)
+        if change and not changed.holds_more(change):
             continue
         landed = changed.landed.get((entry.id, row.phrase))
         out.append((SimpleNamespace(phrase=row.phrase, at=landed, until=None, precision="day") if landed else row, entry))
