@@ -898,6 +898,8 @@ def _between(read: tuple, low: str, around: tuple, known) -> tuple:  # noqa: ANN
     own = [w for w in read[:2] if w in known]
     if len(own) == 1:
         return own[0], read[0] if own[0] == read[1] else read[1]
+    if len(noted := [w for w in read[:2] if typo_context.noted(w)]) == 1:
+        return noted[0], read[0] if noted[0] == read[1] else read[1]
     before, after, text = around
     return typo_context.lean(low, [read[0], read[1]], before, after, text.split(), False) if typo_context.speaks_for(read) else read
 

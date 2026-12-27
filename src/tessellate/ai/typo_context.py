@@ -245,6 +245,10 @@ def _hits(word: str, left: str, right: str, right_raw: str, words: Counter) -> s
     return found
 
 
+#: What a word in the text of a note weighs (`api/typed_line.py`); a word only the general answers use weighs less.
+_NOTED = 0.5
+
+
 def _score(hits: set[tuple[str, str]], word: str, ctx: Context | None) -> float:
     """How well `word` fits where it stands: its own cues (a cue its rival has too says nothing, and is left out
     by the caller), the notebook's use of it, and the last turn's."""
@@ -262,6 +266,12 @@ def _pair_fit(word: str, left: str, right: str, ctx: Context | None) -> float:
     if not ctx or not ctx.pairs:
         return 0.0
     return _PAIR_WEIGHT * ((left, word) in ctx.pairs) + _PAIR_WEIGHT * ((word, right) in ctx.pairs)
+
+
+def noted(word: str) -> bool:
+    """Whether a note of theirs writes the word: "councel tax" is "council tax" where the notes say so, never "counsel"."""
+    ctx = CTX.get()
+    return bool(ctx) and ctx.own.get(word, 0.0) >= _NOTED
 
 
 def speaks_for(readings) -> bool:  # noqa: ANN001

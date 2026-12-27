@@ -13,12 +13,11 @@ from typing import NamedTuple
 from tessellate.ai import composer_worked_sums, recognise
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.composer_worked_base import AMOUNT, best, live, noise, number, reply, said, sentences, stems, title
-from tessellate.core.calendar_words import MONTHS, MONTHS_LOWER
+from tessellate.core.calendar_words import MONTH_ANY, MONTHS, MONTHS_LOWER, day_said
 from tessellate.core.lazyre import lazy_compile
 
-_MON = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
 #: "26 Dec", "3 March 2027".
-_DAY = rf"(?P<d>\d{{1,2}})(?:st|nd|rd|th)? (?P<m>{_MON})\b(?: (?P<y>\d{{4}}))?"
+_DAY = rf"(?P<d>\d{{1,2}})(?:st|nd|rd|th)? (?P<m>{MONTH_ANY})\b(?: (?P<y>\d{{4}}))?"
 _DAY_AT = lazy_compile(_DAY, re.I)
 
 
@@ -48,10 +47,6 @@ def _ahead_day(found: re.Match, today: date) -> date | None:
         return None
 
 
-def _day_said(day: date, today: date) -> str:
-    return f"{day.day} {MONTHS[day.month - 1]}" + ("" if day.year == today.year else f" {day.year}")
-
-
 # --- how far to a goal ----------------------------------------------------------------------------------------
 
 _GOAL_ASK = lazy_compile(
@@ -67,7 +62,7 @@ _HELD = lazy_compile(rf"{AMOUNT} (?:saved|in savings|banked|put (?:away|aside)|s
 _WEIGHED = lazy_compile(rf"{_DAY}\W{{0,3}}(?P<v>\d{{2,3}}(?:\.\d+)?) ?(?P<unit>kg|lbs?|stone)\b", re.I)
 _RATE = lazy_compile(rf"(?:\b(?:putting|saving|adding|paying)\b[^.]{{0,20}}?)?{AMOUNT}\s*(?:a|per|each|every) (?P<per>week|month)\b", re.I)
 _SAVING = lazy_compile(r"\bsav(?:e|ed|ing|ings)\b", re.I)
-_BY_MONTH = lazy_compile(rf"\b(?:by|before) (?:the (?:start|end) of )?(?P<m>{_MON})\b", re.I)
+_BY_MONTH = lazy_compile(rf"\b(?:by|before) (?:the (?:start|end) of )?(?P<m>{MONTH_ANY})\b", re.I)
 #: Words that ask for a distance and name no note.
 _GOAL_NOISE = noise(
     "far close near much many more left go short further need until till goal target aim hit reach make meet get track there yet off away still will going "
@@ -84,7 +79,7 @@ def _level(note: dict, aim_line: str, mass: bool, today: date) -> tuple[float, s
         if seen:
             seen.sort(key=lambda row: row[0])
             day, value, line = seen[-1]
-            return value, line, f" on {_day_said(day, today)}", seen[0][1]
+            return value, line, f" on {day_said(day, today)}", seen[0][1]
     for line in lines:
         if line != aim_line and (m := _LEVEL.search(line) or _HELD.search(line)):
             return number(m["n"]), line, "", None
@@ -345,8 +340,8 @@ def change(ctx: Ctx, question: str) -> Reply | None:
     gap = abs(latest[2] - first[2])
     today = ctx.now.date()
     length = _DISTANCE.search(latest[4])
-    now = f"{latest[1]}{f' for {length.group(0)}' if length and length.group(0) != latest[1] else ''} on {_day_said(latest[0], today)}"
-    then = f"{first[1]} on {_day_said(first[0], today)}"
+    now = f"{latest[1]}{f' for {length.group(0)}' if length and length.group(0) != latest[1] else ''} on {day_said(latest[0], today)}"
+    then = f"{first[1]} on {day_said(first[0], today)}"
     cited = [(note, latest[4]), (note, first[4])]
     if not gap:
         return reply(f"No change: {now}, and {then}.", *cited)
@@ -369,7 +364,7 @@ _MOVED = lazy_compile(r"\b(?:moved|postponed|rescheduled|pushed back|brought for
 _NEW_DAY = lazy_compile(rf"\b(?:to|now|it is|it'?s)\s+(?:now\s+|be\s+)?(?:on\s+)?(?:\w+day,? )?{_DAY}(?P<at> at [\d:.]+ ?(?:am|pm)?)?", re.I)
 _OLD_DAY = lazy_compile(rf"\b(?:from|not)\s+(?:the )?{_DAY}", re.I)
 _CHANGE_STOP = noise("much cost costs paying pay will be going now what when is are does do the my our open opens opening day date price fee bill next rate")
-_ASKED_MONTH = lazy_compile(rf"\bin (?P<m>{_MON})\b", re.I)
+_ASKED_MONTH = lazy_compile(rf"\bin (?P<m>{MONTH_ANY})\b", re.I)
 
 
 def _stated_change(notes: list[dict], wanted: set, today: date) -> tuple[dict, str, re.Match, date] | None:
@@ -387,12 +382,12 @@ def _say_in_month(month: int, day: date, today: date, new: str, was: str, cited:
     """"In April": the figure of that month; None when it is the old one and no note says what that is."""
     when = date(today.year + (month < today.month), month, 1)
     if when >= day.replace(day=1):
-        return reply(f"**{new}** in {MONTHS[when.month - 1]}: it changes on {_day_said(day, today)}.", *cited)
-    return reply(f"**{was}** in {MONTHS[when.month - 1]}: it only changes to {new} on {_day_said(day, today)}.", *cited) if was else None
+        return reply(f"**{new}** in {MONTHS[when.month - 1]}: it changes on {day_said(day, today)}.", *cited)
+    return reply(f"**{was}** in {MONTHS[when.month - 1]}: it only changes to {new} on {day_said(day, today)}.", *cited) if was else None
 
 
 def _say_as_of_today(day: date, today: date, new: str, was: str, cited: list) -> Reply:
-    start = _day_said(day, today)
+    start = day_said(day, today)
     if day <= today:
         return reply(f"**{new}**, since {start}{f' (it was {was})' if was else ''}.", *cited)
     return reply(f"**{was}** now, changing to **{new}** from {start}.", *cited) if was else reply(f"**{new}** from {start}.", *cited)

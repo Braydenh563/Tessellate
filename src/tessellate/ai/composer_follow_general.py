@@ -10,7 +10,7 @@ import datetime
 import re
 from collections.abc import Callable, Iterator
 
-from tessellate.ai import intent, utilities
+from tessellate.ai import composer_in_units, intent, utilities
 
 _LEAD = re.compile(r"^(?:(?:and|also|ok|okay|so|now|then|but|well|hm+|cool|nice|thanks|haha|lol|what about|how about|wbu|same (?:for|with)|do|try)\b[ ,]*)+", re.I)
 _MAKE_IT = re.compile(r"^(?:make|do|write|say) (?:it|that|this|one) (?=(?:about|for|in|to|with|on)\b)", re.I)
@@ -147,16 +147,25 @@ def _restyled(base: str, how: str) -> str:
     return f"{re.sub(r'an $', 'a ', made['lead'])}{_MANNER[how]} {made['rest']}" if made else ""
 
 
+def _turned(bare: str, short: str, base: str, kind: str) -> tuple[str, bool] | None:
+    """`base` in another unit, once more, or in another manner."""
+    if in_unit := composer_in_units.carried(bare, base):
+        return in_unit, False
+    if again := _AGAIN.match(short):
+        return (re.sub(r"\b\d+\b", again["n"], base, count=1) if again["n"] else base), True
+    if kind == "draft" and (styled := _RESTYLED.match(short)):
+        return _restyled(base, styled["how"].lower()), False
+    return None
+
+
 def _whole(said: str, base: str, today: datetime.date, general: General) -> tuple[str, bool]:
     """`said` as the whole question it stands for after `base`, and whether that is `base` once more."""
     bare, short = _bare(said), _short(said)
     kind = answered(base, today, general) if short else ""
     if not kind:
         return "", False
-    if again := _AGAIN.match(short):
-        return (re.sub(r"\b\d+\b", again["n"], base, count=1) if again["n"] else base), True
-    if kind == "draft" and (styled := _RESTYLED.match(short)):
-        return _restyled(base, styled["how"].lower()), False
+    if turned := _turned(bare, short, base, kind):
+        return turned
     if short == bare and answered(bare, today, general):
         return "", False  # it stands by itself: "how tall is it" does not, "in what year did ww2 end" does
     read = list(dict.fromkeys(_readings(short, base)))[:_TRIED]

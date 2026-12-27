@@ -18,9 +18,11 @@ def _stem_set(text: str) -> set[str]:
     return set(study.content_stems(text))
 
 
-_PRONOUN_LEAD = lazy_compile(r"(?:he|she|it) (?=(?:is|was|will|has)\b)", re.I)
+_PRONOUN_LEAD = lazy_compile(r"(?:he|she|it) (?=(?:is|was|will|has|wants|needs|expects|starts|ends|leaves|arrives)\b)", re.I)
 #: A dated line with no subject of its own: the due day alone ("Due Monday", "By Friday", "Is due on the 14th").
 _SUBJECTLESS = lazy_compile(r"(?:(?:is|are|it's|it is)\s+)?(?:due|by|deadline|submit by|hand in by)\b", re.I)
+
+_ASIDE = lazy_compile(r"\s*\([^)]*\)\s*$")
 
 
 def with_subject(text: str, title: str) -> str:
@@ -28,8 +30,9 @@ def with_subject(text: str, title: str) -> str:
     if not title or title.endswith("…"):
         return text
     lead = _PRONOUN_LEAD.match(text)
-    if lead and len(title.split()) <= 4:
-        return f"{title} {text[lead.end():]}"
+    name = _ASIDE.sub("", title)  # "Priya (manager)" is Priya
+    if lead and 0 < len(name.split()) <= 4:
+        return f"{name} {text[lead.end():]}"
     if _SUBJECTLESS.match(text) and len(title.split()) <= 6:
         #: "Due Monday 14 December." under "Assignment 2" says what is due (L-chat-336).
         return f"{title} {text[:1].lower()}{text[1:]}"

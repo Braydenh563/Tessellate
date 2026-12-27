@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "What's on" a day or a week counts a stretch your notes give ("on leave 4-15 January", "offsite 21-22 January"), a class with a first day and a number of weeks, and the new day of a thing that moved, never the old one (L-chat-8402).
+- A fact is said in the unit you ask for, straight away or afterwards: "how tall is Everest in feet", then "what's that in metres"; and a split bill says who pays the odd pennies (L-chat-8402).
+- "Who's doing the payments bug", "what date is Mum's party" and "how much do I pay for council tax" are read as whose, when and how much (L-chat-8402).
 - Chat with no model carries on from a general answer: "what about France", "and in feet", "another one", "more formal" are read as the whole question they stand for (L-chat-8402).
 - Under a general answer the buttons ask on about the same thing: "Can dogs eat apples" after grapes, never "Notebook statistics" (L-chat-8402).
 - An answer that names your tags links each one to its notes again, and one that comes from general knowledge says it is not from your notes (L-chat-8402).

@@ -37,7 +37,7 @@ from tessellate.ai import (
     composer_teach,
     composer_told,
     composer_told_sums,
-    composer_twenty,
+    composer_in_units, composer_twenty,
     composer_weighed,
     personal,
     question_noise,
@@ -697,7 +697,16 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
         return None  # today's sky is no card's to tell (`chat_service_first._no_forecast`)
     if (told := _told_with_its_facts(question, today, seed)) is not None:
         return told
-    return _read_plainly(question, today, seed)
+    made = _read_plainly(question, today, seed)
+    return _in_the_unit(question, today, seed) or made if made is None or made.loose or made.kind == "teach" else made
+
+
+def _in_the_unit(question: str, today: datetime.date, seed: str) -> General | None:
+    """"How tall is Everest in feet": the fact as it is held, led by its figure in the unit asked for."""
+    ask, unit = composer_in_units.apart(question)
+    held = _read_plainly(ask, today, seed) if ask else None
+    text = composer_in_units.put(held.text, unit) if held and held.kind in ("teach", "near") else ""
+    return replace(held, text=text, kind="teach", loose=False) if text else None
 
 
 def _read_plainly(question: str, today: datetime.date, seed: str) -> General | None:

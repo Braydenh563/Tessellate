@@ -25,6 +25,7 @@ from tessellate.ai import act_registry, open_work, recognise_questions, recognis
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_day_part as day_part
+from tessellate.ai import composer_day_spans as day_spans
 from tessellate.ai import composer_due_lines as due_lines
 from tessellate.ai import composer_casing
 from tessellate.ai import composer_meeting_days as meeting_days
@@ -417,13 +418,34 @@ def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
         if recognise_questions.told_as_past(sentence) and not re.search(r"\d{4}", sentence):
             #: "Slept badly on Tuesday." happened; its day is never ahead (Z26).
             continue
-        day = _sentence_day(sentence, anchor)
+        day = None if day_spans.stretches(sentence, content, anchor) else _sentence_day(sentence, anchor)
         text = _plain(sentence.lstrip("# ") if sentence.strip().startswith("#") else sentence)
         #: "He is coming Wednesday" in the note titled "Plumber" is "Plumber is coming Wednesday" (R9-6).
         text = due_lines.with_subject(text, title)
         if day is not None and 3 <= len(text) <= 160:
             found.append((day, _sentence_case(text)))
     return _DAYS_CACHE.put(key, tuple(found))
+
+
+_RUNS_CACHE = text_memo.Rows(1200)
+
+
+def _note_runs(note: dict, now: datetime) -> tuple[day_spans.Stretch, ...]:
+    """The stretches of days, the counted weekly courses and the moved dates a note gives."""
+    content, anchor = str(note.get("content") or ""), _anchor(note, now)
+    key = (note.get("id"), hash(content), anchor)
+    hit = _RUNS_CACHE.get(key)
+    if hit is not None:
+        return hit
+    title = study.title_of(content)
+    found = [
+        (first, last, _sentence_case(text))
+        for sentence in _dated_lines(meeting_days.body(content))
+        if re.search(r"\d", sentence) and not recognise_questions.logged_day(sentence, title) and (re.search(r"\d{4}", sentence) or not recognise_questions.told_as_past(sentence) or day_spans.moves(sentence))
+        for first, last, words in day_spans.stretches(sentence, content, anchor)
+        if 3 <= len(text := due_lines.with_subject(_plain(words.lstrip("# ")), title)) <= 160
+    ]
+    return _RUNS_CACHE.put(key, tuple(found))
 
 
 def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[Event]:
@@ -433,6 +455,8 @@ def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[E
     held = meeting_days.row(content)
     own = [Event(held[0], held[1], "note", note.get("id"), title, held[2], minute=held[3], shown=shown, noun=meeting_days.NOUN)] if held else []
     said = [Event(day, text, "note", note.get("id"), title, shown=shown) for day, text in _note_days(note, now)]
+    #: A stretch that is already on when the window opens is said on the window's first day.
+    said += [Event(max(first, start), text, "note", note.get("id"), title, shown=shown) for first, last, text in _note_runs(note, now) if last >= start]
     return [e for e in own + said if start <= e.day <= end]
 
 
@@ -442,7 +466,7 @@ def note_events(ctx: Ctx, start: date, end: date) -> list[Event]:
     for note in ctx.notes[:400]:
         if recognise_questions.dated_sentence(str(note.get("content") or "")):
             out += _note_events_of(note, ctx.now, start, end)
-    return out
+    return day_spans.without_dropped(out, ctx.notes[:400], _dated_lines, lambda note: _anchor(note, ctx.now))
 
 
 def _stems(text: str) -> set[str]:
@@ -538,6 +562,8 @@ def _habit_events(ctx: Ctx, day: date, end: date, found: list[Event]) -> list[Ev
             if recognise_questions.names_one_week(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
                 continue
             text = _plain(sentence)
+            if not day_spans.usual_on(sentence, content, _anchor(note, ctx.now), day):
+                continue
             if name.search(sentence) and 3 <= len(text) <= 160:
                 #: A habit, never a dated note: no "Remind me about Gym plan on 18 December" chip (L-chat-473).
                 out.append(Event(day, text, "habit", note.get("id"), title))

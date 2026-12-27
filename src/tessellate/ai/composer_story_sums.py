@@ -93,8 +93,19 @@ def _split_bill(low: str) -> str | None:
     sign = next((s for s in "$£€" if s in low), "")
     working = f"{_say(bill)} plus {_say(rate)}% is {whole:,.2f}, and " if rate else ""
     if not (sign or rate):  # 90 between 4 may be sweets: 22.5, not 22.50
-        return f"**{_say(whole / ways)} each**. {_say(whole)} ÷ {_say(ways)} = {_say(whole / ways)}."
-    return f"**{sign}{whole / ways:,.2f} each**. {working}{whole:,.2f} ÷ {_say(ways)} = {whole / ways:,.2f}."
+        return f"**{_say(whole / ways)} each**. {_say(whole)} ÷ {_say(ways)} = {_say(whole / ways)}.{_pennies(whole, ways)}"
+    each = f"{whole / ways:,.2f}"
+    return f"**{sign}{each} each**. {working}{whole:,.2f} ÷ {_say(ways)} = {each}.{_pennies(whole, ways, True)}"
+
+
+def _pennies(whole: float, ways: float, money: bool = False) -> str:
+    """The odd pennies a share leaves over: 186.50 four ways is 46.62 with 2p to find."""
+    all_, n = round(whole * 100), round(ways)
+    #: 100 between 3 with no money in sight has no pennies: 33.33 stands.
+    if whole == int(whole) and not money or n != ways or not 1 < n < 100 or not (left := all_ % n):
+        return ""
+    share = all_ // n / 100
+    return f" To come out exact, {left} pay{'s' if left == 1 else ''} {share + 0.01:,.2f} and {n - left} pay{'s' if n - left == 1 else ''} {share:,.2f}."
 
 
 _PART = r"(\d+/\d+|half|(?:a|1|2|3) (?:half|thirds?|quarters?|fifths?|sixths?|eighths?|tenths?))"

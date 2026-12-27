@@ -289,12 +289,20 @@ _KEPT_ASK = (
 
 
 #: "whats the plan" is "what is the plan" to every reader, not only to those that spell it out.
+#: "Who's doing the payments bug" asks whose it is; "what date is Mum's party" asks when, and "date" is no word of the party's.
+_WHOSE = (
+    (re.compile(r"^who(?: is|'?s) (?:doing|fixing|handling|on top of|looking after|dealing with|sorting(?: out)?|responsible for|in charge of|taking care of) (?P<x>(?!you\b|it\b|this\b|that\b).+?)\??$", re.I), r"who owns \g<x>"),
+    (re.compile(r"^how much (?:do|am|are) (?:i|we) (?:pay|paying|spend|spending) (?:for|on) (?:my |our |the )?(?P<x>rent|mortgage|council tax|energy|electricity|gas|water|internet|broadband|phone|gym|insurance|childcare|parking)(?: (?:a|per|each) month)?\??$", re.I), r"how much is my \g<x>"),
+    (re.compile(r"^what (?:date|day)(?: is|'?s) (?P<x>(?:(?:the|my|our) )?(?:[\w'’]+ ){0,3}(?:party|appointment|meeting|wedding|dinner|lunch|interview|exam|test|trip|flight|concert|class|lesson|delivery|viewing|check-?up|funeral|gig|match|race))\??$", re.I), r"when is \g<x>"),
+)
 _RUN_ON = re.compile(r"^(what|where|when|who|how)s (?=(?:the|my|our|a|an|this|that)\b)", re.I)
 
 
 def plainly_kept(question: str) -> str:
     """What is asked of the notes when the words ask whether it was written down."""
     said = _RUN_ON.sub(lambda m: f"{m[1]} is ", " ".join((question or "").split()))
+    if turned := next((pattern.sub(plain, said) for pattern, plain in _WHOSE if pattern.match(said)), ""):
+        return turned
     return next((pattern.sub(plain, said) for pattern, plain in _KEPT_ASK if pattern.match(said)), said if _RUN_ON.match(question or "") else question)
 
 
