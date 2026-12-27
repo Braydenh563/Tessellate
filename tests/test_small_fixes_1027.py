@@ -88,7 +88,7 @@ def test_with_nothing_focused_an_open_sheet_is_the_section_in_use():
     js = (ROOT / "frontend/js/status.js").read_text(encoding="utf-8")
     body = js[js.index("function toastYield(target = document.activeElement) {"):]
     body = body[: body.index("\n}\n")]
-    fallback = 'if (bare(target)) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;'
+    fallback = 'if (bare(target)) target = [...document.querySelectorAll("[data-sheet][role=dialog]:not(.hidden)")].pop() || target;'
     assert "const bare = (el) => !el || el === document.body;" in body and fallback in body
     assert body.index(fallback) < body.index("return box?.classList.remove(")
 

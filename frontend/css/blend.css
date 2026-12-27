@@ -206,7 +206,7 @@
   :root[data-design="blend"] .blend-foot button > i {
     display: block;
     margin: 0;
-    font-size: 1.3rem;
+    font-size: var(--text-h2);
     line-height: 1;
     color: inherit;
     opacity: 1;
@@ -521,7 +521,7 @@
   order: 2;
   margin-left: auto;
   padding-left: 0.75rem;
-  font-size: 1rem;
+  font-size: var(--text-body);
   color: var(--ink);
 }
 :root[data-design="blend"] .blend-more-menu > button:has(> .ph-check) {
@@ -537,8 +537,7 @@
   color: var(--error);
 }
 :root[data-design="blend"] .blend-more-menu > hr:not(#glide),
-:root[data-design="blend"] .action-menu > .menu-sep:not(#glide),
-:root[data-design="blend"] .doc-dock-menu-list > .dock-menu-sep:not(#glide) {
+:root[data-design="blend"] .action-menu > .menu-sep:not(#glide) {
   height: 0;
   margin: 0.375rem 0.625rem;
   background: none;
@@ -1195,7 +1194,7 @@
 }
 :root[data-design="blend"] .blend-main .split-button-caret:not([role], #glide) > i {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.85em;
 }
 :root[data-design="blend"] .blend-main.is-quiet button {
   background: none;
@@ -1934,7 +1933,7 @@
   width: 19px;
   margin: 0;
   color: var(--mark);
-  font-size: 1.25rem;
+  font-size: var(--text-h2);
 }
 :root[data-design="blend"] #browse.blend-wall {
   display: flex;
@@ -2251,8 +2250,6 @@
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .row-expand,
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-more,
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-links,
-:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-media,
-:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-attachments,
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content,
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .meeting-glance,
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-meta > *:not(.entry-date) {
@@ -2744,7 +2741,7 @@
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 :root[data-design="blend"] .blend-part > .ph {
-  font-size: 0.75rem;
+  font-size: 0.85em;
 }
 /* The way back stands over the first column of what it leads back from. */
 :root[data-design="blend"] .blend-part.is-back {
@@ -3753,11 +3750,6 @@
   }
 }
 
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] .blend-other > span {
-    display: none;
-  }
-}
 
 /* --- it answers on the press ---------------------------------------------------------------------------------------- */
 
@@ -3869,8 +3861,7 @@
   outline: 0;
 }
 /* The caret turns, and an underline turned with it stood after the word as a stray upright line. */
-:root[data-design="blend"] :where(.answer-foot-chip.answer-foot-chip.answer-foot-chip):is(.answer-foot-chip.answer-foot-chip.answer-foot-chip, .ai-offline-split button),
-:root[data-design="blend"] :where(.ai-offline-split button):is(.answer-foot-chip.answer-foot-chip.answer-foot-chip, .ai-offline-split button) {
+:root[data-design="blend"] .answer-foot-chip.answer-foot-chip.answer-foot-chip {
   text-decoration: none;
 }
 /* A question and its answer are one thing: closer to each other than to the next question. */
@@ -3921,13 +3912,6 @@
 }
 :root[data-design="blend"] .ai-offline-note.notice > .ai-offline-text {
   flex: 0 1 auto;
-}
-:root[data-design="blend"] .ai-offline-note .ai-offline-split button,
-:root[data-design="blend"] .ai-offline-note .ai-offline-split summary {
-  padding-inline: 0.25rem;
-  background: none;
-  border: 0;
-  box-shadow: none;
 }
 :root[data-design="blend"] .ai-offline-note > .ai-offline-connect:not(#glide) {
   margin: 0;
@@ -4046,7 +4030,6 @@
   padding-inline: 0;
   margin-right: 1.25rem;
 }
-:root[data-design="blend"] #capture .capture-tools-row > .dock-divider,
 :root[data-design="blend"] #capture .capture-tools-row > [role="separator"] {
   display: none;
 }
@@ -5199,7 +5182,7 @@
   border: 0;
 }
 /* Run is there before the pointer is; "Needs a model" twenty-eight times over is not worth saying at rest. */
-:root[data-design="blend"] #library-skills-section .skill-card .skill-card-quick:not(:has(> .skill-card-gate:not([hidden]))) {
+:root[data-design="blend"] #library-skills-section .skill-card .skill-card-quick.skill-card-quick.skill-card-quick {
   position: static;
   display: inline-flex;
   width: auto;
@@ -5219,12 +5202,6 @@
 }
 
 /* === between a phone and a desk: whole groups wrap, none is squeezed under its neighbour ============================ */
-@media (min-width: 600px) and (max-width: 1099.98px) {
-
-  :root[data-design="blend"] .blend-page-bar .blend-day-of {
-    white-space: nowrap;
-  }
-}
 /* The count is in the list itself; the line keeps what acts on it. */
 @media (min-width: 600px) and (max-width: 819.98px) {
   :root[data-design="blend"] #tab-library .library-view-section .dock .dock-identity > h2 {
@@ -5399,8 +5376,7 @@
 :root[data-design="blend"] .contact-page-body.contact-page-body button.ghost:not(.icon-only):not(:hover) {
   border-color: transparent;
 }
-:root[data-design="blend"] #dash-insight,
-:root[data-design="blend"] .dash-insight-actions {
+:root[data-design="blend"] #dash-insight {
   margin-left: 0;
 }
 :root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.inbox-row {
@@ -5413,22 +5389,6 @@
 :root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.inbox-row > .entity-row-sub {
   flex: none;
   font-size: var(--text-sm);
-}
-:root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.contact-field,
-:root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.contact-born {
-  flex-flow: column;
-
-  & > :where(span),
-  & > :where(a),
-  & > :where(p),
-  & > :where(div),
-  & > :where(button),
-  & > :where(i),
-  & > :where(strong),
-  & > :where(time),
-  & > :where(input) {
-    flex: none;
-  }
 }
 :root[data-design="blend"] .contact-page-body a.contact-detail-value {
   color: var(--ink);
@@ -5754,13 +5714,6 @@
 :root[data-design="blend"] .contact-page-side ~ .contact-page-side .contact-section > .contact-section-head > button {
   margin-top: 0.25rem;
 }
-/* Link a note is the first thing in the line's own menu. */
-:root[data-design="blend"] .contact-log-row .row-quick {
-  display: none;
-}
-:root[data-design="blend"] .contact-log-row .entry-actions {
-  align-self: start;
-}
 
 /* === a subject's room: everything about it, where its notes are listed =============================================== */
 /* A subject's colour as ink: the same hue, dark or light enough to read. */
@@ -5782,7 +5735,7 @@
   display: flex;
 }
 /* Each row sits in the gaps of the one above it, as the floor's do. */
-:root[data-design="blend"] .blend-room-strip > div + div {
+:root[data-design="blend"] .blend-room-strip > div:nth-child(n + 2) {
   margin-top: -6px;
 }
 :root[data-design="blend"] .blend-room-strip > div:nth-child(even) {
@@ -6291,8 +6244,7 @@
   }
 }
 @media (min-width: 600px) and (max-width: 1099.98px) {
-  :root[data-design="blend"] #tab-library .dock :where(button):is(button, .dock-title),
-  :root[data-design="blend"] #tab-library .dock :where(.dock-title):is(button, .dock-title) {
+  :root[data-design="blend"] #tab-library .dock.dock button {
     white-space: nowrap;
   }
   :root[data-design="blend"] #contacts-web > .ph {
@@ -6558,7 +6510,6 @@
   :root[data-design="blend"] details.blend-room-part.blend-room-part > summary.summary-line {
     min-height: var(--target-min);
   }
-  :root[data-design="blend"] #entry-title.note-title-field.note-title-field,
   :root[data-design="blend"] #capture #entry-title {
     min-height: var(--target-min);
   }
@@ -6900,7 +6851,7 @@
   :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end button.ghost:not(.menu-item) > .ph-lead {
     display: block;
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--text-h2);
   }
   :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-selected-count + button.ghost,
   :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > [data-select-all-for].ghost {
@@ -7230,7 +7181,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.blend-face > b + span {
+.blend-face > span:last-child {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7520,7 +7471,7 @@
 :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-icon:not(#glide) {
   display: block;
   color: var(--mark, var(--muted));
-  font-size: 1.125rem;
+  font-size: var(--text-body);
   line-height: 1;
 }
 :root[data-design="blend"] :is(#library-grid, #library-boards-grid).library-list .library-card-tick:not(#glide),
@@ -8209,7 +8160,7 @@
     min-height: calc(var(--control-h-touch) + 4px);
   }
   :root[data-design="blend"] #top-bar#top-bar > .blend-part > .ph {
-    font-size: 1rem;
+    font-size: var(--text-body);
   }
   :root[data-design="blend"] #top-bar > .blend-look:not(#glide) {
     order: 3;
@@ -10641,7 +10592,7 @@
   :root[data-design="blend"] #tab-library .library-view-section .card:not(#glide) {
     padding-top: 0;
     padding-inline: 0;
-    overflow-clip-margin: var(--page-gutter);
+    overflow-clip-margin: padding-box var(--page-gutter);
   }
 }
 
@@ -11950,7 +11901,7 @@
 :root[data-design="blend"] #conversation-list .conv-folder-toggle > .ph:not(.ph-folder) {
   order: 1;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.85em;
 }
 :root[data-design="blend"] #conversation-list .conv-folder-input:not(#glide) {
   margin-left: -0.5rem;
@@ -13787,10 +13738,10 @@
   box-shadow: none;
 }
 :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option strong {
-  font-weight: 400;
+  font-weight: var(--picked-weight, 400);
 }
-:root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option > input:checked ~ span strong {
-  font-weight: 600;
+:root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option:has(:checked) {
+  --picked-weight: 600;
 }
 :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option:has(:checked)::after {
   position: absolute;
@@ -17234,7 +17185,7 @@
 :root[data-design="blend"] .command-palette-examples > .starter > .ph:not(#glide) {
   margin: 0;
   color: var(--muted);
-  font-size: 1.125rem;
+  font-size: var(--text-body);
 }
 :root[data-design="blend"] .command-palette-examples > .starter-kinds:not(#glide) {
   gap: 0.25rem;

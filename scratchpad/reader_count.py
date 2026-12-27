@@ -37,6 +37,7 @@ VERDICT = {
     "src/tessellate/ai/standing_amounts.py": "not a reader: `_AFTER` and `_DROPPED` are masks that end 'cancelled the gym' at a word such as `yesterday`; no word becomes a value there, the day of a price change is read by recognise",
     "src/tessellate/ai/librarian.py": "not a reader: `_NAMES_DAYS` is a mask that tells whether small talk names a day to come, so the prompt states the week ahead; no word becomes a date, window or quantity",
     "src/tessellate/ai/composer_overview.py": "not a reader: `_A_TIME` is a mask that keeps 'my week' from being the subject of a summary; no word becomes a value, recognise reads the window",
+    "frontend/js/blend-days.js": "not a reader: a mask over the words the page has just written itself, `2 days ago` said as `2 days late` under Overdue; no word becomes a value",
     "frontend/js/entry-card.js": "not a reader: a mask that cuts a meeting point's own bracket, `(10 min)`, off the card's line; no word becomes a value",
     "frontend/js/contact-brief.js": "not a reader: a mask over the day the page has just written itself, so `Today` stands without `on` in a sentence; no word becomes a value",
     "src/tessellate/ai/ask_meals.py": "not a reader: `tonight`, `today`, `tomorrow` in `_END` are a mask that lets a meal question end in a day word; no word becomes a value",
