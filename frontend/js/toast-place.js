@@ -84,8 +84,9 @@
   //: The Guide is such a panel in an overlay's clothes: its card is what counts (the owner, 2026-12-26: a notice lay on its
   //: Send, and its close button could not be pressed).
   //: A minimised panel is hidden but keeps its box, so it no longer counts: the toast goes home to its corner.
+  const panels = () => all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter(Boolean);
   function beside(box, card) {
-    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter((r) => r && over(card, r)).map((r) => r[0]);
+    const lefts = panels().filter((r) => over(card, r)).map((r) => r[0]);
     const to = Math.min(...lefts) - GAP;
     if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
     box.dataset.placed = "1";
@@ -111,7 +112,10 @@
       const foot = modal ? [] : [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
       const head = modal ? null : rect(document.querySelector("header"));
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
-      const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
+      //: As wide as the page (a phone's sheet), the panel has no beside: the toast goes above it, where a look tried on
+      //: keeps its Apply and Cancel.
+      const on = modal ? [] : panels().filter((r) => over(card, r));
+      const at = on.length ? top(card, on, band) : inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) {
         box.dataset.placed = "1";
         box.style.top = `${at - (card[1] - box.getBoundingClientRect().top)}px`;

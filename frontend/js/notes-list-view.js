@@ -262,8 +262,11 @@ function resetNoteList(list) {
   //: whose id was not there is marked (`entryItem` reads `rowEnterIds`). The
   //: first render, and a render after the list was empty, mark nothing.
   rowEnterIds = new Set(listedNoteIds().map(String));
-  //: The rows built now are where the reader is: the redraw builds them again.
-  const keep = new Set([...list.querySelectorAll(":scope > li[data-id]:not(.row-shell)")].map((li) => Number(li.dataset.id)));
+  //: The rows built now are where the reader is: the redraw builds them again. Not for other words in the search box with the
+  //: page at its top: that is another list, drawn a screenful first and the rest two a frame, as a first draw is.
+  const other = resetNoteList.words !== noteSearch && !scrollEdgeLastState.get(notesScroller(list));
+  resetNoteList.words = noteSearch;
+  const keep = new Set(other ? [] : [...list.querySelectorAll(":scope > li[data-id]:not(.row-shell)")].map((li) => Number(li.dataset.id)));
   for (const id of [noteEngine.jumpId, appState.get("note")]) if (id != null) keep.add(id);
   clearTimeout(rowEnterTimer);
   rowEnterTimer = setTimeout(() => { rowEnterIds = null; }, 1000);

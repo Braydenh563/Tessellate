@@ -186,9 +186,19 @@
     intensifiers: "overly very extremely super ultra really totally too so mega incredibly absurdly wildly insanely ridiculously deeply utterly perpetually chronically hella terribly awfully massively most",
   };
 
-  function nameMood(name) {
+  //: **A robot in costume.** An antenna and another thing worn on the head are one slot, so "Robot chef" was a person with an
+  //: antenna, neither of the two. Where the words ask for both, the robot is the figure and wears the other. A robot named
+  //: alone keeps its antenna, as it was drawn.
+  function robotInCostume(heard) {
+    const antenna = heard.find((h) => h.key === "antenna");
+    const other = heard.some((h) => h !== antenna && h.kind === "prop" && nameMarkSlot(h.kind, h.key) === "head");
+    if (antenna && other && !heard.some((h) => h.kind === "animal")) Object.assign(antenna, { kind: "animal", key: "robot" });
+  }
+
+  //: `plain` reads the words alone, with nothing the person picked: what a new Shuffle asks so it leaves alone what the name said.
+  function nameMood(name, { plain = false } = {}) {
     const raw = String(name || "").trim();
-    const own = nameMarkOwnFor(raw);
+    const own = plain ? null : K.nameMarkDressed(nameMarkOwnFor(raw), raw);
     const variant = Number(own?.variant) || 0;
     const result = {
       mood: null, intense: false, animal: null, props: [], flavours: [], hand: null, limbs: null, mutant: null,
@@ -309,6 +319,7 @@
     if (wingHit) hear("wing", wingHit.key, wingHit.order);
     if (limbsHit) hear("limbs", limbsHit.key, limbsHit.order);
     for (const hit of findAll(table.props)) hear("prop", hit.key, hit.order);
+    robotInCostume(heard);
     const outfitHit = find(table.outfits);
     if (outfitHit) hear("outfit", outfitHit.key, outfitHit.order);
     //: Flavours stack on the mood only where they do not fight it for the
@@ -646,34 +657,9 @@
     result.style.outfit = wornOutfit || wear[roll(wear.length)];
     //: Which of the colour pair's two cloth tones.
     result.style.outfitColour = roll(2);
-    //: The person's own overrides, last, so they win over every reading.
-    //: A key the drawing code does not know is ignored rather than drawn.
-    //: The budget's one-per-slot still holds: a chosen hat replaces whatever
-    //: else sat on the head, chosen eyewear whatever sat on the face.
-    if (own) {
-      const pick = (value, known) => (value === "none" ? "none" : known.includes(value) ? value : "");
-      const mood = pick(own.mood, Object.keys(NAME_MOOD_LEXICON.moods).concat(["dizzy", "uwu", "laughing", "unimpressed"]));
-      if (mood) result.mood = mood === "none" ? null : mood;
-      const hair = pick(own.hair, NAME_MARK_HAIR_KINDS.concat(Object.keys(NAME_MARK_HAIR_ALIASES)));
-      if (hair) result.style.hair = hair === "none" ? null : NAME_MARK_HAIR_ALIASES[hair] || hair;
-      const skin = pick(own.skin, NAME_MARK_SKIN_KINDS);
-      if (skin && skin !== "none") result.style.skin = skin;
-      const tone = pick(own.hairtone, NAME_MARK_HAIR_TONE_KINDS);
-      if (tone && tone !== "none") result.style.hairTone = tone;
-      const outfit = pick(own.outfit, ["tee", "hoodie", "scoop", "collar", "sweater", "blazer", "suit", "dress"]);
-      if (outfit) result.style.outfit = outfit === "none" ? null : outfit;
-      for (const [key, kinds, slot] of [["hat", NAME_MARK_HAT_KINDS, NAME_MARK_HEAD_KINDS], ["eyewear", NAME_MARK_EYEWEAR_KINDS, NAME_MARK_FACE_KINDS]]) {
-        const chosen = pick(own[key], kinds);
-        if (!chosen) continue;
-        result.props = result.props.filter((prop) => !slot.includes(prop));
-        result.style.accessories = result.style.accessories.filter((one) => !slot.includes(one));
-        if (chosen !== "none") result.props.push(chosen);
-      }
-      const hand = pick(own.hand, Object.keys(NAME_MOOD_LEXICON.hands));
-      if (hand) result.hand = hand === "none" ? null : hand;
-    }
+    if (own) K.nameMarkPicks(result, own);
     return result;
   }
-  Object.assign(K, { NAME_MOOD_LEXICON, nameMood });
+  Object.assign(K, { NAME_MOOD_LEXICON, nameMood, nmHandKinds: () => Object.keys(NAME_MOOD_LEXICON.hands).concat(Object.keys(K.NM_HELD)) });
   Object.assign(window, { nameMood });
 })();

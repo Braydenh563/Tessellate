@@ -1,6 +1,6 @@
 // Tessellate: the graph canvas, what the Web says before anything is pointed at (graph-canvas.js and its siblings).
 //
-// Behind "Show new looks" (`LOOK.offered`): each category's cloud wears its name and count, and on a big map seen
+// Behind "Show new looks" in Settings: each category's cloud wears its name and count, and on a big map seen
 // whole its best-connected note too; there the lines between two categories are one ribbon, as wide as their number.
 
 (() => {
@@ -15,7 +15,7 @@
   //: Names and counts are the category's, so only the Web coloured by category wears them.
   function gcGroupsOn(s) {
     if (s.size !== "full" || s.layoutKind !== "force" || s.tree) return false;
-    return graphColourMode() === "category" && LOOK.offered("graph", "groups", "");
+    return graphColourMode() === "category" && prefs.get("looks-new", null) === "on";
   }
 
   const gcMedian = (list) => list.sort((a, b) => a - b)[list.length >> 1];

@@ -1228,6 +1228,34 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     return strip;
   }
 
+  //: **One Sources panel, the way every serious answer surface has one.**
+  //:
+  //: Reported: *"semantic search and other used notes dont show up in the chat
+  //: and are not accessible"*, and, of the retrieval line, *"if it says read
+  //: 9 notes or smth, it should probably show as a better log."*
+  //:
+  //: The evidence was there and scattered. Retrieved notes went into a
+  //: `<details>` whose summary was a sentence; files the agent opened went
+  //: nowhere at all, because `search_files`/`read_file` are tools and tool rows
+  //: are a log of *actions*, not a list of *sources*; web pages the same. So a
+  //: turn that read four files and two notes showed two of the six, under a
+  //: heading that did not say the word "sources".
+  //:
+  //: This is the one place that answers "what is this based on", grouped by
+  //: kind with a count per group, every row openable. Perplexity's panel is the
+  //: reference and the reason is not fashion: a reader checking an answer wants
+  //: the *set* of things it drew on, and a chronological log of calls is the
+  //: wrong shape for that question even when it contains the same facts.
+  //:
+  //: It is built from what already arrived, nothing here re-fetches, and
+  //: nothing is invented: a source appears because an event named it.
+  const CHAT_SOURCE_GROUPS = [
+    { key: "web", icon: "ph:globe", one: "web page", many: "web pages" },
+    //: Every kind a turn can read, map and board among them, and the items Matching records lists beside the notes (the
+    //: owner, 2026-12-13: "not just notes"): a kind missing here falls back to a note and calls itself one.
+    ...thingKind.rows("note", "document", "file", "map", "board", "diagram", "code", "image", "recording", "bookmark", "reminder", "goal"),
+  ];
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
     //: numbers on these rows are the numbers the inline citations used (two

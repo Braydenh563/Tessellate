@@ -23,7 +23,7 @@ const window = { GraphCanvasKit: { s: { gcTokens: { font: 'x' } }, GC_LABEL_ALL_
   gcVisibleAtTime: () => true, gcLabelCut: (text) => text, gcLabelWidth: (text, size) => String(text).length * size * 0.55, gcLodInk: (_, colour) => colour } };
 const GC = window.GraphCanvasKit;
 const K = OPT.k ?? 0.4;
-const LOOK = { offered: (kind, id, worn) => kind === 'graph' && id !== worn && OPT.on };
+const prefs = { get: (key, base) => (key === 'looks-new' && OPT.on ? 'on' : base) };
 const graphColourMode = () => OPT.colour ?? 'category';
 //: Three round clouds of invented notes, one far stray, a link inside each and links between them.
 const N = OPT.n ?? 450, names = ['Work', 'Home', ''], at = [[0, 0], [900, 0], [450, 700]], nodes = [];
@@ -132,16 +132,24 @@ console.log(JSON.stringify([hidden(true), Boolean(s.groupSet), hidden(false)]));
     assert got == [0, False, 3], "at rest it is seated before it shows, for the first fit"
 
 
-def test_the_look_is_offered_only_with_show_new_looks_on() -> None:
-    boot = (JS / "theme-boot.js").read_text(encoding="utf-8")
-    fresh = re.search(r"^  fresh: \{.*\},$", boot, re.M).group(0)
-    offered = re.search(r"^  offered: .*,$", boot, re.M).group(0)
-    code = f"""const LOOK = {{ lazy: /x/, {fresh} {offered} }}; const prefs = {{ get: () => stored }};
-let stored = null; const off = LOOK.offered('graph', 'groups', ''); stored = 'on';
-console.log(JSON.stringify([off, LOOK.offered('graph', 'groups', '')]));"""
+def test_the_switch_in_settings_turns_the_look_on_and_off_and_travels_with_the_settings() -> None:
+    wired = (JS / "settings-controls-appearance.js").read_text(encoding="utf-8")
+    body = re.search(r'wire\("looks-new-toggle"\)\.addEventListener\("change", (\(e\) => \{.*?\n  \})\);', wired, re.S).group(1)
+    code = f"""const kept = {{}}; const prefs = {{ set: (k, v) => (kept[k] = v), remove: (k) => delete kept[k] }};
+const did = []; const gcTab = {{ nodes: [] }}; const gcRequestDraw = () => did.push("draw");
+const graphFitWhole = () => did.push("fit"); const afterFrames = (fn) => fn();
+const press = {body};
+press({{ target: {{ checked: true }} }}); const on = {{ ...kept }};
+press({{ target: {{ checked: false }} }}); const off = {{ ...kept }}, unmade = did.length;
+gcTab.nodes = [1]; press({{ target: {{ checked: true }} }});
+gcTab.userZoomed = true; press({{ target: {{ checked: false }} }});
+console.log(JSON.stringify([on, off, unmade, did]));"""
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr
-    assert json.loads(run.stdout) == [False, True]
+    assert json.loads(run.stdout) == [{"looks-new": "on"}, {}, 0, ["draw", "fit", "draw"]]
+    assert '"looks-new",' in (JS / "ai-tools.js").read_text(encoding="utf-8")
+    assert 'key: "looks-new", id: "looks-new-toggle"' in (JS / "settings-rows.js").read_text(encoding="utf-8")
+    assert 'id="looks-new-toggle"' in (JS.parent / "surfaces" / "settings.html").read_text(encoding="utf-8")
 
 
 def test_the_frame_the_press_and_the_fit_all_ask_for_the_clouds() -> None:

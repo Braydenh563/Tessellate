@@ -22,3 +22,11 @@ def test_a_wrapped_gallery_line_is_refolded_and_the_chip_overlay_spares_its_halv
     css = Path("frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
     at = css.index("\n.entry-meta > .chip.suggested-tag::after {\n  content: none;")
     assert css[:at].count("{") == css[:at].count("}"), "the overlay rule is at the top level, not in a media query"
+
+
+def test_a_long_category_is_cut_short_and_never_wraps_inside_its_chip():
+    """Measured at 390 wide: "New: Reminders & Follow-Ups & Travel" stood on two lines, 47px in a 24px chip; 44 now."""
+    css = Path("frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
+    rule = css.split(".entry-meta > .chip.suggested-tag > .suggested-tag-take > .ph-text {")[1].split("}")[0]
+    for line in ("min-width: 0;", "overflow: hidden;", "text-overflow: ellipsis;", "white-space: nowrap;"):
+        assert line in rule

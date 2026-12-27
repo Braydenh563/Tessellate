@@ -17,6 +17,7 @@ from tessellate.ai import embeddings
 from tessellate.ai.provider import ProviderError
 from tessellate.api.this_computer import is_another_device, without_folders
 from tessellate.core import (
+    afterunlock,
     concurrency,
     deps,
     diagring,
@@ -468,6 +469,7 @@ class RequestPulse:
             nonlocal status
             if message["type"] == "http.response.start":
                 status = message["status"]
+                afterunlock.pulse["waiting"] -= 1
             await send(message)
 
         #: Which device this request is for (core/origin.py): carried into
@@ -476,9 +478,12 @@ class RequestPulse:
         if not another and scope.get("method") in _ACTS and origin.has_deferred():
             origin.run_deferred(jobs.enqueue)
         #: The request's endpoint names a model call no run owns (INBOX 805).
+        afterunlock.pulse["waiting"] += 1
         try:
             with origin.acting_for(another), jobruns.for_request(scope):
                 await self.app(scope, receive, timed_send)
         finally:
+            if not status:  # it ended with no answer begun
+                afterunlock.pulse["waiting"] -= 1
             #: A slow route is one line in the diagnostics report (core/diagring.py).
             diagring.note_request(scope.get("method", ""), scope.get("path", ""), (time.perf_counter() - started) * 1000, status)

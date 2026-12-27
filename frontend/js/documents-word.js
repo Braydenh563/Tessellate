@@ -226,6 +226,12 @@
     //: footnote's "Back" would be written as text. The list is the one the
     //: HTML export and the print rule share (`DOC_EXPORT_STRIP`, documents.js).
     for (const chrome of holder.querySelectorAll(`${DOC_EXPORT_STRIP}, button`)) chrome.remove();
+    //: A styled list of sources hangs as it does on screen (L-documents-9602); a numbered one is footnotes.
+    const planned = CiteEngine.plan(text);
+    if (planned && planned.style !== "numbers") {
+      let entry = [...holder.querySelectorAll("h1, h2, h3, h4, h5, h6")].findLast((h) => CiteEngine.HEADING.test(`# ${h.textContent.trim()}`));
+      for (let left = planned.entries.length; left-- && (entry = entry?.nextElementSibling); ) entry.dataset.hanging = 1;
+    }
     const pictures = new Map();
     for (const img of holder.querySelectorAll("img")) {
       const picture = await docWordPicture(img);
@@ -520,6 +526,12 @@
     return Boolean(ctx.leadIns) && /:\s*$/.test(el.textContent);
   }
 
+  //: An entry of a styled list of sources hangs (L-documents-9602).
+  function docWordParagraph(D, el, ctx) {
+    const hang = el.dataset.hanging && { indent: { left: 720, hanging: 720 } };
+    return new D.Paragraph({ ...hang, keepNext: docWordKeepNext(el, ctx), children: docWordRuns(D, el, {}, ctx) });
+  }
+
   function docWordBlocks(D, root, depth, ctx, instance = 0) {
     const out = [];
     for (const el of root.children) {
@@ -536,7 +548,7 @@
       if (el.classList.contains("md-math-block")) {
         out.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [docWordBlob.math(D, el)] }));
       } else if (DOC_WORD_HEADINGS[tag]) out.push(new D.Paragraph({ heading: D.HeadingLevel[DOC_WORD_HEADINGS[tag]], children: docWordRuns(D, el, {}, ctx) }));
-      else if (tag === "p") out.push(new D.Paragraph({ keepNext: docWordKeepNext(el, ctx), children: docWordRuns(D, el, {}, ctx) }));
+      else if (tag === "p") out.push(docWordParagraph(D, el, ctx));
       else if (tag === "hr") out.push(new D.Paragraph({ thematicBreak: true, children: [] }));
       else if (tag === "pre" && ctx.diagrams?.has(el)) {
         const { alt, ...picture } = ctx.diagrams.get(el);

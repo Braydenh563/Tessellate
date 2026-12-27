@@ -299,6 +299,7 @@
         meta.className = "muted";
         meta.textContent = plural(folder.count, "chat", "chats");
         const rename = smallButton("ph:pencil-simple", `Rename ${folder.name}`, async () => {
+          if (!(await lazyScript("/js/sheets-selects-late.js"))) return;
           const next = await promptTitle("Rename this folder", folder.name);
           if (!next || next === folder.name) return;
           try {

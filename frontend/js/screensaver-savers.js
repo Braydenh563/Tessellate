@@ -493,6 +493,7 @@
     //: Both, when it ends in the middle of a change: the one going out had its own timers and contexts left running.
     kit.gone = () => { now?.stop(); under?.stop(); };
     kit.woke = (on) => now?.wake(on);
+    kit.fits = true; // the place in it draws itself again
     async function next() {
       last = roll.pick(places.filter((id) => id !== last));
       await screensaverDo("fetch", last);

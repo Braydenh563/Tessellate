@@ -114,7 +114,7 @@
   const { held } = settingsLook;
   //: What the sample draws from a root number: the tokens resolve on the root, so the sample gets their text with the number changed.
   const DRAWN_FROM = {
-    "glass-blur": ["--glass-blur", ["--glass-filter", "--glass-filter-clear"], (v) => `${v}px`, (v) => `blur(${v})`],
+    "glass-blur": ["--glass-blur", ["--glass-filter", "--glass-filter-float"], (v) => `${v}px`, (v) => `blur(${v})`],
     "glass-opacity": ["--glass-opacity", ["--card"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
     "glass-sheen-strength": ["--glass-sheen-strength", ["--glass-catch"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
   };
@@ -167,6 +167,10 @@
     applyAppearance();
     renderAppearance();
   });
+  wire("page-material").addEventListener("change", (e) => {
+    prefs.set("page-material", e.target.value);
+    applyAppearance();
+  });
   wire("page-wash-toggle").addEventListener("change", (e) => {
     prefs.set("page-wash", e.target.checked ? "on" : "off");
     applyAppearance();
@@ -178,11 +182,14 @@
     prefs.set("glass", "on");
     renderAppearance();
   }
+  //: The graph asks for it as it draws (graph-canvas-groups.js): one already made is drawn again, then framed round
+  //: the names unless the person has moved it.
   wire("looks-new-toggle").addEventListener("change", (e) => {
     if (e.target.checked) prefs.set("looks-new", "on");
     else prefs.remove("looks-new");
-    enhanceSelect.groups?.scenes?.before(); // the graph's Layout list
-    renderAppearance();
+    if (typeof gcTab === "undefined" || !gcTab.nodes?.length) return;
+    gcRequestDraw(gcTab);
+    if (!gcTab.userZoomed) afterFrames(graphFitWhole, 1);
   });
   wire("glass-controls-toggle").addEventListener("change", (e) => {
     prefs.set("glass-controls", e.target.checked ? "on" : "off");
@@ -240,6 +247,12 @@
     $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;
       if (name) glassLookSet(name);
+    });
+    //: The sample's two tabs only shows how a chosen one looks.
+    $("glass-sample-tabs").addEventListener("click", (event) => {
+      const pressed = event.target.closest("button");
+      if (!pressed) return;
+      for (const button of event.currentTarget.children) button.classList.toggle("active", button === pressed);
     });
     $("glass-perf-off").addEventListener("click", () => {
       $("perf-mode").value = "off";
@@ -447,6 +460,16 @@
     syncNameMarkBuddy();
     nameMarkBuddySizeSelect();
   });
+  //: A random name for the field beside each (name-maker.js); a companion's suits its kind and is none of the saved ones'.
+  for (const id of ["pref-display-name-random", "avatar-buddy-name-random", "avatar-buddy-preset-random", "persona-name-random"]) {
+    wire(id).addEventListener("click", async (e) => {
+      const button = e.currentTarget;
+      await ensureModule("nameMaker");
+      const own = button.dataset.nameKind === "companion";
+      if (own) await ensureModule("characters");
+      SURFACES.nameMaker.fill(button, own ? { about: nameMarkBuddyCustom().style.kind, avoid: prefs.json("avatar-buddy-presets", []).map((p) => p.name) } : { saves: button.dataset.nameKind === "person" });
+    });
+  }
   wire("avatar-buddy-size").addEventListener("change", (e) => nameMarkBuddySetSize(Number(e.target.value)));
   wire("avatar-buddy-motion").addEventListener("change", (e) => {
     try {
@@ -521,6 +544,11 @@
     prefs.set("bg-motion", e.target.value);
     // Still vs moving is decided in setup, so the sketch has to be rebuilt.
     if (bgArtOn()) startBgArt();
+  });
+  //: Nothing is drawn anew: the picture comes level, or leans at the next move.
+  wire("bg-lean").addEventListener("change", (e) => {
+    prefs.set("bg-lean", e.target.checked ? "on" : "off");
+    window.BgArtKit?.parallax?.level();
   });
   // Custom CSS (advanced).
   wire("custom-css-apply").addEventListener("click", () => {

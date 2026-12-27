@@ -43,10 +43,18 @@ void main(){ vec4 c = texture(t, uv); float g = texture(noise, at * 0.0039 + vec
 
   //: The whole frame through a curve of 33 stops (`toned`). A light laid over what is behind (no cover of its own) is given
   //: some, so that it cannot add up past the curve's end either.
+  //: **On a light page (white stays white: the curve ends at 1) the light of a colour goes through it, not each channel**
+  //: (the owner, 2026-12-26: "I dont like the look of the backgrounds ... on the light theme"). Channel by channel, all that
+  //: was dark was lifted to one grey, and every place lay in a fog. The colour is kept, and deepened as its light is lifted,
+  //: as far as there is room. A colour is never darker than the grey of its own light, so the words keep what the curve
+  //: gave them. On a dark page that turns round (a pure blue or red is brighter than its grey): there each channel is held.
   const TONE_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D t; uniform float curve[33];
 float to(float v){ v = clamp(v, 0.0, 1.0) * 32.0; int i = int(min(v, 31.0)); return mix(curve[i], curve[i + 1], v - float(i)); }
 void main(){ vec4 c = texture(t, uv); float a = max(c.a, max(c.r, max(c.g, c.b))); if (a < 0.002) { o = vec4(0.0); return; }
-  vec3 v = c.rgb / a; o = vec4(vec3(to(v.r), to(v.g), to(v.b)) * a, a); }`;
+  vec3 v = c.rgb / a; if (curve[32] > 0.999) { float y = dot(v, vec3(0.2126, 0.7152, 0.0722)); float up = to(y); vec3 d = v - y;
+    float room = min((1.0 - up) / max(0.001, max(d.r, max(d.g, d.b))), up / max(0.001, -min(d.r, min(d.g, d.b)))); float rich = clamp(up / max(y, 0.01), 1.0, 1.7);
+    rich /= 1.0 + 1.1 * rich * max(max(abs(d.r), abs(d.g)), abs(d.b)); o = vec4((up + d * min(room, rich)) * a, a); return; }
+  o = vec4(vec3(to(v.r), to(v.g), to(v.b)) * a, a); }`;
 
   //: The sky, drawn small and drawn up: nothing in it is sharp but the sun, the moon and the stars, which are sprites.
   const SKY_FS = `${HEAD}in vec2 uv; in vec2 at; out vec4 o; uniform sampler2D noise; uniform vec3 top, mid, low, glow, cloudL, cloudD; uniform vec4 sun; uniform vec4 cloud; uniform vec4 aurora; uniform vec4 river; uniform float time; uniform vec2 view; uniform float line;
@@ -165,6 +173,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.aside = gl.getExtension("KHR_parallel_shader_compile");
       this.kept.clear();
       this.targets = {};
+      this.rounds = {};
       this.quad = gl.createVertexArray();
       gl.bindVertexArray(this.quad);
       const corners = gl.createBuffer();
@@ -313,6 +322,16 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.gl.deleteTexture(picture.texture);
       this.kept.delete(picture);
     }
+    //: A picture that goes round (the Earth): no edge at its sides, and smaller copies of it for what is far away.
+    round(made) {
+      const { gl } = this;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, made.texture);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      return made;
+    }
     //: A picture the stage draws into: the small sky, the scene the water gives back.
     target(name, width, height) {
       const { gl } = this;
@@ -457,6 +476,36 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
         this.into(back);
         Object.assign(own, { drawn: true, age: 0, from: at });
       }
+      this.shown(own);
+    }
+    //: A view too dear for one frame: `strip` is asked for a part of it each frame, `start` before its first and `last`
+    //: over the whole, and until then the one before is shown. The first of all, and any with one part, is drawn at once.
+    turns(name, parts, start, strip, last) {
+      const { canvas, at: back, view: [w, h] } = this;
+      const round = (this.rounds[name] ??= { part: 0, next: 0 });
+      const own = this.target(`${name}${round.next}`, canvas.width, canvas.height);
+      const before = this.target(`${name}${1 - round.next}`, canvas.width, canvas.height);
+      const whole = parts === 1 || !before.drawn;
+      if (whole) round.part = 0;
+      this.into(own);
+      do {
+        if (!round.part) {
+          start();
+          round.made = true;
+        }
+        round.made = strip([0, round.part / parts * h, w, h / parts]) && round.made;
+        round.part += 1;
+      } while (whole && round.part < parts);
+      const done = round.part === parts;
+      if (done) last();
+      this.into(back);
+      if (done) Object.assign(round, { part: 0, next: round.made ? 1 - round.next : round.next });
+      if (done) own.drawn = round.made;
+      this.shown(done ? own : before);
+    }
+    //: A kept picture of the whole view, on what is drawn into now.
+    shown(own) {
+      const { gl } = this;
       this.flush();
       if (this.at) return void this.copy(own, [0, 0, ...this.view], { flip: 1 });
       gl.clear(gl.COLOR_BUFFER_BIT); // a browser clears a shown frame at the first thing drawn after it, and a copy is not one
@@ -482,7 +531,8 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.bind(1, this.noise, made, "noise");
       this.fill(made, [0, line, this.view[0], foot - line]);
     }
-    //: A picture drawn by a scene's own words (the deep's light, the folding floor). `values` are its uniforms.
+    //: A picture drawn by a scene's own words (the deep's light, the folding floor). `values` are its uniforms; false while
+    //: the driver is still making it.
     draw(name, fs, values, box = [0, 0, ...this.view], pictures = {}) {
       this.flush();
       const made = this.program(name, QUAD_VS, HEAD + fs);
@@ -490,6 +540,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.bind(1, this.noise, made, "noise");
       Object.entries(pictures).forEach(([uniform, picture], i) => this.bind(2 + i, picture.texture, made, uniform));
       this.fill(made, box);
+      return Boolean(made);
     }
     //: One small picture out of a sheet: gathered, and drawn together when the sheet or the turn changes.
     sprite(sheet, cell, x, y, w, h, turn = 0, tint = [1, 1, 1], alpha = 1, add = 0) {

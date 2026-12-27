@@ -193,6 +193,8 @@ function showSettingsSection(name, settle = false) {
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   if (!$("settings-search").value) afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
+  //: The pane already in front has no arrival, and is filled all the same: an Undo there left the old value in its field.
+  if (!arrival) fillSettingsSection(name);
   arrival?.ready(fillSettingsSection(name));
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.
@@ -301,14 +303,14 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   afterFrames(() => $("settings-close").focus(), 1);
   //: What a pane shows that can change while the window is closed is read per pane, now for a built pane and
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
-  openSettingsModal.refresh();
+  openSettingsModal.refresh?.();
   //: The setting search's results, each long section's index and the model
   //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
   window.settingRowsScan?.warmSoon?.(1500);
-  if (window.helpPage) onSurface("settings-help", helpPage.credits);
+  onSurface("settings-help", () => window.helpPage?.credits());
   showSettingsSection(section);
   arrival?.ready();
   await openSettingsModal.models();
@@ -633,6 +635,7 @@ currentAccentHex.worn = (...more) => {
     ...["--accent", ...more].map((one) => root.style.getPropertyValue(one)),
     prefs.get("custom-css", ""),
     currentAccentHex.system.matches,
+    LOOK.turn,
   ].join("|");
 };
 function currentAccentHex() {
@@ -703,7 +706,8 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
-  "palette-own": "", // "#rrggbb/kind": the colour your own palette is made from (own-palette.js)
+  "palette-dark": "", // another palette in dark mode; "" is the same one
+  "palette-own": "", // "#rrggbb/kind[/depth]": the colour your own palette is made from (own-palette.js)
   "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
@@ -804,12 +808,14 @@ const APPEARANCE_DEFAULTS = {
   "glass-controls": "off",
   // The flat looks' soft ground light (owner: "maybe it can be togglable").
   "page-wash": "on",
+  //: A faint tile on the page ground (look-reach.js).
+  "page-material": "none",
   // 0-100, how strong the sheen reads when it's on: its own dial, separate
   // from whether it's on at all.
   "glass-sheen-strength": "100",
   zoom: "100", // §37E: interface-wide scale, percent: multiplies the root font-size
-  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any",
-  "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift
+  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any", "bg-lean": "on",
+  "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift | contours | sand | marble
   palette: "default", // which curated colour set; themes select one
   // No accent by default: the palette supplies the colour until you pick one
   // yourself. Named here so appearancePref("accent") has a defined answer
@@ -969,6 +975,15 @@ const THEME_PRESETS = {
     label: "Seaglass", values: LOOK.themes.seaglass },
   aurora: {
     label: "Aurora", values: LOOK.themes.aurora },
+  //: One look per kind of glass; the Settings note on each kind is in css/glass-material-lazy.css.
+  ice: {
+    label: "Ice", values: LOOK.themes.ice },
+  smoke: {
+    label: "Smoke", values: LOOK.themes.smoke },
+  dew: {
+    label: "Dew", values: LOOK.themes.dew },
+  opal: {
+    label: "Opal", values: LOOK.themes.opal },
 };
 
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):
@@ -988,11 +1003,6 @@ function activeThemePreset() {
   //: the same fallback so the first paint agrees.
   const name = prefs.get("themePreset", null) ?? DEFAULT_THEME_PRESET;
   return THEME_PRESETS[name] ? name : "";
-}
-
-//: The themes to choose from: one is new when its palette is.
-function offeredThemes() {
-  return Object.keys(THEME_PRESETS).filter((name) => LOOK.offered("palette", THEME_PRESETS[name].values.palette || "default", themeValue("palette")));
 }
 
 // What the selected theme says about one setting, or undefined.
@@ -1121,6 +1131,10 @@ function readableTone(hex, grounds, min = ACCENT_MIN_RATIO) {
   }
   return best;
 }
+
+//: **A person's own hex, drawn in either mode**: the nearest shade that reads on each mode's card (3:1 as a mark, 4.5
+//: for words), chosen by `color-scheme`, so a change of mode repaints nothing. Stored values are never touched.
+readableTone.both = (hex, min = 3) => `light-dark(${readableTone(hex, ["#ffffff"], min)}, ${readableTone(hex, ["#1d212e"], min)})`;
 
 function accentTone(hex, dark) {
   return readableTone(hex, [accentInk(dark)]);
@@ -1394,6 +1408,7 @@ function applyAppearance() {
   // Cards thin out slightly while the art is on, so it reads through the page
   // rather than only in the margins.
   root.dataset.bgArt = bgArtOn() ? "on" : "off";
+  if (LOOK.material || appearancePref("page-material") !== "none") ensureModule("lookReach").then((ok) => ok && LOOK.material());
   root.style.setProperty("--radius", `${appearancePref("radius")}px`);
   root.style.setProperty("--glass-blur", `${appearancePref("glass-blur")}px`);
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
@@ -1464,6 +1479,7 @@ function renderThemeToggle() {
 
 function applyResolvedMode() {
   document.documentElement.dataset.mode = resolvedTheme();
+  if (appearancePref("palette-dark")) applyPalette(activePalette(), false);
   renderThemeToggle();
   //: A picked accent is toned per mode (`accentTone`), so it is re-toned here.
   applyEffectiveAccent();
@@ -1471,6 +1487,8 @@ function applyResolvedMode() {
   // is written inline: so it has to be re-picked here rather than left to the
   // stylesheet, which cannot outrank it.
   applyPageBackground(currentPageBackground());
+  //: The emblem and an open Appearance page are drawn from the mode's own accent.
+  renderBrandLogo(), LOOK.drawn?.();
 }
 
 // Follow the OS while the choice is "System", without a reload.
@@ -1507,7 +1525,6 @@ function applyThemeChoice(choice, remember = true) {
       if ($("page-bg-custom")) $("page-bg-custom").value = "#f5f7fb";
     }
     applyResolvedMode();
-    renderBrandLogo();
   });
   // The dashboard constellation reads light-or-dark when it is built, so it
   // has to be rebuilt too, the background art already was, which is why only
@@ -1704,7 +1721,7 @@ const PALETTES = [
 function activePalette() {
   // Through appearancePref, so a theme supplies the palette until you pick one
   // yourself: at which point yours wins and stays won.
-  const saved = appearancePref("palette");
+  const saved = (resolvedTheme() === "dark" && appearancePref("palette-dark")) || appearancePref("palette");
   //: "own" is the palette made from one colour or a picture (own-palette.js): there once a seed is kept.
   return PALETTES.some((p) => p.id === saved) || (saved === "own" && prefs.get("palette-own", null)) ? saved : "default";
 }
@@ -1742,7 +1759,9 @@ function stopBgArt() {
 }
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
-const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "contours", "sand", "marble", "home", "lake", "night", "sky", "deep", "atlantis", "tiles", "meadow", "lanterns", "cave", "isles", "balloons", "library", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+//: The scenes with no edge in them: glass over one has nothing to blur (css/glass-material-lazy.css).
+bgArtStyle.soft = ["aurora", "drift", "dusk", "fireflies", "mesh", "waves"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1759,6 +1778,7 @@ function startBgArt() {
     stopBgArt();
     return;
   }
+  document.documentElement.dataset.bgSoft = bgArtStyle.soft.includes(bgArtStyle());
   // Wanting a calm background isn't the same as wanting a calm interface, so
   // the art has its own setting. "Moving" is an explicit request and wins over
   // the reduced-motion hint: the hint exists to protect people from motion
