@@ -178,8 +178,9 @@ def test_what_a_page_does_not_show_is_counted_and_adds_up_to_find(notebook, word
     assert not {"note", "document", "reminder"} & set(line["elsewhere"])
 
 
-def test_words_that_ask_nothing_leave_nothing_out(notebook):
-    assert library(notebook, "the")[1]["elsewhere"] == {}
+def test_an_empty_box_leaves_nothing_out(notebook):
+    #: "the" was here too, when it showed the whole notebook: it is looked for now (test_same_words_literal_1230).
+    assert library(notebook, "")[1]["elsewhere"] == {}
     line = notebook.get("/timeline", params={"q": "", "days": 0}).json()
     assert line["elsewhere"] == {}
 

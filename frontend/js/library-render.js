@@ -161,7 +161,7 @@ renderLibrary.found = (query) => {
   if (!query) return null;
   const said = refreshLibraryServerSearch.said;
   const plain = !librarySemanticIds && !(libraryPhrase.q === query && libraryPhrase.ids) && libraryServerQuery.toLowerCase() === query;
-  if (plain) return said?.found || libraryCounts; // no `found`: the words ask for nothing, so everything is here
+  if (plain && said?.found) return said.found;
   const tally = {};
   for (const item of renderLibrary.matching(query)) {
     tally[item.kind] = (tally[item.kind] || 0) + 1;

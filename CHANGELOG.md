@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Search: signs and small words ("c++", "c#", "5", "%", "the") are found as typed on every page, with what a minus leaves out left out; the Library and the Timeline showed the whole notebook for them, and Find only spaces with that letter in their names. Only an empty box shows everything.
+- Search: how "reminders about the boiler" was read is said in the Library and the Timeline as Find says it ("Only reminders."), "documents for the visa" no longer says there are no documents beside one, and "-boiler" offers no title about the boiler.
 - Search: a long passage pasted into the Library's box is answered (1,100 words gave an error), and a long gap between two words no longer holds a page up (15 seconds for 9,000 spaces; every search box cuts what it is sent now, which none did).
 - Search: "-boiler" alone finds nothing on every page and says why; the Library and the Timeline showed everything, boiler notes too. "has:banana" says on every page that no filter answers it, as Find did.
 - A quiz or deck made from a note that is now private, archived or in the bin, shows no words of it in the Library and answers no search for them.

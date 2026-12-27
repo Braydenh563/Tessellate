@@ -16,6 +16,7 @@ this file knowing any of them exist.
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from functools import partial
 
 from fastapi import APIRouter, Depends, Query
@@ -26,7 +27,6 @@ from tessellate.api import found_words, typed_line
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
 from tessellate.search import engine, filed_rows, literal
-from tessellate.search import code_literal
 from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
 from tessellate.search import matched, nearest_title
@@ -104,24 +104,17 @@ def _typed(session: Session, q: str) -> search_query.Understood:
 
 def _notices_for(session: Session, q: str, hits: list, kinds: list[str]) -> list[str]:
     asked = _typed(session, q)
-    notices = [*_read_as(q, asked, hits, kinds), *asked.notices]
+    if kinds:  # the chip named the kind, whatever the words did
+        asked = replace(asked, kind_said="")
+    of_kind = frozenset(bool(asked.kind_said) and asked.names(hit.kind, hit.tags) for hit in hits)
+    notices = [*found_words.read_as(q, asked, of_kind), *asked.notices]
     if asked.filters["title"] and not hits:
         notices.append("No title says " + " or ".join(f"\u201c{value}\u201d" for value in asked.filters["title"]) + ".")
     return notices
 
 
-def _read_as(q: str, asked: search_query.Understood, hits: list, kinds: list[str]) -> list[str]:
-    """What the box took the first and last words for, where they were not searched for: a kind, a bare month."""
-    said = []
-    if hits and asked.kind_said and not kinds:
-        said.append(f"Only {asked.kind_said}." if _of_the_kind_said(asked, hits) else f"No {asked.kind_said} say that, so this is everything.")
-    if hits and asked.since and not asked.unsure and asked.when_phrase.lower() not in q.lower():
-        said.append(f"Only from {asked.since:%B %Y}.")
-    return said
-
-
 def _of_the_kind_said(asked: search_query.Understood, hits: list) -> bool:
-    return bool(asked.kind_said) and all(hit.kind in asked.filters["kind"] for hit in hits)
+    return any(asked.names(hit.kind, hit.tags) for hit in hits)
 
 
 def _kinds_asked(kind: str) -> tuple[list[str], list[str]]:
@@ -227,8 +220,7 @@ def _beyond_index(session: Session, q: str, kinds: list[str], space: str, hits: 
     if read.kind_said and not kinds:
         #: "meetings about the boiler" is the meetings alone; a kind that found nothing is every kind, about the same thing.
         about, wanted = read.subject, _kind_only(read) if _of_the_kind_said(read, hits) else []
-    #: One-letter and symbol queries reach no word of the index: the code files are read for the characters (L-documents-296).
-    return [*search_extras.find(session, deps.get_config(), about, wanted, space), *code_literal.find(session, q, kinds, space)]
+    return search_extras.find(session, deps.get_config(), about, wanted, space)
 
 
 def _kind_only(read: search_query.Understood) -> list[str]:
@@ -241,7 +233,9 @@ def _first_page_said(session: Session, q: str, hits: list, page: int, kinds: lis
     if page != 1 or not q.strip():
         return None
     companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
-    return nearest_title.nearest(session, q, kinds, space) if not hits and '"' not in q else None
+    #: "-boiler" named a word to leave out: the title that says it is the last thing meant.
+    offered = not hits and '"' not in q and not _typed(session, q).only_leaves_out
+    return nearest_title.nearest(session, q, kinds, space) if offered else None
 
 
 def _dated_out(session: Session, q: str, ctx: dict, kinds: list[str], answered: bool) -> dict | None:

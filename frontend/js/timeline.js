@@ -1211,6 +1211,12 @@ function timelineVisibleRows(from = timelineRows, only = timelineFilter) {
   return only ? from.filter((row) => timelineRowGroups(row).includes(only)) : from;
 }
 
+//: The title over an empty list. "Shown here" only where Find holds some: a line that says why nothing was found is not that.
+const timelineNothing = (words) => {
+  const inFind = timelineRenders.beside?.().some((said) => said.matches(".things-in-find"));
+  return words ? `Nothing ${inFind ? "shown here " : ""}matches \u201c${words}\u201d` : "Nothing matches";
+};
+
 //: Everything that is true of both views, in one place: which of them is
 //: showing, the two empty states, and the rows they share. A view change, a
 //: sort, a filter and a change of bucket all land here, and none of them
@@ -1233,7 +1239,7 @@ function paintTimeline() {
   //: With nothing loaded there is no day to jump back to: Today sat alone over the empty card (L-timeline-3160).
   $("timeline-jump-today").classList.toggle("hidden", nothingLoaded);
   timelineBodyEmpty(!calendar && rows.length === 0);
-  $("timeline-no-match").querySelector(".empty-title").textContent = words ? `Nothing ${timelineRenders.beside?.().length ? "shown here " : ""}matches \u201c${words}\u201d` : "Nothing matches";
+  $("timeline-no-match").querySelector(".empty-title").textContent = timelineNothing(words);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);
   $("tab-timeline").classList.toggle("is-calendar", calendar);

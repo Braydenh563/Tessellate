@@ -12,6 +12,7 @@ from functools import lru_cache
 
 from tessellate.ai import note_rank, variants
 from tessellate.core import cjk
+from tessellate.search import query
 
 #: Marks sent with one result: past this a line is all marks.
 MAX_MARKS = 8
@@ -37,11 +38,14 @@ class Finder:
     """One search's words, ready to be looked for in many texts."""
 
     def __init__(self, terms: list[str]) -> None:
+        #: What holds no word the index keeps ("c++", "the") was found as it stands, and is looked for so.
+        letters = [term for term in terms if not query.search_terms(term, numbers=True)]
+        terms = [term for term in terms if term not in letters]
         self._whole = {spelling for term in terms for spelling in _spellings(term)}
         self._stems = {_stem(word) for word in self._whole}
         self._starts = tuple(term.lower() for term in terms if len(term) >= PREFIX_MIN)
         #: A script without spaces, and a name with a mark in it, are found as they stand.
-        self._parts = [term for term in terms if cjk.has(term) or not term.isalnum()]
+        self._parts = [*letters, *(term for term in terms if cjk.has(term) or not term.isalnum())]
 
         self._known: dict[str, bool] = {}
 

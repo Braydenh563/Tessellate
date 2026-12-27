@@ -122,6 +122,7 @@ class Understood:
     kind_said: str = ""  # "reminders" of "reminders about the boiler" typed in a box: what `filters["kind"]` was read from
     unsure: bool = False  # a bare month that may be a name or a verb ("theresa may"): a date only if no thing says the words
     inside: tuple[str, ...] = ()  # letters each title must hold, words or not: "flow" of "Workflow", when no word was found
+    rest: str = ""  # what is left of the query as typed, once its operators and its days are read
     texts: bool = True  # False when only which rows match is asked, so none brings its text (`engine.matches`)
 
     def of_any_kind(self) -> Understood:
@@ -133,11 +134,26 @@ class Understood:
     def has_range(self) -> bool:
         return self.since is not None or self.until is not None
 
+    def names(self, kind: str, tags: str | None) -> bool:
+        """Whether a thing is of the kind its first words named: a meeting is a note tagged so."""
+        if not self.kind_said or kind not in self.filters["kind"]:
+            return False
+        return not self.kind_said.startswith("meeting") or "meeting" in (tags or "").lower()
+
+    @property
+    def letters(self) -> str:
+        """What was typed, where it holds no word the index keeps ("c++", "5", "the"): looked for as it stands. Beside
+        a filter or a day, words that say nothing ("notes from last week") are only the way it was put."""
+        if not self.rest or search_terms(self.rest, numbers=True):
+            return ""
+        alone = not (self.phrases or any(self.filters.values()) or self.categories or self.groups or self.has_range or self.tag_count)
+        return self.rest if alone or any(word not in STOPWORDS for word in self.rest.lower().split()) else ""
+
     @property
     def only_leaves_out(self) -> bool:
         """Whether there are words to leave out and nothing to look for: "-boiler", "-tag:work"."""
         out = bool(self.excluded or any(self.without.values()) or self.without_categories)
-        wanted = self.subject or self.phrases or any(self.filters.values()) or self.categories or self.groups
+        wanted = self.subject or self.letters or self.phrases or any(self.filters.values()) or self.categories or self.groups
         return out and not (wanted or self.has_range or self.tag_count is not None)
 
     @property
@@ -740,6 +756,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         without_categories=without_categories,
         tag_count=tag_count,
         groups=groups,
+        rest=" ".join(remainder.split()),
     )
 
 

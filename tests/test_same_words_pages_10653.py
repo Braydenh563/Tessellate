@@ -69,9 +69,9 @@ def test_the_chips_count_what_was_found_past_the_page_that_came():
     # A phrase chose the notes, so the server's count of the words is not the answer: the cards are.
     chosen = said + "libraryPhrase = { q: 'boiler', ids: new Set([2]), rest: '' };"
     assert _library(chosen, "renderLibrary.found('boiler')") == {"note": 1, "meeting": 1}
-    # Words that ask for nothing ("the") leave the whole notebook, counted whole.
-    nothing = "libraryServerQuery = 'the'; refreshLibraryServerSearch.said = { found: null };"
-    assert _library(nothing, "renderLibrary.found('the')") == {"note": 9}
+    # Without the server's count, the cards are counted: never the whole notebook, which only an empty box shows.
+    uncounted = "libraryServerQuery = 'boiler'; refreshLibraryServerSearch.said = null;"
+    assert _library(uncounted, "renderLibrary.found('boiler')") != {"note": 9}
 
 
 @node

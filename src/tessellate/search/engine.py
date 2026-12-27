@@ -127,6 +127,7 @@ class Hit:
     line: int = 0
     #: The words of the title and the quoted line that matched, as written, for the page to mark.
     matched: list[str] = field(default_factory=list)
+    tags: str = ""
 
     def as_dict(self) -> dict:
         return {
@@ -1315,6 +1316,8 @@ def _reads_inside(terms: list[str], asked) -> bool:  # noqa: ANN001
 def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, wanted_kinds: list, space, hybrid: bool, limit: int, depth: int, strict: bool = False) -> tuple:  # noqa: ANN001
     """The rows the words (or, with none, the filters) select, and the terms
     after any typo fix."""
+    if asked.letters and not terms:
+        return _by_letters(session, asked, wanted_kinds, space, depth)
     if not (terms or asked.phrases or _title_terms(asked)):
         # Nothing to match on, but something to filter by: `kind:document`,
         # `is:pinned`, `after:2026-01-01`. Answering those with an empty page
@@ -1341,6 +1344,13 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms
+
+
+def _by_letters(session: Session, asked, kinds: list, space, depth: int) -> tuple[list[dict], list]:  # noqa: ANN001
+    """The rows that hold what was typed as it stands, where it is no word of the index ("c++", "the"), newest first."""
+    pieces = asked.letters.split() if asked.any_word else [asked.letters]
+    rows = {row["rowid"]: row for piece in pieces for row in _substring_rows(session, asked, [piece], kinds, space, depth, _flag_filters(asked)[0])}
+    return list(rows.values()), pieces
 
 
 def _by_words(session: Session, terms: list, asked, kinds: list, space, depth: int) -> tuple[list[dict], list]:  # noqa: ANN001
@@ -1472,6 +1482,7 @@ def _hit_for(scored: Scored, terms: list) -> Hit:
         written=row["written"],
         flags=row["flags"],
         matched=matched.Finder(terms).words(f"{title}\n{snippet}"),
+        tags=row["tags"] or "",
     )
 
 
@@ -1494,7 +1505,9 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
 
 
 def _asks_for_something(terms: list, asked) -> bool:  # noqa: ANN001
-    return bool(terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.only is not None or asked.groups or asked.tag_count is not None or asked.has_range)
+    words = terms or asked.letters or asked.phrases
+    return bool(words or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.only is not None
+                or asked.groups or asked.tag_count is not None or asked.has_range)
 
 
 def _ranked(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int) -> tuple[list[Scored], list, bool]:
@@ -1543,6 +1556,7 @@ def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: b
     # returns every note is not an answer, it is noise with a scrollbar.
     if not _asks_for_something(terms, asked):
         return [], terms, False
+    hybrid = hybrid and not (asked.letters and not terms)  # "c++" as it stands, or "r", means nothing to a model
     #: Indexed, not unpacked, and no local for the limit flag: CodeQL read names set
     #: before these calls as possibly unset at the returns (alerts 2648 to 2656).
     candidates = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
@@ -1554,7 +1568,7 @@ def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: b
 
 def _reads_by_limit(terms: list, asked) -> bool:  # noqa: ANN001
     """Whether `limit` decides how many rows are read: only a filter with no words."""
-    return not (terms or asked.phrases or _title_terms(asked))
+    return not (terms or asked.letters or asked.phrases or _title_terms(asked))
 
 
 def search(
@@ -1617,11 +1631,11 @@ class Matches:
     keys: frozenset[tuple[str, str, int]]
     #: The words that found them, after any typo fix.
     terms: tuple[str, ...]
-    #: Whether anything was asked for: an empty box, or "the", narrows nothing.
-    asked: bool
     understood: object = None
     #: Whether the words as typed found nothing and a slip in them was put right.
     respelled: bool = False
+    #: Whether what was found is of the kind the words named: all of it, none of it, or some.
+    of_kind: frozenset[bool] = frozenset()
 
     @functools.cached_property
     def by_source(self) -> dict[str, set[int]]:
@@ -1653,9 +1667,8 @@ def matches(session: Session, q: str, *, hybrid: bool = True) -> Matches:
     found = _read_as_typed(words, read)
     keys = frozenset((one.row["kind"], one.row["source"], int(one.row["ref_id"])) for one in found[0])
     typed = _plan_terms(words, asked)[1]
-    #: "-boiler" alone names nothing to find, here as in Find: it is not an empty box, which lists everything.
-    narrows = bool(keys) or _asks_for_something(typed, asked) or asked.only_leaves_out
-    return Matches(keys, tuple(found[1]), narrows, asked, bool(keys) and len(typed) == len(found[1]) and typed != list(found[1]))
+    respelled = bool(keys) and len(typed) == len(found[1]) and typed != list(found[1])
+    return Matches(keys, tuple(found[1]), asked, respelled, frozenset(asked.names(one.row["kind"], one.row["tags"]) for one in found[0]))
 
 
 def _unranked(session: Session, rows: list, *how) -> list[Scored]:  # noqa: ANN002

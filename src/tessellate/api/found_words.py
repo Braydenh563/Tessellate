@@ -54,15 +54,26 @@ def corrected_query(session: Session, q: str) -> str:
     )
 
 
+def read_as(q: str, asked: query.Understood, of_kind: frozenset[bool]) -> list[str]:
+    """What a box took the first and last words for, where they were not searched for: a kind, a bare month. `of_kind`:
+    whether each thing found is of that kind. A note called "Documents for the visa" beside documents is neither line."""
+    said = []
+    if asked.kind_said and len(of_kind) == 1:
+        said.append(f"Only {asked.kind_said}." if True in of_kind else f"No {asked.kind_said} say that, so this is everything.")
+    if of_kind and asked.since and not asked.unsure and asked.when_phrase.lower() not in q.lower():
+        said.append(f"Only from {asked.since:%B %Y}.")
+    return said
+
+
 class FoundWords:
-    """The things that hold a box's words. An empty box, or one that names nothing yet ("the"), narrows nothing."""
+    """The things that hold a box's words. Only an empty box narrows nothing."""
 
     def __init__(self, session: Session, q: str) -> None:
         self.session = session
         #: A pasted passage is read by its ask and its distinctive words, as Find reads it.
         self.q = search_manager.clip_query(session, q.strip())
         self.matches = engine.matches(session, self.q) if self.q else None
-        self.narrows = bool(self.matches and self.matches.asked)
+        self.narrows = self.matches is not None
         self.terms = list(dict.fromkeys(self.matches.terms)) if self.narrows else []
         self._ids: dict[type, tuple[frozenset[int], str]] = {}
         self._any_word = matched.Finder(self.terms)
@@ -82,7 +93,10 @@ class FoundWords:
     @property
     def notices(self) -> list[str]:
         """What the words asked for that nothing answers, as Find says it."""
-        return list(self.matches.understood.notices) if self.matches else []
+        if not self.narrows:
+            return []
+        asked = self.matches.understood
+        return [*read_as(self.q, asked, self.matches.of_kind), *asked.notices]
 
     def elsewhere(self, *models: type) -> dict[str, int]:
         """What holds the words and is not kept in these tables, by kind: what a page has no place for, so that it can
@@ -116,7 +130,9 @@ class FoundWords:
     @property
     def of_one_kind(self) -> bool:
         """Whether a kind was asked for by name ("documents about X")."""
-        return self.narrows and bool(self.matches.understood.filters["kind"])
+        if not self.narrows or not (asked := self.matches.understood).filters["kind"]:
+            return False
+        return not asked.kind_said or True in self.matches.of_kind
 
     def said_in(self, *texts: str | None) -> bool:
         """Whether every word looked for is in these, for a thing the index does not hold (a tag, the bin). One kind
@@ -124,7 +140,8 @@ class FoundWords:
         if not self.narrows:
             return True
         text = "\n".join(text for text in texts if text)
-        return bool(self._finders) and not self.of_one_kind and all(one.first(text) >= 0 for one in self._finders)
+        enough = any if self.matches.understood.any_word else all
+        return bool(self._finders) and not self.of_one_kind and enough(one.first(text) >= 0 for one in self._finders)
 
     def first_in(self, texts: list[str]) -> int | None:
         """Which of `texts` holds the words: the first with all of them, else with any."""
