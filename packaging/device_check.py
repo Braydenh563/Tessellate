@@ -2237,6 +2237,8 @@ def check_installed_capture() -> str:
         try:
             note = wait_for(lambda: [w for w in windows_of() if "Notepad" in w[2]], 20, "Notepad over the app")[0]
             time.sleep(1)
+            # The runner's console covers it, and a background process may not bring a window forward: topmost, then a click.
+            u.SetWindowPos(ctypes.wintypes.HWND(note[0]), ctypes.wintypes.HWND(-1), 0, 0, 0, 0, 0x0003)
             click(note[3][0] + 100, note[3][1] + 12)
             wait_for(lambda: u.GetForegroundWindow() == note[0], 10, "the keyboard in Notepad, not the app")
             tap(*keys)
@@ -2369,20 +2371,28 @@ def peak_memory(act) -> tuple[object, int]:  # noqa: ANN001
 
 @contextlib.contextmanager
 def no_tesseract():  # noqa: ANN201
-    """The runner's own Tesseract moved aside while this holds, so only the app's reader can read."""
-    found = shutil.which("tesseract")
-    folders = {Path(found).parent} if found else set()
-    folders |= {Path(os.environ[root]) / "Tesseract-OCR" for root in ("ProgramFiles", "ProgramFiles(x86)") if root in os.environ}
-    moved = []
+    """Every Tesseract the app would find moved aside while this holds, so only the app's reader can read.
+
+    One at a time, asked as the app asks (PATH, then where its installers put it): a runner has the program and,
+    on PATH, a second launcher for it.
+    """
+    from tessellate.core import ocr
+
+    def next_one():  # noqa: ANN202
+        ocr._probe_windows_tesseract.cache_clear()
+        return shutil.which("tesseract") or ocr._probe_windows_tesseract()
+
+    moved: list[tuple[Path, Path]] = []
     try:
-        for folder in (f for f in folders if (f / "tesseract.exe").exists()):
-            aside = folder.with_name(folder.name + ".aside")
-            folder.rename(aside)
-            moved.append((aside, folder))
+        while (found := next_one()) is not None:
+            need(len(moved) < 6, f"Tesseract is still found at {found} after moving {[str(f) for _, f in moved]}")
+            aside = Path(f"{found}.aside")
+            Path(found).rename(aside)
+            moved.append((aside, Path(found)))
         yield
     finally:
-        for aside, folder in moved:
-            aside.rename(folder)
+        for aside, exe in reversed(moved):
+            aside.rename(exe)
 
 
 def check_installed_ocr() -> str:
@@ -2396,7 +2406,8 @@ def check_installed_ocr() -> str:
         with no_tesseract(), driven(fresh(), port, app=exe) as (_, page, ask):
             row = lambda extra: next(e for e in ask("/extras?sizes=false")["extras"] if e["id"] == extra)  # noqa: E731
             need(row("rapidocr")["installed"] and row("rapidocr").get("bundled"), f"RapidOCR does not come with the app: {row('rapidocr')}")
-            need(not ask("/ocr-readers?settled=true")["tesseract"], "Tesseract is here, so this proves nothing about RapidOCR")
+            readers = ask("/ocr-readers?settled=true")
+            need(not readers["tesseract"], f"Tesseract is here, so this proves nothing about RapidOCR: {readers['engine']}")
 
             def read(words: str, name: str, turn: int = 0, seconds: int = 120) -> tuple[str, dict]:
                 sent = page.evaluate(UPLOAD, [printed(words, turn), name])
