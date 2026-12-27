@@ -245,8 +245,8 @@ wbBuildMapNode.rename = function (text, live, edited) {
   wbMapNodeSizeCache?.delete(live.id);
   const step = wbStacks.undo[wbStacks.undo.length - 1];
   const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);
-  //: Looked at again rather than waited for: after a finger's tap `:active` outlives the pointerup (L-general-10301).
-  const settle = () => (document.querySelector(":active") ? setTimeout(settle, 200) : run());
+  //: Looked at again rather than waited for: after a finger's tap `:active` outlives the pointerup (L-general-10301). Through `defer`, so a board switch drops it.
+  const settle = () => (document.querySelector(":active") ? wbMapCache.defer(settle, 12) : run());
   settle();
 };
 
