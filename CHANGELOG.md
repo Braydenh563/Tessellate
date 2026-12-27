@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
+- Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
+- Speed: an idle Dashboard with Atlas on it no longer keeps a sixth of a core busy (9.9 to about 1.2 s of work a minute); the head looks and moves as before.
+- Phones: the code editor's command rows in the search box are now full touch height (36.9 px to 44 px).
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
