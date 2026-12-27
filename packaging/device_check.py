@@ -2356,7 +2356,8 @@ def check_tray_maximised() -> str:
         u.ShowWindow(hwnd, 3)
         time.sleep(2)
         full = rect_of(hwnd)
-        python = str(ROOT / ".venv" / "Scripts" / "python.exe")
+        venv = ROOT / ".venv" / "Scripts" / "python.exe"
+        python = str(venv if venv.exists() else sys.executable)
         env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
         for how, put_away in (("closed to the tray", lambda: u.PostMessageW(hwnd, 0x0010, 0, 0)), ("minimised", lambda: u.ShowWindow(hwnd, 6))):
             put_away()
