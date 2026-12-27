@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 6 | 3 | 0 | 18 | 9 |
-| general | 0 | 58 | 9 | 0 | 21 | 67 |
-| all | 0 | 131 | 20 | 4 | 106 | 151 |
+| general | 0 | 50 | 9 | 0 | 21 | 59 |
+| all | 0 | 123 | 20 | 4 | 106 | 143 |
 
 ## Dispatch
 
@@ -201,15 +201,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-8516** `general` open, S: Find puts a note above Everything about a name typed in full. From hub 19, 2026-12-27. Evidence: Find, typed 'Sam': the note 'Sam likes hiking and red wine' is first and chosen, 'Everything about Sam' second; landing 9 says it leads
 - [ ] **L-general-8517** `general` open, M: Housekeeping sits in the running bar for minutes after every unlock. From hub 19, 2026-12-27. Evidence: since the start-up jobs give way to requests (2b35d497, L-general-5706) each of housekeeping's 17 steps waits for calm, up to 12 s, and the running bar says '1 running: Housekeeping' all that time: on a 390 by 780 phone it takes 52px and Chat then hides every starter. Red on it, already on 87de4322: test_activity_runs_860 (4), test_extras_live_c focus, probably test_screensaver_1222; and test_chat_chips_fit_l446. Fix: the app's own start-up work is not in the running bar or the runs list the person reads (it stays in Settings, Background jobs), and fitChatEmpty (settings-panes.js) lets the newest-note line go before the first starter
-- [ ] **L-general-10200** `general` open, M: A page of the exported folder edited in another app comes in beside its note; offer to replace the note's words, with its history and the import's Undo. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/export_folder.py here(): one edited page of 6 came in as a second note; the preview says so now
-- [ ] **L-general-10201** `general` open, M: An import cannot be undone after the page is reloaded. From blind-tester-roam8-1227. Evidence: tester: after a reload the status bar says 'Nothing to undo' and the notice 'Undo expired', minutes after an import
 - [ ] **L-general-10202** `general` open, M: The exported folder names the files of its media folder by the name they are stored by, not their own. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/export_folder.py: media/<32 hex>.png in the exported folder and its canvases; a picture used in 3 notes is written 4 times
-- [ ] **L-general-10203** `general` open, S: From Obsidian does not recognise the notes of a folder this notebook exported. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/app_import.py preview(): source_key only; the same folder through From Obsidian says nothing is already here
-- [ ] **L-general-10204** `general` open, S: A repeat import where every note is already here is told as if the vault were empty. From blind-tester-roam8-1227. Evidence: frontend/js/app-import.js importedLine: 'No Obsidian notes in what you chose.' after a second import of the same vault with its 6 notes unticked
-- [ ] **L-general-10205** `general` open, S: The import preview does not name the loose files nor the ones that will be refused. From blind-tester-roam8-1227. Evidence: frontend/js/app-import.js choice(): 'Add the 3 files no note shows' names none; a .heic among them is refused only afterwards
-- [ ] **L-general-10206** `general` open, S: Undo of an import leaves the categories it made. From blind-tester-roam8-1227. Evidence: tester: 4 imported categories stay, empty, after Undo of the import that made them
-- [ ] **L-general-10207** `general` open, S: First run's way in to import opens the export tab. From blind-tester-roam8-1227. Evidence: tester: first run, 'Bring a notebook or backup in' opens Settings on Export your data
-- [ ] **L-general-10208** `general` open, S: A preview calls an embedded note a diagram. From roam8-1227. Evidence: src/tessellate/entry/manager_text.py readable_embeds: ![[Site visit]] reads 'Diagram: Site visit' in a Library preview
 
 ## Owner calls
 
