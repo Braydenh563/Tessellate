@@ -650,6 +650,9 @@ class DeskApi:
     def panel_blur(self) -> bool:
         return self._owner.panel_blur()
 
+    def page_drawn(self, ms: Any) -> bool:
+        return self._owner.page_drawn(ms)
+
     def panel_kind(self) -> str:
         return self._owner.panel_kind()
 
@@ -729,6 +732,7 @@ class DeskCompanion:
         #: session: the card is used and a warning says why.
         self._overlay_factory = overlay_factory
         self.runner: Any = None
+        self._made_at = 0.0  # when the card or panel window was last made (`page_drawn`'s log line)
         self.overlay_failed = False
         self.overlay_tries = 0
         self._overlay_retry_at = 0.0
@@ -1684,6 +1688,7 @@ class DeskCompanion:
     def _sync_card(self, due: bool) -> None:
         """The card window's half of `sync` (lock held)."""
         if due and self.window is None:
+            self._made_at = self._now()
             self.window = self._make()
             logger.info(
                 "desk companion: window made at %s, size %s, in %s (logical pixels)",
@@ -1706,6 +1711,14 @@ class DeskCompanion:
                 self.window.move(*self.top_left())
             rect = (*self.top_left(), *self.size)
             logger.info("desk companion: raised above the desktop at %s: %s", rect, raise_on_desktop(self.window, rect))
+
+    def page_drawn(self, ms: Any) -> bool:
+        """The card's page has put its first frame up. Its window is see-through, so until then a person sees nothing:
+        this line says how long that was, on a slow computer or a fast one."""
+        if not isinstance(ms, (int, float)):
+            return False
+        logger.info("desk companion: the card drew %.1f s after its window was made (%.1f s of page)", self._now() - self._made_at, ms / 1000)
+        return True
 
     def set_main_hidden(self, hidden: bool, source: str = "") -> None:
         now = self._now()

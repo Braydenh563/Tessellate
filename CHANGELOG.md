@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Restoring a backup from before typed links joined the graph joins them at the next start, instead of leaving them off for good.
 - Two icons the first screen draws come from the small icon file again, so they no longer wait for the large one.
 - Tests: twelve checks that no longer matched the app follow it (the clock on a quick-add chip, which does take the 12 or 24 hour setting, the timeline's search by its new name, a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
+- Tests: the Windows read-only day now turns the small disk's volume read-only, detaches it afterwards and closes its log files.
+- Desk companion: the log says how long the card took to draw its first frame, so a slow start can be told from a blank window.
 - Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
 - Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
 - Fixed: typing "companion" in the search box lists Hide companion again.
