@@ -145,3 +145,34 @@ def test_how_long_ago_keeps_its_formatter_and_says_the_same():
     """)
     assert said == []
     assert made <= 4, "one for this year and one for another, on each side of a clock change"
+
+
+def test_a_feeds_headings_share_their_formatters_and_say_the_same():
+    """Clearing the Timeline's search drew its feed again and made one a heading: 39 of its 228 ms at 4x CPU."""
+    prefs, line, boot = ((JS_DIR / name).read_text(encoding="utf-8") for name in ("prefs.js", "timeline.js", "timeline-boot.js"))
+    start = prefs.index("clockOptions.day = ")
+    day = prefs[start : prefs.index("\n};\n", start) + 4]
+    label = line[line.index("function timelineBucketLabel(") : line.index("//: **The four kinds a row can be**")]
+    short = boot[boot.index("function shortDate(") :]
+    made, wrong = _run(f"""
+        {COUNT}
+        const parseServerTime = (iso) => new Date(iso);
+        const timelineBucketKey = (d) => `${{d.getFullYear()}}-${{String(d.getMonth() + 1).padStart(2, "0")}}-${{String(d.getDate()).padStart(2, "0")}}`;
+        {day}
+        {label}
+        {short[: short.index(chr(10) + "}" + chr(10)) + 3]}
+        const now = new Date(), wrong = [];
+        const days = Array.from({{ length: 200 }}, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2 - 3 * i));
+        const said = days.map((d) => ["day", "week", "month"].map((scale) => timelineBucketLabel(timelineBucketKey(d), scale)).concat(shortDate(d.toISOString())));
+        const count = made;
+        days.forEach((d, i) => {{
+          const say = (options) => new Intl.DateTimeFormat(undefined, options).format(d);
+          const year = d.getFullYear() === now.getFullYear() ? {{}} : {{ year: "numeric" }}, short = {{ day: "numeric", month: "short" }};
+          const want = [say({{ weekday: "short", ...short, ...year }}), `Week of ${{say({{ ...short, ...year }})}}`,
+            say({{ month: "long", year: "numeric" }}), say({{ ...short, year: "numeric" }})];
+          if (String(want) !== String(said[i])) wrong.push([said[i], want]);
+        }});
+        console.log(JSON.stringify([count, wrong]));
+    """)
+    assert wrong == []
+    assert made <= 12, "six shapes, on each side of a clock change"

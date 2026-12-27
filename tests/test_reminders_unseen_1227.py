@@ -95,3 +95,34 @@ def test_a_reminder_off_screen_is_not_styled_and_its_tick_keeps_its_reach():
     assert "content-visibility: auto;" in rule and "contain-intrinsic-size: auto calc(" in rule, "without a size the scrollbar jumps"
     row = _cut(css, "  margin-inline: calc((1.25rem - var(--target-min)) / 2);\n", "}\n")  # what the tick is pulled out by
     assert "padding-inline: calc((var(--target-min) - 1.25rem) / 2);" in row
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_a_kept_list_is_numbered_once_and_a_row_gone_leaves_from_its_own_list():
+    """Each row asked its list for its place, a scan of the whole list a row: 20 ms of a return to 217 reminders at 4x CPU."""
+    source = frontend_text("row-window.js")
+    start = source.index("windowRows.keyed = function keyed(")
+    keyed = source[start : source.index("\n};\n", start) + 4]
+    ran = subprocess.run([NODE, "-e", f"""
+        let scans = 0;
+        const clockOptions = {{ choice: () => "auto" }}, windowRows = {{}};
+        const list = (group) => {{ const rows = []; return {{ dataset: {{ group }}, rows, get children() {{ scans++; return rows; }} }}; }};
+        {keyed}
+        const one = list("Overdue"), two = list("Later"), rows = windowRows.keyed();
+        const box = {{ offsetParent: {{}}, dataset: {{}}, querySelector: () => null }};
+        const draw = (ids) => {{
+          rows.begin("open", box);
+          return ids.map((id) => rows.row(id, "same", () => ({{ id, classList: {{ add() {{}}, remove() {{}} }} }})));
+        }};
+        const first = draw([...Array(50).keys()]);
+        first.forEach((node, i) => {{ const ul = i < 30 ? one : two; node.parentNode = ul; ul.rows.push(node); }});
+        rows.end(box);
+        scans = 0;
+        const again = draw([...Array(49).keys()]);
+        const asked = scans, left = [];
+        box.querySelector = (at) => {{ left.push(at); return null; }};
+        rows.end(box);
+        console.log(JSON.stringify([asked, again.every((node, i) => node === first[i]), left]));
+    """], capture_output=True, text=True, timeout=30)
+    assert ran.returncode == 0, ran.stderr
+    assert json.loads(ran.stdout) == [2, True, ['ul[data-group="Later"]']]
