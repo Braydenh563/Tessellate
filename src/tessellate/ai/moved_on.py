@@ -456,6 +456,11 @@ def _notes(session: Session) -> list[Note]:
     ]
 
 
+def book(session: Session) -> _Book:
+    """The notes a session may read with their facts and names, for a reader that joins two of them."""
+    return _Book(_notes(session))
+
+
 class Ledger:
     """Every change between the notes a session may read, looked up by either note."""
 

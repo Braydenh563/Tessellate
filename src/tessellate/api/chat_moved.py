@@ -20,7 +20,10 @@ from tessellate.core.calendar_words import day_said
 from tessellate.core.database import Entry
 from tessellate.repo import reminders as reminder_repo
 
-_WHEN = re.compile(r"^(?:(?:so|and|ok|hey) )?(?:when(?:'s| is| are| does| do| will)\b|(?:what|which) (?:day|date|time)\b)(?P<about>.+)$|^is (?P<still>.+) still (?:on|happening|going ahead)\b", re.I)
+_WHEN = re.compile(
+    r"^(?:(?:so|and|ok|hey) )?(?:when(?:'s| is| are| does| do| will)\b|(?:what|which) (?:day|date|time)\b)(?P<about>.+)$|"
+    r"^is (?P<still>.+) still (?:on|happening|going ahead)\b|"
+    r"^(?:is there|do (?:i|we) have|have (?:i|we) (?:got|set)) (?:a|an|any) (?P<what>(?:[\w'-]+ ){0,3})(?:date|day|time)(?: (?:set|yet|agreed))? for (?P<whose>.+)$", re.I)
 _MUCH = re.compile(r"^(?:(?:so|and|ok|hey) )?(?:how much\b(?P<about>.+)|what(?:'s| is| does| are)\b(?P<worth>.*\b(?:price|cost|costs|quote|budget|fee|rent|deposit)\b.*))$", re.I)
 _CHOSE = re.compile(
     r"^(?:(?:so|and|ok|hey) )?(?:what|which|who)\b(?P<about>.*\b(?:decided?|choose|chose|chosen|pick(?:ed)?|us(?:e|ed|ing)|go(?:ing)? with|went with|settled? on)\b.*)$", re.I)
@@ -42,7 +45,7 @@ _ASKING = frozenset(study.content_stems(
 ))
 
 
-def _asked(question: str) -> tuple[tuple[str, ...], frozenset[str]]:
+def asked_for(question: str) -> tuple[tuple[str, ...], frozenset[str]]:
     """The kinds of fact a question asks for, and the words of what it asks about."""
     text = " ".join(question.split()).rstrip("?!. ")
     for shape, kinds in _ASKS:
@@ -124,7 +127,7 @@ def _each(held: list[moved_on.Change], today: date) -> str:
 
 def answer(session: Session, question: str, now: datetime) -> str:
     """The value as it stands, what it was, and any reminder left on the old day; "" when no later note changed what is asked."""
-    kinds, asked = _asked(question)
+    kinds, asked = asked_for(question)
     if not asked:
         return ""
     no, today = set(library_offers.kept_back()), now.date()

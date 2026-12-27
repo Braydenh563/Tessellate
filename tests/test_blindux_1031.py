@@ -160,3 +160,5 @@ def test_i9_the_tidy_button_says_what_its_number_counts_and_most_used_says_what_
     assert '${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at' in tidy
     status = (JS / "status-quick.js").read_text(encoding="utf-8")
     assert "Opened or asked about" in status and "count.title" in status
+    #: And in sight: a finger has no hover to ask (L-general-9650).
+    assert '"1 use" : `${entry.access_count} uses`' in status and "×${" not in status

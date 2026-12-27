@@ -51,8 +51,8 @@ async function loadMostUsed() {
     li.title = entry.is_private ? name : entry.content;
     const count = document.createElement("span");
     count.className = "count";
-    count.textContent = `×${entry.access_count}`;
-    //: What the number counts (blind test 2026-10-31: "x4, of what?").
+    //: What the number counts, in sight and not only on hover (blind tests: "x4, of what?"); a finger has no hover.
+    count.textContent = entry.access_count === 1 ? "1 use" : `${entry.access_count} uses`;
     count.title = `Opened or asked about ${entry.access_count} ${entry.access_count === 1 ? "time" : "times"}`;
     li.append(text, count);
     li.addEventListener("click", () => flashEntry(entry.id));

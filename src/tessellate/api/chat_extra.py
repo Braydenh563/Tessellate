@@ -17,7 +17,7 @@ from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
-from tessellate.api import chat_moved
+from tessellate.api import chat_by_people, chat_moved
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
@@ -161,8 +161,8 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
-        #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
-        if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
+        #: A day, a price or a choice a later note changed, or that a note gives without naming the thing, before a reader that would find the first one written or its reminder.
+        if not note_open and (stands := chat_moved.events(session, question, now) or chat_by_people.events(session, question, now)) is not None:
             return stands
         if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share

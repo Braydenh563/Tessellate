@@ -1,0 +1,94 @@
+"""A day or a price that stands in a note joined to the thing asked about only by its people.
+
+"When does Harlow launch": the note headed Harlow says Priya and Sam are on it, and "Met Priya and Sam. Launch is
+26 January" never says Harlow. A person reading both joins them; so does this, and it says that is how, because the
+two are joined by who is in them and nothing else. It is read by rule, so it is the same with a model or without.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+
+from sqlalchemy.orm import Session
+
+from tessellate.ai import cite_marks, moved_on, realise, study
+from tessellate.api import chat_moved
+from tessellate.core.calendar_words import day_said
+
+_KINDS = (moved_on.DATE, moved_on.AMOUNT)
+#: One person in both is no join: Priya is in the dentist's note too.
+_SHARED = 2
+_SHOWN = 3
+
+
+def _stems(text: str) -> frozenset[str]:
+    return frozenset(study.content_stems(text))
+
+
+def _headed(note: moved_on.Note) -> frozenset[str]:
+    """What a note is headed, as words; none of a note that opens on a sentence."""
+    first = note.content.lstrip("# \n").split("\n", 1)[0]
+    return _stems(first) - moved_on.SAYS_NO_MORE if len(first.split()) <= 4 and "\n" in note.content.strip() else frozenset()
+
+
+def _facts(book: moved_on._Book, note: moved_on.Note, kinds: tuple[str, ...], asked: frozenset[str]) -> list[moved_on.Fact]:
+    return [f for f in book.of(note) if f.kind in kinds and asked <= _stems(f.said)]
+
+
+def _others(book: moved_on._Book, home: moved_on.Note, people: frozenset[str], of_it: frozenset[str]) -> frozenset[str]:
+    """What the notes headed something else are called, where the same people are on that too and it says what is asked."""
+    return frozenset(w for n in book.notes if n.id != home.id and of_it <= _stems(n.content) and len(people & book.names(n)) >= _SHARED for w in _headed(n))
+
+
+def _joined(book: moved_on._Book, home: moved_on.Note, kinds: tuple[str, ...], of_it: frozenset[str]) -> tuple[frozenset[str], list[moved_on.Fact]]:
+    """The people on it, and what the notes that name two of them say of what is asked, the newest first."""
+    people = frozenset(p for p in book.names(home) if not _stems(p) & _headed(home))
+    if len(people) < _SHARED or _others(book, home, people, of_it):
+        return people, []
+    found = [
+        f for n in book.notes if n.id != home.id and len(people & book.names(n)) >= _SHARED
+        #: "Orchid launch is 26 January" is Orchid's, whoever was in the room.
+        for f in _facts(book, n, kinds, of_it) if not {w for w in moved_on.capitals(f.said)[0]} & (book.names(n) - people)]
+    return people, sorted(found, key=lambda f: f.at, reverse=True)
+
+
+def _held(note: moved_on.Note) -> dict:
+    return {"id": note.id, "content": note.content}
+
+
+def _line(fact: moved_on.Fact, today: date) -> str:
+    value = f"{fact.value:%A} {day_said(fact.value.date(), today)}" if fact.kind == moved_on.DATE else fact.phrase
+    return f"**{value}**: {cite_marks.quoted(_held(fact.note), fact.quoted, fact.at.date(), today)}"
+
+
+def _on_it(people: frozenset[str], fact: moved_on.Fact, book: moved_on._Book) -> str:
+    return realise.join_items(sorted(p.capitalize() for p in people & book.names(fact.note)))
+
+
+def answer(session: Session, question: str, now: datetime) -> str:
+    """The day or the price, and that it is read by the people; "" when a note that names the thing says it itself."""
+    kinds, asked = chat_moved.asked_for(question)
+    kinds = tuple(k for k in kinds if k in _KINDS)
+    if len(kinds) != 1 or len(asked) < 2:
+        return ""
+    book = moved_on.book(session)
+    home = next((n for n in sorted(book.notes, key=lambda n: n.at, reverse=True) if (head := _headed(n)) and head < asked), None)
+    if home is None:
+        return ""
+    name = _headed(home)
+    if any(_facts(book, n, kinds, asked - name) for n in book.notes if name <= _stems(n.content)):
+        return ""
+    people, facts = _joined(book, home, kinds, asked - name)
+    stale = {(c.was.note.id, c.was.place) for c in moved_on.ledger(session).changes}
+    facts = list({f.value: f for f in reversed(facts) if (f.note.id, f.place) not in stale}.values())[::-1][:_SHOWN]
+    if not facts:
+        return ""
+    said = _line(facts[0], now.date()) + "." if len(facts) == 1 else "\n".join(f"- {_line(f, now.date())}" for f in facts)
+    which = "That note does not name it" if len(facts) == 1 else "None of these names it"
+    it = "it has" if len(facts) == 1 else "they have"
+    return f"{said}\n\n{which}, but {it} {_on_it(people, facts[0], book)} in common with {cite_marks.named(_held(home))}."
+
+
+def events(session: Session, question: str, now: datetime) -> list[dict] | None:
+    said = answer(session, question, now)
+    return [{"type": "answer", "delta": said}] if said else None

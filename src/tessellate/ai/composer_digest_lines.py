@@ -473,12 +473,18 @@ def _said_as_written(line_body: str, i: int, written: date | None = None) -> str
     return _reported(line_body, i, written)
 
 
+def _stands(body: str) -> bool:
+    """Whether `body` gives its own date and nothing that happened: "you now fly out Saturday 9 January" is true of
+    today, so the day it was written does not lead it ("Today, you now fly out ...", "At the Lisbon trip on ...")."""
+    return bool(_OWN_DATE.search(body)) and not _told_in_past(body)
+
+
 def _dated_line(line_body: str, label: str, i: int, by_day: date | None, written: date | None, before: date | None) -> tuple[str, str]:
     """A day's line is said as that day, not under it (the owner,
     2026-10-11: no label lines), the time since the last one first."""
     lead = _dated_lead(label, i, by_day, written, before)
     lead, reported = composer_stale.dated(lead, _cleaned_body(line_body, label), written, by_day, lambda b: _said_as_written(b, i, written), _backshift)
-    if _OWN_DATE.search(reported) and lead.lower().startswith(("today, ", "yesterday, ")):
+    if _stands(reported) or _OWN_DATE.search(reported) and lead.lower().startswith(("today, ", "yesterday, ")):
         #: "Today, you ran 6 km on 25 October" reads as a run today (round 1 D9).
         lead = ""
     line_body = lead + reported
@@ -881,12 +887,15 @@ def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None
     #: (INBOX 1310: "Your hobbies note has thinking of buying").
     filed = label.lower() == str((getattr(held[0].view, "note", None) or {}).get("category") or "").lower()
     frame, opening = _prose_opening(label, named, written, today, filed, held[0].view)
+    stands = bool(re.match(r"you\b", bodies[0])) and _stands(bodies[0])
+    if frame == "did" and stands:
+        frame = "noted"
     clauses = [_clause(b, frame, i + n, n == 0) for n, b in enumerate(bodies)]
     if frame in ("planned", "noted") and re.match(r"you\b", clauses[0]):
         #: The person's own doing needs no heading: its day says when.
         recent = _recent(written, today).rstrip(", ")
         opening = (recent[:1].upper() + recent[1:] + "," if recent else _lead_day(written, today).rstrip()) if written else f"In your {named} note,"
-        if written and not _TIMED.get():
+        if stands or written and not _TIMED.get():
             opening = ""
     line = composer_naming.line_of(frame, opening, label, clauses, bodies, _your_note(held[0].view) if held[0].view.titled else "")
     return line[0].upper() + line[1:]

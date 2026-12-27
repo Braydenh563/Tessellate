@@ -3150,6 +3150,7 @@ li.link-source {
   }
 }
 #most-used .count {
+  flex: none;
   color: var(--muted);
 }
 
