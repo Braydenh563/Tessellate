@@ -241,6 +241,12 @@ def test_moved(question, day):
     "how much do I owe the taxman in general",
     "who owns the gym",
     "when did the choir form",
+    "how many weeks until 25 May",
+    "how much faster am I this month than last month",
+    "is it better to pay off my card or put the money in the bike fund",
+    "when did I last go swimming and how far",
+    "am I heavier or lighter at swimming than last time",
+    "how much better is the Lisbon hotel",
 ])
 def test_not_caught(question):
     assert ask(question) == "", question

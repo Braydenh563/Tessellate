@@ -57,7 +57,7 @@ _GOAL_ASK = lazy_compile(
     r"\bhow (?:far|close|near)\b|\bhow (?:much|many)\b(?=.*\b(?:more|left|to go|short|further|need|until|till)\b)"
     r"|\b(?:am i|are we) (?:on track|there yet)\b|\b(?:will|am|are|can|shall) (?:i|we) (?:going to )?(?:hit|reach|make|meet|get (?:to|there))\b", re.I)
 _BY_ASK = lazy_compile(r"^(?:and )?(?:will|am|are|can|shall) (?:i|we)\b", re.I)
-_GOAL = lazy_compile(rf"\b(?:goal|target|aim)\b(?: (?:is|of|to reach))?[\s:]*(?:about )?{AMOUNT}\s?(?P<unit>kg|lbs?|stone|km|miles|hours?|%)?", re.I)
+_GOAL = lazy_compile(rf"\b(?:goal|target|aim)\b(?: (?:is|of|to reach))?[\s:]*(?:about )?{AMOUNT}\s?(?P<unit>kg|lbs?|stone|km|miles|hours?|minutes?|mins?|seconds?|%)?", re.I)
 _NEED = lazy_compile(rf"\b(?:need|pass mark is|to pass)\b[\s:]*{AMOUNT}(?: out of (?P<of>\d+)| marks?| points?)?(?= |\.|$)", re.I)
 _PASS_ASK = lazy_compile(r"\b(?:pass\w*|marks?|score|points?)\b", re.I)
 _SCORED = lazy_compile(rf"\b(?:scored|score was|got|managed)\b[\s:]*{AMOUNT}", re.I)
@@ -116,8 +116,13 @@ def _months_to(month: int, today: date) -> int:
     return (month - today.month) % 12
 
 
+#: "How far" alone is a distance run or driven: a goal is asked by its own words, or by what is still needed for a named thing.
+_GOAL_CUE = lazy_compile(r"\b(?:goals?|targets?|aim|fund|sav\w+|weigh\w*|pass\w*|marks?|score|points?|need|more|left|to go|short|on track|hit|reach|there)\b", re.I)
+_UNTIL_DAY = lazy_compile(r"\bhow (?:many (?:days|weeks|months|sleeps)|long) (?:is it )?(?:until|till|to)\b", re.I)
+
+
 def goal(ctx: Ctx, question: str) -> Reply | None:
-    if not _GOAL_ASK.search(question):
+    if not (_GOAL_ASK.search(question) and _GOAL_CUE.search(question)) or _UNTIL_DAY.search(question):
         return None
     if not (held := _goal_in(ctx, question)):
         return None
@@ -198,7 +203,7 @@ _LAST = lazy_compile(r"\b(?:last|previous|before)\b", re.I)
 _VERB_FORMS = {"ran": "run", "swam": "swim", "rode": "ride", "lifted": "lift", "swimming": "swim", "running": "run", "runs": "run", "swims": "swim"}
 _CHANGE_NOISE = noise(
     "much many far faster quicker slower better worse heavier lighter improved improvement improving improve taken off lost gained dropped changed change "
-    "time times did do have am than one been get got last previous before since start lately recently result results week month year ago")
+    "time times did do have am than one been get got last previous before since start lately recently result results week month year ago one how has at")
 
 
 def _value(sentence: str) -> tuple[str, float, str] | None:
@@ -237,22 +242,28 @@ def _span(value: float, kind: str) -> str:
     return " ".join(p for p in (f"{minutes} min" if minutes else "", f"{seconds} s" if seconds or not minutes else "") if p)
 
 
+_KINDS_ASKED = ((r"\b(?:faster|quicker|slower)\b", ("time",)), (r"\b(?:heavier|lighter)\b", ("kg", "lb", "stone")))
+
+
 def _plain_verbs(text: str) -> str:
     return " ".join(_VERB_FORMS.get(w, w) for w in re.findall(r"[a-z0-9']+", text))
 
 
 def change(ctx: Ctx, question: str) -> Reply | None:
-    if not _CHANGE_ASK.search(question):
-        return None
     low = question.lower()
+    #: "Heavier than last month" is two stretches compared (`composer_money`), not one series.
+    if not _CHANGE_ASK.search(question) or not re.search(r"\b(?:i|my|me)\b", low) or re.search(r"\bthan (?:last|the previous) (?:week|month|year)\b", low):
+        return None
     words = _plain_verbs(low)
     wanted = stems(words) - _CHANGE_NOISE
     held = [(n, rows) for n in live(ctx) if (rows := _series(n, ctx.now.date()))]
     if wanted:
         #: "Ran" in the note is the "run" asked about.
         read = [{**n, "content": _plain_verbs(str(n.get("content")).lower())} for n, _r in held]
+        #: Every other word asked is in the note, or "better to pay off the card" reads a running log.
+        read = [plain for plain in read if wanted <= stems(plain["content"])]
         top = best(read, wanted)
-        held = [row for row, plain in zip(held, read, strict=True) if plain is top]
+        held = [(n, rows) for n, rows in held if top and n["id"] == top["id"]]
     elif not _LAST.search(low):
         return None  # "how much better is it" names nothing
     if not held:
@@ -261,6 +272,9 @@ def change(ctx: Ctx, question: str) -> Reply | None:
     last = bool(_LAST.search(low))
     first, latest = rows[-2 if last else 0], rows[-1]
     kind = latest[3]
+    asked_kinds = next((kinds for words_, kinds in _KINDS_ASKED if re.search(words_, low)), None)
+    if asked_kinds and kind not in asked_kinds:
+        return None  # "heavier" is no question for a log of times
     gap = abs(latest[2] - first[2])
     up = latest[2] > first[2]
     today = ctx.now.date()
