@@ -34,6 +34,8 @@ def with_subject(text: str, title: str) -> str:
     if lead and 0 < len(name.split()) <= 4:
         return f"{name} {text[lead.end():]}"
     if _SUBJECTLESS.match(text) and len(title.split()) <= 6:
+        if text.strip(" .").lower() in title.lower():
+            return title  # "Water bill £31, due 9 January" is the whole of it, its day never said twice
         #: "Due Monday 14 December." under "Assignment 2" says what is due (L-chat-336).
         return f"{title} {text[:1].lower()}{text[1:]}"
     return text

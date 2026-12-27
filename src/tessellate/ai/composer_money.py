@@ -23,7 +23,7 @@ from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, 
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
 
 __all__ = ["left_out_line"]
-from tessellate.ai import composer, composer_frame, composer_lists, recognise
+from tessellate.ai import composer, composer_ask, composer_frame, composer_lists, recognise
 from tessellate.core.lazyre import lazy_compile
 
 #: "How much money have I recorded I've spent" and "what have I spent so far"
@@ -596,6 +596,12 @@ def _holds_other_amounts(views: list, win, named: tuple) -> bool:  # noqa: ANN00
     return bool(all(named) and _items(views, win, []))
 
 
+def _as_noted(views: list, subject: list[str]) -> list[str]:
+    """The subject in the notes' own word for it, where they never say the one asked: "electricity" is their "electric"."""
+    used = {w for view in views for words in (view.title_words, view.filed_words, *(s.words for s in view.sentences)) for w in words}
+    return [stem if any(w.startswith(stem) for w in used) else min(composer_ask._alternatives(stem) & used, default=stem) for stem in subject]  # noqa: SLF001
+
+
 def _each_time(rest: str, views: list, win, subject: list[str]) -> list:  # noqa: ANN001
     """The standing amounts, when they are what is asked: "what do I spend each month"."""
     return _rates(views, subject) if _PERIOD_ASKED.search(rest) and not win else []
@@ -604,6 +610,7 @@ def _each_time(rest: str, views: list, win, subject: list[str]) -> list:  # noqa
 def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
+    subject = _as_noted(views, subject)
     if rates := _each_time(rest, views, win, subject):
         return _say_rates(out, rates, "Your notes give a regular amount:")
     every = _items(views, win, subject)

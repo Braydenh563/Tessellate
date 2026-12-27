@@ -339,7 +339,7 @@ def _found_object(intent: str, head: str, rest: str) -> dict | None:
     """What an open or a find names: "#12", "note 12", a target, or for a
     free find ("find dentist") its topic."""
     #: A name the app cut short ("I had work today…", a chip's label).
-    rest = _NOTES_SCOPE.sub("", rest).rstrip("…").rstrip()
+    rest = re.sub(r"^(?:me|us) (?=\S)", "", _NOTES_SCOPE.sub("", rest), flags=re.I).rstrip("…").rstrip()  # "find me the electric bill"
     rest = find_topic.topic(rest) if intent == "find" else rest
     number = re.fullmatch(r"(?:(?:note|entry) )?#?(\d{1,9})", rest, re.IGNORECASE)
     if number and (rest.startswith("#") or not rest.isdigit()):

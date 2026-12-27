@@ -292,7 +292,9 @@ _KEPT_ASK = (
 #: "Who's doing the payments bug" asks whose it is ("who is doing the dishes" is said as it stands in the note); "what date is Mum's party" asks when, and "date" is no word of the party's.
 _WHOSE = (
     (re.compile(r"^who(?: is|'?s) (?:doing(?= .+ (?:bug|fix|ticket|issue|release|migration|launch|handover)\??$)|fixing|handling|on top of|looking after|dealing with|sorting(?: out)?|responsible for|in charge of|taking care of) (?P<x>(?!you\b|it\b|this\b|that\b).+?)\??$", re.I), r"who owns \g<x>"),
-    (re.compile(r"^how much (?:do|am|are) (?:i|we) (?:pay|paying) (?:for|on) (?:my |our |the )?(?P<x>rent|mortgage|council tax|energy|electricity|gas|water|internet|broadband|phone|gym|insurance|childcare|parking)(?: (?:a|per|each) month)?\??$", re.I), r"how much is my \g<x>"),
+    (re.compile(r"^how much (?:(?:do|am|are) (?:i|we) (?:pay|paying) (?:for|on)|does|is) (?:my |our |the )?(?P<x>rent|mortgage|council tax|energy|electricity|electric|power|gas|water|internet|wifi|wi-fi|broadband|phone|gym|insurance|childcare|parking)(?: cost(?: (?:me|us))?)?(?: (?:a|per|each) month)?\??$", re.I), r"how much is my \g<x>"),
+    (re.compile(r"^when (?:do|am|are|will|shall) (?:i|we) (?:be )?(?:see|seeing|visit|visiting|at|going to|go to|due at) (?:my |our |the )?(?P<x>doctor|gp|dentist|vet|physio|optician|therapist|counsellor|hygienist|midwife|consultant|nurse)(?:'?s)?(?: next)?\??$", re.I), r"when is the \g<x>"),
+    (re.compile(r"^what (?:should|do|must|shall|can) (?:i|we) (?:have to |need to )?(?:take|bring)(?: with (?:me|us))? (?P<x>(?:to|for) (?!do\b)\w.*?)\??$", re.I), r"what do I need to bring \g<x>"),
     (re.compile(r"^what (?:date|day)(?: is|'?s) (?P<x>(?:(?:the|my|our) )?(?:[\w'’]+ ){0,3}(?:party|appointment|meeting|wedding|dinner|lunch|interview|exam|test|trip|flight|concert|class|lesson|delivery|viewing|check-?up|funeral|gig|match|race))\??$", re.I), r"when is \g<x>"),
 )
 _RUN_ON = re.compile(r"^(what|where|when|who|how)s (?=(?:the|my|our|a|an|this|that)\b)", re.I)

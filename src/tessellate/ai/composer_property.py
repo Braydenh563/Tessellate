@@ -37,12 +37,13 @@ _PROPERTIES: dict[str, tuple[re.Pattern, re.Pattern | str, str]] = {
 #: booking with no table in it is no answer, R3-2 residue). Each is a property of its own word.
 NUMBERED = ("table", "room", "seat", "booking", "reservation", "confirmation", "reference", "flight", "order", "account", "policy",
             "ticket", "locker", "gate", "platform", "passport", "visa", "student", "employee", "customer", "parcel", "house", "flat", "apartment", "membership", "licence", "license", "plate", "case", "invoice", "tracking")
+_SHORT = {"reference": "ref(?:erence)?", "confirmation": "conf(?:irmation)?", "account": "acc(?:oun)?t"}  # as a note writes them
 for _word in NUMBERED:
     _PROPERTIES[_word] = (
         lazy_compile(rf"\b{_word}\s+(?:number|no\.?|num|#)(?!\w)", re.I),
         #: The shape is a string, compiled on first use by `held` (through re's own cache):
         #: 25 of them compiled at import cost the composer's cold-import budget (PR 216 CI, 3.12).
-        rf"\b{_word}s?\s*(?:number|no\.?|num|ref(?:erence)?|code|id)?(?:\s+is)?\s*[:#-]?\s*(?=[A-Za-z-]*\d)[\w-]+", f"{_word} number")
+        rf"\b{_SHORT.get(_word, _word)}s?\s*(?:number|no\.?|num|ref(?:erence)?|code|id)?(?:\s+is)?\s*[:#-]?\s*(?=[A-Za-z-]*\d)[\w-]+", f"{_word} number")
 #: A flight's number is written as the airline's code and digits ("TP1351", "U2 8011"), mostly with no "flight number"
 #: before it; "flights 312" in a budget is a price (audit 1222). A year or a quarter ("UK 2026", "Q3 2026") is none.
 _PROPERTIES["flight"] = (

@@ -437,7 +437,7 @@ _READERS = (day_moved, figure_changed, goal, change, *composer_worked_sums.READE
 #: The cheap test before the notes are loaded: a question none of the readers could take.
 _ASKS = lazy_compile(
     r"\b(?:how (?:much|many|far|close|near|long)|when|what (?:day|date)|goal|target|total|altogether|in all|add up|come to|owes?|owed|owing|half|halve\w*|double\w*|triple|treble"
-    r"|faster|quicker|slower|better|worse|heavier|lighter|improv\w*|on track|each|per (?:head|person)|split|nights|recipe|costs?|for (?:\d+|two|three|four|five|six)|what(?:'?s| is| will)\b(?=.*\b(?:rent|fees?|price|cost|bills?|charge|rate|subscriptions?|premium|fare|paying|outgoings|chang\w*)\b)|(?:will|can|am|are) (?:i|we))\b", re.I)
+    r"|faster|quicker|slower|better|worse|heavier|lighter|improv\w*|on track|each|per (?:head|person)|split|nights|recipe|costs?|for (?:\d+|two|three|four|five|six)|what(?:'?s| is| will)\b(?=.*\b(?:rent|fees?|price|cost|bills?|charge|rate|subscriptions?|premium|fare|paying|outgoings|chang\w*)\b)|(?:will|can|am|are) (?:i|we)|bills|outgoings|direct debits|standing orders|(?:every|each|a|per) month)\b", re.I)
 
 
 def asks(question: str) -> bool:

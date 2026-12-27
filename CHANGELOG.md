@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat finds a note by an everyday word for what it says: "reference number" for "ref", "electricity" and "power" for "electric", "when do I see the doctor" for a GP appointment, "what should I take to the vet" for "bring the vaccination card". "What bills do I have" lists every one with its amount, and the price of a thing of yours is never answered with an explanation of the thing (L-chat-8402).
 - With a model running, a question told with its background ("my script throws IndexError, what does that mean") reaches it whole; without one the ask alone is still what is read (L-chat-8402).
 - "What do I still have to do" lists the open items, "who is doing the dishes" is read as the note says it, and no button reads "Open the your note of 2 December note" (L-chat-8402).
 - "What keyboard shortcut opens the command palette" is answered with the shortcut again (L-chat-8402).

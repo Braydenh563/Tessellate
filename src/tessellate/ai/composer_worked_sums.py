@@ -9,9 +9,10 @@ import math
 import re
 from fractions import Fraction
 
-from tessellate.ai import composer_figures_kitchen, composer_span
+from tessellate.ai import composer_figures_kitchen, composer_span, composer_study
 from tessellate.ai.composer_figures_words import mixed
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.ai.realise import count_word
 from tessellate.ai.composer_worked_base import AMOUNT, best, live, noise, number, overlap, reply, said, sentences, stems, title
 from tessellate.core.lazyre import lazy_compile
 
@@ -191,6 +192,27 @@ def bills(ctx: Ctx, question: str) -> Reply | None:
     return reply(f"**{roughly}{said(total, cur)}**: {parts}.", *[(note, s) for s, *_x in rows])
 
 
+_BILLS_ASK = lazy_compile(
+    r"^(?:(?:so|and|ok|can you|please) )*(?:what|which|list|show me|tell me)(?: are| all)?(?: of)?(?: (?:my|our|the))?(?: (?:monthly|regular|household|other))? (?:bills|outgoings|direct debits|standing orders)"
+    r"(?: (?:do|have|are|must|should) (?:i|we|there)(?: (?:have|pay|got|to|got to))*(?: (?:every|each|a|per) month)?)?$"
+    r"|^what do (?:i|we) pay (?:for )?(?:every|each|a|per) month$", re.I)
+#: What a household is billed for, beside an amount.
+_HOUSEHOLD = lazy_compile(
+    r"\b(?:bills?|rent|mortgage|electric(?:ity)?|gas|energy|water|council tax|broadband|wifi|internet|phone contract|sim|tv licen[cs]e|insurance|direct debit|standing order|subscription|netflix|spotify)\b", re.I)
+
+
+def each_bill(ctx: Ctx, question: str) -> Reply | None:
+    """"What bills do I have": each line that names one with its amount, as written, not the one that says "bill"."""
+    if not _BILLS_ASK.search(question):
+        return None
+    held = [(n, s) for n in live(ctx) for s in sentences(n, ticked=False) if _HOUSEHOLD.search(s) and re.search(AMOUNT, s) and not _INCOME.search(s)]
+    if len(held) < 2 or any(len(_rows(n)) >= 3 for n, _s in held):
+        return None  # one bill is an answer of its own, and a list of bills is shown whole
+    out = Reply(f"Your notes hold {count_word(len(held))} bills:\n" + "\n".join(f"- {composer_study._link(n)}: {s}" for n, s in held))  # noqa: SLF001
+    out.cites = [{"note_id": n["id"], "sentence": s} for n, s in held]
+    return out
+
+
 # --- who owes whom ----------------------------------------------------------------------------------------------
 
 _DEBT_ASK = lazy_compile(r"\b(?:owes?|owing|owed)\b", re.I)
@@ -352,4 +374,4 @@ def nights(ctx: Ctx, question: str) -> Reply | None:
     return reply(f"**{total} {unit}s**: {parts}.", *[(note, s) for s, _m in stays])
 
 
-READERS = (debts, recipe, bills, coverage, nights, priced)
+READERS = (debts, recipe, bills, each_bill, coverage, nights, priced)
