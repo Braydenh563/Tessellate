@@ -237,3 +237,27 @@ def test_the_bin_and_the_archive_open_without_a_menu_over_them():
     targets = (JS_DIR / "reveal-targets.js").read_text(encoding="utf-8")
     assert "library-filter-menu" not in targets
     assert targets.count("#library-filters [aria-pressed=\"true\"]") == 2
+
+
+def test_the_newest_change_is_folded_into_the_now_card():
+    """The function is cut from the script and run: the event that made the words on screen goes on the "Now" card
+    (1 taken); an older text, a filing or a compacted one stays a row (0)."""
+    history = (JS_DIR / "note-history.js").read_text(encoding="utf-8")
+    start = history.index("openEntryHistory.foldNewest = ")
+    fold = history[start : history.index("\n};\n", start) + 4]
+    run = subprocess.run(
+        ["node", "-e", """
+const openEntryHistory = {}; const HISTORY_ACTION_WORDS = { edited: 'Edited' };
+const relativeTime = () => 'just now', whenText = () => 'exact', historyActorLabel = (a) => a, chipWords = (c, w) => { c.textContent = w; };
+const document = { createElement: () => ({}) };
+""" + fold + """
+const card = () => ({ textContent: 'Now', added: [], append(...a) { this.added.push(...a); } });
+const run = (made) => { const head = card(); return [openEntryHistory.foldNewest(head, made, 'new'), head.textContent, head.added.length]; };
+console.log(JSON.stringify([
+  run({ action: 'edited', content: 'new', actor: 'You' }), run({ action: 'edited', content: 'old' }),
+  run({ action: 'filed', content: 'new' }), run({ action: 'edited', content: 'new', compacted: true }), run(undefined),
+]));
+"""], capture_output=True, text=True, check=True)
+    got = json.loads(run.stdout)
+    assert got[0] == [1, "Now \u00b7 edited just now", 2]
+    assert got[1:] == [[0, "Now", 0]] * 4

@@ -282,6 +282,10 @@ def _names_a_kind(before: str, phrase: str, after: str) -> bool:
 def timed(rest: str, written: datetime) -> tuple[str, date | None, bool]:
     """The words without their time, the day it names on the note's own clock, and whether that day is a guess:
     "christmas" in "a christmas present" stays in the words, and is only a hint of when."""
+    typed = rest
+    #: "by 18/08/2026" is a day like "by 18 August": left in the words, its figures made one thing of all that was
+    #: promised for that month.
+    rest = recognise.spell_numeric_days(rest, written.date(), None, "future")
     phrases = recognise.find(rest)
     for start, end, phrase in reversed(phrases):
         when = recognise.resolve(phrase, written)
@@ -293,7 +297,7 @@ def timed(rest: str, written: datetime) -> tuple[str, date | None, bool]:
             return rest, when.date(), True
         head = _TIMEY.sub("", rest[:start]).rstrip(" ,")
         return f"{head} {rest[end:].lstrip(' ,')}".strip(), when.date(), False
-    return rest, None, False
+    return typed, None, False
 
 #: Words that carry no meaning when two sentences are held against each other.
 _EMPTY = frozenset(

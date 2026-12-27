@@ -48,7 +48,7 @@ const ticking = setInterval(() => {}, 1000);
 const spy = () => { alone &&= was !== task; was = task; };
 const channel = class { constructor() { const c = new MessageChannel(); this.port2 = c.port2; const real = c.port1;
   this.port1 = { close: () => real.close(), set onmessage(fn) { real.onmessage = () => { task += 1; fn(); }; } }; } };
-const kit = { seed: 1, pace: { full: 1 }, view: { clientHeight: 1000 }, pictures: {}, run: { on: true, ends: [] },
+const kit = { seed: 1, stages: [], pace: { full: 1 }, view: { clientHeight: 1000 }, pictures: {}, run: { on: true, ends: [] },
   back: { picture: () => ({}) }, front: { picture: () => ({}) },
   place: { paint: () => [['clouds', 10, 10, function* () { for (let i = 0; i < 6; i += 1) { spy(); yield; } }]] } };
 const painted = new Function('clamp', 'sheet', 'cloth', 'dice', 'afterFrames', 'MessageChannel', `${painter}; return painted;`)(

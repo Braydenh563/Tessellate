@@ -6,15 +6,17 @@ repeating that instruction to the person. The app can say what waits itself; a s
 
 from __future__ import annotations
 
+import importlib
 from types import SimpleNamespace
 
 import pytest
 
-import tessellate.ai.acts  # noqa: F401  # the runner the turn reads acts with
 from tessellate.ai import agent, agent_turn, toolwords, turn_claims
 from tessellate.core import deps
 from tessellate.entry import manager
 from tests.test_agent_small_model import _Models, _Recorder
+
+importlib.import_module("tessellate.ai.acts")  # the runner the turn reads acts with
 
 SMALL, LARGE = "qwen2.5:1.5b", "qwen2.5:32b"
 

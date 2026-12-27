@@ -19,11 +19,13 @@
   margin-bottom: var(--space-3);
 }
 
-/* A chip switched off keeps its place, struck through, so pressing it again
-   is where the pointer already is. */
+/* A chip switched off keeps its place, dashed and quiet: struck through it
+   read as a mistake. */
 .qa-chip.is-off {
-  text-decoration: line-through;
+  color: var(--muted);
   background: transparent;
+  outline: 1px dashed var(--muted);
+  outline-offset: -1px;
 }
 
 /* The capture form's rows each end with the form row gap; this one sits
@@ -64,7 +66,8 @@
 /* A field the words left out: an offer, so its edge is dashed until it holds
    a value (`.is-set`). */
 .qa-chip-add:not(.is-set) {
-  border-style: dashed;
+  outline: 1px dashed var(--muted);
+  outline-offset: -1px;
   background: transparent;
 }
 /* The picker stands where the chip stood while it is being set, dressed as that chip rather than as a form button. */

@@ -23,8 +23,6 @@ _waiting: list[LazyPattern] = []
 
 
 class LazyPattern:
-    __slots__ = ("pattern", "flags", "_compiled")
-
     def __init__(self, pattern: str, flags: int = 0) -> None:
         self.pattern = pattern
         self.flags = flags
@@ -39,7 +37,10 @@ class LazyPattern:
         return self._compiled
 
     def __getattr__(self, name: str):
-        return getattr(self.compiled(), name)
+        """Asked once: the engine's own method is then this pattern's, or reading 5,000 notes came through here 1.2
+        million times."""
+        found = self.__dict__[name] = getattr(self.compiled(), name)
+        return found
 
     def __repr__(self) -> str:
         return f"LazyPattern({self.pattern!r})"

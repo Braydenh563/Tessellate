@@ -43,5 +43,7 @@ def _walker(name: str) -> Callable:
     return walk
 
 
-for _name in EVENTS:
-    event.listen(Session, _name, _walker(_name))
+def begin() -> None:
+    """The one listener for each event: called once, by the schema, after its own."""
+    for name in EVENTS:
+        event.listen(Session, name, _walker(name))

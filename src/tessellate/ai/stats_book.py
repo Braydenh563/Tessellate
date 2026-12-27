@@ -99,6 +99,7 @@ class Book:
         self.titles: dict[int, str] = {}  # the names of the notes a list has shown (`stats_say.titles`)
         self.archived = 0
         self._lists: dict[str, list[Item]] = {}
+        self._days: dict[str, list[date | None]] = {}
         self._words: dict[str, tuple[frozenset[int], str, bool]] = {}
         self.facts: dict[int, NoteFacts] = {}
         self.drawn_in: set[int] = set()  # the notes with a picture in their text
@@ -139,6 +140,12 @@ class Book:
         if key not in self._lists:
             self._lists[key] = make()
         return self._lists[key]
+
+    def days_of(self, key: str, listed: list[Item]) -> list[date | None]:
+        """The day of each item of one list, worked out once: a page counts the same list over a dozen periods."""
+        if key not in self._days:
+            self._days[key] = [item.at.date() if item.at else None for item in listed]
+        return self._days[key]
 
     def saying(self, word: str, session: Session) -> frozenset[int]:
         """The live notes that say `word`, or mention the person or place of that name."""
@@ -494,7 +501,8 @@ def items(book: Book, session: Session, key: str, period: Period | None = None, 
     """The items one count is of, in the order they happened. The one place a period or a narrowing is applied."""
     thing = THINGS[key]
     base = book.lazily(key, lambda: thing.load(book, session)) if thing.load else book.all(thing.through or key)
-    found = [item for item in base if _in_period(item, period) and _kept(item, narrow, book, session)]
+    found = base if period is None else _within(base, book.days_of(key, base), period)
+    found = [item for item in found if _kept(item, narrow, book, session)] if narrow.of_time or narrow.of_note else list(found)
     made = _untagged if key in ("tagged", "untagged") else _days if key == "days" else _drawn if key in DRAWN else _once if key in ONCE else None
     return made(key, found, book) if made else found
 
@@ -524,8 +532,8 @@ def _once(_key: str, found: list[Item], _book: Book) -> list[Item]:
     return [replace(item, weight=total[item.id]) for item in last.values()]
 
 
-def _in_period(item: Item, period: Period | None) -> bool:
-    return period is None or period.holds(item.at.date() if item.at else None)
+def _within(base: list[Item], days: list[date | None], period: Period) -> list[Item]:
+    return [item for item, day in zip(base, days, strict=True) if period.holds(day)]
 
 
 def _kept(item: Item, narrow: Narrow, book: Book, session: Session) -> bool:

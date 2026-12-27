@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from tessellate.ai import promises
+from tessellate.ai import recognise as recognise_module
 from tessellate.core.database import Entity, Entry, PromiseMark
 from tests._clock import SUITE_NOW, pin_clock
 
@@ -55,6 +56,21 @@ def test_what_a_second_sentence_to_one_person_is_about(session, write, first, la
     write(5, first)
     write(1, later)
     assert len(_read(session)) == open_now
+
+
+def test_two_things_promised_by_a_day_in_figures_are_two_promises_l10761(session, write):
+    """The figures of "18/08/2026" were read as what was promised, so everything due that month was one promise."""
+    write(3, "I'll send Lena the deck by 18/12/2026.")
+    write(2, "I'll send Lena the invoice by 21/12/2026.")
+    assert sorted(what for _side, _who, what, *_ in _read(session)) == ["Send the deck", "Send the invoice"]
+
+
+def test_a_day_in_figures_is_read_again_when_the_order_of_dates_is_changed_l10761(session, write, monkeypatch):
+    write(3, "I'll send Lena the deck by 1/2/2027.")
+    due = lambda: [p.due.isoformat() for p in promises.ledger(session).promises]  # noqa: E731
+    assert due() == ["2027-02-01"]
+    monkeypatch.setitem(recognise_module._DATE_ORDER, "setting", "month")
+    assert due() == ["2027-01-02"]
 
 
 def test_a_later_sentence_settles_it_and_is_kept_as_the_evidence(session, write):
