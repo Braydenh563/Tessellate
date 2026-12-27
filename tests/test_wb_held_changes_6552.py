@@ -90,7 +90,8 @@ function page(state = {}) {
       return call.method === "POST" ? { ...body, id: ++server.ids } : { ...body };
     },
     WB_KIND_INFO: { object: kind("object"), sketch: kind("sketch"), node: kind("node") },
-    wbZoom: {}, wbState: null, wbPushUndo() {}, wbRemapUndoIds() {}, wbScheduleRender() {}, wbIsLinkSketch: () => false,
+    wbPushUndo(step) { (globalThis.steps ||= []).push(step); },
+    wbZoom: {}, wbState: null, wbRemapUndoIds() {}, wbScheduleRender() {}, wbIsLinkSketch: () => false,
     refreshEntries: async () => {}, toast: (text, error, more) => p.toasts.push({ text, more }), dismissToast() {},
     voiceLine: (a, b, c) => `${b}: ${c}`, recordBrowserLog() {}, copyToClipboard() {},
   };
@@ -451,6 +452,18 @@ say(server.calls.map((c) => [c.method, c.path, c.body.parent_id ?? null, c.body.
     posts = [row for row in got if row[0] == "POST"]
     assert posts == [["POST", "/whiteboard/boards/9/nodes", 5, "trunk"], ["POST", "/whiteboard/boards/9/nodes", 101, "leaf"]], got
     assert sorted(row[3] for row in got if row[0] == "PUT") == ["leaf", "trunk"], "what the create does not carry (its order, its look) is saved after it"
+
+
+def test_a_topic_made_with_the_server_gone_has_its_undo_step_once_it_lands() -> None:
+    """The recorder leaves a waiting item's step to its landing (whiteboard-undo.js `wbBoardRows`)."""
+    got = _page("""
+const one = page({ away: true }); await rest();
+const row = { id: -1, kind: "topic", board_id: 9, parent_id: null, x: 1, y: 2, data: { content: "trunk" } };
+row.id = one.outbox.keepTopic(row, one.outbox.newKey());
+one.ctx.window.currentBoardId = 9; one.ctx.wbState = { objects: [row], sketches: [], nodes: [] };
+one.away = false; await one.outbox.flush(); await rest();
+say(globalThis.steps)""")
+    assert got == [{"action": "create", "kind": "object", "id": 101}]
 
 
 def test_a_change_the_server_fails_on_for_good_is_said_and_left() -> None:

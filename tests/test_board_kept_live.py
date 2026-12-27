@@ -61,12 +61,17 @@ def test_the_next_window_sends_each_once_to_its_board_whatever_page_it_opens_on(
 
 
 def test_a_topic_made_while_the_server_was_gone_is_on_its_map(measured) -> None:
-    assert ["ospreyzq topic", True] in measured["map"] and measured.get("mapError") is None, measured
+    assert measured["map"] == [["Trunk", False], ["ospreyzq topic", True]] and measured.get("mapError") is None, measured
 
 
 def test_a_private_boards_change_waits_for_its_unlock_and_goes_nowhere_else(measured) -> None:
     assert measured["shut"]["rows"] == ["space"] and measured["boardsWithSecret"] == 0, measured
     assert measured["secret"] == ["SECRETZQ plan"] and measured["opened"]["rows"] == [], measured
+
+
+def test_a_private_notes_unsaved_edit_is_sealed_here_and_handed_over(measured) -> None:
+    assert measured["draftHere"] == [["note", "space"]], measured
+    assert measured["draft"] == ["SECRETZQ edit", 0], measured
 
 
 def test_nothing_is_left_to_send_twice(measured) -> None:

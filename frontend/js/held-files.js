@@ -313,7 +313,8 @@
 
   //: What waits for the app on a board (whiteboard-instances.js) rests in the same store: a sealed row a change, and
   //: one a picture it names. Each is one window's, by the name (`by`) that window holds a lock on while it is open.
-  const BOARD_SLOTS = ["board", "board-file"];
+  //: A private draft typed with the server gone is one too (note-edit-kept.js).
+  const NOT_FILES = ["board", "board-file", "draft"];
   const rows = {
     by,
     read: async (slot) => (await run("readonly", (store) => store.getAll(IDBKeyRange.bound(`${slot}:`, `${slot}:\uffff`)))) || [],
@@ -456,7 +457,7 @@
 
   //: A picture whose words were deleted leaves a row nothing names; a day is long enough to undo that.
   async function sweep() {
-    const rows = ((await inTurn(() => run("readonly", (store) => store.getAll()))) || []).filter((row) => !BOARD_SLOTS.includes(row.slot));
+    const rows = ((await inTurn(() => run("readonly", (store) => store.getAll()))) || []).filter((row) => !NOT_FILES.includes(row.slot));
     if (!rows.length) return prefs.remove(WAITING);
     if (window.keepWords?.waiting?.("captureDraft")) return;
     const box = [document.getElementById("entry-content")?.value, window.keepWords?.read?.("captureDraft"), prefs.get("captureDraft", "")].join(" ");

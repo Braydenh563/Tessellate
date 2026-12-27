@@ -516,8 +516,9 @@ startApp(); console.log(JSON.stringify(lockNow));
 
 
 def test_a_private_edit_goes_into_the_seal_once_the_session_is_gone():
-    hold = _cut((JS / "note-edit-kept.js").read_text(encoding="utf-8"), "  async function holdDraft(key, text) {", "\n  }\n")
+    hold = _cut((JS / "note-edit-kept.js").read_text(encoding="utf-8"), "  async function holdDraft(key, text) {", "  //: The held draft: ")
     got = _node(f"""
+const document = {{ addEventListener() {{}} }}, window = document, prefs = {{ has: () => false }}, spacesCache = [], activeSpaceId = () => "all";
 const sent = [], SPACE_ALL = "all", api = async (path) => {{ sent.push(path); return {{ ok: true, json: () => ({{}}) }}; }};
 {hold}
 (async () => {{

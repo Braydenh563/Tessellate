@@ -682,7 +682,7 @@
     if (job.topic) job.sent = ""; // its create carries its words and place alone: the rest is a save of its own
     if (job.noteId) await refreshEntries([job.noteId]).catch(() => {}); // the card reads its words from the note list
     const step = { action: "create", kind, id: res.id };
-    if (landed(job, res) && !job.topic) wbPushUndo(job.noteId ? { action: "batch", entries: [step, { action: "noteMade", entryId: job.noteId }] } : step);
+    if (landed(job, res)) wbPushUndo(job.noteId ? { action: "batch", entries: [step, { action: "noteMade", entryId: job.noteId }] } : step);
     return true;
   }
   //: True when it is settled; false when the item was changed while it was out, and is to be sent again.
