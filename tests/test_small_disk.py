@@ -22,7 +22,16 @@ def disk(monkeypatch):
 
 
 def test_read_only_is_the_disks_own(disk, tmp_path):
-    """A deny rule did not stop a write on the Windows runner (run 52079798341), nor could the image be attached again."""
+    """A deny rule did not stop a write on the Windows runner (run 52079798341), and `select vdisk` left nothing for
+    `attributes` to act on ("There is no disk selected", run 52086815409)."""
     module, ran = disk
-    assert module.writable(tmp_path, False) and ran[-1][-1] == "attributes disk set readonly"
-    assert module.writable(tmp_path, True) and ran[-1][-1] == "attributes disk clear readonly"
+    assert module.writable(tmp_path, False) and ran[-1] == (f'select volume="{tmp_path}"', "attributes volume set readonly")
+    assert module.writable(tmp_path, True) and ran[-1][-1] == "attributes volume clear readonly"
+
+
+def test_an_image_still_held_is_not_detached_twice(disk, tmp_path, monkeypatch, capsys):
+    module, ran = disk
+    monkeypatch.setattr(module.Path, "unlink", lambda self, missing_ok=False: (_ for _ in ()).throw(PermissionError()))
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+    module.umount(tmp_path)
+    assert len(ran) == 1 and "left behind, detached:" in capsys.readouterr().out

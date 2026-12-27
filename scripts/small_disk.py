@@ -42,22 +42,25 @@ def umount(place: Path) -> None:
     if os.name != "nt":
         _ran("umount", "-l", str(place))
         return
-    #: Windows can hold the image a moment after its last file closes: detach and delete again, then leave it in Temp.
+    #: Windows can hold the image a moment after its last file closes: delete again, then leave it in Temp. A detach
+    #: that has worked is not repeated (diskpart fails it as "already detached").
+    detached = False
     for _ in range(20):
-        _diskpart(f'select vdisk file="{_image(place)}"', "detach vdisk")
+        detached = detached or _diskpart(f'select vdisk file="{_image(place)}"', "detach vdisk")
         try:
             _image(place).unlink(missing_ok=True)
             return
         except PermissionError:
             time.sleep(0.5)
-    print(f"left behind, still attached: {_image(place)}", flush=True)
+    print(f"left behind, {'detached' if detached else 'still attached'}: {_image(place)}", flush=True)
 
 
 def writable(place: Path, on: bool) -> bool:
-    """Turn the disk read-only, or back. On Windows the disk itself refuses: a deny rule on the folder let a write through."""
+    """Turn the disk read-only, or back. On Windows the volume itself refuses: a deny rule on the folder let a write through."""
     if os.name != "nt":
         return _ran("mount", "-o", f"remount,{'rw' if on else 'ro'}", str(place))
-    return _diskpart(f'select vdisk file="{_image(place)}"', f"attributes disk {'clear' if on else 'set'} readonly")
+    #: By its mount folder: `select vdisk` selects no disk or volume for `attributes` to act on (run 52086815409).
+    return _diskpart(f'select volume="{place}"', f"attributes volume {'clear' if on else 'set'} readonly")
 
 
 if __name__ == "__main__":
