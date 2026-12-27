@@ -24,7 +24,7 @@ Branch `claude/w-design-blend-1226`, the only push target, no pull request. Ques
 | --- | --- | --- |
 | Rail, shell, one box, one menu | built (`blend.js`) | rail foot at 768, 900, 1080; menus by keyboard; crossing 600, 820, 1100 while open |
 | Dashboard | built | "Launch risks" three times, streak floats alone, greeting beside date wraps on a phone, tile names on hover and to a reader |
-| Notes | built (`blend-wall.js`) | at 700: switch floats mid page, "Still open" and "Also here" not inset, "Every note" cut; "…" has 17 rows; contrast and target numbers |
+| Notes | built (`blend-wall.js`), done at every width: 600 to 819 is the wall whole, a note and its writing page over it from the rail; the "…" is 11 rows, the seldom ones folded (`blend.fold`); choosing makes room for its boxes and the bar stands over the page; least contrast 5.30, dark and light, sideways 0 | the group "Connections beside the note" wears Select's sign |
 | Library | built (`blend-library.js`) | subject filter, 1024, Select mode, dead `.blend-all` rules |
 | Reminders | built | Clock in "…" from 1100, Overdue, edit in place, Select |
 | Timeline | built (`blend-days.js`, `blend-time.js`) | Week and Day, opened row, keyboard |
@@ -46,7 +46,7 @@ Branch `claude/w-design-blend-1226`, the only push target, no pull request. Ques
 
 ## Order of what is left
 
-1. Done: Document. 2. Merge `claude/hub-1219-ledger` (at every step boundary, then `scripts/merge_lost.py`) and look at every page: the last merge changed 151 frontend files; since then each page has only had a glance at 1366 in light, which showed no damage. 3. The table's right hand column, Notes at 700 first. 4. Phone frame leftovers, toasts over the phone box and Settings' foot. 5. Homes and blend styling for the hubs' new things: References menu, Styles, Sources, Word in and out, movable panels and the minimised pill, Meetings page, locked spaces, companion studio, new screensavers. 6. Motion, perches, skeletons per layout, splash and lock as one family. 7. Glass, then backgrounds. 8. Fresh pictures in `pics` and `blend.json`, a reader who has never seen it, the 30 second test. 9. `system.md` into `docs/DESIGN.md` with its tests when it lands.
+1. Done: Document. 2. Merge `claude/hub-1219-ledger` (at every step boundary, then `scripts/merge_lost.py`) and look at every page: the last merge changed 151 frontend files; since then each page has only had a glance at 1366 in light, which showed no damage. 3. The table's right hand column, the Dashboard first (Notes is done). 4. Phone frame leftovers, toasts over the phone box and Settings' foot. 5. Homes and blend styling for the hubs' new things: References menu, Styles, Sources, Word in and out, movable panels and the minimised pill, Meetings page, locked spaces, companion studio, new screensavers. 6. Motion, perches, skeletons per layout, splash and lock as one family. 7. Glass, then backgrounds. 8. Fresh pictures in `pics` and `blend.json`, a reader who has never seen it, the 30 second test. 9. `system.md` into `docs/DESIGN.md` with its tests when it lands.
 Write into `system.md` as you go: Ask's, Chat's, Settings' and Document's rules, and "one kind of menu everywhere".
 
 ## Parity

@@ -158,6 +158,16 @@ blend.tuck = (menu, b, icon, word, first) => {
   if (inKebab) row.role = "menuitem";
   if (first) list.prepend(row); else list.append(row);
 };
+//: Rows of a menu that belong together and are seldom wanted: one row that opens on them in place. Opening one shuts the
+//: others of its name, and the menu stays open (the app shuts a menu at any press on a row of it).
+blend.fold = (icon, word, rows, name) => {
+  if (!rows.length) return null;
+  const row = blend.el("summary", "doc-dock-menu-item", blend.el("i", `ph ph-${icon} ph-lead`), blend.el("span", "ph-text", word), blend.el("i", "ph ph-caret-right"));
+  const fold = blend.el("details", "blend-fold", row, blend.el("div", "blend-fold-rows", ...rows));
+  fold.name = name;
+  row.addEventListener("click", (e) => e.stopPropagation());
+  return fold;
+};
 blend.tucks = () => {
   const help = "Help with this page";
   blend.tuck($("dash-more"), document.querySelector("#dash-customise button"), "sliders-horizontal", "Customise the dashboard", true);
@@ -1204,7 +1214,7 @@ blend.day = (entry) => {
   //: ", begun 9 November", after the subject's name; the year where it is not this one.
   const at = parseServerTime(entry.created_at);
   const past = at.getFullYear() !== new Date().getFullYear();
-  const day = blend.el("span", "blend-made", `, begun ${at.toLocaleDateString(undefined, { day: "numeric", month: "long", ...(past ? { year: "numeric" } : {}) })}${entry.pinned ? ", a favourite" : ""}`);
+  const day = blend.el("span", "blend-made", `, begun ${at.toLocaleDateString(undefined, { day: "numeric", month: "long", ...(past ? { year: "numeric" } : {}) })}`, entry.pinned ? blend.el("span", "blend-roomy", ", a favourite") : "");
   day.title = at.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return day;
 };
@@ -1329,7 +1339,7 @@ blend.excerpt = (note, most = 96, near = null) => {
 };
 //: One past note as it stands beside your words: its name, what it says, why it is here.
 blend.gloss = (note, reason, near) => {
-  const a = blend.el("a", "blend-gloss");
+  const a = blend.el("a", "blend-gloss has-subject");
   a.href = `#/notes/${note.id}`;
   a.style.setProperty("--subject", categoryDotColour(note.subject || ""));
   a.append(blend.el("i", "blend-hex"), blend.el("b", "", note.name), blend.el("q", "", blend.excerpt(note, 96, near)));
@@ -1581,13 +1591,6 @@ blend.note.page = () => {
   layout.querySelector(".tab-main").after(page);
   blend.wall();
   const list = $("entry-list");
-  list.addEventListener("click", (e) => {
-    const li = e.target.closest("li[data-id]");
-    if (!li || !blend.two.matches || (typeof selectMode !== "undefined" && selectMode) || li.querySelector("textarea")) return;
-    if (e.target.closest("button, a, input, select")) return;
-    e.stopPropagation();
-    blend.note(Number(li.dataset.id));
-  }, true);
   //: Single keys on the list, as a list of mail has them: j and k move, Enter reads, e edits.
   document.addEventListener("keydown", (e) => {
     if (document.body.dataset.tab !== "notes" || e.ctrlKey || e.metaKey || e.altKey || !/^[jke]$/.test(e.key)) return;
@@ -1702,15 +1705,15 @@ blend.rows = () => {
   if (!blend.two.matches) blend.room.turned();
   //: On a phone the editor fills the screen; saved or let go, it gives way to the note it was opened from.
   const writing = document.querySelector("#entry-list > li.is-editing");
-  document.body.classList.toggle("blend-writing", Boolean(writing) && !blend.wide.matches);
+  document.body.classList.toggle("blend-writing", Boolean(writing) && !blend.two.matches);
   if (writing) return void (blend.rows.of = writing.dataset.id);
-  const back = blend.rows.of && !blend.wide.matches && document.querySelector(`#entry-list > li[data-id="${blend.rows.of}"]`);
+  const back = blend.rows.of && !blend.two.matches && document.querySelector(`#entry-list > li[data-id="${blend.rows.of}"]`);
   blend.rows.of = null;
   if (back && document.body.dataset.tab === "notes") back.click();
 };
 //: On a phone a note reached from elsewhere (a search, a link, the map) opens as its page, as a tap on its row does.
 blend.reached = (changes) => {
-  if (blend.wide.matches) return;
+  if (blend.two.matches) return;
   const li = changes.map((c) => c.target).find((n) => n.matches("li.is-opened:not(.is-editing)") && !n.dataset.reached);
   if (!li) return;
   li.dataset.reached = "";
@@ -1759,6 +1762,7 @@ blend.body = async (changes) => {
   if (title) list.prepend(blend.el("li", "blend-day", title));
   const page = list.querySelector("li[data-id]");
   if (page) blend.unfilled(page), blend.closer(page);
+  if (page && !entry.title) blend.offFirstLine(page.querySelector(".entry-content"));
   beside.replaceChildren(...blend.beside(entry, data, null, await blend.company(page, entry)));
   blend.level(list, beside, blend.name(entry));
 };

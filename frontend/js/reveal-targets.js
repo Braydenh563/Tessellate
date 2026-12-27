@@ -623,13 +623,14 @@
   //: ("Forgotten first" at 1440, deeplinks 2026-11-29). The fold runs in a ResizeObserver report
   //: after the tab shows and again when a late count widens the dock, so the dock is settled
   //: first and the caller asks again after landing. True when it opened a menu.
+  const FOLDS = "details.settings-fold, details.blend-fold";
   function revealUnfold(el) {
     const dock = el?.closest(".dock[data-dock-name]");
     if (dock) fitDock(dock); // phone-shell.js loads with the page, before any reveal runs
     const folded = el?.closest("details.dock-menu:not([open])");
     if (folded) folded.open = true;
     //: A Settings group is opened too: a control in a closed one still has a box, and was ringed where nobody sees it.
-    for (let fold = el?.closest("details.settings-fold"); fold; fold = fold.parentElement?.closest("details.settings-fold")) fold.open = true;
+    for (let fold = el?.closest(FOLDS); fold; fold = fold.parentElement?.closest(FOLDS)) fold.open = true;
     const group = window.toolGroupOpen?.(el);
     return Boolean(folded || group);
   }

@@ -52,14 +52,21 @@
     return found ? `${found[1]} notes` : nounCount(own, "note");
   };
   //: **The wall's menu in its groups**: what is shown, what is changed, what is made, what is taken out, what was put away.
-  const GROUPS = [["seek", "shown", "notes-rail-toggle", "notes-expand-all"], ["select-btn", "notes-tidy", "manage-categories-btn", "notes-manage-tags"], ["capture-bar-input", "capture-bar-list", "capture-bar-picture"], ["notes-download-listed", "notes-print-listed", "notes-web-listed"], ["notes-open-archived", "notes-open-bin", "notes-refresh"]];
+  //: What is wanted once in a while stands behind one row that says what it is, and one is open at a time.
+  const GROUPS = [
+    ["shown", "notes-rail-toggle", "notes-expand-all"],
+    ["select-btn", "notes-tidy", "manage-categories-btn", "notes-manage-tags"],
+    ["notes-open-archived", "notes-open-bin"],
+    [["plus", "Start a note here", "capture-bar-input", "capture-bar-list", "capture-bar-picture"], ["export", "Save or print this list", "notes-download-listed", "notes-print-listed", "notes-web-listed"], ["rows", "How the list loads", "notes-page-size", "notes-refresh"]],
+  ];
   const grouped = (list, own) => {
     if (list.querySelector(".blend-rule")) return;
     const rows = [...list.children];
-    const last = rows.filter((row) => row.matches(".dock-menu-section, [data-tucks='search-help']"));
-    const named = (id) => own[id] || rows.find((row) => row.id === id || row.dataset.tucks === id);
-    for (const ids of GROUPS) list.append(...ids.map(named).filter(Boolean), Object.assign(document.createElement("hr"), { className: "blend-rule" }));
-    list.append(...last);
+    const help = rows.filter((row) => row.matches("[data-tucks='search-help'], .blend-ask-help"));
+    const named = (id) => own[id] || rows.find((row) => row.id === id || row.dataset.tucks === id || row.querySelector(`:scope select#${id}`));
+    const put = (id) => (Array.isArray(id) ? blend.fold(id[0], id[1], id.slice(2).map(named).filter(Boolean), "notes-menu") : named(id));
+    for (const ids of GROUPS) list.append(...ids.map(put).filter(Boolean), Object.assign(document.createElement("hr"), { className: "blend-rule" }));
+    list.append(...rows.filter((row) => row.matches(".dock-menu-section") && row.parentElement === list), ...help);
   };
   //: Cards fill the page until one is opened; then it is the page, and its subject's notes are rows again.
   const cards = () => {
@@ -125,7 +132,8 @@
     const sort = $("note-sort");
     field.append(blend.el("div", "blend-field-head", said, sort.closest(".select-shell") || sort), $("saved-finds-box"));
     const dock = browse.querySelector(":scope > .dock");
-    for (const node of [...browse.children]) if (node !== dock) field.append(node);
+    //: What is done to the chosen ones stands over the page, so not in the field: its faded foot would cut it.
+    for (const node of [...browse.children]) if (node !== dock && node.id !== "batch-bar") field.append(node);
     browse.classList.add("blend-wall");
     browse.append(list, field);
     //: Looking through the notes is one button until it is wanted, then a row of its own.
@@ -139,11 +147,9 @@
     const shown = blend.button("squares-four ph-lead", "", () => (gallery.classList.contains("active") ? rows : gallery).click(), "doc-dock-menu-item");
     const say = () => (shown.lastChild.textContent = gallery.classList.contains("active") ? "Show as a list" : "Show as cards");
     const menu = more.querySelector(".dock-menu-list");
-    //: A phone has no room for the magnifier, so looking through the list is the menu's first row.
-    const seek = blend.button("magnifying-glass ph-lead", "Search and filter your notes", () => $("note-search").focus(), "doc-dock-menu-item blend-seek-row");
     menu.classList.add("is-wall-menu");
-    menu.prepend(seek, shown);
-    more.addEventListener("toggle", () => (say(), more.open && grouped(menu, { seek, shown })));
+    menu.prepend(shown);
+    more.addEventListener("toggle", () => (say(), more.open && grouped(menu, { shown })));
     say();
     blend.watch($("notes-view-gallery"), { attributes: true, attributeFilter: ["class"] }, () => (blend.note.id = null, cards()));
     //: A subject pressed shows its room, the open one's too: its name is the way back to it from a note.
@@ -156,6 +162,16 @@
       if (!name) return;
       blend.note.id = null;
       blend.room.of = undefined;
+    }, true);
+    $("entry-list").addEventListener("click", (e) => {
+      const li = e.target.closest("li[data-id]");
+      if (!li || !blend.wide.matches || (typeof selectMode !== "undefined" && selectMode) || li.querySelector("textarea")) return;
+      if (e.target.closest("button, a, input, select")) return;
+      e.stopPropagation();
+      const id = Number(li.dataset.id);
+      //: With no room beside the list the note is a page over it, as on a phone, and Back is the list where you left it.
+      if (blend.two.matches) return void blend.note(id);
+      ensureModule("phoneGestures").then((ok) => ok && openNotePage(allEntries.find((x) => x.id === id), li));
     }, true);
     //: The field scrolls inside itself where a page stands beside it, so the other subjects stay in sight.
     const own = () => (field.toggleAttribute("data-scrolls", blend.two.matches), (notesScroller.kept = null));
