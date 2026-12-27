@@ -41,6 +41,8 @@ const type = (words) => {{ noteSearch = box.value = words; }};
 (async () => {{
   const got = {{}};
   type("milk"); await flashEntry(2, {{ from: 1 }}); got.result = box.value;
+  const behind = () => tabHistory.stack[tabHistory.index - 1];
+  type(""); await flashEntry(1, {{ search: behind().search }}); got.backKept = box.value;
   type("milk"); await flashEntry(3, {{ from: 1 }}); got.other = box.value;
   const back = tabHistory.stack[tabHistory.index - 1];
   got.held = [back.section, back.search];
@@ -53,6 +55,7 @@ const type = (words) => {{ noteSearch = box.value = words; }};
     assert run.returncode == 0, run.stderr
     assert json.loads(run.stdout) == {
         "result": "milk",
+        "backKept": "milk",
         "other": "",
         "held": ["note:1", "milk"],
         "back": ["milk", "milk"],

@@ -352,9 +352,10 @@ async function flashEntry(id, { terms = [], from = 0, search = "" } = {}) {
   if (!((from || search) && target && (noteSemanticLoaded() || matchesSearch(target)))) noteSearch = "";
   const searchBox = $("note-search");
   if (searchBox) searchBox.value = noteSearch;
-  //: Cleared for this note: the one left behind keeps it for Back.
-  const left = tabHistory.stack[tabHistory.index - 1];
-  if (from && searched && !noteSearch && left?.section === `note:${from}`) left.search = searched;
+  //: Both ends of the link keep their words: Back to the note left behind, and Forward again, find them.
+  const [left, here] = [tabHistory.stack[tabHistory.index - 1], tabHistory.stack[tabHistory.index]];
+  if (from && searched && left?.section === `note:${from}`) left.search = searched;
+  if (from && noteSearch && here?.section === `note:${id}`) here.search = noteSearch;
   // The reset above fixes the view, so `resolveNotePage` can name the target's page.
   const targetPage = resolveNotePage(id);
   if (targetPage) notesCurrentPage = targetPage;

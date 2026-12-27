@@ -85,6 +85,8 @@ async function updateChoiceNotice() {
     if (sessionStorage.getItem(UPDATE_ASK_HIDDEN_KEY)) return undefined;
   } catch {}
   await lazyScript("/css/update-bar-lazy.css");
+  //: Locked and unlocked with it unanswered: the one already up is the question.
+  if ($("update-ask")) return undefined;
   return new Promise((resolve) => {
     const bar = document.createElement("div");
     bar.id = "update-ask";

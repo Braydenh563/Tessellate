@@ -25,3 +25,11 @@ def test_it_keeps_the_two_answers_and_can_be_hidden_without_one():
     assert '"Check automatically"' in built and '"Don\'t check"' in built
     assert '"data-dismiss", "notice"' in built and "sessionStorage" in built
     assert "done(undefined)" in built
+
+
+def test_a_second_start_does_not_stack_a_second_question():
+    """Lock and unlock runs the start again while the question is still up."""
+    js = app_js_text()
+    body = js[js.index("async function updateChoiceNotice()") :]
+    body = body[: body.index("return new Promise(")]
+    assert body.index('$("update-ask")') > body.index("await lazyScript(")
