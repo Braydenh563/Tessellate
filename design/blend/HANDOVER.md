@@ -56,6 +56,7 @@ The hub branch has 40 and more commits this one lacks; merging it conflicts in `
 Seen on the way and still to look at:
 - Dashboard: at 820 by 1180 its left half is empty and the dots stand tight against the one box; the Reminders part's "Due:" rows start 6px left.
 - Notes: the "+ Title" line starts 7px in; compact rows, cards and gallery (only list and cards are offered: check nothing is lost); a note open at 390 after crossing shows a stray focus ring on its subject and a dash at the right of its head.
+- Library: hub 25 saw "Nothing written yet" on the card of a one-line note (`page()` in `blend-library.js`; suggested: `said || (item.preview ? name : "Nothing written yet")`). Not fixed: do it first after the merge, and look at the card.
 - Chat: the context meter at 820 and Ask with a model on; the picker's pictures, files and documents; the answer's "…" (13 rows, cut at the foot at 768 high); starters in two columns when empty; the toast at 820.
 - Phone: Timeline's "…" mixes choices and actions; the list as a sheet; several reminders at once; Edit layout; the graph's saved views and scene tour; the "1 running" strip.
 - Windows unseen: a note's colour picker, print, import sheet, quick access, contact editor, clock at 390, New category's "+" and "Automatic", Meeting notes' Record band.
