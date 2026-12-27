@@ -5718,7 +5718,6 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     body = status[start : status.index("\n}\n", start)]
     assert 'setLabel(container, "ph:plugs")' in body  # the row's order is run in tests/test_ui_1017b.py
     assert 'text.className = "ai-offline-text"' in body
-    assert "detail" in body and "link.title" in body, "the long half lives in the button's title"
 
     #: Every container draws the recipe's box, so none keeps a private one.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

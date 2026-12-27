@@ -38,16 +38,18 @@ def test_b05_the_no_model_notice_has_its_own_hide_button():
     """Hide these notices is the Settings preference, so the switch need not be found in Settings, Models. It was a menu of
     one row on a caret (two menus of one item, L-general-6364): now a plain button at the notice's end. Run: the notice is
     drawn, the button hides and the toast brings the notices back."""
-    source = function("status-banners.js", "renderAiOfflineNotice") + "\n" + function("status-banners.js", "hideAiOfflineNotices")
+    source = function("status-banners.js", "renderAiOfflineNotice") + "\n" + function("status-banners.js", "hideAiOfflineNotices") + "\n" + function("app.js", "smallButton")
     stands = """
     const AI_OFFLINE_HINT = "Connect a model", aiIsOff = () => true, aiOfflineNoticeHidden = () => false, aiOfflineDismissed = () => false;
     const element = () => {
-      const el = { kids: [], dataset: {}, attrs: {}, classList: { toggle() {}, add() {} },
+      const el = { kids: [], dataset: {}, attrs: {}, className: "", textContent: "", querySelector: () => null,
+        classList: { toggle() {}, add(name) { el.className += " " + name; }, contains: (name) => el.className.split(" ").includes(name) },
         setAttribute(name, value) { el.attrs[name] = value; }, addEventListener(type, fn) { el["on" + type] = fn; },
         append(...kids) { el.kids.push(...kids); }, replaceChildren() { el.kids.length = 0; } };
       return el;
     };
-    const document = { createElement: element }, setLabel = () => {}, openSettingsModal = () => {};
+    const document = { createElement: element }, openSettingsModal = () => {};
+    const setLabel = (el, label) => (el.textContent = label.startsWith("ph:") ? "" : label);
     const stored = {}, prefs = { set: (k, v) => (stored[k] = v) };
     const checkbox = {}, $ = () => checkbox, syncModelGatedControls = () => {}, toasts = [];
     const toastAction = (said, label, run) => toasts.push({ label, run });
@@ -55,21 +57,22 @@ def test_b05_the_no_model_notice_has_its_own_hide_button():
     seen = run(source, stands, """
     const read = (dismissible) => {
       const notice = element();
-      renderAiOfflineNotice(notice, "No model connected.", { dismissible });
+      renderAiOfflineNotice(notice, "No model connected.", { dismissible, detail: "The long half." });
       const [words, connect, end] = notice.kids;
-      return { order: [words.className, end.className, end.kids.at(-1).dataset.dismiss || ""], connect: connect.textContent, end: end.kids.map((b) => b.attrs["aria-label"]), hide: end.kids[0] };
+      return { order: [words.className, end.className, end.kids.at(-1).dataset.dismiss || ""], classes: end.kids.map((b) => b.className), connect: [connect.textContent, connect.attrs["aria-description"]], end: end.kids.map((b) => b.attrs["aria-label"]), hide: end.kids[0] };
     };
     const plain = read(false), closable = read(true);
     closable.hide.onclick();
     const hidden = [stored.hideOfflineNotice, checkbox.checked, toasts[0].label];
     toasts[0].run();
-    return [plain.connect, plain.end, closable.end, hidden, [stored.hideOfflineNotice, checkbox.checked], closable.order];
+    return [plain.connect, plain.end, closable.end, hidden, [stored.hideOfflineNotice, checkbox.checked], closable.order, closable.classes];
     """)
-    assert seen[0] == "Connect a model"
+    assert seen[0] == ["Connect a model", "The long half."], "the detail is the button's description, not a second line"
     assert seen[1] == ["Hide these notices"]
     assert seen[2] == ["Hide these notices", "Hide this notice until you reopen the app"]
     assert seen[3] == ["on", True, "Show them again"] and seen[4] == ["off", False]
     assert seen[5] == ["ai-offline-text", "notice-end", "notice"], "words, button, then the end with the close last"
+    assert seen[6] == ["ghost small icon-only"] * 2, "both ends are square glyph buttons"
 
 
 def test_b76_the_drafting_spinner_is_on_the_atlas_side():

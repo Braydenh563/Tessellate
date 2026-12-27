@@ -221,35 +221,21 @@ function renderAiOfflineNotice(container, what, { dismissible = false, detail = 
   const text = document.createElement("span");
   text.className = "ai-offline-text";
   text.textContent = what;
-  const link = document.createElement("button");
-  link.type = "button";
-  link.className = "ghost small ai-offline-connect";
-  link.textContent = AI_OFFLINE_HINT;
-  link.title = "Open Settings, Models";
+  const link = smallButton(AI_OFFLINE_HINT, "Open Settings, Models", () => openSettingsModal("models"));
+  link.classList.add("ai-offline-connect");
   if (detail) link.setAttribute("aria-description", detail);
-  link.addEventListener("click", () => openSettingsModal("models"));
   //: At the notice's end, together: stop showing these (Settings, Models' own switch) and, where it can be, close this one.
   const end = document.createElement("span");
   end.className = "notice-end";
-  const quiet = (icon, title, label, run) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "ghost small icon-only";
-    setLabel(button, icon);
-    button.title = title;
-    button.setAttribute("aria-label", label);
-    button.addEventListener("click", run);
-    end.append(button);
-    return button;
-  };
-  quiet("ph:eye-slash", "Stop showing these notices. Settings, Models turns them back on", "Hide these notices", () => hideAiOfflineNotices("on"));
+  end.append(smallButton("ph:eye-slash", "Hide these notices", () => hideAiOfflineNotices("on")));
   if (dismissible) {
-    const close = quiet("ph:x", "Hide this until you reopen the app", "Hide this notice until you reopen the app", () => {
+    const close = smallButton("ph:x", "Hide this notice until you reopen the app", () => {
       dismissAiOffline(container.id);
       container.replaceChildren();
       container.classList.add("hidden");
     });
     close.dataset.dismiss = "notice";
+    end.append(close);
   }
   container.append(text, link, end);
 }
