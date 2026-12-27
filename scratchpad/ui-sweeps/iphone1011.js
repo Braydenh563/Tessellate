@@ -144,7 +144,11 @@ const PROBE = `(() => {
     measure(root, opts) {
       const I = window.__iphone;
       const W = innerWidth, H = innerHeight;
-      const min = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--target-min')) * parseFloat(getComputedStyle(document.documentElement).fontSize) || 44;
+      //: A probe reads the token as laid out, whatever unit it is written in.
+      const probe = root.appendChild(document.createElement('div'));
+      probe.style.width = 'var(--target-min)';
+      const min = probe.getBoundingClientRect().width || 44;
+      probe.remove();
       //: A strip that scrolls sideways runs under the notch by design; what stands still must not.
       const strip = (el) => { for (let n = el.parentElement; n; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; return false; };
       const out = { small: [], tinyText: [], unsafe: [], wide: [], pageWide: document.documentElement.scrollWidth - W };
@@ -257,7 +261,7 @@ async function sweepTabs(page, inset) {
 
 async function closeAll(page) {
   for (let i = 0; i < 4; i++) {
-    const open = await page.evaluate(() => [...document.querySelectorAll('.modal-overlay, .sheet-overlay, .confirm-overlay, #palette-overlay, [role="dialog"]')]
+    const open = await page.evaluate(() => [...document.querySelectorAll('.modal-overlay, .sheet-overlay, .confirm-overlay, #finder-overlay, [role="dialog"]')]
       .filter((el) => window.__iphone.visible(el) && !el.closest('#lock-overlay')).length);
     if (!open) return;
     await page.keyboard.press('Escape');
@@ -328,7 +332,7 @@ async function sweepSheets(page, cdp, inset) {
     await page.waitForTimeout(1300);
     const r = await page.evaluate(({ inset }) => {
       const I = window.__iphone;
-      const overlays = [...document.querySelectorAll('.modal-overlay, .sheet-overlay, .confirm-overlay, .palette-overlay, #palette-overlay, [role="dialog"]')]
+      const overlays = [...document.querySelectorAll('.modal-overlay, .sheet-overlay, .confirm-overlay, .finder-overlay, #finder-overlay, [role="dialog"]')]
         .filter((el) => I.visible(el) && !el.closest('#lock-overlay'));
       const overlay = overlays[overlays.length - 1];
       if (!overlay) return { none: true };

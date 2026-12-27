@@ -134,3 +134,32 @@ console.log(JSON.stringify(asked));
 """
     asked = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
     assert "shown" in asked and "skipped" not in asked
+
+
+def _waiting(width: int, searching: bool) -> list[bool]:
+    """Which of a plain notice, an Undo and an error `toastPlace.wait` holds back."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = f"""
+const window = {{}}, innerWidth = {width}, addEventListener = () => {{}};
+const has = (...names) => {{
+  const set = new Set(names);
+  return {{ contains: (n) => set.has(n), toggle: (n, on) => (on ? set.add(n) : set.delete(n)) }};
+}};
+const document = {{ addEventListener() {{}}, getElementById: () => ({{ classList: has({'' if searching else '"hidden"'}) }}) }};
+{script_file_text("toast-place.js")}
+const notes = [{{ classList: has() }}, {{ classList: has(), toastUndo: true }}, {{ classList: has("error") }}];
+window.toastPlace.wait({{ children: notes }});
+console.log(JSON.stringify(notes.map((n) => n.classList.contains("is-waiting"))));
+"""
+    return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+
+
+def test_a_notice_waits_while_a_phone_is_searching():
+    """ "3 reminders are due" stood on the first two results for as long as the search was open (L-ui-modernisation-12050)."""
+    assert _waiting(390, searching=True) == [True, False, False]
+    assert _waiting(390, searching=False) == [False, False, False]
+    assert _waiting(1440, searching=True) == [False, False, False]
+    js = script_file_text("toast-place.js")
+    assert "wait(box);" in js.split("function place()")[1], "asked every time a notice is placed"

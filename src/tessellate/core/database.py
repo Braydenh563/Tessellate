@@ -591,6 +591,8 @@ class Category(Base, WorkspaceMixin):
     #: The app's own choice, kept so it never moves (`entry/category_icons.py`
     #: names its states). Drawn only while `icon` is NULL.
     auto_icon: Mapped[str | None] = mapped_column(String(40), default=None)
+    #: Its place on the ring of automatic colours, kept from when it is first listed so others coming and going never move it.
+    colour_place: Mapped[int | None] = mapped_column(Integer, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -754,6 +756,9 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: it ordinary" on the way out unseals only these (INBOX 1727).
     sealed_by_space: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: The category this binned note was in when an import's Undo removed it; restore makes it again (`manager.restore_entry`).
+    binned_category: Mapped[str | None] = mapped_column(SealedTitle(100), default=None)
+    binned_place: Mapped[int | None] = mapped_column(Integer, default=None)  # and its colour's place
     # ROADMAP.md item 34. Null means "never scanned"; set (even with zero
     # entities found) after a pass, so a note that genuinely mentions none
     # isn't rescanned by every autonomous pass forever. A plain timestamp
@@ -1923,7 +1928,7 @@ _SEALED_COLUMNS.update(
         Document: ("title", "content", "threads", *FILED),
         DocumentRevision: ("title", "content", "name"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
-        Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
+        Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer", "binned_category"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         WhiteboardNode: ("comments",),  # L-whiteboard-204
         Conversation: ("title", "messages", "folder"), Category: ("name", "description"), NoteGroup: ("name",),
         AskTurn: ("question", "answer", "when_phrase", "match_info", "grounding"),

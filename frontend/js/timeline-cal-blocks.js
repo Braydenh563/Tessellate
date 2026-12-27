@@ -202,12 +202,18 @@
   function agenda(box, all, days, same) {
     const picked = timelineCal.focus;
     const on = (row) => timelineBucketKey(row.when, "day");
-    const later = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also && row.event));
-    const rows = [...all, ...later].sort((a, b) => a.when - b.when);
+    //: With the rows a later day shows of a note that starts elsewhere: an event running on, a written range, a day named.
+    const also = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also));
+    const rows = [...all, ...also].sort((a, b) => a.when - b.when);
     const counts = new Map();
     for (const row of rows) counts.set(on(row), (counts.get(on(row)) || 0) + 1);
     box.append(phoneMonth(picked, counts), ...[window.timelineHolidays?.list(picked), window.timelineFit?.fold(picked)].filter(Boolean));
-    paintTimelineFeed(rows.filter((row) => on(row) >= picked), picked);
+    const ahead = rows.filter((row) => on(row) >= picked);
+    paintTimelineFeed(ahead, picked);
+    //: With nothing from here on, the empty day says where the month's count is (L-timeline-13105).
+    const earlier = ahead.length ? 0 : rows.filter((row) => on(row).slice(0, 7) === picked.slice(0, 7)).length;
+    const line = earlier && $("timeline-feed").querySelector(".timeline-bucket-empty");
+    if (line) line.textContent += ` ${nounCount(earlier, "item")} earlier this month.`;
     const pane = $("timeline-scroll");
     if (timelineCal.keep !== undefined) pane.scrollTop = timelineCal.keep;
     else if (!same) pane.scrollTop = 0;
@@ -216,8 +222,8 @@
   //: **A phone's week** (L-timeline-11156): its seven days one under another, the empty ones a heading alone.
   function weekList(box, all, days, first, same) {
     const last = timelineDayShift(first, 6);
-    const later = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also && row.event));
-    const rows = [...all, ...later].filter((row) => {
+    const also = [...days.values()].flatMap((day) => day.rows.filter((row) => row.also));
+    const rows = [...all, ...also].filter((row) => {
       const key = timelineBucketKey(row.when, "day");
       return key >= first && key <= last;
     });

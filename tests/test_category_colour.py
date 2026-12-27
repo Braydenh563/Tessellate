@@ -341,5 +341,42 @@ def test_uncategorised_is_grey_and_the_ring_counts_the_others():
     for ground in LIGHT_GROUNDS + DARK_GROUNDS:
         assert _contrast(grey, ground) >= 3.0, ground
     assert 'name === "Uncategorised") return CATEGORY_NONE_DOT' in text
-    assert "categoryMeta.get(name)?.rank" in text and "placed.forEach((r, i) => r.rank = i)" in text
-    assert "categoryAutoDot.count = placed.length" in text
+
+
+def test_a_category_keeps_its_colour_when_others_come_go_or_change_name(client, session):
+    """A tester added a category and two others changed colour: the ring was re-cut for the new count. Each category
+    now keeps the place it was given: another made, deleted or renamed leaves it, and a new one takes the free place."""
+    def places():
+        return {c["name"]: c["place"] for c in client.get("/categories").json() if c["name"] != "Uncategorised"}
+
+    for name in ("Health", "Home", "Work"):
+        client.post("/categories", json={"name": name})
+    first = places()
+    assert sorted(first.values()) == [0, 1, 2]
+    client.post("/categories", json={"name": "Aardvark"})
+    ids = {c["name"]: c["id"] for c in client.get("/categories").json()}
+    client.delete(f"/categories/{ids['Home']}")
+    client.put(f"/categories/{ids['Health']}", json={"name": "Wellbeing"})
+    now = places()
+    assert now["Wellbeing"] == first["Health"] and now["Work"] == first["Work"] and now["Aardvark"] == 3
+    client.post("/categories", json={"name": "Garden"})
+    assert places()["Garden"] == first["Home"]
+
+
+def test_the_first_eight_places_are_told_apart():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    text = frontend_text("notes-list.js")
+    region = text[text.index("const categoryRing") : text.index("function categoryColour")]
+    script = region + """
+const categoryMeta = new Map(Array.from({ length: 8 }, (_, i) => ["n" + i, { place: i }]));
+console.log(JSON.stringify([...categoryMeta.keys()].map(categoryAutoDot)));
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as handle:
+        handle.write(script)
+    try:
+        eight = json.loads(subprocess.run([node, handle.name], capture_output=True, text=True, timeout=60, check=True).stdout)
+    finally:
+        Path(handle.name).unlink(missing_ok=True)
+    assert min(math.dist(_oklab(a), _oklab(b)) for a, b in itertools.combinations(eight, 2)) >= 0.08

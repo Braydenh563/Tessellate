@@ -21,6 +21,10 @@
 .page-aside[hidden] {
   display: none;
 }
+/* The grip is there when its panel is, and only then: a grip left alone kept an empty third column (L-general-12852). */
+[hidden] + .notes-rail-resize {
+  display: none;
+}
 .page-aside > h3.notes-rail-head {
   margin: 0;
   flex-wrap: nowrap;

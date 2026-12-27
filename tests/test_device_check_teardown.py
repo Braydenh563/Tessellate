@@ -36,3 +36,11 @@ def test_do_not_disturb_is_pressed_once_however_many_checks_want_banners(monkeyp
     assert [device_check.banners_on(), device_check.banners_on()] == ["pressed", "pressed"]
     device_check.banners_on.cache_clear()
     assert pressed == ["Do not disturb"]
+
+
+def test_the_trace_summary_counts_a_nested_events_time_once_for_the_main_thread():
+    main = {"name": "thread_name", "pid": 1, "tid": 2, "args": {"name": "CrRendererMain"}}
+    task = {"name": "RunTask", "ph": "X", "pid": 1, "tid": 2, "ts": 0, "dur": 10000}
+    style = {"name": "recalcStyle", "ph": "X", "pid": 1, "tid": 2, "ts": 100, "dur": 4000}
+    other = {"name": "Paint", "ph": "X", "pid": 1, "tid": 3, "ts": 100, "dur": 9000}
+    assert device_check.trace_summary([main, task, style, other]) == "RunTask 6, recalcStyle 4"

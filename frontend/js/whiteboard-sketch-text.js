@@ -669,7 +669,7 @@
           })
           .on("drag", (event) => {
             moved = true;
-            const [px, py] = d3.pointer(event, groupEl);
+            const [px, py] = d3.pointer(wbEventPoint(event), groupEl);
             t = wbLinkNearestT(groupEl.querySelector(".sketch-hitbox")?.getAttribute("d"), { x: px, y: py });
             groupEl.dataset.labelT = String(t);
             wbLayoutLinkLabel(groupEl);

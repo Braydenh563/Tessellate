@@ -152,17 +152,11 @@ function scheduleServerDownRetry() {
 //: reason the startup probe uses it: it is the cheapest possible "is
 //: anything listening" question, and does not confuse "the server is up but
 //: this endpoint needs a token" with "there is no server".
+const serverAnswers = (window.serverAnswers = () => fetch("/health", { signal: AbortSignal.timeout(4000) }).then((r) => r.ok, () => false));
+
 async function pollServerHealth() {
-  try {
-    const response = await fetch("/health", { signal: AbortSignal.timeout(4000) });
-    if (response.ok) {
-      noteServerUp();
-      return;
-    }
-  } catch {
-    // still down; fall through to reschedule
-  }
-  if (serverUnreachable) scheduleServerDownRetry();
+  if (await serverAnswers()) noteServerUp();
+  else if (serverUnreachable) scheduleServerDownRetry();
 }
 
 function retryServerNow() {

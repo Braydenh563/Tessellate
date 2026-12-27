@@ -118,7 +118,7 @@
     // The topic this branch would land on, lit as you pass over it. From the
     // pointer's own position rather than the node's, because what you aim at
     // is where you are pointing, not where the box has caught up to.
-    const source = event.sourceEvent;
+    const source = wbEventPoint(event.sourceEvent);
     if (source && wbIsMap() && WB_MAP_KINDS.has(d.kind)) {
       d._dropTarget = wbMapDropTargetAt(d, source.clientX, source.clientY);
       wbMapShowDropTarget(d._dropTarget?.id ?? null);
