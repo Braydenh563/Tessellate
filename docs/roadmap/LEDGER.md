@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 2 | 0 | 21 | 17 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 40 | 8 | 0 | 17 | 48 |
-| all | 0 | 83 | 17 | 1 | 97 | 100 |
+| general | 0 | 42 | 8 | 0 | 17 | 50 |
+| all | 0 | 85 | 17 | 1 | 97 | 102 |
 
 ## Dispatch
 
@@ -153,6 +153,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
+- [ ] **L-general-13000** `general` open, M: The first switch to Notes and the first Library open are the slowest tab presses left. From w-notescroll. Evidence: 3,000 notes, 1440x900, 4x CPU, headless: first Notes switch 278 ms to its frame (tasks of 125 and 134 ms), first Library open one task of 195 ms about 200 ms after the press; second visits 75 to 138 ms on every tab. Not yet traced
+- [ ] **L-general-13001** `general` open, S: Nine tests outside the lint set are red on hub A's base. From w-notescroll. Evidence: red on c56d748a as well: test_lazy_boards_split (notes-list-late.js:355 boardEmbedFill), test_lazy_order_1530, test_text_size_press_10504, test_wb_label_rich (3), test_wheel_touch_passive (2: wheel-shield.js:30, dash-art-move.js), test_background_view_1223 (toast not seen after)
 
 ## Owner calls
 
