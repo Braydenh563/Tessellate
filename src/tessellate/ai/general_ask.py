@@ -403,6 +403,14 @@ def is_made(question: str) -> bool:
     return bool(_MADE.match(_LEAD.sub("", _tidy(question))))
 
 
+_A_THING = re.compile(r"^what(?:'s| is| are) an? \w", re.IGNORECASE)
+
+
+def asks_what_a_thing_is(question: str) -> bool:
+    """"What is a linked list": a meaning asked for."""
+    return is_general(question) and bool(_A_THING.match(_tidy(question)))
+
+
 def is_work(question: str) -> bool:
     """Whether the turn is work to do on the spot (words to make, a sum, something handed over), which no search answers."""
     text = _LEAD.sub("", _tidy(question))

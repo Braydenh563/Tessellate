@@ -184,7 +184,8 @@ def test_the_rule(note, asked, answer, want):
 def _asked_with(client, fake, note, asked, answer, surface):  # noqa: ANN001, ANN202
     """The final words of a turn over a small notebook, or None when the app answered it itself and no model wrote."""
     for content in ("Bike: chain oiled, tyres at 60 psi", "Snowdon trip: carry the new boots", note):
-        assert client.post("/entries", json={"content": content}).status_code < 300
+        kept = client.post("/entries", json={"content": content})
+        assert kept.status_code < 300
     fake.librarian_reply = answer
     chats, rounds = len(fake.chat_calls), len(fake.tool_rounds)
     said = _final(client, asked, surface)

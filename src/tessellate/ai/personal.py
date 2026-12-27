@@ -546,7 +546,7 @@ WEATHER_REPLY = "The weather is not something this app knows by itself. Turn on 
 
 MODEL_LINK = "[Connect a model](#/settings/models)"
 #: A poem, a translation, a sum of the message's own: nothing to look up, so no word of the web.
-MADE_REPLY = f"That is something to write or work out, which needs a model, and none is running. {MODEL_LINK} and ask it here again."
+MADE_REPLY = f"That is something to write or work out, which needs a model. {MODEL_LINK} and ask it here again."
 
 
 def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False, no_model: bool = False) -> str:

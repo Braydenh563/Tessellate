@@ -190,6 +190,10 @@ def _of_their_state(text: str, lean: str) -> bool:
     return bool(_STATE.search(text) or _A_LEADER.search(text)) or lean == NOTES and _points_back(text)
 
 
+def asks_how_i(text: str) -> bool:
+    return bool(_HOW_I.match(text))
+
+
 def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
     if intent.asks_the_kind(text):
@@ -200,7 +204,7 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
         return Choice(NOTES)  # a sum is Chat's to work out: "the square root of 144" met the board's help by its words
     if _names_the_app(text):
         return Choice(APP)
-    if _HOW_I.match(text):
+    if asks_how_i(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
     if _of_neither(text):
@@ -218,13 +222,6 @@ def _by_whose_it_is(text: str, lean: str) -> Choice | None:
     return Choice(NOTES) if guide_lead.asks_notes(text) or personal.about_own_notes(text) else None
 
 
-#: Before "'s" these own nothing of a person's: "today's notes", "what's new"; after an article it is a part of the app.
-_NOBODY = frozenset("what where when who which how that there here it let today yesterday tomorrow tonight week month year tessellate atlas".split())
-_ARTICLES = frozenset(("a", "an", "the", "this", "each", "every"))
-#: What opens a question of a thing: "when", "where are", "how much was".
-_ASKS_OF_A_THING = lazy_compile(r"^\W*(?:when|where|what|which|who|how (?:much|many|old|long|big|tall|far|often))\b", re.I)
-
-
 def _of_someones(text: str) -> bool:
     """A thing somebody owns is the person's own, whatever word of the help's it borrows: "when does Jo's passport
     expire", "where are my sister's keys", and not "a note's history"."""
@@ -236,14 +233,6 @@ def _of_someones(text: str) -> bool:
 def _of_neither(text: str) -> bool:
     """The weather, or work the message carries: "help me with my maths homework: factorise ..." opened Settings, Help."""
     return guide_outside.asks_the_weather(text) or general_ask.brings_its_work(text)
-
-
-def _of_someones(text: str) -> bool:
-    """A thing somebody owns is the person's own, whatever word of the help's it borrows: "when does Jo's passport
-    expire", "where are my sister's keys", and not "a note's history"."""
-    words = text.lower().replace("\u2019", "'").split()
-    owned = (w[:-2] not in _NOBODY and before not in _ARTICLES for before, w in zip(["", *words], words[:-1], strict=False) if w.endswith("'s"))
-    return bool(_ASKS_OF_A_THING.match(text)) and any(owned)
 
 
 def _points_back(text: str) -> bool:
@@ -259,9 +248,11 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
         return settled
     words = _thing_words(text)
     held, together = _held(session, words)
-    if not held and _has_a_line(text):
+    #: "Create a table for groceries with columns item, price": something to make, whatever word of the help's it holds.
+    to_make = lean == NOTES and general_ask.is_made(text) and _a_line_for_chat(text)
+    if not held and not to_make and _has_a_line(text):
         return Choice(APP)
-    topics = help_chat.topics_for(text)
+    topics = [] if to_make else help_chat.topics_for(text)
     fits = bool(topics) and _help_has(text, words, topics[0])
     #: "What is this toggle" is of what is on the screen or was just said.
     if not fits and not together and general_ask.is_general(text) and not _points_back(text):

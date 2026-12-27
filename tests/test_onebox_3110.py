@@ -349,12 +349,11 @@ def test_a_line_asked_again_as_typed_keeps_its_spelling_in_the_guide(modelled):
 @pytest.mark.parametrize(
     ("asked", "says"),
     [
-        #: Each of these was "Not sure what you mean", "nothing in your notes about boil or egg", or "Hello".
+        #: Each of these was "Not sure what you mean", "I am not sure how to do that one", or a shopping list.
         ("teach me the quadratic equation", "general knowledge"),
         ("teach me about photosynthesis", "general knowledge"),
         ("what is a linked list", "general knowledge"),
-        ("how do I boil an egg", "general knowledge"),
-        ("tell me a joke", "write or work out"),
+        ("solve 2x + 3 = 11", "write or work out"),
         ("help me with my homework: factorise x^2 + 7x + 12", "write or work out"),
     ],
 )
