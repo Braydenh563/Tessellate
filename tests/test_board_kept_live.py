@@ -70,8 +70,10 @@ def test_a_private_boards_change_waits_for_its_unlock_and_goes_nowhere_else(meas
 
 
 def test_a_private_notes_unsaved_edit_is_sealed_here_and_handed_over(measured) -> None:
-    assert measured["draftHere"] == [["note", "space"]], measured
-    assert measured["draft"] == ["SECRETZQ edit", 0], measured
+    """Each under the lock of the space its note is in; before 6aa0e677 both took the stricter one, seen from All."""
+    shed, plain = measured["draftIds"]
+    assert sorted(measured["draftHere"]) == sorted([[f"note:{shed}", "space"], [f"note:{plain}", "vault"]]), measured
+    assert measured["draft"] == ["SECRETZQ shed", "SECRETZQ edit", 0], measured
 
 
 def test_nothing_is_left_to_send_twice(measured) -> None:

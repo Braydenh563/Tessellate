@@ -855,7 +855,9 @@
     sent.again = 0;
     if (why !== "timed") sent.wait = 0;
     if (!jobs.length) return Promise.resolve();
-    sent.pending = sent.pending || sendAll().finally(() => { sent.pending = null; });
+    //: Asked for during a pass that may have failed already (the network came back in the middle of it): one more follows.
+    if (sent.pending) sent.more = true;
+    else sent.pending = sendAll().then(() => sent.more && sendAll()).finally(() => { sent.pending = null; sent.more = false; });
     return sent.pending;
   }
   window.addEventListener("online", flush);

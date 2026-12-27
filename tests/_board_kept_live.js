@@ -87,6 +87,7 @@ print(json.dumps(sorted(str(p.relative_to(sys.argv[1])) for p in pathlib.Path(sy
   const both = await call("/whiteboard/objects", "POST", box("before", 300, board));
   const trunk = (await objects(map)).objects[0]?.id ?? (await call(`/whiteboard/boards/${map}/nodes`, "POST", { kind: "topic", text: "Trunk" })).id;
   const note = (await call("/entries", "POST", { content: "a private note", is_private: true, defer_filing: true })).id;
+  const inShed = (await call("/entries", "POST", { content: "a note in the shed", is_private: true, defer_filing: true }, shed)).id;
   await page.evaluate(() => ensureModule("notePanels"));
   await page.click('[data-tab="library"]');
   await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
@@ -129,11 +130,14 @@ print(json.dumps(sorted(str(p.relative_to(sys.argv[1])) for p in pathlib.Path(sy
     wbState = state;
     await wbInstances.outbox.create("object", { kind: "text", data: { content: "SECRETZQ plan" }, board_id: b, x: 10, y: 10, width: 160, height: 60 });
   }, [secret, shown]);
-  //: A private note's edit, its form open when the server went.
-  await page.evaluate((id) => keepNoteEditLocally({ id, title: "", content: "SECRETZQ edit", tags: "", category: "", private: true }, true), note);
+  //: A private note's edit, its form open when the server went: one in the private space, one in the ordinary space.
+  for (const [id, content] of [[inShed, "SECRETZQ shed"], [note, "SECRETZQ edit"]]) {
+    await page.evaluate((words) => keepNoteEditLocally({ title: "", tags: "", category: "", private: true, ...words }, true), { id, content });
+  }
   await rest(1500);
   out.kept = await kept();
-  out.draftHere = await page.evaluate(async () => (await heldFilesKeep.rows.read("draft")).map((row) => [row.key.split(":")[0], row.sealed.scope]));
+  out.draftHere = await page.evaluate(async () => (await heldFilesKeep.rows.read("draft")).map((row) => [row.key, row.sealed.scope]));
+  out.draftIds = [inShed, note];
   out.said = await page.evaluate(() => [...document.querySelectorAll("#toast-box .toast")].map((t) => t.textContent));
   await crash();
   out.onDisk = readable(PROFILE);
@@ -158,7 +162,8 @@ print(json.dumps(sorted(str(p.relative_to(sys.argv[1])) for p in pathlib.Path(sy
   for (let i = 0; i < 40 && (await kept()).rows.length; i++) await rest(500);
   await rest(500);
   out.opened = await kept();
-  out.draft = await page.evaluate(async (id) => [(await heldDraft(`note:${id}`))?.content, (await heldFilesKeep.rows.read("draft")).length], note);
+  out.draft = await page.evaluate(async (ids) => [...(await Promise.all(ids.map((id) => heldDraft(`note:${id}`)))).map((kept) => kept?.content),
+    (await heldFilesKeep.rows.read("draft")).length], [inShed, note]);
   out.secret = (await objects(secret, shed)).objects.map((o) => o.data.content);
   await beside.close();
 

@@ -570,6 +570,20 @@ say([there, server.rows.size, one.outbox.size, store.size, server.calls.map((c) 
     assert got[:4] == [1, 0, 0, 0] and got[4][-1] == "DELETE", got
 
 
+def test_a_network_back_in_the_middle_of_a_pass_sends_at_once() -> None:
+    """The pass had failed its change already, and the change then waited for the next timer."""
+    got = _page("""
+const one = page({ away: true }); await rest(); await one.make("osprey"); await rest();
+let once = true;
+one.away = false; server.fail = (call) => {
+  if (call.method === "POST" && once) { once = false; one.outbox.flush(); return new TypeError("Failed to fetch"); }
+  return null;
+};
+await one.outbox.flush(); await rest();
+say([server.calls.map((c) => c.method), one.outbox.size])""")
+    assert got == [["POST"], 0]
+
+
 def test_all_spaces_leaves_a_private_spaces_waiting_box_out() -> None:
     got = _page("""
 const one = page({ away: true, space: "shed" }); await rest(); await one.make("behind the lock");
