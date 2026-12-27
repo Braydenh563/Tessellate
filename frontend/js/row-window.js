@@ -449,9 +449,12 @@
         if (next !== scope) { seen.clear(); painted = false; }
         scope = next;
         used = new Set();
+        //: Each list numbered once: a row's place asked of its list was a scan of the whole of it, a row.
+        const placed = new Map();
         for (const [, e] of seen) {
           const ul = e.node?.parentNode;
-          e.at = ul ? { group: ul.dataset.group, index: [...ul.children].indexOf(e.node) } : null;
+          if (ul && !placed.has(ul)) placed.set(ul, new Map([...ul.children].map((row, i) => [row, i])));
+          e.at = ul ? { group: ul.dataset.group, index: placed.get(ul).get(e.node) } : null;
         }
       },
       row(id, sig, make) {
