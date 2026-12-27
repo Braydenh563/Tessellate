@@ -8,7 +8,10 @@
 
 (() => {
   const ROTATE = { monochromatic: 0, analogous: -30, complementary: 180, triadic: 120 };
-  const SPEC = /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)$/;
+  //: "#rrggbb/kind", and "/tinted" or "/deep" after it when the ground carries more of the hue than a hint.
+  const SPEC = /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)(\/(tinted|deep))?$/;
+  //: How much of the hue the ground carries: the most chroma, and its share of the seed's.
+  const DEPTH = { hint: [0.016, 0.14], tinted: [0.032, 0.28], deep: [0.052, 0.45] };
 
   const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const gamma = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -70,11 +73,12 @@
 
   const alpha = (hex, a) => `rgba(${rgbOf(hex).map((v) => Math.round(v * 255)).join(", ")}, ${a})`;
 
-  function side(seed, kind, dark) {
+  function side(seed, kind, dark, depth) {
     const [L, C, h] = lchOf(seed);
     const ground = h + ((ROTATE[kind] || 0) * Math.PI) / 180;
-    //: A grey seed tints nothing; a vivid one tints a little.
-    const tint = C < 0.02 ? 0 : Math.min(0.016, C * 0.14);
+    //: A grey seed tints nothing; a vivid one tints up to its depth.
+    const [most, share] = DEPTH[depth] || DEPTH.hint;
+    const tint = C < 0.02 ? 0 : Math.min(most, C * share);
     const grounds = dark
       ? { page: lch(0.19, tint, ground), card: lch(0.235, tint * 1.1, ground),
         inner: lch(0.275, tint * 1.1, ground), input: lch(0.205, tint, ground), modal: lch(0.25, tint * 1.1, ground) }
@@ -115,13 +119,12 @@
     };
   }
 
-  const ownPalette = (seed, kind = "monochromatic") => ({ light: side(seed, kind, false), dark: side(seed, kind, true) });
+  const ownPalette = (seed, kind = "monochromatic", depth = "hint") => ({ light: side(seed, kind, false, depth), dark: side(seed, kind, true, depth) });
 
-  //: The rules of `:root[data-palette="own"]` for a kept spec ("#rrggbb/kind"), "" for anything else.
+  //: The rules of `:root[data-palette="own"]` for a kept spec, "" for anything else.
   function ownPaletteCss(spec) {
     if (typeof spec !== "string" || !SPEC.test(spec)) return "";
-    const [seed, kind] = spec.split("/");
-    const made = ownPalette(seed, kind);
+    const made = ownPalette(...spec.split("/"));
     const head = ':root[data-palette="own"]';
     return ["light", "dark"].map((mode) => {
       const sel = head + (mode === "dark" ? '[data-mode="dark"]' : "");
@@ -187,20 +190,102 @@
     return { grey, colours: chosen.map((x) => ({ hex: toHex(fromOklab(...x.c)), share: x.share, name: colourName(toHex(fromOklab(...x.c))) })) };
   }
 
-  //: The row under Settings, Appearance, Colour. Everything below touches the page; node never calls it.
-  const spec = () => `${$("harmony-base").value.toLowerCase()}/${$("harmony-kind").value}`;
-  const swatchesOf = (side) => ({ "--sw-card": side["--card"], "--sw-accent": side["--accent"], "--sw-border": side["--border"] });
+  // --- a palette said in words -------------------------------------------------------
+  //: No model: each word is a colour someone would name for it. A colour's own name decides the accent, else the last
+  //: word known ("rainy library" is a library, in the rain); the word before it is the ground's hue, by the
+  //: relationship nearest to it. The same words always make the same palette.
+  const NAMED = `c0392b red crimson scarlet ruby|e2725b coral terracotta|e07b39 orange tangerine|c98a1b amber ochre mustard
+b99a00 yellow lemon|7a8b2f olive|3f8f4f green emerald|7f9f7a sage|1f8a83 teal turquoise|2a9db5 cyan aqua|2f6fd0 blue azure cobalt
+2b3f78 navy|4b4fc4 indigo|7a55c7 violet purple|9a7fd0 lavender lilac|8a3f7a plum aubergine magenta|d0628f pink rose|8a5a3b brown
+8b8b8b grey gray silver|3a3a3a black|e8e6e1 white`;
+  const THINGS = `5b7f95 rain rainy storm stormy drizzle thunder cloud cloudy slate monsoon umbrella|8a9aa3 fog foggy mist misty overcast
+6f9fc4 sky morning breeze wind windy denim|7fb0cc ice icy snow snowy frost frosty winter glacier arctic alpine mint-ice
+2f7f9f ocean sea lake river wave harbour harbor water whale|1f8f94 lagoon reef tropical island pool swimming mermaid
+33507f midnight night evening space galaxy star starry moon moonlit moonlight|b08d57 beach sand sandy dune desert savanna wheat straw
+d97a35 autumn fall pumpkin fox carrot marmalade copper rust sunset october|d9a02b sun sunny summer honey gold golden sunflower butter
+7f9f3a spring lime meadow grass pear matcha avocado pickle|3f7a4a forest wood woodland jungle garden park leaf leafy fern ivy
+2f6b55 pine cedar spruce fir christmas|6f8f5a moss mossy herb basil olive-grove tea|8fae8b eucalyptus succulent cactus celery
+7a4f33 library book leather coffee cocoa chocolate cabin walnut oak mahogany tobacco espresso whisky|a06a42 bread biscuit cinnamon caramel toast bakery cafe pub
+b5533c clay brick canyon mars pottery adobe barn|c4452f fire fiery ember lava tomato chilli cherry-red volcano strawberry
+b03a5b wine berry cherry raspberry cranberry valentine beetroot burgundy|d4708f blossom sakura peony flamingo candy bubblegum romance
+e08f74 peach apricot salmon shell dawn sunrise grapefruit|8f7fc0 heather wisteria twilight dusk iris violet-hour dream dreamy
+6b4fa0 grape amethyst wizard magic witch velvet disco|5a3f8f cosmic nebula cyber neon synthwave arcade
+4f6f5f army military camp camping|9a8f7a linen paper parchment stone pebble oat oatmeal mushroom wool cotton
+4c5a66 steel iron concrete city urban factory metal office graphite|9fb7a5 spa calm quiet zen peaceful yoga
+2f8f6f jade malachite poker peacock|5b8f3f frog dinosaur alien|3f6f8f jeans whale-watch train station
+a0522d horse saddle cowboy western autumnal|4f7fa8 school uniform hospital clean`;
+  const TONES = { dark: "deep", deep: "deep", rich: "deep", moody: "deep", dim: "deep", cosy: "tinted", cozy: "tinted", warm: "tinted", vivid: "deep", bold: "deep",
+    bright: "tinted", old: "tinted", soft: "tinted", gentle: "hint", pale: "hint", light: "hint", muted: "hint", dusty: "hint", faded: "hint" };
+  const FILLER = new Set("a an and at by for from in into like my of on or some the to under with very colour color colours colors look palette theme".split(" "));
+  const joinWords = (list) => new Intl.ListFormat("en-GB").format(list);
+  let words = null;
 
-  function paint(preview, side) {
-    preview.style.background = side["--page"];
-    for (const [name, value] of Object.entries(swatchesOf(side))) preview.style.setProperty(name, value);
+  function wordSeed(word) {
+    if (!words) {
+      words = new Map();
+      for (const [named, list] of [[true, NAMED], [false, THINGS]]) {
+        for (const line of list.split(/[|\n]/)) {
+          const [hex, ...names] = line.trim().split(/\s+/);
+          for (const name of names) if (!words.has(name)) words.set(name, { hex: `#${hex}`, named });
+        }
+      }
+    }
+    //: "forests", "books", "leaves" are the words without their ending.
+    const forms = [word, word.replace(/s$/, ""), word.replace(/es$/, ""), word.replace(/ies$/, "y"), word.replace(/ves$/, "f")];
+    return forms.map((form) => words.get(form)).find(Boolean);
   }
 
-  function card(tag, name) {
+  //: { hex, kind, depth, known, unknown } for a phrase; `hex` is "" when no word in it is known.
+  function paletteFromWords(phrase) {
+    const said = String(phrase).toLowerCase().match(/[a-z]+/g) || [];
+    const known = [];
+    const unknown = [];
+    let depth = "";
+    for (const word of said) {
+      const seed = wordSeed(word);
+      if (Object.hasOwn(TONES, word)) depth = TONES[word];
+      if (seed) known.push({ word, ...seed });
+      else if (!Object.hasOwn(TONES, word) && !FILLER.has(word) && !unknown.includes(word)) unknown.push(word);
+    }
+    const lead = known.findLast((k) => k.named) || known.at(-1);
+    if (!lead) return { hex: "", kind: "monochromatic", depth: depth || "tinted", known: [], unknown };
+    const other = known.findLast((k) => k !== lead && k.hex !== lead.hex);
+    let kind = "monochromatic";
+    if (other && lchOf(other.hex)[1] >= 0.02) {
+      const turn = lchOf(other.hex)[2] - lchOf(lead.hex)[2];
+      const off = (k) => Math.abs(Math.atan2(Math.sin(turn - (ROTATE[k] * Math.PI) / 180), Math.cos(turn - (ROTATE[k] * Math.PI) / 180)));
+      kind = Object.keys(ROTATE).sort((a, b) => off(a) - off(b))[0];
+    }
+    return { hex: lead.hex, kind, depth: depth || "tinted", known: known.map((k) => k.word), unknown };
+  }
+
+  function sayWords() {
+    const phrase = $("own-words").value;
+    const note = $("harmony-note");
+    if (!phrase.trim()) return void (note.textContent = "");
+    const made = paletteFromWords(phrase);
+    const missing = made.unknown.length ? `I have no colour for ${joinWords(made.unknown.slice(0, 3))}.` : "";
+    if (!made.hex) return void (note.textContent = `${missing || "That names no colour yet."} Try a place, a season, some weather or a food.`);
+    $("harmony-base").value = made.hex;
+    $("harmony-kind").value = made.kind;
+    $("own-depth").value = made.depth;
+    preview();
+    note.textContent = `From ${joinWords(made.known)}. ${missing}`.trim();
+  }
+
+  //: The row under Settings, Appearance, Colour. Everything below touches the page; node never calls it.
+  function spec() {
+    const depth = $("own-depth").value;
+    return `${$("harmony-base").value.toLowerCase()}/${$("harmony-kind").value}${depth === "hint" ? "" : `/${depth}`}`;
+  }
+  function paint(mini, side) {
+    for (const name of settingsLook.miniTokens) mini.style.setProperty(name, side[name]);
+  }
+
+  function card(tag, name, palette = "") {
     const box = document.createElement(tag);
     box.className = "theme-card";
-    const preview = document.createElement("span");
-    preview.className = "theme-preview";
+    const preview = settingsLook.miniPage(palette, "", "theme-preview");
     const label = document.createElement("span");
     label.className = "theme-name";
     label.textContent = name;
@@ -233,20 +318,16 @@
   function gridCard(grid) {
     const kept = appearancePref("palette-own");
     let own = grid.querySelector("[data-own]");
-    if (!SPEC.test(kept)) return own?.remove();
+    if (!SPEC.test(kept)) return (own?.closest(".theme-card-cell") || own)?.remove();
     if (!own) {
-      own = card("button", "Yours");
+      own = card("button", "Yours", "own");
       own.type = "button";
       own.dataset.own = "";
       own.title = "Your own palette";
-      own.addEventListener("click", () => {
-        LOOK.choose("own");
-        toast("Palette: Yours.");
-      });
+      own.addEventListener("click", () => settingsLook.lookFile.changeWithUndo("Palette", "Palette: Yours.", () => LOOK.choose("own")));
       grid.appendChild(own);
     }
     own.setAttribute("aria-pressed", String(activePalette() === "own"));
-    paint(own.firstChild, ownPalette(...kept.split("/"))[resolvedTheme() === "dark" ? "dark" : "light"]);
   }
 
   async function readPicture(file) {
@@ -282,7 +363,7 @@
       button.type = "button";
       button.className = "ghost small";
       const dot = document.createElement("span");
-      dot.className = "saved-look-dot";
+      dot.className = "picture-dot";
       dot.style.background = hex;
       button.append(dot, ` ${name}`);
       button.title = `${hex}, ${Math.max(1, Math.round(share * 100))}% of the picture`;
@@ -301,8 +382,16 @@
     const row = $("own-row");
     if (row.dataset.wired) return;
     row.dataset.wired = "1";
+    //: The row starts from the palette you kept, so a small change to it is one press.
+    const kept = appearancePref("palette-own");
+    if (SPEC.test(kept)) [$("harmony-base").value, $("harmony-kind").value, $("own-depth").value] = [...kept.split("/"), "hint"];
     $("harmony-base").addEventListener("input", preview);
     $("harmony-kind").addEventListener("change", preview);
+    $("own-depth").addEventListener("change", preview);
+    $("own-words").addEventListener("input", sayWords);
+    $("own-words").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing && paletteFromWords(e.target.value).hex) wear();
+    });
     $("harmony-apply").addEventListener("click", wear);
     $("own-picture").addEventListener("click", () => $("own-picture-file").click());
     $("own-picture-file").addEventListener("change", (e) => {
@@ -322,5 +411,6 @@
     row.addEventListener("paste", (e) => take(e, imageIn(e.clipboardData?.files)));
   }
 
-  LOOK.own = { palette: ownPalette, css: ownPaletteCss, picture: pictureColours, wire, card: gridCard };
+  //: `lchOf` and `contrast` are for the mood chips over the look grids (settings-appearance.js).
+  LOOK.own = { palette: ownPalette, css: ownPaletteCss, picture: pictureColours, words: paletteFromWords, wire, card: gridCard, lchOf, contrast: (a, b) => ratio(rgbOf(a), rgbOf(b)) };
 })();

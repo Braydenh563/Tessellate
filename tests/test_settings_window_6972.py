@@ -36,15 +36,29 @@ def test_from_820_the_head_stands_over_the_jump_row_and_the_row_keeps_clear():
     assert 'box.classList.toggle("pane-head-over", width > 0)' in _js("settings-sections.js")
 
 
-def test_a_lone_open_first_section_draws_no_head_and_a_keyboard_gets_it_back():
-    assert 'classList.toggle("fold-echo"' in _js("settings-controls-panes.js")
+def test_an_open_first_section_draws_no_head_and_a_keyboard_gets_it_back():
+    panes = _js("settings-controls-panes.js")
+    assert 'classList.toggle("fold-echo"' in panes
+    assert "!rest.some((fold) => fold.open)" not in panes, "a second open section kept the first one's name twice"
     assert "details.fold-echo[open] > summary:not(:focus-visible)" in LAZY
     assert 'slot.closest("summary").offsetWidth <= 2' in _js("settings-sections.js"), "its '?' keeps the corner"
+
+
+def test_an_intro_line_is_one_line_beside_the_head_and_privacy_has_one_height():
+    assert "max-width: calc(68ch + var(--pane-head-w));" in LAZY
+    seg = LAZY.split("#privacy-range {", 1)[1].split("}", 1)[0]
+    assert "--settings-control-h: var(--target-min)" in seg and "var(--control-h-lg)" in seg
 
 
 def test_peek_is_one_of_the_appearance_head_buttons():
     assert 'const peek = $("settings-peek")' in _js("settings-controls-panes.js")
     assert "#settings-peek" not in _css("03-dashboard-widgets.css"), "the title bar's rule went with it"
+
+
+def test_on_a_phone_the_four_appearance_buttons_are_one_row():
+    #: Glyphs for Peek, Pop out and Expand all at a phone too, so Reset stays on their row (390: 52px, was 107px).
+    at = LAZY.index("#settings-appearance.pane-head-over > .dock #settings-peek,")
+    assert LAZY[: at].rsplit("@media", 1)[1].startswith(" (min-width: 820px), (max-width: 599.98px) {")
 
 
 def test_the_small_faults_by_pane():

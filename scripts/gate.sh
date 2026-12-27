@@ -89,6 +89,9 @@ LINTS=(tests/test_changelog.py tests/test_undefined_names.py tests/test_whats_ne
   tests/test_import_module_cycles.py tests/test_vendor_provenance.py tests/test_appearance_panel.py
   tests/test_no_silent_except.py tests/test_no_import_cycles.py tests/test_surface_template_budget.py
   tests/test_core_message_wording.py tests/test_static_warm_333.py tests/test_address_g7_1110.py
+  # Seven that stood red for a day outside this list (2026-12-26): five seconds together.
+  tests/test_no_bare_fetch.py tests/test_diagram_dgfold_1110.py tests/test_wheel_reaches_the_page_1222.py
+  tests/test_surface_warm_fetch_1630.py tests/test_hover_is_grey.py tests/test_motion_resolved.py tests/test_accent_per_tab_508.py
   tests/test_hover_focus_pairs.py tests/test_map_node_controls.py tests/test_wb_instances.py
   tests/test_settings_surface_760.py tests/test_settings_no_sideways.py tests/test_help_settings_paths.py tests/test_help_short.py
   tests/test_undo_store.py tests/test_list_limits.py tests/test_doc_conflict_banner.py

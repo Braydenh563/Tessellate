@@ -103,7 +103,7 @@ globalThis.toast = (text) => said.push("bad: " + text);
 globalThis.wbRefreshMapState = globalThis.wbMapTidyBranch = async () => {};
 globalThis.renderWhiteboardNow = globalThis.selectWbItem = () => {};
 bar = { setAttribute: () => {}, removeAttribute: () => {} };
-sync = () => {};
+syncBar = () => {};
 const cards = () => wbState.nodes.map((n) => n.id);
 const branches = () => wbState.objects.filter((o) => o.parent_id === 1).map((o) => o.ref_id ?? o.id);
 """
@@ -160,7 +160,7 @@ def test_what_was_put_aside_is_offered_again_when_asked_by_name():
     let focused = 0; bar.hidden = true;
     globalThis.document = { getElementById: () => ({ focus: () => { focused += 1; } }) };
     const before = loose().cards.length;
-    sync = () => { bar.hidden = !loose().cards.length; };
+    syncBar = () => { bar.hidden = !loose().cards.length; };
     offer();
     wbState.nodes = []; offer();
     __out([before, focused, said]);

@@ -332,7 +332,7 @@
 
   //: No card while the map is being moved, nor beside a note's own right-click menu: its rows are what is being read.
   function gcCardWaits(s) {
-    return Boolean(s.dragNode || s.panning || s.intro) || Boolean(s.noteMenu?.isConnected && !s.noteMenu.classList.contains("hidden"));
+    return Boolean(s.tree?.pairing?.()) || Boolean(s.dragNode || s.panning || s.intro) || Boolean(s.noteMenu?.isConnected && !s.noteMenu.classList.contains("hidden"));
   }
 
   //: The boxes a hover lights, on the canvas: each neighbour's dot with the name under it.
@@ -494,7 +494,7 @@
     }
     return (
       `${node.preview}\n[${node.category}] · ${nounCount(links, "connection")}` +
-      `${node.access_count ? ` · used ${node.access_count}×` : ""}` +
+      `${node.access_count ? ` · ${nounCount(node.access_count, "view")}` : ""}` +
       gcTooltipMatches(node, s)
     );
   }

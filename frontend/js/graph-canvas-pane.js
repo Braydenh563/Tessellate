@@ -559,17 +559,29 @@
     return long ? room : band;
   }
 
+  //: The widest name a tree draws, in screen px: its dot's gap plus the cut name at the label size (L-graph-1800).
+  //: Given the last dot's `far` and a zoom `k`: how far any name runs past that dot.
+  function gcTreeNameWidth(s, far = 0, k = 0) {
+    if (!s.tree || s.tree.map || s.tree.radial || s.tree.arc) return 0;
+    let widest = 0;
+    const at = { ...s, transform: { k: k || 1 } }; // the names as they are cut at that zoom
+    for (const n of s.nodes) widest = Math.max(widest, GC.gcLabelWidth(GC.gcLabelText(n, at) || "", 12) - (k ? (far - (n._toX ?? n.x)) * k : 0));
+    return widest > 0 ? widest + 14 : 0;
+  }
+
+  //: Says when a fit shows part of the map, once, and takes the words down when the next one shows it all.
+  function gcSayPart(part) {
+    if (part === Boolean(gcTab.fitPart)) return;
+    gcTab.fitPart = part;
+    if (!part) for (const said of document.querySelectorAll("#toast-box .toast")) if (said.about === "graph-part") dismissToast(said);
+    //: Said only while the Graph is on screen: a fit that finishes after a tab switch
+    //: put this toast over Notes (L-ui-modernisation-445). "info", so leaving the Graph takes it down (`infoOff`).
+    if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part of the map. Press Fit to screen to see every note.", "info", { about: "graph-part" });
+  }
+
   //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
   //: with the minimap open the row shifted 235 px right, 450 against 215). A side inset only when the
   //: unshifted drawing meets the minimap's corner: its real arcs there (`gcArcOver`), not the whole box. Moved here from `frameTree` for file size.
-  //: The widest name a tree draws, in screen px: its dot's gap plus the cut name at the label size (L-graph-1800).
-  function gcTreeNameWidth(s) {
-    if (!s.tree || s.tree.map || s.tree.radial || s.tree.arc) return 0;
-    let widest = 0;
-    for (const n of s.nodes) widest = Math.max(widest, GC.gcLabelWidth(GC.gcLabelText(n, s) || "", 12));
-    return widest ? widest + 14 : 0;
-  }
-
   function gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own) {
     const inside = (w, h, ins) => ({ w: Math.max(1, w - ins.left - ins.right), h: Math.max(1, h - ins.top - ins.bottom) });
     let ins = own ? gcFitInsets(gcTab, false) : null;
@@ -625,6 +637,6 @@
     } else graphGlide(svg, zoomBehavior, "transform", [framed], 700).on("end", balance);
   }
 
-  Object.assign(GC, { gcBalanceArc, gcFrameArc, gcTreeNameWidth, gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
+  Object.assign(GC, { gcBalanceArc, gcFrameArc, gcSayPart, gcTreeNameWidth, gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
   Object.assign(window, { graphPaneRerender });
 })();

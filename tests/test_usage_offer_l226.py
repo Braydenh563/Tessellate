@@ -51,11 +51,16 @@ def test_the_route_offers_and_clear_forgets_it(client) -> None:
     data = deps.get_config().data_dir
     usage.record(data, ["tab:notes"], today=clock.today() - timedelta(days=200))
     usage.record(data, ["tab:notes"])
-    first = client.get("/usage/offer", params={"known": KNOWN}).json()
+    got = client.get("/usage/offer")
+    assert got.json() == {"due": True}
+    first = client.post("/usage/offer", json={"known": KNOWN}).json()
     assert first["name"] in {"tab:graph", "tab:timeline", "cmd:new-note", "cmd:open-settings"}
-    again = client.get("/usage/offer", params={"known": KNOWN}).json()
+    again = client.post("/usage/offer", json={"known": KNOWN}).json()
     assert again["name"] is None
+    #: The page learns this with no names sent: it was 250 of them in the address, on every dashboard.
+    got = client.get("/usage/offer")
+    assert got.json() == {"due": False}
     client.delete("/usage")
     usage.record(data, ["tab:notes"], today=clock.today() - timedelta(days=200))
-    after = client.get("/usage/offer", params={"known": KNOWN}).json()
+    after = client.post("/usage/offer", json={"known": KNOWN}).json()
     assert after["name"] is not None

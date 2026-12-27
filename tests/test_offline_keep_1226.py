@@ -137,9 +137,13 @@ let slow = null;
 const el = (tag) => ({ tag, remove() {} });
 const add = (node) => {
   const at = node.href || node.src;
-  const done = () => { if (lost.has(at)) return node.onerror(); if (node.tag !== 'link' || node.rel === 'stylesheet') ran.push(at); node.onload(); };
-  if (node.rel === 'preload' && slow === at) slow = done; else setImmediate(done);
+  setImmediate(() => { if (lost.has(at)) return node.onerror(); ran.push(at); node.onload(); });
 };
+//: The gate's fetch of each request: a lost one rejects, `slow` is one still on its way.
+const fetch = (at) => new Promise((resolve, reject) => {
+  const done = () => (lost.has(at) ? reject(new TypeError('Failed to fetch')) : resolve({ ok: true, arrayBuffer: async () => 0 }));
+  if (slow === at) slow = done; else setImmediate(done);
+});
 const document = { head: { appendChild: add }, body: { appendChild: add }, createElement: el };
 const lazyAssetStamp = () => '', lazyModuleLoads = new Map();
 const LAZY_MODULES = {

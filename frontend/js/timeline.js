@@ -609,7 +609,7 @@ function timelineViewWaiting(load) {
   const id = `timeline-${mode}-loading`;
   $(id)?.remove(); //: a newer load's, in place of the one it overtook
   const holder = Object.assign(document.createElement("div"), { id });
-  table.before(holder);
+  $("timeline-feed").before(holder); //: before the feed, whose empty padding put them 30px under where the table comes
   showSkeletons(holder, 8, "div", load);
   load.finally(() => holder.remove());
 }
@@ -620,6 +620,7 @@ async function renderTimeline() {
   timelineRenders.quiet = false;
   const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   const feed = $("timeline-feed");
+  timelineRecall.hold(); //: the recall row's room is there under the placeholders, not opened when the rows come
   if (!quiet && !feed.closest(".hidden") && timelineViewMode() === "feed") showSkeletons(feed, 5); //: the view is applied with the data: a table is not drawn as feed rows
   const arrival = pageArrives.over(feed);
   if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
@@ -661,7 +662,6 @@ async function renderTimeline() {
   }
   fillTimelineBandOptions();
   renderTimelineKinds();
-  timelineRecall.hold();
   paintTimeline();
   if (!quiet && timelineViewMode() !== "calendar") timelineScrollToToday();
   //: The rows are the answer to the click (TIMELINE_PLAN 10 row 8): they
@@ -695,15 +695,15 @@ async function renderTimeline() {
 //: How long after the rows the recall row and the second page are asked.
 const TIMELINE_LATE_MS = 1500;
 const timelineRecall = { day: "", memories: [], years: {} };
-//: **No 44px jump on a phone** (LEDGER L479). The chips arrive after the rows,
-//: so on a phone the row pushed the list down by one chip. The day's answer
+//: **No one-chip jump** (LEDGER L479, L-general-7301). The chips arrive after the
+//: rows, so the row pushed the list down by one chip. The day's answer
 //: is remembered ("MM-DD:1" had chips, ":0" had none); a later open that day
 //: holds the row's one-chip slot from the first frame, and the chips fill it.
 //: Only the first open of a day can still move the list.
 timelineRecall.today = (now = new Date()) => `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 timelineRecall.hold = () => {
   const row = $("timeline-recall");
-  if (!row || !window.matchMedia("(max-width: 599.98px)").matches || row.children.length) return;
+  if (!row || row.children.length) return;
   const held = prefs.get("timeline-recall-day", "") === `${timelineRecall.today()}:1`;
   row.classList.toggle("is-held", held);
   row.classList.toggle("hidden", !held);

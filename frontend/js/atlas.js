@@ -1131,12 +1131,43 @@ function atlasApply(svg, mood) {
   //: on the `.atl-mood` group inside each layer's svg.
   const box = svg.classList.contains("atl-layer") ? svg.closest(".atl-figure-box") : null;
   if (box && box.classList.contains("atl-figure-box") && box.dataset.atlasMood !== next) box.dataset.atlasMood = next;
+  atlasPoseArms(box || svg, next);
   const name = typeof aiNameNow === "function" ? aiNameNow() : "Atlas";
   const words = ATLAS_MOODS[next].words;
   const title = svg.querySelector(":scope > title");
   const said = words ? `${name}, ${words}` : `${name}, the keeper of this notebook`;
   if (title && title.textContent !== said) title.textContent = said;
 }
+//: **A mood's arms** (`atlasPoseGeo`). A rigged figure is told its arms' shape and woken once, so the rig draws it
+//: with whatever the arm is doing; a still drawing has its outline written here. Both skip a same-shape write.
+function atlasPoseArms(root, mood) {
+  const spec = ATLAS_LOOKS[root.dataset.atlasLook];
+  if (!spec?.armRig) return;
+  const rig = root.atlasRig;
+  if (rig) {
+    let changed = false;
+    for (const arm of rig.arms) {
+      const pose = atlasPoseGeo(arm.geo, mood, arm.side);
+      if (String(pose?.segs) === String(arm.pose?.segs)) continue;
+      arm.pose = pose;
+      changed = true;
+    }
+    if (changed) atlasRigWake(root); // a rig means atlas-motion.js has loaded
+    return;
+  }
+  for (const side of ["l", "r"]) {
+    const rest = spec.armRig[side];
+    const pose = atlasPoseGeo(rest, mood, side);
+    for (const g of root.querySelectorAll(`.nmb-arm-${side}:not(.atl-arm-probe, .atl-rigged)`)) {
+      if (!pose && !g.dataset.posed) continue;
+      g.toggleAttribute("data-posed", !!pose);
+      const d = atlasArmPath(pose || rest, 0, 0);
+      for (const path of g.querySelectorAll(":scope > path")) path.setAttribute("d", d);
+      g.querySelector(":scope > .atl-hand")?.setAttribute("transform", atlasArmHand(pose || rest, 0, 0, rest));
+    }
+  }
+}
+
 //: A change of style redraws every Atlas on the page: the marks in place,
 //: the companion through its own sync, the dashboard's mark and the
 //: welcome's card if it is open.
@@ -1349,6 +1380,8 @@ function atlasPlay(name, ms = 900) {
 
 //: App events by name, for the callers that are not a chat turn.
 function atlasOn(event) {
+  //: The companion, if it is out, does an act for an event (its own switches and stillness apply).
+  const atlasDoes = (act) => typeof nameMarkBuddyAct === "function" && document.getElementById("nm-buddy") && nameMarkBuddyAct(act);
   if (event === "saved") {
     setAtlasMood("proud", 2600, { quiet: true });
     atlasPlay("hop", 800);
@@ -1357,8 +1390,20 @@ function atlasOn(event) {
   } else if (event === "greet") {
     setAtlasMood("happy", 3600, { quiet: true });
     atlasPlay("wave", 1600);
-    if (typeof nameMarkBuddyAct === "function" && document.getElementById("nm-buddy")) nameMarkBuddyAct("wave");
+    atlasDoes("wave");
     window.atlasMicroCast?.();
+  } else if (event === "thanked") {
+    setAtlasMood("grateful", 3600, { quiet: true, backEaseMs: 1200 });
+    atlasDoes("bow");
+  } else if (event === "haul") {
+    setAtlasMood("awed", 3600, { quiet: true, backEaseMs: 1200 });
+    atlasPlay("hop", 800);
+    atlasDoes("bask");
+  } else if (event === "writing") {
+    setAtlasMood("focused", 12000, { quiet: true, backEaseMs: 1200 });
+    atlasDoes("listen");
+  } else if (event === "tossed") {
+    setAtlasMood("playful", 2600, { quiet: true, backEaseMs: 1000 });
   } else if (event === "streak") {
     setAtlasMood("delighted", 3600);
     atlasPlay("spin", 900);
@@ -1395,8 +1440,8 @@ function atlasOn(event) {
 const ATLAS_DRIFT_POOL = {
   morning: [["curious", 3], ["happy", 3.4], ["proud", 1.1], ["laughing", 0.7], ["shy", 1], ["thinking", 0.7]],
   afternoon: [["thinking", 2.2], ["curious", 2.6], ["happy", 2.4], ["proud", 1.4], ["shy", 1], ["love", 0.5]],
-  evening: [["happy", 2.4], ["love", 1.3], ["shy", 1.8], ["curious", 1.6], ["thinking", 0.7], ["sleepy", 0.6]],
-  night: [["sleepy", 2], ["curious", 1.5], ["happy", 1], ["shy", 1], ["love", 0.5]],
+  evening: [["happy", 2.4], ["love", 1.3], ["shy", 1.8], ["curious", 1.6], ["thinking", 0.7], ["sleepy", 0.6], ["cosy", 2]],
+  night: [["sleepy", 2], ["curious", 1.5], ["happy", 1], ["shy", 1], ["love", 0.5], ["cosy", 2]],
 };
 atlasDriftState.pace = { morning: 0.85, afternoon: 1, evening: 1.15, night: 1.3 };
 //: L180: a drift every 20 to 40 s (it was 35 to 75) and 8 s of calm after a face change (it was 20), so with the small
@@ -1436,7 +1481,8 @@ function atlasStreak(days) {
   } catch (e) {
     // Celebrated this once without remembering it.
   }
-  atlasOn("streak");
+  //: A month of days is past a spin: that one is awed.
+  atlasOn(days >= 30 ? "haul" : "streak");
 }
 
 //: **Input is only recorded, never reacted to.** This listener used to set
@@ -1521,6 +1567,20 @@ if (typeof MutationObserver === "function") {
     watch.observe(lock, { attributes: true, attributeFilter: ["class"] });
   }
 }
+
+//: **Writing for a while** (L-general-8500): 45 s of typing with no gap over 8 s and Atlas settles to work alongside.
+document.addEventListener("input", (event) => {
+  if (!event.target?.closest?.("textarea, .cm-content")) return;
+  const now = Date.now();
+  if (!(now - atlasState.writeAt < 8000)) Object.assign(atlasState, { writeFrom: now, writeHeard: false });
+  atlasState.writeAt = now;
+  if (now - atlasState.writeFrom > 45000 && (atlasMoodNow === "calm" || atlasMoodNow === "curious")) {
+    //: The hand to the ear once for each spell of writing; after that only the look is kept up.
+    if (atlasState.writeHeard) setAtlasMood("focused", 12000, { quiet: true, backEaseMs: 1200 });
+    else atlasOn("writing");
+    atlasState.writeHeard = true;
+  }
+}, { passive: true });
 
 //: A sentence in the chat's box: Atlas leans in to listen.
 document.addEventListener("focusin", (event) => {

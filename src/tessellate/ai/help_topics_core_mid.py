@@ -440,7 +440,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About says which version you have and has the Check for updates button.\n"
-            "## What About shows\n- It shows the build, start time, address and port, and where the data folder is.\n"
+            "## What About shows\n- It shows the build, start time, address and port, and where the data folder is.\n- The build is the exact copy running: its date and short id, such as 26 Dec 2026, bdedd11.\n"
             "- Copy details puts them on the clipboard for a bug report.\n"
             "## Installing\n- A found update shows a bar with Update and close; the Windows app installs only when pressed.\n"
             "- Closing the bar hides it for that version, and Show the update bar turns it off.\n"
@@ -652,7 +652,7 @@ MID_TOPICS: list[dict] = [
             "- Drag a topic onto another to move its branch, or onto Drop here to delete at the foot.\n"
             "- Let go between two of its siblings, at the line that shows, and it takes that place.\n"
             "- Right-click a topic for its menu (hold it, on touch, for the ring). Cross-link joins any two topics.\n"
-            "## Look, attach and templates\n- Format, in the top bar, sets branch colours (eight palettes, classic first), font and spacing (Compact, Normal or Roomy).\n"
+            "## Look, attach and templates\n- Format, in the top bar, sets branch colours (the named palettes, or More colours for a scheme from one colour of your own), font and spacing (Compact, Normal or Roomy).\n"
             "- It also sets the look every topic follows unless given its own. A topic's pickers can pull it back to default.\n"
             "- A topic's Add, From the library… points a new topic at a note, document, file or bookmark.\n"
             "- Each has a tab with its count, typing narrows the list, and Down and Enter choose.\n"

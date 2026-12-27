@@ -48,7 +48,7 @@ console.log(JSON.stringify({ want, got: got.order.map((n) => n.id), degrees: got
 def test_the_boxes_are_built_in_as_many_goes_as_the_slice_allows() -> None:
     out = _node(_function(_MORE, "gcNamePlace") + _function(_MORE, "gcLabelItems") + r"""
 let cuts = 0;
-const GC = { gcNamePad: () => 2, gcLabelText: (n) => (cuts += 1, `n${n.id}`), gcLabelWidth: () => 40 };
+const GC = { gcNamePad: () => 2, gcLabelText: (n) => (cuts += 1, `n${n.id}`), gcLabelWidth: () => 40, gcNameTall: () => 6 };
 const gcPhoneMap = () => false, gcDotR = () => 5, gcLabelRooms = () => new Map(), gcLabelAlts = () => [], gcNamedAnyway = () => false;
 const seatable = Array.from({ length: 40 }, (_, i) => ({ id: i, x: i * 100, y: 0 }));
 const f = { s: {}, k: 1 };

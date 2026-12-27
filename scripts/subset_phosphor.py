@@ -33,6 +33,9 @@ NAME = re.compile(r"""(?<![A-Za-z0-9_-])ph[:-]([a-z][a-z0-9]*(?:-[a-z0-9]+)*)"""
 #: A bare quoted icon name (`icon: "file-pdf"`, a name table): the helper adds the `ph-` itself.
 QUOTED = re.compile(r"""["'`]([a-z][a-z0-9]*(?:-[a-z0-9]+)*)["'`]""")
 
+#: Tables of plain words, some of which are icon names too ("nut", "trolley"): only `ph:` counts there.
+WORDS = {"ask_meals.py", "screensaver-library-things.js"}
+
 
 def codepoints() -> dict[str, int]:
     css = (DIR / "style.css").read_text(encoding="utf-8")
@@ -51,7 +54,8 @@ def used_names(available: set[str]) -> set[str]:
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
             found.update(NAME.findall(text))
-            found.update(n for n in QUOTED.findall(text) if n in available)
+            if path.name not in WORDS:
+                found.update(n for n in QUOTED.findall(text) if n in available)
     return found & available
 
 
