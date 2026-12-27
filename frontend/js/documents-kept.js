@@ -31,11 +31,17 @@
     return all;
   }
 
+  //: Which window wrote a copy: every window of the app shares this one store.
+  function docThisWindow() {
+    return (docKeptDrafts.window ||= Math.random().toString(36).slice(2));
+  }
+
   //: The newest five are kept. A private document's words are sealed by the server and only a marker stays here
   //: (`holdDraft`, note-edit-kept.js; audit 1222, a2). Answers whether they were taken, for the lock to wait on.
   function docStoreDrafts(all, kept) {
+    kept.by = docThisWindow();
     const taken = kept.private ? holdDraft(`document:${kept.id}`, JSON.stringify(kept)) : true;
-    all[kept.id] = kept.private ? { id: kept.id, at: kept.at, private: true, sealed: true } : kept;
+    all[kept.id] = kept.private ? { id: kept.id, at: kept.at, by: kept.by, private: true, sealed: true } : kept;
     const newest = Object.values(all).sort((a, b) => b.at - a.at);
     for (const old of newest.splice(DOC_KEPT_MAX)) if (old.sealed) holdDraft(`document:${old.id}`, "");
     prefs.setJSON(DOC_EDIT_KEPT, Object.fromEntries(newest.map((one) => [one.id, one])));
@@ -66,10 +72,13 @@
     }
   }
 
-  function forgetDocEditLocally(id) {
+  //: `landed`: the text a save of this window just put on the server. A copy another window wrote with other words
+  //: stays: that window's words are on no server, and it may be closed by now (a desktop window asks nothing).
+  function forgetDocEditLocally(id, landed) {
     try {
       const all = docKeptDrafts();
       if (!(id in all)) return;
+      if (landed !== undefined && all[id].by && all[id].by !== docThisWindow() && all[id].content !== landed) return;
       if (all[id].sealed) holdDraft(`document:${id}`, "");
       delete all[id];
       if (Object.keys(all).length) prefs.setJSON(DOC_EDIT_KEPT, all);
@@ -91,6 +100,11 @@
   //: the older text until a button was pressed). Any other is offered, not
   //: applied: the server has moved on since, and which text wins is the
   //: writer's to say.
+  function adoptKeptDocEdit(id) {
+    const all = docKeptDrafts();
+    if (all[id]) prefs.setJSON(DOC_EDIT_KEPT, { ...all, [id]: { ...all[id], by: docThisWindow() } });
+  }
+
   function offerKeptDocEdit(doc) {
     let kept = docKeptDrafts()[doc?.id ?? "new"];
     if (kept?.sealed && !offerKeptDocEdit.held) return offerHeldDocEdit(doc);
@@ -103,6 +117,7 @@
       docSaveQueue.newOffered = true;
       if (!fresh.content?.trim() && !fresh.title?.trim()) return forgetDocEditLocally("new");
       toastAction(`Your unsaved new document \u201c${clipText(fresh.title || "Untitled", 40)}\u201d was kept.`, "Put it back", async () => {
+        adoptKeptDocEdit("new");
         await startBlankDocument(fresh.type);
         if (currentDoc) return;
         if (fresh.title) $("doc-title").value = fresh.title;
@@ -122,6 +137,7 @@
       if (!currentDoc || currentDoc.id !== kept.id || !box) return false;
       if (title) $("doc-title").value = title;
       docReplaceRange(box, 0, docText().length, String(content || ""));
+      adoptKeptDocEdit(kept.id);
       return true;
     };
     const name = clipText(kept.title || "Untitled", 40);
@@ -138,7 +154,11 @@
       return;
     }
     toastAction(`Your unsaved changes to \u201c${name}\u201d were kept.`, "Put them back", () => {
-      if (put(kept.title, kept.content)) markDocDirty();
+      //: The document has moved on since: what this replaces is one press away.
+      const now = [$("doc-title").value, docText()];
+      if (!put(kept.title, kept.content)) return;
+      markDocDirty();
+      toastAction(`Put your kept changes back into \u201c${name}\u201d.`, "Undo", () => put(...now) && markDocDirty());
     });
   }
 

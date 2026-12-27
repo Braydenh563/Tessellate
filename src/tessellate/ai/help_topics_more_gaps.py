@@ -240,7 +240,7 @@ GAPS_TOPICS.append({
     "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words",
                  "any lacking tags", "notes with no tag", "untagged notes", "biggest file", "which category is empty", "how many contacts", "longest recording"),
     "body": (
-        "Ask in Chat, Ask or the Statistics page about anything the notebook keeps, like a table: notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories and spaces.\n"
+        "Ask in Chat, Ask or the Statistics page about anything the notebook keeps, like a table: notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories, spaces, note groups, flashcards, entities and revisions.\n"
         "## What you can ask\n- Any wording works, with or without a model. The answer says what it understood (\"notes with no tag, newest first\").\n"
         "- What is missing: \"any lacking tags?\", \"contacts with no birthday\", \"which category is empty\".\n"
         "- One thing's details: \"how big is the lease scan\", \"Lena's phone number\".\n"

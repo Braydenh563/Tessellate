@@ -2275,7 +2275,11 @@ button.chat-trail-link {
   align-items: start;
 }
 
-#dash-grid .ai-offline-note > .ghost:not(.icon-only) {
+#dash-grid .ai-offline-note > .ai-offline-text {
+  grid-column: 2 / -1;
+}
+
+#dash-grid .ai-offline-note.notice > .ghost:not(.icon-only) {
   grid-area: 2 / 2 / 3 / 3;
   justify-self: start;
   margin-inline-start: 0;
@@ -2283,10 +2287,9 @@ button.chat-trail-link {
   font-weight: 600;
 }
 
-#dash-grid .ai-offline-note > .icon-only {
-  grid-area: 1 / 3 / 3 / 4;
-  align-self: start;
-  margin-block: calc(-1 * var(--space-1));
+#dash-grid .ai-offline-note > .notice-end {
+  grid-area: 2 / 3 / 3 / 4;
+  align-self: center;
 }
 
 /* The dashboard's widgets wait unseen while they draw and their spans
@@ -2306,7 +2309,11 @@ button.chat-trail-link {
     align-items: start;
   }
 
-  .ai-offline-note > .ghost:not(.icon-only) {
+  .ai-offline-note > .ai-offline-text {
+    grid-column: 2 / -1;
+  }
+
+  .ai-offline-note.notice > .ghost:not(.icon-only) {
     grid-area: 2 / 2 / 3 / 3;
     justify-self: start;
     margin-inline-start: 0;
@@ -2320,15 +2327,18 @@ button.chat-trail-link {
   }
 
   /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
-  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect,
-  #chat-main:has(.msg.assistant) #chat-offline > .split-button {
+  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect {
     grid-area: 1 / 2;
     align-self: center;
   }
 
-  .ai-offline-note > .icon-only {
-    grid-area: 1 / 3 / 3 / 4;
-    align-self: start;
+  .ai-offline-note > .notice-end {
+    grid-area: 2 / 3 / 3 / 4;
+    align-self: center;
+  }
+
+  #chat-main:has(.msg.assistant) #chat-offline > .notice-end {
+    grid-area: 1 / 3;
   }
 
   /* With the keyboard up the composer is what matters: the line steps aside

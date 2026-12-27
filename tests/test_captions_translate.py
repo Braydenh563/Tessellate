@@ -19,6 +19,7 @@ import pytest
 from tests import _js_scope
 from tests._app_js import index_html_text
 from tests._guide import guide
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = _js_scope.unwrapped((ROOT / "frontend" / "js" / "captions.js").read_text(encoding="utf-8"))
@@ -98,15 +99,36 @@ def test_off_asks_nothing():
 
 def test_the_dock_has_the_button_the_paragraph_and_the_help():
     assert re.search(r'<button type="button" id="captions-translate" class="ghost small hidden" aria-pressed="false"', HTML)
-    assert 'id="captions-translated"' in HTML and 'lang="es"' in HTML
+    assert 'id="captions-translated"' in HTML
     help_text = HTML[HTML.index('id="captions-help"') :].split("</div>", 1)[0]
     assert "<b>Translate</b>" in help_text and "Settings, Packages" in guide("live-captions")
     #: Shown only when the translator is installed, so a press never dead-ends.
     offer = _block("function captionOfferTranslate()", "\n}\n")
-    assert '"/translate/status"' in offer and "status?.installed && status.pairs?.length" in offer
+    assert '"/translate/status"' in offer
     assert 'addEventListener("click", captionToggleTranslate)' in JS
 
 
 def test_the_note_keeps_what_was_said():
     stop = _block("async function stopLiveCaptions()", "\n}\n")
     assert "translat" not in stop.lower().replace("captiontranslate.on = false", "")
+
+
+def test_the_button_names_the_pair_it_will_use():
+    """It said "Translate to Spanish" whichever pair was installed (L-general-6364): one source per fact."""
+    seen = run(function("captions.js", "captionPair") + "\n" + function("captions.js", "captionOfferTranslate"), """
+    const button = { classList: { toggle: (name, on) => (button.hidden = on) } }, $ = () => button;
+    let saved = null, status = null;
+    const prefs = { get: () => saved }, apiJson = async () => status;
+    """, """
+    const offer = async (next, pick) => {
+      status = next; saved = pick; button.title = "";
+      captionOfferTranslate();
+      await new Promise((r) => setTimeout(r, 0));
+      return [button.hidden, button.title];
+    };
+    const pairs = [{ from: "en", to: "fr", label: "English to French" }, { from: "de", to: "en", label: "German to English" }];
+    return Promise.all([offer({ installed: true, pairs }, null)])
+      .then(async (a) => [...a, await offer({ installed: true, pairs }, "de-en"), await offer({ installed: false, pairs: [] }, null)]);
+    """)
+    assert seen == [[False, "Translate, English to French"], [False, "Translate, German to English"], [True, ""]]
+    assert "Spanish" not in HTML[HTML.index('id="captions-dock"') : HTML.index('id="status-bar"')]

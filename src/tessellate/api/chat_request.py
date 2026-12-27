@@ -923,6 +923,8 @@ class _Turn:
     #: only the retrieval set: an agent answer that named three notes cited
     #: one before this. `touched` on each tool event names them.
     touched_note_ids: list = field(default_factory=list)
+    #: (tool, arguments, note ids read) for each call, in order (`chat_layout._listed_alone`).
+    tools_run: list = field(default_factory=list)
     #: Rows an answer brought with it, exact by construction (the composed
     #: and the extractive answers): kept, saved, and never re-grounded.
     exact_grounding: list | None = None

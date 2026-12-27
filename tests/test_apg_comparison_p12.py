@@ -16,6 +16,7 @@ import re
 
 from tests._app_js import FRONTEND_DIR, JS_DIR
 from tests._app_js import frontend_text
+from tests._js_run import function, run
 
 CSS_DIR = FRONTEND_DIR / "css"
 
@@ -81,14 +82,53 @@ def test_a_slider_with_a_value_field_says_its_unit():
     assert "valueTextOwn" in field, "a surface's own words are kept"
 
 
+#: A toast on stand-in elements: the card and the words are read back for who holds `role="alert"`.
+TOAST_STANDS = r"""
+const node = () => ({
+  kids: [], role: null, className: "", textContent: "", up: null,
+  classList: { toggle() {} },
+  setAttribute(name, value) { if (name === "role") this.role = value; },
+  append(...k) { k.forEach((c) => this.appendChild(c)); },
+  appendChild(k) { this.kids.push(k); k.up = this; return k; },
+  replaceWith(other) { if (other === this) return; this.up.kids[this.up.kids.indexOf(this)] = other; other.up = this.up; },
+  cloneNode() { const copy = node(); copy.className = this.className; return copy; },
+  addEventListener() {},
+});
+const document = { createElement: node };
+const box = node(), toastHost = () => box, toastStack = (host, add) => add();
+const setTimeout = () => 0, clearTimeout = () => {};
+const setLabel = (el, label) => { el.textContent = label; };
+let lastToastKey = "";
+const toastMerge = () => false, toastMark = () => {}, notificationsMuted = () => false, infoOff = () => {};
+const toastActionButton = node, toastActions = node, toastCloseButton = node, keepToastAction = () => {}, dismissToast = () => {};
+const SUPPORT_EMAIL = "a@b.c", TOAST_LIFE_MS = 6000;
+"""
+
+
 def test_an_error_toast_is_an_alert():
-    """Source text: a failure toast takes `role="alert"` (Radix's foreground
-    toast, the app's own load-failed.js), a plain one stays in #toast-box's
-    polite region (L440)."""
-    status = _js("status.js")
-    words = status[status.index("toast.words = (el, message, isError)") :][:300]
-    assert 'el.setAttribute("role", "alert");' in words, "on the words: the card's buttons stay outside it"
-    #: Both writers of a failure go through it: a new toast, and a progress toast that ends in one.
-    assert "toast.words(text, message, isError);" in status
-    done = status[status.index("done(finalMessage,") :][:900]
-    assert "toast.words(words, finalMessage, isError);" in done and "text.replaceWith(words)" in done
+    """A failure takes `role="alert"` (Radix's foreground toast, the app's own load-failed.js), a plain one stays in
+    #toast-box's polite region (L440). The role is on the words: the card's buttons stay outside it."""
+    source = "\n".join(function("status.js", name) for name in ("toast", "toast.words", "toast.life", "toastProgress"))
+    seen = run(source, TOAST_STANDS, """
+    toast.refused = new Set();
+    const read = () => {
+      const card = box.kids.at(-1), words = card.kids[0];
+      return { card: card.role, words: words.role, buttons: card.kids.slice(1).map((k) => k.role) };
+    };
+    const seen = {};
+    toast("Saved"); seen.plain = read();
+    toast("Save failed", true); seen.failed = read();
+    for (const isError of [false, true]) {
+      const job = toastProgress("Reading"), first = box.kids.at(-1).kids[0];
+      job.done(isError ? "Reading failed" : "Read", { isError });
+      seen[isError ? "jobFailed" : "jobDone"] = { ...read(), anew: box.kids.at(-1).kids[0] !== first };
+    }
+    return seen;
+    """)
+    quiet = {"card": None, "words": None}
+    said = {"card": None, "words": "alert"}
+    assert seen["plain"] == {**quiet, "buttons": [None]}
+    assert seen["failed"] == {**said, "buttons": [None, None]}
+    assert seen["jobDone"] == {**quiet, "buttons": [None], "anew": False}
+    #: A new element for the failure: an alert is heard on arrival, not when added to one already there.
+    assert seen["jobFailed"] == {**said, "buttons": [None], "anew": True}
