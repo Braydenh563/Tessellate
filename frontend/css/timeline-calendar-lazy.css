@@ -728,7 +728,8 @@
 /* A phone: the head stays one row, at 360 too, beside "September 2026". */
 @media (max-width: 599.98px) {
   /* What a search found in other days takes a line of its own: between the title and the year it pushed the year's button down. */
-  .timeline-cal-head > :is(.things-in-find, .search-says) {
+  .timeline-cal-head > .things-in-find,
+  .timeline-cal-head > .search-says {
     order: 1;
   }
   .timeline-cal-head {
