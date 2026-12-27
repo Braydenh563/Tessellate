@@ -318,7 +318,7 @@
   //: A source pressed opens the note at the line, read beside the answer (L-general-4801: the Notes list lost the
   //: place in a chat); a document, recording or board opens as itself.
   function openSource(state, g, li) {
-    if (Kit.isItemRow(g) || isBoard(g)) return void Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line });
+    if (Kit.isItemRow(g) || g.kind === "board" || g.kind === "map") return void Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line });
     //: Opening a source after asking teaches the search, as it did from the chips this list replaced.
     if (state.question) {
       tellQuietly("/learned/corrections", { kind: "open_after_ask", subject: { question: state.question, entry_id: g.note_id } }).catch(() => {});
@@ -389,9 +389,10 @@
   async function fillRow(state, row, key) {
     const now = await currentSource(row.g);
     if (states.get(state.scope) !== state) return;
-    const was = state.snapshots.get(key);
-    //: A clipped list row holds its first characters, and a board's entry none of its words: neither is the note.
-    const before = was?.content_truncated || isBoard(row.g) ? undefined : was?.content;
+    //: A board's entry holds none of its words, so what was snapshotted is not its text.
+    const was = isBoard(row.g) ? undefined : state.snapshots.get(key);
+    //: A clipped list row holds its first characters, not the note.
+    const before = was?.content_truncated ? undefined : was?.content;
     row.content = now?.content ?? before;
     //: Documents and items keep the name their row came with; a note is renamed from what it says today.
     if (!row.g.title && !Kit.isItemRow(row.g)) nameRow(row, now);
