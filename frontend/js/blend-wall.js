@@ -171,7 +171,7 @@
       const id = Number(li.dataset.id);
       //: With no room beside the list the note is a page over it, as on a phone, and Back is the list where you left it.
       if (blend.two.matches) return void blend.note(id);
-      ensureModule("phoneGestures").then((ok) => ok && openNotePage(allEntries.find((x) => x.id === id), li));
+      ensureModule("phoneGestures").then((ok) => ok && refreshNotePageNow.open(allEntries.find((x) => x.id === id), li));
     }, true);
     //: The field scrolls inside itself where a page stands beside it, so the other subjects stay in sight.
     const own = () => (field.toggleAttribute("data-scrolls", blend.two.matches), (notesScroller.kept = null));

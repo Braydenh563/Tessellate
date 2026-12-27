@@ -311,7 +311,7 @@ blend.bar = (line) => {
   const take = (dock, tab) => {
     const key = dock.dataset.dockName;
     //: Whatever a narrow bar had folded away comes out first, so the same things are always in the same places.
-    fitDock.open(dock).delete(dock);
+    fitDock.out(dock);
     dock.dataset.bar = key;
     const part = (name) => dock.querySelector(`:scope > .${name}`);
     const help = dock.querySelector(".graph-help-toggle");
@@ -1134,7 +1134,7 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   if (writing !== null && writing !== id && page.querySelector(".note-edit-box")) {
     if (!(await noteFormMayClose({ opening: true }))) return;
     blend.note.id = null;
-    await closeNoteForm();
+    await renderEditForm.close();
   }
   blend.note.id = id;
   blend.wall.cards();

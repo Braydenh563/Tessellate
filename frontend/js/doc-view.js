@@ -138,7 +138,7 @@
       const box = el && pageBox();
       if (!box || el !== box || docIsCodeFile() || $("tab-documents").classList.contains("doc-wide") || $("tab-documents").classList.contains("doc-page-view")) return null;
       //: The blended design keeps its words to the left, so one edge drags there and the other stands.
-      const r = window.blendPage?.() || box.getBoundingClientRect();
+      const r = prefs.docPage?.() || box.getBoundingClientRect();
       if (!r.width) return null;
       return (!r.stands && Math.abs(event.clientX - r.left) <= EDGE) || Math.abs(event.clientX - r.right) <= EDGE ? r : null;
     };

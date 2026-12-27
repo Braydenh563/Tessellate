@@ -576,7 +576,7 @@ async function refreshLibraryServerSearch() {
 //: words dropped, a slip folded), which match beside the literal words.
 const libraryPhrase = { q: "", ids: null, rest: "", words: null };
 
-async function refreshLibraryPhrase() {
+libraryPhrase.read = async () => {
   const query = ($("library-search")?.value || "").trim().toLowerCase();
   if (query === libraryPhrase.q) return;
   Object.assign(libraryPhrase, { q: query, ids: null, rest: "", words: null });
@@ -589,10 +589,10 @@ async function refreshLibraryPhrase() {
   } catch {
     // No reading: the words search as before.
   }
-}
+};
 
 async function runLibrarySearch() {
-  await Promise.all([refreshLibrarySemantic(), refreshLibraryServerSearch(), refreshLibraryPhrase()]);
+  await Promise.all([refreshLibrarySemantic(), refreshLibraryServerSearch(), libraryPhrase.read()]);
   libraryCurrentPage = 1; // a new search can move an item off whatever page it was on
   renderLibrary();
 }

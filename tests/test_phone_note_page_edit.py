@@ -34,6 +34,7 @@ let editingId = null, noteFormDirty = false, noteFormDraft = null;
 const appState = {{ get: () => editingId }}; const setEditingNote = (id) => {{ editingId = id; }};
 let focusTagsAfterRender = null, focusBodyAfterRender = null;
 const requestAnimationFrame = (fn) => fn();
+const $ = () => ({{ classList: {{ contains: () => false }} }}); // Notes is the tab on screen
 const scrollEditingEntryIntoView = () => order.push('scroll');
 const renderEntries = () => order.push('render');
 const swapNoteRows = () => false; // the row swap is a fast path; these cases are the full redraw

@@ -296,7 +296,7 @@ const LOOK = {
   if (asked) document.addEventListener("DOMContentLoaded", () => prefs.set("design", asked), { once: true });
   if ((asked || localStorage.getItem("design")) !== "blend") return;
   document.documentElement.dataset.design = "blend";
-  const version = (document.currentScript?.src.split("?")[1] || "");
+  const version = document.currentScript?.src.split("?")[1] || "";
   for (const href of ["/css/fonts-lazy.css", "/css/blend.css"]) {
     const sheet = document.createElement("link");
     sheet.rel = "stylesheet";

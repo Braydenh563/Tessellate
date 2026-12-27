@@ -188,7 +188,7 @@
     const named = (word) => kept().find((item) => item.textContent.includes(word));
     const more = blend.button("dots-three", "More with this answer", () => blend.menu(more, (row, rule) => {
       row("ph ph-arrow-clockwise", "Ask it again", $("retry-btn"));
-      row("ph ph-speaker-high", "Read it aloud", { click: () => speakText(plain($("ai-answer")), $("speak-btn")) });
+      row("ph ph-speaker-high", "Read aloud", { click: () => speakText(plain($("ai-answer")), $("speak-btn")) });
       rule();
       for (const item of kept()) if (!/Remind me|as a note/.test(item.textContent)) row(item.querySelector("i")?.className || "", item.textContent.trim(), item);
     }), "ghost small icon-only");

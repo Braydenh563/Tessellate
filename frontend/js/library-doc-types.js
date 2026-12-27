@@ -404,9 +404,8 @@ const LIBRARY_VIEW_KEY = "libraryView";
 //: The blend starts everything as cards, on its shelves (blend-library.js), at every width.
 function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
-  if (saved == null && document.documentElement.dataset.design === "blend") return "grid";
-  if (saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
-  return saved === "list" ? "list" : "grid";
+  const narrow = !saved && !document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches;
+  return narrow || saved === "list" ? "list" : "grid";
 }
 
 function libraryKeyOf(item) {

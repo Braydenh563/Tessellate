@@ -6163,8 +6163,10 @@
 }
 /* A word from the app never lies on the box being written in. */
 @media (min-width: 600px) {
-  :root[data-design="blend"] body[data-tab="chat"] #toast-box {
+  :root[data-design="blend"] body[data-tab="chat"] #toast-box:not(#glide) {
+    top: auto;
     bottom: 11rem;
+    left: auto;
   }
   :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) .scroll-top,
   :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) #toast-box {
@@ -6175,6 +6177,10 @@
   :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) .scroll-top:not(#glide),
   :root[data-design="blend"] body[data-tab="notes"]:has(#ask:not(.hidden)) #toast-box:not(.is-yielding, #glide) {
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + 5rem + env(safe-area-inset-bottom, 0px));
+  }
+  :root[data-design="blend"] body[data-tab="chat"] #toast-box#toast-box:not(.is-yielding, #glide) {
+    top: auto;
+    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + 8.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 /* What is chosen in a list is ink, not the accent: the accent is kept for the one thing to do next. */
@@ -11612,8 +11618,30 @@
     display: none;
   }
 }
-:root[data-design="blend"] #conversation-list > .conv-divider {
+/* A folder is a name over its chats; the chats in none of them follow after a gap. */
+:root[data-design="blend"] #conversation-list > .conv-divider:not(#glide) {
+  height: 0;
+  margin: 0;
+  padding: 1.25rem 0 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] #conversation-list > .conv-divider:first-child:not(#glide),
+:root[data-design="blend"] #conversation-list .conv-folder-toggle > .ph-folder {
   display: none;
+}
+:root[data-design="blend"] #conversation-list .conv-folder-toggle > .ph:not(.ph-folder) {
+  order: 1;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+:root[data-design="blend"] #conversation-list .conv-folder-input:not(#glide) {
+  margin-left: -0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--ground);
+  border: 0;
+  outline-color: var(--ink);
+  outline-offset: -2px;
 }
 :root[data-design="blend"] #conversation-list > .conv-group:not(#glide) {
   margin: 0;
@@ -11937,6 +11965,10 @@
 :root[data-design="blend"] #chat-messages .answer-foot-chip > i:first-child {
   display: none;
 }
+:root[data-design="blend"] #chat-messages > .msg.assistant > div:has(> .msg-meta-solo:only-child) {
+  display: contents;
+}
+:root[data-design="blend"] #chat-messages .msg-meta-solo.msg-meta-solo:not(#glide),
 :root[data-design="blend"] #chat-messages .answer-foot-bar > .msg-meta:not(#glide) {
   flex: none;
   order: 3;
@@ -12163,10 +12195,6 @@
   content: "";
   pointer-events: none;
 }
-:root[data-design="blend"] .chat-dock:has(#chat-input:focus) {
-  outline: 2px solid var(--ink);
-  outline-offset: 0;
-}
 :root[data-design="blend"] .chat-dock > .chat-composer:not(#glide) {
   gap: 0;
   margin: 0;
@@ -12301,9 +12329,183 @@
 :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
   display: none;
 }
+/* A page's name is said whole. */
+:root[data-design="blend"] #chat-messages > .msg.user.is-name > .msg-body.entry-clamped:not(#glide) {
+  display: block;
+  max-height: none;
+  mask-image: none;
+}
+:root[data-design="blend"] #chat-messages > .msg.user.is-name > .entry-more:not(#glide) {
+  display: none;
+}
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] #note-picker-panel .note-picker-tab-count {
+    display: none;
+  }
+}
+/* What it holds: the name, whole where there is room; its sign says what kind of thing it is, so the word is for a reader. */
+:root[data-design="blend"] .chat-attachments .att-chip-pill:not(#glide) {
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: var(--target-min);
+  padding: 0 0.25rem 0 0.625rem;
+  background: var(--ground);
+  border: 0;
+  border-radius: var(--radius);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .chat-attachments .att-chip-pill:not(#glide) {
+    background: var(--rail-ground);
+  }
+}
+:root[data-design="blend"] .chat-attachments .att-chip-pill .att-chip-tile {
+  width: auto;
+  background: none;
+  color: var(--muted);
+}
+:root[data-design="blend"] .chat-attachments .att-chip-pill .att-chip-stem {
+  max-width: 18rem;
+  font: 600 var(--text-sm) / 1.5 var(--own-words);
+}
+:root[data-design="blend"] .chat-attachments .att-chip-pill:not([data-state="error"]) .att-chip-facts {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 :root[data-design="blend"] .chat-dock > .chat-attachments:not(.hidden, #glide) {
   margin: 0;
   padding: 0.25rem 0.375rem 0.375rem;
+}
+/* **What a message carries** is picked from one list: a tile in its subject's colour, its name in your letters, and what
+   it is under that. The file on this device is the first line, since it is not in any list yet. */
+:root[data-design="blend"] #note-picker-panel:not(.hidden, #glide) {
+  gap: 0.5rem;
+  width: min(30rem, 100% + 1.5rem);
+  margin-left: -0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--modal-bg-opaque);
+  border: 0;
+  border-radius: var(--radius-choice);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 18%);
+}
+:root[data-design="blend"] #note-picker-panel > .dialog-head:not(#glide) {
+  margin: 0;
+}
+:root[data-design="blend"] #note-picker-panel > .search-field {
+  background: var(--rail-ground);
+  border: 0;
+}
+:root[data-design="blend"] #note-picker-panel > .note-picker-upload:not(#glide) {
+  order: 1;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-height: var(--control-h-touch);
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-weight: 600;
+}
+:root[data-design="blend"] #note-picker-panel > .note-picker-upload:not(#glide):hover {
+  background: var(--rail-ground);
+}
+:root[data-design="blend"] #note-picker-panel > .note-picker-upload > i {
+  width: 1.25rem;
+  margin: 0;
+  text-align: center;
+}
+:root[data-design="blend"] #note-picker-panel > .note-picker-list:not(#glide) {
+  order: 1;
+  gap: 0;
+  margin: 0 -0.5rem;
+  padding: 0;
+}
+:root[data-design="blend"] #note-picker-panel > .panel-grip:not(#glide) {
+  position: absolute;
+  right: 0;
+  bottom: 0 !important;
+  margin: 0 !important;
+}
+:root[data-design="blend"] #note-picker-panel.note-picker-panel > .note-picker-sources > button:not(#glide) {
+  padding-inline: 0;
+}
+:root[data-design="blend"] #note-picker-panel > .note-picker-sources:not(#glide) {
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+:root[data-design="blend"] .sheet-card > * > #note-picker-panel:not(.hidden, #glide),
+:root[data-design="blend"] .sheet-card > #note-picker-panel:not(.hidden, #glide) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-design="blend"] #note-picker-panel > .note-picker-foot:not(#glide) {
+  order: 2;
+  align-items: center;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border: 0;
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-row:not(#glide) {
+  gap: 0.75rem;
+  min-height: calc(var(--control-h-touch) + 0.75rem);
+  padding: 0.25rem 0.5rem;
+  border: 0;
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-row > .rich-picker-tile {
+  width: 1.25rem;
+  min-width: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+/* A note's sign is its subject's tile, so the subject under its name needs no sign of its own. */
+:root[data-design="blend"] #note-picker-panel .note-picker-row:has(.note-picker-category) > .rich-picker-tile > i,
+:root[data-design="blend"] #note-picker-panel .note-picker-category > i {
+  display: none;
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-row:has(.note-picker-category) > .rich-picker-tile::before {
+  width: 0.875rem;
+  aspect-ratio: 0.866;
+  background: var(--subject, var(--muted));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  content: "";
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-row .note-picker-text {
+  font: 600 var(--text-base) / 1.4 var(--own-words);
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-lines {
+  gap: 0;
+}
+:root[data-design="blend"] #note-picker-panel :is(.note-picker-row, .note-picker-cell):not(#glide):hover {
+  background: var(--rail-ground);
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-tab-count {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-row:has(.note-picker-box:checked) {
+  background: none;
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-row:has(.note-picker-box:focus-visible) {
+  outline-color: var(--ink);
+}
+:root[data-design="blend"] #note-picker-panel .note-picker-box:checked ~ .note-picker-check {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+:root[data-design="blend"] #note-picker-panel #note-picker-clear:not(#glide) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #note-picker-panel #note-picker-clear:disabled:not(#glide) {
+  display: none;
 }
 /* A chat kept nowhere is the same page: its name, two facts, and the way out of it. */
 :root[data-design="blend"] .chat-empty-private > .chat-private-emblem:not(#glide),
@@ -12392,7 +12594,7 @@
     box-sizing: border-box;
     min-height: var(--bar);
     margin: 0;
-    padding: 4.25rem 2rem 0 2.5rem;
+    padding: 0 calc(var(--line-end) + 0.5rem) 0 2.5rem;
   }
   /* A chat not begun has only its dots there, and they fit beside the box. */
   :root[data-design="blend"] #chat-main.is-new > .chat-toolbar > .dock-actions:not(#glide) {
@@ -12423,6 +12625,24 @@
   :root[data-design="blend"] #chat-main > .chat-dock:not(#glide) {
     box-sizing: border-box;
     margin: 0 2rem 1.75rem 2.5rem;
+  }
+}
+/* On a tablet the list beside it says which chat is open; its dots stand by the box, as on every page. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] #chat-main > .chat-toolbar.chat-toolbar:not(#glide) {
+    min-height: calc(var(--control-h-touch) + 3rem);
+  }
+  :root[data-design="blend"] #chat-main > .chat-toolbar > .dock-actions:not(#glide) {
+    position: absolute;
+    top: 2.75rem;
+    right: calc(var(--line-end) + 0.25rem);
+    margin: 0;
+    translate: 0 -50%;
+  }
+  :root[data-design="blend"] #chat-main .chat-title:not(:focus-visible, #glide) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 /* How an earlier answer was made is said when you come to it; its room is kept, so nothing moves. */
@@ -12501,18 +12721,109 @@
   }
   :root[data-design="blend"] #chat-main > .chat-toolbar:not(#glide) {
     width: min(100%, 43.25rem + var(--line-end));
-    padding-block: 0;
-    padding-right: calc(var(--line-end) + 0.5rem);
+  }
+}
+/* The web, beside a chat: one column of what others wrote, a title first and where it is from under its words. */
+:root[data-design="blend"] #web-panel:not(#glide) {
+  padding: var(--bar) 1.25rem 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #web-panel > .web-panel-head {
+  flex: none;
+  margin: 0 0 0.5rem;
+}
+:root[data-design="blend"] #web-panel .web-panel-title > .ph {
+  display: none;
+}
+:root[data-design="blend"] #web-panel > .extra-notice:not(#glide) {
+  order: 1;
+  flex: none;
+  margin: 0.75rem 0 0;
+  padding: 0.625rem 0.375rem 0.625rem 0.75rem;
+  background: var(--rail-ground);
+  border: 0;
+}
+:root[data-design="blend"] #web-panel > .extra-notice > .ph {
+  display: none;
+}
+:root[data-design="blend"] #web-panel > :is(.web-search-history, .web-results, .web-reader) {
+  order: 2;
+}
+:root[data-design="blend"] #web-panel #web-status .link-button:not(#glide),
+:root[data-design="blend"] #web-panel .web-reader-back:not(#glide) {
+  color: var(--ink);
+}
+:root[data-design="blend"] #web-panel :is(.web-results, .web-reader) {
+  margin: 0.75rem -0.375rem 0;
+  padding: 0 0.375rem 1rem;
+}
+:root[data-design="blend"] #web-panel .web-result:not(#glide) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title actions" "snippet snippet" "meta meta";
+  padding: 0.5rem 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] #web-panel .web-result-mark {
+  display: none;
+}
+:root[data-design="blend"] #web-panel .web-result-title:not(#glide) {
+  align-self: center;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] #web-panel .web-result-snippet {
+  margin: 0.125rem 0 0.25rem;
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] #web-panel .web-result-snippet mark {
+  padding: 0;
+  background: none;
+}
+:root[data-design="blend"] #web-panel .web-result-host {
+  color: var(--muted);
+  font-weight: 400;
+}
+:root[data-design="blend"] #web-panel .web-reader-title {
+  font-size: var(--text-h2);
+  font-weight: 600;
+}
+:root[data-design="blend"] #web-panel .web-reader-actions:not(#glide) {
+  margin-bottom: 1rem;
+  padding: 0;
+  border: 0;
+}
+:root[data-design="blend"] #web-panel #web-reader-ask > .ph,
+:root[data-design="blend"] #web-panel #web-reader-analyse > .ph {
+  display: none;
+}
+:root[data-design="blend"] #web-panel .web-reader-back,
+:root[data-design="blend"] .chat-title.is-said {
+  min-height: 1.5rem;
+}
+:root[data-design="blend"] #web-panel .web-reader-actions .small {
+  gap: 0.3em;
+}
+:root[data-design="blend"] #web-panel #web-reader-analyse:not(#glide) {
+  padding-inline: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #web-panel:not(#glide) {
+    padding: 0.5rem 1.25rem 0;
   }
 }
 /* A window as short as a phone on its side keeps its height for the words: one line at the top, and nothing under the box. */
 @media (min-width: 600px) and (max-height: 540px) {
   :root[data-design="blend"] body[data-tab="chat"] {
     --bar: 5.5rem;
-  }
-  :root[data-design="blend"] #chat-main > .chat-toolbar:not(#glide):not(#glide) {
-    padding-block: 0;
-    padding-right: calc(var(--line-end) + 0.5rem);
   }
   :root[data-design="blend"] #chat-main .chat-dock > #chat-offline:not(.hidden, #glide) {
     display: none;
@@ -12548,12 +12859,6 @@
     background: var(--ground);
     border-radius: var(--radius-choice);
     content: "";
-  }
-  :root[data-design="blend"] .chat-dock:has(#chat-input:focus) {
-    outline: 0;
-  }
-  :root[data-design="blend"] #chat-main > .chat-dock:has(#chat-input:focus)::after {
-    outline: 2px solid var(--ink);
   }
   :root[data-design="blend"] #chat-main > .chat-toolbar:not(#glide),
   :root[data-design="blend"] #chat-main .chat-dock > #chat-offline:not(.hidden, #glide),

@@ -343,13 +343,14 @@
   //: Everything shown first, then the least that makes the row fit, so the
   //: answer depends on the width alone and not on what was folded before.
   function fitDock(dock) {
-    if (!dock.offsetParent || dock.dataset?.bar) return; // not on screen: nothing to measure; the observer fires when it shows
+    if (dock.dataset?.bar || !dock.offsetParent) return; // not on screen: nothing to measure; the observer fires when it shows
     const width = dock.clientWidth;
     //: Nothing folded and the row fits: no write, so the read after it settles
     //: nothing (36ms of style on a Notes press at 4x, INBOX 1534). This runs in
     //: the observer's report, where the layout is clean.
     if (!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)) return Object.assign(dockFits.note(dock, width, 0, false), { level: 0, at: width });
-    fitDock.open(dock);
+    foldDockArrange(dock, false);
+    foldDockActions(dock, false);
     let level = 0;
     if (dockFits.note(dock, width, 0, dockTight(dock)).t[0] >= width) {
       dockFits.step(dock, 1);
@@ -364,11 +365,11 @@
     record.at = width;
   }
 
-  //: All a dock folded away, out again.
-  fitDock.open = (dock) => {
+  //: All of it out again and forgotten, for a design that holds these controls itself (blend.js).
+  fitDock.out = (dock) => {
     foldDockArrange(dock, false);
     foldDockActions(dock, false);
-    return dockFits.records;
+    dockFits.records.delete(dock);
   };
 
   function initDockFolding() {

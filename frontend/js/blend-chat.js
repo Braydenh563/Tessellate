@@ -6,6 +6,11 @@
 (() => {
   const say = (b, word) => b && (b.querySelector(".blend-does") || b.appendChild(blend.el("span", "blend-does"))).replaceChildren(word);
 
+  //: A note's tile is its subject's colour wherever it is listed.
+  const tint = (box, row) => {
+    for (const mark of box.querySelectorAll(`${row} [data-category-dot]`)) mark.closest(row).style.setProperty("--subject", categoryDotColour(mark.dataset.categoryDot));
+  };
+
   // --- an answer ----------------------------------------------------------------------------------------------------------
   //: Two words for what is done most, the app's own ⋯ for the rest: the pictures between them become its first rows.
   const acts = (msg) => {
@@ -16,16 +21,16 @@
     const of = (icon) => row.querySelector(`:scope > .msg-action:has(> .ph-${icon})`);
     say(of("copy"), "Copy");
     say(of("note"), "Keep as a note");
-    blend.tuck(menu, of("speaker-high"), "speaker-high", "Read it aloud", true);
-    blend.tuck(menu, of("git-branch"), "git-branch", "Try another way from here", true);
-    blend.tuck(menu, of("arrow-clockwise"), "arrow-clockwise", "Ask it again", true);
+    blend.tuck(menu, of("speaker-high"), "speaker-high", "Read aloud", true);
+    blend.tuck(menu, of("git-branch"), "git-branch", "Fork the conversation from here", true);
+    blend.tuck(menu, of("arrow-clockwise"), "arrow-clockwise", "Regenerate from here", true);
   };
   const answer = (msg) => {
     const said = [...msg.querySelectorAll(".bubble-answer")].at(-1);
     if (!said || msg.querySelector(".is-streaming")) return;
     acts(msg);
     if (msg.querySelector(".answer-source")) blend.dress(said, msg);
-    for (const mark of msg.querySelectorAll(".record-card [data-category-dot]")) mark.closest(".record-card").style.setProperty("--subject", categoryDotColour(mark.dataset.categoryDot));
+    tint(msg, ".record-card");
     //: What matched waits behind its own word while the answer names its notes.
     const fold = msg.querySelector(":scope > div > details:has(> .records-cards)");
     if (!fold || fold.dataset.blend === "") return;
@@ -172,6 +177,10 @@
     box();
     chats();
     list.addEventListener("click", asked);
+    //: What the next message carries makes the box taller, and a passing word standing over it moves up.
+    observeSize(document.querySelector("#tab-chat .chat-dock"), { write: () => toastLift() });
+    blend.watch($("note-picker-panel"), { attributes: true, attributeFilter: ["class"] }, () => setTimeout(toastLift, 400)); // once a phone's sheet is away
+    blend.watch($("note-picker-list"), { childList: true }, () => tint($("note-picker-list"), ".note-picker-row"));
     //: The bar says the chat's name once the page's own has gone under it.
     let watched = null;
     const said = (on) => ($("chat-title").classList.toggle("is-said", on), blend.shell.named());
