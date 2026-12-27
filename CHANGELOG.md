@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Listing your tags or categories in Chat draws the chart again.
 - A table of documents says Type and Edited again, and a finished reminder keeps its priority in its line.
 - A category that only private notes use is no longer counted or named outside its private space.
 - "Skip the first 2 reminders" leaves out the first two, with no count asked for too, and says so when nothing is left.
