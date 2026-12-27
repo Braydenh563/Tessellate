@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Following a link no longer loses your search: it stays when the note opened is one of its results, and Back brings it back when it is not.
 - The question about checking for updates is a notice under the top bar, not a dialog: it no longer covers a restored draft or stops a start.
 - A note with no category says nothing could file it yet and offers Move to a category, not "another" one.
 - The Notes sidebar ends with Bin, one press to what you have binned.
@@ -385,6 +386,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: a topic's menu says less, 9 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and Look is one row. The Look commands are also on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
 ## [Unreleased]
 
+- Following a link no longer loses your search: it stays when the note opened is one of its results, and Back brings it back when it is not.
 - The question about checking for updates is a notice under the top bar, not a dialog: it no longer covers a restored draft or stops a start.
 - Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
 - Agent mode with a small model looks for more notes only when there is one it has not read: "when is the dentist" went on for two minutes after its answer, and showed its own reasoning in the reply.
