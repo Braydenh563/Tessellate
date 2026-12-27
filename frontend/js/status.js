@@ -938,14 +938,16 @@ function dismissToast(note) {
 
 //: A toast holds while pointed at or focused, then gets its whole life again
 //: (audit 1028 S19, WCAG 2.2.1). A held one keeps its timer id: unset is sticky.
+//: **Pointed at is a pointer that moved onto it or pressed it**: a toast that rose under a still pointer was held for
+//: minutes over a card's menu button (a tester on a phone). A lifted finger leaves :hover behind, so it holds nothing.
 function toastHold(event, on) {
   const note = event.target.closest?.(".toast");
   if (!note?.toastTimer || note.classList.contains("is-leaving")) return;
   if (!on && note.contains(event.relatedTarget)) return;
   clearTimeout(note.toastTimer);
-  if (!on && !note.matches(":hover, :focus-within")) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || TOAST_LIFE_MS);
+  if (!on && !note.matches(event.pointerType === "touch" ? ":focus-within" : ":hover, :focus-within")) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || TOAST_LIFE_MS);
 }
-for (const [kind, on] of [["pointerover", true], ["pointerout", false], ["focusin", true], ["focusout", false]]) {
+for (const [kind, on] of [["pointermove", true], ["pointerdown", true], ["pointerout", false], ["focusin", true], ["focusout", false]]) {
   document.addEventListener(kind, (event) => toastHold(event, on));
 }
 

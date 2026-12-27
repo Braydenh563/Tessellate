@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A toast that rises under a still pointer, or where a finger last tapped, no longer stays for minutes; it holds only when the pointer moves onto it or presses it.
 - A sheet's Cancel and Create stay at its foot; on a phone New category's started below the screen.
 - On a phone the line that confirms a save (or asks for words first) is scrolled into view; after a long note it sat below the screen.
 - A day written inside a [[link]] or a web address is no longer read as a day the note mentions, and no reminder is offered for it. Notes already saved are read again.
