@@ -301,11 +301,13 @@ def _typed_tool_events(session, tool: dict | None, consent_id: str, label: str) 
     result = {**result, "undo": act_steps.lock_undo(session, str(tool["name"]), tool.get("arguments") or {}, result.get("undo"))}
     summary = acts.done_line(str(result.get("label") or label), label)
     steps = [{"name": tool["name"], "arguments": tool.get("arguments") or {}}] if tool["name"] in commands.RUNNABLE else []
+    undo = _undo_steps(result.get("undo"))
+    consent_store.note_latest(label, undo)
     return [
         {"type": "answer", "delta": summary},
         {"type": "act", "label": label, "steps": steps, "skipped": [], "notice": "", "done": True, "settle": True, "consent_id": consent_id,
-         "summary": summary, "undo": _undo_steps(result.get("undo"))},
-        *_made_frame(steps, _undo_steps(result.get("undo"))),
+         "summary": summary, "undo": undo},
+        *_made_frame(steps, undo),
     ]
 
 

@@ -106,6 +106,11 @@ def done_line(what: str, label: str = "") -> str:
     return composer_compose.frame("act_done", plain_say(label or what)["mood"], what=f"{what[:1].lower()}{what[1:]}")
 
 
+def _undoable(label: str, undo: list[dict] | None) -> None:
+    consent_store.note_latest(label, undo)
+    consent_store.log_undo(undo, label)
+
+
 def run_said(session: Session, label: str, steps: list[dict], skipped: list[dict] | None, say: dict | None) -> dict:
     """`run` for a confirmed card, in the composer's own words (the ones the card was
     drawn with): "Done: I saved that to Shopping.", "I will remind you on Friday at 9:
@@ -121,6 +126,9 @@ def run_said(session: Session, label: str, steps: list[dict], skipped: list[dict
         done["summary"] = ticked_line({"label": label, "skipped": skipped or []}, lambda what: composer_compose.frame("act_done", mood, what=what))
         #: The tick that finishes a list is remarked on (CHAT_PLAN C9).
         done["summary"] = " ".join([done["summary"], *(_lists_finished(session, steps) if say["intent"] != "uncomplete" else ())])
+    #: Kept for "undo that", however the card was agreed to: its button or a typed yes (L-chat-7401).
+    if done["ok"]:
+        _undoable(label, done.get("undo"))
     return done
 
 
@@ -155,9 +163,6 @@ def run_confirmed(session: Session, steps: list[dict], skipped: list[dict], cons
         chosen = picked(parked["steps"], only)
         label = picked_label(parked["label"], len(chosen), len(parked["steps"]))
         done = run_said(session, label, chosen, parked["skipped"], parked.get("say"))
-        if done["ok"]:
-            consent_store.note_latest(label, done.get("undo"))
-            consent_store.log_undo(done.get("undo"), label)
         return consent_store.remember(consent_id, done) if done["ok"] else done
     return run(session, steps, skipped)
 

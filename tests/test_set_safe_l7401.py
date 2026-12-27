@@ -44,7 +44,8 @@ def vault(client, session, ids):  # noqa: F811
 ])
 def test_a_vault_is_never_taken_counted_or_named(client, vault, opened, sentence, want):
     if not opened:
-        assert client.post("/private-spaces/lock").status_code == 200
+        locked = client.post("/private-spaces/lock")
+        assert locked.status_code == 200
     line, card = ask(client, sentence)
     assert "Zebra" not in line.replace("zebra", "") and "Salary" not in line and "Diary" not in line and "hidden" not in line
     if want is None:

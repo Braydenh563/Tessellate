@@ -27,7 +27,7 @@ import contextvars
 import re
 from dataclasses import dataclass, field
 
-from tessellate.ai import question_noise, spelling
+from tessellate.ai import question_noise, set_limits, spelling
 
 #: Words people call each other by. Every other name is found by its shape.
 ADDRESS = frozenset(
@@ -212,7 +212,8 @@ def _tail_is_the_question(tokens: list[re.Match], size: int, words: list[str], k
     question's own (an object, a title, a subject, someone talked about) and
     so no name for the assistant."""
     previous = tokens[-size - 1].group(0).lower()
-    if previous in OBJECT_HEADS or len(tokens) - size < 2:
+    #: "Delete my work notes except zorgblat": what is left out, and no one called.
+    if previous in OBJECT_HEADS or set_limits.first(previous) or len(tokens) - size < 2:
         return True
     #: A head typed with a slip ("abuot lisbn", "abot tokio") still has an object after it (round 3, R3-17).
     if len(previous) >= 3 and question_noise.repair(previous).lower() in OBJECT_HEADS:

@@ -132,11 +132,29 @@ def _set_or_unsaid(session: Session, said: str, history: list[dict], now: dateti
     return last_set(session, history, now) or (None if stands and not stands[0].lower().endswith("the ones") else set_words.NOT_SAID)
 
 
+#: "Delete the dentist one" after a list of reminders is that reminder, and no note of the name.
+_ONE_LISTED = lazy_compile(r"^(?P<act>delete|remove|cancel|bin|drop|clear|get rid of) (?P<x>(?:the|my) \S+(?: \S+){0,4}?) one$", re.IGNORECASE)
+
+
+def _one_listed(session: Session, said: str, history: list[dict], now: datetime) -> str | None:
+    if not (one := _ONE_LISTED.match(said)):
+        return None
+    book = query_kinds.book(session, now)
+    plan = query_answer.plan_of([q for turn in history if (q := str(turn.get("question") or "")) and _asks(q)], book)
+    if plan is None or plan.kind != "reminder" or plan.agg not in ("", "count"):
+        return None
+    wanted = set(one["x"].lower().split()) - {"the", "my"}
+    listed = [row for row in query_run.run(plan, book).rows if wanted <= set(re.findall(r"\w+", str(row.get("_title") or "").lower()))]
+    return f"{one['act']} {one['x']} reminder" if listed else None
+
+
 def read(session: Session, question: str, history: list[dict] | None, now: datetime) -> str | None:
     """The act `question` is, with the last answer's set named in it; None when it is no act on one."""
     from tessellate.ai import commands
 
     said = _LEAD.sub("", " ".join((question or "").replace("’", "'").split()).strip(" .!?"))
+    if history and (one := _one_listed(session, said, history, now)):
+        return one
     if not history or not _may_be_one(said):
         return None
     #: Read once with a set any act takes, so a question ("what do those say") costs no look at the notebook.

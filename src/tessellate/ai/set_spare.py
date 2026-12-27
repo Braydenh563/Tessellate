@@ -11,7 +11,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
-from tessellate.ai import query_kinds, query_run, recognise_windows
+from tessellate.ai import query_kinds, query_run, recognise_windows, set_limits
 from tessellate.ai.query_read import Cond, Plan
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
@@ -21,6 +21,7 @@ Planned = Callable[[str, query_kinds.Book], Plan | None]
 _AND = lazy_compile(r"\s*[,;]\s*(?:(?:and|or|nor|plus)\s+)?|\s+(?:and|or|nor|plus|&|but not|except)\s+", re.IGNORECASE)
 _BETWEEN = lazy_compile(r"\b(between \S+(?: \S+)?) and (?=\S)", re.IGNORECASE)
 _AGAIN = lazy_compile(r"^(?:(?:also|not|except|excluding|even|maybe|for|from|please|they'?re|they are|it'?s|it is|if|that|which|are|aren'?t|isn'?t|do|does|don'?t|doesn'?t)\s+)+(?=\S)", re.IGNORECASE)
+_ANY_END = lazy_compile(r"\b(?:newest|oldest|latest|longest|shortest|last|first|most recent)\b", re.IGNORECASE)
 _LEADS = lazy_compile(r"^(?:(?:the|my|our|a|an|any|all|every|each|those|that|these|one|of|notes?|ones?|about|called|named|titled|anything|everything|stuff|with|tagged)\s+)+", re.IGNORECASE)
 _NOUN = lazy_compile(r"(?:^|\s+)(?:notes?|ones?|entry|entries|stuff|things?)$", re.IGNORECASE)
 #: "Tagged garden", "in Travel": the field was said, so only it is meant.
@@ -58,7 +59,7 @@ def _a_word(cond: Cond, said: str) -> bool:
     return cond.op in ("says", "silent") or cond.key in _FIELDS and cond.op in ("is", "any") and not _FIELD_SAID.search(said)
 
 
-def _meanings(name: str, book: query_kinds.Book) -> list[set[int]]:
+def meanings(name: str, book: query_kinds.Book) -> list[set[int]]:
     """The notes with the name for a tag, for a category or space, and in the title: one set each."""
     wanted = stems(name)
     if not wanted - _EMPTY or all(w.isdigit() for w in wanted):
@@ -91,6 +92,22 @@ def count_in(words: str) -> int | None:
     return next((n for w in words.lower().split() if (n := int(w) if w.isdigit() else 2 if w == "couple" else recognise_windows.number_word_value(w))), None)
 
 
+#: "One of my work notes", "some travel ones", "a garden note": how many, and never which.
+_NOT_WHICH = lazy_compile(r"^(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|\d{1,3}(?! (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))|some|a few|few|several|half|most|a couple|another|either|both|enough|whichever|whatever)\b(?!\s+(?:newest|oldest|latest|longest|shortest|last|first|most recent)\b)(?!\s*:\d))", re.IGNORECASE)
+_PART_OF = lazy_compile(r"^(?P<some>\S.*?)\s+(?:of|from|out of)\s+(?:all\s+)?(?:the|my|our|these|those)\s+(?P<of>\S.*)$", re.IGNORECASE)
+
+
+def part_of(but: str) -> tuple[str, str] | None:
+    """("the newest", "work notes") of "the newest of my work notes": what is kept, and the set it is one of."""
+    found = _PART_OF.match(but)
+    return (found["some"], found["of"]) if found and re.search(r"\bof\b", but[: found.start("of")], re.I) else None
+
+
+def not_which(part: str) -> bool:
+    """Whether a part says how many and not which ("one of them", "two")."""
+    return bool(_NOT_WHICH.match(part)) and not _ANY_END.search(part)
+
+
 def from_the_top(phrase: str) -> str:
     """"The top 3", "the bottom one" as the newest and the oldest: a list of notes is shown newest first."""
     def end(said: re.Match) -> str:
@@ -103,7 +120,7 @@ def named_not(plan: Plan, phrase: str, book: query_kinds.Book) -> set[int]:
     """The notes "that aren't about travel" names: said without a field, so a tag or a title of that name counts."""
     words = [c for c in plan.conds if c.op in ("silent", "not") and (c.op == "silent" or c.key in _FIELDS and not _FIELD_SAID.search(phrase))]
     values = [v for c in words for v in _values(c)]
-    return set().union(*(m for v in values for m in _meanings(v, book))) if values else set()
+    return set().union(*(m for v in values for m in meanings(v, book))) if values else set()
 
 
 class Reader:
@@ -119,7 +136,7 @@ class Reader:
         parts = [but] if titled else [p.replace("\0", " and ") for p in _AND.split(_BETWEEN.sub("\\1\0", but)) if p and p.strip()]
         for part in parts:
             part = _AGAIN.sub("", part.strip())
-            found = (titled | set().union(*_meanings(_bare(part), self.book)), "") if titled else None if _ONE_ALONG.search(part) else self._part(part, only, out)
+            found = (titled | set().union(*meanings(_bare(part), self.book)), "") if titled else self._read_part(part, only, out)
             if found is None:
                 out.unread = part
                 return out
@@ -127,6 +144,15 @@ class Reader:
             out.ids |= ids
             out.said += [one for one in self._label(part, ids, label) if one not in out.said]
         return out
+
+    def _read_part(self, part: str, only: bool, out: Spared) -> tuple[set[int], str] | None:
+        found = None if self._unread(part) else self._part(part, only, out)
+        #: "A garden note" is one of several and never which, unless there is just one.
+        return None if found and len(found[0]) > 1 and re.match(r"an?\s", part, re.I) else found
+
+    def _unread(self, part: str) -> bool:
+        """A part with a limit of its own, a set inside it, or a number of notes and no word for which."""
+        return bool(_ONE_ALONG.search(part) or not_which(part) or part_of(part) or set_limits.first(part))
 
     def _label(self, part: str, ids: set[int], label: str) -> list[str]:
         shown = ids & self.here
@@ -175,7 +201,7 @@ class Reader:
 
     def _means(self, words: list[Cond], name: str, more: bool) -> list[set[int]]:
         named = [v for c in words for v in _values(c)] if more else [name]
-        return [m for v in named for m in _meanings(v, self.book)]
+        return [m for v in named for m in meanings(v, self.book)]
 
     def _differ(self, means: list[set[int]]) -> bool:
         return len({frozenset(m & self.here) for m in means if m & self.here}) > 1

@@ -1249,7 +1249,6 @@ async function openHistoryEntry(entry, { from = null } = {}) {
 }
 openHistoryEntry.notes = (section, search) => {
   const [kind, rest] = section.split(/:(.*)/s);
-  //: A note: the list, scrolled to it and lit (`flashEntry`, which every way to a note already goes through).
   if (kind === "note") flashEntry(Number(rest), { search });
   else if (kind === "tag") filterNotesByTag(rest);
   else if (section) showNotesSection(section);

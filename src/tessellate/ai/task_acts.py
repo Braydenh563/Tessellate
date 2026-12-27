@@ -50,7 +50,7 @@ _DONE_TAIL = lazy_compile(rf"(?<!\s)\s+(?:as |to be )?{_DONE_WORD}$", re.IGNOREC
 _OFF_TAIL = lazy_compile(r"\s+off(?:\s+(?:of\s+)?(?:my |the |this |that )?(?:list|checklist|to-?do list|todo list|task list|tasks))?$", re.IGNORECASE)
 _ON_LIST_TAIL = lazy_compile(r"\s+(?:on|from|in)\s+(?:my |the )?(?:list|checklist|to-?do list|todo list|task list)$", re.IGNORECASE)
 _ARTICLE = lazy_compile(r"^(?:the |my |our |this |that |a |an |your )+", re.IGNORECASE)
-_LEAD_KIND = lazy_compile(r"^(?:(?P<kind>reminder|task|to-?do|todo|check-?list item|list item|item)\s*(?:to |for |called |named |about |:)?\s*)", re.IGNORECASE)
+_LEAD_KIND = lazy_compile(r"^(?:(?P<kind>reminder|task|to-?do|todo|check-?list item|list item|item)s?\b\s*(?:to |for |called |named |about |:)?\s*)", re.IGNORECASE)
 _TAIL_KIND = lazy_compile(r"(?<!\s)\s+(?P<kind>reminder|task|to-?do|todo|check-?list item|check-?list|list item|item)s?$", re.IGNORECASE)
 
 _STOP = frozenset("the a an my our of and or to in on for with about this that it please".split())
@@ -311,7 +311,7 @@ def _split_kind(rest: str) -> tuple[str, str | None]:
     lead = _LEAD_KIND.match(rest)
     if lead:
         said = lead.group("kind").lower()
-        rest = rest[lead.end() :]
+        rest = rest[lead.end() :] or lead.group(0)
     tail = _TAIL_KIND.search(rest)
     if tail:
         said = tail.group("kind").lower()

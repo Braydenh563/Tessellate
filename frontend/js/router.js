@@ -132,14 +132,12 @@
     //: The manual and Statistics are overlays with an address of their own (`#/Manual`, in either case), kept as `{tab: "Manual"}` (router-overlays.js opens them).
     const overlay = /^#\/(manual|statistics)$/i.exec(String(hash || ""));
     if (overlay) return { tab: overlay[1][0].toUpperCase() + overlay[1].slice(1).toLowerCase(), section: null };
-    //: The list under one tag (`#/notes?tag=garden`), what "Which tags do I have" links each name to.
-    const tagged = /^#\/notes\?tag=([^&]+)$/.exec(String(hash || ""));
-    if (tagged) {
-      try {
-        return { tab: "notes", section: `tag:${decodeURIComponent(tagged[1])}` };
-      } catch {
-        return null;
-      }
+    //: One tag's list.
+    const tag = String(hash).match(/^#\/notes\?tag=([^&]+)$/)?.[1];
+    try {
+      if (tag) return { tab: "notes", section: `tag:${decodeURIComponent(tag)}` };
+    } catch {
+      return null;
     }
     const match = /^#\/([a-z-]+)(?:\/(.*))?$/.exec(String(hash || ""));
     if (!match) return null;

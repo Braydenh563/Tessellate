@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a limit in what you ask for ("but only if they are about Lisbon", "all but one of my work notes", "but don't move the insurance one") is followed, or Chat says which words it did not understand and plans nothing. Before, it could act on the wrong notes or make a category named after the sentence. Reminders and tasks too.
+- Chat: "undo that" and "put it back" also take back an act you agreed to by typing yes.
+- Chat: "delete the dentist one" after a list of reminders is the reminder, not a note of that name.
 - Chat: what you ask to keep out of an act on many notes is always kept: "delete all notes except garden or work" spares both by tag, category and title, "not the seed order, delete those" leaves the seed order, and the card names what stays. Words it cannot read get a question, and nothing is planned.
 - Chat: go on from a list with an act: "move them all to home", "not the January ones, just archive the rest", "ok bin them". Notes can be named by what their titles share ("archive the running logs") and some left out ("except the bees one"). "Put it back" undoes, "nvm" cancels.
 - Chat: "which log am I keeping up with best", "is there anything I've stopped doing", "what hasn't been touched in ages", "who is mentioned the most" and "which goal is furthest along" (then "and furthest behind?") are answered from your own rows.

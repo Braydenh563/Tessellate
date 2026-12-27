@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_synonyms
+from tessellate.ai import act_synonyms, set_limits
 from tessellate.ai.commands_text import _move_category, _tags
 from tessellate.core.lazyre import lazy_compile
 
@@ -59,8 +59,11 @@ _NOT_THE_NOTES = frozenset("line lines word words section sections paragraph par
 #: "Everything" in another kind of thing is not the notes.
 _OTHER_THINGS = lazy_compile(r"\b(?:lists?|calendar|agenda|reminders?|tasks?|to-?dos?|goals?|boards?|whiteboard|maps?|chats?|conversations?|documents?|docs?|files?|photos?|images?|bin|trash|contacts?|clipboard|settings)\b", re.IGNORECASE)
 _KEEP = r"(?:keep|leave|spare|skip|ignor|sav)(?:e|ing|ping)?"
-_DROPS = (r"(?:,\s*not|,?\s+(?:except|excluding|but not|apart from|other than|besides|not including|but (?:keep|leave)|save for|aside from)"
+_ANY_ACT = r"(?:touch|include|move|delete|remove|bin|tag|label|archive|pin|unpin|file|change|take|do|add|send|put|untag|forget to keep)"
+_DROPS = (r"(?:,\s*not|,?\s+(?:except(?:ing)?|excluding|leaving out|leave out|but leave out|(?:al)?though not|just not|everything but|all but|but not|apart from|other than|besides|not including|but (?:keep|leave)|save for|aside from)"
           rf"|(?:,\s*(?:and\s+|but\s+)?|\s+and\s+)(?:{_KEEP})|\s+(?:{_KEEP})(?=\s+(?:the|my|any|those|anything)\b)"
+          #: "But don't move the insurance one", "but never the hiring plan", "and do not touch Bread".
+          rf"|(?:,?\s+(?:and|but|just)|,|\s+-)\s+(?:please\s+)?(?:never|do not|don'?t)(?!\s+(?:have|has|mention|say|contain|include|use)\b)(?:\s+(?:{_ANY_ACT}))?"
           r"|\s+unless|\s+without(?=\s+the\s+(?!tags?\b|categor|words?\b|labels?\b))"
           #: "All notes bar travel", and not "notes about the bar opening".
           r"|(?:(?<=\bnotes)|(?<=\bones)|(?<=\ball)|(?<=everything)),?\s+(?:bar|minus))")
@@ -74,7 +77,7 @@ NEGATIVE = lazy_compile(r"\b(?:not|never|without|\w+n'?t|nor|neither|no(?!\s+(?:
 #: "My work notes but only the team ones": the part of a set an act is on.
 ONLY = lazy_compile(r",?\s+(?:but |and )?(?:only|just)\s+(?P<but>(?:the|those|my)\s+\S.*)$", re.IGNORECASE)
 #: "Move everything untagged into work, apart from the bees one": the exception said after the place or the tag.
-_AFTER_ALL = lazy_compile(rf"^(?P<to>\S.*?),?(?P<but>(?:{_DROPS}|\s+but only)(?:\s+for)?\s+\S.*)$", re.IGNORECASE)
+_AFTER_ALL = lazy_compile(rf"^(?P<to>\S.*?),?(?P<but>(?:{_DROPS}|,?\s+(?:but |and )?(?:only|just)(?=\s+(?:the|those|my)\b))(?:\s+for)?\s+\S.*)$", re.IGNORECASE)
 #: "Since October but before December" is two sides of one time, and no exception.
 _AND_SIDE = lazy_compile(r"\s*,?\s+but\s+(?=(?:before|after|since|until|till|older|newer|longer|shorter|earlier|later|over|under|more|less)\b)", re.IGNORECASE)
 _THEN = lazy_compile(r"\b(older|newer|longer|shorter|more|less|fewer|earlier|later|bigger|smaller) then\b", re.IGNORECASE)
@@ -85,8 +88,19 @@ NOT_SAID = "my notes listed above"
 EVERY = lazy_compile(r"^(?:all|every|each|everything|my)\b", re.IGNORECASE)
 
 
+_THEY = r"(?:(?:they|it|those|these)(?:'re|'s| are| is| were| was)\s+(?!not\b)|(?:they|it) (?=(?:mention|say|have|has|contain)s?\b))"
+#: "But only if they are about lisbon" is only the ones about lisbon; "unless they are pinned" leaves the pinned ones out.
+_ONLY_IF = lazy_compile(rf"\s*,?\s+(?:but |and )?(?:only |just )?(?:if|when|where|as long as|so long as|provided(?: that)?) {_THEY}", re.IGNORECASE)
+
+
+def _conditions(text: str) -> str:
+    """A condition on the notes said as the notes it is of."""
+    text = re.sub(rf",?\s+(?:unless|(?:but |and )?not (?:if|when|where)) {_THEY}", " except the ones ", text, flags=re.I)
+    return re.sub(r"\bthe ones (?=(?:mention|say|have|has|contain)s?\b)", "the ones that ", _ONLY_IF.sub(" but only the ones ", text))
+
+
 def _fold(text: str) -> str:
-    return _THEN.sub(r"\1 than", _AND_SIDE.sub(" and ", " ".join(str(text or "").replace("’", "'").split()).strip(" .!?")))
+    return _conditions(_THEN.sub(r"\1 than", _AND_SIDE.sub(" and ", " ".join(set_limits.without_manners(text).split()).strip(" .!?"))))
 
 
 def is_a_set(phrase: str) -> bool:
@@ -168,17 +182,37 @@ def _first(texts: tuple[str, ...], a_set) -> dict | None:  # noqa: ANN001
     return next((got for text in texts if text and (got := _one(_fold(text), a_set))), None)
 
 
+#: "Every note about the harbor survey": words to search for and nothing else.
+_ABOUT_ONLY = lazy_compile(rf"^{ALL_OF}(?:note|entry|notes|entries) (?:about|on|called|named) (?P<x>\S.*)$", re.IGNORECASE)
+_NARROWED = lazy_compile(r"\b(?:from|in|since|before|after|during|between|older|newer|longer|shorter|over|under|with|tagged|that|which|last|this|and|or|yesterday|today)\b", re.IGNORECASE)
+
+
+def _the_older_whole(older: dict, phrase: str) -> bool:
+    """Whether the older reading holds all the phrase says: "my notes", which are the attached ones, or notes about one thing."""
+    if older.get("these") and re.fullmatch(r"(?:my|the|our)\s+(?:notes|entries)", phrase, re.I):
+        return True
+    about = _ABOUT_ONLY.match(phrase)
+    return bool(about) and not (_NARROWED.search(about["x"]) or set_limits.first(about["x"])) and str(older.get("about") or "").casefold() == re.sub(r"^(?:the|my|our) ", "", about["x"], flags=re.I).casefold()
+
+
+def _by_titles(texts: tuple[str, ...], older: dict | None) -> dict | None:
+    """The act on what some titles share, where the older reader took a name, or where the sentence leaves some out."""
+    may = older["intent"] in _BY_TITLES if older else any(EXCEPT.search(t) or ONLY.search(t) for t in map(_fold, filter(None, texts)))
+    found = _first(texts, _is_titled) if may else None
+    return {**found, "titled": True} if found else None
+
+
 def read(texts: tuple[str, ...], older: dict | None) -> dict | None:
     """The act on a described set that one of `texts` says (the sentence restated, then as typed), else `older` as it was."""
     if older and older.get("set"):
         return older
-    found = _first(texts, is_a_set)
-    if found is None and older and older["intent"] in _BY_TITLES and (found := _first(texts, _is_titled)):
-        found["titled"] = True
+    found = _first(texts, is_a_set) or _by_titles(texts, older)
     if found is None or (older and older["intent"] not in _SAME.get(found["intent"], {found["intent"]})):
         return older
     if found["intent"] == "tag" and not (older and older["intent"] == "tag"):
         found["intent"] = "tag_many"
+    if older and _the_older_whole(older, found["phrase"]):
+        return older
     return {"about": found["phrase"], **(older or {}), **found, "older": older}
 
 

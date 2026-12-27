@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from datetime import datetime
-from tessellate.ai import recognise_reminders, reminder_detail, reminder_parser, when
+from tessellate.ai import recognise_reminders, reminder_detail, reminder_parser, set_limits, when
 from tessellate.ai.commands_when import _ahead
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.recognise_windows import _MONTHS
@@ -424,7 +424,9 @@ def _move_or_reschedule(text: str, time_of) -> dict | None:  # noqa: ANN001
         return _change_to_day(text, time_of)
     if re.search(r"\b(?:category|folder)\b", text, re.I):
         return found
-    due = time_of(found["category"])
+    #: "To Attic if they are from December": the time is of the notes, and no new time.
+    limit = set_limits.first(found["category"])
+    due = time_of(found["category"].partition(limit)[0].strip(" ,") if limit else found["category"])
     if due is None:
         return found
     if found.get("these") or not found.get("about"):

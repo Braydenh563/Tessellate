@@ -36,7 +36,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, set_words, table_sets, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, set_limits, surface_acts, set_words, table_sets, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
 from tessellate.ai import intent as intents, capture_said, composer_calendar, reminder_detail, reminder_sets, two_acts
 from tessellate.ai.composer_frame import note_title
@@ -475,7 +475,18 @@ def _of_a_set(found: dict | None, readings: tuple[str | None, ...], text: str, *
     """The act found, or the same act over the notes a phrase describes (`table_sets`)."""
     if not asks:
         found = set_words.read(readings, found)
+        if found and found["intent"] in _NARROWED_INTENTS and (left := set_limits.dropped(text, str(readings[1])) or set_limits.in_tags(found.get("tags") or (), text)):
+            found = {**found, "dropped": left}
+        if found and found["intent"] in _NARROWED_TOO and set_limits.in_sentence(text, ()):
+            found = {**found, "limited": text}
     return None if found and _not_the_whole(found["intent"], text, str(readings[1])) else found
+
+
+#: The acts on notes there already are, whose sentence may say which of them to leave alone.
+_NARROWED_INTENTS = frozenset({"delete", "tag", "tag_many", "untag", "move", "archive", "unarchive", "pin", "unpin", "run_skill"})
+#: The same for what is no note. Their readers take one thing by its words, so any limit is asked about.
+_NARROWED_TOO = frozenset({"complete", "uncomplete", "cancel", "snooze", "reschedule", "reminder_priority", "delete_document", "delete_template", "delete_skill", "delete_tag", "delete_category", "merge_categories",
+                           "goal_delete", "goal_finish", "goal_tick", "board_remove", "chat_pin", "chat_folder", "archive_chat"})
 
 
 #: "call Anna": a bare imperative to a person, a task not a search. A name as typed (capitalised), a kin
@@ -979,6 +990,7 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None = None) -> d
     if said:
         return {"line": said}
     planned = _plan_set(session, parsed, note_ids) if parsed.get("set") else _plan_intent(session, parsed, note_ids)
+    planned = _limits_read(session, parsed, planned)
     card = planned.get("card")
     if card and planned.get("line") in (card["label"], f"{card['label']}."):
         #: The owner's order (2026-11-10): no act runs at once. A plan that says only
@@ -990,6 +1002,47 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None = None) -> d
     return planned
 
 
+def _limits_read(session: Session, parsed: dict, planned: dict) -> dict:
+    """The plan, or the question back where the sentence limits it in words no reader took ("the gym note but only if it
+    is old"): whichever reader drew the card, a limit is never dropped (L-chat-7401)."""
+    if parsed.get("limited"):
+        return _limit_of_no_note(parsed["limited"], planned)
+    #: `table_sets` has read its own limits, and asked about the ones it could not.
+    its_own = parsed.get("set") == "described" and not planned.get("by_older")
+    if its_own or not planned.get("card") or parsed["intent"] not in _NARROWED_INTENTS:
+        return planned
+    left = parsed.get("dropped") or _limit_in_words(session, parsed, planned["card"]["items"])
+    return {"line": set_limits.asks(left)} if left else planned
+
+
+def _limit_in_words(session: Session, parsed: dict, items: list[str]) -> str:
+    """The first limit left in what the act is on, where it goes or its tags, less the names of notes and places there are."""
+    said = [n for n in (parsed.get("category"), *(parsed.get("tags") or ())) if n]
+    names = [item.strip("“”") for item in items] + [n for n in said if _held_name(session, n)]
+    words = [w for w in (parsed.get("about"), parsed.get("space"), *said) if w]
+    return next((w for one in words if (w := set_limits.first(one, names))), "")
+
+
+_MANY = re.compile(r"\b(?:reminders|tasks|to-?dos|all|every|everything)\b", re.I)
+
+
+def _limit_of_no_note(text: str, planned: dict) -> dict:
+    """The same for a reminder, a task, a goal: a limit that is in no name on the card is asked about."""
+    card = planned.get("card") or {}
+    names = [n.strip("“”") for n in card.get("items") or ()] + re.findall(r"“([^”]+)”", card.get("label") or "")
+    left = set_limits.in_sentence(text, names)
+    return {"line": set_limits.asks(left, "Name each one it is for, or leave that part off.")} if left and (card or _MANY.search(text)) else planned
+
+
+def _held_name(session: Session, name: str) -> bool:
+    """Whether a category or a tag is called that already."""
+    from tessellate.entry import manager
+    from tessellate.repo import run_data
+
+    held = {t.casefold() for _, tags in run_data.open_note_tags(session) for t in manager.tags_from_json(tags)}
+    return bool(_existing_category(session, name)) or name.casefold() in held
+
+
 def _plan_set(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
     """An act on many things at once: the notes a phrase describes, else a set of its own (`set_acts`)."""
     if parsed["set"] != "described":
@@ -997,6 +1050,7 @@ def _plan_set(session: Session, parsed: dict, note_ids: list[int] | None) -> dic
     planned = table_sets.plan(session, parsed, _parity_helpers(), _now_for_plan())
     if planned is None:
         planned = table_sets.older_or_not(parsed, _plan_intent(session, parsed["older"], note_ids) if parsed["older"] else None)
+        planned = {**planned, "by_older": True}
     return planned
 
 
