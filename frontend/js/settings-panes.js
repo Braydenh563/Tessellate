@@ -324,11 +324,16 @@ function fitChatEmpty() {
   //: at 534 to 578 past the pane edge 532 and the dock top 540). The first stays. Layout offsets, not rects: the
   //: starters slide in with a transform and a rect read mid-slide hid one too many.
   //: The offer under them ("What can you change?") goes first, whole: on a phone its top edge showed over the dock.
-  //: The fact over them went last of all but whole too: a 134px pane (200% zoom) cut it through its words.
-  const chips = [...empty.querySelectorAll(":scope > .chat-empty-fact, #chat-suggest > .chip-interactive, :scope > .help-atlas")];
+  //: Then the starters from the last, then the fact over them, whole: a 134px pane (200% zoom) cut it through its words.
+  //: The first starter stays, and the fact goes before it does: 390x780 with a fact had no starter at all (2026-12-27).
+  const [first, ...rest] = empty.querySelectorAll("#chat-suggest > .chip-interactive");
+  const fact = empty.querySelector(":scope > .chat-empty-fact");
+  const goes = [empty.querySelector(":scope > .help-atlas"), ...rest.reverse(), first && fact].filter(Boolean);
   const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
-  for (const chip of chips) chip.classList.remove("hidden");
-  for (let i = chips.length - 1; (i > 0 || chips[i]?.matches(".chat-empty-fact")) && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
+  const over = (el) => el && top(el) - top(pane) + el.offsetHeight > room;
+  for (const chip of [...goes, first, fact]) chip?.classList.remove("hidden");
+  for (const chip of goes) if (over(chip) || (chip === fact && over(first))) chip.classList.add("hidden");
+  if (!first && over(fact)) fact.classList.add("hidden");
 }
 
 //: `ring-held` holds `.chat-dock:focus-within`'s accent ring off while the
