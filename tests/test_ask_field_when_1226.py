@@ -14,4 +14,4 @@ def test_the_deadline_line_answers(client, session, question):
     manager.create_entry(session, "# Project Orion\nOwner: Sam Lee\nOrion is the billing rewrite.\nDeadline: 30 June 2027")
     session.commit()
     answer = _chat(client, question)["text"]
-    assert answer.startswith("30 June 2027:"), answer
+    assert answer.startswith("30 June 2027, in ") and "Deadline: 30 June 2027" in answer, answer

@@ -70,6 +70,8 @@ WHOLE = [
     "tell me about rock and roll",
     "list my notes and their tags",
     "when is the dentist and how?",
+    "how long do I bake the focaccia and how hot",
+    "when did I plant the garlic and how deep?",
     "what is my rent and what was it before",
     "notes about cats and dogs",
     "what did I write about Tokyo and Kyoto",

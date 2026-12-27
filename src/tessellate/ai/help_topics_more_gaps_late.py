@@ -180,9 +180,9 @@ GAPS_LATE_TOPICS.append(
     {
         "id": "document-references",
         "keywords": (
-            "caption", "captions", "number figures", "number the tables", "list of figures", "list of tables", "cross-reference",
+            "caption", "captions", "number figures", "number the tables", "list of figures", "list of tables", "cross-reference", "figure numbers", "table numbers", "number a table", "number a figure", "number my tables", "number my figures",
             "cross reference", "index of a document", "mark for the index", "reference not found", "endnotes",
-            "add a caption", "number the figures", "number figures", "table numbers", "number the tables",
+            "add a caption", "number the figures",
         ),
         "body": (
             "A document numbers its figures and tables. All of this is under References, beside Formatting, and in the / menu, with Styles for how headings and text look.\n"

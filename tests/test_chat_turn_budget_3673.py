@@ -80,7 +80,8 @@ def test_a_turn_over_its_budget_stops_and_says_so_in_chats_words(agent_client, f
 
 
 def test_the_persons_own_setting_is_the_one_used(agent_client, fake_ollama):
-    assert agent_client.put("/preferences", json={"run_budget_tokens": 0}).status_code == 200
+    saved = agent_client.put("/preferences", json={"run_budget_tokens": 0})
+    assert saved.status_code == 200
     fake_ollama.stats = {**fake_ollama.stats, "prompt_tokens": 900_000}
     fake_ollama.tool_script = _searches(3)
     assert not [event for event in _agent(agent_client) if event.get("type") == "limit"]

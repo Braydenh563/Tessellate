@@ -32,6 +32,7 @@ def test_the_recency_reader_knows_the_numbers_the_records_reader_knows(said, man
 
 @pytest.mark.parametrize("said, many", [
     ("Pull up the dozen notes I wrote most recently.", 12), ("the 5 notes I edited most recently", 5), ("the three notes I added last", 3),
+    ("Which twelve notes did I add last", 12), ("what 3 notes have I edited most recently?", 3),
 ])
 def test_most_recently_after_a_count_is_an_order_not_a_window(said, many):
     q = _query(said)

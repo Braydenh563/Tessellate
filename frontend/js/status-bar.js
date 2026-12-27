@@ -234,7 +234,7 @@ function renderChatModeSeg() {
     button.setAttribute("aria-pressed", active);
   }
   const seg = document.getElementById("chat-mode-seg");
-  if (seg) seg.dataset.lineMode = agent ? (modelStatus?.model_ready === true ? "agent" : "appTools") : "chat";
+  if (seg) seg.dataset.lineMode = agent ? (modelStatus?.model_ready === true ? "agent" : "appTools") : aiIsOff() ? "quoted" : "chat";
   syncChatModeLine();
 }
 
@@ -576,8 +576,8 @@ function syncModelGatedControls(status = modelStatus) {
   //: beside it) and says so, the popup agent cannot and says that.
   renderAiOfflineNotice(
     document.getElementById("ask-offline"),
-    "No model needed: Ask answers from your notes. Connect one for AI answers.",
-    { dismissible: true, detail: "Ask answers from your notes alone until one is connected." }
+    "No model needed: Ask answers from your notes and help. Connect one to ask anything.",
+    { dismissible: true, detail: "A model adds its own words." }
   );
   //: The Ask box is on the Notes tab: its switch is drawn right when Notes is shown (`revealTab` asks too).
   if (document.body.dataset.tab === "notes") ensureModule("askCompose");
@@ -587,15 +587,15 @@ function syncModelGatedControls(status = modelStatus) {
   renderAiOfflineNotice(
     document.getElementById("command-palette-offline"),
     "No model needed: the agent runs acts and reads your notes. Connect one to draft.",
-    { dismissible: true, detail: "Reminders, notes, tags, links and the day's changes work now. Open questions and drafting need a model." }
+    { dismissible: true, detail: "Reminders, notes, tags, links and the day's changes work now. Open questions need a model." }
   );
   //: The Chat tab (INBOX 266 part 1, then 725): with no model a message is
   //: answered from the notes by the composer, so the box stays open and the
   //: line says what a model would add rather than that nothing answers.
   renderAiOfflineNotice(
     document.getElementById("chat-offline"),
-    "No model needed: Chat answers from your notes. Connect one for Plan and Agent.",
-    { dismissible: true, detail: "Chat quotes your notes until one is connected. A model adds AI answers, Plan and Agent mode." }
+    "No model needed: Chat answers from your notes and help. Connect one to ask anything.",
+    { dismissible: true, detail: "A model adds general questions, Plan and Agent mode." }
   );
   //: And the writing desk, which is the third surface that is nothing but
   //: Atlas: with no model it cannot draft at all, and before this the only

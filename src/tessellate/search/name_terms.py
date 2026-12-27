@@ -4,7 +4,9 @@
 (`variants.NAMES`, which `variants.fts_group` adds to the word as it does a spelling). A name that is an
 ordinary word too ("Buddy") cannot join the whole index: "the buddy system" is no Benedict. `widened` matches
 once more with it and keeps only the notes the entity table already says name that person, which
-`entry/name_matching.py` decided by the rules in `entry/people_names.py`."""
+`entry/name_matching.py` decided by the rules in `entry/people_names.py`.
+
+A verb the query says is still going ("how have I been sleeping") asks for its past the same way."""
 
 from __future__ import annotations
 
@@ -50,9 +52,10 @@ def _add(found: _Asked, person: people_names.Person) -> None:
 
 def _read(session: Session, query: str) -> _Asked:
     people = people_names.book(session).named_in(query)
+    going = variants.verbs_going(query)
     if not people:
-        return _NONE
-    found = _Asked()
+        return _Asked(plain=going) if going else _NONE
+    found = _Asked(plain=going)
     for person in people:
         _add(found, person)
     found.ordinary = {word: names for word, names in found.ordinary.items() if names}

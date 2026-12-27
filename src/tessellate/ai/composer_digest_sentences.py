@@ -893,6 +893,10 @@ def _second_person(text: str, written: date | None = None) -> str:
     return text
 
 
+#: The same reading for a reader outside the composer (`chat_moved`).
+said_to_you = _second_person
+
+
 #: Every note the route read, for "none of them has a note of its own".
 _VIEWS: ContextVar[list] = ContextVar("digest_views", default=[])
 #: Whether the question asks what a picture says. The words the app read in
