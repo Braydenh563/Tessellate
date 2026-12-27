@@ -285,23 +285,36 @@ def _own_words(sentence: str) -> str:
     return " ".join(_QUOTED.sub(" ", _plain(sentence)).split())
 
 
+def _intended(sentence: str, head: re.Pattern, now: datetime) -> dict | None:
+    """The reading of an intention: what follows "I need to"."""
+    #: "I must not miss the train" is "Don't miss the train".
+    task = re.sub(r"^not (?=(?:miss|be late|run out|lose)\b)", "don't ", " ".join(head.sub(" ", sentence, count=1).split()))
+    parsed = _one_time(task, now)
+    if parsed is None and _FORGET.search(sentence):
+        #: "Don't forget to buy milk": an explicit nudge with no time is
+        #: offered for tomorrow at the usual ring time, marked as a guess for the chip to say.
+        words = reminder_parser.worded(task)
+        at = ring_times.default_time()
+        due = (now + timedelta(days=1)).replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
+        return {"text": words, "due_at": due, "priority": "normal", "guess": True}
+    return parsed
+
+
+def _fact_words(sentence: str, now: datetime) -> str:
+    """A fact reads as itself: the words before its time, not the parser's remains."""
+    phrases = recognise.find(sentence) or [
+        (x.start, x.end, x.text) for x in recognise.recognise(sentence, now=now, tense="future") if x.kind in ("date", "datetime")]
+    #: "is coming thursday": the recogniser takes "coming thursday" as the date, but "coming" is the fact's verb.
+    cut = phrases[0][0] + (len("coming") if phrases[0][2].lower().startswith("coming ") else 0) if phrases else len(sentence)
+    return _tidy(reminder_parser.worded(sentence[:cut]))
+
+
 def _read(sentence: str, now: datetime) -> dict | None:
     """The reminder a sentence states: an intention (with or without "I"),
     a command with a time, a dated fact, or a thing that comes round."""
     bare = _BARE_HEAD.match(sentence)
     if bare or _INTENT.search(sentence):
-        task = _BARE_HEAD.sub(" ", sentence, count=1) if bare else _INTENT.sub(" ", sentence, count=1)
-        #: "I must not miss the train" is "Don't miss the train".
-        task = re.sub(r"^not (?=(?:miss|be late|run out|lose)\b)", "don't ", " ".join(task.split()))
-        parsed = _one_time(task, now)
-        if parsed is None and _FORGET.search(sentence):
-            #: "Don't forget to buy milk": an explicit nudge with no time is
-            #: offered for tomorrow at the usual ring time, marked as a guess for the chip to say.
-            words = reminder_parser.worded(task)
-            at = ring_times.default_time()
-            due = (now + timedelta(days=1)).replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
-            return {"text": words, "due_at": due, "priority": "normal", "guess": True}
-        return parsed
+        return _intended(sentence, _BARE_HEAD if bare else _INTENT, now)
     if not (_IMPERATIVE.match(sentence) or _EVENT.search(sentence)):
         found = comes_round(sentence, now)
         return found[0] if found else None
@@ -310,14 +323,39 @@ def _read(sentence: str, now: datetime) -> dict | None:
     if parsed is None or _IMPERATIVE.match(sentence) or parsed.get("recurring"):
         return parsed
     if _EVENT.search(sentence):
-        #: A fact reads as itself: the words before its time, not the parser's remains.
-        phrases = recognise.find(sentence) or [
-            (x.start, x.end, x.text) for x in recognise.recognise(sentence, now=now, tense="future") if x.kind in ("date", "datetime")]
-        #: "is coming thursday": the recogniser takes "coming thursday" as the date, but "coming" is the fact's verb.
-        cut = phrases[0][0] + (len("coming") if phrases[0][2].lower().startswith("coming ") else 0) if phrases else len(sentence)
-        parsed["text"] = _tidy(reminder_parser.worded(sentence[:cut]))
+        parsed["text"] = _fact_words(sentence, now)
         return parsed
     return None
+
+
+def _rolled(parsed: dict, now: datetime) -> None:
+    """A repeat's turn that is now or gone has a next one."""
+    due = parsed["due_at"]
+    if parsed.get("recurring", "none") == "none" or due is None:
+        return
+    while due <= now.replace(tzinfo=due.tzinfo):
+        due = next_occurrence(parsed["recurring"], due, parsed["due_at"].day)
+    parsed["due_at"] = due
+
+
+def _offer(sentence: str, now: datetime) -> dict | None:
+    """The offer one sentence (or one of its two repeats) makes."""
+    #: The task is what follows the intention: "I should email Priya
+    #: tomorrow" is "Email Priya", whatever the verb that carried it.
+    said = _own_words(sentence)
+    #: "Every second Friday" is every two weeks to most: offered as that, marked a guess, the repeat said on the chip.
+    said, guessed = _SECOND.subn(r"\1 other ", said) if second_question(said) else (said, 0)
+    parsed = None if no_duty(said) else _read(said, now)
+    if parsed is None:
+        return None
+    if guessed:
+        parsed["guess"] = True
+    parsed["text"] = _tidy(parsed["text"]) or parsed["text"]
+    yearly(said, parsed)
+    _rolled(parsed, now)
+    #: A time already gone ("yesterday", "a week ago") is the recogniser's
+    #: to read (tests/test_one_reader.py): a due time not ahead is no offer.
+    return parsed if parsed["due_at"] > now.replace(tzinfo=parsed["due_at"].tzinfo) else None
 
 
 def suggest(text: str, now: datetime) -> dict | None:
@@ -326,28 +364,6 @@ def suggest(text: str, now: datetime) -> dict | None:
     clock, as everywhere a time is read."""
     said = " ".join((text or "").replace("’", "'").split())[:_MAX]
     for sentence in (part for line in _sentences(said) for part in clauses(line)):
-        if reminder_parser.reminder_head(sentence)[1] is not None:
-            continue
-        #: The task is what follows the intention: "I should email Priya
-        #: tomorrow" is "Email Priya", whatever the verb that carried it.
-        said_by_them = _own_words(sentence)
-        #: "Every second Friday" is every two weeks to most: offered as that, marked a guess, the repeat said on the chip.
-        said_by_them, guessed = _SECOND.subn(r"\1 other ", said_by_them) if second_question(said_by_them) else (said_by_them, 0)
-        parsed = None if no_duty(said_by_them) else _read(said_by_them, now)
-        if parsed is not None and guessed:
-            parsed["guess"] = True
-        if parsed is not None:
-            parsed["text"] = _tidy(parsed["text"]) or parsed["text"]
-            yearly(said_by_them, parsed)
-        #: A repeat's turn that is now or gone has a next one.
-        if parsed is not None and parsed.get("recurring", "none") != "none" and parsed["due_at"] is not None:
-            due = parsed["due_at"]
-            while due <= now.replace(tzinfo=due.tzinfo):
-                due = next_occurrence(parsed["recurring"], due, parsed["due_at"].day)
-            parsed["due_at"] = due
-        #: A time already gone ("yesterday", "a week ago") is the recogniser's
-        #: to read (tests/test_one_reader.py): a due time not ahead is no offer.
-        if parsed is None or parsed["due_at"] <= now.replace(tzinfo=parsed["due_at"].tzinfo):
-            continue
-        return parsed
+        if reminder_parser.reminder_head(sentence)[1] is None and (parsed := _offer(sentence, now)) is not None:
+            return parsed
     return None

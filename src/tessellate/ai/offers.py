@@ -141,12 +141,8 @@ def _held(taken: list[tuple[int, int]], at: int) -> bool:
     return any(head <= at < tail for head, tail in taken)
 
 
-def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: list) -> Iterator[dict]:
-    spans = [s for s in spans if not s.rank and not _inside(s.start, s.end, quoted)]
-    #: A line that is a question, a refusal, something over or an ask of the app offers nothing (`reminder_suggest`).
-    spans = [s for s in spans if not reminder_suggest.declined(_line(text, s))]
-    #: The repeats first: a day in the same line ("from 5 January") is part of one, not an offer of its own.
-    taken: list[tuple[int, int]] = []
+def _repeat_offers(text: str, spans: list[recognise.Span], now: datetime, taken: list) -> Iterator[dict]:
+    """Each repeat's offer; `taken` gets the stretch of the line it speaks for."""
     for span in [s for s in spans if s.kind == "recurrence"][:_MOST_REPEATS]:
         if not _held(taken, span.start) and (offer := _repeat_offer(text, span, now)):
             head, tail = _sentence(text, span.start, span.end)
@@ -154,6 +150,15 @@ def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: li
             at = text.find(clause, head)
             taken.append((at, at + len(clause)))
             yield offer
+
+
+def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: list) -> Iterator[dict]:
+    spans = [s for s in spans if not s.rank and not _inside(s.start, s.end, quoted)]
+    #: A line that is a question, a refusal, something over or an ask of the app offers nothing (`reminder_suggest`).
+    spans = [s for s in spans if not reminder_suggest.declined(_line(text, s))]
+    #: The repeats first: a day in the same line ("from 5 January") is part of one, not an offer of its own.
+    taken: list[tuple[int, int]] = []
+    yield from _repeat_offers(text, spans, now, taken)
     yield from _day_offers(text, [s for s in spans if s.kind in ("date", "datetime") and not _held(taken, s.start)], now)
 
 
