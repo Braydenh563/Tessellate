@@ -657,7 +657,7 @@
       return true;
     } catch (err) {
       //: Offline: each kept and sent when the server is back (L-whiteboard-109).
-      if (err instanceof TypeError) return slice.every(({ kind, item }) => wbInstances.outbox.hold(err, kind, item));
+      if (api.later(err)) return slice.every(({ kind, item }) => wbInstances.outbox.hold(err, kind, item));
       recordBrowserLog("WARN", ["[Whiteboard] a selection is stale: reloading the board"]);
       //: A board not live is read again by itself, not in the live one's place (L-whiteboard-65).
       if (wbInstances.active !== inst) {

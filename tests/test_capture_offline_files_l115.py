@@ -67,8 +67,7 @@ def test_the_outbox_stores_blobs_in_indexeddb_and_flushes_them_in_order():
     order = [flush.index(s) for s in ("quickNoteFiles.upload(", "rewriteStagedUrls(", 'apiJson("/entries", { method: "POST"', "quickNoteFiles.drop(", "uploadStagedFiles(")]
     assert order == sorted(order)
     # a network failure mid-way keeps both the item and the bytes for the next try
-    assert "if (createNoteSafely.later(error)) break;" in flush
-    assert "createNoteSafely.later = (error) => noteServerGone(error) ||" in text
+    assert "if (api.later(error)) break;" in flush
     # the pending row names the held pictures and files instead of a broken staged url
     assert "stripStagedUrls(body)" in text and "Files kept with it" in text
 

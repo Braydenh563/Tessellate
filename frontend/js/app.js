@@ -290,6 +290,9 @@ async function api(path, options = {}) {
   }
   return response;
 }
+//: Whether a failed write may land later, so its words are kept and sent again: no answer came, or the app asks for the
+//: password again (every restart does) or is in trouble (a full disk, a held file). Any other answer is a refusal.
+api.later = (error) => !error.status || Boolean(error.isLockout) || error.status >= 500 || error.status === 429;
 api.retries = 0;
 api.epoch = 0;
 //: The refusal half of `api`: reads the server's detail, logs it, and always throws.

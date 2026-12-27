@@ -4,6 +4,7 @@
 // is cloned (a new note and its card, typed into) and given a mind-map branch (L-whiteboard-118); the writes are let through
 // again and the server is read back.
 const { openBoard } = require(process.env.SWEEPS + "/wb1005-lib.js");
+const { fillLock } = require(process.env.SWEEPS + "/lib.js");
 
 (async () => {
   const { page, browser, ctx, board } = await openBoard({ title: "wb109" });
@@ -144,6 +145,35 @@ const { openBoard } = require(process.env.SWEEPS + "/wb1005-lib.js");
     noteSteps: wbStacks.undo.filter((e) => e.action === "batch" && e.entries.some((s) => s.action === "noteMade" && typeof s.entryId === "number")).length,
     toasts: [...document.querySelectorAll("#toast-box .toast-msg")].map((t) => t.textContent),
   }));
+
+  // A full disk (503) keeps a change where a refusal (422) takes it off; then the notebook locks under what waits, which
+  // loads the page afresh: a text box, and a link to it that names it by its waiting id, are both sent after the password.
+  const answer = (status) => ctx.route("**/whiteboard/objects", (route) => (route.request().method() === "GET" ? route.continue()
+    : route.fulfill({ status, contentType: "application/json", body: JSON.stringify({ detail: "told so" }) })));
+  await answer(503);
+  const make = (words) => page.evaluate(([content, b]) => wbInstances.outbox.create("object", { kind: "text", data: { content }, board_id: b, x: 10, y: 10, width: 160, height: 60 }).then((made) => made.id), [words, board.id]);
+  await make("refused later");
+  out.fullDisk = await page.evaluate(() => wbInstances.outbox.size);
+  await ctx.unroute("**/whiteboard/objects");
+  await answer(422);
+  await page.evaluate(() => wbInstances.outbox.flush());
+  out.refused = await page.evaluate(() => [wbInstances.outbox.size, [...document.querySelectorAll("#toast-box .toast-msg")].some((t) => t.textContent.includes("told so"))]);
+  await ctx.unroute("**/whiteboard/objects");
+  await answer(503);
+  await make("through the lock").then((id) => page.evaluate(([from, to, b]) => wbInstances.outbox.createSketch({ data: JSON.stringify({ type: "link-straight", color: "#123456", sourceId: from, sourceKind: "object", targetId: to, targetKind: "object" }), board_id: b, x: 0, y: 0, z: 1 }), [id, text.id, board.id]));
+  await page.evaluate(() => { window.beforeLock = true; return api("/auth/lock", { method: "POST", silent: true }).then(() => api("/entries", { silent: true })).catch(() => {}); });
+  await page.waitForFunction(() => !window.beforeLock && document.getElementById("lock-password")?.offsetParent, null, { timeout: 30000 });
+  await page.waitForTimeout(1500);
+  out.atRest = await page.evaluate(() => [...Object.entries(sessionStorage), ...Object.entries(localStorage)].filter((e) => String(e[1]).includes("through the lock")).map((e) => [e[0], String(e[1]).slice(0, 300)]));
+  await ctx.unroute("**/whiteboard/objects");
+  await fillLock(page);
+  for (let t = 0; t < 40; t++) {
+    await page.waitForTimeout(500);
+    state = await read().catch(() => state);
+    if (state.objects.some((o) => o.data?.content === "through the lock") && state.sketches.some((s) => /#123456/.test(s.data))) break;
+  }
+  const words = state.objects.filter((o) => /through the lock|refused later/.test(o.data?.content || ""));
+  out.throughLock = { words: words.map((o) => o.data.content), links: state.sketches.map((s) => JSON.parse(s.data || "{}")).filter((d) => d.color === "#123456").map((d) => d.sourceId === words[0]?.id && d.targetId === text.id) };
   await browser.close();
   console.log(JSON.stringify(out));
 })().catch((err) => {

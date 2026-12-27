@@ -107,7 +107,7 @@ MID_TOPICS.extend(
                 "- A private note's edit is kept sealed with the notebook instead.\n"
                 "- A document's last words are kept the same way, and Put them back returns them.\n"
                 "## On a board\n- Drawings, shapes, cards, new note cards, text boxes, pictures and moves made while the server is away stay put.\n"
-                "- New ones are faded and are sent once it is back, while the tab is open."
+                "- New ones are faded and are sent once it is back, also after a reload. After a reload, a new picture is offered to the Library instead."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

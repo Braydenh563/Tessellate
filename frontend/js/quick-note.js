@@ -44,7 +44,10 @@
   //: One held row, sealed first when its note is private. Null when it has to be and cannot be.
   async function outboxRow({ client_key, edit_id, queued_at, ...body }, shut) {
     if (!shut) return { ...body, client_key, edit_id, queued_at };
-    const sealed = (await ensureModule("heldFiles")) ? await heldFilesKeep.seal(JSON.stringify(body)).catch(() => null) : null;
+    const words = JSON.stringify(body);
+    let sealed = (await ensureModule("heldFiles")) ? await heldFilesKeep.seal(words).catch(() => null) : null;
+    //: A phone on the plain address has only the seal a lock uses. An answer may use it too: its connection goes most.
+    if (!sealed && body.turn) sealed = await heldFilesKeep.sealer?.()?.(words);
     if (!sealed) return null;
     outboxOpen.set(client_key, body);
     return { client_key, edit_id, queued_at, sealed };
@@ -170,8 +173,6 @@
   };
   //: As a question goes out, while the app still answers: the keys its answer would be sealed with.
   createNoteSafely.ready = async () => (await ensureModule("heldFiles")) && heldFilesKeep.scope().catch(() => null);
-  //: The app is gone, locked or in trouble: later may be answered, where a refusal never is.
-  createNoteSafely.later = (error) => noteServerGone(error) || error.isLockout || !error.status || error.status >= 500 || error.status === 429;
 
   async function sendHeldTurn({ turn, chat, began, replaces, client_key: key, queued_at: at }, headers) {
     const id = chat ?? begun.get(began) ?? null;
@@ -246,7 +247,7 @@
           await remindHeld(saved, heldReminder, headers);
           if (saved.filing_state === "pending") watchFiling(saved, { quiet: true });
         } catch (error) {
-          if (createNoteSafely.later(error)) break;
+          if (api.later(error)) break;
           if (error.status === 423) continue; // its private space is shut
           //: Answered and refused (a note over the size cap, say): resending
           //: would be refused forever, so the words go back where they can be

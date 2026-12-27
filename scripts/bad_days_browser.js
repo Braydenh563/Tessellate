@@ -1,10 +1,11 @@
 // Bad days with the page open, on a real server: the half of scripts/bad_days.py that needs a browser.
 //
-//   node scripts/bad_days_browser.js [server_gone|answer_cut|two_windows|asleep] ...
+//   node scripts/bad_days_browser.js [server_gone|answer_cut|board|two_windows|asleep] ...
 //
 //   server_gone  the server is killed while words are typed into Capture, a note's edit form and a document,
 //                stays away for GONE seconds (default 60), and is started again on the same folder;
 //   answer_cut   the model, the connection and then the app itself go away in the middle of an answer;
+//   board        two windows write on one board, and the app goes away and comes back while one of them goes on;
 //   two_windows  two windows and a phone change one note and one document at the same moment;
 //   asleep       the computer sleeps for nine hours with a half-typed note open, and wakes on the next day.
 //
@@ -191,6 +192,49 @@ const DAYS = {
       }
     } finally {
       model.kill();
+    }
+  },
+
+  async board({ server, page, say, lost }) {
+    const board = await api(page, "/whiteboard/boards", "POST", { name: "Shed" });
+    const other = await boot({});
+    const open = async (p) => {
+      await p.click('[data-tab="library"]');
+      await p.evaluate(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]').click());
+      await p.waitForFunction(() => typeof window.openWhiteboardBoard === "function", null, { timeout: 15000 });
+      await p.evaluate((id) => openWhiteboardBoard(id), board.id);
+      await wait(1500);
+    };
+    // As a person does: the text tool, a press on the paper, the words, a press beside it.
+    const write = async (p, words, y) => {
+      const paper = await p.locator("#whiteboard-container").boundingBox();
+      await p.evaluate(() => wbSelectToolRef("text"));
+      await p.mouse.click(paper.x + 420, paper.y + y);
+      await wait(300);
+      await p.keyboard.type(words);
+      await p.keyboard.press("Escape");
+      await wait(900);
+    };
+    const stored = async () => JSON.stringify((await api(page, `/whiteboard/?board_id=${board.id}`)));
+    const wants = async (when, ...all) => {
+      let text = "";
+      const got = await until(async () => { text = await stored(); return all.every((one) => text.split(one).length === 2); }, 25000);
+      if (!got) lost(`${when}: ${all.map((one) => `"${one}" ${text.split(one).length - 1} times`).join(", ")}`);
+    };
+    try {
+      await open(page); await open(other.page);
+      await write(page, "One from the first", 160);
+      await write(other.page, "Two from the second", 260);
+      await wants("two windows", "One from the first", "Two from the second");
+      await server.kill();
+      await write(page, "Three while away", 360);
+      say(await heard(page));
+      await server.start();
+      if (await page.locator("#lock-password").waitFor({ timeout: 20000 }).then(() => true, () => false)) await fillLock(page);
+      await wants("the app came back", "One from the first", "Two from the second", "Three while away");
+      say(await heard(page));
+    } finally {
+      await other.browser.close();
     }
   },
 

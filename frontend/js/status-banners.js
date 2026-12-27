@@ -106,6 +106,11 @@ function noteServerDown() {
   scheduleServerDownRetry();
 }
 
+//: Board changes the last page left waiting (whiteboard-instances.js `carry`): the boards' own code sends them, whatever page is open.
+for (const [where, name] of [[window, "app-started"], [document, "tab-words-changed"]]) {
+  where.addEventListener(name, () => !window.wbInstances && sessionStorage.getItem("wb-outbox") && ensureModule("boards"));
+}
+
 //: Cheap to call on every successful request, not just from the retry poll:
 //: an ordinary request succeeding is the fastest possible sign the server is
 //: back, no reason to make someone wait out the backoff for it.

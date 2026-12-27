@@ -74,7 +74,7 @@
     "shelvesOfferDismissed", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
   ];
   //: Things gathered by hand, sealed with the typed words and handed back.
-  const TAB_SEALS = ["obj-tray"];
+  const TAB_SEALS = ["obj-tray", "wb-outbox"];
   function tabStore(work) {
     try {
       return work(sessionStorage);
@@ -190,7 +190,7 @@
   //
   // **What can be kept:** every box in `TYPED_IDS`, the kept copies in `KEPT_TEXT_KEYS`, the tray, an open private
   // note's or document's edit, and the one box being typed in that no list names (`@loose`, put in the Capture box).
-  // **What cannot:** an answer still coming in chat, a private chat, and an object moved on a board in the last
+  // **What cannot:** an answer still coming in chat, a private chat, and a picture put on a board in the last
   // moment (no server to take them, and none of it is typed words). **With no key** (an address that is not a secure
   // one, a tab open for under three seconds, a file only this window has) nothing can be sealed: the words stay in
   // this window's memory, out of every box, the page is not loaded afresh, and the lock screen says not to close it.

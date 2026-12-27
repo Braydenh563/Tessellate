@@ -38,6 +38,7 @@ const more = (ctx, state) => ({
     return { id: 9 };
   },
   fileKey: ctx.apiJson,
+  api: { later: (error) => !error.status || Boolean(error.isLockout) || error.status >= 500 || error.status === 429 },
 });
 const atRest = () => JSON.stringify([...stored]);
 """

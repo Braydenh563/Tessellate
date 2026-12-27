@@ -161,7 +161,7 @@ project's `.venv`.
 node scripts/soak.js 50            # a working week, then its backup restored and compared
 node scripts/soak.js 5000          # the same week in a large notebook
 PYTHONPATH=src:. .venv/bin/python scripts/bad_days.py      # full disk, read-only folder, held file, wrong clock (as root)
-node scripts/bad_days_browser.js   # server gone while typing, an answer cut off, two windows and a phone, asleep
+node scripts/bad_days_browser.js   # server gone while typing, an answer cut off, a board, two windows and a phone, asleep
 PYTHONPATH=src:. .venv/bin/python scripts/kill_points.py   # killed at every write of a save, import, backup, restore, erase; `--fail` fills the disk there instead
 PYTHONPATH=src:. .venv/bin/python scripts/kill_points.py --from FOLDER   # a notebook an old release wrote, moved forward and killed at every write
 ```

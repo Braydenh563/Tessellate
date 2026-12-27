@@ -181,3 +181,15 @@ def test_a_clone_and_a_branch_made_offline_reach_the_server_once_with_their_note
 def test_the_toast_names_the_new_notes_and_links(measured) -> None:
     said = " | ".join(measured["offline2"]["toasts"])
     assert "Kept on this tab until it's back: 2 drawings, 1 card, 1 text box, 1 picture, 2 new note cards, 2 links and 1 move." in said, said
+
+
+def test_a_full_disk_keeps_a_board_change_and_a_refusal_says_why(measured) -> None:
+    assert measured["fullDisk"] == 1
+    assert measured["refused"] == [0, True]
+
+
+def test_what_waits_on_a_board_outlives_the_lock_every_restart_brings(measured) -> None:
+    """L-general-6552: a restarted app answers 401 first. The change was dropped as refused, and the lock's fresh page
+    had forgotten it. It is sealed with the typed words meanwhile, never readable at rest."""
+    assert measured["atRest"] == []
+    assert measured["throughLock"] == {"words": ["through the lock"], "links": [True]}

@@ -48,6 +48,9 @@
     if (conv.id === null) throw new TypeError("its first answer still waits");
   }
 
+  //: Where a turn is saved: a new chat, over the chat's last turn, or after it.
+  const turnAddress = (id, over) => (id === null ? ["POST", "/conversations"] : over ? ["PUT", `/conversations/${id}/turns/last`] : ["POST", `/conversations/${id}/turns`]);
+
   //: The chat was deleted meanwhile, or the answer saved as the page went.
   const savedElsewhere = (t) => t.convRef.gone || (chatQueue.leaving && t.left);
 
@@ -486,10 +489,10 @@
         }
         Kit.chatSendTurn.stage.saved(t, saved, made);
       };
-      const copy = { action: ["Copy the answer", () => copyToClipboard(t.answerRaw)] };
-      if (createNoteSafely.later?.(error)) t.bubble.held = await createNoteSafely.turn(payload, { conv: t.convRef, replaces: replaces && !t.checkpointed, landed });
-      if (t.bubble.held) toast("This answer is kept on this device. It goes into the chat as soon as the app answers.", "info", copy);
-      else toast(voiceLine("failed", "save this chat turn"), true, copy);
+      const copyAnswer = () => copyToClipboard(t.answerRaw);
+      if (api.later(error) && createNoteSafely.turn) t.bubble.held = await createNoteSafely.turn(payload, { conv: t.convRef, replaces: replaces && !t.checkpointed, landed });
+      if (t.bubble.held) toast("This answer is kept on this device. It goes into the chat as soon as the app answers.", "info", { action: ["Copy the answer", copyAnswer] });
+      else toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", copyAnswer] });
     },
     // The saved turn's part on screen: the chat's address and name when this made it, its usage, its place in the list.
     saved(t, saved, made) {
@@ -555,7 +558,7 @@
         // turn has already written a row for this exchange (see checkpointTurn),
         // so appending would leave the conversation holding the same question
         // twice: once half-finished and once complete.
-        const [method, path] = made ? ["POST", "/conversations"] : replaces || t.checkpointed ? ["PUT", `/conversations/${convRef.id}/turns/last`] : ["POST", `/conversations/${convRef.id}/turns`];
+        const [method, path] = turnAddress(convRef.id, replaces || t.checkpointed);
         const saved = await apiJson(path, { method, body: JSON.stringify(payload) });
         if (made) convRef.id = saved.id;
         Kit.chatSendTurn.stage.saved(t, saved, made);
