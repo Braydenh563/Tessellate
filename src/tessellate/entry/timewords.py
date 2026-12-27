@@ -487,10 +487,6 @@ def _line_of(text: str, start: int, end: int) -> str:
     return before + text[start:end] + _SENTENCE_ENDS.split(text[end:end + 150])[0]
 
 
-#: A web address: the day in its path is the address's own.
-_ADDRESS = lazy_compile(r"https?://[^\s<>()\[\]\"]+")
-
-
 def _resolved(resolve, match, today: date) -> Mention | None:  # noqa: ANN001
     """What a matched phrase means, or None for one we thought we understood and didn't."""
     try:
@@ -503,6 +499,10 @@ def _resolved(resolve, match, today: date) -> Mention | None:  # noqa: ANN001
     if precision == DAY and not last:
         at = _gone_by(match, at, today)
     return Mention(match.group(0), at, precision, until=last[0] if last else None)
+
+
+#: A web address: the day in its path is the address's own.
+_ADDRESS = lazy_compile(r"https?://[^\s<>()\[\]\"]+")
 
 
 def find(text: str, now: datetime | date) -> list[Mention]:

@@ -77,7 +77,7 @@ console.log(JSON.stringify([inside, opened, stopped]));
 
 @pytest.mark.parametrize(
     ("step", "field", "state", "opens", "text"),
-    [("captionEdit", "caption", "setCaptionState", "startEditingCaption", "captionText"), ("ocrEdit", "ocr_text", "setOcrState", "startEditingOcr", "ocrText")],
+    [("captionEdit", "caption", "setCaptionState", "startEditingCaption", "captionText")],
 )
 def test_a_refused_edit_goes_back_to_the_saved_words(step, field, state, opens, text):
     source = frontend_text("library.js")

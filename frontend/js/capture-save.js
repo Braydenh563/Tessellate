@@ -340,19 +340,18 @@ function nextCapture(sent, contentBox, titleBox) {
   if (!left.title && !left.tags) focusCaptureBox();
 }
 
-//: **A line under Save that nobody sees confirms nothing** (a tester, 390px: it was at y 848 of 844). Brought on
-//: screen whenever it says something; not while the next note is being typed, unless it is an error.
-saveEntry.seen = (line) => {
-  if (!line.textContent || (!line.classList.contains("error") && $("entry-content")?.value)) return;
-  line.scrollIntoView({ block: "nearest" });
-};
-
 //: What a note takes with it when it is saved: its pictures, uploaded, and the reminders its own chips made.
 async function captureCarries(payload, content) {
   payload.content = rewriteStagedUrls(content, await commitCaptureImages(content));
   payload.reminder_ids = (await window.noteRings?.ids()) || [];
 }
 
+//: **A line under Save that nobody sees confirms nothing** (a tester, 390px: it was at y 848 of 844). Brought on
+//: screen whenever it says something; not while the next note is being typed, unless it is an error.
+saveEntry.seen = (line) => {
+  if (!line.textContent || (!line.classList.contains("error") && $("entry-content")?.value)) return;
+  line.scrollIntoView({ block: "nearest" });
+};
 async function saveEntry() {
   const contentBox = $("entry-content");
   const titleBox = $("entry-title");

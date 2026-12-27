@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
@@ -148,3 +149,18 @@ def plain_document_count(session: Session) -> int:
     documents" counts as the Library does (L-chat-758), not every row the Library keeps a set in."""
     total = session.scalar(select(func.count(Document.id))) or 0
     return total - sum(1 for d in marked_rows(session, live_only=False) if record_of(d.properties))
+
+
+def day_of(raw: object) -> date | None:
+    try:
+        return date.fromisoformat(str(raw or "")[:10])
+    except ValueError:
+        return None
+
+
+def due_day(record: dict, made: datetime | None) -> date | None:
+    """When a set is next due: its review record's day, else the day after it was made."""
+    kept = day_of((record.get("review") or {}).get("due"))
+    if kept:
+        return kept
+    return made.date() + timedelta(days=1) if made else None

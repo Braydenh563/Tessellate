@@ -38,4 +38,4 @@ def test_no_reminder_is_offered_for_a_linked_note_s_day(client):
 
 
 def test_stored_dates_from_links_are_read_again():
-    assert redate.VERSION >= 8
+    assert redate.VERSION >= 9

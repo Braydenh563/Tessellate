@@ -177,6 +177,7 @@
     const offset = selection ? range.from : 0;
     try {
       // `api.stream` (F5): 401 and refusals are thrown as they were here.
+      await ensureModule("ndjson");
       const response = await api.stream(`/documents/${doc.id}/ai-check`, {
         method: "POST",
         //: The text as it is on screen, not as last saved: the autosave is a
@@ -187,9 +188,6 @@
         readOnly: true,
         signal: controller.signal,
       });
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffered = "";
       const onEvent = (event) => {
         if (event.type === "item") {
           docAiCheck.items.push({
@@ -204,21 +202,7 @@
           docAiCheck.message = event.message || "";
         }
       };
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffered += decoder.decode(value, { stream: true });
-        const lines = buffered.split("\n");
-        buffered = lines.pop();
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          try {
-            onEvent(JSON.parse(line));
-          } catch {
-            recordBrowserLog("WARN", [`[AI check] Unparseable line: ${line.slice(0, 80)}`]);
-          }
-        }
-      }
+      await api.ndjson(response, onEvent, { label: "AI check" });
       if (docAiCheck.state === "running") docAiCheck.state = "done";
     } catch (error) {
       if (error.name === "AbortError") {

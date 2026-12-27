@@ -85,6 +85,14 @@ def test_a_missing_or_too_old_package_is_named(copy):
     assert copy.ask() == (PARTS, "Adding alpha")
 
 
+def test_pip_is_given_the_app_s_lines_only(copy):
+    """The first start installed the test tools too: 1.8 s of 17 from a warm cache (L-general-8502)."""
+    copy.need('alpha>=2  # why', 'beta; python_version < "3"')
+    listed = copy.root / ".venv" / ".mm_requirements.txt"
+    assert copy.ask()[0] == PARTS
+    assert listed.read_text(encoding="utf-8").splitlines() == ["alpha>=2", 'beta; python_version < "3"']
+
+
 def test_what_a_package_needs_itself_counts_and_a_line_for_another_system_does_not(copy):
     _dist(copy.site, "alpha", "2.1", ("beta>=1", 'gamma>=1; sys_platform == "nowhere"', 'delta; extra == "more"'))
     assert copy.ask() == (PARTS, "Adding beta")

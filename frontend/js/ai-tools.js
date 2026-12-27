@@ -307,19 +307,6 @@ async function applyFeatureModel(key, name, step = true) {
   }
 }
 
-//: The menu row every surface uses to reach the picker above. One label, one
-//: place, so the three surfaces cannot drift apart in wording.
-function featureModelMenuItem(key) {
-  return {
-    label: "ph:cube Model for this feature",
-    //: A static title on purpose. These menus are built once and the model
-    //: can change under them, so the state is named by the sheet, which is
-    //: built at the moment it opens, rather than by a row that would go stale.
-    title: "Pick the model this feature runs on",
-    run: () => openFeatureModelSheet(key),
-  };
-}
-
 //: **The model picker inside a surface.** The owner, 2026-09-23: "I want to be
 //: able to change the model I use within the features themselves using a model
 //: dropdown which pairs with the feature-specific model selections in

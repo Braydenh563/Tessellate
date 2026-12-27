@@ -19,7 +19,8 @@ cd "$ROOT"
 # One line per run: its seconds, the sweep's name, then its env, a `|` token expanded.
 # Sweeps that measure no timing share the box (L-general-7501): LANES of them at
 # once, each lane with its own server and data dir. The rest run after, alone,
-# as they passed to get on the list. A sweep that times anything stays off this.
+# on a server of their own: the shared ones leave notes, boards and settings
+# behind. A sweep that times anything stays off this.
 SHARED=" errors fontmatrix deepflows contrast "
 LANES="${LANES:-2}"
 
@@ -66,8 +67,8 @@ LOGS="${SWEEP_LOGS:-$ROOT/.sweeps}"
 mkdir -p "$LOGS"
 : > "$LOGS/failed"
 
-# A server per lane: lane i on PORT+i with its own data dir.
-for ((i = 0; i < LANES; i++)); do
+# A server per lane: lane i on PORT+i with its own data dir; lane LANES is the lone runs'.
+for ((i = 0; i <= LANES; i++)); do
   bash scratchpad/ui-sweeps/serve.sh $((PORT + i)) "$DATA_ROOT/lane$i" || exit 1
 done
 
@@ -109,11 +110,12 @@ done
 wait
 for run in "${alone[@]}"; do
   # shellcheck disable=SC2086
-  sweep 0 $run
+  sweep "$LANES" $run
 done
 
-for ((i = 0; i < LANES; i++)); do
+for ((i = 0; i <= LANES; i++)); do
   pgrep -f "[u]vicorn.*--port $((PORT + i))\b" | xargs -r kill
+  cp "$DATA_ROOT/lane$i/server.log" "$LOGS/server-$i.log" 2>/dev/null
 done
 mapfile -t failed < "$LOGS/failed"
 echo "failed: ${failed[*]:-none}"
