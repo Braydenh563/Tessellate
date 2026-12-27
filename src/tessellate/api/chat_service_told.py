@@ -40,7 +40,9 @@ def done_events(req) -> list[dict] | None:  # noqa: ANN001
     said = req.question or ""
     jobs, clear = told_done.matches(req.session, said, _title)
     if jobs:
-        return _offered(*told_done.offer(jobs, clear, said))
+        text, chips = told_done.offer(jobs, clear, said)
+        asked = told_done.split_question(said)[1]
+        return _offered(text, [*chips[:told_done.MOST - 1], asked] if asked else chips)
     if denial := told_undone.read(said):
         return _denied_events(req, denial)
     if told_done.ends_a_job(said) and (jobs := told_done.matches(req.session, said, _title, done=True)[0]):
