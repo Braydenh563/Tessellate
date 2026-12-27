@@ -1141,6 +1141,13 @@ def restore_entry(session: Session, entry: Entry) -> None:
     was = entry.deleted_at.isoformat() if entry.deleted_at else None
     entry.is_deleted = False
     entry.deleted_at = None
+    if entry.binned_category:
+        #: Only if nobody has filed it since: a person's own move wins over the remembered name.
+        held = session.get(Category, entry.category_id)
+        if held is None or held.name == UNCATEGORISED:
+            space = entry.workspace_id if held is None else held.workspace_id
+            entry.category_id = get_or_create_category(session, entry.binned_category, workspace_id=space).id
+        entry.binned_category = None
     log_action(
         session,
         "restored",

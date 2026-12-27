@@ -110,7 +110,7 @@ def _drop_categories(session: Session, ids: list[int]) -> list[dict]:
         with including_binned(session):
             held = list(session.scalars(select(Entry.id).where(Entry.category_id == category_id)))
         out.append({"was": category_id, "name": category.name, "space": category.workspace_id, "notes": held})
-        manager_categories.delete_category(session, category_id)
+        manager_categories.delete_category(session, category_id, remember_binned=True)
     return out
 
 
@@ -124,7 +124,7 @@ def redo(session: Session, report_id: str) -> dict:
         category = manager.get_or_create_category(session, kept["name"], workspace_id=kept["space"])
         again[kept["was"]] = category.id
         for entry in _entries(session, kept["notes"]):
-            entry.category_id = category.id
+            entry.category_id, entry.binned_category = category.id, None
     session.commit()
     media = []
     for token, under in done["media"]:

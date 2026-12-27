@@ -164,8 +164,9 @@ def _queries_follow(session: Session, old: str, new: str) -> dict:
     return {"queries": held} if held else {}
 
 
-def delete_category(session: Session, category_id: int) -> dict:
-    """Remove a category. Its notes are kept and become Uncategorised.
+def delete_category(session: Session, category_id: int, remember_binned: bool = False) -> dict:
+    """Remove a category. Its notes are kept and become Uncategorised. `remember_binned`: a binned note keeps the
+    name, so restoring it brings the category back (an import's Undo, not a deletion the person asked for).
 
     Deleting a category must never delete notes, that would make an organising
     action destructive, which is never what anyone means by "delete category".
@@ -181,6 +182,9 @@ def delete_category(session: Session, category_id: int) -> dict:
     fallback = get_or_create_category(
         session, UNCATEGORISED, workspace_id=category_space(session, category.workspace_id)
     )
+    if remember_binned:
+        for entry in session.scalars(select(Entry).where(Entry.category_id == category.id, Entry.is_deleted.is_(True))):
+            entry.binned_category = category.name
     moved = _reassign(session, category.id, fallback.id, filed=False)
     log_action(session, "deleted", "category", category.id, category.name)
     session.delete(category)

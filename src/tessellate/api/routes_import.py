@@ -329,6 +329,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         made = written.pop("entries")
         vault_whole.write(session, source, read.extra, read.skipped, written, loose=loose, folders=folders)
         written["boards"] = _boards(made) + (written.get("boards") or [])
+        if source != "memorymap":  # a notebook folder brings its own links; a vault's are its [[names]]
+            dir_import.link_imported(session, made)
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
                 break
