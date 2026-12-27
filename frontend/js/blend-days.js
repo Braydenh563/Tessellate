@@ -2,7 +2,6 @@
 // and near, what is far stands small, each in its subject's colour, with its time in a column of its own. The rows, their
 // menus and what a press does are the app's.
 blend.days = () => {
-  REMINDER_SHEET = "all"; // the form is never on the page: New reminder and the box open it
   const LISTS = { open: "To do", still: "Still open", done: "Done", all: "All" };
   const still = () => !$("still-open").classList.contains("hidden");
   const words = blend.el("div", "blend-words");

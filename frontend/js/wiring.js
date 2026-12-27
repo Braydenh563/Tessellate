@@ -1266,7 +1266,7 @@ async function copyWebLink(url, button) {
 // Below 1100 (where the rest of the app goes to one column) the form leaves the page and the dock's "New reminder" (the
 // floated + below 600, `FAB_IDS`) opens it as a sheet: the form itself, moved in and put back on close, so its handlers,
 // quick-set strip and clock are the desktop's. Above 1100 the button takes the caret to the form on the page.
-let REMINDER_SHEET = "(max-width: 1099.98px)";
+const REMINDER_SHEET = "(max-width: 1099.98px)";
 let reminderComposeSheetClose = null;
 //: The sheet itself is in reminder-edit.js (lazy), fetched on the first press (the gzip ratchet).
 function openReminderCompose() {
