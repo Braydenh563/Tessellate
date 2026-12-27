@@ -89,8 +89,10 @@ def test_a_caret_in_a_box_never_asks_the_page_what_is_selected():
 
 def test_the_press_lets_go_of_it_only_once_the_page_is_shown():
     """Before `hidden` goes, the page would be out of the layout for a moment and all of it be worked out again."""
-    switch = frontend_text("navigation-tabs.js").split("function switchTab(", 1)[1]
-    assert switch.index("revealTab(name);") < switch.index("pageArrives.ahead.end();")
+    #: In `revealTab`, which every way to a page takes: ended in `switchTab` alone, a page shown any other way stayed clipped
+    #: to nothing and took no press (six sweeps, 2026-12-27).
+    reveal = frontend_text("navigation.js").split("function revealTab(", 1)[1].split("\n}\n", 1)[0]
+    assert reveal.index('classList.toggle("hidden", tab !== name);') < reveal.index("pageArrives.ahead.end();")
 
 
 def test_nothing_the_press_takes_off_a_page_is_inherited():

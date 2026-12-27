@@ -93,6 +93,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Ask uses the whole page when you open it while Notes is still loading; an empty column could stay at the right.
 - Glass panels have one even edge. A bright line and a dark one were drawn inside the border, with a band of light under
   them, and a crescent showed in the corners of the Notes, Library, Timeline and Settings panes.
+- Settings: the ring round a focused button in a page's head row is whole; its top was cut off on most pages.
+- A notice on a phone's board stands at the foot again: it had moved up over the topic, clear of bars on pages not on screen.
+- Mind maps on a phone: the controls in a topic's bar no longer touch each other.
+- A tab page opened by anything but its tab button takes clicks again.
 - Settings: the row of sections at the top of each page is one even line at the same height on every page. Its arrows have room of their own instead of covering the next name, the section you are in is always whole, and the search box stays put while the list under it scrolls.
 - A vault already brought in by Import files or a folder is recognised when the same files come in as a vault, so nothing is doubled; two imports of files at once take turns.
 - Restore all brings back the whole bin, not only the first 200 of a kind, and says how many.

@@ -480,8 +480,6 @@ summary .fold-now {
     & > [class], & > [data-help-for] { flex: none; }
     & > .dock-identity { margin-inline-start: auto; block-size: var(--settings-control-h); }
     & > .dock-actions { margin-inline-start: 0; }
-    /* The head stands on the pane's scrolling edge, so its rings go inside, as the search field's beside it does. */
-    & button:focus-visible { outline-offset: -2px; }
   }
   #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + * {
     --pane-head-w: inherit;
@@ -1251,6 +1249,8 @@ summary .fold-now {
   #settings-nav > .settings-search-field + .settings-search-count { margin-top: calc(var(--space-2) + var(--ring-room)); }
   /* A page starts where its head sticks, so the first scroll does not shift the row up by the room it had above. */
   #settings-modal .modal-content > .settings-section:not(.page-staying) { margin-top: 0; padding-top: 0; }
+  /* So its head has no room above for a ring (it was cut 4px on every page): inside, as the search field's beside it. */
+  #settings-modal .settings-section > .settings-pane-title button:focus-visible { outline-offset: -2px; }
 }
 #settings-nav { --bar-ground: var(--modal-bg-opaque); }
 

@@ -405,6 +405,9 @@
     margin-top: 0;
     padding-top: 0;
   }
+  #appearance-panel .settings-section > .settings-pane-title button:focus-visible {
+    outline-offset: -2px;
+  }
 }
 #appearance-panel .settings-section > .pane-tabs-bar {
   margin-bottom: var(--space-6);
