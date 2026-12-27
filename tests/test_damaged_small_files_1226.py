@@ -15,8 +15,10 @@ RUBBISH = b"\x00\xff{not json"
 def test_a_setting_is_saved_over_a_damaged_opening_file(client, raw):
     path = Path(deps.get_config().data_dir) / opening.FILE_NAME
     path.write_bytes(raw)
-    assert client.put("/preferences", json={"timezone": "Europe/London"}).status_code == 200
-    assert client.get("/preferences").json()["timezone"] == "Europe/London"
+    saved = client.put("/preferences", json={"timezone": "Europe/London"})
+    assert saved.status_code == 200, saved.text
+    read = client.get("/preferences").json()
+    assert read["timezone"] == "Europe/London"
     assert path.read_text(encoding="utf-8").startswith("{"), "made again"
 
 

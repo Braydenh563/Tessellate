@@ -218,12 +218,14 @@ def test_an_old_release_s_backup_is_restored_into_this_one(client, release):
 
     refused = client.post("/backups/restore", json={"name": "memorymap-20260902-120000.db"})  # brand: keep
     assert refused.status_code == 422 and "have not been touched" in refused.json()["detail"]
-    assert [e["content"] for e in client.get("/entries").json()] == ["here before the restore"]
+    untouched = client.get("/entries").json()
+    assert [e["content"] for e in untouched] == ["here before the restore"]
 
-    assert client.post("/backups/restore", json={"name": name}).status_code == 200
+    restored = client.post("/backups/restore", json={"name": name})
+    assert restored.status_code == 200, restored.text
     token = client.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
     client.headers["X-Auth-Token"] = token
     notes = {e["content"] for e in client.get("/entries?limit=100").json()}
     assert {"soakword00 a line the owner wrote", "soaksecret a private line"} <= notes
-    assert client.get("/graph").status_code == 200
-    assert client.get("/search?q=soakword01").json()["hits"]
+    graph, found = client.get("/graph"), client.get("/search?q=soakword01").json()
+    assert graph.status_code == 200 and found["hits"]
