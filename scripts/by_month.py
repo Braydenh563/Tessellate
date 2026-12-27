@@ -124,7 +124,25 @@ def cut(kind: tuple[Path, Path, str]) -> list[Path]:
     return written
 
 
+def once(path: Path) -> int:
+    """Drop each long line said again further down: the union merge keeps both branches' copy. The first one stays."""
+    seen: set[str] = set()
+    kept = []
+    lines = path.read_text(encoding="utf-8").split("\n")
+    for line in lines:
+        long = line.startswith("- ") and len(line) > 80
+        if long and line in seen:
+            continue
+        if long:
+            seen.add(line)
+        kept.append(line)
+    if len(kept) != len(lines):
+        path.write_text("\n".join(kept), encoding="utf-8")
+    return len(lines) - len(kept)
+
+
 def main() -> int:
+    print(f"CHANGELOG.md: {once(CHANGELOG[0])} lines a merge had doubled dropped")
     for kind in (CHANGELOG, HISTORY):
         moved = cut(kind)
         print(f"{kind[0].name}: {kind[0].stat().st_size:,} bytes, moved {', '.join(f.stem for f in moved) or 'nothing'}")
