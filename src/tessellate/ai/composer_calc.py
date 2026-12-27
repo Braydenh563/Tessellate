@@ -27,7 +27,7 @@ import re
 from datetime import date, datetime, time
 from pathlib import Path
 
-from tessellate.ai import arithmetic, realise, recognise, study, utilities
+from tessellate.ai import arithmetic, composer_frame, realise, recognise, study, utilities
 from tessellate.ai import recognise_questions
 from tessellate.ai.utilities import NUMBER
 from tessellate.core import cjk
@@ -328,7 +328,8 @@ def _document_count(ctx: Ctx, topic: str) -> Reply | None:
         title = study.content_stems(re.sub(r"[-_]+", " ", d["title"]))
         if wanted and title and wanted == title:
             counted = utilities.counts(d["content"])
-            words = counted["words"]
+            words = cjk.prose_word_count(d["content"])  # the count the document's own dock prints
+            counted["read"] = utilities.reading_time(words)
             read = f", {_read_said(counted['read'])}" if counted["read"] else ""
             label = str(d["title"]).replace("[", "(").replace("]", ")")
             return Reply(f"Your document [**{label}**](#/docs/{d['id']}) has {words} word{'s' if words != 1 else ''}, {counted['chars']} characters{read}.")
@@ -350,8 +351,9 @@ def _note_count(ctx: Ctx, topic: str) -> Reply | None:
         return stated
     counted = utilities.counts(body)
     sents = len(study.sentences(body))
-    words = counted["words"]
-    read = f", {_read_said(counted['read'])}" if counted["read"] else ""
+    words = composer_frame.note_words(body)
+    read = utilities.reading_time(words)
+    read = f", {_read_said(read)}" if read else ""
     detail = f"{counted['chars']} characters and about {sents} sentence{'s' if sents != 1 else ''}{read}"
     return Reply(compose.frame("count_note", ctx.mood, link=f"[**{study.title_of(body)}**](#/notes/{notes[0]['id']})",
                              words=f"{words} word{'s' if words != 1 else ''}", detail=detail))

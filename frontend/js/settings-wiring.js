@@ -1480,6 +1480,9 @@ function wordCount(text) {
   const value = String(text || "").replace(/[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]/g, " ");
   return (value.match(WORD_PER_CHARACTER) || []).length + (value.replace(WORD_PER_CHARACTER, " ").match(/\S+/g) || []).length;
 }
+//: **A note's words** (L-chat-7403): the server's `composer_frame.note_words` twin, so the card, the editor and an
+//: answer give one number. Not the title line, the properties block, a ticked box or a mark with no letter or digit.
+wordCount.own = (text) => stripFrontmatter(text).replace(/^\s*#+ .*|(?<!\S)(\[x\]|[^\s\p{L}\p{N}]+)(?!\S)/giu, "");
 
 function textCounts(text) {
   const value = String(text || "");
@@ -1492,7 +1495,7 @@ function textCounts(text) {
 }
 
 function captureCountText(text) {
-  const { words, read } = textCounts(text);
+  const { words, read } = textCounts(wordCount.own(text));
   const head = `${words.toLocaleString()} word${words === 1 ? "" : "s"}`;
   return words ? `${head} · ${read}` : head;
 }

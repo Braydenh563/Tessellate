@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core import cjk, text_memo
+from tessellate.core.docmeta import block_end
 from tessellate.core.lazyre import lazy_compile
 
 KEPT_CHARS = 20_000
@@ -22,11 +23,10 @@ _TICKED = frozenset(("[x]", "[X]"))
 
 
 def _count(text: str) -> int:
-    body = re.sub(r"\A\s*#{1,6}[ \t][^\n]*", "", text)
+    body = re.sub(r"\A\s*#{1,6}[ \t][^\n]*", "", text[block_end(text):] if text.startswith("---") else text)
+    words = [token for token in body.split() if _HAS_ALNUM(token) and token not in _TICKED]
     #: A script with no spaces counts by character, as every other count does (N15).
-    if cjk.has(body):
-        return cjk.word_count(body)
-    return sum(1 for token in body.split() if _HAS_ALNUM(token) and token not in _TICKED)
+    return cjk.word_count(" ".join(words)) if cjk.has(body) else len(words)
 
 
 kept = text_memo.lru(4096)(_count)
