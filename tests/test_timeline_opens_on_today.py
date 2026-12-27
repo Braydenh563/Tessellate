@@ -18,7 +18,8 @@ def test_today_is_scrolled_to_the_top_even_in_a_short_feed() -> None:
 
 
 def test_it_runs_again_once_the_strip_and_recall_row_have_moved_the_window() -> None:
-    assert "setTimeout(timelineScrollToToday" in JS
+    late = JS.split("async function renderTimeline(", 1)[1].split("}, TIMELINE_LATE_MS)", 1)[0].split("requestAnimationFrame(", 1)[1]
+    assert "timelineScrollToToday()" in late and late.rstrip().count("700") == 1
 
 
 def test_switching_to_the_feed_view_lands_on_today() -> None:

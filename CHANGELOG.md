@@ -8,11 +8,29 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
+- A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
+- The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
+- Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.
+- Chat: "files" or "images" on its own also says what else the Library holds, and a question about your categories or tags in words draws the same bar chart as its command.
+- "What is the table number" asks your notes, not the manual's page on numbering tables.
+- A little more room between the greeting's lines, a note's "read again" row and a suggested category on a card.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.
+- A `[[link]]` written before its note exists joins up when the note is made, also with an alias, a `#part` or a shortened name, so the graph shows it.
+- A note's link count beside it agrees with the graph: two notes that link to each other count once.
 - On a phone, an Undo notice goes above an open menu instead of over its last rows (Move to bin, Quit).
 - The mind map's bar for a topic fits a phone's width; Reset is in the topic's menu.
+- Timeline: the search box takes days as well as words. "March 2026", "yesterday" or "invoices last week" shows those days in the feed, the table and the calendar as you type, and a chip says which days they are; pressing it brings every day back. What the list is narrowed to stands above it, so the search box keeps its width.
+- Timeline: a custom range starts and ends at your own midnight, not at midnight UTC.
+- Timeline: a day pressed in the strip shows that day in the list, with a button beside the month for its page. It used to leave for a blank page on Notes.
+- Timeline: the menu beside the month names the range in use, and goes back to it after a year.
+- Timeline: Open in editor opens the note's editor with the caret in it, and Back returns to the same row, still open.
+- Timeline kinds: the menu stays open while you choose, the button says "4 of 6 kinds", and an empty day says when a filter is why.
+- Timeline calendar on a phone has a Week: seven days, one under another. Its month shows one to three dots for how full a day is.
+- Timeline calendar: Back from a day returns to the month, Today in the year goes to today's month, and a reminder you add is brought into view.
+- Timeline: a row opened near the foot of the window scrolls into sight, Tab leaves the list instead of leaping months down it, and Escape closes the open note from anywhere in it.
+- Timeline: a row a later page repeats is drawn once, and coming back to the tab keeps the place and the open note.
 - A chat window left behind another one deletes, edits and regenerates the message you pressed, never the one that moved into its place.
 - Two windows with unsaved words in the same document each keep their own copy, and both are offered back.
 - A half-typed change to a reminder is still there after a reload or a restart.
@@ -24,6 +42,8 @@ below). Versioning is `0.x` while the app stabilises.
 - The notebook constellation has a Today button beside its day slider.
 - Reminders: typing clears the add error; a chip's time follows the 12/24-hour setting and a chip switched off is dashed, not struck through; Done in the bell names the reminder, marks the row read and adds no second "Done." row.
 - Graph: a Tree now names some notes of every category (413 notes: the last three had none) and a Treemap gives small categories a box with a heading; names cut alike keep the end that differs ("...12: layout..."); Matrix column names are no longer cut with room above.
+- A screensaver starts in smaller steps: its grain is made a little at a time, its canvases are sized once and the companion that comes in is styled once, not twice; the longest wait at a start is half what it was (L-general-10850).
+- Notes scrolls with less work: the cards a scroll comes near are drawn ahead and put in six at a time, and cards that ask where a note could be filed share one question. Fifty turns of the wheel over 3,000 notes took 3.6 s and take 2.5 s on a slowed-down computer (L-general-10950).
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.

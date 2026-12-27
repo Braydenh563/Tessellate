@@ -120,3 +120,5 @@ claude/w-startlag-1227 12900
 claude/w-importundo-1227 12950
 claude/w-plainviews-1227 12450
 claude/w-roam-sonnet14-1227 12200
+claude/w-notespeed-1227 13200
+claude/w-timeline2-1227 13250
