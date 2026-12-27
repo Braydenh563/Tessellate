@@ -3742,6 +3742,11 @@ mark.global-find-hit.global-find-current {
   border-radius: var(--radius-md);
   font-weight: 500;
 }
+
+#features-overlay .modal-nav button {
+  flex-shrink: 0;
+  min-height: max(var(--row-h), var(--target-min));
+}
 .modal-nav button:hover,
 .modal-nav button:is(:focus-visible, :has(:focus-visible)) {
   background: var(--row-hover-bg);
@@ -6271,19 +6276,20 @@ select {
    centre, and the icon moves by the live font's own gap. INBOX 503 trimmed
    them to the x-height band here; in Segoe UI that put the words 2px below
    the date beside them and the icon 1.6px below the capitals. */
-.entry-meta.note-meta > .chip.category + .chip.review,
-.entry-meta.note-meta > .chip.tag + .chip.tag,
-.entry-meta.note-meta > .chip.tag + .chip.untagged,
-.entry-meta.note-meta > .chip.tag + .chip.untagged-ai,
-.entry-meta.note-meta > .chip.untagged + .chip.untagged-ai {
+.entry-meta.note-meta > .chip.category + .chip.review:not([hidden]),
+.entry-meta.note-meta > .chip.tag:not([hidden]) + .chip.tag,
+.entry-meta.note-meta > .chip.tag:not([hidden]) + .chip.untagged,
+.entry-meta.note-meta > .chip.tag:not([hidden]) + .chip.untagged-ai,
+.entry-meta.note-meta > .chip.untagged:not([hidden]) + .chip.untagged-ai {
   /* The chips' boxes keep a space-1 between them (their 4px insets are inside the box), so a hover fill never meets the next chip (spacing.js cramped). */
   margin-inline-start: calc(var(--space-3) - var(--space-6));
 }
 
+/* A chip folded into "+N" is not a neighbour: hence `:not([hidden])` above and below (gaps sweep: 0.8px at 390). */
 /* A suggestion is drawn in a box, and two boxes need a visible gap between
    them where two bare words need none: 6.4px of box, not 0 (and "+ Tag"). */
-.entry-meta.note-meta > .chip.tag ~ .chip.suggested-tag,
-.entry-meta.note-meta > .chip.suggested-tag + .chip.tag-add {
+.entry-meta.note-meta > .chip.tag:not([hidden]) ~ .chip.suggested-tag,
+.entry-meta.note-meta > .chip.suggested-tag:not([hidden]) + .chip.tag-add {
   margin-inline-start: calc(var(--space-2) - var(--space-6) + var(--space-1));
 }
 

@@ -63,7 +63,7 @@
   //: Every kept copy of typed text this browser holds: each goes into the seal and off the
   //: device at a lock (L-documents-125: `doc-edit-drafts` stayed readable after Lock). A new
   //: kept-text key joins this list (tests/test_lock_seals_doc_drafts.py reads every prefs key).
-  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts", "quickNoteDraft", "captureCardDraft", "diagram-drafts", "reminder-draft", "writingRoomDraft", "captureWindowDraft"];
+  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts", "quickNoteDraft", "captureCardDraft", "diagram-drafts", "reminder-draft", "reminder-edits", "writingRoomDraft", "captureWindowDraft"];
   //: The two that can outgrow the seal (MAX_CHARS) on their own.
   const LARGE_KEYS = ["doc-edit-drafts", "diagram-drafts"];
   //: This tab's own storage outlives the lock and the load after it, so whatever holds words goes
@@ -201,7 +201,7 @@
   // are said, and wait in "Where you left off", which adds them to the box.
   const HERE = "sealed-typed"; // this tab's
   const SHARED = "sealedKept"; // every tab's
-  const MAPS = ["doc-edit-drafts", "diagram-drafts"]; // one copy per document or diagram: joined, never one set for the other
+  const MAPS = ["doc-edit-drafts", "diagram-drafts", "reminder-edits"]; // one copy per document, diagram or reminder: joined, never one set for the other
   let waiting = []; // `[{ at, sealed, words }]` not back yet; one with no `at` could not be sealed and is here alone
 
   const sealsAt = (at) => [].concat(JSON.parse((at === HERE ? tabStore((s) => s.getItem(HERE)) : prefs.get(SHARED, "")) || "[]"));
