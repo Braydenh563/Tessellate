@@ -171,7 +171,8 @@
   //: The address as APA ends an entry. An undated page with a day of reading says when it was retrieved (both
   //: editions); APA 6 says "Retrieved from" before any other address, and writes a DOI bare.
   function apaAddress(facts, six) {
-    if (!facts.url || isDoi(facts.url)) return shown(facts.url);
+    //: Both editions give a DOI as https://doi.org/, whichever way it was copied.
+    if (!facts.url || isDoi(facts.url)) return shown((facts.url || "").replace(/^http:/i, "https:").replace(/\/\/dx\./i, "//"));
     if (!facts.date && facts.read) return `Retrieved ${day(facts.read, MONTHS)}, ${facts.read.slice(0, 4)}, from ${shown(facts.url)}`;
     return six ? `Retrieved from ${shown(facts.url)}` : shown(facts.url);
   }

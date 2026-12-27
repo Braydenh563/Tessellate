@@ -261,7 +261,7 @@ def rewrite_media_links(text: str, names: set[str]) -> str:
     return _IMAGE_LINK.sub(swap, text)
 
 
-def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[bytes, list[str]]:
+def bundle(title: str, text: str, media_dir: Path, names: set[str], shown: str | None = None) -> tuple[bytes, list[str]]:
     """The document and its pictures as one zip, and what went into it.
 
     Phase 7's "markdown with assets". The markdown a person gets out of this is
@@ -276,6 +276,9 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
     even candidates (the document's own `/media/` references, through
     `media_gc.referenced_names`, which is the same parse the collector uses to
     decide what is not an orphan).
+
+    `shown` is the text with an added citation style's wording put in (`citations.worded`); the document as written
+    still travels beside it.
 
     Returns the zip's bytes and the asset names it carries, in the order they
     were written, so a route or a test can say what travelled.
@@ -301,7 +304,7 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
             continue
         carried.append(name)
     source = text or ""
-    converted = citations.for_export(comments_to_footnotes(source))
+    converted = citations.for_export(comments_to_footnotes(source if shown is None else shown))
     prefix = title_prefix(converted, title)
     body = prefix + rewrite_media_links(converted, set(carried))
     #: What the import reads to take off only what was added here (`document_bundle`).

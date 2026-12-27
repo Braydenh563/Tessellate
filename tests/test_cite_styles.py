@@ -148,3 +148,11 @@ def test_a_long_run_of_brackets_is_read_in_no_time() -> None:
     start = time.perf_counter()
     citations.for_export("[@a]: x\n" + "[@a, " * 40_000 + "(2020). \"" * 20_000)
     assert time.perf_counter() - start < 2
+
+
+@pytest.mark.parametrize("style", ["apa", "apa6"])
+def test_apa_gives_a_doi_as_https_doi_org_however_it_was_copied(style):
+    text = 'x [@a]\n\n[@a]: Abe, A. (2002). "T". In J, 1, 2-3. <http://dx.doi.org/10.1/X>.'
+    assert citations.plan(text, style).entries[0][1].endswith("<https://doi.org/10.1/X>")
+    said = _js(f"C.plan(given.text, '{style}').entries[0].text", text=text)
+    assert said.endswith("<https://doi.org/10.1/X>")

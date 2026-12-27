@@ -251,7 +251,8 @@ def _apa_address(facts: Facts, six: bool) -> str:
         return ""
     shown = f"<{facts.url}>"
     if _DOI.search(facts.url):
-        return shown
+        #: Both editions give a DOI as https://doi.org/, whichever way it was copied.
+        return re.sub(r"^<https?://(?:dx\.)?doi\.org/", "<https://doi.org/", shown, flags=re.I)
     if not facts.date and facts.read:
         return f"Retrieved {_day(facts.read, MONTHS)}, {facts.read[:4]}, from {shown}"
     return f"Retrieved from {shown}" if six else shown
@@ -554,6 +555,61 @@ def _unnamed(text: str) -> str:
     return f"---\n{kept}---\n{rest}" if kept.strip() else rest.lstrip("\n")
 
 
+def _written(body: str, edits: list[tuple[int, int, str]], defined: list[tuple[int, int]], heading: str, entries: list[str]) -> str:
+    """`body` with each mark's words put in, the source lines taken out and the list under its heading."""
+    out: list[str] = []
+    at = 0
+    for start, end, words in sorted([*edits, *((start, end, "\x00") for start, end in defined)]):
+        out += [body[at:start], words]
+        at = end
+    lines = [line for line in "".join([*out, body[at:]]).split("\n") if "\x00" not in line]
+    listed = "\n\n".join(entries)
+    #: A footnote style with no bibliography has notes and no list.
+    if not listed:
+        return "\n".join(lines).rstrip() + "\n"
+    found = list_at(lines)
+    if found is None:
+        return "\n".join(lines).rstrip() + f"\n\n## {heading}\n\n{listed}\n"
+    head, end = found
+    rest = "\n".join(lines[end:]).rstrip()
+    return "\n".join(lines[: head + 1]) + f"\n\n{listed}\n" + (f"\n{rest}\n" if rest else "")
+
+
+def _spans(source: str, marks: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+    """The page's marks, counted in UTF-16 as a browser counts, as places in `source`; a ValueError when one is not a citation."""
+    encoded = source.encode("utf-16-le", "surrogatepass")
+    found: list[tuple[int, int, str]] = []
+    last = 0
+    for start, end, words in marks:
+        if not last <= start < end <= len(encoded) // 2:
+            raise ValueError("out of order")
+        a = len(encoded[: 2 * start].decode("utf-16-le", "replace"))
+        b = a + len(encoded[2 * start : 2 * end].decode("utf-16-le", "replace"))
+        said = source[a:b]
+        if not (said.startswith("[") and said.endswith("]") and "@" in said) or "\n" in words:
+            raise ValueError("not a citation")
+        found.append((a, b, words))
+        last = end
+    return found
+
+
+def worded(source: str, marks: list[tuple[int, int, str]], entries: list[str], heading: str, notes: list[str]) -> str | None:
+    """A document in an added style, written with the wording the page worked out (only the page runs those styles).
+
+    None when the document's style is one this file writes itself, or it cites nothing: the wording is then not used."""
+    if style_of(source) in STYLES or "[@" not in source:
+        return None
+    _, lines = _defined(source, _mask(source))
+    if not lines:
+        return None
+    spans = _spans(source, marks)
+    if any(start < line_end and line_start < end for start, end, _ in spans for line_start, line_end in lines):
+        raise ValueError("a source line")
+    title = " ".join(heading.split()) or "References"
+    written = _unnamed(_written(source, spans, lines, title, [" ".join(entry.split()) for entry in entries]))
+    return written + "".join(f"\n[^csl-{index}]: {' '.join(note.split())}\n" for index, note in enumerate(notes, 1))
+
+
 def for_export(text: str) -> str:
     """The document with its citations written out, as Read view shows them: a file no other program needs a key for."""
     body = _unnamed(text or "")
@@ -562,17 +618,5 @@ def for_export(text: str) -> str:
         return text or ""
     if planned.style == "numbers":
         return _as_notes(body, planned)
-    out: list[str] = []
-    at = 0
-    edits = [(start, end, words) for start, end, words, _ in planned.marks] + [(start, end, "\x00") for start, end in planned.lines]
-    for start, end, words in sorted(edits):
-        out += [body[at:start], words]
-        at = end
-    lines = [line for line in "".join([*out, body[at:]]).split("\n") if "\x00" not in line]
-    listed = "\n\n".join(entry for _, entry in planned.entries)
-    found = list_at(lines)
-    if found is None:
-        return "\n".join(lines).rstrip() + f"\n\n## {planned.heading}\n\n{listed}\n"
-    head, end = found
-    rest = "\n".join(lines[end:]).rstrip()
-    return "\n".join(lines[: head + 1]) + f"\n\n{listed}\n" + (f"\n{rest}\n" if rest else "")
+    edits = [(start, end, words) for start, end, words, _ in planned.marks]
+    return _written(body, edits, planned.lines, planned.heading, [entry for _, entry in planned.entries])

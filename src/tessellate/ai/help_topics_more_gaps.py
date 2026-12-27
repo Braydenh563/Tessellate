@@ -398,6 +398,7 @@ GAPS_TOPICS.append({
         f"## Citation styles\n- Insert, Citation style (also the citations row in Properties) has {listed(list(CITE_STYLES.values()), 'or')}.\n"
         "- It sets each citation and the list, in Read, print, Word and Markdown files.\n"
         "- That picker's Add a style takes a .csl file (zotero.org/styles has them); Remove takes one out.\n"
+        "- Downloads carry added styles too.\n"
         "- What you typed stays as it is, whichever style.\n"
         "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
         "- Any other wording is kept and listed as typed.\n"

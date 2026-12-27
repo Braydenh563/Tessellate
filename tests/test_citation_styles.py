@@ -6,6 +6,9 @@ The fixture styles are written here, none is copied from the CSL repository.
 
 from __future__ import annotations
 
+import io
+import zipfile
+
 import pytest
 
 NS = "http://purl.org/net/xbiblio/csl"
@@ -111,3 +114,72 @@ def test_a_backup_holds_the_styles_and_a_restore_brings_one_back(client):
     assert response.status_code == 200
     response = client.get("/citation-styles/plain-test-style")
     assert response.json()["csl"] == csl()
+
+
+DOC = """---
+citations: plain-test-style
+---
+# Notes
+
+One 😀 [@smith, p. 4] and [@okri].
+
+[@smith]: Smith, Jane (2020). "On tiling". Penguin.
+[@okri]: Okri, Ben (2015). "One life". Penguin.
+"""
+
+
+def _wording(source=DOC, **more):
+    def at(said):
+        return len(source[: source.index(said)].encode("utf-16-le")) // 2
+
+    marks = [[at(said), at(said) + len(said), words] for said, words in (("[@smith, p. 4]", "[1, p. 4]"), ("[@okri]", "[2]"))]
+    return {"source": source, "marks": marks, "entries": ["[1] J. Smith.", "[2] B. Okri."], "heading": "References", **more}
+
+
+def _document(client, content=DOC):
+    add(client, csl())
+    return client.post("/documents", json={"title": "Cited", "content": content}).json()["id"]
+
+
+def test_a_file_in_an_added_style_carries_the_wording_the_page_sent(client):
+    made = _document(client)
+    for kind in ("md", "txt"):
+        response = client.post(f"/documents/{made}/export.{kind}", json=_wording())
+        assert response.status_code == 200, response.text
+        text = response.text
+        assert "One 😀 [1, p. 4] and [2]." in text and "[1] J. Smith." in text and "References" in text
+        assert "[@" not in text and "citations:" not in text
+    plain = client.get(f"/documents/{made}/export.md").text
+    assert "[@smith, p. 4]" in plain and "citations: plain-test-style" in plain and "## References" not in plain
+
+
+def test_the_zip_keeps_the_document_as_written_beside_the_worded_one(client):
+    made = _document(client)
+    data = client.post(f"/documents/{made}/export.zip", json=_wording()).content
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        files = {name: archive.read(name).decode() for name in archive.namelist()}
+    assert "One 😀 [1, p. 4] and [2]." in files["Cited.md"]
+    assert any("[@smith, p. 4]" in text for name, text in files.items() if name != "Cited.md")
+
+
+def test_footnote_wording_is_written_as_notes(client):
+    made = _document(client)
+    body = _wording(notes=["Smith, On tiling, 4.", "Okri."], entries=[])
+    body["marks"][0][2], body["marks"][1][2] = "[^csl-1]", "[^csl-2]"
+    text = client.post(f"/documents/{made}/export.md", json=body).text
+    assert "[^csl-1]: Smith, On tiling, 4." in text and "## " not in text
+
+
+def test_wording_that_does_not_match_the_document_is_refused(client):
+    made = _document(client)
+    changed = client.post(f"/documents/{made}/export.md", json=_wording(DOC.replace("One", "Two")))
+    assert changed.status_code == 409 and "changed" in changed.json()["detail"]
+    for marks in ([[0, 3, "x"]], [[50, 10, "x"]], [[0, 10**9, "x"]]):
+        response = client.post(f"/documents/{made}/export.md", json=_wording(marks=marks))
+        assert response.status_code == 422, (marks, response.text)
+
+
+def test_wording_is_not_used_for_a_built_in_style(client):
+    made = _document(client, DOC.replace("plain-test-style", "apa"))
+    text = client.post(f"/documents/{made}/export.md", json=_wording(DOC.replace("plain-test-style", "apa"))).text
+    assert "(Smith, 2020, p. 4)" in text and "[1, p. 4]" not in text

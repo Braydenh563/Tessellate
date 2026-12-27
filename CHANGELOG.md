@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A document in an added citation style downloads as .md, .txt and .zip with that style's wording and list.
 - Add a citation style: any .csl file (IEEE, Nature, Vancouver, Chicago notes and the rest) in the citation style picker, run by citeproc-js (AGPL), kept in the notebook and in its backups; Remove with undo.
 - Citation styles are named with their edition (APA 7, Harvard (Cite Them Right 12), MLA 9, Chicago 18 author-date), and APA 6 is new. Checked against published examples: Harvard writes J.A. and italic et al., MLA keeps a DOI's https://, APA orders sources inside one pair of brackets alphabetically, writes "Article e0123" and says when an undated page was retrieved.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.

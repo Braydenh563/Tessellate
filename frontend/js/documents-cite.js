@@ -316,6 +316,18 @@
     return options;
   }
 
+  //: The wording of an added style for a file the server makes; null for a built-in, which the server writes itself,
+  //: and when the style cannot be run, so the file keeps the marks as typed.
+  async function wording() {
+    const text = docText();
+    const slug = Engine.styleOf(text).id;
+    if (Engine.STYLES.some((one) => one.id === slug) || !(await (await styles())?.want(slug))) return null;
+    const plan = Engine.plan(text);
+    if (!plan || plan.pending || plan.missing) return null;
+    const marks = plan.marks.map((mark) => [mark.from, mark.to, mark.words]);
+    return { source: text, marks, entries: plan.entries.map((one) => one.text), heading: plan.heading, notes: plan.notes || [] };
+  }
+
   //: The styles to pick from, each shown on the document's own first citation, or on a made-up one before there is any;
   //: then the added ones, a row that adds another, and under the list each added one's Remove.
   const SAMPLE = '[@a]\n\n[@a]: Lee, Kim; Ito, Ren (2020). "Short naps". In Sleep, 12(3), 44-59.';
@@ -392,5 +404,5 @@
     input.click();
   }
 
-  window.docCite = { KEY, added: addedOptions, choose, edit, forPage, form, fullAddresses, live, planOf, propsRow, redraw, setStyle, widgets, write };
+  window.docCite = { KEY, added: addedOptions, choose, edit, forPage, form, fullAddresses, live, planOf, propsRow, redraw, setStyle, widgets, wording, write };
 })();
