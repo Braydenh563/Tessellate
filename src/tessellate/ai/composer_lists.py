@@ -17,7 +17,8 @@ import re
 from datetime import date, timedelta
 
 from tessellate.core import task_line
-from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, recognise_questions, utilities
+from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, composer_which_day
+from tessellate.ai import filed_name, note_recency, realise, recognise, recognise_questions, utilities
 from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
@@ -30,11 +31,6 @@ SHOWN = 8
 #: is a floor, and is said so.
 POOL_LIMIT = 300
 
-_ORDER = lazy_compile(
-    #: Word by word, so a run of blanks cannot be split every way (CodeQL).
-    r"^(?:is|was|does|will)\s+(?:the\s+|my\s+)?(?P<a>[\w'-]+(?:\s[\w'-]+){0,7}?)\s+(?P<rel>before|after|earlier than|later than|sooner than)\s+(?:the\s+|my\s+)?(?P<b>[\w'-]+(?:\s[\w'-]+){0,7})$",
-    re.I,
-)
 _MENTION = lazy_compile(
     r"^how (?:many times|often) (?:did|do|have|had) i (?:mention(?:ed)?|(?:write|wrote|written|talk|talked|say|said|jot|jotted down) about)\s+(?:the\s+|my\s+)?(?P<what>[\w' -]{1,40})$",
     re.I,
@@ -368,10 +364,32 @@ def _dated(view, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: AN
     return composer_named_days._days_named(view, today, tense)
 
 
+def _days_for(view, wanted: set, today: date, tense: str) -> list[tuple[date, int]]:  # noqa: ANN001
+    """`(day, place)` of a note's days on the side asked. Of several, those in a sentence that names the thing: "MOT runs
+    out on 14 March" for the MOT."""
+    days = _dated(view, today, "future") + _dated(view, today, "past") if tense == "any" else _dated(view, today, tense)
+    said = [(d, at) for d, at in days
+            if (s := _sentence_at(view, at)) is not None and wanted & {composer._stem(w) for w in composer._words(s.text)}]  # noqa: SLF001
+    return said or days
+
+
+def _named_stems(subject: str) -> set[str]:
+    return {composer._stem(w) for w in composer._words(subject) if len(w) > 2} - {composer._stem(w) for w in composer_body._NOTE_NOUNS}  # noqa: SLF001
+
+
+def _find_only(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
+    """`_find`, or None where the note gives the thing more than one day: which is meant is not the app's to guess when a
+    yes or a no hangs on it ("signed 1 March 2025, ends 31 May 2027")."""
+    found = _find(views, subject, today, tense)
+    if found is None or len({at for _, at in _days_for(found[0], _named_stems(subject), today, "any")}) > 1:
+        return None
+    return found
+
+
 def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
     """`(view, day, sentence)` of the note that names `subject` with a day
     nearest today on the side `tense` asks ("future", "past" or "any")."""
-    wanted = {composer._stem(w) for w in composer._words(subject) if len(w) > 2} - {composer._stem(w) for w in composer_body._NOTE_NOUNS}
+    wanted = _named_stems(subject)
     if not wanted:
         return None
     #: The note titled as the subject first, then one whose title holds it
@@ -382,13 +400,9 @@ def _find(views: list, subject: str, today: date, tense: str):  # noqa: ANN202
     for view in note_rank.lead_by(sorted(views, key=lambda v: v.rank), subject, lambda v: v.note):
         if not wanted <= {composer._stem(w) for w in composer._words(str(view.note.get("content") or ""))}:
             continue
-        days = _dated(view, today, "future") + _dated(view, today, "past") if tense == "any" else _dated(view, today, tense)
-        if not days:
-            continue
-        day, at = min(days, key=lambda d: abs((d[0] - today).days))
-        sentence = _sentence_at(view, at)
-        if sentence is not None:
-            return view, day, sentence
+        found = min(_days_for(view, wanted, today, tense), key=lambda d: abs((d[0] - today).days), default=None)
+        if found and (sentence := _sentence_at(view, found[1])) is not None:
+            return view, found[0], sentence
     return None
 
 
@@ -438,27 +452,12 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
 
 
 def _order(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
-    m = _ORDER.match(_q(asked))
-    a, b = _find(views, m.group("a"), today, "any"), _find(views, m.group("b"), today, "any")
-    if not (a and b):
+    found = composer_which_day.said(composer_which_day.read(_q(asked)), views, today, _find_only, _day)
+    if found is None:
         return False
-    (va, da, sa), (vb, db, sb) = a, b
-    ta, tb = _the(m.group("a")), _the(m.group("b"))
-    gap = abs((da - db).days)
-    if gap == 0:
-        line = f"They are on the same day, {_day(da, today)}: {ta} and {tb}."
-    else:
-        before = m.group("rel").lower() in ("before", "earlier than", "sooner than")
-        holds = (da < db) == before
-        first, later = (ta, tb) if da < db else (tb, ta)
-        d_first, d_later = (da, db) if da < db else (db, da)
-        if holds:
-            word = "before" if before else "after"
-            line = f"Yes, {ta} is on {_day(da, today)}, {numbered(gap, 'day')} {word} {tb} on {_day(db, today)}."
-        else:
-            line = f"No, {first} comes first: {_day(d_first, today)}, {numbered(gap, 'day')} before {later} on {_day(d_later, today)}."
+    line, rows = found
     out.lines.append(line)
-    for view, sentence in ((va, sa), (vb, sb)):
+    for view, sentence in rows:
         _cite(out, view, sentence, line)
     return True
 
@@ -1068,7 +1067,7 @@ _ASKED_IN_ORDER = (
     ("without", without_ask),
     ("until", utilities.until_subject),
     ("ordered", list_order),
-    ("counted", counted_order), ("order", _ORDER.match),
+    ("counted", counted_order), ("order", composer_which_day.read),
     ("opening", composer_opening.asked),
     ("mentions", _MENTION.match), ("which", composer_versus.asks), ("holding", holding_ask),
 )

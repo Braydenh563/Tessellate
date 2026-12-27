@@ -17,6 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Quick sketch: a drawing you have not saved survives a reload, a crash or an update. It waits sealed on this device, and Carry on opens it with its marks and its words.
 - Text, pictures and passages added to a note keep whatever was written to it in the same moment, and Undo of an added clip or a linked mention never removes later words.
 - A goal's step and its reminder are one thing: the step shows when it rings, its menu sets one, and ticking, renaming, removing or restoring the step does the same to the reminder. A deleted goal's reminders no longer keep ringing.
+- Chat: "used to be £30 a month, now £36" gives £36, a gym joined as another was cancelled is still paid, and "£30 a month for the gym" is read as the gym's; the first two said "Nothing now" and the last stopped the answer.
 - Restoring a backup from before typed links joined the graph joins them at the next start, instead of leaving them off for good.
 - Two icons the first screen draws come from the small icon file again, so they no longer wait for the large one.
 - Tests: twelve checks that no longer matched the app follow it (the clock on a quick-add chip, which does take the 12 or 24 hour setting, the timeline's search by its new name, a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
@@ -126,6 +127,54 @@ below). Versioning is `0.x` while the app stabilises.
 - Files: "Read this" is offered only for files that can be read; another file's row saves a copy.
 - First run: entering your name no longer pulls the cursor out of a quick note you have started.
 - Settings: the notebook folder now says that contacts and goals are only in the full backup.
+- Chat with no model, money and deadlines: a list under a heading ("Insurance: car 45 a month, home 12 a month") is added up whole, a price that went up, will go up or was cancelled is said as it stands today, "thesis", "holiday" or "site" finds the note that says dissertation, vacation or website, and a debt to someone no note names is said to be unrecorded.
+- Chat with no model: "when is Christmas" gives the day, "recap my career notes" no longer reads "recap" as part of the subject, a note that is only its title no longer leaves a colon hanging in a list, and "how do I add a caption" or "how do table numbers work" reach the Guide.
+
+- Chat: the deadline or budget of something no note names is said to be missing, where another project's was given.
+- Chat: "what is the table number" reads your notes again, and "how do I number a table" is answered from the Guide.
+- Chat with no model: "when is Jo's birthday" no longer gives the day of something else of Jo's.
+- Chat: "tick the first one" ticks the promise a to-do list leads with, where it asked which of two jobs was meant.
+- Chat: what you chose, after a changed mind, is said back to you ("You changed your mind: you use Postgres") with the note before it.
+- "What's the bin for" and "how do I delete a map" are told what the bin does again, not where it sits in the sidebar.
+- Chat with no model: what you pay for leaves out what you gave up however the note says it ("Cancelled Disney, 7.99 a month", "Disney 7.99, got rid of it"), and keeps what was nearly cancelled or taken back.
+- Chat: "how much do I pay for the gym" gives the gym's price from a line that lists several ("Netflix is 10.99 a month, Spotify 11.99, gym 32"); it gave the first. Asked of something you cancelled, it says "Nothing now".
+- Chat: "when is the kiln deadline" says how far off the day is again, and shows the other note on that deadline under Also.
+- Chat and Ask with no model: "tell me about" a thing no note mentions says there is nothing in your notes about it.
+- Chat, Ask and the Guide: something anyone could teach ("explain recursion", "teach me the quadratic equation", "what is an import tax") is no longer read as a question about your notes or the app's help: 25 of 40 were in Chat, 3 now. A note you have on it is still looked in first, and "explain agent mode" gets the help.
+- Chat and Ask with no model: a lesson or a sum is told what would answer it (a model, or web search); they said "Not sure what you mean", or read out a list of shopping for "what is a linked list".
+- Chat and Ask with no model: "best way to learn guitar", "how many calories in a banana" and "can you help me with my homework" are told what would answer them; they were not understood, marked as from your notes, or given the app's own help.
+- Chat and Ask with no model: the lines on what needs a model or web search link to the setting that turns it on.
+- Chat: "what's the Orchard budget" is answered from "Budget is 4,500 pounds" and leads with the sum; it quoted an agenda that only names the budget. A deadline leads with its day alone, not the whole line twice.
+- Chat: Try again on an answer read from one line of a note says it in another order; every press said the same words.
+- Search and Chat: "how have I been sleeping" finds the notes that say "slept", as "what have I been writing" finds "wrote". With a model it was told that no note mentions sleep.
+- Chat with no model: "how have I been sleeping" counts every note that says how it went, with their lines; it quoted one of them.
+- Chat: "which twelve notes did I add last" lists the twelve newest, with a model or none; only "the twelve notes I added last" was read.
+- Ask with no model: "what do I know about courses & study" (a category or tag of eight notes or more) is its story in a few paragraphs again, not the short piece a person's name gets.
+- Chat: a price or a day a later note changed ("what is my rent") lists the two notes it quotes as its evidence; it listed none.
+- Chat: "write code to reverse a list" no longer offers a note called "Reverse a list" with "Code" on it, and "cv" is not respelled "csv".
+- Chat and Ask: an answer from general knowledge says so once, in its last line, not again in a label beside the model's name.
+- Chat and Ask: the box, its help and the no-model line say you can ask about your notes, the app or anything else.
+- Dashboard: the day's digest no longer stops with an error when it is drawn again a little later.
+- Chat and Agent: a true answer said another way ("30k" for £30,000, "you have two" for two names in a note, a sum, an age, "at three in the afternoon") is no longer thrown away with "no notes matched". One that is partly in your notes stays, with a line naming what they do not say; one made up beside a note on the subject is replaced by what the note says, in Agent too.
+- Chat and Agent: while an answer about you is written, a date, figure or name none of your notes holds waits until it is checked, so pressing Stop never leaves a made-up one on the page; the answer to "when is the next one" is no longer the day of the last one, and a sign-off is taken out whole.
+- Chat: "when is the next boiler service" is no longer answered with the date of the last one: it says your notes give no next date, and shows what they do say.
+- Chat: asking a question you asked before no longer answers with the day that earlier chat was started. "When was the Lisbon plans chat started" does.
+- Private notes: making a note private also takes its words out of the names of chats that answered from it.
+- Chat: every kind of code block keeps its addresses, and a file address with a space in it is recognised as the one in your note.
+- Chat: "how do I call a function in python" is answered, no longer looked up as somebody's phone number, and what you told the app about yourself counts when an answer is checked.
+- Chat: an answer from your notes no longer gives a web address that none of them holds, and a small model answers from a note it was sent instead of reading it again (149 s to 59 s on a real one).
+- "When does Jo's passport expire" is asked of the notes, not of the help.
+- "How much do I pay for subscriptions a month" over a note called Subscriptions adds what is still paid and leaves out what was cancelled.
+- "Open note 9999. If it is not there, tell me what the plumber note says" goes on to the second half: the app searches for it when the first note is missing.
+- "How much is my trip budget in total" over "Trip budget: 120 pounds for petrol and 80 pounds for food" says 200 pounds; the last amount alone was given.
+- A yes or no over two dates is only given when each note has one date for the thing; a price list no longer takes a year, an age, rent or income for a subscription; a planned run is not a run done; a letter that also asks for a reminder keeps its tools.
+- "Whose birthday is next" and "who has the next birthday" read your notes with a model on; one of them had come to be answered as a question about the world.
+- "How much do I spend on subscriptions a month" reads "Netflix is 10.99 a month, Spotify 11.99, gym 32" as three regular amounts and adds them up; with a model on, that note is sent and a recipe's grams no longer are.
+- "Plan my running for next week" is answered from your running notes, not with the week's reminders; "plan my week" still lays out the week.
+- "45 pounds a time" is a price, "bake at 220" is a temperature, and "did I sleep well" is answered no when the note says "slept badly".
+- "When is my physio and what do I pay", "who is my plumber and what does he charge": the second half keeps what the first is about.
+- "Which comes first, the dentist or the physio" and "is my MOT due before Mum's birthday" are worked out from the dates by the app, with a model on too.
+- Something to write (an email, a letter, a toast) reads the note it is about first, and says it is the model's writing with your notes to hand.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Phone: Find is one press in the header from 360 px wide, and a short screen keeps the empty chat's starter questions in sight.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
@@ -593,14 +642,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A property with a space in its name can be searched, by pressing its value on a note or by typing `prop:"raise with"="Kay"`.
 - Meetings: the page has an address, so a reload, Back and Forward come to it; Who offers your contacts; the day's meetings on the Dashboard open it; words typed while Tessellate is not answering are sent when it is back. On a phone, More leads to Contacts, a notice stays off a sheet's title and its Undo takes the first tap.
 - A note saved again while it was still being filed could be refused with an error, and search could keep its old words; both are fixed.
-- Chat and Agent: a true answer said another way ("30k" for £30,000, "you have two" for two names in a note, a sum, an age, "at three in the afternoon") is no longer thrown away with "no notes matched". One that is partly in your notes stays, with a line naming what they do not say; one made up beside a note on the subject is replaced by what the note says, in Agent too.
-- Chat and Agent: while an answer about you is written, a date, figure or name none of your notes holds waits until it is checked, so pressing Stop never leaves a made-up one on the page; the answer to "when is the next one" is no longer the day of the last one, and a sign-off is taken out whole.
-- Chat: "when is the next boiler service" is no longer answered with the date of the last one: it says your notes give no next date, and shows what they do say.
-- Chat: asking a question you asked before no longer answers with the day that earlier chat was started. "When was the Lisbon plans chat started" does.
-- Private notes: making a note private also takes its words out of the names of chats that answered from it.
-- Chat: every kind of code block keeps its addresses, and a file address with a space in it is recognised as the one in your note.
-- Chat: "how do I call a function in python" is answered, no longer looked up as somebody's phone number, and what you told the app about yourself counts when an answer is checked.
-- Chat: an answer from your notes no longer gives a web address that none of them holds, and a small model answers from a note it was sent instead of reading it again (149 s to 59 s on a real one).
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
@@ -800,7 +841,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "what do I know about courses and study" keeps the linked notes filed in that category, even when their words do not name it.
 - Chat with no model: Sources names only notes the answer used. “Nothing matched” no longer lists your newest notes, and “what do I have to do” or “what’s due today” after another question reads the whole notebook, not the last note. What the app cannot do (“order me a pizza”, “play some jazz”) gets one plain no.
 - Chat with no model: “I sent the parcel to Lena”, “I called the vet” and “I finished the report” are met and offered as a note, not searched for; “remember I owe Tom twenty pounds” is kept like “remember that ...”.
-- Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 
 - Fixed: a tick or button held while the notes list redrew lost the press; a tick made while the last one was still saving is no longer refused, and Undo waits for the card to show it.
 - Fixed: nothing in the notes list moves under a press after it is drawn: a new note's card is built with the list, a card that fits is not read again and shrunk, a phone's suggestions are folded from the start, and the offer to sort unfiled notes waits until the list is off screen.

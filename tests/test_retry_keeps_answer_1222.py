@@ -25,7 +25,8 @@ def harbor(session):
     session.commit()
 
 
-@pytest.mark.parametrize("question,fact", [("when is the Harbor launch?", "14 March 2027"), ("what is the Harbor budget?", "40,000")])
+@pytest.mark.parametrize("question,fact", [("when is the Harbor launch?", "14 March 2027"), ("what is the Harbor budget?", "40,000"),
+                                           ("is the Harbor budget 40,000 euro?", "40,000")])
 def test_every_retry_keeps_the_fact(client, session, harbor, question, fact):
     said = [_ask(client, question, attempt) for attempt in range(4)]
     assert all(fact in one for one in said), said

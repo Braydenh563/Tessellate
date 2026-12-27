@@ -7,7 +7,9 @@ from datetime import datetime, timedelta
 import pytest
 
 from tessellate.ai import moved_on
+from tessellate.core.database import Entry
 from tessellate.entry import timewords
+from tests._clock import SUITE_NOW
 
 TODAY = datetime(2026, 12, 26, 10, 0)
 
@@ -122,3 +124,17 @@ def test_a_line_added_to_an_old_note_is_as_new_as_the_edit() -> None:
         ("Launch is 2 March", "Launch moved to 23 February"),
         ("Launch moved to 9 March", "Launch moved to 23 February"),
     }
+
+
+def test_a_price_a_later_note_changed_names_both_notes_as_its_evidence(client, session):
+    """The answer quoted two notes and its Evidence listed none, so it read as one nothing backs."""
+    from tessellate.api import chat_moved
+
+    ids = [client.post("/entries", json={"content": body}).json()["id"] for body in ("Rent is $1,800 a month.", "Rent goes up to $1,950 in January.")]
+    old = session.get(Entry, ids[0])
+    old.created_at = SUITE_NOW - timedelta(days=60)
+    session.commit()
+    events = chat_moved.events(session, "what is my rent", SUITE_NOW)
+    cited = [row for e in events if e["type"] == "grounding" for row in e["sentences"]]
+    assert [row["note_id"] for row in cited] == ids[::-1], events
+    assert all(row["sentence"] in events[0]["delta"] for row in cited)

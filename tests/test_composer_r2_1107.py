@@ -111,7 +111,7 @@ def test_e26_a_whole_question_in_another_language_is_told_so_and_no_word_is_repo
     """"qué sé sobre Tokyo" found the Tokyo note here until L-chat-2226: a question asked in Spanish, French, German
     or Italian is now told that English is what is read. Still never that a function word is missing."""
     got = ask("qué sé sobre Tokyo")
-    assert got == "Without a model I read English only, so I cannot search for that. Ask it in English, or connect a model in Settings, Models.", got
+    assert got == "Without a model I read English only, so I cannot search for that. Ask it in English, or connect a model in [Settings](#/settings/models).", got
 
 
 # --- E7: a typed undo leads with the keys, not with "not something in your notes" ----------

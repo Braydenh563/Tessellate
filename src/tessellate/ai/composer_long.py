@@ -495,8 +495,9 @@ _LEADING = lazy_compile(r"^(?:and|also|plus|then|and then|and also)\b[ ,]*", re.
 #: A part that only points back at the one before ("and how?", "and what about it").
 _LEANS = lazy_compile(r"\b(?:it|them|that|those|this|these|one|ones)\b", re.I)
 #: "And how many words" after "when is the history essay due": a measure with nothing to measure leans on the ask
-#: before it (the essay's 2000 words), never the notebook's word count (E15).
-_BARE_MEASURE = lazy_compile(r"^how (?:many|much|long) (?:words?|characters?|letters?|sentences?|pages?)\W*$", re.I)
+#: before it (the essay's 2000 words), never the notebook's word count (E15). "And how hot" after "how long do I bake the
+#: focaccia" is the same: asked alone, a 1.5B model gave the temperature of the Sun (2026-12-26).
+_BARE_MEASURE = lazy_compile(r"^how (?:(?:many|much|long) (?:words?|characters?|letters?|sentences?|pages?)|\w+)\W*$", re.I)
 #: The most parts one message is answered in; past it, how many were left is said.
 MAX_PARTS = 5
 
@@ -511,9 +512,29 @@ def _own_ask(part: str) -> bool:
     return bool(subject_terms(part)) or (len(part.split()) >= 4 and not _LEANS.search(part))
 
 
+#: "When is my physio": the one thing the ask is about, which "and what do I pay" and "and when does it open" go on about.
+_ASKED_OF = lazy_compile(r"^(?:when|where|who|what|which)(?:'s|’s| is| are| was| were) (?P<x>(?:my|the|our) [\w'’-]+(?: (?!(?:on|at|in|for|with|to|of|from|like|called|about|due)\b)[\w'’-]+){0,3})\W*$", re.I)
+_OF_IT = lazy_compile(r"^(?P<a>(?:what|when|where|who|how(?: \w+)?) (?:is|was|does|did|will|can) )(?:it|he|she)\b", re.I)
+_OPEN_PAY = lazy_compile(r"^(?:what|how much) (?:do|did|will|should|am) i (?:have to )?(?:pay|paying)\W*$", re.I)
+
+
+def _carried_on(pieces: list[str]) -> list[str]:
+    """Each piece with the thing the piece before it is about, where it names none: apart, "what do I pay" is about nothing."""
+    thing, out = "", []
+    for piece in pieces:
+        if m := _ASKED_OF.match(piece):
+            thing = m["x"]
+        elif thing and _OPEN_PAY.match(piece):
+            piece = f"{piece.rstrip(' ?.!')} for {thing}"
+        elif thing and (m := _OF_IT.match(piece)):
+            piece = f"{m['a']}{thing}{piece[m.end():]}"
+        out.append(piece)
+    return out
+
+
 def asked_parts(question: str) -> list[str]:
-    """Every ask one message makes, each as typed less its leading "and" or
-    "also", in the order asked; or the one. A comparison is one question
+    """Every ask one message makes, each less its leading "and" or
+    "also" and with what it goes on about named, in the order asked; or the one. A comparison is one question
     however many "and"s it has."""
     from tessellate.ai.composer_ask import _SHAPE_RULES
 
@@ -524,7 +545,7 @@ def asked_parts(question: str) -> list[str]:
     #: Each piece opens with an ask of its own: "date distance and time" after "what runs have I done?" says how to answer it.
     if len(pieces) < 2 or not all(_OPENS_ASK.match(p) and _own_ask(p) for p in pieces):
         return [text]
-    return pieces
+    return _carried_on(pieces)
 
 
 def _pieces(text: str) -> list[str]:

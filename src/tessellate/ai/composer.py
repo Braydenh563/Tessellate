@@ -219,7 +219,7 @@ def compose(
         if helped:
             return helped
         voice = composer_tables.DEFAULT_VOICE
-    if help_surface.asks_about_a_part(question, notes) and (helped := _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)):
+    if _about_the_app(question, notes) and (helped := _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)):
         return helped
     #: A message of several sentences is answered on its asking ones; an entry with nothing asked is met in kind (`composer_long`).
     reading = composer_long.read(question)
@@ -284,6 +284,12 @@ def _names_app(question: str) -> bool:
     from tessellate.ai import help_chat
 
     return help_chat.names_app(question)
+
+
+def _about_the_app(question: str, notes: list[dict]) -> bool:
+    from tessellate.ai import help_chat
+
+    return help_surface.asks_about_a_part(question, notes) or help_chat.names_how_it_works(question, notes)
 
 
 def _help_result(question: str, *, salt: str, turn: int | None, dialogue: Dialogue | None, previous: str) -> dict | None:

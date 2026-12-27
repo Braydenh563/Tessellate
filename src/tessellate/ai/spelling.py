@@ -36,7 +36,7 @@ from tessellate.core.lazyre import lazy_compile
 
 #: Abbreviations typed as they are: never read as a typo of a small word.
 KNOWN_SHORT = frozenset(
-    "ai ui ux pc tv ok os js id ip ocr pdf url api app css html gps sms qr usb vpn wifi lan pin gb mb kb ms tag faq pr ci "
+    "ai ui ux pc tv ok os js id ip ocr pdf url api app css html gps sms qr usb vpn wifi lan pin gb mb kb ms tag faq pr ci cv "
     "ml nlp llm gpu cpu ram rom ssd hd md png jpg gif csv txt doc xls "
     "yo vs ty ya ye hm uh um oh ah eh ha hi he we us ex re ta np ik ig tbh imo idk irl brb "
     "am an as at aw ax be bi by do er go id if in is it la lo ma me mi mu my no nu of om on op or ow ox pa pi so to up".split()
