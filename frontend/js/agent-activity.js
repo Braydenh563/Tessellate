@@ -649,7 +649,7 @@
             }
           }
         }
-      } catch (e) {
+      } catch {
         await new Promise(r => setTimeout(r, 5000));
       }
     }

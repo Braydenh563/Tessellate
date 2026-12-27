@@ -60,6 +60,8 @@ def read_meeting(entry_id: int, session: Session = Depends(get_session)) -> dict
     content = manager_text.readable_content(entry)
     return {
         "id": entry.id,
+        #: Said here, not read from the page's list: a sheet opened from the Dashboard has none, and was headed "Meeting".
+        "title": manager_text.display_title(content),
         "is_meeting": shape.is_meeting(content, manager.entry_tags(entry)),
         "date": shape.meeting_date(content),
         "attendees": shape.attendees(content),

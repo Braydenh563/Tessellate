@@ -819,6 +819,7 @@
   SURFACES.wire("sync-reset", "click", syncReset);
   SURFACES.wire("sync-folder-open", "click", () => openFolderSync());
 
+  paintSettingRow.looks = LOOK_ROWS; //: the looks and their controls, for the change toast (settings-controls-appearance.js)
   Object.assign(window, { paintSettingRow, settingDefaults, settingIsModified, settingRowsIn, settingRowsWatch });
   //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
   paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, DEVICE_ROWS, OWN_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };

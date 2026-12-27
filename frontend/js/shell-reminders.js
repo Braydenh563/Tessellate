@@ -811,8 +811,11 @@ const wikiLinks = {
   //: A name says no picture: `![[harbour.png|360|left]] Harbour walk` is "Harbour walk", a picture alone its file (`manager_text.unpictured`).
   unpictured: (text) => {
     const put = (word) => text.replace(/!\[\[([^\]\n|#]{1,300}\.\w{2,5})(?:[|#][^\]\n]{0,200})?\]\]/g, word);
-    return /[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1");
+    return wikiLinks.said(/[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1"));
   },
+  //: `![[board:12|House jobs]]` is "House jobs".
+  said: (text) => text.replace(/!\[\[([^\]\n|]{1,300})(?:\|([^\]\n]{0,200}))?\]\]/g,
+    (_, to, as = "") => (/[^\s\d]/.test(as) ? as : to.split("#^")[0]).trim()),
   name: (value) => String(value).replace(/^\[\[|\]\]$/g, ""),
   embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
 };

@@ -481,6 +481,10 @@ summary .fold-now {
   #settings-modal .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
     padding-inline-end: var(--pane-head-w);
   }
+  /* The intro line's cap counted the head's room as its own, and a line of 88 characters took two. */
+  #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + p.muted {
+    max-width: calc(68ch + var(--pane-head-w));
+  }
   /* Peek holds the head's buttons in the clear while the pane behind them is faded. */
   #settings-modal.peeking .dock.settings-pane-title > .dock-actions {
     background: color-mix(in srgb, var(--card) 88%, transparent);
@@ -491,7 +495,7 @@ summary .fold-now {
     margin-top: 0;
   }
 }
-/* The head of a lone open first section, clipped (`fold-echo`): the recipe, so it stays a summary and a heading. */
+/* The head of an open first section, clipped (`fold-echo`): the recipe, so it stays a summary and a heading. */
 #settings-modal details.fold-echo[open] {
   position: relative;
 }
@@ -1501,6 +1505,11 @@ summary .fold-now {
 .privacy-range-row > h3 {
   margin: 0;
   margin-inline-end: auto;
+}
+/* The choice is the height of the button beside it (it stood 40px against 32), each half at the target floor. */
+#privacy-range {
+  --settings-control-h: var(--target-min);
+  padding: max(2px, calc((var(--control-h-lg) - var(--target-min)) / 2));
 }
 /* A group whose head shares its row with a control has the size of every other group's head. */
 #settings-modal .settings-group > .row:first-child > h3.flush {

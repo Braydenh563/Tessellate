@@ -360,12 +360,11 @@
       toast("That note isn't a meeting, so it has no meeting sheet.", false);
       return;
     }
-    const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
     const when = data.date ? meetingWhenText(data.date) : "No date yet";
     const sub = document.createElement("span");
     sub.append(`${when} · `, ...(data.attendees.length ? thingKind.people(data.attendees) : ["nobody named yet"]));
     openSheet({
-      label: entry?.title || "Meeting",
+      label: data.title || "Meeting",
       sub,
       name: "meeting",
       hasWork: () => kit.meetingWrapHasWork(entryId),
@@ -416,8 +415,8 @@
         bar.className = "row right space-dialog-actions meeting-view-actions";
         const details = smallButton("ph:users Date and people", "Change when it was and who was there", () => {
           close();
-          const target = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
-          if (target) openNotePropertiesSheet(target);
+          //: The id is all it reads before fetching the note: the page's list may not be loaded (from the Dashboard).
+          openNotePropertiesSheet({ id: entryId });
         });
         const record = smallButton("ph:microphone Record into it", "Record, transcribe on this computer, and add the transcript under Notes", () => {
           close();

@@ -556,8 +556,7 @@ typingBurst.skips = (id, e) => {
   //: Ctrl+F likewise: a note's edit box opens its own find (L-world-class-127).
   if (id === "find" && e.defaultPrevented) return true;
   //: Ctrl+Shift+O inside a code editor is VS Code's go to symbol, answered at the target (L-documents-299).
-  if (id === "newChat" && e.defaultPrevented) return true;
-  return false;
+  return id === "newChat" && e.defaultPrevented;
 };
 
 //: **Caps Lock never changes a chord** (L-documents-3254): under it a shifted letter comes in lower case, and the
@@ -1298,7 +1297,7 @@ async function loadForgottenOrder() {
   try {
     const body = await apiJson("/resurface/all?limit=500", { silent: true, cacheMs: 60000 });
     forgottenOrder = new Map((body.items || []).map((item, index) => [item.id, index]));
-  } catch (error) {
+  } catch {
     forgottenOrder = new Map();
   }
 }

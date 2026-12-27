@@ -73,6 +73,22 @@ below). Versioning is `0.x` while the app stabilises.
 - **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
 - Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.
 - Capture a thought: the note box has the whole width again on a wide window (1,052 px at 1366, where it had 574 and shared its row with the formatting buttons).
+- Boards and maps: the "created" notice takes the new name when you name the board or map.
+- Notes put on a board or map: the notice has Undo, and a note already there is said so, not moved.
+- Mind map on a phone: the topic's bar stays on the tool bar's line after Make them branches, instead of over a new branch.
+- Mind map: two topics' add and link buttons no longer lie over each other (a two-sided map's centre has its pair under it; several picked topics show none).
+- Mind map on a phone: the map no longer stays slid off the top once the keyboard goes after adding topics.
+- Mind map: a topic's right-click menu opens beside the topic instead of over it.
+- Mind map: a topic no longer stands apart from its siblings once named (left of the centre a new width moved nothing, and the gap stayed after a reload); names typed in the outline make room the same way.
+- Mind map: an arrow key goes to the topic drawn that way, on every layout (from the centre Left, Up and Down did nothing, and on a left-hand branch Left and Right were swapped).
+- Mind map: Alt+Shift+L opens the selected topic's Branch line menu; arrows walk its drawings, Enter picks. Arrow keys inside any board menu no longer move the map or what is selected under it.
+- Settings: a section opens higher up: its intro line is one line beside the pane's buttons, the first group no longer repeats its tab's name, and Privacy's choice is as tall as the button beside it (at 1440 the first setting of General is 197px down, of Personas 234 from 300, of Memory 238 from 307).
+- A meeting sheet opened from the Dashboard is headed by the meeting's title, and Date and people opens from there too.
+- Changing text size, density, zoom, motion, border style and the other one-press looks in Settings now shows a notice with Undo.
+- Margin notes hidden with Not this are listed in Settings, What it knows about you, under Learned from your notes, each with Show again.
+- A note that is only an embed is named in lists by what it embeds, not by its raw ![[ ]] mark.
+- Editors: a line written right to left (Arabic, Hebrew) is laid out from the right in documents, code files and note boxes, with its bullet, quote bar and indent guides on that side (L-documents-7840).
+- Fixed: Ctrl+F with a writing check's menu open over a note's edit box searches that note, not the page, and closing the menu puts the cursor back in the box (L-documents-9300).
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.
@@ -206,11 +222,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings: every reset asks what to keep. "Reset N changes", "Reset appearance" and the background, screensaver, shortcuts, model, search and address resets list only the changed sections, under the page's own headings, with how many changes each has; one changed setting goes straight back with Undo.
 - Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
 - Mind map: arrowheads are one steady size, and dotted lines and arrowheads are in the exported picture.
+- Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
+- Mind map: arrowheads are one steady size, and dotted lines and arrowheads are in the exported picture.
 - Mind map: Enter on a toolbar button presses it instead of adding a topic; a copied topic is pasted once, under the selected topic, with its look and line.
 - Mind map: a selected topic's + and link buttons are never covered by its line's grips, so a tap on the + always adds a topic.
 - Mind map: Enter on a map in the Library opens it and no longer also adds a topic to it.
 - Mind map: the centre topic's words change with the theme at once; after a switch to dark they stayed white on pale blue.
 - Mind map: a menu of a topic's bar is shorter on a phone, and the Branch line menu keeps its size when a line is changed.
+- A map made from a note leaves the note's hashtags out of its title.
 - A map made from a note leaves the note's hashtags out of its title.
 - **Plan a day.** The calendar's Day view has "To fit in" beside its hours: reminders that went by and open tasks from your notes, late ones first. Press + to put one at the next free half hour, or drag it onto an hour; both can be undone. On a phone it is a fold under the month. "Plan the day" in Reminders and "Plan today" in the command list open it.
 - Calendar: a line marks the time now in the week and the day, and the hours open there rather than at eight. A reminder moved by dragging has an Undo in its notice.
@@ -229,6 +248,9 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: on a Mac the built-in model could not be installed.** The file it comes from is damaged where it is published, so the install stopped half way. A Mac takes a sound version now.
 - **Fixed: on most Windows PCs the built-in model never started.** The version it came from was compiled for a processor feature few computers have; it uses one that runs on all of them now. When it, or the captions helper, does not start, Logs say why.
 - Settings: a button pressed in the first moment of the window (Export settings, Sync now, Pair) is kept and carried out; it used to do nothing. The new-password box says its shortest length again.
+- Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
+- Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
+- Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 - Everything about one thing on one page: a person's or project's page now also gathers its promises, questions, documents, boards, reminders, recordings, goals and bookmarks, says what is new since you last opened it, and lets you tick things off, add a note or ask about it there. It needs no model, and any name can have a page: type it in People and things, or select it in a note.
 
 - Reminders search puts a slip right ("pasport" finds "Renew passport") and says what it searched for.
@@ -334,6 +356,10 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
+- A job that ends in a failure ("Couldn't read that page") is announced as an alert to a screen reader, as other failures are, and stays nine seconds like them.
+- **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
+- A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
+- Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 ## [Unreleased]
 
 - Mind map: double-clicking a short line asks for its label again; the grips at its ends no longer swallow it.

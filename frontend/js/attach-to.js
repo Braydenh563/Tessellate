@@ -79,6 +79,17 @@
           const id = Number(picker.value);
           const title = picker.selectedOptions[0]?.dataset.title || "that board";
           try {
+            const open = () => openWhiteboardBoard(id);
+            const opens = { go: { open: "board", id } };
+            //: One card a note a board: a second POST moves the first to the corner, and its Undo
+            //: deleted a card that was there before. So it is said, and nothing is written.
+            const { nodes } = await apiJson(`/whiteboard/?board_id=${id}`);
+            if (nodes.some((node) => node.entry_id === entry.id)) {
+              inlineAction = null;
+              renderEntries();
+              toastAction(`Already on \u201c${title}\u201d.`, "Open it", open, opens);
+              return;
+            }
             const card = { entry_id: entry.id, board_id: id, x: 80, y: 80, z: 1 };
             const made = await apiJson("/whiteboard/nodes", {
               method: "POST",
@@ -89,12 +100,16 @@
               //: the card is draggable the moment it is there.
               body: JSON.stringify(card),
             });
-            pushMadeUndo(`Put a note on “${title}”`, ["/whiteboard/nodes", "POST", card], made, (node) => `/whiteboard/nodes/${node.id}`, () => refreshEntries([entry.id]));
+            //: Awaited: until the undo bundle is in, this name is a stand-in that answers with a promise.
+            const step = await pushMadeUndo(`Put a note on “${title}”`, ["/whiteboard/nodes", "POST", card], made, (node) => `/whiteboard/nodes/${node.id}`, () => refreshEntries([entry.id]));
             inlineAction = null;
             await refreshEntries([entry.id]);
-            toastAction(`Put on \u201c${title}\u201d.`, "Open it", () => {
-              openWhiteboardBoard(id);
-            }, { go: { open: "board", id } });
+            //: Beside "Open it": the step's own Undo, taken off the stack when pressed, as `offerUndo` does.
+            const undo = async () => {
+              settleUndoFromToast(step);
+              await step.undo().catch((error) => toast(error.message, true));
+            };
+            toastAction(`Put on \u201c${title}\u201d.`, "Open it", open, { ...opens, also: { label: "Undo", run: undo } });
           } catch (error) {
             toast(error.message, true);
           }

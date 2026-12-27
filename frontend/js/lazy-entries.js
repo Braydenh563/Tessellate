@@ -790,7 +790,7 @@ installCharacterStandIns([
 function nameMarkBuddyShowing() {
   try {
     if ((prefs.get("avatar-buddy", null) || "off") !== "off") return true;
-  } catch (e) {
+  } catch {
     //: Unreadable stays off.
   }
   return !!document.getElementById("nm-buddy");

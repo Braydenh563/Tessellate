@@ -496,6 +496,7 @@
         CM.view.lineNumbers(),
         CM.view.highlightActiveLine(),
         CM.view.highlightActiveLineGutter(),
+        window.DocsCmKit.lineDirections(CM),
         //: The native caret unless several ranges or an unfocused selection (L342).
         ...docCmParts.drawSelectionWhenNeeded(CM, new CM.state.Compartment()),
         CM.language.bracketMatching(),

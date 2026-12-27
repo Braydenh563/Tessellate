@@ -1560,4 +1560,10 @@
   entryItem.dropRepeatedTitle = dropRepeatedTitle;
 
   Object.assign(window, { entryItem, noteCardBody });
+
+  //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+  const noteClampRefit = (content) => {
+    noteClampFit.unobserve(content);
+    noteClampFit.observe(content);
+  };
 })();
