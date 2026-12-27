@@ -362,23 +362,25 @@ def _taken_back(promise: Promise, line: Line) -> bool:
 
 
 def _repays(promise: Promise, line: Line) -> bool:
-    """Whether a payment back settles a bare sum owed."""
+    """Whether "paid Bo back" settles a bare sum owed him; "paid Bo" may be for anything, "paid Bo £10" is part of £40."""
     back = _CAME_BACK.search(line.quote) or re.search(r"\bback\b", line.quote, re.I)
-    if not back or any(promise.deeds) or not stance.asserted(line.quote, back.start(), any_denial=True):
+    if line.deed != "pay" or not back or any(promise.deeds) or not stance.asserted(line.quote, back.start(), any_denial=True):
         return False
     return any(s.line.words and all(w.isdigit() for w in s.line.words) and (not line.words or line.words == s.line.words) for s in promise.said)
 
 
 def _kept(promise: Promise, line: Line, persons: list[str], people: _People) -> bool:
     """Whether a sentence that says something happened settles this promise."""
+    return (bool(set(persons) & set(promise.owing)) and _repays(promise, line)) or _did_it(promise, line, persons, people)
+
+
+def _did_it(promise: Promise, line: Line, persons: list[str], people: _People) -> bool:
+    """Whether it is the deed promised, of the thing promised."""
     if persons and not set(persons) & set(promise.owing):
         return False
     about = _about(promise, line)
     if line.side and line.side != promise.side:
         return about and _taken_back(promise, line)
-    #: "Paid Bo back" pays the sum owed him; "paid Bo" may be for anything, and "paid Bo £10" is part of £40.
-    if persons and line.deed == "pay" and _repays(promise, line):
-        return True
     if not _done(promise, line):
         return False
     if persons:

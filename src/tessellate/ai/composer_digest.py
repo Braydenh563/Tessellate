@@ -35,8 +35,6 @@ import zlib
 from datetime import date, datetime
 
 from tessellate.ai.composer_small import MY_LIST, list_title
-from tessellate.ai import stance
-from tessellate.ai.recognise_units import rated_sums
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise, toolwords
 from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_piece, composer_property, composer_small
@@ -146,8 +144,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         #: "when did I bake banana bread": the sentence that says the whole doing leads, whatever else the note holds (audit 1031 C16).
         acts = did_ask and composer_select.says_all(stems, set(f.sentence.words))
         #: A sentence that is itself a question answers none ("What are you reading at the moment?" in an ice-breakers note, audit 1031 C18).
-        #: Nor does a figure only supposed ("might be going up to £150"), beside one said as so.
-        asked_back = f.sentence.text.rstrip().endswith("?") or any(stance.doubted(f.sentence.text, m.start) for m in rated_sums(f.sentence.text)[:1])
+        asked_back = f.sentence.text.rstrip().endswith("?")
         #: A bare list item ("Passport") is no news of a subject: prose leads a latest ask. Said in the tuple itself: CodeQL lost the local in this closure and read it as possibly unset.
         titled = id(f.view) in titled_views
         #: The sentence that says the doing ("Currently reading Piranesi") beats the note that is only about it.

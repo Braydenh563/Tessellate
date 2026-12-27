@@ -51,13 +51,15 @@ def _without(text: str, about: frozenset[str], whole: bool) -> str | None:
     if not hit:
         #: A list cuts a line at "and", so a part of it that does not name what moved is another thing's.
         return None if whole and len(others) <= 1 else text
-    if not others:
-        return None
-    if not _two_things(parts, joints, [parts[n] for n in others]):
-        #: The line leads with what moved, so the rest is said of it; otherwise it stands, whole.
-        first = next(n for n, part in enumerate(parts) if _things(part))
-        return None if first in hit else text
-    return _rejoined(parts, joints, hit)
+    return _left(text, parts, joints, hit, others) if others else None
+
+
+def _left(text: str, parts: list[str], joints: list[str], hit: set[int], others: list[int]) -> str | None:
+    """The line once `hit` has moved and `others` are there too: cut only where it plainly lists two things."""
+    if _two_things(parts, joints, [parts[n] for n in others]):
+        return _rejoined(parts, joints, hit)
+    #: The line leads with what moved, so the rest is said of it; otherwise it stands, whole.
+    return None if next(n for n, part in enumerate(parts) if _things(part)) in hit else text
 
 
 def _rejoined(parts: list[str], joints: list[str], hit: set[int]) -> str | None:

@@ -267,21 +267,13 @@ class _Book:
 
     def _does(self, now: Fact, was: Fact) -> str:
         """What the later `now` does to `was`: changes it (the kind of change), takes it back (`BACK`), or "" for nothing."""
-        if not _later(now, was):
-            return ""
-        if was.kind == DOUBT:
+        if not _later(now, was) or was.kind == DOUBT:
             return ""
         if now.kind == DOUBT:
             return DOUBT if _doubtful(was, now) else ""
-        dated = was.kind == DATE and now.kind in (DATE, OFF)
-        if dated and supersede._owners(now.clause) and not supersede._owners(was.clause):
-            #: "Ines's pilates is cancelled" is not said of "my pilates", and may not be of "pilates".
-            if _mine(was):
-                return ""
-            if now.kind == OFF:
-                return DOUBT if _doubtful(was, now) else ""
-        if dated and supersede._owners(was.clause) and _mine(now):
-            return ""
+        owned = _whose(was, now)
+        if owned is not None:
+            return owned
         if now.kind == BACK:
             return BACK if _lifts_off(was, now, self) else ""
         if was.kind != OFF and _replaces(was, now, self):
@@ -312,16 +304,8 @@ class _Book:
         for number in self._in_order(self._pairs):
             pairs = self._pairs[number]
             for _, change in sorted((pair for was in self._in_order(pairs) for pair in pairs[was]), key=lambda pair: pair[0]):
-                was = change.was
-                if change.kind == DOUBT:
-                    continue
-                key = (was.note.id, was.place, was.kind, was.phrase)
-                if change.kind == BACK:
-                    #: A call-off lifted is found by the line that called it off.
-                    _newest_of(stands, (was.note.id, was.place, OFF) if was.kind == OFF else key, change.now)
-                elif not (key in found and _leaves_the_move(found[key], change)):
-                    if key not in found or _later(change.now, found[key].now):
-                        found[key] = change
+                if change.kind != DOUBT:
+                    _note_change(change, found, stands)
         kept = (c for key, c in found.items() if (key not in stands or _later(c.now, stands[key])) and not _lifted(c, stands))
         return sorted(kept, key=lambda c: (c.now.at, c.now.note.id, c.was.at))
 
@@ -331,6 +315,17 @@ class _Book:
 
     def _in_order(self, notes: Iterable[int]) -> list[int]:
         return sorted(notes, key=lambda number: self.rows[number].place)
+
+
+def _note_change(change: Change, found: dict[tuple, Change], stands: dict[tuple, Fact]) -> None:
+    """One change among those found: the newest of its day, or the newest taking back of it."""
+    was = change.was
+    key = (was.note.id, was.place, was.kind, was.phrase)
+    if change.kind == BACK:
+        #: A call-off lifted is found by the line that called it off.
+        _newest_of(stands, (was.note.id, was.place, OFF) if was.kind == OFF else key, change.now)
+    elif key not in found or (not _leaves_the_move(found[key], change) and _later(change.now, found[key].now)):
+        found[key] = change
 
 
 def _newest_of(stands: dict[tuple, Fact], key: tuple, said: Fact) -> None:
@@ -633,6 +628,20 @@ _MINE = re.compile(r"\b(?:my|our)\s+([\w-]+)", re.I)
 def _mine(f: Fact) -> bool:
     """"My pilates": the thing itself is said to be yours ("changed my mind" says nothing of it)."""
     return any(f.about.intersection(study.content_stems(word)) for word in _MINE.findall(f.clause))
+
+
+def _whose(was: Fact, now: Fact) -> str | None:
+    """What a day of one owner and a change said of another's do: nothing, a doubt, or None where owners do not decide."""
+    if was.kind != DATE or now.kind not in (DATE, OFF):
+        return None
+    if supersede._owners(was.clause):
+        return "" if _mine(now) else None
+    if not supersede._owners(now.clause):
+        return None
+    #: "Ines's pilates is cancelled" is not said of "my pilates", and may not be of "pilates".
+    if _mine(was):
+        return ""
+    return (DOUBT if _doubtful(was, now) else "") if now.kind == OFF else None
 
 
 def _doubtful(was: Fact, now: Fact) -> bool:

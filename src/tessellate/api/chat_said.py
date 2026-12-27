@@ -22,10 +22,11 @@ from tessellate.ai import composer_digest_sentences
 from tessellate.ai import acts, composer_dialogue, task_acts
 from tessellate.ai import composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
+from tessellate.ai import moved_on
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.api import library_offers
 from tessellate.api.chat_ranking import STATS_BY
 from tessellate.entry import manager
-from tessellate.api import chat_loaders
 from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent
 from tessellate.api.chat_cited import _closing_name
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
@@ -551,8 +552,9 @@ def _current_notes(req: _StreamRequest, notes: list[dict]) -> tuple[list[dict], 
     from tessellate.ai import supersede
 
     current, older = supersede.current(req.question or "", notes)
-    #: Copies with what moved off each day, for the readers that list days; what is sent and saved stays.
-    return chat_loaders._as_changed(req.session, [dict(note) for note in current]), older
+    #: A note with a day that moved goes as a copy saying so, for the readers that list days; the rest go as they are.
+    gone = moved_on.ledger(req.session).gone_days(set(library_offers.kept_back()))
+    return [{**note, "gone_days": gone[note["id"]]} if note.get("id") in gone else note for note in current], older
 
 
 def _older_dates(req: _StreamRequest, current: list[dict], result: dict, older: list) -> list:

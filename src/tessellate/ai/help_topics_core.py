@@ -1159,7 +1159,7 @@ HELP_TOPICS: list[dict] = [
             "- A debt or a promise a later note says is done has Tick it on its reminder.\n"
             "- Not the same thing, on its ⋯ menu, stops it for those two notes.\n"
             "- Ask Chat when it is, how much it is, what you chose, or \"what's the latest on the fence\": it answers with the newer note and quotes the earlier one.\n"
-            "- Only a plain statement counts (not denied, quoted or \"if\"), and \"back on\" undoes a call-off.\n"
+            "- Only a plain statement counts (not denied, quoted, unsure or \"if\"); an unsure one is shown beside the plan. \"Back on\" undoes a call-off.\n"
             "## Run a review\n- Open Suggestions (the Tensions widget's Review disagreements, or the command palette).\n"
             "- Choose Tensions and press Start the review.\n"
             "- It runs when you ask, since it reads the whole notebook with the local model.\n"

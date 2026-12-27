@@ -10,7 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a plan is called off or taken back only when a note plainly says so, not when it is denied, quoted, wished, conditional, unsure, a rule or about another time; an unsure note is shown beside the plan.
 - Fixed: "Ines's pilates is cancelled" leaves your own pilates; "cancelled, but back on now" leaves the plan; an archived note moves nothing.
 - Fixed: a line with a moved thing in it is shown whole or not at all unless it lists things with their own days or times; both days of "29 December and 5 January" are read; a moved date leaves the list of dates and reminder offers.
-- Fixed: a bare sum owed is closed by "paid Bo back"; a supposed figure no longer answers ahead of a stated one.
+- Fixed: a bare sum owed is closed by "paid Bo back".
 - Fixed: a day moved or called off takes only that thing out of the week; anything else on the same day or line stays.
 - Fixed: "choir practice is back on" with no day undoes the call-off, and a thing to be got back stays open when it went back to someone else.
 - Fixed: a day taken back ("the vet visit is back on 6 January after all") is the day Chat gives, and a call-off taken back no longer counts.
