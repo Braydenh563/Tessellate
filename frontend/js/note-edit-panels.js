@@ -216,6 +216,17 @@
     };
   }
 
+  //: Binned in another window while this form was open: the way back is one press.
+  const BINNED_REFUSAL = /\bis in the bin\. /;
+  function offerRestore(error, id, li, saveButton) {
+    if (error.status !== 409 || !BINNED_REFUSAL.test(error.message)) return false;
+    toastAction(error.message, "Restore and save", async () => {
+      await keepNoteEditLocally.restore(id);
+      if (li.isConnected) saveButton.click();
+    }, { sticky: true });
+    return true;
+  }
+
   //: The note edit form, moved from notes-list.js (boot gzip): `entryItem`
   //: reaches it through its stand-in (`LAZY_ENTRY_POINTS.notePanels`), and the
   //: bundle is fetched a few seconds after boot so the first Edit is not a wait.
@@ -405,6 +416,7 @@
               break;
             } catch (error) {
               //: The server is gone (audit 1031 N47): the edit is kept on this device like a new note and goes in by itself.
+              if (offerRestore(error, entry.id, li, saveButton)) return;
               if (error instanceof TypeError && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private))) return;
               if (!isEditConflict(error)) throw error;
               const current = error.detail.current;

@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import event, inspect, select
+from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock, config, deps
 from tessellate.core.database import Entry, Reminder
+from tessellate.core.session_events import on_session
 from tessellate.entry import meeting_people, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.bin import including_binned
@@ -107,7 +108,7 @@ def _rest(session: Session, entry: Entry) -> None:
 
 
 #: Every way a note goes to the bin or comes back (its own route, a tool, an undo, a sync) is a flush of `is_deleted`.
-@event.listens_for(Session, "before_flush")
+@on_session("before_flush")
 def _rest_with_its_note(session, flush_context, instances) -> None:  # noqa: ANN001
     for entry in [row for row in session.dirty if isinstance(row, Entry)]:
         if inspect(entry).attrs.is_deleted.history.has_changes():

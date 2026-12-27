@@ -2538,6 +2538,8 @@ def press_install(page, base: str) -> str:  # noqa: ANN001
     open_settings(page, "websearch", "Your SearXNG instance")
     button = page.locator("#searxng-start")
     button.wait_for(state="visible", timeout=60_000)
+    # Off until the first status answer has named it Install or Start.
+    page.wait_for_function("!document.querySelector('#searxng-start').disabled", timeout=60_000)
     words = button.inner_text().strip()
     need("Install" in words, f"the button says {words!r}, not Install: is SearXNG already there?")
     say(f"host state: {page.inner_text('#searxng-host-state')!r}, backend: {page.inner_text('#searxng-backend')!r}")

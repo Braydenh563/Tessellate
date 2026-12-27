@@ -55,7 +55,7 @@ import zlib
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import replace
 
-from sqlalchemy import event, select, text
+from sqlalchemy import select, text
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, object_session
@@ -63,6 +63,7 @@ from sqlalchemy.orm import Session, object_session
 from tessellate import __version__
 from tessellate.core import clock, txguard
 from tessellate.core.database_base import private_step_reminders
+from tessellate.core.session_events import on_session
 from tessellate.search import filed_rows, index_store, title_rank
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
@@ -241,7 +242,7 @@ def _flush_work(session: Session) -> list[tuple[Source, int, Row | None]]:
     return work
 
 
-@event.listens_for(Session, "after_flush")
+@on_session("after_flush")
 def _index_on_flush(session: Session, flush_context) -> None:  # noqa: ANN001
     """Keep the index in step with whatever just changed, in the same
     transaction, from the objects already in memory.

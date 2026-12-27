@@ -389,6 +389,8 @@ SUM_OF_MONEY = lazy_compile(
     #: "€1.200,50" and "1.200.000", then "12,50", then "1,200.50".
     r"([$£€¥])\s?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?(?!\d|[.,]\d)|\d+,\d{1,2}(?!\d|[.,]\d)|\d[\d,]*(?:\.\d+)?)"
     r"((?:k|m|mn|bn|b|tn)\b(?!\s?&)|\s?(?:thousand|grand|mil|million|billion|trillion)\b)?", re.I)
+#: A price and what it is by, as a person writes one down: "$1.2k", "£650 a month" (`moved_on` sets two of them side by side).
+MONEY_WITH_RATE = lazy_compile(r"(?P<c>[£$€])\s?(?P<n>\d[\d,]*(?:\.\d{1,2})?)(?P<k>k\b)?(?:\s*(?:an?|per|/)\s*(?P<per>month|week|year|day|hour)\b)?", re.I)
 _TIMES = {"k": 1e3, "thousand": 1e3, "grand": 1e3, "m": 1e6, "mn": 1e6, "mil": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "tn": 1e12, "trillion": 1e12}
 
 
