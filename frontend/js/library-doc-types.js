@@ -12,7 +12,8 @@ nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   if (!title) return;
   //: With nothing in the view, search, sort and filter have nothing to act on: they keep their place, dimmed. A control already holding
   //: a value stays live, so it can be taken off; All stays live, since its Show binned finds what is not counted.
-  const bar = title.closest(".dock");
+  const bar = title.closest(".dock, [data-of]");
+  title.classList.toggle("is-some", n < of);
   const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
   const idle = !of && dock !== "library" && !asked;
   for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
@@ -390,10 +391,10 @@ const LIBRARY_VIEW_KEY = "libraryView";
 
 //: A phone with no saved choice takes rows on every tab (a card is one to a screen's width there, L-whiteboard-102).
 //: Every Rows/Cards switch is a `button[data-library-view]`; they share the one stored choice.
-//: The blend starts everything in rows, read in order, and what has a face (`of`: boards, documents) as that, until one is chosen.
-function libraryView(of = "") {
+//: The blend starts everything as cards, on its shelves (blend-library.js), at every width.
+function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
-  if (saved == null && document.documentElement.dataset.design === "blend") return of ? "grid" : "list";
+  if (saved == null && document.documentElement.dataset.design === "blend") return "grid";
   if (saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
   return saved === "list" ? "list" : "grid";
 }

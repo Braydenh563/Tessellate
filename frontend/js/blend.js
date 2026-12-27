@@ -232,7 +232,6 @@ blend.bar = (line) => {
       (s.closest(".select-shell") || s).before(label);
     }
   };
-  const find = { library: () => blend.two.matches && document.querySelector(".blend-side"), reminders: () => [...document.querySelectorAll(".reminders-rail")].find((rail) => rail.offsetWidth), timeline: () => document.querySelector(".timeline-daystrip-head") };
   const take = (dock, tab) => {
     const key = dock.dataset.dockName;
     //: Whatever a narrow bar had folded away comes out first, so the same things are always in the same places.
@@ -242,14 +241,22 @@ blend.bar = (line) => {
     const help = dock.querySelector(".graph-help-toggle");
     const more = menuOf(dock);
     const list = more.querySelector(".dock-menu-list");
-    //: On a phone the views of Timeline and Reminders are a row of the page, and every other page's are in its menu.
+    //: On a phone the ways to see a page are its first line; a page that has none folds the rest in its menu.
     const phone = !blend.wide.matches;
+    //: How a page of the Library is shown is two words, the one it opens with first.
+    const listed = dock.querySelector('[data-library-view="list"]');
+    if (listed) {
+      const both = listed.parentElement;
+      both.append(listed);
+      both.parentElement.prepend(both);
+      listed.title = listed.ariaLabel = "List";
+      for (const b of both.children) if (!b.textContent.trim()) b.classList.remove("icon-only"), b.append(blend.el("span", "is-made", b.ariaLabel));
+    }
     if (phone && tab === "graph") $("graph-search").placeholder = "Search graph";
     //: The line names the part of Notes already, so its bar gives its menu alone, at every width.
     const part_of = phone || tab === "notes";
-    const views = phone && ["timeline", "reminders"].includes(tab) ? null : part("dock-arrange");
-    if (part_of) set(here, key, part("dock-nav"));
-    else set(here, key, ...[...(part("dock-identity")?.children || [])].filter((n) => n !== help), ...(tab === "library" || !views ? [] : [...views.children].filter((n) => n !== more && n.id !== "graph-people-group" && !n.querySelector?.("#graph-people-group"))));
+    const views = phone && ["timeline", "reminders", "library"].includes(tab) ? null : part("dock-arrange");
+    const words = part_of ? set(here, key, part("dock-nav")) : set(here, key, ...[...(part("dock-identity")?.children || [])].filter((n) => n !== help), ...(!views ? [] : [...views.children].filter((n) => n !== more && n.id !== "graph-people-group" && !n.querySelector?.("#graph-people-group"))));
     const kept = ["timeline-jump-today", "graph-options-toggle"];
     const rest = [...(part("dock-actions")?.children || [])].filter((n) => n !== more && n !== help && !kept.includes(n.id) && !n.matches(".dock-fab-slot"));
     const group = set(tools, key, ...rest.filter((n) => n.tagName !== "BUTTON"), more);
@@ -265,13 +272,8 @@ blend.bar = (line) => {
       help.classList.add("is-under");
     }
     if (phone && tab === "library") blend.tuck(more, $("blend-select"), "check-square", "Select", true);
-    const to = phone ? null : find[tab]?.();
-    if (to && part("dock-find")) {
-      const box = blend.el("div", "blend-seek");
-      box.dataset.of = key;
-      box.append(blend.borrow(part("dock-find")));
-      to.prepend(box);
-    }
+    //: Looking through a page is a sign at the end of its words until it is wanted, so nothing moves as it opens.
+    if (!phone && tab !== "graph" && part("dock-find")) words.append(blend.borrow(part("dock-find")));
     if (tab === "timeline") {
       const dots = blend.el("i", "ph ph-dots-three is-made dock-more");
       more.querySelector("summary").prepend(dots);
@@ -282,18 +284,33 @@ blend.bar = (line) => {
     }
     if (tab === "graph") part("dock-find").append(blend.borrow($("graph-options-toggle")));
     said(list);
-    dock.classList.toggle("is-on-bar", tab !== "graph" && Boolean(to));
+    dock.classList.toggle("is-on-bar", !phone && tab !== "graph");
   };
   //: A button a page adds later, beside its menu, is a row of the menu too.
   blend.watch(tools, { childList: true, subtree: true }, () => {
     for (const b of tools.querySelectorAll(":scope > div > button:not(.graph-help-toggle)")) row(b.parentElement.querySelector(".dock-menu-list"), b);
   });
+  //: **On a phone a page is looked through from one place on every page**: the sign beside "...", which opens the page's own
+  //: field on a line under its name, and puts it away again once it is left empty.
+  const look = blend.button("magnifying-glass", "", () => {
+    const dock = look.dock;
+    if (!dock.classList.toggle("is-looking")) return look.ariaExpanded = "false";
+    look.ariaExpanded = "true";
+    dock.querySelector(".dock-find input").focus();
+  }, "ghost small icon-only blend-look");
+  look.title = look.ariaLabel = "Search this page";
+  document.addEventListener("focusout", ({ target }) => {
+    const find = target.closest?.(".is-looking > .dock-find");
+    if (find) setTimeout(() => find.contains(document.activeElement) || find.querySelector("details[open]") || look.matches(":active") || (find.parentElement.classList.remove("is-looking"), (look.ariaExpanded = "false")), 200);
+  });
   return {
     slots: [here, tools],
+    look,
     //: Home again: the groups are empty once `blend.giveBack` has run.
     clear() {
-      for (const group of document.querySelectorAll(".blend-here > div, .blend-tools > div, .blend-seek")) group.remove();
-      for (const extra of document.querySelectorAll(".blend-ask-help, .dock-more.is-made, .dock-menu-list .is-made")) extra.remove();
+      for (const group of document.querySelectorAll(".blend-here > div, .blend-tools > div")) group.remove();
+      for (const word of document.querySelectorAll(".seg > button > .is-made")) word.parentElement.classList.add("icon-only");
+      for (const extra of document.querySelectorAll(".blend-ask-help, .dock-more.is-made, .dock-menu-list .is-made, .seg > button > .is-made")) extra.remove();
       for (const b of document.querySelectorAll("button[data-was]")) (b.className = b.dataset.was), delete b.dataset.was;
       for (const views of document.querySelectorAll(".dock[data-bar] > .dock-arrange-folded")) views.classList.remove("dock-arrange-folded");
       blend.untuck();
@@ -319,8 +336,9 @@ blend.bar = (line) => {
       show(dock?.dataset.bar || tab);
       //: One word for looking through a page, and the page's own name after it.
       const box = phone && dock?.querySelector(".dock-search input");
+      look.dock = dock;
+      look.hidden = !box;
       if (box) box.placeholder = `Search ${dock.dataset.dockName.replace(/^library-?/, "") || "library"}`;
-      for (const box of document.querySelectorAll(".blend-seek")) box.classList.toggle("is-here", box.dataset.of === dock?.dataset.bar);
       line.dataset.of = dock?.dataset.bar || "";
     },
   };
@@ -363,7 +381,6 @@ blend.shell = () => {
   });
   const side = blend.side();
   const bar = blend.bar(line);
-  const everyKind = blend.shell.all(side, "Every kind of thing");
   const part = blend.wall.parts();
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
@@ -372,10 +389,9 @@ blend.shell = () => {
     setTimeout(blend.shell.phoneHead, 250); // a page that floats its button late
     //: An open board is the whole page: its own bar is the line, and "Boards" on it is the way back.
     document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
-    //: The chosen kind is on screen in the row that scrolls, however it was reached.
-    if (!blend.two.matches) blend.shell.show(document.querySelector(".blend-side.has-kind .library-chip.active") || document.querySelector("#library-subtabs > .active"));
     if (!blend.wide.matches) bar.place(tab), blend.shell.named();
     foot.querySelector(".is-settings").ariaCurrent = document.body.classList.contains("settings-open") ? "page" : null;
+    side.classList.toggle("is-all", $("library-subtab-all").classList.contains("active"));
     const section = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     main.classList.toggle("is-quiet", blend.own.includes(section));
     const here = BLEND_MAIN[section] ? section : tab;
@@ -387,6 +403,7 @@ blend.shell = () => {
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
     part.draw();
     if (!blend.wide.matches) return;
+    (tab === "library" ? line : parts).prepend(part);
     bar.place(tab);
     document.documentElement.style.setProperty("--line-end", `${one.offsetWidth + 32}px`);
   };
@@ -400,29 +417,24 @@ blend.shell = () => {
     const name = own?.textContent.trim();
     title.textContent = name && !["Chat", "New chat"].includes(name) ? name : page;
   };
-  blend.shell.show = (tab, row = side) => {
-    if (!tab?.offsetWidth || row.scrollWidth <= row.clientWidth) return;
-    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 });
-  };
   blend.shell.fit = () => {
     const wide = blend.wide.matches;
     blend.giveBack();
     bar.clear();
-    everyKind.remove();
     if (wide) {
+      bar.look.remove();
       line.append(title, bar.slots[0], bar.slots[1], one);
       parts.append(part);
       busy.append(...["status-task", "status-timer", "status-activity"].map($).filter(Boolean).map(blend.borrow));
       foot.prepend(blend.borrow($("notif-btn").closest(".notif-wrap")));
     } else {
-      document.querySelector("#top-bar .space-switcher").after(bar.slots[0], title, part);
+      document.querySelector("#top-bar .space-switcher").after(bar.slots[0], title, part, bar.look);
       document.querySelector("#top-bar .header-controls").prepend(bar.slots[1]);
       document.body.append(one);
     }
-    //: Library's choices are a column with room for one, a row that scrolls without.
+    //: Library's choices are a column with room for one, and behind its name without.
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
     blend.two.matches ? $("app-main").before(side) : $("tab-library").prepend(side);
-    if (!blend.two.matches) side.after(everyKind);
     blend.shell.place();
   };
   blend.shell.fit();
@@ -436,21 +448,6 @@ blend.shell = () => {
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
   for (const query of [blend.wide, blend.two, matchMedia("(min-width: 1100px)")]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
   blend.two.addEventListener("change", () => afterFrames(blend.note.turn, 2));
-};
-//: **A row longer than the phone has its whole list behind one press**, at the row's end, so nothing is found only by sliding.
-blend.shell.all = (row, name) => {
-  const b = blend.button("caret-down", name, () => blend.menu(b, (put, rule) => {
-    let last = null;
-    for (const real of row.querySelectorAll("button")) {
-      if (real.hidden || getComputedStyle(real).display === "none") continue;
-      if (last && last !== real.parentElement) rule();
-      last = real.parentElement;
-      put(real.classList.contains("active") ? "ph ph-check" : "", real.textContent.trim().replace(/\s*\d+$/, ""), real);
-    }
-  }), "blend-all");
-  b.setAttribute("aria-haspopup", "menu");
-  b.setAttribute("aria-label", name);
-  return b;
 };
 //: **A phone has one head.** What this page makes is a + at its end, and its "?" is a row of the head's menu.
 //: A document's bar holds its name back while the page's own first heading says it.
@@ -542,6 +539,7 @@ blend.side = () => {
   const side = blend.el("div", "blend-side");
   side.dataset.for = "library";
   const all = $("library-subtab-all");
+  all.textContent = "Everything";
   side.addEventListener("click", (e) => {
     const chip = e.target.closest(".library-chip");
     //: A kind chosen from another view (Skills, then Bin) goes to All first, and that step does not undo the choice.
@@ -551,9 +549,7 @@ blend.side = () => {
     blend.shell.place?.();
   });
   //: A page's own box names what it looks through; the one in the corner looks through everything.
-  for (const [of, name] of [["library", "Search"], ["reminders", "Search reminders"], ["timeline", "Search"]]) {
-    for (const field of document.querySelectorAll(`#tab-${of} .dock-search input`)) field.placeholder = blend.wide.matches ? name : "Search";
-  }
+  for (const field of document.querySelectorAll(":is(#tab-library, #tab-reminders, #tab-timeline) .dock-search input")) field.placeholder = "Search";
   return side;
 };
 
@@ -1483,22 +1479,28 @@ blend.room.open = (projects, due) => {
   return dated.length || rows.length ? [blend.el("ul", "", ...dated, ...rows)] : [];
 };
 //: A thing with no subject of its own goes where the words of its name are used most, if anywhere.
-blend.room.kept = (name, notes, items) => {
+//: Which subject a thing in the Library belongs to: the one it is filed under, else the one whose notes share its name's words.
+blend.room.where = (notes) => {
   const held = new Map();
+  const subjects = new Set(notes.map((n) => n.subject));
   for (const n of notes) for (const w of new Set(blend.words(`${n.name} ${n.text.slice(0, 600)}`))) {
     const by = held.get(w) || held.set(w, new Map()).get(w);
     by.set(n.subject, (by.get(n.subject) || 0) + 1);
   }
-  return items.filter((item) => item.kind !== "note" && item.kind !== "tag" && item.kind !== "activity").filter((item) => {
-    if (item.detail === name) return true;
+  return (item) => {
+    if (subjects.has(item.detail)) return item.detail;
     const votes = new Map();
     for (const w of new Set(blend.words(item.title))) {
       const by = [...(held.get(w) || [])].sort((a, b) => b[1] - a[1]);
       const all = by.reduce((n, [, c]) => n + c, 0);
       if (by.length && by[0][1] / all > 0.6) votes.set(by[0][0], (votes.get(by[0][0]) || 0) + by[0][1]);
     }
-    return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] === name;
-  });
+    return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  };
+};
+blend.room.kept = (name, notes, items) => {
+  const of = blend.room.where(notes);
+  return items.filter((item) => !["note", "tag", "activity"].includes(item.kind) && of(item) === name);
 };
 blend.note.page = () => {
   let page = $("blend-note");
@@ -2015,101 +2017,6 @@ blend.person = (host) => {
   if (!part.querySelector(":scope > :not(.contact-section-head)")) part.remove();
 };
 blend.people = () => blend.person($("library-view-contacts"));
-//: **A note's row in the Library is its first line, then what it goes on to say**: the app runs the two together as one bold
-//: name when a note has no title of its own.
-blend.library = () => {
-  blend.shelves();
-  for (const name of $("library-grid").querySelectorAll(".library-note:not([data-named]) > .library-card-top > .library-card-title")) {
-    const card = name.closest(".library-card");
-    card.dataset.named = "";
-    const words = name.lastElementChild || name;
-    const [first, ...rest] = words.textContent.split(" · ");
-    if (!rest.length || first.length < 3) continue;
-    let said = card.querySelector(":scope > .library-card-preview");
-    if (!said) {
-      said = Object.assign(document.createElement("p"), { className: "library-card-preview" });
-      card.querySelector(":scope > .library-card-top").after(said);
-      card.classList.remove("library-card-bare", "library-card-whole");
-    }
-    said.prepend(rest.join(" · ").replace(/…$/, "") + " ");
-    words.textContent = first;
-  }
-};
-//: All of the Library opens on what has a face: the last pages, boards and pictures, each shelf's name the way to the
-//: rest of it. The list the tab already read is all it needs. A search, a filter, another kind or cards put it away.
-blend.shelves = () => {
-  const grid = $("library-grid");
-  let all = $("blend-shelves");
-  if (!all) grid.before((all = Object.assign(blend.el("div", ""), { id: "blend-shelves" })));
-  const kinds = [
-    ["docs", ["document"], blend.shelves.page],
-    ["boards", ["board", "map"], blend.shelves.board],
-    ["images", ["image"], blend.shelves.picture],
-  ];
-  const asked = $("library-search").value.trim() || document.querySelector("#library-view-documents .dock-filter-clear:not(.hidden)");
-  const on = libraryKind === "all" && !asked && libraryCurrentPage === 1 && grid.classList.contains("library-list");
-  const has = kinds.map(([, of]) => libraryItems.filter((i) => of.includes(i.kind)).sort((a, b) => b.updated_at.localeCompare(a.updated_at)));
-  all.hidden = !on || !has.some((of) => of.length);
-  const drawn = JSON.stringify([blend.dark(), has.map((of) => of.slice(0, 6).map((i) => [i.id, i.updated_at, i.title]))]);
-  if (all.hidden || all.dataset.drawn === drawn) return;
-  all.dataset.drawn = drawn;
-  all.replaceChildren(
-    ...kinds.flatMap(([part, , face], k) => {
-      if (!has[k].length) return [];
-      const tab = $(`library-subtab-${part}`);
-      const shelf = blend.el("section", "blend-shelf");
-      const more = blend.el("button", "blend-shelf-name", tab.textContent.trim());
-      more.type = "button";
-      more.append(blend.el("span", "muted", String(has[k].length)));
-      more.addEventListener("click", () => tab.click());
-      const row = blend.el("div", "blend-shelf-row");
-      row.append(...has[k].slice(0, 6).map((item) => blend.shelves.face(item, face)));
-      shelf.append(more, row);
-      return [shelf];
-    }),
-    blend.el("h2", "blend-shelf-rest", "Everything"),
-  );
-};
-blend.shelves.face = (item, face) => {
-  const tile = blend.el("button", "blend-face");
-  tile.type = "button";
-  const name = libraryCard.called(item);
-  tile.setAttribute("aria-label", `Open ${name}`);
-  if (item.kind !== "image") Object.assign(tile.dataset, { obj: `${item.kind}:${item.id}`, objTitle: name });
-  tile.addEventListener("click", () => openLibraryItem(item));
-  tile.append(...face(item, name));
-  return tile;
-};
-blend.shelves.page = (item, name) => {
-  const page = blend.el("span", "blend-page-face");
-  const code = !["md", "txt", null, undefined].includes(item.file_type);
-  const words = item.preview.startsWith(`${name} · `) ? item.preview.slice(name.length + 3) : item.preview;
-  page.append(blend.el("b", "", name), blend.el("span", code ? "is-code" : "", words || "Nothing written yet"));
-  return [page, blend.el("span", "blend-face-says", [item.detail, libraryCard.age(item)].filter(Boolean).join(", "))];
-};
-blend.shelves.pictured = (src, name, item) => {
-  const picture = Object.assign(blend.el("img", "blend-face-picture"), { alt: "", loading: "lazy", decoding: "async" });
-  if (src) picture.src = src;
-  const says = blend.el("span", "blend-face-says");
-  says.append(blend.el("b", "", name), libraryCard.age(item));
-  return [picture, says];
-};
-blend.shelves.board = (item, name) => {
-  const bare = blend.el("span", "blend-face-picture is-bare");
-  bare.append(Object.assign(blend.el("i", item.kind === "map" ? "ph ph-tree-structure" : "ph ph-chalkboard"), { ariaHidden: "true" }));
-  const parts = blend.shelves.pictured("", name, item);
-  //: A picture is kept in each look the board was seen in, so the other look stands in; one never opened shows its sign.
-  //: Asked for off the page: the app marks a picture that fails on it as one gone from a note.
-  const looks = blend.dark() ? ["dark", "light"] : ["light", "dark"];
-  const [picture] = parts;
-  const ask = () => looks.length && (picture.src = `/media/board-thumb/${item.id}?look=${looks.shift()}`);
-  picture.loading = "eager";
-  picture.addEventListener("error", ask);
-  picture.addEventListener("load", () => bare.replaceWith(picture));
-  ask();
-  return [bare, parts[1]];
-};
-blend.shelves.picture = (item, name) => blend.shelves.pictured(mediaSrc(item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url), name, item);
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 const blendStart = () => {
   if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
@@ -2121,7 +2028,8 @@ const blendStart = () => {
     blend.watch($("entry-list"), { childList: true, subtree: true }, blend.rows);
     blend.watch($("entry-list"), { attributes: true, attributeFilter: ["class"], subtree: true }, blend.reached);
     $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
-    blend.watch($("library-grid"), { childList: true }, blend.library);
+    for (const id of ["library-grid", "library-docs-list", "library-boards-grid"]) blend.watch($(id), { childList: true }, blend.library);
+    blend.watch($("library-filters"), { childList: true }, blend.library.counted);
     blend.watch($("library-view-contacts"), { childList: true, subtree: true }, blend.people);
     blend.person($("library-view-contacts"));
   });

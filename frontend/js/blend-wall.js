@@ -5,20 +5,36 @@
 // field stands under the open row by `order` alone, so a redraw of the list never touches the notes, their scroll or a form.
 (() => {
   const WAYS = "category-drafts-row";
-  //: The parts of Notes stand behind one word, at one place on every page of it: "Your notes" is where you are.
+  //: **A place's parts stand behind its name**, one spot on every page that has them: Notes at every width, the Library where
+  //: its column has no room. The menu is the app's own tabs; what is chosen is what the name says.
+  const PARTS = {
+    notes: () => [[...document.querySelectorAll("#notes-subtabs > button")]],
+    library: () => [[...document.querySelectorAll("#library-subtabs > button")], [...document.querySelectorAll('#library-filters > .library-chip:not(.is-empty, [data-kind="all"], [hidden])')]],
+  };
   const parts = () => {
     const word = blend.el("span");
     const b = blend.el("button", "blend-part", word, blend.el("i", "ph ph-caret-down"));
     b.type = "button";
-    b.title = "Every part of Notes";
     b.setAttribute("aria-haspopup", "menu");
-    const tabs = () => [...document.querySelectorAll("#notes-subtabs > button")];
+    const groups = () => PARTS[document.body.dataset.tab]?.() || [];
+    const said = (tab) => (tab.id === "library-subtab-all" ? "Everything" : (tab.querySelector(":scope > span:nth-child(2)") || tab).textContent.trim());
+    const icon = (tab) => tab.querySelector("i")?.className || `ph ph-${blend.wall.icons[tab.dataset.section || tab.id.replace("library-subtab-", "")] || "note"}`;
+    //: A kind that only filters Everything is the one you are in, though the tab behind it is chosen too.
+    const chosen = () => {
+      const on = groups().map((tabs) => tabs.find((tab) => tab.classList.contains("active")));
+      return on[0]?.id === "library-subtab-all" ? on[1] || on[0] : on[0];
+    };
     b.addEventListener("click", () => {
-      blend.menu(b, (put) => tabs().forEach((tab) => put(`ph ph-${blend.wall.icons[tab.dataset.section] || "note"}`, tab.textContent.trim(), tab)));
-      const at = tabs().findIndex((tab) => tab.classList.contains("active"));
+      const all = groups();
+      blend.menu(b, (put, rule) => all.forEach((tabs, n) => (n && rule(), tabs.forEach((tab) => put(icon(tab), said(tab), tab)))));
+      const at = all.flat().indexOf(chosen());
       document.querySelectorAll("#blend-more-menu > button, #blend-more-menu .menu-group > button")[at]?.setAttribute("aria-current", "page");
     });
-    b.draw = () => (word.textContent = tabs().find((tab) => tab.classList.contains("active"))?.textContent.trim() || "Notes");
+    b.draw = () => {
+      const tab = chosen();
+      word.textContent = !tab ? "Notes" : tab.id === "library-subtab-all" ? "Library" : said(tab);
+      b.title = document.body.dataset.tab === "library" ? "Every kind of thing" : "Every part of Notes";
+    };
     b.draw();
     return b;
   };
