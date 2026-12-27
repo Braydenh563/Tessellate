@@ -54,7 +54,7 @@
     return face("is-board", table);
   };
   const board = (item, name, boards) => {
-    const kept = boards.find((b) => b.id === item.id);
+    const kept = boards?.find((b) => b.id === item.id);
     return (kept?.preview_items.length && (item.kind === "map" ? branches(kept) : layout(kept))) || signed(item.kind === "map" ? "tree-structure" : "chalkboard")(item, name);
   };
   //: Each shelf: the kinds on it, its face, and what a press on its name opens.
@@ -69,7 +69,13 @@
     [["quiz", "deck"], signed("exam"), "", "quiz"],
     [["link"], signed("bookmark-simple"), "links"],
   ];
-  const boardsKept = () => apiJson("/whiteboard/boards", { cacheMs: 60_000, silent: true }).catch(() => []);
+  //: A dock's count (library-doc-types.js): on this design's line there is room for how many, and its title holds the whole.
+  blend.counted = (title, n, of, whole) => {
+    title.classList.toggle("is-some", n < of);
+    title.title = n < of ? `${n.toLocaleString()} of ${whole}` : "";
+    if (n < of && title.parentElement.dataset.of) queueMicrotask(() => (title.textContent = `${n.toLocaleString()} found`));
+  };
+  const boardsKept = () => apiJson("/whiteboard/boards", { cacheMs: 60_000, silent: true }).catch(() => null); // unread: a board keeps its name, without its picture
   const drawnBy = (kind) => (kind === "archived" && binned) || SHELVES.find(([kinds]) => kinds.includes(kind))?.[1] || page;
   const coloured = (node, subject) => {
     node.classList.toggle("has-subject", Boolean(subject));

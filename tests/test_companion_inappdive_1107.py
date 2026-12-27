@@ -43,10 +43,10 @@ def test_a_tucked_companion_is_cut_only_at_the_bar() -> None:
 
 
 def test_a_bar_or_hang_that_changes_tab_looks_again_for_a_clear_perch() -> None:
-    av = frontend_text("avatars.js")
+    av = frontend_text("avatars-views.js")
     changed = av[av.index("function nameMarkBuddyTabChanged") :]
     changed = changed[: changed.index("\n}\n")]
-    bar = changed[changed.index('(nmb.perch === "bar" || nmb.perch === "hang")') :]
+    bar = changed[changed.index('["bar", "hang", "corner"].includes(nmb.perch)') :]
     #: The kept-spot shortcut (L-general-76) returns first; the look-again timer is on the path after it.
     assert "setTimeout(queueNameMarkBuddyCheck, 300)" in bar[: bar.index("ensureModule")]
 

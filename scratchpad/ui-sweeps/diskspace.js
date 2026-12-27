@@ -145,6 +145,8 @@ const { boot } = require('./lib.js');
   if (!said.includes('Your notebook is in')) fail('the save error lost the hint, which is the actionable half');
 
   console.log(failures ? `FAIL: ${failures} findings` : 'PASS: 0 findings');
+  //: The page may ask for its storage again as it goes: an answer still on its way would throw after the last check.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
   await browser.close();
   process.exit(failures ? 1 : 0);
 })();
