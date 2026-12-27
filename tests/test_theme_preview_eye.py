@@ -19,9 +19,9 @@ CONTROLS = with_pieces("settings-controls.js")
 
 
 def test_no_hover_preview_where_eyes_exist():
-    # INBOX 1300 C21: the eye replaced the hover preview (B58's 450 ms timer).
+    # INBOX 1300 C21: the eye replaced B58's 450 ms hover preview; it is on palettes and saved looks too now.
     assert "THEME_HOVER_PREVIEW_MS" not in CONTROLS
-    body = CONTROLS.split("function themeEyeButton", 1)[1].split("\nfunction ", 1)[0]
+    body = CONTROLS.split("function lookEye", 1)[1].split("\nfunction ", 1)[0]
     assert "pointerenter" not in body and '"focus"' not in body
     #: Another hover may stand in the file (it reads a section ahead); none of them may preview.
     hovers = re.findall(r'addEventListener\("pointerover".*?\n\s*\}\);', CONTROLS, re.S)
@@ -29,8 +29,9 @@ def test_no_hover_preview_where_eyes_exist():
 
 
 def test_a_held_preview_has_apply_and_cancel_and_ends_on_the_ways_out():
-    tail = CONTROLS.split("function previewTheme", 1)[1].split('$("theme-surprise")', 1)[0]
-    assert "Previewing the ${label} theme." in tail
+    tail = CONTROLS.split("function releaseThemeHold", 1)[1].split('"theme-surprise"', 1)[0]
+    # The words name the kind of look, since a palette and a saved look have the eye as well as a theme.
+    assert "Previewing ${what}." in tail and '"theme" : "palette"' in tail and "your look ${label}" in tail
     assert 'textContent = "Apply"' in tail and 'textContent = "Cancel"' in tail
     # Never stamped, so the toast stack does not fold it away.
     assert "toastMark" not in tail
@@ -42,9 +43,9 @@ def test_a_held_preview_has_apply_and_cancel_and_ends_on_the_ways_out():
 def test_each_card_gets_an_eye_that_previews_at_once():
     assert 'className = "theme-eye' in CONTROLS
     assert "ph-eye" in CONTROLS
-    assert "Preview the " in CONTROLS
+    assert "Preview ${what}" in CONTROLS
     # A held preview is a toggle, so it says so with aria-pressed (never the icon alone).
-    assert "aria-pressed" in CONTROLS.split("function themeEyeButton", 1)[1]
+    assert "aria-pressed" in CONTROLS.split("function lookEye", 1)[1]
 
 
 def test_the_eye_styles_ship_with_the_settings_bundle():

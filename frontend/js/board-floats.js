@@ -144,7 +144,7 @@
   //: Asked for by name: what was put aside is offered again, and the bar has the focus.
   function offer() {
     wbMapLeaveLoose.none(window.currentBoardId);
-    sync();
+    syncBar();
     if (!bar || bar.hidden) return toast("Everything on this map is joined.", "info");
     return $("wb-map-loose-join").focus();
   }
@@ -171,7 +171,7 @@
       over();
       setBusy(button, false);
       renderWhiteboardNow();
-      sync();
+      syncBar();
     }
   }
 
@@ -256,7 +256,7 @@
     return busy?.done;
   }
 
-  function draw() {
+  function drawBar() {
     const host = $("library-view-whiteboard");
     const quiet = !wbIsMap() || host?.classList.contains("wb-viewing") || wbPresent || wbMapFocusState;
     const found = quiet ? null : loose();
@@ -302,20 +302,20 @@
     }
   }
 
-  function sync() {
+  function syncBar() {
     clearTimeout(timer);
     if (busy || $("library-view-whiteboard")?.offsetParent === null) return;
     wbZoom.on("end.floats", soon); // a pan or a zoom brings other things under it; asked again, it is the same listener
-    draw();
+    drawBar();
     place();
   }
 
   //: A render comes several times in one gesture; the bar answers once it is over.
   function soon() {
     clearTimeout(timer);
-    timer = setTimeout(sync, 120);
+    timer = setTimeout(syncBar, 120);
   }
 
   onViewportResize({ write: soon }); // the one resize phase (prefs.js)
-  window.wbFloats = { offer, settle, soon, sync };
+  window.wbFloats = { offer, settle, soon };
 })();

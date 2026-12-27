@@ -333,6 +333,14 @@ docPairInput.citeInsert = (value, start, end, source, { name = source, page = ""
   if (!known) {
     const gap = keys.length ? "\n" : "\n\n";
     next = `${next.replace(/\s+$/, "")}${gap}[@${key}]: ${wanted}\n`;
+    //: Written where Read will list it (by name), so both views agree; a numbered style goes by citing, at the end.
+    const plain = (text) => text.replace(/^["'<]|^(?:the|an?) /i, "");
+    const lines = next.split("\n");
+    const after = lines.findIndex((line) => /^\[@[^\]]+\]: /.test(line) && plain(line.replace(/^.*?\]: /, "")).localeCompare(plain(wanted)) > 0);
+    if (after >= 0 && window.CiteEngine?.styleOf(value).id !== "numbers") {
+      lines.splice(after, 0, lines.splice(-2, 1)[0]);
+      next = lines.join("\n");
+    }
   }
   return { value: next, caret: start + mark.length };
 };

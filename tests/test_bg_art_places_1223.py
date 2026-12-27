@@ -25,7 +25,7 @@ PLACES = ("home", "sky", "meadow", "pond")
 LOOKS = [f"{','.join(ids)}:{mode}" for ids in (QUIET, PLACES) for mode in ("dark", "light")]
 #: These read a clock, so each has the machine to itself: beside three other browsers the moon took twice as long.
 TIMED = ("quiet", "apart")
-TOGETHER = ("choices", *LOOKS)
+TOGETHER = ("choices", "looks", *LOOKS)
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -117,6 +117,27 @@ def test_a_battery_saver_behind_the_page_costs_next_to_nothing(live: dict) -> No
     assert {k: v for k, v in seen.items() if v["asleep"] > 11 or v["left"]} == {}
 
 
+def test_the_last_flakes_lie_beside_each_other(live: dict) -> None:
+    """Winter's snow lay in one heap, a flake over a flake."""
+    near, many = live["quiet"]["leaf"]["beside"]
+    assert many == 9 and near >= 0.97, (near, many)
+
+
+def test_the_nebula_has_no_cracks_and_marble_follows_the_theme(live: dict) -> None:
+    """The dark lanes were hard lines between flat cells, and Marbled paper was white in a dark room."""
+    seen = live["looks"]
+    assert {mode: one["river"] for mode, one in seen.items() if one["river"] > 12} == {}
+    assert seen["dark"]["paper"] < 100 < 150 < seen["light"]["paper"], seen
+
+
+def test_the_stars_are_bright_and_mycelium_is_no_ball(live: dict) -> None:
+    """In the dark the stars were dimmer than the dust behind them (23 to 41 bright dots in 100,000), and threads that all
+    turned one way filled a patch of the page to the last dot (98 in 100)."""
+    seen = live["looks"]
+    assert seen["dark"]["bright"] > 60, seen
+    assert max(one["full"] for one in seen.values()) < 0.5, seen
+
+
 def test_a_place_is_drawn_in_a_thread_of_its_own(live: dict) -> None:
     """L-general-5704, 5705: built on the page it froze it for up to 3.5 s, and moving behind it Lake took 904 ms of
     every second of the page's own thread at 1440x900 without a graphics card."""
@@ -125,10 +146,12 @@ def test_a_place_is_drawn_in_a_thread_of_its_own(live: dict) -> None:
         one = seen[name]
         assert one["seen"] and one["moves"] and one["threads"] == 1 and one["drawn"], (name, one)
         assert one["load"] < 0.3, (name, one)
+        assert one["canvases"] == 1, "a second canvas the window's size doubles what the card does for every frame"
     assert seen["blur"] == [True, True]  # it rests while the window is not looked at, and goes on after
-    assert seen["sizes"] == [[1200, 800]]
+    assert seen["sizes"] and all(told == [[1200, 800]] for told in seen["sizes"]), seen["sizes"]  # by thread
+    assert seen["sizedThreads"] == 1  # and the one before it has gone
     assert seen["stopped"] == 0
-    assert seen["without"] == [True, 0]
+    assert seen["without"] == [True, 0, 1]
 
 
 def test_a_change_shows_each_once_before_any_again(live: dict) -> None:

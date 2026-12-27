@@ -147,10 +147,10 @@
     { key: "progress-motion", id: "progress-motion" },
     { key: "show-thinking-words", id: "pref-show-thinking-words", on: "on", off: "off" },
     { key: "perf", id: "perf-mode" },
-    { key: "looks-new", id: "looks-new-toggle", on: "on", base: "off" },
     { key: "glass", id: "glass-toggle", on: "on", off: "off" },
     { key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },
     { key: "page-wash", id: "page-wash-toggle", on: "on", off: "off" },
+    { key: "page-material", id: "page-material" },
     //: One dial over two keys: 0 is the sheen off, which is how it starts.
     { key: "glass-sheen-strength", id: "glass-sheen-strength", ui: "0", by: "glass-sheen" },
     { key: "glass-blur", id: "glass-blur" },
@@ -161,6 +161,7 @@
     { key: "bgArt", id: "bg-art-toggle", on: "on", base: "off" },
     { key: "bg-style", id: "bg-art-style", seg: "bgStyle" },
     { key: "bg-motion", id: "bg-motion" },
+    { key: "bg-lean", id: "bg-lean", on: "on", off: "off", base: "on" },
     { key: "bg-intensity", id: "bg-intensity" },
     { key: "bg-intensity", id: "glass-bg" },
     { key: "bg-turn", id: "bg-turn" },
@@ -501,8 +502,12 @@
       window.watchPaneHead?.(pane);
     }
     if (!button) return;
-    button.hidden = !changed.length;
-    button.textContent = changed.length === 1 ? "Reset 1 change" : `Reset ${changed.length} changes`;
+    //: Appearance counts what its reset would ask about, the colours and the screensaver among it.
+    const count = pane.id === "settings-appearance" ? resetAppearance.changes().reduce((sum, change) => sum + change.count, 0) : changed.length;
+    //: A focused button that leaves takes the focus with it: the page's own entry in the list gets it.
+    if (!count && document.activeElement === button) document.querySelector("#settings-nav button.active")?.focus();
+    button.hidden = !count;
+    button.textContent = count === 1 ? "Reset 1 change" : `Reset ${count} changes`;
     button.title = "Put changed settings back to default";
     button.setAttribute("aria-description", "Puts changed settings in this section back to default. You choose which.");
   }
@@ -557,6 +562,8 @@
   //: The header's button: with more than one changed setting they are listed, and any of them can be kept
   //: (L-general-6355, L-ui-modernisation-6553). One has nothing to keep, so it goes at once.
   async function resetSettingSection(pane) {
+    //: Appearance has choices that are no row here (accent, palette, screensaver): both its resets ask one question.
+    if (pane.id === "settings-appearance") return resetAppearance();
     let rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
     if (rows.length > 1) {
       const items = rows.map((row) => {
@@ -594,6 +601,8 @@
       modal?.addEventListener("click", (event) => {
         if (event.target.closest?.(".seg button")) repaint();
       });
+      //: A look picked, reset or put back changes what the title bar's Reset counts, and no control says "change" for it.
+      document.addEventListener("appearance-rendered", () => currentSettingsSection === "appearance" && repaint());
       // The folder's sheet says when it has run: the one last-synced line follows (decision 14).
       document.addEventListener("sync-folder-done", () => paintSync(() => apiJson("/sync/status")));
     }
@@ -812,7 +821,8 @@
   SURFACES.wire("sync-reset", "click", syncReset);
   SURFACES.wire("sync-folder-open", "click", () => openFolderSync());
 
-  Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });
+  paintSettingRow.looks = LOOK_ROWS; //: the looks and their controls, for the change toast (settings-controls-appearance.js)
+  Object.assign(window, { paintSettingRow, settingDefaults, settingIsModified, settingRowsIn, settingRowsWatch });
   //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
   paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, DEVICE_ROWS, OWN_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };
 })();

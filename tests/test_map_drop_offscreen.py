@@ -45,6 +45,7 @@ vm.runInContext(fs.readFileSync(process.argv[4], "utf8"), ctx);
 #: Lines drawn as a straight `M L` between the two topics, so a drawn `d` says which topics it read.
 SCENE = r"""
 wbMapEdgeIsRibbon = () => false;
+wbMapRibbonD.drawn = (parent, child, layout, centre) => centre;
 wbMapEdgePathD = (p, c) => `M${p.x} ${p.y} L${c.x} ${c.y}`;
 wbMapLayout = () => "tree-right";
 const topics = new Map([[1, { id: 1, x: 0, y: 0 }], [2, { id: 2, x: 100, y: 0 }], [3, { id: 3, x: 100, y: 900 }]]);

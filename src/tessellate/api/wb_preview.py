@@ -13,6 +13,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
+from tessellate.core.branch_scheme import scheme_from
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
@@ -21,8 +22,8 @@ from sqlalchemy.orm import Session
 from tessellate.core import board_thumbs, deps, text_memo
 from tessellate.core.deps import get_session
 from starlette.concurrency import run_in_threadpool
-from tessellate.core.board_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, map_look_names
-from tessellate.entry.board_state import _board_entry, _board_settings, _board_theme
+from tessellate.core.board_model import DEFAULT_BOARD_LAYOUT, MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, map_look_names
+from tessellate.entry.board_state import _board_background, _board_entry, _board_layers, _board_numbered, _board_settings, _board_theme
 
 router = APIRouter()
 
@@ -205,9 +206,53 @@ MAP_BRANCH_PALETTES: dict[str, list[str]] = {
 }
 
 
+def _branch_colours(palette: str) -> list[str]:
+    """A named palette's colours, or the scheme made from a colour of the person's own."""
+    if palette.startswith("#"):
+        return scheme_from(palette)
+    return MAP_BRANCH_PALETTES.get(palette, MAP_BRANCH_PALETTE)
+
+
 def _board_palette(theme: dict) -> list[str]:
     """The branch colours a map with this theme draws."""
-    return MAP_BRANCH_PALETTES.get(map_look_names(theme)[1], MAP_BRANCH_PALETTE)
+    return _branch_colours(map_look_names(theme)[1])
+
+
+#: What a map's or a topic's own line can say, and the words a branch says it in (`WB_MAP_LINE_WORDS`).
+LINE_FIELDS = ("edge_line", "edge_style", "edge_width", "edge_dashed")
+LINE_STYLES = ("tapered", "even", "dotted", "dashed", "double", "hand")
+LINE_SHAPES = ("curve", "elbow", "straight")
+#: The layouts that draw something other than a curve (`WB_MAP_LAYOUT_EDGE`).
+LAYOUT_SHAPES = {"logic-right": "elbow", "tree-table": "elbow", "fishbone": "straight"}
+
+
+def _said_line(data: dict) -> dict:
+    """What one topic, or the map's theme, says about its line: `{"line", "shape"}`, only what it says."""
+    said = {"line": data.get("edge_line") or ("dashed" if data.get("edge_dashed") else None), "shape": data.get("edge_style")}
+    return {key: word for key, word in said.items() if word}
+
+
+def _line_looks(parents: dict[int, int | None], topics: dict, theme: dict, layout: str) -> dict[int, tuple[int, str, str]]:
+    """Each topic's line as `(steps out, style, shape)`: 1 for a main branch, 2 for the next, 3 for the twigs. A line's own
+    choice wins over its branch's, the nearest branch over one further in, and any of them over the map's."""
+    looks: dict[int, tuple[int, str, str]] = {}
+    children = _branch_children(parents)
+    top = {"shape": LAYOUT_SHAPES.get(layout, "curve"), **_said_line(theme)}
+    pending = [(root, 0, top) for root in children.get(None, [])]
+    while pending:
+        topic, step, above = pending.pop()
+        if topic in looks:
+            continue
+        data = topics.get(topic) or {}
+        words = str(data.get("branch_line") or "").split()
+        said = {**above}
+        for word in words:
+            if word in LINE_STYLES or word in LINE_SHAPES:
+                said["line" if word in LINE_STYLES else "shape"] = word
+        own = {**said, **_said_line(data)}
+        looks[topic] = (min(3, step), own.get("line") or ("tapered" if own["shape"] == "curve" else "even"), own["shape"])
+        pending.extend((child, step + 1, said) for child in children.get(topic, []))
+    return looks
 
 
 def _preview_look(entry: Entry | None) -> tuple[str, list[str], bool, bool]:
@@ -223,7 +268,10 @@ def _preview_look(entry: Entry | None) -> tuple[str, list[str], bool, bool]:
         hierarchy = palette = "classic"
     calm = hierarchy == "calm"
     name = f"calm-{palette}" if calm else palette
-    return name, MAP_BRANCH_PALETTES.get(palette, MAP_BRANCH_PALETTE), bool(theme.get("rainbow")), calm
+    if _board_settings(entry)[0] == "map":
+        #: The map's own line is in the picture too, and `taper` retires those drawn while every line was one width.
+        name = "-".join([name, "taper", *(f"{field}:{theme[field]}" for field in LINE_FIELDS if theme.get(field))])
+    return name, _branch_colours(palette), bool(theme.get("rainbow")), calm
 
 
 #: A topic's box in the calm look, per level (the centre, a main branch, the
@@ -891,11 +939,12 @@ def _edge_segments(parent: dict, child: dict, raw: tuple, raw_child: tuple, rib:
 
 
 def _preview_edges(
-    parent_of: dict, owners: list, kept: list[int], items: list[dict], rows: list[tuple], ribbed: set
+    parent_of: dict, owners: list, kept: list[int], items: list[dict], rows: list[tuple], ribbed: set, lines: dict
 ) -> list[dict]:
     """The lines from each kept child to its kept parent: one, or a fishbone rib's segments (`ribbed` names the
     parents that draw ribs). An edge takes the *child's* colour, which is what the canvas does: a branch is one
-    colour from where it leaves the trunk all the way out."""
+    colour from where it leaves the trunk all the way out. `step`, `line` and `shape` (when not a curve) are how thick and in which style
+    (`_line_looks`), so the picture thins from trunk to twig as the map does."""
     edges: list[dict] = []
     if not parent_of:
         return edges
@@ -910,6 +959,10 @@ def _preview_edges(
                 edge = dict(zip(("x1", "y1", "x2", "y2"), (round(v, 4) for v in ends), strict=True))
                 if child.get("color"):
                     edge["color"] = child["color"]
+                if child_id in lines:
+                    edge["step"], edge["line"], shape = lines[child_id]
+                    if shape != "curve":
+                        edge["shape"] = shape
                 edges.append(edge)
     return edges
 
@@ -954,7 +1007,10 @@ def _board_preview(
     # canvas is colour-coded by branch. The rule is Coggle's and the canvas
     # already implements it; see `_map_branch_colors`.
     ribbed: set = set()
+    lines: dict = {}
     if tree_parents:
+        entry = whiteboard_repo.entry(db, board_id) if board_id else None
+        lines = _line_looks(tree_parents, topics, _board_theme(entry), _board_settings(entry)[1])
         branch_colors = _map_branch_colors(tree_parents, own_colors, palette, rainbow)
         rows = [
             (
@@ -985,7 +1041,7 @@ def _board_preview(
     # kept whole), so nothing about the items changes.
     kept = _preview_sample([(row[0], row[1]) for row in rows])
     items = _preview_items([rows[i] for i in kept])
-    return items, _preview_edges(parent_of, owners, kept, items, rows, ribbed), _preview_aspect(rows, kept)
+    return items, _preview_edges(parent_of, owners, kept, items, rows, ribbed, lines), _preview_aspect(rows, kept)
 
 
 #: How many boards' thumbnails are remembered at once. The Library lists every
@@ -1027,6 +1083,23 @@ def _preview_fingerprint(db: Session, board_id: int | None, stamps: list | None 
     )
 
 
+def _drawn_settings(entry: Entry | None) -> str:
+    """The board's own settings that change its picture and no row on it: the map's whole theme (font, text size,
+    lines, boxes), the layout, the background, what each layer shows and numbering. Empty for a board that set none,
+    so its stored picture keeps the fingerprint it was made under."""
+    if entry is None:
+        return ""
+    layout = _board_settings(entry)[1]
+    drawn = {
+        "theme": _board_theme(entry),
+        "layout": layout if layout != DEFAULT_BOARD_LAYOUT else "",
+        "background": _board_background(entry),
+        "hidden": [layer["id"] for layer in _board_layers(entry) if layer.get("hidden")],
+        "numbered": _board_numbered(entry),
+    }
+    return json.dumps({k: v for k, v in drawn.items() if v}, sort_keys=True) if any(drawn.values()) else ""
+
+
 def _preview_fields(db: Session, board_id: int | None, stamps: list | None = None) -> dict:
     """A board's three preview fields, ready to splat into `BoardOut`, from
     the cache when the board has not moved since it was last drawn.
@@ -1038,8 +1111,9 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     #: The map's palette is in the key (decision 8): picking one changes the
     #: board's settings and no row on it, so a key of the rows alone would
     #: serve the old colours until something else on the board moved.
-    look, palette, rainbow, calm = _preview_look(whiteboard_repo.entry(db, board_id) if board_id else None)
-    key = (*_preview_fingerprint(db, board_id, stamps), look, rainbow)
+    entry = whiteboard_repo.entry(db, board_id) if board_id else None
+    look, palette, rainbow, calm = _preview_look(entry)
+    key = (*_preview_fingerprint(db, board_id, stamps), look, rainbow, _drawn_settings(entry))
     drawn_at = board_thumbs.sizes_stamp(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID)
     cached = _PREVIEW_CACHE.get((*key, drawn_at))
     if cached is not None:
@@ -1081,7 +1155,8 @@ def _thumb_fp(db: Session, key: tuple) -> str:
     #: A picture stored while cards still showed a private note's words is retired.
     labels = [_card_label(entry) for entry in notes] + ["masked" for entry in notes if entry.is_private][:1]
     # "looks": a picture kept before there was one per look is retired.
-    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "looks"))
+    drawn = (key[6],) if key[6] else ()  # the theme, rainbow included
+    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "looks", *drawn))
 
 
 #: The default board is the one board with no note, so no id to name it by in
@@ -1106,7 +1181,7 @@ def _current_thumb_fp(db: Session, board_id: int) -> str:
     entry = whiteboard_repo.entry(db, board_id) if board_id > 0 else None
     look, _, rainbow, _ = _preview_look(entry)
     scope = board_id if board_id != DEFAULT_BOARD_THUMB_ID else None
-    return _thumb_fp(db, (*_preview_fingerprint(db, scope), look, rainbow))
+    return _thumb_fp(db, (*_preview_fingerprint(db, scope), look, rainbow, _drawn_settings(entry)))
 
 
 def _tells_a_private_note(db: Session, board_id: int, fp: str) -> bool:

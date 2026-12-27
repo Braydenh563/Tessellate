@@ -15,6 +15,8 @@ PASSWORD_MIN = 8
 UPLOAD_MB = 50
 #: Notes one merge takes (`routes_duplicates`).
 MERGE_MAX = 20
+#: Files one import from another app takes (`routes_import`); a vault of more sends only what its notes point at.
+IMPORT_FILES = 5000
 #: A persona's thinking words: how many, and how long each (`routes_settings`).
 WORDS_MIN = 8
 WORDS_MAX = 40
@@ -60,6 +62,7 @@ def values() -> dict[str, int | str]:
         "question_max_words": f"{QUESTION_MAX:,}",
         "question_max": QUESTION_MAX,
         "category_name_max": CATEGORY_NAME_MAX,
+        "import_files": IMPORT_FILES,
         "engine_memory_mb": ENGINE_MEMORY_MB,
         "app_memory_mb": APP_MEMORY_MB,
         "upload_mb": UPLOAD_MB,

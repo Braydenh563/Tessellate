@@ -7,7 +7,7 @@ keeps capture working even when every AI piece is down (plan §4).
 
 from __future__ import annotations
 
-from tessellate.entry.manager_text import content_for_entry, readable, readable_content
+from tessellate.entry.manager_text import content_for_entry, extract_title, readable, readable_content
 
 import importlib
 import json
@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 
 from tessellate.core.database import (
+    NOTES_WRITTEN,
     UNCATEGORISED,
     Category,
     Entry,
@@ -812,6 +813,12 @@ def reindex_properties(session: Session, entry: Entry) -> None:
 
 
 @events.writes("entry", "dated")
+def _days_named(content: str, now: datetime) -> list:
+    """The days the words name. A daily note's name is the day it is, not a day it points at."""
+    name = (extract_title(content) or "").strip().casefold()
+    return [m for m in timewords.find(content, now) if not (m.at == now.date() and m.time is None and m.phrase.casefold() == name)]
+
+
 def record_dates(session: Session, entry: Entry, now: datetime | None = None) -> None:
     """Resolve the relative time phrases in a note and store what they meant.
 
@@ -848,9 +855,11 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
         #: and edited yesterday is 4 August, never yesterday (L-chat-371).
         if entry.created_at is not None and entry.created_at.date() < now.date():
             now = entry.created_at
-        session.execute(delete(EntryDate).where(EntryDate.entry_id == entry.id).execution_options(synchronize_session="fetch"))
+        session.execute(
+            delete(EntryDate).where(EntryDate.entry_id == entry.id).execution_options(synchronize_session="fetch", **{NOTES_WRITTEN: (entry.id,)})
+        )
         resolved = []
-        for mention in timewords.find(entry.content or "", now):
+        for mention in _days_named(entry.content or "", now):
             session.add(
                 EntryDate(
                     entry_id=entry.id,

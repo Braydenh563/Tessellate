@@ -225,19 +225,23 @@ function wbBuildMapNode(el, d) {
   }
 }
 
-//: A new name written and saved. One that makes the topic taller or shorter has
-//: it measured again and the map make room for it: after the press that ended
-//: the edit, never during it, or the topic being pressed would slide out from
-//: under the pointer.
+//: A new name written and saved. One that changes the topic's size has it
+//: measured again and the map make room for it: after the press that ended the
+//: edit, never during it, or the topic being pressed would slide out from under
+//: the pointer. **Width as well as height** (tester, 2026-12-26): a topic left
+//: of the centre hangs by its right edge, so a shorter or longer name of the
+//: same height left it standing apart from its siblings, saved that way.
 wbBuildMapNode.rename = function (text, live, edited) {
+  const box = text.closest(".wb-object");
+  const size = () => `${box.offsetWidth} ${box.offsetHeight}`;
   wbMapInlineText(text, live.data.content);
   wbTextLinks(text);
-  const tall = text.offsetHeight;
+  const before = size();
   live.data = { ...live.data, content: edited };
   wbSaveObject(live);
   wbMapInlineText(text, edited);
   wbTextLinks(text);
-  if (text.offsetHeight === tall) return;
+  if (size() === before) return;
   wbMapNodeSizeCache?.delete(live.id);
   const step = wbStacks.undo[wbStacks.undo.length - 1];
   const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);
@@ -351,8 +355,12 @@ function wbMapAccentInk() {
   return wbMapCache.accentInk || null;
 }
 
-function wbCoreInkFor(colour) {
-  const channels = wbColourChannels(colour);
+//: A fill seen through (`share`, the Format panel's opacity) is read as it looks, over the board: a card at 15% on a
+//: dark board took black words for its solid colour (1.4:1).
+function wbCoreInkFor(colour, opacity) {
+  const share = opacity ?? 1;
+  const board = share < 1 ? wbColourChannels(wbBoardBg()) : null;
+  const channels = wbColourChannels(colour)?.map((c, at) => (board ? c * share + board[at] * (1 - share) : c));
   if (!channels) return null;
   const l = wbRelativeLuminance(channels);
   const onDark = (l + 0.05) / 0.05;
@@ -441,6 +449,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
     badge.setAttribute("aria-expanded", "false");
   }
   el.classed("wb-map-collapsed", collapsed);
+  el.classed("wb-map-leaf", children.length === 0);
   el.classed("wb-map-pinned", Boolean(d.data?.pinned));
   //: The fill (`wbMapFills`): here rather than in `wbPaintMapNodeStyle`
   //: because it can come from an ancestor, which only the render's one walk

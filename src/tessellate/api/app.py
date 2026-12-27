@@ -53,6 +53,7 @@ from tessellate.core import (
     diagring,
     egress,
     events,
+    gcpace,
     jobruns,
     jobs,
     logbuffer,
@@ -957,9 +958,11 @@ def _warm_routes(app) -> None:
             lazy = getattr(app.state, "lazy_routes", None)
             if lazy is not None:
                 lazy.load_all(rest=afterunlock.hold_for_calm, first=FIRST_SCREEN)
+            gcpace.settle()
             asyncio.run(app(scope, receive, send))
             warm_static(rest=afterunlock.hold_for_calm)
             _warm_code()
+            gcpace.settle()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
@@ -985,7 +988,7 @@ def _warm_code() -> None:
     """The one-time costs that read no note: the word lists, the spelling pairs, the recognisers' patterns and the
     topic words. The first dashboard paid them inside its own requests (about a second on the owner's PC), since
     the work that filled them waited for the unlock; only the notes themselves have to (L-general-8551)."""
-    from tessellate.ai import spelling, taxonomy, warm_reads
+    from tessellate.ai import promises_read, spelling, taxonomy, warm_reads
     from tessellate.core import power
 
     if not (deps.get_config().get_preference("warm_search_model_at_launch", True) and power.allowed("warmup")):
@@ -995,6 +998,8 @@ def _warm_code() -> None:
         warm_reads.warm_code()
     with afterunlock.turn():
         taxonomy.topic_hits("golf and a dentist")
+    with afterunlock.turn():
+        promises_read.make_ready(afterunlock.Turns().rest)
 
 
 def _start_autonomous_loop() -> None:
@@ -1165,14 +1170,18 @@ def _warm_extras_footprints() -> None:
 
 def _warm_tidy_at_launch() -> None:
     """The Notes badge's first `GET /tidy`, paid after the boot reads settle
-    rather than queued behind them (L-general-1112)."""
+    rather than queued behind them (L-general-1112). On a thread: with no password this is called inside the
+    launch, where waiting for a turn was 450 of the 980 ms before the first page."""
     from tessellate.core import power
 
-    if power.allowed("warmup"):
+    def warm() -> None:
         from tessellate.api import routes_tidy
 
         with afterunlock.turn():
             routes_tidy.warm_summary()
+
+    if power.allowed("warmup"):
+        jobs.thread("tidy-warmup", warm)
 
 
 def _warm_reads() -> None:
@@ -1181,6 +1190,10 @@ def _warm_reads() -> None:
     from tessellate.core import power
 
     if power.allowed("warmup"):
+        #: These put their own readings on `warm_reads.READERS` as they load. The routes load behind the lock screen, and a
+        #: quick unlock came before them: the first look at Still open and the first question then read every note.
+        from tessellate.api import chat_pool, routes_still_open  # noqa: F401
+
         warm_reads.warm_in_background(deps.get_db().session)
 
 
@@ -1654,6 +1667,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
         if here or security._session_is_live(request.headers.get("x-auth-token") or ""):
             body.update(
                 source_commit=build_stamp.source_commit(),
+                source_date=build_stamp.source_date(),
                 started_at=build_stamp.STARTED_AT,
                 data_dir_id=instance_lock.data_dir_id(resolved_data_dir())[:12],
                 data_dir_writable=build_stamp.data_dir_writable(resolved_data_dir()),

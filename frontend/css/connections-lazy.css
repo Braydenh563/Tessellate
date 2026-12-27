@@ -165,3 +165,52 @@ button.connection-row:has(.connection-row-cue, .connection-row-why) > .connectio
   overflow-wrap: anywhere;
 }
 
+
+/* Earlier notes like the one being written, under Save on the New note form (capture-close.js): the row and its Link
+   on one line, below everything that is typed in or pressed there. */
+.capture-close {
+  margin-top: var(--space-4);
+}
+
+.capture-close-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.capture-close-row > .connection-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.capture-close-row > .small {
+  flex: none;
+}
+
+/* How many earlier notes lie below the fold, beside Save (capture-close.js). */
+.capture-close-jump {
+  white-space: nowrap;
+}
+
+/* A phone's buttons fill their row, so the count sits at the end of the line above them, which keeps that much clear. */
+@media (max-width: 599.98px) {
+  .capture-commit-row > .capture-space-hint {
+    padding-inline-end: 7rem;
+  }
+
+  #capture .capture-commit-row > .capture-close-jump {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    min-height: 0;
+    height: var(--control-h-hit);
+    padding-block: 0;
+  }
+
+  /* A finger's worth of press, reaching up, away from Save. */
+  #capture .capture-commit-row > .capture-close-jump::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-5)) 0 0;
+  }
+}

@@ -167,9 +167,10 @@ const SURFACES = [
         // visible control standing for it: a `<select>` kept only as the value
         // a handler reads (`.dock-native-hidden`), the app's clipped
         // screen-reader recipes (`.visually-hidden`, `.sr-only` — the chat
-        // composer's file input is one, driven by a visible paperclip), and a
+        // composer's file input is one, driven by a visible paperclip; the
+        // head of a lone Settings section, said by its tab, is another), and a
         // `.seg` group, whose own buttons are what a finger lands on.
-        .filter((e) => !e.closest('.dock-native-hidden, .select-native-hidden, .visually-hidden, .sr-only'))
+        .filter((e) => !e.closest('.dock-native-hidden, .select-native-hidden, .visually-hidden, .sr-only, .fold-echo[open] > summary'))
         .filter((e) => !e.classList.contains('seg'))
         //: A lone first section's head is clipped on purpose (`fold-echo`) until a keyboard reaches it.
         .filter((e) => !e.matches('details.fold-echo[open] > summary:not(:focus-visible)'))

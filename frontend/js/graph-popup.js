@@ -245,8 +245,7 @@ function openGraphLinkPeek(edge, event, nodes) {
   const ends = [end(edge.source), end(edge.target)].filter(Boolean);
   const anchor = document.createElement("span");
   anchor.className = "graph-link-peek-anchor";
-  anchor.style.left = `${event.clientX}px`;
-  anchor.style.top = `${event.clientY}px`;
+  Object.assign(anchor.style, { left: `${event.clientX}px`, top: `${event.clientY}px` });
   document.body.appendChild(anchor);
   const panel = document.createElement("div");
   panel.className = "help-popover graph-link-peek";

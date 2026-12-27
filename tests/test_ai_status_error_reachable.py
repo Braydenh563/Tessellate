@@ -25,8 +25,14 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 def _function(src: str, name: str) -> str:
     start = src.index(f"function {name}(")
-    #: Past the parameter list first: a default such as `= {}` is not the body.
-    depth, i = 0, src.index("{", src.index(") {", start))
+    #: Past the parameters, whose defaults may hold braces of their own.
+    depth, i = 0, src.index("(", start)
+    while True:
+        depth += {"(": 1, ")": -1}.get(src[i], 0)
+        i += 1
+        if depth == 0:
+            break
+    i = src.index("{", i)
     while True:
         depth += {"{": 1, "}": -1}.get(src[i], 0)
         i += 1
