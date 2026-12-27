@@ -163,6 +163,7 @@ GAPS_LATE_TOPICS.append(
             "- Words, capitals, dates, what a short form stands for, or \"3 facts about Mars\".\n"
             "## Work out\n- Equations with their steps, percentages, savings, bills to split and sums told as a story.\n"
             "- \"Quiz me on fractions\" or on capitals gives practice with the answers underneath.\n"
+            "- \"Turn my standup note into an email\" (a text, a checklist, bullets) makes a note over in its own words.\n"
             "- \"20 questions\" plays the game: you think of a thing, it asks, you press Yes, No or Not sure.\n"
             "## Write and fix\n- Emails, letters, speeches, poems, plans, packing lists and short code; gaps in [brackets] are yours to fill.\n"
             "- Paste text after a colon to shorten it, correct it, or make it polite, formal or plainer: \"make this shorter: ...\".\n"

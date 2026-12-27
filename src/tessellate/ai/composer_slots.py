@@ -158,12 +158,17 @@ def _named_left(out, q: str, views: list, today: date) -> bool:  # noqa: ANN001
     #: "Reading pile books": the list's own name, then the kind of thing on it.
     for want in (stems, stems[:-1]):
         held = [v for v in sorted(views, key=lambda v: v.rank) if want and all(s in v.title_words or s in v.filed_words for s in want)]
-        for view in held:
-            if tasks := [t for t in view.sentences if t.kind == "task"]:
-                later = [t for t in tasks if recorded_later(views, view, t)]
-                _say_left(out, [(view, t) for t in tasks if not t.done and t not in later], [(view, t) for t in tasks if t.done or t in later], views, today)
-                return True
+        if view := next((v for v in held if any(t.kind == "task" for t in v.sentences)), None):
+            _say_left(out, *_open_and_done(view, views), views, today)
+            return True
     return False
+
+
+def _open_and_done(view, views: list) -> tuple[list, list]:  # noqa: ANN001
+    """One list's items still to do, and those ticked or recorded as done by a later note."""
+    tasks = [(view, t) for t in view.sentences if t.kind == "task"]
+    done = [pair for pair in tasks if pair[1].done or recorded_later(views, view, pair[1])]
+    return [pair for pair in tasks if pair not in done], done
 
 
 def _say_recorded(out, views: list, done: list, today: date) -> None:  # noqa: ANN001
@@ -1127,6 +1132,12 @@ def _near_the_thing(near: list, subject: str, flat: str) -> list:
     return [n for n in near if _score(n[2], n[3], named)] if named else near
 
 
+def _nothing_near(out, subject: str, flat: str, stems: list[str], missing: str) -> bool:  # noqa: ANN001
+    """No note is about it: said, with a way on (L-chat-1644)."""
+    out.lines.append(f"I found no note about {re.sub(r'^my ', 'your ', subject or flat or stems[0])}, so I have no {missing} to give. Do you remember roughly when you wrote it?")
+    return True
+
+
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
     """No note holds the value: say so, with the nearest note when one names the thing, and the thing never its doing ("for bake lasagne", L-chat-478 and 620)."""
     if missing == "time":
@@ -1139,8 +1150,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     subject = composer_slot_words.thing(flat, written)
     near = _near_the_thing(near, subject, flat)
     if not near:
-        out.lines.append(f"I found no note about {re.sub(r'^my ', 'your ', subject or flat or stems[0])}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
-        return True
+        return _nothing_near(out, subject, flat, stems, missing)
     #: "When does Priya swim" of "Priya swims on Mondays": the days are the when.
     if missing == "date" and composer_digest_cues.WhenCue._DAYS.search(max(near, key=lambda n: n[:2])[3].text):  # noqa: SLF001
         return False

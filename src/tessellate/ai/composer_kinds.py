@@ -23,7 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.realise import say_day
-from tessellate.ai import act_registry, activity, glossary, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
+from tessellate.ai import act_registry, activity, glossary, composer_items, composer_kind_asks, composer_note_into, composer_records, composer_show, composer_study_base, realise
 from tessellate.core import shortcut_keys, clock
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ANY, day_said
@@ -756,7 +756,7 @@ def events(session: Session, typed: str, now: datetime, titled: bool = False) ->
 def _events(session: Session, typed: str, now: datetime, titled: bool) -> list[dict] | None:
     from tessellate.ai import composer_advice, composer_guide, composer_history
 
-    if (said := composer_history.answer(session, typed, now)) is not None:
+    if (said := composer_note_into.answer(session, typed) or composer_history.answer(session, typed, now)) is not None:
         return [{"type": "answer", "delta": said}]
     #: "Show me my tables", "the checklist in <note>": the items inside notes, before the kinds' finds and counts.
     if (items := composer_items.answer(session, typed)) is not None:

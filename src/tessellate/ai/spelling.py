@@ -806,6 +806,14 @@ def _letter_pair(before: str, a: str, b: str) -> bool:
     return len(b) == 1 and a in ("to", "in", "into", "or", "and", "vs") and bool(_ONE_LETTER.fullmatch(before))
 
 
+def _may_join(a: str, b: str, before: str, known, skip) -> bool:  # noqa: ANN001
+    """Two lower-case pieces that could be one split word: no name, unit, number or slang."""
+    if not (b and a.islower() and b.islower() and a.isalpha() and b.isalpha()) or a in skip or b in skip:
+        return False
+    #: "email Priya re annual leave": "re" is "about" there, never the front of "reannual".
+    return not _letter_pair(before, a, b) and not (a == "re" and is_word(b, known))
+
+
 def rejoin(tokens: list[str], known=(), skip=frozenset(), changes: list | None = None) -> list[str]:  # noqa: ANN001
     """Split words put back together and run-on pairs re-cut: "a nd" is "and",
     "whena ny" is "when any". Only where at least one piece is no word, and
@@ -817,11 +825,7 @@ def rejoin(tokens: list[str], known=(), skip=frozenset(), changes: list | None =
         b = tokens[i + 1] if i + 1 < len(tokens) else ""
         core_b = b.rstrip("?!.,:;")
         tail = b[len(core_b):]
-        done = None
-        #: "email Priya re annual leave": "re" is "about" there, never the front of "reannual".
-        lower_pair = b and a.islower() and core_b.islower() and a.isalpha() and core_b.isalpha() and a not in skip and core_b not in skip
-        if lower_pair and not _letter_pair(tokens[i - 1] if i else "", a, core_b) and not (a == "re" and is_word(core_b, known)):
-            done = _joined_or_cut(a, core_b, known)
+        done = _joined_or_cut(a, core_b, known) if _may_join(a, core_b, tokens[i - 1] if i else "", known, skip) else None
         if done is None:
             out.append(a)
             i += 1

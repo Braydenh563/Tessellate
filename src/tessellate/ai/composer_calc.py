@@ -24,7 +24,7 @@ from __future__ import annotations
 import functools
 import json
 import re
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from tessellate.ai import arithmetic, realise, recognise, study, utilities
@@ -57,10 +57,14 @@ _DAYQ = lazy_compile(
     #: A date or day wanted, not a question that merely starts "what date(s) ...": "what dates do I have in
     #: December" asks for the notes' dates (round 3, R3-5).
     rf"(?: is| was| will it be| would it be| will| would| is it going to be)?(?: it| that)?\s*(?:in |on )?(?!\s*(?:do|does|did|have|has|are|am|can|could|i|we|you|there)\b)(?P<rest>.+?)(?:\s+(?:be|fall|land)(?:\s+on)?)?\W*$", re.I)
-_BETWEEN = lazy_compile(rf"{_LEAD}(?:how many |how much )?(?P<unit>days|weeks|months|nights)?\s*(?:are there |is there |have i got |do i have )?(?:between|from)\s+(?P<a>.+?)\s+(?:and|to|until|till)\s+(?P<b>.+?)\W*$", re.I)
+_UNIT = r"(?:(?:working |work |business |week)days?|workdays|days|weeks|months)"
+_WORKED = lazy_compile(r"work|business|weekday", re.I)
+_BETWEEN = lazy_compile(rf"{_LEAD}(?:how many |how much )?(?P<unit>{_UNIT}|nights)?\s*(?:are there |is there |have i got |do i have )?(?:between|from)\s+(?P<a>.+?)\s+(?:and|to|until|till)\s+(?P<b>.+?)\W*$", re.I)
 _COUNTDOWN = lazy_compile(
-    rf"{_LEAD}(?:how (?:many|much) (?P<u>days|weeks|months|sleeps)(?: (?:are there|is there|do i have|have i got|are left|is left|left|to go|remain|remaining))?|how long|(?P<u2>days|weeks|months|sleeps)(?: left| to go)?)"
+    rf"{_LEAD}(?:how (?:many|much) (?P<u>{_UNIT}|sleeps)(?: (?:are there|is there|do i have|have i got|are left|is left|left|to go|remain|remaining))?|how long|(?P<u2>{_UNIT}|sleeps)(?: left| to go)?)"
     r"\s+(?:until|till|'til|before|to|to go until|left until|left till)\s+(?P<d>.+?)\W*$", re.I)
+#: "If the deadline is 15 January, how many working days do I have": the day is given with the ask.
+_GIVEN_DAY = lazy_compile(rf"{_LEAD}if (?:the |my |our |an? )?[\w' -]{{2,40}}? (?:is|falls)(?: on| due)? (?P<d>.+?),? how many (?P<u>{_UNIT})(?: (?:do|have) (?:i|we)(?: have| got)?| are there| is that)?(?: left| to go)?\W*$", re.I)
 _OFFSET_Q = lazy_compile(rf"{_LEAD}(?:what(?:'s| is| was)|when is|when was) (?P<rest>(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a couple of|a few) (?:days?|weeks?|fortnights?|months?|years?) .+?)\W*$", re.I)
 _WORDS = lazy_compile(rf"{_LEAD}(?:how many (?:words|characters|letters|sentences)(?: are| is| long)?(?: there)?|what(?:'s| is) the (?:word|character) count|(?:the )?word count|(?:the )?reading time|char(?:acter)? count|how (?:long|big) is(?= (?:this|that|my|the) (?:note|doc(?:ument)?|text|essay|draft|page)\b| [\x22\u201c'])|count (?:the )?words)\s*(?:in|of|for|is|on)?\s*(?P<t>.*)$", re.I)
 _QUOTED = lazy_compile(r"[\"“](.+)[\"”]|:\s*(.{12,})$", re.S)
@@ -230,7 +234,11 @@ def _between(text: str, today: date) -> Reply | None:
     if a is None or b is None:
         return None
     low, high = sorted((a, b))
-    words = _gap_words(low, high, (found.group("unit") or "days").lower())
+    unit = (found.group("unit") or "days").lower()
+    if _WORKED.match(unit):  # both days are worked, so the first counts too
+        low -= timedelta(1)
+    words = _gap_words(low, high, unit)
+    low = min(a, b)
     return _computed(f"From {_long(low)} to {_long(high)} is {words}.", f"the days from {_long(low)} to {_long(high)}")
 
 
@@ -238,6 +246,9 @@ def _gap_words(low: date, high: date, unit: str) -> str:
     """The gap between two days in the unit asked: days with their weeks,
     weeks to a decimal, or whole months and the days left over."""
     days = (high - low).days
+    if _WORKED.match(unit):
+        worked = sum((low + timedelta(n)).weekday() < 5 for n in range(1, days + 1))
+        return f"{worked} working day{'s' if worked != 1 else ''} (Monday to Friday, public holidays not taken out)"
     weeks, rest = divmod(days, 7)
     if unit.startswith("week"):
         return f"{days / 7:.1f} weeks ({days} days)"
@@ -257,10 +268,10 @@ def _countdown(text: str, today: date, mood: compose.Mood) -> Reply | None:
     """"How many days until 12 Dec", "weeks until christmas": the dates are
     read by the recogniser; a subject it does not know (an exam) is left to
     the notes."""
-    found = _COUNTDOWN.match(text)
+    found = _COUNTDOWN.match(text) or _GIVEN_DAY.match(text)
     if not found:
         return None
-    unit = (found.group("u") or found.group("u2") or "days").lower()
+    unit = (found.group("u") or found.groupdict().get("u2") or "days").lower()
     target = _resolve(found.group("d"), today)
     if target is None:
         return None

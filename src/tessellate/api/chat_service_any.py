@@ -363,6 +363,8 @@ def _claimed(session, general: composer_general.General, question: str, now) -> 
         return True
     if general.kind in _NOTES_COULD and (_HOW_MANY_MINE.search(question) or _its_day_is_noted(session, question) or app_howto.answer(question) is not None or chat_extra.keeps_any(session, question, now)):
         return True
+    if general.kind in ("draft", "reword") and chat_extra.composer_kinds.composer_note_into.answer(session, question):
+        return True  # "draft an email to the team about my standup note" is written from the note
     return _on_their_own(session, question, general.kind) or _reminded_of(session, general, question)
 
 

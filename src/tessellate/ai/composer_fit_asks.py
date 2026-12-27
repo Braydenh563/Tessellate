@@ -36,11 +36,32 @@ def _say(out, line: str, view, sentence) -> None:  # noqa: ANN001
     composer_lists._cite(out, view, sentence, line)  # noqa: SLF001
 
 
+def _ends_of(last: str, views: list) -> list:
+    """(note, sentence, the day) of every line that says when the thing runs out."""
+    return [(v, s, d) for v in views for s in v.sentences
+            if last in s.text.lower() and (mark := _ENDS.search(s.text)) and (d := _DAY.search(s.text, mark.end()))]
+
+
+def _spare_said(thing: str, until: str, place: str, start: str, spare: int) -> str:
+    """The verdict, by the days between the trip and the day it runs out."""
+    if spare < 0:
+        return f"No. Your {thing} runs out on {until}, before the {place} trip ({start})."
+    if spare < 183:
+        return f"Only just: your {thing} runs out on {until} and the trip is {start}. Many countries want six months left, so check what {place} asks."
+    return f"Yes on the dates: your {thing} runs out on {until}, well after the {place} trip ({start})."
+
+
+def _say_renewal(out, last: str, views: list) -> None:  # noqa: ANN001
+    """What the notes say on renewing it, when they do."""
+    renewal = next(((v, s) for v in views for s in v.sentences if re.search(r"\brenew", s.text, re.I) and last in f"{v.title} {s.text}".lower()), None)
+    if renewal:
+        _say(out, f"On renewing, your notes say: {renewal[1].text.strip()}", *renewal)
+
+
 def _in_date(out, thing: str, where: str, views: list) -> bool:  # noqa: ANN001
     """The day it runs out against the day the trip starts, both as the notes give them."""
     last = thing.split()[-1]
-    ends = [(v, s, d) for v in views for s in v.sentences
-            if last in s.text.lower() and (mark := _ENDS.search(s.text)) and (d := _DAY.search(s.text, mark.end()))]
+    ends = _ends_of(last, views)
     named = [v for v in views if re.search(rf"\b{re.escape(where)}\b", " ".join([v.title or "", *(s.text for s in v.sentences)]), re.I)]
     trips = [(v, s, d) for v in named for s in v.sentences if not _ENDS.search(s.text) and (d := _DAY.search(s.text))]
     when = lambda d: d[0][0].lower() + d[0][1:] if d["part"] else d[0]  # noqa: E731  ("late October", mid-sentence)
@@ -49,19 +70,11 @@ def _in_date(out, thing: str, where: str, views: list) -> bool:  # noqa: ANN001
     view, sentence, until = ends[0]
     trip_view, trip_sentence, start = trips[0]
     spare = (_day(start) - _day(until)).days * -1
-    place = where.title()
-    if spare < 0:
-        line = f"No. Your {thing} runs out on {until[0]}, before the {place} trip ({when(start)})."
-    elif spare < 183:
-        line = f"Only just: your {thing} runs out on {until[0]} and the trip is {when(start)}. Many countries want six months left, so check what {place} asks."
-    else:
-        line = f"Yes on the dates: your {thing} runs out on {until[0]}, well after the {place} trip ({when(start)})."
+    line = _spare_said(thing, until[0], where.title(), when(start), spare)
     _say(out, line, view, sentence)
     composer_lists._cite(out, trip_view, trip_sentence, line)  # noqa: SLF001
     if spare < 183:
-        renewal = next(((v, s) for v in views for s in v.sentences if re.search(r"\brenew", s.text, re.I) and last in f"{v.title} {s.text}".lower()), None)
-        if renewal:
-            _say(out, f"On renewing, your notes say: {renewal[1].text.strip()}", *renewal)
+        _say_renewal(out, last, views)
     return True
 
 

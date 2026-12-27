@@ -325,13 +325,17 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
         if any(word.startswith(term) for word in vocabulary):  # held, or the start of a held word: "categor" finds "categories"
             corrected.append(term)
             continue
-        close = _near_words(term, vocabulary)
-        # The vocabulary holds porter stems ("lectur"), which no one wrote; the
-        # correction offered, and searched, is a word a note really uses.
-        real = _word_for_stem(session, close[0], term) if close else None
-        real = real or next((w for w in _one_edit_words(term, vocabulary) if _word_for_stem(session, w[:-1], term)), None)
-        corrected.append(own_vocabulary.nearer(session, term, real) or term)
+        corrected.append(own_vocabulary.nearer(session, term, _nearest_real(session, term, vocabulary)) or term)
     return corrected
+
+
+def _nearest_real(session: Session, term: str, vocabulary: list[str]) -> str | None:
+    """The word a note really uses that the term is a slip from."""
+    close = _near_words(term, vocabulary)
+    # The vocabulary holds porter stems ("lectur"), which no one wrote; the
+    # correction offered, and searched, is a word a note really uses.
+    real = _word_for_stem(session, close[0], term) if close else None
+    return real or next((w for w in _one_edit_words(term, vocabulary) if _word_for_stem(session, w[:-1], term)), None)
 
 
 def _rare_slip(session: Session, term: str) -> str | None:

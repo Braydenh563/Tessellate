@@ -80,3 +80,48 @@ def test_a_thing_the_notes_do_not_say_names_no_weather_app(client):
 def test_the_day_of_a_date_is_asked_with_its_verb_last(asked):
     said = composer_calc.answer(Ctx(question=asked, notes=[], now=datetime.datetime(2026, 12, 27, 12))).text
     assert "Friday" in said and "2027 be" not in said and "fall" not in said, said
+
+
+# --- a note made over, where a person is, working days ---------------------------------------
+
+
+@pytest.fixture()
+def two_notes(client):
+    client.post("/entries", json={"content": "# Garden\n\nPlant beans in May, water weekly."})
+    client.post("/entries", json={"content": "# Standup\n\nSam said the deadline moves to 15 January because of the audit. Priya is on leave."})
+    return client
+
+
+@pytest.mark.parametrize(("asked", "said"), [
+    ("rewrite my standup note as an email to the team", ("**Subject:** Standup", "Hi all,", "Priya is on leave.")),
+    ("draft an email to the team about my standup note", ("Hi all,", "Sam said the deadline moves to 15 January")),
+    ("rewrite my standup note as a text to sam", ("Hi Sam,", "Priya is on leave.")),
+    ("turn my garden note into a checklist", ("- [ ] Plant beans in May",)),
+    ("rewrite my garden note as a poem", ("needs a model", "Plant beans in May")),
+])
+def test_a_note_named_is_made_over_in_its_own_words(two_notes, asked, said):
+    text = _said(two_notes, asked)
+    assert all(part in text for part in said), text
+    assert "In the words of your note" in text
+
+
+@pytest.mark.parametrize("asked", ["who is on leave", "is priya around", "is Priya about today"])
+def test_where_a_person_is_comes_from_the_line_that_says_it(two_notes, asked):
+    assert _said(two_notes, asked).startswith("Priya is on leave, from your")
+
+
+def test_a_person_whose_whereabouts_no_note_gives_is_said_so(two_notes):
+    assert "don't say where Sam is" in _said(two_notes, "is sam away")
+
+
+def test_working_days_are_counted():
+    from tessellate.ai.composer_compose import Mood
+
+    today = datetime.date(2026, 12, 27)
+    assert "10 working days" in composer_calc._between("how many working days between 4 january and 15 january", today).text
+    for asked in ("how many working days until 15 january", "if the deadline is 15 january how many working days do I have"):
+        assert "15 working days" in composer_calc._countdown(asked, today, Mood()).text, asked
+
+
+def test_a_question_nothing_covers_never_quotes_half_of_itself(client):
+    assert "“did sam" not in _said(client, "what did sam say about the deadline")

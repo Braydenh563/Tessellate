@@ -450,15 +450,18 @@ def written_so(phrase: str) -> bool:
     return any(phrase in card["answer"].lower() for card in cards("advice"))
 
 
+def _no_use(name: frozenset, method: frozenset, wanted: list) -> bool:
+    """A beef stew is no use to someone with no beef, nor a recipe that leaves out the tin the dish was to be planned round."""
+    return any(main in name for main in _MAINS if not _held(wanted, {main})) or any(item & _STAPLES and not item & method for item in wanted)
+
+
 def dish_from(items: list[str]) -> tuple[dict, int] | None:
     """The recipe that uses most of what there is in the kitchen, and how many of the things it uses."""
     wanted = [_foods(item) for item in items]
     fits = []
     for card in (c for c in cards("advice") if c["ask"][0].startswith(("how to make ", "how to cook "))):
         name, method = _foods(card["ask"][0]), _foods(card["answer"])
-        if any(main in name for main in _MAINS if not _held(wanted, {main})):
-            continue  # a beef stew is no use to someone with no beef
-        if any(item & _STAPLES and not item & method for item in wanted):
+        if _no_use(name, method, wanted):
             continue
         if used := _held(wanted, method):
             fits.append((used, _held(wanted, name), card))

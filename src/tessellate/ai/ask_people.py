@@ -114,8 +114,47 @@ def followed(session: Session, question: str, history: list[dict] | None, words:
     return _told(parts)
 
 
+#: "Who is on leave", "who is off sick": the state in the words the notes give it.
+_IN_A_STATE = re.compile(rf"{ASK_LEAD}who{_IS} (?:currently |still )?(?P<state>(?:on|off|away|out|back|in|at)\b.*?)(?: (?:today|now|right now|at the moment|this week))?[?.!\s]*$", re.I)
+#: "Is Priya around", "is Sam away this week": where a person is.
+_ABOUT_HERE = re.compile(rf"{ASK_LEAD}is (?P<name>[a-z][\w'’-]+) (?:around|about|here|available|away|off|in|out|free|back)(?: (?:today|now|right now|at the moment|tomorrow|this week|next week))?[?.!\s]*$", re.I)
+_WHERE = r"(?:is|'s|’s) (?:currently |now |still )?(?:on|off|away|out|back|in|at|working from)\b"
+
+
+def _stated(session: Session, name: str, rest: str) -> list[Part]:
+    """The sentences that say where a person is, the newest note first."""
+    from tessellate.repo import visible_notes
+
+    read = re.compile(rf"\b(?P<name>{name}) {rest}")
+    rows = sorted(visible_notes.texts(session), key=lambda row: -row.id)
+    return [Part(m["name"], s, row.id, row.content or "") for row in rows for s in ask_focus._sentences(row.content or "") if (m := read.search(s))]  # noqa: SLF001
+
+
+def _whereabouts(session: Session, question: str) -> list[Part]:
+    """"Who is on leave" by the state, "is Priya around" by the person."""
+    if asked := _IN_A_STATE.match(question or ""):
+        found = _stated(session, _NAME, rf"(?:is|'s|’s) (?:currently |now |still )?(?i:{re.escape(asked['state'])})\b")
+        return [p for p in found if promises_read.is_person(p.name, frozenset(), opens=True)]
+    asked = _ABOUT_HERE.match(question or "")
+    if not asked:
+        return []
+    name = rf"(?i:{re.escape(asked['name'])})"
+    named = [p for p in _stated(session, name, r"\w") if p.name[:1].isupper() and promises_read.is_person(p.name, frozenset(), opens=True)]
+    return _stated(session, name, _WHERE)[:1] or [p._replace(sentence="") for p in named[:1]]
+
+
+def _whereabouts_said(parts: list[Part]) -> str:
+    """One person's state is the sentence itself; "Priya: Priya is on leave" says it twice."""
+    one = parts[0]
+    if not one.sentence:
+        return f"Your notes don't say where {one.name} is. The last to name them is {ask_focus._cited(one.note_id, one.content).removeprefix('from ')}."  # noqa: SLF001
+    return f"{one.sentence.rstrip('.')}, {ask_focus._cited(one.note_id, one.content)}." if len(parts) == 1 else _told(parts)  # noqa: SLF001
+
+
 def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:  # noqa: ARG001
     """(the answer, the note it quotes first, the thing) for "who is on the Harbor project"; None when no note names anybody on it."""
+    if parts := _whereabouts(session, question):
+        return _whereabouts_said(parts), parts[0].note_id, parts[0].name.lower()
     asked = _ASKED.match(question or "")
     thing = _thing(asked["thing"], words) if asked and not _IT.match(asked["thing"]) else set()
     parts = _on(session, thing, words) if thing else []

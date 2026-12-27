@@ -12,6 +12,9 @@ below). Versioning is `0.x` while the app stabilises.
 - An answer that names your tags links each one to its notes again, and one that comes from general knowledge says it is not from your notes (L-chat-8402).
 - Chat: "what does CC stand for" reads your notes' own abbreviation before general knowledge, "who is Sam" is never a grammar answer, and "files" alone also says how many pictures and documents you keep (L-chat-8402).
 - A place name in a question ("tides in Solent") is asked of the web when web search is on and nothing kept here answers it (L-chat-8402).
+- Chat makes one of your notes over with no model running: "turn my standup note into an email to the team", a text, a checklist, bullets or a numbered list, in the note's own words with the note linked (L-chat-8402).
+- "Who is on leave" and "is Priya around" are answered from the line that says it, and working days are counted: "how many working days until 15 January" (L-chat-8402).
+- Chat with no model reads "what is left on my packing list", a word one slip from a word in your notes, a passport's end date against a trip, a SELECT you paste, and mends more grammar in a rewrite (L-chat-8402).
 - Chat plays 20 questions with no model running: you think of a thing, it asks up to twenty questions with Yes, No and Not sure to press, and takes one wrong answer in its stride (L-chat-8402).
 - "When am I ringing mum" gives the date of the Friday in a note written today, and how far off it is (L-chat-8402).
 - A week told long after says how long ago it was, counted from today (L-chat-8402).

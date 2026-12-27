@@ -1085,7 +1085,9 @@ def looked_for(question: str) -> list[str]:
 def not_held(request: Request) -> str:
     """The honest line for a general question nothing here covers, with the two ways on."""
     about = re.sub(r"(?<=\w) (?:work|works|happen|happens|mean|form|made of|made)$", "", request.object.strip(" ?.!"))
-    named = f"“{about}”" if 0 < len(about.split()) < 9 else "that"
+    #: "What did Sam say about X": what is left after "what" is no name for a thing.
+    a_name = 0 < len(about.split()) < 9 and not re.match(r"(?:did|does|do|is|are|was|were|has|have|had|can|could|will|would|should)\b", about, re.I)
+    named = f"“{about}”" if a_name else "that"
     first = choose(request, (f"I don't have {named} in your notes or in the reference built into the app.", f"Neither your notes nor the built-in reference covers {named}."), "unknown")
     return f"{first} Two ways on: turn on {WEB} and I'll look it up, or connect a model in {MODEL} to talk it through."
 
