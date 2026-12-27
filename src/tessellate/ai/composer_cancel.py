@@ -32,7 +32,7 @@ def says_cancel(question: str) -> bool:
 
 
 #: "undo", "undo that", "take that back" (C13): the control that replays the last confirmed card's inverse.
-_UNDO = re.compile(r"^(?:(?:ok|okay|actually|please|oh|wait) )*(?:undo(?: (?:that|it|this|the last (?:one|change|thing)))?|take (?:that|it) back|revert (?:that|it))(?: please)?$")
+_UNDO = re.compile(r"^(?:(?:ok|okay|actually|please|oh|wait) )*(?:undo(?: (?:that|it|this|the last (?:one|change|thing)))?|take (?:that|it) back|put (?:it|them|that|those)(?: all)? back|revert (?:that|it))(?: please)?$")
 
 
 def undo_reply(session, question: str, history: list[dict]) -> list[dict] | None:  # noqa: ANN001

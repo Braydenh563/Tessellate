@@ -24,6 +24,7 @@ _AND = r"(?:(?:and|ok|okay|so|then|now) )*"
 _OTHER_END = lazy_compile(rf"^{_AND}(?:what about |how about |which is )?(?:the |which )?(?:one |goal |is )*(?:the )?(?:(?P<behind>(?:furthest|farthest|most) (?:behind|away)|least(?: far)?(?: along| done)?|worst|last)|(?P<along>furthest|farthest|closest|most done|best)(?: along| ahead)?)(?: one)?$", re.IGNORECASE)
 _SHORT_ONES = lazy_compile(rf"^{_AND}(?:what about |how about )?(?:the |my )?(?P<way>short(?:est|er)?|long(?:est|er)?) (?:ones|notes)$", re.IGNORECASE)
 _ABOUT = lazy_compile(rf"^{_AND}(?:what about|how about|about) (?:my |the )?(?P<x>\S+(?: \S+){{0,3}}?)(?: (?:stuff|things|notes|ones))?$", re.IGNORECASE)
+_UNTICKED = lazy_compile(r"^what(?:'?s| is| have i)? (?:still )?not (?:been )?(?:ticked|checked) off(?: yet)?$", re.IGNORECASE)
 _OF_GOALS = lazy_compile(r"\bgoals?\b.*\b(?:furthest|farthest|closest|compare|behind|along|progress|rank)|\b(?:furthest|farthest|compare|rank)\b.*\bgoals?\b", re.IGNORECASE)
 _OF_LENGTH = lazy_compile(r"\b(?:longest|shortest|longer|shorter) (?:notes?|entries)\b|\bnotes getting (?:longer|shorter)\b", re.IGNORECASE)
 _OF_AMOUNT = lazy_compile(r"^(?:am i|have i been|do i) writing (?:more|less)\b", re.IGNORECASE)
@@ -33,6 +34,8 @@ def resaid(question: str, earlier: Sequence[str]) -> str:
     """A short follow-on to a trend as the whole question it is; any other question as it was."""
     before = next((" ".join(str(q).split()) for q in reversed(earlier) if str(q).strip()), "")
     text = " ".join(question.replace("’", "'").split()).strip(" .!?")
+    if _UNTICKED.match(text):
+        return "which reminders are open"  # only a reminder is ticked off by itself; a note's boxes are "unfinished"
     if not before or len(text) > 60:
         return question
     if _OF_GOALS.search(before) and (found := _OTHER_END.match(text)):

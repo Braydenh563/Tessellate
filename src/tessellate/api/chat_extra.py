@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_trends_more, query_say, query_trends, realise, room_ask, run_query, set_summary, which_one
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_trends_more, set_advice, query_say, query_trends, realise, room_ask, run_query, set_summary, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -156,18 +156,28 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
     question = query_trends_more.resaid(question, _asked_before(history))
+    if (advice := set_advice.said(question, session, now)) is not None:
+        return _said_events(*advice)
     if composer_suggest.open_ended(question):
         return None  # "find a note": which one is asked, and the reply names it
+    return _by_the_rows(session, question, history, now, for_model=for_model, model_up=model_up, note_open=note_open, ask=ask)
+
+
+def _said_events(text: str, asks: list[str]) -> list[dict]:
+    return [{"type": "answer", "delta": text, "records": True, "tabled": True}, {**_cites_event([]), "next": asks}]
+
+
+def _by_the_rows(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask) -> list[dict] | None:  # noqa: ANN001
     #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
     #: "sum up" too; a model reads them itself.
     if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
-        return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**_cites_event([]), "next": summed.asks}]
+        return _said_events(summed.text, summed.asks)
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
         #: "Are my notes getting longer", "what are my notes missing": no field is named, so no table question is read (L-chat-7402).
         if (trend := query_trends.said(question, session, now)) is not None:
-            return [{"type": "answer", "delta": trend.text, "records": True, "tabled": True}, {**_cites_event([]), "next": trend.next}]
+            return _said_events(trend.text, trend.next)
         #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
         if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
             return stands

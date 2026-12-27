@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import activity_new, app_howto, general_ask, guide_lead, guide_outside, help_chat, intent, notebook_stats
-from tessellate.ai import personal, query_trends, question_noise, setting_asks, utilities
+from tessellate.ai import personal, query_trends, question_noise, set_advice, setting_asks, utilities
 from tessellate.core.lazyre import lazy_compile
 
 NOTES, APP, BOTH, NEITHER = "notes", "app", "both", "neither"
@@ -63,7 +63,7 @@ _ON_A_THING = lazy_compile(r"^\W*how (?:do|can|would|should) (?:i|you|we) \w+ an
 _STATE = lazy_compile(
     r"\b(?:over)?due\b|\b(?:today|tonight|tomorrow|yesterday)\b|\b(?:this|next|last) (?:week|weekend|month|year)\b|\bmy (?:day|week|month)\b"
     r"|^\W*(?:the )?(?:latest|newest|recent|open|pinned|overdue|unfinished|upcoming)\b"
-    r"|^\W*(?:what|which)\b.*\b(?:is|are|'s) (?:there|left|new|open|pinned|done|unfinished|important|happening)\b"
+    r"|^\W*(?:what|which)\b.*\b(?:is|are|'s) (?:there|left|new|open|pinned|done|unfinished|important|happening)\b|^\W*what(?:'?s)?\b.*\b(?:ticked|checked) off\b"
     r"|^\W*(?:(?:and|so|but) )?which\b(?! (?:key|button|menu|tab|page)\b)(?!.*\b(?:can|could|does|do) (?:i|you|it|we|atlas)\b)|^\W*do (?:i|we) (?:know|have)\b(?! to\b)"
     r"|^\W*what(?:'s| is| are) (?:on|in|left|new)\b|^\W*how many\b(?!.*\bcan\b)|^\W*how much (?:did|was|were)\b|^\W*when (?:did|was|were|is|are|will)\b",
     re.I)
@@ -167,7 +167,7 @@ def _of_the_notebook_itself(text: str) -> bool:
 
 def _of_their_state(text: str, lean: str) -> bool:
     """Words that settle on the notes: what is left or done, a figure of the notebook, a look back."""
-    return bool(_STATE.search(text) or _A_LEADER.search(text)) or query_trends.asks(text) or lean == NOTES and _points_back(text)
+    return bool(_STATE.search(text) or _A_LEADER.search(text)) or query_trends.asks(text) or set_advice.asks(text) or lean == NOTES and _points_back(text)
 
 
 def _by_its_shape(text: str, lean: str) -> Choice | None:

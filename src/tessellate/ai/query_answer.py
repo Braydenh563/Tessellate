@@ -100,6 +100,8 @@ def _read_plain(text: str, book: query_kinds.Book, before: Plan | None) -> Plan 
         return query_read._settled(best, text)
     if said:
         return query_read._unread(text, tried)
+    if (tagged := re.sub(r"^(how many|which|what)(?: ones)? (?:are|is|have i|i have|i) (?=tagged\b)", r"\1 notes are ", text)) != text:
+        return _read_plain(tagged, book, None)  # only what is written is tagged, so "how many are tagged work" is of the notes
     if hit := re.search(r"\bhow many (?P<what>[a-z][\w-]*(?: [\w-]+)?) (?:do|have|has|are|did|does)\b|\bhow many (?P<bare>[a-z][\w-]*)$", text):
         return Unread(((hit["what"] or hit["bare"]),), "kind")
     return None

@@ -20,6 +20,7 @@ from pathlib import PurePath
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.reminder_parser import PRIORITIES
 from tessellate.ai import study
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.core import cjk, clock, filetypes, task_line
@@ -200,6 +201,8 @@ class Book:
                         found.setdefault(one.lower(), one)
             if key in ("category", "tags", "space"):
                 found.update({name.lower(): name for name in self.known(key)})
+            if key == "priority":  # every one there is, so "which are high priority" is answered when none is
+                found.update({name: name for name in PRIORITIES})
             if key == "note" and kind in IN_A_NOTE:
                 found.update({row["_title"].lower(): row["_title"] for row in self.rows("note")})
             self._values[where] = found

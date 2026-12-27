@@ -141,6 +141,10 @@ def _filled(plan: Plan, first: Plan) -> Plan:
     return replace(plan, conds=(*(c for c in first.conds if c.key not in have), *plan.conds))
 
 
+#: "What is pinned" is a whole question, short as it is, and no part of the last one's answer.
+_WHOLE = re.compile(r"^what(?: is|s|'s| are)(?: still)? (?:pinned|favou?rited|overdue|late|due|archived|untagged|uncategori[sz]ed)$")
+
+
 def _follows(text: str, said: list[str], own: list[str]) -> bool:
     """Whether the question leans on the one before it: a short one naming no kind, or one that says "those" or "what about"."""
     if not said:
@@ -151,6 +155,8 @@ def _follows(text: str, said: list[str], own: list[str]) -> bool:
 
 def go_on(text: str, book: Book, before: Plan, said: list[str]) -> Plan | None:
     """The question laid over the one before it, or None where it starts afresh."""
+    if _WHOLE.match(text):
+        return None
     if _SPLIT.match(text):
         said = []  # "by category" names how to split the last answer, not a kind of thing
     base = before.sides[0] if before.sides else before

@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
 from tessellate.core import limits
-from tessellate.ai import act_follow, set_follow, slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, task_acts, tools, vocative
+from tessellate.ai import act_follow, set_follow, query_trends_more, slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, task_acts, tools, vocative
 from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.entry.schemas import EntryOut, TurnFrame
@@ -477,9 +477,8 @@ def take_up_offer(req: _StreamRequest) -> bool:
     from tessellate.core import config
 
     now = config.user_now(deps.get_config())
-    #: "Ok bin them" is the act on what was listed, not a yes to what was offered under it.
-    if not req.body.note_ids and (on_the_set := set_follow.read(req.session, req.question, req.history, now)):
-        req.question = on_the_set
+    if (whole := _whole(req, now)) is not None:
+        req.question = whole
         return True
     listed, taken = _taken(req, now)
     if taken and (taken.act or taken.line):
@@ -494,6 +493,15 @@ def take_up_offer(req: _StreamRequest) -> bool:
             req.body.note_ids, req.body.attached_notes_only = [note_id], True
         return True
     return _point_at(req, offered, now)
+
+
+def _whole(req: _StreamRequest, now) -> str | None:  # noqa: ANN001
+    """A short follow-on as the whole sentence it is: "and the one furthest behind?" after a question of goals, and "ok bin
+    them", which is the act on what was listed and no yes to what was offered under it. None when it is neither."""
+    whole = query_trends_more.resaid(req.question, [str(turn.get("question") or "") for turn in req.history or []])
+    if whole != req.question:
+        return whole
+    return None if req.body.note_ids else set_follow.read(req.session, req.question, req.history, now)
 
 
 def _point_at(req: _StreamRequest, offered: str | None, now) -> bool:  # noqa: ANN001
