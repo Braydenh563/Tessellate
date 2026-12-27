@@ -128,8 +128,6 @@ def test_the_model_path_runs_the_same_validators(ai_client, fake_ollama, session
     from tessellate.entry import manager
     from tests.test_composer_route_688 import _ask
 
-    manager.create_entry(session, "# Harbor launch plan\n\nShip Harbor to the public on the 14th of next month.")
-    session.commit()
     monkeypatch.setattr(deps, "get_ollama", lambda: _Says(fake_ollama, said))
     #: The route passes `user_now(...)` as one of the validator's sources, so
     #: a clock string whose minute matches the answer's number ("16:28" and
@@ -137,6 +135,10 @@ def test_the_model_path_runs_the_same_validators(ai_client, fake_ollama, session
     #: would flake. Frozen to a minute that matches no number in the answer.
     frozen = datetime(2026, 10, 13, 16, 27, tzinfo=timezone.utc)
     pin_clock(monkeypatch, lambda: frozen)
+    #: Written on the frozen day too: written on the real one, its "next month" was another month than the answer's.
+    entry = manager.create_entry(session, "# Harbor launch plan\n\nShip Harbor to the public on the 14th of next month.")
+    entry.created_at = entry.updated_at = frozen.replace(tzinfo=None)
+    session.commit()
     out = _ask(ai_client, "When does Harbor ship?", use_tools=False, answer_from="ai")
     assert ("Heads up" in out["text"]) is flagged, out["text"]
     checks = [c for e in out.get("grounding", []) for c in e.get("checks", [])]
