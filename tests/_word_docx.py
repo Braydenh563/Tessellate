@@ -62,6 +62,7 @@ def _body(tracked: str) -> str:
     both = box("<w:citation/>", field("CITATION Wor19 \\l 2057  \\m Smi20", run("(World Health Organization, 2019; Smith, 2020)")))
     entry = _char("begin") + _code('XE "birds:owls"') + _char("end")
     note = '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="2"/></w:r>'
+    there = f'<w:hyperlink w:anchor="_Ref777">{run("the owl")}</w:hyperlink>'
     simple = f'<w:fldSimple w:instr=" SEQ Figure \\* ARABIC ">{run("1")}</w:fldSimple>'
     figure = f'<w:bookmarkStart w:id="9" w:name="_Toc9"/>{mark(1, "_Ref777", run("Figure ") + simple)}{run(" A tawny owl")}<w:bookmarkEnd w:id="9"/>'
     table = mark(4, "_Ref888", run("Table ") + field("SEQ Table \\* ARABIC", run("1"))) + run(": Hours slept")
@@ -74,7 +75,7 @@ def _body(tracked: str) -> str:
             para(
                 "",
                 run("Owls") + entry + run(" hunt at night") + cited + run(". As ") + field("REF _Ref777 \\h", run("Figure 1")) + run(" and ")
-                + field("REF _Ref888 \\h", run("Table 1")) + run(" show") + note + run(", and more ") + both + run(". Seen on ")
+                + field("REF _Ref888 \\h", run("Table 1")) + run(" or ") + there + run(" show") + note + run(", and more ") + both + run(". Seen on ")
                 + field('DATE \\@ "d MMMM yyyy"', run("3 May 2026")) + run(".") + tracked,
             ),
             para("Caption", figure),
@@ -105,7 +106,7 @@ LINES = """[TOC]
 
 # Introduction
 
-Owls%%index: birds, owls%% hunt at night [@Smi20, pp. 12-14]. As [[#^fig-a-tawny-owl]] and [[#^tab-hours-slept]] show[^1], and more [@Wor19][@Smi20]. Seen on 3 May 2026.
+Owls%%index: birds, owls%% hunt at night [@Smi20, pp. 12-14]. As [[#^fig-a-tawny-owl]] and [[#^tab-hours-slept]] or [[#^fig-a-tawny-owl|the owl]] show[^1], and more [@Wor19][@Smi20]. Seen on 3 May 2026.
 
 Figure: A tawny owl ^fig-a-tawny-owl
 
@@ -134,6 +135,8 @@ def write(path: Path, tracked: bool = False) -> Path:
     kinds = {"document": "document.main", "styles": "styles", "footnotes": "footnotes"}
     named = [("Heading1", "heading 1"), ("Caption", "caption"), ("TOCHeading", "TOC Heading"), ("TOC1", "toc 1"), ("Bibliography", "Bibliography")]
     styles = "".join(f'<w:style w:type="paragraph" w:styleId="{key}"><w:name w:val="{name}"/></w:style>' for key, name in named)
+    #: Heading 1 as somebody set it in Word's own Styles pane.
+    styles = styles.replace('<w:name w:val="heading 1"/>', '<w:name w:val="heading 1"/><w:rPr><w:color w:val="8A3B12"/><w:sz w:val="40"/></w:rPr>')
     note = f'<w:r><w:footnoteRef/></w:r>{run(" See ")}<w:hyperlink r:id="rId1">{run("this page")}</w:hyperlink>{run(".")}'
     parts = {
         "[Content_Types].xml": '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'

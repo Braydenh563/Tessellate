@@ -872,7 +872,7 @@ GAPS_TOPICS.append(
             "- Change sets the font, size, colour, weight, italic and alignment with a live sample. Reset takes the style back.\n"
             "## Sets\n- Plain, Report and Academic are built in. Save as a set keeps this document's styles by name, to use in any document.\n"
             "- A set, a rename and a delete can all be undone.\n"
-            "## Where it shows\n- Edit, Read, print and PDF, HTML export, and Word, which writes them as its own styles.\n"
+            "## Where it shows\n- Edit, Read, print and PDF, HTML export, and Word, which writes them as its own styles; a .docx added in the Library brings them back.\n"
             "- They are kept in the document's properties, so they travel with its Markdown file."
         ),
         "badge": {"label": "Documents", "tab": "documents"},

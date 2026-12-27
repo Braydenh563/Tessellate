@@ -761,7 +761,7 @@ def test_a_word_file_with_tracked_changes_is_seen_before_mammoth_reads_it(tmp_pa
 const vm = require("vm"), fs = require("fs");
 global.window = global; global.self = global;
 vm.runInThisContext(fs.readFileSync({json.dumps(str(vendor / "docx/docx.min.js"))}, "utf8"));
-for (const name of ["cite-engine", "documents-word-fields", "documents-word-read"]) vm.runInThisContext(fs.readFileSync({json.dumps(str(JS))} + `/${{name}}.js`, "utf8"));
+for (const name of ["cite-engine", "documents-word-fields", "documents-styles", "documents-word-read"]) vm.runInThisContext(fs.readFileSync({json.dumps(str(JS))} + `/${{name}}.js`, "utf8"));
 const docWordHasRevisions = async (file) => Boolean((await docWordRead({{ name: "a.docx", type: "", ...file }}))?.tracked);
 const D = global.docx;
 (async () => {{

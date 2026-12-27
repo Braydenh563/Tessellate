@@ -9,7 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Documents have Styles, as in Word: eight styles to apply or change, built-in and saved sets, drawn in Edit, Read, print, HTML and Word (from /, the palette or the ⋯ menu).
 - Word files: citations, sources, footnotes and endnotes, captions, cross-references, the contents, lists of figures and tables, and the index are Word's own fields, so its References tab updates them and changes the style.
-- A Word file added to the Library brings those fields in as citations, sources, captions, links and [TOC] lines you can edit, with its citation style; one with tracked changes keeps them too.
+- A Word file added to the Library brings those fields in as citations, sources, captions, links and [TOC] lines you can edit, with its citation style and the look of its headings and other styles; one with tracked changes keeps them too.
 - Fixed: a document whose first line is its title had it twice in Word, and its properties no longer print on Word's first page.
 - Citing: paste a BibTeX or RIS entry, or a DOI, and the source form fills itself in; Look it up asks a page, or a DOI's record, for the title, authors and day (it needs web search on).
 - Saved links keep the author, day, site and journal their page names, so citing one fills the form in.

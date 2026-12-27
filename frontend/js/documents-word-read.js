@@ -499,14 +499,16 @@
     const tracked = /<w:(?:ins|del)[\s>]/.test(xml);
     const end = body.kids.findLastIndex((kid) => kid.tag === "w:sectPr");
     body.kids.splice(end < 0 ? body.kids.length : end, 0, ...lines);
-    const props = [...carried(await part("docProps/custom.xml")), ...((seen.cited || seen.listed) && sources.style !== "numbers" ? [["citations", sources.style]] : []), ...(count.endnote && !count.footnote && lines.length ? [["notes", "end"]] : [])];
+    const styles = await part("word/styles.xml");
+    const looks = docStyles.fromWord(styles).map(([key, value]) => [key, value.includes("#") ? JSON.stringify(value) : value]);
+    const props = [...carried(await part("docProps/custom.xml"), looks), ...looks, ...((seen.cited || seen.listed) && sources.style !== "numbers" ? [["citations", sources.style]] : []), ...(count.endnote && !count.footnote && lines.length ? [["notes", "end"]] : [])];
     //: The server hands back a document made, so its properties go in as its first lines.
     if (tracked && props.length) body.kids.unshift(paraOf(runOf(front(props))));
     const rels = tree(await part("word/_rels/document.xml.rels"));
     all(rels, "Relationships")[0]?.kids.push(...links);
     const changed = { "word/document.xml": print(root), "word/_rels/document.xml.rels": print(rels) };
     const made = zip(files.map((one) => (changed[one.name] ? stored(one.name, changed[one.name]) : one)));
-    return { file: new File([made], file.name || "document.docx", { type: file.type || "" }), props, styles: await part("word/styles.xml"), tracked };
+    return { file: new File([made], file.name || "document.docx", { type: file.type || "" }), props, tracked };
   }
 
   function unboxed(node) {
@@ -520,10 +522,10 @@
   const front = (props) => `---\n${props.map(([key, value]) => (key ? `${key}: ${value}` : value)).join("\n")}\n---`;
 
   //: The properties this app's own file carries, less the ones Word can have changed since, which the file itself says.
-  function carried(xml) {
+  function carried(xml, looks) {
     const box = xml && nodes(tree(xml)).flatMap(nodes).find((one) => attr(one, "name") === docWordFields.PROPERTIES);
     const lines = box ? decoded(nodes(box)[0]?.kids.join("") || "").split("\n") : [];
-    const kept = lines.filter((line) => line.trim() && !/^(?:citations|notes)[ \t]*:/i.test(line));
+    const kept = lines.filter((line) => line.trim() && !/^(?:citations|notes)[ \t]*:/i.test(line) && !looks.some(([key]) => line.startsWith(`${key}:`)));
     return kept.length ? [["", kept.join("\n")]] : [];
   }
 

@@ -94,7 +94,7 @@
   //: paste converter, so an import reads as a paste of the same page does.
   //: `{ upload }` is the file to send to the server instead, when it carries changes.
   async function docWordImport(file) {
-    if (!(await lazyScript("/js/documents-word-fields.js")) || !(await lazyScript("/js/documents-word-read.js"))) throw new Error("The Word reader could not be loaded.");
+    if (!(await lazyScript("/js/documents-word-fields.js")) || !(await lazyScript("/js/documents-styles.js")) || !(await lazyScript("/js/documents-word-read.js"))) throw new Error("The Word reader could not be loaded.");
     const opened = await docWordOpen(file);
     if (opened.tracked) return { upload: opened.file };
     const mammoth = await docWordLib("mammoth");

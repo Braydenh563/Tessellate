@@ -24,6 +24,9 @@ JS = ROOT / "frontend" / "js"
 ESSAY = """---
 citations: apa
 notes: end
+style-heading-1: "serif, 20pt, #1f3a5f, bold, center"
+style-quote: "15pt, #2a6b2a"
+style-caption: 11pt
 tags:
   - sleep
 ---
@@ -125,6 +128,7 @@ def test_every_field_opened_is_closed_and_every_part_is_xml(trip: dict) -> None:
         assert body.count('fldCharType="begin"') == body.count('fldCharType="end"') > 10
         assert len(re.findall("<w:bookmarkStart ", body)) == len(re.findall("<w:bookmarkEnd ", body)) > 4
         assert not re.search("[\ue000-\uf8ff]", body)
+        assert body.count('<w:pStyle w:val="Caption"/>') == 2
         assert "customXml/item1.xml" in archive.read("word/_rels/document.xml.rels").decode("utf-8")
         assert "itemProps1.xml" in archive.read("[Content_Types].xml").decode("utf-8")
         #: The properties are the document's own, never words on its page.
@@ -132,12 +136,12 @@ def test_every_field_opened_is_closed_and_every_part_is_xml(trip: dict) -> None:
 
 
 def test_a_file_word_wrote_is_read_as_this_apps_lines(trip: dict) -> None:
-    assert trip["back"]["word"] == f"---\ncitations: mla\n---\n\n{_word_docx.LINES}"
+    assert trip["back"]["word"] == f'---\nstyle-heading-1: "20pt, #8a3b12"\ncitations: mla\n---\n\n{_word_docx.LINES}'
 
 
 def test_tracked_changes_keep_the_fields_too(trip: dict) -> None:
     said = trip["back"]["tracked"]
-    assert "citations: mla" in said and "{++ Added.++}" in said
+    assert "citations: mla" in said and 'style-heading-1: "20pt, #8a3b12"' in said and "{++ Added.++}" in said
     for line in ("[TOC]", "Figure: A tawny owl ^fig-a-tawny-owl", "hunt at night [@Smi20, pp. 12-14]", "[[#^tab-hours-slept]]"):
         assert line in said, line
 
@@ -145,7 +149,7 @@ def test_tracked_changes_keep_the_fields_too(trip: dict) -> None:
 def _node(script: str, *args: str) -> object:
     if not shutil.which("node"):
         pytest.skip("needs node")
-    files = [JS / name for name in ("cite-engine.js", "documents-word-fields.js", "documents-word-read.js")]
+    files = [JS / name for name in ("cite-engine.js", "documents-word-fields.js", "documents-styles.js", "documents-word-read.js")]
     loaded = "global.window = global;" + "".join(f"(0, eval)(require('fs').readFileSync({json.dumps(str(one))}, 'utf8'));" for one in files)
     done = subprocess.run(["node", "-e", loaded + script, *args], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stderr[-1500:]
@@ -163,7 +167,7 @@ def test_the_file_is_a_sound_zip_again(tmp_path: Path) -> None:
         "process.stdout.write(JSON.stringify([got.tracked, got.props, junk])); })();",
         str(source), str(out),
     )
-    assert said[:2] == [False, [["citations", "mla"]]] and said[2] is None
+    assert said[:2] == [False, [["style-heading-1", '"20pt, #8a3b12"'], ["citations", "mla"]]] and said[2] is None
     with zipfile.ZipFile(out) as made, zipfile.ZipFile(source) as first:
         assert made.testzip() is None and made.namelist() == first.namelist()
         assert made.read("word/styles.xml") == first.read("word/styles.xml")
