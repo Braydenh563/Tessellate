@@ -136,7 +136,7 @@ def test_a_found_row_with_no_words_says_what_it_holds():
 
 
 def _widget(entry: dict) -> dict:
-    script = _base() + _pictures() + _grab("dashboard-cards.js", r"^noteRowImage\.file = .*?^\};\n") + _grab("dashboard-cards.js", r"^noteSays\.held = .*?;$") + _fn("dashboard-cards.js", "miniEntryList") + f"""
+    script = _base() + _pictures() + _grab("dashboard-cards.js", r"^noteRowImage\.file = .*?^\};\n") + _grab("dashboard-cards.js", r"^noteSays\.held = .*?;$") + _fn("dashboard-cards.js", "miniEntryList") + _grab("dashboard-cards.js", r"^miniEntryList\.meetingDay = .*?^\};\n") + f"""
 const renderInlineMarkdown = (into, text) => (into.textContent = text), safeMdSlice = (text) => ({{ text, truncated: false }});
 const fileChip = (name) => {{ const chip = el("chip"); chip.textContent = name; return chip; }};
 const dashActionRow = () => {{}}, openEntry = () => {{}}, flashEntry = () => {{}};

@@ -170,9 +170,6 @@ noteSays.held = (entry, heading, file) => (entry.holds && !(file && entry.holds 
 miniEntryList.meetingDay = ({ tags, properties, is_private }) => {
   const held = properties?.date?.[0];
   if (is_private || !held || !(tags?.includes("meeting") || /^meeting$/i.test(properties.type?.[0]))) return "";
-  return miniEntryList.heldDay(held);
-};
-miniEntryList.heldDay = (held) => {
   const day = new Date(String(held).replace(" ", "T").padEnd(16, "T00:00"));
   return isNaN(day) ? "" : clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
 };

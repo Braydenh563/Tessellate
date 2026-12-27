@@ -109,7 +109,7 @@
     const kindWord = finderState.kinds.kindWord(hit, names);
     if (kindWord) head.appendChild(chip(kindWord, "tag finder-kind"));
     //: A meeting's own day, before when it was written: two of one name are told apart by it.
-    if (hit.held) head.appendChild(chip(miniEntryList.heldDay(hit.held), "tag finder-kind"));
+    if (hit.held) head.appendChild(chip(heldDay(hit.held), "tag finder-kind"));
     if (hit.written) head.appendChild(when(hit));
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
@@ -129,6 +129,8 @@
     if (line) row.appendChild(line);
     else if (why) row.appendChild(make("span", "finder-why muted", why));
   }
+
+  const heldDay = (held) => clockOptions.day(new Date(held.replace(" ", "T").padEnd(16, "T00:00")), { weekday: "short", day: "numeric", month: "short" });
 
   //: A day the way the rest of the app writes one ("23 Sept"), not the ISO date the API sends.
   function when({ written, due, done }) {

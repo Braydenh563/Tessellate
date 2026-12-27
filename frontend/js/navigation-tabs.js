@@ -536,7 +536,7 @@ function showLazyNotesSection(name) {
     const strip = tab.parentNode, from = tab.offsetLeft - strip.scrollLeft;
     //: An arrow at the end stands over the strip: what is under it is not in sight. On touch it has no width.
     const under = strip.nextElementSibling?.nextElementSibling?.offsetWidth || 0;
-    if (from < 0 || from + tab.offsetWidth > strip.clientWidth - under) tab.parentNode.scrollLeft = tab.offsetLeft - Math.max(40, under + 8);
+    if (from < 0 || from + tab.offsetWidth > strip.clientWidth - under) strip.scrollLeft = tab.offsetLeft - Math.max(40, under + 8);
   });
   return drawn;
 }
