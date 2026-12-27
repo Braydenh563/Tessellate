@@ -762,6 +762,22 @@ def delete_entry(
     return entry_out.to_out(session, entry)
 
 
+class ManyIn(BaseModel):
+    ids: list[int] = Field(max_length=20000)
+    #: Out of the bin rather than into it.
+    back: bool = False
+
+
+@router.post("/bin-many")
+def bin_many(body: ManyIn, session: Session = Depends(get_session)) -> dict:
+    """Many notes into the bin, or back out of it, in one change. Sent one by one, the Undo of a 3,000-note import had moved
+    272 after 50 seconds, and a page closed then left it there. Those gone, or already where they are going, are left out of `moved`."""
+    moved = manager.move_many(session, body.ids, body.back)
+    if moved and not body.back:
+        companion_events.record("note_binned")  # one act, however many notes; no words, so none is private
+    return {"moved": moved}
+
+
 @router.post("/{entry_id}/restore", response_model=EntryOut)
 def restore_entry(entry_id: int, session: Session = Depends(get_session)) -> EntryOut:
     entry, _was_binned = content_repo.restore(session, "note", entry_id)

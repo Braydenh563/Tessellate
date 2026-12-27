@@ -516,38 +516,39 @@
     return `${parts.filter(Boolean).join(", ")}.`;
   }
 
-  function undoImport(result, status) {
+  //: `now`: the report's Undo (app-import.js), which bins at once and offers them back.
+  function undoImport(result, status, now = false) {
     const ids = result.ids || [];
     if (!ids.length) {
       toast(importSummary(result));
       return;
     }
     const n = ids.length;
-    //: Eight at a time, each settled on its own, so one note already gone does
-    //: not stop the rest; answers how many went.
-    const each = async (send) => {
-      let done = 0;
-      for (let at = 0; at < ids.length; at += 8) {
-        const settled = await Promise.allSettled(ids.slice(at, at + 8).map((id) => send(id, "entries")));
-        done += settled.filter((s) => s.status === "fulfilled").length;
-      }
-      //: The reminders a task list's dates made go and come back with its notes, or they would ring for tasks no longer here.
-      await Promise.allSettled((result.reminders || []).map((id) => send(id, "reminders")));
+    //: The notes in one request, however many (`moveNotes`), so a page closed now does not leave half of them. The
+    //: reminders a task list's dates made go and come back with their notes, or they would ring for tasks no longer here.
+    const move = async (back) => {
+      const moved = await moveNotes(ids, back);
+      await Promise.allSettled((result.reminders || []).map((id) =>
+        apiJson(back ? `/reminders/${id}/restore` : `/reminders/${id}`, { method: back ? "POST" : "DELETE", silent: true })));
       loadEntries().catch(() => {});
       if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
-      return done;
+      return moved.length;
     };
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
     //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.
     const binThem = async () => {
-      const binned = await each((id, kind) => apiJson(`/${kind}/${id}`, { method: "DELETE", silent: true }));
+      const binned = await move(false);
       if (status) status.textContent = `Undone: ${binned} imported note${binned === 1 ? "" : "s"} moved to the bin.`;
+      return binned;
     };
     const restoreThem = async () => {
-      const back = await each((id, kind) => apiJson(`/${kind}/${id}/restore`, { method: "POST", silent: true }));
+      const back = await move(true);
       if (status) status.textContent = `Imported ${nounCount(back, "note")} again.`;
     };
-    offerUndo(`Imported ${nounCount(n, "note")}`, importSummary(result), binThem, restoreThem);
+    if (now) {
+      return binThem().then((binned) => offerUndo(`Undo an import of ${nounCount(n, "note")}`, `Moved ${nounCount(binned, "note")} to the bin.`, restoreThem, binThem));
+    }
+    return offerUndo(`Imported ${nounCount(n, "note")}`, importSummary(result), binThem, restoreThem);
   }
 
   //: What to send, `{files, exclude}`, or null when the preview was closed. A loose file's row is read here, from its

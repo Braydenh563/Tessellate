@@ -117,7 +117,7 @@ def test_a_backup_zip_comes_in_once_with_its_due_times(client):
 def test_undo_takes_the_reminders_too():
     page = frontend_text("settings-data.js")
     undo = page[page.index("function undoImport") :][:3200]
-    assert "send(id, \"reminders\")" in undo and "result.reminders" in undo
+    assert "`/reminders/${id}`" in undo and "`/reminders/${id}/restore`" in undo and "result.reminders" in undo
 
 
 def test_the_way_in_is_where_the_others_are():

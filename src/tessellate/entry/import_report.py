@@ -35,7 +35,7 @@ def _item(line: str) -> dict:
     return {"name": name, "reason": reason} if sep else {"name": "", "reason": str(line)}
 
 
-def build(*, source: str, label: str, files: int, read, written: dict, seconds: float, stopped: bool) -> dict:  # noqa: ANN001
+def build(*, source: str, label: str, files: int, read, written: dict, seconds: float, stopped: bool, resumed: bool = False) -> dict:  # noqa: ANN001
     skipped = [_item(line) for line in read.skipped[:MAX_ITEMS]]
     return {
         "source": source,
@@ -43,6 +43,9 @@ def build(*, source: str, label: str, files: int, read, written: dict, seconds: 
         "finished_at": clock.utc().isoformat(),
         "seconds": round(seconds, 2),
         "stopped": stopped,
+        "resumed": resumed,
+        "ids": list(written.get("ids") or []),
+        "reminders": list(written.get("reminders") or []),
         "counts": {
             "files": files,
             "read": len(read.notes),

@@ -455,7 +455,7 @@ MORE_TOPICS: list[dict] = [
         "id": "import-apps",
         "keywords": (
             "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "google keep", "google takeout", "import from keep", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
-            "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
+            "import report", "what was skipped", "memorymap folder", "stop the import", "undo an import", "import was cut off", "from another app",
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
@@ -467,8 +467,9 @@ MORE_TOPICS: list[dict] = [
             "- A re-import adds only new notes and files a note is missing, and keeps your edits.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
-            "- After the import, the toast's Undo moves exactly those notes to the bin.\n"
+            "- After the import, the toast's Undo moves exactly those notes to the bin. Undo this import in its report does the same later, after a restart too.\n"
             "- Each import keeps a report: See the report when it ends, or Report in the Activity panel.\n"
+            "- If the app closes part way, what came in stays and the rest comes in at the next start, which says so.\n"
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
             "## What comes across\n- Folders become categories (Uni/Biology for one in another), though Notes and Inbox are filed by their words. The preview can turn this off.\n"
             "- Tags, a #tag in the words and dates come along, and links between Notion pages become wiki links.\n"

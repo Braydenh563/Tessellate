@@ -658,6 +658,8 @@ function startApp() {
   api("/models/warm-filing", { method: "POST", silent: true }).catch(() => {});
   // The notebook file's quick check at start: silent when it passed.
   watchBackups();
+  // An import the last run was closed in the middle of: said, and watched to its end (app-import.js).
+  apiJson("/import/left", { silent: true }).then(async (left) => left.length && (await ensureModule("appImport")) && watchLeftImports(left)).catch(() => {});
 
   appFullscreen.ask();
 

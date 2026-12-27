@@ -423,9 +423,55 @@
   function importReportCounts(counts) {
     const line = document.createElement("p");
     line.className = "import-report-counts";
-    const merged = counts.merged ? `, ${counts.merged} already here` : "";
-    line.textContent = `Read ${counts.read}, wrote ${counts.written}, skipped ${counts.skipped}${merged}.`;
+    const said = (n) => Number(n || 0).toLocaleString();
+    const merged = counts.merged ? `, ${said(counts.merged)} already here` : "";
+    line.textContent = `Read ${said(counts.read)}, wrote ${said(counts.written)}, skipped ${said(counts.skipped)}${merged}.`;
     return line;
+  }
+
+  //: The import's Undo, kept as long as its report is: the toast's is gone with a reload (settings-data.js).
+  //: `here`: its notes that are not in the bin already.
+  function importReportUndo(report, close) {
+    const row = document.createElement("p");
+    const undo = smallButton("ph:arrow-u-up-left Undo this import", "Move the notes this import made to the bin, with any changes since. The bin gives them back", async () => {
+      undo.disabled = true;
+      setLabel(undo, `ph:spin Moving ${nounCount(report.here.length, "note")} to the bin…`);
+      try {
+        if (await ensureModule("settingsData")) await undoImport({ ids: report.here, reminders: report.reminders }, null, true);
+        close();
+      } catch (error) {
+        undo.disabled = false;
+        setLabel(undo, "ph:arrow-u-up-left Undo this import");
+        toast(voiceLine("failed", "undo that import", error.message), true);
+      }
+    });
+    row.append(undo);
+    return row;
+  }
+
+  //: At a start: an import the app was closed in the middle of (api/import_resume.py). Said once it is seen, then
+  //: watched to its end, so neither the gap nor the notes that arrive by themselves come as a surprise.
+  async function watchLeftImports(left) {
+    const from = (row) => `The import from ${row.label}`;
+    const open = left.filter((row) => row.state === "waiting" || row.state === "finishing");
+    if (!open.length) return;
+    for (const row of open) {
+      toastAction(`${from(row)} was cut off when the app closed. What came in is kept, and the rest is coming in now.`, "Show progress", () => openActivity(), {
+        about: "import-left",
+        sticky: true,
+      });
+    }
+    let now = left;
+    while (now.some((row) => row.state === "waiting" || row.state === "finishing")) {
+      await new Promise((again) => setTimeout(again, 2000));
+      now = await apiJson("/import/left", { silent: true }).catch(() => now);
+    }
+    toast.over("import-left");
+    for (const row of now) {
+      if (row.state === "done") toastAction(`${from(row)} is finished: ${nounCount(row.made, "note")} in all.`, "See the report", () => openImportReport(row.report));
+      else toast(`${from(row)} could not be finished. What came in is kept. ${row.why}`, true);
+    }
+    refreshEntries([]).catch(() => {});
   }
 
   async function openImportReport(id) {
@@ -456,11 +502,12 @@
     const card = body.parentElement;
     const sub = document.createElement("p");
     sub.className = "muted sheet-sub";
-    sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}.`;
+    sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}${report.resumed ? ", finished after the app closed on it" : ""}.`;
     body.replaceWith(sub);
     card.appendChild(importReportCounts(report.counts));
+    if (report.here?.length) card.appendChild(importReportUndo(report, close));
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }
-  Object.assign(window, { importPreview, openImportReport, pickedMarkdown, watchImport });
+  Object.assign(window, { importPreview, openImportReport, watchLeftImports, pickedMarkdown, watchImport });
 })();

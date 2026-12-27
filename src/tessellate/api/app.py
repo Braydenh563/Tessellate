@@ -1060,6 +1060,10 @@ def _start_services() -> Path:
     # The durable jobs (core/jobstore.py): the readings and filings a closed
     # or killed process left queued or half done are queued again, once.
     afterunlock.defer("resume-jobs", jobs.resume)
+    from tessellate.api import import_resume, routes_import
+
+    if import_resume.look(Path(deps.get_config().data_dir) / routes_import.BATCH_DIR, routes_import.BATCH_KEEP_SECONDS):
+        afterunlock.defer("finish-imports", lambda: jobs.thread("finish an import", routes_import.finish_left))
     ledger_path = deps.get_config().data_dir / egress.LEDGER_NAME
     # Keep the ledger current as connections happen, not only on a receipt
     # read and at a clean shutdown, so a killed process loses at most

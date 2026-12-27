@@ -1108,8 +1108,8 @@ def entries_for_document(session: Session, document_id: int) -> list[Entry]:
 
 
 @events.writes("entry", "deleted")
-def soft_delete_entry(session: Session, entry: Entry) -> None:
-    """Into the recycle bin, recoverable until purged. Commits."""
+def soft_delete_entry(session: Session, entry: Entry, commit: bool = True) -> None:
+    """Into the recycle bin, recoverable until purged. Commits, unless the caller has more to bin with it."""
     entry.is_deleted = True
     entry.deleted_at = utcnow()
     log_action(
@@ -1122,13 +1122,15 @@ def soft_delete_entry(session: Session, entry: Entry) -> None:
             "after": {"is_deleted": True, "deleted_at": entry.deleted_at.isoformat()},
         },
     )
-    session.commit()
+    if commit:
+        session.commit()
 
 
 @events.writes("entry", "restored")
-def restore_entry(session: Session, entry: Entry) -> None:
+def restore_entry(session: Session, entry: Entry, alone: bool = True) -> None:
     """Out of the bin; flushes, never commits (audit 1031 row 2a): the caller
-    owns the transaction, as `repo/content.restore` does for every kind."""
+    owns the transaction, as `repo/content.restore` does for every kind.
+    Not `alone`: `move_many` writes the lot at once and reads who they name after."""
     was = entry.deleted_at.isoformat() if entry.deleted_at else None
     entry.is_deleted = False
     entry.deleted_at = None
@@ -1142,10 +1144,38 @@ def restore_entry(session: Session, entry: Entry) -> None:
             "after": {"is_deleted": False, "deleted_at": None},
         },
     )
+    if not alone:
+        return
     session.flush()
     #: Contacts made, opened or sealed while it was in the bin matched the notes without it.
     importlib.import_module("tessellate.entry.name_matching").read_note(session, entry)
     session.flush()
+
+
+#: Notes moved in one commit: a few seconds of the notebook's one writer, well inside the wait a save beside it has.
+MOVE_AT_ONCE = 1000
+
+
+def move_many(session: Session, ids: list[int], back: bool) -> list[int]:
+    """Many notes into the bin, or `back` out of it. Commits every `MOVE_AT_ONCE`; asked again, it does the rest.
+    Answers the ones moved: a note gone, or already where it was going, is passed over."""
+    moved: list[int] = []
+    for at in range(0, len(ids), MOVE_AT_ONCE):
+        some = Entry.id.in_(ids[at : at + MOVE_AT_ONCE])
+        entries = session.scalars(select(Entry).where(some, Entry.is_deleted.is_(back)).order_by(Entry.id)).all()
+        for entry in entries:
+            if back:
+                restore_entry(session, entry, alone=False)
+            else:
+                soft_delete_entry(session, entry, commit=False)
+        session.flush()
+        if back:
+            names = importlib.import_module("tessellate.entry.name_matching")
+            for entry in entries:
+                names.read_note(session, entry)
+        session.commit()
+        moved += [entry.id for entry in entries]
+    return moved
 
 
 @events.writes("entry", "archived")

@@ -912,15 +912,21 @@ def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tup
     return documents
 
 
-def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None) -> dict:  # noqa: ANN001
+def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None,  # noqa: ANN001
+          unpointed: int | None = None) -> dict:
     """Make the notes, boards and documents not already here. Returns the
     counts, the ids made, the old-to-new id map, and lines worth saying.
-    `known`: old ids whose notes are here and not in `result` (one thing out of a backup)."""
+    `known`: old ids whose notes are here and not in `result` (one thing out of a backup).
+    `unpointed`: the notes past this id came from a run that was cut off before its links and boards were
+    pointed at them, so the second pass takes them too (`api/import_resume.py`)."""
+    from tessellate.core.database import Entry
+
     progress = progress or Progress()
     _categories_in(session, result.extra.get("categories") or [])
     existing = _existing_notes(session, result.notes)
     idmap: dict = dict(known or {})
     made: list = []
+    earlier: list = []
     said: list[str] = []
     merged = 0
     stopped = False
@@ -936,6 +942,8 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
         if found is not None:
             idmap[old] = found
             merged += 1
+            if unpointed is not None and found > unpointed:
+                earlier.append((session.get(Entry, found), note.record))
         else:
             entry = _make_entry(session, note.record, said, spaces)
             idmap[old] = entry.id
@@ -945,9 +953,9 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
                 session.commit()
         if progress.step is not None and (done % progress.every == 0 or done == len(result.notes)):
             progress.step(done, len(result.notes))
-    _second_pass(session, made, idmap, said)
+    _second_pass(session, earlier + made, idmap, said)
     documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
-    folder_refs.point(landing, made, result.notes, idmap, same=known is not None)
+    folder_refs.point(landing, earlier + made, result.notes, idmap, same=known is not None)
     session.commit()
     return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
             "idmap": idmap, "said": said, "stopped": stopped, "documents": documents[0], "documents_already": documents[1],

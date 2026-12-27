@@ -1541,6 +1541,12 @@ function pushUndo(label, undo, redo) {
   return action;
 }
 
+//: Many notes to the bin, or `back` out of it, in one request: one by one, 3,000 took nine minutes, and a page closed
+//: or a server lost part way left some here and some there with no Undo. Answers the ids it moved.
+async function moveNotes(ids, back = false) {
+  return (await apiJson("/entries/bin-many", { method: "POST", body: JSON.stringify({ ids: ids.map(Number), back }) })).moved;
+}
+
 //: **Rule 1.8's one shape** (WORLD_CLASS 1.8) for an act that reached the
 //: server: an entry on the undo stack (the bar, Ctrl+Z, the history menu) and
 //: a toast whose Undo is that same entry, taken off the stack when pressed so
