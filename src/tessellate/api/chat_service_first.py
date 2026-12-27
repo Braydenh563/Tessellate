@@ -324,6 +324,17 @@ def _of_the_last_answer(req: _StreamRequest) -> bool:
     return composer_this.asks_when_it_is(asked) or composer_dialogue.asks_how_far_off(asked, req.history)
 
 
+def _of_the_other(req: _StreamRequest) -> str:
+    """"The other one" after a list: the question is rewritten to name it, or which one is asked."""
+    from tessellate.ai import composer_this
+
+    turns = [(str(t.get("question") or ""), str(t.get("answer") or "")) for t in req.history or []]
+    named, which = composer_this.of_the_other(req.question or "", turns)
+    if named:
+        req.question = named
+    return which
+
+
 def _this_note_said(req: _StreamRequest) -> str | None:
     """"When did I make this note?" with one note attached or open: said from
     that note's own record, no other note read (INBOX 1461, `composer_this`)."""
@@ -332,11 +343,8 @@ def _this_note_said(req: _StreamRequest) -> str | None:
     ids, attached = _this_note_ids(req)
     if not ids and not req.history and composer_this.asks_the_other(req.question or ""):
         return composer_this.WHICH_ONE
-    named, which = composer_this.of_the_other(req.question or "", [(str(t.get("question") or ""), str(t.get("answer") or "")) for t in req.history or []])
-    if which:
+    if which := _of_the_other(req):
         return which
-    if named:
-        req.question = named
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
     if not attached and _of_the_last_answer(req):

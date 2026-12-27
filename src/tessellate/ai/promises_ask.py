@@ -172,6 +172,19 @@ def _returned(ledger: Ledger, name: str, promise: Promise) -> str:
     return f" {name} has paid back {promises.money_said(mark, promise.paid)}{there}, so {promises.money_said(mark, whole - promise.paid)} is left."
 
 
+def _several_loans(ledger: Ledger, lead: str, name: str, loans: list) -> str:
+    mark = loans[0].money[0]
+    total = promises.money_said(mark, sum(p.money[1] for p in loans)) if len({p.money[0] for p in loans}) == 1 else ""
+    rows = "\n".join(f"- {_loan(ledger, p)}.{_returned(ledger, name, p)}" for p in loans)
+    if not total:
+        return f"{lead} {name}:\n\n{rows}"
+    left = _in_all([p for p in loans if not p.closed])
+    tail = ""
+    if any(p.closed or p.paid for p in loans):
+        tail = f"\n\n{left} of it is still to come back." if left else "\n\nAll of it has come back."
+    return f"{lead} {name} {total} in all:\n\n{rows}{tail}"
+
+
 def _lent_to(ledger: Ledger, said_name: str, today: bool) -> str | None:
     """"How much did I lend Sara": told as lent, the sum first, less what has come back. None with no money lent."""
     key = ledger.people.key(re.sub(r"['’]s$", "", said_name.strip()))
@@ -189,13 +202,7 @@ def _lent_to(ledger: Ledger, said_name: str, today: bool) -> str | None:
         if today:
             line = line.replace(", today (", " (")
         return f"{lead} {name} {line}.{_returned(ledger, name, loans[0])}"
-    mark = loans[0].money[0]
-    total = promises.money_said(mark, sum(p.money[1] for p in loans)) if len({p.money[0] for p in loans}) == 1 else ""
-    rows = "\n".join(f"- {_loan(ledger, p)}.{_returned(ledger, name, p)}" for p in loans)
-    left = _in_all([p for p in loans if not p.closed])
-    back = any(p.closed or p.paid for p in loans)
-    tail = (f"\n\n{left} of it is still to come back." if left else "\n\nAll of it has come back.") if back and total else ""
-    return f"{lead} {name} {total} in all:\n\n{rows}{tail}" if total else f"{lead} {name}:\n\n{rows}{tail}"
+    return _several_loans(ledger, lead, name, loans)
 
 
 def _everyone(ledger: Ledger, side: str) -> str:

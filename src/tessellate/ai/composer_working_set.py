@@ -58,7 +58,9 @@ class _Turn:
     today: date
 
 
-_LIST_LINE = re.compile(r"(?m)^\s*(?:[-*]|\d+\.) ")
+#: An answer that opens in the app's own voice is a sentence, not a line of the notes.
+_APP_VOICE = re.compile(r"\s*(?:I|From|Nothing|There|Your?|Sorry|That|This|Hmm|No)\b")
+_LIST_LINE = re.compile(r"(?m)^[ \t]*(?:[-*]|\d+\.) ")
 
 
 def _plain(text: str) -> str:
@@ -307,6 +309,16 @@ _ASKS: tuple[tuple[re.Pattern, Callable[[_Turn, re.Match], Reply | None]], ...] 
 )
 
 
+def _only_one(ctx: Ctx, asked: str) -> Reply | None:
+    before = [t for t in reversed(ctx.history) if not _PICKED.match(str(t.get("answer") or ""))]
+    shown = next(filter(_said_rows, before), {})
+    #: "Here are your eight newest notes": the notes themselves are what "the oldest" is of, not that line.
+    #: Only a list or a line of the notes is picked from: a refusal or a quoted note said in a sentence is not one thing of one.
+    said = str(shown.get("answer") or "")
+    spoken = not _LIST_LINE.search(said) and (_APP_VOICE.match(said) or "“" in said)
+    return None if spoken or _notes_shown(ctx, shown) else _only(_said_rows(shown), asked)
+
+
 def answer(ctx: Ctx) -> Reply | None:
     """The reply to a question about the lines the last answer gave, or None when the ask is not one."""
     if not ctx.history:
@@ -317,11 +329,6 @@ def answer(ctx: Ctx) -> Reply | None:
     listed = listed_turn(ctx)
     items = _said_rows(listed)
     if len(items) < 2:
-        before = [t for t in reversed(ctx.history) if not _PICKED.match(str(t.get("answer") or ""))]
-        shown = next(filter(_said_rows, before), {})
-        #: "Here are your eight newest notes": the notes themselves are what "the oldest" is of, not that line.
-        #: Only a list is picked from: a refusal or a quoted note said in a sentence is not one thing of one.
-        listing = _LIST_LINE.search(str(shown.get("answer") or ""))
-        return None if not listing or _notes_shown(ctx, shown) else _only(_said_rows(shown), asked)
+        return _only_one(ctx, asked)
     turn = _Turn(ctx, listed, items, ctx.now.date())
     return next((said for shape, reader in _ASKS if (found := shape.match(asked)) and (said := reader(turn, found))), None)

@@ -545,6 +545,17 @@ class Ledger:
             promise.settled_by, promise.evidence, promise.settled_at = "note", one, one.at
             live.drop(promise)
 
+    def _pay_off(self, live: _Live, money: list, left: float, one: Said) -> None:
+        for promise in money:
+            if left <= 0:
+                break
+            took = min(left, promise.money[1] - promise.paid)
+            left -= took
+            promise.paid += took
+            promise.repaid.append(one)
+            if promise.paid >= promise.money[1]:
+                self._came_back(live, promise, one)
+
     def _repay(self, live: _Live, one: Said) -> None:
         """What has come back. A sum comes off the oldest debts first; no sum is all the money, or, for a thing, the
         one the same note speaks of, else the newest."""
@@ -554,16 +565,7 @@ class Ledger:
         back = [p for p in held if p.what.startswith("Give back") or (line.what and p.money)]
         money = [p for p in back if p.money]
         if line.what:
-            left = sum_of(line.what)
-            for promise in money:
-                if left <= 0:
-                    break
-                took = min(left, promise.money[1] - promise.paid)
-                left -= took
-                promise.paid += took
-                promise.repaid.append(one)
-                if promise.paid >= promise.money[1]:
-                    self._came_back(live, promise, one)
+            self._pay_off(live, money, sum_of(line.what), one)
             return
         here = [p for p in back if p.said[-1].entry_id == one.entry_id]
         for promise in here[-1:] or (money if re.search(r"\bpaid\b|\brepaid\b|money", line.quote) else back[-1:]):

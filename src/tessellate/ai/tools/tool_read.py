@@ -48,6 +48,15 @@ def _in_ask_order(found, query: str) -> list:
     return [entry for entry in entries if mcp_scope.in_scope(entry.id)]
 
 
+def _called_in_capitals(session: Session, query: str) -> list[int]:
+    """"Show me IT notes": the search drops "it" as a small word, so a name typed in capitals is looked for as typed."""
+    named = [word for word in re.findall(r"\b[A-Z]{2,}\b", query) if word.lower() in STOPWORDS]
+    #: A whole line in capitals is shouting, not a name.
+    if not named or (query.isupper() and len(query.split()) > 1):
+        return []
+    return notes_called(session, named[0])[1]
+
+
 def _search_notes(session: Session, args: dict) -> dict:
     # A big window earns more results than a flat five, but not unbounded: scaled with the window too, the ceiling let a
     # 128k model's search return 768 previews (about 38k tokens), so only the default moves.
@@ -61,11 +70,7 @@ def _search_notes(session: Session, args: dict) -> dict:
     )
     notes = []
     entries = _in_ask_order(found, str(args["query"]))[:limit]
-    #: "Show me IT notes": the search drops "it" as a small word, so a name typed in capitals is looked for as typed.
-    named = [word for word in re.findall(r"\b[A-Z]{2,}\b", str(args["query"])) if word.lower() in STOPWORDS]
-    #: A whole line in capitals is shouting, not a name.
-    named = [] if str(args["query"]).isupper() and len(str(args["query"]).split()) > 1 else named
-    if named and (ids := notes_called(session, named[0])[1]):
+    if ids := _called_in_capitals(session, str(args["query"])):
         entries, found.mode = [session.get(Entry, i) for i in ids[:limit]], "keyword"
     marked = done_jobs.Marked(session)
     for entry in entries:

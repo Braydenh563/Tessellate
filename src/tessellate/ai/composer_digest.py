@@ -1431,6 +1431,16 @@ _KIND_WORDS = frozenset({"list", "checklist", "note", "tasklist"})
 _NOTES_ASKED = lazy_compile(r"\bnotes\b", re.I)
 
 
+def _who_said(asked: str, views: list, members: list, kind: str) -> list:
+    """"Complaints from beta" answers what the beta testers complained about, though it never says "testers"."""
+    if not _SAID_ASK.match(asked):
+        return []
+    cue = _single_cue(kind, asked)
+    who = [composer._stem(w) for w in _subject(asked) if not cue.match(w)]  # noqa: SLF001
+    return [v for v in views if v not in members and any(composer._holds(w, v.words) for w in who)  # noqa: SLF001
+            and any(cue.search(x.text) for x in v.sentences)]
+
+
 def _pick_members(asked: str, views: list, wants_context: bool, kind: str = "") -> list:
     """The notes the question is about, oldest first; jokes and quotes in the search's order, so
     the top matching record is the one said (the owner's 2026-10-10 jokes bug, L-chat-19)."""
@@ -1438,12 +1448,7 @@ def _pick_members(asked: str, views: list, wants_context: bool, kind: str = "") 
         members = [v for v in views if _context_note(v) or any(composer._holds(st, v.words) for st in composer._words(asked))]
         return sorted(members, key=lambda v: v.rank)
     members = _members(asked, views, either=kind == "overview")
-    if _SAID_ASK.match(asked):
-        #: "Complaints from beta" answers what the beta testers complained about, though it never says "testers".
-        cue = _single_cue(kind, asked)
-        who = [composer._stem(w) for w in _subject(asked) if not cue.match(w)]  # noqa: SLF001
-        members += [v for v in views if v not in members and any(composer._holds(w, v.words) for w in who)  # noqa: SLF001
-                    and any(cue.search(x.text) for x in v.sentences)]
+    members += _who_said(asked, views, members, kind)
     #: Decision 64: a topic asked about whole is the notes filed under it when two or more are. Ranked by
     #: how many of its words each holds, "social skill notes" kept the one guide holding both of five notes
     #: in Social Connections, and one member is a single note's fact answer (the owner, 2026-12-07).

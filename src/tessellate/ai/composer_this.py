@@ -51,6 +51,18 @@ _OF_THE_OTHER = re.compile(r"\bthe other (?:one|project|trip|note)\b", re.I)
 _ITEM = re.compile(r"(?m)^[-*] (?:\[)?(?P<name>[^\W\d_][^:\]\n]{1,40}?)(?:\]\([^)]*\))?(?=:|$)")
 
 
+def _the_one_left(question: str, names: list[str], later: list[tuple[str, str]]) -> tuple[str, str]:
+    since = " ".join(asked for asked, _answer in later).lower()
+    picked = [n for n in names if n.lower() in since]
+    if not picked and re.search(r"\bfirst\b|\b1st\b", since):
+        picked = names[:1]
+    left = [n for n in names if n not in picked]
+    if picked and len(left) == 1:
+        return _OF_THE_OTHER.sub(lambda _m: left[0], question), ""
+    said = realise.join_items(left[:-1] + ["or " + left[-1]]) if len(left) > 2 else " or ".join(left)
+    return "", f"Which one do you mean: {said}?"
+
+
 def of_the_other(question: str, turns: list[tuple[str, str]]) -> tuple[str, str]:
     """"Who leads the other one" after a list of two or more, each turn its question and answer: `(rewritten, "")`
     where one of two has been asked about since, `("", which do you mean)` where none has, both "" otherwise. Searched
@@ -61,14 +73,7 @@ def of_the_other(question: str, turns: list[tuple[str, str]]) -> tuple[str, str]
         names = [m["name"].strip() for m in _ITEM.finditer(turns[at][1])]
         if len(names) < 2:
             continue
-        since = " ".join(asked for asked, _answer in turns[at + 1 :]).lower()
-        picked = [n for n in names if n.lower() in since]
-        if not picked and re.search(r"\bfirst\b|\b1st\b", since):
-            picked = names[:1]
-        left = [n for n in names if n not in picked]
-        if picked and len(left) == 1:
-            return _OF_THE_OTHER.sub(lambda _m: left[0], question), ""
-        return "", f"Which one do you mean: {realise.join_items(left[:-1] + ['or ' + left[-1]]) if len(left) > 2 else ' or '.join(left)}?"
+        return _the_one_left(question, names, turns[at + 1 :])
     return "", ""
 
 

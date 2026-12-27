@@ -108,6 +108,17 @@ def _found(session: Session, book: moved_on._Book, home, kinds, asked) -> tuple[
     return people, list({f.value: f for f in reversed(facts) if (f.note.id, f.place) not in stale}.values())[::-1][:_SHOWN]
 
 
+def _worded(home, people, facts: list, kind, book, now: datetime) -> tuple[str, list[dict]]:
+    what = "date" if kind == moved_on.DATE else "price"
+    #: Never led with: nothing ties the other note's value to this thing but who is in both.
+    own = f"{realise.opening(cite_marks.named(_held(home), home.at.date(), now.date()))} gives no {what} for it."
+    one = len(facts) == 1
+    said = f"Another note has {_line(facts[0], now.date())}." if one else "Other notes have:\n\n" + "\n".join(f"- {_line(f, now.date())}" for f in facts)
+    which = "That one does not name it, but it has" if one else "None of these names it, but they have"
+    rows = [{"note_id": home.id, "sentence": home.content.split("\n", 1)[0]}, *({"note_id": f.note.id, "sentence": f.quoted} for f in facts)]
+    return f"{own}\n\n{said}{' ' if one else chr(10) * 2}{which} {_on_it(people, facts[0], book)} in common with it.", rows
+
+
 def told(session: Session, question: str, now: datetime) -> tuple[str, list[dict]]:
     """The thing's own note, which gives no day or price, then what another note of its people has, and that only the
     people join them; "" when a note that names the thing says it itself. The rows are what the answer is read off."""
@@ -122,14 +133,7 @@ def told(session: Session, question: str, now: datetime) -> tuple[str, list[dict
     people, facts = _found(session, book, home, kinds, asked - _headed(home))
     if not facts:
         return "", []
-    what = "date" if kinds[0] == moved_on.DATE else "price"
-    #: Never led with: nothing ties the other note's value to this thing but who is in both.
-    own = f"{realise.opening(cite_marks.named(_held(home), home.at.date(), now.date()))} gives no {what} for it."
-    one = len(facts) == 1
-    said = f"Another note has {_line(facts[0], now.date())}." if one else "Other notes have:\n\n" + "\n".join(f"- {_line(f, now.date())}" for f in facts)
-    which = "That one does not name it, but it has" if one else "None of these names it, but they have"
-    rows = [{"note_id": home.id, "sentence": home.content.split("\n", 1)[0]}, *({"note_id": f.note.id, "sentence": f.quoted} for f in facts)]
-    return f"{own}\n\n{said}{' ' if one else chr(10) * 2}{which} {_on_it(people, facts[0], book)} in common with it.", rows
+    return _worded(home, people, facts, kinds[0], book, now)
 
 
 def answer(session: Session, question: str, now: datetime) -> str:
