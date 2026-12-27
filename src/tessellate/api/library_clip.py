@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import text_memo
 from tessellate.entry.manager_text import (
+    embed_only,
+    embeds_named,
     extract_title,
     readable_embeds,
     remove_title,
+    said_mid_sentence,
     unpictured,
 )
 from tessellate.entry.properties import strip as strip_properties
@@ -31,8 +35,11 @@ def title_and_preview(text: str, empty: str = "Empty note") -> tuple[str, str]:
     else, and a card that ran on into the next paragraph read "Catch-up with Lena · We agreed to c"."""
     own = extract_title(text) if text else None
     if own:
-        return own, remove_title(text)
+        return embeds_named(own), remove_title(text)
     first, _, rest = strip_properties(text or "").strip().partition("\n")
+    #: A note opening with an embed is called what it embeds, as everywhere else (L-ui-modernisation-9200).
+    if embedded := embed_only(first):
+        return embedded[:TITLE_CHARS], rest
     name = _clip(first)
     if rest.strip() and len(name) <= TITLE_CHARS and re.search(r"\w", name) and not _NOT_A_NAME.match(first.lstrip()):
         return name, "" if _clip(rest) == name else rest  # a sketch note: the caption, then its picture named by it
@@ -56,10 +63,12 @@ CLIP_WINDOW = 4000
 _CAPTION_ECHO = re.compile(r"^([^\n!][^\n]{0,200})\n+!\[\1\]\([^)\n]{0,500}\)[ \t]*$", re.MULTILINE)
 
 
+#: Kept: a visit to the Library clips 1,200 texts, 0.1 ms each.
+@text_memo.by_text(8192)
 def _clip(text: str, limit: int = PREVIEW_CHARS) -> str:
     # A note's or document's `---` properties block is data about it, never
     # its opening words (GRAPH_PLAN, "After KG1 to KG9").
-    text = _CAPTION_ECHO.sub(r"\1", readable_embeds(unpictured(strip_properties(text or ""))))
+    text = _CAPTION_ECHO.sub(r"\1", readable_embeds(unpictured(said_mid_sentence(strip_properties(text or "")))))
     if len(text) > CLIP_WINDOW:
         end = text.rfind("\n", 0, CLIP_WINDOW)
         text = text[: end if end > limit else CLIP_WINDOW]

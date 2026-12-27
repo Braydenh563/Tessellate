@@ -4556,6 +4556,13 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 /* **It scales with the card, whole** (INBOX 825 item 3): the card's width,
    its own ratio, never cropped; at most 60% of a card that has a height, so
    the note's words keep the rest. */
+/* A note that starts with a picture still shows its words under it (L-whiteboard-10201). */
+.wb-card.node-card .wb-card-content .entry-inline-image {
+  max-height: 8rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
 .wb-card-thumb {
   width: 100%;
   height: auto;
@@ -4908,6 +4915,16 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   gap: 2px;
 }
 
+/* Which lines a pick is for, and the way back: the row's whole width, no name column. */
+.wb-map-strip-menu .wb-map-line-for > :first-child {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
+.wb-map-strip-menu #wb-map-line-reset {
+  justify-self: start;
+  min-height: var(--target-min);
+}
+
 .wb-map-strip-menu .wb-menu-row.has-map-pick-grid {
   align-items: start;
   row-gap: var(--space-2);
@@ -4941,11 +4958,11 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    column inside the 21rem door: below the tablet band and under touch the
    name goes over its previews instead, and the previews still never wrap. */
 @media (max-width: 819.98px), (pointer: coarse) {
-  .wb-map-strip-menu .wb-menu-row.has-map-picks {
+  .wb-map-strip-menu .wb-menu-row.has-map-picks:not(.has-map-pick-few) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
   }
-  .wb-map-strip-menu .wb-menu-row > .wb-map-picks {
+  .wb-map-strip-menu .wb-menu-row:not(.has-map-pick-few) > .wb-map-picks {
     grid-row: 2;
   }
   .wb-map-strip-menu .wb-map-icon-more {
@@ -5437,7 +5454,7 @@ textarea.has-gutter {
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-.wb-map-strip-menu .wb-menu-row.has-map-picks > :not(:first-child) {
+.wb-map-strip-menu .wb-menu-row.has-map-picks:not(.has-map-pick-few) > :not(:first-child) {
     grid-column: 1;
   }
 }
@@ -6851,7 +6868,8 @@ Every other embed in this editor draws an *object* through the renderer
   border-radius: var(--radius-sm);
   background: none;
 }
-.doc-margin-open:is(:hover, :focus-visible):not(:disabled) :is(.doc-margin-card-title, .doc-margin-card-text) {
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) .doc-margin-card-title,
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) .doc-margin-card-text {
   text-decoration: underline;
 }
 .doc-margin-open .chip {
@@ -8766,6 +8784,13 @@ Every other embed in this editor draws an *object* through the renderer
 .wb-map-node.wb-radial-open .wb-map-actions {
   visibility: hidden;
 }
+/* Several topics picked have no one "child of this" to offer, and their pairs
+   lay over each other down a column (L-whiteboard-9600). The pointed-at one
+   keeps its own. */
+.wb-map-node.wb-selected:not(:hover):has(~ .wb-map-node.wb-selected) > .wb-map-actions,
+.wb-map-node.wb-selected ~ .wb-map-node.wb-selected:not(:hover) > .wb-map-actions {
+  visibility: hidden;
+}
 
 /* **The node's add buttons are buttons** (INBOX 791, the owner: "a little
    hard to see and interact with"). They were transparent ghost glyphs in the
@@ -8894,6 +8919,12 @@ Every other embed in this editor draws an *object* through the renderer
     top: 0;
     bottom: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
   }
+  /* A mirrored topic's pair stands on its far side, so "away" is rightwards (L-mindmap-10800). */
+  #whiteboard-container .wb-map-node-mirrored:not([data-flow=down]) > .wb-map-actions > button:not(#wb-map-actions-row)::after,
+  .wb-embed .wb-map-node-mirrored:not([data-flow=down]) > .wb-map-actions > button:not(#wb-map-actions-row)::after {
+    right: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+    left: 0;
+  }
   /* Under the topic of a downward tree the pair hangs in a column: sideways for both, down for the lower one. */
   #whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after,
   .wb-embed .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after {
@@ -8994,7 +9025,63 @@ Every other embed in this editor draws an *object* through the renderer
    "this connection is softer", while a cross-link is not part of the tree at
    all. Two dash patterns is how the two stay distinguishable. */
 .wb-map-edge.wb-map-edge-dashed {
-  stroke-dasharray: 3 4;
+  stroke-dasharray: 9 8;
+}
+
+/* The other line styles (L-mindmap-8501). Dots are round caps on a dash of no
+   length; the double line and the pen's are paths of their own, drawn thin.
+   An even main branch is half as thick again, and a gap grows
+   with the line, or the round caps of a thick one would close it. */
+.wb-map-edge.wb-map-edge-main {
+  stroke-width: 4.5;
+}
+
+.wb-map-edge.wb-map-edge-main.wb-map-edge-thin {
+  stroke-width: 2.5;
+}
+
+.wb-map-edge.wb-map-edge-main.wb-map-edge-thick {
+  stroke-width: 7;
+}
+
+.wb-map-edge.wb-map-edge-dashed.wb-map-edge-thick {
+  stroke-dasharray: 11 12;
+}
+
+.wb-map-edge.wb-map-edge-dotted {
+  stroke-dasharray: 0.01 8;
+  stroke-width: 4;
+}
+
+.wb-map-edge.wb-map-edge-dotted.wb-map-edge-thin {
+  stroke-width: 2.6;
+}
+
+.wb-map-edge.wb-map-edge-dotted.wb-map-edge-thick {
+  stroke-dasharray: 0.01 11;
+  stroke-width: 6;
+}
+
+.wb-map-edge.wb-map-edge-double {
+  stroke-width: 1.6;
+}
+
+/* One line where Double is two, so it is drawn with a heavier pen: at Double's
+   weight, Thick was thinner than another style's normal (3px). */
+.wb-map-edge.wb-map-edge-hand {
+  stroke-width: 2.2;
+}
+
+.wb-map-edge.wb-map-edge-double.wb-map-edge-thick {
+  stroke-width: 2.6;
+}
+
+.wb-map-edge.wb-map-edge-hand.wb-map-edge-thick {
+  stroke-width: 4;
+}
+
+.wb-map-edge.wb-map-edge-thin:is(.wb-map-edge-double, .wb-map-edge-hand) {
+  stroke-width: 1;
 }
 
 /* The Files row's reading, opened in place (see buildFileReadingSummary).
@@ -11934,6 +12021,7 @@ sheet-host.doc-history-dialog {
 
 /* A code file's AI control is the code panel's Assistant (INBOX 788): the
    prose AI edit beside it would be a second sparkle for the same file. */
+#tab-documents.doc-is-code #doc-cite,
 #tab-documents.doc-is-code #doc-ai {
   display: none;
 }
@@ -12882,7 +12970,8 @@ input[type="color"].wb-mixed {
     display: none;
   }
 
-#doc-format-show > span {
+#doc-format-show > span,
+  #doc-toolbar-refs .doc-refs-label {
     display: none;
   }
   #doc-ai,
@@ -14986,6 +15075,37 @@ textarea.field-lines,
   left: calc(100% + var(--space-1) + var(--space-1) * var(--wb-inv-zoom));
   transform-origin: 0 50%;
 }
+/* **The calm look's levels are closer than the offsets above were measured on** (56 board pixels, not 76, decision
+   49): the + and link pair fell on the neighbouring topic from half zoom down. Its topics have no edge bar or border
+   to clear, so the pair stands 2 board pixels off. Below half zoom the gap is narrower than the 20px +: a topic with
+   no children takes it on its open far side, and one with children lets it lie 6px over its own edge. */
+:is(#whiteboard-container, .wb-embed) .wb-map-node[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: calc(100% + 2px);
+}
+:is(#whiteboard-container, .wb-embed) .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% + 2px);
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: calc(100% - 6px * var(--wb-inv-zoom));
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% - 6px * var(--wb-inv-zoom));
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-map-tight] .wb-map-node:not(.wb-map-leaf)[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  display: none;
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% + 2px * var(--wb-inv-zoom));
+  transform-origin: 0 50%;
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  left: auto;
+  right: calc(100% + 2px * var(--wb-inv-zoom));
+  transform-origin: 100% 50%;
+}
 
 /* **The tools sheet names its tiles** (U21): the icon over its word, the word
    from the button's own name (whiteboard.js, `wbOpenToolsSheet`). A tile
@@ -16693,7 +16813,9 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   break-inside: avoid;
   break-after: avoid;
 }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .doc-cite-list, .md-page-break) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(
+  .doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols,
+  .md-toc, .doc-ref-list, .md-footnotes, .doc-cite-list, .md-page-break) {
   column-span: all;
 }
 
@@ -18076,6 +18198,27 @@ button.library-image-text:is(:hover, :focus-visible) {
   text-indent: calc(var(--space-6) * -1);
   overflow-wrap: anywhere;
 }
+/* The citation style picker's foot: each added style with its Remove. */
+.doc-cite-added {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-block-size: 30vh;
+  overflow-y: auto;
+}
+.doc-cite-added > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.doc-cite-added span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
 .doc-cite a {
   color: inherit;
   text-decoration-line: underline;
@@ -18100,6 +18243,10 @@ button.library-image-text:is(:hover, :focus-visible) {
 .cite-field.is-wide {
   grid-column: 1 / -1;
 }
+.cite-look {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
 .cite-field input {
   width: 100%;
   margin: 0;
@@ -18120,3 +18267,153 @@ button.library-image-text:is(:hover, :focus-visible) {
   margin: var(--space-2) 0 0;
   overflow-wrap: anywhere;
 }
+
+/* On a phone Cite is its marks alone, a square like AI edit's wand beside it (L-documents-9604), and References is a row of
+   the ⋯ menu. Where References shows, Cite is its first row and not a second button. */
+@media (min-width: 600px) {
+  #tab-documents #doc-cite { display: none; }
+}
+@media (max-width: 599.98px) {
+  #tab-documents #doc-cite {
+    flex: none;
+    inline-size: var(--target-min);
+    justify-content: center;
+    padding-inline: 0;
+  }
+  #tab-documents #doc-cite > span { display: none; }
+  #tab-documents #doc-cite > .ph-lead { margin: 0; }
+}
+/* References (documents-refs-view.js): a caption under or over what it names, a reference that reads where it points,
+   and the lists of figures, tables and the index in the quiet panel the contents use. */
+.doc-caption,
+.cm-md-caption {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.doc-caption-label {
+  font-weight: 600;
+  margin-inline-end: 0.4em;
+}
+.cm-md-caption .doc-caption-label {
+  margin-inline-end: 0;
+}
+.doc-xref,
+.doc-ref-link {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.doc-xref.is-missing {
+  color: var(--muted);
+  font-style: italic;
+  text-decoration-style: dotted;
+}
+.doc-ref-list {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--inner);
+}
+.doc-ref-head {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+  color: var(--muted);
+}
+.doc-ref-rows,
+.doc-ref-rows ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.doc-ref-rows li {
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+.doc-ref-rows ul {
+  padding-inline-start: var(--space-5);
+}
+.doc-ref-rows .doc-ref-link {
+  display: inline-block;
+  padding-block: var(--space-1);
+}
+.doc-index-letter {
+  font-weight: 600;
+  color: var(--muted);
+}
+.doc-ref-none {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.md-footnotes.is-endnotes {
+  border-top: 0;
+  padding-top: 0;
+}
+.doc-endnotes-head {
+  color: var(--ink);
+}
+.doc-ref-at {
+  scroll-margin-block: var(--space-9);
+}
+@media (pointer: coarse) {
+  .doc-ref-rows .doc-ref-link {
+    min-height: var(--target-min);
+    align-content: center;
+  }
+}
+.doc-ref-group {
+  margin: 0 0 var(--space-1);
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+/* Groups side by side, as on Word's tab: in one column fifteen rows ran past a laptop's foot and covered the button. */
+.doc-dock-menu-list.doc-refs-list {
+  display: block;
+  inline-size: min(31rem, calc(100vw - var(--space-8)));
+  columns: 2;
+  column-gap: var(--space-2);
+}
+.doc-refs-list > [role="group"] { break-inside: avoid; padding-block-start: var(--space-2); }
+.doc-refs-list .doc-dock-menu-item { inline-size: 100%; }
+/* A worded button, not the square the ⋯ beside it is. */
+#doc-toolbar-refs > summary {
+  width: auto;
+  white-space: nowrap;
+}
+@container docdock (max-width: 819.98px) {
+  #doc-toolbar-refs > summary {
+    width: max(var(--control-h), var(--target-min));
+    justify-content: center;
+    padding-inline: 0;
+  }
+  #doc-toolbar-refs .doc-toolbar-menu-caret {
+    display: none;
+  }
+  #doc-toolbar-refs .ph-lead {
+    margin: 0;
+  }
+}
+@media (max-width: 599.98px) {
+  #doc-toolbar-refs {
+    display: none;
+  }
+}
+
+/* The sources manager: hairline rows, the list scrolling inside the card (documents-sources.js). */
+.card.space-dialog.doc-sources-card { inline-size: min(40rem, 100%); }
+.doc-sources-list { list-style: none; margin: 0; padding: 0; max-block-size: min(28rem, 50vh); overflow-y: auto; }
+.doc-source-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-block-end: 1px solid var(--divider); }
+.doc-source-row:last-child { border-block-end: 0; }
+.doc-source-words { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.doc-source-words p { margin: 0; }
+.doc-source-about { font-size: var(--text-sm); }
+.doc-source-words .chip { margin-block-start: var(--space-1); margin-inline-end: var(--space-1); }

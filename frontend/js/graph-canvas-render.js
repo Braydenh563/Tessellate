@@ -202,24 +202,9 @@ function gcKeepStraight(s, nodes) {
   //: picks its columns for the part of the map its fit frames it in (`frameTree`).
   function gcLayoutRoom(s, width, height) {
     if (s.layoutKind === "treemap" || s.layoutKind === "tessellation") return [GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)), height];
-    if (s.layoutKind !== "tree") return [width, height];
-    const ins = GC.gcFitInsets(s, true);
+    if (s.layoutKind !== "tree" && s.layoutKind !== "matrix") return [width, height];
+    const ins = GC.gcFitInsets(s, false);
     return [Math.max(1, width - ins.left - ins.right), Math.max(1, height - ins.top - ins.bottom)];
-  }
-
-  //: **The Tree takes the minimap's column when that shows it whole** (L-graph-6400: 75 notes at 1280x800 ran 25
-  //: off the map beside a 186 px column, and fit without it). Laid out with it open first, so it opens again when there
-  //: is room; a camera the person set is left as it is.
-  function gcTreeFoldingMinimap(s, build) {
-    if (s.layoutKind === "tree" && s.userZoomed) return build();
-    const autoFold = (on) => document.getElementById("graph-minimap")?._autoFold?.(on);
-    autoFold(false);
-    const tree = build();
-    if (s.layoutKind !== "tree" || !tree || tree.whole !== false || !autoFold(true)) return tree;
-    const folded = build();
-    if (folded.whole) return folded;
-    autoFold(false);
-    return tree;
   }
 
   //: A layout switch holds the busy line to its own end (`renderGraphCanvas.held`); a fetch's clearing leaves it.
@@ -460,7 +445,7 @@ function gcKeepStraight(s, nodes) {
         : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, ...room, gcTess.info(visibleEdges, visibleNodes, graphSizeMode.share(s.layoutKind)), gcWorkerParams(s));
     //: **Held aside and handed to `s` with its own nodes and lines** (L-graph-6551: a tree on `s` over the last map's
     //: lines, for the two yields below, had the running force map's minimap write "MNaN,NaNCNaN,NaN").
-    const tree = gcTreeFoldingMinimap(s, () => build(gcLayoutRoom(s, width, height)));
+    const tree = build(gcLayoutRoom(s, width, height));
     //: The Map of meaning draws its links faintly, nearest by meaning under them; Matrix, Timeline and Subway (`useLinks`) the notebook's own, in their own shape.
     if (tree?.map || tree?.useLinks) {
       tree.links = tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
@@ -720,7 +705,12 @@ function gcKeepStraight(s, nodes) {
     const shape = `${prefs.get("graph-spread", "50")}/${prefs.get("graph-gravity", "50")}`;
     const was = s.treeShape;
     s.treeShape = shape;
-    return reframe || !gcAutoFitDone(s) || (!s.userZoomed && was !== undefined && was !== shape);
+    //: A Matrix that turns from categories to notes, or back, is another drawing: the camera of the one is nowhere in the other.
+    const grid = s.tree?.matrix?.mode;
+    const turned = grid !== s.gridMode;
+    s.gridMode = grid;
+    if (turned) s.userZoomed = s.fitWhole = false;
+    return reframe || !gcAutoFitDone(s) || turned || (!s.userZoomed && was !== undefined && was !== shape);
   }
 
   //: A folded or hidden box (no size) keeps the canvas it had, as `gcResize` does.

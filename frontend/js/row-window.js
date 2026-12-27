@@ -262,6 +262,19 @@
     return null;
   }
 
+  //: One row drawn afresh where it stands (a note opened in a list that has not changed, `flashEntry.inPlace`).
+  function rowWindowAgain(o, { rowFor, fill, info, make, live, observer }, key) {
+    const was = rowFor(key);
+    if (!was || was.classList.contains("row-shell")) return was && fill(was);
+    const at = info.get(was);
+    const li = make(at.items, at.i, was);
+    live.delete(was);
+    observer.unobserve(was);
+    was.replaceWith(li);
+    o.onFill?.(li);
+    return li;
+  }
+
   //: Inside `windowRows`: a run opens into its shells and the observer builds the ones in the window;
   //: `rowFor(key)` opens the run holding a row first. A shell is hidden, so it cannot take focus: the
   //: keyboard (Home, End, the arrows) has `fill` build the row it moves to first (a run's last when
@@ -318,7 +331,7 @@
     }
     function rowFor(key) {
       const el = els.get(key);
-      if (el?.isConnected) return el;
+      if (el?.isConnected) return ahead?.show(el), el; //: a row to go to is there to go to
       const run = rowWindowRunHolding(o, runs, info, key);
       if (!run) return null;
       open(run);
@@ -338,6 +351,8 @@
       o.onFill?.(li);
       return li;
     }
+    const again = (key) => rowWindowAgain(o, { rowFor, fill, info, make, live, observer }, key);
+    let ahead = null; //: the rows off screen, empty while the list is hidden (`windowRows.lead`, notes-list-view-late.js)
     const queue = rowWindowQueue(runs, fill, () => off, o.batch);
     const queued = queue.shells;
     function settle() {
@@ -354,6 +369,7 @@
       }
       if (o.run) for (const list of owned) fold(list, box);
       held();
+      if (o.lead) (ahead ||= windowRows.lead?.(info, o.stays, root))?.see(live);
       o.onSettle?.();
     }
     const fold = (list, box) => (list.isConnected
@@ -361,6 +377,8 @@
       : owned.delete(list));
     const observer = new IntersectionObserver((seen) => {
       if (off) return;
+      if (ahead && !root.checkVisibility()) return ahead.hide(live);
+      ahead?.wake();
       for (const entry of seen) {
         const { target, isIntersecting } = entry;
         const at = info.get(target);
@@ -399,12 +417,13 @@
       observer.disconnect();
       clearTimeout(timer);
       queue.stop();
+      ahead?.stop();
       runs.clear();
       els.clear();
       owned.clear();
     }
     const keys = (list) => (lists.get(list) || []).map(o.keyOf);
-    return { add, fill, rowFor, keys, stop };
+    return { add, fill, rowFor, again, keys, stop };
   }
 
   //: **Keyed rows** (L462: a refresh redrew every row, so nothing could fade in or out). A list calls

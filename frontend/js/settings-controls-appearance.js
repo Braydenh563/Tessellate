@@ -40,6 +40,16 @@
     appName.refresh();
   });
 
+  //: **The press is answered, then the page is restyled** (L-general-8555): every size is in rem, so these
+  //: restyle all of it (about a second at 4x CPU, 2,000 notes), and the choice just made waited behind that.
+  //: A task after the frame, not the next frame's callback: a restyle forced inside one cost 1.7 times as much.
+  function applyAfterPress() {
+    afterFrames(() => setTimeout(() => {
+      applyAppearance();
+      renderAppearance();
+    }), 1);
+  }
+
   // Wave O: expanded appearance controls.
   onSurface("settings-appearance", () => {
     for (const b of document.querySelectorAll("#theme-seg button")) {
@@ -51,28 +61,25 @@
     for (const b of document.querySelectorAll("#fontsize-seg button")) {
       b.addEventListener("click", () => {
         prefs.set("fontsize", b.dataset.fontsize);
-        applyAppearance();
-        renderAppearance();
+        for (const other of b.parentElement.querySelectorAll("button")) setActiveChoice(other, other === b);
+        applyAfterPress();
       });
     }
   });
   wire("font-seg").addEventListener("change", (e) => {
     prefs.set("font", e.target.value);
-    applyAppearance();
-    renderAppearance();
+    applyAfterPress();
   });
   wire("density-seg").addEventListener("change", (e) => {
     //: Auto is no choice at all: the window's height decides.
     if (e.target.value === "auto") prefs.remove("density");
     else prefs.set("density", e.target.value);
-    applyAppearance();
-    renderAppearance();
+    applyAfterPress();
   });
   for (const key of ["read-leading", "read-measure", "note-font", "code-font"]) {
     wire(key).addEventListener("change", (e) => {
       prefs.set(key, e.target.value);
-      applyAppearance();
-      renderAppearance();
+      applyAfterPress();
     });
   }
   wire("perf-mode").addEventListener("change", (e) => {
@@ -114,7 +121,7 @@
   const { held } = settingsLook;
   //: What the sample draws from a root number: the tokens resolve on the root, so the sample gets their text with the number changed.
   const DRAWN_FROM = {
-    "glass-blur": ["--glass-blur", ["--glass-filter", "--glass-filter-clear"], (v) => `${v}px`, (v) => `blur(${v})`],
+    "glass-blur": ["--glass-blur", ["--glass-filter", "--glass-filter-float"], (v) => `${v}px`, (v) => `blur(${v})`],
     "glass-opacity": ["--glass-opacity", ["--card"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
     "glass-sheen-strength": ["--glass-sheen-strength", ["--glass-catch"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
   };
@@ -167,6 +174,10 @@
     applyAppearance();
     renderAppearance();
   });
+  wire("page-material").addEventListener("change", (e) => {
+    prefs.set("page-material", e.target.value);
+    applyAppearance();
+  });
   wire("page-wash-toggle").addEventListener("change", (e) => {
     prefs.set("page-wash", e.target.checked ? "on" : "off");
     applyAppearance();
@@ -178,12 +189,6 @@
     prefs.set("glass", "on");
     renderAppearance();
   }
-  wire("looks-new-toggle").addEventListener("change", (e) => {
-    if (e.target.checked) prefs.set("looks-new", "on");
-    else prefs.remove("looks-new");
-    enhanceSelect.groups?.scenes?.before(); // the graph's Layout list
-    renderAppearance();
-  });
   wire("glass-controls-toggle").addEventListener("change", (e) => {
     prefs.set("glass-controls", e.target.checked ? "on" : "off");
     if (e.target.checked) glassWake();
@@ -218,9 +223,11 @@
   //: scroll back to the section"). Its height on screen is read before the change lands and the page is scrolled by what
   //: it moved: on the next frame, and once more when a new font has come in, unless the person has scrolled by then.
   function holdPlace(event) {
-    if (!event.isTrusted) return; // a control moved by another: the press itself is already held
     const el = event.target.closest?.(":is(.setting-row, .setting-check, .theme-grid)");
     if (!el) return;
+    //: What the page under the window holds off screen is not styled again for it (`windowRows.lead`).
+    windowRows.lead?.rest();
+    if (!event.isTrusted) return; // a control moved by another: the press itself is already held
     const pane = nearestScrollParent(el);
     const was = el.getBoundingClientRect().top;
     let left = pane.scrollTop;
@@ -234,12 +241,37 @@
     clearTimeout(holdPlace.late);
     holdPlace.late = setTimeout(settle, 400);
   }
+  //: A look no `/preferences` answer reports (this device's own, or one that is not a theme's): compared around each
+  //: press on a row, for the same toast and Undo every other look has.
+  function noteOwnLooks(event) {
+    if (!event.target.closest?.(":is(.setting-row, .setting-check)")) return;
+    //: The rows' file is fetched after the window shows: a press before it is in is compared on the names below alone.
+    const rows = (globalThis.paintSettingRow?.looks || []).map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
+    const keys = [...new Set([...rows, "zoom", "avatar-buddy-size", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-actions"])];
+    const before = keys.map((key) => prefs.get(key, null));
+    const look = Object.fromEntries(LOOK_KEYS.map((key) => [key, prefs.get(key, null)]));
+    setTimeout(() => {
+      const changes = keys.map((key, at) => ({ key, old: before[at], new: prefs.get(key, null) })).filter((c) => c.old !== c.new);
+      //: What the same press moved in a theme's look too (Motion off stills the background) goes in the one Undo.
+      if (changes.length) LOOK_KEYS.forEach((key) => prefs.get(key, null) !== look[key] && changes.push({ key, old: look[key], new: prefs.get(key, null) }));
+      if (changes.length) ensureModule("settingsData").then(() => settingsPrefsSeen.onDevice(changes));
+    });
+  }
   //: On the page, not on a pane: the Appearance panel takes the same rows out of the Settings window.
-  for (const type of ["click", "input", "change"]) document.addEventListener(type, holdPlace, true);
+  for (const type of ["click", "input", "change"]) {
+    document.addEventListener(type, holdPlace, true);
+    document.addEventListener(type, noteOwnLooks, true);
+  }
   onSurface("settings-appearance", () => {
     $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;
       if (name) glassLookSet(name);
+    });
+    //: The sample's two tabs only shows how a chosen one looks.
+    $("glass-sample-tabs").addEventListener("click", (event) => {
+      const pressed = event.target.closest("button");
+      if (!pressed) return;
+      for (const button of event.currentTarget.children) button.classList.toggle("active", button === pressed);
     });
     $("glass-perf-off").addEventListener("click", () => {
       $("perf-mode").value = "off";
@@ -447,6 +479,16 @@
     syncNameMarkBuddy();
     nameMarkBuddySizeSelect();
   });
+  //: A random name for the field beside each (name-maker.js); a companion's suits its kind and is none of the saved ones'.
+  for (const id of ["pref-display-name-random", "avatar-buddy-name-random", "avatar-buddy-preset-random", "persona-name-random"]) {
+    wire(id).addEventListener("click", async (e) => {
+      const button = e.currentTarget;
+      await ensureModule("nameMaker");
+      const own = button.dataset.nameKind === "companion";
+      if (own) await ensureModule("characters");
+      SURFACES.nameMaker.fill(button, own ? { about: nameMarkBuddyCustom().style.kind, avoid: prefs.json("avatar-buddy-presets", []).map((p) => p.name) } : { saves: button.dataset.nameKind === "person" });
+    });
+  }
   wire("avatar-buddy-size").addEventListener("change", (e) => nameMarkBuddySetSize(Number(e.target.value)));
   wire("avatar-buddy-motion").addEventListener("change", (e) => {
     try {
@@ -521,6 +563,11 @@
     prefs.set("bg-motion", e.target.value);
     // Still vs moving is decided in setup, so the sketch has to be rebuilt.
     if (bgArtOn()) startBgArt();
+  });
+  //: Nothing is drawn anew: the picture comes level, or leans at the next move.
+  wire("bg-lean").addEventListener("change", (e) => {
+    prefs.set("bg-lean", e.target.checked ? "on" : "off");
+    window.BgArtKit?.parallax?.level();
   });
   // Custom CSS (advanced).
   wire("custom-css-apply").addEventListener("click", () => {

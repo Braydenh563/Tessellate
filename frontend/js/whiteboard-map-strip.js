@@ -22,7 +22,7 @@
     wbInstances.container()?.setAttribute(
       "aria-label",
       isMap
-        ? "Mind map. Tab adds a topic under the selected one, Enter adds one beside it, and the arrow keys walk the tree"
+        ? "Mind map. Tab adds a topic under the selected one, Enter adds one beside it, and an arrow goes to the topic drawn that way"
         : "Board. Tab moves through the items, the arrow keys move what is selected, and a letter picks a tool"
     );
   }
@@ -95,8 +95,10 @@
     "wb-map-spine": { "": "svg:bar-none", solid: "svg:bar", dashed: "svg:bar-dashed", none: "svg:bar-none" },
     "wb-map-fill": { "": "svg:fill-none", none: "svg:fill-none", self: "svg:fill-tint", branch: "svg:fill-branch", solid: "svg:fill-solid" },
     "wb-map-effect": { "": "svg:fill-none", none: "svg:fill-none", shadow: "svg:effect-shadow", glow: "svg:effect-glow" },
-    "wb-map-edge-width": { thin: "svg:line-thin", "": "svg:line", normal: "svg:line", thick: "svg:line-thick" },
-    "wb-map-edge-shape": { "": "svg:curve", curve: "svg:curve", elbow: "svg:elbow", straight: "svg:straight" },
+    "wb-map-edge-line": { tapered: "svg:line-tapered", even: "svg:line-even", dotted: "svg:line-dotted", dashed: "svg:line-dashed", double: "svg:line-double", hand: "svg:line-hand" },
+    "wb-map-edge-width": { thin: "svg:line-thin", normal: "svg:line", thick: "svg:line-thick" },
+    "wb-map-edge-shape": { curve: "svg:curve", elbow: "svg:elbow", straight: "svg:straight" },
+    "wb-map-edge-arrow": { off: "svg:line", on: "svg:line-arrow" },
   };
 
   //: The previews, on a 20 by 14 box in `currentColor`, so a pressed button's
@@ -137,6 +139,13 @@
     "line-thin": [["path", { d: "M2 7h16", "stroke-width": 1 }]],
     line: [["path", { d: "M2 7h16", "stroke-width": 2 }]],
     "line-thick": [["path", { d: "M2 7h16", "stroke-width": 3.5 }]],
+    "line-tapered": [["path", { d: "M1 8.5C8 8.5 12 3.2 19 3.2L19 4.2C13 4.2 9 13 1 13z", fill: "currentColor", stroke: "none" }]],
+    "line-even": [["path", { d: "M1.5 11C9 11 11 3 18.5 3", "stroke-width": 2 }]],
+    "line-dotted": [["path", { d: "M1.5 11C9 11 11 3 18.5 3", "stroke-width": 2.4, "stroke-dasharray": "0.01 4" }]],
+    "line-dashed": [["path", { d: "M1.5 11C9 11 11 3 18.5 3", "stroke-width": 2, "stroke-dasharray": "3.4 3.6" }]],
+    "line-double": [["path", { d: "M1.5 9C9 9 11 1.5 18.5 1.5M1.5 12.5C10.5 12.5 12.5 5 18.5 5", "stroke-width": 1.2 }]],
+    "line-hand": [["path", { d: "M1.5 11C4 12.5 6 9 8.5 9.6S12 4 14 5.2 17 2.2 18.5 3M1.5 10.4C4.5 9.6 6.500 11.400 9 8.400S13 6.200 14.600 3.800 17.500 3.800 18.500 2.600", "stroke-width": 1 }]],
+    "line-arrow": [["path", { d: "M2 7h14M12 3l4.500 4-4.500 4", "stroke-width": 1.8 }]],
     curve: [["path", { d: "M2 12C9 12 11 2 18 2" }]],
     elbow: [["path", { d: "M2 12h8V2h8" }]],
     straight: [["path", { d: "M2 12L18 2" }]],
@@ -190,6 +199,14 @@
   function wbMapPickRow(select) {
     const row = document.createElement("div");
     row.className = "wb-map-picks";
+    //: Left and Right walk a row of drawings; Up and Down stay the menu's.
+    row.addEventListener("keydown", (event) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!by) return;
+      const picks = [...row.children].filter((button) => !button.disabled);
+      event.preventDefault();
+      picks[(picks.indexOf(document.activeElement) + by + picks.length) % picks.length]?.focus();
+    });
     //: A row of more than seven previews is a palette, six to a row like the
     //: icon slot's: nine shapes in one run never wrapped and the last two (Cloud,
     //: Plain) sat past the menu's edge, unreachable (measured at 1440: row
@@ -198,7 +215,9 @@
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", select.getAttribute("aria-label") || "");
     const press = (value) => {
-      if (select.value === value) return;
+      //: A line row is pressed again for another reach: "Dashed" on this line,
+      //: then on its whole branch, is two different asks.
+      if (select.value === value && !wbMapLines.fields[select.id]) return;
       select.value = value;
       select.dispatchEvent(new Event("change", { bubbles: true }));
       draw();
@@ -219,6 +238,7 @@
           button.dataset.value = option.value;
           button.append(wbMapPickGlyph(select.id, option.value));
           button.addEventListener("click", () => press(option.value));
+          wbMapLines.tryOn(button, select.id, option.value);
           return button;
         });
         const follow = options.find(wbMapIsFollow);
@@ -272,6 +292,8 @@
     //: a `:has` re-matches on every change below the row).
     select.parentElement.classList.add("has-map-picks");
     if (row.classList.contains("is-grid")) select.parentElement.classList.add("has-map-pick-grid");
+    //: Three or fewer fit beside their name on a phone too, so the menu is that much shorter.
+    if (select.options.length <= 3) select.parentElement.classList.add("has-map-pick-few");
     return row;
   }
 
@@ -434,12 +456,159 @@
     row.appendChild(more);
   }
 
+  //: **The Branch line menu** (L-mindmap-8501): four rows of small drawings and
+  //: which lines they are for. `line` writes the topic's own fields, `branch` its
+  //: `branch_line` words, `map` the map's theme; pointing at a drawing, or
+  //: reaching it by keyboard, draws it on the map until the pointer or focus goes.
+  const wbMapLines = {
+    fields: { "wb-map-edge-line": "edge_line", "wb-map-edge-shape": "edge_style", "wb-map-edge-width": "edge_width", "wb-map-edge-arrow": "edge_arrow" },
+    scope: "branch",
+    undo: null,
+    //: Which lines a pick is for: the centre topic has no line of its own.
+    target(node) {
+      return node?.parent_id == null && this.scope === "line" ? "branch" : this.scope;
+    },
+    //: What one pick writes, as a patch of the topic's data or of the theme.
+    patch(node, field, value) {
+      const plain = { [field]: value, ...(field === "edge_line" ? { edge_dashed: null } : {}) };
+      //: A new shape is only a new shape: a line whose style nobody chose is
+      //: tapered as a curve and even as an elbow, so its style is written down.
+      if (field === "edge_style") plain.edge_line = this.now(node).edge_line;
+      if (this.target(node) !== "branch") return plain;
+      const words = { ...wbMapLineWords(node.data?.branch_line), ...plain };
+      delete words.edge_dashed;
+      //: The topic's own word on this would hide the branch's from its first line.
+      return { ...Object.fromEntries(Object.keys(plain).map((key) => [key, null])), branch_line: Object.values(words).join(" ") };
+    },
+    async pick(field, value) {
+      this.end();
+      const node = wbSelectedMapNode();
+      if (node) await this.write(node, this.patch(node, field, value));
+    },
+    async write(node, patch) {
+      if (this.target(node) === "map") await wbMapSetTheme(patch);
+      else await wbMapSetNodeStyle(node, patch);
+      renderWhiteboardNow();
+      wbSyncMapStrip(node);
+    },
+    reset() {
+      const node = wbSelectedMapNode();
+      if (!node) return;
+      const none = Object.fromEntries([...Object.values(this.fields), "edge_dashed"].map((field) => [field, null]));
+      this.write(node, this.target(node) === "branch" ? { ...none, branch_line: null } : none);
+    },
+    //: Drawn on the screen's copy only, and taken off again: nothing is saved.
+    show(field, value) {
+      this.end();
+      const node = wbSelectedMapNode();
+      if (!node) return;
+      const patch = this.patch(node, field, value);
+      const state = window.wbMapState;
+      const [theme, data] = [state?.theme, node.data];
+      const map = this.target(node) === "map";
+      const shown = map ? { ...theme, ...wbMapLevelLooks.patch(theme || {}, patch) } : { ...data, ...patch };
+      if (map) state.theme = shown;
+      else node.data = shown;
+      //: Something else that wrote meanwhile (an Undo under the pointer) has the last word.
+      this.undo = () => {
+        if (map && state.theme === shown) state.theme = theme;
+        if (!map && node.data === shown) node.data = data;
+      };
+      this.on = field + value;
+      this.draw();
+    },
+    end() {
+      if (!this.undo) return;
+      this.undo();
+      this.undo = null;
+      this.on = null;
+      this.draw();
+    },
+    draw() {
+      wbMapLevels(wbMapIndex());
+      wbRenderMapEdges();
+    },
+    tryOn(button, id, value) {
+      const field = this.fields[id];
+      if (!field) return;
+      //: Only a pointer that moves: a menu opening under a resting one is not a question.
+      button.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "touch" && (event.movementX || event.movementY) && this.on !== field + value) this.show(field, value);
+      });
+      button.addEventListener("pointerleave", () => this.end());
+      button.addEventListener("focus", () => { if (button.matches(":focus-visible")) this.show(field, value); });
+      button.addEventListener("blur", () => this.end());
+    },
+    wire() {
+      for (const [id, field] of Object.entries(this.fields)) {
+        document.getElementById(id)?.addEventListener("change", (event) => { if (!wbMapStripSyncing) this.pick(field, event.target.value); });
+      }
+      for (const button of document.querySelectorAll("[data-line-for]")) {
+        button.addEventListener("click", () => {
+          this.scope = button.dataset.lineFor;
+          this.sync(wbSelectedMapNode());
+        });
+      }
+      document.getElementById("wb-map-line-reset")?.addEventListener("click", () => this.reset());
+    },
+    //: What is drawn now for the reach, whoever said it: the topic's own line
+    //: as it stands, else (the centre, the whole map) what a new line would be.
+    now(node) {
+      const target = this.target(node);
+      if (target !== "map" && node.parent_id != null) {
+        return {
+          edge_line: wbMapRibbonD.line(node), edge_style: wbMapEdgeStyle(node),
+          edge_width: wbMapThemedData(node).edge_width || "normal", edge_arrow: wbMapEdgeHasArrow(node) ? "on" : "off",
+        };
+      }
+      const look = { ...wbMapTheme(), ...(target === "branch" ? wbMapLineWords(node.data?.branch_line) : {}) };
+      const shape = look.edge_style || WB_MAP_LAYOUT_EDGE[wbMapLayout()] || "curve";
+      const line = look.edge_line || (look.edge_dashed ? "dashed" : shape === "curve" ? "tapered" : "even");
+      const bare = look.edge_line || line === "tapered";
+      return { edge_line: line, edge_style: shape, edge_width: look.edge_width || "normal", edge_arrow: look.edge_arrow || (bare ? "off" : "on") };
+    },
+    sync(node) {
+      const target = this.target(node);
+      for (const button of document.querySelectorAll("[data-line-for]")) {
+        const on = button.dataset.lineFor === target;
+        button.classList.toggle("active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+        if (button.dataset.lineFor === "line") button.hidden = node.parent_id == null;
+      }
+      const now = this.now(node);
+      const was = wbMapStripSyncing;
+      wbMapStripSyncing = true;
+      for (const [id, field] of Object.entries(this.fields)) {
+        const select = document.getElementById(id);
+        if (!select || select.value === now[field]) continue;
+        select.value = now[field];
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      wbMapStripSyncing = was;
+      const held = target === "map" ? wbMapTheme() : node.data || {};
+      const reset = document.getElementById("wb-map-line-reset");
+      const said = [...Object.values(this.fields), "edge_dashed", ...(target === "branch" ? ["branch_line"] : [])].some((field) => held[field]);
+      if (!reset) return;
+      //: Always there, so the menu keeps its height and nothing moves under the pointer when a first look is picked.
+      if (!said && document.activeElement === reset) document.querySelector(`[data-line-for="${target}"]`)?.focus();
+      reset.disabled = !said;
+      reset.lastElementChild.textContent = { line: "Reset this line", branch: "Reset its branch", map: "Reset the whole map" }[target];
+    },
+  };
+
   function wbWireMapChoices() {
     wbWireMapIconMore();
+    wbMapLines.wire();
+    const door = wbMapLineDoor();
+    if (door) door.title = `Branch line (${chordLabel(WB_COMMAND_BY_ID.get("branch-line").keys)})`;
     for (const select of document.querySelectorAll("#wb-map-strip select")) {
       if (select.id === "wb-map-text-size") wbMapSizeStepper(select);
       else wbMapPickRow(select);
     }
+  }
+
+  function wbMapLineDoor() {
+    return document.querySelector('#wb-map-strip [aria-controls="wb-map-line-menu"]');
   }
 
   function wbSyncMapStrip(node) {
@@ -514,7 +683,6 @@
       for (const [id, field] of [
         ["wb-map-text-size", "font_size"], ["wb-map-align", "align"],
         ["wb-map-shape", "shape"], ["wb-map-spine", "spine"],
-        ["wb-map-edge-width", "edge_width"], ["wb-map-edge-shape", "edge_style"],
       ]) nameBlank(id, field);
       //: An effect has no pin of the app's own: its "not here" is `none`.
       nameBlank("wb-map-effect", "effect", "none");
@@ -577,35 +745,14 @@
         : data.effect || "");
       wbSyncMapFill(node);
       for (const draw of WB_MAP_CHOICE_REDRAWS) draw();
-      //: The line into this topic (item 177). A trunk has none, so the group is
-      //: put away rather than shown as three controls that write a field
-      //: nothing draws: `wbMapEdgeHasArrow` and the rest all read the *child*
-      //: of an edge, and a trunk is nobody's child.
+      //: The centre has no line of its own, so its menu is for its branch and the
+      //: whole map. The label rows are about a label, so they come with one.
       const parented = node.parent_id != null;
-      for (const el of document.querySelectorAll("#wb-map-strip [data-wb-map-line]")) {
-        //: The shell, where there is one: `enhanceSelect` leaves the real
-        //: `<select>` in the DOM at 1px and draws its own opener *beside* it
-        //: inside a `.select-shell`, so hiding the select alone would put away
-        //: the invisible half and leave the visible one on a trunk that has no
-        //: line to style.
-        (el.closest(".select-shell") || el).classList.toggle("hidden", !parented);
+      for (const id of ["wb-map-label-size", "wb-map-label-color", "wb-map-label-bold", "wb-map-label-chip"]) {
+        document.getElementById(id)?.closest(".wb-menu-row")?.classList.toggle("hidden", !(parented && data.edge_label));
       }
+      wbMapLines.sync(node);
       if (parented) {
-        setSelect("wb-map-edge-width", shown("edge_width"));
-        //: The line's shape (§12.5, from the link ring). "Curved" is stored as
-        //: no value at all, the same rule "M" and the solid spine follow: the
-        //: default has to stay the default so a later change to how a map draws
-        //: its lines reaches every map that never chose.
-        setSelect("wb-map-edge-shape", shown("edge_style"));
-        const dash = document.getElementById("wb-map-edge-dashed");
-        if (dash) {
-          const on = Boolean(data.edge_dashed);
-          dash.classList.toggle("active", on);
-          dash.setAttribute("aria-pressed", on ? "true" : "false");
-          const glyph = dash.querySelector("i");
-          if (glyph) glyph.className = on ? "ph ph-rectangle-dashed" : "ph ph-line-segment";
-          dash.title = on ? "Draw the line solid again" : "Dash the line into this topic";
-        }
         //: The label's look rows, on the line menu; they read the stored look.
         const size = document.getElementById("wb-map-label-size");
         if (size) size.value = Number(data.edge_label_size) > 0 ? String(data.edge_label_size) : "";
@@ -613,21 +760,6 @@
         if (ink) ink.value = typeof data.edge_label_color === "string" ? data.edge_label_color : "#000000";
         for (const [id, key] of [["wb-map-label-bold", "edge_label_bold"], ["wb-map-label-chip", "edge_label_chip"]]) {
           document.getElementById(id)?.setAttribute("aria-pressed", data[key] ? "true" : "false");
-        }
-        const arrow = document.getElementById("wb-map-edge-arrow");
-        if (arrow) {
-          //: The *effective* state, not the stored one: an unset line has a head
-          //: when it is a stroke and none when it is a ribbon, so a button
-          //: reading the field alone would show "off" on a line that visibly
-          //: ends in an arrow.
-          const on = wbMapEdgeHasArrow(node);
-          arrow.classList.toggle("active", on);
-          arrow.setAttribute("aria-pressed", on ? "true" : "false");
-          const glyph = arrow.querySelector("i");
-          if (glyph) glyph.className = on ? "ph ph-arrow-right" : "ph ph-minus";
-          arrow.title = on
-            ? "Take the arrowhead off the line"
-            : "Put an arrowhead on the line";
         }
       }
       wbSyncMapStripColour(node);
@@ -1288,5 +1420,17 @@
   }
 
   //: The file's surface: what other files call (L286).
+  //: Alt+Shift+L (tester, 2026-12-26: no quick way to a line style from the keyboard): the topic bar's own menu,
+  //: opened with the focus on the style in use, so arrows and Enter pick and Escape leaves.
+  wbSyncMapStrip.openLines = () => {
+    //: The ring stands where the bar does; and a menu hangs off a bar that is drawn, or it lands in the window's corner.
+    wbCloseMapRadial();
+    wbUpdateSelectionBar();
+    const door = wbMapLineDoor();
+    if (!door || document.getElementById("wb-map-strip").classList.contains("hidden")) return;
+    if (door.getAttribute("aria-expanded") !== "true") door.click();
+    document.querySelector("#wb-map-line-menu .wb-map-picks button[aria-pressed='true']")?.focus();
+  };
+
   Object.assign(window, { wbSyncToolSurfaces, wbSyncMapToolState, wbMapSizeStepper, WB_MAP_ICON_NAME, wbMapSetTopicIcon, wbWireMapChoices, wbSyncMapStrip, wbSyncMapFill, WB_MAP_TEXT_DEFAULT, WB_MAP_TEXT_MIN, WB_MAP_TEXT_MAX, wbMapSetNodeStyle, wbMapEditLink, wbMapEditPicture, wbMapTakePicture, wbMapRemovePicture, wbPlaceMapRadial, wbMarkMapRadialSector, wbMapRadialSectorRect, wbMapRadialStep, wbMapRadialToward, wbMarkMapRadialNode, wbCloseMapRadial, wbSyncMapRadialAlt });
 })();

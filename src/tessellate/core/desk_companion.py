@@ -39,7 +39,7 @@ import time
 from typing import Any, Callable
 
 from tessellate.core import desk_remark, jobs
-from tessellate.core.overlay import capture, sizing
+from tessellate.core.overlay import capture, life, sizing
 from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported: callers and tests read them here)
     COMPANION_ATLAS,
     COMPANION_KIND,
@@ -113,10 +113,12 @@ LIVELY_LEVELS = ("calm", "usual", "lively", "still")
 SNOOZE_MINUTES = 10
 #: The menu's Small, Medium and Large: the in-app steps (`NMB_SIZES` in avatars.js; a test holds them equal).
 SIZE_PRESETS = {"small": 0.8, "medium": 1.0, "large": 1.3}
-FIGURE_COMMANDS = ("wave", "come", "wander", "nap", "wake", "perch")
+FIGURE_COMMANDS = ("wave", "come", "wander", "nap", "wake", "perch", "trick", "ride")
 #: The look and motion a readable (unlocked) app window last gave. A locked window has not read its prefs and answers
 #: the default look, so these stand until it is unlocked (INBOX 1670: masculine until unlocked).
 LOOK_PREF = "desktop_companion_look"
+#: What kind of figure the drawn companion is, in the app's own words, and of which look (`overlay.life.of`).
+LIFE_PREF = "desktop_companion_life"
 MOTION_PREF = "desktop_companion_motion"
 #: The quick panel a click on the overlay figure opens is made and shown at this size; the page then measures its menu
 #: and asks for the exact height (`menuHeight` in desk-companion.js), so this only has to be close.
@@ -264,6 +266,13 @@ def _locked_look(saved_look: Any, look: str, motion: tuple[bool, str] | None) ->
     return saved_look, motion
 
 
+def _remember_look(look: str, figure: Any) -> None:
+    """Keep the look an unlocked window gave, and what kind of figure it is (`overlay.life`)."""
+    _set_pref(LOOK_PREF, look)
+    if isinstance(figure, dict):
+        _set_pref(LIFE_PREF, {"look": look, "is": life.clean(figure.get("life"))})
+
+
 def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, str] | None]:
     """The look and motion an answer stands for. A locked app window has not
     read its prefs and answers the default look (INBOX 1670), so the last
@@ -287,7 +296,7 @@ def _look_in_force(data: dict[str, Any], look: str) -> tuple[str, tuple[bool, st
     if data.get("locked") is True:
         return _locked_look(saved_look, look, motion)
     if not undrawn:
-        _set_pref(LOOK_PREF, look)
+        _remember_look(look, data.get("figure"))
     if motion is not None and isinstance(m, dict):
         _set_pref(MOTION_PREF, [m["mode"], motion[1]])
     return look, motion
@@ -1012,7 +1021,8 @@ class DeskCompanion:
     def _render_frames(self, key: str) -> None:
         try:
             started = time.monotonic()
-            frames = capture.fetch_frames(lambda script: self._ask_main(script, "the companion's frames", capture.ASK_WAIT))
+            spent = [0.0, 0.0, 0.0]
+            frames = capture.fetch_frames(lambda script: self._ask_main(script, "the companion's frames", capture.ASK_WAIT), spent=spent)
             capture.write_set(key, frames)
         except (capture.CaptureError, ValueError, OSError, ImportError) as exc:
             self._render_failed[key] = self._now()
@@ -1021,6 +1031,7 @@ class DeskCompanion:
         finally:
             self._rendering.discard(key)
         logger.info("desk companion: drew %d frames for %s in %.1f s", len(capture.CAPTURED), key, time.monotonic() - started)
+        logger.info("desk companion: the page spent %.1f s building, %.1f s waiting for pictures, %.1f s reading them out", *spent)
         self._restart_shown("companion frames drawn")
 
     def _overlay_size(self, scale: float) -> None:
@@ -1124,6 +1135,8 @@ class DeskCompanion:
                 runner.on_place = self._overlay_place
             if hasattr(runner, "carried"):  # a restart: the new figure takes up the home and the menu's trip
                 runner.carried = carried
+            if hasattr(runner, "life"):  # its rides, its trick and its habits
+                runner.life = life.of(look, _pref(LIFE_PREF, None))
             if hasattr(runner, "enter"):  # the first show arrives (INBOX 1718 a); a restart does not replay it
                 runner.enter = not self._entered
             started = bool(runner.start())
@@ -1176,6 +1189,8 @@ class DeskCompanion:
         perch_free = getattr(engine, "perch_free", None)
         if callable(perch_free):
             out["perch"] = perch_free()  # "Sit on a window" greyed when it cannot be done (L-ui-modernisation-22)
+        if (own := getattr(engine, "life", None)) is not None:  # its trick by name and whether it rides (`overlay.life`)
+            out["trick"], out["ride"] = own.trick_name, own.ride_weight(True) > 0
         left = int(self.snooze_until - self._now())
         if left > 0:
             out["snooze_left"] = left  # seconds; the menu says how long the figure is still away

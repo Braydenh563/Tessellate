@@ -36,13 +36,14 @@ function routerCloseTopOverlay() {
     ask.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     return true;
   }
+  //: A source preview floats over the page: Back takes a pinned one first (L-ui-modernisation-9804), a hovered one goes with the step.
+  const peek = typeof citationPeekState !== "undefined" && citationPeekState.panel && { pinned: citationPeekState.pinned };
+  if (peek && (closeCitationPeek({ restoreFocus: peek.pinned }), peek.pinned)) return true;
   const shown = (id) => {
     const el = document.getElementById(id);
     return Boolean(el) && !el.matches(".hidden, [data-panel-min]");
   };
-  const call = (name) => {
-    if (typeof window[name] === "function") window[name]();
-  };
+  const call = (name) => window[name]?.();
   //: Each modal overlay and the button that closes it (W12: Back stepped the tab and left these open).
   const OVERLAY_CLOSE_BUTTONS = {
     "history-overlay": "history-close",
@@ -88,11 +89,16 @@ function routerCloseTopOverlay() {
     return true;
   }
   //: The graph's note panel is a sheet at a phone and floats on a desktop; Back left it open on the hidden map (L593).
-  const popup = document.getElementById("graph-popup");
-  if (!place && popup && popup.offsetParent !== null && !popup.classList.contains("hidden")) {
-    call("closeGraphPopup");
-    return true;
-  }
+  const graphStepped = () => {
+    const popup = document.getElementById("graph-popup");
+    if (popup && popup.offsetParent !== null && !popup.classList.contains("hidden")) {
+      call("closeGraphPopup");
+      return true;
+    }
+    //: A Matrix's square opened for its notes is a step in: Back is the way out of it, not off the Graph.
+    return typeof GraphCanvasKit !== "undefined" && document.body.dataset.tab === "graph" && Boolean(GraphCanvasKit.gcShowBack?.());
+  };
+  if (!place && graphStepped()) return true;
   const closers = [
     ["sketch-overlay", "closeSketch"],
     ["finder-overlay", "closeFinder"],

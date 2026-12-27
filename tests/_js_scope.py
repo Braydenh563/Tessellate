@@ -107,7 +107,9 @@ def template_lines(src: str) -> set[int]:
             line += src.count("\n", i, j)
             i = j + 2
             continue
-        if c == "/" and src[:i].rstrip()[-1:] in "(,=:[!&|?{};+" or (c == "/" and not src[:i].strip()):
+        before = src[max(0, i - 200) : i].rstrip() if c == "/" else ""
+        #: After an arrow too: `(line) => /["']/` was read as a division and its quote as a string's.
+        if c == "/" and (before[-1:] in "(,=:[!&|?{};+" or before.endswith("=>")) or (c == "/" and not src[:i].strip()):
             # a regex literal: its quotes and backticks are not string starts
             j = i + 1
             in_class = False
@@ -378,6 +380,7 @@ GRAPH_CANVAS_FILES = (
     "graph-canvas-render.js",
     "graph-canvas-pane.js",
     "graph-canvas-bubbles.js",
+    "graph-canvas-groups.js",
 )
 
 

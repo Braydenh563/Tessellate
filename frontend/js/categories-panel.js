@@ -610,6 +610,7 @@
           const name = nameInput.value.trim();
           const ids = [...boxes].filter(([, box]) => box.checked).map(([id]) => id);
           if (!name) { toast("Name the new category first.", "info"); nameInput.focus(); return; }
+          if (categoryNameProblem(name)) { toast(categoryNameProblem(name), "info"); nameInput.focus(); return; }
           if (!ids.length) { toast("Tick the notes to move first.", "info"); return; }
           //: One split per press: a second Enter or click while the first is
           //: on its way asked the server to split notes already moved.
@@ -642,7 +643,7 @@
   // reaches them through LAZY_ENTRY_POINTS (app.js).
 
   async function renameCategory(meta, currentName) {
-    const name = await promptDialog(`Rename “${currentName}”`, currentName, { confirmLabel: "Rename", required: true });
+    const name = await promptDialog(`Rename “${currentName}”`, currentName, { confirmLabel: "Rename", required: true, check: (typed) => (typed === currentName ? "" : categoryNameProblem(typed)) });
     if (!name || name === currentName) return;
 
     // Renaming onto a category that already exists merges them, which is
@@ -1058,6 +1059,9 @@
     sidebarFoldsWire();
     sidebarTags.nest();
     sidebarEmptyRows();
+    //: The bin closes the list, under whatever the folds appended.
+    const bin = $("category-list").querySelector(".category-bin-row");
+    if (bin) $("category-list").append(bin);
     //: Where the ways of looking (All, Drafts, Tags) end and the notebook's own categories begin.
     $("category-list").querySelector("li:has(.category-row-dot)")?.classList.add("category-first");
   }

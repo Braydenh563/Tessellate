@@ -20,3 +20,12 @@ def test_bring_into_view_clears_a_control_from_under_a_bar() -> None:
     assert "scroller.scrollTop += after.bottom - bar.top + TOUR_EDGE" in bars
     assert "#tour-block, #tour-spot, #tour-card, #toast-box" in bars
     assert bars.count("bar.height < vh / 2") == 2
+
+
+def test_a_setting_far_down_its_page_is_scrolled_to_before_it_is_judged() -> None:
+    """At 390 the Settings tour dropped A companion: its row was read at opacity 0 off screen (3 of 3 walked after)."""
+    wait = app_js_text().split("async function tourWaitForTarget(step) {")[1].split("if (Date.now() >= deadline)")[0]
+    opens = wait.index("tourReveal(found.el)")
+    scrolls = wait.index("if (step.settings && found.el?.isConnected && !tourOnScreen(found.el)) tourBringIntoView(found.el);")
+    assert opens < scrolls < wait.index("if (tourVisible(found.el))")
+    assert 'el?.closest?.("details.settings-fold:not([open])")' in app_js_text()

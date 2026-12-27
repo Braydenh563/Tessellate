@@ -125,7 +125,14 @@ TIMELINE_ROW_FULL_DATE.span = function timelineSpanLabel(from, until) {
 };
 
 //: What a row says under its title: a note's words, or what a note of a sketch or a recording alone holds.
+//: A note standing on a day it names says so with the line that names it: its opening words are no reason to be there.
+timelineRow.names = (entry) => {
+  const line = stripMarkdownPreview(entry.names || "").replace(/\s+/g, " ").trim();
+  const task = /^\s*[-*+]\s+\[([ xX])\]/.exec(entry.names || "");
+  return line && `${!task ? "Names this day" : task[1] === " " ? "To do by this day" : "Done, for this day"}: ${line}`;
+};
 timelineRow.snippet = function timelineSnippet(entry, rest, title) {
+  if (entry.names) return timelineRow.names(entry);
   if (entry.holds && !noteSays(entry.preview, title)) return entry.holds;
   if (entry.kind === "note" || !entry.kind) return rest;
   const other = stripMarkdownPreview(entry.preview || "").replace(/\s+/g, " ").trim();
@@ -175,9 +182,12 @@ function timelineRow(entry) {
     placedBy: entry.placed_by,
     //: The other days the note names (the row sits on the first): the calendar draws an "also on" chip there.
     alsoOn: entry.also_on || [],
+    alsoNames: entry.also_names,
     //: The last day of a written range ("3 to 7 March"); the row sits on the first.
     until: entry.until || null,
     phrase: entry.phrase || "",
+    //: True when a line past the title put it on this day: said in every density, not the full one alone.
+    named: Boolean(entry.names),
     tags: Array.isArray(entry.tags) ? entry.tags : [],
     category: entry.category || "",
     space: entry.space ?? null,
@@ -357,7 +367,9 @@ function renderTimelineKinds() {
     const row = document.createElement("label");
     row.className = "menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label";
     const count = counts.get(kind.key);
-    const held = count === undefined ? "" : `, ${count} in view`;
+    //: Only what is read so far is counted: said as such while the range has more.
+    const said = `${count}${timelineNextCursor ? "+" : ""}`;
+    const held = count === undefined ? "" : `, ${said} in view`;
     row.title = on
       ? `Stop showing ${kind.label.toLowerCase()}${held}`
       : `Show ${kind.label.toLowerCase()} in the timeline${held}`;
@@ -371,7 +383,7 @@ function renderTimelineKinds() {
     if (count !== undefined) {
       const many = document.createElement("span");
       many.className = "muted timeline-kind-count";
-      many.textContent = ` ${count}`;
+      many.textContent = ` ${said}`;
       label.appendChild(many);
     }
     const box_ = document.createElement("input");
@@ -523,6 +535,7 @@ const timelineRenders = { n: 0, pagingFor: 0, total: null, streak: null, quiet: 
 document.addEventListener("notebook-written", () => {
   timelineRenders.streak = null;
   timelineRenders.shown = null;
+  timelineRecall.day = ""; //: the year menu's counts and the memories are of the notes as they were
 });
 //: What a painted feed was asked for: the range, and the notes it was drawn over.
 timelineRenders.key = () => {
@@ -580,8 +593,9 @@ function timelineQuery() {
 function timelineEmptySays(box) {
   const range = $("timeline-days");
   const elsewhere = range.value !== "0" && allEntries.length > 0;
-  box.querySelector(".empty-title").textContent = elsewhere ? "Nothing in these days" : "Nothing here yet";
-  box.querySelector("p.muted").textContent = elsewhere ? "Your notes are from other days." : "Notes with a date, written or mentioned, will appear here.";
+  const onThisDay = range.value === "onthisday"; //: which leaves this month's out, so today's own notes are not "nothing"
+  box.querySelector(".empty-title").textContent = onThisDay && elsewhere ? "Nothing on this day before" : elsewhere ? "Nothing in these days" : "Nothing here yet";
+  box.querySelector("p.muted").textContent = onThisDay && elsewhere ? "Notes from today's date in earlier months and years appear here." : elsewhere ? "Your notes are from other days." : "Notes with a date, written or mentioned, will appear here.";
   box.querySelector('[data-empty-action="capture"]').classList.toggle("hidden", elsewhere);
   const all = box.querySelector("[data-timeline-all]");
   all.classList.toggle("hidden", !elsewhere);
@@ -609,7 +623,7 @@ function timelineViewWaiting(load) {
   const id = `timeline-${mode}-loading`;
   $(id)?.remove(); //: a newer load's, in place of the one it overtook
   const holder = Object.assign(document.createElement("div"), { id });
-  table.before(holder);
+  $("timeline-feed").before(holder); //: before the feed, whose empty padding put them 30px under where the table comes
   showSkeletons(holder, 8, "div", load);
   load.finally(() => holder.remove());
 }
@@ -620,6 +634,7 @@ async function renderTimeline() {
   timelineRenders.quiet = false;
   const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   const feed = $("timeline-feed");
+  timelineRecall.hold(); //: the recall row's room is there under the placeholders, not opened when the rows come
   if (!quiet && !feed.closest(".hidden") && timelineViewMode() === "feed") showSkeletons(feed, 5); //: the view is applied with the data: a table is not drawn as feed rows
   const arrival = pageArrives.over(feed);
   if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
@@ -661,7 +676,6 @@ async function renderTimeline() {
   }
   fillTimelineBandOptions();
   renderTimelineKinds();
-  timelineRecall.hold();
   paintTimeline();
   if (!quiet && timelineViewMode() !== "calendar") timelineScrollToToday();
   //: The rows are the answer to the click (TIMELINE_PLAN 10 row 8): they
@@ -695,15 +709,24 @@ async function renderTimeline() {
 //: How long after the rows the recall row and the second page are asked.
 const TIMELINE_LATE_MS = 1500;
 const timelineRecall = { day: "", memories: [], years: {} };
-//: **No 44px jump on a phone** (LEDGER L479). The chips arrive after the rows,
-//: so on a phone the row pushed the list down by one chip. The day's answer
+//: **No one-chip jump** (LEDGER L479, L-general-7301). The chips arrive after the
+//: rows, so the row pushed the list down by one chip. The day's answer
 //: is remembered ("MM-DD:1" had chips, ":0" had none); a later open that day
 //: holds the row's one-chip slot from the first frame, and the chips fill it.
 //: Only the first open of a day can still move the list.
 timelineRecall.today = (now = new Date()) => `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+//: The date strip's room, the same way: it takes 90px from the rows once it is drawn (L-timeline-10150), and whether it is
+//: drawn is known only from the answer, so the last answer's is held.
+timelineRecall.holdStrip = () => {
+  const strip = $("timeline-scrubber"), held = prefs.get("timeline-strip", "");
+  if (!held || timelineRows.length || !strip?.classList.contains("hidden")) return;
+  strip.classList.remove("hidden");
+  strip.classList.toggle("has-ticks", held === "ticks");
+};
 timelineRecall.hold = () => {
+  timelineRecall.holdStrip();
   const row = $("timeline-recall");
-  if (!row || !window.matchMedia("(max-width: 599.98px)").matches || row.children.length) return;
+  if (!row || row.children.length) return;
   const held = prefs.get("timeline-recall-day", "") === `${timelineRecall.today()}:1`;
   row.classList.toggle("is-held", held);
   row.classList.toggle("hidden", !held);
@@ -830,14 +853,27 @@ function timelineUnitText(n, unit) {
 //: count itself: in the dock the bracket was 400px of a row the search box shares.
 function timelineKindsText(rows) {
   const counts = new Map();
-  for (const row of rows) counts.set(row.kind, (counts.get(row.kind) || 0) + 1);
-  if (counts.size < 2) return "";
+  //: A note on three of its days is one note, so its other days are said beside it.
+  const again = new Map(), seen = new Set();
+  for (const row of rows) {
+    const id = `${row.kind}:${row.id}`, into = seen.has(id) ? again : counts;
+    seen.add(id);
+    into.set(row.kind, (into.get(row.kind) || 0) + 1);
+  }
+  if (counts.size < 2 && !again.size) return "";
   const word = (kind, n) => {
     const name = (TIMELINE_KIND_NAMES[kind] || "Note").toLowerCase();
     return nounCount(n, name);
   };
-  return TIMELINE_KINDS.filter((k) => counts.has(k.key)).map((k) => word(k.key, counts.get(k.key))).join(", ");
+  const days = (kind) => (again.has(kind) ? ` (and ${nounCount(again.get(kind), "more day")} they name)` : "");
+  return TIMELINE_KINDS.filter((k) => counts.has(k.key)).map((k) => word(k.key, counts.get(k.key)) + days(k.key)).join(", ");
 }
+
+//: A week across two months names both, and both years when it crosses the new year: "Dec to January 2027" left one out.
+const timelineMonthsText = (from, to) => {
+  const month = (day, year) => day.toLocaleDateString(undefined, year ? { month: "short", year: "numeric" } : { month: "short" });
+  return `${month(from, from.getFullYear() !== to.getFullYear())} to ${month(to, true)}`;
+};
 
 function timelineCountLine(shown, loaded, tail) {
   //: Said as a figure when the first page told the range's total, and as a
@@ -846,7 +882,8 @@ function timelineCountLine(shown, loaded, tail) {
   const known = timelineNextCursor && total >= loaded && total > 0;
   const more = timelineNextCursor && !known ? "+" : "";
   let count = shown === loaded ? `${shown}${more}` : `${shown} of ${loaded}${more}`;
-  if (known) count = shown === loaded ? `${shown} of ${total}` : `${shown} of ${loaded}`;
+  //: All of it, whatever is read so far: "300 of 460" read as a filter left on, and it changed while a person scrolled.
+  if (known) count = shown === loaded ? `${total}` : `${shown} of ${loaded}`;
   const range = known && shown !== loaded ? ` (${total} in the range)` : "";
   //: The days drawn so far say nothing of the range's: left off until the whole is in, or each page moved the search along.
   const said = known && /^\d/.test(tail) ? "" : ` · ${tail}`;
@@ -857,13 +894,8 @@ timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .
   $("timeline-count").replaceChildren(...[["strong", count || "Timeline"], ["span", rest]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })));
 timelineCountLine.show = (loaded, tail, rows) => {
   timelineCountLine.write(rows.length ? timelineCountLine(rows.length, loaded, tail) : "");
-  //: Only a page of the range is in: a phone's bar has room for the range's own count and cut this to "299 of ...", so
-  //: how far it has read is its own piece, left off there (06-timeline-dialogs.css). A filter's "12 of 299" stays whole.
   const strong = $("timeline-count").firstChild;
-  const all = rows.length === loaded && !timelineFilter && !$("timeline-search").value.trim();
-  const read = timelineNextCursor && all && strong.textContent.match(/^\d+ of /)?.[0];
-  if (read) strong.replaceChildren(Object.assign(document.createElement("span"), { className: "timeline-read", textContent: read }), strong.textContent.slice(read.length));
-  //: "17 of 18 items" was cut to "17 of 18 ..." there too: the noun goes, as a span the phone's bar already hides.
+  //: "17 of 18 items" was cut to "17 of 18 ..." on a phone: the noun goes, as a span the phone's bar already hides.
   const noun = strong.lastChild?.nodeType === Node.TEXT_NODE && strong.textContent.includes(" of ") && strong.lastChild.textContent.match(/ items?.*$/)?.[0];
   if (noun) strong.lastChild.textContent = strong.lastChild.textContent.slice(0, -noun.length), strong.append(Object.assign(document.createElement("span"), { textContent: noun }));
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
@@ -1401,7 +1433,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
   $("timeline-month-text").textContent =
     firstDay.getMonth() === lastDay.getMonth()
       ? lastDay.toLocaleDateString(undefined, monthFormat)
-      : `${firstDay.toLocaleDateString(undefined, { month: "short" })} to ${lastDay.toLocaleDateString(undefined, { month: "short", year: "numeric" })}`;
+      : timelineMonthsText(firstDay, lastDay);
   $("timeline-days-later").disabled = end >= last;
 
   //: One Tab stop for the seven (INBOX 543): the day the focus is on, else
@@ -1700,7 +1732,7 @@ function timelineRowElement(row, density) {
   // other escape hatch and the text is already plain.
   title.title = plainTitle;
   main.appendChild(title);
-  if (density === "full" && row.snippet) {
+  if (row.snippet && (density === "full" || row.named)) {
     const snippet = document.createElement("span");
     snippet.className = "timeline-row-snippet";
     snippet.dir = "auto";

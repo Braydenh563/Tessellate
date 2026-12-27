@@ -53,6 +53,7 @@ LIBRARY_KEYS = {
     "English word list": "wordlist",
     "Spelling second opinion": "spelling",
     "Python standard library table": "pystdlib",
+    "Natural Earth": "naturalearth",
     "Atkinson Hyperlegible": "atkinson",
     "Lexend": "lexend",
     "Literata": "literata",
@@ -62,6 +63,7 @@ LIBRARY_KEYS = {
     "Mermaid": "mermaid",
     "MathLive": "mathlive",
     "docx": "docx",
+    "citeproc-js": "citeproc",
     "perfect-freehand": "perfectfreehand",
     "noble-ciphers": "nobleciphers",
     "draw.io stencils": "stencils",
@@ -901,6 +903,21 @@ def pystdlib_report() -> Report:
     )
 
 
+#: What the two pictures made of Natural Earth hold, and whether the scene reads it (screensaver-orbit.js).
+_ORBIT = ("frontend/js/screensaver-orbit.js",)
+NATURAL_EARTH_CAPABILITIES = (
+    ("the land's colours", _ORBIT, r"texture(Lod)?\(ground,"),
+    ("the coast", _ORBIT, r"rough = textureLod\(masks,"),
+    ("the lights of towns", _ORBIT, r"town = textureLod\(masks,"),
+    ("the shallows", _ORBIT, r"shelf = textureLod\(masks,"),
+)
+
+
+def natural_earth_report() -> Report:
+    notes = [f"{(VENDOR / 'natural-earth' / name).stat().st_size} bytes in {name}" for name in ("ground.webp", "masks.webp")]
+    return _capability_report("naturalearth", "Natural Earth", NATURAL_EARTH_CAPABILITIES, notes)
+
+
 PYPKG_CAPABILITIES = {
     "holidays": (
         ("named holidays by country and year", ("src/tessellate/ai/recognise_holidays.py",), r"country_holidays\(.*get_named"),
@@ -972,6 +989,19 @@ def mammoth_report(scripts: dict[str, str]) -> Report:
     text = scripts.get("documents-word.js", "")
     called = [name for name in MAMMOTH_API if re.search(rf"\bmammoth\.{name}\b", text)]
     return Report("mammoth", "Mammoth", list(MAMMOTH_API), called, {}, ["read in documents-word.js, a .docx brought into the Library"])
+
+
+#: The processor's own calls a caller of citeproc-js reaches for.
+CITEPROC_API = [
+    "Engine", "updateItems", "updateUncitedItems", "rebuildProcessorState", "processCitationCluster", "previewCitationCluster",
+    "makeCitationCluster", "makeBibliography", "setOutputFormat", "setAbbreviations", "setLangTagsForCslSort",
+]
+
+
+def citeproc_report(scripts: dict[str, str]) -> Report:
+    text = scripts.get("documents-cite-styles.js", "")
+    called = [name for name in CITEPROC_API if re.search(rf"\b(?:CSL|engine)\.{name}\b", text)]
+    return Report("citeproc", "citeproc-js", list(CITEPROC_API), called, {}, ["a style a person added, run in documents-cite-styles.js"])
 
 
 #: perfect-freehand's exports (window.perfectFreehand); the whiteboard's ink calls getStroke (whiteboard-ink-more.js).
@@ -1124,7 +1154,7 @@ def d3_report(scripts: dict[str, str]) -> Report:
 def p5_report(scripts: dict[str, str]) -> Report:
     #: The app draws nothing with p5 itself since 2026-12-22 (the constellation is plain canvas): it is there for a
     #: person's own sketch, so what counts is what the code editor offers in one (`DOC_P5_NAMES`).
-    table = re.search(r"const DOC_P5_NAMES = \[(.*?)^\];", scripts["documents-code-check.js"], re.M | re.S)
+    table = re.search(r"const DOC_P5_NAMES = \[(.*?)^ *\];", scripts["documents-code-check.js"], re.M | re.S)
     used = set(re.findall(r'\["(\w+)", "', table[1])) if table else set()
     available = list(P5_FUNCTIONS) + [f"class:{n}" for n in P5_CLASSES]
     called = [n for n in available if n in used]
@@ -1214,6 +1244,7 @@ def collect() -> dict[str, Report]:
         wordlist_report(),
         spelling_report(),
         pystdlib_report(),
+        natural_earth_report(),
         face_report("atkinson", "Atkinson Hyperlegible"),
         face_report("lexend", "Lexend"),
         face_report("literata", "Literata"),
@@ -1228,6 +1259,7 @@ def collect() -> dict[str, Report]:
         mermaid_report(scripts),
         mathlive_report(),
         docx_report(scripts),
+        citeproc_report(scripts),
         perfectfreehand_report(scripts),
         nobleciphers_report(scripts),
         translate_report(scripts),

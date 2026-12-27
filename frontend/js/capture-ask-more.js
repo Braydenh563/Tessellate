@@ -1,7 +1,7 @@
 // capture-ask-more.js: the capture box's document chips, tag suggestions and reset, the Ask box's stop, retry, copy and new chat, the
 // answer foot, the highlight of a note, reminder or category, and the Ask history badge (out of capture-ask.js; L-general-153).
 // Bundle `captureAskMore` (lazy-entries.js): each is an `installStandIns` stand-in, so the first gesture that reaches one brings
-// this file. capture-ask.js keeps every `let` and `const` (other files read them), the surface blocks and the functions whose
+// this file. capture-ask.js keeps every `let` and `const` another file reads, the surface blocks and the functions whose
 // value a caller reads at once (`withTitle`, `announce`, `liveMarkdownRenderer`, `noteTemplateText`, `noteSurfaceIfAny`, `captureNeedsWords`).
 
 async function loadCaptureDocuments() {
@@ -189,6 +189,15 @@ function resetCaptureForm(contentBox, titleBox, left = {}) {
   contentBox.dispatchEvent(new Event("input", { bubbles: true })); // counted, and kept as the draft
 }
 
+// **Tag suggestions while composing, not just after saving.** Reported
+// directly: "the ai and application doesnt suggest tags either before
+// creating a new note or after". `/entries/suggest-tags` needs only the
+// draft's text and title (INBOX 781: the same engine as the note card's and
+// Tag and file with Atlas), so it runs on the Capture box, debounced.
+let captureTagSuggestTimer = null;
+let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
+// to an earlier, shorter draft must never overwrite what a newer one asked for.
+
 function clearCaptureTagSuggestions() {
   captureTagSuggestSeq++;
   clearTimeout(captureTagSuggestTimer);
@@ -313,8 +322,30 @@ function whenRowStill(id, then, last = null, still = 0, left = 45) {
   });
 }
 
-async function flashEntry(id, { terms = [], from = 0 } = {}) {
+//: **A list that stands is not drawn again for one note** (L-general-3602): the same notes in the same order as when it was
+//: last drawn, so only the opened row is (and the one before it, when it had its words marked). Drawing the list
+//: again was a 235 ms task of a press on a Library card at 4x CPU. False when the list has to be drawn.
+flashEntry.inPlace = (id, before) => {
+  const list = $("entry-list");
+  const { win, items } = noteWindow;
+  if (!win || !window.entryItem || before.stale || noteWindow.list !== list || noteWindow.mode !== notesViewMode) return false;
+  if (before.words || noteSearch || before.of !== noteListScope() || appState.get("note") !== null) return false;
+  const now = paginateNotesForDisplay(orderedNotesForCurrentView());
+  if (now.length !== items.length || now.some(([entry, depth], i) => entry !== items[i][0] || depth !== items[i][1])) return false;
+  if (list.querySelector(':scope > li [aria-haspopup="menu"][aria-expanded="true"]')) return false; //: `renderEntries` waits for it
+  if (before.marked?.terms?.length && before.marked.id !== id) win.again(before.marked.id);
+  if (!win.again(id)) return false;
+  delete list.dataset.stale; //: written by the sidebar, which is owed on its own (`renderSidebar`: the tab is not up yet)
+  ensureCardCounts(list, _entriesLoadGeneration);
+  return true;
+};
+
+async function flashEntry(id, { terms = [], from = 0, search = "" } = {}) {
   lastOpenedEntryId = id;
+  //: A link followed while searching, and the Back that returns (`search`,
+  //: navigation.js), keep the search when the note is one of its results.
+  const searched = noteSearch;
+  const before = { of: noteListScope(), words: searched, marked: noteEngine.opened, stale: $("entry-list").dataset.stale };
   //: Cleared with the filter below, so the finder hands its words over: that note's card marks them.
   noteEngine.opened = { id, terms };
   switchTab("notes");
@@ -344,9 +375,15 @@ async function flashEntry(id, { terms = [], from = 0 } = {}) {
   favouritesOnly = false;
   // Clear any active filter too: a note that doesn't match the current search
   // is filtered out of the list, so there'd be nothing to scroll to.
-  noteSearch = "";
+  if (search) noteSearch = search;
+  const target = allEntries.find((e) => e.id === id);
+  if (!((from || search) && target && (noteSemanticLoaded() || matchesSearch(target)))) noteSearch = "";
   const searchBox = $("note-search");
-  if (searchBox) searchBox.value = "";
+  if (searchBox) searchBox.value = noteSearch;
+  //: Both ends of the link keep their words: Back to the note left behind, and Forward again, find them.
+  const [left, here] = [tabHistory.stack[tabHistory.index - 1], tabHistory.stack[tabHistory.index]];
+  if (from && searched && left?.section === `note:${from}`) left.search = searched;
+  if (from && noteSearch && here?.section === `note:${id}`) here.search = noteSearch;
   // The reset above fixes the view, so `resolveNotePage` can name the target's page.
   const targetPage = resolveNotePage(id);
   if (targetPage) notesCurrentPage = targetPage;
@@ -356,14 +393,19 @@ async function flashEntry(id, { terms = [], from = 0 } = {}) {
   noteEngine.jumpId = id; // paint through the target: later rows only exist after a scroll
   //: Awaited: before entry-card.js is in the draw waits for it, and the target must still be
   //: the one painted through when it comes (a deep link `#/notes/12` on a fresh load).
+  //: It stays the target until it is scrolled to: the window folds a built row far from the screen, and the flash,
+  //: the edge and the focus then went to its empty shell.
+  const arrived = () => { if (noteEngine.jumpId === id) noteEngine.jumpId = null; };
   try {
-    if ((await renderEntries()) === false) return;
-  } finally {
-    noteEngine.jumpId = null;
+    if (!flashEntry.inPlace(id, before) && (await renderEntries()) === false) return arrived();
+  } catch (error) {
+    arrived();
+    throw error;
   }
   //: The column first: opened by its timer it narrowed the list under a card already scrolled to (L-general-2951).
   renderNotesRail();
   whenRowStill(id, (card) => {
+    arrived();
     if (!card) {
       //: Not a note after all (audit 1031 N48): the address goes back to the list rather than naming a dead id, and the last "Showing note" line leaves the live region.
       recordTabVisit("notes", "browse", "", { refine: true });

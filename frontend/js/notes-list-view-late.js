@@ -90,6 +90,58 @@ function propQuery(key, value) {
   return `prop:${/\s/.test(key) ? `"${key}"` : key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
 }
 
+//: **A list comes back as the rows that were on screen** (L-general-553): hidden with every row the window had built, 15
+//: where 8 fit and 40 once it had been scrolled, its next arrival styled and laid out all of them before it could be shown.
+//: The rows off screen keep their place and height and skip their contents (`contain-intrinsic-height`,
+//: 01-forms-settings.css), and are let back two a frame once the list is seen. `grid` is a list no window keeps (the Library's
+//: cards, `renderLibrary`): it says here itself that it was hidden or came back.
+//: **Under the Settings window** they skip too, from the first press on a setting until it closes (`rest`, `back`;
+//: L-general-8555): a new text size styled and laid out a page of cards nobody could see.
+windowRows.lead = (info, stays, root, grid = null) => {
+  const under = () => document.body.classList.contains("settings-open");
+  const shown = () => (grid || root).checkVisibility();
+  const rows = new Set(); //: `grid`'s
+  const waiting = new Set();
+  const away = new WeakSet(); //: the rows last seen off screen; one not reported yet is shown
+  const show = (li) => (waiting.delete(li), li.style.removeProperty("content-visibility"));
+  const eye = new IntersectionObserver((seen) => {
+    if (!shown()) return grid && hide(rows);
+    if (grid) wake();
+    for (const { target, isIntersecting } of seen) {
+      away[isIntersecting ? "delete" : "add"](target);
+      if (isIntersecting) show(target);
+      if (!target.isConnected) eye.unobserve(target);
+    }
+  }, { root, rootMargin: "120px 0px" });
+  let built = rows; //: what `rest` hides: the window's own set, or `grid`'s
+  function see(live) {
+    if (!grid) built = live;
+    for (const li of live) eye.observe(li), grid && rows.add(li);
+  }
+  function hide(live) {
+    for (const li of live) {
+      if (!away.has(li) || li.tabIndex === 0 || stays(li)) continue;
+      li.style.contentVisibility = "hidden";
+      waiting.add(li);
+    }
+  }
+  let framed = false;
+  function wake() {
+    if (under()) return;
+    for (const li of [...waiting].slice(0, 2)) show(li);
+    if (framed || !waiting.size) return;
+    framed = true;
+    afterFrames(() => ((framed = false), shown() && wake()), 1);
+  }
+  const lead = { see, hide, show, wake, stop: () => (windowRows.lead.all.delete(lead), eye.disconnect()) };
+  lead.rest = () => shown() && hide(built);
+  windowRows.lead.all.add(lead);
+  return lead;
+};
+windowRows.lead.all = new Set();
+windowRows.lead.rest = () => document.body.classList.contains("settings-open") && windowRows.lead.all.forEach((lead) => lead.rest());
+windowRows.lead.back = () => windowRows.lead.all.forEach((lead) => lead.wake());
+
 //: **Cards is a gallery** (L-ui-modernisation-414, the owner 2026-12-12: "like the library view or smth ... a
 //: more gallery view instead of stacked vertically"). Where the list holds two `CARD_MIN_REM` cards it becomes a
 //: grid of 1px rows and script places every child (the dashboard's spans, dashboard.js `sizeDashWidgets`): a

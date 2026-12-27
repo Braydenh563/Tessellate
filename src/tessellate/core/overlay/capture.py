@@ -48,14 +48,18 @@ CARD_LIFT = (0, -5)
 
 
 #: What the app window says of the companion it draws, as a JSON object's text (one expression, spliced into
-#: `desk_companion.LOOK_SCRIPT`): `atlas` when the figure is Atlas (the chat's default persona is), and `sig`, a
+#: `desk_companion.LOOK_SCRIPT`): `atlas` when the figure is Atlas (the chat's default persona is), `life`, what kind of figure it is
+#: in the app's own words (`life.Life`), and `sig`, a
 #: hash of the figure's markup without what moves on its own (delays, the eyes' look, transforms), so the same
 #: figure gives the same text across reloads and any change to a name, persona, part or size changes it.
 FIGURE_JS = (
     "(function(){var f=document.querySelector('#nm-buddy .nm-figure');if(!f)return {atlas:false,sig:''};"
     "var t=f.outerHTML.replace(/(--nm-delay|--nm-l[xy]|--nm-[a-z]*-?delay|transform|translate|rotate|scale|opacity)\\s*:[^;\"]*;?/g,'');"
     "var h=2166136261,g=5381;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);h=Math.imul(h^c,16777619)>>>0;g=(Math.imul(g,33)+c)>>>0}"
-    "return {atlas:!!(f.classList.contains('atl-figure-box')||f.querySelector('.atl-lw')),sig:h.toString(16)+g.toString(16)}})()"
+    "var r=(window.nmb&&window.nmb.reading)||{},o=window.AvatarKit&&AvatarKit.nameMarkBuddyActOff;"
+    "return {atlas:!!(f.classList.contains('atl-figure-box')||f.querySelector('.atl-lw')),sig:h.toString(16)+g.toString(16),"
+    "life:{costume:r.costume,animal:r.animal,hand:r.hand,mood:r.mood,"
+    "off:o?['ride','trick'].filter(function(a){return o(a)}).join(''):''}}})()"
 )
 #: Loads the capture module when it is not there yet; says "ready", "loading" or "error".
 LOAD_SCRIPT = (
@@ -81,13 +85,23 @@ class CaptureError(Exception):
     """The app window could not give the frames; the message says why, for the log."""
 
 
-def _frames_of(answer: str) -> list[tuple[str, Any]] | None:
+def _add_spent(data: Any, spent: list[float]) -> None:
+    """The page's milliseconds for each frame of an answer, added to `spent` in seconds."""
+    for item in data if isinstance(data, list) else [data]:
+        ms = item.get("ms") if isinstance(item, dict) else None
+        if isinstance(ms, list) and len(ms) == len(spent) and all(isinstance(v, (int, float)) for v in ms):
+            spent[:] = [total + v / 1000 for total, v in zip(spent, ms, strict=True)]
+
+
+def _frames_of(answer: str, spent: list[float] | None = None) -> list[tuple[str, Any]] | None:
     """One poll's answer as [(name, image), ...] (the page answers every frame it has ready, owner 2026-12-05:
     a round trip a frame took 70 s for 48), None at the end; CaptureError for anything else."""
     try:
         data = json.loads(answer)
     except (TypeError, ValueError) as exc:
         raise CaptureError("a frame answer was not readable") from exc
+    if spent is not None:
+        _add_spent(data, spent)
     if isinstance(data, list) and data:
         got = [_frame_of(item) for item in data]
         if any(g is None for g in got):
@@ -126,9 +140,15 @@ def _started(ask: Callable[[str], Any], sleep: Callable[[float], Any], clock: Ca
         raise CaptureError(f"the capture did not start ({started!r})")
 
 
-def fetch_frames(ask: Callable[[str], Any], sleep: Callable[[float], Any] = time.sleep, clock: Callable[[], float] = time.monotonic) -> dict[str, Any]:
+def fetch_frames(
+    ask: Callable[[str], Any],
+    sleep: Callable[[float], Any] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+    spent: list[float] | None = None,
+) -> dict[str, Any]:
     """Every captured frame of the figure in the app window, name to RGBA image. `ask(script)` runs a script
-    there and returns its text, or None when the window did not answer. Raises `CaptureError`."""
+    there and returns its text, or None when the window did not answer. Raises `CaptureError`.
+    `spent` gets the page's own seconds added: building the pictures, waiting for them, reading them out."""
     _started(ask, sleep, clock)
     frames: dict[str, Any] = {}
     end, waiting = clock() + TOTAL_WAIT, clock()
@@ -142,7 +162,7 @@ def fetch_frames(ask: Callable[[str], Any], sleep: Callable[[float], Any] = time
             sleep(POLL_EVERY)
             continue
         waiting = now
-        got = _frames_of(answer)
+        got = _frames_of(answer, spent)
         if got is None:
             return frames
         frames.update(got)

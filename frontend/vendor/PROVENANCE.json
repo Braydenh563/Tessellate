@@ -50,6 +50,46 @@
   "notice": "frontend/vendor/atkinson/LICENSE"
  },
  {
+  "path": "frontend/vendor/citeproc/LICENSE",
+  "sha256": "d853013760673c0dc2edb68e90c16e153f513dd1001b1cd605486588678c160d",
+  "size": 1294,
+  "library": "citeproc-js",
+  "version": "2.5.0 (citeproc_commonjs.js minified to citeproc.min.js, a classic script), with the CSL locales en-US and en-GB",
+  "upstream": "https://github.com/juris-m/citeproc-js, https://github.com/citation-style-language/locales",
+  "licence": "AGPL-3.0 or later (also offered under CPAL; AGPL taken), locales CC BY-SA 3.0",
+  "notice": "frontend/vendor/citeproc/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/citeproc/citeproc.min.js",
+  "sha256": "a50bb09839b2c74d81821e05331e3fcc520a98925ce3e5171532be13fa51783c",
+  "size": 380237,
+  "library": "citeproc-js",
+  "version": "2.5.0 (citeproc_commonjs.js minified to citeproc.min.js, a classic script), with the CSL locales en-US and en-GB",
+  "upstream": "https://github.com/juris-m/citeproc-js, https://github.com/citation-style-language/locales",
+  "licence": "AGPL-3.0 or later (also offered under CPAL; AGPL taken), locales CC BY-SA 3.0",
+  "notice": "frontend/vendor/citeproc/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/citeproc/locales-en-GB.xml",
+  "sha256": "e4a1fed9cec04b5fed5e9027b4055925cd4d8f7c9fe233eb0ceca6d4be3999f6",
+  "size": 32644,
+  "library": "citeproc-js",
+  "version": "2.5.0 (citeproc_commonjs.js minified to citeproc.min.js, a classic script), with the CSL locales en-US and en-GB",
+  "upstream": "https://github.com/juris-m/citeproc-js, https://github.com/citation-style-language/locales",
+  "licence": "AGPL-3.0 or later (also offered under CPAL; AGPL taken), locales CC BY-SA 3.0",
+  "notice": "frontend/vendor/citeproc/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/citeproc/locales-en-US.xml",
+  "sha256": "ac864c7c21166b4390d82c31792cdc509400727fa0060b43d8aa17e07f9cb079",
+  "size": 32649,
+  "library": "citeproc-js",
+  "version": "2.5.0 (citeproc_commonjs.js minified to citeproc.min.js, a classic script), with the CSL locales en-US and en-GB",
+  "upstream": "https://github.com/juris-m/citeproc-js, https://github.com/citation-style-language/locales",
+  "licence": "AGPL-3.0 or later (also offered under CPAL; AGPL taken), locales CC BY-SA 3.0",
+  "notice": "frontend/vendor/citeproc/LICENSE"
+ },
+ {
   "path": "frontend/vendor/codemirror/LICENSE",
   "sha256": "b795f475cd32e2aee94005827e4060c0de53f6a3a8dd78d8e17ac390f208e4b5",
   "size": 2387,
@@ -760,6 +800,46 @@
   "notice": "frontend/vendor/mermaid/LICENSE"
  },
  {
+  "path": "frontend/vendor/natural-earth/LICENSE",
+  "sha256": "5136b117f51087cddf39eb8234ea4414a51aa4647d9e455d556c8feddb178f68",
+  "size": 880,
+  "library": "Natural Earth",
+  "version": "5.2.0-pre (December 2026), built by natural-earth/build.py",
+  "upstream": "https://www.naturalearthdata.com",
+  "licence": "public domain",
+  "notice": "frontend/vendor/natural-earth/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/natural-earth/build.py",
+  "sha256": "1bc221195712512cb2233f370bee973bce6e17d8171ef33ef411b3b515eaf7c7",
+  "size": 7767,
+  "library": "Natural Earth",
+  "version": "5.2.0-pre (December 2026), built by natural-earth/build.py",
+  "upstream": "https://www.naturalearthdata.com",
+  "licence": "public domain",
+  "notice": "frontend/vendor/natural-earth/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/natural-earth/ground.webp",
+  "sha256": "7df865468db4303074ee0df7e4a8c443f73673969825fdb8bb39a91ac6543fcd",
+  "size": 71022,
+  "library": "Natural Earth",
+  "version": "5.2.0-pre (December 2026), built by natural-earth/build.py",
+  "upstream": "https://www.naturalearthdata.com",
+  "licence": "public domain",
+  "notice": "frontend/vendor/natural-earth/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/natural-earth/masks.webp",
+  "sha256": "f4092a0bbec7fcc7b27449345ac88b7acbb491209283b06d1482677f62d2eaf1",
+  "size": 196550,
+  "library": "Natural Earth",
+  "version": "5.2.0-pre (December 2026), built by natural-earth/build.py",
+  "upstream": "https://www.naturalearthdata.com",
+  "licence": "public domain",
+  "notice": "frontend/vendor/natural-earth/LICENSE"
+ },
+ {
   "path": "frontend/vendor/noble-ciphers/LICENSE",
   "sha256": "f36671a5487c9c5050efacb58011c37c24c55a889803cb036cf9d9a6347c1e2d",
   "size": 1161,
@@ -981,8 +1061,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor.woff2",
-  "sha256": "d160abfd67e3f2a68c7b00bf65850890968c58bc5a3824da68b7248df4fb0c28",
-  "size": 68572,
+  "sha256": "5de92b2287fe76634f6a5446615f7f4e53c310c869817850cce4f5ceaa2b8cdc",
+  "size": 69888,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",

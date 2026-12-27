@@ -45,9 +45,9 @@ def _node(script: str) -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    #: The plural helper the shipped code calls (prefs.js, loaded before everything).
+    #: The plural helpers the shipped code calls (prefs.js, loaded before everything).
     prefs = (ROOT / "frontend" / "js" / "prefs.js").read_text(encoding="utf-8")
-    helper = prefs[prefs.index("function nounCount(") :].split("\n}\n", 1)[0] + "\n}\n"
+    helper = "".join(prefs[prefs.index(f"function {name}(") :].split("\n}\n", 1)[0] + "\n}\n" for name in ("nounCount", "notesAndBoards"))
     done = subprocess.run([node, "-e", helper + script], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr
     return done.stdout.strip()
@@ -90,7 +90,8 @@ console.log(JSON.stringify(out));
         "100+ items · 4 months",
         "1+ items · 1 year",
         # The months of a part say nothing of the range's, and growing they moved the search (L-general-4809).
-        "100 of 1200 items",
+        # And the range's own count, not how much of it is read: "100 of 1200" read as a filter left on (blind test, 2026-12-27).
+        "1200 items",
         "2 of 100 items (1200 in the range)",
         "3 items · 2 days",
     ]

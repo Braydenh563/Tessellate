@@ -76,6 +76,7 @@ function ensureLibraryGridStop() {}
 function libraryCard(item) { return { toJSON: () => item.id, classList: { toggle() {} } }; }
 libraryCard.age = () => "";
 const rowActions = { sameOnEvery() {} };
+const windowRows = {}; // `lead` comes with a later file, and the draw does without it
 function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
 """
         + declarations

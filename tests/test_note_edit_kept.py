@@ -39,7 +39,7 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
     assert "return closeNoteForm();" in _function(source, "renderEditForm.saved = (id, answer) => {")
     assert "forgetNoteEditLocally()" in _function(source, "function closeNoteForm() {")
     # Opening another note's form drops the other note's kept edit.
-    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
+    opener = _function(frontend_text("notes-lazy.js"), "async function openNoteEditor(")
     assert "forgetNoteEditLocally" in opener
     # And the offer runs when the file arrives.
     assert "\nofferKeptNoteEdit();" in source
@@ -74,6 +74,7 @@ async function apiJson() {
 }
 function withTitle(content, title) { return title ? `# ${title}\\n\\n${content}` : content; }
 function clipText(t) { return t; }
+function noteNamePlain(t) { return t; }
 function notePreviewText(t) { return t; }
 """
         + f"const NOTE_CONTENT = {json.dumps(note_content)};\n"
@@ -134,7 +135,7 @@ def test_a_note_that_is_gone_with_no_words_kept_lets_the_edit_go():
 
 def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
     """L-general-461: the offer toast lasts seconds; Edit afterwards wiped the kept copy."""
-    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
+    opener = _function(frontend_text("notes-lazy.js"), "async function openNoteEditor(")
     # Only a form that was open (and confirmed away) drops the kept copy.
     assert "formWasOpen && typeof forgetNoteEditLocally" in opener
     form = frontend_text("note-edit-panels.js")

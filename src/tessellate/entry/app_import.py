@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import importlib
 from tessellate.core import clock
-from tessellate.entry import folder_files, import_files, provenance
+from tessellate.entry import folder_files, import_files, properties, provenance, vault_import
 from tessellate.entry.import_folders import folders_of, kept_folder
 import hashlib
 import io
@@ -49,7 +49,7 @@ import re
 import shutil
 import zipfile
 from datetime import datetime, time
-from typing import BinaryIO, Callable
+from typing import Iterable, BinaryIO, Callable
 from urllib.parse import unquote
 from tessellate.core import deps, zipread
 from tessellate.entry.import_types import Imported, ReadResult, _attach, _text, _title_from_body, _with_title  # noqa: F401  (named here too)
@@ -276,13 +276,17 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
 def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResult:  # noqa: ANN001
     """`parse_frontmatter` is the markdown importer's own (routes_settings),
     passed in so a vault reads exactly as the existing Import markdown reads
-    it, front matter properties kept in the text included."""
+    it, front matter properties kept in the text included. The folder this app
+    exports, edited in Obsidian and brought back, loses the list of files the
+    export put under each note: they are attached."""
+    from tessellate.entry import export_folder
+
     result = ReadResult()
+    files = [(name, data) for name, data in files if "/." not in f"/{name}"]  # .obsidian/, .trash/
+    files, called = vault_import.without_sidecars(files, export_folder.MANIFEST, export_folder.FORMAT)
     folders = folders_of([name for name, _ in files])
+    boards = vault_import.canvases(files, result.skipped)
     for name, data in files:
-        parts = name.split("/")
-        if any(p.startswith(".") for p in parts):  # .obsidian/, .trash/
-            continue
         if not name.lower().endswith(NOTE_SUFFIXES):
             continue
         text = _text(data)
@@ -290,25 +294,47 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
             result.skipped.append(f"{name}: not a text file")
             continue
         meta, body = parse_frontmatter(text)
-        if not body.strip():
+        stem = posixpath.splitext(posixpath.basename(name))[0]
+        #: A named page with no words is still a page other notes link to; only an unnamed one says nothing.
+        if not body.strip() and vault_import.unnamed(stem):
             result.skipped.append(f"{name}: empty")
             continue
         tags = meta.get("tags") or []
         result.notes.append(
             Imported(
                 key=name,
-                title=posixpath.splitext(parts[-1])[0],
-                body=body.strip(),
+                title=stem,
+                body=vault_import.titled(stem, export_folder.strip_attachments(body)),
                 tags=list(tags) if isinstance(tags, list) else [str(tags)],
                 category=meta.get("category") or None,
                 hint=folders.get(name),
                 created=meta.get("created"),
                 path=name,
                 record={"is_private": True} if meta.get("private") else None,
+                left_out_of_folders=not folders.get(name) and any(folders.values()),
             )
         )
-    _attach_referenced(result.notes, files)
+    result.extra = _vault_rest(files, result.notes, boards) | {"called": called}
     return result
+
+
+def _vault_rest(files: list[tuple[str, bytes]], notes: list[Imported], boards: list[dict]) -> dict:
+    """What `api/vault_whole.py` writes once the notes are in; the files a note names are attached here."""
+    used = _attach_referenced(notes, files)
+    return {"boards": boards, "loose": _loose(files, used, boards), "files": {name: data for name, data in files if _is_file(name)},
+            "pages": [note.key for note in notes]}
+
+
+def _is_file(name: str) -> bool:
+    """A file of the vault that is neither a page nor a canvas."""
+    return not name.lower().endswith((*NOTE_SUFFIXES, vault_import.CANVAS))
+
+
+def _loose(files: list[tuple[str, bytes]], used: set[str], boards: list[dict]) -> list[tuple[str, bytes]]:
+    """The files no page and no canvas shows: the Library's, or said in the report (`api/vault_whole.py`)."""
+    names = vault_import.index([name for name, _ in files])
+    shown = {vault_import.find(shape["words"], names) for board in boards for shape in board["shapes"] if shape["kind"] == "file"}
+    return [(name, data) for name, data in files if _is_file(name) and name not in used and name not in shown]
 
 
 # --- attachments (L-general-716) ------------------------------------------------
@@ -327,24 +353,28 @@ def _targets(text: str) -> list[str]:
     return out
 
 
-def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) -> None:
-    """Every non-text file a note's text points at, found in the same upload.
+def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) -> set[str]:
+    """Every non-text file a note's text points at, found in the same upload. The names of those found.
 
     Looked up relative to the note, then from the root, then (an Obsidian embed
     names only the file) by its file name."""
     by_path = dict(files)
-    by_base: dict[str, bytes] = {}
-    for name, data in files:
-        if not name.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
-            by_base.setdefault(posixpath.basename(name).lower(), data)
+    by_base: dict[str, str] = {}
+    used: set[str] = set()
+    for name in by_path:
+        if not name.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES + (".enex", ".zip")):
+            by_base.setdefault(posixpath.basename(name).lower(), name)
     for note in notes:
         text = _text(by_path.get(note.path) or b"")
         folder = posixpath.dirname(note.path)
         for target in _targets(text or ""):
-            found = by_path.get(posixpath.normpath(posixpath.join(folder, target))) or by_path.get(target)
-            found = found or by_base.get(posixpath.basename(target).lower())
-            if found is not None:
-                _attach(note, posixpath.basename(target), found)
+            beside = posixpath.normpath(posixpath.join(folder, target))
+            own = posixpath.join(posixpath.splitext(note.path)[0], target)  # the note's own folder, before another note's file of that name
+            found = next((path for path in (beside, target, own) if path in by_path), None) or by_base.get(posixpath.basename(target).lower())
+            if found is not None and found != note.path and not found.lower().endswith(vault_import.CANVAS):
+                used.add(found)
+                _attach(note, posixpath.basename(target), by_path[found])
+    return used
 
 
 # --- Evernote -----------------------------------------------------------------
@@ -469,6 +499,40 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
     return result
 
 
+def own_source(source: str, files: "Iterable[tuple[str, bytes | BinaryIO]]") -> str:
+    """The reader for what was picked: the folder this notebook exports is a vault to another app and still itself
+    under From Obsidian (L-general-10203). Asked before the files are read, because which of them wait on disk, and
+    how large they may be, follow the answer. Reads the manifest only, and leaves it where it found it."""
+    return "memorymap" if source == "obsidian" and _ours(files) else source
+
+
+def _ours(files: "Iterable[tuple[str, bytes | BinaryIO]]") -> bool:
+    """Whether what was picked, loose or zipped, holds this notebook's own manifest."""
+    from tessellate.entry import export_folder
+
+    for name, data in files:
+        lower = name.lower()
+        if posixpath.basename(lower) != export_folder.MANIFEST and not lower.endswith(".zip"):
+            continue
+        spool = io.BytesIO(data) if isinstance(data, bytes) else data
+        try:
+            if export_folder.ours(_manifests(spool) if lower.endswith(".zip") else [(name, spool.read())]):
+                return True
+        except (zipfile.BadZipFile, OSError, RuntimeError):
+            continue
+        finally:
+            spool.seek(0)
+    return False
+
+
+def _manifests(spool: BinaryIO) -> list[tuple[str, bytes]]:
+    """The manifests in a zip, read from its index: a vault of pictures is not read into memory to be told apart."""
+    from tessellate.entry import export_folder
+
+    with zipfile.ZipFile(spool) as archive:
+        return [(m, archive.read(m)) for m in archive.namelist() if posixpath.basename(m) == export_folder.MANIFEST]
+
+
 def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontmatter=None) -> ReadResult:  # noqa: ANN001
     if source not in SOURCES:
         raise ValueError(source)
@@ -482,7 +546,7 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
 
 
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
-_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip")
+_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip", vault_import.CANVAS)
 #: The exports whose files wait on disk: the rest are one file read whole.
 WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple", "keep")
 
@@ -652,6 +716,23 @@ def _scrub_if_sealed(session, made: list) -> None:  # noqa: ANN001
         manager_private.scrub_private_leftovers(session)
 
 
+def _filed(session, entry, note: Imported, kept: str) -> None:  # noqa: ANN001
+    """How the new note's category was come by, or that it still waits for one."""
+    from tessellate.entry import manager
+
+    if note.category:
+        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
+    elif kept:
+        #: L-general-803: filed where it was kept, and said so; not the person's
+        #: choice here, so a move by hand is a correction like any other.
+        entry.filing_state = manager.WORDS_FILED
+    elif not note.left_out_of_folders and not _sealed_space(session):
+        #: L-general-612: no category from the app, so the filer settles it in the
+        #: background (`routes_import` queues it). A private space's note is never
+        #: sent to the filer (as `capture._filing_for`).
+        entry.filing_state = "pending"
+
+
 def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
     from tessellate.entry import manager, manager_private
 
@@ -666,17 +747,7 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
         dates=False,
     )
     entry.source_path = key
-    if note.category:
-        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
-    elif kept:
-        #: L-general-803: filed where it was kept, and said so; not the person's
-        #: choice here, so a move by hand is a correction like any other.
-        entry.filing_state = manager.WORDS_FILED
-    elif not _sealed_space(session):
-        #: L-general-612: no category from the app, so the filer settles it in the
-        #: background (`routes_import` queues it). A private space's note is never
-        #: sent to the filer (as `capture._filing_for`).
-        entry.filing_state = "pending"
+    _filed(session, entry, note, kept)
     created = note.created or written_on(note.title, note.body)
     if created is not None:
         entry.created_at = created
@@ -702,13 +773,20 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     note with its title, the first words, where it came from and whether it is
     already here, so the person can untick before anything is written."""
     shown = notes[:limit]
-    existing = _already_here(session, [source_key(source, n.key) for n in shown])
+    if source == "memorymap":
+        from tessellate.entry import export_folder
+
+        mine, edited = export_folder.here(session, notes)
+        existing = {source_key(source, key): at for key, at in mine.items()}
+    else:
+        existing, edited = _already_here(session, [source_key(source, n.key) for n in notes]), set()
     lost = import_files.missing(session, {existing[key]: note for note in shown if (key := source_key(source, note.key)) in existing})
     rows = []
     for note in shown:
         here = existing.get(source_key(source, note.key))
-        first, _, rest = note.body.partition("\n")
-        words = rest if first.strip().lstrip("#").strip().casefold() == note.title.casefold() else note.body
+        body = properties.strip(note.body).strip()
+        first, _, rest = body.partition("\n")
+        words = rest if first.strip().lstrip("#").strip().casefold() == note.title.casefold() else body
         rows.append({
             "key": note.key,
             "title": note.title or "Untitled",
@@ -717,10 +795,13 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "tags": normalise_tags([*note.tags, *inline_tags(note.body)])[:5],
             "folder": "" if note.category else kept_under(note),
             "already": here is not None,
+            "edited": note.key in edited and here is None,
             "files": len(note.files),
             "missing": len(lost.get(here, ())),
         })
-    return {"notes": rows, "more": max(0, len(notes) - len(shown))}
+    #: Past the rows, the ones already here: the run skips them, so the sheet must not count them as coming.
+    more_here = sum(source_key(source, note.key) in existing for note in notes[limit:])
+    return {"notes": rows, "more": max(0, len(notes) - len(shown)), "more_here": more_here}
 
 
 def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001

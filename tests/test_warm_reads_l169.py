@@ -131,3 +131,33 @@ def test_the_first_look_at_still_open_reads_no_task_after_the_warm_up(client, mo
     monkeypatch.setattr(routes_note_tasks, "_project", lambda entry, *rest: read.append(entry.id) or real(entry, *rest))
     assert client.get("/still-open").json()["totals"]["mine"] == 1
     assert read == []
+
+
+def test_the_first_question_finds_what_it_reads_of_the_notes_already_read(client, monkeypatch):
+    """L-general-6366: at 5,000 notes the first answer after an unlock took 4.7 s, reading every note's abbreviations,
+    promises and changes; and one reading that failed must not cost the others."""
+    from tessellate.ai import composer_money_records, glossary, moved_on
+    from tessellate.api import app as app_module
+
+    client.post("/entries", json={"content": "Cloud Computing (CC) moved from Monday to Tuesday. I spent $12 on lunch."})
+    text_memo.forget()
+    queued = []
+    monkeypatch.setattr(warm_reads, "warm_in_background", queued.append)
+    monkeypatch.setattr(app_module, "warm_reads", warm_reads, raising=False)
+    app_module._warm_reads()
+    assert queued, "the launch asks for the reading"
+    named = {reader.__module__.rsplit(".", 1)[-1] for reader in warm_reads.READERS}
+    assert {"chat_pool", "routes_still_open", "dates_ahead"} <= named
+
+    def broken(_session, _turns):
+        raise RuntimeError("no")
+
+    monkeypatch.setattr(warm_reads, "READERS", [broken, *warm_reads.READERS])
+    warm_reads._DONE["ran"] = False
+    warm_reads.warm(deps.get_db().session)
+    held = [cache.cache_info().misses for cache in (glossary.of_text, composer_money_records._read_note)]
+    ledgers = len(moved_on._LEDGERS)
+    said = client.post("/chat/stream", json={"question": "what do I know about lunch?"}, headers={"X-Workspace-ID": "all"})
+    assert said.status_code == 200
+    assert [cache.cache_info().misses for cache in (glossary.of_text, composer_money_records._read_note)] == held
+    assert len(moved_on._LEDGERS) == ledgers

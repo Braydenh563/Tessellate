@@ -187,8 +187,7 @@
 }
 /* The hover fade stands down while the feed scrolls (timeline-scrubber.js): rows sliding under a
    resting pointer each eased their ground over ten frames, a style recalc and a page repaint every frame of a
-   wheel scroll (L-general-160). The built rows only, never `li`: the feed's row shells are `li`s too. A name of its
-   own: Blink keys invalidation by attribute name, and the page's `data-scrolling` rules name `li`. */
+   wheel scroll (L-general-160). The built rows only, never `li`: the feed's row shells are `li`s too. */
 .timeline-scroll[data-feed-scrolling] .timeline-row {
   transition: none;
 }
@@ -509,6 +508,13 @@
   touch-action: none;
   user-select: none;
 }
+/* The labels' gutter on its left (timeline-ticks.js); the density shape keeps 2rem. Here and not with the labels: the
+   strip's room is held under the placeholders, before their file is loaded (`timelineRecall.hold`). */
+.timeline-scrubber.has-ticks {
+  box-sizing: border-box;
+  width: 5.25rem;
+  padding-inline-start: 3.25rem;
+}
 .timeline-scrubber-svg {
   display: block;
   width: 100%;
@@ -729,6 +735,11 @@
   display: inline-grid;
   margin-right: var(--space-3);
   vertical-align: middle;
+}
+/* Which line of the note names this day, after its title. */
+.timeline-col-title > .timeline-row-snippet {
+  margin-left: var(--space-3);
+  font-weight: 400;
 }
 /* Numbers line up on the right, which is the only way a column of them can be
    compared at a glance. Written at the same weight as the rule above it
@@ -2720,8 +2731,8 @@
      blur at all, so it read visibly thinner than every sibling panel. */
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
 }
 /* Reported directly, with a screenshot: the colour swatch and the
@@ -3008,8 +3019,8 @@
   border-radius: var(--radius);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow);
   min-width: max-content;
 }
@@ -3107,8 +3118,8 @@
   border-radius: var(--radius-sm);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -3276,36 +3287,12 @@ aside[data-resizable="1"] {
   all: unset;
   box-sizing: border-box;
   display: block;
-  height: 3.25rem;
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-inner);
   cursor: pointer;
 }
 .saved-look-preview:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-/* A miniature of how the app is actually composed: a card on the page colour,
-   a line of ink on it, and the accent as the one saturated element. */
-.saved-look-mini {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 100%;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-}
-.saved-look-line {
-  flex: 1 1 auto;
-  height: 0.25rem;
-  border-radius: var(--radius-pill);
-  opacity: 0.55;
-}
-.saved-look-dot {
-  flex: 0 0 auto;
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: var(--radius-pill);
 }
 .saved-look-foot {
   display: flex;
@@ -3319,6 +3306,7 @@ aside[data-resizable="1"] {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--text-sm);
+  cursor: pointer;
 }
 /* Revealed on hover/focus, like the Library's own image-tile actions: a grid
    of saved looks should not be a grid of delete buttons. Sized down to sit
@@ -3528,6 +3516,12 @@ aside[data-resizable="1"] {
 .timeline-days:empty {
   min-block-size: calc(max(var(--control-h-dense) - var(--space-1), var(--target-min)) + 2 * var(--space-1));
 }
+/* A phone's days stand their weekday over the number (the container query below): 77px, not 52. */
+@media (max-width: 599.98px) {
+  .timeline-days:empty {
+    min-block-size: calc(1.5 * var(--text-sm) + var(--space-8) + 2 * var(--space-2) + 5 * var(--space-1));
+  }
+}
 .timeline-days .timeline-day.ghost.small {
   display: flex;
   align-items: center;
@@ -3689,18 +3683,7 @@ aside[data-resizable="1"] {
     font-size: var(--text-sm);
   }
 }
-/* Below 380, Peek keeps its eye and gives up its word (the word stays the
-   button's name), so Appearance's head is one row at 360 and 320 too. */
 @media (max-width: 379.98px) {
-  #settings-peek {
-    width: var(--target-min);
-    padding: 0;
-    font-size: 0;
-  }
-  #settings-peek > .ph {
-    margin: 0;
-    font-size: var(--text-body);
-  }
   /* The Timeline's title row has 306px here, and the word Calendar put the switch under it. */
   .dock .timeline-view-seg > #timeline-view-calendar::after {
     content: none;

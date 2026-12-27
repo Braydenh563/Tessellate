@@ -321,6 +321,206 @@ function swapNoteRows(...ids) {
   return true;
 }
 
+//: **A whiteboard or a mind map, living in a note as an object** (INBOX 309). One card, drawn by the one
+//: preview renderer (`mapPreview`, MINDMAP_PLAN §5 item 12: "one `mapChip()` and one `mapPreview()`"), and the
+//: whole card is one `<button>`: a picture with a separate "open" link is two tab stops for one action.
+//:
+//: **Filled twice when the index is not loaded yet.** `mapPreview` draws from `/whiteboard/boards`
+//: (`loadMapBoardIndex`), which a document or transcript has usually never asked for, and this function is
+//: synchronous inside a render pass. So an unloaded index draws the resting card, asks for the index, and
+//: fills in place. It cannot loop: `loadMapBoardIndex` de-duplicates and caches for eight seconds.
+//: The board ids a forced index refresh has been asked about: a promise while
+//: that walk is in flight, `true` once it answered without finding the board.
+//: See `fill` below: this is what keeps a dead reference from costing a
+//: request per render, and what lets a second render of the same note wait on
+//: the walk the first one started instead of calling its card a tombstone.
+const boardEmbedForced = new Map();
+
+function boardEmbedElement(ref) {
+  const box = document.createElement("div");
+  box.className = "note-embed board-embed";
+  //: The id this card points at, so a sweep (and a reader with the inspector
+  //: open) can tell which board a preview claims to be without reading the
+  //: note's source.
+  box.dataset.boardRef = String(ref.id || "");
+  //: **A miss is not a tombstone until the index has been asked again.**
+  //: `mapBoardIndexCache` is eight seconds old at most but is only *rebuilt*
+  //: when something asks for it, so a board made after this session's index
+  //: was built is missing from it: drawing "this board is no longer in your
+  //: notebook" over a board somebody created a minute ago is the worst thing
+  //: this card could say. So a miss asks once more, with the index refreshed,
+  //: and only then writes the tombstone. `final` is what tells the two apart,
+  //: and it cannot loop: the retry always passes true.
+  const fill = (final) => {
+    const found = boardEmbedFill(box, ref, final);
+    if (found) {
+      //: It is here after all, so a later deletion gets its own forced look
+      //: rather than inheriting this one's answer.
+      boardEmbedForced.delete(ref.id);
+      return;
+    }
+    if (final) return;
+    //: A reference a forced refresh has already failed to find is not asked
+    //: about again: without this, every re-render of a note holding a dead
+    //: object would walk `/whiteboard/boards` from the top.
+    let walk = boardEmbedForced.get(ref.id);
+    if (walk === true) {
+      fill(true);
+      return;
+    }
+    //: **A walk still in flight is waited on, not read as an answer.** The
+    //: list re-renders a note a few milliseconds after drawing it (a second
+    //: `loadEntries`, a poll), and that second card used to find the id
+    //: already marked, skip the wait and write the tombstone while the
+    //: walk that would have found the board was still on the wire; the first
+    //: card, the one that was waiting, had already left the page. Measured
+    //: (`noteobject.js`): a board made a second earlier drawn as "no longer
+    //: in your notebook" in the note that holds it, every run.
+    if (!walk) {
+      walk = loadMapBoardIndex(true)
+        .catch(() => null)
+        .then(() => {
+          boardEmbedForced.set(ref.id, true);
+        });
+      boardEmbedForced.set(ref.id, walk);
+    }
+    walk.then(() => fill(true));
+  };
+  //: The card's fill (`boardEmbedFill`, board-embed.js) is lazy, for the boot gzip.
+  ensureModule("boardEmbed").then((ok) => ok && fill(false));
+  return box;
+}
+
+//: The part of a note a link's `#` names: `^id` its one block (a list item is a block), a heading its section, "" all of it.
+//: Null when the note has no such part.
+function noteSection(text, part = "") {
+  const words = stripFrontmatter(text);
+  if (!part) return stripBlockIds(words);
+  const lines = words.split("\n");
+  const level = (line) => /^(#{1,6})\s/.exec(line)?.[1].length || 0;
+  if (part.startsWith("^")) {
+    const at = lines.findIndex((line) => line.trimEnd().endsWith(` ${part}`) || line.trim() === part);
+    if (at < 0) return null;
+    //: An id on a line of its own names what stands above it (a list, a table).
+    let end = at;
+    if (lines[at].trim() === part) {
+      while (end > 0 && !lines[end - 1].trim()) end -= 1;
+      end -= 1;
+    }
+    let from = end;
+    const own = lines[at].trim() !== part && /^\s*(?:[-*+]|\d+[.)])\s/.test(lines[at]);
+    while (!own && from > 0 && lines[from - 1].trim() && !level(lines[from - 1])) from -= 1;
+    return stripBlockIds(lines.slice(Math.max(0, from), end + 1).join("\n"));
+  }
+  const wanted = part.split("#").pop().trim().toLowerCase();
+  const at = lines.findIndex((line) => level(line) && line.replace(/^#+\s+/, "").trim().toLowerCase() === wanted);
+  if (at < 0) return null;
+  const next = lines.findIndex((line, i) => i > at && level(line) && level(line) <= level(lines[at]));
+  return stripBlockIds(lines.slice(at, next < 0 ? undefined : next).join("\n").trim());
+}
+
+// A `.note-embed` element for `![[name]]`.
+mdEmbedElement.draw = (name, depth) => {
+  //: **A board or a map is not text to transclude, it is a picture** (INBOX
+  //: 309). Everything else a note can embed is words, and the card below
+  //: renders those words inline; a whiteboard has no words to inline, so
+  //: this branch draws the same miniature the Library and the dashboard
+  //: draw and makes it the way in.
+  //:
+  //: Both spellings land here, because both already exist in real notes:
+  //: `![[board:12|House jobs]]`, which the "/" menu writes, and a plain
+  //: `![[House jobs]]` that happens to name a board, which `resolveWikiTarget`
+  //: has resolved to a board since the map chips were built and which this
+  //: function then rendered as "Nothing called House jobs yet" (measured on
+  //: 8793 before this change: the embed of a live board claimed it did not
+  //: exist).
+  const ref = boardEmbedRef(name);
+  const named = ref ? null : resolveWikiTarget(name);
+  if (ref) return boardEmbedElement(ref);
+  const file = noteFileElement(name, true); // `![[plan.png]]` on a line of its own
+  if (file) return file;
+  if (named && named.kind === "board") {
+    return boardEmbedElement({
+      id: named.entry.id,
+      title: named.entry.title || String(name || "").trim(),
+      map: named.entry.type !== "board",
+    });
+  }
+
+  const box = document.createElement("div");
+  box.className = "note-embed";
+
+  const head = document.createElement("p");
+  head.className = "note-embed-head";
+  const marker = document.createElement("i");
+  marker.className = "ph ph-paperclip";
+  marker.setAttribute("aria-hidden", "true");
+  //: The note it came from is one press away; anything else is only named.
+  if (named?.kind === "note") renderNoteInline(head.appendChild(marker).parentElement, ` [[${name}]]`, []);
+  else head.append(marker, document.createTextNode(` Embedded: ${name}`));
+  box.appendChild(head);
+
+  const body = document.createElement("div");
+  body.className = "note-embed-body";
+  const target = named;
+  if (depth >= MD_MAX_DEPTH) {
+    // A embeds B embeds A. The cap is what stops that hanging the tab, and
+    // saying so beats rendering nothing and looking like a bug.
+    body.textContent = "…(embedded too deep to show)";
+  } else if (target && target.kind === "note") {
+    const draw = (content) => {
+      const part = noteSection(content, target.heading);
+      const outer = mdEmbedElement.depth;
+      mdEmbedElement.depth = depth + 1;
+      try {
+        renderMarkdown(body, part ?? "", depth + 1);
+        wikiLinks.layer?.(body);
+      } finally {
+        mdEmbedElement.depth = outer;
+      }
+      if (part === null) body.textContent = "That part is not in the note any more.";
+    };
+    //: A clipped row holds the first 300 characters: the block may be past them.
+    if (!target.entry.content_truncated) draw(target.entry.content || "");
+    else fullEntry(target.entry.id).then((whole) => draw(whole.content || ""), () => draw(target.entry.content || ""));
+  } else if (target && target.kind === "document") {
+    // Documents have no content in the list payload (routes_documents._summary),
+    // so this is a way in rather than an inline copy. See renderMarkdown's own
+    // note on why a fetch does not belong in this path.
+    body.appendChild(mdDocumentCard(target.doc, name));
+  } else {
+    body.textContent = `Nothing called \u{201C}${name}\u{201D} yet.`;
+    //: A recording or a file the index has not loaded yet is swapped in when it arrives (documents-embeds.js).
+    (window.docEmbedFill || noteRecording)(body, name, { keep: true });
+  }
+  box.appendChild(body);
+  return box;
+};
+
+//: The file on this note that `[[name]]` or `![[name]]` names, drawn in place or as a link, or null. A folder or a page
+//: around the name (`files/plan.pdf#page=2`) is not the name.
+function noteFileElement(name, shown) {
+  const wanted = String(wikiLinkTarget(name)).split("#")[0].split("/").pop().trim().toLowerCase();
+  const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
+  if (!file) return null;
+  if (!shown) {
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "wiki-link wiki-file";
+    link.textContent = wikiLinkLabel(name);
+    link.title = `Open “${file.filename}”`;
+    link.addEventListener("click", (event) => {
+      event.stopPropagation();
+      attachmentAction("open", { name: file.filename, url: `/files/${file.id}`, size: file.size }, link);
+    });
+    return link;
+  }
+  if (!file.is_image) return fileCard(file.filename, `/files/${file.id}`, file.size);
+  const img = Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename });
+  attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
+  return img;
+}
+
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.
 // Appends to `parent`; does not clear it.
 function renderNoteInline(element, text, terms) {
@@ -328,20 +528,17 @@ function renderNoteInline(element, text, terms) {
   for (const match of text.matchAll(wikiLinks.pattern)) {
     const name = match[1].trim();
     //: `![[cell.png]]` names a file on this note: drawn in place, not offered as a note to create (L-general-4630).
-    const wanted = text[match.index - 1] === "!" && name.split("|")[0].trim().toLowerCase();
-    const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
-    const upTo = match.index - (file ? 1 : 0);
+    //: `[[quotes.csv]]` names one too, and opens it. Any other `![[name]]` is a note or a board, drawn in place.
+    const shown = text[match.index - 1] === "!";
+    const drawn = noteFileElement(name, shown) || (shown && mdEmbedElement(name, 0));
+    const upTo = match.index - (shown ? 1 : 0);
     if (upTo > cursor) {
       const span = document.createElement("span");
       renderInlineMarkdown(span, text.slice(cursor, upTo), terms);
       element.appendChild(span);
     }
-    if (file) {
-      if (!file.is_image) element.appendChild(fileCard(file.filename, `/files/${file.id}`, file.size));
-      else {
-        const img = element.appendChild(Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename }));
-        attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
-      }
+    if (drawn) {
+      element.appendChild(drawn);
       cursor = match.index + match[0].length;
       continue;
     }
@@ -369,7 +566,7 @@ function renderNoteInline(element, text, terms) {
     link.dataset.wiki = name;
     const label = wikiLinkLabel(name);
     link.textContent = label;
-    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting “${label}”`;
+    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting “${wikiLinkShown(wikiLinkTarget(name))}”`;
     const follow = (event) => {
       event.stopPropagation();
       const target = resolveWikiTarget(name);
@@ -408,7 +605,8 @@ function renderNoteInline(element, text, terms) {
 
 //: **The note links of a text `renderMarkdown` drew**, which leaves `[[ ]]` as typed: a note opened on the Timeline, in the
 //: bin or under a chat step showed the brackets where its card shows a link. `make` draws one (`renderNoteInline`); code keeps its own.
-wikiLinks.layer = (container, make = (host, text) => renderNoteInline(host, text, [])) => {
+//: An embed's `!` goes with its link when this layer draws it: a picture inside a sentence was "!" and a link.
+wikiLinks.layer = (container, make) => {
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) =>
       node.nodeValue.search(wikiLinks.pattern) < 0 || node.parentElement?.closest("code, pre, a, button") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
@@ -419,8 +617,10 @@ wikiLinks.layer = (container, make = (host, text) => renderNoteInline(host, text
     const parts = document.createDocumentFragment();
     let cursor = 0;
     for (const match of node.nodeValue.matchAll(wikiLinks.pattern)) {
-      parts.append(node.nodeValue.slice(cursor, match.index));
-      make(parts, match[0], match[1].trim());
+      const mark = !make && node.nodeValue[match.index - 1] === "!" ? "!" : "";
+      parts.append(node.nodeValue.slice(cursor, match.index - mark.length));
+      if (make) make(parts, match[0], match[1].trim());
+      else renderNoteInline(parts, mark + match[0], []);
       cursor = match.index + match[0].length;
     }
     parts.append(node.nodeValue.slice(cursor));
@@ -513,7 +713,7 @@ async function resolveCategoryChoice(select) {
   if (select.value !== "__new__") return select.value;
   // promptDialog resolves to trimmed text, or "" for cancel: one shape for
   // both, so there is no null to check the way window.prompt needed.
-  const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create" });
+  const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create", check: categoryNameProblem });
   return name || undefined;
 }
 
@@ -534,4 +734,28 @@ function appendMissingLinkChip(element, name) {
   if (!String(wikiLinkTarget(name)).trim() || wikiPrivateTarget(name)) return;
   const locked = offerToCreateWikiTarget.unread();
   element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
+}
+
+//: A `[[Note#Heading]]`'s heading, brought into view once open. Here with its one caller, which keeps it out of boot.
+wikiLinks.showHeading = ({ kind, entry, heading }) => {
+  const same = (text) => text.trim().toLowerCase() === heading.toLowerCase();
+  if (kind === "note") return [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => same(h.textContent))?.scrollIntoView({ block: "center" });
+  const lines = window.docText().split("\n");
+  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && same(line.replace(/^#+\s+/, "")));
+  if (at < 0) return;
+  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
+  window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
+};
+
+//: The headings a `[TOC]` lists, outside code fences, as level and text.
+function mdTocEntries(text) {
+  const entries = [];
+  let fenced = false;
+  for (const line of String(text || "").split("\n")) {
+    if (MD_CODE_FENCE.test(line)) fenced = !fenced;
+    const heading = !fenced && /^(#{1,6})\s+(.*\S)/.exec(line);
+    //: A comment, an index mark and a block's `^id` are not the heading's words.
+    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/%%.*?%%|(\s+(#+|\^[\w-]+))+$/g, "").trim() });
+  }
+  return entries;
 }

@@ -876,6 +876,8 @@ class _Seen:
     ran_any_tool: bool = False
     handed_over: bool = False
     went_offline: bool = False
+    #: The app's own line for that failure, when it has one (`SaidError`); "" is an unreachable model.
+    why_offline: str = ""
     #: The app's own check said the step claimed work no tool did (L-chat-876).
     claimed: bool = False
 
@@ -963,6 +965,7 @@ def _note_event(seen: _Seen, run: _RunState, event: dict) -> None:
         seen.said.append(event["delta"])
         if event.get("offline"):
             seen.went_offline = True
+            seen.why_offline = event.get("why") or ""
         seen.claimed = seen.claimed or bool(event.get("unsupported"))
     elif kind == "tool":
         seen.ran_any_tool = True
@@ -1025,7 +1028,7 @@ def _stop_reason(run: _RunState, seen: _Seen, answer: str):
         # repeated the identical failure on every later step. Not retried: the
         # notebook will not come back online between two attempts a second
         # apart, and the re-plan call would need the model that went away.
-        return "failed", _OFFLINE_REASON, "", False
+        return "failed", seen.why_offline or _OFFLINE_REASON, "", False
     if run.out_of_budget:
         #: Checked before `ran_out`, which a budget stop also sets: the two
         #: arrive together and only one of them is the reason. Nothing to

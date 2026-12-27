@@ -19,7 +19,7 @@
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const GRID = [32, 12]; // fine enough that a branch or a lit window behind the date is seen
   const INK = { light: [1, 1.05], dark: [0.011, 0.061] };
-  function inkFor(pixels, wants) {
+  function inkFor(pixels, wants, was) {
     let [low, high, tone] = [1, 0, 0];
     for (let i = 0; i < pixels.length; i += 4) {
       const lum = 0.2126 * linear(pixels[i] / 255) + 0.7152 * linear(pixels[i + 1] / 255) + 0.0722 * linear(pixels[i + 2] / 255);
@@ -36,7 +36,9 @@
     };
     const [dark, pale] = [veil(high, 0.03, (v) => v <= onDark), veil(low, 0.98, (v) => v >= onLight)];
     //: The shade that changes the picture least: one star in a night sky asks for a deep shade, and a pale one there is a fog.
-    return (wants ? wants === "dark" : pale * (0.98 - tone) < dark * (tone - 0.03)) ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
+    //: Of two that would do much the same the ink it has stays, so the time does not turn over with each tower that goes by.
+    const stays = { dark: 1.7, light: 0.6 }[was] || 1;
+    return (wants ? wants === "dark" : pale * (0.98 - tone) < dark * (tone - 0.03) * stays) ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
   }
   //: The app's own mark (phone-shell.js), as big as the view asks for; it settles in as the scene comes up.
   screensaverPaint.mark = (kit, share, arrive = true) => {
@@ -44,6 +46,35 @@
     art.classList.add("screensaver-mark");
     return art;
   };
+  //: The ground goes by under the time, and what passes near the glass with it: both are looked at every few seconds, small,
+  //: as bytes from the card that nothing waits for. A copy through a 2D canvas held the page, and once a minute was a street
+  //: too late.
+  const [PEEK, PEEK_S, AHEAD] = [[160, 90], 5, 0.06];
+  function looking(kit, box, shaded) {
+    let next = kit.t + PEEK_S;
+    kit.peek = async () => {
+      if (kit.t < next) return;
+      next = kit.t + PEEK_S;
+      const [back, front] = await Promise.all([kit.back.glimpse(...PEEK), kit.front.glimpse(...PEEK)]);
+      const [vw, vh] = [kit.view.clientWidth, kit.view.clientHeight];
+      if (!kit.run.on || !back || !front || !vw) return;
+      const [w, h] = PEEK;
+      const up = kit.back.kind === "gl"; // from the foot up, and its colours already thinned by how clear they are
+      //: As far to each side as comes in under it before the next look.
+      const from = Math.max(0, Math.floor((box.offsetLeft / vw - AHEAD) * w));
+      const to = Math.min(w, Math.ceil(((box.offsetLeft + box.offsetWidth) / vw + AHEAD) * w));
+      const seen = [];
+      for (let y = Math.max(0, Math.floor(box.offsetTop / vh * h)); y < Math.min(h, Math.ceil((box.offsetTop + box.offsetHeight) / vh * h)); y += 1) {
+        for (let x = from; x < to; x += 1) {
+          const i = ((up ? h - 1 - y : y) * w + x) * 4;
+          const a = front[i + 3] / 255;
+          for (let c = 0; c < 3; c += 1) seen.push(back[i + c] * (1 - a) + front[i + c] * (up ? 1 : a));
+          seen.push(255);
+        }
+      }
+      if (seen.length) shaded(inkFor(seen, kit.place.ink, box.dataset.ink));
+    };
+  }
   function clock(kit) {
     const { view, rec, run } = kit;
     if (run.small || !(rec.time || rec.logo)) return;
@@ -55,27 +86,34 @@
     box.append(shade, time, date);
     view.append(box);
     const probe = cloth(...GRID, 1, { willReadFrequently: true });
+    const shaded = ({ ink, veil }) => {
+      box.dataset.ink = ink;
+      shade.style.opacity = veil.toFixed(2);
+    };
     const read = () => {
       const { canvas } = kit.back;
       const [vw, vh] = [view.clientWidth, view.clientHeight];
       if (!vw || kit.back.lost) return;
       const [kx, ky] = [canvas.width / vw, canvas.height / vh];
-      probe.ctx.drawImage(canvas, Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky, 0, 0, ...GRID);
-      const { ink, veil } = inkFor(probe.ctx.getImageData(0, 0, ...GRID).data, kit.place.ink);
-      box.dataset.ink = ink;
-      shade.style.opacity = veil.toFixed(2);
+      //: What passes near the glass is on the front stage, clear but for that.
+      const from = [Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky];
+      for (const stage of [kit.back, kit.front]) probe.ctx.drawImage(stage.canvas, ...from, 0, 0, ...GRID);
+      shaded(inkFor(probe.ctx.getImageData(0, 0, ...GRID).data, kit.place.ink));
     };
+    let first = true;
     const paint = () => {
       const now = new Date();
       time.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
       date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
       //: Read inside a frame, while the picture is still there to read.
-      kit.read = read;
+      if (first || run.quiet) kit.read = read;
+      first = false;
       if (run.quiet) kit.once?.();
       run.later("clock", 60000 - (now.getTime() % 60000) + 20, () => afterFrames(() => run.on && paint(), 1));
     };
     kit.readClock = read;
     paint();
+    if (!run.quiet) looking(kit, box, shaded);
   }
 
   // --- the pace -----------------------------------------------------------------
@@ -164,20 +202,23 @@
     const seed = screensaverScene.seed || Math.floor(Math.random() * 1e9);
     const kit = { layer, view, rec, run, seed, roll: dice(seed ^ 0x5bd1), pictures: {}, cam: { x: 0, y: 0 }, t: 0, speed: SPEEDS[rec.moves] || 1, cells, unit: 1, wide: 1600 };
     kit.back = screensaverPaint.stage(canvases[0], { flat });
-    kit.front = screensaverPaint.stage(canvases[1], { flat, clear: true });
-    if (run.behind) for (const stage of [kit.back, kit.front]) stage.toning?.();
+    //: **Behind the page nobody stands between the two, so they are one**: a second canvas the size of the window
+    //: was half of what the card did for a moving background, and every press waited for it.
+    kit.front = canvases[1] ? screensaverPaint.stage(canvases[1], { flat, clear: true }) : kit.back;
+    kit.stages = [...new Set([kit.back, kit.front])];
+    if (run.behind) for (const stage of kit.stages) stage.toning?.();
     kit.tint = tintFor(rec);
     kit.measure = () => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
       kit.unit = h / 1000;
-      for (const stage of [kit.back, kit.front]) stage.size(w, h, (kit.pace?.share || 1) * (kit.pace?.full || 1));
+      for (const stage of kit.stages) stage.size(w, h, (kit.pace?.share || 1) * (kit.pace?.full || 1));
       kit.size = kit.back.view;
     };
     kit.measure();
     return kit;
   }
 
-  const SLICE = 12; // milliseconds of drawing in one turn
+  const SLICE = { up: 60, behind: 12 }; // milliseconds of drawing in one turn: behind the page somebody is at work
   const HANDED = 4; // pictures given to the card in one turn, at the most: what they cost it, the page's clock cannot see
   //: The place's pictures, a few to a frame, so the page never waits long for paint: `[name, width, height, draw, share]`.
   //: Painted again, the same, when the context comes back.
@@ -187,7 +228,7 @@
     const fine = clamp(kit.view.clientHeight * (kit.pace.full || 1) / 1000, 0.25, 1.35) * (run.behind ? 0.6 : 1);
     const small = { picture: kit.back.picture(sheet()), name: "small" };
     kit.sheet = small;
-    kit.frontSheet = { picture: kit.front.picture(sheet()), name: "small" };
+    kit.frontSheet = kit.front === kit.back ? small : { picture: kit.front.picture(sheet()), name: "small" };
     const jobs = place.paint(kit);
     //: A turn of the page's own between two. Behind the page, after the frame and never in one: somebody is at work in
     //: front of it; so the drawing and the handing over to the card are a turn each there.
@@ -195,11 +236,18 @@
     if (run.behind) await turn();
     //: A turn is given up when its share is spent, not at every picture: Paper hills has 47 ms of drawing in 47 pictures, and
     //: at two frames each it took 1.5 s to appear (the owner, 2026-12-23: the places "take a long time to switch over").
-    let [until, handed] = [performance.now() + SLICE, 0];
+    const slice = run.behind ? SLICE.behind : SLICE.up;
+    let [until, handed] = [performance.now() + slice, 0];
+    //: A canvas keeps what is drawn on it and draws when the task is over, ten times as long as the calls took on Sky's
+    //: clouds (half a second at a quarter of the speed). So every piece is a task of its own, and its drawing is on the clock.
+    const { port1, port2 } = new MessageChannel();
+    run.ends.push(() => port1.close());
+    const over = () => new Promise((go) => { port1.onmessage = go; port2.postMessage(0); });
     const spent = async () => {
+      await over();
       if (performance.now() < until && handed < HANDED) return;
       await turn();
-      [until, handed] = [performance.now() + SLICE, 0];
+      [until, handed] = [performance.now() + slice, 0];
     };
     for (let i = 0; i < jobs.length; i += 1) {
       const [name, width, height, draw, { front = false, share = 1 } = {}] = jobs[i];
@@ -222,27 +270,41 @@
     return true;
   }
 
+  //: Behind the page the view leans from the mouse (`BgArtKit.parallax`, bg-art.js): the camera is a step to the side while a
+  //: frame is drawn, so every plane moves by its own distance, and is put back after it.
+  const LEAN = 44;
+  function leaned({ lean, cam, place, wide, size }, dt) {
+    lean.x += (lean.to - lean.x) * (1 - Math.exp(-dt * 2.2));
+    const to = cam.x - lean.x * LEAN;
+    return place.endless ? to : clamp(to, 0, Math.max(0, wide - size[0]));
+  }
   function loop(kit) {
     const { run, pace, world, place } = kit;
     let [last, id, due, nap] = [0, 0, 0, 0];
     const draw = (dt) => {
-      if (kit.repainting) return; // the pictures are not back on the card yet
       const began = performance.now();
       kit.t += dt * kit.speed;
       world?.step(kit.t, dt * kit.speed, kit.size, place.line);
       kit.dt = dt;
       place.camera(kit, dt);
+      const level = kit.cam.x;
+      if (kit.lean) kit.cam.x = leaned(kit, dt);
       kit.guest?.frame(kit.t, dt);
-      kit.back.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
+      const lit = () => [kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []];
+      kit.back.begin(...lit());
       place.frame(kit, kit.t, dt * kit.speed);
-      kit.back.end();
+      if (kit.front !== kit.back) kit.back.end();
+      kit.back.flush();
+      if (kit.front === kit.back) kit.back.lit(...lit());
+      else kit.front.begin(...lit());
+      place.fore?.(kit, kit.t, dt * kit.speed);
+      kit.front.end();
       if (kit.read) {
         kit.read();
         kit.read = null;
       }
-      kit.front.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
-      place.fore?.(kit, kit.t, dt * kit.speed);
-      kit.front.end();
+      kit.peek?.();
+      kit.cam.x = level;
       pace.frames += 1;
       pace.ms += performance.now() - began;
     };
@@ -268,7 +330,7 @@
       next();
     };
     const frame = (now) => {
-      if (kit.back.lost || (pace.gap && now < due)) return;
+      if (kit.back.lost || kit.front.lost || kit.remaking || (pace.gap && now < due)) return;
       due = now + pace.gap - 4;
       const ms = last ? now - last : 16;
       last = now;
@@ -285,7 +347,8 @@
       cancelAnimationFrame(id);
       id = 0;
     };
-    kit.once = (dt = 0) => draw(dt);
+    //: Not while its pictures are painted again: `remake` draws it when they are all there.
+    kit.once = (dt = 0) => { if (!kit.remaking) draw(dt); };
   }
 
   //: A place that has none of its own: it follows the companion a little late, and drifts by itself without one.
@@ -318,21 +381,29 @@
     if (!(await painted(kit))) return;
     if (rec.who !== "none" && place.spots) kit.guest = screensaverPaint.guest(kit);
     loop(kit);
+    //: A lost context is back: its pictures one by one, and no frame till the last is there. Both are lost together as a
+    //: rule and come back one after the other, so the second one's return does it.
+    let turn = 0;
     const remake = async () => {
-      const turn = (kit.repainting = (kit.repainting || 0) + 1);
+      if (kit.stages.some((stage) => stage.lost)) return;
+      const mine = (turn += 1);
+      kit.remaking = true;
       kit.pictures = {};
-      const drew = !kit.back.lost && !kit.front.lost && (await painted(kit));
-      if (turn !== kit.repainting) return; // lost again meanwhile: the later one finishes
-      kit.repainting = 0;
-      if (drew) kit.guest?.again();
+      const drew = kit.stages.every((stage) => !stage.lost) && (await painted(kit));
+      if (mine !== turn) return; // lost again meanwhile: the later one finishes
+      kit.remaking = false;
+      if (drew) {
+        kit.guest?.again();
+        if (run.quiet) kit.once(0.016);
+      }
       kit.go();
     };
     kit.back.onback = kit.front.onback = remake;
     //: One pass asks the stages for all they draw with; the scene is ready when the driver has made it.
-    for (const stage of [kit.back, kit.front]) await stage.drawn?.();
+    for (const stage of kit.stages) await stage.drawn?.();
     if (!run.on) return;
     kit.once(0);
-    for (const stage of [kit.back, kit.front]) await stage.caughtUp?.(() => kit.once(0));
+    for (const stage of kit.stages) await stage.caughtUp?.(() => kit.once(0));
     if (!run.on) return;
     layer.dataset.ready = "1";
     clock(kit);
@@ -378,6 +449,33 @@
     };
   }
 
+  //: Answers what ends it.
+  const watchSize = (view, fn) => {
+    const seen = new ResizeObserver(fn);
+    seen.observe(view);
+    return () => seen.disconnect();
+  };
+  //: A battery saver is made for the size it starts at: a turned phone or another window gets a new one, once the size has
+  //: settled. It had stayed as it was, its time off the side of a narrower window. `fits`: one that sees to it itself.
+  const SETTLE_MS = 400;
+  function saverStarts(kit, saver) {
+    const { view, run, layer } = kit;
+    const sizeNow = () => `${view.clientWidth} ${view.clientHeight}`;
+    let made = sizeNow();
+    const again = () => {
+      if (!run.on || kit.fits || sizeNow() === made || !view.clientWidth || !view.clientHeight) return;
+      made = sizeNow();
+      run.drop("strength");
+      kit.gone?.();
+      Object.assign(kit, { gone: null, placed: null, fading: null, woke: null });
+      view.replaceChildren();
+      saver(kit);
+    };
+    const sized = watchSize(view, () => { if (sizeNow() !== made) run.later("sized", SETTLE_MS, again); });
+    const begun = Promise.resolve(saver(kit)).then(() => { layer.dataset.ready = "1"; });
+    return handle(kit, begun, () => { sized(); kit.gone?.(); });
+  }
+
   function screensaverScene(layer, rec, how = {}) {
     const run = running(how);
     layer.dataset.kind = rec.scene;
@@ -392,10 +490,9 @@
     if (saver) {
       const kit = { layer, view, rec, run, pace: { frames: 0, ms: 0 }, tint: tintFor(rec) };
       screensaverScene.now = kit;
-      const begun = Promise.resolve(saver(kit)).then(() => { layer.dataset.ready = "1"; });
-      return handle(kit, begun, () => kit.gone?.());
+      return saverStarts(kit, saver);
     }
-    const canvases = how.canvases || ["back", "front"].map((name) => piece("canvas", name));
+    const canvases = how.canvases || (run.behind ? ["back"] : ["back", "front"]).map((name) => piece("canvas", name));
     if (!how.canvases) view.append(...canvases);
     const kit = kitFor(layer, view, rec, run, canvases);
     kit.kind = rec.scene;
@@ -409,15 +506,13 @@
       if (run.quiet) kit.once?.();
       kit.read = kit.readClock;
     };
-    //: A thread of its own has nothing to watch: the page says when its size is another (`resized`).
-    const sized = how.view ? null : new ResizeObserver(resized);
     screensaverScene.now = run.behind ? was : kit;
     const begun = begin(kit);
-    sized?.observe(view);
+    //: A thread of its own has nothing to watch: the page says when its size is another (`resized`).
+    const sized = how.view ? null : watchSize(view, resized);
     const made = handle(kit, begun, () => {
-      sized?.disconnect();
-      kit.back.stop();
-      kit.front.stop();
+      sized?.();
+      for (const stage of kit.stages) stage.stop();
     });
     return Object.assign(made, { resized });
   }
@@ -431,9 +526,10 @@
     const scene = screensaverScene(layer, rec, { ...how, behind: true });
     const { kit } = scene;
     const { run } = kit;
+    kit.lean = { x: 0, to: 0 };
     let [curve, alone] = [null, Boolean(how.alone)];
     const tone = (to) => {
-      if (kit.back.toned) [kit.back, kit.front].forEach((stage) => stage.toned(to && new Float32Array(to)));
+      if (kit.back.toned) kit.stages.forEach((stage) => stage.toned(to && new Float32Array(to)));
       else flat(to);
     };
     const look = () => new Promise((done) => {
@@ -451,6 +547,7 @@
     });
     return Object.assign(scene, {
       ready: scene.ready.then(() => (run.on ? look() : undefined)),
+      lean(to) { kit.lean.to = to; },
       alone(on) {
         alone = on;
         if (!curve) return;

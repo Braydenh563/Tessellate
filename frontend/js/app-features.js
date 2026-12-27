@@ -165,7 +165,7 @@ function featureCatalog() {
     { group: "Map & discovery", items: [
       { name: "Graph view", desc: "Your notes as a network of links, threads and similarity.", tab: "graph" },
       { name: "Contacts web", desc: "People as dots, a line for each way two are linked: company, tag, notes, events.", reveal: "contacts-web" }, { name: "Edit on the map", desc: "Click any item on the map to edit its text and tags there.", reveal: "graph-edit" },
-      { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline, Subway, or a scene in 3D such as Galaxy, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
+      { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline, Subway, or a scene in 3D: Galaxy, Brain, Islands, City, Spiral, Ocean, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
       { name: "People and things", desc: "One page about any person, project or place: its notes, open items, documents, boards and what is new. Type any name.", reveal: "entities" }, { name: "Numbers you keep", desc: "A number you write down again and again, like a weight or a 5k time, as a line over time.", reveal: "kept-numbers" },
@@ -630,7 +630,7 @@ function paletteCommands() {
       { label: "ph:x-square Clear the selection", keywords: "deselect untick clear selection none", about: "Unticks every row.", keys: "Esc", act: () => openSelectionScope()?.clear() },
       { label: "ph:trash Delete what is selected", keywords: "delete remove selected ticked rows bin", about: "The ticked rows, with the same confirm or Undo as the bar's Delete.", keys: "Delete", act: () => openSelectionScope()?.remove() },
     ] : []),
-    ...paletteCommands.captureRows(), ...paletteCommands.keepRows(),
+    ...paletteCommands.captureRows(editor), ...paletteCommands.keepRows(),
     { label: "ph:text-aa Count words", keywords: "word count characters letters reading time selection length", about: "Words, characters and reading time of the selected text, or of the editor.", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("utilities").then(() => countSelection(caught)); } },
     { label: "ph:cards Review due cards", keywords: "review spaced repetition flashcards study quiz due memory", about: "Cards from your notes, asked again just before you would forget them.", act: () => ensureModule("utilities").then(() => ensureModule.review()) },
     { label: "ph:scales Compare two models blind", keywords: "blind ab compare models vote which answer better benchmark", about: "Two of your models answer one prompt as A and B; vote, then see who was who.", act: () => ensureModule("modelBench").then(() => ensureModule.blindCompare()) },
@@ -691,9 +691,11 @@ paletteCommands.groups = () => {
 };
 
 //: The rows that bring words in by ear or by paste (libr-1011 1220, L-general-704, L-general-708), apart from `paletteCommands` so it stays within its line seed.
-paletteCommands.captureRows = function () {
+paletteCommands.captureRows = function (editor) {
   return [
     { label: "ph:quotes Paste a highlight", about: "A passage with its address and title, saved as a quote note.", keywords: "paste highlight quote passage source url clipping cite", act: () => pasteHighlight() },
+    //: With no document open the editor's own "Cite a source" row is absent; this one says where citing is.
+    ...(editor.some((c) => /cite a source/i.test(c.label)) ? [] : [{ label: "ph:quotes Cite a source", keywords: "citation reference bibliography harvard apa mla", about: "Open a document, then press References.", act: () => switchTab("documents") }]),
     { label: "ph:microphone Record a thought", quick: "record-thought", keywords: "record thought voice note speak dictate say microphone quick idea transcribe", about: "Say it, and it is written down and filed as a note, on this computer. Run it again to stop.", act: () => recordThought() },
     { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
   ];
@@ -796,4 +798,20 @@ function paletteRowParts(match, abouts) {
     //: A row whose only way in is the palette says nothing: "press Ctrl+K to do it without the palette" (L-timeline-3167).
     keys: paletteKeys(match) === keysOr("palette", "the command palette") ? "" : paletteKeys(match),
   };
+}
+
+//: **A tile's highlight** (INBOX 589, the owner: "only the new note link
+//: widget is a different colour. should the one in the first position be
+//: highlighted by default with the option to highlight the others other
+//: colours too??"). The key a tile is painted with: a choice the person made
+//: (`dashboard_quick_tints`, tile id to "accent", "none" or a
+//: `CATEGORY_PALETTE` key; set from the tile's menu while arranging) wins;
+//: without one, the first tile is the accent and the rest are plain. By
+//: position, not by name: whatever is put first is where the eye starts, so
+//: New note moved to third is no longer the row's suggestion. "" is plain.
+function quickTintKey(id, index, tints) {
+  const chosen = tints && typeof tints === "object" ? tints[id] : undefined;
+  if (chosen === "none") return "";
+  if (chosen === "accent" || Object.hasOwn(CATEGORY_PALETTE, chosen ?? "") || hexRgb.six(chosen)) return chosen;
+  return index === 0 ? "accent" : "";
 }

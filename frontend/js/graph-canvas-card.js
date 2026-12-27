@@ -327,12 +327,12 @@
       s._cardFoot = key?.height && key.top - top > s.dims.h / 2 ? key.top - top : s.dims.h;
       s._cardSeenAt = now;
     }
-    return { floor: Math.max(gap, s._cardSeen + gap), foot: s._cardFoot };
+    return { floor: Math.max(gap, s._cardSeen + gap), foot: s._cardFoot, names: s.tree?.matrix?.head };
   }
 
   //: No card while the map is being moved, nor beside a note's own right-click menu: its rows are what is being read.
   function gcCardWaits(s) {
-    return Boolean(s.dragNode || s.panning || s.intro) || Boolean(s.noteMenu?.isConnected && !s.noteMenu.classList.contains("hidden"));
+    return Boolean(s.tree?.pairing?.()) || Boolean(s.dragNode || s.panning || s.intro) || Boolean(s.noteMenu?.isConnected && !s.noteMenu.classList.contains("hidden"));
   }
 
   //: The boxes a hover lights, on the canvas: each neighbour's dot with the name under it.
@@ -351,13 +351,15 @@
   //: note's neighbours, whose names the same hover had just drawn). Right of the dot first, as ever, then the other
   //: sides and the corners; one that would leave the canvas is pushed back inside and judged there. `side` keeps the
   //: place it has while the same note is shown, so a zoom does not make it hop.
-  function gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims }, side, boxes, card = {}) {
+  function gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims, names = null }, side, boxes, card = {}) {
     const right = sx + r + gap, left = sx - r - gap - w, under = sy + r + gap, over = sy - r - gap - h;
     const spots = {
       right: [right, sy - h / 2], left: [left, sy - h / 2], under: [sx - w / 2, under], over: [sx - w / 2, over],
       rightUnder: [right, sy - r], leftUnder: [left, sy - r], rightOver: [right, sy + r - h], leftOver: [left, sy + r - h],
     };
-    const inside = ([x, y]) => ({ left: Math.max(gap, Math.min(x, dims.w - w - gap)), top: Math.max(floor, Math.min(y, foot - h - gap)) });
+    //: A Matrix's card stands in the grid, never over the names down its side and along its top (`names`), while there is room.
+    const least = names ? { left: Math.max(gap, Math.min(names.L + gap, dims.w - w - gap)), top: Math.max(floor, Math.min(names.T + gap, foot - h - gap)) } : { left: gap, top: floor };
+    const inside = ([x, y]) => ({ left: Math.max(least.left, Math.min(x, dims.w - w - gap)), top: Math.max(least.top, Math.min(y, foot - h - gap)) });
     const hides = (at, box) => at.left < box.right && at.left + w > box.left && at.top < box.bottom && at.top + h > box.top;
     const own = { left: sx - r, right: sx + r, top: sy - r, bottom: sy + r };
     if (side && !hides(inside(spots[side]), own)) return inside(spots[side]);
@@ -457,8 +459,8 @@
     const w = card._w || 0;
     const h = card._h || 0;
     const gap = 12;
-    const { floor, foot } = gcCardRoom(s, now, gap);
-    const { left, top } = gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims: s.dims }, fill || card._w !== card._placedW ? null : card._side, () => gcLitBoxes(s, node, t), card);
+    const room = gcCardRoom(s, now, gap);
+    const { left, top } = gcCardPlace({ sx, sy, r, w, h, gap, ...room, dims: s.dims }, fill || card._w !== card._placedW ? null : card._side, () => gcLitBoxes(s, node, t), card);
     card._placedW = w;
     card._ax = left;
     card._ay = top;
@@ -494,7 +496,7 @@
     }
     return (
       `${node.preview}\n[${node.category}] · ${nounCount(links, "connection")}` +
-      `${node.access_count ? ` · used ${node.access_count}×` : ""}` +
+      `${node.access_count ? ` · ${nounCount(node.access_count, "view")}` : ""}` +
       gcTooltipMatches(node, s)
     );
   }

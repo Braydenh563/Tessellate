@@ -109,9 +109,8 @@ def test_an_embed_by_name_shows_the_file_on_the_note():
     """L-general-4630: `![[cell.png]]` is the note's own file, never a note to create."""
     assert "renderNoteInline.files" in script_file_text("notes-list-late.js")
     card = script_file_text("entry-card.js")
-    # The card's text and its fold share one drawer (`noteCardText`), which is handed the note's own files.
-    assert "renderNoteInline.files = files" in card
-    assert "entry.attachments, searchHighlightTerms(entry.id))" in card
+    assert "function noteCardText(host, text, files, terms = []) {\n    renderNoteInline.files = files;" in card
+    assert ": body, entry.attachments, searchHighlightTerms(entry.id))" in card
 
 
 def test_import_a_document_takes_many_and_names_the_others():

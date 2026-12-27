@@ -1247,6 +1247,7 @@ toast.importFile = async (path, init) => {
 const TOAST_LIFE_MS = 6000;
 
 function toast(message, isError = false, { exempt = false, about, retry, action = retry && ["Try again", retry] } = {}) {
+  message = toast.oneStop(message);
   //: A read dropped by a space switch (app.js, the request helper) is nothing to report.
   if (isError && String(message).endsWith("Space changed.")) return;
   if (isError === "info" || (isError === true && [...toast.refused].some((m) => String(message).includes(m)))) {
@@ -1313,6 +1314,9 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+
+//: A name that ends a sentence and ends in a stop of its own ("figs.") read "figs..": one stop is kept, every toast's.
+toast.oneStop = (message) => String(message).replace(/([^.\s/])\.(["”’']?\.)(?![./\w])/g, "$1$2");
 //: A change the server refused that nothing caught is still said: a press that does nothing reads as done. A read is not: nobody asked.
 window.addEventListener("unhandledrejection", ({ reason: error }) => {
   if (error?.write) toast(error.message, true);
@@ -1330,57 +1334,6 @@ toast.words = (el, message, isError) => {
   el.setAttribute("role", "alert");
   setLabel(el, `ph:warning-circle ${message}`);
 };
-
-// A toast with one action button, used for Undo (Wave J). The button
-// stays until clicked or the toast times out (a bit longer than usual,
-// since the user has to react to it).
-//: **A toast that stays until the work it is announcing finishes.**
-//:
-//: Reported of OCR: *"if i close the lightbox as I am generating ocr, then it
-//: stops and I have to restart it again. also ocr generation is slow and i
-//: dont even know if it is working."* The second half is this function's job.
-//: Every other toast in the app is a six-second notice about something that
-//: already happened; a job that takes thirty seconds needs the opposite, a
-//: notice that persists *while* it happens and then reports what it found.
-//:
-//: Returns a handle rather than a node: the caller finishes the job, and
-//: finishing it is one call rather than a DOM edit at each of its exits.
-function toastProgress(message) {
-  const box = toastHost();
-  const note = document.createElement("div");
-  note.className = "toast";
-  const text = document.createElement("span");
-  text.className = "toast-msg";
-  setLabel(text, `ph:spin ${message}`);
-  note.append(text);
-  toastMark(note, null, { text: String(message) });
-  toastStack(box, () => box.appendChild(note));
-  return {
-    say(next) {
-      setLabel(text, `ph:spin ${next}`);
-    },
-    //: What it was waiting for is on the screen, and says so itself.
-    drop: () => dismissToast(note),
-    //: `done` swaps the spinner for the outcome and starts the ordinary
-    //: six-second life every other toast has, so a finished job does not
-    //: leave a permanent line on screen.
-    //: Its action is the toast recipe's button and is kept in the bell like
-    //: any other (INBOX 584: a bare link here read "this file.Show it").
-    done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      //: A new element for a failure: an alert is heard on arrival, not when added later.
-      const words = isError ? text.cloneNode() : text;
-      toast.words(words, finalMessage, isError);
-      text.replaceWith(words);
-      note.classList.toggle("error", Boolean(isError));
-      if (actionLabel && onAction) {
-        note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
-      }
-      note.toastLife = toast.life(isError, onAction);
-      note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife);
-      note.appendChild(toastCloseButton(note, note.toastTimer));
-    },
-  };
-}
 
 //: **A notification's actions are their own row** (INBOX 847: "notification
 //: buttons are still in line with the x close button ... it looks weird"): the
@@ -1413,6 +1366,7 @@ function toastActionButton(note, label, run, title = "", category = "") {
   return button;
 }
 
+//: A toast with one action button, used for Undo (Wave J). It stays until pressed or timed out, a bit longer than usual.
 //: `opts`: `go`, where the action leads as plain data, so its row in the
 //: bell still works after a reload; `record: false` for a notice that is
 //: already in the bell (`keepToastAction`); `also: {label, run}`, a second
@@ -1421,6 +1375,7 @@ function toastActionButton(note, label, run, title = "", category = "") {
 //: keeps the one action it always had. `ms` is how long it stays (8 s by
 //: default; a clear that can be undone passes 10 s).
 function toastAction(message, actionLabel, onAction, opts = {}) {
+  message = toast.oneStop(message);
   const box = toastHost();
   const key = `a:${message}:${actionLabel}`;
   if (toastMerge(box, key, onAction)) return;
@@ -1446,34 +1401,11 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   return note;
 }
 
-//: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
-//: 25e) in one sentence that says what to do. Shared by the boot notice and
-//: Settings, Import & export, so both say the same thing.
-function integrityWords() {
-  return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
-}
-
 //: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
 function watchBackups(wait = 120000) {
-  apiJson("/backups/integrity", { silent: true }).then(watchBackups.say).catch(() => {});
+  apiJson("/backups/integrity", { silent: true }).then(async (check) => (await lazyScript("/js/status-late.js")) && watchBackups.say(check)).catch(() => {});
   setTimeout(watchBackups, wait, 6 * 3600 * 1000);
 }
-
-watchBackups.say = (check) => {
-  //: Once for each start that mended it, not once a page: `at` names the start.
-  if (check?.index_mended && prefs.get("indexMendedAt") !== check.at) {
-    prefs.set("indexMendedAt", check.at);
-    toast(check.index_mended);
-  }
-  //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
-  const words = check?.ok === false ? integrityWords() : check?.stale_backup;
-  if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
-  watchBackups.said = words;
-  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
-    go: { settings: "data", focus: "backup-now" },
-    sticky: true,
-  });
-};
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so
@@ -1557,8 +1489,8 @@ function settleUndoFromToast(action) {
 // kind of note-content edit (a manual text correction, an image attached or
 // removed from the body, a tag/category change from the edit form), since
 // all of them are just this one request with a different body.
-function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
-  return pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
+async function pushEntryPutUndo(entryId, label, beforeBody, afterBody) {
+  return await pushEntriesPutUndo(label, [{ id: entryId, before: beforeBody, after: afterBody }]);
 }
 
 //: **Whose stack a press belongs to.** The board keeps its own history
@@ -1625,7 +1557,11 @@ function appStackIsNewer(dir) {
 const historyQueue = { step: Promise.resolve() };
 
 function historyTurn(now) {
-  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(now);
+  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(() => {
+    //: The step's own notice goes first: "Linked" must not stand beside "Undone".
+    for (const note of toastHost().children) if (note.toastUndo) dismissToast(note);
+    return now();
+  });
   historyQueue.step = run.catch(() => {});
   return run;
 }
@@ -1653,7 +1589,7 @@ async function performUndoNow() {
     await action.undo();
     action.undoneAt = Date.now();
     redoStack.push(action);
-    toast(`Undone: ${action.label}`);
+    toast(`Undone: ${action.label}`, "info");
   } catch (error) {
     // Nothing changed: put it back rather than silently dropping it off
     // the stack, so a transient network error doesn't cost the undo itself.
@@ -1677,7 +1613,7 @@ async function performRedoNow() {
     if (action.space && !(await spaceEnterFor(action))) throw new Error("Couldn't go back to the space it was made in.");
     await action.redo();
     undoStack.push(action);
-    toast(`Redone: ${action.label}`);
+    toast(`Redone: ${action.label}`, "info");
   } catch (error) {
     if (!error.refused) redoStack.push(action);
     toast(error.message || voiceLine("failed", "redo that"), true);

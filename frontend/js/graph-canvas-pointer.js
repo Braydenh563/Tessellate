@@ -112,7 +112,11 @@
   }
 
   //: What the map under a point is called when no note, line or plate answers: a layout's own words, or the category rectangle's.
-  const gcTitleAt = (x, y, s) => (s.tree && s.tree.titleAt ? s.tree.titleAt(x, y) : gcTess.titleAt(x, y, s));
+  function gcTitleAt(x, y, s) {
+    const cloud = GC.gcGroupAt(s, x, y);
+    if (cloud) return `${cloud.name}: ${nounCount(cloud.count, "note")}`;
+    return s.tree && s.tree.titleAt ? s.tree.titleAt(x, y) : gcTess.titleAt(x, y, s);
+  }
 
   function gcEdgeAtWorld(x, y, s = gcTab) {
     if (s.tree?.solid) return s.tree.solid.edgeAt(x, y);
@@ -131,6 +135,7 @@
         for (const edge of cells.get(cx * 100003 + cy) || []) {
           if (seen.has(edge)) continue;
           seen.add(edge);
+          if (GC.gcInRibbon(s, edge)) continue;
           const distance = gcEdgeDistance(edge, x, y, tolerance, curved, s);
           if (distance < bestDistance) {
             bestDistance = distance;
@@ -236,6 +241,18 @@
     }
   }
 
+  //: **A Matrix is a table, so the wheel moves its rows** (L-graph-10100), Shift or a sideways wheel its columns; with Ctrl
+  //: (a trackpad's pinch) it zooms as on every map. True when it was taken.
+  function gcWheelScrolls(event, s) {
+    if (!s.tree?.scroll || event.ctrlKey || event.metaKey) return false;
+    event.preventDefault();
+    const unit = [1, 20, s.dims.h * 0.8][event.deltaMode] || 1;
+    const [dx, dy] = event.shiftKey && !event.deltaX ? [event.deltaY, 0] : [event.deltaX, event.deltaY];
+    s.tree.scroll(s, dx * unit, dy * unit);
+    s.tree.pointAt(s, ...gcWorldPoint(event, s));
+    return true;
+  }
+
   function gcMakeZoom(s) {
     return d3
       .zoom()
@@ -262,6 +279,7 @@
           return false;
         }
         if (event.type === "wheel") {
+          if (gcWheelScrolls(event, s)) return false;
           if (!s.panning) GC.gcZoomFloor(s);
           return true;
         }
@@ -607,6 +625,7 @@
     });
     s.canvas.addEventListener("pointerleave", () => {
       s.pointerMove = null;
+      if (s.tree?.pointAt?.(s, NaN, NaN)) gcRequestDraw(s);
       if (s.hoveredId == null && !s.hoverEdge && !s.hoverPlate && s.hoverCat == null) return;
       if (s.hoverCat != null) s.hoverCat = null;
       gcSetHovered(s, null);
@@ -619,7 +638,14 @@
     });
   }
 
-  const gcEdgeTitle = (edge, s) => edge.why || (s.tree?.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection");
+  const gcEdgeTitle = (edge, s) => (s.tree?.pointAt ? "" : edge.why) || (s.tree?.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection");
+
+  //: The note under a move or a press. A Matrix lights the row and column there too, and a note's name answers as its dot.
+  function gcPointedNote(x, y, s) {
+    if (s.tree?.pointAt?.(s, x, y)) gcRequestDraw(s);
+    if (s.tree?.crowded?.(s)) return null;
+    return gcNodeAtWorld(x, y, s) || s.tree?.noteAt?.(s, x, y) || null;
+  }
 
   //: The pointer's last move this frame: what is under it is hovered, titled and ringed. A move that
   //: keeps the same note, line, plate and band under it changes nothing and draws nothing.
@@ -628,7 +654,7 @@
     s.pointerMove = null;
     if (!event || s.panning || s.dragNode) return;
     const [x, y] = gcWorldPoint(event, s);
-    const node = gcNodeAtWorld(x, y, s);
+    const node = gcPointedNote(x, y, s);
     const id = node ? node.id : null;
     //: A line answers the pointer only where no note does, and only on the
     //: tab, whose click opens the peek (`openGraphLinkPeek`, graph.js).
@@ -676,7 +702,7 @@
   function gcWireClicks(s) {
     s.canvas.addEventListener("click", (event) => {
       const [x, y] = gcWorldPoint(event, s);
-      const hit = gcNodeAtWorld(x, y, s);
+      const hit = gcPointedNote(x, y, s);
       if (hit) {
         //: **A node is clicked here in every layout but force.** Reported:
         //: "the note node popups dont show on any of the graph views when I
@@ -726,6 +752,7 @@
       closeGraphLinkPeek();
       closeGraphPopup();
       closeGraphNewNote();
+      GC.gcShowOnly(s.tree?.opens?.(s, x, y));
     });
 
     s.canvas.addEventListener("dblclick", (event) => {

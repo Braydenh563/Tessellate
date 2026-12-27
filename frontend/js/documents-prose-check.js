@@ -46,37 +46,26 @@
   //: words are refused outright because almost every three-letter string is one
   //: edit from several real words.
   const DOC_CONFIDENT_MIN = 4;
-  function docSpellConfident(word) {
-    if (!docWordlist) return null;
+  //: The real words one swap, or one dropped letter, from this one.
+  function docSpellNear(word, edit) {
     const lower = docSpellRoot(word);
-    if (lower.length < DOC_CONFIDENT_MIN) return null;
-    const swaps = [];
-    const drops = [];
-    for (const [candidate, rank] of docEditsOnce(lower)) {
-      if (rank > DOC_EDIT_DROP) continue;
-      if (!docWordlist.has(candidate)) continue;
-      (rank === DOC_EDIT_SWAP ? swaps : drops).push(candidate);
-    }
+    if (!docWordlist || lower.length < DOC_CONFIDENT_MIN) return [];
+    return [...docEditsOnce(lower, false)].filter(([near, rank]) => rank === edit && docWordlist.has(near)).map(([near]) => near);
+  }
+  function docSpellConfident(word) {
     //: A swap outranks a dropped letter rather than competing with it. "tets"
     //: has one of each ("test" and "tet", the Vietnamese new year), and
     //: treating those as a tie left the app with no opinion about the most
     //: ordinary typo there is.
-    if (swaps.length === 1) return swaps[0];
-    if (!swaps.length && drops.length === 1) return drops[0];
-    return null;
+    const swaps = docSpellNear(word, DOC_EDIT_SWAP);
+    const sure = swaps.length ? swaps : docSpellNear(word, DOC_EDIT_DROP);
+    return sure.length === 1 ? sure[0] : null;
   }
   //: Is this word one swap of two letters from exactly one real word? The test a
   //: capitalised word in mid-sentence has to pass to be called a typo and not a
   //: name (`docSpellNameKind`).
   function docSpellTransposed(word) {
-    if (!docWordlist) return false;
-    const lower = docSpellRoot(word);
-    if (lower.length < DOC_CONFIDENT_MIN) return false;
-    let swaps = 0;
-    for (const [candidate, rank] of docEditsOnce(lower)) {
-      if (rank === DOC_EDIT_SWAP && docWordlist.has(candidate)) swaps += 1;
-    }
-    return swaps === 1;
+    return docSpellNear(word, DOC_EDIT_SWAP).length === 1;
   }
   function docSpellLookup(word) {
     const key = docSpellRoot(word);
@@ -147,6 +136,11 @@
     //: masked, the unit is; a unit with no number before it is prose.
     /(?<=\d)[ \u00a0]?(?:min|mins|h|hr|hrs|sec|secs|s|ms|ns|kg|g|mg|km|m|cm|mm|ml|l|kb|mb|gb|tb|khz|mhz|ghz|hz|kw|w|v|mv|ma|px|pt|dpi|fps|rpm|mph|lb|lbs|oz|ft|kcal|cal|kj|mol|db|x|am|pm|st|nd|rd|th)\b/gi,
     /(?<=\d)[ \u00a0]?(?:%|°[CFKcfk]?|℃|℉)/g,
+    //: **A source is a record, not prose** (a tester's citation became `[@stick gold-2005]` at one press of the tick): its line
+    //: at the foot, a citation's key and place, and the name a caption or a line is pointed at by.
+    /^\[@[^\]\s]{1,40}\]:.*$/gm,
+    /\[-?@[^\]\n]{1,101}\]/g,
+    /(?<=[ \t])\^[A-Za-z0-9][A-Za-z0-9-]{0,31}(?=[ \t]*$)/gm,
   ];
   //: **The words of a link** are the writer's label for an address, a name or a
   //: phrase pasted from somewhere ("something" in the owner's capture, K11), not
@@ -1715,7 +1709,7 @@
     //: whole-text split is one long task at 4x CPU in a long document, and it landed inside a key.
     docVocabTimer = setTimeout(() => {
       docCompleteWords = null;
-      if (window.requestIdleCallback) requestIdleCallback(() => { if (!docCompleteWords) docBuildVocabulary(); docCompleteIndexOf(docCompleteWords); });
+      if (window.requestIdleCallback) docBuildVocabulary.idle();
     }, 1200);
   }
   //: **The editing box an event landed in, as a surface.** Three shapes reach

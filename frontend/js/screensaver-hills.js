@@ -27,10 +27,15 @@
     P.feather(ctx, w, h);
   }
   //: The farm country: fields, lanes, and houses whose lamps come on (`farms`, the same list the lights are drawn from).
-  const valley = (farms, high) => (ctx, roll, w, h) => {
+  const valley = (farms, high) => function* (ctx, roll, w, h) {
     P.land(ctx, w, h, high, { colour: [98, 104, 78], roll, strokes: 1.6 });
     for (let i = 0; i < 40; i += 1) { const x = roll.of(170, w - 420); field(ctx, roll, x, high(x + 80) + roll.of(16, 130), roll.of(90, 240), roll.of(16, 40), roll.pick(FIELDS)); }
-    for (let i = 0; i < 46; i += 1) { const x = roll.of(170, w - 170); P.broadleaf(ctx, x, high(x) + roll.of(8, 110), roll.of(18, 40), { colour: [72, 84, 56], roll, many: 0.5 }); }
+    for (let i = 0; i < 46; i += 1) {
+      const x = roll.of(170, w - 170);
+      if (i % 10 === 0) yield;
+      P.broadleaf(ctx, x, high(x) + roll.of(8, 110), roll.of(18, 40), { colour: [72, 84, 56], roll, many: 0.5 });
+    }
+    yield;
     for (const { x, y, s } of farms) {
       for (const [dx, k] of [[s * 2.3, 0.8], [0, 1]]) {
         P.shape(ctx, css([126, 112, 104]), () => ctx.rect(x + dx - s * k, y - s * 0.9 * k, s * 2 * k, s * 0.95 * k));
@@ -41,21 +46,28 @@
     P.feather(ctx, w, h);
   };
   //: The next hill over: hedges, trees that stand alone or in a row, and its own shape.
-  const slope = (kind) => (ctx, roll, w, h) => {
+  const slope = (kind) => function* (ctx, roll, w, h) {
     const line = P.wave(roll, 0.0015, 3);
     const top = (x) => h - 110 - P.inner(x, w) * (16 + 60 * line(x));
     const n = { trees: 13, open: 4 }[kind];
-    for (let i = 0; i < n; i += 1) { const x = roll.of(200, w - 200); if (roll() < 0.76) P.broadleaf(ctx, x, top(x) + 8, roll.of(110, 230), { roll, colour: [80, 88, 54], many: 0.8, lean: 0.06 }); else P.pine(ctx, x, top(x) + 8, roll.of(140, 240), { roll, colour: [62, 78, 60] }); }
+    for (let i = 0; i < n; i += 1) {
+      const x = roll.of(200, w - 200);
+      yield;
+      if (roll() < 0.76) P.broadleaf(ctx, x, top(x) + 8, roll.of(110, 230), { roll, colour: [80, 88, 54], many: 0.8, lean: 0.06 });
+      else P.pine(ctx, x, top(x) + 8, roll.of(140, 240), { roll, colour: [62, 78, 60] });
+    }
     P.land(ctx, w, h, top, { colour: [100, 104, 66], roll, strokes: 1.6 });
     for (let k = 0; k < (kind === "open" ? 3 : 1); k += 1) for (let x = 170; x < w - 170; x += 7) P.disc(ctx, x, top(x) + 34 + k * 34 + 14 * Math.sin(x * 0.005 + k), roll.of(4, 11), css(P.tone([66, 76, 48], roll.of(0.8, 1.25))));
     P.feather(ctx, w, h);
   };
   const HILLS = { grass: { colour: [112, 116, 78], tall: 32, heads: 0.05 }, stubble: { colour: [150, 130, 82], tall: 15, heads: 0 }, heath: { colour: [112, 104, 78], tall: 24, heads: 0.16 } };
-  const hill = (kind, rise) => (ctx, roll, w, h) => {
+  const hill = (kind, rise) => function* (ctx, roll, w, h) {
     const { colour, tall, heads } = HILLS[kind];
     const top = (x) => FLOOR - 700 + rise(x);
     P.land(ctx, w, h, top, { colour, foot: P.tone(colour, 0.5), roll, strokes: 2 });
+    yield;
     P.blades(ctx, w, (x) => top(x) + 3, { colour, roll, tall: tall * 0.62, many: 1.8 });
+    yield;
     P.blades(ctx, w, (x) => top(x) + roll.of(24, 130), { colour: P.tone(colour, 0.92), roll, tall, many: 2.2, heads, head: P.bloom(kind === "heath" ? [[176, 122, 168], [150, 104, 150]] : [[226, 222, 206], [196, 176, 190], [226, 196, 140]], 3) });
     P.feather(ctx, w, h);
   };

@@ -29,6 +29,7 @@ const pushUndo = (label) => undoStack.push(label);
 async function performUndoNow() { taken.push(undoStack.pop()); }
 async function performRedoNow() {}
 let drawn;
+const toastHost = () => ({ children: [] });
 const refreshEntriesNow = () => new Promise((done, fail) => { drawn = { done, fail }; });
 %(source)s
 const tick = () => new Promise((r) => setTimeout(r, 5));

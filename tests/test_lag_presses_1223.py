@@ -74,7 +74,7 @@ process.stdout.write(JSON.stringify([during, placed, second, box.children.map((t
 
 
 def test_opening_a_note_to_edit_does_not_ask_the_layout_where_it_is() -> None:
-    notes = _read("notes-list.js")
+    notes = _read("notes-lazy.js")
     opening = notes[notes.index("async function openNoteEditor(") :]
     assert "offsetParent" not in re.sub(r"//:.*", "", opening[: opening.index("\n}\n")])
 
@@ -237,6 +237,7 @@ def test_a_link_into_settings_lands_when_its_section_is_drawn_not_when_the_model
     assert "await openSettingsModal.models()" not in opening
     waits = landing.index("await openSettingsModal.drawnFor(section, models);")
     assert '(section === "models" ? models : openSettingsModal.drawn);' in settings
-    assert waits < landing.index("flashRevealed(target)") < landing.index("await models;")
+    assert waits < landing.index("settingLandOn(scrollToId)") < landing.index("await models;")
+    assert "flashRevealed(target)" in opening[opening.index("function settingLandOn(") :]
     sections = _read("settings-sections.js").split("function openSettingsSection(name) {", 1)[1].split("\n  }\n", 1)[0]
-    assert "openSettingsModal.drawn = ready ? early.work : Promise.all(sectionAhead.works);" in sections
+    assert "openSettingsModal.drawn = ready ? filled : Promise.all(sectionAhead.works);" in sections

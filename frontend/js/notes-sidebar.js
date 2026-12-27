@@ -136,6 +136,8 @@ function drawSidebar() {
   for (const [category, count] of [...counts.entries()].sort((a, b) => compareCategoryNames(a[0], b[0]))) {
     addRow(category, count, category);
   }
+  //: **The bin, last and quiet** (a tester looked here for a binned note; it was four presses away through the Library).
+  sheetRow("ph:trash Bin", "Notes you have binned, to restore or delete for good", () => revealFeature("library-bin")).classList.add("category-bin-row");
   sidebarRovingRows(ul);
   foldSide();
   for (const anchor of [$("capture-defaults"), document.querySelector('#tab-notes #capture-card [data-cc="status"]')]) if (anchor) drawSidebar.viewChip(anchor);

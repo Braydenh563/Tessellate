@@ -153,22 +153,6 @@ function mdQuoteAttribution(quoted) {
   return { body: lines.slice(0, -1), cite: last[1].trim() };
 }
 
-//: The headings a `[TOC]` lists, outside code fences, as level and text.
-function mdTocEntries(text) {
-  const entries = [];
-  let fenced = false;
-  for (const line of String(text || "").split("\n")) {
-    if (MD_CODE_FENCE.test(line)) {
-      fenced = !fenced;
-      continue;
-    }
-    if (fenced) continue;
-    const heading = /^(#{1,6})\s+(.*\S)\s*$/.exec(line);
-    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/\s+#+$/, "") });
-  }
-  return entries;
-}
-
 //: A display maths block opening on `lines[start]`: `$$` alone on its line
 //: down to the next `$$`, or `$$ ... $$` on one line. Prices (`$5 and $10`)
 //: never open one: the opener is two dollars, alone or around the whole line.
@@ -399,10 +383,9 @@ function mdTocElement() {
   const head = document.createElement("p");
   head.className = "md-toc-head";
   setLabel(head, "ph:list-dashes Contents");
-  nav.appendChild(head);
   const list = document.createElement("ol");
   list.className = "md-toc-list";
-  nav.appendChild(list);
+  nav.append(head, list);
   return nav;
 }
 
@@ -420,7 +403,7 @@ function mdFillTocs(container) {
   );
   const levelOf = (h) => {
     const typed = /md-h(\d)/.exec(h.className);
-    return typed ? Number(typed[1]) : Number(h.tagName[1]) - 2;
+    return typed ? +typed[1] : h.tagName[1] - 2;
   };
   const top = headings.length ? Math.min(...headings.map(levelOf)) : 1;
   for (const toc of tocs) {
@@ -469,6 +452,16 @@ globalThis.mdList = {
     const m = /^[ \t]*(?:[-*+]|\d{1,9}[.)]|[a-z]{1,9}\.)[ \t]+(.*)$/.exec(line.trimEnd());
     return m ? mdList.box(m[1]) : null;
   },
+  ROMAN: [
+    ["m", 1000], ["cm", 900], ["d", 500], ["cd", 400], ["c", 100], ["xc", 90], ["l", 50], ["xl", 40], ["x", 10], ["ix", 9], ["v", 5], ["iv", 4], ["i", 1],
+  ],
+  //: The nth letter ("a", then "aa" after "z") or roman numeral, at any count (laglist-1108).
+  nth(kind, n) {
+    let said = "";
+    if (kind === "a") for (let left = n; left > 0; left = Math.floor((left - 1) / 26)) said = String.fromCharCode(97 + ((left - 1) % 26)) + said;
+    else for (const [sign, v] of mdList.ROMAN) for (; n >= v; n -= v) said += sign;
+    return said;
+  },
   item(line, cur = null) {
     const m = /^(\s*)(?:([-*+])(\s+)|(\d+)([.)])\s+|([a-z]{1,9})\.\s+)(.*)$/.exec(line);
     if (!m) return null;
@@ -477,13 +470,11 @@ globalThis.mdList = {
     if (num) return { key: "ol-1-" + (delim === "." ? "dot" : "paren"), number: +num, indent, text };
     if (cur === false) return null;
     const n = cur ? cur.count : 0;
-    //: Any count, not only to 59 (laglist-1108): the next numeral is built the way `docLists` builds it.
-    let roman = "";
-    let rest = n + 1;
-    for (const [r, v] of [["m", 1000], ["cm", 900], ["d", 500], ["cd", 400], ["c", 100], ["xc", 90], ["l", 50], ["xl", 40], ["x", 10], ["ix", 9], ["v", 5], ["iv", 4], ["i", 1]]) for (; rest >= v; rest -= v) roman += r;
-    const run = (cur?.key === "ol-a-dot" && token === String.fromCharCode(97 + n) && "a") || (cur?.key === "ol-i-dot" && token === roman && "i");
+    const run = ["a", "i"].find((kind) => cur?.key === `ol-${kind}-dot` && token === mdList.nth(kind, n + 1));
     const start = token === "a" || token === "i" ? token : "";
-    if (!run && (!start || (cur && indent.length > cur.indent.length))) return null;
+    //: Under an item it stands two columns in, as every list inside a list does; one column is a stray space.
+    const wide = (s) => s.replace(/\t/g, "    ").length;
+    if (!run && (!start || (cur && wide(indent) - wide(cur.indent) === 1))) return null;
     return { key: `ol-${run || start}-dot`, fresh: !run, indent, text };
   },
 };
@@ -530,6 +521,20 @@ function mdFootnotePrepare(lines) {
   for (const id of defs.keys()) if (!order.includes(id)) order.push(id);
   return { lines: out, notes: order.map((id, k) => ({ id, n: k + 1, text: defs.get(id) })) };
 }
+
+//: Notes that stand together, as one run: in the order of their numbers, "1, 2" and never "12", three or more in a row
+//: as "1–3" (`shown` is false for the ones the dash stands for). One that names its place in the source stays apart.
+function mdFootnoteRun(refs) {
+  const run = [...refs].sort((a, b) => a.n - b.n);
+  const next = (a, b) => a && b && !a.place && !b.place && b.n === a.n + 1;
+  return run.map((one, i) => {
+    const within = next(run[i - 1], one);
+    const shown = !(within && next(one, run[i + 1]));
+    return { ...one, shown, sep: !i || !shown ? "" : within && next(run[i - 2], run[i - 1]) ? "\u2013" : ", " };
+  });
+}
+//: The place a note names in its source, inside its mark.
+const mdFootnotePlace = (place) => (place ? ` (${place})` : "");
 // MD-FOOTNOTE-END
 
 //: A prefix per render, so two documents on one page share no id.
@@ -540,11 +545,25 @@ function mdFootnotesFinish(container, notes) {
   const run = ++mdFootnoteRuns;
   const byId = new Map(notes.map((note) => [note.id, note]));
   const anchor = (kind, id) => `fn${kind}-${run}-${id.replace(/[^\w-]/g, "_")}`;
-  const marker = /([^]+)/g;
+  const marker = /([^]+)(?:\uE006([^\uE007]*)\uE007)?/g;
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
   const hits = [];
   while (walker.nextNode()) if (walker.currentNode.nodeValue.includes("")) hits.push(walker.currentNode);
   const cited = new Set();
+  const mark = ({ id, n, place, sep, shown }) => {
+    const sup = document.createElement("sup");
+    sup.className = "md-fn-ref";
+    sup.dataset.note = anchor("", id);
+    if (!cited.has(id)) sup.id = anchor("ref", id);
+    cited.add(id);
+    if (!shown) return sup;
+    const link = document.createElement("a");
+    link.href = `#${anchor("", id)}`;
+    link.textContent = n;
+    link.setAttribute("aria-label", `Footnote ${n}`);
+    sup.append(sep, link, mdFootnotePlace(place));
+    return sup;
+  };
   for (const node of hits) {
     const value = node.nodeValue;
     if (node.parentElement?.closest("code, pre")) {
@@ -553,20 +572,13 @@ function mdFootnotesFinish(container, notes) {
     }
     const frag = document.createDocumentFragment();
     let last = 0;
+    const runs = [];
     for (const m of value.matchAll(marker)) {
-      const n = byId.get(m[1])?.n ?? m[1];
-      const sup = document.createElement("sup");
-      sup.className = "md-fn-ref";
-      const link = document.createElement("a");
-      link.href = `#${anchor("", m[1])}`;
-      link.textContent = n;
-      link.setAttribute("aria-label", `Footnote ${n}`);
-      if (!cited.has(m[1])) link.id = anchor("ref", m[1]);
-      cited.add(m[1]);
-      sup.appendChild(link);
-      frag.append(value.slice(last, m.index), sup);
+      if (!runs.length || m.index > last) runs.push({ before: value.slice(last, m.index), refs: [] });
+      runs[runs.length - 1].refs.push({ id: m[1], n: byId.get(m[1])?.n ?? m[1], place: m[2] || "" });
       last = m.index + m[0].length;
     }
+    for (const { before, refs } of runs) frag.append(before, ...mdFootnoteRun(refs).map(mark));
     frag.append(value.slice(last));
     node.replaceWith(frag);
   }
@@ -660,148 +672,14 @@ function mdDocumentCard(doc, name = "", plain = false) {
   return card;
 }
 
-// A `.note-embed` element for `![[name]]`.
+// A `.note-embed` element for `![[name]]`, drawn by notes-list-late.js (`mdEmbedElement.draw`), in its place once that file is in.
 function mdEmbedElement(name, depth) {
-  //: **A board or a map is not text to transclude, it is a picture** (INBOX
-  //: 309). Everything else a note can embed is words, and the card below
-  //: renders those words inline; a whiteboard has no words to inline, so
-  //: this branch draws the same miniature the Library and the dashboard
-  //: draw and makes it the way in.
-  //:
-  //: Both spellings land here, because both already exist in real notes:
-  //: `![[board:12|House jobs]]`, which the "/" menu writes, and a plain
-  //: `![[House jobs]]` that happens to name a board, which `resolveWikiTarget`
-  //: has resolved to a board since the map chips were built and which this
-  //: function then rendered as "Nothing called House jobs yet" (measured on
-  //: 8793 before this change: the embed of a live board claimed it did not
-  //: exist).
-  const ref = boardEmbedRef(name);
-  const named = ref ? null : resolveWikiTarget(name);
-  if (ref) return boardEmbedElement(ref);
-  if (named && named.kind === "board") {
-    return boardEmbedElement({
-      id: named.entry.id,
-      title: named.entry.title || String(name || "").trim(),
-      map: named.entry.type !== "board",
-    });
-  }
-
+  const at = Math.max(depth, mdEmbedElement.depth || 0); // an embed inside a sentence is drawn by `wikiLinks.layer`, which knows no depth
+  if (mdEmbedElement.draw) return mdEmbedElement.draw(name, at);
   const box = document.createElement("div");
   box.className = "note-embed";
-
-  const head = document.createElement("p");
-  head.className = "note-embed-head";
-  const marker = document.createElement("i");
-  marker.className = "ph ph-paperclip";
-  marker.setAttribute("aria-hidden", "true");
-  head.append(marker, document.createTextNode(` Embedded: ${name}`));
-  box.appendChild(head);
-
-  const body = document.createElement("div");
-  body.className = "note-embed-body";
-  const target = named;
-  if (depth >= MD_MAX_DEPTH) {
-    // A embeds B embeds A. The cap is what stops that hanging the tab, and
-    // saying so beats rendering nothing and looking like a bug.
-    body.textContent = "…(embedded too deep to show)";
-  } else if (target && target.kind === "note") {
-    renderMarkdown(body, target.entry.content || "", depth + 1);
-    wikiLinks.layer?.(body);
-  } else if (target && target.kind === "document") {
-    // Documents have no content in the list payload (routes_documents._summary),
-    // so this is a way in rather than an inline copy. See renderMarkdown's own
-    // note on why a fetch does not belong in this path.
-    body.appendChild(mdDocumentCard(target.doc, name));
-  } else {
-    body.textContent = `Nothing called \u{201C}${name}\u{201D} yet.`;
-    //: A recording or a file the index has not loaded yet is swapped in when it arrives (documents-embeds.js).
-    (window.docEmbedFill || noteRecording)(body, name, { keep: true });
-  }
-  box.appendChild(body);
+  lazyScript("/js/notes-list-late.js").then((ok) => ok && box.replaceWith(mdEmbedElement.draw(name, at)));
   return box;
-}
-
-//: **A whiteboard or a mind map, living in a note as an object** (INBOX 309). One card, drawn by the one
-//: preview renderer (`mapPreview`, MINDMAP_PLAN §5 item 12: "one `mapChip()` and one `mapPreview()`"), and the
-//: whole card is one `<button>`: a picture with a separate "open" link is two tab stops for one action.
-//:
-//: **Filled twice when the index is not loaded yet.** `mapPreview` draws from `/whiteboard/boards`
-//: (`loadMapBoardIndex`), which a document or transcript has usually never asked for, and this function is
-//: synchronous inside a render pass. So an unloaded index draws the resting card, asks for the index, and
-//: fills in place. It cannot loop: `loadMapBoardIndex` de-duplicates and caches for eight seconds.
-//: The board ids a forced index refresh has been asked about: a promise while
-//: that walk is in flight, `true` once it answered without finding the board.
-//: See `fill` below: this is what keeps a dead reference from costing a
-//: request per render, and what lets a second render of the same note wait on
-//: the walk the first one started instead of calling its card a tombstone.
-const boardEmbedForced = new Map();
-
-function boardEmbedElement(ref) {
-  const box = document.createElement("div");
-  box.className = "note-embed board-embed";
-  //: The id this card points at, so a sweep (and a reader with the inspector
-  //: open) can tell which board a preview claims to be without reading the
-  //: note's source.
-  box.dataset.boardRef = String(ref.id || "");
-  //: **A miss is not a tombstone until the index has been asked again.**
-  //: `mapBoardIndexCache` is eight seconds old at most but is only *rebuilt*
-  //: when something asks for it, so a board made after this session's index
-  //: was built is missing from it: drawing "this board is no longer in your
-  //: notebook" over a board somebody created a minute ago is the worst thing
-  //: this card could say. So a miss asks once more, with the index refreshed,
-  //: and only then writes the tombstone. `final` is what tells the two apart,
-  //: and it cannot loop: the retry always passes true.
-  const fill = (final) => {
-    const found = boardEmbedFill(box, ref, final);
-    if (found) {
-      //: It is here after all, so a later deletion gets its own forced look
-      //: rather than inheriting this one's answer.
-      boardEmbedForced.delete(ref.id);
-      return;
-    }
-    if (final) return;
-    //: A reference a forced refresh has already failed to find is not asked
-    //: about again: without this, every re-render of a note holding a dead
-    //: object would walk `/whiteboard/boards` from the top.
-    let walk = boardEmbedForced.get(ref.id);
-    if (walk === true) {
-      fill(true);
-      return;
-    }
-    //: **A walk still in flight is waited on, not read as an answer.** The
-    //: list re-renders a note a few milliseconds after drawing it (a second
-    //: `loadEntries`, a poll), and that second card used to find the id
-    //: already marked, skip the wait and write the tombstone while the
-    //: walk that would have found the board was still on the wire; the first
-    //: card, the one that was waiting, had already left the page. Measured
-    //: (`noteobject.js`): a board made a second earlier drawn as "no longer
-    //: in your notebook" in the note that holds it, every run.
-    if (!walk) {
-      walk = loadMapBoardIndex(true)
-        .catch(() => null)
-        .then(() => {
-          boardEmbedForced.set(ref.id, true);
-        });
-      boardEmbedForced.set(ref.id, walk);
-    }
-    walk.then(() => fill(true));
-  };
-  //: The card's fill (`boardEmbedFill`, board-embed.js) is lazy, for the boot gzip.
-  ensureModule("boardEmbed").then((ok) => ok && fill(false));
-  return box;
-}
-
-//: The reference a note carries for one board, the one place the text form is
-//: written. Read by the "/" menu and by the board's own "Add to a note", so
-//: the two cannot write two different spellings of the same object.
-function boardEmbedMarkdown(board) {
-  const isMap = board?.type !== "board";
-  const title = String(board?.title || (isMap ? "Untitled map" : "Untitled board"))
-    .replace(/[[\]|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 80);
-  return `![[${isMap ? "map" : "board"}:${board?.id}|${title}]]`;
 }
 
 //: How deep a callout or an embed may nest before rendering stops.

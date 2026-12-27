@@ -18,6 +18,10 @@ from tessellate.entry.manager_links import create_link, delete_link
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
 
 
+#: A link names a long opening line by its first words.
+LINK_NAME_CHARS = 60
+
+
 def wiki_link_targets(content: str) -> list[str]:
     """The [[names]] mentioned in some text, de-duplicated, in order.
 
@@ -75,10 +79,13 @@ def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[
         )
         .order_by(*SCREEN_ORDER)
     ).all()
-    return [
-        entry for entry in found
-        if (entry.source_path or "").rsplit("/", 1)[-1].lower().removesuffix(".md").removesuffix(".markdown") == wanted
-    ]
+    return [entry for entry in found if _file_named(entry.source_path or "", wanted)]
+
+
+def _file_named(path: str, wanted: str) -> bool:
+    """By the file's name, or by its folder too: `[[Reading/Lighting]]`, as Obsidian writes when two files share one."""
+    stem = re.sub(r"^[a-z]+:|\.(?:md|markdown)$", "", path.lower())
+    return stem.rsplit("/", 1)[-1] == wanted or ("/" in wanted and f"/{stem}".endswith(f"/{wanted}"))
 
 
 #: `[[board:12|Plan]]` or `[[map:12|Plan]]`, what the board picker writes (`BOARD_REF_PATTERN`, notes-list.js): one
@@ -102,7 +109,7 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     exact opening beats a partial one, a board answers its exact name only, and
     among equals the first in `SCREEN_ORDER` wins.
     """
-    wanted = wiki_target(name).lower()
+    wanted = wiki_target(name).lower().removesuffix(".canvas")  # Obsidian names a canvas, a board here, by its file
     if not wanted:
         return None
     if board := _BOARD_REF.fullmatch(wanted):
@@ -147,6 +154,55 @@ def _the_one_read(candidates: list[Entry], wanted: str) -> Entry | None:
 
 
 
+def find_linked(session: Session, names: list[str]) -> set[int]:
+    """The ids `find_by_wiki_name` would answer for each of `names`, from one read of the notes: it asks twice or more
+    per name, so ten links that name nothing cost 390 ms on 10,000 notes at every pause in the writing."""
+    boards: set[int] = set()
+    wanted: set[str] = set()
+    for name in names:
+        word = wiki_target(name).lower()
+        if _BOARD_REF.fullmatch(word):
+            found = find_by_wiki_name(session, word)
+            boards |= {found.id} if found else set()
+        elif word:
+            wanted.add(word)
+    return boards | _linked_among(session, wanted) if wanted else boards
+
+
+def _linked_among(session: Session, wanted: set[str]) -> set[int]:
+    """`find_linked`'s one read: a file of that name first, then the opening line, then the name before a `#`."""
+    bases = {word: word.partition("#")[0].rstrip() or word for word in wanted}
+    files, openings = _read_names(session, tuple(wanted | set(bases.values())))
+
+    def one(word: str) -> int | None:
+        if word in files:
+            return files[word]
+        found = _the_one_read(openings.get(word, []), word)
+        return found.id if found else None
+
+    return {found for word in wanted if (found := one(word) or one(bases[word]))}
+
+
+def _read_names(session: Session, starts: tuple[str, ...]) -> tuple[dict[str, int], dict[str, list]]:
+    """The imported files by name, and the notes opening with one of `starts`, each in `SCREEN_ORDER`."""
+    rows = session.execute(
+        select(Entry.id, Entry.pinned, Entry.created_at, Entry.is_board, Entry.content, Entry.source_path)
+        .where(Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
+        .order_by(*SCREEN_ORDER)
+    )
+    files: dict[str, int] = {}
+    openings: dict[str, list] = {}
+    for row in rows:
+        stem = (row.source_path or "").rsplit("/", 1)[-1].lower()
+        if stem.endswith((".md", ".markdown")):
+            files.setdefault(stem.removesuffix(".md").removesuffix(".markdown"), row.id)
+        opening = wiki_opening(row.content)
+        if opening.startswith(starts):
+            for start in filter(opening.startswith, starts):
+                openings.setdefault(start, []).append(row)
+    return files, openings
+
+
 def wiki_opening(content: str | None) -> str:
     """`opening_name`, lower-cased: what a [[link]] is compared with."""
     return opening_name(content).lower()
@@ -159,6 +215,18 @@ def opening_name(content: str | None) -> str:
 
     first = first_line.of(strip_properties(content or ""))
     return HEADING_MARK.sub("", first).strip()
+
+
+def name_to_link(session: Session, entry_id: int, content: str) -> str | None:
+    """What to write between `[[` and `]]` to link this note: its opening words, or None when they name another note or cannot be
+    written there."""
+    name = opening_name(content)
+    if len(name) > LINK_NAME_CHARS:
+        name = name[:LINK_NAME_CHARS].rsplit(" ", 1)[0]
+    if not name or any(mark in name for mark in "[]|#"):
+        return None
+    found = find_by_wiki_name(session, name)
+    return name if found is not None and found.id == entry_id else None
 
 
 def resolve_links_to(session: Session, entry: Entry) -> int:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core.task_line import BOX
-from tessellate.entry.manager_text import join_blocks, strip_inline_markdown
+from tessellate.entry.manager_text import embeds_named, join_blocks, strip_inline_markdown, wiki_shown
 
 #: Heading/blockquote markers, stripped before the whitespace collapse below
 #: erases the line starts they depend on. The frontend card renderer does
@@ -42,12 +42,20 @@ _MD_TABLE_RULE = re.compile(
 )
 #: With a task's box when it has one: "Passport", not "[ ] Passport".
 _MD_LIST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(?:" + BOX + r"[ \t]+)?", re.MULTILINE)
-_MD_WIKI_LINK = re.compile(r"\[\[#?\s*([^\]\n|]{1,300})(?:\|([^\]\n]{1,300}))?\]\]")
+#: `!` first shows the note in place: its name is the words left, as a link's is.
+_MD_WIKI_LINK = re.compile(r"!?\[\[#?\s*([^\]\n|]{1,300})(?:\|([^\]\n]{1,300}))?\]\]")
+#: Marked words, `==so==`, the way the page reads them.
+_MD_MARKED = re.compile(r"(?<![=\w])==(?=[^\s=])([^=\n]{0,299}[^\s=])==(?!=)")
 #: A bare pipe: the whitespace round it is folded by the `split()` below, and
 #: `\s*\|\s*` was quadratic in a long run of whitespace.
 _MD_TABLE_PIPE = re.compile(r"\|")
 _MD_LOOSE_MARKER = re.compile(r"\*\*|(?<!\w)__|__(?!\w)|~~|(?<!\w)\*(?=\w)|(?<=\w)\*(?!\w)")
 
+
+#: Obsidian's block marks: ` ^drain` ends the block it names, and `[[Site visit#^drain]]` points at it (`stripBlockIds`,
+#: shell-reminders.js). An address, never words; a bare number is left ("x ^2"). An embed keeps the note's name alone.
+_MD_BLOCK_ID = re.compile(r"(?:^|(?<=[ \t]))\^(?=\d*[A-Za-z])[A-Za-z0-9-]{2,32}[ \t]*$", re.MULTILINE)
+_MD_BLOCK_REF = re.compile(r"!?(\[\[[^\]\n|#]{1,300})#\^[A-Za-z0-9-]{1,32}(?=[|\]])")
 
 #: What only looks like markdown: code, a fence's (``` or ~~~, closed or not) or a span's, and a star between
 #: spaces ("2 * 3 * 4"). Its markers are held as lone surrogates while the rest is read, so `__init__` and
@@ -58,7 +66,7 @@ _MD_CODE = re.compile(
     r"(?P<close>[ \t]*(?P=mark)[^\n]*)?|`[^`\n]+`|(?<=[^\s*] )\*{1,2}(?= [^\s*])",
     re.MULTILINE,
 )
-_HELD = "*_~|#[]()-+>."
+_HELD = "*_~|#[]()-+>.^="
 _HOLD = {ord(mark): 0xDC00 + ord(mark) for mark in _HELD}
 _LET_GO = {held: mark for mark, held in _HOLD.items()}
 
@@ -72,18 +80,20 @@ def _hold(match: re.Match[str]) -> str:
 
 def plain_line(text: str) -> str:
     """`text` with its markdown read rather than shown, on one line."""
-    text = _MD_CODE.sub(_hold, text)
+    text, held = _MD_CODE.subn(_hold, text)
     text = _MD_FENCE.sub("", _MD_TABLE_RULE.sub("", text))
+    text = _MD_BLOCK_REF.sub(r"\1", _MD_BLOCK_ID.sub("", text))
     # Each line's own heading, quote or list marker goes as its kind is read,
     # and the blocks stay apart (`join_blocks`, INBOX 464): "oat milk · eggs",
     # not "oat milk eggs".
-    text = join_blocks(text, strip=lambda line: _MD_LIST_MARKER.sub("", _MD_BLOCK_MARKER.sub("", line)))
-    text = _MD_WIKI_LINK.sub(lambda m: (m.group(2) or m.group(1)).strip(), text)
+    text = join_blocks(embeds_named(text), strip=lambda line: _MD_LIST_MARKER.sub("", _MD_BLOCK_MARKER.sub("", line)))
+    text = _MD_WIKI_LINK.sub(lambda m: wiki_shown(f"{m.group(1)}|{m.group(2) or ''}"), text)
     # An image-only note (a sketch, most often, but any note that's just a
     # pasted image works the same way) read as literal `![sketch](/media/
     # ...)` here: the graph's node labels had the identical bug and this is
     # the same fix, factored out so a third copy of it never has to happen.
     text = strip_inline_markdown(text)
-    text = _MD_TABLE_PIPE.sub(" ", text)
+    text = _MD_TABLE_PIPE.sub(" ", _MD_MARKED.sub(r"\1", text))
     text = _MD_LOOSE_MARKER.sub("", text)
-    return " ".join(text.translate(_LET_GO).split())
+    #: Most lines hold no code, and looking every letter up was a quarter of reading one.
+    return " ".join((text.translate(_LET_GO) if held else text).split())

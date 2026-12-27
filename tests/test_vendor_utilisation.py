@@ -53,6 +53,8 @@ CALLED_FLOOR = {
     "spelling": 6,
     #: Completions after `module.` and the hover card (documents-code.js).
     "pystdlib": 2,
+    #: The land, the coast, the lights and the shallows, all four in the Above the Earth screensaver.
+    "naturalearth": 4,
     #: Every face shipped is declared by an @font-face (row 1595).
     "atkinson": 4,
     "lexend": 2,
@@ -92,6 +94,8 @@ CALLED_FLOOR = {
     #: paths, getValue, setValue, insert, executeCommand, the keyboard policy, menuItems.
     "mathlive": 10,
     "docx": 12,
+    #: The engine, its items, every citation at once, the list and the output format.
+    "citeproc": 5,
     #: The whiteboard pen and marker: getStroke (whiteboard-ink-more.js).
     "perfectfreehand": 1,
     #: L-general-7650: the bundle's entry offers AES-GCM's two calls and nothing else.
@@ -113,6 +117,7 @@ FULLY_USED = {
     "literata": "only the files Font and Note text draw were vendored",
     "opendyslexic": "only the files Font and Note text draw were vendored",
     "patrickhand": "only the two latin files the hand face draws were vendored",
+    "naturalearth": "two pictures built for the one scene: only the bands it reads are in them (vendor/natural-earth/build.py)",
     "emoji": "a table built for the picker: only the columns it reads were kept (scripts/build_emoji_data.py)",
 }
 

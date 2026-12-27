@@ -5,6 +5,7 @@ a document. The first resource behind a repository (INBOX 1499); see
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import datetime, timezone
 
@@ -12,7 +13,10 @@ from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import webclip
+from tessellate.entry.schemas import HEX_COLOUR
 from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, stamp, utcnow
+from tessellate.core.jsontext import json_dict
 from tessellate.entry import manager_purge
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, Invalid, NotFound, content, map_refs
@@ -32,12 +36,14 @@ _SCHEME_RE = re.compile(r"^([a-z][a-z0-9+.-]*):", re.IGNORECASE)
 #: The fields `update` may change, each already cleaned by `clean_fields`.
 EDITABLE = ("url", "title", "note", "pinned", "is_read", "group_name", "tags", "icon", "color")
 
-#: The highlight colours a link or folder may take (L5): palette keys the stylesheet draws from its tokens
-#: (`.look-<key>`), never a free colour, so a dark theme and a light one both stay readable.
+#: The highlight colours a link or folder may take by name (L5), drawn by library-links.js `LOOKS`. A link may also
+#: keep a `#rrggbb` of the person's own, drawn as the shade of it that shows in light and in dark.
 COLORS = ("red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "gray")
 #: An icon is a Phosphor name ("ph:star") or a few emoji; markup never gets in.
 _ICON_RE = re.compile(r"^ph:[a-z0-9-]{1,60}$")
 MAX_EXCERPT = 400
+#: The longest thing a page may say of itself (a paper's authors).
+MAX_FACT = 600
 MAX_PAGE_TEXT = 20_000
 #: A fetched icon larger than this (as a data address) is not stored.
 MAX_FAVICON = 60_000
@@ -55,7 +61,7 @@ def clean_icon(raw: str) -> str:
 
 def clean_color(raw: str) -> str:
     color = (raw or "").strip().lower()
-    if color and color not in COLORS:
+    if color and color not in COLORS and not HEX_COLOUR.fullmatch(color):
         raise Invalid(f"Pick a colour from: {', '.join(COLORS)}.")
     return color
 
@@ -261,20 +267,32 @@ def excerpt_of(text: str) -> str:
     return " ".join(plain.split())[:MAX_EXCERPT]
 
 
-def apply_fetch(bookmark: Bookmark, *, title: str, excerpt: str, text: str, favicon: str, picture: str = "") -> None:
+def clean_facts(facts: object) -> str:
+    """What a page said of itself, as the row keeps it: the names the app knows, in words of a sane length."""
+    said = facts if isinstance(facts, dict) else {}
+    kept = {k: " ".join(str(said[k]).split())[:MAX_FACT] for k in webclip.FACTS if said.get(k)}
+    return json.dumps(kept, ensure_ascii=False) if kept else ""
+
+
+def facts_of(bookmark: Bookmark) -> dict:
+    return json_dict(bookmark.facts)
+
+
+def apply_fetch(bookmark: Bookmark, *, title: str, excerpt: str, text: str, favicon: str, picture: str = "", facts: dict | None = None) -> None:
     """Keep what a fetch found. The title is only filled in when the link has none (a name the person
-    typed is theirs); the icon, picture, excerpt and text always replace the old ones, so a changed site shows."""
+    typed is theirs); the icon, picture, excerpt, text and facts always replace the old ones, so a changed site shows."""
     if title and not bookmark.title:
         bookmark.title = title.strip()[:200]
     bookmark.excerpt = " ".join(excerpt.split())[:MAX_EXCERPT]
     bookmark.page_text = text.strip()[:MAX_PAGE_TEXT]
     bookmark.favicon = favicon if len(favicon) <= MAX_FAVICON else ""
     bookmark.picture = picture
+    bookmark.facts = clean_facts(facts)
 
 
 def forget_fetch(bookmark: Bookmark) -> None:
     """Everything a fetch kept, gone; the link's own fields stay."""
-    bookmark.favicon = bookmark.excerpt = bookmark.page_text = bookmark.picture = ""
+    bookmark.favicon = bookmark.excerpt = bookmark.page_text = bookmark.picture = bookmark.facts = ""
 
 
 def delete(session: Session, bookmark_id: int) -> None:

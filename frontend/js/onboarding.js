@@ -90,7 +90,22 @@
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") onboardingNext();
     });
-    return [label, input];
+    const random = document.createElement("button");
+    random.type = "button";
+    random.className = "icon-only ghost small";
+    random.dataset.nameFor = input.id;
+    random.dataset.nameKind = "person";
+    random.title = "Random name";
+    random.setAttribute("aria-label", random.title);
+    random.innerHTML = '<i class="ph ph-dice-five" aria-hidden="true"></i>';
+    random.addEventListener("click", async () => {
+      await ensureModule("nameMaker");
+      SURFACES.nameMaker.fill(random);
+    });
+    const row = document.createElement("div");
+    row.className = "row onboarding-name-row";
+    row.append(input, random);
+    return [label, row];
   }
 
   async function saveOnboardingName() {
@@ -135,7 +150,7 @@
     //: Somebody moving from another computer has a way in from the first card (L-general-4675).
     const bring = smallButton("ph:tray-arrow-down Bring a notebook or backup in", "Settings, Import & export", () => {
       if (!$("onboarding-overlay").classList.contains("hidden")) closeOnboarding();
-      openSettingsModal("data");
+      openSettingsModal("data", "import-memorymap");
     });
     bring.className = "linklike";
     sayFolder(kept[1]);

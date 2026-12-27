@@ -102,23 +102,29 @@
     const { s, ctx, k, inView } = f;
     if (f.unseen) {
       s.simScoreLabels = [];
+      GC.gcSeatGroups(f);
       return;
     }
     const scene = !f.over && !f.drag;
+    if (f.drag) s.groupSet = null; // a note moved: the clouds are measured again
     if (scene) {
-      gcDrawNebulae(ctx, s, inView);
+      if (!s.tree?.matrix) gcDrawNebulae(ctx, s, inView); // a glow down a Matrix's diagonal greyed its squares
       gcDrawTreemap(ctx, s, k);
       if (s.tree?.paint) s.tree.paint(ctx, s, k);
       gcDrawTopicHulls(ctx, s, k);
+      GC.gcSeatGroups(f);
       gcDrawMeaningNames(ctx, s, k);
     }
-    gcDrawEdges(f);
+    //: A Matrix paints its own squares, lit ones too.
+    if (s.tree?.matrix) s.simScoreLabels = [];
+    else gcDrawEdges(f);
     if (scene) GC.gcDrawTrace(ctx, k, s);
   }
 
   //: What a layout keeps readable over its notes (the Timeline's dates); the hover layer never repaints it.
-  function gcDrawFront({ s, ctx, k, over }) {
+  function gcDrawFront({ s, ctx, k, over, drag }) {
     if (!over && s.tree?.front) s.tree.front(ctx, s, k);
+    if (!over && !drag) GC.gcDrawGroupNames(ctx, s, k);
   }
 
   //: The fit balance waits for the timed label seating (L-graph-67).
@@ -242,7 +248,7 @@
     const tess = Boolean(s.tree && s.tree.tess);
     const inView = tess
       ? (n) => gcTess.inView(n, view)
-      : (n) => n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
+      : (n) => !(over && s.tree?.under?.(n)) && n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
@@ -313,11 +319,12 @@
   //: state (`s`, the context, the camera, the cull box, what is lit, what is still fading).
   //: The lines a frame draws: a hover's own, a resting tree's in steps (`treeWrap.trunks`), else every one whole.
   //: No note can leave its row (nothing is dragged in a computed layout, `gcMakeDrag`), so no step leaves a gap.
-  function gcEdgeList({ s, over, hl, moving }) {
+  function gcEdgeList({ s, over, hl, moving, drag }) {
     if (over && !s.searchOver) return gcOverEdges(s);
+    const edges = over || drag ? s.edges : GC.gcOutsideRibbons(s);
     const whole = over || moving || s.gliding || hl.active || hl.hovering || s.timeCutoff != null;
-    if (hl.hovering && !over && s.restEdges?.length) return s.edges.concat(s.restEdges.filter((e) => e.source.id === s.hoveredId || e.target.id === s.hoveredId));
-    if (whole || s.layoutKind !== "tree") return s.edges;
+    if (hl.hovering && !over && s.restEdges?.length) return edges.concat(s.restEdges.filter((e) => e.source.id === s.hoveredId || e.target.id === s.hoveredId));
+    if (whole || s.layoutKind !== "tree") return edges;
     if (s.trunks?.of !== s.edges || s.trunks.n !== s.edges.length) s.trunks = { of: s.edges, n: s.edges.length, list: gcLayouts.treeWrap.trunks(s.edges) };
     return s.trunks.list;
   }
@@ -754,27 +761,46 @@
   }
 
   //: **A treemap name stays in its own group** (L-graph-99: 8 of 10 names crossed their group's right border,
-  //: worst 154 px, so a note looked filed in the neighbour). A name is set beside its dot; when the group's
-  //: right edge cannot hold it, it flips to the dot's left, else it is cut to the wider side, else it is left
-  //: to hover (`false`). Sets the node's text and width; returns where to seat it, or null off a treemap.
+  //: worst 154 px, so a note looked filed in the neighbour). A name is set beside its dot and ends with its
+  //: column: too long for one line it takes a second (and a third) where the row is tall enough, then it is cut, and
+  //: one cut to a few letters is left to hover (`false`): "Lec…" names nothing.
+  //: Sets the node's text and width; returns where to seat it and its lines, or null off a treemap.
   function gcTreemapSeat(s, node, size, padX) {
     const group = s.tree.treemap.find((g) => g.category === (node.category || "Unfiled"));
     if (!group) return null;
     const r = GC.gcDotR(node, s);
-    const rightX = node.x + r + 7, leftX = node.x - r - 7, pad = padX * 2;
-    const right = group.x1 - rightX - pad, left = leftX - group.x0 - pad;
-    const flip = node._labelWidth > right && left > right;
-    const room = flip ? left : right;
+    const x = node.x + r + 7;
+    const room = Math.min(group.x1, node.cell?.right ?? group.x1) - x - padX * 2;
+    if (room < size * 3) return false; // four letters: nothing to read, and no text to measure
+    let lines = [node._labelText];
     if (node._labelWidth > room) {
-      let text = node._labelText.replace(/…$/, "");
-      while (text.length > 3 && GC.gcLabelWidth(`${text}…`, size) > room) text = text.slice(0, -1).trimEnd();
-      if (text.length <= 3 || GC.gcLabelWidth(`${text}…`, size) > room) return false;
-      node._labelText = `${text}…`;
-      node._labelWidth = GC.gcLabelWidth(node._labelText, size);
+      lines = gcWrapName(node._labelText, room, Math.min(3, Math.floor((node.cell?.h || 0) / (size * 1.2))), size);
+      if (!lines) return false;
+      node._labelText = lines.join("\n");
+      node._labelWidth = Math.max(...lines.map((line) => GC.gcLabelWidth(line, size)));
     }
-    //: Both sides are left-anchored: the seating treats a name aligned any other way as one with other places to go.
-    const x = flip ? leftX - node._labelWidth : rightX;
-    return { x, left: x - padX, align: "left" };
+    return { x, left: x - padX, align: "left", lines: lines.length };
+  }
+
+  //: `text` on up to `most` lines of `room`, broken at its spaces, the last one cut; null when that leaves a scrap.
+  function gcWrapName(text, room, most, size) {
+    const fits = (line) => GC.gcLabelWidth(line, size) <= room;
+    const words = text.split(/\s+/);
+    const lines = [];
+    while (words.length && lines.length < Math.max(1, most)) {
+      let line = words.shift();
+      while (words.length && fits(`${line} ${words[0]}`)) line += ` ${words.shift()}`;
+      lines.push(line);
+      if (!fits(line)) break;
+    }
+    let last = lines.at(-1);
+    if (words.length || !fits(last)) {
+      last = words.length ? `${last} ${words[0]}` : last;
+      while (last.length > 3 && !fits(`${last.replace(/[\s….]+$/, "")}…`)) last = last.slice(0, -1);
+      lines[lines.length - 1] = `${last.replace(/[\s….]+$/, "")}…`;
+      if (last.length <= 3 || lines.join(" ").length < 8) return null;
+    }
+    return lines;
   }
 
   //: How early a note is named: its links, a favourite counted as three more (so one with no link is named too).

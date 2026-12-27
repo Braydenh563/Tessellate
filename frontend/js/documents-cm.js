@@ -14,6 +14,13 @@
 
 // Wrapped whole (L-documents-62): only `docLivePlugin` goes on `window`.
 (() => {
+  //: What an empty callout body says until something is written in it.
+  function calloutHint(kind) {
+    const own = { "todo": "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };
+    const meta = CALLOUT_KINDS[kind];
+    return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
+  }
+
   window.DocsCmKit = window.DocsCmKit || {};
   const Kit = window.DocsCmKit;
 
@@ -33,6 +40,38 @@
     run: "widget", math: "widget", comment: "widget", wikilink: "scan",
   });
 
+
+  //: **A line written right to left is laid out that way** (L-documents-7840): `dir="auto"` on the lines holding such a
+  //: letter, so every other line's DOM is untouched, and CodeMirror told to read each line's direction for the caret.
+  const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
+  let docDirectionCache = null;
+  function docLineDirections(CM) {
+    if (docDirectionCache) return docDirectionCache;
+    const { Decoration, EditorView, ViewPlugin } = CM.view;
+    const auto = Decoration.line({ attributes: { dir: "auto" } });
+    const build = (view) => {
+      const ranges = [];
+      for (const { from, to } of view.visibleRanges) {
+        for (let pos = from; pos <= to; ) {
+          const line = view.state.doc.lineAt(pos);
+          if (RTL_LETTER.test(line.text)) ranges.push(auto.range(line.from));
+          pos = line.to + 1;
+        }
+      }
+      return Decoration.set(ranges);
+    };
+    return (docDirectionCache = [
+      EditorView.perLineTextDirection.of(true),
+      ViewPlugin.fromClass(
+        class {
+          constructor(view) { this.decorations = build(view); }
+          update(update) { if (update.docChanged || update.viewportChanged) this.decorations = build(update.view); }
+        },
+        { decorations: (plugin) => plugin.decorations }
+      ),
+    ]);
+  }
+  Kit.lineDirections = docLineDirections;
 
   const sameOrigin = (url) => {
     const clean = String(url || "").trim();
@@ -391,7 +430,7 @@
             if (first.to < node.to) {
               const second = doc.lineAt(first.to + 1);
               const rest = doc.sliceString(second.from, node.to);
-              if (!rest.replace(/^[ \t]*>[ \t]?/gm, "").trim() && typeof calloutHint === "function") {
+              if (!rest.replace(/^[ \t]*>[ \t]?/gm, "").trim()) {
                 ranges.push(
                   Decoration.widget({ widget: new DocCalloutHintWidget(calloutHint(kind)), side: 1 }).range(second.to)
                 );
@@ -583,7 +622,7 @@
       //: again: the underline is what says "there is something to read about
       //: these words". The lookahead is the model's own rule (at most one
       //: space, one line) rather than a second opinion about it.
-      if (/^ ?%%[^\n]*?[^%\n]%%/.test(text.slice(match.index + match[0].length))) {
+      if (/^ ?%%(?!index:)[^\n]*?[^%\n]%%/.test(text.slice(match.index + match[0].length))) {
         ranges.push(Decoration.mark({ class: "cm-md-commented" }).range(from, to));
       }
       if (rangeRevealed(from, to)) return;
@@ -608,7 +647,7 @@
     }
     scan(/%%([^\n]*?)%%/g, (match, from, to) => {
       const note = match[1].trim();
-      if (!note) return;
+      if (!note || match[1].startsWith("index:")) return;
       if (widgetRevealed(from, to)) return;
       ranges.push(
         Decoration.replace({ widget: new DocCommentWidget(note, from) }).range(from, to)
@@ -736,6 +775,9 @@
       //: A link is its whole text; an embed's is `name|300|center|caption`,
       //: and only the part before the first pipe names the thing.
       const name = spec;
+      //: `[[#^id]]` with no words of its own reads what it points at (`docRefs.live`).
+      if (name.startsWith("#^") && !name.includes("|") && doc.sliceString(from - 1, from) !== "!" &&
+        docRefs.planOf(doc)?.found.ids.get(name.slice(2))?.reads !== null) return;
       //: `![[name]]` is the embed form, and the `!` is one character to the
       //: left of what this pattern matched.
       const embed = from > 0 && doc.sliceString(from - 1, from) === "!";
@@ -1155,6 +1197,7 @@
     docLiveTreePass(c, d, visible);
     docLiveScanPass(c, d, visible);
     docCite.live(c, d, visible);
+    docRefs.live(c, d, visible);
   }
   docLiveTablesPass(c, d);
   docLiveRhythmPass(c, d);
@@ -1245,7 +1288,8 @@
     if (!inside(startState.selection, old) || !inside(state.selection, region)) return null;
     for (let n = first; n <= last; n += 1) if (docTableRowLike(doc.line(n).text)) return null;
     //: Drawn from more than their own lines: display maths, and a citation, whose words come from every source (`docCite`).
-    if (/\$\$|\[-?@/.test(doc.sliceString(region.from, region.to) + startState.doc.sliceString(old.from, old.to))) return null;
+    const around = doc.sliceString(region.from, region.to) + startState.doc.sliceString(old.from, old.to);
+    if (docRefs.redraws(around, heading, view)) return null;
     if (doc.length > 3 && doc.sliceString(0, 4) === "---\n") {
       const fm = docFrontmatterParse(doc.sliceString(0, region.from));
       if (!fm || fm.to >= region.from) return null;
@@ -1335,7 +1379,7 @@
     const { Decoration, ViewPlugin, EditorView, WidgetType } = CM.view;
     const { syntaxTree } = CM.language;
     const hidden = Decoration.replace({});
-    const W = { ...Kit.docLiveWidgets(CM), ...docCite.widgets(CM), DocRunWidget: docRunWidget(CM.view) };
+    const W = { ...Kit.docLiveWidgets(CM), ...docCite.widgets(CM), ...docRefs.widgets(CM), DocRunWidget: docRunWidget(CM.view) };
     const d = { Decoration, EditorView, syntaxTree, hidden, ...W };
 
 

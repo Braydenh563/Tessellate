@@ -44,6 +44,7 @@ ROWS: dict[str, tuple[str, tuple[str, ...]]] = {
     "week": ("the page's own headline for this week, from `/statistics`", ("notes", "words")),
     "today": ("today's reminders and dated tasks, to tick", ("reminders_today", "reminders_overdue")),
     "reminders": ("the next reminders, to tick", ("reminders_open",)),
+    "still-open": ("what is not finished, promised or answered yet, to tick or open", ("tasks_open", "reminders_overdue")),
     "most-used": ("notes to open, private ones too while the vault is open", ("used",)),
     "most-opened": ("notes to open, private ones too while the vault is open", ("opened",)),
     "focus": ("a timer kept in this browser: the page's own line reads the same function", ()),
