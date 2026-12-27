@@ -15,6 +15,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: in a styled document, a new source is written in the list's alphabetical place, so Edit and Read show the same order.
 - Fixed: if the server dropped while part of the app was loading, the screen stayed half working until a reload. It now says it cannot reach Tessellate and loads what is missing when the server is back.
 - Documents have a Cite button in the bar over the page, Find anything finds citing by "reference" or "bibliography" (and with no document open), and the open document is no longer offered as its own source.
+- Documents: References, Sources lists the sources of one document or of every document, with search, Edit, Cite here, Merge for the same source under two keys, Remove for an unused one, and an offer to correct an edited source in the other documents that have it.
+- Documents: a References menu in the toolbar (cite, contents, notes, captions, cross-reference and index), the same commands in the / menu and the palette.
+- Documents: the property notes: end heads the footnotes Endnotes, under your own Notes heading if it has one.
+- Documents: numbered figure and table captions, cross-references that jump, and [List of figures], [List of tables], [Index] and [Bibliography: ...], drawn in Edit, Read, print and HTML.
+- Documents: a download writes captions as "Figure 2: Words", a cross-reference as what it points at, the lists as plain lists, and leaves index marks out.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.

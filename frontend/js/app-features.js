@@ -695,7 +695,7 @@ paletteCommands.captureRows = function (editor) {
   return [
     { label: "ph:quotes Paste a highlight", about: "A passage with its address and title, saved as a quote note.", keywords: "paste highlight quote passage source url clipping cite", act: () => pasteHighlight() },
     //: With no document open the editor's own "Cite a source" row is absent; this one says where citing is.
-    ...(editor.some((c) => /cite a source/i.test(c.label)) ? [] : [{ label: "ph:quotes Cite a source", keywords: "cite citation reference bibliography footnote harvard apa mla document", about: "Open a document, then press Cite.", act: () => switchTab("documents") }]),
+    ...(editor.some((c) => /cite a source/i.test(c.label)) ? [] : [{ label: "ph:quotes Cite a source", keywords: "cite citation reference bibliography footnote harvard apa mla document", about: "Open a document, then press References.", act: () => switchTab("documents") }]),
     { label: "ph:microphone Record a thought", quick: "record-thought", keywords: "record thought voice note speak dictate say microphone quick idea transcribe", about: "Say it, and it is written down and filed as a note, on this computer. Run it again to stop.", act: () => recordThought() },
     { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
   ];

@@ -30,7 +30,7 @@ from tessellate.api.edit_conflicts import refuse_if_stale
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
-from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
+from tessellate.core import activity, cited_sources, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
 from tessellate.core.config import user_now
 from tessellate.core.database import (
     utcnow,
@@ -568,6 +568,28 @@ def documents_outline(session: Session = Depends(get_session)) -> list[dict]:
             }
         )
     return out
+
+
+#: The most source lines `GET /documents/sources` answers with; `more` says some were left out.
+SOURCES_MAX = 2000
+
+
+@router.get("/sources")
+def documents_sources(session: Session = Depends(get_session)) -> dict:
+    """The sources every live document defines, newest document first, for the sources manager.
+
+    The documents are the ones the other lists read (`document_repo.live`), less
+    a saved set that may not be shown while a note is private.
+    """
+    rows = document_repo.live(session, limit=CONTENTS_READ_MAX)
+    held = study_repo.held_ids(session, {d.id for d in rows})
+    found = [
+        {"document_id": d.id, "title": d.title, **source}
+        for d in rows
+        if d.id not in held
+        for source in cited_sources.sources_in(d.content or "")
+    ]
+    return {"sources": found[:SOURCES_MAX], "more": len(found) > SOURCES_MAX or len(rows) >= CONTENTS_READ_MAX}
 
 
 @router.post("", status_code=201)

@@ -164,7 +164,8 @@ function mdTocEntries(text) {
     }
     if (fenced) continue;
     const heading = /^(#{1,6})\s+(.*\S)\s*$/.exec(line);
-    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/\s+#+$/, "") });
+    //: A comment, an index mark and a block's `^id` are not the heading's words.
+    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/%%[^%\n]*%%/g, "").replace(/\s+\^[A-Za-z0-9-]+\s*$/, "").replace(/\s+#+$/, "").trim() });
   }
   return entries;
 }
