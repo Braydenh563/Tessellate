@@ -19,6 +19,11 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
     //: nobody has opened yet stays, and its note's form restores it (L-general-461).
     if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
   }
+  //: From another tab, Notes comes first: a form drawn while its tab is hidden cannot take the caret (it stayed on <body>).
+  if ($("tab-notes").classList.contains("hidden")) {
+    switchTab("notes");
+    showNotesSection("browse");
+  }
   setEditingNote(id);
   //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
   notePageClose?.();
