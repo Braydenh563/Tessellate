@@ -11,6 +11,7 @@ import re
 from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, ask_meals, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts, composer_study, told_facts
 from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
+from tessellate.core.calendar_words import WEEKDAY_ANY
 from tessellate.repo import chat_pool as chat_pool_repo, documents, references
 
 typed_line.AS_TYPED[0] = composer_general.complete_as_typed
@@ -348,12 +349,14 @@ _HOW_MANY_MINE = re.compile(r"^(?:how (?:many|much)|which|what) (?:\w+ ){1,4}(?:
 
 #: "When does the rent go up": the note that says "next month", before advice on a rise in rent.
 _WHICH_DAY = re.compile(r"^(?:when|(?:what|which) (?:day|date|time|week|month)|how soon)\b", re.I)
-_NO_SUBJECT = frozenset("when what which does will have been time date week month soon with from that this they your".split())
+#: "Put the bins out on Monday nights": the day a thing comes round on, which no date reader gives a date.
+_ITS_WEEKDAY = re.compile(rf"\b(?:{WEEKDAY_ANY})s?\b", re.I)
+_NO_SUBJECT = frozenset("day out off get are the how for due next last when what which does will have been time date week month soon with from that this they your".split())
 
 
 def _its_day_is_noted(session, question: str) -> bool:  # noqa: ANN001
-    words = [w for w in composer_general.note_words(question) if len(w) > 3 and w not in _NO_SUBJECT] if _WHICH_DAY.match(question) else []
-    return bool(words) and any(day_pinned.says_when(row.content or "", None) or recognise.date_mentions((row.content or "").lower()) for row in _holding(session, words))
+    words = [w for w in composer_general.note_words(question) if len(w) > 2 and w not in _NO_SUBJECT] if _WHICH_DAY.match(question) else []
+    return bool(words) and any(day_pinned.says_when(row.content or "", None) or recognise.date_mentions((row.content or "").lower()) or _ITS_WEEKDAY.search(row.content or "") for row in _holding(session, words))
 
 
 def _changes_a_note(session, question: str, now) -> bool:  # noqa: ANN001

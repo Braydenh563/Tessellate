@@ -167,3 +167,9 @@ def test_a_note_to_a_neighbour_is_written(client):
 def test_a_job_not_done_is_chased_politely(client):
     said = _talk(client, [NIA], "reword this so its more polite: you still havent fixed the fence and its doing my head in")
     assert "the fence hasn't been fixed yet" in said and "Could you let me know" in said and "head in" not in said
+
+
+@pytest.mark.parametrize("ask", ["how many nights in Norway altogether", "how many nights altogether for Norway"])
+def test_the_nights_of_a_trip_named_only_in_its_title(client, ask):
+    """`composer_span` counts a named place; asked through the app, since the worked reader leaves the place to it."""
+    assert "6 nights" in _talk(client, ["Norway plan\nBergen 3 nights, Oslo 2 nights, Flam 1 night."], ask)

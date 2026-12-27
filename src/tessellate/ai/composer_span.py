@@ -110,7 +110,7 @@ def _count(q: str, views: list):  # noqa: ANN202
     unit, place = m.group(1), m.group(2).strip()
     total = bool(m.group(3)) or bool(_TOTAL.search(q))
     place = _TOTAL.sub("", place).replace(" in ", " ").strip()
-    each = re.compile(rf"\b([A-Z][\w'-]+(?: [A-Z][\w'-]+)?)\W{{0,3}}(\d+)\s+{re.escape(unit)}\b")
+    each = re.compile(rf"\b([A-Z][\w'-]+(?: [A-Z][\w'-]+)?)\W{{0,3}}(\d+)\s+{re.escape(unit.removesuffix('s'))}s?\b")
     own = re.compile(rf"\b{re.escape(place)}\W{{0,3}}(\d+)\s+{re.escape(unit)}\b|\b(\d+)\s+{re.escape(unit)}\s+(?:in|at)\s+{re.escape(place)}\b", re.I)
     for view, s in _sentences(views):
         pairs = each.findall(s.text)
@@ -118,7 +118,7 @@ def _count(q: str, views: list):  # noqa: ANN202
             n = found.group(1) or found.group(2)
             name = next((p for p, _n in pairs if p.lower() == place), place.title())
             return f"You have {n} {unit} in {name}.", view, s
-        if len(pairs) > 1 and place in s.text.lower():
+        if len(pairs) > 1 and (place in s.text.lower() or place in (view.title or "").lower()):
             listed = [f"{p} {n}" for p, n in pairs]
             said = realise.listed(listed)
             return f"You have {sum(int(n) for _p, n in pairs)} {unit} in total: {said}.", view, s

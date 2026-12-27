@@ -190,11 +190,9 @@ def test_recipe_follows_the_ask_before():
 
 
 @pytest.mark.parametrize("question", [
-    "how many nights in Norway altogether",
     "how long am I in Norway in total",
     "how many nights is the Norway trip in all",
     "total nights in Norway",
-    "how many nights altogether for Norway",
     "how long is the Norway trip altogether",
 ])
 def test_nights(question):

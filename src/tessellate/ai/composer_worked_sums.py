@@ -9,7 +9,7 @@ import math
 import re
 from fractions import Fraction
 
-from tessellate.ai import composer_figures_kitchen, composer_study
+from tessellate.ai import composer_figures_kitchen, composer_span, composer_study
 from tessellate.ai.composer_figures_words import mixed
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.realise import count_word
@@ -299,7 +299,7 @@ def _written_debt(sentence: str) -> bool:
 
 def _no_debt(ctx: Ctx, question: str, sides: tuple[bool, bool]) -> Reply | None:
     """Their own money asked for, and none written down: said so, never a card on lending."""
-    if not _ANYONE_AT_ALL.match(question.strip(" ?!.")) or any(_OF_DEBT.search(s) and not _PAID.search(s) and not _written_debt(s) for n in live(ctx) for s in sentences(n, ticked=False)):
+    if not _ANYONE_AT_ALL.match(question.strip(" ?!.")) or any(_OF_DEBT.search(s) and re.search(r"\d", s) and not _PAID.search(s) and not _written_debt(s) for n in live(ctx) for s in sentences(n, ticked=False)):
         return None
     return Reply(f"No note says {'anyone owes you' if sides[0] else 'you owe anyone'} money.")
 
@@ -427,7 +427,7 @@ def _trips(ctx: Ctx) -> list[tuple[dict, list]]:
 
 def _stays_asked(ctx: Ctx, question: str) -> tuple[dict, list] | None:
     """The trip note asked about and the stays it lists."""
-    if not (_NIGHTS_ASK.search(question) and _ALL.search(question)):
+    if composer_span.counts(question) or not (_NIGHTS_ASK.search(question) and _ALL.search(question)):
         return None
     held = _trips(ctx)
     wanted = stems(question) - _STAY_NOISE
