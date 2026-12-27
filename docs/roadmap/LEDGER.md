@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 24 | 4 | 1 | 21 | 28 |
+| chat | 0 | 27 | 4 | 1 | 21 | 31 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 18 | 5 |
 | general | 0 | 41 | 9 | 0 | 19 | 50 |
-| all | 0 | 106 | 20 | 4 | 104 | 126 |
+| all | 0 | 109 | 20 | 4 | 104 | 129 |
 
 ## Dispatch
 
@@ -93,6 +93,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-10555** `chat` open, M: Restore a described set of notes from the bin in one act. From w-acts blind test, 2026-12-27. Evidence: 'restore my notes from january' is not read; delete, archive and move over a set are (L-chat-7401), restore is the way back once Undo has gone
 - [ ] **L-chat-10556** `chat` open, S: Refresh the category tiles when a set move is undone from its card. From w-acts blind test, 2026-12-27. Evidence: after Undo of 'move all my work notes to home' the sidebar counts stay as they were until a reload; seen by the blind tester, not measured since
 - [ ] **L-chat-10557** `chat` open, S: Keep a quoted title's own words when an answer turns We into You. From w-acts blind test, 2026-12-27. Evidence: 'We talked it through' is quoted from a note as 'You talked it through'; a first-person plural is not the owner alone
+- [ ] **L-chat-10558** `chat` open, S: Read more of the short follow-ons on a list. From w-acts reviewer 2026-12-27. Evidence: after a list: 'delete the first two', 'bin all of them bar the wifi one' and 'all but wifi, bin' ask for a title; nothing is planned
+- [ ] **L-chat-10559** `chat` open, S: Read an exception said before the act. From w-acts reviewer 2026-12-27. Evidence: 'keep hiring and delete the rest of my work notes' and 'apart from hiring plan bin my work notes' are answered from the notes; no card, nothing taken
+- [ ] **L-chat-10560** `chat` open, S: Settle what until, by and 'and anything' take in a set act. From w-acts reviewer 2026-12-27. Evidence: 'delete notes until october' takes October too, 'garden notes and anything from november' takes only the notes that are both, 'by 11 november' is that one day; each card says so
 
 ## whiteboard
 

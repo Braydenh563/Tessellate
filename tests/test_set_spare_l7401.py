@@ -98,3 +98,41 @@ def test_the_part_to_keep_is_never_the_part_taken(client, ids, sentence, want, w
 def test_after_a_list_the_ones_not_x_are_the_list_without_x(client, ids, then, want):  # noqa: F811
     line, card = ask(client, then, [{"question": "which notes are tagged work", "answer": "Two."}])
     assert (reached(card, ids) if card else None) == want, line
+
+
+@pytest.mark.parametrize(("sentence", "want"), [
+    ("delete notes since november but before 10 december", {"boiler", "work"}),
+    ("delete notes after october but before december", {"boiler"}),
+    ("move my work notes to Home save the newest", {"hiring"}),
+    ("move my work notes to Home, skip hiring plan", {"work"}),
+    ("move my work notes to Home - not hiring", {"work"}),
+    ("move my work notes to Home without the newest", {"hiring"}),
+    ("tag my work notes as old unless theyre from december", {"hiring"}),
+    ("tag my work notes as old if theyre not from december", {"hiring"}),
+    ("tag my work notes as old minus the newest", {"hiring"}),
+    ("tag my work notes as old save hiring plan", {"work"}),
+    ("delete all but the newest work note", {"hiring"}),
+    ("delete all but the oldest 1 work notes", {"work"}),
+    ("move my work notes to Home, hiring stays", None),
+    ("delete my work notes except the second newest", None),
+    ("delete all but the second newest", None),
+])
+def test_what_trails_a_place_a_tag_or_a_second_date_is_read_or_asked(client, ids, sentence, want):  # noqa: F811
+    line, card = ask(client, sentence)
+    assert (reached(card, ids) if card else None) == want, line
+    assert not card or "unless" not in card["label"] and "new category" not in card["label"], card["label"]
+
+
+def test_the_ones_after_an_answer_with_no_set_asks(client, ids):  # noqa: F811
+    line, card = ask(client, "tag the ones that arent about work as done", [{"question": "what is the wifi called", "answer": "Bluegum-5G."}])
+    assert not card, line
+
+
+def test_the_third_oldest_is_named_so(client, ids):  # noqa: F811
+    _, card = ask(client, "delete my third oldest note")
+    assert reached(card, ids) == {"wifi"} and "the third oldest one" in card["label"]
+
+
+def test_two_nots_both_count(client, ids):  # noqa: F811
+    _, card = ask(client, "delete notes that arent from december and arent tagged work")
+    assert reached(card, ids) == {"blank", "blank2", "boiler", "pack", "wifi"}

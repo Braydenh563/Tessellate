@@ -18,6 +18,7 @@ from tessellate.ai.query_read import Cond, Plan
 from tessellate.core import clock
 from tessellate.core.calendar_words import MONTH_ALT
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import ORDINALS
 from tessellate.core.listing import listed
 from tessellate.core.limits import CHANGE_MAX
 
@@ -128,6 +129,13 @@ def _cond_said(cond: Cond) -> str:
     return when if when.startswith("from ") else f"from {when}" if re.match(r"(?:last|this|yesterday|today)\b", when) else cond.said
 
 
+def _lead(plan: Plan) -> str:
+    """"Newest", and "third oldest" for the one that far along."""
+    lead = _LEADS.get((plan.sort, plan.down), "") if plan.limit else ""
+    along = next((word for word, n in ORDINALS.items() if n == plan.skip + 1 and word.isalpha()), f"number {plan.skip + 1}") if plan.skip else ""
+    return f"{along} {lead}".strip() if lead else ""
+
+
 class _Set:
     """The notes an act is on and the words for them: "2 notes from January"."""
 
@@ -136,7 +144,7 @@ class _Set:
         self.first = " ".join(c.said for c in plan.conds if c.first)
         self.after = " and ".join([*([f"called “{called}”"] if called else []), *(_cond_said(c) for c in plan.conds if not c.first and c.said)])
         self.part = part
-        self.lead = _LEADS.get((plan.sort, plan.down), "") if plan.limit else ""
+        self.lead = _lead(plan)
         self.whole = not plan.conds and not plan.limit and not called
         self.archived = archived
 
@@ -286,7 +294,7 @@ def _cut(phrase: str) -> tuple[str, str, bool]:
 def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict | None:
     """The card for the set, or what there is instead; None when the phrase is the older reader's."""
     named, leaving, only = _cut(parsed["phrase"])
-    if named == set_words.NOT_SAID:
+    if named.startswith(set_words.NOT_SAID):
         return {"line": _WHICH}
     if _PRIVATE.match(named):
         return {"line": PRIVATE_LINE}
@@ -298,11 +306,20 @@ def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict |
     return _by_fields(session, parsed, book, helpers, (named, leaving, only), archived=archived)
 
 
+def _set_and_rest(session: Session, named: str, leaving: str, book: query_kinds.Book, helpers: dict) -> tuple[Plan | None, str, str]:
+    """(the set, its words, what is left out): "all but the newest work note" is of the work notes, and a "not" that no
+    field takes ("the ones not about Lisbon") is what is left out."""
+    asked = _planned(named, book)
+    if leaving and re.fullmatch(r"all|everything", named, re.I):
+        asked = _reader(session, [], book, helpers).of_a_kind(leaving) or asked
+    if asked is None and not leaving and (cut := set_words.NOT_THOSE.search(named)):
+        return _planned(named[: cut.start()], book), named[: cut.start()], cut.group("but")
+    return asked, named, leaving
+
+
 def _by_fields(session: Session, parsed: dict, book: query_kinds.Book, helpers: dict, said: tuple[str, str, bool], *, archived: bool) -> dict | None:
     named, leaving, only = said
-    asked = _planned(named, book)
-    if asked is None and not leaving and (cut := set_words.NOT_THOSE.search(named)) and (asked := _planned(named[: cut.start()], book)):
-        named, leaving = named[: cut.start()], cut.group("but")
+    asked, named, leaving = _set_and_rest(session, named, leaving, book, helpers)
     if parsed["older"] and not leaving and _the_older_readers(asked, named, book):
         return None
     if asked is None:

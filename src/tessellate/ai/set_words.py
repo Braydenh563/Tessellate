@@ -58,12 +58,16 @@ _NOT_THE_NOTES = frozenset("line lines word words section sections paragraph par
                            "these those selected attached them from in of to off on out and or about called named".split())
 #: "Everything" in another kind of thing is not the notes.
 _OTHER_THINGS = lazy_compile(r"\b(?:lists?|calendar|agenda|reminders?|tasks?|to-?dos?|goals?|boards?|whiteboard|maps?|chats?|conversations?|documents?|docs?|files?|photos?|images?|bin|trash|contacts?|clipboard|settings)\b", re.IGNORECASE)
-_KEEP = r"(?:keep|leave|spare)(?:ing)?|leaving|sparing"
+_KEEP = r"(?:keep|leave|spare|skip|ignor|sav)(?:e|ing|ping)?"
 _DROPS = (r"(?:,\s*not|,?\s+(?:except|excluding|but not|apart from|other than|besides|not including|but (?:keep|leave)|save for|aside from)"
           rf"|(?:,\s*(?:and\s+|but\s+)?|\s+and\s+)(?:{_KEEP})|\s+(?:{_KEEP})(?=\s+(?:the|my|any|those|anything)\b)"
+          r"|\s+unless|\s+without(?=\s+the\s+(?!tags?\b|categor|words?\b|labels?\b))"
           #: "All notes bar travel", and not "notes about the bar opening".
           r"|(?:(?<=\bnotes)|(?<=\bones)|(?<=\ball)|(?<=everything)),?\s+(?:bar|minus))")
-EXCEPT = lazy_compile(rf"(?:{_DROPS}|,?\s+but(?!\s+(?:only|just|an?\s+title)\b))(?:\s+for)?\s+(?P<but>\S.*)$", re.IGNORECASE)
+EXCEPT = lazy_compile(rf"(?:{_DROPS}|,?\s+but(?!\s+(?:only|just|an?\s+title|before|after|since|until|till|older|newer|longer|shorter|earlier|later|over|under|more|less)\b))(?:\s+for)?\s+(?P<but>\S.*)$", re.IGNORECASE)
+#: What is left out, said after a place or a tag with no word this knows for sure: "to Home, kyoto stays". Never part of the name.
+_TRAILS = lazy_compile(r"^(?P<to>\S.*?)\s*(?:\s(?:save|skip|skipping|ignore|ignoring|keep|keeping|spare|without|minus|unless)\s|\s-\s)\s*(?P<but>\S.*)$", re.IGNORECASE)
+_AFTER_A_PLACE = lazy_compile(r"^(?P<to>[^,]*[^,\s])\s*,\s*(?P<but>\S.*)$")
 #: "The ones not about Lisbon": tried where no field takes the "not", which then is what is left out.
 NOT_THOSE = lazy_compile(r",?\s+(?:(?:that|which|if|and|they|it|are|is|were|was)\s+)*(?:they'?re\s+)?(?:not|aren'?t|isn'?t|weren'?t)\s+(?P<but>\S.*)$", re.IGNORECASE)
 NEGATIVE = lazy_compile(r"\b(?:not|never|without|\w+n'?t|nor|neither|no(?!\s+(?:more|less|fewer|longer|shorter|later|older|newer|earlier)\b))\b", re.IGNORECASE)
@@ -71,6 +75,8 @@ NEGATIVE = lazy_compile(r"\b(?:not|never|without|\w+n'?t|nor|neither|no(?!\s+(?:
 ONLY = lazy_compile(r",?\s+(?:but |and )?(?:only|just)\s+(?P<but>(?:the|those|my)\s+\S.*)$", re.IGNORECASE)
 #: "Move everything untagged into work, apart from the bees one": the exception said after the place or the tag.
 _AFTER_ALL = lazy_compile(rf"^(?P<to>\S.*?),?(?P<but>(?:{_DROPS}|\s+but only)(?:\s+for)?\s+\S.*)$", re.IGNORECASE)
+#: "Since October but before December" is two sides of one time, and no exception.
+_AND_SIDE = lazy_compile(r"\s*,?\s+but\s+(?=(?:before|after|since|until|till|older|newer|longer|shorter|earlier|later|over|under|more|less)\b)", re.IGNORECASE)
 _THEN = lazy_compile(r"\b(older|newer|longer|shorter|more|less|fewer|earlier|later|bigger|smaller) then\b", re.IGNORECASE)
 #: "The reading logs", "all my garden logs from July": things called by what their titles share. Tried where no other reader knows the words.
 TITLED = lazy_compile(rf"^{ALL_OF}(?P<what>(?:[\w'-]+\s+){{0,3}}?[\w'-]*[^\Ws]s)(?P<rest>(?:\s+(?:from|in|since|before|after|during|between|older|newer|longer|shorter|over|under|with|without|tagged|that|i|last|this)\b.*)?)$", re.IGNORECASE)
@@ -80,7 +86,7 @@ EVERY = lazy_compile(r"^(?:all|every|each|everything|my)\b", re.IGNORECASE)
 
 
 def _fold(text: str) -> str:
-    return _THEN.sub(r"\1 than", " ".join(str(text or "").replace("’", "'").split()).strip(" .!?"))
+    return _THEN.sub(r"\1 than", _AND_SIDE.sub(" and ", " ".join(str(text or "").replace("’", "'").split()).strip(" .!?")))
 
 
 def has_exception(phrase: str) -> bool:
@@ -123,11 +129,21 @@ def _which_tags(said: dict) -> dict | None:
 _NEEDS = {"move": _to_place, "tag": _which_tags, "untag": _which_tags}
 
 
+def _trailing(end: str, name: str) -> tuple[str, str] | None:
+    """(the place or tag, what trails it), where a name goes on into what is to be left out."""
+    if found := NOT_THOSE.search(name):
+        return name[: found.start()].rstrip(" ,-"), found.group("but")
+    found = _TRAILS.match(name) or (_AFTER_A_PLACE.match(name) if end == "to" else None)
+    return (found.group("to"), found.group("but")) if found else None
+
+
 def _exception_moved(said: dict, phrase: str) -> str:
     """The phrase with an exception that was said after the place or the tag, which is taken off there."""
     for end in ("to", "tags"):
         if after := _AFTER_ALL.match(said.get(end) or ""):
-            said[end], phrase = after.group("to").rstrip(" ,"), phrase + after.group("but")
+            said[end], phrase = after.group("to").rstrip(" ,-"), phrase + after.group("but")
+        elif after := _trailing(end, said.get(end) or ""):
+            said[end], phrase = after[0], f"{phrase} except {after[1]}"
     return phrase
 
 

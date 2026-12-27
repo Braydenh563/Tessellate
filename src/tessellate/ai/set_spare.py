@@ -20,7 +20,7 @@ Planned = Callable[[str, query_kinds.Book], Plan | None]
 
 _AND = lazy_compile(r"\s*[,;]\s*(?:(?:and|or|nor|plus)\s+)?|\s+(?:and|or|nor|plus|&|but not|except)\s+", re.IGNORECASE)
 _BETWEEN = lazy_compile(r"\b(between \S+(?: \S+)?) and (?=\S)", re.IGNORECASE)
-_AGAIN = lazy_compile(r"^(?:(?:also|not|except|excluding|even|maybe|for|from|please)\s+)+(?=\S)", re.IGNORECASE)
+_AGAIN = lazy_compile(r"^(?:(?:also|not|except|excluding|even|maybe|for|from|please|they'?re|they are|it'?s|it is|if|that|which|are|aren'?t|isn'?t|do|does|don'?t|doesn'?t)\s+)+(?=\S)", re.IGNORECASE)
 _LEADS = lazy_compile(r"^(?:(?:the|my|our|a|an|any|all|every|each|those|that|these|one|of|notes?|ones?|about|called|named|titled|anything|everything|stuff|with|tagged)\s+)+", re.IGNORECASE)
 _NOUN = lazy_compile(r"(?:^|\s+)(?:notes?|ones?|entry|entries|stuff|things?)$", re.IGNORECASE)
 #: "Tagged garden", "in Travel": the field was said, so only it is meant.
@@ -29,6 +29,8 @@ _FIELD_SAID = lazy_compile(r"#|\b(?:tag(?:ged|s)?|label(?:l?ed|s)?|categor(?:y|i
 _SAYS = lazy_compile(r"\b(?:about|mention(?:s|ing)?|that says?|saying|containing?|with the words?)\b", re.IGNORECASE)
 _WORD = lazy_compile(r"[^\W_]+")
 #: Words that name no note by themselves.
+#: "The second newest" is one note along, which no reader here counts to.
+_ONE_ALONG = lazy_compile(r"\b\w*(?:nd|rd|th)[ -](?:to )?(?:newest|oldest|latest|last|longest|shortest|most recent)\b|\blast but \w+\b|\bpenultimate\b", re.IGNORECASE)
 _EMPTY = frozenset("the a an my our it its them this that these those one ones few some couple several any all most many other others rest good best bad worst important useful interesting nice big small old new recent mine and or not to of in on".split())
 _FIELDS = ("tags", "category", "space")
 #: What a note is or when it was made: none like that is an answer, where a name nobody has is a slip.
@@ -117,7 +119,7 @@ class Reader:
         parts = [but] if titled else [p.replace("\0", " and ") for p in _AND.split(_BETWEEN.sub("\\1\0", but)) if p and p.strip()]
         for part in parts:
             part = _AGAIN.sub("", part.strip())
-            found = (titled | set().union(*_meanings(_bare(part), self.book)), "") if titled else self._part(part, only, out)
+            found = (titled | set().union(*_meanings(_bare(part), self.book)), "") if titled else None if _ONE_ALONG.search(part) else self._part(part, only, out)
             if found is None:
                 out.unread = part
                 return out
@@ -133,6 +135,11 @@ class Reader:
         if not shown:
             return [f"“{_bare(part)}” (none of these)"]
         return _titles(shown, self.rows) if len(shown) <= 3 else [f"the {len(shown)} notes under “{_bare(part)}”"]
+
+    def of_a_kind(self, but: str) -> Plan | None:
+        """The set "all but the newest 2 garden notes" is of: the garden notes, not the notebook."""
+        plan = None if _ONE_ALONG.search(but) or _AND.search(but) else self._plan_of(but)
+        return replace(plan, limit=None) if plan is not None and plan.limit and plan.conds else None
 
     def _part(self, part: str, only: bool, out: Spared) -> tuple[set[int], str] | None:
         if ends := self._from_an_end(part):

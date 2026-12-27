@@ -127,8 +127,9 @@ def _may_be_one(said: str) -> bool:
 
 
 def _set_or_unsaid(session: Session, said: str, history: list[dict], now: datetime) -> str | None:
-    """The last set; a bare "all but ..." with none asks, for "all" after an answer is never the whole notebook."""
-    return last_set(session, history, now) or (None if _stand(said) else set_words.NOT_SAID)
+    """The last set. With none, "all but ..." and "the ones ..." after an answer ask: they are never the whole notebook."""
+    stands = _stand(said)
+    return last_set(session, history, now) or (None if stands and not stands[0].lower().endswith("the ones") else set_words.NOT_SAID)
 
 
 def read(session: Session, question: str, history: list[dict] | None, now: datetime) -> str | None:
