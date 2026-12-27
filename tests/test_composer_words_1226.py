@@ -296,3 +296,14 @@ def test_nothing_is_filled_that_no_note_says(client, session):
 def test_a_poem_takes_what_they_like_from_a_note(client, session):
     _notes(client, OWED)
     assert "crosswords" in _ask(client, "write a birthday poem for gran")["text"]
+
+
+def test_a_time_word_leaves_the_verb_after_didnt_alone():
+    said = _general("fix the grammar: sam and i was going to booked it yesterday but we didnt had cash")
+    assert "going to book it" in said and "didn't have cash" in said, said
+
+
+def test_re_before_a_word_is_not_joined_to_it():
+    from tessellate.ai import spelling
+
+    assert spelling.rejoin("email mei re annual leave".split())[2:4] == ["re", "annual"]

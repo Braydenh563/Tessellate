@@ -263,10 +263,15 @@ def _put_right(text: str) -> tuple[str, list[str]]:
     return _DAY_SLIP.sub(day, _PLURAL_IS.sub(agree, text)), why
 
 
+#: The past is carried by the helper: "didn't have", not "didn't had", whatever the time word moved.
+_AFTER_DID = re.compile(r"\b(didn't|did not) (had|went|saw|ate|did|came|took|got|knew|made|sent|gave)\b", re.I)
+
+
 def _one_past(text: str) -> str:
     """Only the sentences that say when are moved: "I go yesterday. I like it." keeps its second."""
     parts = re.split(r"(?<=[.!?])(\s+)", text)
-    return "".join(_joined_past(p) if _LAST_TIME.search(p) else p for p in parts)
+    made = "".join(_joined_past(p) if _LAST_TIME.search(p) else p for p in parts)
+    return _AFTER_DID.sub(lambda m: f"{m[1]} {_plain_verb(m[2])}", made)
 
 
 def _joined_past(sentence: str) -> str:
