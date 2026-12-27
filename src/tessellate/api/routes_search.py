@@ -39,6 +39,11 @@ class WarmBody(BaseModel):
     q: str = Field(default="", max_length=search_query.QUESTION_CAP)
 
 
+def _total_is_floor(page: int, more: bool, reach: object) -> bool:
+    """The count stopped at the search's depth, so it is "at least" that many."""
+    return page == 1 and more and getattr(reach, "capped", False)
+
+
 @router.post("/warm")
 def warm(body: WarmBody, session: Session = Depends(get_session)) -> dict:
     """Speculative retrieval (WORLD_CLASS_PLAN H9): the Ask and chat boxes send
@@ -166,7 +171,7 @@ def search(
         #: when there is a next page; null when the later pages are being read.
         "total": _page_total(page, more, len(hits), len(extras), lambda: _deep_total(reach)),
         #: The total is a floor when the ranking filled its candidate pool (L-search-10650).
-        "capped": page == 1 and more and getattr(reach, "capped", False),
+        "capped": _total_is_floor(page, more, reach),
         #: Said beside the results: a filter nothing answers, and a `title:`
         #: nothing is called (audit 1029 N4, N16).
         "notices": notices,
