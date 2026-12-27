@@ -117,7 +117,13 @@ def item_chips(found: list, today: date, limit: int) -> list[str]:
         return []
     title = chip_title(named.title)
     when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {realise.say_day(named.day, weekday=False)}"
-    return [f"Open the {title} note", *([] if named.kind == "reminder" else [f"Remind me about {title} {when}"])]  #: a reminder is already one
+    return [open_chip(title), *([] if named.kind == "reminder" else [f"Remind me about {title} {when}"])]  #: a reminder is already one
+
+
+def open_chip(title: str) -> str:
+    """"Open the Dentist note"; a title that says "note" already is named bare, never "the your note of 2 December
+    note" (the shape of `composer_suggest._the_note`)."""
+    return f"Open {title}" if re.search(r"\bnotes?\b", title, re.I) else f"Open the {title} note"
 
 
 def chip_title(title: str) -> str:

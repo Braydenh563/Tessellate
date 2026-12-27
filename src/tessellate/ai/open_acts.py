@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import note_recency, toolwords
+from tessellate.core.calendar_words import MONTH_ALT
 from tessellate.core.request_words import ACT_LEAD
 
 INTENTS = frozenset({"open_object"})
@@ -33,6 +34,11 @@ _ASK = re.compile(rf"{ACT_LEAD}{_VERB}\s+(?P<rest>.+?)\s*[.!]*$", re.I)
 _KIND_FIRST = re.compile(rf"^{_ARTICLE}(?P<kind>{_KIND_WORD})\s+(?:(?:called|named|titled)\s+)?(?P<name>.+)$", re.I)
 _KIND_LAST = re.compile(rf"^{_ARTICLE}(?P<name>.+?)\s+(?P<kind>{_KIND_WORD})$", re.I)
 _QUOTES = " '\"“”‘’"
+#: A note with no title, as an answer names it: "your note of 2 December" (`composer_slots`, `chat_moved`).
+_BY_DAY = re.compile(
+    r"^(?:your|my|the) note of (?P<day>today|yesterday|(?:\w+day )?\d{1,2} (?:" + MONTH_ALT + r")(?: \d{4})?)$",
+    re.I,
+)
 #: A topic or a question, not a title: these stay with the note search and the composer.
 _TOPIC = re.compile(
     r"^(?:(?:my |the |all |every |any |some )?(?:notes?|entries|documents|docs|boards|maps)\b(?: (?:about|on|from|with|that|in|of|for|tagged)\b.*)?$"
@@ -97,6 +103,8 @@ def read(text: str) -> dict | None:
         return None
     if re.match(toolwords.WEB_ADDRESS, rest, re.I):
         return None  # a web address is a page to open: "I found no note called https://..." (L-general-720)
+    if verb in _OPEN_VERBS and (dated := _BY_DAY.match(rest)):
+        return {"intent": "open_object", "verb": verb, "name": rest, "kind": "note", "full": rest, "day": dated["day"]}
     kind, name = _split_kind(rest)
     if _is_a_topic(verb, name, kind, quoted, rest):
         return None
@@ -173,12 +181,32 @@ def panel(parsed: dict | None, items: list[dict]) -> dict:
 def plan(session: Session, parsed: dict) -> dict:
     """{"line", "open": [{kind, id, title}]} for the things named. A title that is the whole phrase wins ("Test
     Document" is a document called that, not a document called "Test"); else the kind said narrows the rows."""
+    if parsed.get("day"):
+        return _offered(_written_on(session, parsed["day"]), parsed)
     every = [r for r in _candidates(session, None) if r["title"]]
     whole = " ".join(_words(parsed.get("full") or parsed["name"]))
     found = [r for r in every if " ".join(_words(r["title"])) == whole]
     if not found:
         kinds = {"map": ("map",), "board": ("board",), "document": ("document",), "note": ("note",)}.get(parsed["kind"], ("note", "document", "board", "map"))
         found = _matches([r for r in every if r["kind"] in kinds], parsed["name"])
+    return _offered(found, parsed)
+
+
+def _written_on(session: Session, said: str) -> list[dict]:
+    """The notes written on the day `said` names, as the answer that named it said it (`day_said`)."""
+    from tessellate.core import deps
+    from tessellate.core.calendar_words import day_said
+    from tessellate.core.config import loaded_users_clock, user_now
+    from tessellate.core.database import Entry
+
+    today, wanted = user_now(deps.get_config()).date(), said.casefold()
+    rows = {r["id"]: r for r in _note_rows(session, {r["id"] for r in _board_rows(session)}) if r["title"]}
+    made = session.execute(select(Entry.id, Entry.created_at).where(Entry.id.in_(rows))).all()
+    return [rows[i] for i, at in made if day_said(loaded_users_clock(at).date(), today).casefold() == wanted]
+
+
+def _offered(found: list[dict], parsed: dict) -> dict:
+    """The line and buttons for what was found: none, one, or a pick."""
     found = found[:MAX_BUTTONS]
     if not found:
         what = _KIND_NAME[parsed["kind"]] if parsed["kind"] else "note, document, board or mind map"

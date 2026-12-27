@@ -95,6 +95,9 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
 
     The line reads the record the answer was built from (L-chat-789): a dated lane says what it read and
     for when, and a newest-first fallback the model was told matched nothing says that, not "N matched"."""
+    if mode == "stats":
+        say("searched", "Counted your notes, with no search.")
+        return False
     retrieval = intent in ("notes",) or matched > 0
     if not retrieval:
         return False

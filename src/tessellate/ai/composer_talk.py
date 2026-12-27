@@ -29,7 +29,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
-from tessellate.ai import composer_compose, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
+from tessellate.ai import composer_compose, composer_chips, composer_due_lines
+from tessellate.ai import composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import composer_offers as offers  # noqa: F401  # what an answer offered, read through this door
 from tessellate.ai import recognise_questions
 from tessellate.ai.realise import numbered
@@ -439,7 +440,7 @@ def _plain_acts(prev: Prev) -> list[str] | None:
         return ["What do I need to do?", "What is due this week?"]
     if prev.kind == "notes":
         #: What a note says is no reason to chart the notebook ("Can Marcus eat the pasta" offered notes per week).
-        return [*([f"Open the {prev.note} note"] if prev.note else []), "What did I write this week?"]
+        return [*([composer_due_lines.open_chip(prev.note)] if prev.note else []), "What did I write this week?"]
     return None
 
 

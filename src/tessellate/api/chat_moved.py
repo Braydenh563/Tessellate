@@ -12,10 +12,10 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import moved_on, study
+from tessellate.ai import grounding, moved_on, study
 from tessellate.api import library_offers, moved_out
 from tessellate.core import config
-from tessellate.core.calendar_words import day_said
+from tessellate.core.calendar_words import MONTH_ALT, MONTHS, day_said
 from tessellate.repo import reminders as reminder_repo
 
 _WHEN = re.compile(r"^(?:(?:so|and|ok|hey) )?(?:when(?:'s| is| are| does| do| will)\b|(?:what|which) (?:day|date|time)\b)(?P<about>.+)$|^is (?P<still>.+) still (?:on|happening|going ahead)\b", re.I)
@@ -43,7 +43,7 @@ def _asked(question: str) -> tuple[tuple[str, ...], frozenset[str]]:
     text = " ".join(question.split()).rstrip("?!. ")
     for shape, kinds in _ASKS:
         if m := shape.search(text):
-            words = frozenset(study.content_stems(" ".join(v for v in m.groupdict().values() if v)))
+            words = frozenset(study.content_stems(" ".join(v for v in m.groupdict().values() if v))) - {"new"}
             if shape is _LATEST and _PRICED.search(text):
                 kinds = (moved_on.AMOUNT,)
             words = words - _ASKING or words
@@ -101,23 +101,56 @@ def _each(held: list[moved_on.Change], today: date) -> str:
     return "\n".join(f"- {_lead(c, today)}, from {_note(c.now.note, c.now.at, today)}; before that “{c.was.quoted}”" for c in newest)
 
 
-def answer(session: Session, question: str, now: datetime) -> str:
-    """The value as it stands, what it was, and any reminder left on the old day; "" when no later note changed what is asked."""
+#: Words that ask about the figure to come, not the one that holds today.
+_AHEAD = re.compile(r"\b(?:new|will|next|going (?:to|up|down))\b", re.I)
+
+
+#: The month a new figure is said to start: "goes up to $1,950 in January", "from March".
+_FROM = re.compile(rf"\b(?:in|from|starting|as of)\s+({MONTH_ALT})\b", re.I)
+
+
+def _starts(change: moved_on.Change, question: str, today: date) -> date | None:
+    """The month a new figure starts, when it has not yet and the question is not about then ("goes up in January",
+    asked in December): until it does, the old figure is the answer."""
+    now = change.now
+    if change.kind != moved_on.AMOUNT or not (said := _FROM.search(now.said)):
+        return None
+    month = [m.lower() for m in MONTHS].index(said[1].lower()) + 1
+    #: The next such month after the line was written ("in January", written in December, is the year after).
+    start = date(now.at.year + (month < now.at.month), month, 1)
+    named = re.search(rf"\b{said[1]}\b", question, re.I)
+    return None if start <= today or named or _AHEAD.search(question) else start
+
+
+def answer(session: Session, question: str, now: datetime) -> tuple[str, list[moved_on.Fact]]:
+    """The value as it stands, what it was, and any reminder left on the old day, with the lines quoted, the one
+    that leads first; ("", []) when no later note changed what is asked."""
     kinds, asked = _asked(question)
     if not asked:
-        return ""
+        return "", []
     no, today = set(library_offers.kept_back()), now.date()
     held = [c for c in moved_on.ledger(session).changes if c.kind in kinds and c.key not in no and _is_about(c, asked)]
     change = _the_one(held, question)
     if change is None:
-        return _each(held, today) if _LATEST.search(question.strip()) else ""
+        if not _LATEST.search(question.strip()):
+            return "", []
+        return _each(held, today), [f for c in held for f in (c.now, c.was)]
     was = change.was
     if change.kind == moved_on.DATE and change.now.value.date() < today:
-        return ""
+        return "", []
+    if starts := _starts(change, question, today):
+        said = (f"**{was.phrase}**: “{was.quoted}”, from {_note(was.note, was.at, today)}. From {starts:%B} it is **{change.now.phrase}**: "
+                f"“{change.now.quoted}”, from {_note(change.now.note, change.now.at, today)}.")
+        return said, [was, change.now]
     before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {_note(was.note, was.at, today)} said “{was.quoted}”."
-    return f"{_lead(change, today)}, from {_note(change.now.note, change.now.at, today)}. {before}{_left_behind(session, change, today)}"
+    said = f"{_lead(change, today)}, from {_note(change.now.note, change.now.at, today)}. {before}{_left_behind(session, change, today)}"
+    return said, [change.now, was]
 
 
 def events(session: Session, question: str, now: datetime) -> list[dict] | None:
-    said = answer(session, question, now)
-    return [{"type": "answer", "delta": said}] if said else None
+    said, quoted = answer(session, question, now)
+    if not said:
+        return None
+    rows = [{"note_id": f.note.id, "sentence": f.quoted} for f in quoted]
+    #: Cited like any listed answer, so a reply of several asks keeps this part's notes (L-chat-632).
+    return [{"type": "answer", "delta": said}, {"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}]

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: chat. "What are my most common tags" draws the ranking panel again, with no second table, no "nothing matched" line and no "in the app?" chip. "What is my rent" leads with the rent that holds today and names the coming one, and each part of a two-part message is cited. A note with no title gets the chip "Open your note of 3 October", which opens it.
+- Fixed: the start's own housekeeping is no longer in the running bar (it stays in Settings, Background jobs), and Chat keeps its first starter on a short phone screen.
 - On a phone the tour of Settings shows all its cards again; the companion's was passed over.
 - Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
 - Chat: "I finished everything on my list" is held against the list itself again.

@@ -328,7 +328,14 @@ function fitChatEmpty() {
   const chips = [...empty.querySelectorAll(":scope > .chat-empty-fact, #chat-suggest > .chip-interactive, :scope > .help-atlas")];
   const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
   for (const chip of chips) chip.classList.remove("hidden");
-  for (let i = chips.length - 1; (i > 0 || chips[i]?.matches(".chat-empty-fact")) && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
+  //: The first starter stays: the fact over it goes before it does (L-general-8517).
+  const first = chips.find((el) => el.matches(".chip-interactive"));
+  const low = () => chips.findLast((el) => !el.classList.contains("hidden"));
+  for (const chip of chips.toReversed()) {
+    const last = low();
+    if (!last || top(last) - top(pane) + last.offsetHeight <= room) break;
+    if (chip !== first) chip.classList.add("hidden");
+  }
 }
 
 //: `ring-held` holds `.chat-dock:focus-within`'s accent ring off while the

@@ -192,10 +192,11 @@ class _Seen:
     def __init__(self, req: _StreamRequest) -> None:
         self.req = req
         self.kinds: set[str] = set()
-        self.cited = self.offered = False
+        self.cited = self.offered = self.counted = False
 
     def see(self, said: dict) -> None:
         self.kinds.add(str(said.get("type")))
+        self.counted |= said.get("search_mode") == "stats" or bool(said.get("records"))
         if said.get("type") == "grounding" and said.get("sentences"):
             self.cited = True
 
@@ -215,7 +216,8 @@ class _Seen:
     def other(self) -> str:
         """The chip that asks the other source, once, under a turn whose question could have meant either."""
         choice = self.req.choice
-        if self.offered or choice is None or choice.sure:
+        #: A count of the notebook's own rows could not have meant the app.
+        if self.offered or self.counted or choice is None or choice.sure:
             return ""
         return replace(choice, used=self.used()).other
 

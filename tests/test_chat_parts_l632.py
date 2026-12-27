@@ -163,3 +163,22 @@ def test_a_multi_part_reply_stays_in_chat_and_cites_every_part(ask):
 @pytest.mark.parametrize("message", ["what did Raj and Dana say", "compare the October and November budgets", "salt and pepper"])
 def test_one_ask_is_one_answer(ask, message):
     assert "**" + message[:1].upper() + message[1:] + "?**" not in ask(message)["text"]
+
+
+def test_a_rent_rise_still_to_come_is_named_after_the_rent_that_holds_today(ask):
+    """The clock stands on 12 December: January's figure is not the rent yet."""
+    said = ask("what is my rent")
+    _in_order(said["text"], "**$1,800 a month**", "From January it is **$1,950**")
+    cited = {row["note_id"] for event in said["grounding"] for row in event["sentences"]}
+    assert len(cited) == 2, cited
+
+
+@pytest.mark.parametrize("question", ["what will my rent be in January", "what is my new rent"])
+def test_a_question_about_the_coming_rent_leads_with_it(ask, question):
+    text = ask(question)["text"]
+    assert text.index("$1,950") < (text.find("$1,800") if "$1,800" in text else len(text)), text
+
+
+def test_once_the_month_comes_the_new_rent_leads(ask, monkeypatch):
+    pin_clock(monkeypatch, base.NOW.replace(year=2027, month=1))
+    _in_order(ask("what is my rent")["text"], "**$1,950**", "Rent is $1,800")

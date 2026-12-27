@@ -254,7 +254,7 @@ def _listed_alone(tools_run: list) -> list[int]:
 def layout_events(session: Session, prepared: dict, answer_text: str, *, named: bool = True) -> list[dict]:
     """The stream's `panel` events for the block, sent as the turn settles."""
     found = _result(prepared)
-    if found and sent(prepared):
+    if found and (sent(prepared) or any(isinstance(e, dict) and e.get("panel") == "ranking" for e in prepared.get("early_events") or [])):
         return []  # the records reader's own events carry the block and its count cards
     return _blocks(found[0] if found else {}, layout_for(session, prepared, answer_text, named=named))
 

@@ -16,7 +16,7 @@ from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
-from tessellate.api import chat_moved
+from tessellate.api import chat_moved, chat_ranking
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
@@ -146,7 +146,19 @@ def _asked_before(history: list[dict] | None) -> list[str]:
     return [str(turn.get("question") or "") for turn in (history or [])[-6:]]
 
 
-def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model: bool) -> list[dict]:
+def _ranking(session: Session, question: str, result: dict) -> dict | None:
+    """The ranking panel (L-chat-717) a ranked count of tags or categories draws in place of a table of the same names."""
+    from tessellate.ai import notebook_stats
+
+    if result.get("table") not in ("tags", "categories") or (counted := notebook_stats.answer(question, session, user_now(deps.get_config()))) is None:
+        return None
+    panel = chat_ranking.stats_ranking({"kind": counted.kind, "facts": counted.facts})
+    return panel and {**panel, "rows": panel["rows"][: len(result.get("rows") or [])]}
+
+
+def _drawn_rows(session: Session, question: str, said: query_say.Said, result: dict, for_model: bool) -> list[dict]:
+    if not for_model and (ranked := _ranking(session, question, result)):
+        return [ranked]
     if not for_model and not query_answer.on_cards(said):
         return []
     return chat_layout.records_events(session, result, "" if for_model else said.text)
@@ -187,7 +199,7 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
-    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, question, said, result, for_model), *asks]
 
 
 #: The questions the counts by day answer better than a table does.

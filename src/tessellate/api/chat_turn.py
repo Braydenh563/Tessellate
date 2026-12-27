@@ -805,6 +805,12 @@ def _read_by_the_model(prepared, tools_only) -> list[dict]:
     return [] if tools_only else prepared.get("model_notes") or prepared.get("notes") or []
 
 
+def _read_off_records(prepared) -> str:
+    """The trail's line for an answer read off the notebook's rows: nothing was searched, so none "matched" nothing."""
+    read = any(isinstance(e, dict) and e.get("records") for e in prepared.get("early_events") or [])
+    return "Counted your notes, with no search." if read else ""
+
+
 def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_running, shape, marks, text="", web_failed="") -> list[dict]:
     """B30's lines for this turn (`ai/why.py`). A note the answer links is a
     note it used, whether or not retrieval or a grounding row counted it
@@ -824,7 +830,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
         context=will_answer and ollama_running and _asks_capability(req, prepared),
         loading=bool(prepared.get("meaning_loading")),
         meaning_off=bool(prepared.get("meaning_off")),
-        read_by=str(prepared.get("read_by") or ""),
+        read_by=str(prepared.get("read_by") or "") or _read_off_records(prepared),
         told_none=bool(prepared.get("raw_results")) and not prepared.get("notes"),
         marks=marks,
         web_failed=web_failed,

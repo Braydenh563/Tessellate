@@ -38,6 +38,7 @@ from tessellate import __version__
 from tessellate.ai import autonomous, briefing, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
+from tessellate.api.routes_activity import STARTUP_HOUSEKEEPING
 from tessellate.api import asset_strip, locale_scope, paging, routes_auth, routes_diag, routes_update, shortcut_scope, vault_scope
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device, is_docker_host
@@ -1753,7 +1754,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
             routes_websearch.prewarm_status()
             routes_files_ocr.READERS_ANSWER.prewarm()
         wal_flush.start(lambda: deps.get_config().db_path)
-        afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
+        afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name=STARTUP_HOUSEKEEPING))
         afterunlock.defer("daily-backup", daily_backup.start)
         yield
         # Never raises: `stop_all` swallows per-job failures itself, and a

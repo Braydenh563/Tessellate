@@ -36,6 +36,10 @@ def _model_state() -> dict:
     return {"model": model, "loaded": is_loaded, "stoppable": loaded is not None}
 
 
+#: The name the start-up housekeeping is queued under (`app.create_app`).
+STARTUP_HOUSEKEEPING = "startup maintenance"
+
+
 def activity_rows() -> list[dict]:
     """Every running job: `collect()`'s rows, the booked runs it does not
     draw, and what registered with `core/activity.py`."""
@@ -46,6 +50,10 @@ def activity_rows() -> list[dict]:
         #: A ledger run's own row (`_ledger_rows`): drawn below from the run
         #: or from `activity`, which carries its Stop.
         if task.get("run_id") and task.get("name") == task["run_id"]:
+            continue
+        #: The app's own start-up housekeeping is not something the person started or waits on: under load it sat
+        #: in the running bar for minutes (L-general-8517). Settings, Background jobs still lists it.
+        if task.get("name") == STARTUP_HOUSEKEEPING:
             continue
         rows.append({
             "id": f"task:{task['kind']}:{task.get('name', '')}",
