@@ -1,4 +1,4 @@
-"""Run again, here, every test the last finished CI run on a branch had red. Exit 1 while one is still red.
+"""Run again, here, every test CI's newest finished test jobs on a branch had red. Exit 1 while one is still red.
 
     python scripts/ci_red.py [branch]          # default: the branch this one follows, or this one
     python scripts/ci_red.py [branch] --list   # only name them
@@ -6,8 +6,9 @@
 For whoever hands a base to workers or pushes one. On 2026-12-22 the shared base had 56 red tests and had had some red
 for 58 hours: 613 of the 628 tests that went red in three days are outside the gate's lint set, so nothing said so
 before a push, and every worker proved again that the reds were not its own. Running just those takes about half a
-minute where the whole suite takes over an hour. It reads GitHub through `gh api`; it cannot see a test that went red
-after that run.
+minute where the whole suite takes over an hour. It reads GitHub through `gh api`, from the newest run with a test job
+finished, the others still going or not, and prints the commit that job tested: an older head's reds are never shown.
+It cannot see a test in a job that has not finished.
 """
 
 from __future__ import annotations
@@ -32,16 +33,8 @@ def red_tests(log: str) -> set[str]:
 
 
 def finished_legs(jobs: list[dict]) -> list[dict]:
-    """The jobs that ran pytest to its end. A cancelled or skipped leg says nothing about the tests in it."""
+    """The jobs that ran pytest to its end. A running, cancelled or skipped one says nothing about the tests in it."""
     return [j for j in jobs if LEG.match(j["name"]) and j["conclusion"] in ("success", "failure")]
-
-
-def whole(jobs: list[dict]) -> bool:
-    """Whether every leg finished on at least one Python version."""
-    legs = [j["name"] for j in finished_legs(jobs)]
-    done = [re.match(r"Tests \(Python ([\d.]+), leg \d+ of (\d+)\)", n) for n in legs]
-    seen = [m.groups() for m in done if m]
-    return any(seen.count((version, of)) == int(of) for version, of in seen)
 
 
 def _api(path: str) -> str:
@@ -63,16 +56,18 @@ def main() -> int:
     runs = json.loads(_api(f"repos/{repo}/actions/workflows/ci.yml/runs?branch={branch}&per_page=20"))["workflow_runs"]
     for run in runs:
         jobs = json.loads(_api(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100"))["jobs"]
-        if whole(jobs):
+        if done := finished_legs(jobs):
             break
     else:
-        print(f"ci_red: none of the last {len(runs)} CI runs on {branch} finished the suite, so the state of this base is unknown")
+        print(f"ci_red: none of the last {len(runs)} CI runs on {branch} has finished a test job, so the state of this base is unknown")
         return 1
     red: set[str] = set()
-    for job in finished_legs(jobs):
+    for job in done:
         if job["conclusion"] == "failure":
             red |= red_tests(_api(f"repos/{repo}/actions/jobs/{job['id']}/logs"))
-    print(f"ci_red: {branch} at {run['head_sha'][:10]} ({run['created_at']}): {len(red)} red in CI")
+    pending = sum(1 for j in jobs if LEG.match(j["name"]) and not j["conclusion"])
+    going = f", {pending} test jobs still going, which may add more" if pending else ""
+    print(f"ci_red: {branch} at {run['head_sha'][:10]} ({run['created_at']}): {len(red)} red in {len(done)} finished test jobs{going}")
     here = sorted(t for t in red if (ROOT / t.split("::")[0]).exists())
     if "--list" in sys.argv or not here:
         print("\n".join(here))

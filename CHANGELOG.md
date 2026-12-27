@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model: "tick the first one" ticks the first line listed, a promise by what was promised; "what is the table number" is asked of the notes, not the help; a date asked of one thing ("Jo's passport") is no longer read off another's line; the category and tag lists keep their chart.
+- Checks: `scripts/ci_red.py` reads the newest finished test job, names the commit it tested, and says how many jobs are still going.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
