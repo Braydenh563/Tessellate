@@ -632,8 +632,9 @@
 }
 
 /* In the corner however many lines the title takes (the owner, 2026-12-24: a four-line one pushed it down). Pulled out
-   by its own padding, so the X itself lines up with the title's first line and the card's edge. */
-.graph-hovercard-close {
+   by its own padding, so the X itself lines up with the title's first line and the card's edge. Two classes: one lost to
+   `button.icon-only { align-self: center }`, so the X still stood halfway down (the owner, 2026-12-27). */
+.graph-hovercard-head > .graph-hovercard-close {
   flex: none;
   align-self: flex-start;
   margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0 auto;

@@ -564,13 +564,23 @@ summary .fold-now {
 }
 
 /* The jump tabs need the row: on the same line the pane's buttons keep their glyphs and give up their words (each stays the
-   button's name, and its title says it), the same on every page. Appearance on a phone too: with "Reset 4 changes" they made two rows. */
+   button's name, and its title says it), the same on every page.
+   No gap (the hidden words' gap stood each glyph 3px left), and square, clear of the row's edge and its line (the owner, 2026-12-27). Appearance on a phone too: with "Reset 4 changes" they made two rows. */
 @media (min-width: 820px) {
   #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title:has(+ .pane-tabs-bar) .settings-fold-all {
     min-width: var(--target-min);
-    padding-inline: 0;
+    height: var(--target-min);
+    min-height: 0;
+    padding: 0;
+    gap: 0;
     font-size: 0;
     & > .ph { font-size: var(--text-lg); margin: 0; }
+  }
+}
+@media (min-width: 820px) {
+  /* As tall as the tabs beside them, so both stand on one middle. */
+  #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title > .dock-actions {
+    min-height: var(--control-h-lg);
   }
 }
 @media (min-width: 820px), (max-width: 599.98px) {
@@ -578,7 +588,10 @@ summary .fold-now {
   #settings-appearance.pane-head-over > .dock :where([data-pop-out]):is([data-pop-out], #settings-peek),
   #settings-appearance.pane-head-over > .dock :where(.settings-fold-all):is(.settings-fold-all, #settings-peek) {
     min-width: var(--target-min);
-    padding-inline: 0;
+    height: var(--target-min);
+    min-height: 0;
+    padding: 0;
+    gap: 0;
     font-size: 0;
     & > .ph { font-size: var(--text-lg); margin: 0; }
   }
@@ -604,6 +617,7 @@ summary .fold-now {
     & .settings-fold-all {
       min-width: var(--target-min);
       padding-inline: 0;
+      gap: 0;
       font-size: 0;
       & > .ph { font-size: var(--text-lg); margin: 0; }
     }

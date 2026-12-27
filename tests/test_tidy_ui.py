@@ -252,11 +252,19 @@ def test_a_confirm_never_says_ok_and_category_buttons_are_quiet():
     assert '[state.allButton, create].forEach((b) => b.classList.add("quiet"));' in _read("categories-panel.js")
 
 
-def test_a_sheet_head_shows_help_and_close_at_rest():
-    """Source text: two declarations; measured in the app (L-ui-modernisation-6974, 1)."""
+def test_a_panel_heads_buttons_never_come_and_go():
+    """Source text: one declaration; measured in the app. The owner, 2026-12-27: "those buttons disappear so it looks
+    wierd", so where a panel goes and minimise stand beside Close always, not only under the pointer."""
     css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "panel-movable-lazy.css").read_text()
-    assert '.dialog-head:not(:hover, :focus-within) :is(.panel-place, .panel-min):not(:has([aria-expanded="true"])) {\n  opacity: 0;' in css
+    hidden = [line for line in css.splitlines() if ":hover" in line and ".panel-min" in line]
+    assert not hidden, hidden
 
+
+def test_a_glyph_only_settings_button_keeps_no_gap_for_its_hidden_words():
+    """Source text: the rules that hide the words; measured in the app (each glyph stood 3px left of its middle)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "settings-controls-lazy.css").read_text()
+    rules = [body for body in re.findall(r"\{([^{}]*)& > \.ph \{ font-size: var\(--text-lg\)", css)]
+    assert len(rules) >= 3 and all("gap: 0;" in body for body in rules)
 
 def test_desktop_sheets_open_at_one_height():
     """Source text: one rule; tops measured 90 for three sheets at 1440x900 (L-ui-modernisation-6974, 3)."""
@@ -274,3 +282,10 @@ def test_the_palette_says_each_thing_once():
     assert "palette-preview" not in (front / "index.html").read_text(encoding="utf-8")
     for name in ("app-palette.js", "find-box.js"):
         assert "richPickerPreview(" not in _read(name), name
+
+
+def test_the_graph_cards_close_out_ranks_the_icon_buttons_centring():
+    """Source text: one selector; measured in the app. `button.icon-only` centres itself on its row, so a one-class
+    rule left the X halfway down a five-line title (the owner, 2026-12-27)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "graph-lazy.css").read_text()
+    assert re.search(r"\.graph-hovercard-head > \.graph-hovercard-close \{[^}]*align-self: flex-start", css)

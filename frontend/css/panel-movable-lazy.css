@@ -213,11 +213,8 @@
 .panel-place[hidden] {
   display: none;
 }
-/* A head shows help and close at rest; where it goes and minimise come when the head is pointed at or
-   holds the focus (L-ui-modernisation-6974, 1). Under a finger or below 600 neither is drawn (below). */
-.dialog-head:not(:hover, :focus-within) :is(.panel-place, .panel-min):not(:has([aria-expanded="true"])) {
-  opacity: 0;
-}
+/* Always drawn beside Close: shown only under the pointer they left a hole in the head (the owner, 2026-12-27).
+   Under a finger or below 600 neither is drawn. */
 @media not ((min-width: 600px) and (pointer: fine)) {
   .panel-place,
   .panel-min {

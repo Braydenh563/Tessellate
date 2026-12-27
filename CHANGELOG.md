@@ -9,6 +9,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Chat: a long repeated line in a note can no longer hold up a question about what something costs now.
 - Dashboard: with a slow local model, the day's lines no longer stop with an error when they are asked for again.
+- Graph: the close button on a note's card stays in the corner however long the title is.
+- A window's position and minimise buttons stay in its head instead of appearing under the pointer, and the icons over a Settings page sit in the middle of their buttons, clear of the line below.
 - The buttons at the top of a Settings page show their whole focus ring, and on a phone the map's topic bar keeps a gap between its controls.
 - Cancel and Escape change nothing in about twenty dialogs where they used to clear what was there: a recording mark's comment, a goal's target day, a version's name, a note type's fields, a link's properties, a picture's description, and tags and labels on boards and diagrams. A mark typed while the app is out of reach is asked for again with its words, and Goals no longer says there are none when they are all finished.
 - Editing a contact or a bookmark saves only what you changed: a page's own title, a phone number or a tag added meanwhile by Chat or another window stays, and words changed in both places are asked about. Undo puts back only your change, and an open contact's page follows it.
