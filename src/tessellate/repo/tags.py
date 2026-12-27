@@ -231,12 +231,19 @@ def rename(session: Session, olds: list[str], new: str, only: list[int] | None =
     return _retag(session, holders, change)
 
 
-def remove(session: Session, names: list[str]) -> dict[int, list[str]]:
-    """Remove tags from every note that carries them. Notes are untouched."""
+def open_holders(session: Session, names: set[str]) -> list[Entry]:
+    """The notes with any of the tags that Chat may change: none private, none in the bin."""
+    rows = session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.tags != "[]").order_by(Entry.id))
+    return [e for e in rows if names.intersection(entry_tags(e))]
+
+
+def remove(session: Session, names: list[str], *, open_only: bool = False) -> dict[int, list[str]]:
+    """Remove tags from every note that carries them (`open_only`: from `open_holders`). Notes are untouched."""
     doomed = set(names)
     if not doomed:
         return {}
-    holders = [e for e in session.scalars(select(Entry)) if not shut_out(session, e) and doomed.intersection(entry_tags(e))]
+    every = open_holders(session, doomed) if open_only else session.scalars(select(Entry))
+    holders = [e for e in every if not shut_out(session, e) and doomed.intersection(entry_tags(e))]
     return _retag(session, holders, lambda _e, tags: [t for t in tags if t not in doomed])
 
 
@@ -244,7 +251,7 @@ def put_back(held: dict[int, list[str]], name: str) -> dict:
     """The Undo of `remove`: the tool step that puts `name` back on exactly the notes that carried it ({} when none did)."""
     if not held:
         return {}
-    return {"undo": {"tool": "batch", "steps": [{"tool": "tag_note", "arguments": {"note_id": note_id, "add": [name]}} for note_id in held]}}
+    return {"undo": {"tool": "batch", "steps": [{"tool": "tag_note", "arguments": {"note_id": note_id, "add": [name], "order": tags}} for note_id, tags in held.items()]}}
 
 
 def bulk_edit(

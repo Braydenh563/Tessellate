@@ -53,6 +53,7 @@ def _rename_tag(session: Session, args: dict) -> dict:
         new = normalise_tags([wanted])[0]
         held = library_meta.retag_everywhere(session, [old], new, only)
         _put_on(session, new, beside)
+        library_meta.reorder(session, args.get("order") or {})
         session.commit()
         #: An Undo puts back the searches that followed; one that always said `old` stays (L-general-5407).
         queries = saved_words.follow(session, "tag", [old], new) if only is None else saved_words.put_back(session, args.get("queries"))
@@ -69,13 +70,14 @@ def _rename_tag(session: Session, args: dict) -> dict:
 
 def _delete_tag(session: Session, args: dict) -> dict:
     name = str(args["name"])
-    held = tags_repo.remove(session, [name])
-    library = {kind: list(rows) for kind, rows in library_meta.retag_everywhere(session, [name]).items()}
+    held = tags_repo.remove(session, [name], open_only=True)
+    had = library_meta.retag_everywhere(session, [name], only=library_meta.open_holders(session, name))
+    library = {kind: list(rows) for kind, rows in had.items()}
     session.commit()
     answer = tags_repo.put_back(held, name)
     if library:
         steps = answer["undo"]["steps"] if answer else []
         #: The name onto itself changes nothing but the rows it is put on.
-        again = {"tool": "rename_tag", "arguments": {"old": name, "new": name, "only": {}, "beside": library}}
+        again = {"tool": "rename_tag", "arguments": {"old": name, "new": name, "only": {}, "beside": library, "order": had}}
         answer = {"undo": {"tool": "batch", "steps": [*steps, again]}}
     return {"entries_changed": len(held), "label": f"ph:tag Removed the tag “{name}” from {len(held)} notes{_left(session)}", **answer}

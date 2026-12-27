@@ -327,7 +327,11 @@ def _post_tag_gone(session: Session, args: dict, result: dict) -> str | None:
     if _is_undo(args):
         return None
     old = _fold(args.get("old") or args.get("name"))
-    if old and _fold(args.get("new")) != old and old in {_fold(t) for t in tags_repo.counts(session)}:
+    if old and not args.get("old"):  # a delete leaves private and binned notes their tag
+        left = {_fold(t) for e in session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False))) for t in manager.entry_tags(e)}
+    else:
+        left = {_fold(t) for t in tags_repo.counts(session)}
+    if old and _fold(args.get("new")) != old and old in left:
         return f"the tag “{args.get('old') or args.get('name')}” is still on a note"
     return None
 

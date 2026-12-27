@@ -212,6 +212,7 @@ def _merge(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
 
 
 def _delete_tag(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
+    from tessellate.repo import library_meta
     from tessellate.repo import tags as tags_repo
 
     counts = tags_repo.counts(session)
@@ -220,9 +221,13 @@ def _delete_tag(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
         return {"line": object_acts._unknown("tag", parsed["name"], list(counts), "delete")}  # noqa: SLF001
     if refusal := object_acts.guard(session, "delete_tag", {"name": name}):
         return {"line": refusal}
-    notes = counts[name]
-    label = f"Remove the tag “{name}” from {notes} note{'' if notes == 1 else 's'}"
-    return {"line": c.confirm(label), "card": c.card(label, [{"name": "delete_tag", "arguments": {"name": name}}])}
+    notes, beside = tags_repo.open_holders(session, {name}), library_meta.open_holders(session, name)
+    said = [f"{n} {kind if n == 1 else kind + 's'}" for kind, n in (("note", len(notes)), *((k, len(ids)) for k, ids in beside.items())) if n]
+    if not said:
+        return {"line": f"No note Chat can change has the tag “{name}”: it is only on private or binned ones, so nothing is planned."}
+    label = f"Remove the tag “{name}” from {said[0] if len(said) == 1 else f'{(chr(44) + chr(32)).join(said[:-1])} and {said[-1]}'}"
+    items = [c.item(e) for e in notes]
+    return {"line": c.confirm(label), "card": c.card(label, [{"name": "delete_tag", "arguments": {"name": name}}], items=items)}
 
 
 def replaced(old: str, text: str) -> str:

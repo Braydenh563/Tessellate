@@ -186,6 +186,8 @@ def _requested_ids(args: dict, single: str, plural: str) -> list[int]:
 
 def _tagged_said(count: int, added: list, removed: set) -> str:
     """"Tagged 7 notes #fitness." in the user's terms, never ids or "note(s)" (L-chat-341)."""
+    if not count:
+        return "No note needed a change."
     noun = "1 note" if count == 1 else f"{count} notes"
     tags = ", ".join(f"#{str(t).lstrip('#')}" for t in added)
     gone = ", ".join(f"#{t}" for t in sorted(removed))
@@ -243,22 +245,22 @@ def _tag_note(session: Session, args: dict) -> dict:
 
         held = manager.entry_tags(entry)
         tags = _in_order(tagnames.retagged(held, add_tags, remove_tags), args.get("order"))
+        tagged.append(entry.id)
+        if tags == held:
+            continue  # nothing to change: its dates and history stay as they are
         before, found = stamp(entry), entry.edited_at
         manager.update_entry(session, entry, tags=tags)
         put_stamp(entry, args.get("stamp"), found)
         session.commit()
-
-        tagged.append(entry.id)
-        if tags != held:
-            changed.append(entry.id)
-            undos.append(_tags_back(entry.id, held, tags, stamped(before, entry)))
+        changed.append(entry.id)
+        undos.append(_tags_back(entry.id, held, tags, stamped(before, entry)))
 
     if not tagged:
         raise ToolError("No valid notes found to tag.")
 
     result: dict = {
         "tagged": tagged,
-        "label": f"ph:tag {_tagged_said(len(changed or tagged), add_tags, remove_tags)}",
+        "label": f"ph:tag {_tagged_said(len(changed), add_tags, remove_tags)}",
         # Every note's undo, not just the first. The batch version originally
         # kept `undos[0] if len(undos) == 1 else None`, which meant tagging
         # two notes at once could not be undone at all.

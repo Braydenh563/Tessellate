@@ -72,14 +72,18 @@ def _shown_name(entry) -> str:  # noqa: ANN001
 
 
 def _by_words(session: Session, parsed: dict, c: dict) -> list:
+    from tessellate.ai import commands_targets
     from tessellate.core.database import Entry
+    from tessellate.entry import manager
 
     words = c["words"](parsed.get("about") or "")
     if not words:
         return []
     query = select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_board.is_(False)).order_by(Entry.id.desc())
     rows = [e for e in session.scalars(query) if all(re.search(rf"\b{re.escape(w)}", f"{e.content or ''} {e.tags or ''}".lower()) for w in words)]
-    if parsed.get("single") and len(rows) > 1:
+    if not parsed.get("single"):
+        return commands_targets.named_first(rows, words, manager)  # the set a delete or a tag of these words takes
+    if len(rows) > 1:
         titled = [e for e in rows if all(re.search(rf"\b{re.escape(w)}", _shown_name(e).lower()) for w in words)]
         rows = titled if len(titled) == 1 else rows
     return rows

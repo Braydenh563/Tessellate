@@ -331,15 +331,25 @@ def _unread(parsed: dict, named: str, book: query_kinds.Book) -> str:
 _NO_LIMIT = lazy_compile(r"\b(?:without|not|never|\w+n't|nor|if (?:they|it)(?:'re|'s| are| is) not|(?:with|have|has|having|are|is) (?:only|just))\b", re.IGNORECASE)
 
 
+def _not_one_set(named: str) -> str:
+    """The line for words that no card can be made of: unsaid, private, or two sets in one."""
+    if named.startswith(set_words.NOT_SAID):
+        return _WHICH
+    if _PRIVATE.match(named):
+        return PRIVATE_LINE
+    two = _TWO_SETS.search(named)
+    return _two_sets(named, two) if two else ""
+
+
 def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict | None:
     """The card for the set, or what there is instead; None when the phrase is the older reader's."""
     named, leaving, only = _cut(parsed["phrase"])
-    if named.startswith(set_words.NOT_SAID):
-        return {"line": _WHICH}
-    if _PRIVATE.match(named):
-        return {"line": PRIVATE_LINE}
+    if line := _not_one_set(named):
+        return {"line": line}
     archived = parsed["intent"] == "unarchive" or bool(_ARCHIVED.search(named))
     book = _book(session, now, archived)
+    if titled_so := set_words.TITLED_SO.match(named):
+        return _titled_so(session, parsed, titled_so["x"], book, helpers, leaving, archived=archived, only=only)
     if left := _unread(parsed, named, book):
         return {"line": set_limits.asks(left)}
     #: "All but the last of the reading logs": the set is said inside what is left out of it.
@@ -350,6 +360,23 @@ def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict |
     if titled:
         return _over(session, parsed, called[0], book, helpers, named, leaving, archived=archived, only=only, called=called[1:]) if called else None
     return _by_fields(session, parsed, book, helpers, (named, leaving, only), archived=archived)
+
+
+#: "My gym notes or my work notes": two sets, and reading them as one (tagged gym and in Work) is neither.
+_TWO_SETS = lazy_compile(r"\s*,?\s+(?:and|or|nor|plus)\s+(?P<second>(?:all )?(?:my|the|our) (?:\S+ ){0,3}?(?:notes|entries|ones)\b.*)$", re.IGNORECASE)
+
+
+def _two_sets(named: str, two) -> str:  # noqa: ANN001
+    first = named[: two.start()].strip(" ,")
+    return f"That names two sets of notes, “{first}” and “{two['second']}”, so nothing is planned. Say them one at a time."
+
+
+def _titled_so(session: Session, parsed: dict, said: str, book: query_kinds.Book, helpers: dict, leaving: str, *, archived: bool, only: bool) -> dict:
+    title = said.strip(" \"'“”")
+    ids = {r["id"] for r in book.rows("note") if str(r.get("title") or "").strip().casefold() == title.casefold()}
+    if not ids:
+        return {"line": f"I found no note titled “{title}”, so nothing is planned. For the notes that say it, ask for notes about it."}
+    return _over(session, parsed, Plan("note"), book, helpers, "", leaving, archived=archived, only=only, called=(f"titled “{title}”", ids))
 
 
 _COUNTED_NAME = lazy_compile(rf"^{set_words.ALL_OF}(?:these\s+|those\s+)?(?P<name>(?:[\w'-]+\s+){{0,2}}?[\w'-]+)\s+(?:notes|entries|ones)$", re.IGNORECASE)

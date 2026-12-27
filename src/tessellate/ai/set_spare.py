@@ -38,8 +38,6 @@ _QUOTED_NAME = lazy_compile(r"^(?:(?:the|my|our|a|an|that|those|these|one|notes?
 _ONE_ALONG = lazy_compile(r"\b\w*(?:nd|rd|th)[ -](?:to )?(?:newest|oldest|latest|last|longest|shortest|most recent)\b|\blast but \w+\b|\bpenultimate\b", re.IGNORECASE)
 _EMPTY = frozenset("the a an my our it its them this that these those one ones few some couple several any all most many other others rest good best bad worst important useful interesting nice big small old new recent mine and or not to of in on".split())
 _FIELDS = ("tags", "category", "space")
-#: What a note is or when it was made: none like that is an answer, where a name nobody has is a slip.
-_STATES = ("pinned", "created_at")
 #: Where a name may stand on a note: its tags, where it is filed, its title.
 _NAMES = (lambda r: r.get("tags") or (), lambda r: (r.get("category") or "", r.get("space") or ""), lambda r: (r.get("title") or "",))
 
@@ -166,6 +164,9 @@ class Reader:
                 out.unread = part
                 return out
             ids, label = found
+            if not (only or ids & self.here):
+                out.unread = part  # a name that keeps nothing may be a slip: ask, never go on without it
+                return out
             out.ids |= ids
             out.said += [one for one in self._label(part, ids, label) if one not in out.said]
         return out
@@ -194,8 +195,6 @@ class Reader:
         shown = ids & self.here
         if label:
             return [label]
-        if not shown:
-            return [f"“{_bare(part)}” (none of these)"]
         return _titles(shown, self.rows) if len(shown) <= 3 else [f"the {len(shown)} notes under “{_bare(part)}”"]
 
     def of_a_kind(self, but: str) -> Plan | None:
@@ -212,10 +211,7 @@ class Reader:
         words = [c for c in plan.conds if _a_word(c, part)] if plan else []
         if plan is not None and not words:
             found = query_run.run(plan, self.book).rows
-            if not found and any(c.key not in _STATES for c in plan.conds):
-                return None  # "tagged gardn": a name with nothing under it may be a slip
-            ids = {r["id"] for r in found}
-            return ids, f"the {self.noun(plan, found)}{'' if ids & self.here else ' (none of these)'}"
+            return {r["id"] for r in found}, f"the {self.noun(plan, found)}"
         return self._by_name(plan, words, part, only, out)
 
     def _plan_of(self, part: str) -> Plan | None:

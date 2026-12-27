@@ -213,7 +213,8 @@ def test_a_word_set_still_reads_the_words(client, ids):
     _, card = ask(client, "delete the notes about bees")
     assert reached(card, ids) == {"bees"}
     _, card = ask(client, "archive my trip notes")
-    assert reached(card, ids) == {"trip", "pack"}
+    #: The note titled so, and not "trip snacks" in the packing list: an archive takes what a delete of the words would.
+    assert reached(card, ids) == {"trip"}
 
 
 @pytest.mark.parametrize("sentence", [

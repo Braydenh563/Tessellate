@@ -194,6 +194,31 @@ def _write_tags(row, tags: list[str]) -> None:  # noqa: ANN001
     row.tags = clean_tags(tags) if isinstance(row, Bookmark) else json.dumps(normalise_tags(tags, split=False), ensure_ascii=False)
 
 
+def _put_away(row) -> bool:  # noqa: ANN001
+    """In the bin or private: Chat changes neither."""
+    return bool(getattr(row, "is_deleted", False) or getattr(row, "is_private", False))
+
+
+def open_holders(session: Session, name: str) -> dict[str, list[int]]:
+    """By kind, the documents, files and bookmarks with the tag that Chat may change."""
+    found = {kind: [row.id for row in _tag_rows(session, kind) if name in _tags(row) and not _put_away(row)] for kind in (*MODELS, "bookmark")}
+    return {kind: ids for kind, ids in found.items() if ids}
+
+
+def reorder(session: Session, order: dict) -> None:
+    """Each row's tags as `order` ({kind: {id: tags}}) had them, any it never had after; never commits."""
+    for kind, rows in order.items():
+        if kind not in (*MODELS, "bookmark"):
+            continue
+        model = Bookmark if kind == "bookmark" else _model(kind)
+        wanted = {int(i): list(tags) for i, tags in rows.items()}
+        for row in session.scalars(select(model).where(model.id.in_(wanted))):
+            at = {t: i for i, t in enumerate(wanted[row.id])}
+            if not shut_out(session, row):
+                _write_tags(row, sorted(_tags(row), key=lambda t: at.get(t, len(at))))
+    session.flush()
+
+
 def retag_everywhere(
     session: Session, olds: list[str], new: str = "", only: dict[str, list[int]] | None = None
 ) -> dict[str, dict[int, list[str]]]:

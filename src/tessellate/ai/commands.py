@@ -38,7 +38,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, set_limits, surface_acts, set_words, table_sets, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
-from tessellate.ai import intent as intents, capture_said, composer_calendar, reminder_detail, reminder_sets, two_acts
+from tessellate.ai import intent as intents, capture_said, composer_calendar, reminder_detail, reminder_sets, two_acts, undo_dates
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
@@ -92,6 +92,8 @@ RUNNABLE = frozenset(
 _UNTAG_VERBS = ("untag", "remove", "take", "delete", "strip", "drop", "clear", "unlabel")
 _TAG_WORD = lazy_compile(r"^(?:the |a )?(?:tags?|labels?) ", re.I)
 _TAG_TAIL = lazy_compile(r" (?:tags?|labels?)$", re.I)
+#: "All tags", "all of the tags", "every tag": no tag is called "all".
+_EVERY_TAG = lazy_compile(r"^(?:all|every|any)(?: of)?(?: (?:the|its|their|my))?(?: of)?$", re.I)
 
 
 _NOTE_ABOUT = re.compile(r"^(?:the |this |my )?(?:note|entry) (?:about|on|called|named|titled) (.+)$", re.I)
@@ -115,7 +117,11 @@ def _untag(text: str) -> dict | None:
     tail = _TAG_TAIL.search(tags)
     if verb.lower() not in ("untag", "unlabel") and not _names_a_tag(lead, tail, tags):
         return None
-    return _untagged(_tags(_drop_article(tags[: tail.start()] if tail else tags)), target)
+    named = _drop_article(tags[: tail.start()] if tail else tags)
+    if _EVERY_TAG.match(named.strip()):
+        found = _untagged(["all"], target)
+        return {**found, "tags": [], "every_tag": True} if found else None
+    return _untagged(_tags(named), target)
 
 
 #: (verb, intent, the words that split the two notes).
@@ -900,6 +906,17 @@ def _no_notes_to_tag_or_move(parsed: dict, which: str, intent: str) -> str:
     return f"I found no note {which}, so there is nothing to {'tag' if intent == 'tag' else 'move'}."
 
 
+def _tag_or_move_steps(session: Session, parsed: dict, ok: list, intent: str, what: str) -> tuple[list[dict], str]:
+    """The card's steps and label, for a tag or a move of `what`."""
+    if intent == "tag":
+        steps = [{"name": "tag_note", "arguments": {"note_ids": [e.id for e in ok], "add": parsed["tags"]}}] if ok else []
+        return steps, f"Tag {what} {' '.join(f'#{t}' for t in parsed['tags'])}"
+    existing = _existing_category(session, parsed["category"])
+    category = existing or parsed["category"]
+    steps = [{"name": "edit_note", "arguments": {"note_id": e.id, "category": category}} for e in ok]
+    return steps, f"Move {what} to {category}" + ("" if existing else " (a new category)")
+
+
 def _plan_tag_or_move(session: Session, parsed: dict, note_ids: list[int] | None, intent: str) -> dict:
     """The card that tags notes or moves them to a category."""
     entries, which = _which(parsed, session, note_ids)
@@ -909,19 +926,14 @@ def _plan_tag_or_move(session: Session, parsed: dict, note_ids: list[int] | None
     if question:
         return {"line": question}
     ok, skipped = _split_allowed(entries)
+    ok, line = _lacking_tags(ok, parsed, which, intent)
+    if line:
+        return {"line": line}
     items = [_item(e) for e in ok]
     count = f"{len(ok)} note{'' if len(ok) == 1 else 's'}"
     if len(ok) == 1:  # the note is named by its title, never "1 note about “Car”" (B24)
         count, which = "the note", f"“{note_title(ok[0].content, size=48)}”"
-    if intent == "tag":
-        tags = " ".join(f"#{t}" for t in parsed["tags"])
-        steps = [{"name": "tag_note", "arguments": {"note_ids": [e.id for e in ok], "add": parsed["tags"]}}] if ok else []
-        label = f"Tag {count} {which} {tags}"
-    else:
-        existing = _existing_category(session, parsed["category"])
-        category = existing or parsed["category"]
-        steps = [{"name": "edit_note", "arguments": {"note_id": e.id, "category": category}} for e in ok]
-        label = f"Move {count} {which} to {category}" + ("" if existing else " (a new category)")
+    steps, label = _tag_or_move_steps(session, parsed, ok, intent, f"{count} {which}")
     if not ok:
         return {"line": summarise_done([], skipped)}
     return {
@@ -962,17 +974,54 @@ def _plan_meeting(parsed: dict) -> dict:
     }
 
 
+def _lacking_tags(ok: list, parsed: dict, which: str, intent: str) -> tuple[list, str]:
+    """(the notes to act on, "") with a tag act's already tagged ones left out; ([], the line) when all are."""
+    from tessellate.entry import manager
+
+    if intent != "tag" or not ok:
+        return ok, ""
+    tags = parsed["tags"]
+    adds = {t.casefold() for t in tags}
+    lacking = [e for e in ok if adds - {t.casefold() for t in manager.entry_tags(e)}]
+    if lacking:
+        return lacking, ""
+    already = "That note is" if len(ok) == 1 else f"All {len(ok)} notes {which} are"
+    return [], f"{already} already tagged {' '.join(f'#{t}' for t in tags)}, so there is nothing to tag."
+
+
+def _no_untag(parsed: dict, which: str, named: str, had: list) -> str:
+    """Why there is nothing to untag, or ""."""
+    every = parsed.get("every_tag")
+    if not (parsed["tags"] or every):
+        return f"Which tag should come off the note {which}? Say it again with the tag, like: untag the {parsed.get('about') or 'boiler'} note finance."
+    return "" if had else f"No note {which} {'has a tag' if every else f'is tagged {named}'}, so there is nothing to take off."
+
+
+def _having(ok: list, tags: list[str], every: bool) -> list:
+    """The notes an untag changes: those with one of the tags, or with any tag at all for `every`."""
+    from tessellate.entry import manager
+
+    wanted = {t.casefold() for t in tags}
+    return [e for e in ok if (held := {t.casefold() for t in manager.entry_tags(e)}) and (every or wanted & held)]
+
+
 def _plan_untag(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
+    from tessellate.entry import manager
+
     entries, which = _which(parsed, session, note_ids)
     ok, skipped = _split_allowed(entries)
     if not ok:
         return {"line": f"I found no note {which} to take the tag off." if not skipped else summarise_done([], skipped)}
-    if not parsed["tags"]:
-        return {"line": f"Which tag should come off the note {which}? Say it again with the tag, like: untag the {parsed.get('about') or 'boiler'} note finance."}
-    tags = " ".join(f"#{t}" for t in parsed["tags"])
-    label = f"Take {tags} off {len(ok)} note{'' if len(ok) == 1 else 's'} {which}"
-    steps = [{"name": "tag_note", "arguments": {"note_ids": [e.id for e in ok], "remove": parsed["tags"]}}]
-    return {"line": _confirm(label), "card": _card(label, steps, skipped, [_item(e) for e in ok])}
+    every = bool(parsed.get("every_tag"))
+    named = "every tag" if every else " ".join(f"#{t}" for t in parsed["tags"])
+    had = _having(ok, parsed["tags"], every)
+    if line := _no_untag(parsed, which, named, had):
+        return {"line": line}
+    of = f" of the {len(ok)}" if len(had) < len(ok) else ""
+    label = f"Take {named} off {len(had)} note{'' if len(had) == 1 else 's'}{of} {which}"
+    remove = sorted({t for e in had for t in manager.entry_tags(e)}) if every else parsed["tags"]
+    steps = [{"name": "tag_note", "arguments": {"note_ids": [e.id for e in had], "remove": remove}}]
+    return {"line": _confirm(label), "card": _card(label, steps, skipped, [_item(e) for e in had])}
 
 
 def _already_there(session: Session, parsed: dict, note_ids: list[int] | None) -> str:
@@ -1564,6 +1613,7 @@ def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, 
     failed: list[dict] = list(skipped or [])
     undo: list[dict] = []
     opened = None
+    held = undo_dates.before(session, steps)
     for step in steps:
         name = str(step.get("name") or "")
         args = dict(step.get("arguments") or {})
@@ -1579,6 +1629,7 @@ def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, 
         done.append((name, args, result))
         undo.extend(_undo_steps(act_steps.lock_undo(session, name, args, _step_undo(name, args, result))))
         opened = result.get("open") or open_acts.open_target(name, result) or opened
+    undo_dates.after(session, held, undo)
     summary = summarise_done(table_sets.done_labels(done), failed, say)
     summary = library_acts.with_readbacks(session, summary, done)
     out = {

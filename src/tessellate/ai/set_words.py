@@ -106,8 +106,28 @@ def _conditions(text: str) -> str:
 _NEXT_SENTENCE = lazy_compile(r"[.;]\s+(?=(?:not|but|except|excluding|leave|keep|skip|don'?t|do not|never|minus|without)\b)", re.IGNORECASE)
 
 
+#: "(except Leg day)": an exception in brackets is the same exception without them.
+_BRACKETED = lazy_compile(r"\s*[(\[{] ?(?=(?:and |but )?(?:not|except|excluding|apart|aside|other|without|leave|leaving|keep|keeping|skip|save|saving|minus|bar|unless|only|just|but)\b)", re.IGNORECASE)
+_CLOSERS = {")": "(", "]": "[", "}": "{"}
+
+
+def _unbracketed(text: str) -> str:
+    """The sentence with a bracketed exception's brackets off, and any closing bracket or end mark that closes nothing:
+    "not the meeting ones)" left the bracket in the name, and the notes it named were not kept."""
+    open_now, out = {"(": 0, "[": 0, "{": 0}, []
+    for char in _BRACKETED.sub(", ", text):
+        if char in open_now:
+            open_now[char] += 1
+        elif char in _CLOSERS:
+            if not open_now[_CLOSERS[char]]:
+                continue
+            open_now[_CLOSERS[char]] -= 1
+        out.append(char)
+    return "".join(out).rstrip(" .!?,;:")
+
+
 def _fold(text: str) -> str:
-    said = _NEXT_SENTENCE.sub(", ", " ".join(set_limits.without_manners(text).split()).strip(" .!?"))
+    said = _NEXT_SENTENCE.sub(", ", _unbracketed(" ".join(set_limits.without_manners(text).split()).strip(" .!?")))
     return _conditions(_THEN.sub(r"\1 than", _AND_SIDE.sub(" and ", said)))
 
 
@@ -197,6 +217,8 @@ def _first(texts: tuple[str, ...], a_set) -> dict | None:  # noqa: ANN001
 
 #: "Every note about the harbor survey": words to search for and nothing else.
 _ABOUT_ONLY = lazy_compile(rf"^{ALL_OF}(?:note|entry|notes|entries) (?:about|on|called|named) (?P<x>\S.*)$", re.IGNORECASE)
+#: "All notes titled Travel": the notes with that title, and no note that only says the word.
+TITLED_SO = lazy_compile(rf"^{ALL_OF}(?:notes|entries)\s+(?:titled|called|named|with the title)\s+(?P<x>\S.*)$", re.IGNORECASE)
 _NARROWED = lazy_compile(r"\b(?:from|in|since|before|after|during|between|older|newer|longer|shorter|over|under|with|tagged|that|which|last|this|and|or|yesterday|today)\b", re.IGNORECASE)
 
 
@@ -204,7 +226,7 @@ def _the_older_whole(older: dict, phrase: str) -> bool:
     """Whether the older reading holds all the phrase says: "my notes", which are the attached ones, or notes about one thing."""
     if older.get("these") and re.fullmatch(r"(?:my|the|our)\s+(?:notes|entries)", phrase, re.I):
         return True
-    about = _ABOUT_ONLY.match(phrase)
+    about = None if TITLED_SO.match(phrase) else _ABOUT_ONLY.match(phrase)
     return bool(about) and not (_NARROWED.search(about["x"]) or set_limits.first(about["x"])) and str(older.get("about") or "").casefold() == re.sub(r"^(?:the|my|our) ", "", about["x"], flags=re.I).casefold()
 
 

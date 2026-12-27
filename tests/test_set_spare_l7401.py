@@ -61,11 +61,11 @@ def test_one_note_left_still_says_what_was_kept(client, ids):  # noqa: F811
     assert reached(card, ids) == {"work"} and "leaving out “Hiring plan”" in card["label"]
 
 
-def test_an_exception_of_a_state_nothing_has_is_said_and_a_name_nothing_has_asks(client, ids):  # noqa: F811
-    _, card = ask(client, "delete my notes from january but not the pinned ones")
-    assert reached(card, ids) == {"pack", "wifi"} and "leaving out the pinned notes (none of these)" in card["label"]
-    line, card = ask(client, "delete my notes from january but not the ones tagged zorgblat")
-    assert not card and "zorgblat" in line
+def test_an_exception_that_matches_no_note_asks(client, ids):  # noqa: F811
+    #: 2026-12-27: it once went on with "(none of these)". An exception that keeps nothing may be a slip, so it asks.
+    for sentence, word in (("delete my notes from january but not the pinned ones", "pinned"), ("delete my notes from january but not the ones tagged zorgblat", "zorgblat")):
+        line, card = ask(client, sentence)
+        assert not card and word in line, line
 
 
 @pytest.mark.parametrize(("sentence", "want", "words"), [

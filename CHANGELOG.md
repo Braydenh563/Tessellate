@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed in Chat: an exception in brackets keeps its notes and one that matches nothing asks; removing or untagging a tag changes only open notes that have it and says how many; "all tags" is every tag; Undo puts back tag order, updated dates and no empty category; "notes titled X" means that title; two sets joined by "or" are asked about.
 - Fixed in Chat: a name in quotes after "except" is what stays (it once chose other notes); "without the travel tag" means the notes that lack it; "untag everything tagged work" takes only work off; "both gym notes" and "the two meeting notes" are planned when the count is right; a title with quotes can be pinned; "put it back" reaches a note binned by hand; Undo gives back the tag order, the edited time and filing, and removes a category the act made.
 - Chat: a number you say in an act ("delete one of my work notes", "2 recipe notes") is that many, or Chat asks which; a second act in the same sentence is done or named as not done; a sentence after the place ("to Home. Not curry.") is not part of its name; "clear the reminder" does nothing.
 - Fixed: Undo of a tag act takes back only what it changed, so a tag added since stays.

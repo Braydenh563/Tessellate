@@ -62,11 +62,24 @@ def said(question: str, session: Session, now: datetime) -> tuple[str, list[str]
     if not set_words.is_a_set(phrase):
         #: "Old notes" with no "my" is the same set.
         phrase = f"my {phrase}"
-    return _told(verb, phrase, query_kinds.book(session, now))
+    return _told(session, verb, phrase, now)
 
 
-def _told(verb: str, phrase: str, book: query_kinds.Book) -> tuple[str, list[str]] | None:
-    ids = table_sets.reads_as(phrase, book)
+def _on_the_card(session: Session, order: str, now: datetime) -> set[int] | None:
+    """The notes the order's own card would name, so advice and card never count differently; None with no card.
+    A plan writes nothing."""
+    from tessellate.ai import commands
+
+    parsed = commands.read(order, now)
+    card = commands.plan(session, parsed).get("card") if parsed else None
+    args = [step.get("arguments") or {} for step in (card or {}).get("steps") or []]
+    ids = {i for a in args for i in (a.get("note_ids") or a.get("ids") or [a.get("note_id")]) if i is not None}
+    return ids or None
+
+
+def _told(session: Session, verb: str, phrase: str, now: datetime) -> tuple[str, list[str]] | None:
+    book = query_kinds.book(session, now)
+    ids = _on_the_card(session, f"{verb} {phrase}", now) or table_sets.reads_as(phrase, book)
     if ids is None:
         return None
     rows = [r for r in book.rows("note") if r["id"] in ids]
