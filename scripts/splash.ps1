@@ -59,11 +59,13 @@ param(
   [string]$DataDir = ""
 )
 
-# Brief 85: this is a splash, not an installer window. Borderless and rounded,
-# the mark centred, one status line with "Step N of M" beside it, one slim
-# accent bar, then the steps in a fixed panel (INBOX 1301 D2: the window keeps
-# one size, so it never grows down the screen) and Details, Copy diagnostics
-# and Cancel as quiet links. Not run on Windows from the build box.
+# Brief 85: this is a splash, not an installer window. Borderless and rounded.
+# The picture is the notebook as tiles, and the tiles are the progress: they are
+# laid one by one as the steps finish (owner, 2026-12-27: "can you redesign the
+# splash with the new style?"). Under it the name, what is running and which
+# step that is. The steps and the log are behind Details, in the picture's
+# place, and a failure brings them up by itself. The window keeps one size
+# (INBOX 1301 D2). Not run on Windows from the build box.
 $ErrorActionPreference = "Stop"
 try {
   Add-Type -AssemblyName System.Windows.Forms
@@ -79,6 +81,8 @@ try {
 public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 [System.Runtime.InteropServices.DllImport("user32.dll")]
 public static extern bool SetProcessDPIAware();
+[System.Runtime.InteropServices.DllImport("user32.dll")]
+public static extern bool SystemParametersInfo(uint action, uint size, ref bool value, uint flags);
 [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
 public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribute, ref int value, int size);
 '@
@@ -109,19 +113,23 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   [System.Windows.Forms.Application]::EnableVisualStyles()
   [System.Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 
-  # The opening's colours (src/tessellate/core/opening.py): a neutral ground,
-  # light or dark, with the notebook's last accent on the bar alone, so the
-  # loading window, the boot splash and the lock screen carry on from this
+  # Windows' own "Animation effects" switch: off, a tile is there or not.
+  $moves = $true
+  try { [void][Tessellate.Shell]::SystemParametersInfo(0x1042, 0, [ref]$moves, 0) } catch { }
+
+  # The opening's colours (src/tessellate/core/opening.py): the notebook's own
+  # paper, light or dark, with its last accent on the running step's mark, so
+  # the loading window, the boot splash and the lock screen carry on from this
   # window. The app writes them to <data dir>/opening.json. With nothing saved
   # they are these, the Tessellate mark's indigo; tests/test_opening.py holds
   # them to the Python.
   $tones = @{
     dark = @{
-      ground = "#1a1b1b"; panel = "#242425"; track = "#45484d"; bar = "#90acff"; muted = "#bbbec4"
+      ground = "#1c1d1f"; panel = "#242527"; line = "#37383a"; bar = "#90acff"; muted = "#bbbec4"
       ink = "#f2f3f7"; good = "#7fd6a4"; warn = "#f0be72"; bad = "#ffaca6"
     }
     light = @{
-      ground = "#f3f3f5"; panel = "#fbfcfc"; track = "#cfd1d6"; bar = "#3f57c2"; muted = "#4f525b"
+      ground = "#ffffff"; panel = "#f0f1f2"; line = "#e1e2e2"; bar = "#3f57c2"; muted = "#4f525b"
       ink = "#202127"; good = "#1c6840"; warn = "#774900"; bad = "#a3232a"
     }
   }
@@ -159,7 +167,7 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $warn   = [System.Drawing.ColorTranslator]::FromHtml($tone.warn)
   $bad    = [System.Drawing.ColorTranslator]::FromHtml($tone.bad)
   $panel  = [System.Drawing.ColorTranslator]::FromHtml($tone.panel)
-  $track  = [System.Drawing.ColorTranslator]::FromHtml($tone.track)
+  $line   = [System.Drawing.ColorTranslator]::FromHtml($tone.line)
 
   # One size from the first frame to the last (INBOX 1301 D2, the owner: the
   # splash "is still pushing down to the bottom of the screen every step
@@ -169,87 +177,110 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   # screen (586px tall, its top placed for 252, on a 728px work area: 96px
   # below the taskbar). Now it is centred at
   # the size it keeps: the steps live in a fixed panel with a row for each of
-  # MAX_ROWS, and Details swaps the log into that same panel.
+  # MAX_ROWS and the log under them, and Details swaps it with the picture.
   $WIDTH            = 520
   $HEIGHT           = 440
-  $PANEL_TOP        = 206
-  $PANEL_H          = 148
+  $PANEL_TOP        = 48
+  $PANEL_H          = 252
   $ROW_TOP          = 10
   $ROW_STEP         = 22
   $MAX_ROWS         = 6
   $SHOW_LINKS_AFTER = 0
 
-  # The mark is drawn once into a bitmap here, before the window exists, so the
-  # first paint is a DrawImage and the logo is there with the window rather
-  # than about a second after it. Same geometry as frontend/favicon.svg
-  # (three hexagon cells, the third lifted); tests/test_brand_mark.py holds
-  # the points.
-  function New-LogoBitmap([int]$size) {
-    $bmp = New-Object System.Drawing.Bitmap -ArgumentList $size, $size
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = "AntiAlias"
-    $g.Clear([System.Drawing.Color]::Transparent)
-    $s = $size / 100.0
-    $rect = New-Object System.Drawing.RectangleF(0, 0, $size, $size)
-    $tile = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList `
-      $rect, ([System.Drawing.Color]::FromArgb(91, 124, 255)), ([System.Drawing.Color]::FromArgb(169, 39, 216)), ([float]45.0)
-    # The mark's three stops (favicon.svg `tile`: #5b7cff, #4f6df5 at 55%, #a927d8).
-    # Two stops spread the violet over half the tile, which read as much pinker
-    # than every other copy of the mark (owner, INBOX 1574).
-    $blend = New-Object System.Drawing.Drawing2D.ColorBlend -ArgumentList 3
-    $blend.Colors = @(
-      [System.Drawing.Color]::FromArgb(91, 124, 255),
-      [System.Drawing.Color]::FromArgb(79, 109, 245),
-      [System.Drawing.Color]::FromArgb(169, 39, 216)
+  # The notebook as tiles: the picture src/tessellate/core/opening.py keeps, with
+  # its colours and the order the tiles are laid in (`TILES`, `tile_colours`,
+  # `tiles`). tests/test_opening.py holds this copy to that one. A letter is a
+  # tile: a to g the seven subjects' old notes, h to n their newer ones, o to u
+  # the newest.
+  $notebook = @(
+    "....a.b.i.i.b.b.......",
+    "...o.a.b.p.p.b.c.c....",
+    "h.h.a.a.b.b.b.c.c.q.j.",
+    ".a.a.a.e.e.e.e.c.q.j..",
+    "d.d.d.e.s.l.l.e.c.c.c.",
+    ".k.d.d.e.l.e.e.f.f.f.f",
+    "..r.k.e.s.s.e.f.m.t.f.",
+    "...d.d.e.g.g.g.f.m....",
+    "......g.g.n.g.g.......",
+    "...........u.........."
+  )
+  $tileTones = @{
+    dark = @(
+      "#2d425d", "#5a3631", "#234a39", "#483a58", "#573545", "#563a22", "#1f4658",
+      "#3a5a81", "#7d4740", "#2a654c", "#624d7a", "#77465e", "#764e29", "#22607a",
+      "#4a76ae", "#a75c53", "#308763", "#8265a3", "#a05b7d", "#9e6630", "#237fa4"
     )
-    $blend.Positions = @([float]0.0, [float]0.55, [float]1.0)
-    $tile.InterpolationColors = $blend
-    $r = 23 * $s
-    $tp = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $tp.AddArc(0, 0, 2 * $r, 2 * $r, 180, 90)
-    $tp.AddArc($size - 2 * $r, 0, 2 * $r, 2 * $r, 270, 90)
-    $tp.AddArc($size - 2 * $r, $size - 2 * $r, 2 * $r, 2 * $r, 0, 90)
-    $tp.AddArc(0, $size - 2 * $r, 2 * $r, 2 * $r, 90, 90)
-    $tp.CloseFigure()
-    $g.FillPath($tile, $tp)
-
-    $cells = @(
-      @{ pts = @(35.3,48.7, 46.8,55.4, 46.8,68.6, 35.3,75.3, 23.8,68.6, 23.8,55.4); alpha = 242; lift = $false },
-      @{ pts = @(64.7,48.7, 76.2,55.4, 76.2,68.6, 64.7,75.3, 53.2,68.6, 53.2,55.4); alpha = 178; lift = $false },
-      @{ pts = @(57.3,18.4, 67.5,27.0, 65.2,40.0, 52.7,44.6, 42.5,36.0, 44.8,23.0); alpha = 255; lift = $true }
+    light = @(
+      "#cde4ff", "#ffd7d0", "#c6edd9", "#e9dbfc", "#fcd6e6", "#fadcc2", "#c2e9fc",
+      "#afd1fd", "#fabdb4", "#a3dec1", "#d9c3f5", "#f4bbd5", "#f1c49e", "#9dd8f5",
+      "#8cbaf7", "#f19f94", "#78cca5", "#c6a7eb", "#e89dc0", "#e6a973", "#6ec3eb"
     )
-    foreach ($c in $cells) {
-      $points = New-Object 'System.Collections.Generic.List[System.Drawing.PointF]'
-      for ($i = 0; $i -lt 12; $i += 2) {
-        $points.Add((New-Object System.Drawing.PointF(([float]($c.pts[$i] * $s)), ([float]($c.pts[$i + 1] * $s)))))
-      }
-      $gp = New-Object System.Drawing.Drawing2D.GraphicsPath
-      $gp.AddPolygon($points.ToArray())
-      $pen = New-Object System.Drawing.Pen -ArgumentList ([System.Drawing.Color]::White), ([float](7 * $s))
-      $pen.LineJoin = "Round"
-      $outline = $gp.Clone()
-      $outline.Widen($pen)
-      $region = New-Object System.Drawing.Region($gp)
-      $region.Union($outline)
-      if ($c.lift) {
-        $shadow = $region.Clone()
-        $shadow.Translate(0, [float](3 * $s))
-        $sb = New-Object System.Drawing.SolidBrush -ArgumentList ([System.Drawing.Color]::FromArgb(110, 26, 16, 96))
-        $g.FillRegion($sb, $shadow)
-        $sb.Dispose(); $shadow.Dispose()
-        $bounds = New-Object System.Drawing.RectangleF(([float](38 * $s)), ([float](14 * $s)), ([float](34 * $s)), ([float](34 * $s)))
-        $fill = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList `
-          $bounds, ([System.Drawing.Color]::White), ([System.Drawing.Color]::FromArgb(201, 184, 255)), ([float]45.0)
-      } else {
-        $fill = New-Object System.Drawing.SolidBrush -ArgumentList ([System.Drawing.Color]::FromArgb($c.alpha, 255, 255, 255))
-      }
-      $g.FillRegion($fill, $region)
-      $fill.Dispose(); $region.Dispose(); $outline.Dispose(); $gp.Dispose(); $pen.Dispose()
-    }
-    $tile.Dispose(); $tp.Dispose(); $g.Dispose()
-    return $bmp
   }
-  $logoBmp = New-LogoBitmap ([Math]::Max(192, (Px 64)))
+  $tiles = @()
+  foreach ($subject in 0..6) {
+    foreach ($shade in 0..2) {
+      $letter = [char](97 + $subject + 7 * $shade)
+      for ($row = 0; $row -lt $notebook.Count; $row++) {
+        for ($cell = 0; $cell -lt $notebook[$row].Length; $cell++) {
+          if ($notebook[$row][$cell] -ceq $letter) {
+            $tiles += @{
+              x = 12.3 + $cell * 11.257; y = 14.05 + $row * 19.5
+              colour = [System.Drawing.ColorTranslator]::FromHtml($tileTones[$theme][$subject + 7 * $shade])
+            }
+          }
+        }
+      }
+    }
+  }
+
+  # Drawn into a bitmap here, before the window exists, so the first paint is
+  # the whole picture; a tile laid later is one small polygon drawn over its
+  # own outline, and only its own square of the window is painted again.
+  $ART_W = 245
+  $ART_H = 191
+  $artBmp = New-Object System.Drawing.Bitmap -ArgumentList (Px $ART_W), (Px $ART_H)
+  $canvas = [System.Drawing.Graphics]::FromImage($artBmp)
+  $canvas.SmoothingMode = "AntiAlias"
+  $canvas.Clear($bg)
+  $artScale = (Px $ART_W) / 260.9
+  function Get-Hexagon($t) {
+    $points = New-Object 'System.Collections.Generic.List[System.Drawing.PointF]'
+    foreach ($p in @(@(0, -12.35), @(10.7, -6.15), @(10.7, 6.15), @(0, 12.35), @(-10.7, 6.15), @(-10.7, -6.15))) {
+      $points.Add((New-Object System.Drawing.PointF(([float](($t.x + $p[0]) * $artScale)), ([float](($t.y + $p[1]) * $artScale)))))
+    }
+    return , $points.ToArray()
+  }
+  $edge = New-Object System.Drawing.Pen -ArgumentList $line, ([float]$artScale)
+  foreach ($t in $tiles) {
+    $t.shape = Get-Hexagon $t
+    $canvas.DrawPolygon($edge, $t.shape)
+  }
+  $edge.Dispose()
+
+  # One tile, `$much` of the way from the paper to its own colour.
+  function Set-Tile([int]$i, [double]$much) {
+    $t = $tiles[$i]
+    $mix = { param($from, $to) [int]($from + ($to - $from) * $much) }
+    $colour = [System.Drawing.Color]::FromArgb((& $mix $bg.R $t.colour.R), (& $mix $bg.G $t.colour.G), (& $mix $bg.B $t.colour.B))
+    $fill = New-Object System.Drawing.SolidBrush $colour
+    $canvas.FillPolygon($fill, $t.shape)
+    $fill.Dispose()
+    if ($art) {
+      $art.Invalidate((New-Object System.Drawing.Rectangle(
+        [int](($t.x - 12) * $artScale), [int](($t.y - 14) * $artScale), [int](25 * $artScale), [int](29 * $artScale))))
+    }
+  }
+
+  # The tiles up to `$share` of the picture. The next one breathes while its
+  # step runs, so a step that takes minutes is seen to be running.
+  function Set-Laid([double]$share) {
+    $upto = [Math]::Min($tiles.Count, [int][Math]::Floor($share * $tiles.Count))
+    while ($st.laid -lt $upto) { Set-Tile $st.laid 1.0; $st.laid++ }
+    if ($st.laid -lt $tiles.Count -and $moves -and -not $st.failed) {
+      $beat = ((Get-Date) - $st.started).TotalSeconds * 2 * [Math]::PI / 2.4
+      Set-Tile $st.laid (0.42 - 0.28 * [Math]::Cos($beat))
+    }
+  }
 
   function New-RoundPath([int]$w, [int]$h, [int]$radius) {
     $p = New-Object System.Drawing.Drawing2D.GraphicsPath
@@ -279,8 +310,8 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $form.TopMost         = $true
   $form.ShowInTaskbar   = $true
   $form.Text            = "Starting Tessellate"
-  # Invisible until the first status read has filled the rows and the bar
-  # (the Shown handler below), so the first frame is never an empty card.
+  # Invisible until the first status read has filled the rows and laid the
+  # tiles  # (the Shown handler below), so the first frame is never an empty card.
   $form.Opacity         = 0
   # Windows 11 rounds a window itself, smoothly and with its shadow (attribute 33,
   # value 2). Windows 10 refuses the call, and a region cuts the corners there.
@@ -312,23 +343,20 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   } catch {
   }
 
-  $logo = New-Object System.Windows.Forms.Panel
-  $logo.Size     = New-Object System.Drawing.Size(64, 64)
-  $logo.Location = New-Object System.Drawing.Point(228, 24)
-  $logo.BackColor = $bg
-  $logo.Add_Paint({
-    param($src, $e)
-    $e.Graphics.InterpolationMode = "HighQualityBicubic"
-    $e.Graphics.DrawImage($logoBmp, 0, 0, (Px 64), (Px 64))
-  })
+  # A PictureBox is double buffered by itself; a Panel is not.
+  $art           = New-Object System.Windows.Forms.PictureBox
+  $art.Location  = New-Object System.Drawing.Point(138, 24)
+  $art.Size      = New-Object System.Drawing.Size($ART_W, $ART_H)
+  $art.BackColor = $bg
+  $art.Image     = $artBmp
 
   $centre = [System.Drawing.ContentAlignment]::MiddleCenter
 
-  # The name alone, centred under the mark and over the tagline (the owner,
+  # The name alone, centred under the picture and over the tagline (the owner,
   # 2026-10-27: the small word beside it made the lockup lopsided).
   $titleFont = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]18), ([System.Drawing.FontStyle]::Bold)
   $title           = New-Object System.Windows.Forms.Panel
-  $title.Location  = New-Object System.Drawing.Point(0, 94)
+  $title.Location  = New-Object System.Drawing.Point(0, 243)
   $title.Size      = New-Object System.Drawing.Size($WIDTH, 34)
   $title.BackColor = [System.Drawing.Color]::Transparent
   $title.Add_Paint({
@@ -351,43 +379,26 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $tag.ForeColor   = $muted
   $tag.Font        = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9)
   $tag.TextAlign   = $centre
-  $tag.Location    = New-Object System.Drawing.Point(0, 128)
+  $tag.Location    = New-Object System.Drawing.Point(0, 277)
   $tag.Size        = New-Object System.Drawing.Size($WIDTH, 20)
 
-  # What is running now on the left, "Step 2 of 6" on the right, over the
-  # bar: the count says how far along without reading the list.
+  # What is running now, and under it which step of how many and for how long.
   $status           = New-Object System.Windows.Forms.Label
   $status.Text      = "Starting"
   $status.ForeColor = $ink
   $status.Font      = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9)
-  $status.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+  $status.TextAlign = $centre
   $status.AutoEllipsis = $true
-  $status.Location  = New-Object System.Drawing.Point(40, 164)
-  $status.Size      = New-Object System.Drawing.Size(330, 20)
+  $status.Location  = New-Object System.Drawing.Point(40, 313)
+  $status.Size      = New-Object System.Drawing.Size(440, 20)
 
   $count           = New-Object System.Windows.Forms.Label
   $count.Text      = ""
   $count.ForeColor = $muted
   $count.Font      = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9)
-  $count.TextAlign = [System.Drawing.ContentAlignment]::MiddleRight
-  $count.Location  = New-Object System.Drawing.Point(370, 164)
-  $count.Size      = New-Object System.Drawing.Size(110, 20)
-
-  # One bar, painted by hand from two panels in the app accent. A stock
-  # ProgressBar is green (or white) under the system theme and ignores
-  # ForeColor once themed, which is how the old window got two bars of two
-  # colours.
-  $BAR_X = 40
-  $BAR_W = 440
-  $barTrack          = New-Object System.Windows.Forms.Panel
-  $barTrack.BackColor = $track
-  $barTrack.Location = New-Object System.Drawing.Point($BAR_X, 190)
-  $barTrack.Size     = New-Object System.Drawing.Size($BAR_W, 4)
-  $barFill           = New-Object System.Windows.Forms.Panel
-  $barFill.BackColor = $accent
-  $barFill.Location  = New-Object System.Drawing.Point(0, 0)
-  $barFill.Size      = New-Object System.Drawing.Size(8, 4)
-  $barTrack.Controls.Add($barFill)
+  $count.TextAlign = $centre
+  $count.Location  = New-Object System.Drawing.Point(40, 333)
+  $count.Size      = New-Object System.Drawing.Size(440, 20)
 
   $tips = @(
     "Your notes never leave this computer.",
@@ -457,12 +468,14 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $hint.Location    = New-Object System.Drawing.Point(40, 360)
   $hint.Size        = New-Object System.Drawing.Size(440, 18)
 
-  # The steps' panel: a fixed box under the bar, MAX_ROWS rows tall, so a
-  # finished step changes a row's words and never the window's height.
+  # The steps' panel: a fixed box where the picture is, MAX_ROWS rows and the
+  # log's last lines, so a finished step changes a row's words and never the
+  # window's height.
   $list           = New-Object System.Windows.Forms.Panel
   $list.BackColor = $bg
-  $list.Location  = New-Object System.Drawing.Point($BAR_X, $PANEL_TOP)
-  $list.Size      = New-Object System.Drawing.Size($BAR_W, $PANEL_H)
+  $list.Location  = New-Object System.Drawing.Point(40, $PANEL_TOP)
+  $list.Size      = New-Object System.Drawing.Size(440, $PANEL_H)
+  $list.Visible   = $false
   # Painted, not cut out: a region's edge is not smoothed.
   $list.Add_Paint({
     param($src, $e)
@@ -473,7 +486,7 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
     $fill.Dispose(); $shape.Dispose()
   })
 
-    $rowMark   = @()
+  $rowMark   = @()
   $rowName   = @()
   $rowDetail = @()
   for ($i = 0; $i -lt $MAX_ROWS; $i++) {
@@ -515,9 +528,8 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $details.ForeColor    = $muted
   $details.BorderStyle  = "None"
   $details.Font         = New-Object System.Drawing.Font -ArgumentList "Consolas", ([float]8)
-  $details.Location     = New-Object System.Drawing.Point(10, 8)
-  $details.Size         = New-Object System.Drawing.Size(($BAR_W - 20), ($PANEL_H - 16))
-  $details.Visible      = $false
+  $details.Location     = New-Object System.Drawing.Point(12, ($ROW_TOP + $MAX_ROWS * $ROW_STEP + 10))
+  $details.Size         = New-Object System.Drawing.Size(418, ($PANEL_H - $ROW_TOP - $MAX_ROWS * $ROW_STEP - 20))
 
   # Before the launcher's first line, the panel says what it is waiting for
   # rather than standing empty.
@@ -554,7 +566,7 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
     $form.Close()
   })
 
-  $form.Controls.AddRange(@($logo, $title, $tag, $status, $count, $barTrack, $list, $hint, $tip,
+  $form.Controls.AddRange(@($art, $title, $tag, $status, $count, $list, $hint, $tip,
                             $btnDetails, $btnCopy, $btnRetry, $btnCancel, $btnMin, $btnClose))
   $list.Controls.Add($details)
   foreach ($i in 0..($MAX_ROWS - 1)) {
@@ -573,6 +585,9 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
     cancelled   = $false
     failed      = $false
     showLinks   = $false
+    details     = $false
+    logRows     = 0        # how many rows the log stands under
+    laid        = 0        # how many tiles are down for good
     target      = 0.04
     shown       = 0.04
   }
@@ -583,21 +598,20 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $st.layoutKey = ""
 
   function Set-Layout {
-    $key = "$($st.showLinks)|$($st.failed)|$($details.Visible)"
+    $key = "$($st.showLinks)|$($st.failed)|$($st.details)"
     if ($key -eq $st.layoutKey) { return }
     $st.layoutKey = $key
     $form.SuspendLayout()
     # Visibility only: the window's size and every position are fixed above
-    # (INBOX 1301 D2). Details swaps the log in for the rows, in the panel.
+    # (INBOX 1301 D2). Details swaps the steps and the log in for the
+    # picture and the name.
     $visibleLinks = ($st.showLinks -or $st.failed)
     $btnDetails.Visible = $visibleLinks
     $btnCopy.Visible    = $visibleLinks
     $btnCancel.Visible  = $visibleLinks
     Set-LinkRow
-    foreach ($i in 0..($MAX_ROWS - 1)) {
-      $on = -not $details.Visible
-      $rowMark[$i].Visible = $on; $rowName[$i].Visible = $on; $rowDetail[$i].Visible = $on
-    }
+    foreach ($c in @($art, $title, $tag)) { $c.Visible = -not $st.details }
+    $list.Visible = $st.details
     $form.ResumeLayout($true)
   }
   Set-Layout
@@ -663,7 +677,7 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
         $secs = [int]((Get-Date) - $st.activeSince).TotalSeconds
         Set-Label $rowMark[$i] ([string][char]0x25CF) $accent
         Set-Label $rowName[$i] $s.Title $ink
-        # Only the time: the line over the bar already says what it is doing.
+        # Only the time: the line under the panel already says what it is doing.
         Set-Label $rowDetail[$i] "$($secs)s" $muted
       }
     }
@@ -696,6 +710,19 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
     }
   }
 
+  # The log's last lines right under the rows there are, as many as the panel has
+  # room for.
+  function Show-Log {
+    $rows = [Math]::Min($MAX_ROWS, @($st.rows).Count)
+    $st.logRows = $rows
+    foreach ($i in 0..($MAX_ROWS - 1)) {
+      foreach ($label in @($rowMark[$i], $rowName[$i], $rowDetail[$i])) { $label.Visible = $i -lt [Math]::Max(1, $rows) }
+    }
+    $details.Top = Px ($ROW_TOP + $rows * $ROW_STEP + 14)
+    $details.Height = $list.Height - $details.Top - (Px 10)
+    $details.Text = Read-LogTail ([int][Math]::Floor($details.Height / $details.Font.Height))
+  }
+
   $btnDetails.Add_Click({
     if ($st.failed) {
       if ($LogPath -and (Test-Path -LiteralPath $LogPath)) {
@@ -703,14 +730,9 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
       }
       return
     }
-    if ($details.Visible) {
-      $details.Visible = $false
-      $btnDetails.Text = "Details"
-    } else {
-      $details.Text = Read-LogTail 9
-      $details.Visible = $true
-      $btnDetails.Text = "Hide details"
-    }
+    $st.details = -not $st.details
+    if ($st.details) { Show-Log }
+    $btnDetails.Text = if ($st.details) { "Hide details" } else { "Details" }
     Set-Layout
   })
 
@@ -799,21 +821,22 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
     }
   }
   $up = { param($s, $e) $drag.on = $false }
-  foreach ($c in @($form, $logo, $title, $tag, $status, $count, $hint, $tip)) {
+  foreach ($c in @($form, $art, $title, $tag, $status, $count, $hint, $tip)) {
     $c.Add_MouseDown($down); $c.Add_MouseMove($move); $c.Add_MouseUp($up)
   }
 
   function Show-ErrorCard($step) {
     $st.failed = $true
-    $barTrack.Visible = $false
-    # Short enough for its label ("Stopped at step 4 of 6" was cut), and the
-    # reason takes the bar's room: it can be longer than one line.
-    $count.Text = "Step $($step.Step) of $($step.Total)"
-    $count.TextAlign = [System.Drawing.ContentAlignment]::TopRight
-    $status.TextAlign = [System.Drawing.ContentAlignment]::TopLeft
+    # The steps come up by themselves: which one stopped, and the log's last
+    # lines, are the first questions. The reason can be longer than one line,
+    # so it takes the count's room and says the step itself.
+    $st.details = $true
+    Show-Log
+    $count.Visible = $false
+    $status.TextAlign = [System.Drawing.ContentAlignment]::TopCenter
     $status.Height = Px 38
     $status.ForeColor = $bad
-    $status.Text = "$($step.Title) failed: $($step.Detail)"
+    $status.Text = "$($step.Title) failed (step $($step.Step) of $($step.Total)): $($step.Detail)"
     if ($LogPath) {
       $hint.ForeColor = $muted
       $hint.Text = "Log: $LogPath"
@@ -866,18 +889,22 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
       $pct = [int](($done * 100) / $total)
       if ($pct -lt 0) { $pct = 0 }
       if ($pct -gt 100) { $pct = 100 }
-      # Half a step for the one running, so the bar is never parked at a step
-      # boundary while real work happens; the app accent fill eases to this.
+      # Half a step for the one running, so the picture is never parked at a step
+      # boundary while real work happens; the tiles ease to this.
       $frac = ($done + 0.5) / $total
       if ($done -ge $total) { $frac = 1.0 }
       $st.target = [Math]::Max(0.04, [Math]::Min(1.0, $frac))
 
       Update-Rows $steps
+      if ($st.details -and $st.logRows -ne [Math]::Min($MAX_ROWS, $steps.Count)) { Show-Log }
       Update-Hint $steps
 
       $elapsed = [int]((Get-Date) - $st.started).TotalSeconds
       $st.showLinks = ($elapsed -ge $SHOW_LINKS_AFTER)
       $counted = "Step $([Math]::Min($total, $done + 1)) of $total"
+      # A step worth waiting for says how long it has been.
+      $secs = [int]((Get-Date) - $st.activeSince).TotalSeconds
+      if ($secs -ge 5) { $counted += ", $($secs)s" }
       if ($done -ge $total) { $counted = "Done" }
       if ($count.Text -ne $counted) { $count.Text = $counted }
 
@@ -896,7 +923,7 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $form.Add_Shown({
     & $refresh
     $st.shown = $st.target
-    $barFill.Width = [int]([Math]::Max((Px 4), $barTrack.Width * $st.shown))
+    Set-Laid $st.shown
     $form.Opacity = 1
   })
   $timer.Start()
@@ -904,11 +931,10 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $easeTimer          = New-Object System.Windows.Forms.Timer
   $easeTimer.Interval = 33
   $easeTimer.Add_Tick({
+    if ($st.details) { return }
     $gap = $st.target - $st.shown
-    if ([Math]::Abs($gap) -gt 0.001) {
-      $st.shown = $st.shown + $gap * 0.12
-      $barFill.Width = [int]([Math]::Max((Px 4), $barTrack.Width * $st.shown))
-    }
+    $st.shown = if ([Math]::Abs($gap) -gt 0.001) { $st.shown + $gap * 0.12 } else { $st.target }
+    Set-Laid $st.shown
   })
   $easeTimer.Start()
 
@@ -916,7 +942,8 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $timer.Stop()
   $easeTimer.Stop()
   $form.Dispose()
-  $logoBmp.Dispose()
+  $canvas.Dispose()
+  $artBmp.Dispose()
 } catch {
   exit 0
 }
