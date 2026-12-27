@@ -22,6 +22,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.
+- On a phone, a document's Edit and Read buttons stay side by side instead of Read hanging over the page.
+- A skill that asks you something waits for your answer before its next step; reply in the message box, or carry on without one. "Interview me about an idea" used to run all its steps with nobody answering.
+- Loading placeholders on Reminders and Settings stand where the rows come: a notice shown once and a late heading no longer push them down.
+- On a phone the companion tucks behind the bottom tabs instead of hanging over the greeting.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Fixed: closing or restarting the app can no longer leave it running in the background; after 10 seconds it ends and notes in Logs where it was stuck.

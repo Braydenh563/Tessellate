@@ -92,6 +92,7 @@ ANSWER = (
 
 
 #: Calls per tool round (`--calls`, `FAKE_CALLS`); see the module docstring.
+ANSWER = os.environ.get("FAKE_ANSWER") or ANSWER
 CALLS = max(1, int(os.environ.get("FAKE_CALLS") or 1))
 
 #: A server that cannot honour `tool_choice` and says so with an empty 200

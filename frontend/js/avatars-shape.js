@@ -579,6 +579,7 @@
   }
 
   const NMB_WORDS_PX = 12;
+  const NMB_TUCK_SHARE = 0.15;
   const NMB_FIT_SCALE = 0.75;
 
   //: What it can do at a place on an edge: on a top edge sit with its legs
@@ -650,7 +651,7 @@
     });
     return out;
   }
-  Object.assign(K, { NMB_FIT_SCALE, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyEdges, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyResetSize, nameMarkBuddyScaleSaved, nameMarkBuddySetSize, nameMarkBuddyShape, nameMarkBuddyShapeAt1, nameMarkBuddyStances, nameMarkBuddyWordsUnder });
+  Object.assign(K, { NMB_FIT_SCALE, NMB_TUCK_SHARE, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyEdges, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyResetSize, nameMarkBuddyScaleSaved, nameMarkBuddySetSize, nameMarkBuddyShape, nameMarkBuddyShapeAt1, nameMarkBuddyStances, nameMarkBuddyWordsUnder });
   //: The placement's own measures, read-only, for `scratchpad/ui-sweeps/perchall.js` (what a perch covers, what is
   //: free). On `nmb` and not in the list below: this closure's global names are a ratchet (test_global_scope_ratchet).
   Object.assign(nmb.measure ||= {}, { shape: nameMarkBuddyShape, perches: nameMarkBuddyPerches, hits: nameMarkBuddyHits, covers: nameMarkBuddyCovers, wordsUnder: nameMarkBuddyWordsUnder });
