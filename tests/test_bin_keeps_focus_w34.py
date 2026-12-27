@@ -48,6 +48,7 @@ const noteWindow = { fill: (li) => li };
 const api = async () => {};
 // The toast says how many reminders the note leaves set (item-words.js): none here.
 const remindersStay = async () => "";
+const lazyScript = async () => {};
 const pushUndo = () => ({});
 const settleUndoFromToast = () => {};
 const toastAction = () => {};
