@@ -17,3 +17,8 @@ def test_space_reveals_and_the_digits_grade() -> None:
 
 def test_a_card_opens_the_note_it_came_from() -> None:
     assert "flashEntry(id)" in SRS
+
+
+def test_adding_cards_offers_the_review_at_once() -> None:
+    menu = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8")
+    assert 'added to your review.`, "Review"' in menu

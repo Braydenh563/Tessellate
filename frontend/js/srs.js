@@ -94,7 +94,7 @@
           close();
           switchTab("notes");
           flashEntry(id);
-        }, "linklike text-sm hidden");
+        }, "linklike text-sm review-source hidden");
         const actions = document.createElement("div");
         actions.className = "row";
         const { add, pick } = reviewAddRow(() => load());
