@@ -6,8 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
-- On a phone, Save changes keeps the notes list where you were, on the note you edited; it jumped to the top.
 
+- On a phone, Save changes keeps the notes list where you were, on the note you edited; it jumped to the top.
 - A toast that rises under a still pointer, or where a finger last tapped, no longer stays for minutes; it holds only when the pointer moves onto it or presses it.
 - A sheet's Cancel and Create stay at its foot; on a phone New category's started below the screen.
 - On a phone the line that confirms a save (or asks for words first) is scrolled into view; after a long note it sat below the screen.
