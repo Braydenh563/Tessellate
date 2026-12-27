@@ -124,6 +124,7 @@ def test_a_report_says_which_of_its_notes_are_still_here(client):
     client.delete(f"/entries/{body['ids'][0]}")
     report = client.get(f"/import/reports/{body['report']}").json()
     assert report["here"] == body["ids"][1:] and "ids" not in report
+    assert report["binned"] == body["ids"][:1], "the way back once the Undo's own notice has gone"
 
 
 def test_many_notes_go_to_the_bin_and_back_in_one_change(client):
@@ -152,3 +153,14 @@ def test_a_move_that_fails_part_way_moves_none(client, monkeypatch):
     with pytest.raises(RuntimeError):
         client.post("/entries/bin-many", json={"ids": ids})
     assert len(client.get("/entries").json()) == 3
+
+
+def test_the_bin_says_how_many_it_holds_past_one_page(client, monkeypatch):
+    """It said 200 with 600 notes in it, beside the button that deletes them all."""
+    from tessellate.api import routes_library
+
+    monkeypatch.setattr(routes_library, "PER_KIND_LIMIT", 2)
+    ids = [client.post("/entries", json={"content": f"note {n}"}).json()["id"] for n in range(5)]
+    client.post("/entries/bin-many", json={"ids": ids})
+    body = client.get("/library").json()
+    assert body["counts"]["archived"] == 5 and body["truncated"]["archived"] == 5

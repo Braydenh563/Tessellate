@@ -121,6 +121,10 @@ def attached_files(session: Session, limit: int, also_ids: Iterable[int] = ()) -
     ).all()
 
 
+def binned_note_count(session: Session) -> int:
+    return session.scalar(select(func.count(Entry.id)).where(Entry.is_deleted.is_(True), Entry.is_private.is_(False))) or 0
+
+
 def binned_notes(session: Session, limit: int) -> list[Entry]:
     return session.scalars(
         select(Entry)

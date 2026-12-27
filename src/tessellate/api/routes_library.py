@@ -894,6 +894,11 @@ def library(
     totals = _totals(session)
     truncated = {kind: n for kind, n in totals.items() if n > PER_KIND_LIMIT}
     counts.update({kind: n for kind, n in totals.items() if n or kind in counts})
+    # The bin's too: it said 200 with 600 notes in it, beside a button that deletes them all for good.
+    past = library_repo.binned_note_count(session) - PER_KIND_LIMIT
+    if past > 0:
+        counts["archived"] = counts.get("archived", 0) + past
+        truncated["archived"] = counts["archived"]
     overview = _overview(session, items)
     overview.update(notes=totals["note"], documents=totals["document"], chats=totals["chat"])
     return {

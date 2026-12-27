@@ -376,15 +376,17 @@ def _earlier_ids(session: Session, source: str, notes: list, written: dict, sinc
 @router.get("/import/reports/{report_id}")
 def import_report_page(report_id: str, session: Session = Depends(get_session)) -> dict:
     """One import's report: the counts, every skipped item with its reason, and which of its notes are
-    still `here`, for the report's Undo (the bin's are left out: a second delete is for good)."""
+    still `here`, for the report's Undo (the bin's are left out: a second delete is for good), and which are `binned`,
+    for the way back from that."""
     found = import_report.load(deps.get_config().data_dir, report_id)
     if found is None:
         raise HTTPException(status_code=404, detail="That import report is no longer kept.")
     ids = found.pop("ids", None) or []
-    found["here"] = []
+    found["here"], found["binned"] = [], []
     for at in range(0, len(ids), 500):
-        live = select(Entry.id).where(Entry.id.in_(ids[at : at + 500]), Entry.is_deleted.is_(False))
-        found["here"] += session.scalars(live.order_by(Entry.id)).all()
+        kept = select(Entry.id, Entry.is_deleted).where(Entry.id.in_(ids[at : at + 500]))
+        for entry_id, gone in session.execute(kept.order_by(Entry.id)):
+            found["binned" if gone else "here"].append(entry_id)
     return found
 
 

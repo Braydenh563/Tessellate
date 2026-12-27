@@ -474,6 +474,27 @@
     refreshEntries([]).catch(() => {});
   }
 
+  //: The way back from that Undo, still here when its own notice has gone.
+  function importReportBack(report, close) {
+    const row = document.createElement("p");
+    const words = `ph:arrow-u-up-left Put ${nounCount(report.binned.length, "note")} back`;
+    const back = smallButton(words, "Take the notes this import made out of the bin", async () => {
+      back.disabled = true;
+      try {
+        const moved = await moveNotes(report.binned, true);
+        await Promise.allSettled((report.reminders || []).map((id) => apiJson(`/reminders/${id}/restore`, { method: "POST", silent: true })));
+        close();
+        toast(`${nounCount(moved.length, "note")} back from the bin.`);
+        refreshEntries(moved).catch(() => {});
+      } catch (error) {
+        back.disabled = false;
+        toast(voiceLine("failed", "put them back", error.message), true);
+      }
+    });
+    row.append(back);
+    return row;
+  }
+
   async function openImportReport(id) {
     //: The sheet opens at once and says it is loading (L-ui-modernisation-2052: nothing showed for the whole wait of a slow read).
     let body = null;
@@ -507,6 +528,7 @@
     card.appendChild(sub);
     card.appendChild(importReportCounts(report.counts));
     if (report.here?.length) card.appendChild(importReportUndo(report, close));
+    else if (report.binned?.length) card.appendChild(importReportBack(report, close));
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
     body.replaceWith(card);

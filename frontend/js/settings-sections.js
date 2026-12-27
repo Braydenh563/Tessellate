@@ -349,7 +349,24 @@
   // Settings, Background tasks, Background jobs: every kind in one column,
   // the ones that have never run included, so the absence of a job reads as
   // "not run yet" rather than "this app cannot do that".
+  //: The last import's report beside "Last run" where imports are made: the status line's own link goes with a
+  //: reload, and the report holds that import's Undo.
+  function renderLastImport() {
+    const line = document.querySelector('[data-job-line="import"]:not([data-job-bare])');
+    const id = jobRunsList?.find((run) => run.kind === "import")?.report || "";
+    if (!line || line.dataset.report === id) return;
+    line.dataset.report = id;
+    line.parentElement.querySelector(".last-import-report")?.remove();
+    if (!id) return;
+    const button = smallButton("ph:file-text Report of the last import", "What it read, wrote and left out, and its Undo", async () => {
+      if (await ensureModule("appImport")) openImportReport(id);
+    });
+    button.classList.add("quiet", "last-import-report");
+    line.after(button);
+  }
+
   function renderJobOverview() {
+    renderLastImport();
     //: Background tasks is built on its first visit (L675), and showing it fetches these again.
     const list = document.getElementById("job-runs-list");
     if (!list || !jobRunsList) return;

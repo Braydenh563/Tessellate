@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - **An import the app closed in the middle of finishes itself.** The next start says which import was cut off, brings in the rest and keeps one report for the whole of it. Before, 3,000 files stopped at 600 notes with no word of it.
 - Import report: Undo this import moves its notes to the bin at any time, not only until the page is reloaded. Undoing an import, or moving many selected notes to the bin, is one change: 3,000 notes take about 6 seconds rather than some nine minutes, and a page closed meanwhile no longer leaves half of them behind.
+- **The last import's report stays beside Last run** after a reload, with its Undo and the way back from that; the Bin counts every note in it (it stopped at 200).
 - **A full disk no longer stops you.** Tessellate keeps 24 MB aside in its folder: on a disk with nothing left your notes still save, the bin can be emptied and the app still opens, with a notice that says so and leads to the backups. Before, all of these were refused.
 - Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
