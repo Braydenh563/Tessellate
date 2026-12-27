@@ -158,14 +158,10 @@ function mdTocEntries(text) {
   const entries = [];
   let fenced = false;
   for (const line of String(text || "").split("\n")) {
-    if (MD_CODE_FENCE.test(line)) {
-      fenced = !fenced;
-      continue;
-    }
-    if (fenced) continue;
-    const heading = /^(#{1,6})\s+(.*\S)\s*$/.exec(line);
+    if (MD_CODE_FENCE.test(line)) fenced = !fenced;
+    const heading = !fenced && /^(#{1,6})\s+(.*\S)/.exec(line);
     //: A comment, an index mark and a block's `^id` are not the heading's words.
-    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/%%[^%\n]*%%/g, "").replace(/\s+\^[A-Za-z0-9-]+\s*$/, "").replace(/\s+#+$/, "").trim() });
+    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/%%.*?%%|(\s+(#+|\^[\w-]+))+$/g, "").trim() });
   }
   return entries;
 }
@@ -390,10 +386,9 @@ function mdTocElement() {
   const head = document.createElement("p");
   head.className = "md-toc-head";
   setLabel(head, "ph:list-dashes Contents");
-  nav.appendChild(head);
   const list = document.createElement("ol");
   list.className = "md-toc-list";
-  nav.appendChild(list);
+  nav.append(head, list);
   return nav;
 }
 
@@ -411,7 +406,7 @@ function mdFillTocs(container) {
   );
   const levelOf = (h) => {
     const typed = /md-h(\d)/.exec(h.className);
-    return typed ? Number(typed[1]) : Number(h.tagName[1]) - 2;
+    return typed ? +typed[1] : h.tagName[1] - 2;
   };
   const top = headings.length ? Math.min(...headings.map(levelOf)) : 1;
   for (const toc of tocs) {

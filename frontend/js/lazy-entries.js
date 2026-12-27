@@ -137,7 +137,7 @@ const LAZY_MODULES = {
     "/js/documents-prose-grammar.js",
     "/js/documents-prose-suggest.js",
     "/js/documents-prose-fill.js",
-    "/js/cite-engine.js", "/js/documents-cite.js", "/js/documents-refs.js", "/js/documents-refs-view.js", "/js/documents-refs-menu.js", "/js/documents-sources.js",
+    "/js/cite-engine.js", "/js/documents-cite.js", "/js/documents-refs.js", "/js/documents-refs-view.js", "/js/documents-refs-menu.js",
     "/js/documents-spell.js",
     "/js/documents-languagetool.js",
     "/css/print-lazy.css", "/js/print-pages.js", "/js/documents-print.js",
@@ -932,10 +932,11 @@ document.addEventListener("keydown", (e) => {
 });
 const screensaverArm = () => {
   const wait = sessionStorage.getItem("screensaver-now") ? 0 : 20000;
-  setTimeout(() => document.getElementById("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);
+  setTimeout(() => $("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);
 };
 
-lazyScript("/js/lazy-back.js"); // what fetches a lost file again, in before any bundle is
+//: What fetches a lost file again, in before any bundle is.
+lazyScript("/js/lazy-back.js");
 
 //: **A door stays a stand-in until its whole bundle is in.** The files run one by one, so a press in the gap reached the
 //: real function before its neighbours: an Ask in the app's first second stopped at `digestMore is not defined`, its Stop
@@ -996,7 +997,7 @@ function lazyBundleRuns(files) {
   const LAZY_RUN_MAX = 8;
   let cur = [];
   for (const f of [...files, ""]) {
-    const joins = f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f) && !lazyBundleRuns.modules?.has(f);
+    const joins = f.startsWith("/js/") && !lazyFileLoads.has(f) && !lazyBundleRuns.modules?.has(f);
     if (joins) cur.push(f);
     if (cur.length && (!joins || cur.length === LAZY_RUN_MAX)) (runs.push(cur), (cur = []));
   }

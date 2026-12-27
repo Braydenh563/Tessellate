@@ -143,11 +143,12 @@
       const caption = captions.get(index);
       if (caption) return hold(blocks, BLOCK, { caption }) + line.replace(Refs.CAPTION, " ").replace(Refs.AT_END, "");
       const target = items.get(index);
-      if (target?.id) line = line.replace(/^([ \t]*(?:#{1,6}|[-*+]|\d{1,9}[.)]|[a-z]{1,9}\.)[ \t]+(?:\[[ xX]\][ \t]+)?)/, `$1${hold(inline, INLINE, { at: `i-${target.id}` })}`);
+      //: Where its `^id` stood, so a list mark or a task's box stays first on the line; a heading's closing hashes go too.
+      if (target?.id) line = line.replace(Refs.AT_END, "").replace(/^( {0,3}#.*?)[ \t]+#+$/, "$1") + hold(inline, INLINE, { at: `i-${target.id}` });
       return line;
     });
 
-    //: Where each id lands: a caption's own block, or the mark left at the start of its heading or line.
+    //: Where each id lands: a caption's own block, or the mark left at the end of its heading or line.
     const captionAt = new Map(found.captions.filter((one) => one.id).map((one) => [one.id, id(`c${one.line}`)]));
     const lands = (name) => captionAt.get(name) || id(`i-${name}`);
 

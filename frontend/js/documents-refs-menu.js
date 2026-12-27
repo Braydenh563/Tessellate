@@ -44,7 +44,7 @@
     return "Figure";
   }
 
-  async function caption() {
+  async function addCaption() {
     const { value, selectionEnd: pos } = docSurface();
     const answer = await promptDialog("Caption", "", {
       confirmLabel: "Insert",
@@ -95,6 +95,12 @@
     write(put.value, put.caret);
   }
 
+  //: The sources manager (documents-sources.js), fetched the first time it is opened.
+  async function sources() {
+    if (!(await lazyScript("/js/documents-sources.js"))) return toast("Sources could not be loaded.", true, { action: ["Try again", sources] });
+    docSources.open();
+  }
+
   function mark() {
     const { value, selectionStart: from, selectionEnd: to } = docSurface();
     //: A comma starts a sub-entry, so one inside the selected words is dropped.
@@ -122,7 +128,7 @@
   //: `own` rows already have a "/" row and a palette row of their own that run this same action.
   const COMMANDS = [
     { group: "Citations", id: "cite", label: "Cite a source", icon: "ph:quotes", run: () => docCite.atCursor(), own: true },
-    { group: "Citations", id: "sources", label: "Sources", icon: "ph:list-magnifying-glass", run: () => docSources.open(), about: "Every source in your documents" },
+    { group: "Citations", id: "sources", label: "Sources", icon: "ph:list-magnifying-glass", run: sources, about: "Every source in your documents" },
     { group: "Citations", id: "citestyle", label: "Citation style", icon: "ph:student", run: md("citestyle"), own: true },
     { group: "Citations", id: "bibliography", label: "Bibliography", icon: "ph:books", run: md("references"), own: true },
     { group: "Citations", id: "bibselection", label: "Bibliography of the selection", icon: "ph:list-checks", run: selectionBibliography, about: "Only the sources cited in the selected text" },
@@ -131,7 +137,7 @@
     { group: "Contents", id: "tables", label: "List of tables", icon: "ph:table", run: () => oneList("tables", "[List of tables]"), about: "Every table caption, as links" },
     { group: "Notes", id: "footnote", label: "Footnote", icon: "ph:push-pin", run: md("footnote"), own: true },
     { group: "Notes", id: "notesplace", label: "Notes at the foot or the end", icon: "ph:arrow-line-down", run: notesPlace, about: "Head the footnotes Endnotes, or not" },
-    { group: "Captions", id: "caption", label: "Caption", icon: "ph:text-aa", run: caption, about: "Number a figure or a table" },
+    { group: "Captions", id: "caption", label: "Caption", icon: "ph:text-aa", run: addCaption, about: "Number a figure or a table" },
     { group: "Captions", id: "crossref", label: "Cross-reference", icon: "ph:link-simple", run: crossref, about: "Point at a caption, heading or numbered line" },
     { group: "Index", id: "mark", label: "Mark for the index", icon: "ph:bookmark-simple", run: mark, about: "Add the selected words to the index" },
     { group: "Index", id: "index", label: "Index", icon: "ph:sort-ascending", run: () => oneList("index", "[Index]"), about: "The marked words, A to Z" },
