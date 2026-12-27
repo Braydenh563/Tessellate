@@ -15,11 +15,10 @@ from sqlalchemy import Select
 from sqlalchemy.orm import Session
 
 from tessellate.core import task_line
+from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.repo import timeline as timeline_repo
 
 SOURCE = "mention"
-
-_SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
 def naming_line(text: str, phrase: str) -> str:
@@ -31,7 +30,7 @@ def naming_line(text: str, phrase: str) -> str:
         return ""
     _, marker, mark, words = task_line.read(lines[at]) or ("", "", "", lines[at])
     box = f"{marker}[{mark}] " if mark else ""
-    return box + next((part for part in _SENTENCE.split(words) if said in part.casefold()), words)
+    return box + next((part for part in SENTENCE_GAP.split(words) if said in part.casefold()), words)
 
 
 class LaterDays:

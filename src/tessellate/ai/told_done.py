@@ -17,11 +17,14 @@ from tessellate.ai import activity, open_jobs, promises, promises_deeds, promise
 from tessellate.ai.query_kinds import KINDS
 from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
+from tessellate.core.sentence_end import SENTENCE_END
 
 INTENTS = frozenset({"told_done"})
 #: What one message is asked about at most.
 MOST = 4
 
+#: A sentence or a clause after ";", for what a message tells.
+_TOLD_GAP = re.compile(SENTENCE_END + r"\s*|(?<=[;\n])\s*")
 _LEAD = re.compile(
     r"^(?:(?:btw|by the way|oh|ok|okay|so|well|also|and|then|update|fyi|yay|phew|right|hey|hi|atlas|good news|finally|at last|just|already|now|today|yesterday|this morning|this afternoon|"
     r"just so you know|quick update|guess what|all right|alright)\b[\s,:!.]*)+", re.I)
@@ -142,7 +145,7 @@ def _told(text: str) -> list[str]:
 
     if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
         return []
-    kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", text or ""))
+    kept = (_LEAD.sub("", s.strip()) for s in _TOLD_GAP.split(text or ""))
     #: "Stuff done today" asks what was done, as `activity` reads it.
     return [s for s in kept if s and not _ASKS.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= 40 and not _NOT_DONE.search(_GOES_ON.sub("", s))]
 
