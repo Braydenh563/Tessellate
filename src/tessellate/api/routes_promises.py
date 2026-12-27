@@ -16,8 +16,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import one_tick, promises
-from tessellate.api import paging
+from tessellate.api import paging, routes_note_tasks
 from tessellate.core.deps import get_session
+from tessellate.entry import manager_text, task_lines
 from tessellate.repo import promises as promise_rows
 
 router = APIRouter(prefix="/promises", tags=["promises"])
@@ -119,6 +120,7 @@ def mark_guess(guess_id: str, body: Outcome, session: Session = Depends(get_sess
 def set_state(
     promise_id: str,
     body: Word,
+    tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
     session: Session = Depends(get_session),
 ) -> dict:
     """The promise as it now stands, with the `reminders` its box took with it, as a task's tick answers them."""
@@ -128,13 +130,37 @@ def set_state(
     was = promise.mark
     promises.set_state(session, promise, body.state)
     session.commit()
-    took = []
+    done = body.state == "done"
+    took: dict = {"reminders": []}
     if body.state in ("done", "open") or (body.state == "clear" and was == "done"):
-        done = body.state == "done"
-        followed = one_tick.of_promise(session, promises.ledger(session).find(promise_id) or promise, done)
-        took = [{"id": i, "before": {"done": not done}, "after": {"done": done}} for i in followed["reminders"]]
+        for said in promise.said:
+            if said.line.box is not None and said.line.box != done:
+                ticked = _tick(session, said, done, tz_offset_minutes)
+                took["reminders"] += ticked.get("reminders", [])
+                took |= {"next_due": ticked["next_due"]} if "next_due" in ticked else {}
+        #: A repeating box rolled on to its next day and stands open again: the job has not ended, so nothing follows it.
+        if "next_due" not in took:
+            followed = one_tick.of_promise(session, promises.ledger(session).find(promise_id) or promise, done)["reminders"]
+            took["reminders"] += [{"id": i, "before": {"done": not done}, "after": {"done": done}} for i in followed]
     ledger = promises.ledger(session)
     now = ledger.find(promise_id)
     if now is None:
         raise HTTPException(status_code=404, detail="That promise is no longer in your notes. Reload to see the list.")
-    return ledger.as_json(now) | {"reminders": took}
+    return ledger.as_json(now) | took
+
+
+def _tick(session: Session, said: promises.Said, done: bool, tz: int) -> dict:
+    """Tick the promise's own box in its note, as Tasks does. A line that has moved on since is left as it is."""
+    entry = promise_rows.note(session, said.entry_id)
+    if entry is None:
+        return {}
+    boxes = task_lines.flat(task_lines.parse(manager_text.readable_content(entry)))
+    task = next((t for t in boxes if t["line"] == said.line.at), None)
+    if task is None:
+        return {}
+    return routes_note_tasks.tick(
+        said.entry_id,
+        routes_note_tasks.TickIn(line=task["line"], text=task["text"], done=done),
+        tz_offset_minutes=tz,
+        session=session,
+    )
