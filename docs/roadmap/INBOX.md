@@ -197,6 +197,9 @@ with its owner named in the entry.
    09:28Z: "What's thw update?? How much is left?" (hub 25: answered with the count, 117 open and 15 partly, 94% of the week used)
    09:35Z: "Try to round everything currently being worked on off for when I reach 98/99% usage. Then we'll continue everything when it resets" (hub 25: both hubs and every worker told; nothing new starts, every branch is pushed with what it still needs)
    09:38Z: "Don't cut anything short though and do everything properly. Please get everything in pr399 if possible. Impress me and keep progressing" (hub 25: what is in flight is finished, reviewed and landed in #399; no new rows before that)
+   13:25Z: "what's the update? I justg got home" (hub 25: answered)
+   13:30Z: "can you get everything like hub b merged into 399?? are the design's all done?? I want to squeese what is left of the design work in if possible. also I see some sessions that are stopped, will they continue once my usage resets?? I want evrything to continue. also why do the open items keep rising again and again, are you finding a lot of things on the way?" (hub 25: hub B's #427 and the new design, as a preview that is off by default, land in #399; both were told)
+   13:33Z: "the hub b is fixing xodeql errors then going to merge its pr into pr 399. the design agent is trying to finish off the rest of its work" (hub 25: nothing pushed over them; passed on word for word)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
