@@ -626,6 +626,7 @@ def suggest_reminder(body: SuggestBody) -> dict:
             "due_at": due.astimezone(timezone.utc).isoformat(),
             "priority": found.get("priority", "normal"),
             "recurring": found.get("recurring", "none"),
+            "repeat_words": _repeat_words(found.get("recurring", "none"), None),
             "alert_minutes": found.get("alert_minutes"),
             "guess": bool(found.get("guess")),
         }

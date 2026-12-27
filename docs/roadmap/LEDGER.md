@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 26 | 4 | 1 | 21 | 30 |
+| chat | 0 | 25 | 4 | 1 | 21 | 29 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 6 | 3 | 0 | 18 | 9 |
-| general | 0 | 49 | 9 | 0 | 21 | 58 |
-| all | 0 | 120 | 20 | 4 | 106 | 140 |
+| general | 0 | 46 | 9 | 0 | 21 | 55 |
+| all | 0 | 116 | 20 | 4 | 106 | 136 |
 
 ## Dispatch
 
@@ -78,7 +78,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
 - [ ] **L-chat-7741** `chat` open, S: The newest notes asked of a model come as prose, not as the app's cards: list_notes draws no layout, read_records does (tool_read.py _list_notes). From w-realmodel 2026-12-26, records7 on Qwen2.5-7B. Evidence: tests/test_records_tool_evals.py: 3 of 3 whole turns called list_notes (limit 12, offset 0), none read_records; the answer had no cards
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
-- [ ] **L-chat-10050** `chat` open, S: The chat's Make this a reminder chip misses 'Bins go out every Tuesday', 'Plant garlic by the end of the month' and 'Standup every weekday at 9am'. From free roam 2026-12-27. Evidence: ai/reminder_suggest.py suggest() returns None for all three
 - [ ] **L-chat-10051** `chat` open, M: 'What's coming up in the next few days?' covers three days and says 2 of 4 sentences have no source in your notes. From blind test 2026-12-27. Evidence: seen at 1440 on a fresh notebook of five dated notes
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them Not started 2026-12-26.
 - [ ] **L-mindmap-9350** `mindmap` open, S: A map's Library picture is stale after changing only its theme font or text size. From w-maptwo agent, 2026-12-26. Evidence: _thumb_fp (api/wb_preview.py) covers the look name and rainbow only; read in code, not reproduced
@@ -193,10 +192,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9652** `general` open, S: A called-off lunch is missed by ai/moved_on.py; a hallway colour changed from blue to grey is missed too. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Lunch with Rosalind on Wednesday is called off, she has the flu'; Reminders and Dashboard still offer the Dec 30 lunch, and neither note is marked
 - [ ] **L-general-9653** `general` open, S: A reminder for a debt a later note paid offers no tick. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'pay her' reminder stays open while Promises says 'You are square with everyone.'
 - [ ] **L-general-9654** `general` open, S: The notification badge counts more than its panel shows. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: badge 9, later 18, panel showed three entries
-- [ ] **L-general-10050** `general` open, S: 'by month end' is read by neither date reader. From free roam 2026-12-27. Evidence: timewords.find and recognise both return nothing
-- [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
-- [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-8516** `general` open, S: Find puts a note above Everything about a name typed in full. From hub 19, 2026-12-27. Evidence: Find, typed 'Sam': the note 'Sam likes hiking and red wine' is first and chosen, 'Everything about Sam' second; landing 9 says it leads
 - [ ] **L-general-8517** `general` open, M: Housekeeping sits in the running bar for minutes after every unlock. From hub 19, 2026-12-27. Evidence: since the start-up jobs give way to requests (2b35d497, L-general-5706) each of housekeeping's 17 steps waits for calm, up to 12 s, and the running bar says '1 running: Housekeeping' all that time: on a 390 by 780 phone it takes 52px and Chat then hides every starter. Red on it, already on 87de4322: test_activity_runs_860 (4), test_extras_live_c focus, probably test_screensaver_1222; and test_chat_chips_fit_l446. Fix: the app's own start-up work is not in the running bar or the runs list the person reads (it stays in Settings, Background jobs), and fitChatEmpty (settings-panes.js) lets the newest-note line go before the first starter
 

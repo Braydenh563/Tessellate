@@ -78,3 +78,11 @@ def test_the_note_editor_offers_a_repeat(session, line, words, due, repeat):
     value = found[0]["value"]
     assert (value["text"], value["due_at"][:10], value["recurring"]) == (words, due, repeat)
     assert "every" in found[0]["label"].lower() or "weekday" in found[0]["label"].lower()
+
+
+def test_the_chats_suggestion_says_that_it_repeats(client):
+    """The chip read "Bins go out, in 2 days": nothing told a weekly one from a single one before the press."""
+    say = lambda text: client.post("/reminders/suggest", json={"text": text}).json()["suggestion"]  # noqa: E731
+    assert say("Bins go out every Tuesday")["repeat_words"] == "weekly"
+    assert say("Standup every weekday at 9am")["repeat_words"] == "every weekday"
+    assert say("Plant garlic by month end")["repeat_words"] is None

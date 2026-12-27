@@ -656,7 +656,9 @@
     bubble.querySelector(":scope > .chat-reminder-offer")?.remove();
     const row = document.createElement("div");
     row.className = "chat-reminder-offer";
-    const offer = chip(`ph:alarm Make this a reminder: ${found.text}, ${relativeWhen(found.due_at)}${found.guess ? " (a guess)" : ""}`, "", async () => {
+    //: A weekly one and a single one read the same without this.
+    const repeats = (one) => (one.repeat_words ? `, repeats ${one.repeat_words}` : "");
+    const offer = chip(`ph:alarm Make this a reminder: ${found.text}, ${relativeWhen(found.due_at)}${repeats(found)}${found.guess ? " (a guess)" : ""}`, "", async () => {
       offer.classList.add("hidden");
       try {
         const made = await apiJson("/reminders", {
@@ -671,7 +673,7 @@
         });
         reminderMadeUndo(made);
         loadReminders();
-        row.replaceChildren(Object.assign(document.createElement("span"), { className: "muted", textContent: `Reminder set: ${relativeWhen(made.due_at)}.` }));
+        row.replaceChildren(Object.assign(document.createElement("span"), { className: "muted", textContent: `Reminder set: ${relativeWhen(made.due_at)}${repeats(made)}.` }));
       } catch (error) {
         offer.classList.remove("hidden");
         toast(error.message || voiceLine("failed", "make that reminder"), true);
