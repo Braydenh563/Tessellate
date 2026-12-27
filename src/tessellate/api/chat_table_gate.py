@@ -231,10 +231,14 @@ def _a_library_kind_by_its_own_reader(said: query_say.Said, question: str) -> bo
     return bool(_USED.search(question)) or _listed_whole(plan) or not (said.found and said.found.total)
 
 
-def _drawn_with_its_shares(said: query_say.Said, _question: str) -> bool:
-    """ "My tags", "what are my most common tags": the list comes with its bars or its ranking (L-chat-717, L-chat-1333)."""
+_RANKED = re.compile(r"\b(?:most|top|common(?:est)?|popular)\b", re.I)
+
+
+def _drawn_with_its_shares(said: query_say.Said, question: str) -> bool:
+    """ "My tags": the composer's list, with its bars (L-chat-1333). A ranked ask ("most common", "which do I use most")
+    and the categories are the table's, row by row, model or none (L-chat-3660), drawn by `chat_extra._drawn_rows`."""
     plan = said.plan
-    return plan.kind in ("tag", "category") and not (plan.group or plan.agg or plan.conds) and plan.sort in (None, "", "notes")
+    return plan.kind == "tag" and not (plan.group or plan.agg or plan.conds) and not _RANKED.search(question)
 
 
 def _none_of_it_then(said: query_say.Said, _question: str) -> bool:

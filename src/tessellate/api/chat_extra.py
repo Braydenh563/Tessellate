@@ -10,12 +10,13 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import open_work, act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, run_query, set_summary, which_one
+from tessellate.ai import open_work, act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, notebook_stats, query_answer, query_say, realise, run_query, set_summary, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
-from tessellate.api import chat_layout, chat_table_gate
+from tessellate.api import chat_layout, chat_ranking, chat_table_gate
+from tessellate.api.chat_pool import _stats_out
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
@@ -134,7 +135,12 @@ def _asked_before(history: list[dict] | None) -> list[str]:
     return [str(turn.get("question") or "") for turn in (history or [])[-6:]]
 
 
-def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model: bool) -> list[dict]:
+def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model: bool, question: str) -> list[dict]:
+    if not for_model and said.plan.kind in ("tag", "category") and not said.plan.group:
+        #: Under the table's words: a ranked count's cards (L-chat-717), else the categories' bars (L-chat-1333).
+        cards = chat_ranking.stats_ranking(_stats_out(notebook_stats.answer(question, session)) or {})
+        drawn = cards or (composer_talk.drawing(session, said.plan.kind, user_now(deps.get_config()).date()) if said.plan.kind == "category" else None)
+        return [drawn] if drawn else []
     if not for_model and not query_answer.on_cards(said):
         return []
     return chat_layout.records_events(session, result, "" if for_model else said.text)
@@ -173,7 +179,7 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
-    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model, question), *asks]
 
 
 #: The questions the counts by day answer better than a table does.

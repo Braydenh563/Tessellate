@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "Which tags do I use most" and "most common tags" are listed row by row with their cards, model or none, and a list of categories keeps its bars.
 - A model that lists your newest notes now shows them as the same note cards the app draws itself, not as prose alone.
 - "How many meetings did I have this month" counts meetings by their own date, and "when is my next meeting tomorrow" is read (it counted notes written).
 - Statistics reads "overview of notes tagged running" and "what is in the running tag" as the notes of that tag.
