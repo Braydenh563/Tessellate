@@ -72,11 +72,14 @@ const run = (to) => {
 """ + "\n".join(parts) + """
 const drawn = []; bgArtLoop({}, () => drawn.push(now)).loop();
 run(1000); heard.pointerdown(); run(1090); heard.click(); run(2000);
-process.stdout.write(JSON.stringify({ before: drawn.filter((t) => t < 1000).length,
+const told = held.length, key = (one) => { const was = held.length; heard.keydown(one); return held.length - was; };
+const keys = [{ key: "Enter" }, { key: "ArrowDown" }, { key: "k", ctrlKey: true }, { key: "a" }, { key: "Backspace" }, { key: "ArrowDown", repeat: true }].map(key);
+process.stdout.write(JSON.stringify({ keys, before: drawn.filter((t) => t < 1000).length,
   held: drawn.filter((t) => t > 1000 && t < 1250).length,
-  after: drawn.filter((t) => t > 1300).length, told: held.length }));
+  after: drawn.filter((t) => t > 1300).length, told }));
 """
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert got["before"] >= 25 and got["after"] >= 15, got
     assert got["held"] == 0, "no frame of the background between the button going down and what it did"
+    assert got["keys"] == [1, 1, 1, 0, 0, 0], "typing never stops the picture"
     assert got["told"] == 3, "a scene in a thread of its own hears the same"

@@ -1267,6 +1267,12 @@
   //: A key that presses a button is a click as well.
   document.addEventListener("click", () => { bgArtPress(); afterFrames(bgArtPress, 1); }, PRESSED);
 
+  //: A key that opens, moves or closes something is a press too; one that writes a letter, or is held down, is not, so the
+  //: picture never stops for as long as somebody types.
+  document.addEventListener("keydown", (event) => {
+    if (!event.repeat && (event.ctrlKey || event.metaKey || /^(Enter|Escape|Tab|Arrow|Page|Home|End|F\d)/.test(event.key))) bgArtPress();
+  }, PRESSED);
+
   // A timestamp gate: the browser offers every display frame, and a frame
   // is drawn only when a thirtieth (or twentieth) of a second has passed.
   // `last` advances by whole intervals, so the rate holds steady instead of

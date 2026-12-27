@@ -88,3 +88,21 @@ def test_a_new_background_is_sized_without_laying_the_page_out() -> None:
     made = _cut(_read("bg-art-scenes.js"), "async function apart(", "\n  }\n")
     assert "const size = [innerWidth, innerHeight];" in made
     assert not any(read in made for read in ("clientWidth", "offsetWidth", "getBoundingClientRect"))
+
+
+@needs_node
+def test_the_guides_shortcut_puts_the_caret_in_after_the_frame() -> None:
+    ask = _cut(_read("help-chat.js"), "function askAtlas(", "\n}\n") + "\n}\n"
+    log = _node(
+        """
+const log = []; let later = null;
+const $ = () => ({ focus: () => log.push("focus") });
+const afterFrames = (fn) => (later = fn);
+"""
+        + ask
+        + """
+askAtlas(""); log.push("the press ends"); later();
+process.stdout.write(JSON.stringify(log));
+"""
+    )
+    assert log == ["the press ends", "focus"], "in the press it lays out the sheet the press has just opened"

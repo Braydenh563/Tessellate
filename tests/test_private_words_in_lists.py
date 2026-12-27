@@ -54,7 +54,8 @@ def test_a_document_is_not_offered_words_only_a_private_note_holds():
         """
 let docCompleteWords = null; const DOC_COMPLETE_MIN = 3; const docText = () => "a letter about bread"; const prefs = { json: (_k, d) => d, get: (_k, d) => d };
 """
-        + _lift("documents-complete.js", "function docBuildVocabulary(", "\n  }\n")
+        + _lift("documents-complete.js", "function* docVocabularyParts(", "\n  //: The same in the page's idle")
+        + "\nconst docCompleteIndexOf = () => {};"
         + "docBuildVocabulary(); console.log(JSON.stringify(docCompleteWords.map(([w]) => w)));"
     )
     assert "yeast" in " ".join(words).lower()
