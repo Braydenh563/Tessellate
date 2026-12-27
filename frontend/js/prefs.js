@@ -332,11 +332,6 @@ function nounCount(n, one, many = `${one}s`) {
   return `${n.toLocaleString()} ${n === 1 ? one : many}`; // 36,003, not 36003 (audit a3)
 }
 
-//: What an import brings, in words: "5 notes and 1 board", "2 boards", "0 notes".
-function notesAndBoards(notes, boards) {
-  return [notes || !boards ? nounCount(notes, "note") : "", boards ? nounCount(boards, "board") : ""].filter(Boolean).join(" and ");
-}
-
 //: **One second's clock for every ticking display** (L-world-class-15): the
 //: chat's answer timer, the focus timer, the meeting recorder and the status
 //: bar clock each ran their own one-second interval, four wakes a second

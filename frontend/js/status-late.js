@@ -287,3 +287,8 @@ watchBackups.say = (check) => {
     sticky: true,
   });
 };
+
+//: What an import brings, in words: "5 notes and 1 board", "2 boards", "0 notes".
+function notesAndBoards(notes, boards) {
+  return [notes || !boards ? nounCount(notes, "note") : "", boards ? nounCount(boards, "board") : ""].filter(Boolean).join(" and ");
+}
