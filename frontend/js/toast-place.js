@@ -85,8 +85,8 @@
   //: Send, and its close button could not be pressed).
   //: A minimised panel is hidden but keeps its box, so it no longer counts: the toast goes home to its corner.
   const panels = () => all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter(Boolean);
-  function beside(box, card) {
-    const lefts = panels().filter((r) => over(card, r)).map((r) => r[0]);
+  function beside(box, card, out) {
+    const lefts = out.filter((r) => over(card, r)).map((r) => r[0]);
     const to = Math.min(...lefts) - GAP;
     if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
     box.dataset.placed = "side";
@@ -166,13 +166,14 @@
     const elsewhere = innerWidth < 600 ? modal || document.querySelector("dialog:modal, [data-sheet][role=dialog]") : !modal && document.querySelector("dialog:modal");
     const cards = elsewhere ? [] : [...box.children].map(rect).filter(Boolean);
     if (cards.length) {
-      const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))));
+      const out = panels();
+      const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))), out);
       const foot = modal ? [] : [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
       const head = modal ? null : rect(document.querySelector("header"));
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
       //: As wide as the page (a phone's sheet), the panel has no beside: the toast goes above it, where a look tried on
       //: keeps its Apply and Cancel.
-      const on = modal ? [] : panels().filter((r) => over(card, r));
+      const on = modal ? [] : out.filter((r) => over(card, r));
       const at = on.length ? top(card, on, band) : inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) anchor(box, at - (card[1] - box.getBoundingClientRect().top));
     }

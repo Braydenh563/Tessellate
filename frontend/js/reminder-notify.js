@@ -307,7 +307,8 @@
         ? !mine && Boolean(health.notification_settings)
         : off && !(mine && (prefs.get("notifOff") && !saidHere || (state === "default" && !reminderCounts.open)));
       line.classList.toggle("hidden", !show);
-      if (mine && show) markSaid(line);
+      //: Once it is painted: asked at once, the page being opened was laid out here, half built (180 ms at 4x CPU).
+      if (mine && show) afterFrames(() => setTimeout(() => markSaid(line)), 1);
       line.querySelector(".notif-say").textContent = posted
         ? "This computer posts reminder notifications itself."
         : state === "denied" ? "Notifications are blocked." : "Notifications are off.";

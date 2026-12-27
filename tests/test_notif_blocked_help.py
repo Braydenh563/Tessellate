@@ -100,6 +100,7 @@ globalThis.location = {{ origin: "http://127.0.0.1:8798" }};
 globalThis.prefs = {{ get: () => {json.dumps(off)}, set() {{}} }};
 globalThis.reminderCounts = {{ open: {reminders_open} }};
 globalThis.healthFacts = async () => ({json.dumps(health or {})});
+globalThis.afterFrames = (fn) => fn();
 globalThis.toast = (t) => toasts.push(t);
 globalThis.copyToClipboard = async (t) => copied.push(t);
 globalThis.apiJson = async (url, o) => posted.push([url, o && o.method]);
@@ -256,7 +257,8 @@ def test_another_device_cannot_open_it_and_is_not_offered_it(client, monkeypatch
     the route); health is what keeps the button off a phone."""
     from tessellate.api import routes_maintenance
 
-    monkeypatch.setattr(routes_maintenance.sys, "platform", "win32")
+    #: This module's own `sys` alone: the whole process told it is Windows breaks `shutil.which` on Python 3.13.
+    monkeypatch.setattr(routes_maintenance, "sys", SimpleNamespace(platform="win32"))
     assert client.get("/health").json()["notification_settings"] is True
     theirs = client.get("/health", headers={"x-forwarded-for": "10.0.0.9"}).json()
     assert theirs["notification_settings"] is False

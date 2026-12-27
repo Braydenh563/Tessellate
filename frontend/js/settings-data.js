@@ -1475,7 +1475,9 @@
   }
 
   function renderSettingsHistory() {
-    const list = $("recent-changes-list");
+    //: Not `$`: that builds the Settings window to find it, 100 ms of every light or dark press at 4x CPU. The section
+    //: draws the list when it opens (settings-sections.js).
+    const list = document.getElementById("recent-changes-list");
     if (!list) return;
     const entries = settingsHistoryLoad();
     if (!entries.length) {

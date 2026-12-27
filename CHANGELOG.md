@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A resting face on the dashboard no longer keeps the page at work: its breathing and blinking take about a quarter of the time they did, so presses are not queued behind them.
+- Light and dark, high contrast and a first look at Appearance answer sooner: a press does its own work first, and the art, the list of recent changes and the rest follow it.
 - The first half minute after a start: files, pages and saves no longer wait on the app's own work. The housekeeping and the first readings of your notes finish in seconds instead of minutes, and clearing old copies of private text no longer holds up a save, stops at once when you write, and always finishes emptying the log.
 - Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
