@@ -111,7 +111,15 @@
 
 # HANDOVER
 
-**Now (2026-12-27 ~05:15Z, w-win12, claude/w-win12-1226, reports to hub B session_01NKjURrzKBTDm6m1TH1DcYz):** run 52053812290 read (10350, 7840 closed; 10840 opened). Next: read Device checks run 52061164423 (3662d8f8: reliable-lock, -days, -kills, -browser from claude/w-reliable-1226, installed-ocr for 4668, packaged-restart for 10840). Then old-backup restores (0.3.2, 0.5.0, 0.8.0, damaged), full_disk and read_only on Windows. Open: 10701, 10702, 10703, 3530, 4668, 8502, 4667.
+**Now (2026-12-27 ~05:15Z, w-win12, stopped at its context limit; claude/w-win12-1226; hub B session_01NKjURrzKBTDm6m1TH1DcYz):** run 52053812290 read (10350, 7840 closed; 10840 opened). Read Device checks run 52061164423 (3662d8f8: reliable-* from claude/w-reliable-1226, installed-ocr for 4668, packaged-restart for 10840). Hub B's review of d1958337ed is HOLD; fix, merge origin/claude/hub-1219-ledger, push, send the sha:
+- restore_zip first: one kill-point run said "write 106 [commit]: does not open", unlock 400 "No password is set". Run its kill points many times; reproduce or count the clean runs; fix the restore if real.
+- scripts/kill_points_windows.py: KILLED = 1 is also a traceback's exit (use another mark); reopen before look, as kill_points.py does.
+- Reopen L-general-3820 as partly (no trial pre-release has used the new signing step with the real key; publishing is the owner's).
+- CHANGELOG "a minimised window is no longer slow": unshown when written; run 52053812290 showed 10.9 s against 15, so say that or reword.
+- desk-frames.js:236-243 sums overlapping waits: measure wall time.
+- From the central hub: Packaged job on 8b02bba0e failed installed-needle (420 s); see if it still does. test_kill_points_1222.py hangs on the reviewer's Linux box on base too: check here.
+- Done already: doubled CHANGELOG lines (1277e301); the check that dropped missing files is replaced (a0754551). The reliable-* checks are deliberately not in the push list: their code has not landed.
+Also left: restores of 0.3.2, 0.5.0, 0.8.0 and damaged backups; full_disk and read_only on Windows.
 
 **Now (2026-12-27 ~04:00Z, w-win11, claude/w-win11-1226, reports to hub B session_01NKjURw8TvytWtKqNKHZwqj):** run 52048892096 read and written into the ledger rows. Next: read Device checks run 52053812290 (b09df1ec): companion-one (10350, close if under 15 s), installed-ocr (4668), overlay-interval (7840, first run), served-day card report (10702), companion-card (10701), tray-maximised (10703). Then, after hub B lands w-reliable and sends the head: its Windows list (save-lock, bad_days, taskkill kill points, old backup restores) as one Device checks run.
 
