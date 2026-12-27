@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: a screensaver or an animated background comes up without holding the app (Notebook constellation's longest hold at 4x CPU 175 ms from 544, Night hill 120 from 288, Dusk hills 104 from 289, Above the Earth 211 from 369, Koi pond 189 from 277) (L-general-6801).
 - Speed: going back to Notes after scrolling down it takes about half the time (click to picture at 4x CPU, 3,000 notes: 232 ms from 416), and the place is kept as before (L-general-553).
 - Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
 - Speed: turning the wheel over notes no longer lights up every card that slides under the pointer, which was two thirds of the work (3,000 notes, 20 notches at 4x CPU: 640 ms from 2,300); the Library's lists too.
