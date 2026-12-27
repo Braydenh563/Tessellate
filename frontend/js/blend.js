@@ -272,6 +272,7 @@ blend.bar = (line) => {
       help.classList.add("is-under");
     }
     if (phone && tab === "library") blend.tuck(more, $("blend-select"), "check-square", "Select", true);
+    if (key === "library-skills") blend.tuck(more, document.querySelector("#skills-sidebar .sidebar-rail-name"), "scroll", "Skill logs");
     //: Looking through a page is a sign at the end of its words until it is wanted, so nothing moves as it opens.
     if (!phone && tab !== "graph" && part("dock-find")) words.append(blend.borrow(part("dock-find")));
     if (tab === "timeline") {
@@ -1908,7 +1909,7 @@ blend.timeline = async () => {
     return b;
   }));
   if (!key.isConnected) feed.closest(".timeline-body").before(key);
-  feed.style.setProperty("--lanes-place", subjects.map((_, i) => `calc(${i} * var(--lane-step) + 4px) 0`).join(","));
+  feed.style.setProperty("--lanes-place", subjects.map((_, i) => `calc(${i} * 14px + 4px) 0`).join(","));
   const mark = () => {
     const now = new Date();
     let last = null;

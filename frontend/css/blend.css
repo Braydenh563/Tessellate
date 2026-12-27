@@ -1,7 +1,6 @@
 
 :root[data-design="blend"] {
   --rail: 6rem;
-  --wall: 17.5rem;
   /* A theme's own solid surface is the ground, and the rail is worked out from it, so all of them hold in both modes. */
   --ground: rgb(from var(--modal-bg) r g b);
   --rail-ground: color-mix(in srgb, var(--ink) 6%, var(--ground));
@@ -108,7 +107,7 @@
     top: 1.25rem;
     left: 50%;
     width: 2.25rem;
-    height: 2.25rem;
+    height: var(--control-h-body);
     margin: 0;
     translate: -50% 0;
     pointer-events: none;
@@ -186,7 +185,6 @@
     justify-content: center;
     gap: 0.2rem;
     width: 100%;
-    height: 3.375rem;
     min-height: 3.375rem;
     margin: 0;
     padding: 0;
@@ -576,7 +574,7 @@
     margin-left: auto;
   }
   :root[data-design="blend"] .blend-main button:not([role]) {
-    height: 2.25rem;
+    height: var(--control-h-body);
     padding: 0 0.875rem;
   }
 }
@@ -702,7 +700,7 @@
   min-height: 0;
   margin: 0;
   padding: 0 0.1em;
-  background: linear-gradient(var(--tile-swipe), var(--tile-swipe)) 0 88% / 100% 42% no-repeat;
+  background: linear-gradient(color-mix(in oklab, var(--subject) 22%, var(--tile-old)) 0 0) 0 88% / 100% 42% no-repeat;
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -791,12 +789,10 @@
 .blend-said {
   --tile-new: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76) h);
   --tile-old: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37) h);
-  --tile-swipe: oklch(from var(--subject) 0.87 calc(min(c, 0.13) * 0.63) h);
 }
 :root[data-mode="dark"] :is(.blend-subject, .blend-said) {
   --tile-new: oklch(from var(--subject) 0.56 calc(min(c, 0.13) * 0.76) h);
   --tile-old: oklch(from var(--subject) 0.325 calc(min(c, 0.13) * 0.34) h);
-  --tile-swipe: oklch(from var(--subject) 0.44 calc(min(c, 0.13) * 0.58) h);
 }
 :root[data-design="blend"] .blend-floor {
   position: relative;
@@ -1027,9 +1023,6 @@
   --field: oklch(from var(--subject) 0.42 calc(min(c, 0.13) * 0.52) h);
   --mark: oklch(from var(--subject) max(l, 0.7) c h);
 }
-:root[data-design="blend"] .blend-field {
-  --on-field: color-mix(in oklab, var(--ink) 82%, var(--field));
-}
 :root[data-design="blend"] .blend-field:not(.has-subject) {
   --field: color-mix(in srgb, var(--ink) 7%, var(--rail-ground));
 }
@@ -1038,14 +1031,14 @@
   display: inline-block;
   flex: none;
   width: 15px;
-  height: 17px;
+  aspect-ratio: 15 / 17;
   background: var(--mark, var(--subject, var(--muted)));
   clip-path: path("M5.94 1.1Q7.5 0.2 9.06 1.1L13.14 3.45Q14.7 4.35 14.7 6.15L14.7 10.85Q14.7 12.65 13.14 13.55L9.06 15.9Q7.5 16.8 5.94 15.9L1.86 13.55Q0.3 12.65 0.3 10.85L0.3 6.15Q0.3 4.35 1.86 3.45Z");
 }
 :root[data-design="blend"] #browse.blend-wall #category-list#category-list > li .category-mark:not(.has-category-icon) {
   flex: none;
   width: 19px;
-  height: 18px;
+  aspect-ratio: 19 / 18;
   margin: 0;
   background: var(--mark);
   border-radius: 0;
@@ -1140,7 +1133,7 @@
   flex: 0 0 100%;
   align-items: center;
   gap: 0.75rem;
-  min-height: 2.5rem;
+  min-height: var(--control-h-touch);
   margin: 0;
   padding: 0 1.25rem 0 1rem;
   box-sizing: border-box;
@@ -1279,11 +1272,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-height: 1.75rem;
+  min-height: var(--control-h-dense);
   margin-bottom: 0.25rem;
   padding: 0 1.25rem 0 1rem;
   background: var(--field);
-  color: var(--on-field);
+  color: color-mix(in oklab, var(--ink) 82%, var(--field));
   font-size: var(--text-sm);
 }
 :root[data-design="blend"] .blend-field-head :is(.select-shell, .select-opener) {
@@ -1296,7 +1289,7 @@
   background: none;
   border: 0;
   box-shadow: none;
-  color: var(--on-field);
+  color: color-mix(in oklab, var(--ink) 82%, var(--field));
   font-size: var(--text-sm);
 }
 :root[data-design="blend"] .blend-field-count {
@@ -1350,7 +1343,7 @@
   right: 0;
   left: auto;
   width: 14px;
-  height: 14px;
+  aspect-ratio: 1;
   background: radial-gradient(circle at 0 0, transparent 13.5px, var(--ground) 14px);
   pointer-events: none;
 }
@@ -1382,7 +1375,7 @@
   min-height: 0;
   margin: 0;
   padding: 0;
-  color: var(--on-field);
+  color: color-mix(in oklab, var(--ink) 82%, var(--field));
   font-size: 0;
   line-height: 1.4;
 }
@@ -1412,7 +1405,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--on-field);
+  color: color-mix(in oklab, var(--ink) 82%, var(--field));
   font: 400 var(--text-sm) / 1.4 var(--own-words);
   mask: none;
   white-space: normal;
@@ -1459,7 +1452,7 @@
   background: none;
   border: 0;
   box-shadow: none;
-  color: var(--on-field);
+  color: color-mix(in oklab, var(--ink) 82%, var(--field));
   font: 400 var(--text-sm) / 1.4 var(--ui-font);
 }
 :root[data-design="blend"] #browse.blend-wall.is-every:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content:not(#glide) {
@@ -1468,7 +1461,7 @@
 /* Shown as cards: the field is the page, and each note a sheet of paper on its subject's colour. */
 :root[data-design="blend"] #browse.blend-wall.is-cards {
   display: grid;
-  grid-template-columns: var(--wall) minmax(0, 1fr);
+  grid-template-columns: 17.5rem minmax(0, 1fr);
   grid-auto-rows: max-content;
   min-height: 100dvh;
 }
@@ -1645,10 +1638,11 @@
 }
 :root[data-design="blend"] .blend-rule {
   width: auto;
-  height: 1px;
+  height: 0;
   margin: 0.35rem 0.6rem;
-  background: var(--line);
+  background: none;
   border: 0;
+  border-top: 1px solid var(--line);
 }
 /* The part of Notes you are in, and the way to every other: one word at one place. */
 :root[data-design="blend"] .blend-part {
@@ -1693,7 +1687,7 @@
     max-width: none;
   }
   :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse:not(.hidden)) {
-    grid-template-columns: var(--wall) minmax(0, 1fr) !important;
+    grid-template-columns: 17.5rem minmax(0, 1fr) !important;
   }
   :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse.hidden) > .blend-note {
     display: none;
@@ -1890,7 +1884,7 @@
   content: "";
   box-sizing: border-box;
   width: 18px;
-  height: 18px;
+  aspect-ratio: 1;
   margin: 0.1rem 0 0 -1px;
   border: 2px solid var(--mark, var(--subject, var(--ink)));
   border-radius: 5px;
@@ -1995,14 +1989,14 @@
 .blend-lanes i {
   position: relative;
   flex: 0 0 4px;
-  background: var(--subject);
+  background: currentcolor;
+  color: var(--subject);
 }
 :root[data-design="blend"][data-mode="dark"] .blend-lanes i {
-  --drawn: oklch(from var(--subject) max(l, 0.74) c h);
-  background: var(--drawn);
+  color: oklch(from var(--subject) max(l, 0.74) c h);
 }
 :root[data-design="blend"] .blend-lanes .is-due i {
-  background: radial-gradient(circle at 2px 3px, var(--drawn, var(--subject)) 1.2px, transparent 1.6px) 0 0 / 4px 6px;
+  background: radial-gradient(circle at 2px 3px, currentcolor 1.2px, transparent 1.6px) 0 0 / 4px 6px;
 }
 .blend-lanes i.is-here::after {
   content: "";
@@ -2010,13 +2004,13 @@
   top: calc(50% - 7px);
   left: -5px;
   width: 8px;
-  height: 8px;
+  aspect-ratio: 1;
   border: 3px solid var(--ink);
   border-radius: 50%;
   background: var(--ground);
 }
 .blend-lanes .is-due i.is-here::after {
-  border-color: var(--drawn, var(--subject));
+  border-color: currentcolor;
 }
 :root[data-design="blend"] .blend-lanes a {
   display: flex;
@@ -2091,7 +2085,7 @@
   min-height: 3.75rem;
 }
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject > .sheet-head .blend-made:not(#glide) {
-  color: var(--on-field);
+  color: color-mix(in oklab, var(--ink) 82%, var(--field));
 }
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject .blend-where > .blend-hex {
   display: none;
@@ -2588,8 +2582,7 @@
   border-radius: var(--radius);
 }
 :root[data-design="blend"] #timeline-feed {
-  --lane-step: 14px;
-  --lanes-wide: calc(var(--lanes, 0) * var(--lane-step) + 6px);
+  --lanes-wide: calc(var(--lanes, 0) * 14px + 6px);
 }
 :root[data-design="blend"] .timeline-rows {
   gap: 0;
@@ -2641,9 +2634,9 @@
   content: "";
   position: absolute;
   top: 50%;
-  left: calc(var(--lane) * var(--lane-step) + 6px);
+  left: calc(var(--lane) * 14px + 6px);
   width: 8px;
-  height: 8px;
+  aspect-ratio: 1;
   border: 3px solid var(--ink);
   border-radius: 50%;
   background: var(--ground);
@@ -2799,7 +2792,6 @@
 /* --- a place: its name and its own controls on the line, what to choose from in the column beside the rail --------- */
 @media (min-width: 600px) {
   :root[data-design="blend"] {
-    --side: 15rem;
   }
   :root[data-design="blend"] #tab-library,
   :root[data-design="blend"] #tab-reminders,
@@ -3232,7 +3224,7 @@
 }
 @media (min-width: 820px) {
   :root[data-design="blend"] .library-view-section {
-    margin-left: var(--side);
+    margin-left: 15rem;
   }
   :root[data-design="blend"] .blend-side {
     position: fixed;
@@ -3240,7 +3232,7 @@
     z-index: calc(var(--layer-stuck) + 2);
     display: none;
     box-sizing: border-box;
-    width: var(--side);
+    width: 15rem;
     padding: 1.75rem 0 1.5rem 0.5rem;
     overflow-y: auto;
     background: var(--rail-ground);
@@ -3262,7 +3254,7 @@
     align-items: center;
     gap: 0.5rem;
     width: 100%;
-    min-height: 2.25rem;
+    min-height: var(--control-h-body);
     margin: 0;
     padding: 0 1.25rem 0 0.75rem;
     background: none;
@@ -3344,7 +3336,7 @@
   }
   :root[data-design="blend"] body[data-tab="notes"] > .blend-line.blend-line {
     padding-left: 1rem;
-    background: linear-gradient(90deg, transparent var(--wall), var(--ground) 0);
+    background: linear-gradient(90deg, transparent 17.5rem, var(--ground) 0);
     pointer-events: none;
   }
   :root[data-design="blend"] body[data-tab="notes"] > .blend-line > * {
@@ -3797,7 +3789,6 @@
     display: none;
   }
   :root[data-design="blend"] #tab-documents {
-    --page-sticky-h: 100dvh;
     padding: 0;
   }
   :root[data-design="blend"] #tab-documents > .doc-layout {
@@ -5255,6 +5246,7 @@
 @media (max-width: 599.98px) {
   /* Every row has its rule. */
   :root[data-design="blend"] #library-view-documents .library-list > .library-card.library-card.library-card {
+    min-height: 0;
     position: relative;
     border-top: 1px solid var(--line);
     padding-top: 0.5rem;
@@ -5281,8 +5273,14 @@
   font-size: var(--text-sm);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
+:root[data-design="blend"] .contacts-row.contacts-row {
+  border: 0;
+}
+:root[data-design="blend"] .contacts-row.contacts-row > .contacts-row-open {
+  border-radius: 10px;
+}
 :root[data-design="blend"] .contacts-row.contacts-row.is-shown > .contacts-row-open {
-  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 :root[data-design="blend"] .contacts-row-name {
   font-size: var(--text-base);
@@ -6500,8 +6498,12 @@
 :root[data-design="blend"] .has-glide:not(.tabs-line)::before {
   background: color-mix(in srgb, var(--ink) 13%, transparent);
 }
+:root[data-design="blend"] #tab-library .bookmark-row.bookmark-row {
+  border: 0;
+  border-radius: 10px;
+}
 :root[data-design="blend"] #tab-library .bookmark-row.is-shown.is-shown {
-  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 @media (max-width: 599.98px) {
   /* The bar keeps what a thumb needs; Undo is in the menu beside it, and in the message after each change. */
@@ -6740,7 +6742,7 @@
   content: "";
   position: absolute;
   inset: 50% -0.25rem auto;
-  height: 1.5rem;
+  height: var(--control-h-hit);
   translate: 0 -50%;
 }
 :root[data-design="blend"] .blend-room-part li > label {
@@ -7143,7 +7145,8 @@
 :root[data-design="blend"] .timeline-col-select > .select-check.select-check {
   width: 1.25rem;
   min-width: 0;
-  height: 1.25rem;
+  aspect-ratio: 1;
+  height: auto;
   min-height: 0;
   margin: 0 0 0 0.375rem;
   vertical-align: middle;
@@ -7255,7 +7258,7 @@
     top: 0.25rem;
     left: 0;
     width: 2rem;
-    height: 2rem;
+    height: var(--control-h-lg);
     object-fit: cover;
     border-radius: var(--radius-sm);
   }
@@ -7268,7 +7271,7 @@
   :root[data-design="blend"] #library-grid.library-list > .library-image > .library-card-thumb.library-card-thumb {
     grid-area: 1 / 1;
     width: 1.5rem;
-    height: 1.5rem;
+    height: var(--control-h-hit);
     margin: 0;
   }
   :root[data-design="blend"] #library-grid.library-list > .library-image .library-card-icon.library-card-icon {
@@ -7659,10 +7662,14 @@
     padding: 0.75rem 3rem 4rem;
   }
 }
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] #tab-library .library-view-section:not(#glide) {
+    padding: calc(var(--bar) + 0.5rem) 2rem 4rem;
+  }
+}
 /* === the shelves (blend-library.js) ==================================================================================
    **A thing is known by its face on its subject's colour**, its name under it in the hand of whoever wrote it. */
-:root[data-design="blend"] #tab-library .library-view-section > section.card.shows-shelves > :is(#library-grid, .pager, #library-pager),
-:root[data-design="blend"] #library-view-documents.shows-shelves :is(#library-grid, #library-pager) {
+:root[data-design="blend"] #tab-library #library-view-documents.shows-shelves :is(#library-grid, .pager, #library-pager):not(#glide) {
   display: none;
 }
 :root[data-design="blend"] #blend-shelves:not([hidden]) {
@@ -7728,6 +7735,14 @@
   }
   .blend-leaf > span {
     -webkit-line-clamp: 4;
+  }
+}
+@container (width < 32rem) {
+  .blend-shelf.blend-shelf > .blend-shelf-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .blend-shelf-row > .blend-face:nth-child(n + 3):not(#glide) {
+    display: none;
   }
 }
 :is(.blend-face, .blend-faced):not(#glide) {
@@ -7808,7 +7823,7 @@
 }
 .blend-leaf.is-code {
   font-family: var(--mono, monospace);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   white-space: pre-wrap;
 }
 .blend-leaf.is-signed > i {
@@ -7893,6 +7908,87 @@
   align-items: start;
   max-width: 85rem;
 }
+/* === the Library's smaller pages ===================================================================================== */
+:root[data-design="blend"] #bookmark-group-chips:not(#glide) {
+  gap: 0 1.25rem;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+:root[data-design="blend"] #tab-library .contents-heading {
+  top: 0;
+  padding-left: 0;
+}
+:root[data-design="blend"] .contents-row .contents-label:not(#glide) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] .contents-rail-jump:not(#glide) {
+  background: none;
+  color: var(--muted);
+}
+:root[data-design="blend"] .contents-rail-jump.is-here:not(#glide) {
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] body:not(.blend-picking) .bookmark-list:not(.is-cards) .bookmark-row {
+    grid-template-columns: 0 1.75rem minmax(0, 1fr) auto;
+    column-gap: 0;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] body:not(.blend-picking) .bookmark-list:not(.is-cards) .bookmark-main > * {
+    grid-column: 3;
+  }
+  :root[data-design="blend"] body:not(.blend-picking) .bookmark-list:not(.is-cards) .bookmark-row > .bookmark-mark {
+    grid-row: 1 / 3;
+    justify-self: start;
+  }
+  :root[data-design="blend"] .tab-page > .library-view-section {
+    scrollbar-gutter: auto;
+    scrollbar-width: none;
+  }
+  :root[data-design="blend"] #library-skills-section.card:not(#glide) {
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] .contents-meta:not(#glide) {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+/* What was run is asked for from the page's menu, and opens beside it. */
+:root[data-design="blend"] .layout-sidebar-collapsed > #skills-sidebar:not(#glide) {
+  position: absolute;
+  width: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  visibility: hidden;
+}
+:root[data-design="blend"] #skills-sidebar > .sidebar-resize::after {
+  background: none;
+}
+:root[data-design="blend"] #tab-library .empty-state > p {
+  text-wrap: pretty;
+}
+:root[data-design="blend"] .library-archived .library-card-title:not(#glide) {
+  text-decoration: none;
+}
+:root[data-design="blend"] #contacts-pane .file-pane-acts > button {
+  padding-inline: 0.625rem;
+}
+:root[data-design="blend"] #contacts-pane .select-opener:not(#glide, :focus-visible) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  border-color: transparent;
+}
+/* A row is read across, so it is no longer than an eye goes. */
+:root[data-design="blend"] :is(#library-grid.library-list, #library-boards-grid.library-list, #library-docs-list:not(.library-docs-cards), .library-file-rows):not(#glide) {
+  max-width: 60rem;
+}
 :root[data-design="blend"] :is(.library-list, #library-docs-list:not(.library-docs-cards)) .blend-face-ground {
   display: none;
 }
@@ -7900,6 +7996,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto 1fr;
   gap: 0 0.25rem;
   align-content: start;
   height: auto;
@@ -7929,6 +8026,7 @@
 }
 :root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) :is(.library-card-title, .doc-list-title) {
   display: block;
+  min-height: 0;
   max-height: none;
   padding: 0;
   overflow: hidden;
@@ -7951,7 +8049,6 @@
 }
 :root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(#glide) > .library-card-meta > *,
 :root[data-design="blend"] .library-docs-cards .blend-faced .doc-list-meta > * {
-  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7960,15 +8057,34 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
-:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(#glide) > .library-card-meta i {
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list)) .blend-faced:not(#glide) > .library-card-meta :is(i, :empty),
+:root[data-design="blend"] :is(#library-grid, #library-boards-grid) .library-card-meta > :empty:not(#glide) {
   display: none;
+}
+:root[data-design="blend"] :is(#library-grid, #library-boards-grid) .library-card-meta > .library-card-when:not(#glide),
+:root[data-design="blend"] .library-docs-cards .doc-list-meta > .doc-list-when:not(#glide) {
+  flex: none;
+  opacity: 1;
+}
+/* What you keep to hand has a pin by its name, in the page's own ink. */
+:root[data-design="blend"] .library-card-pin > .ph-star.ph-star:not(#glide) {
+  color: var(--muted);
+  font-family: Phosphor, "Phosphor Full";
+}
+:root[data-design="blend"] .library-card-pin > .ph-star.ph-star:not(#glide)::before {
+  content: "\e3e2";
+  width: auto;
+  height: auto;
+  background: none;
+  mask: none;
 }
 :root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) > :is(.library-card-menu, .doc-list-menu) {
   position: static;
-  grid-area: 2 / 2 / 4 / 3;
+  grid-area: 2 / 2 / 5 / 3;
   align-self: start;
+  margin: calc((1.5rem - var(--target-min)) / 2) -0.5rem 0 0;
 }
-:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide) :is(.library-card-tick, .doc-list-tick) {
+:root[data-design="blend"] :is(#library-grid:not(.library-list), #library-boards-grid:not(.library-list), .library-docs-cards) .blend-faced:not(#glide, #tab-library) :is(.library-card-tick, .doc-list-tick) {
   position: absolute;
   top: 0.6rem;
   left: 0.6rem;
@@ -7978,6 +8094,31 @@
 :root[data-design="blend"] .library-docs-cards .blend-faced:not(#glide) > .doc-list-top {
   position: absolute;
   inset: 0 auto auto 0;
+}
+/* A picture is its own face, at the size and with the caption of every other. */
+:root[data-design="blend"] .library-image-grid:not(.library-file-rows, #glide) {
+  grid-template-columns: repeat(auto-fill, minmax(max(10.5rem, 22%), 1fr));
+  gap: 0 1.5rem;
+  max-width: 85rem;
+}
+:root[data-design="blend"] .library-image-grid:not(.library-file-rows) .library-image-frame:not(#glide) {
+  aspect-ratio: 1.4;
+  overflow: hidden;
+  border-radius: 14px;
+}
+:root[data-design="blend"] .library-image-grid:not(.library-file-rows) .library-image-frame > img:not(#glide) {
+  border-radius: 14px;
+}
+:root[data-design="blend"] .library-image-grid:not(.library-file-rows) .library-image-tile > figcaption:not(#glide) {
+  margin-top: 0.6rem;
+  padding-block: 0;
+  overflow: hidden;
+  font: 600 var(--text-base) / 1.5 var(--own-words);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] .library-image-grid:not(.library-file-rows) .library-image-tile > .library-image-actions:not(#glide) {
+  margin: calc(0.6rem + (1.5rem - var(--target-min)) / 2) -0.5rem 0 0;
 }
 /* On a phone a shelf runs on past the edge, and is looked along with a thumb. */
 @media (max-width: 599.98px) {
@@ -8002,10 +8143,17 @@
     scroll-snap-align: start;
   }
   :root[data-design="blend"] :is(#library-grid, #library-boards-grid):not(.library-list):not(#glide),
-  :root[data-design="blend"] #library-docs-list.library-docs-cards:not(#glide) {
+  :root[data-design="blend"] #library-docs-list.library-docs-cards:not(#glide),
+  :root[data-design="blend"] .library-image-grid:not(.library-file-rows, #glide) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.75rem 0.875rem;
     margin-top: 0.75rem;
+  }
+  :root[data-design="blend"] .library-image-grid:not(.library-file-rows, #glide) {
+    row-gap: 0;
+  }
+  :root[data-design="blend"] #wb-boards-landing > .card.card.card {
+    padding-inline: 0;
   }
 }
 /* === one box to ask in ================================================================================================ */
@@ -8193,7 +8341,7 @@
 }
 @media (min-width: 820px) {
   :root[data-design="blend"] body[data-tab="library"] > .blend-line.blend-line {
-    left: calc(var(--rail) + var(--side));
+    left: calc(var(--rail) + 15rem);
     padding-left: 3rem;
     border-bottom: 0;
   }
@@ -8214,6 +8362,32 @@
   }
   :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-tools {
     margin-left: auto;
+  }
+  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here,
+  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div,
+  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div > .dock-find:not(#glide):is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) > .dock-search:not(#glide) {
+    flex: 1 1 0;
+    width: 0;
+  }
+  /* The order gives its words up to the search beside it, and keeps its sign. */
+  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) > .select-shell:not(#glide) {
+    flex: none;
+    width: var(--target-min);
+    min-width: 0;
+    overflow: hidden;
+  }
+  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) .select-opener:not(#glide)::before {
+    content: "\e098";
+    flex: none;
+    width: var(--target-min);
+    font: 400 1.125rem / 1 Phosphor, "Phosphor Full";
+  }
+  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div > h2:not(#glide) {
+    display: none;
   }
 }
 /* **The ways to see a page are words**: the one you are in is ink, the others are quiet, and nothing is boxed. */
@@ -8256,6 +8430,7 @@
     flex: none;
   }
   :root[data-design="blend"] .blend-here > div > .select-shell:first-child .select-opener:not(#glide),
+  :root[data-design="blend"] .blend-here > div > .seg.hidden + .select-shell .select-opener:not(#glide),
   :root[data-design="blend"] .blend-here > div > h2:first-child + .select-shell .select-opener:not(#glide) {
     padding-left: 0;
   }
@@ -8265,6 +8440,9 @@
     overflow: hidden;
     font-size: var(--text-sm);
     text-overflow: ellipsis;
+  }
+  :root[data-design="blend"] .blend-here > [data-of^="library"] > h2:not(#glide) {
+    flex: none;
   }
   :root[data-design="blend"] .blend-here > [data-of^="library"] > :is(h2:not(.is-some), .dock-chip) {
     display: none;
@@ -8288,7 +8466,7 @@
     border-color: transparent;
     border-radius: 10px;
     box-shadow: none;
-    transition: width var(--ui-medium) var(--ease-out);
+    transition: width var(--ui-base) var(--ease-out);
   }
   :root[data-design="blend"] .blend-here .dock-find > :not(.dock-search) {
     display: none;
@@ -8333,6 +8511,9 @@
   }
   :root[data-design="blend"] .blend-tools .doc-dock-menu-btn:not(#glide):not(:hover) {
     background: none;
+  }
+  :root[data-design="blend"] .blend-here .select-shell:not(#glide) {
+    min-width: 0;
   }
   :root[data-design="blend"] .blend-here .select-opener:not(#glide) {
     width: auto;
@@ -8868,12 +9049,16 @@
   }
   :root[data-design="blend"] .tab-page .dock[data-bar] > .dock-arrange > .select-shell .select-opener:not(#glide) {
     width: auto;
-    padding-right: 0;
+    padding-inline: 0;
     background: none;
     border: 0;
     box-shadow: none;
     font-size: var(--text-base);
     font-weight: 500;
+  }
+  :root[data-design="blend"] .tab-page .dock[data-bar] > .dock-arrange > .select-shell:not(#glide) {
+    width: auto;
+    min-width: 0;
   }
   :root[data-design="blend"] .tab-page .dock[data-bar] > .dock-find:not(#glide) {
     display: none;

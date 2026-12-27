@@ -17,6 +17,8 @@
   };
   const signed = (icon) => (item, name) => face("", blend.el("span", "blend-leaf is-signed", blend.el("i", `ph ph-${icon}`), blend.el("span", "", words(item, name) || item.detail || "")));
   const asked = (item, name) => face("", blend.el("span", "blend-leaf is-asked", blend.el("span", "", words(item, name) || name)));
+  //: What was thrown away is grey, and only the sign of what it was.
+  const binned = (item) => signed({ reminder: "alarm", document: "file-text", board: "chalkboard", chat: "chat-circle", image: "image", file: "paperclip" }[item.subtype] || "note")({ detail: " " }, "");
   const picture = (item) => {
     const src = mediaSrc(item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url);
     return src ? face("is-picture", Object.assign(blend.el("img"), { src, alt: "", loading: "lazy", decoding: "async" })) : signed("image")(item, "");
@@ -67,7 +69,7 @@
     [["link"], signed("bookmark-simple"), "links"],
   ];
   const boardsKept = () => apiJson("/whiteboard/boards", { cacheMs: 60_000, silent: true }).catch(() => []);
-  const drawnBy = (kind) => SHELVES.find(([kinds]) => kinds.includes(kind))?.[1] || page;
+  const drawnBy = (kind) => (kind === "archived" && binned) || SHELVES.find(([kinds]) => kinds.includes(kind))?.[1] || page;
   const coloured = (node, subject) => {
     node.classList.toggle("has-subject", Boolean(subject));
     node.classList.toggle("blend-subject", Boolean(subject));
@@ -94,7 +96,8 @@
     const of = blend.room.where(notes);
     for (const [n, card] of cards.entries()) {
       if (card.classList.contains("is-plain") || card.querySelector(":scope > .blend-face-ground")) continue;
-      coloured(card, of(items[n]));
+      for (const said of items[n].kind === "archived" ? card.querySelectorAll(".library-card-meta > *") : []) if (/^(a \w+, )?in the bin$/.test(said.textContent)) said.textContent = said.textContent.replace(/^a |,? ?in the bin/g, "");
+      coloured(card, items[n].kind !== "archived" && of(items[n]));
       card.prepend(drawnBy(items[n].kind)(items[n], items[n].title || "", boards));
     }
   };
@@ -159,7 +162,8 @@
     const chips = $("library-filters");
     const many = (kind) => Number(chips.querySelector(`[data-kind="${kind}"] > .library-chip-count`)?.textContent.replace(/\D/g, "") || 0);
     for (const [kinds, , part] of SHELVES) if (part) $(`library-subtab-${part}`).dataset.count = kinds.reduce((n, kind) => n + many(kind), 0) || "";
-    $("library-subtab-contacts").dataset.count = many("contact") || "";
+    apiJson("/skills", { cacheMs: 60_000, silent: true }).then((all) => ($("library-subtab-skills").dataset.count = all.skills?.length || ""), () => {});
+    apiJson("/contacts", { cacheMs: 60_000, silent: true }).then((all) => ($("library-subtab-contacts").dataset.count = (all.contacts || all).length || ""), () => {});
     $("library-subtab-all").dataset.count = many("all") || "";
   };
   blend.library = () => {
