@@ -12,6 +12,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
 - Speed: a text size, font or density press in Settings shows your choice at once (about 70 ms at 4x CPU, 2,000 notes, from 1,000), and the page changes straight after (L-general-8555).
+- Settings, Privacy on a phone: Export and Clear and forget no longer overlap (8 px).
+- Mind map: zooming out over a big map stays smooth. What lies past the window is drawn on the zoom's own frames and starts earlier, so no step stops for it (500 topics: worst step 112 to 209 ms before, 28 to 35 after).
 - Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.
 - Mind map: on a short line the + and link buttons step up or down so the line's bend grip is never hidden under them (L-mindmap-8503).
 - The running bar no longer sits over the foot of the page for the housekeeping each start does by itself; the Activity panel still lists it (L-general-8517).
@@ -25,6 +27,17 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: a note card offered Show more when nothing was hidden.** A tick box makes its line a little taller than plain words, and that was counted as a line out of sight.
 - **Graph: the Web can say what your notes are about at a glance**. Each category wears its name and how many notes it has; a big notebook also shows each one's most linked note, ringed, and one band between two categories, wider for more links, where hundreds of crossing lines were. A phone opens on the whole map. Press a name to select its notes, twice to go there.
 - Graph: a note's name is never drawn twice while the map settles; it leaves its old place before it shows at the new one (L-general-9600).
+- Mind maps: a topic's + and link buttons no longer lie over the neighbouring topic when zoomed out; below half zoom, a topic with no children shows its + on its open side.
+- The status bar's Undo and Redo (and Ctrl+Z) take an older "Linked" or other Undo notice down with them, so it no longer stands beside "Undone".
+- A preview opened over the page (a citation's, an earlier note's) closes on Back before anything else moves, and its "Matched on" words wrap instead of being cut off on a phone.
+- Earlier notes like this one: Back after "Open note" returns to the note you were writing, a count beside Save takes you to a list below the fold (phones, touch laptops), and words such as "came" no longer match two notes.
+- Every "Linked" notice has its own Undo, which works with a sheet open over the header.
+- A server that comes back is noticed within 5 seconds, not up to half a minute, and the status follows at once.
+- A notice that ends in a name with its own full stop shows one, the Notes tabs fit beside Connections at 1280, the back-to-top arrow stands clear of new Link buttons on a phone, and ten links that name no note no longer slow each pause in writing on a large notebook.
+- **New: while you write a note, up to three earlier notes like it show under Save** ("Earlier notes like this one"), each with its day and the sentence the two share. Press one to read it without leaving the note; Link writes its name at the end. It goes by the words, so it needs no model, and nothing you press or type in moves.
+- **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
+- Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.
+- Capture a thought: the note box has the whole width again on a wide window (1,052 px at 1366, where it had 574 and shared its row with the formatting buttons).
 - Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
 - Speed: turning the wheel over notes no longer lights up every card that slides under the pointer, which was two thirds of the work (3,000 notes, 20 notches at 4x CPU: 640 ms from 2,300); the Library's lists too.
 - Speed: with a background moving and glass on, a press reaches the screen sooner: the background holds its picture while a press is answered and is drawn on one sheet instead of two, and the logo breathes in steps too small to see, so a still page is no longer put together 120 times a second (at 2560x1504: a tab 176 ms from 456, a kind of glass 152 from 1,000, Settings 480 from 792).
@@ -142,14 +155,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: a Treemap box is a list, the most linked notes first, with every name it has room for, wrapped and not cut; nothing runs under the zoom buttons.
 - Graph: the Galaxy and the Brain come to rest clear of the key, and a map seen whole no longer keeps a column for the minimap it has hidden.
 - **Graph: the Matrix is easier to read.** Every row and column has its name, each category its own block, name and colour, and a small key says what the squares are. Point at a square, tap it or walk with the arrow keys: its row and column light up and it says who the two notes are and whether they are linked; Enter opens the link. Names stay in view when you zoom in, and a notebook too big for a row each shows how many links join two categories.
-- Earlier notes like this one: Back after "Open note" returns to the note you were writing, a count beside Save takes you to a list below the fold (phones, touch laptops), and words such as "came" no longer match two notes.
-- Every "Linked" notice has its own Undo, which works with a sheet open over the header.
-- A server that comes back is noticed within 5 seconds, not up to half a minute, and the status follows at once.
-- A notice that ends in a name with its own full stop shows one, the Notes tabs fit beside Connections at 1280, the back-to-top arrow stands clear of new Link buttons on a phone, and ten links that name no note no longer slow each pause in writing on a large notebook.
-- **New: while you write a note, up to three earlier notes like it show under Save** ("Earlier notes like this one"), each with its day and the sentence the two share. Press one to read it without leaving the note; Link writes its name at the end. It goes by the words, so it needs no model, and nothing you press or type in moves.
-- **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
-- Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.
-- Capture a thought: the note box has the whole width again on a wide window (1,052 px at 1366, where it had 574 and shared its row with the formatting buttons).
 - Boards and maps: the "created" notice takes the new name when you name the board or map.
 - Notes put on a board or map: the notice has Undo, and a note already there is said so, not moved.
 - Mind map on a phone: the topic's bar stays on the tool bar's line after Make them branches, instead of over a new branch.

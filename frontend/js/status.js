@@ -1403,34 +1403,11 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   return note;
 }
 
-//: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
-//: 25e) in one sentence that says what to do. Shared by the boot notice and
-//: Settings, Import & export, so both say the same thing.
-function integrityWords() {
-  return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
-}
-
 //: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
 function watchBackups(wait = 120000) {
-  apiJson("/backups/integrity", { silent: true }).then(watchBackups.say).catch(() => {});
+  apiJson("/backups/integrity", { silent: true }).then(async (check) => (await lazyScript("/js/status-late.js")) && watchBackups.say(check)).catch(() => {});
   setTimeout(watchBackups, wait, 6 * 3600 * 1000);
 }
-
-watchBackups.say = (check) => {
-  //: Once for each start that mended it, not once a page: `at` names the start.
-  if (check?.index_mended && prefs.get("indexMendedAt") !== check.at) {
-    prefs.set("indexMendedAt", check.at);
-    toast(check.index_mended);
-  }
-  //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
-  const words = check?.ok === false ? integrityWords() : check?.stale_backup;
-  if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
-  watchBackups.said = words;
-  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
-    go: { settings: "data", focus: "backup-now" },
-    sticky: true,
-  });
-};
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so
@@ -1582,7 +1559,11 @@ function appStackIsNewer(dir) {
 const historyQueue = { step: Promise.resolve() };
 
 function historyTurn(now) {
-  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(now);
+  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(() => {
+    //: The step's own notice goes first: "Linked" must not stand beside "Undone".
+    for (const note of toastHost().children) if (note.toastUndo) dismissToast(note);
+    return now();
+  });
   historyQueue.step = run.catch(() => {});
   return run;
 }
@@ -1610,7 +1591,7 @@ async function performUndoNow() {
     await action.undo();
     action.undoneAt = Date.now();
     redoStack.push(action);
-    toast(`Undone: ${action.label}`);
+    toast(`Undone: ${action.label}`, "info");
   } catch (error) {
     // Nothing changed: put it back rather than silently dropping it off
     // the stack, so a transient network error doesn't cost the undo itself.
@@ -1634,7 +1615,7 @@ async function performRedoNow() {
     if (action.space && !(await spaceEnterFor(action))) throw new Error("Couldn't go back to the space it was made in.");
     await action.redo();
     undoStack.push(action);
-    toast(`Redone: ${action.label}`);
+    toast(`Redone: ${action.label}`, "info");
   } catch (error) {
     if (!error.refused) redoStack.push(action);
     toast(error.message || voiceLine("failed", "redo that"), true);

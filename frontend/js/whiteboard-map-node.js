@@ -448,6 +448,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
     badge.setAttribute("aria-expanded", "false");
   }
   el.classed("wb-map-collapsed", collapsed);
+  el.classed("wb-map-leaf", children.length === 0);
   el.classed("wb-map-pinned", Boolean(d.data?.pinned));
   //: The fill (`wbMapFills`): here rather than in `wbPaintMapNodeStyle`
   //: because it can come from an ancestor, which only the render's one walk
