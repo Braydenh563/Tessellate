@@ -332,6 +332,11 @@ def _this_note_said(req: _StreamRequest) -> str | None:
     ids, attached = _this_note_ids(req)
     if not ids and not req.history and composer_this.asks_the_other(req.question or ""):
         return composer_this.WHICH_ONE
+    named, which = composer_this.of_the_other(req.question or "", [(str(t.get("question") or ""), str(t.get("answer") or "")) for t in req.history or []])
+    if which:
+        return which
+    if named:
+        req.question = named
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
     if not attached and _of_the_last_answer(req):

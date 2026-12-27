@@ -46,6 +46,32 @@ def asks_the_other(question: str) -> bool:
     return bool(_COLD_OTHER.match((question or "").strip()))
 
 
+_OF_THE_OTHER = re.compile(r"\bthe other (?:one|project|trip|note)\b", re.I)
+#: A line of a list in an answer, as far as its name: "- Harlow: client portal".
+_ITEM = re.compile(r"(?m)^[-*] (?:\[)?(?P<name>[^\W\d_][^:\]\n]{1,40}?)(?:\]\([^)]*\))?(?=:|$)")
+
+
+def of_the_other(question: str, turns: list[tuple[str, str]]) -> tuple[str, str]:
+    """"Who leads the other one" after a list of two or more, each turn its question and answer: `(rewritten, "")`
+    where one of two has been asked about since, `("", which do you mean)` where none has, both "" otherwise. Searched
+    as bare words it was answered with any note."""
+    if asks_the_other(question) or not _OF_THE_OTHER.search(question or ""):
+        return "", ""
+    for at in range(len(turns) - 1, -1, -1):
+        names = [m["name"].strip() for m in _ITEM.finditer(turns[at][1])]
+        if len(names) < 2:
+            continue
+        since = " ".join(asked for asked, _answer in turns[at + 1 :]).lower()
+        picked = [n for n in names if n.lower() in since]
+        if not picked and re.search(r"\bfirst\b|\b1st\b", since):
+            picked = names[:1]
+        left = [n for n in names if n not in picked]
+        if picked and len(left) == 1:
+            return _OF_THE_OTHER.sub(lambda _m: left[0], question), ""
+        return "", f"Which one do you mean: {realise.join_items(left[:-1] + ['or ' + left[-1]]) if len(left) > 2 else ' or '.join(left)}?"
+    return "", ""
+
+
 def kind(question: str) -> str:
     """"made", "edited" or "length" for a question about the note itself, else ""."""
     asked = " ".join(re.sub(r"[?.!]+", " ", question or "").split()).lower()
