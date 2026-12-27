@@ -5,6 +5,7 @@
 const SKELETONS_KEPT = 80;
 
 function skeletonRemember(container) {
+  if (!container.isConnected) return; //: a stand-in list (the Timeline's) is gone with its rows: nothing to watch
   //: Filled while its page is put away (the chats, at the opening): measured when it is first on screen.
   if (!container.getClientRects().length) {
     const later = {

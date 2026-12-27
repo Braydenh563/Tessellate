@@ -419,7 +419,7 @@ def _fill_live_passes(tasks: list[dict]) -> None:
     #: fills it in (run kind -> row kind).
     own_rows = {"autonomous": "autonomous", "tidy": "tidy-link-reasons"}
     for live in jobruns.live():
-        if live["kind"] not in passes.PASS_KINDS and live["kind"] not in own_rows:
+        if (live["kind"] not in passes.PASS_KINDS and live["kind"] not in own_rows) or jobruns.own_start_up(live):
             continue
         row = next(
             (
@@ -526,7 +526,7 @@ def _ledger_rows(tasks: list[dict]) -> None:
 
     handled = set(passes.PASS_KINDS) | {"autonomous", "tidy"}
     for live in jobruns.live():
-        if live["kind"] in handled or any(t.get("run_id") == live["id"] for t in tasks):
+        if live["kind"] in handled or jobruns.own_start_up(live) or any(t.get("run_id") == live["id"] for t in tasks):
             continue
         if live.get("listed"):
             row = _shown_by(tasks, live)

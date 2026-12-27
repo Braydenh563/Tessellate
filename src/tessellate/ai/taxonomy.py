@@ -493,7 +493,7 @@ def reload_taxonomy() -> None:
 
 
 def context_rules() -> dict:
-    """The pack's 30 word-sense seed rules: specification for the phase after
+    """The word-sense seed rules: specification for the phase after
     (decision 9), not executed here."""
     return _read("memorymap_context_rules.json")
 

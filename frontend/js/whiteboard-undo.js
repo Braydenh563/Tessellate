@@ -345,7 +345,7 @@
   //: that lands anywhere else first ends it, by the blur the box would have had.
   function wbHoldEdit(el, event) {
     //: The typed-name offer too: Tab to it left the box, which ended the edit before Enter could take it.
-    const holds = ".modal-overlay, .name-offer";
+    const holds = ".modal-overlay, .name-offer, .colour-picker, #wb-run-menu, #selection-bar";
     if (!event.relatedTarget?.closest?.(holds)) return false;
     wbHoldEdit.finish?.();
     const release = () => {

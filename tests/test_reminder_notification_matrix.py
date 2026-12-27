@@ -53,7 +53,7 @@ Object.defineProperty(globalThis, "navigator", {{ value: {{ serviceWorker: {{ ge
 globalThis.NOTIFICATION_AUTOCLOSE_MS = 20;
 globalThis.toast = (text) => log.toasts.push(text);
 //: The notice carries its way to the list (TIMELINE_PLAN decision 32).
-globalThis.toastAction = (text, label) => {{ log.toasts.push(text); log.action = label; return {{ text }}; }};
+globalThis.toastAction = (text, label, _run, opts = {{}}) => {{ log.toasts.push(text); log.action = label; if (opts.record !== false) log.filed = text; return {{ text }}; }};
 globalThis.dismissToast = (note) => (log.taken = note.text);
 globalThis.appState = {{ subscribe: (_name, run) => (globalThis.redrawn = run) }};
 globalThis.onList = {json.dumps(on_list)};
@@ -120,3 +120,9 @@ def test_several_due_are_said_with_a_way_there_and_not_over_the_list_itself():
     assert there["toasts"] == []
     one = _run("denied", worker=False, launcher=False, fresh=many[:1], on_list=True)
     assert one["toasts"] == ["Reminder: A"] and "taken" not in one, "one that rings now is said wherever you are"
+
+
+@pytest.mark.parametrize("fresh", [ONE, [{"id": 1, "text": "A"}, {"id": 2, "text": "B"}]])
+def test_the_notice_is_not_filed_in_the_bell_beside_the_reminders_own_rows(fresh):
+    """L-general-9654: each due reminder has its row already, so a filed notice counted 19 on the bell for 18 reminders."""
+    assert "filed" not in _run("denied", worker=False, launcher=False, fresh=fresh)

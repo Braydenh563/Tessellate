@@ -902,11 +902,6 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   font-size: var(--text-sm);
 }
 
-/* The number badge leads; the note icon would be a second lead. */
-.answer-grounding-chip > .ph-lead {
-  display: none;
-}
-
 /* The chat's queue (INBOX 1321, `chatQueuePaint`): one quiet row per
    message waiting, above the box, its words cut to one line. */
 .chat-queue {

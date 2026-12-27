@@ -1545,6 +1545,8 @@ def search_with_reach(
     and that one is counted when asked, without writing a hit."""
     found = _ranked(session, q, ctx, limit, hybrid, kinds, CANDIDATE_DEPTH)
     count = functools.partial(_reach_count, found, session, q, ctx, limit, reach, hybrid, kinds)
+    #: Words read a pool of `CANDIDATE_DEPTH` rows: a ranking that filled it is a floor, not a total (L-search-10650).
+    count.capped = not found[2] and len(found[0]) >= CANDIDATE_DEPTH  # type: ignore[attr-defined]
     #: The same ranking per kind, for the finder's chips: a kind's count is what the search reaches, not the first page's share (L-chat-1605).
     count.by_kind = lambda: dict(collections.Counter(scored.row["kind"] for scored in found[0][:reach]))  # type: ignore[attr-defined]
     return rerank.apply([_hit_for(scored, found[1]) for scored in found[0][:limit]], q), count

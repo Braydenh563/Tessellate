@@ -323,3 +323,20 @@ def test_a_route_module_is_imported_off_the_event_loop(app_state, monkeypatch): 
     assert client.get("/tags", headers=headers).status_code == 200
     assert ("routes_tags", "thread") in seen
     assert all(where == "thread" for _module, where in seen), seen
+
+
+def test_the_tool_table_loads_with_the_first_route_that_could_need_it(monkeypatch, tmp_path):
+    """L-general-6366: building the app and signing in do not wait for the agent's
+    tools (about half a second); the first signed-in route does, once, so what
+    importing them registers is there before any route answers."""
+    from tessellate.ai import mcp_tools
+
+    loaded = []
+    monkeypatch.setattr(mcp_tools, "sync", lambda: loaded.append(1))
+    client = TestClient(app_module.create_app(lazy_routes=True))
+    headers = _setup(client)
+    assert client.get("/auth/status").status_code == 200
+    assert not loaded
+    assert client.get("/entries", headers=headers).status_code == 200
+    assert client.get("/goals", headers=headers).status_code == 200
+    assert loaded == [1]

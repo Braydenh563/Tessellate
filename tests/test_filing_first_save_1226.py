@@ -81,3 +81,25 @@ def test_after_an_unlock_they_are_read_before_the_tidy_warm_up(client, monkeypat
         assert opened.status_code == 200
         assert done.wait(10)
     assert ran == ["filing", "contacts", "tidy"]
+
+
+def test_a_launch_without_a_password_waits_for_no_warm_up(client):
+    """The launch does the held work at once then, and the tidy warm-up took its turn inside it: a start stood
+    behind whichever warm-up was running (450 of 980 ms on an empty notebook)."""
+    from tessellate.api import app as application
+    from tessellate.core import afterunlock
+
+    holding, let_go, built = threading.Event(), threading.Event(), threading.Event()
+
+    def hold() -> None:
+        with afterunlock.turn():
+            holding.set()
+            let_go.wait(20)
+
+    threading.Thread(target=hold, daemon=True).start()
+    assert holding.wait(15)
+    threading.Thread(target=lambda: (application.create_app(), built.set()), daemon=True).start()
+    try:
+        assert built.wait(10), "the launch waits for a warm-up's turn"
+    finally:
+        let_go.set()

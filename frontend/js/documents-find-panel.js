@@ -10,21 +10,27 @@
   const DOC_FIND_NARROW = 560;
   //: What is left between the panel and a match given room below it.
   const DOC_FIND_GAP = 4;
+  //: The matches of one query in one text: asked for again at every key, and once more as the selection moves to the match.
+  let docFindSpots = { of: [], query: null, doc: null };
+  function docFindSpotsOf(state, query) {
+    if (docFindSpots.doc === state.doc && docFindSpots.query.eq(query)) return docFindSpots.of;
+    const of = [];
+    for (const cursor = query.getCursor(state); of.length < DOC_SEARCH_COUNT_CAP && !cursor.next().done;) of.push([cursor.value.from, cursor.value.to]);
+    docFindSpots = { of, query, doc: state.doc };
+    return of;
+  }
   function docSearchCountText(state, CM) {
     const query = CM.search.getSearchQuery(state);
     if (!query.search) return "";
     //: A pattern that does not parse says so (L-documents-141: "(alpha" with Regexp said nothing).
     if (!query.valid) return "Not a valid pattern";
-    let n = 0;
-    let at = 0;
-    //: Which match the selection is on (L-documents-161), so the panel says "2 of 4" and not only "4 matches".
-    const { from, to } = state.selection.main;
-    for (const cursor = query.getCursor(state); n < DOC_SEARCH_COUNT_CAP && !cursor.next().done;) {
-      n += 1;
-      if (cursor.value.from === from && cursor.value.to === to) at = n;
-    }
+    const spots = docFindSpotsOf(state, query);
+    const n = spots.length;
     if (!n) return "No matches";
     if (n >= DOC_SEARCH_COUNT_CAP) return "1,000+ matches";
+    //: Which match the selection is on (L-documents-161), so the panel says "2 of 4" and not only "4 matches".
+    const { from, to } = state.selection.main;
+    const at = spots.findIndex((spot) => spot[0] === from && spot[1] === to) + 1;
     return at ? `${at} of ${n}` : `${n} match${n === 1 ? "" : "es"}`;
   }
   //: **The find panel is one compact widget** (owner, 2026-12-20: the library's panel wrapped to three rows, 270 px): a row of

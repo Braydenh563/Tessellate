@@ -161,10 +161,14 @@ def test_a_page_held_while_it_is_left_stays_where_it_was():
 def test_a_settings_section_comes_with_what_it_reads():
     """Skills showed its form, then its list came in over it and put the form 1,738px down."""
     show = frontend_text("js/settings.js").split("function showSettingsSection(", 1)[1].split("\n}\n", 1)[0]
-    assert show.index("pageArrives.part(") < show.index("scroller.scrollTop = 0") and "arrival?.ready(fillSettingsSection(name));" in show
+    assert show.index("pageArrives.part(") < show.index("showSettingsSection.toTop(name)") and "arrival?.ready(fillSettingsSection(name));" in show
     fill = frontend_text("js/settings-sections.js").split("function fillSettingsSection(", 1)[1]
-    for drawn in ("renderSkillSettings", "renderExtras", "renderHealthBlock", "renderAccount", "renderTasks", "renderTemplateSettings"):
+    for drawn in ("renderExtras", "renderHealthBlock", "renderAccount", "renderTasks"):
         assert f"comes({drawn}())" in fill, drawn
+    #: The sections that are one draw are a table, and all of it comes with the pane.
+    table = frontend_text("js/settings-sections.js").split("const SECTION_DRAWS = {", 1)[1].split("};", 1)[0]
+    assert "comes(SECTION_DRAWS[name]());" in fill
+    assert "skills: () => renderSkillSettings()," in table and "templates: () => renderTemplateSettings()," in table
 
 
 def test_a_failed_read_is_said_where_it_was_for_and_never_as_none_yet():
@@ -214,8 +218,9 @@ def test_tab_waits_at_the_door_of_a_page_that_is_still_coming():
 
 
 def test_the_settings_window_waits_for_its_switches_and_the_timeline_for_its_days():
-    assert "renderPrefs.arrives(name, read)" in frontend_text("js/settings-sections.js")
-    assert '?.wait(Promise.all([read, name === "general" && renderPrefs.regions()' in frontend_text("js/settings-prefs.js")
+    fill = frontend_text("js/settings-sections.js")
+    assert "if (read) comes(read);" in fill and "comes(SECTION_DRAWS[name]());" in fill
+    assert "general: () => renderPrefs.regions()," in frontend_text("js/settings-sections.js")
     assert "[renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work));" in frontend_text("js/timeline.js")
 
 

@@ -166,6 +166,9 @@
   margin-block: calc(-1 * var(--space-2));
   align-self: center;
 }
+#appearance-panel .setting-hint-row > .setting-reset {
+  margin-block-end: 0;
+}
 #appearance-panel .setting-scope {
   position: relative;
   flex: none;
@@ -287,6 +290,16 @@
   margin-inline: 0;
   padding-inline: 0;
 }
+#appearance-panel .settings-section .settings-fold > summary > .help-head > span.fold-now {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
 #appearance-panel .settings-section #suggested-hardware p {
   margin: 0 0 var(--space-2);
 }
@@ -323,9 +336,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-#appearance-panel .fold-help-wrap > .fold-echo[open] > :is(summary:not(:focus-visible) + :not(.help-body), summary:not(:focus-visible) + .help-body + *) {
-  padding-inline-end: var(--control-h-lg);
 }
 #appearance-panel .setting-check:not(.tool-picker > *) {
   grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto;
@@ -405,14 +415,11 @@
   z-index: var(--layer-stuck);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
-  backdrop-filter: var(--glass-filter-clear);
-}
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.72) * 100%), transparent);
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
+  backdrop-filter: var(--glass-filter-float);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
-  --glass-filter-clear: blur(max(var(--glass-blur), 16px));
+  --glass-filter-float: blur(max(var(--glass-blur), 16px));
   border-radius: 0;
 }
 #appearance-panel .stacked-label > .setting-reset {
@@ -580,9 +587,9 @@
     justify-self: stretch;
   }
 }
-#appearance-panel .settings-section .row.address-name-field {
+#appearance-panel .settings-section .row:is(.address-name-field, .name-field) {
   flex-wrap: nowrap;
 }
-#appearance-panel .settings-section .row.address-name-field > input[type="text"] {
+#appearance-panel .settings-section .row:is(.address-name-field, .name-field) > input[type="text"] {
   min-width: 0;
 }

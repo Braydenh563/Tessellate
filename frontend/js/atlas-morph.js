@@ -303,12 +303,11 @@
       m.timer = document.hidden ? 0 : setTimeout(step, 1000);
       return true;
     };
-    //: Whether the shapes hold this turn: at rest, or dozing (L-general-3500), where the irises go on.
+    //: Whether the shapes hold this turn: at rest.
     const still = () => {
       const resting = atlasTailCalm.rest.sync(rig.box, low.state);
-      const dozing = !resting && !!rig.box.atlasDozing;
-      if (buddy && (resting || dozing)) atlasBlink.saccade.pace(dozing && !rig.box.closest(".nm-viewer-figure"));
-      return resting || dozing;
+      if (buddy && resting) atlasBlink.saccade.pace(false);
+      return resting;
     };
     //: **A rest begins or ends just after a drawn frame** (L-general-6360): asked in the task that changed the page (a dialog
     //: closed, a window restored), `rest.sync` paid for the whole page's restyle, 78 to 261 ms at 4x CPU. True when `run`

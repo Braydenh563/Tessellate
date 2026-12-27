@@ -59,7 +59,8 @@ def test_the_tools_cursor_stops_at_the_item_layers_unless_items_take_it() -> Non
 def test_a_zoom_brings_items_on_a_few_a_frame_and_all_of_them_in_the_end() -> None:
     """One zoom step out drew every item of its new ground in one frame. The
     held ones and the window's come first, the margin a few at a time, and a
-    pan never leaves something the window shows for a later frame."""
+    pan never leaves something the window shows for a later frame. The margin
+    asks a zoom for no frame of its own: it is owed, and the settle brings it."""
     src = frontend_text("whiteboard.js")
     body = src[src.index("wbCullNow.step = ") : src.index("//: Whether a box lies outside the ground a cull drew")]
     script = """
@@ -70,18 +71,20 @@ const make = (ranks) => ranks.map((rank) => {
   return { rank, d: {}, el };
 });
 const frames = (ranks, zooming) => {
-  let left = make(ranks); const out = [];
-  do {
-    wbCullNow.bring(left, zooming);
+  let left = make(ranks); const out = []; let asked = 0;
+  const frame = (zoom) => {
+    wbCullNow.bring(left, zoom);
     out.push(left.filter((c) => c.el.on).map((c) => c.rank));
     left = left.filter((c) => !c.el.on);
-  } while (wbCullNow.more && out.length < 50);
-  return { out, left: left.length };
+  };
+  do { frame(zooming); asked++; } while (wbCullNow.more && out.length < 50);
+  const owed = wbCullNow.owed;
+  while (wbCullNow.owed && out.length < 50) frame(false);
+  return { out, left: left.length, asked, owed };
 };
 const n = (k, v) => Array(k).fill(v);
 const all = [...n(30, 2), ...n(40, 1), 0];
-const due = (ranks) => (wbCullNow.bring(make(ranks), true), wbCullNow.again(true));
-console.log(JSON.stringify({ zoom: frames(all, true), pan: frames(all, false), few: frames(n(5, 2), true), due: [due(all), due(n(30, 2))] }));
+console.log(JSON.stringify({ zoom: frames(all, true), pan: frames(all, false), few: frames(n(5, 2), true) }));
 """ % body
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout)
     zoom, pan, few = got["zoom"], got["pan"], got["few"]
@@ -91,5 +94,6 @@ console.log(JSON.stringify({ zoom: frames(all, true), pan: frames(all, false), f
     assert sorted(pan["out"][0]) == [0] + [1] * 40, "a pan draws what the window shows at once"
     assert all(len(frame) <= 12 for frame in pan["out"][1:])
     assert len(few["out"]) == 1
-    #: Mid-zoom another frame is asked for only while the window waits for something: the margin comes at the settle.
-    assert got["due"] == [True, False]
+    asked = [rank for frame in zoom["out"][: zoom["asked"]] for rank in frame]
+    assert asked.count(1) == 40 and zoom["asked"] <= 4, "the zoom asks for frames only until the window is whole"
+    assert zoom["owed"] and not few["owed"]

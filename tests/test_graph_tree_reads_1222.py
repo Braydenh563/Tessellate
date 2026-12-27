@@ -137,7 +137,8 @@ def test_columns_have_a_names_room_at_the_zoom_they_are_framed_at():
 
 def test_every_dot_of_a_tree_asks_for_its_name():
     body = canvas_text().split("function gcAddLandmarkLabels(", 1)[1].split("\n}\n", 1)[0]
-    ask = body.index('if (s.layoutKind === "tree") return gcAddEveryLabel(f, labelled, drawn);')
+    ask = body.index('if (GC_LISTS.has(s.layoutKind)) return gcAddEveryLabel(f, labelled, drawn);')
+    assert 'GC_LISTS = new Set(["tree", "treemap"])' in canvas_text()
     assert ask < body.index("gcLandmarkCount(")
     every = canvas_text().split("function gcAddEveryLabel(", 1)[1].split("\n}\n", 1)[0]
     assert "for (const node of drawn) if (!node._dim" in every

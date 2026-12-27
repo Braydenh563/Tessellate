@@ -42,7 +42,8 @@ RUN /venv/bin/pip install --no-cache-dir --no-deps -e .
 FROM python:3.13-slim
 # Image builds also stamp the commit for /health (L-general-6).
 ARG SOURCE_COMMIT=""
-ENV TESSELLATE_SOURCE_COMMIT=$SOURCE_COMMIT
+ARG SOURCE_DATE=""
+ENV TESSELLATE_SOURCE_COMMIT=$SOURCE_COMMIT TESSELLATE_SOURCE_DATE=$SOURCE_DATE
 RUN useradd --create-home --uid 1000 mm \
  && mkdir -p /data /models \
  && chown mm:mm /data /models
