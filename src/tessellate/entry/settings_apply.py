@@ -278,7 +278,7 @@ def _apply_runtime_preference(key: str, value) -> None:
         from tessellate.core import egress
 
         egress.set_offline_lock(bool(value))
-        #: By name, not an import: `app.startup` loaded it, and an import here closes a 12-module cycle through the tool table.
+        #: By name, not an import: loaded before any guarded route answers, and an import here closes a 12-module cycle through the tool table.
         mcp_tools = sys.modules.get("tessellate.ai.mcp_tools")
         if mcp_tools is not None:
             mcp_tools.sync()

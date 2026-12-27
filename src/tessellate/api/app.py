@@ -1405,12 +1405,12 @@ class _LazyRouters(BaseRoute):
                 from tessellate.ai import mcp_tools
 
                 mcp_tools.sync()
+                self._tools_ready = True
             except Exception:  # noqa: BLE001  # the rows still come in; a row that needs it fails and is logged by name
-                logging.getLogger("tessellate.startup").error("the tool table failed to load", exc_info=True)
-            self._tools_ready = True
+                logging.getLogger("tessellate.startup").error("the tool table failed to load", exc_info=True)  # tried again next request
 
     def load(self, indexes) -> None:
-        #: The sign-in rows run no tool and touch nothing the table registers, so an unlock does not wait for it.
+        #: The open rows do not wait for it, so an unlock does not (`/mcp`, open too, loads it in its own route).
         if any(ROUTER_ROWS[index].gate != OPEN for index in indexes):
             self._load_tools()
         for index in indexes:
