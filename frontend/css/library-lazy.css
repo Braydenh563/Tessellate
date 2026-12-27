@@ -5469,8 +5469,8 @@ textarea.has-gutter {
 @media (max-width: 599.98px) {
   .wb-map-strip {
     flex-wrap: nowrap;
-    /* A full gap from 380 up; none at 360, where the gaps would push its 44px controls 18px past the pill. */
-    gap: clamp(0px, (100vw - 360px) / 5, var(--space-1));
+    /* No gap and less margin, or its 44px controls ran past the pill: 2px at 390, 18px at 360. */
+    gap: 0;
     max-width: calc(100% - var(--space-2));
     justify-content: safe center;
     overflow-x: auto;
@@ -5486,6 +5486,12 @@ textarea.has-gutter {
   }
   .wb-map-strip .stepper-unit {
     min-width: 1.5rem;
+  }
+}
+/* With the margin given up there is room for the gaps from 380 up (332px of 348 at 390); at 360 there is none. */
+@media (min-width: 380px) and (max-width: 599.98px) {
+  .wb-map-strip {
+    gap: var(--space-1);
   }
 }
 

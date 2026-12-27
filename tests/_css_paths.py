@@ -48,6 +48,7 @@ CSS_FILES = [
     #: A web link's card (`LAZY_MODULES.linkCards`).
     CSS_DIR / "link-cards-lazy.css",
     CSS_DIR / "bench-lazy.css",
+    CSS_DIR / "ask-starters-lazy.css",
     CSS_DIR / "beside-lazy.css",
     #: A note's picture and its controls, on a card before the Library is open (`LAZY_MODULES.notePicture`).
     CSS_DIR / "image-edit-lazy.css",
