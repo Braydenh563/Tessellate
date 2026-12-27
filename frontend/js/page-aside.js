@@ -11,6 +11,8 @@
   const wide = window.matchMedia(`(min-width: ${ASIDE_MIN_WIDTH}px)`);
 
   //: `room` is the widest the page beside it allows (it keeps its reading width).
+  //: The blend's Timeline has its months at the side until the day is asked for there.
+  const usual = (key) => (key === "timeline-aside" && document.documentElement.dataset.design === "blend" ? "off" : "on");
   function asideClamp(width, room, most) {
     return Math.min(Math.max(Math.round(width), ASIDE_W_MIN), Math.max(ASIDE_W_MIN, Math.min(most, room)));
   }
@@ -108,7 +110,7 @@
     let first = restore;
     const aside = {
       ...parts,
-      wanted: () => wide.matches && prefs.get(key, "on") !== "off",
+      wanted: () => wide.matches && prefs.get(key, usual(key)) !== "off",
       get on() { return !parts.el.hidden; },
       show(on) {
         if (parts.el.hidden === !on) return false;
@@ -119,7 +121,7 @@
         return true;
       },
       //: The way back and the X: the choice is kept, and the page draws itself again.
-      turn(on = prefs.get(key, "on") === "off") {
+      turn(on = prefs.get(key, usual(key)) === "off") {
         try { prefs.set(key, on ? "on" : "off"); } catch { /* this visit only */ }
         const held = parts.el.contains(document.activeElement);
         if (!on && held) back();
@@ -140,7 +142,7 @@
   //: A menu row that says whether the panel is on, the Notes column's own wording; none on a window it cannot show on.
   pageAside.toggle = (row, key, words) => {
     if (!row) return;
-    const on = prefs.get(key, "on") !== "off";
+    const on = prefs.get(key, usual(key)) !== "off";
     row.classList.toggle("hidden", !wide.matches);
     setLabel(row, `${on ? "ph:check-square" : "ph:square"} ${words}`);
     const tick = /^menuitem/.test(row.getAttribute("role") || "");

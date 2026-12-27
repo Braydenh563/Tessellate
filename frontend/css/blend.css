@@ -389,6 +389,10 @@
   font-size: 1.15rem;
   color: var(--muted);
 }
+/* A choice not chosen keeps the place of its tick. */
+:root[data-design="blend"] .blend-more-menu .ph-none {
+  width: 1em;
+}
 :root[data-design="blend"] .blend-more-menu hr {
   margin: 0.35rem 0.6rem;
   border: 0;
@@ -1722,8 +1726,6 @@
     overflow: hidden;
   }
 
-  
-
   /* The page. */
   :root[data-design="blend"] .blend-note {
     grid-column: 2;
@@ -1969,74 +1971,6 @@
 :root[data-design="blend"][data-mode="dark"] :where(.blend-where):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
 :root[data-design="blend"][data-mode="dark"] :where(.has-subject):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject) {
   --subject-ink: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) c h);
-}
-
-:root[data-design="blend"] .blend-lanes {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-:root[data-design="blend"] .blend-lanes > li {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-  height: 2.875rem;
-}
-.blend-lanes i {
-  position: relative;
-  flex: 0 0 4px;
-  background: currentcolor;
-  color: var(--subject);
-}
-:root[data-design="blend"][data-mode="dark"] .blend-lanes i {
-  color: oklch(from var(--subject) max(l, 0.74) c h);
-}
-:root[data-design="blend"] .blend-lanes .is-due i {
-  background: radial-gradient(circle at 2px 3px, currentcolor 1.2px, transparent 1.6px) 0 0 / 4px 6px;
-}
-.blend-lanes i.is-here::after {
-  content: "";
-  position: absolute;
-  top: calc(50% - 7px);
-  left: -5px;
-  width: 8px;
-  aspect-ratio: 1;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--ground);
-}
-.blend-lanes .is-due i.is-here::after {
-  border-color: currentcolor;
-}
-:root[data-design="blend"] .blend-lanes a {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-  padding-left: 0.6rem;
-  color: var(--ink);
-  text-decoration: none;
-}
-.blend-lanes a b {
-  flex: 1 1 auto;
-  overflow: hidden;
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.blend-lanes a span {
-  flex: 0 0 auto;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-:root[data-design="blend"] .blend-lanes > .blend-lanes-now {
-  height: auto;
-  justify-content: flex-end;
-  padding: 0.1rem 0 0.15rem;
-  border-bottom: 2px solid var(--ink);
-  font-size: var(--text-sm);
-  font-weight: 600;
 }
 
 /* --- phone ---------------------------------------------------------------------------------------------------------- */
@@ -2539,139 +2473,8 @@
   border: 0;
 }
 
-/* === timeline ======================================================================================================== */
+
 @media (min-width: 600px) {
-  :root[data-design="blend"] #tab-timeline {
-    padding: 0;
-  }
-  :root[data-design="blend"] #tab-timeline > .card {
-    height: 100dvh;
-    margin: 0;
-    padding: 0 0 0 2rem;
-  }
-  :root[data-design="blend"] #tab-timeline > .card > .dock {
-    padding: 0.75rem 1rem 0.5rem 0;
-    border: 0;
-  }
-}
-:root[data-design="blend"] #timeline-daystrip {
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: none;
-}
-:root[data-design="blend"] #timeline-daystrip-days {
-  background: none;
-  border: 0;
-}
-:root[data-design="blend"] .timeline-day {
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] .timeline-day.is-today,
-:root[data-design="blend"] .timeline-day.is-today .timeline-day-name {
-  color: var(--ink);
-}
-:root[data-design="blend"] .timeline-day.is-today .timeline-day-num {
-  background: var(--ink);
-  color: var(--ground) !important;
-  border-radius: var(--radius);
-}
-:root[data-design="blend"] #timeline-feed {
-  --lanes-wide: calc(var(--lanes, 0) * 14px + 6px);
-}
-:root[data-design="blend"] .timeline-rows {
-  gap: 0;
-}
-:root[data-design="blend"] .timeline-rows::before {
-  display: none;
-}
-:root[data-design="blend"] .timeline-bucket {
-  margin: 0;
-  padding: 0;
-}
-:root[data-design="blend"] #timeline-feed .timeline-bucket-head {
-  height: var(--control-h-row);
-  margin: 0;
-  padding: 0 0.5rem 0 calc(var(--lanes-wide) + 1.25rem);
-  background: var(--ground);
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-:root[data-design="blend"] #timeline-feed .timeline-row,
-:root[data-design="blend"] #timeline-feed .timeline-row[data-branch="1"] {
-  margin: 0;
-  padding: 0.5rem 0.5rem 0.5rem calc(var(--lanes-wide) + 1.25rem);
-  border: 0;
-  border-radius: 0;
-}
-/* The lanes: one picture, drawn behind every row and head so it runs unbroken; dashes above now. */
-:root[data-design="blend"] #timeline-feed .timeline-bucket-head::before,
-:root[data-design="blend"] #timeline-feed .timeline-row::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--lanes-wide);
-  height: auto;
-  border: 0;
-  border-radius: 0;
-  background-image: var(--lanes-here, none);
-  background-position: var(--lanes-place);
-  background-repeat: no-repeat;
-  background-size: 3px 100%;
-  pointer-events: none;
-}
-:root[data-design="blend"] #timeline-feed .is-ahead::before {
-  background-size: 3px 100%;
-  mask: repeating-linear-gradient(#000 0 3px, transparent 3px 7px);
-}
-:root[data-design="blend"] #timeline-feed .timeline-row.has-stop::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: calc(var(--lane) * 14px + 6px);
-  width: 8px;
-  aspect-ratio: 1;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--ground);
-  transform: translate(-50%, -50%);
-}
-:root[data-design="blend"] #timeline-feed .timeline-row.is-ahead.has-stop::after {
-  border-color: var(--subject);
-}
-:root[data-design="blend"] #timeline-feed .timeline-row.is-now {
-  border-top: 2px solid var(--ink);
-}
-/* A note is what a row is; the other kinds say so in a word, where a note says its subject. */
-:root[data-design="blend"] #timeline-feed#timeline-feed .timeline-row-mark {
-  display: none;
-}
-:root[data-design="blend"] #timeline-feed .timeline-row-meta[data-kind]::before {
-  content: attr(data-kind);
-  color: var(--muted);
-}
-:root[data-design="blend"] #timeline-feed .timeline-row-when.is-today {
-  color: var(--ink);
-}
-:root[data-design="blend"] #timeline-feed .chip {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--muted);
-}
-:root[data-design="blend"] #timeline-feed .chip.category {
-  color: var(--subject-ink);
-}
-:root[data-design="blend"] #timeline-feed .chip.category > i {
-  display: none;
-}
-@media (min-width: 600px) {
-  :root[data-design="blend"] #tab-timeline > .card > .dock {
-    min-height: var(--bar);
-    padding: 0.75rem 1rem 0.75rem 0;
-  }
   :root[data-design="blend"] :where(#chat-main):is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar),
   :root[data-design="blend"] :where(#chat-sidebar):is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar),
   :root[data-design="blend"] :where(#tab-chat > .layout):is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar),
@@ -2699,22 +2502,7 @@
     width: auto;
   }
 }
-:root[data-design="blend"] .timeline-scrubber-svg :where(path),
-:root[data-design="blend"] .timeline-scrubber-svg :where(rect),
-:root[data-design="blend"] .timeline-scrubber-svg :where(line),
-:root[data-design="blend"] .timeline-scrubber-svg :where(circle),
-:root[data-design="blend"] .timeline-scrubber-svg :where(text),
-:root[data-design="blend"] .timeline-scrubber-svg :where(g),
-:root[data-design="blend"] .timeline-scrubber-svg :where(polyline),
-:root[data-design="blend"] .timeline-scrubber-svg :where(polygon),
-:root[data-design="blend"] .timeline-scrubber-svg :where(title) {
-  fill: color-mix(in srgb, var(--ink) 28%, transparent);
-  stroke: none;
-}
-:root[data-design="blend"] .timeline-scrubber-window {
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-  border-color: var(--ink);
-}
+
 /* One kind of switch: the chosen word is solid, wherever a few choices stand in a row. */
 :root[data-design="blend"] .seg.seg {
   padding: 0;
@@ -2790,7 +2578,6 @@
   :root[data-design="blend"] {
   }
   :root[data-design="blend"] #tab-library,
-  :root[data-design="blend"] #tab-timeline,
   :root[data-design="blend"] #tab-graph {
     padding: 0;
   }
@@ -2821,10 +2608,7 @@
     padding: 0;
   }
 
-  /* The words say it; the picture beside each said it again. */
-  :root[data-design="blend"] #tab-timeline .doc-dock-menu-btn > i:first-child,
-  :root[data-design="blend"] #graph-card .doc-dock-menu-btn > i:first-child,
-  :root[data-design="blend"] #timeline-count > span {
+  :root[data-design="blend"] #graph-card .doc-dock-menu-btn > i:first-child {
     display: none;
   }
   /* The graph is the page: its controls stand on it without a plate. */
@@ -2853,9 +2637,6 @@
   }
   /* Reminders: the form and the month are the column; the list is the page. */
 
-  
-
-  
 }
 /* A thing in the Library is its name and when, under its own picture where it has one. */
 :root[data-design="blend"] .library-card {
@@ -2899,20 +2680,7 @@
 /* A reminder's quick changes come over the end of its row, so its words have the row until you reach for them. */
 
 /* A view is a word at every width, never a picture to be learned. */
-:root[data-design="blend"] #timeline-view-seg i {
-  display: none;
-}
-:root[data-design="blend"] #timeline-view-seg > button.icon-only {
-  display: inline-flex;
-  width: auto;
-  min-width: 0;
-  aspect-ratio: auto;
-  padding-inline: 0.65rem;
-  font-size: var(--text-base);
-}
-:root[data-design="blend"] #timeline-view-seg > button::after {
-  content: attr(data-word) !important;
-}
+
 /* A question is read whole: ten lines of it, whatever its size. */
 :root[data-design="blend"] .msg.user .msg-body.entry-clamped {
   max-height: none;
@@ -3255,19 +3023,7 @@
     font-variant-numeric: tabular-nums;
   }
 }
-@media (min-width: 1100px) {
-  :root[data-design="blend"] #timeline-feed .timeline-row {
-    grid-template-columns: auto 5.5rem minmax(0, 1fr) 17rem;
-  }
-  :root[data-design="blend"] #timeline-feed .timeline-row-meta {
-    justify-content: flex-start;
-    overflow: hidden;
-  }
-  :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category {
-    flex: 0 0 5.5rem;
-  }
-  
-}
+
 @media (min-width: 1100px) {
   :root[data-design="blend"] .blend-line > .blend-title {
     display: none;
@@ -3311,22 +3067,13 @@
   :root[data-design="blend"] #tab-chat > .layout,
   :root[data-design="blend"] #chat-sidebar,
   :root[data-design="blend"] #chat-main,
-  :root[data-design="blend"] #graph-card,
-  :root[data-design="blend"] #tab-timeline > .card {
+  :root[data-design="blend"] #graph-card {
     height: calc(100dvh - var(--bar));
   }
   :root[data-design="blend"] #chat-main > .chat-toolbar {
     padding-right: 1rem;
   }
-  
-  :root[data-design="blend"] #tab-timeline .dock {
-    flex-wrap: wrap;
-    height: auto !important;
-    gap: 0.25rem 0.75rem;
-  }
-  :root[data-design="blend"] #timeline-count {
-    display: none;
-  }
+
 }
 
 /* A page that is not wide enough for what it already knows beside it has it below. */
@@ -3370,13 +3117,7 @@
     box-shadow: none;
   }
 
-  :root[data-design="blend"] #tab-timeline .dock-group,
-  :root[data-design="blend"] #tab-timeline .dock-actions {
-    flex: none;
-  }
-  :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip:not(.category) {
-    display: none;
-  }
+  
 }
 @media (max-width: 599.98px) {
   :root[data-design="blend"] #top-bar .blend-title {
@@ -3396,10 +3137,7 @@
     display: none;
   }
   /* The line says where you are; the page does not say it again. */
-  
-  :root[data-design="blend"] #timeline-count {
-    display: none;
-  }
+
   :root[data-design="blend"] #chat-offline.ai-offline-note {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -4377,6 +4115,28 @@
   margin-inline: 0;
   padding: 0 0.75rem;
 }
+:root[data-design="blend"] .finder-card > .blend-one-here:not(#glide) {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: var(--control-h-row);
+  margin: 0 0.75rem;
+  padding: 0 0.75rem;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+:root[data-design="blend"] .finder-card > .blend-one-here[hidden]:not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] .finder-card > .blend-one-here:not(#glide):hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
 :root[data-design="blend"] .blend-one-acts > .menu-wrap,
 :root[data-design="blend"] .blend-one-acts > .blend-one-more {
   margin-left: auto;
@@ -5109,13 +4869,9 @@
   border: 0;
   text-align: start;
 }
-:root[data-design="blend"] .timeline-row-title.timeline-row-open {
-  min-height: var(--target-min);
-}
 
 /* === between a phone and a desk: whole groups wrap, none is squeezed under its neighbour ============================ */
 @media (min-width: 600px) and (max-width: 1099.98px) {
-  :root[data-design="blend"] #tab-timeline > .card > .dock,
   :root[data-design="blend"] #graph-card .graph-overlay > .dock {
     flex-wrap: wrap;
     gap: 0.35rem 0.75rem;
@@ -5123,12 +4879,7 @@
     min-height: var(--bar);
     padding-block: 0.4rem;
   }
-  :root[data-design="blend"] :is(#tab-timeline > .card, #graph-card .graph-overlay) > .dock > .dock-identity,
-  :root[data-design="blend"] :is(#tab-timeline > .card, #graph-card .graph-overlay) > .dock > .dock-group,
-  :root[data-design="blend"] :is(#tab-timeline > .card, #graph-card .graph-overlay) > .dock > .dock-actions {
-    flex: 0 0 auto;
-    min-width: max-content;
-  }
+  
   :root[data-design="blend"] #graph-stats {
     max-width: none;
   }
@@ -5166,7 +4917,6 @@
 }
 
 @media (min-width: 600px) and (max-width: 1099.98px) {
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock,
   :root[data-design="blend"] #graph-card#graph-card .graph-overlay > .dock {
     flex: none;
     flex-wrap: wrap;
@@ -5174,23 +4924,7 @@
     height: auto !important;
     padding: 0.4rem 0;
   }
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(div),
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(span),
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(button),
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(details),
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(nav),
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(label),
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(a),
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(input),
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(select) {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: max-content;
-  }
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > .dock-actions {
-    margin-left: auto;
-  }
-  
+
   :root[data-design="blend"] #graph-card .dock-find {
     margin-right: auto;
   }
@@ -5201,13 +4935,7 @@
     margin: 0;
   }
 }
-@media (min-width: 600px) and (max-width: 819.98px) {
-  /* Nothing here may cost the title its room: the whole year's outline is on the wider page, and the days are above. */
-  :root[data-design="blend"] #tab-timeline .timeline-scrubber {
-    display: none;
-  }
-  
-}
+
 :root[data-design="blend"] #chat-mode-seg > button {
   border-radius: var(--radius);
 }
@@ -5637,6 +5365,97 @@
 }
 
 /* === the calendar: a month of lines, not of boxes ==================================================================== */
+/* Its head: the month said large, the steps beside it, how much of it as plain words. */
+:root[data-design="blend"] .timeline-cal-head:not(#glide) {
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+}
+:root[data-design="blend"] .timeline-cal-head:not(#glide) > .timeline-cal-title {
+  order: -1;
+  margin-right: 0.75rem;
+  font-size: var(--text-h2);
+}
+:root[data-design="blend"] .timeline-cal-title > .timeline-cal-titlebtn:not(#glide):not(#glide) {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .timeline-cal-titlebtn .ph {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .timeline-cal-head .timeline-cal-span:not(#glide) {
+  gap: 1.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .timeline-cal-head .timeline-cal-span:not(#glide)::before {
+  content: none;
+}
+:root[data-design="blend"] .timeline-cal-head .timeline-cal-span:not(#glide) > button {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+:root[data-design="blend"] .timeline-cal-head .timeline-cal-span:not(#glide) > button:is(.active, :hover) {
+  color: var(--ink);
+}
+:root[data-design="blend"] .timeline-cal-head .timeline-cal-span:not(#glide) > button.active {
+  font-weight: 600;
+}
+:root[data-design="blend"] .timeline-cal-month > .timeline-cal-pad {
+  border-top: 1px solid var(--line);
+}
+:root[data-design="blend"] .timeline-cal-cell .timeline-cal-num:not(#glide) {
+  min-width: 0;
+  padding: 0 0.25rem;
+  text-align: left;
+}
+:root[data-design="blend"] .timeline-cal-cell.is-today .timeline-cal-num:not(#glide) {
+  padding: 0 0.5rem;
+}
+/* What still waits for a time: a list like Reminders', its names in the hand they were written in. */
+:root[data-design="blend"] .timeline-cal-fitfold > summary:not(#glide) {
+  min-height: var(--control-h-row);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+:root[data-design="blend"] .timeline-cal-fithow {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .timeline-cal-fitname:not(#glide) {
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-size: 1rem;
+  font-weight: 600;
+}
+/* The last week's line runs on to the edge, past the days it has. */
+:root[data-design="blend"] .timeline-cal-month.timeline-cal-month {
+  overflow-x: clip;
+}
+:root[data-design="blend"] .timeline-cal-month > .timeline-cal-cell:last-child::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 100%;
+  width: 100vw;
+  border-top: 1px solid var(--line);
+}
+:root[data-design="blend"] .timeline-cal-cell .timeline-cal-more:not(#glide):not(#glide) {
+  background: none;
+  color: var(--muted);
+}
 :root[data-design="blend"] .timeline-cal-month.timeline-cal-month {
   --cal-month-cell: max(5.75rem, calc((100dvh - var(--bar) - 5.5rem) / 5));
   gap: 0;
@@ -5645,9 +5464,10 @@
   --cal-month-cell: max(5.75rem, calc((100dvh - var(--bar) - 5.5rem) / 6));
 }
 :root[data-design="blend"] .timeline-cal-dow {
-  padding-bottom: 0.5rem;
+  padding: 0 0.5rem 0.5rem;
 }
 :root[data-design="blend"] .timeline-cal-month > .timeline-cal-cell {
+  position: relative;
   gap: 0;
   padding: 0.25rem 0.25rem 0;
   background: none;
@@ -5658,7 +5478,7 @@
   background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 :root[data-design="blend"] .timeline-cal-cell.timeline-cal-cell.is-today {
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 :root[data-design="blend"] .timeline-cal-cell.is-today .timeline-cal-num {
   background: var(--ink);
@@ -6127,28 +5947,9 @@
 }
 @media (max-width: 599.98px) {
   /* A month and one day under it: that day's rows need no lines to say whose they are, their subject says it. */
-  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed {
-    --lanes-wide: 0px;
-  }
-  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-bucket-head::before,
-  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row::before,
-  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row.has-stop::after {
-    display: none;
-  }
-  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-bucket-head,
-  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row {
-    padding-left: 0.75rem;
-  }
-  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row {
-    grid-template-columns: 0 auto minmax(0, 1fr);
-    column-gap: 0;
-  }
-  :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row-meta {
-    margin-left: 0.6rem;
-  }
-  :root[data-design="blend"] .timeline-today-action {
-    white-space: nowrap;
-  }
+
+  
+
   :root[data-design="blend"] .timeline-monthday.timeline-monthday.is-written::after {
     background: var(--muted);
   }
@@ -6385,35 +6186,7 @@
   }
 }
 /* On a phone and a tablet a row is its name, then its day and subject under it; under the calendar too. */
-@media (max-width: 1099.98px) {
-  :root[data-design="blend"] #timeline-feed .timeline-bucket-head.timeline-bucket-head {
-    padding: 0 0 0 calc(var(--lanes-wide) + 0.75rem);
-  }
-  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row.timeline-row[data-key] {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0;
-    padding: 0.35rem 0 0.5rem calc(var(--lanes-wide, 0.5rem) + 0.75rem);
-  }
-  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row[data-key] > .timeline-row-main {
-    grid-area: 1 / 1 / 2 / -1;
-  }
-  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row[data-key] > .timeline-row-when {
-    grid-area: 2 / 1;
-    margin-right: 0.75rem;
-  }
-  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row:not([data-open]) > .timeline-row-when.is-repeat {
-    display: none;
-  }
-  :root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row[data-key] > .timeline-row-meta {
-    grid-area: 2 / 2;
-    flex-wrap: nowrap;
-    overflow: hidden;
-  }
-}
-:root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row > .timeline-row-when,
-:root[data-design="blend"] #tab-timeline#tab-timeline .timeline-rows > .timeline-row > .timeline-row-meta {
-  align-self: baseline;
-}
+
 /* What stands on a line stands on it: a row's day level with the words beside it, a note's boxes with theirs. */
 
 :root[data-design="blend"] .blend-page-list .entry-task input.cm-md-task {
@@ -6422,56 +6195,12 @@
 :root[data-design="blend"] .blend-page-list .entry-meta {
   margin-left: 4px;
 }
-/* The names of the timeline's lines, in the lines' order. The phone's rows name their own. */
-.blend-lanes {
-  display: none;
-}
-@media (min-width: 600px) {
-  :root[data-design="blend"] #timeline-feed .timeline-row {
-    align-items: center;
-  }
-  :root[data-design="blend"] #tab-timeline:has(#timeline-feed:not(.hidden, [hidden])) .blend-lanes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.25rem;
-    padding: 0.5rem 0 0.25rem;
-  }
-  :root[data-design="blend"] .blend-lanes > button {
-    min-height: var(--target-min);
-    padding: 0;
-    background: none;
-    border: 0;
-    color: var(--subject-ink);
-    font-weight: 600;
-  }
-  :root[data-design="blend"] .blend-lanes > button:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-}
+
 /* Nothing is linked: nothing is said, and the page stays where every note stands. */
 :root[data-design="blend"] .blend-beside:has(> .blend-none:only-child) {
   display: none;
 }
-@media (min-width: 600px) and (max-width: 1099.98px) {
-  :root[data-design="blend"] #tab-timeline .dock .dock-search.dock-search {
-    flex: 1 1 8rem;
-    width: auto;
-    min-width: 8rem;
-    max-width: 16rem;
-  }
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock {
-    column-gap: 0.35rem;
-  }
-}
-@media (min-width: 1100px) {
-  :root[data-design="blend"] #timeline-feed .timeline-row.timeline-row[data-key] {
-    grid-template-columns: 6rem minmax(0, 27rem) minmax(max-content, 1fr);
-  }
-}
-:root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category {
-  margin-inline: 0;
-}
+
 #chat-title.is-said:not(:hover, :focus-visible) {
   opacity: 0;
 }
@@ -6730,16 +6459,8 @@
   :root[data-design="blend"] #top-bar > .header-cluster-nav {
     margin-left: clamp(-0.9rem, (100vw - 22.4rem) * 99, 0rem);
   }
-  :root[data-design="blend"] #tab-timeline .timeline-daystrip-head.timeline-daystrip-head {
-    flex-wrap: nowrap;
-  }
+  
   /* The arrow's own point, not its box, stands at the page's edge. */
-  :root[data-design="blend"] #tab-timeline .timeline-daystrip-head.timeline-daystrip-head {
-    gap: 0;
-  }
-  :root[data-design="blend"] #timeline-days-earlier {
-    margin-left: -0.75rem;
-  }
 
   :root[data-design="blend"] #top-bar .header-controls {
     gap: 0;
@@ -6939,10 +6660,7 @@
     display: none;
   }
 
-  /* A month is one press on its name; the week under it said the same days again. */
-  :root[data-design="blend"] #timeline-daystrip-days {
-    display: none;
-  }
+  
   :root[data-design="blend"] body:not(.blend-picking) .library-card-tick:not(:checked, .is-choosing *),
   :root[data-design="blend"] body:not(.blend-picking) .doc-list-tick:not(:checked, .is-choosing *),
   :root[data-design="blend"] body:not(.blend-picking) .library-tile-tick:not(:checked, .is-choosing *) {
@@ -6969,16 +6687,7 @@
     font-size: 1rem;
   }
 }
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] #timeline-jump-today {
-    order: 9;
-    margin-left: auto;
-  }
-  :root[data-design="blend"] #timeline-options > #timeline-year {
-    width: 100%;
-    margin-bottom: 0.5rem;
-  }
-}
+
 /* On a phone the composer's tools are one line: what to add, who answers, and an arrow to send. */
 @media (max-width: 599.98px) {
   :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
@@ -7307,17 +7016,6 @@
   color: var(--ink);
 }
 /* The line across the lanes says what it is. */
-:root[data-design="blend"] #timeline-feed .timeline-row.is-now > .timeline-row-when::before {
-  content: "Now";
-  position: absolute;
-  top: -0.7rem;
-  right: 0;
-  padding-left: 0.5rem;
-  background: var(--ground);
-  color: var(--ink);
-  font-weight: 600;
-  line-height: 1.3;
-}
 
 @media (min-width: 600px) {
   /* The place you are in is said by its tile; heavier letters only pushed the word against the tile's edge. */
@@ -7331,7 +7029,6 @@
     white-space: normal;
   }
 
-  
   :root[data-design="blend"] #dash-customise .dock-word {
     position: absolute;
     width: 1px;
@@ -7347,7 +7044,6 @@
 }
 /* A phone held sideways: the words lead at reading size, and the composer is one line that leaves room for what is above it. */
 @media (min-width: 600px) and (max-height: 540px) {
-  :root[data-design="blend"] #timeline-daystrip-days,
   :root[data-design="blend"] #chat-messages .chat-empty > .empty-title,
   :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
     display: none;
@@ -7561,9 +7257,7 @@
 }
 
 /* The part of the year in view is the bright edge; nothing lies over the dates. */
-:root[data-design="blend"] .timeline-scrubber-window {
-  background: none;
-}
+
 /* A tag you have not taken is an offer, and reads as one. */
 :root[data-design="blend"] .entry-meta .suggested-tag:not(.filing-offer) .ph-text::before {
   content: "Add #";
@@ -8178,9 +7872,6 @@
   justify-content: start;
 }
 /* A count follows the name it counts, here as in every other list. */
-:root[data-design="blend"] .timeline-bucket-head > .timeline-bucket-count.timeline-bucket-count {
-  margin-inline: 0.5rem auto;
-}
 
 /* === one bar =========================================================================================================
    Every page is under the same line: its name and the ways to see it at the left; one ⋯, one Find, one main button at the
@@ -8239,7 +7930,6 @@
     display: block;
   }
   :root[data-design="blend"] #tab-library:not(#glide),
-  :root[data-design="blend"] #tab-timeline:not(#glide),
   :root[data-design="blend"] #tab-graph:not(#glide) {
     padding-top: var(--bar);
   }
@@ -8255,47 +7945,47 @@
     border-bottom: 0;
   }
 }
-/* Beside a column of kinds there is no room for the box and the words both, so the box has a line and they have the next. */
+/* On a tablet there is no room for the box and a page's words both, so the box has a line and they have the next. */
 @media (min-width: 600px) and (max-width: 1099.98px) {
-  :root[data-design="blend"] body[data-tab="library"] {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) {
     --bar: 7.75rem;
   }
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line.blend-line {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line.blend-line {
     flex-wrap: wrap;
     align-content: center;
     padding-inline: 2rem;
   }
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-one {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-one {
     order: -1;
     flex: 1 0 100%;
   }
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-tools {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-tools {
     margin-left: auto;
   }
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here,
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div,
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div > .dock-find:not(#glide):is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here,
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div,
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div > .dock-find:not(#glide):is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
     flex: 1 1 0;
     min-width: 0;
   }
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) > .dock-search:not(#glide) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) > .dock-search:not(#glide) {
     flex: 1 1 0;
     width: 0;
   }
   /* The order gives its words up to the search beside it, and keeps its sign. */
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) > .select-shell:not(#glide) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) > .select-shell:not(#glide) {
     flex: none;
     width: var(--target-min);
     min-width: 0;
     overflow: hidden;
   }
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) .select-opener:not(#glide)::before {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) .select-opener:not(#glide)::before {
     content: "\e098";
     flex: none;
     width: var(--target-min);
     font: 400 1.125rem / 1 Phosphor, "Phosphor Full";
   }
-  :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-here > div > h2:not(#glide) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"]) > .blend-line > .blend-here > div > h2:not(#glide) {
     display: none;
   }
 }
@@ -8397,15 +8087,6 @@
   }
 }
 @media (min-width: 600px) {
-  :root[data-design="blend"] .timeline-daystrip-name,
-  :root[data-design="blend"] #timeline-options-menu .timeline-options-word,
-  :root[data-design="blend"] #timeline-options-menu .dock-menu-caret {
-    position: absolute;
-    width: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   :root[data-design="blend"] .blend-here .seg {
     align-items: center;
     margin: 0;
@@ -8414,9 +8095,7 @@
     border-color: transparent;
     box-shadow: none;
   }
-  :root[data-design="blend"] #timeline-options-menu > summary > i:not(.ph-dots-three) {
-    display: none;
-  }
+  
   :root[data-design="blend"] .blend-tools .doc-dock-menu-btn:not(#glide):not(:hover) {
     background: none;
   }
@@ -8499,9 +8178,7 @@
   }
   
   /* Two short lines, each whole: what looks through it, then where you are in time. */
-  :root[data-design="blend"] .timeline-daystrip-head > .blend-seek {
-    flex: 1 0 100%;
-  }
+  
 }
 @media (min-width: 600px) {
   :root[data-design="blend"] #graph-card .dock-find > .dock-search:not(#glide) {
@@ -8898,18 +8575,7 @@
     order: 0;
   }
   /* The ways to see a page are words on one line, the chosen one underlined, whichever page it is. */
-  :root[data-design="blend"] #timeline-view-seg:not(#glide):not(#glide) {
-    display: flex;
-    flex: 1 0 100%;
-    gap: 1.5rem;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: none;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  
+
   /* **One line under the name**: the ways to see the page in words, and what orders it at the other edge. Looking through
      the page is the sign beside "...", and its field takes a line of its own only while it is wanted. */
   :root[data-design="blend"] .tab-page .dock[data-bar]:not([data-bar="notes"], #glide) {
@@ -9450,6 +9116,8 @@
 /* Everything at once is a row of the page's menu; while it is chosen, the line says so. */
 :root[data-design="blend"] .blend-words > [data-list="all"]:not([aria-pressed="true"]),
 :root[data-design="blend"] #tab-reminders > .reminders-views.reminders-views,
+:root[data-design="blend"] body[data-tab="timeline"] > .blend-line > .blend-title,
+:root[data-design="blend"] .blend-here > [data-of="timeline"] > h2,
 :root[data-design="blend"] #reminder-list-card .dock > .dock-arrange:not(#glide):not(#glide),
 :root[data-design="blend"] .blend-aside,
 :root[data-design="blend"] .reminder-group-head:not([data-kept]) > .group-count,
@@ -9825,7 +9493,7 @@
   font-family: var(--own-words);
 }
 @media (min-width: 600px) {
-  :root[data-design="blend"] body[data-tab="reminders"] > .blend-line.blend-line {
+  :root[data-design="blend"] body:is([data-tab="reminders"], [data-tab="timeline"]) > .blend-line.blend-line {
     padding-left: 2rem;
     border-bottom: 0;
   }
@@ -9834,7 +9502,7 @@
   }
 }
 @media (min-width: 1100px) {
-  :root[data-design="blend"] body[data-tab="reminders"] > .blend-line.blend-line {
+  :root[data-design="blend"] body:is([data-tab="reminders"], [data-tab="timeline"]) > .blend-line.blend-line {
     padding-left: 4rem;
   }
   :root[data-design="blend"] #tab-reminders.is-still-open > .blend-aside {
@@ -9867,5 +9535,631 @@
   }
   :root[data-design="blend"] .reminders-rail > #reminder-compose:not(#glide) {
     display: none;
+  }
+}
+
+/* --- Timeline ---------------------------------------------------------------------------------------------------------
+   Your days on the lines of their subjects: solid behind you, dotted ahead, each stop where its subject's line is, large
+   beside now and small away from it. The months stand at the side; Year is the same lines from further off. */
+:root[data-design="blend"] #tab-timeline .dock > .dock-arrange:not(#glide):not(#glide),
+:root[data-design="blend"] #timeline-kinds-menu:not(#glide),
+:root[data-design="blend"] #timeline-filter-clear:not(#glide),
+:root[data-design="blend"] #timeline-band-section:not(#glide),
+:root[data-design="blend"] #timeline-daystrip:not(#glide),
+:root[data-design="blend"] #timeline-recall:not(#glide),
+:root[data-design="blend"] #timeline-scrubber:not(#glide),
+:root[data-design="blend"] #timeline-options > .dock-menu-check:not(#glide),
+:root[data-design="blend"] #tab-timeline.is-year .timeline-body,
+:root[data-design="blend"] #tab-timeline:not(.is-year) > section > .blend-river,
+:root[data-design="blend"] #tab-timeline:not([data-view="feed"]) .blend-months {
+  display: none;
+}
+:root[data-design="blend"] .blend-about:not(#glide):not(#glide) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: auto;
+  min-height: var(--target-min);
+  margin: 0 0 0 2rem;
+  padding: 0 0.625rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-about[hidden]:not(#glide):not(#glide) {
+  display: none;
+}
+/* The box finds in time, so the page's own field shows only while it holds something. */
+:root[data-design="blend"] [data-of="timeline"] > .dock-find:not(#glide):not(:focus-within):not(:has(input[type="search"]:not(:placeholder-shown))) {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+:root[data-design="blend"] input[type="search"]::-webkit-search-cancel-button {
+  width: 1rem;
+  aspect-ratio: 1;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  appearance: none;
+  cursor: pointer;
+}
+:root[data-design="blend"] body[data-tab="timeline"] .blend-look:not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] .blend-about > i {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #tab-timeline > section.card:not(#glide) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .timeline-body:not(#glide) {
+  display: flex;
+  flex: 1;
+  gap: 3rem;
+  justify-content: space-between;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--ring-room));
+  container-type: inline-size;
+}
+:root[data-design="blend"] #timeline-scroll:not(#glide) {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  background: none;
+  border: 0;
+  scrollbar-gutter: stable;
+}
+/* The lines are painted once, down the whole list; what stands over them is the page's own ground. */
+:root[data-design="blend"] #timeline-feed:not(.hidden):not(#glide) {
+  display: block;
+  min-height: 100%;
+  padding: 0.5rem 0 40vh;
+  background-repeat: no-repeat;
+  background-size: 2px 100%;
+}
+:root[data-design="blend"] #timeline-feed .timeline-bucket {
+  margin: 0;
+}
+:root[data-design="blend"] #timeline-feed .timeline-bucket::after,
+:root[data-design="blend"] #timeline-feed .timeline-rows::before,
+:root[data-design="blend"] #timeline-feed .timeline-row-mark,
+:root[data-design="blend"] #timeline-feed:not([data-headed]) :is(.timeline-bucket-head, .timeline-bucket-empty, .timeline-bucket[data-empty]) {
+  display: none;
+}
+:root[data-design="blend"] #timeline-feed .timeline-rows {
+  gap: 0;
+  margin: 0;
+}
+:root[data-design="blend"] #timeline-feed .timeline-bucket-head:not(#glide) {
+  position: relative;
+  top: auto;
+  margin: 0;
+  padding: 1.5rem 0 0.375rem calc(var(--lanes-wide) + 1.25rem);
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+:root[data-design="blend"] #timeline-feed .timeline-bucket-empty {
+  margin: 0;
+  padding: 0.25rem 0 0.25rem calc(var(--lanes-wide) + 1.25rem);
+}
+:root[data-design="blend"] #timeline-feed .timeline-gap:not(#glide) {
+  position: relative;
+  margin: 0;
+  padding: 0.75rem 0 0.75rem calc(var(--lanes-wide) + 1.25rem);
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] #timeline-feed .timeline-row:not(#glide) {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr) minmax(max-content, 6.5rem);
+  align-items: baseline;
+  gap: 0;
+  min-height: var(--control-h-rail);
+  margin: 0;
+  padding: 0.3125rem 0 0.3125rem calc(var(--lanes-wide) + 1.25rem);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+/* Its stop: a hexagon on the line of its subject, open and beside them all where it has none. */
+:root[data-design="blend"] #timeline-feed .timeline-row:not(#glide)::after {
+  content: "";
+  position: absolute;
+  top: calc(0.3125rem + 0.65em - var(--stop, 0.5rem));
+  left: calc(var(--lane, 0px) - var(--stop, 0.5rem));
+  z-index: 1;
+  width: calc(var(--stop, 0.5rem) * 2);
+  height: calc(var(--stop, 0.5rem) * 2);
+  background: var(--mark, var(--muted));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+:root[data-design="blend"] #timeline-feed .timeline-row:not(.has-subject):not(#glide)::after {
+  clip-path: polygon(evenodd, 50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%, 50% 0, 50% 14%, 12% 32%, 12% 68%, 50% 86%, 88% 68%, 88% 32%, 50% 14%);
+}
+:root[data-design="blend"] #timeline-feed .timeline-row:is(.is-ahead):not(#glide)::before,
+:root[data-design="blend"] #timeline-feed :is(.timeline-bucket-head, .timeline-gap, .row-shell).is-ahead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--lanes-wide) - 0.5rem);
+  height: auto;
+  background: repeating-linear-gradient(var(--ground) 0 4px, transparent 4px 7px);
+  border: 0;
+}
+:root[data-design="blend"] #timeline-feed .row-shell {
+  position: relative;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row > .timeline-row-when:not(#glide) {
+  grid-column: 1;
+  align-self: baseline;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.5;
+  opacity: 1;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row > .timeline-row-main {
+  display: flex;
+  flex-flow: row;
+  grid-column: 2;
+  align-items: baseline;
+  gap: 0.75rem;
+  align-self: baseline;
+  min-width: 0;
+  line-height: 1.3;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row-open:not(#glide) {
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* The two things beside now are read whole, on a second line where they need one. */
+:root[data-design="blend"] #timeline-feed .timeline-row[data-near="2"] .timeline-row-title {
+  white-space: normal;
+  text-wrap: balance;
+}
+:root[data-design="blend"] #timeline-feed :is(.timeline-row-open, .timeline-row-snippet):not(#glide) {
+  overflow: clip;
+  overflow-clip-margin: 0.25em;
+}
+/* The first words run on after the name, as far as there is room. */
+:root[data-design="blend"] #timeline-feed .timeline-row-snippet {
+  flex: 1 1 6rem;
+  min-width: 0;
+  color: var(--muted);
+  font-family: var(--own-words);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row > .timeline-row-meta {
+  grid-column: 3;
+  align-self: baseline;
+  justify-content: flex-end;
+  line-height: 1.5;
+  padding-left: 1.5rem;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category:not(#glide),
+:root[data-design="blend"] #timeline-feed .timeline-row-meta[data-kind]::after {
+  content: attr(data-kind);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category:not(#glide):hover {
+  color: var(--subject-ink, var(--ink));
+  cursor: pointer;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category > i,
+:root[data-design="blend"] #timeline-feed .timeline-row:not([data-open]) .timeline-row-meta > :not(.category),
+:root[data-design="blend"] #timeline-feed .timeline-row:not([data-open]) .timeline-row-thread {
+  display: none;
+}
+/* First words that would be a letter or two are left out: they fall to a second line that is not shown. */
+:root[data-design="blend"] #timeline-feed .timeline-row:not([data-near="2"], [data-open]) > .timeline-row-main {
+  flex-wrap: wrap;
+  max-height: 1.3em;
+  overflow: clip;
+  overflow-clip-margin: 0.25em;
+}
+/* Nearness: what is beside now is said large, the rest of today less, everything else in one quiet size. */
+:root[data-design="blend"] #timeline-feed .timeline-row[data-near="2"]:not(#glide) {
+  --stop: 0.75rem;
+  padding-block: 0.5rem;
+  font-size: 1.5rem;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row[data-near="1"]:not(#glide) {
+  --stop: 0.625rem;
+  padding-block: 0.4375rem;
+  font-size: 1.125rem;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row[data-near="0"]:not(#glide) {
+  font-size: 1rem;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row.is-now:not(#glide) {
+  margin-top: 3rem;
+}
+:root[data-design="blend"] #timeline-feed .blend-now {
+  position: absolute;
+  top: -2rem;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] .blend-now > i {
+  flex: 1;
+  border-top: 2px solid var(--ink);
+}
+:root[data-design="blend"] .blend-now > b {
+  font-weight: 600;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row:not(#glide):hover {
+  background: none;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row:hover .timeline-row-title {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row-detail {
+  grid-column: 2 / -1;
+  margin: 0.5rem 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row-body {
+  font-family: var(--own-words);
+}
+/* The months: how much each holds, the one you are reading in ink. */
+:root[data-design="blend"] .blend-months {
+  display: none;
+  flex: none;
+  width: 10rem;
+  margin-right: 1rem;
+  overflow-y: auto;
+}
+:root[data-design="blend"] :is(.blend-months, .blend-river-months) > button:not(#glide):not(#glide) {
+  width: 100%;
+  min-height: var(--control-h-rail);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+:root[data-design="blend"] .blend-months > button:not(#glide):not(#glide) {
+  display: grid;
+  grid-template-columns: 2.875rem 1fr;
+  align-items: center;
+  text-align: left;
+}
+:root[data-design="blend"] .blend-months i {
+  display: block;
+  padding-top: 0.75rem;
+  background: color-mix(in srgb, var(--ink) 11%, var(--ground));
+  border-radius: 3px;
+}
+:root[data-design="blend"] .blend-months > .blend-year:not(#glide):not(#glide) {
+  display: block;
+  padding: 0.375rem 0 0.5rem;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-months > button.blend-year:not(#glide):not(#glide) {
+  color: var(--muted);
+  font-weight: 500;
+}
+:root[data-design="blend"] :is(.blend-months, .blend-river-months) > button:not(#glide):not(#glide):is(:hover, [aria-current]) {
+  color: var(--ink);
+}
+:root[data-design="blend"] :is(.blend-months, .blend-river-months) > button[aria-current]:not(#glide):not(#glide) {
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-months > button[aria-current] i {
+  background: var(--ink);
+}
+:root[data-design="blend"] :is(.blend-months, .blend-river-months) > button:disabled:not(#glide):not(#glide) {
+  opacity: 0.6;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row[data-near="2"] .timeline-row-snippet {
+  flex: 1 1000 0;
+}
+@container (max-width: 48rem) {
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-near="2"]:not(#glide) {
+    font-size: 1.25rem;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-near="2"] .timeline-row-snippet {
+    display: none;
+  }
+}
+@container (min-width: 56rem) {
+  :root[data-design="blend"] #tab-timeline[data-view="feed"] .blend-months {
+    display: block;
+  }
+}
+/* The table: names in the hand they were written in, a line under each row, nothing said twice. */
+:root[data-design="blend"] .timeline-table:not(#glide) {
+  max-width: 76rem;
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] .timeline-table:not(#glide) :is(th, td) {
+  border-bottom: 1px solid var(--line);
+}
+:root[data-design="blend"] .timeline-table:not(#glide) td {
+  padding-block: 0.5rem;
+  color: var(--muted);
+  vertical-align: baseline;
+}
+:root[data-design="blend"] .timeline-table:not(#glide) :is(td:nth-child(2), th:nth-child(2) > .timeline-sort) {
+  padding-left: 0;
+}
+:root[data-design="blend"] .timeline-table:not(#glide) td.timeline-col-title {
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-size: 1rem;
+  font-weight: 600;
+}
+:root[data-design="blend"] .timeline-sort:not(#glide) {
+  min-height: var(--control-h-rail);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] .timeline-col-title > .timeline-row-mark {
+    display: none;
+  }
+}
+:root[data-design="blend"] .timeline-table:not(#glide) th:nth-child(5) {
+  width: 9.5rem;
+}
+/* The year. */
+:root[data-design="blend"] .blend-river {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  max-width: 84rem;
+  min-height: 0;
+  padding-bottom: 2rem;
+}
+:root[data-design="blend"] .blend-river-drawing {
+  position: relative;
+  flex: 1;
+  min-height: min(16rem, 50svh);
+}
+:root[data-design="blend"] .blend-river-drawing > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+:root[data-design="blend"] .blend-band {
+  fill: color-mix(in oklab, var(--mark, var(--subject, var(--muted))) 46%, var(--ground));
+  stroke: var(--ground);
+  stroke-width: 2px;
+  cursor: pointer;
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+:root[data-design="blend"] svg:hover > .blend-band:not(:hover) {
+  opacity: 0.45;
+}
+:root[data-design="blend"] .blend-band-name {
+  fill: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+  pointer-events: none;
+}
+:root[data-design="blend"] .blend-river-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(var(--ink), var(--ink)) left / 2px 100% no-repeat;
+}
+:root[data-design="blend"] .blend-river-now > b {
+  padding-left: 0.5rem;
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-river-months {
+  display: grid;
+  grid-template-columns: repeat(var(--months, 12), minmax(0, 1fr));
+}
+:root[data-design="blend"] .blend-river-months > button:not(#glide):not(#glide) {
+  text-align: center;
+}
+:root[data-design="blend"] .blend-river-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1rem;
+}
+:root[data-design="blend"] .blend-river-key > button:not(#glide):not(#glide) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--control-h-rail);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+:root[data-design="blend"] .blend-river-key i {
+  width: 0.75rem;
+  aspect-ratio: 1;
+  background: var(--mark, var(--subject, var(--muted)));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+:root[data-design="blend"] .blend-river-key small {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .blend-river > p {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #tab-timeline:not(.hidden):not(#glide) {
+    height: 100dvh;
+    padding: calc(var(--bar) + 0.5rem) 2rem 0;
+    overflow: hidden;
+  }
+  :root[data-design="blend"] #timeline-scroll:not(#glide):has(> #timeline-feed:not(.hidden)) {
+    max-width: 56rem;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #tab-timeline:not(.hidden):not(#glide) {
+    max-width: 88rem;
+    padding-inline: 4rem 2rem;
+  }
+}
+@media (max-width: 599.98px) {
+  /* What the page shows is a row of its menu, like the others there. */
+  :root[data-design="blend"] #timeline-options > .blend-about:not(#glide):not(#glide) {
+    display: flex;
+    width: 100%;
+    min-height: var(--control-h-row);
+    margin: 0;
+    padding: 0;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  :root[data-design="blend"] #timeline-options > .blend-about::before {
+    content: "Show";
+    margin-right: auto;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  :root[data-design="blend"] #tab-timeline > .blend-words {
+    flex: none;
+    margin-bottom: 0.75rem;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row:not(#glide) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: var(--control-h-row);
+    padding-left: calc(var(--lanes-wide) + 1.125rem);
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-near="0"]:not([data-open]):not(#glide)::after {
+    top: calc(50% - var(--stop, 0.5rem));
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row > .timeline-row-main {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row > .timeline-row-when:not(#glide) {
+    grid-row: 1;
+    grid-column: 2;
+    padding-left: 0.75rem;
+    font-size: var(--text-sm);
+  }
+  /* Beside now a row has two lines: its name whole, and under it whose it is and when. */
+  :root[data-design="blend"] #timeline-feed .timeline-row:not([data-near="0"]) > .timeline-row-main {
+    grid-column: 1 / -1;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row:not([data-near="0"]) > .timeline-row-when:not(#glide) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row:not([data-near="0"]) > .timeline-row-when::before {
+    content: attr(data-of) ", ";
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row:not([data-open]) > .timeline-row-meta,
+  :root[data-design="blend"] #timeline-feed .timeline-row-snippet {
+    display: none;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row-detail {
+    grid-column: 1 / -1;
+  }
+  /* The year runs down, now at the top, its months beside it. */
+  :root[data-design="blend"] .blend-river {
+    display: grid;
+    grid-template: 1fr auto auto / 3rem 1fr;
+    gap: 1rem 0.5rem;
+    padding: 1.5rem 0;
+  }
+  :root[data-design="blend"] .blend-river-months {
+    grid-template: repeat(var(--months, 12), minmax(0, 1fr)) / 1fr;
+    grid-area: 1 / 1;
+  }
+  :root[data-design="blend"] .blend-river-months > button:not(#glide):not(#glide) {
+    height: 100%;
+    text-align: left;
+  }
+  :root[data-design="blend"] .blend-river-drawing {
+    grid-area: 1 / 2;
+    min-height: min(21rem, 60svh);
+  }
+  :root[data-design="blend"] .blend-river-key {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  :root[data-design="blend"] .blend-river-key > button:not(#glide):not(#glide) {
+    min-height: var(--control-h-row);
+  }
+  :root[data-design="blend"] .blend-river > p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  :root[data-design="blend"] .blend-river-now {
+    right: 0;
+    bottom: auto;
+    left: -3.5rem;
+    background: none;
+    border-top: 2px solid var(--ink);
+  }
+  :root[data-design="blend"] .blend-river-now > b {
+    position: absolute;
+    bottom: 100%;
+    padding: 0;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row[data-near="2"]:not(#glide) {
+    --stop: 0.6875rem;
+    font-size: 1.25rem;
+  }
+}
+/* On a phone the page's edge is the screen's: no panel inside it sets a second one. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #tab-library .library-view-section > .library-controls:not(#glide) {
+    padding-inline: 0;
   }
 }

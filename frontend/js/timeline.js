@@ -1365,11 +1365,10 @@ function timelineStreakPaint(journal) {
 //: A day to come with something on it says so and shows it; its page is one more press, from there.
 function timelineDayAhead(button, face, long) {
   const coming = timelineRows.filter((row) => timelineBucketKey(row.when, "day") === button.dataset.key).length;
-  if (!coming) return false;
+  if (!coming) return;
   button.classList.add("is-written");
   button.title = `Show what is on ${long}`;
-  button.setAttribute("aria-label", `${face}, ${long}, ${nounCount(coming, "thing")}${button.dataset.key > timelineBucketKey(new Date(), "day") ? " ahead" : ""}`);
-  return true;
+  button.setAttribute("aria-label", `${face}, ${long}, ${nounCount(coming, "thing")} ahead`);
 }
 
 async function renderTimelineDayStrip({ fresh = false } = {}) {
@@ -1428,10 +1427,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     const face = `${day.toLocaleDateString(undefined, { weekday: "short" })} ${day.getDate()}`;
     button.setAttribute("aria-label", `${face}, ${label}`);
     button.title = has === false ? `Start the page for ${long}` : `Open the page for ${long}`;
-    //: In the blend a day opens the day, whatever is on it: its page is the first button there, and never a blank note by surprise.
-    const blended = document.documentElement.dataset.design === "blend";
-    if (blended) button.title = `Show ${long}`;
-    const ahead = ((key > today || blended) && !has && timelineDayAhead(button, face, long)) || blended;
+    if (key > today && !has) timelineDayAhead(button, face, long);
     const name = document.createElement("span");
     name.className = "timeline-day-name";
     //: A trailing space: the weekday and the number are read apart ("Fri 23").
@@ -1443,7 +1439,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     dot.className = "timeline-day-dot";
     dot.setAttribute("aria-hidden", "true");
     button.append(name, num, dot);
-    button.addEventListener("click", () => (ahead ? timelineCalendarCall("timelineCalendarOn", key, blended ? "day" : "") : openDayPage(key)));
+    button.addEventListener("click", () => (coming.length ? timelineCalendarCall("timelineCalendarOn", key) : openDayPage(key)));
     host.appendChild(button);
   }
   //: A day picked in the month popover lands here with the focus on it, so a

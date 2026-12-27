@@ -193,7 +193,7 @@ function syncChatJumpLatest() {
   //: Far from the bottom is "away" only once the reader left (`followBottom`);
   //: growth under a following pane is the pin's to close (INBOX 534).
   //: A held answer (`keepAtBottom.holdTop`) is away from the end too.
-  const scrolledAway = distance > (pane.slack || SCROLL_STICK_SLACK) && (pane.dataset.stuck === "0" || keepAtBottom.holdTop(pane) < distance + pane.scrollTop);
+  const scrolledAway = distance - (pane.slack | 0) > SCROLL_STICK_SLACK && (pane.dataset.stuck === "0" || keepAtBottom.holdTop(pane) < distance + pane.scrollTop);
   if (distance <= SCROLL_STICK_SLACK && !followReleased(pane)) pane.dataset.stuck = "1";
   const overflowing = pane.scrollHeight - pane.clientHeight > SCROLL_STICK_SLACK;
   //: And never on a transcript with no messages: the owner's screenshot of a
