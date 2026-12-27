@@ -18,10 +18,9 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 HEAD = """
 const calls = [];
-const ctx = new Proxy({}, { get: (_, key) => key === 'measureText' ? (text) => ({ width: String(text).length * 7 / K })
-  : key === 'createLinearGradient' ? () => ({ addColorStop() {} }) : (...args) => calls.push([key, ...args]), set: () => true });
+const ctx = new Proxy({}, { get: (_, key) => key === 'createLinearGradient' ? () => ({ addColorStop() {} }) : (...args) => calls.push([key, ...args]), set: () => true });
 const window = { GraphCanvasKit: { s: { gcTokens: { font: 'x' } }, GC_LABEL_ALL_MAX: 400, GC_LABEL_NARROW_W: 600, gcLabelZoom: () => 0.7,
-  gcVisibleAtTime: () => true, gcLabelCut: (text) => text, gcLodInk: (_, colour) => colour } };
+  gcVisibleAtTime: () => true, gcLabelCut: (text) => text, gcLabelWidth: (text, size) => String(text).length * size * 0.55, gcLodInk: (_, colour) => colour } };
 const GC = window.GraphCanvasKit;
 const K = OPT.k ?? 0.4;
 const LOOK = { offered: (kind, id, worn) => kind === 'graph' && id !== worn && OPT.on };
@@ -121,6 +120,16 @@ console.log(JSON.stringify({ lit, kept, again: s.groupSet !== first }));""",
         on=True,
     )
     assert got == {"lit": 0, "kept": True, "again": True}
+
+
+def test_a_map_still_settling_out_of_sight_measures_nothing() -> None:
+    got = _run(
+        """
+const hidden = (running) => { s.layoutRunning = running; GC.gcSeatGroups({ ctx, s, k: K, hl: { active: false }, unseen: true }); return s.groupPlates?.length ?? 0; };
+console.log(JSON.stringify([hidden(true), Boolean(s.groupSet), hidden(false)]));""",
+        on=True,
+    )
+    assert got == [0, False, 3], "at rest it is seated before it shows, for the first fit"
 
 
 def test_the_look_is_offered_only_with_show_new_looks_on() -> None:

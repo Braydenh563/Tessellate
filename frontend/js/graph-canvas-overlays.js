@@ -315,23 +315,29 @@
   //: Paints the labels, each at its own lit-ness (see GC_FADE_MS): the ones
   //: placed this frame fade toward full, the ones placed last frame and not now
   //: fade out where they were (held as an offset from their dot, so a settling
-  //: layout carries them), and a label that changed place or words leaves a
-  //: ghost of its old self fading out. The collision pass only ever sees this
+  //: layout carries them). **A name is drawn once**: one that changes its side leaves the old one before it shows at
+  //: the new (a second copy fading over it read as doubled names while the map settled, L-general-9600), and one whose
+  //: words were cut to another length just changes them. The collision pass only ever sees this
   //: frame's labels: a name on its way out holds no space. Says whether
   //: anything is still mid-fade.
   function gcDrawLabels(ctx, s, placed, fadeStep, k, beforePaint = null) {
     const lit = s.labelLit || new Map();
-    if (!s.labelGhosts) s.labelGhosts = [];
     const next = new Map();
     let fading = false;
     const draws = [];
+    const leaving = [];
     for (const item of placed) {
       const node = s.byId.get(item.id);
       if (!node) continue;
       const spot = GC.gcNameSpot(node, item);
       if (node._labelSpot && node._labelA > 0 && node._labelSpot.key !== spot.key) {
-        s.labelGhosts.push({ node, spot: node._labelSpot, a: node._labelA });
-        node._labelA = 0;
+        node._labelA = gcFadeToward(node._labelA, 0, fadeStep);
+        if (node._labelA > 0) {
+          fading = true;
+          next.set(node.id, node);
+          leaving.push({ node, spot: node._labelSpot, a: node._labelA });
+          continue;
+        }
       }
       node._labelSpot = spot;
       node._labelA = gcFadeToward(node._labelA || 0, 1, fadeStep);
@@ -339,7 +345,6 @@
       next.set(node.id, node);
       draws.push({ node, spot: node._labelSpot, a: node._labelA, x: item.x, y: item.y });
     }
-    const leaving = [];
     for (const [id, node] of lit) {
       if (next.has(id) || !node._labelSpot || !Number.isFinite(node.x)) continue;
       node._labelA = gcFadeToward(node._labelA || 0, 0, fadeStep);
@@ -348,13 +353,6 @@
       next.set(id, node);
       leaving.push({ node, spot: node._labelSpot, a: node._labelA });
     }
-    s.labelGhosts = (s.labelGhosts || []).filter((ghost) => {
-      ghost.a = gcFadeToward(ghost.a, 0, fadeStep);
-      if (ghost.a <= 0 || !Number.isFinite(ghost.node.x)) return false;
-      fading = true;
-      leaving.push(ghost);
-      return true;
-    });
     s.labelLit = next;
     if (fading && beforePaint) beforePaint();
     if (!draws.length && !leaving.length) return fading;

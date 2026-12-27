@@ -9,6 +9,7 @@
   const GC_CLOUD_LEAST = 3; //: Two notes are a pair, not a region.
   const GC_CLOUD_CORE = 0.8; //: The share of a category's notes, nearest its middle, that is its cloud: strays do not move its name.
   const GC_HUB_CUT = 34;
+  const GC_NAME_PX = 15;
   const GC_MOST_LEAST_W = 900; //: Under this the longer line of a name runs past the map's side (820 px: two of seven).
 
   //: Names and counts are the category's, so only the Web coloured by category wears them.
@@ -60,7 +61,9 @@
     const [west, east] = [Math.min(...clouds.map((c) => c.x0)), Math.max(...clouds.map((c) => c.x1))];
     for (const c of clouds) {
       const [w, h] = [c.lineW + 14 / k, (c.most ? 38 : 22) / k];
-      const near = dots.filter((d) => Math.abs(d.x - c.x) < c.x1 - c.x0 + w && Math.abs(d.y - c.y) < c.y1 - c.y0 + h * 3);
+      //: No seat is within the cloud's own rows, so only the dots just above and below them are ever asked about.
+      const pad = 24 / k;
+      const near = dots.filter((d) => (d.y < c.y0 + pad ? d.y > c.y0 - h * 3 - pad : d.y > c.y1 - pad && d.y < c.y1 + h * 3 + pad) && Math.abs(d.x - c.x) < c.x1 - c.x0 + w);
       let best = null;
       for (const slide of [0, -0.2, 0.2, -0.4, 0.4, -0.6, 0.6]) {
         const left = c.x + slide * (c.x1 - c.x0) - w / 2;
@@ -75,7 +78,7 @@
           for (const d of near) {
             //: Beside another category's note the name would read as that note's, so it is kept further off.
             const own = d.category === c.category;
-            const r = (d.r || 6) * dotScale + (own ? 0 : 8 / k);
+            const r = d.r * dotScale + (own ? 0 : 8 / k);
             if (d.x + r > box.left && d.x - r < box.right && d.y + r > box.top && d.y - r < box.bottom) cost += own ? 1 : 2;
           }
           for (const p of seats) if (box.left < p.right && p.left < box.right && box.top < p.bottom && p.top < box.bottom) cost += 100;
@@ -88,38 +91,33 @@
     return seats;
   }
 
-  //: Each cloud's words and their widths, in world units: the zoom sizes them.
-  function gcGroupWords(ctx, s, k, clouds, whole) {
-    const font = GC.s.gcTokens.font;
-    ctx.save();
+  //: Each cloud's words and their widths, in world units: the zoom sizes them, from widths measured once (`gcLabelWidth`).
+  function gcGroupWords(s, k, clouds, whole) {
     for (const cloud of clouds) {
       cloud.name = cloud.category || "Unfiled";
       cloud.ringed = whole ? cloud.hub : null;
       cloud.most = cloud.ringed && s.dims.w >= GC_MOST_LEAST_W ? `Most linked: ${GC.gcLabelCut(cloud.ringed.preview || "Untitled", GC_HUB_CUT)}` : "";
-      ctx.font = `600 ${15 / k}px ${font}`;
-      cloud.nameW = ctx.measureText(cloud.name).width;
-      ctx.font = `400 ${12 / k}px ${font}`;
-      cloud.lineW = Math.max(cloud.nameW + 8 / k + ctx.measureText(cloud.count.toLocaleString()).width, ctx.measureText(cloud.most).width);
+      cloud.nameW = GC.gcLabelWidth(cloud.name, GC_NAME_PX / k) * 1.04; // set a weight heavier than it is measured
+      cloud.lineW = Math.max(cloud.nameW + 8 / k + GC.gcLabelWidth(cloud.count.toLocaleString(), 12 / k), GC.gcLabelWidth(cloud.most, 12 / k));
     }
-    ctx.restore();
   }
 
   //: The clouds and the dots a name may hide, measured once for a map at rest: a zoom moves neither.
   function gcMeasured(s, key) {
     if (key && s.groupSet?.measured?.key === key && s.groupSet.of === s.nodes) return s.groupSet.measured;
-    const dots = s.nodes.filter((n) => !n.isGroup && Number.isFinite(n.x) && GC.gcVisibleAtTime(n, s));
+    const dots = s.nodes.filter((n) => !n.isGroup && Number.isFinite(n.x) && GC.gcVisibleAtTime(n, s)).map(({ x, y, r = 6, category }) => ({ x, y, r, category }));
     return { key, clouds: gcClouds(s), dots };
   }
 
   //: The clouds, seated and counted; kept while only the camera pans, which moves nothing on the map.
-  function gcGroupSet(ctx, s, k) {
+  function gcGroupSet(s, k) {
     const still = !s.layoutRunning && !s.gliding;
     const key = [k, s.epoch, s.dims.w, s.timeCutoff].join();
     if (still && s.groupSet?.key === key && s.groupSet.of === s.nodes) return s.groupSet;
     const measured = gcMeasured(s, still && [s.epoch, s.timeCutoff].join());
     const { clouds, dots } = measured;
     const whole = gcSeenWhole(s, k);
-    gcGroupWords(ctx, s, k, clouds, whole);
+    gcGroupWords(s, k, clouds, whole);
     const was = (s.groupWas ||= new Map());
     const sides = [...was].join();
     const plates = gcSeatNames(clouds, dots, k, was, s.dotScale);
@@ -136,11 +134,12 @@
   }
 
   //: The names' seats, before the notes' own names are seated (they keep off `topicPlates`), and the ribbons.
-  //: A hidden frame seats them too: the first fit is balanced on it (`gcBalanceFit`).
+  //: A hidden frame at rest seats them too: the first fit is balanced on it (`gcBalanceFit`). One of a map still settling
+  //: does not: fifteen of those measured 2,000 notes for 490 ms, for names nobody saw.
   function gcSeatGroups({ ctx, s, k, hl, unseen }) {
     s.groupPlates = s.groupTies = null;
-    if (!gcGroupsOn(s)) return;
-    const { plates, ties } = gcGroupSet(ctx, s, k);
+    if ((unseen && s.layoutRunning) || !gcGroupsOn(s)) return;
+    const { plates, ties } = gcGroupSet(s, k);
     if (plates.length < 2) return;
     s.groupPlates = plates;
     s.topicPlates = plates.map(({ left, right, top, bottom }) => ({ left, right, top, bottom })); // no topic wears a plate in this colour rule
@@ -219,16 +218,20 @@
       ctx.roundRect(left, top, right - left, bottom - top, 6 / k);
       ctx.fill();
       ctx.globalAlpha = 1;
-      const [x, y] = [left + 7 / k, top + 11 / k];
+      //: The words are set in screen pixels: a font of a pixel or two, scaled up, spaces its letters wrongly.
+      ctx.save();
+      ctx.translate(left + 7 / k, top + 11 / k);
+      ctx.scale(1 / k, 1 / k);
       ctx.textAlign = "left";
-      ctx.font = `600 ${15 / k}px ${font}`;
+      ctx.font = `600 ${GC_NAME_PX}px ${font}`;
       ctx.fillStyle = colour;
-      ctx.fillText(c.name, x, y);
-      ctx.font = `400 ${12 / k}px ${font}`;
+      ctx.fillText(c.name, 0, 0);
+      ctx.font = `400 12px ${font}`;
       ctx.fillStyle = muted;
-      ctx.fillText(c.count.toLocaleString(), x + c.nameW + 8 / k, y);
+      ctx.fillText(c.count.toLocaleString(), c.nameW * k + 8, 0);
       ctx.fillStyle = ink;
-      if (c.most) ctx.fillText(c.most, x, top + 28 / k);
+      if (c.most) ctx.fillText(c.most, 0, 17);
+      ctx.restore();
     }
     ctx.restore();
   }

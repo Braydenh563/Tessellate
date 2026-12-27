@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - **Graph: the Web can say what your notes are about at a glance** (Settings, Appearance, Show new looks). Each category wears its name and how many notes it has; a big notebook also shows each one's most linked note, ringed, and one band between two categories, wider for more links, where hundreds of crossing lines were. A phone opens on the whole map. Press a name to select its notes, twice to go there.
+- Graph: a note's name is never drawn twice while the map settles; it leaves its old place before it shows at the new one (L-general-9600).
 - Graph: every layout is fitted to the room the bars, the key, the zoom buttons and its own names leave, and stands in the middle of it. A Tree no longer starts under the top bar or stands far to the right, its category names have their room, and one too tall for a phone opens at its first rows; Fit to screen then shows every note.
 - Graph: a Treemap box is a list, the most linked notes first, with every name it has room for, wrapped and not cut; nothing runs under the zoom buttons.
 - Graph: the Galaxy and the Brain come to rest clear of the key, and a map seen whole no longer keeps a column for the minimap it has hidden.

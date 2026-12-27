@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 49 | 8 | 0 | 21 | 57 |
-| all | 0 | 123 | 19 | 4 | 107 | 142 |
+| general | 0 | 48 | 8 | 0 | 21 | 56 |
+| all | 0 | 122 | 19 | 4 | 107 | 141 |
 
 ## Dispatch
 
@@ -461,7 +461,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 7. To the owner: one short message only when something changed (a PR ready to merge, a question, a blocker, a session done), five lines at most.
 ```
 - [ ] **L-general-7771** `general` open, M: Runner checks still to write: overlay repaint on a look change (L-chat-899), foot offsets and title-bar hang (906, 774), fallback card styles (2760), silent setup with packages ticked (757, 767). From w-winrunner-1226. Evidence: packaging/device_check.py check_overlay; runner screen is virtual, 100 to 175%
-- [ ] **L-general-8552** `general` open, S: Graph at 2,000 notes: the first fit names none of the ten best-connected notes, and three layouts draw under the minimap. From w-lagrest-1226, 2026-12-26. Evidence: scratchpad/ui-sweeps/graphlabels.js on 1,888 notes: 0 of the 10 best-connected notes named at the fit; graphfitlayouts.js: force, arc and tessellation draw under the minimap at 1280x800, arc also at 2560x1440. The same numbers on c9440ff7, before this branch 2026-12-26 (w-speedthree-1226): nothing draws under the minimap now, at 1280x800 and 2560x1440. Hub names at the first fit still 0 of 10: all 8 places beside each cover a dot and cross 9 lines or more, and INBOX 693 keeps labels off both; the phone's plate (L-graph-68) on desktop named 6. Kept as the rule says.
 - [ ] **L-general-8553** `general` partly, M: The first dashboard frame took 2.5 s in the owner's log. From owner lag log 2026-12-24, split from L-general-6460 by w-lagrest-1226. Evidence: Longest block of a page start at 4x CPU, 1,888 notes, 1920x1080: 61 to 86 ms with a drawn companion, 425 ms first ever with 250 notes. A 2.5 s first dashboard frame is not reproduced here; no real GPU or Windows in the container Now (w-speedthree-1226): the server half of the first dashboard answers in 5.0 s from 6.3 for the whole burst (L-general-5706 has the routes); the frame itself is still not reproduced, so this stays open for a trace from the owner's PC.
 - [ ] **L-general-8555** `general` open, M: Lag: a text size press is 400 to 445 ms at 4x. From split from L-general-6850 by w-lagrest-1226, 2026-12-26. Evidence: 4x CPU, 1,888 notes, 1920x1080, Settings on Appearance with its folds open: press to painted frame 402 to 445 ms (about 100 at 1x), of it 130 ms one style pass of 1,745 elements, 45 to 76 ms layout, 70 ms the folds near the view (content-visibility puts them in a pass of their own), the rest paint. Every size on the page is in rem, so one whole pass is the least; what is left to try is fewer elements drawn behind the Settings window
 - [ ] **L-chat-7411** `chat` open, S: Count the days written in a month. From composer worker, 2026-12-26. Evidence: 'how many days did I write in september' answers 'You wrote 4 notes'; stats_ask.py
