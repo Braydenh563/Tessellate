@@ -15,6 +15,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
 - Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
 - Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
+- Notices: a phone or dialog notice no longer fails to place itself (every one threw an error after a merge).
+- Find anything on touch: the "All" kind chip is a finger wide.
+- Tour: on an empty timeline the last Timeline card points at Options and is not dropped mid-section.
+- Boards on a phone: the first row's name no longer touches the filter chips above it.
+- Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
+- Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
+- Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
 - Setting the first password could answer with an error just after installing on Windows, and a meeting note put in the bin kept its reminder until a meetings screen had been opened.
 - Duplicating a repeating reminder keeps the days it leaves out, and a calendar file with two series under one id gives each its own exceptions.
 - Undo: pressed after a note was edited again, an Undo (a tick, a tag, a wrap-up, a picture, a property, a transcript) leaves that edit and says so, rather than writing the older text over it.

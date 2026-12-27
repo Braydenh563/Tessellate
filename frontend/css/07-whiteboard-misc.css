@@ -10117,6 +10117,13 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding-inline: var(--space-3);
   flex: none;
 }
+/* "All" is short enough to fall under a finger's width. */
+@media (pointer: coarse) {
+  .finder-filters .library-chip {
+    min-width: var(--target-min);
+    justify-content: center;
+  }
+}
 /* **One row, at every width, that never wraps and never scrolls** (L-chat-724, the owner: the kind tabs wrapping over
    three rows were "messy and unprofessional"). search-kinds.js shows as many kind chips as the row holds and puts
    the rest in a More menu, so nothing here overflows. **Room for the ring**: the padding gives every focus ring and
