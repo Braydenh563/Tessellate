@@ -175,7 +175,8 @@ def test_edit_and_reset_are_rows_of_the_quick_access_menu():
     assert draw.count("kebabMenu(") == 1 and "kebabMenu(dashQuickItems()" in draw
     custom = _block(DASH, "function dashQuickItems()", "\n}\n")
     assert "Edit quick access" in custom and "Reset quick access" in custom
-    assert "saveQuickAccess([])" in custom and '$("dash-edit").click()' in custom and "quickEditing" not in DASH
+    #: Reset names what it puts back and takes it all back in one Undo (`askReset`).
+    assert "askReset(\"Reset Quick access\"" in custom and "put([], {})" in custom and '$("dash-edit").click()' in custom and "quickEditing" not in DASH
 
 
 def test_the_row_view_has_a_keyboard_route_and_no_hand_built_menu():

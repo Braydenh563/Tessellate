@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
@@ -33,6 +34,9 @@ class Goals(Kind):
 
     def changed(self, row: Goal) -> Any:
         return row.updated_at
+
+    def owners(self, session: Session, names: Any) -> dict[int, dict[str, str] | None]:
+        return {i: None for i in session.scalars(select(Goal.id).where(Goal.is_private.is_(True)))}
 
     def record(self, row: Goal) -> dict[str, Any]:
         return {"title": row.title, "kind": row.kind or "goal", "target_date": row.target_date or "", "done_at": iso(row.done_at),

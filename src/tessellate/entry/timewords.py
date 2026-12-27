@@ -546,3 +546,22 @@ def _said_once(found: list[Mention]) -> list[Mention]:
         if not (m.precision == MONTH and (m.at.year, m.at.month) in months) and not (m.precision == YEAR and m.at.year in years)
     ]
 TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+
+
+_MINUTES = re.compile(r"(\d{1,4}) ?(?:m|min|mins)")
+
+
+def minutes(text: str) -> int | None:
+    """"10 min", "10m": nothing but the minutes."""
+    found = _MINUTES.fullmatch(text)
+    return int(found[1]) if found else None
+
+
+def closing_minutes(text: str) -> dict | None:
+    """"Cabinet 10 min" and "Cabinet 10m" as typed: the words and the minutes."""
+    head, _, tail = text.rpartition(" ")
+    minutes = re.fullmatch(r"(\d{1,3})(?:m|min|mins|minutes)", tail)
+    if not minutes and tail in ("m", "min", "mins", "minutes"):
+        head, _, number = head.rpartition(" ")
+        minutes = re.fullmatch(r"(\d{1,3})", number)
+    return {"text": head.rstrip(), "minutes": int(minutes[1])} if minutes and head else None

@@ -172,12 +172,22 @@ function mdTocEntries(text) {
 //: A display maths block opening on `lines[start]`: `$$` alone on its line
 //: down to the next `$$`, or `$$ ... $$` on one line. Prices (`$5 and $10`)
 //: never open one: the opener is two dollars, alone or around the whole line.
+//: `\[ ... \]`, a model's way of writing the same, may hold its first and last lines beside the brackets.
 function mdMathBlockFrom(lines, start) {
   const line = String(lines[start] || "").trim();
   const single = /^\$\$(.+)\$\$$/.exec(line);
   if (single && single[1].trim()) return { tex: single[1].trim(), end: start + 1 };
-  if (line !== "$$") return null;
   const body = [];
+  if (line.startsWith("\\[")) {
+    for (let i = start; i < lines.length; i += 1) {
+      const [, inside, after] = /^(.*?)(\\\][.,;]?)?$/.exec(i === start ? line.slice(2) : lines[i].trim());
+      if (inside.includes("\\]")) return null;
+      body.push(inside);
+      if (after) return body.join("").trim() ? { tex: body.join("\n").trim(), end: i + 1 } : null;
+    }
+    return null;
+  }
+  if (line !== "$$") return null;
   for (let i = start + 1; i < lines.length; i += 1) {
     if (lines[i].trim() === "$$") return { tex: body.join("\n").trim(), end: i + 1 };
     body.push(lines[i]);

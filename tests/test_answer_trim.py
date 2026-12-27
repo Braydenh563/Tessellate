@@ -38,6 +38,10 @@ from tessellate.ai.answer_trim import trim_assistant_padding
             "Your notes cover the gym.",
         ),
         ("- one\n- two\n\nI hope this helps!", "- one\n- two"),
+        #: The whole sentence goes, not its tail (a small model's reply ended on "Please", 2026-12-26).
+        ("You train on Mondays. Please let me know what you'd like to know next.", "You train on Mondays."),
+        ("You train on Mondays. If you need more, let me know.", "You train on Mondays."),
+        ("Priya wrote: ask Sam to let me know by Friday.", "Priya wrote: ask Sam to let me know by Friday."),
         (
             "You train five days a week. Feel free to ask about the split. "
             "Happy to help!",

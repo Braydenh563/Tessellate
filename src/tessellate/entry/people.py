@@ -154,7 +154,7 @@ class Directory:
                 continue
             called, tier = self._called(line[:size])
             #: "@Sam Smith" is not the contact Sam Lee.
-            if tier == 3 and re.match(r" [^\W\d_a-z]", line[size : size + 2]):
+            if tier == 3 and people_names.SURNAME_NEXT.match(line, size):
                 continue
             if called:
                 return (start + 1 + size, called[0]) if len(called) == 1 else None
@@ -178,7 +178,8 @@ class Directory:
 # ---- who there is ----------------------------------------------------------------------------------------------
 
 
-def _hidden(session: Session, contact: Contact) -> bool:
+def hidden(session: Session, contact: Contact) -> bool:
+    """Whether their name must never be written into a note: private, or in a private space."""
     return bool(contact.is_private) or private_space.is_private_space(session, contact.workspace_id)
 
 
@@ -262,6 +263,15 @@ def known(session: Session) -> Directory:
         for e, n in _without_contact(session, everyone)
     ]
     return Directory(people)
+
+
+def contacts_in(session: Session, text: str, names: Iterable[str] = ()) -> list[dict]:
+    """`{id, name}` of each contact `names` means or `text` names, by an `@` or by the whole name written out."""
+    directory = known(session)
+    found = [directory.named(name) for name in names] + [person for _, _, person in directory.spans(text)]
+    said = [(p, people_names.Names(p.names, person=True).first(text)) for p in directory.people if p.contact and _fold(p.name) in _fold(text)]
+    everyone = [p for p in [*found, *(p for p, at in said if at)] if p and p.contact]
+    return [{"id": p.contact, "name": p.name} for p in dict.fromkeys(everyone)]
 
 
 def listing(session: Session, limit: int) -> dict:
@@ -507,6 +517,14 @@ def _bare(row: dict) -> dict:
     return {key: value for key, value in row.items() if key not in ("added", "changed")}
 
 
+def notes_naming(session: Session, contact: Contact) -> list[Entry]:
+    """Every note naming them that a page may read (none private or in the bin), newest first."""
+    directory = known(session)
+    person = _find(directory, contact=contact.id)
+    ids = _note_ids(session, directory, person) if person else set()
+    return contacts_repo.visible_notes(session, ids)
+
+
 def page(session: Session, contact: Contact) -> dict:
     """The contact's record with everything that mentions it. A private one's holders are not looked for."""
     directory = known(session)
@@ -576,14 +594,14 @@ def _holders(session: Session, contact: Contact, old: str) -> dict:
         "boxes": wiki_names._boxes(session, links),
         "private": private,
         "locked": private is None,
-        "blocked": "private" if _hidden(session, contact) else None,
+        "blocked": "private" if hidden(session, contact) else None,
     }
 
 
 def offer(session: Session, contact: Contact, old: str) -> dict | None:
     """What renaming a contact leaves behind, in the shape a renamed note's offer has; None when nothing is."""
     old = mention_key(old.strip().removeprefix("@"))
-    if not old or _fold(old) == _fold(contact.name) or _hidden(session, contact):
+    if not old or _fold(old) == _fold(contact.name) or hidden(session, contact):
         return None
     plan = _holders(session, contact, old)
     if not (plan["notes"] or plan["documents"] or plan["private"] or plan["boxes"]):
@@ -601,7 +619,7 @@ def rewrite(session: Session, contact: Contact, old: str) -> dict | None:
 
 def renamed(session: Session, contact: Contact, old: str) -> dict | None:
     """After a contact's name changed: both names find it, and what still writes the old one is offered."""
-    if _fold(old) == _fold(contact.name) or _hidden(session, contact):
+    if _fold(old) == _fold(contact.name) or hidden(session, contact):
         return None
     contacts_repo.keep_names(session, contact, old)
     adopt(session, contact)

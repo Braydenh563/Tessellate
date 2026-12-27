@@ -39,8 +39,6 @@ ALLOWED = {
     #: Library > Files: the PUT and its Undo carry a file's name, never a note's text.
     "media-acts.js:mediaRename": "the bodies are {filename} or {original_name} of one file",
     "whiteboard-commands.js:wbNoteFromStickies": _NEW,
-    "status.js:pushEntryPutUndo": "the undo store itself replays the bodies its callers gave it",
-    "undo-kit.js:putEach": "pushEntriesPutUndo replays the bodies its callers gave it",
     "quick-note.js:flushNoteOutbox": "sends edits the editor queued from the whole text while offline",
     "quick-note.js:createNoteSafely": "the create path every new note goes through; its callers pass fresh text",
     "documents-prose.js:docSelectionToNote": "its POST makes a new note from the selection (nothing to lose); the Add to note path reads the note whole first",
@@ -56,11 +54,12 @@ ALLOWED = {
     "tasks-view.js:addLines": "the undo bodies are the whole text before the first line and after the last, as POST /note-tasks answered them",
     "row-select.js:actTasks": "the undo bodies are the whole before and after texts /note-tasks answered for each picked line",
     "meetings-before.js:put": "Undo and Redo send the whole texts POST /note-tasks answered, each over the other's hash, so a note edited since refuses them",
+    "status.js:pushEntryPutUndo": "hands its callers' two bodies to the one store (pushEntriesPutUndo), which writes only over the text they left",
+    "meetings-wrap.js:meetingWrapUndo": "Undo and Redo send the whole before and after texts POST /wrap answered, never a row's cut text",
     #: New notes: the text is the person's, not a clipped row's.
     "tasks-view.js:ensureNote": _NEW,
     "tasks-view.js:newProject": _NEW,
     "quickadd-lines.js:keepUndated": "the undo bodies are the whole before and after texts POST /note-tasks answered, or the note it made",
-    "meetings-wrap.js:turn": "Undo and Redo send the whole before and after texts POST /wrap answered, never a row's cut text",
     "tasks-acts.js:moveInto": _NEW,  # the Inbox note, made empty
     "ask-compose.js:digestOffer": _NEW,
     "capture-save.js:saveEntry": _NEW,

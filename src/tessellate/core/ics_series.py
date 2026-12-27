@@ -427,6 +427,22 @@ def _kept(walk: _Walk, after: datetime, mine, out: set[datetime], extra: list[da
     return Series(first, once=True)
 
 
+def holding(rule: str, start: datetime, zone, work: Work):  # noqa: ANN001, ANN202
+    """A test of whether the rule, from this start, has a time at a moment (naive UTC); never for a rule unread."""
+    try:
+        walk = None if re.search(r"FREQ=(HOURLY|MINUTELY|SECONDLY)", rule.upper()) else _Walk(rule, start, zone, work)
+    except (ValueError, OverflowError, TypeError, KeyError, IndexError):
+        walk = None
+
+    def has(moment: datetime) -> bool:
+        if walk is None or work.left <= 0:
+            return False
+        at = wall_in(moment, zone)
+        return any(utc(one, zone) == moment for one in walk.between(at - timedelta(days=1), at + timedelta(days=1)))
+
+    return has
+
+
 def _sub_daily(rule: str, start: datetime, zone, after: datetime) -> Series | None:  # noqa: ANN001
     """An hourly or faster rule: a reminder cannot hold it; its next time is arithmetic when nothing filters it."""
     parts = _parts(rule)

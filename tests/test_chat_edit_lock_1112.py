@@ -39,7 +39,8 @@ def test_a_tick_keeps_what_was_written_after_its_card(client):
     card = _card(client, "tick off buy milk")
     note = card["steps"][0]["arguments"]["note_id"]
     client.put(f"/entries/{note}", json={"content": "# Later\n\n- [ ] buy eggs\n- [ ] buy milk\n- written meanwhile"})
-    assert client.post("/chat/command/run", json={"steps": card["steps"], "skipped": []}).json()["ok"]
+    ran = client.post("/chat/command/run", json={"steps": card["steps"], "skipped": []})
+    assert ran.json()["ok"]
     assert client.get(f"/entries/{note}").json()["content"] == "# Later\n\n- [ ] buy eggs\n- [x] buy milk\n- written meanwhile"
 
 

@@ -28,7 +28,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.ai import learning, taxonomy
+from tessellate.ai import learning, presets, taxonomy
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
 from tessellate.entry.schemas import NOTE_COLOURS
@@ -260,6 +260,7 @@ def _ask_split(ollama, source, shown: list) -> str | None:
                 {"role": "system", "content": SPLIT_PROMPT.format(category=source.name)},
                 {"role": "user", "content": lines},
             ],
+            mode=presets.BACKGROUND_MODE,
         )
     except Exception:  # noqa: BLE001  # any model failure falls back to tags
         logger.warning("the AI split proposal failed", exc_info=True)
