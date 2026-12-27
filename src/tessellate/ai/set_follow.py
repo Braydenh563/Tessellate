@@ -12,7 +12,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import consent, query_answer, query_kinds, query_run, reminder_sets, table_sets
+from tessellate.ai import consent, query_answer, query_kinds, query_run, reminder_sets, set_words, table_sets
 from tessellate.ai.query_read import Plan
 from tessellate.core.lazyre import lazy_compile
 
@@ -45,16 +45,25 @@ def _reminders_phrase(session: Session, plan: Plan, book: query_kinds.Book, now:
     return phrase if found and rows and {i["id"] for i in found[0]} == rows else None
 
 
+def _asks(said: str) -> bool:
+    """Whether a turn asked for something: a yes, a no and an undo are about the turn before."""
+    return consent.says(said) is None and not _UNDO.match(said)
+
+
 def last_set(session: Session, history: list[dict], now: datetime) -> str | None:
     """What the last thing asked was about, as a phrase an act takes, or None when it was no set."""
     from tessellate.ai import commands
 
-    asked = [said for turn in history if (said := " ".join(str(turn.get("question") or "").split())) and consent.says(said) is None and not _UNDO.match(said)]
+    asked = [said for turn in history if (said := " ".join(str(turn.get("question") or "").split())) and _asks(said)]
     if not asked:
         return None
     act = commands.read_typed(asked[-1], now) or {}
     if act.get("set") == "described" or act.get("intent") == "reminder_priority" and act.get("many"):
         return act["phrase"]
+    return _of_the_question(session, asked, now)
+
+
+def _of_the_question(session: Session, asked: list[str], now: datetime) -> str | None:
     book = query_kinds.book(session, now)
     plan = query_answer.plan_of(asked, book)
     if plan is None or plan.agg not in ("", "count") or plan.group or plan.sides or plan.part:
@@ -79,7 +88,7 @@ def _reworded(said: str, phrase: str) -> str | None:
         but = f" {'except' if found.group('rest') else 'but only'} {but}"
     elif found.group("rest"):
         return None  # "the rest" of what was never said
-    if table_sets.has_exception(phrase) and but:
+    if set_words.has_exception(phrase) and but:
         return None
     head, tail = said[: found.start()], said[found.end():]
     if _TAG_IT.match(head) and re.fullmatch(r" [^\W\d][\w-]*", tail):

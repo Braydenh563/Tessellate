@@ -352,3 +352,27 @@ _CALLABLE = frozenset("boss landlord landlady dentist doctor plumber electrician
 def _a_thing(word: str) -> bool:
     """An everyday word ("question", "charger") that is nobody to phone."""
     return word not in _CALLABLE and any(w in WORDS for w in (word, word.removesuffix("s"), word.removesuffix("ing"), word.removesuffix("r") if word.endswith("er") else word))
+
+
+_BIN_WORDS = {"bin", "the bin", "trash", "the trash", "recycle bin", "the recycle bin"}
+
+
+#: The daily note said as a place: the starter acts' append, never a category named so.
+_DAILY_NOTE = lazy_compile(r"^(?:(?:today'?s|the|my|the day'?s) daily|today'?s|the day'?s) (?:note|journal)$|^my (?:journal|diary)$")
+
+
+def _move_category(category: str) -> str:
+    """The category a move names, cleaned, or "" when it names none (the bin,
+    the daily note, a sentence)."""
+    said = category.strip().lower()
+    category = _drop_article(category.strip())
+    low_cat = category.lower()
+    if _DAILY_NOTE.match(low_cat) or _DAILY_NOTE.match(said):
+        return ""  # "put it in today's note" appends to the daily note (starter acts), it is no category
+    for tail in (" category", " folder"):
+        if low_cat.endswith(tail):
+            category = category[: -len(tail)]
+    if category.lower().startswith("category "):
+        category = category[len("category "):]
+    category = category.strip(" '\"")
+    return "" if not category or category.lower() in _BIN_WORDS or len(category) > 120 else category

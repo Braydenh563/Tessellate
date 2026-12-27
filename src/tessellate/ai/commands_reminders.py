@@ -13,8 +13,7 @@ from tessellate.ai.commands_when import _ahead
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.recognise_windows import _MONTHS
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
-from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (ASKING, _ABOUT_WORDS, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
+from tessellate.ai.commands_text import (ASKING, _ABOUT_WORDS, _THESE, _bare_target, _cap, _move_category, _one_target, _split_last, _tags, _target)
 
 
 _reminder_head = reminder_parser.reminder_head
@@ -382,28 +381,6 @@ _MOVE_VERBS = {
     "recategorize ": True, "change the category of ": True, "set the category of ": True, "change the folder of ": True,
     "put ": False, "send ": False,
 }
-_BIN_WORDS = {"bin", "the bin", "trash", "the trash", "recycle bin", "the recycle bin"}
-
-
-#: The daily note said as a place: the starter acts' append, never a category named so.
-_DAILY_NOTE = lazy_compile(r"^(?:(?:today'?s|the|my|the day'?s) daily|today'?s|the day'?s) (?:note|journal)$|^my (?:journal|diary)$")
-
-
-def _move_category(category: str) -> str:
-    """The category a move names, cleaned, or "" when it names none (the bin,
-    the daily note, a sentence)."""
-    said = category.strip().lower()
-    category = _drop_article(category.strip())
-    low_cat = category.lower()
-    if _DAILY_NOTE.match(low_cat) or _DAILY_NOTE.match(said):
-        return ""  # "put it in today's note" appends to the daily note (starter acts), it is no category
-    for tail in (" category", " folder"):
-        if low_cat.endswith(tail):
-            category = category[: -len(tail)]
-    if category.lower().startswith("category "):
-        category = category[len("category "):]
-    category = category.strip(" '\"")
-    return "" if not category or category.lower() in _BIN_WORDS or len(category) > 120 else category
 
 
 def _move(text: str) -> dict | None:

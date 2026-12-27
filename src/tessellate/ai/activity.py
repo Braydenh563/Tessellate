@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import task_line
 from tessellate.ai.realise import NUMBERS
 from tessellate.core import clock
-from tessellate.ai import question_noise, realise, table_sets
+from tessellate.ai import question_noise, realise, set_words
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import activity_goals, composer_plan
 from tessellate.ai import when as when_words
@@ -165,7 +165,7 @@ def read(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or a
     window-less catch-up ("what's been happening": the past week, every kind)."""
     #: "Delete all my notes made in January" is an act on them, not a question of what was done or deleted then.
-    if table_sets.says_which(question or ""):
+    if set_words.says_which(question or ""):
         return None
     if question_noise.catching_up(question):
         return Asked(today - timedelta(days=6), today, "last 7 days", "all", frozenset())

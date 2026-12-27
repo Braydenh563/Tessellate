@@ -324,6 +324,16 @@ def _unticked(content: str) -> list[str]:
     return [found[3] for line in content.splitlines() if (found := task_line.read(line)) and found[2] == task_line.OPEN]
 
 
+def _groups_and_own(book: Book, by_id: dict[int, dict]) -> None:
+    """The groups a note is in, and the properties a person gave it."""
+    for entry, name in book.session.execute(select(NoteGroupMember.entry_id, NoteGroup.name).join(NoteGroup, NoteGroup.id == NoteGroupMember.group_id)):
+        if entry in by_id:
+            by_id[entry].setdefault("note_groups", []).append(name)
+    for entry, key, value, number in book.session.execute(select(EntryProperty.entry_id, EntryProperty.key, EntryProperty.value, EntryProperty.number)):
+        if entry in by_id:
+            by_id[entry].setdefault(f"own:{key.lower()}", number if number is not None else value)
+
+
 def _notes(book: Book) -> list[dict]:
     live = (Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_draft.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_not(None) if book.archived else Entry.archived_at.is_(None))
     rows = [_placed(book, row) for row in book.select(Entry, *live, order=Entry.created_at) if (row["content"] or "").strip()]
@@ -341,12 +351,7 @@ def _notes(book: Book) -> list[dict]:
         files = held.get(row["id"], ())
         row["links"] = list(dict.fromkeys(joined.get(row["id"], ())))
         row.update({key: [f["_title"] for f in files if part in ("", f["mime"])] for key, part in (("files", ""), ("images", "image"), ("pdfs", "PDF"))})
-    for entry, name in book.session.execute(select(NoteGroupMember.entry_id, NoteGroup.name).join(NoteGroup, NoteGroup.id == NoteGroupMember.group_id)):
-        if entry in by_id:
-            by_id[entry].setdefault("note_groups", []).append(name)
-    for entry, key, value, number in book.session.execute(select(EntryProperty.entry_id, EntryProperty.key, EntryProperty.value, EntryProperty.number)):
-        if entry in by_id:
-            by_id[entry].setdefault(f"own:{key.lower()}", number if number is not None else value)
+    _groups_and_own(book, by_id)
     return rows
 
 

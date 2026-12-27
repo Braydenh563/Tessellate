@@ -339,10 +339,10 @@ _GIVEN = lazy_compile(
 
 
 def _names_its_object(rest: str) -> bool:
-    from tessellate.ai import table_sets
+    from tessellate.ai import set_words
 
     #: "Can you archive my notes from January" says which, so it asks for the doing.
-    return bool(_GIVEN.match(rest)) or table_sets.says_which(rest)
+    return bool(_GIVEN.match(rest)) or set_words.says_which(rest)
 
 
 def asks(question: str) -> bool:

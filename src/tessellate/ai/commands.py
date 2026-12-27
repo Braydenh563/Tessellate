@@ -36,7 +36,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, table_sets, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, set_words, table_sets, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
 from tessellate.ai import intent as intents, capture_said, composer_calendar, reminder_detail, reminder_sets, two_acts
 from tessellate.ai.composer_frame import note_title
@@ -474,7 +474,7 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
 def _of_a_set(found: dict | None, readings: tuple[str | None, ...], text: str, *, asks: bool) -> dict | None:
     """The act found, or the same act over the notes a phrase describes (`table_sets`)."""
     if not asks:
-        found = table_sets.read(readings, found)
+        found = set_words.read(readings, found)
     return None if found and _not_the_whole(found["intent"], text, str(readings[1])) else found
 
 
