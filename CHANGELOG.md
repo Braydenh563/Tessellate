@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **New: change the day in a note and its reminder moves with it.** The message names the new time and offers Keep the old time. The note editor no longer offers a reminder the note already has.
 - Reminders: the calendar rings the days your notes name and lists them in the day's panel, and a reminder for one day of a note no longer hides its other days. On a phone each row's facts sit under its title, clear of the button.
 - **New: what your notes say comes round is offered as a repeating reminder.** "Rent is due on the 1st of every month" and "bins go out every Tuesday" are listed under Reminders with their next turn, until a reminder repeats for them.
 - Reminders: "in 2 days" counts days on the calendar. On Saturday night a Monday morning reminder said "in 1 day" beside a note's "in 2 days" for the same Monday; the next day is "tomorrow" and the last "yesterday".

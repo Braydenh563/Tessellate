@@ -724,6 +724,7 @@ PAGE_TOPICS: list[dict] = [
             "## Dates in your notes\n- Dates your notes name (\"passport expires 3 March\") are listed under your reminders, and ringed on the calendar, until one is set.\n"
             "- What a note says comes round (\"bins go out every Tuesday\") is listed with its next turn, and Remind me repeats it.\n"
             "- Remind me sets a day: a month ahead for what runs out, yearly for a birthday. Not this one is on its ⋯ menu.\n"
+            "- Change the day in a note and its reminder moves too. Keep the old time puts it back.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
             "- Their page cannot take every repeat. The menu says so, and the .ics file has it all.\n"

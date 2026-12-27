@@ -246,6 +246,14 @@ function wikiRenameWords(offer) {
   else if (left) toast(`[[${was}]] is still written elsewhere. ${left}`);
 }
 
+//: A day written again moved the reminder made from it: said, with the way back.
+function reminderFollowed({ id, text, was, due_at }) {
+  const back = () => apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify({ due_at: was, restore: true }) })
+    .then(() => loadReminders())
+    .catch((error) => toast(error.message, true));
+  toastAction(`Its reminder moved too: ${text}, ${reminderDueText(due_at)}.`, "Keep the old time", back);
+}
+
 //: GRAPH_PLAN 518: a rename that leaves notes or documents writing the old
 //: [[name]] offers to rewrite them as the new one. `saved.wiki_rename` comes
 //: with a note's save; a board or document rename passes `saved.renamed_from`
@@ -253,6 +261,7 @@ function wikiRenameWords(offer) {
 async function offerWikiRename(entryId, saved, base = `/entries/${entryId}`) {
   //: A task line of the note took its reminder along (`entry/task_follow.py`).
   if (saved?.reminders_moved) loadReminders().catch(() => {});
+  for (const time of saved?.reminder_times || []) reminderFollowed(time);
   const offer = saved?.renamed_from
     ? await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: saved.renamed_from, preview: true }) }).catch((error) => toast(error.message, true))
     : saved?.wiki_rename;
