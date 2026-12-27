@@ -368,6 +368,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_llama_server.py", "str(exc)"): "EngineError from ai/llama_server.py: literal sentences, with the download's file and platform names",
     ("routes_mcp_servers.py", "str(exc)"): "ToolError from ai/mcp_tools.py and ai/mcp_client.py: literal sentences",
     ("routes_adapt.py", "str(exc)"): "Unknown and Unsupported from ai/adapt.py: literal one-line sentences",
+    ("routes_backup_inside.py", "backup.NEWER_BACKUP"): "a fixed sentence in core/backup.py",
     ("routes_backups.py", "str(exc)"): "FileNotFoundError and ValueError from core/backup.py restore_backup",
     ("routes_categories.py", "str(exc)"): "ToolError (ai/tools/categories.py) and ValueError (entry/manager.py)",
     ("routes_captions.py", "str(exc)"): "CaptionsError from ai/captions.py: its hint constants and literal sentences",

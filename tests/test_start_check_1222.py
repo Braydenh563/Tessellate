@@ -109,8 +109,10 @@ def test_the_launcher_prints_the_sentence_and_no_traceback(notebook, monkeypatch
     assert not (notebook / "instance.lock").exists()
 
 
-def test_a_notebook_from_a_newer_version_is_said_and_left_alone(tmp_path):
-    """Going back to an older version after an update: the tables it does not know stop it."""
+@pytest.mark.parametrize("change", ("ALTER TABLE entries RENAME COLUMN content TO body", "ALTER TABLE entries RENAME TO notes"))
+def test_a_notebook_from_a_newer_version_is_said_and_left_alone(tmp_path, change):
+    """Going back to an older version after an update: words kept under a name it does not know stop it. It opened,
+    with every note reading as nothing. (An index in a later form is made again: `test_newer_notebook_l7051.py`.)"""
     from tessellate.core import deps
 
     deps.reset_app_state()
@@ -122,8 +124,10 @@ def test_a_notebook_from_a_newer_version_is_said_and_left_alone(tmp_path):
         db.execute("DELETE FROM alembic_version")
         db.execute("INSERT INTO alembic_version VALUES ('from-the-future')")
         db.execute("DROP VIEW search_rows")
-        db.execute("DROP TABLE search_docs")
-        db.execute("CREATE TABLE search_docs (another_shape TEXT)")
+        for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'").fetchall():
+            db.execute(f'DROP TRIGGER "{name}"')
+        db.execute(change)
+        tables = db.execute("SELECT name, sql FROM sqlite_master ORDER BY name").fetchall()
     db.close()
     try:
         with pytest.raises(start_check.CannotOpenError, match="newer Tessellate"):
@@ -132,4 +136,7 @@ def test_a_notebook_from_a_newer_version_is_said_and_left_alone(tmp_path):
     finally:
         deps.reset_app_state()
         startup_status.set_phase("Starting…")
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT name, sql FROM sqlite_master ORDER BY name").fetchall() == tables
+    db.close()
     assert path.exists() and not list(tmp_path.glob("*damaged*"))

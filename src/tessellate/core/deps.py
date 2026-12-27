@@ -25,7 +25,8 @@ from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_ste
 from tessellate.core.config import ConfigManager
 from tessellate.core import board_thumbs, save_lock, sealed_files, vault
 from tessellate.core.database import Entry
-from tessellate.core.database_manager import DatabaseManager, from_newer_version
+from tessellate.core.database_manager import DatabaseManager
+from tessellate.core.newer_notebook import from_newer_version
 
 _ModelT = TypeVar("_ModelT")
 
@@ -184,16 +185,19 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
     if _config is None:
         _config = ConfigManager(data_dir=data_dir)
     if _db is None:
-        from tessellate.core import selfcheck, start_check
+        from tessellate.core import selfcheck, start_check, startup_status
 
         start_check.ready(Path(_config.data_dir), Path(_config.db_path))
         selfcheck.observe_start(Path(_config.db_path))
         try:
             _db = DatabaseManager(_config.db_path)
+        except start_check.CannotOpenError as exc:
+            startup_status.fail(str(exc))
+            raise
         except DatabaseError as exc:
             # The check tells damage apart from a locked or busy file, which
             # keeps its own error (WORLD_CLASS 25e).
-            from tessellate.core import backup, startup_status
+            from tessellate.core import backup
 
             if backup.mend_at_boot(Path(_config.db_path)):
                 _db = DatabaseManager(_config.db_path)
