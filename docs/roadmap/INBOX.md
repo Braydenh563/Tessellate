@@ -182,6 +182,7 @@ with its owner named in the entry.
    Their marks on that page so far, by the designer's word: yes to the tile Dashboard, Library shelves and the phone layout; no to Library as rows; maybe to lines through time and to subjects as folders.
    23:51Z, to hub A directly: "yes to all six looks" (constellation, graph scenes, map lines, palettes, companions, backgrounds and screensavers; hub A lands them all and takes the "Show new looks" switch away, which only held them until this answer.)
    23:54Z, asked whether "Evidence" under an answer becomes "How it was made": "you decide" (hub 19: yes. Beside Sources, Evidence reads as the same thing said twice. The "Evidence checks" setting keeps its name.)
+   12-27 00:01Z: "keep going and finish the open rows, and then do your magic. make all decisions for me. I'm heading to work. dont slow down until 90% weekly usage and then keep going until I hit 98% and no earlier." (hub 19: to both hubs, the designer and the free roams; full speed to 90%, leaner from there, stop at 98%. Decisions are the hubs', including what the owner used to be asked; money and their accounts stay untouched, a feature is still never removed.)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
