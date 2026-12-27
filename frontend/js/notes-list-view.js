@@ -165,7 +165,7 @@ function captureBar(bar) {
       if (type === "focusin" && event.target.closest?.("button")) return;
       if (type === "focusin" && typeof captureCard !== "undefined" && captureCard.returning) return; // the card's own hand-back
       if (type === "click" && event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar);
-      if (type === "click" && event.target.closest?.(".capture-bar-meeting")) return openNewMeeting();
+      if (type === "click" && event.target.closest?.("[data-empty-action]")) return;
       ensureModule("captureCard").then((loaded) => {
         if (loaded) openCaptureCard(event.target, event.type);
         else if (event.type !== "input") lazyLoadFailed("The capture bar");
@@ -359,14 +359,10 @@ function noteListScope() {
   return noteSearch === "tag:meeting" ? "Meetings" : "All notes";
 }
 
-//: In the Meetings list the add row also starts one; the empty state's button left once there was a meeting.
-function offerMeetingStart() {
-  $("capture-bar-meeting")?.classList.toggle("hidden", noteSearch !== "tag:meeting");
-}
-
 function renderEntries(appendOnly = false) {
   if (!$("tab-notes").classList.contains("hidden") && ($("entry-list").dataset.stale || window.notesSidebarOwed)) renderSidebar();
-  offerMeetingStart();
+  //: In the Meetings list the add row also starts one; the empty state's button left once there was a meeting.
+  $("capture-bar-meeting")?.classList.toggle("hidden", noteSearch !== "tag:meeting");
   //: A card is drawn by `entryItem` (entry-card.js: lazy, for the boot gzip ratchet), fetched
   //: when the app goes idle. A draw asked before it is in waits for it and happens once, whole,
   //: and the promise this returns settles after it (false when the file never came): a caller that
