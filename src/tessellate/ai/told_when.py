@@ -369,9 +369,24 @@ def _ends_it(ask: Ask, sentence: str, held: set[str], named: bool) -> bool:
     return ask.state in _ENDED and _ENDED[ask.state].search(sentence) is not None
 
 
+def _thing_keys(ask: Ask, words: list[str]) -> set[str]:
+    """The keys of the words that can name the thing: "Mum rang" is no ring, a past form names a verb unless typed."""
+    return {_key(w) for w in words if w.lower() in ask.typed or promises_deeds.PAST.get(w.lower(), w.lower()) == w.lower()}
+
+
+def only_a_verb(question: str, texts: list[str]) -> str:
+    """The thing asked about where `texts` have it only as a verb's past ("Mum rang" for "when did I lose my ring"), else ""."""
+    ask = read(question)
+    if ask is None or not ask.thing:
+        return ""
+    words = [_words(t[:40_000]) for t in texts]
+    held = any(ask.thing[-1] in {_key(w) for w in ws} for ws in words)
+    return ask.typed[-1] if held and not any(ask.thing[-1] in _thing_keys(ask, ws) for ws in words) else ""
+
+
 def _names_it(ask: Ask, sentence: str, words: list[str], held: set[str]) -> bool:
     if ask.thing:
-        return ask.thing[-1] in held and not _is_anothers_own(ask, sentence)
+        return ask.thing[-1] in _thing_keys(ask, words) and not _is_anothers_own(ask, sentence)
     if ask.so_long and ask.state in _ITSELF:
         return _ITSELF[ask.state].search(sentence) is not None
     #: "We moved the piano" is no move of ours.
@@ -553,7 +568,7 @@ def never_told(ask: Ask, rows: list[dict]) -> tuple[Told, bool] | None:
     said = []
     for row in rows:
         lines = list(sentences(str(row["content"] or "")))
-        said += [(row, lines, i) for i, (_, _, s, _) in enumerate(lines) if of_it & {*map(_key, _words(s))}]
+        said += [(row, lines, i) for i, (_, _, s, _) in enumerate(lines) if of_it & (_thing_keys(ask, _words(s)) if ask.thing else {*map(_key, _words(s))})]
     why = [_why_untold(ask, of_it, lines[i][2], lines[i][3]) for _, lines, i in said]
     if not (why and all(map(any, why))):
         return None

@@ -448,6 +448,7 @@ def _with_holders(session: Session, question: str, entries: list, locale: str | 
     whose = composer_property.subject(question) if composer_property.asked(question) == "phone" else ""
     #: "study for accounting": every note that says ACC2100, not only the likest (L-chat-741).
     whose = whose or glossary.units_asked(question, _units())
+    whose = whose or composer_slots.doing_thing(question)
     if not whose:
         return entries
     have = {e.id for e in entries}

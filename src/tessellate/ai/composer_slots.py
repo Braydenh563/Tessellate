@@ -11,6 +11,8 @@ is read in code, so it stays linear (`tests/test_composer_regex_linear_1029.py`)
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import functools
 import re
 from collections.abc import Callable
@@ -22,7 +24,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
-from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
+from tessellate.ai import composer_named_days, composer_covers, composer_slot_words, said_by_me
 from tessellate.search import query
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
@@ -303,7 +305,22 @@ def _was_done(out, found, views: list, today: date) -> bool:  # noqa: ANN001
     obj = _stems(thing)
     if not obj or _first_did(views, _verb_forms(verb), obj) is None:
         return False
-    return _did(out, f"{verb} {thing}", views, today)
+    said = _did(out, f"{verb} {thing}", views, today)
+    #: "Is the gate fixed" asks of now: what has undone it since is not led with a yes.
+    if len(out.lines) > 1 and out.lines[-1].startswith("Since then"):
+        out.lines[0] = out.lines[0].replace("Yes, your", "It was: your", 1)
+    return said
+
+
+def doing_thing(question: str) -> str:
+    """The thing of "did I fix the gate" or "is the gate fixed", "" for any other question: every note that names it is
+    read, since a later one may undo the doing and one may say it of somebody else."""
+    q = " ".join(str(question or "").split()).rstrip("?.!")
+    if m := _IS_PASSIVE.match(q):
+        return m.group("thing")
+    m = _DID.match(q)
+    words = m.group(1).split() if m else []
+    return _asked_thing(words) if len(words) > 1 else ""
 
 
 def _state(out, q: str, views: list, today: date) -> bool:  # noqa: ANN001
@@ -435,7 +452,7 @@ def _imperative_of(text: str, verb_word: str) -> bool:
 
 
 #: A line that lists what is still to come ("Three gates before then: ... the pricing page signed off") is a plan, not a record.
-_GATE = lazy_compile(r"\b(?:gates?|before then|criteria|requirements?|conditions?|still to)\b", re.I)
+_GATE = lazy_compile(r"\b(?:\w+ gates\b|before then|criteria|requirements?|conditions?|still to)\b", re.I)
 
 
 def _newest_saying(views: list, verb: frozenset[str], obj, best):  # noqa: ANN001, ANN202
@@ -454,7 +471,7 @@ def _say_did(out, view, s, verb_word: str, today: date) -> None:  # noqa: ANN001
         _verdict(out, view, s, verb_word)
     elif _UNDONE.search(s.text):
         _say_line(out, view, s, f"No, {_note_of(view, today)} says")
-    elif planned(s.text) or _GATE.search(s.text) or recognise_reminders.scheduled_for_later(s.text) or _imperative_of(s.text, verb_word):
+    elif planned(s.text) or said_by_me.doubted(s.text, _verb_forms(verb_word), _stems) or _GATE.search(s.text) or recognise_reminders.scheduled_for_later(s.text) or _imperative_of(s.text, verb_word):
         _say_line(out, view, s, f"Not yet, as far as your notes go. {_cap(_note_of(view, today))} only plans it")
     else:
         _say_line(out, view, s, f"Yes, {_note_of(view, today)} says so", via=_title_of(view, s))
@@ -608,7 +625,14 @@ def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     if words[0].lower() in _WRITING and (seen := _first_did(views, frozenset(), obj)):
         _say_line(out, *seen, f"Yes, {_note_of(seen[0], today)} mentions {_asked_thing(words)}")
         return True
-    best = _first_did(views, verb, obj)
+    thing = _asked_thing(words).split()
+    own = [replace(v, sentences=[s for s in v.sentences if s.kind == "task" or not said_by_me.of_another(s.text, words[0], thing)]) for v in views]
+    best = _first_did(own, verb, obj)
+    if best is None and (theirs := _first_did(views, verb, obj)):
+        mine = _first_did(own, frozenset(), obj)
+        view, s = mine or theirs
+        _say_line(out, view, s, f"No note of yours says you did. {_cap(_note_of(view, today))} says")
+        return True
     if best is not None and best[1].kind == "task" and not best[1].done:
         best = _done_later(views, verb, obj, best[0]) or best
     best = _newest_saying(views, verb, obj, best)
@@ -616,6 +640,8 @@ def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
         _not_said(out, views, obj, words, today, verb)
         return True
     _say_did(out, *best, words[0], today)
+    if since := said_by_me.undone_since(own, *best, words[0], lambda s: _holds(s, obj)):
+        _say_line(out, *since, f"Since then, though, {_note_of(since[0], today)} says")
     return True
 
 

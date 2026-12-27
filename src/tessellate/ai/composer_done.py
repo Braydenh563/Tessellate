@@ -23,7 +23,7 @@ _day = None
 
 
 #: A line that says the doing did not happen ("Didn't buy replacement mint").
-_UNDONE = lazy_compile(r"\b(?:did\s*n[o']t|didnt|not|never|forgot|failed|yet\s+to)\b", re.I)
+_UNDONE = lazy_compile(r"\b(?:(?:did|have|has|could|was)\s*n[o'’]t|didnt|havent|not|never|forgot|failed|yet\s+to)\b", re.I)
 
 
 #: Words that carry no subject: the framing of the request itself.

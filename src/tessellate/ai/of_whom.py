@@ -21,7 +21,7 @@ _ASKED = lazy_compile(
     rf"(?P<who>(?i:my|our) (?:\w+ )??(?P<kin>(?i:{'|'.join(_KIN.split())}))(?!')|(?!(?:I|We|It|The|This|That|There|Your|My|Our)\b)(?P<name>[A-Z][a-z]+)) "
     r"(?P<verb>[a-z]+) (?P<thing>[^?.!]+?)\s*[?.!]*$")
 #: Words of a doing or a thing that name nothing on their own.
-_SAYS_NOTHING = frozenset("a an the her his their its my our some any to of for on in at from with yet ever last this that new own".split())
+_SAYS_NOTHING = frozenset("a an the her his their its my our some any to of for on in at from with yet ever last this that new own me us him them back money cash".split())
 
 
 def asked(question: str) -> tuple[str, told_when.Ask] | None:

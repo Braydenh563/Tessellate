@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from tessellate.ai import ask_nearest, grounding, personal
+from tessellate.ai import ask_nearest, grounding, personal, told_when
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -28,7 +28,8 @@ def _asks_the_notebook(req: _StreamRequest) -> bool:
 def instead_of_a_miss(req: _StreamRequest, result: dict, follow, missed: bool, words: Words) -> list[dict] | None:  # noqa: ANN001
     """The composer found no line to say, or refused a how-to the notes only touch on. A question that could be
     about the world needs a note with every one of its words; the person's own needs most of them."""
-    if follow or result.get("shape") == "help" or result.get("held") or not _asks_the_notebook(req):
+    #: "No note of yours says you did" is the answer, though the line it quotes lacks the verb asked.
+    if follow or result.get("shape") == "help" or result.get("held") or str(result.get("text") or "").startswith("No note of yours says") or not _asks_the_notebook(req):
         return None
     question = req.question or ""
     if missed or result.get("steps_unsaid"):
@@ -59,6 +60,8 @@ def off_subject(req: _StreamRequest, result: dict, follow, words: Words) -> dict
     if follow or not result.get("grounding") or not _asks_the_notebook(req):
         return result
     cited = [row["note_id"] for row in result["grounding"] if row.get("note_id")]
+    if thing := told_when.only_a_verb(req.question or "", [str(row.get("sentence") or "") for row in result["grounding"]]):
+        return {**result, "grounding": [], "text": f"There's nothing in your notes about “{thing}”.", "missed": True}
     missing = ask_nearest.unsaid(req.session, req.question or "", str(result.get("text") or ""), cited, words, user_now(deps.get_config()))
     if not missing:
         return result
