@@ -79,7 +79,7 @@ def test_the_outbox_stores_blobs_in_indexeddb_and_flushes_them_in_order():
     assert 'indexedDB.open("noteOutboxFiles", 1)' in files and "commitCaptureImages.send(" in files and '"/media/upload"' in _src("capture-upload.js")
     add = text[text.index("function noteOutboxAdd"):]
     add = add[: add.index("\n  }\n")]
-    assert "held" in add and "quickNoteFiles.put(key, held)" in add
+    assert "held" in add and "quickNoteFiles.put(key, held, lockFor(space))" in add
     flush = text[text.index("function flushNoteOutbox"):]
     flush = flush[: flush.index("function returnNoteToCapture")]
     # pictures first (rewriting the staged urls), then the note, then the bytes are dropped and the files attach from memory (a failure toasts per file, as online)

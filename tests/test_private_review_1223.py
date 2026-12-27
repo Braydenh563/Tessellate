@@ -84,7 +84,7 @@ const one = page(); one.space = "shed"; one.fire("spacechange"); await rest(); o
 await one.ctx.noteEditOutboxAdd(7, { content: "osprey nest", base_hash: "A" }, true);
 one.gone = false; one.space = "home"; await one.ctx.flushNoteOutbox(); await rest(); const away = one.sent.length;
 one.space = "shed"; await one.ctx.flushNoteOutbox(); await rest();
-say([away, one.sent, stored.has("noteOutbox")])""", *OUTBOX) == [0, [["PUT", "/entries/7", "osprey nest", {"X-Workspace-ID": "shed"}]], False]
+say([away, one.sent, stored.has("noteOutbox")])""", *OUTBOX) == [0, [["PUT", "/entries/7", "osprey nest", {"X-Workspace-ID": "shed", "X-Held-For": "*"}]], False]
 
 
 @node

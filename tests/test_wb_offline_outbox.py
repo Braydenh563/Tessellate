@@ -185,7 +185,8 @@ def test_the_toast_names_the_new_notes_and_links(measured) -> None:
 
 def test_a_full_disk_keeps_a_board_change_and_a_refusal_says_why(measured) -> None:
     assert measured["fullDisk"] == 1
-    assert measured["refused"] == [0, True]
+    #: A refused change stays on the tab until the owner discards it (the security read of 2026-12-27).
+    assert measured["refused"] == [1, True]
 
 
 def test_what_waits_on_a_board_outlives_the_lock_every_restart_brings(measured) -> None:
