@@ -55,11 +55,10 @@ def _pages_under(session: Session, documents: list[Document]) -> list[Document]:
     return found
 
 
-def _pictures_of(session: Session, documents: list[Document]) -> list[MediaUpload]:
-    """The uploads only these documents show. One something else uses too stays where it is."""
-    ids = {d.id for d in documents}
+def _pictures_of(session: Session, holders: set[tuple[str, int]]) -> list[MediaUpload]:
+    """The uploads only these (`("document", 3)`, `("note", 8)`) show. One something else uses too stays where it is."""
     used, _ = media_gc.usage_map(session)
-    names = [name for name, uses in used.items() if uses and all(u["kind"] == "document" and u["id"] in ids for u in uses)]
+    names = [name for name, uses in used.items() if uses and all((u["kind"], u["id"]) in holders for u in uses)]
     return list(session.scalars(select(MediaUpload).where(MediaUpload.filename.in_(names)))) if names else []
 
 
@@ -74,7 +73,7 @@ def _with_it(session: Session, kind: str, rows: list) -> list:
     with impersonate_workspace(session, "all"):
         documents = rows + _pages_under(session, rows)
         due = session.scalars(select(Reminder).where(Reminder.document_id.in_([d.id for d in documents])))
-        return [*documents, *_pictures_of(session, documents), *due]
+        return [*documents, *_pictures_of(session, {("document", d.id) for d in documents}), *due]
 
 
 def _names(session: Session, rows: list) -> dict[int, str]:
@@ -96,6 +95,18 @@ def _put(session: Session, rows: list, space_id: str | None) -> None:
             #: Only a goal can be in no space: what goes with it goes to the default one.
             row.workspace_id = space_id or (None if isinstance(row, Goal) else "default")
         session.flush()
+
+
+def bring_pictures(session: Session, note_ids: list[int], space_id: str) -> None:
+    """The pictures only these notes and boards show go with them, as a document's do: left behind, each sat in the old
+    space's Files as one nothing uses. At a private space's door a picture is the note's own to seal (`private_files`)."""
+    shut = private_space.private_space_ids(session)
+    if space_id in shut:
+        return
+    with impersonate_workspace(session, "all"):
+        shown = _pictures_of(session, {(kind, note) for kind in ("note", "board") for note in note_ids})
+        rows = [row for row in shown if row.workspace_id not in shut and _home(row) != space_id and not row.in_private_note]
+        _put(session, rows, space_id)
 
 
 def _through_the_door(session: Session, rows: list, left_private: set[int], into_private: bool, keep_private: bool) -> None:
