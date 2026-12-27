@@ -68,8 +68,14 @@ _ASKS = re.compile(
 _BARE_ONLY = re.compile(r"^(?:paid|sent|\w+ed) \w+(?: \w+)?$", re.I)
 
 
+#: "I finished everything on my list" is held against the list itself (`composer_checklist`).
+_WHOLE_LIST = re.compile(r"^(?:i(?:['’]ve| have)? )?(?:finished|completed|done|ticked off|crossed off) (?:everything|all|it all|the (?:whole )?list)\b(?:.*\b(?:lists?|items|tasks))?[\s.!]*$", re.I)
+
+
 def _asks_for_a_set(sentence: str) -> bool:
     """"Finished reminders as a table", "completed goals from last month": a kind of row by its plural and no "the" is looked for."""
+    if _WHOLE_LIST.match(sentence):
+        return True
     found = re.match(r"^\w+ (\w+)\b", sentence.casefold())
     return bool(found) and (found[1] in ("tasks", "jobs") or any(found[1] == kind.many or found[1] in kind.called and found[1].endswith("s") for kind in KINDS.values()))
 
@@ -132,10 +138,9 @@ def _of_sentence(sentence: str) -> tuple[Deed | None, list[Deed]]:
 
 def _told(text: str) -> list[str]:
     """The sentences that say something of the past, without what opens them. "Mark buy milk done" asks for the tick."""
-    from tessellate.ai import composer_checklist, task_acts
+    from tessellate.ai import task_acts
 
-    #: "I finished everything on my list" is held against the list itself.
-    if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or "") or composer_checklist.FINISHED.match(text or ""):
+    if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
         return []
     kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", text or ""))
     #: "Stuff done today" asks what was done, as `activity` reads it.

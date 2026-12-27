@@ -16,7 +16,7 @@ from tessellate.ai.study import BOX
 from tessellate.ai.tools._common import _visible
 from tessellate.core.database import Entry
 
-FINISHED = re.compile(
+_FINISHED = re.compile(
     r"^\s*(?:i(?:'ve| have)?\s+)?(?:finished|completed|done|ticked off|crossed off)\s+(?:everything|all(?: of)?(?: the| my)?(?: items| tasks)?|it all|the (?:whole )?list)"
     r"(?:\s+(?:on|in|from|of)\s+(?:my|the)\s+(?P<name>[\w' -]+?))?\s*[.!]*$",
     re.I,
@@ -47,7 +47,7 @@ def _named(content: str) -> str:
 
 def finished(session: Session, typed: str) -> str | None:
     """The remark, or the count of what is left unticked, for a list said to be done."""
-    said = FINISHED.match(typed or "")
+    said = _FINISHED.match(typed or "")
     note = _list_of(session, said.group("name") or "") if said else None
     if note is None:
         return None
