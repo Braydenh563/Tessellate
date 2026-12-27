@@ -348,6 +348,8 @@ textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body
    composer. Wider, and the chips live inside it now (see `chatEmptyState`). */
 .chat-empty {
   margin: auto;
+  /* The pane's width, not its words': the starters are a share of it, and were 215 to 296px wide by what they said. */
+  width: 100%;
   text-align: center;
   display: flex;
   flex-direction: column;

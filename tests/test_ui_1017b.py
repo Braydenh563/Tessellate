@@ -132,6 +132,15 @@ def test_the_new_chat_page_paints_at_once_with_skeleton_starters():
     assert "clearSkeletons(suggest)" in chat[chat.index("function clearChatEmptyState(") :].split("\n}\n")[0]
 
 
+def test_the_starters_width_is_the_panes_not_their_words():
+    """Shrunk to its words, the card made four starters 215 to 296px wide by what they said, and their placeholders jumped."""
+    css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    assert "\n  width: 100%;" in css.split("\n.chat-empty {", 1)[1].split("}", 1)[0]
+    room = re.search(r"\n\.chat-empty #chat-suggest \{[^}]*width: min\(100%, (\d+)rem\)", css)
+    guess = re.search(r'"chat-suggest": \[\{ h: \d+, w: (\d+)', frontend_text("page-outline.js"))
+    assert int(room[1]) * 16 == int(guess[1]), "the placeholders take the starters' own width"
+
+
 def test_the_ocr_workspace_base_rules_load_with_the_library_bundle():
     """Boot CSS was at its cap: sixteen pure `.ocr-*` rules moved from
     07-whiteboard-misc.css to library-lazy.css (the workspace opens from the
