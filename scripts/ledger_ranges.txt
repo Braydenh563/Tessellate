@@ -123,7 +123,6 @@ claude/w-roam-sonnet14-1227 12200
 claude/w-codeql2-1227 14000
 claude/w-notespeed-1227 13200
 claude/w-timeline2-1227 13250
-claude/w-codeql2-1227 14000
 claude/w-roam-sonnet16-1227 14050
 claude/w-reds5-1227 14100
 claude/w-roam-sonnet15-1227 12650
