@@ -36,7 +36,7 @@ def events(
     rows = _rows(text)
     if rows:
         frame = {**frame, "note_ids": [rows[0]["note_id"], *[i for i in frame.get("note_ids") or [] if i != rows[0]["note_id"]]]}
-    cited = [{"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}] if rows else []
+    cited = [grounding.listed_event(rows)] if rows else []
     return [{"type": "answer", "delta": text}, *cited, {"type": "frame", "frame": frame}]
 
 
@@ -60,6 +60,10 @@ def _said_again(text: str, attempt: int) -> str:
     return f"{lead}{'your' if lead.endswith(': ') else 'Your'} {led['note']} says “{led['quote']}”."
 
 
+#: Where the line is from, which is no part of the line.
+_SOURCE = re.compile(r", from your \[(?P<name>[^\]]*)\]\([^)]*\)(?: \w+)?\.$")
+
+
 def _rows(text: str) -> list[dict]:
     """The grounding rows of an answer: each sentence it quotes with the note named after it, else the lines it shows."""
     led = [int(i) for i in NOTE_LINK.findall(text)]
@@ -69,4 +73,8 @@ def _rows(text: str) -> list[dict]:
     if quoted:
         return [{"note_id": i, "sentence": q} for i, q in zip(led, quoted, strict=False)]
     shown = [m["said"] for m in _SHOWN.finditer(text)]
-    return [{"note_id": led[0], "sentence": s} for s in shown or [text]]
+    said, source = _SOURCE.sub("", text), _SOURCE.search(text)
+    #: "$120, from your [Signed up for swimming lessons, 8 weeks, $120] note": the note's name is the line it stands in.
+    if source and said.lower() in source["name"].lower():
+        said = source["name"].rstrip("…")
+    return [{"note_id": led[0], "sentence": s} for s in shown or [said]]

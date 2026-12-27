@@ -129,7 +129,7 @@ def as_written(s: Sentence, content: str) -> str:
 
 def _raise_first(text: str) -> str:
     """The first letter raised, except on a line of code (L-chat-330)."""
-    return text[0].upper() + text[1:] if text[0].islower() and not _CODE_START.match(text) else text
+    return realise.opening(text) if text[0].islower() and not _CODE_START.match(text) else text
 
 
 #: A list line, or a checkbox written with no bullet ("[ ] Buy mint.", as

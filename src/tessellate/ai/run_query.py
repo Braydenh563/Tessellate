@@ -21,7 +21,7 @@ from datetime import date, datetime
 from types import SimpleNamespace
 
 from tessellate.core.calendar_words import day_said, month_said
-from tessellate.ai import recognise, run_records
+from tessellate.ai import realise, recognise, run_records
 from tessellate.ai.run_records import Run, all_runs, pace_words, time_words
 
 #: The question is about runs: "runs", "ran", "a 5k run", "did I run", "parkrun", "PB".
@@ -31,7 +31,7 @@ _ABOUT = re.compile(
     re.I,
 )
 #: A question over the runs as records: a list, a table, an order, a superlative, a month count, the
-#: first or last run, the total distance. "How often", "how many times", "how far" and "how much did
+#: first or last run, the total distance, how many. "How often", "how many times", "how far" and "how much did
 #: I run" are the doings reader's (`composer_doings`, audit 1030 Z23), "what do I know about running"
 #: the notes'; a run being told ("I ran 5k today") is no question.
 _ASKS = re.compile(
@@ -39,11 +39,11 @@ _ASKS = re.compile(
     r"farthest|shortest|best|pb|personal best|by month|per month|each month|monthly)\b"
     r"|\b(?:my|the|your)\s+(?:first|last|latest|most recent|newest|oldest)\s+(?:\w+\s+)?run\b|\bfirst run I\b"
     r"|\b(?:all|every|which|what|my)\s+(?:of\s+my\s+)?runs\b|\bevery run\b|\bwhere (?:did|have) I (?:run|ran|been running)\b"
-    r"|\bnumber of runs\b|\bcount (?:my|the|all)\s+runs\b", re.I)
+    r"|\b(?:number of|how many) runs\b|\bcount (?:my|the|all)\s+runs\b|\b(?:faster|quicker|slower|longer|shorter)\s+run\b", re.I)
 #: Questions another reader answers: two notes side by side, a reminder, a note to write.
 _NOT_MINE = re.compile(
     r"\b(?:compare|vs\.?|versus|against|remind|reminder|note that|write|plan|goal|goals|should i|tell me about|know about|summar\w*)\b"
-    r"|\bhow (?:long|far|much|often)\b|\bhow many (?:times|runs)\b"
+    r"|\bhow (?:long|far|much|often)\b|\bhow many times\b"
     #: Notes asked for: "my running notes", "notes tagged running", "the newest on running" (the newest note leads).
     r"|\b(?:running|jogging|parkrun|run)\s+notes?\b|\bnotes?\s+(?:tagged|in|about|on)\b|\b(?:latest|newest|most recent)\s+(?:on|about)\b", re.I)
 
@@ -75,13 +75,14 @@ _COLUMNS = (
 _HEADINGS = {"date": "Date", "distance": "Distance", "time": "Time", "pace": "Pace", "place": "Place", "note": "Note"}
 #: (kind, pattern), first match wins: what of the runs is asked for.
 _KINDS = (
+    ("how many", re.compile(r"\bhow many runs\b", re.I)),
     ("count", re.compile(r"\bnumber of runs\b|\bcount\b", re.I)),
     ("months", re.compile(r"\b(?:by|per|each|every|a)\s+month\b|\bmonthly\b", re.I)),
     ("total", re.compile(r"\btotal distance\b|\bdistance in total\b", re.I)),
-    ("fastest", re.compile(r"\b(?:fastest|quickest|best|pb|personal best)\b", re.I)),
-    ("slowest", re.compile(r"\b(?:slowest|worst)\b", re.I)),
-    ("longest", re.compile(r"\b(?:longest|furthest|farthest)\b", re.I)),
-    ("shortest", re.compile(r"\bshortest\b", re.I)),
+    ("fastest", re.compile(r"\b(?:fastest|faster|quickest|quicker|best|pb|personal best)\b", re.I)),
+    ("slowest", re.compile(r"\b(?:slowest|slower|worst)\b", re.I)),
+    ("longest", re.compile(r"\b(?:longest|longer|furthest|farthest)\b", re.I)),
+    ("shortest", re.compile(r"\bshort(?:est|er)\b", re.I)),
     ("first", re.compile(r"\b(?:first|earliest)\s+(?:\w+\s+)?run\b", re.I)),
     ("last", re.compile(r"\b(?:last|latest|most recent|newest)\s+(?:\w+\s+)?run\b", re.I)),
     ("where", re.compile(r"\bwhere\b", re.I)),
@@ -89,6 +90,8 @@ _KINDS = (
 #: Race names a distance class can be asked by.
 _RACES = ((re.compile(r"\bhalf[ -]marathons?\b", re.I), 21097.5, "half marathon"), (re.compile(r"\bmarathons?\b", re.I), 42195.0, "marathon"))
 _TOLERANCE = 0.02
+#: The runs a count names by their days; more are only counted, and listed when asked for.
+_DAYS_NAMED = 6
 
 
 @dataclass
@@ -258,6 +261,14 @@ def _count(runs: list[Run], query: Query) -> str:
     return _runs_word(len(runs)) + (f" {query.window}" if query.window else "") + "."
 
 
+def _how_many(runs: list[Run], query: Query, today: date) -> str:
+    """"How many runs did I do": the doings reader's own sentence, "You ran twice in November, on 3 November (10 km) and ...",
+    over every note, where that reader has only the notes the search found (L-chat-3671)."""
+    n, ordered = len(runs), sorted(runs, key=lambda r: r.day)
+    line = f"You ran { {1: 'once', 2: 'twice'}.get(n, realise.count_word(n) + ' times') }" + (f" {query.window}" if query.window else "")
+    return line + (f", on {realise.listed([f'{day_said(r.day, today)} ({r.distance})' for r in ordered])}." if n <= _DAYS_NAMED else ".")
+
+
 def _km(metres: float) -> str:
     return f"{round(metres / 1000, 1):g} km"
 
@@ -313,6 +324,8 @@ def say(runs: list[Run], query: Query, today: date) -> str:
         return _count(kept, query)
     if not kept:
         return f"No runs{' ' + query.window if query.window else ''}{' of ' + query.label if query.label else ''}."
+    if query.kind == "how many":
+        return _how_many(kept, query, today)
     if query.kind == "total":
         return _total(kept, query)
     if query.kind == "months":
@@ -338,7 +351,7 @@ def answer(entries, question: str, now: datetime) -> str | None:  # noqa: ANN001
 
 
 #: The run's own answers: one run picked by pace, distance or date, a count, the months, the places.
-_OWN = frozenset({"count", "months", "where", "fastest", "slowest", "first", "last", "longest", "shortest"})
+_OWN = frozenset({"count", "how many", "months", "where", "fastest", "slowest", "first", "last", "longest", "shortest"})
 
 
 def owns(question: str, q: object, now: datetime) -> bool:

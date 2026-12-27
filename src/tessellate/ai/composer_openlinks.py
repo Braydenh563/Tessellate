@@ -14,11 +14,13 @@ import re
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_frame
-from tessellate.ai.tools._common import _visible
-from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
+from tessellate.ai.tools._common import _visible, notes_called
+from tessellate.core.database import Entry
 from tessellate.repo import relations
 
 _LEAD = r"^\s*(?:(?:and|so|ok|okay|then|now)[, ]+)*"
+#: As many notes of one name as are answered for at once.
+_NAMED_MAX = 3
 _THIS = r"(?:it|this|that|this note|that note|them|these|those)"
 _LINKS = re.compile(
     _LEAD + r"(?:what|which notes?|which)(?: else)?(?:'s| is| are)? (?:linked|links?|connected|connects?|related|relates|joined|points?) (?:back )?(?:to|with)\s+" + _THIS + r"\s*[?.!]*$"
@@ -29,6 +31,13 @@ _LINKS = re.compile(
 #: "what links to the dentist note", "which notes link to Mum" (F13 j, B31): the note is named, not "it".
 _NAMED = re.compile(
     _LEAD + r"(?:what|which notes?|which)(?: else)?(?:'s| is| are)? (?:linked|links?|connected|connects?|related|relates|joined|points?|backlinks?) (?:back )?(?:to|with)\s+(?P<name>.+?)\s*[?.!]*$",
+    re.I,
+)
+#: "Which note did I link to the IT one?", "what have I joined to the dentist note", "what is Harlow linked to" (L-chat-8504).
+_DID_LINK = re.compile(
+    _LEAD + r"(?:(?:what|which)(?: other)?(?: notes?| ones?)?|what else) (?:did|have|had) (?:i|we) (?:link|join|connect)(?:ed)? (?:(?:up|back) )?(?:to|with)\s+(?P<name>.+?)\s*[?.!]*$"
+    r"|" + _LEAD + r"(?:what|which)(?: other)?(?: notes?| ones?)? (?:did|have) (?:i|we) (?:link|join|connect)(?:ed)?\s+(?P<name2>.+?)\s+(?:to|with)\s*[?.!]*$"
+    r"|" + _LEAD + r"(?:what|which)(?: other)?(?: notes?| ones?)? (?:is|are|does|do)\s+(?P<name3>.+?)\s+(?:linked|joined|connected|link|connect) (?:to|with)\s*[?.!]*$",
     re.I,
 )
 #: "what backlinks does orchard have", "show the backlinks of orchard" (L236): the word is the noun, not the verb.
@@ -100,24 +109,28 @@ def _listed(session: Session, note_id: int, why: bool) -> str:
 
 
 def _titled(session: Session, name: str) -> list[int]:
-    """The visible note the words name: a title that is exactly them, else the one title that holds them (none when two do)."""
-    wanted = re.sub(r"\s+notes?$", "", re.sub(r"^(?:the|my|our)\s+", "", name.strip(), flags=re.I), flags=re.I).strip().casefold()
+    """The visible notes the words name: a title that is exactly them, else the one title that holds them, else of
+    several the ones that have a link, since the question says there is one."""
+    wanted = re.sub(r"\s+(?:notes?|ones?)$", "", re.sub(r"^(?:the|my|our)\s+", "", name.strip(), flags=re.I), flags=re.I).strip()
     if not wanted or re.fullmatch(_THIS, wanted):
         return []
-    rows = session.query(Entry.id, Entry.content).filter(Entry.content.ilike(f"%{like_escape(wanted)}%", escape=LIKE_ESCAPE), *_visible()).limit(60).all()
-    titles = {i: composer_frame.note_title(content or "").casefold() for i, content in rows}
-    exact = [i for i, title in titles.items() if title == wanted]
-    holding = [i for i, title in titles.items() if wanted in title]
-    return exact[:1] or (holding if len(holding) == 1 else [])
+    rows, whole = notes_called(session, wanted)
+    titles = {i: composer_frame.note_title(content) for i, content in rows}
+    if exact := [i for i, title in titles.items() if title.casefold() == wanted.casefold()]:
+        return exact[:1]
+    named = re.compile(rf"(?<!\w){re.escape(wanted)}(?!\w)", 0 if wanted.isupper() else re.I)
+    holding = [i for i in whole if named.search(titles[i])] or whole
+    return holding if len(holding) == 1 else [i for i in holding if _neighbours(session, i)][:_NAMED_MAX]
 
 
 def _by_name(session: Session, text: str) -> list[int] | None:
-    """The note a "links of X" or "backlinks of X" question names: its id in a list, [] when no note has
-    that name, None when the question names none."""
-    named, back = _NAMED.match(text), _BACKLINKS.match(text)
-    if back and not named:
-        return _titled(session, next((g for g in back.groups() if g), ""))
-    return _titled(session, named.group("name")) if named and not _LINKS.match(text) else None
+    """The notes a "links of X" or "backlinks of X" question names: their ids, [] when no note has that name, None when
+    the question names none."""
+    found = next((m for shape in (_NAMED, _BACKLINKS, _DID_LINK) if (m := shape.match(text))), None)
+    if not found or _LINKS.match(text):
+        return None
+    name = next((g for g in found.groups() if g), "")
+    return None if re.fullmatch(_THIS, name, re.I) else _titled(session, name)
 
 
 def answer(session: Session, typed: str, history: list[dict] | None, open_ids: list[int]) -> str | None:
@@ -126,8 +139,8 @@ def answer(session: Session, typed: str, history: list[dict] | None, open_ids: l
     why = bool(_WHY.match(text))
     by_name = _by_name(session, text)
     if by_name is not None:
-        return _listed(session, by_name[0], False) if by_name else None
-    if not (why or _LINKS.match(text)):
+        return "\n\n".join(_listed(session, i, False) for i in by_name) or None
+    if not (why or _LINKS.match(text) or _DID_LINK.match(text)):
         return None
     ids = _subject(session, history or [], list(open_ids or []))
     if not ids:

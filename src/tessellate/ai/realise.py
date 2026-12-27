@@ -36,6 +36,7 @@ from tessellate.core import clock
 from tessellate.core.listing import listed, numbered
 from tessellate.core.lazyre import lazy_compile, outside
 from datetime import date, datetime
+from urllib.parse import quote
 
 from tessellate.ai import day_sense, quote_marks
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
@@ -588,6 +589,11 @@ def bullets(items: list[str]) -> str:
     return "\n".join(f"- {_cell(item)}" for item in items)
 
 
+def opening(text: str) -> str:
+    """The text as it opens a sentence: a capital first, but a name that starts small on purpose stays ("iCloud", "eBay")."""
+    return text if re.match(r"[a-z][A-Z]", text or "") else text[:1].upper() + text[1:]
+
+
 def say_day(day: date, today: date | None = None, *, weekday: bool = True, short: bool = False) -> str:
     """The one way an answer says a day: "Wednesday 9 December" ("Wed 9 Dec" short), the year
     only when it is not `today`'s (the clock's when not given), in the person's date order (L-chat-335, L-general-8501)."""
@@ -664,9 +670,9 @@ _NAMED_IN_LEAD = 6
 def named_lead(rows: list[dict], noun: str, name: str = "name", notes: str = "notes") -> str:
     """"You have three categories: Uni (3), Hobbies (2) and Personal (2)."
     Every one named when they are few (INBOX 1357, class I: "list my
-    categories" named only the biggest); past `_NAMED_IN_LEAD`, the most used."""
-    mark = "#" if noun == "tag" else ""
-    said = [f"{mark}{r.get(name)} ({r.get(notes)})" for r in rows]
+    categories" named only the biggest); past `_NAMED_IN_LEAD`, the most used. A tag opens its own notes."""
+    called = lambda said: f"[#{said}](#/notes?tag={quote(str(said))})" if noun == "tag" else said  # noqa: E731
+    said = [f"{called(r.get(name))} ({r.get(notes)})" for r in rows]
     if len(rows) <= _NAMED_IN_LEAD:
         return f"You have {count_noun(len(rows), noun)}: {join_items(said)}."
     return f"You have {count_noun(len(rows), noun)}; the most used are {join_items(said[:3])}."

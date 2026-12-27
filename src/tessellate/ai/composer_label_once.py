@@ -6,6 +6,7 @@ the composer invented from a cue word, and any repeat, goes, leaving the sentenc
 
 from __future__ import annotations
 
+from tessellate.ai import realise
 import re
 
 _LABEL = re.compile(r"^(?P<item>- )?\*\*(?P<label>[^*:\n]{2,40}):\*\*(?P<rest>[ \n].*)?$", re.S)
@@ -13,7 +14,7 @@ _LABEL = re.compile(r"^(?P<item>- )?\*\*(?P<label>[^*:\n]{2,40}):\*\*(?P<rest>[ 
 
 def _bare(rest: str) -> str:
     rest = rest.strip()
-    return rest[:1].upper() + rest[1:]
+    return realise.opening(rest)
 
 
 def once(shelves: list[list[str]], invented: frozenset[str]) -> None:

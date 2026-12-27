@@ -69,6 +69,8 @@ def test_no_line_is_guessed(sentence):
     "sentence, counted",
     [
         ("Here is what your notes say:", False),
+        ("Two of your notes mention the hall:1", False),
+        ("Your notes on the hall say this: [2]", False),
         ("Would you like me to add a reminder?", False),
         ("Hello, happy to help with that.", False),
         ("The drawer is in the hall.", True),
@@ -77,6 +79,18 @@ def test_no_line_is_guessed(sentence):
 )
 def test_greetings_lead_ins_and_questions_are_not_counted(sentence, counted):
     assert run(f"P.claimsSomething({json.dumps(sentence)})") is counted
+
+
+@pytest.mark.parametrize("sentence, counted", [
+    ("These are the notes I found.", False),
+    ("I found the following in your notes.", False),
+    ("The hall drawer holds the seed packets.", True),
+    ("These are due on 3 May.", True),
+])
+def test_a_sentence_that_only_introduces_the_list_under_it_is_not_counted(sentence, counted):
+    """The owner's answer said "2 of 9 sentences have no source" of a line that only led into its list (L-chat-8504)."""
+    assert run(f"P.claimsSomething({json.dumps(sentence)}, true)") is counted
+    assert run(f"P.claimsSomething({json.dumps(sentence)})") is True
 
 
 def test_the_foot_says_one_thing_about_the_whole_answer():
@@ -173,6 +187,13 @@ def test_a_boards_line_is_looked_for_in_its_words_not_its_entry():
     row = {"note_id": 5, "kind": "board", "source": "Raised beds go by the south wall"}
     assert quoted(row, None, {"content": outline}) == {"line": "Raised beds go by the south wall"}
     assert "/tree" in SOURCE.read_text()
+
+
+def test_a_note_never_edited_is_not_called_edited():
+    """The server's line can be a title or a figure the note does not hold word for word (L-chat-9654)."""
+    row = {"note_id": 1, "source": "Envelopes, the list"}
+    assert quoted(row, NOTE, {"content": NOTE}) == {"line": "Envelopes, the list"}
+    assert quoted(row, None, {"content": NOTE}) == {"why": "No single line of this note says it."}
 
 
 def test_one_renderer_and_the_old_forms_are_gone():

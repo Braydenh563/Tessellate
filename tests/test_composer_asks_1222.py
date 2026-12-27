@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from tessellate.ai import ask_claim, ask_focus, composer_digest, composer_digest_lines, composer_digest_members, composer_jokes, composer_small, composer_suggest
+from tessellate.ai import ask_claim, composer_digest, composer_digest_lines, composer_digest_members, composer_jokes, composer_small, composer_suggest, realise
 from tessellate.entry import manager
 from tests._clock import pin_clock
 
@@ -178,7 +178,7 @@ def test_a_vague_ask_is_not_echoed_back():
 
 @pytest.mark.parametrize(("text", "said"), [("iCloud is 4.50", "iCloud is 4.50"), ("eBay fees", "eBay fees"), ("spotify", "Spotify"), ("a tent", "A tent"), ("", "")])
 def test_a_name_that_starts_small_on_purpose_keeps_it_at_the_head_of_an_answer(text, said):
-    assert ask_focus.opening(text) == said
+    assert realise.opening(text) == said
 
 
 @pytest.mark.parametrize(("body", "label"), [

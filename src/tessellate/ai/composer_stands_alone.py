@@ -1,15 +1,16 @@
 """Sentences that stand alone, so the turn before never lends them a subject (L-chat-736).
 
-Three kinds the follow-on readers (`composer_dialogue.refers_back`, `_follow_pronoun`) must leave alone:
+Four kinds the follow-on readers (`composer_dialogue.refers_back`, `_follow_pronoun`) must leave alone:
 a demonstrative that opens its own noun phrase ("that uni friend of a friend"), and an ask about the
-assistant itself ("what do you do", "who are you"), and an ask for
-all there is to do ("what do I have to do"). Each reads the same alone and after any other turn.
+assistant itself ("what do you do", "who are you"), an ask for
+all there is to do ("what do I have to do"), and one about the person ("how old am I", "where do I live"). Each reads the same alone and after any other turn.
 """
 
 from __future__ import annotations
 
 import re
 
+from tessellate.ai import personal
 from tessellate.core.lazyre import lazy_compile
 
 #: Words that may follow a demonstrative without starting a noun phrase of its own: a verb the pronoun
@@ -49,4 +50,4 @@ def own_phrase(text: str) -> bool:
 
 
 def stands_alone(text: str) -> bool:
-    return own_phrase(text) or bool(_ABOUT_ME.search(text)) or bool(_ALL_TO_DO.match(text))
+    return own_phrase(text) or bool(_ABOUT_ME.search(text)) or bool(_ALL_TO_DO.match(text)) or personal.asked(text) is not None

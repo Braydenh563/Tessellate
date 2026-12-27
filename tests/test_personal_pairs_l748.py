@@ -26,7 +26,7 @@ NOTES = [
 def test_a_plain_statement_answers_the_question(question, said):
     out = personal.answer(question, NOTES, TODAY)
     assert out and said in out["text"], out
-    assert out["grounding"] and "going by your note of" in out["text"]
+    assert out["grounding"] and "going by your [" in out["text"]
 
 
 def test_no_statement_is_no_answer():

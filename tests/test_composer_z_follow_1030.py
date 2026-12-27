@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.ai import cite_marks
+
 from tests import _seed_1030 as seed_1030
 
 
@@ -26,7 +28,7 @@ def ask(client, session, monkeypatch):
     (34, "summarise this", "Your note “Weekend plans” is only a title so far"),
     (35, "what is in this note", "Your note “Ideas” is only a title so far"),
     # A title-less one-liner is said once, not named by its own words.
-    (22, "summarise this", "Your note of 27 October says: Need to call the bank about the card"),
+    (22, "summarise this", "This note, from 27 October, says: Need to call the bank about the card"),
     # Z33: state words about the open checklist are the note's.
     (2, "what is not done yet", "Still open here: Charger"),
     (2, "how many are left", "What is left in this note: Charger"),
@@ -36,7 +38,7 @@ def ask(client, session, monkeypatch):
 ])
 def test_the_open_note_answers_questions_that_point_at_it(ask, open_id, question, lead):
     said, _ = ask(question, open_id=open_id)
-    assert said.startswith(lead), said
+    assert cite_marks.plain(said).startswith(lead), said
 
 
 def _turn(question, said, label):

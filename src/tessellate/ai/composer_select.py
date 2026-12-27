@@ -17,7 +17,7 @@ import math
 import re
 from collections import Counter
 
-from tessellate.ai import realise
+from tessellate.ai import realise, recognise_questions
 from tessellate.ai.composer_ask import SYNONYM_WEIGHT, _alternatives, _holds, _stem, _words
 from tessellate.ai.composer_read import NoteView, Sentence, _cue
 from tessellate.core.lazyre import lazy_compile
@@ -559,6 +559,15 @@ _NEGATION = lazy_compile(
 _FIGURE = lazy_compile(r"\d+(?:[.,]\d+)?")
 
 
+#: A line that opens on what was done: "Ran 8 km in 43 min today", "I paid $40 for the tent".
+_DID = lazy_compile(r"^(?:\W*(?:today|yesterday|this morning)[, ]+)?(?:(?:i|we) )?[a-z]+", re.I)
+
+
+def _two_doings(a: Sentence, b: Sentence) -> bool:
+    """"Ran 5 km on Tuesday" and "Ran 8 km today" are two runs, not one told twice with another figure."""
+    return all((m := _DID.match(s.text)) and recognise_questions.told_as_past(m[0]) and recognise_questions.told_as_past(s.text) for s in (a, b))
+
+
 def disagree(a: Sentence, b: Sentence) -> bool:
     """Two sentences from different notes about the same thing, one denying
     what the other says, or giving a different figure for it.
@@ -573,6 +582,8 @@ def disagree(a: Sentence, b: Sentence) -> bool:
         return False
     if bool(_NEGATION.search(a.text)) != bool(_NEGATION.search(b.text)):
         return True
+    if _two_doings(a, b):
+        return False
     fa, fb = set(_FIGURE.findall(a.text)), set(_FIGURE.findall(b.text))
     return bool(fa and fb and not (fa & fb))
 

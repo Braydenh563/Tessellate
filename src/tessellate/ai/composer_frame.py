@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import note_marks
 from tessellate.core import first_line, note_words as counted_words
 from tessellate.core.lazyre import lazy_compile
 from collections import Counter
@@ -404,7 +405,7 @@ def name_rest(note: dict, body: str) -> str:
         #: A name cut mid-sentence is carried on ("…sore."), a name that ends a sentence is followed by the next.
         mid = untitled and body[len(name):len(name) + 1] not in ".!?:;"
         body = body[len(name):].lstrip(" .:-,;")
-        body = ("…" + body if mid else body[:1].upper() + body[1:]) if body else ""
+        body = ("…" + body if mid else realise.opening(body)) if body else ""
     return body + "." if body and body[-1] not in ".!?”\"" else body
 
 
@@ -565,12 +566,27 @@ _DIARY_VERB = lazy_compile(
 _ONLY_PICTURES = lazy_compile(r"(?:!\[[^\]\n]{0,300}\]\([^)\s]{0,1000}\)\s*)+")
 
 
+#: Words of when that mean the day a note was written: read on a later day, its name must not say them as if now.
+RELATIVE_TIME = lazy_compile(
+    r"\b(?:today|tomorrow|yesterday|tonight|(?:this|next|last) (?:week|weekend|month|year|morning|afternoon|evening)|last night)\b", re.I)
+
+
+def _dated_name(note: dict) -> str:
+    """A title-less note whose own words cannot stand alone in a line, because they say "tomorrow" or the next line quotes
+    them whole: its first words without them, and its day ("your note “Uni days…” of 17 July")."""
+    name = name_of(note)
+    if not name.startswith("“"):
+        return name
+    words = (RELATIVE_TIME.sub(" ", name.strip("“”…")).split() or name.strip("“”…").split())[:3]
+    return composer_threads.of_its_day(note, f"“{' '.join(words).strip(' ,;:.')}…”")
+
+
 def short_name(note: dict, lower=_lower) -> str:  # noqa: ANN001
     """A note as a list names it: its title, or `name_of` for a title-less
     one (R3-15: one name, not a second way per surface)."""
     content = str(note.get("content") or "").strip()
     if note.get("_by_day"):
-        return composer_threads.note_from(note)
+        return _dated_name(note)
     if _ONLY_PICTURES.fullmatch(content.split("\n", 1)[0].strip()):
         return composer_threads.picture_name(note)
     return name_of(note)
@@ -621,7 +637,8 @@ def _link_said(group: Group, by_id: dict[int, dict], lower, i: int = 0) -> str: 
     back = len(group.ids) == 2 and {a, b} == set(group.ids)
     #: A reason the two notes' own words already say is not said again (INBOX 1767 c).
     reason = "" if composer_threads.restated(reason or "", by_id[a], by_id[b]) else reason
-    return composer_threads.link_said(short_name(by_id[a], lower), short_name(by_id[b], lower), reason or "", i, back)
+    names = [note_marks.linked(by_id[n], short_name(by_id[n], lower)) for n in (a, b)]
+    return composer_threads.link_said(*names, reason or "", i, back)
 
 
 def _shared_line(group: Group, theme: str, by_id: dict[int, dict], lower) -> str:  # noqa: ANN001
@@ -669,7 +686,7 @@ def echoed(group: Group, notes: list[dict], told: str) -> set[int]:
     """The group's notes its line names by a quote of all their words that the
     lines told after it quote again (INBOX 1515: "the note that starts
     “Climbing gym membership renewed for a year”" then "You wrote “Climbing
-    gym membership renewed for a year”"); such a note is named by its day."""
+    gym membership renewed for a year”"); such a note is named by its first words and its day."""
     by_id = {n["id"]: n for n in notes}
     said = _flat_quote(told)
     found = set()
@@ -701,7 +718,7 @@ def group_line(group: Group, notes: list[dict], topic: str, lower=_lower, i: int
     named = composer_casing.own_casing(group.name, [by_id[i].get("content") for i in group.ids if i in by_id]) if group.name else ""
     theme = f"your {named} notes" if named else "two of your notes" if len(group.ids) == 2 else "some of your notes"
     line = _group_clause(group, topic, theme, by_id, lower, i)
-    line = line[:1].upper() + line[1:] + "."
+    line = realise.opening(line) + "."
     return f"{line} {linked}" if linked else line
 
 

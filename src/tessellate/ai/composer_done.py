@@ -12,7 +12,7 @@ import re
 from datetime import date
 
 from tessellate.core import task_line
-from tessellate.ai import factgraph, variants
+from tessellate.ai import cite_marks, factgraph, variants
 from tessellate.ai.composer_ask import _words
 from tessellate.core.lazyre import lazy_compile
 
@@ -136,5 +136,8 @@ def _asked_thing(words: list[str]) -> str:
 
 def done_later_note(got: tuple, today: date) -> str:
     """" (done: your note of 29 October says so)", after the item's line."""
-    day = got[0].written
-    return f" (done: {'your note of ' + _day(day, today) if day else 'one note'} says so)"
+    view, sentence = got[0], got[1]
+    note = {**view.note, "id": view.note.get("source_id", view.id)}
+    if cite_marks.is_its_name(note, sentence.text):
+        return f" (done: {cite_marks.quoted(note, sentence.text, view.written, today)})"
+    return f" (done: {cite_marks.named(note, view.written, today)} says so)"

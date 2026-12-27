@@ -257,7 +257,7 @@ def _paragraph(group: list[_Part], name: str, repeats: dict[int, list[_Part]]) -
     text: list[str] = []
     rows: list[dict] = []
     for sentence, parts in _sentences(group, name):
-        sentence = sentence if parts[0][0].kind == "kept" else sentence[:1].upper() + sentence[1:]
+        sentence = sentence if parts[0][0].kind == "kept" else realise.opening(sentence)
         text.append(sentence + ("" if sentence.endswith(("!", "?")) else "."))
         for part, words in parts:
             cited = sentence if len(parts) == 1 or words == parts[0][1] and sentence.startswith(words) else words

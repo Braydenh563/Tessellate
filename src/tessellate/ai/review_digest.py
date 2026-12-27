@@ -106,7 +106,7 @@ _STILL_TO = re.compile(r"^(?:i|we)(?:['’](?:ve|ll|m))?\s+(?:(?:still|also|real
 def _job(quote: str) -> str:
     """A promise as the job it was, in the words it was made in, quoted."""
     said = _reminder_words(_STILL_TO.sub("", quote).rstrip(" ."))
-    return f"“{said[:1].upper()}{said[1:]}”"
+    return f"“{realise.opening(said)}”"
 
 
 def _promises_kept(session: Session, notes: list[dict], start: date, zone) -> list[str]:  # noqa: ANN001

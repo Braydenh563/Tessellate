@@ -8,6 +8,8 @@ from datetime import date, datetime
 
 import pytest
 
+from tessellate.ai import cite_marks
+
 import tests._seed_bt_1109 as bt
 from tessellate.ai import composer_ahead, recognise, source_check
 from tessellate.ai import recognise_questions
@@ -41,7 +43,7 @@ def test_a_fact_with_its_own_date_is_not_dated_by_the_day_it_was_written(r5, que
 
 
 def test_how_long_ago_did_i_write_a_note_is_its_own_shape(r5):
-    assert r5("how long ago did I write the Sara note")["text"] == "You wrote the Sara note four weeks ago, on Thursday 8 October."
+    assert cite_marks.plain(r5("how long ago did I write the Sara note")["text"]) == "You wrote the Sara note four weeks ago, on Thursday 8 October."
 
 
 def test_a_when_did_i_write_ask_still_names_the_day(r5):
@@ -210,7 +212,7 @@ def test_the_next_two_weeks_and_overdue_read_right(r5):
 
 def test_a_verdict_writes_the_date_long(btask):
     text = btask("is the dentist tomorrow")
-    assert text.startswith("No, not tomorrow. Thursday 12 November, 9:30, from your Dentist note"), text
+    assert cite_marks.plain(text).startswith("No, not tomorrow. Thursday 12 November, 9:30, from your Dentist note"), text
 
 
 def test_a_yes_verdict_keeps_the_weekday_capital(btask):

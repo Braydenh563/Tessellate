@@ -372,9 +372,12 @@ def _this_note_answer(req: _StreamRequest, entry, attached: bool = True) -> str 
 
 
 def _of_the_table(req: _StreamRequest, tables) -> bool:  # noqa: ANN001
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
     history = req.history or []
     above = tables.latest(history, str((history[-1] or {}).get("answer") or "")) if history else None
-    return bool(above) and tables.answer(above, req.question or "") is not None
+    of_the_list = composer_extra.composer_follow.composer_working_set.averages(req.question or "", history, user_now(deps.get_config()).replace(tzinfo=None))
+    return of_the_list or bool(above) and tables.answer(above, req.question or "") is not None
 
 
 def miscounts(req: _StreamRequest, events: list[dict]) -> bool:

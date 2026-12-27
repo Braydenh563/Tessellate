@@ -16,7 +16,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_focus, recognise
+from tessellate.ai import realise, ask_claim, ask_focus, recognise
 from tessellate.core.request_words import ASK_LEAD
 
 _END = r"[?.!\s]*$"
@@ -183,8 +183,8 @@ def _side_verdict(a: str, b: str, way: str, one: tuple, two: tuple, *, polar: bo
     if not polar:
         (name, held), (other, against) = ((a, one), (b, two)) if first else ((b, two), (a, one))
         said = _BASE.get(way.lower(), way.lower())
-        return f"{ask_focus.opening(name)} {'are' if _plural(name) else 'is'} {said}: {held[0].shown} against {against[0].shown} for {other}. {cites[:1].upper() + cites[1:]}."
-    return f"{'Yes' if first else 'No'}. {ask_focus.opening(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
+        return f"{realise.opening(name)} {'are' if _plural(name) else 'is'} {said}: {held[0].shown} against {against[0].shown} for {other}. {realise.opening(cites)}."
+    return f"{'Yes' if first else 'No'}. {realise.opening(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
 
 
 #: "Rent goes up to $1,950 in January", written in December, is the January ahead.

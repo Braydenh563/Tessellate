@@ -262,7 +262,7 @@ def _second_said(view: composer.NoteView, chosen: list[Fact], said: dict[int, st
 
 def _list_gist(view: composer.NoteView, items: list[Fact]) -> list[Fact]:
     name = _your_note(view)
-    name = name[:1].upper() + name[1:]
+    name = realise.opening(name)
     if len(items) == 1:
         #: One item is no list: said as the line it is.
         return items
@@ -358,7 +358,7 @@ def _schedule(view: composer.NoteView, own: list[Fact]) -> list[Fact]:
         return []
     first, head = _split_shape(view, own, list(items), rest)
     detail = "; ".join(f"{'leg' if d.lower() == 'legs' else d.lower()} days have {realise.join_items(items[d])}" for d in items)
-    return [Fact(view, (head or held[0]).sentence, "", first), Fact(view, held[0].sentence, "", detail[:1].upper() + detail[1:])]
+    return [Fact(view, (head or held[0]).sentence, "", first), Fact(view, held[0].sentence, "", realise.opening(detail))]
 
 
 def _chosen_facts(chosen: list[Fact]) -> tuple[list[Fact], bool]:

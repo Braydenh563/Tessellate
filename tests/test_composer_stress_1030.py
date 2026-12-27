@@ -132,7 +132,7 @@ def test_a_bare_checkbox_is_a_task_and_a_later_note_that_did_it_is_the_record():
     assert said.startswith("Not yet"), said
     done = [*open_only, _note(2, "# Membership sorted\n\nRenewed my library membership today.", later)]
     said = composer_digest.answer("did I renew my library membership", done, today=later.date())["text"]
-    assert said.startswith("Yes, your note of 29 October says so: Renewed my library membership today"), said
+    assert said.startswith("Yes, your [Membership sorted](#/notes/2) note of 29 October says so: Renewed my library membership today"), said
 
 
 _BALCONY = [
@@ -147,7 +147,7 @@ _BALCONY = [
     ("Is repotting the basil done?", "Yes, “Repot basil.” is ticked off in Balcony jobs."),
     ("Has buying mint been finished?", "Not yet: “Buy mint.” is still open in Balcony jobs."),
     #: A line that says it did not happen is a no, never "Yes, says so".
-    ("did I water the mint", "No, your note of 30 September says: Forgot to water the mint"),
+    ("did I water the mint", "No, your [Garden recap](#/notes/2) note of 30 September says: Forgot to water the mint"),
 ])
 def test_is_it_still_open_answers_from_the_checklist_line(question, lead):
     """Stress run 2026-10-30: "Is buying mint still on my list?" quoted the
@@ -207,8 +207,8 @@ def test_an_overview_landing_that_is_already_a_sentence_is_not_given_a_second_su
 
 
 @pytest.mark.parametrize(("question", "lead"), [
-    ("Did I finish my Q1 running goal?", "No note of yours says so. The closest is your note of 2 January: Q1: run a 10k."),
-    ("Have I photocopied my passport?", "Your Passport photocopies note has a title but nothing written under it, so it does not say."),
+    ("Did I finish my Q1 running goal?", "No note of yours says so. The closest is your [Q1 goals](#/notes/1) note of 2 January: Q1: run a 10k."),
+    ("Have I photocopied my passport?", "Your [Passport photocopies](#/notes/2) note has a title but nothing written under it, so it does not say."),
     ("did I learn the cello", "I found nothing in your notes about the cello."),
 ])
 def test_a_did_i_with_no_record_names_the_nearest_note_not_found_nothing(question, lead):

@@ -97,7 +97,7 @@ def does_it(subject: str, days: int, away: str, day: str, asked: str) -> str:
     whose = "your" if whose in ("my", "our") else whose
     #: "Harbor launch starts", "Sam arrives": a name takes no "the" it was not given.
     lead = f"{whose} {found['what']}" if whose != "the" or found["what"].islower() or re.search(rf"\bthe {re.escape(found['what'])}", asked, re.I) else found["what"]
-    return f"{lead[:1].upper()}{lead[1:]} {found['does'].lower()} {'in ' + away if days > 1 else away}, on {day}."
+    return f"{realise.opening(lead)} {found['does'].lower()} {'in ' + away if days > 1 else away}, on {day}."
 
 
 def source(ev) -> str:  # noqa: ANN001

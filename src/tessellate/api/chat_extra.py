@@ -10,16 +10,17 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
+from tessellate.ai import acronym_ask
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, grounding, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout, chat_table_gate
-from tessellate.api import chat_moved, chat_ranking
-from tessellate.api.chat_cites import cites_event
+from tessellate.api import chat_by_people, chat_moved, chat_ranking
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
+from tessellate.core.note_marks import NOTE_LINK
 from tessellate.core.config import user_now, week_first_day
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -168,20 +169,36 @@ def _drawn_rows(session: Session, question: str, said: query_say.Said, result: d
     return chat_layout.records_events(session, result, "" if for_model else said.text)
 
 
+def _as_it_stands(session: Session, question: str, now: datetime) -> list[dict] | None:
+    """A day, a price or a choice a later note changed, or that a note gives without naming the thing, before a reader
+    that would find the first one written or its reminder."""
+    return chat_moved.events(session, question, now) or chat_by_people.events(session, question, now)
+
+
+def _set_events(session: Session, question: str, now: datetime) -> list[dict] | None:
+    """With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
+    "sum up" too; a model reads them itself."""
+    summed = set_summary.said(question, session, now, lambda: _notes(session))
+    return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**grounding.listed_event([]), "next": summed.asks}] if summed else None
+
+
+def _not_of_the_tables(question: str, history: list[dict] | None, now: datetime) -> bool:
+    """"Find a note": which one is asked, and the reply names it; "average?" after a list of figures is of that list."""
+    return bool(composer_suggest.open_ended(question) or acronym_ask.name_asked(question)
+                or composer_extra.composer_follow.composer_working_set.averages(question, history, now))
+
+
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
-    if composer_suggest.open_ended(question):
-        return None  # "find a note": which one is asked, and the reply names it
-    #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
-    #: "sum up" too; a model reads them itself.
-    if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
-        return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**cites_event([]), "next": summed.asks}]
+    if _not_of_the_tables(question, history, now):
+        return None
+    if not (for_model or model_up) and (summed := _set_events(session, question, now)):
+        return summed
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
-        #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
-        if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
+        if not note_open and (stands := _as_it_stands(session, question, now)):
             return stands
         if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share
@@ -202,7 +219,7 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     if note_open and chat_table_gate.of_the_open_note(said, question):
         return None
     result = query_answer.result(said, book)
-    asks = [{**cites_event([]), "next": said.next}] if said.next and not for_model else []
+    asks = [{**grounding.listed_event([]), "next": said.next}] if said.next and not for_model else []
     return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, question, said, result, for_model), *asks]
 
 
@@ -479,7 +496,7 @@ def _reply_events(reply: Reply) -> list[dict]:
     if getattr(reply, "study", None):
         out.append({"type": "study", "study": reply.study})
     if getattr(reply, "cites", None):
-        out.append(cites_event(reply.cites))
+        out.append(grounding.listed_event(reply.cites))
     return out
 
 
@@ -613,7 +630,7 @@ def number_events(session: Session, question: str, *, now: datetime) -> list[dic
     if got is None:
         return None
     drawn = [{"type": "chart", "chart": got.chart}] if got.chart else []
-    return [{"type": "answer", "delta": got.text}, *drawn, cites_event(got.rows)]
+    return [{"type": "answer", "delta": got.text}, *drawn, grounding.listed_event(got.rows)]
 
 
 def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:
@@ -640,7 +657,9 @@ def read_events(session: Session, question: str, *, model: bool = False) -> list
         return None
     if found is None:
         return None
-    return [{"type": "answer", "delta": found}]
+    #: The notes the answer names are what the next turn is about ("to who", "how much"); facts for a model need no frame.
+    ids = [] if model else list(dict.fromkeys(int(i) for i in NOTE_LINK.findall(found)))[:3]
+    return [{"type": "answer", "delta": found}, *([{"type": "frame", "frame": {"note_ids": ids, "subject": "", "refs": []}}] if ids else [])]
 
 
 def name_events(session: Session, question: str) -> list[dict] | None:
@@ -662,13 +681,14 @@ def name_events(session: Session, question: str) -> list[dict] | None:
 
 def figures_events(session: Session, typed: str, history: list[dict], today, open_ids: tuple = ()) -> list[dict] | None:  # noqa: ANN001  # a date
     """A comparison, count or sum over the figures the last answers showed (`ai/composer_figures`, F6),
-    or the links of the note "it" is (`ai/composer_openlinks`, F13 j)."""
+    the links of the note "it" is (`ai/composer_openlinks`, F13 j), or the notes on a name such as IT (`ai/acronym_ask`)."""
     from tessellate.ai import composer_aliases, composer_checklist, composer_figures, composer_openlinks
     from tessellate.api import chat_people
 
     try:
         with composer_aliases.called(chat_people.groups(session, [])):  # a birthday goes under its person's own name
-            said = composer_figures.answer(session, typed, history, today) or composer_openlinks.answer(session, typed, history, list(open_ids)) or composer_checklist.finished(session, typed)
+            said = (composer_figures.answer(session, typed, history, today) or composer_openlinks.answer(session, typed, history, list(open_ids))
+                    or composer_checklist.finished(session, typed) or acronym_ask.answer(session, typed, today))
     except Exception:  # noqa: BLE001  # the ordinary readers answer
         log.exception("chat: the figures reader failed")
         return None

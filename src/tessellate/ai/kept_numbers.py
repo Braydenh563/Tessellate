@@ -657,7 +657,7 @@ def _one_series(tokens: tuple, dimension: str, rows: list[tuple[_Found, dict]]) 
     spaced = Counter(bool(_SPACED.search(f.said)) for f, _ in rows if f.unit == unit and unit in f.said)
     noun = bool(unit) and unit not in recognise_units.UNITS and unit.isalpha()  # "3 coffees", never "3coffees"
     label = _label(tokens, [f.surface for f, _ in rows])
-    return Series(key=f"{' '.join(tokens)}|{dimension}", label=label[:1].upper() + label[1:],
+    return Series(key=f"{' '.join(tokens)}|{dimension}", label=realise.opening(label),
                   dimension=dimension.split(":")[0] if dimension.startswith(("money", "number", "count")) else dimension,
                   unit=unit, write_as=rows[-1][0].surface, joiner=" " if (spaced.most_common(1)[0][0] if spaced else noun) else "",
                   readings=[Reading(n["id"], _when(f, n), f.values, f.said, f.words) for f, n in rows])

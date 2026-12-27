@@ -17,6 +17,7 @@ from tessellate.ai.recognise_questions import AT_THE_TIME_WORD as _AT_THE_TIME
 from tessellate.ai.recognise_questions import DROPPED_NOW_WORD as _DROPPED
 from tessellate.ai.recognise_questions import STALE_TIME_WORD as _STALE
 from tessellate.ai.recognise_questions import THAT_TIME_WORD as _THAT_WORDS
+from tessellate.core.calendar_words import MONTH_ALT
 from tessellate.core.lazyre import lazy_compile
 
 _THAT = {"tonight": "that night", "this morning": "that morning", "this afternoon": "that afternoon",
@@ -53,7 +54,8 @@ def natural(text: str) -> str:
 #: How many days a note's moment holds (the owner, 2026-12-13: "I was doing that back in november ... but
 #: Im not now doing it"; "anything older than a few days is said in the past with the exact day").
 FEW_DAYS = 3
-_CORRECTED = lazy_compile(r"\bnow(?=\s+(?:on\s+|at\s+)?\d)", re.I)
+#: Nor is "you now fly out Saturday 9 January": the "now" of a sentence that gives its own date is what stands since.
+_CORRECTED = lazy_compile(rf"\bnow(?=\s+(?:on\s+|at\s+)?\d|[^.!?\n]{{1,80}}\b(?:\d{{1,2}}(?:st|nd|rd|th)? (?:{MONTH_ALT})|(?:{MONTH_ALT}) \d{{1,2}})\b)", re.I)
 #: The tense of a moment, said in the second person: "you are spending", "you're thinking of", "you've been",
 #: "you haven't been". A standing taste or holding ("you like golf", "you have a set of irons") is not one.
 _OF_THE_MOMENT = lazy_compile(r"\byou(?:'re| are) (?!going to\b)[a-z]+ing\b|\byou(?:'ve| have| haven'?t| have not) been\b", re.I)

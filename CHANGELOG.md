@@ -76,6 +76,26 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Left open past midnight, Goals, Tasks, Promises and the chat list now move on to the new day too (dashboard, reminders and timeline already did).
 
+- Fixed: a plan is called off or taken back only when a note plainly says so, not when it is denied, quoted, wished or conditional.
+- Fixed: a day moved or called off takes only that thing out of the week; anything else on the same day or line stays.
+- Fixed: "choir practice is back on" with no day undoes the call-off, and a thing to be got back stays open when it went back to someone else.
+- Fixed: a day taken back ("the vet visit is back on 6 January after all") is the day Chat gives, and a call-off taken back no longer counts.
+- Fixed: "what am I doing this week" leaves out a day a later note moved or called off.
+- Fixed: a thing to be got back is done when a note says it was dropped or brought back.
+- Fixed: a call-off that names its day, and a new colour for the same thing, are seen as changes; a question, a quote or a "might" is not.
+- Fixed: "is there a date set for the party" is answered like "when is the party".
+- Fixed: a new answer's source no longer says the note was edited when it was not.
+- Chat: "what did beta testers complain about" leads with the complaint, not the line above it that counts the testers.
+- Chat: a one-line note's answer says its line once: no note named after it by the same words, no card repeating it.
+- Chat: a date or price joined to a thing only by the people in two notes now skips a note that names another topic in any case, and leads with neither when the values differ.
+- **New: an answer names the note it speaks of, and the name opens it.** "Your Harlow note of 11 December", or the note's first words when it has no title, in Ask, Chat and the lines about what changed; it used to say only "your note of December 11".
+- **New: Chat answers "which note did I link to the IT one?"**, "what is Harlow linked to" and "what do I know about IT": a name in capitals is read as the name, not the small word.
+- **New: Chat follows on.** After a listed answer: "which is newest?", "total them", "how many of them are over 10", "sort them by date", "which was fastest?", "how many runs?". After a note: "how much will it cost", "for how long", "to who", "what days", and it says so when the note does not say. "Actually never mind" lets it go.
+- Chat: "what are my subscriptions" lists every line of that note; "how many" and "cheapest subscription" work from the same lines. "Who am I going with", "when do I fly" and "what money did I lend Tom" answer with the one thing asked. A run logged as "Tuesday" is dated by that Tuesday, not by the day the note was written.
+- Chat: an answer about something that changed ("what is my rent" after it went up) lists the notes it was read from under it; it showed no source.
+- Chat: a deadline a note writes on its own line is said once, not the day and then the same line again.
+- Chat: days counted from a holiday or a date ("the week after Christmas eve", "two days before 9 January") are read as those days, and a count of overdue reminders is checked against the reminders.
+- Ask: a sentence that only leads into the list under it is no longer counted as having no source.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
 - A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).
@@ -432,6 +452,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Starting up: a first ever start installs less and compiles only what it uses, so its window shows about a quarter sooner.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Ask and Chat: a highlighted line that holds an emoji shows the whole emoji, not two "?" marks; linking a mention after an emoji in a document works again.
+- Chat and Ask: "When does Harlow launch" finds the day in a meeting note that has only Harlow's people in it, and says that is how it was read. "What's the latest on the Lisbon trip" says "You now fly out Saturday 9 January", no longer "At the Lisbon trip on 27 December you now fly out"; the sidebar's Most used says "4 uses", not "×4".
 - **New: a later note that changes an earlier one is found and said on both.** Write "launch has to be 23 February now" and the note that said 2 March shows "Since then, Dec 26: “launch has to be 23 February now”", in Notes, an opened Timeline row and the graph's note card. A reminder still set for the old day moves with one press (or goes to the bin when the thing is off), the old day is no longer offered as a reminder, and Chat lists it when asked whether your notes contradict each other. Found by rule, with no model; "Not the same thing" is remembered.
 - **New: Chat answers with what stands now.** "When is the launch", "how much is the fence", "what did I decide for the booking site" and "what's the latest on the fence" give the newer note's value, quote what it replaced and say when a reminder is still set for the old day. The same with no model.
 - **Fixed: a weekday and its date were read as two days.** "Flying out Friday 8 January" offered a reminder on the Friday before as well. "Friday 8th" is that day too.

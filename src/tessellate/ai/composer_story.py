@@ -301,7 +301,7 @@ def _when(prev: date | None, d: date, said: list[str], first: bool) -> str:
 
 
 def sentence(unit: Unit, opener: str) -> str:
-    return f"{opener}, {unit.clause}." if opener else f"{unit.clause[:1].upper()}{unit.clause[1:]}."
+    return f"{opener}, {unit.clause}." if opener else f"{realise.opening(unit.clause)}."
 
 
 def _row(unit: Unit, text: str) -> dict:
@@ -367,7 +367,7 @@ def _joined(units: list[Unit]) -> str:
 def _beat(out, group: list[Unit], opener: str) -> str:  # noqa: ANN001
     """One sentence for one theme's notes (or one note), each cited by its own clause."""
     body = _joined(group)
-    text = f"{opener}, {body}." if opener else f"{body[:1].upper()}{body[1:]}."
+    text = f"{opener}, {body}." if opener else f"{realise.opening(body)}."
     if len(group) == 1:
         out.rows.append(_row(group[0], text))
         return text

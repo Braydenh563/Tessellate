@@ -28,6 +28,7 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai import question_noise, spelling
+from tessellate.ai.recognise_holidays import HOLIDAYS
 
 #: Words people call each other by. Every other name is found by its shape.
 ADDRESS = frozenset(
@@ -56,7 +57,7 @@ OBJECT_HEADS = frozenset(
     """about on for of with from to by at in into under onto over below beside near inside within towards toward than regarding re called named
     titled tagged like as the a an my our your his her their this that these
     those see saw seen meet met call text texted email emailed ask asked tell
-    told find search show open visit remind message pay paid owe thank invite
+    told lend lent give gave send sent find search show open visit remind message pay paid owe thank invite
     help mention mentioned add remove delete tag file read watch buy bought
     get got need want use is was are were be am has have had do did does
     know knew love like hate say said write wrote and or than vs versus against""".split()
@@ -65,6 +66,7 @@ OBJECT_HEADS = frozenset(
 _IN_NOTES: contextvars.ContextVar = contextvars.ContextVar("vocative_in_notes", default=None)
 #: Letters of any alphabet: "café" was read as "caf" and called a nickname (audit 1222).
 _WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|['-])*")
+_HOLIDAY_WORDS = frozenset(word for name in HOLIDAYS for word in name.split())
 _BRO = re.compile(r"^br[ou]h?[a-z]*$")
 
 
@@ -92,7 +94,8 @@ def _invented(word: str, known, strong: bool) -> bool:  # noqa: ANN001
     #: The word lists hold English alone, so a word with an accent or in another script missing from them says nothing.
     if not low.isalpha() or not low.isascii() or len(low) < 3 or low in known:
         return False
-    if low in question_noise.SLANG or low in question_noise.SOCIAL or low in ASK_START or low in OBJECT_HEADS:
+    #: A holiday's word is the day asked about: "due christmas eve" was read as "due christmas", said to Eve.
+    if low in _HOLIDAY_WORDS or low in question_noise.SLANG or low in question_noise.SOCIAL or low in ASK_START or low in OBJECT_HEADS:
         return False
     if spelling.is_word(low):
         return False

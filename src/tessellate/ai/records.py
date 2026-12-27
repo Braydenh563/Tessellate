@@ -171,7 +171,7 @@ def _offered(text: str, facts: list[dict] | None, offer: dict) -> notebook_stats
 
 def _opening(words: str, sentence: str) -> str:
     """"Yesterday, you asked ..." with the span's words first."""
-    return f"{words[0].upper()}{words[1:]}, {sentence}"
+    return f"{realise.opening(words)}, {sentence}"
 
 
 # --- searches -----------------------------------------------------------------
@@ -186,7 +186,7 @@ def _turns(session: Session) -> list[tuple[datetime, str]]:
 
 def _question_said(text: str) -> str:
     text = text.strip()
-    return text[:1].upper() + text[1:] if text else text
+    return realise.opening(text) if text else text
 
 
 def _searches(question: str, turns: list[tuple[datetime, str]], now: datetime) -> notebook_stats.StatAnswer:

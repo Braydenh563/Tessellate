@@ -34,8 +34,8 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 
-from tessellate.ai import composer_tidy
-from tessellate.ai.composer_tidy import _FILLERS, _cap, _matched_case, concise, sentences
+from tessellate.ai import composer_tidy, realise
+from tessellate.ai.composer_tidy import _FILLERS, _matched_case, concise, sentences
 from tessellate.core.calendar_words import WEEKDAYS, day_said
 
 #: A sentence longer than this many words is split at its middle joint.
@@ -197,7 +197,7 @@ def trim(text: str) -> str:
     out = _FILLERS.sub("", text)
     out = _LEADS.sub("", out.strip())
     out = re.sub(r" ([,.;:!?])", r"\1", " ".join(out.split()))  # single spaces only after the fold
-    return _cap(out.strip(" ,")) if out.strip(" ,") else text.strip()
+    return realise.opening(out.strip(" ,")) if out.strip(" ,") else text.strip()
 
 
 def _ended(text: str) -> str:
@@ -229,7 +229,7 @@ def _split_long(sentence: str) -> list[str]:
         return [sentence]
     _distance, left, right, joint = best
     lead = {", but ": "But ", ", so ": "So ", ", because ": "That is because ", ", which ": "This "}.get(joint, "")
-    second = lead + (_decap(right.strip()) if lead else _cap(right.strip()))
+    second = lead + (_decap(right.strip()) if lead else realise.opening(right.strip()))
     return [_ended(left.strip()), *_split_long(_ended(second))]
 
 
@@ -286,7 +286,7 @@ def _list_prose(lines: list[str]) -> str:
     joined = _each_joined([t for t, _s, _n in groups], steps)
     for (_text, subs, _n), sentence in zip(groups, joined):
         said.append(sentence)
-        said.extend(_ended(_cap(sub)) for sub in subs)
+        said.extend(_ended(realise.opening(sub)) for sub in subs)
     return " ".join(said)
 
 
@@ -298,7 +298,7 @@ def _each_joined(items: list[str], steps: bool) -> list[str]:
         else:
             #: No joining word by position: loose lines need not belong together (audit b3).
             lead = ""
-        out.append(_ended(lead + (_decap(item) if lead else _cap(item))))
+        out.append(_ended(lead + (_decap(item) if lead else realise.opening(item))))
     return out
 
 
@@ -465,7 +465,7 @@ def note_name(note: dict, size: int = 80) -> str:
     words (`composer_frame.name_of`, the one name; owner 2026-11-10), cut at a word past `size`."""
     from tessellate.ai import composer_frame
 
-    return _cap(composer_frame.name_of(note)) or "Untitled"
+    return realise.opening(composer_frame.name_of(note)) or "Untitled"
 
 
 def _write_up_name(note: dict) -> str:
@@ -564,7 +564,6 @@ def write_up(thoughts: str, sources: list[dict] | None, today: date) -> str:
 
 def _note_blocks(named: list, today: date) -> list[str]:
     """Each note's block, under a day heading when the notes span days."""
-    from tessellate.ai import realise
 
     days = {day for _n, _s, day in named if day}
     heading: date | None = None

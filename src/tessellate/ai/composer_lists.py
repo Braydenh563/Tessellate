@@ -430,7 +430,7 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     view, day, sentence = found
     the, verb = _the_and_verb(subject)
     #: "How long since I started the job": what they did is no noun to put before "was".
-    the = "That" if _DID.match(subject) else the[:1].upper() + the[1:]
+    the = "That" if _DID.match(subject) else realise.opening(the)
     n, gap = abs((day - today).days), recognise_questions.asked_gap(asked, day, today, realise.count_word)
     if n == 0:
         line = f"{the} {verb} today." if tense == "future" else f"{the} was today."
@@ -677,13 +677,13 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
     """`(first day, last day, how it is said)` of the time a due question
     names: its own words ("this week", "soon"), a span or day the plan reads
     ("the next 20 days", "on friday"), or "before / by / until" a day."""
-    from tessellate.ai import composer_plan
+    from tessellate.ai import composer_plan, recognise_windows
     from tessellate.ai import when as when_words
 
     if window:
         said, days = window
         return today + timedelta(days=7) if said == "next week" else today, _until_day(said, days, today), said
-    bound = _BEFORE.search(asked)
+    bound = None if recognise_windows.counted_from(asked) else _BEFORE.search(asked)
     span = when_words.span(bound.group("when").strip(), today, "future") if bound else None
     if bound and span:
         last = span[0] - timedelta(days=1) if bound.group(1).lower() == "before" else span[1]

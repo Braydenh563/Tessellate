@@ -12,16 +12,16 @@ from __future__ import annotations
 
 import hashlib
 import re
-from datetime import date
+from datetime import date, timedelta
 
-from tessellate.ai import realise
+from tessellate.ai import cite_marks, realise
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _holds, _stem, _words, subject_terms, user_today
 from tessellate.ai.composer_help import _result
 from tessellate.ai.composer_read import NoteView, read_note
 from tessellate.core import note_marks
 from tessellate.core.lazyre import lazy_compile
-from tessellate.core.calendar_words import MONTHS_LOWER
+from tessellate.core.calendar_words import MONTHS_LOWER, day_said
 
 # --- U16: a what-if has no fact to answer from ----------------------------------------
 
@@ -239,14 +239,20 @@ def _best_sentence(view: NoteView, stems: set[str], head: str = ""):  # noqa: AN
 
 
 def _where_name(out: _Answer, view: NoteView, best) -> None:  # noqa: ANN001
-    """The note a "where" names. A title-less note is named by its first line, which the line after quotes:
-    named by its day, once."""
+    """The note a "where" names, its name the link that opens it; a title-less note by its first words and its day."""
     if view.titled or best is None:
         out.name(view)
         return
-    from tessellate.ai.composer_threads import note_from
+    out.parts.append(("title", cite_marks.named({**view.note, "id": view.note.get("source_id", view.id)}, view.written, out.today), view.id))
 
-    out.parts.append(("template", note_from(view.note)))
+
+def _in_others(others: int) -> str:
+    return f". It is in {realise.count_word(others)} other note{'s' if others != 1 else ''} too." if others else "."
+
+
+def _named_whole(view, best) -> bool:  # noqa: ANN001
+    """Whether the note was just named by this very line, whole."""
+    return not view.titled and cite_marks.is_its_name(view.note, best.text) and "…" not in cite_marks.named(view.note)
 
 
 def where_written(question: str, notes: list[dict], *, today: date | None = None) -> dict | None:
@@ -270,9 +276,8 @@ def where_written(question: str, notes: list[dict], *, today: date | None = None
     out.parts.append(("template", "It is in "))
     _where_name(out, view, best)
     _where_tail(out, view, best, today)
-    others = len(held) - 1
-    out.parts.append(("template", f". It is in {realise.count_word(others)} other note{'s' if others != 1 else ''} too." if others else "."))
-    if best is not None:  # the title alone may hold the words
+    out.parts.append(("template", _in_others(len(held) - 1)))
+    if best is not None and not _named_whole(view, best):  # the title alone may hold the words
         out.parts.append(("template", " It reads: "))
         #: "It reads:" promises the note's own words, as "It begins:" does (L-chat-330): quoted, not shifted.
         out.verbatim = True
@@ -325,6 +330,39 @@ def when_written_about(question: str, notes: list[dict], *, today: date | None =
         _say_ago_on(out, edited, today)
     out.parts.append(("template", "."))
     return _result(out.parts, "when", out.rows)
+
+
+_WHEN_STARTED = lazy_compile(r"^(?:since )?when did (?:i|we) (?:first )?(?:start|begin) (?:to )?(?P<doing>\S.*)$|^how long have (?:i|we) been (?P<been>\S.*)$", re.I)
+_IN_A_ROW = lazy_compile(r"\b(\d{1,4})(?: days? (?:in a row|running|straight)|[- ]days? streak)\b", re.I)
+_DOING = lazy_compile(r"(?:learn|practi[cs]|study|studi|do|train|tak|us)(?:ing|es?|y)?$", re.I)
+_BEGAN = lazy_compile(r"\b(?:start|started|began|begun|first)\b", re.I)
+
+
+def _started_stems(question: str) -> set[str]:
+    asked = _WHEN_STARTED.match(_plain(question))
+    said = [w for w in re.findall(r"[\w'-]+", _FILLER.sub("", asked["doing"] or asked["been"])) if w.lower() not in _ASKED_STOP and len(w) > 1] if asked else []
+    #: "Learning Spanish", "Spanish practice" and "practising Spanish" are Spanish: the doing is the streak's own.
+    return {_stem(w) for w in said if not _DOING.match(w)}
+
+
+def when_started(question: str, notes: list[dict], *, today: date | None = None) -> tuple[str, int] | None:
+    """"When did I start Spanish practice" of "42 days in a row of Spanish" in a note of 25 October: the day it began,
+    worked out (day one is 41 days before the note) and said as worked out (audit 1031). None when a note says the start."""
+    stems = _started_stems(question)
+    if not stems:
+        return None
+    held = [(v, s) for v in _views(notes) for s in v.sentences if all(_holds(st, {*s.words, *v.title_words}) for st in stems)]
+    if any(_BEGAN.search(s.text) for _, s in held):
+        return None
+    counted = max(((v, s, m) for v, s in held if v.written and (m := _IN_A_ROW.search(s.text))), key=lambda c: c[0].written, default=None)
+    return _worked_out(*counted, today or user_today()) if counted else None
+
+
+def _worked_out(view, sentence, days: re.Match, today: date) -> tuple[str, int]:  # noqa: ANN001
+    note = {**view.note, "id": view.note.get("source_id", view.id)}
+    words = sentence.text if cite_marks.is_its_name(note, sentence.text) else days[0]
+    began = view.written - timedelta(days=max(int(days[1]) - 1, 0))
+    return f"About {day_said(began, today)}: {cite_marks.says(note, words, view.written, today)}.", view.id
 
 
 # --- R3-4: the first or last note about a subject ---------------------------------------

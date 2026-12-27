@@ -8,16 +8,25 @@ the stream, holding back a delta's tail that could still become one (as
 `fence.AnswerScrubber` does for fence markers), and remembers the words just
 before each, so `rows` can name the answer sentence that cited it once the
 answer is whole.
+
+The other way an answer points at a note is by name (`named`, L-chat-8504): its
+title or its first words, as a link that opens it, never its date alone.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import date
+from typing import TYPE_CHECKING
 
-from tessellate.ai.composer_read import NoteView, Sentence
 from tessellate.ai.grounding import split_sentences
+from tessellate.core import note_marks
+from tessellate.core.calendar_words import day_said
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
+
+if TYPE_CHECKING:
+    from tessellate.ai.composer_read import NoteView, Sentence
 
 #: A mark as the model writes it, with the one space before it. A 1.5B model
 #: also writes `(S1)`, taken only for an id the brief gave, and echoes the
@@ -289,3 +298,73 @@ def with_cited(answer: str, grounding: list[dict], scrubber, allowed: set[int]) 
     if not cited:
         return grounding
     return sorted([*grounding, *cited], key=lambda row: answer.find(row["sentence"]))
+
+
+# --- a note named in an answer's own words -----------------------------------------------------------------------------
+
+
+def _name(note: dict) -> str:
+    from tessellate.ai import composer_frame  # read when a name is said: the composer is heavy to load
+
+    return composer_frame.link_text(note)
+
+
+def named(note: dict, written: date | None = None, today: date | None = None) -> str:
+    """"your [Harlow](#/notes/3) note of 11 December", or by its first words when it has no title:
+    "your note [“Dentist said to floss more and…”](#/notes/4) of 20 December"."""
+    name = _name(note)
+    noun = {"document": "document", "board": "board", "map": "mind map"}.get(str(note.get("kind") or "note"), "note")
+    after = name.startswith("“") or re.match(r"(?:the|a|an|my|your)\b", name, re.I) or re.search(rf"\b{noun}s?$", name, re.I) or len(name.split()) > 4
+    said = f"your {noun} {note_marks.linked(note, name)}" if after else f"your {note_marks.linked(note, name)} {noun}"
+    return f"{said} of {day_said(written, today or written)}" if written else said
+
+
+def said_flat(text: str) -> str:
+    return " ".join(re.findall(r"\w+", text.lower()))
+
+
+def is_its_name(note: dict, words: str) -> bool:
+    """Whether `words` and the name a title-less note goes by are the same words, so naming it beside them says them twice."""
+    content, name, said = str(note.get("content") or "").lstrip(), said_flat(_name(note)), said_flat(words)
+    if content.startswith("#") or not name or not said:
+        return False
+    return name in said or f" {' '.join(said.split()[:3])} " in f" {name} "
+
+
+def quoted(note: dict, words: str, written: date | None = None, today: date | None = None) -> str:
+    """A note's own words as the link that opens it: "[“Paid the phone bill”](#/notes/5), on 29 October"."""
+    from tessellate.ai import realise
+
+    said = note_marks.linked(note, realise.in_quotes(words.strip().rstrip(".")))
+    return f"{said}, on {day_said(written, today or written)}" if written else said
+
+
+def says(note: dict, words: str, written: date | None = None, today: date | None = None, verb: str = "says") -> str:
+    """What a note says, by its name: "your [Harlow](#/notes/3) note of 11 December says 2 February", or its own words
+    as the link when they are its name."""
+    if not is_its_name(note, words):
+        return f"{named(note, written, today)} {verb} {words}"
+    shown = words.strip("“”") if len(said_flat(words)) >= len(said_flat(_name(note))) else _name(note).strip("“”")
+    return quoted(note, shown, written, today)
+
+
+def opened(text: str, notes: list[dict]) -> str:
+    """`text` with the first "your Harlow note" of each of `notes` made a link that opens it: whichever writer named
+    it. A name two notes share opens neither, and one already a link is left."""
+    from tessellate.ai import composer_frame
+
+    names: dict[str, list[dict]] = {}
+    for note in notes:
+        if title := composer_frame.link_text(note).strip("“”"):
+            names.setdefault(title.casefold(), []).append(note)
+    for name, held in names.items():
+        if len(held) > 1 or f"]({note_marks.address(held[0])})" in text or name not in text.casefold():
+            continue
+        spoken = re.compile(rf"\b((?:your|the) )({re.escape(name)})(?= note\b)", re.I)
+        text = spoken.sub(lambda m, note=held[0]: m[1] + note_marks.linked(note, m[2]), text, count=1)
+    return text
+
+
+def plain(line: str) -> str:
+    """`line` as the page shows it, each link its text: what an answer's row is matched by."""
+    return re.sub(r"\[([^\]\n]{1,400})\]\(#/[^)\s]{1,80}\)", r"\1", line)

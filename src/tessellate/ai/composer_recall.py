@@ -14,6 +14,7 @@ import re
 from collections import Counter
 from datetime import date
 
+from tessellate.ai import realise
 from tessellate.ai import composer_frame, composer_tables
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, asks_time, compare_sides, rephrase, subject_terms
@@ -469,7 +470,7 @@ def _overview_bullets(out: _Answer, views: list[NoteView], stems: set[str], text
         out.t("bullet")
         if view.written and asks_time(getattr(out, "question", "")):
             day = out.day(view.written)
-            out.m(day[:1].upper() + day[1:]).t("colon")
+            out.m(realise.opening(day)).t("colon")
         elif view.titled or not view.written:
             #: The card carries the day (INBOX 1441): a titled note is named.
             out.name(view, cap=True).t("colon")

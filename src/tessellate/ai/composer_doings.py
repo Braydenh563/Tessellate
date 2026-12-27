@@ -237,7 +237,7 @@ def _say_rule(out, views: list, forms: frozenset[str], obj: list[str], done: lis
 def say_rate(out, got: tuple, done: list[Done]) -> None:  # noqa: ANN001
     """The line `_rule` found, said and cited."""
     view, s, rate = got
-    line = f"{rate[:1].upper()}{rate[1:]}{going_by(view, s)}: {s.text.strip()}"
+    line = f"{realise.opening(rate)}{going_by(view, s)}: {s.text.strip()}"
     logged = [d for d in done if d.sentence is not s]
     if logged:
         line += f" You last logged it on {realise.say_day(logged[-1].day, weekday=False)}."
@@ -269,7 +269,7 @@ def _say_habit(out, views: list, obj: list[str], shape: str) -> bool:  # noqa: A
     view, s = got
     days = [d.capitalize() for d in _WEEKDAY.findall(s.text)]
     line = f"{realise.count_word(len(days))} times a week: {realise.listed(days)}, going by {_source(view)}."
-    line = line[:1].upper() + line[1:] if shape == "often" else f"Your notes do not log each time; the plan is {line}"
+    line = realise.opening(line) if shape == "often" else f"Your notes do not log each time; the plan is {line}"
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
     return True

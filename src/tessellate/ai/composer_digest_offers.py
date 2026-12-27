@@ -88,7 +88,7 @@ def _overview_offer(kind: str, question: str, members, facts: list[Fact], today:
     table to track a lift, or the pick a comparison landed on."""
     if kind == "overview" and members and all(_context_note(v) for v in members) and len(members) >= 2:
         topic = _topic(question, members)
-        return _note_offer(PHRASES["gather"], f"{topic[:1].upper() + topic[1:]}\n\n" + "\n\n".join(f.body for f in facts))
+        return _note_offer(PHRASES["gather"], f"{realise.opening(topic)}\n\n" + "\n\n".join(f.body for f in facts))
     table = _lift_table(members, today) if kind == "overview" and _GOING.search(question) else None
     if table:
         return _note_offer(PHRASES["track_table"].format(what=table[0]), table[1])
@@ -146,7 +146,7 @@ def _still_open(views, listed) -> list[str]:  # noqa: ANN001
                 topic = next((str(x) for x in (w.note.get("tags") or []) if str(x).lower() not in still.group(1).lower()), "")
                 #: "the Camping the tent" doubled the article.
                 what = re.sub(r"^(the|a|an) ", "", _opened_small(still.group(1)), flags=re.I) if topic else _opened_small(still.group(1))
-                open_bits.append(f"the {topic[:1].upper() + topic[1:] + ' ' if topic else ''}{what}")
+                open_bits.append(f"the {realise.opening(topic) + ' ' if topic else ''}{what}")
     return open_bits
 
 

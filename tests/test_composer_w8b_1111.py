@@ -9,6 +9,8 @@ import datetime as dt
 
 import pytest
 
+from tessellate.ai import cite_marks
+
 import tests._seed_bt_1109 as bt
 from tessellate.ai import composer_ahead, recognise
 from tessellate.ai import recognise_holidays, recognise_questions
@@ -49,7 +51,7 @@ def test_an_appointment_ask_with_the_wrong_day_says_no_and_names_the_day(btask, 
 ])
 def test_an_appointment_ask_on_its_weekday_says_yes_with_the_long_day(btask, question):
     said = btask(question)
-    assert said.startswith("Yes, Thursday 12 November, 9:30, from your Dentist note"), said
+    assert cite_marks.plain(said).startswith("Yes, Thursday 12 November, 9:30, from your Dentist note"), said
 
 
 def test_the_no_names_the_weekday_asked_with_its_capital(btask):

@@ -9,7 +9,9 @@ import logging
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import moved_on
 from tessellate.ai.tools._common import _visible
+from tessellate.api import library_offers
 from tessellate.core import cjk, deps, text_memo
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Category, Entry, writes
@@ -46,7 +48,15 @@ def _notes(session: Session) -> list[dict]:
     if _POOL_MEMO.get("key") != key or rows is None:
         rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)
         _POOL_MEMO.update(key=key, rows=rows)
-    return _shaped(rows)
+    return _as_changed(session, _shaped(rows))
+
+
+def _as_changed(session: Session, shaped: list[dict]) -> list[dict]:
+    """Each note with the days a later note moved or called off (`moved_on`), for the readers that list days."""
+    gone = moved_on.ledger(session).gone_days(set(library_offers.kept_back()))
+    for note in shaped:
+        note["gone_days"] = gone.get(note["id"], {})
+    return shaped
 
 
 def _older_open(session: Session, pool: list[dict]):  # noqa: ANN202

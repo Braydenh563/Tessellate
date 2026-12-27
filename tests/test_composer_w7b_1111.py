@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.ai import cite_marks
+
 import tests._seed_bt_1109 as bt
 import tests._seed_r2_1107 as r2
 import tests._seed_r9_1109 as r9
@@ -33,7 +35,7 @@ def test_latest_on_a_subject_leads_the_newest_note_by_its_given_name(go, ask):
 ])
 def test_the_reading_list_answers_every_wish_verb(go, ask):
     text = go(ask)[0]
-    assert text.startswith("Three to read, from your Reading note"), text
+    assert cite_marks.plain(text).startswith("Three to read, from your Reading note"), text
     assert "- [ ] Piranesi" in text, text
 
 

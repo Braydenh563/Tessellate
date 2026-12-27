@@ -219,7 +219,7 @@ def empty_window(when: str, first: date | None, last: date | None, *, voice: str
     when = window_said(when, window)
     if window and window[0] > today:
         return realise.nothing_planned(when)
-    lead = _pick(seed or when, "empty_window", list(_EMPTY_WINDOW[voice])).format(when=when, When=when[:1].upper() + when[1:])
+    lead = _pick(seed or when, "empty_window", list(_EMPTY_WINDOW[voice])).format(when=when, When=realise.opening(when))
     if first is None or last is None:
         return EMPTY_NOTEBOOK if voice in ("natural", "professional") else lead
 

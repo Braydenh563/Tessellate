@@ -13,7 +13,7 @@ from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_focus, promises_read, realise, study
+from tessellate.ai import ask_claim, ask_focus, promises_read, realise, recognise, study
 from tessellate.core.request_words import ASK_LEAD
 
 _IS = r"(?:['’]s| is| are| was| were)"
@@ -114,8 +114,34 @@ def followed(session: Session, question: str, history: list[dict] | None, words:
     return _told(parts)
 
 
-def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:  # noqa: ARG001
+#: "Who am I going with", "who am I flying with": the next thing the notes have ahead, by the one who comes along.
+_WITH_ME = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| am| are)? (?:(?:i|we) (?:going|travell?ing|flying|driving|heading off)(?: away)? with|(?:coming|going) with (?:me|us))[?.!\s]*$", re.I)
+_GO = re.compile(r"\b(?:go(?:ing)?|fly(?:ing)?|flights?|travell?(?:ing)?|trip|driv(?:e|ing)|heading|holiday|weekend away|train|ferry)\b", re.I)
+
+
+def _days_ahead(sentence: str, written: datetime, now: datetime) -> list:
+    spans = [s for s in recognise.recognise(sentence, now=written) if s.kind in ("date", "datetime") and s.rank == 0]
+    return [d for s in spans if (d := s.value.date() if isinstance(s.value, datetime) else s.value) >= now.date()]
+
+
+def _along(session: Session, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
+    """The soonest line ahead that says a going and who it is with."""
+    from tessellate.repo import visible_notes
+
+    goings = [(row, s) for row in visible_notes.texts(session) for s in ask_focus._sentences(row.content or "") if _GO.search(s)]  # noqa: SLF001
+    ahead = [(min(days), row.id, row.content, s) for row, s in goings
+             if (days := _days_ahead(s, row.created_at or now, now)) and ask_focus.after("with", s, now)]
+    if not ahead:
+        return None
+    _day, note_id, content, sentence = min(ahead)
+    who = ask_focus.after("with", sentence, now)
+    return f"{realise.opening(who)}: {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, " ".join(words(sentence)[:3])  # noqa: SLF001
+
+
+def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
     """(the answer, the note it quotes first, the thing) for "who is on the Harbor project"; None when no note names anybody on it."""
+    if _WITH_ME.match(question or ""):
+        return _along(session, now, words)
     asked = _ASKED.match(question or "")
     thing = _thing(asked["thing"], words) if asked and not _IT.match(asked["thing"]) else set()
     parts = _on(session, thing, words) if thing else []

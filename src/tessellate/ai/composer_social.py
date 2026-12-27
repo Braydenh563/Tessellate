@@ -65,7 +65,7 @@ def ping(said: str, count: int, subject: str, voice: str = "natural", seed: str 
     head = re.match(r".+?[.?](?=\s|$)", said)
     noun = realise.count_noun(count, "note")
     ask = _pick(PING_ASK[_voice(voice)], f"ping|{seed}|{said}").format(
-        count=noun[:1].upper() + noun[1:], verb="mentions" if count == 1 else "mention", subject=subject
+        count=realise.opening(noun), verb="mentions" if count == 1 else "mention", subject=subject
     )
     return f"{head.group(0) if head else said} {ask}"
 

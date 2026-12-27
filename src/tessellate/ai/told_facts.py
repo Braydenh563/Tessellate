@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime
 
+from tessellate.ai import realise
 from tessellate.ai import act_steps, composer_smalltalk, promises_read, repair_turn, study
 from tessellate.core.calendar_words import MONTH_ALT, WEEKDAYS
 
@@ -203,7 +204,7 @@ def _spoken(value: _Value, old: _Value, now: datetime) -> str:
     if bare and old.text.lower().endswith("s") and not re.search(r"\d", old.text):
         return f"{bare.capitalize()}s"
     if not re.search(r"\d", old.text):
-        return text[:1].upper() + text[1:]
+        return realise.opening(text)
     from tessellate.ai import recognise
 
     day = recognise.resolve(text, now)
@@ -331,7 +332,7 @@ def _against(said: _Said, note, now: datetime) -> tuple[int, Change] | None:  # 
 
 
 def _sentence(fact: str) -> str:
-    return fact[:1].upper() + fact[1:]
+    return realise.opening(fact)
 
 
 def _change(session, fact: str, now: datetime) -> Change:  # noqa: ANN001

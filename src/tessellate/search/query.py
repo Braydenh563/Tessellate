@@ -799,6 +799,11 @@ def _without_introducers(terms: list[str], plain: str) -> list[str]:
     return [w for at, w in enumerate(terms) if w != "about" and not (w in _PARTICLES and at and terms[at - 1] not in _KEEPS_UP)]
 
 
+def called(name: str) -> re.Pattern[str]:
+    """The name as whole words, any case, except one typed in capitals that is a small word otherwise ("IT"): as typed."""
+    return re.compile(rf"(?<!\w){re.escape(name)}(?!\w)", 0 if name.isupper() and name.lower() in STOPWORDS else re.I)
+
+
 def search_terms(text: str, *, numbers: bool = False, prose: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 

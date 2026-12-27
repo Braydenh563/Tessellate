@@ -8,7 +8,7 @@ import re
 from collections.abc import Iterable
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_dialogue, composer_threads, question_noise, realise
-from tessellate.ai import composer_oneword
+from tessellate.ai import cite_marks, composer_oneword
 from tessellate.ai import composer_account, composer_clean, composer_label_once, composer_said_twice, composer_tidy
 from tessellate.ai import composer_chip_subject, composer_jokes
 from tessellate.search import query as query_understanding
@@ -86,7 +86,7 @@ def _capital(m: re.Match) -> str:
         return m.group(0)
     known = _dictionary()
     if word in ("a", "i") or word in _WEEKDAY_WORDS or (known and len(word) > 1 and word in known):
-        return f"{m.group(1) or ''}{word[0].upper()}{word[1:]}"
+        return f"{m.group(1) or ''}{realise.opening(word)}"
     return m.group(0)
 
 
@@ -321,6 +321,7 @@ def _plain_result(text: str, note_id: int | None) -> dict:
     out = _Out()
     out.lines.append(text)
     if note_id is not None:
+        text = cite_marks.plain(text)
         out.rows.append({"sentence": text, "note_id": note_id, "source": text, "start": 0, "end": len(text), "score": 1.0, "digest": True, "kind": "note"})
     return _result(out, "fact", "")
 

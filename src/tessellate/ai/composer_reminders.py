@@ -180,7 +180,7 @@ def _words_of(reminder: dict) -> str:
 
 def _opened(yes: str, line: str) -> str:
     """`line` after its "Yes: ", or as a sentence of its own."""
-    return f"{yes}{line}" if yes else f"{line[:1].upper()}{line[1:]}"
+    return f"{yes}{line}" if yes else f"{realise.opening(line)}"
 
 
 def asks_for_one(typed: str) -> bool:

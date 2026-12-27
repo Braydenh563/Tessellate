@@ -9,6 +9,7 @@ from datetime import timedelta
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import realise
 from tessellate.ai import open_jobs, promises, promises_read, told_done
 from tessellate.core import clock
 
@@ -42,7 +43,7 @@ def _of_note(note, marks: dict, title) -> list[dict]:  # noqa: ANN001
     for sentence in promises_read.sentences(note.content or ""):
         words = open_jobs.plan_words(sentence) if _NEEDS.search(sentence) else ""
         if words and not (marks.get((note.id, promises.key_of(sentence))) or ("",))[0]:
-            found.append({"kind": "plan", "id": note.id, "text": words[:1].upper() + words[1:], "where": title(note), "said": [(note.id, sentence)]})
+            found.append({"kind": "plan", "id": note.id, "text": realise.opening(words), "where": title(note), "said": [(note.id, sentence)]})
     return found
 
 

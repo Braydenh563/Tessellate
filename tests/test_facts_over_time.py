@@ -52,7 +52,7 @@ def test_the_newest_note_answers_and_the_older_is_named(client, notebook):
     address = _say(client, "what is my address")
     assert "4 Birch Road" in address, address
     assert "12 Oak Street" not in address.split("\n\n")[0], address
-    assert "An older note, from 1 March 2025, said 12 Oak Street, Perth." in address or "1 March 2025" in address, address
+    assert "1 March 2025" in address and "](#/notes/" in address.split("\n\n")[-1], address
 
 
 def test_a_question_about_the_change_keeps_both(client, notebook):
@@ -85,6 +85,7 @@ def test_the_older_line_has_eight_wordings_a_voice():
     for voice in ("natural", "professional"):
         lines = supersede._PROFESSIONAL if voice == "professional" else supersede._NATURAL
         assert len(set(lines)) >= 8 and all("!" not in line and chr(0x2014) not in line for line in lines)
+        assert all("{note}" in line for line in lines)  # the older note is named and opens (L-chat-8504)
 
 
 # --- validity windows (O11 rest): "until June" that has passed -----------------------------

@@ -229,7 +229,7 @@ def _bounded(low: str, today: date) -> tuple[date, date, str] | None:
     "until Friday" end on that day. A bound that names no day ("before the
     exam") is no window."""
     #: "2 days before Christmas" is that day, not everything up to Christmas (L-chat-7410).
-    counted = [m.span() for m in recognise_windows.FROM_HOLIDAY_RX.finditer(low)]
+    counted = recognise_windows.counted_from(low)
     for found in [b for b in _BOUND.finditer(low) if not any(a <= b.start() < z for a, z in counted)][:3]:
         rest = re.sub(r"^(?:the |end of |the end of )+", "", low[found.end():].lstrip()[:40])
         words = re.findall(r"[a-z0-9]+", rest)[:3]
@@ -417,7 +417,7 @@ _DAY_LINE = lazy_compile(r"\s*(?:[-*]\s*)?(?:mon|tues|wednes|thurs|fri|satur|sun
 def _sentence_case(text: str) -> str:
     """A clause lifted out of a line written in lower case: a capital to open it and on its weekdays."""
     text = re.sub(r"\b(mon|tues|wednes|thurs|fri|satur|sun)day\b", lambda m: m.group(0).capitalize(), text)
-    return text[:1].upper() + text[1:]
+    return realise.opening(text)
 
 
 def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
@@ -451,7 +451,18 @@ def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[E
     held = meeting_days.row(content)
     own = [Event(held[0], held[1], "note", note.get("id"), title, held[2], minute=held[3], shown=shown, noun=meeting_days.NOUN)] if held else []
     said = [Event(day, text, "note", note.get("id"), title, shown=shown) for day, text in _note_days(note, now)]
-    return [e for e in own + said if start <= e.day <= end]
+    gone = note.get("gone_days", {})
+    return [kept for e in own + said if start <= e.day <= end and (kept := _still_on(e, gone.get(e.day), e in own))]
+
+
+def _still_on(event: Event, gone, meeting: bool) -> Event | None:
+    """The event less what moved off its day; a meeting note is one thing, gone when it is what moved."""
+    if not gone:
+        return event
+    if meeting:
+        return None if gone.takes(f"{event.title} {event.text}") else event
+    left = gone.still(event.text)
+    return None if left is None else event if left == event.text else replace(event, text=_sentence_case(left))
 
 
 def note_events(ctx: Ctx, start: date, end: date) -> list[Event]:
@@ -626,7 +637,8 @@ def _nothing_due(ctx: Ctx, end: date, span: str, head: str = "") -> Reply:
     lines = [head or compose.sentence_case(compose.frame("due_none", ctx.mood, span=span))]
     later, _o = events(ctx, end + timedelta(days=1), end + timedelta(days=3650))
     if later:
-        said_day = f"{_long(later[0].day)} {later[0].day.year}"
+        #: `say_day` names a year that is not this one itself ("Friday 10 December 2027 2027").
+        said_day = _long(later[0].day).removesuffix(f" {later[0].day.year}") + f" {later[0].day.year}"
         line = compose.sentence_case(compose.frame("next_due", ctx.mood, what=later[0].text.rstrip(". "), when=said_day))
         #: "Deadline: Monday 16 November 2026 for the launch (Monday 16 November 2026)" says the day twice; so does its date alone (L-chat-467).
         lines += ["", line.replace(f" ({said_day})", "") if said_day.split(" ", 1)[1].lower() in later[0].text.lower() else line]

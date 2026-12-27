@@ -4,6 +4,7 @@ Seed: `tests/_seed_bt_1109.py` (clock Monday 9 November 2026)."""
 
 from __future__ import annotations
 
+from tessellate.ai import cite_marks
 from tests._clock import cpu_now
 from datetime import date
 
@@ -35,7 +36,9 @@ def test_a_weekday_alone_is_still_a_day():
 def test_the_deadline_is_the_day_the_note_names_not_today(ask):
     #: The note's own "Deadline:" line answers since 2026-12-26, led by the day alone and not by the whole line twice.
     text = ask("what is my Orchard deadline")
-    assert text.startswith("Monday 16 November 2026: “Deadline: ") and "9 November" not in text, text
+    assert "9 November" not in text, text
+    #: Said once: the note's own line stood after the day it had just given.
+    assert text.count("16 November") == 1, text
 
 
 @pytest.mark.parametrize("asked, said", [
@@ -50,7 +53,7 @@ def test_a_line_that_says_it_in_a_sentence_answers_as_a_label_does(ask, asked, s
 
 def test_the_dentist_note_answers_tomorrow(ask):
     text = ask("is the dentist tomorrow?")
-    assert text.startswith("No, not tomorrow") and "12 Nov" in text and "Dentist note" in text, text
+    assert text.startswith("No, not tomorrow") and "12 Nov" in text and "Dentist note" in cite_marks.plain(text), text
     assert "Weekend todo" not in text.split("\n")[0], text
 
 

@@ -80,11 +80,19 @@
   }
 
   //: A greeting, a lead-in, a question, a bracketed aside and the app's own remark about the notes claim nothing, so
-  //: they are not counted or said to lack a source: "1 of 2 sentences" stood under an answer of one.
+  //: they are not counted or said to lack a source ("1 of 2 sentences" stood under an answer of one). A lead-in
+  //: ends on its colon (the answer's own marks may follow it) or, with the list right under it (`leads`), says only
+  //: that the list comes ("These are the notes I found.").
+  const POINTS_DOWN =
+    /\b(?:following|below|as follows|(?:these|those) are|(?:this|that) is (?:what|how|where)|what i found|i found these|in (?:short|summary)|in order)\b/i;
+
   const APP_REMARK = /^(?:there is nothing in (?:these|your) notes about|you were talking about|did you mean)\b/i;
-  function claimsSomething(sentence) {
-    const text = String(sentence || "").trim();
-    if (/[?？]["'”’)\]*_]*$/.test(text) || /[:：][*_]*$/.test(text) || /^\([^()]*\)[.]?$/.test(text) || APP_REMARK.test(text)) return false;
+
+  function claimsSomething(sentence, leads = false) {
+    const text = String(sentence || "").trim().replace(/([:：][*_]*)(?:\s*\[?\d{1,2}\]?)+$/, "$1");
+    if (/[?？]["'”’)\]*_]*$/.test(text) || /[:：]["'”’)\]*_]*$/.test(text)) return false;
+    if (/^\([^()]*\)[.]?$/.test(text) || APP_REMARK.test(text)) return false;
+    if (leads && POINTS_DOWN.test(text) && !/\d/.test(text)) return false;
     const greeting = /^(?:hi|hello|hey|good (?:morning|afternoon|evening)|sure|of course|certainly|absolutely|here(?:'|’)?s|here (?:is|are)|thanks|thank you|you(?:'|’)?re welcome|happy to help|no problem)\b/i;
     return !(greeting.test(text) && text.split(/\s+/).length <= 9);
   }
@@ -188,14 +196,15 @@
 
   //: The rows behind a sentence on the page: the server's, else the one line among the answer's notes that says
   //: it. Null is a sentence that claims nothing, or one not yet looked up (the notes are still on their way).
-  function sentenceSaid(state, text, block) {
+  function sentenceSaid(state, text, block, last) {
     const key = Kit.citationKey(text);
     if (!key) return null;
     const rows = state.keyed.filter((row) => sameSentence(key, row.key)).map((row) => row.g);
     const unique = [...new Map(rows.map((g) => [Kit.citeKey(g.kind, g.note_id), g])).values()];
     if (unique.length) return { rows: unique, text };
     //: A heading claims nothing of its own, and one word in a table cell is a label.
-    if (block.matches("h1, h2, h3, h4, h5, h6, th") || !claimsSomething(text) || sourceTerms(text).size < (block.matches("td") ? 2 : 1)) return null;
+    const leads = last && Boolean(block.nextElementSibling?.matches("ul, ol, table, :has(> table)"));
+    if (block.matches("h1, h2, h3, h4, h5, h6, th") || !claimsSomething(text, leads) || sourceTerms(text).size < (block.matches("td") ? 2 : 1)) return null;
     //: What a model wrote and the server judged unsupported is not argued with.
     if (state.support?.by_model !== false && state.unbacked.some((other) => sameSentence(key, other))) return { rows: [], text };
     return state.pool ? { rows: foundRows(state, text), text } : null;
@@ -224,7 +233,7 @@
           const link = appLink(nodes, from, to);
           if (link) state.links.push(link.getAttribute("href"));
           else {
-            const said = sentenceSaid(state, text.slice(from, to), block);
+            const said = sentenceSaid(state, text.slice(from, to), block, !text.slice(to).trim());
             if (said) found.push({ from, to, said });
           }
         }
@@ -382,7 +391,11 @@
     //: Marks are not words: the server's line has some of them off, the note has them all.
     const fold = (text) => String(text).replace(/!?\[([^[\]]*)\]\([^()\s]*\)/g, "$1").replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
       .replace(/[*_`~]+/g, "").replace(/\s+/g, " ").toLowerCase();
-    if (now && !fold(now.content).includes(fold(line.text))) return { why: "Edited since this answer. Open the note to check." };
+    //: "Edited" only of a note that is not the one answered from: the server's line can be a title or a figure
+    //: the note does not hold word for word (L-chat-9654).
+    if (now && now.content !== was && !fold(now.content).includes(fold(line.text))) {
+      return { why: was == null ? "No single line of this note says it." : "Edited since this answer. Open the note to check." };
+    }
     return { line: plainText(line.text) };
   }
 
@@ -398,6 +411,7 @@
     if (!row.g.title && !Kit.isItemRow(row.g)) nameRow(row, now);
     else if (locked(now)) nameRow(row, now);
     if (now?.created_at && !row.day.textContent) row.day.textContent = sourceDay(now.created_at);
+    const name = row.li.querySelector(".answer-source-title")?.textContent || "";
     const shown = new Map();
     state.sentences.forEach((sentence, sid) => {
       const g = sentence.rows.find((r) => Kit.citeKey(r.kind, r.note_id) === key);
@@ -416,6 +430,8 @@
     row.lines.replaceChildren(...row.said.map((quote) => {
       const line = sourceNode("span", quote.why ? "answer-source-line answer-source-why" : "answer-source-line", quote.why ? quote.why : `“${quote.text}”`);
       quote.el = line;
+      //: A one-line note's line is its name, already on this row.
+      line.hidden = !quote.why && quote.text.replace(/\.$/, "") === name.replace(/\.$/, "");
       return line;
     }));
     if (state.lit !== null) light(state, state.lit);

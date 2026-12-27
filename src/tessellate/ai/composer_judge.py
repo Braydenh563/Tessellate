@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import realise
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -108,7 +109,7 @@ def _afford(question: str, notes: list[dict]) -> list:
     budget = next((_number(ln) for _n, ln in lines if "budget" in ln.lower() and _number(ln) is not None), None)
     if price is None or budget is None:
         return []
-    name, gap = what[:1].upper() + what[1:], abs(price - budget)
+    name, gap = realise.opening(what), abs(price - budget)
     if price <= budget:
         return [_t("judge_yes"), ("measure", f"{name} is {_fmt(price)}, {_fmt(gap)} under your budget of {_fmt(budget)}." if gap else f"{name} is {_fmt(price)}, exactly your budget.")]
     return [_t("judge_no"), ("measure", f"{name} is {_fmt(price)}, {_fmt(gap)} over your budget of {_fmt(budget)}.")]

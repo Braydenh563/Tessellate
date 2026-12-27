@@ -473,16 +473,22 @@ def _said_as_written(line_body: str, i: int, written: date | None = None) -> str
     return _reported(line_body, i, written)
 
 
+def _stands(body: str) -> bool:
+    """Whether `body` gives its own date and nothing that happened: "you now fly out Saturday 9 January" is true of
+    today, so the day it was written does not lead it ("Today, you now fly out ...", "At the Lisbon trip on ...")."""
+    return bool(_OWN_DATE.search(body)) and not _told_in_past(body)
+
+
 def _dated_line(line_body: str, label: str, i: int, by_day: date | None, written: date | None, before: date | None) -> tuple[str, str]:
     """A day's line is said as that day, not under it (the owner,
     2026-10-11: no label lines), the time since the last one first."""
     lead = _dated_lead(label, i, by_day, written, before)
     lead, reported = composer_stale.dated(lead, _cleaned_body(line_body, label), written, by_day, lambda b: _said_as_written(b, i, written), _backshift)
-    if _OWN_DATE.search(reported) and lead.lower().startswith(("today, ", "yesterday, ")):
+    if _stands(reported) or _OWN_DATE.search(reported) and lead.lower().startswith(("today, ", "yesterday, ")):
         #: "Today, you ran 6 km on 25 October" reads as a run today (round 1 D9).
         lead = ""
     line_body = lead + reported
-    line_body = line_body[:1].upper() + line_body[1:]
+    line_body = realise.opening(line_body)
     return line_body, line_body + _relate(line_body, by_day)
 
 
@@ -677,7 +683,7 @@ def whole_clause(text: str, whole_ends: frozenset[str] = frozenset()) -> str:
 
 def _capitalised_items(said: str) -> str:
     #: One sentence each, never "; Costs $220" (L-chat-489); three short clauses stay for `_clause_list`'s bullets (E63).
-    return said if _clause_list(said) else ". ".join(c[:1].upper() + c[1:].rstrip(".") for c in said.split("; "))
+    return said if _clause_list(said) else ". ".join(realise.opening(c).rstrip(".") for c in said.split("; "))
 
 
 def _as_the_note_began(said: str, held: list[Fact]) -> str:
@@ -688,7 +694,7 @@ def _as_the_note_began(said: str, held: list[Fact]) -> str:
         return said
     word = first.group(0)
     body = _unlinked(held[0].body or "")
-    if not body.startswith(word[:1].upper() + word[1:]) or _verb_led(body) or _did(word) or word in FUNCTION_WORDS or _starts_a_title(body, False):
+    if not body.startswith(realise.opening(word)) or _verb_led(body) or _did(word) or word in FUNCTION_WORDS or _starts_a_title(body, False):
         return said
     #: Only a noun phrase (a capital word, then a small one) is restored; a clause is left as lowered.
     return body[:1] + said[1:] if re.match(r"[A-Za-z][\w'-]*\s+[a-z]", body) else said
@@ -797,11 +803,11 @@ def _prose_opening(label: str, named: str, written: date | None, today: date | N
         #: a heading that is a sentence cannot stand between "Your" and "note".
         #: Named by its title or first clause, never "Your note of 27 July" (1441).
         name = _your_note(view) if view is not None else "your note"
-        return "noted", name[:1].upper() + name[1:]
+        return "noted", realise.opening(name)
     if view is not None and not getattr(view, "titled", False):
         #: A title-less note is named once, by its first line, never by its label (owner 2026-11-10).
         name = _your_note(view)
-        return "noted", name[:1].upper() + name[1:]
+        return "noted", realise.opening(name)
     return "noted", f"Your {named} note"
 
 
@@ -867,6 +873,11 @@ def _section_line(label: str, view, bodies: list[str], today: date | None, same:
     return line[0].upper() + line[1:]
 
 
+def _day_opening(written: date, today: date | None) -> str:
+    recent = _recent(written, today).rstrip(", ")
+    return realise.opening(recent) + "," if recent else _lead_day(written, today).rstrip()
+
+
 def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None, same: bool = False) -> str:
     """A heading-labelled line said as a paragraph that understands its note
     (the owner, 2026-10-11): "In your first psych lecture you learned that
@@ -881,13 +892,13 @@ def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None
     #: (INBOX 1310: "Your hobbies note has thinking of buying").
     filed = label.lower() == str((getattr(held[0].view, "note", None) or {}).get("category") or "").lower()
     frame, opening = _prose_opening(label, named, written, today, filed, held[0].view)
+    stands = bool(re.match(r"you\b", bodies[0])) and _stands(bodies[0])
+    if frame == "did" and stands:
+        frame = "noted"
     clauses = [_clause(b, frame, i + n, n == 0) for n, b in enumerate(bodies)]
     if frame in ("planned", "noted") and re.match(r"you\b", clauses[0]):
         #: The person's own doing needs no heading: its day says when.
-        recent = _recent(written, today).rstrip(", ")
-        opening = (recent[:1].upper() + recent[1:] + "," if recent else _lead_day(written, today).rstrip()) if written else f"In your {named} note,"
-        if written and not _TIMED.get():
-            opening = ""
+        opening = "" if stands or written and not _TIMED.get() else _day_opening(written, today) if written else f"In your {named} note,"
     line = composer_naming.line_of(frame, opening, label, clauses, bodies, _your_note(held[0].view) if held[0].view.titled else "")
     return line[0].upper() + line[1:]
 
@@ -920,7 +931,7 @@ def _join(bodies: list[str], sentences: bool = False) -> str:
             #: no subject of its own, so it rides on the sentence before.
             out += ", " + body
         elif sentences and not body.lower().startswith(("still ", "going to ")):
-            out += ". " + body[:1].upper() + body[1:]
+            out += ". " + realise.opening(body)
         elif _STILL_VERB.match(body):
             out += ", but you " + body
         elif body.lower().startswith("still "):
@@ -930,7 +941,7 @@ def _join(bodies: list[str], sentences: bool = False) -> str:
         elif (end := _CLOSING_QUOTE.sub("", out.rstrip())).endswith(("?", "!")) or _a_sentence(out) or _a_sentence(body):
             #: "That's fascinating; What drew you to it?; ..." ran sentences together (INBOX 1420);
             #: a question closed by its quote mark ('... ever done?"; These help') ended one too (2026-12-07).
-            out = out.rstrip() + ("" if end.endswith(("?", "!", ".")) else ".") + " " + body[:1].upper() + body[1:]
+            out = out.rstrip() + ("" if end.endswith(("?", "!", ".")) else ".") + " " + realise.opening(body)
         else:
             out += "; " + body
     return out
@@ -1279,7 +1290,7 @@ def _drop_absolute_days(out: _Out, members, today: date) -> None:  # noqa: ANN00
         if bare != line and view is not None and view.written:
             bare = _lead_day(view.written, today) + bare[:1].lower() + bare[1:]
         else:
-            bare = _DATED_DAY.sub(lambda m: _undated_past(m, today), bare[:1].upper() + bare[1:])
+            bare = _DATED_DAY.sub(lambda m: _undated_past(m, today), realise.opening(bare))
         if at - 1 < len(out.rows) and out.rows[at - 1].get("sentence"):
             out.rows[at - 1]["sentence"] = bare.rstrip(".")
         out.lines[at] = bare

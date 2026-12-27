@@ -541,7 +541,7 @@ def with_antecedent(said: str, view, above: list[str], heading_said) -> str:  # 
     name = composer_frame.short_name(view.note, heading_said)
     if any(name.lower() in line.lower() for line in above):
         return said
-    return linked(view, name[:1].upper() + name[1:]) + said[2:]
+    return linked(view, realise.opening(name)) + said[2:]
 
 
 #: "when did I buy that gaming mouse": one thing that happened, asked for
@@ -690,7 +690,7 @@ def say_routine(out, lead, today, second_person, from_source, row) -> bool:  # n
     if not is_routine(lead.body):
         return False
     said = second_person(lead.body.strip().rstrip("."))
-    out.lines.append(from_source(lead.view, said[:1].upper() + said[1:], today))
+    out.lines.append(from_source(lead.view, realise.opening(said), today))
     out.rows.append(row(said, lead))
     return True
 

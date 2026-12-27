@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from functools import lru_cache, wraps
 from tessellate.ai import (
+    cite_marks,
     composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject, composer_tidy,
     filed_name, realise,
 )
@@ -53,7 +54,7 @@ _BASE = {
     "this_note": "{Name}‹ of {day}›{where}, in {points}:",
     "this_one": "{Name}‹ of {day}›{where}{pause} says one thing: {fact}.",
     #: A title-less one-liner is named by its own words: say them once.
-    "this_line": "Your note of {day}{where}{pause} says: {fact}.",
+    "this_line": "This note, from {day}{where}, says: {fact}.",
     "this_many": "You have {count} in {topic}‹, {span}›.",
     "this_many_any": "You have {count}‹, {span}›.",  # a tie of categories, none named: no place (L-chat-654)
     "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again. Or name it, for example “summarise Travel”.",
@@ -386,7 +387,7 @@ class _Capitals(str):
     def format(self, *args, **kwargs) -> str:  # noqa: D102
         for k, v in list(kwargs.items()):
             if isinstance(v, str) and "{" + k.capitalize() + "}" in self:
-                kwargs[k.capitalize()] = v[:1].upper() + v[1:]
+                kwargs[k.capitalize()] = realise.opening(v)
         return str.format(_DATE_CLAUSE.sub(r"\1" if _TIMED.get() else "", self), *args, **kwargs)
 
 
@@ -667,7 +668,10 @@ def _only_a_title(view, today: date) -> str:  # noqa: ANN001
     fact (C2). The note is named; it holds nothing more. A note with no title is named by its words (audit 1221 C-09)."""
     said = _note_called(view.title)
     day = f" of {_day(view.written, today)}" if view.written and _TIMED.get() else ""
-    return f"{said[0].upper() + said[1:]}{day} has only its title so far." if getattr(view, "titled", True) else f"Your note{day} says only “{str(view.title).strip().rstrip('.')}”."
+    if getattr(view, "titled", True):
+        return f"{said[0].upper() + said[1:]}{day} has only its title so far."
+    note = {**view.note, "id": view.note.get("source_id", view.id)}
+    return f"That is all it says: {cite_marks.quoted(note, str(view.title), view.written if day else None, today)}."
 
 
 def _fact_names_title(view, fact: str) -> bool:  # noqa: ANN001
@@ -715,7 +719,8 @@ def _from_source(view, fact: str, today: date) -> str:  # noqa: ANN001
     #: Not again when the fact already says the day it was written.
     when = _when_tail(view, fact, today)
     #: A fact that already names the note is not "from" it again (audit 1031 C36).
-    if not getattr(view, "titled", False) or _fact_names_title(view, fact):
+    #: Nor when the fact is all the note says: "Sam likes oat milk coffee, from your Sam likes oat milk coffee note" (L-chat-8507).
+    if not getattr(view, "titled", False) or _fact_names_title(view, fact) or _all_it_says(view, fact):
         return f"{fact}{when}."
     return PHRASES["from_note"].format(fact=fact, name=_your_note(view), when=when)
 
@@ -842,6 +847,11 @@ def _note_called(title: str) -> str:
     return f"your {title} note"
 
 
+def _all_it_says(view, fact: str) -> bool:  # noqa: ANN001
+    content = str((getattr(view, "note", None) or {}).get("content") or "")
+    return bool(content) and cite_marks.said_flat(content) == cite_marks.said_flat(fact)
+
+
 def _your_note(view) -> str:  # noqa: ANN001
     """The one name for a note in a frame: a titled note by its title, a title-less
     one by its first line cut at about six words (`composer_frame.name_of`), never
@@ -918,7 +928,7 @@ def _clause_list(said: str) -> str:
     clauses = [c.strip() for c in said.rstrip(". ").split("; ")]
     if len(clauses) < 3 or any(len(c.split()) < 3 for c in clauses):
         return ""
-    return "\n".join(f"- {c[:1].upper() + c[1:]}" for c in clauses)
+    return "\n".join(f"- {realise.opening(c)}" for c in clauses)
 
 
 _WHEN_ASK: ContextVar[bool] = ContextVar("composer_when_ask", default=False)

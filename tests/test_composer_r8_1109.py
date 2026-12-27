@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 import tests._seed_1031c as seed_c
-from tessellate.ai import commands, composer_ask, composer_digest_lines
+from tessellate.ai import cite_marks, commands, composer_ask, composer_digest_lines
 from tessellate.entry import manager
 
 NOW = seed_c.NOW
@@ -105,7 +105,7 @@ def test_the_answer_for_a_recipe_phrase_is_one_search(client, session, monkeypat
     manager.create_entry(session, "# Seasoning\n\nSeason the stew with thyme and rosemary, then simmer.", category_name="Recipes")
     session.commit()
     text, _ = seed_c.asker(client, monkeypatch)("thyme and rosemary")
-    assert "from your Seasoning note" in text and "[**Seasoning**]" not in text, text
+    assert "from your Seasoning note" in cite_marks.plain(text) and "[**Seasoning**]" not in text, text
 
 
 # --- INBOX 1705 (e): below the floor -------------------------------------------------------

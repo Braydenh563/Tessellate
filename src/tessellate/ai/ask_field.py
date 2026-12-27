@@ -178,4 +178,4 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
     if not facts or len({f.value for f in facts if f.rank == facts[0].rank}) > 1:
         return None
     best = facts[0]
-    return f"{best.value}: {ask_focus.quoted(best.quote)}, {ask_focus._cited(best.note_id, best.content)}.", best.note_id, " ".join(asked.held)  # noqa: SLF001
+    return ask_focus.led(best.value, best.quote, best.note_id, best.content), best.note_id, " ".join(asked.held)  # noqa: SLF001

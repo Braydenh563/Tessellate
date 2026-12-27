@@ -528,7 +528,7 @@ def _dated_list(history: list[dict] | None) -> list[tuple[str, str]]:
 
 
 def _said(item: str, when: str, which: str) -> str:
-    return f"{which}: {item[:1].upper() + item[1:]} ({when})."
+    return f"{which}: {realise.opening(item)} ({when})."
 
 
 def after_that(question: str, history: list[dict] | None) -> str | None:
@@ -540,7 +540,7 @@ def after_that(question: str, history: list[dict] | None) -> str | None:
     if not dated:
         return None
     picked = _PICKED.match(_last_answer(history).strip())
-    keys = [(item[:1].upper() + item[1:], when) for item, when in dated]
+    keys = [(realise.opening(item), when) for item, when in dated]
     at = keys.index((picked.group(1), picked.group(2))) if picked and (picked.group(1), picked.group(2)) in keys else len(dated) - 1
     if at + 1 < len(dated):
         return _said(*dated[at + 1], "Next")

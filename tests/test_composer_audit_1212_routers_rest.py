@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.ai import cite_marks
 from tests import _seed_composer_1212 as base
 from tests import _seed_composer_1212_routers as routers
 from tests._clock import pin_clock
@@ -19,7 +20,7 @@ def test_a_line_label_stays_with_its_line(client, session, monkeypatch):
     routers.seed(session)
     said = _chat(client, "try physics")["text"]
     #: Read aloud: "From your Physics revision note, Newton's second law: force equals mass times acceleration."
-    assert said.startswith("From your Physics revision note, Newton's second law: force equals mass times acceleration."), said
+    assert cite_marks.plain(said).startswith("From your Physics revision note, Newton's second law: force equals mass times acceleration."), said
     assert "Newton's second law:** Momentum" not in said and "Momentum is conserved in a closed system." in said, said
 
 

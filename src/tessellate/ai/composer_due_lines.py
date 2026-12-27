@@ -101,7 +101,7 @@ _DUE_WORDED = lazy_compile(r"\b(?:due|deadline|submit\w*|hand(?:ed)? in|expires?
 def about_head(found: list) -> str:
     """"Two dated items about that:", over what a due question's own subject is in."""
     said = realise.counted(len(found), "dated item")
-    return f"{said[:1].upper()}{said[1:]} about that:"
+    return f"{realise.opening(said)} about that:"
 
 
 def later_lines(later: list, found: list, short) -> list[str]:  # noqa: ANN001

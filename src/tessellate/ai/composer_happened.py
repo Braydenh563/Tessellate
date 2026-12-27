@@ -172,7 +172,7 @@ def happened(notes: list[dict], done: list[str], said: str) -> str:
     `done` holds the reminders whose words may be shown (`reminder_private.sayable`)."""
     told = "; ".join(clause for _, clause in _account(notes, done))
     #: `said` is "" under a heading that has named the period already.
-    opening = f"{said[:1].upper()}{said[1:]}: {told}" if said else f"{told[:1].upper()}{told[1:]}"
+    opening = f"{realise.opening(said)}: {told}" if said else f"{realise.opening(told)}"
     lines = [f"{opening}."] if told else []
     if done:
         lines.append(f"You ticked off {realise.join_items([_ticked(text) for text in done[:3]])}.")

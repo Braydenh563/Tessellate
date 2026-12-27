@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from tessellate.ai import fact_dates, general_ask, recognise
+from tessellate.ai import fact_dates, fact_windows, general_ask, recognise
 from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.entry.timewords import TENS
 
@@ -556,7 +556,8 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
     figure it was asked for."""
     if not prose.strip():
         return False
-    said = _figures(prose, _known(facts, question, now))
+    known = _known(facts, question, now)
+    said = _figures(prose, known)
     stated = {v for v, _n in _figures(facts)} | {v for v, _n in _figures(question)}
     every = set().union(*counts.values()) if counts else set()
     spans = _spans(facts) + _spans(question) + fact_dates.dated_spans(facts, now)
@@ -564,9 +565,11 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
         return False
     if _denies_facts(prose, facts, question) or _talks_round(prose, facts, question):
         return False
-    if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts) or not _today_tied(prose, facts):
+    if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts):
         return False
-    if not all(_kept(value, noun, counts, every, stated, spans) for value, noun in said):
+    #: "None today, but 3 overdue" is read off the rows' own days, never the list's total (L-chat-7408).
+    pooled = fact_windows.checked(prose, facts, now, lambda text: _figures(text, known))
+    if pooled is None or not all(_kept(value, noun, counts, every, stated, spans) for value, noun in _figures(pooled, known)):
         return False
     return not needs_figure or _says_asked(said, facts, question, every)
 
@@ -655,16 +658,6 @@ def _counts_tied(prose: str, facts: str) -> bool:
     )
 
 
-def _today_tied(prose: str, facts: str) -> bool:
-    """A count of today's reminders is the count of the listed rows the engine says are today's (L-chat-7408)."""
-    rows = [line for line in facts.split("\n") if _FACT_ROW.match(line)]
-    if not rows:
-        return True
-    due = sum(recognise.says_today(line) for line in rows)
-    return all(value == str(due) for clause in _COUNT_CLAUSE.split(prose) if recognise.says_today(clause)
-               for value, noun in _figures(clause) if noun == "reminder")
-
-
 def _dates_kept(prose: str, stated: str, now: datetime | None) -> bool:
     """Whether every calendar date the prose states is a day the facts or the
     question name (or today, or a relative word or weekday they use). Read
@@ -705,7 +698,8 @@ def _says_asked(said: list[tuple[str, str | None]], facts: str, question: str, e
 #: A reply to "nothing matched" (`says_nothing_found`). The figure check above reads numbers, and that answer has none,
 #: so a model saying "here is what I found" over it could not be caught; this one reads the negative itself.
 _NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|n't\b")
-_PIVOT = re.compile(r"\b(?:but|however|although|though|except|apart from|other than|instead|meanwhile)\b")
+#: "I looked, but nothing answers that" turns to nothing else: the "but" is the miss itself.
+_PIVOT = re.compile(r"\b(?:but(?! (?:nothing|found nothing|no note|there(?:'s| is) nothing)\b)|however|although|though|except|apart from|other than|instead|meanwhile)\b")
 _APP_WORDS = {"notes", "note", "chat", "library", "tessellate", "settings", "ask", "documents", "reminders", "boards", "search", "i", "i'm", "i've", "i'd", "you", "you'll", "you've"}
 _LIST_LINE = re.compile(r"^[^\S\n]*(?:[-*•]|\d+[.)])\s", re.M)
 _MAX_SENTENCES = 3

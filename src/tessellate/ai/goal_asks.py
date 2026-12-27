@@ -25,7 +25,7 @@ def split_name(name: str) -> tuple[str, str]:
     """(the title in sentence case, the date words after "by") for a goal name; no date words give ""."""
     found = _BY.match(name.strip())
     said = found.group("name").strip() if found else name.strip()
-    return (said[:1].upper() + said[1:]), (found.group("when").strip() if found else "")
+    return (realise.opening(said)), (found.group("when").strip() if found else "")
 
 
 def _on(year: int, month: int, day: int) -> date:

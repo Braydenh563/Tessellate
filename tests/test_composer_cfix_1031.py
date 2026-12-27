@@ -9,6 +9,7 @@ import re
 import pytest
 
 import tests._seed_1031c as seed_c
+from tessellate.ai import cite_marks
 from tests._consent import confirmed
 
 @pytest.fixture(autouse=True)
@@ -653,7 +654,7 @@ def test_a_defining_note_ask_after_the_uni_overview_never_lists_the_newest_notes
 ])
 def test_what_am_i_reading_is_the_books_note(notebook, question):
     said, _ = notebook(question)
-    assert "Books note" in said and "Ice Breakers" not in said, said
+    assert "Books note" in cite_marks.plain(said) and "Ice Breakers" not in said, said
 
 
 @pytest.mark.parametrize("question", ["what is reading", "what am I reading about", "what was I reading in September", "what am I rereading"])
@@ -1125,7 +1126,7 @@ def test_c32_a_list_says_whose_it_is_and_never_that_you_said_it(notebook, questi
     said, _ = notebook(question)
     assert not re.search(r"(?i)you (?:mentioned|noted|wrote|said)[^.\n]*questions to ask", said), said
     #: 1743: a woven overview says it mid-sentence ("Soon after, your Ice Breakers note lists ..."), so the capital is not asked.
-    assert "your ice breakers note lists three questions to ask:" in said.lower().replace("\n", " ") or "social" not in question, said
+    assert "your ice breakers note lists three questions to ask:" in cite_marks.plain(said).lower().replace("\n", " ") or "social" not in question, said
 
 
 @pytest.mark.parametrize("question", ["what do I know about the dentist", "tell me about the Lisbon trip", "what do I know about Lisbon", "what have I written about the dentist"])

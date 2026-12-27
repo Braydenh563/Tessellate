@@ -34,7 +34,7 @@ _SHAPES = (_DID, _WHO, _PROVIDER, _WHERE, _BEFORE, _WHICH_IN, _QUICKER, _CODE, _
 
 def _led(sentence: str, note_id: int, content: str, subject: str) -> tuple[str, int, str]:
     said = realise.shift_person(sentence).rstrip(".")
-    return f"{ask_focus.opening(said)}, {ask_focus._cited(note_id, content)}.", note_id, subject
+    return f"{realise.opening(said)}, {ask_focus._cited(note_id, content)}.", note_id, subject
 
 
 def _has(text: str, word: str) -> bool:
@@ -89,7 +89,7 @@ def _where(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
     for note_id, content, sentence in _rows(about):
         if (not verb or re.search(rf"\b{verb}", sentence, re.I)) and (place := ask_focus._place(sentence, now)):
             text, note, _ = _led(sentence, note_id, content, subject)
-            return f"{ask_focus.opening(place)}: {text}", note, subject
+            return f"{realise.opening(place)}: {text}", note, subject
     return None
 
 
@@ -144,7 +144,8 @@ def _pay(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
 
 def _course(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
     words = m["what"].lower().split()
-    if any(all(_has(content, w) for w in words) for _, content, _t, _s in notes):
+    #: A final is an exam; an exam need not be the final.
+    if any(all(_has(content, w) or (w == "exam" and _has(content, "final")) for w in words) for _, content, _t, _s in notes):
         return None
     return _unsaid(f"when the {m['course'].upper()} {' '.join(words[1:])} is")
 
