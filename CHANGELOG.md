@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Atlas's hands arrive: the cup, the biscuit and the spoon reach the mouth and stay level on the way, a sneeze has its own face with a hand to the nose, a head scratch finds the head, a facepalm covers shut eyes, a hug wraps right round, and knitting needles meet at their points.
+- Atlas's pastimes suit the moment: quiet handiwork while you type, play in a pause, tea, stars and heavy eyes once you have been away three minutes. One thing leads to another too: dust ends in a sneeze, dinner in hiccups.
 - Describe a companion and the colour is said back with its thing ("pink umbrella"); the companion settings speak of a finger as well as a mouse.
 - The companion builder gives what it holds a colour of its own (Held thing's colour), and Describe it understands "a pink umbrella", "a tiny cat" (the companion stands smaller, and Undo puts it back) and builds such as skinny, chubby or strong.
 - Companions answer more of what you do, in the app and on the desktop: ticking a reminder, linking two notes, a backup, bringing something back from the bin, a new board and a new document each have their own move, face and small sign, and a long wait for an answer ends in a stretch. A loved-up face shows a heart; surprise, sadness, anger and dizziness have signs too.
