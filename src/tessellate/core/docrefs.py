@@ -18,13 +18,13 @@ _AT_END = re.compile(rf"(?:^|[ \t])\^({_ID})[ \t]*$")
 _CAPTION = re.compile(r"(Figure|Table):[ \t]+(?=\S)")
 _LIST = re.compile(r" {0,3}\[(toc|list of figures|list of tables|index|bibliography:[^\]\n]*)\][ \t]*$", re.I)
 _HEADING = re.compile(r" {0,3}(#{1,6})[ \t]+(?=\S)")
-_ITEM = re.compile(r"([ \t]*)(?:([-*+])|(\d{1,9})[.)]|([a-z]{1,9})\.)[ \t]+(?=\S)")
+_ITEM = re.compile(r"^([ \t]*)(?:([-*+])|(\d{1,9})[.)]|([a-z]{1,9})\.)[ \t]+(?=\S)")
 _RULE = re.compile(r" {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$")
 _MARK = re.compile(r"%%index:([^%\n]*?)%%")
 _GONE = re.compile(r"[ \t]?%%index:[^%\n]*%%")
 _REF = re.compile(rf"(?<!!)\[\[#\^({_ID})\]\]")
 _ANY = re.compile(r"^(?:Figure|Table):[ \t]|\[\[#\^|%%index:|^ {0,3}\[(?:toc\]|list of |index\]|bibliography:)", re.I | re.M)
-_EDGE = re.compile(r"\s*(`{3,}|~{3,})")
+_EDGE = re.compile(r"^\s*(`{3,}|~{3,})")
 _CODE = re.compile(r"`[^`\n]*`")
 _DEFINITION = re.compile(r"\[@([^\]\s]{1,40})\]:")
 MISSING = "Reference not found"
@@ -39,6 +39,13 @@ class _Found:
     headings: list[tuple[int, str]] = field(default_factory=list)
     marks: list[tuple[str, str, str]] = field(default_factory=list)
     lists: dict[int, tuple[str, list[str]]] = field(default_factory=dict)
+
+
+def _unclosed(title: str) -> str:
+    """A heading's words without the hashes that close it ("Plan ##"), as string work: no pattern runs over the gap."""
+    bare = title.rstrip(" \t")
+    words = bare.rstrip("#")
+    return words.rstrip() if words != bare and words != words.rstrip() else title
 
 
 def _blank(match: re.Match[str]) -> str:
@@ -66,7 +73,7 @@ def _masked(lines: list[str]) -> list[str]:
 
 _WORD_STEPS = (
     (_AT_END, ""),
-    (re.compile(r"%%[^\n]*?%%|\[\^[^\]\s]+\]|\[-?@[^\]\n]*\](?!\()"), ""),
+    (re.compile(r"%%[^\n]*?%%|\[\^[^\]\s]{1,200}\]|\[-?@[^\]\n]{0,300}\](?!\()"), ""),
     (re.compile(r"!?\[\[(?:[^\[\]|]*\|)?([^\[\]]*)\]\]"), r"\1"),
     (re.compile(r"!?\[([^\[\]]*)\]\([^()]*\)"), r"\1"),
     (re.compile(r"==|\*|`|~~|(?<![^\W_])_|_(?![^\W_])"), ""),
@@ -147,7 +154,7 @@ def _scan(lines: list[str], hidden: list[str]) -> _Found:
             stack.clear()
         heading = _HEADING.match(line)
         if heading:
-            section = _words(re.sub(r"\s+#+[ \t]*$", "", _AT_END.sub("", raw[heading.end() :])))
+            section = _words(_unclosed(_AT_END.sub("", raw[heading.end() :])))
             out.headings.append((len(heading.group(1)), section))
             reads: str | None = section
         else:

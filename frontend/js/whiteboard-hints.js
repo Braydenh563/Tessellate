@@ -143,8 +143,8 @@
     frame: "Drag to draw a frame; what sits inside it moves with it.",
     line: "Drag to draw a line; Shift snaps it to 15 degrees.",
     arrow: "Drag to draw an arrow; its ends and head are in the bar below.",
-    "link-curved": "Drag from one item to another to join them with a curved connector.",
-    "link-straight": "Drag from one item to another to join them with a straight connector.",
+    "link-curved": "Drag from one item to another, or tap one then the other, to join them with a curved connector.",
+    "link-straight": "Drag from one item to another, or tap one then the other, to join them with a straight connector.",
     rect: SHAPE_LINE, circle: SHAPE_LINE, triangle: SHAPE_LINE, diamond: SHAPE_LINE,
   };
   //: A touch screen has no Shift-click and no click (L-whiteboard-99).

@@ -566,13 +566,13 @@ const CATEGORY_PALETTE = {
   cyan: "#178ca3", blue: "#387fe3", indigo: "#6a74ea", violet: "#9b63e9", magenta: "#d332e2", pink: "#ce5591",
 };
 //: **The automatic colours** (L-graph-1806; the owner's 41-note map showed three near-identical
-//: blues, a muddy gold and two olives from a fixed list of twelve). A ring made for the number of
-//: categories there are: one OKLCH lightness, 0.60, the one that clears 3:1 on every ground of both
-//: themes; one chroma, 0.16, less only where sRGB cannot reach it; hues from 135 (green) round to 62
-//: (orange), skipping the band where a hue this dark is olive or mustard; spaced 30% by angle and
-//: 70% by how far apart they look (OKLab distance), so cyan, where the gamut is thin, gets more
-//: degrees. The nth category made takes the nth hue; Uncategorised, a lack of one, is grey; a name
-//: with no row (a note type) hashes into the ring of twelve. tests/test_category_colour.py runs it.
+//: blues, a muddy gold and two olives from a fixed list of twelve). A ring of any size: one OKLCH lightness,
+//: 0.60, the one that clears 3:1 on every ground of both themes; one chroma, 0.16, less only where sRGB cannot
+//: reach it; hues from 135 (green) round to 62 (orange), skipping the band where a hue this dark is olive or
+//: mustard; spaced 30% by angle and 70% by how far apart they look (OKLab distance), so cyan, where the gamut is
+//: thin, gets more degrees. A category takes the place its own id names (`categoryAutoDot`), so nothing that
+//: happens to another category moves it; Uncategorised, a lack of one, is grey; a name with no row (a note type)
+//: hashes into the ring of twelve. tests/test_category_colour.py runs it.
 const categoryRing = (() => {
   const L = 0.6, C = 0.16, FROM = 135, SPAN = 287, BAND = 73, ANGLE = 0.3;
   const rgb = (a, b) => {
@@ -617,15 +617,16 @@ const categoryRing = (() => {
     return rings.get(n);
   };
 })();
-//: `count`: the categories with a place in the ring (`loadCategories`).
+//: The server's `place` (0 up, the lowest free in its space) picks from the ring of 24, ordered farthest-first by
+//: OKLab distance, so the first eight places are 0.09 apart or more.
+const CATEGORY_PLACES = [3, 17, 10, 23, 14, 20, 7, 0, 12, 5, 21, 9, 15, 16, 13, 22, 19, 11, 1, 8, 18, 2, 4, 6];
 const categoryAutoDot = (name) => {
   const CATEGORY_NONE_DOT = "#7b8189"; // the ring's lightness, all but no chroma
   if (name === "Uncategorised") return CATEGORY_NONE_DOT;
-  const rank = categoryMeta.get(name)?.rank;
-  if (rank != null) return categoryRing(Math.max(categoryAutoDot.count, rank + 1))[rank];
+  const place = categoryMeta.get(name)?.place;
+  if (place != null) return categoryRing(CATEGORY_PLACES.length)[CATEGORY_PLACES[place % CATEGORY_PLACES.length]];
   return categoryRing(12)[Array.from(`${name}`).reduce((h, c) => h * 31 + c.charCodeAt() >>> 0, 0) % 12];
 };
-categoryAutoDot.count = 0;
 function categoryColour(name, automatic = null) {
   const chosen = categoryMeta.get(name)?.colour;
   if (chosen) return Object.hasOwn(CATEGORY_PALETTE, chosen) ? CATEGORY_PALETTE[chosen] : chosen;
@@ -676,16 +677,12 @@ async function loadCategories() {
   //: overwrite it, so the panel said "Work, 0 notes" and renamed the wrong
   //: one). The other is still there in its own space's view.
   categoryMeta = new Map();
-  //: The ring's places, in the order the categories were made; Uncategorised is grey, not a place.
-  const placed = rows.filter((r) => r.name !== "Uncategorised").sort((a, b) => a.id - b.id);
-  placed.forEach((r, i) => r.rank = i);
-  const wasCount = categoryAutoDot.count;
-  categoryAutoDot.count = placed.length;
   for (const row of rows) if (!categoryMeta.has(row.name)) categoryMeta.set(row.name, row);
   renderSidebar();
   //: Only when a colour moved: this runs after every category change, and the map and the dashboard
-  //: redraw when told. A category made or removed moves the ring, so that counts as a move.
-  if (categoryAutoDot.count !== wasCount || rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null) || (c.icon || null) !== (was.get(c.name)?.icon || null))) {
+  //: redraw when told.
+  const moved = (c) => ["place", "colour", "icon"].some((key) => (c[key] ?? null) !== (was.get(c.name)?.[key] ?? null));
+  if (rows.some(moved)) {
     //: Every dot on screen repainted (an icon too), then the map and the dashboard told.
     for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
     document.dispatchEvent(new Event("categorycolours"));

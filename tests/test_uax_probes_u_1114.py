@@ -174,7 +174,8 @@ def test_u13_the_nth_item_and_the_count_left_read_the_list_before(ask):
 
 def test_u13_open_items_are_counted_across_notes(ask):
     said = ask("what is open")
-    assert "Eight unticked checklist items" in said and "Todo" in said and "Lisbon packing list" in said, said
+    #: The count is in the lead with the promises and the other things to do; each item names its note.
+    assert "eight unticked checklist items" in said.casefold() and said.count("[Todo]") + said.count("[Lisbon packing list]") >= 8, said
 
 
 # --- U15: why and how ---------------------------------------------------------------------------

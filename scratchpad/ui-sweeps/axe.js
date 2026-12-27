@@ -41,7 +41,7 @@ const ACCEPTED = {
   //: into view (settings-panes.js), so every row is reached and announced by
   //: keyboard (2.1.1). axe's rule wants the list itself focusable, which
   //: would add a Tab stop where the arrow keys do nothing.
-  'scrollable-region-focusable|#palette-list': 'combobox with aria-activedescendant',
+  'scrollable-region-focusable|#finder-results': 'combobox with aria-activedescendant',
   //: The slash menu is the same pattern with the editor as the combobox:
   //: focus stays in the document box, which names the list (`aria-controls`,
   //: `aria-haspopup="listbox"`) and carries `aria-activedescendant` while the

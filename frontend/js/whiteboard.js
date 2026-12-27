@@ -817,7 +817,7 @@ renderWhiteboard.parts.nodeRotateDrag = function nodeRotateDrag() {
       const rect = el.getBoundingClientRect();
       d.rotation = wbAngleFromCenterDeg(
         rect.left + rect.width / 2, rect.top + rect.height / 2,
-        event.sourceEvent.clientX, event.sourceEvent.clientY,
+        wbEventPoint(event).clientX, wbEventPoint(event).clientY,
         event.sourceEvent.shiftKey
       );
       el.style.transform = wbItemTransform(d);
@@ -1298,7 +1298,7 @@ function dragging(event, d) {
   if (window.currentTool === "eraser" || window.currentTool === "delete" || window.currentTool === "bucket") return;
   if (d._gesture?.cancelled) return;
   if (window.currentTool && window.currentTool.startsWith("link-")) {
-    const [mx, my] = d3.pointer(event, wbInstances.layer("wb-zoom-group"));
+    const [mx, my] = d3.pointer(wbEventPoint(event), wbInstances.layer("wb-zoom-group"));
 
     // A fixed source anchor stays put; a floating one re-aims at the live
     // pointer every frame: the same rectangle-intersection the render path

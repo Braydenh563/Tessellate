@@ -811,10 +811,8 @@
     //: By row, not by heading: a feed told by weeks or months has the day inside one of its sections.
     const find = (on) => [...feed.querySelectorAll(".timeline-row, .row-shell")].find((row) => on(dayOf(row)));
     const show = (row) => {
-      const box = $("timeline-scroll");
       const section = row.closest(".timeline-bucket");
-      const top = section.querySelector(".timeline-row, .row-shell") === row ? section : row;
-      box.scrollTop += top.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      timelineLandOn(section.querySelector(".timeline-row, .row-shell") === row ? section : row);
       timelineFocusFirstIn(row, { preventScroll: true });
     };
     const oldest = () => timelineBucketKey(timelineRows.at(-1).when, "day");
@@ -843,6 +841,7 @@
     $("timeline-end-date").value = `${key.slice(0, 4)}-12-31`;
     await renderTimeline();
     timelineRenders.placed = timelineRenders.n; // on this day, not today
+    timelineStripEnd = timelineMonth.endFor(key); // the new range put the strip on its own newest day
     return timelineCalOpenDay(key);
   }
 

@@ -61,14 +61,11 @@ def test_each_kind_has_the_mark_it_is_named_for(mode):
     material = Path("frontend/css/glass-material-lazy.css").read_text(encoding="utf-8")
     for grain in (m.start() for m in re.finditer("data:image/svg", material)):
         assert 'data-glass-kind="frosted"' in material[material.rindex("*/", 0, grain) if material.rfind("*/", 0, grain) > material.rfind("}", 0, grain) else material.rindex("}", 0, grain) : grain]
-    #: Thick: light pooled along the top and a 2px shade under the lower edge.
-    assert "inset 0 -2px 0" in made["thick"]["--glass-rim"] and "linear-gradient(light-dark(rgba(255, 255, 255, 0.48)" in made["thick"]["--glass-face"]
-    #: A blurred inner shadow is painted again over a panel's whole height on every scroll.
-    for kind in KINDS:
-        assert not re.search(r"inset( -?[\d.]+(px)?){2} [1-9]", made[kind]["--glass-rim"]), kind
-    #: Clear: a lens rim, lit upper left and dark lower right.
-    assert "inset 1.5px 1.5px" in made["clear"]["--glass-rim"]
-    assert ("inset -2px -2px" if mode == "light" else "inset -1.5px -1.5px") in made["clear"]["--glass-rim"]
+    #: Thick: light falling from the top. No other kind has any.
+    assert [kind for kind in KINDS if "linear-gradient" in made[kind]["--glass-face"]] == ["thick"]
+    #: The edge is the border alone. Thick's shaded foot and Clear's lens rim were marks here until the owner saw them as
+    #: "this odd glow or border on glass panels" (2026-12-27); tests/test_glass_edge_1227.py holds the edge.
+    assert "--glass-rim" not in material and len({made[kind]["--glass-border"] for kind in KINDS}) == 4
     assert filter_of(made["light"])[1] > max(filter_of(made[k])[1] for k in ("thick", "frosted"))
 
 
@@ -151,4 +148,4 @@ def test_the_dashboards_greeting_and_tiles_wear_the_kind():
     for pane in (".dash-head", ".quick-link"):
         rule = css[css.index(f"{pane} {{") :]
         rule = rule[: rule.index("}")]
-        assert "var(--glass-face)" in rule and "var(--glass-rim)" in rule, pane
+        assert "var(--glass-face)" in rule and "inset" not in rule, pane

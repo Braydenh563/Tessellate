@@ -2,9 +2,9 @@
 // output lines), moved out of ai-tools.js on 2026-10-12 for the boot gzip
 // budget. It draws only when the Tasks pane is open, and every caller ignores
 // the return value, so `LAZY_ENTRY_POINTS.chatTasks` (app.js) stands in for
-// `renderTasks` and `renderTaskHistory` until this loads. `taskLineStream`,
-// `taskElapsed`, `taskSteps` and `taskRunFold` stay in ai-tools.js: the
-// status poll and the activity panel read them.
+// `renderTasks` and `renderTaskHistory` until this loads. `taskLineStream`
+// stays in ai-tools.js; `taskElapsed`, `taskSteps` and `taskRunFold` are task-steps.js:
+// the activity panel reads them too.
 
 // The list is built by the server (GET /tasks), not assembled here from
 // whatever happened to be in the model status. It used to know about exactly

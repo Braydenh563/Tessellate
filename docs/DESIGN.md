@@ -272,11 +272,12 @@ Glass belongs to the Classic looks and is off by default. A surface reads the sa
   stops blurring. Over still ground a card is tint and light alone.
 - **Three tiers:** `--glass-filter` (panes), `--bar-blur` with `--bar-ground` (bars over a scroller, a floor under
   the dials, `glass-bars-lazy.css`), `--glass-filter-float` (the palette, windows, floating toolbars). No hand-written copy. A menu of rows is
-  opaque (`07-whiteboard-misc.css`, the one popover shell) and takes only the kind's rim.
-- **Four kinds, one material** (`glass-material-lazy.css`, `--pane-fill`, `--glass-rim`), told apart with the labels
-  hidden: Thick (milky, tinted by the accent, light pooled along the top, a shaded lower edge), Frosted (widest
-  blur, grain, matt rim), Light (thin, saturated behind, bright hairline), Clear (no frost, a lens rim, words on a
-  faint plate). The dials scale a kind; `data-glass-kind` is the nearest one to them (`glass-material.js`).
+  opaque (`07-whiteboard-misc.css`, the one popover shell) and takes only the kind's shadow.
+- **Four kinds, one material** (`glass-material-lazy.css`, `--pane-fill`, `--glass-border`), told apart with the labels
+  hidden: Thick (milky, tinted by the accent, light falling from the top), Frosted (widest blur, grain, the
+  quietest line), Light (thin, saturated behind, the brightest line), Clear (no frost, words on a faint plate). The dials scale a kind; `data-glass-kind` is the nearest one to them (`glass-material.js`).
+- **A pane's edge is one line, its border,** the same all the way round. A lit line and a shaded one drawn inside it read
+  as a glow and a doubled border (the owner, 2026-12-27).
 - **A pane's light is a gradient, `--glass-face`**, never a blurred inner shadow: that is painted again over the whole
   height of a tall pane on every scroll. A scene with no edge in it (`bgArtStyle.soft`) is not blurred at all.
 - **Glass controls** (`glass-controls-lazy.css`): one material with no blur (fill from `--card`, top light,

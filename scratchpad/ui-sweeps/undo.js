@@ -215,7 +215,7 @@ async function answerDialogs(page) {
     const found = await page.evaluate(() => {
       const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
       const dlg = [...document.querySelectorAll('.confirm-overlay, .prompt-overlay, .dialog-overlay, .sheet-overlay, [role="alertdialog"], dialog[open]')]
-        .filter((d) => vis(d) && !d.classList.contains('hidden') && !d.matches('#settings-modal, #palette-overlay, #onboarding-overlay, #lock-overlay'))[0];
+        .filter((d) => vis(d) && !d.classList.contains('hidden') && !d.matches('#settings-modal, #finder-overlay, #onboarding-overlay, #lock-overlay'))[0];
       if (!dlg) return false;
       const input = dlg.querySelector('input[type="text"], input:not([type]), textarea');
       if (input && !input.value) { input.value = 'Probe name'; input.dispatchEvent(new Event('input', { bubbles: true })); }

@@ -134,7 +134,9 @@ def _busy() -> int:
 
 def stirring() -> bool:
     """A request is being answered, or one arrived within the last `CALM_SECONDS` (`LOCKED_CALM_SECONDS` before the
-    first unlock)."""
+    first unlock). Never while a request waits for the running jobs to end: to stand aside then is to hold it up."""
+    if jobs.wanted_idle():
+        return False
     if pulse["waiting"] > 0 or _busy():
         return True
     calm = LOCKED_CALM_SECONDS if armed() else CALM_SECONDS
@@ -173,7 +175,8 @@ class Turns:
     """Launch work in small pieces that a page never waits behind: call `rest` between them. It sleeps a moment after
     every few milliseconds of work, which lets a request in, and then while the app is `stirring`: `LONGEST` seconds
     at a time and `LONGEST_HOLD` in all, so one answer that takes minutes (a slow model's) does not stretch a second
-    of work over them. One thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran."""
+    of work over them. One thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran.
+    A stopped job ends here (`jobs.JobStopped`)."""
 
     WORK, REST, LONGEST = 0.005, 0.002, 1.0
 
@@ -182,6 +185,7 @@ class Turns:
         self._left = LONGEST_HOLD
 
     def rest(self) -> None:
+        jobs.check_stop()
         now = time.monotonic()
         if now - self._since < self.WORK:
             return
