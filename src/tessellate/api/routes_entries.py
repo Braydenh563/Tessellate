@@ -47,6 +47,7 @@ from tessellate.entry import service as entry_service
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import NOTES
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import reminders as reminder_repo
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 
@@ -746,6 +747,7 @@ def delete_entry(
     entry_id: int,
     session: Session = Depends(get_session),
     if_match: str | None = Header(default=None),
+    response: Response = None,  # type: ignore[assignment]
 ) -> EntryOut:
     """Soft delete → recycle bin. Restorable until purged. `If-Match` as on
     the edit: a client binning the version it read does not bin a newer one."""
@@ -759,13 +761,20 @@ def delete_entry(
     if not entry.is_deleted:
         manager.soft_delete_entry(session, entry)
         companion_events.record("private_note" if _kept_private(session, entry) else "note_binned")  # kind and time only (W31)
+        #: A count and no words: what a private note's reminder says stays its own.
+        if response is not None and (went := reminder_repo.gone_with(session, entry)):
+            response.headers["X-Reminders-Binned"] = str(went)
     return entry_out.to_out(session, entry)
 
 
 @router.post("/{entry_id}/restore", response_model=EntryOut)
-def restore_entry(entry_id: int, session: Session = Depends(get_session)) -> EntryOut:
+def restore_entry(entry_id: int, response: Response, session: Session = Depends(get_session)) -> EntryOut:
+    found = NOTES.find_any(session, entry_id)
+    back = reminder_repo.gone_with(session, found) if found else 0
     entry, _was_binned = content_repo.restore(session, "note", entry_id)
     session.commit()
+    if back:
+        response.headers["X-Reminders-Restored"] = str(back)
     return entry_out.to_out(session, entry)
 
 

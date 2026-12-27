@@ -52,6 +52,7 @@ from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import link_facts, link_wording, manager, manager_categories, manager_links, move_lessons, saved_words
 from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
+from tessellate.repo import reminders as reminder_repo
 
 logger = logging.getLogger("tessellate.tidy")
 
@@ -923,6 +924,7 @@ def _apply_merge_notes(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa
         undo.append({"keeper": keeper.id, "content": keeper.content, "tags": _tags(keeper), "binned": ids[1:]})
         manager.record_revision(session, keeper)
         manager.update_entry(session, keeper, content=_merged_content(entries), tags=tags)
+        reminder_repo.carry(session, ids[1:], keeper.id)
         for entry in entries[1:]:
             manager.soft_delete_entry(session, entry)
     return len(undo), {"merged": undo}

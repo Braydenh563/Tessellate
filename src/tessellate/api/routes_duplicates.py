@@ -27,6 +27,7 @@ from tessellate.core.read_scope import scope
 from tessellate.core.deps import get_session
 from tessellate.entry import duplicates, manager
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import reminders as reminder_repo
 
 router = APIRouter(prefix="/duplicates", tags=["duplicates"])
 
@@ -174,6 +175,7 @@ def merge_notes(body: MergeBody, session: Session = Depends(get_session)) -> dic
     manager.log_action(
         session, "edited", "entry", keeper.id, f"merged {len(entries)} notes"
     )
+    reminder_repo.carry(session, [e.id for e in entries[1:]], keeper.id)
     for entry in entries[1:]:
         manager.soft_delete_entry(session, entry)
 

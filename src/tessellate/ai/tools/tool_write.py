@@ -22,6 +22,7 @@ from tessellate.ai.reminder_private import reminder_texts
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named
+from tessellate.repo import reminders as reminder_repo
 
 def _create_note(session: Session, args: dict) -> dict:
     content = str(args["content"]).strip()
@@ -381,11 +382,12 @@ def _unlink_notes(session: Session, args: dict) -> dict:
 def _delete_note(session: Session, args: dict) -> dict:
     entry = _require_note(session, args)
     manager.soft_delete_entry(session, entry)
+    went = reminder_repo.gone_with(session, entry)
     return {
         "deleted": entry.id,
         "recoverable": True,
         "undo": {"tool": "restore_note", "arguments": {"note_id": entry.id}},
-        "label": f"ph:trash Moved {_named(entry)} to the bin",
+        "label": f"ph:trash Moved {_named(entry)} to the bin" + ("" if not went else " with its reminder" if went == 1 else f" with its {went} reminders"),
     }
 
 

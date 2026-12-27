@@ -10,13 +10,14 @@ import hashlib
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 
-from sqlalchemy import and_, func, or_, select, text
+from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_holidays, recognise_reminders, recognise_rules, recognise_windows, reminder_detail
 from tessellate.core import clock, config, deps, ics_zones
 from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
 from tessellate.entry import people_names
+from tessellate.entry.bin import including_binned
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
 
@@ -532,3 +533,23 @@ def set_done(session: Session, reminder: Reminder, done: bool) -> None:
     """A reminder that fires once marked done, or open again."""
     reminder.done = done
     log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")
+
+
+# --- with its note ----------------------------------------------------------
+
+
+def on_note_with_binned(session: Session, entry_id: int) -> list[Reminder]:
+    with session.no_autoflush, including_binned(session):
+        return list(session.scalars(select(Reminder).where(Reminder.entry_id == entry_id)))
+
+
+def gone_with(session: Session, entry: Entry) -> int:
+    """How many reminders are in the bin because this note is: those that share its time there."""
+    if entry.deleted_at is None:
+        return 0
+    return sum(row.deleted_at == entry.deleted_at for row in on_note_with_binned(session, entry.id))
+
+
+def carry(session: Session, from_ids: list[int], to_id: int) -> None:
+    """A merge keeps one note: the folded notes' reminders are its own now, not binned with them."""
+    session.execute(update(Reminder).where(Reminder.entry_id.in_(from_ids), Reminder.deleted_at.is_(None)).values(entry_id=to_id))

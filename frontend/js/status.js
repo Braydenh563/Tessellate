@@ -1427,7 +1427,21 @@ function toastActionButton(note, label, run, title = "", category = "") {
 //: INBOX 705). It is the toast's own and is not kept in the bell: its row
 //: keeps the one action it always had. `ms` is how long it stays (8 s by
 //: default; a clear that can be undone passes 10 s).
+//: A binned note takes its reminders with it and a restore brings them back (the server counts, `X-Reminders-*`): said on
+//: the bin's own notice, by count and never by name, and the lists that show them are read again.
+function remindersMoved(headers) {
+  const binned = Number(headers.get("X-Reminders-Binned")) || 0;
+  const was = toastAction.moved;
+  if (binned) toastAction.moved = { n: (Date.now() - was?.at < 5000 ? was.n : 0) + binned, at: Date.now() };
+  if (typeof loadReminders === "function") loadReminders().catch(() => {});
+}
+
 function toastAction(message, actionLabel, onAction, opts = {}) {
+  const said = toastAction.moved;
+  if (said && /\bbin\b/.test(message) && Date.now() - said.at < 5000) {
+    toastAction.moved = null;
+    message = `${message} ${said.n === 1 ? "Its reminder went too." : `${said.n} reminders went too.`}`;
+  }
   const box = toastHost();
   const key = `a:${message}:${actionLabel}`;
   if (toastMerge(box, key, onAction)) return;

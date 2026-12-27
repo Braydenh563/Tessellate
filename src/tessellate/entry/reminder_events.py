@@ -12,10 +12,13 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
+from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core.config import loaded_users_clock
+from tessellate.core.database import Entry
+from tessellate.core.session_events import on_session
 from tessellate.ai import event_times, adapt_answers_use, reminder_detail
 from tessellate.entry.manager import log_action
 from tessellate.repo import reminders as reminder_repo
@@ -119,3 +122,24 @@ def same_instant(text: str, stored: datetime) -> bool:
         return False
     utc = lambda d: clock.aware_utc(d).astimezone(timezone.utc)  # noqa: E731
     return utc(sent) == utc(stored)
+
+
+def _rest(session: Session, entry: Entry) -> None:
+    """The note's reminders still to come (and its meeting's own) into the bin with it, and back with it: only those that
+    went with it, by the time they share, so one binned by hand stays there. A done one stays done."""
+    went = None if entry.is_deleted else next(iter(inspect(entry).attrs.deleted_at.history.deleted), None)
+    if not entry.is_deleted and went is None:
+        return
+    for row in reminder_repo.on_note_with_binned(session, entry.id):
+        if entry.is_deleted and row.deleted_at is None and (not row.done or row.kind == MEETING):
+            row.deleted_at = entry.deleted_at
+        elif not entry.is_deleted and row.deleted_at == went:
+            row.deleted_at = None
+
+
+#: Every way a note goes to the bin or comes back (its own route, a tool, an undo, a sync) is a flush of `is_deleted`.
+@on_session("before_flush")
+def _rest_with_its_note(session, flush_context, instances) -> None:  # noqa: ANN001
+    for entry in [row for row in session.dirty if isinstance(row, Entry)]:
+        if inspect(entry).attrs.is_deleted.history.has_changes():
+            _rest(session, entry)

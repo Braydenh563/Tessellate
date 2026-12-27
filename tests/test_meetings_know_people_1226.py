@@ -210,8 +210,8 @@ def test_a_binned_meetings_reminder_rests_with_it_and_comes_back(client) -> None
     made = client.post(f"/entries/{meeting}/meeting/remind-start").json()["id"]
     by_hand = client.post("/reminders", json={"text": "Bring the maps", "due_at": "2026-12-28T12:00:00Z", "entry_id": meeting}).json()["id"]
     client.delete(f"/entries/{meeting}")
-    #: A reminder somebody set on a binned note stays, as on any note.
-    assert [r["id"] for r in _rows(client)] == [by_hand]
+    #: A reminder somebody set on the note goes with it too (L-general-10051: nothing is left open naming no note).
+    assert _rows(client) == []
     client.post(f"/entries/{meeting}/restore")
     assert sorted(r["id"] for r in _rows(client)) == [made, by_hand]
 
