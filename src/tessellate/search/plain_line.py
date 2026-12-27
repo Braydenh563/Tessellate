@@ -42,7 +42,10 @@ _MD_TABLE_RULE = re.compile(
 )
 #: With a task's box when it has one: "Passport", not "[ ] Passport".
 _MD_LIST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(?:" + BOX + r"[ \t]+)?", re.MULTILINE)
-_MD_WIKI_LINK = re.compile(r"\[\[#?\s*([^\]\n|]{1,300})(?:\|([^\]\n]{1,300}))?\]\]")
+#: `!` first shows the note in place: its name is the words left, as a link's is.
+_MD_WIKI_LINK = re.compile(r"!?\[\[#?\s*([^\]\n|]{1,300})(?:\|([^\]\n]{1,300}))?\]\]")
+#: Marked words, `==so==`, the way the page reads them.
+_MD_MARKED = re.compile(r"(?<![=\w])==(?=[^\s=])([^=\n]{0,299}[^\s=])==(?!=)")
 #: A bare pipe: the whitespace round it is folded by the `split()` below, and
 #: `\s*\|\s*` was quadratic in a long run of whitespace.
 _MD_TABLE_PIPE = re.compile(r"\|")
@@ -63,7 +66,7 @@ _MD_CODE = re.compile(
     r"(?P<close>[ \t]*(?P=mark)[^\n]*)?|`[^`\n]+`|(?<=[^\s*] )\*{1,2}(?= [^\s*])",
     re.MULTILINE,
 )
-_HELD = "*_~|#[]()-+>.^"
+_HELD = "*_~|#[]()-+>.^="
 _HOLD = {ord(mark): 0xDC00 + ord(mark) for mark in _HELD}
 _LET_GO = {held: mark for mark, held in _HOLD.items()}
 
@@ -90,6 +93,6 @@ def plain_line(text: str) -> str:
     # ...)` here: the graph's node labels had the identical bug and this is
     # the same fix, factored out so a third copy of it never has to happen.
     text = strip_inline_markdown(text)
-    text = _MD_TABLE_PIPE.sub(" ", text)
+    text = _MD_TABLE_PIPE.sub(" ", _MD_MARKED.sub(r"\1", text))
     text = _MD_LOOSE_MARKER.sub("", text)
     return " ".join(text.translate(_LET_GO).split())

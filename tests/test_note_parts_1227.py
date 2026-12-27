@@ -30,3 +30,12 @@ def test_the_whole_note_has_no_property_block_and_no_addresses():
 def test_code_keeps_its_carets():
     source = function("shell-reminders.js", "stripBlockIds")
     assert run(source, "", "return stripBlockIds('```\\na ^bc\\n```\\nd ^ef');") == "```\na ^bc\n```\nd"
+
+
+def test_a_one_line_preview_reads_an_embedded_part_and_marked_words_as_words():
+    """The import preview read "A lone embed: !Site visit#Wiring" and "not quartz ==decided"."""
+    from tessellate.search.plain_line import plain_line
+
+    assert plain_line("A lone embed:\n\n![[Site visit#Wiring]]") == "A lone embed: Site visit#Wiring"
+    assert plain_line("Oak, not quartz ==decided on Tuesday==, a == b and x==y==z") == "Oak, not quartz decided on Tuesday, a == b and x==y==z"
+    assert plain_line("`==kept==`") == "==kept=="

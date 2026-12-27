@@ -124,7 +124,7 @@
             refresh();
           };
           const tools = document.createElement("div");
-          tools.className = "row";
+          tools.className = "row import-report-tools";
           tools.append(
             smallButton("Select all", `Tick every ${asks.what}`, all(true)),
             smallButton("Select none", `Untick every ${asks.what}`, all(false)),
