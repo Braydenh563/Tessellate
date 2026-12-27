@@ -13,16 +13,18 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
+from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import moved_on, promises, reminder_parser, repeats_noted, study
+from tessellate.ai import moved_on, promises, question_noise, reminder_parser, repeats_noted, study, warm_reads
 from tessellate.ai.recognise_repeats import turn_words
-from tessellate.core import clock, config, ring_times
+from tessellate.core import afterunlock, clock, config, ring_times, text_memo
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_END
 from tessellate.repo import address_book
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
+from tessellate.search import own_vocabulary
 
 #: Comes round every year, so its reminder does too.
 YEARLY_RULE = "FREQ=YEARLY"
@@ -138,15 +140,37 @@ def _reminder(row, entry_id: int, words: str, sentence: str, now: datetime) -> d
     }
 
 
+class _Said(NamedTuple):
+    """What a note says of a day it names: how far into it that was read, its title, and `_words`."""
+
+    read_to: int
+    title: str = ""
+    named: tuple[str, str] | None = None
+
+
+#: The days read already: putting the words of one right takes 0.4 ms, and a notebook of 5,000 notes names 2,000 still to come.
+_READ = text_memo.Rows(8192)
+
+
+def _said(entry, phrase: str, start: int) -> _Said:  # noqa: ANN001
+    """The day `phrase` looked for from `start`, read once for a note's text while the person's own words are the same."""
+    content = entry.content or ""
+    at = question_noise.standing()
+    key = (at, entry.id, hash(content), phrase, start)
+    if at is not None and (kept := _READ.get(key)):
+        return kept
+    line, place = _line(content, phrase, start)
+    if place < 0:
+        said = _Said(start)
+    else:
+        title = study.note_title(content, size=_TEXT_MOST)
+        said = _Said(place + len(phrase), title, _words(content, phrase, line, place, title))
+    return said if at is None else _READ.put(key, said)
+
+
 def _one(row, entry, now: datetime, start: int) -> tuple[dict | None, int]:  # noqa: ANN001
     """The day as the page lists it, and how far into the note it was read."""
-    content = entry.content or ""
-    line, at = _line(content, row.phrase, start)
-    if at < 0:
-        return None, start
-    read_to = at + len(row.phrase)
-    title = study.note_title(content, size=_TEXT_MOST)
-    named = _words(content, row.phrase, line, at, title)
+    read_to, title, named = _said(entry, row.phrase, start)
     remind = _reminder(row, entry.id, *named, now) if named else None
     if remind is None:
         return None, read_to
@@ -257,3 +281,17 @@ def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> l
         out.append(item)
     out.extend(_repeat(said, now) for said in repeats if with_repeats and said["open"])
     return sorted(out, key=lambda item: (item["on"], item["at"] or ""))
+
+
+def read_ahead(session: Session, turns: afterunlock.Turns) -> None:
+    """The days read once after an unlock (`warm_reads`): the first look at Reminders waited for all of them (3 s for
+    4,000 days)."""
+    own_vocabulary.protected(session)
+    read_to: dict[tuple[int, str], int] = {}
+    for row, entry in timeline_repo.dates_from(session, config.loaded_user_now().replace(tzinfo=None)):
+        place = (entry.id, row.phrase)
+        read_to[place] = _said(entry, row.phrase, read_to.get(place, 0)).read_to
+        turns.rest()
+
+
+warm_reads.READERS.append(read_ahead)

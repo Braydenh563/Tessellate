@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import threading
+from collections import deque
 
-from sqlalchemy import event
+from sqlalchemy import event, inspect
 from sqlalchemy.orm import Session
 
 #: Flushes that wrote each model, for this process. A cache keyed on
@@ -35,6 +36,46 @@ def _bump_writes(models) -> None:  # noqa: ANN001
             _writes[model] = _writes.get(model, 0) + 1
 
 
+#: The tables a note is read from, and the column that says whose row it is.
+_NOTE_ROWS = {"entries": "id", "entry_dates": "entry_id", "entry_revisions": "entry_id"}
+WRITTEN_NOTES = "tessellate_written_notes"
+#: On a bulk statement over one of those tables: the ids of the notes it writes, where the caller knows them.
+NOTES_WRITTEN = "notes_written"
+#: Each commit that wrote a note, with the notes (None: a bulk write that did not say which). A reader that fell
+#: further behind than this reads every note again, as it did before.
+_KEPT_COMMITS = 256
+_note_commits: deque[tuple[int, frozenset[int] | None]] = deque(maxlen=_KEPT_COMMITS)
+_last_commit = [0]
+
+
+def note_commit() -> int:
+    """The newest commit that wrote a note. Asked before the notes are read, so a commit in between is read twice, never missed."""
+    return _last_commit[0]
+
+
+def notes_written_since(commit: int) -> set[int] | None:
+    """The notes written by every commit after `commit`, or None when that is not known and all are to be read."""
+    with _writes_lock:
+        after = [notes for number, notes in _note_commits if number > commit]
+        if len(after) != _last_commit[0] - commit or None in after:
+            return None
+    return set().union(*after)
+
+
+def _note_written(session, notes) -> None:  # noqa: ANN001
+    session.info.setdefault(WRITTEN_NOTES, set()).update(notes)
+
+
+@event.listens_for(Session, "after_flush")
+def _name_written_notes(session, flush_context):
+    for obj in (*session.new, *session.dirty, *session.deleted):
+        column = _NOTE_ROWS.get(getattr(obj, "__tablename__", ""))
+        if column:
+            #: A row given to another note is both notes' change.
+            history = inspect(obj).attrs[column].history
+            _note_written(session, (n for n in (*history.unchanged, *history.added, *history.deleted) if n is not None))
+
+
 @event.listens_for(Session, "before_flush")
 def _count_writes(session, flush_context, instances):
     models = {type(obj) for obj in (*session.new, *session.dirty, *session.deleted)}
@@ -57,14 +98,25 @@ def _count_bulk_writes(execute_state):
         models = {mapper.class_ for mapper in execute_state.all_mappers}
         _bump_writes(models)
         execute_state.session.info.setdefault(WRITTEN_MODELS, set()).update(models)
+        if any(model.__tablename__ in _NOTE_ROWS for model in models):
+            _note_written(execute_state.session, execute_state.execution_options.get(NOTES_WRITTEN, (None,)))
     return result
 
 
 @event.listens_for(Session, "after_commit")
 def _count_committed_writes(session):
+    #: A savepoint's release says this too, and nothing is on disk for another session until the outer commit.
+    if session.in_nested_transaction():
+        return
     _bump_writes(session.info.pop(WRITTEN_MODELS, ()))
+    notes = session.info.pop(WRITTEN_NOTES, None)
+    if notes:
+        with _writes_lock:
+            _last_commit[0] += 1
+            _note_commits.append((_last_commit[0], None if None in notes else frozenset(notes)))
 
 
 @event.listens_for(Session, "after_rollback")
 def _forget_uncommitted_writes(session):
     session.info.pop(WRITTEN_MODELS, None)
+    session.info.pop(WRITTEN_NOTES, None)

@@ -187,6 +187,8 @@
   const EMPTY_SHOWN = 5;
   let moreWrap = null;
   let moreSig = "";
+  //: A count from a ranking that filled its pool is a floor (L-search-10650).
+  const atLeast = (count) => (finderState.capped && count ? `${count}+` : count);
 
   function kindUse() {
     return prefs.json(USE_KEY, {});
@@ -236,7 +238,7 @@
   function paintChip(chip, kind, query) {
     const label = kind ? kind.many.charAt(0).toUpperCase() + kind.many.slice(1) : "All";
     const count = kind ? finderCounts[kind.key] ?? 0 : null;
-    chip.textContent = kind && query && kind.key !== "action" ? `${label} ${count}` : label;
+    chip.textContent = kind && query && kind.key !== "action" ? `${label} ${atLeast(count)}` : label;
     const key = kind ? kind.key : "";
     chip.classList.toggle("is-zero", Boolean(kind && kind.key !== "action" && query && count === 0 && finderKind !== key));
     //: `aria-pressed` for a screen reader; `.active` paints from the same fact.
@@ -279,8 +281,8 @@
       const none = Boolean(query && count === 0);
       const word = kind.many.charAt(0).toUpperCase() + kind.many.slice(1);
       return {
-        label: `${kind.icon} ${query ? `${word} ${count}` : word}`,
-        title: query ? `${nounCount(count, kind.one)} for this search` : `Only ${kind.many}`,
+        label: `${kind.icon} ${query ? `${word} ${atLeast(count)}` : word}`,
+        title: query ? `${finderState.capped ? "At least " : ""}${nounCount(count, kind.one)} for this search` : `Only ${kind.many}`,
         run: () => pick(key),
         //: Kinds with nothing found sit after the others, set off by a hairline, and are muted (`run` still answers "No x hold ...").
         group: none ? "none" : "found",

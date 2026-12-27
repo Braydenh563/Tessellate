@@ -412,8 +412,6 @@
   //: One card, two bars (the Notes tab's and the dashboard's Quick capture): the
   //: card moves into the bar that was used, and the draft is the one draft.
   function openCaptureCard(from) {
-    //: Closing hands the focus back to the bar, whose focusin would reopen the card.
-    if (captureCard.returning) return;
     const host = from?.closest?.(".capture-bar");
     if (!host) return;
     if (!captureCard.root) buildCaptureCard();
@@ -433,6 +431,8 @@
     if (typed) body.value = restored ? `${body.value}\n${typed}` : typed;
     if (typedInto) from.value = "";
     captureCard.root.hidden = false;
+    //: Closed and opened again while a save is on its way: that save leaves it open (`finishCaptureSave`).
+    captureCard.reopened = captureCard.saving;
     captureCard.host.classList.add("is-open");
     //: The view's chip (notes-sidebar.js), only in the Notes tab's bar.
     if (captureCard.host.closest("#tab-notes")) globalThis.drawSidebar?.viewChip?.(captureCardField("status"));
@@ -448,11 +448,11 @@
     captureCard.root.hidden = true;
     captureCard.host.classList.remove("is-open");
     if (refocus !== true) return captureCard.settle();
+    //: The focus handed back to the bar would reopen the card (`captureBar` reads this as it hears it). Only that focus:
+    //: held for a moment longer, a press for the next note as a slow save finished was lost.
     captureCard.returning = true;
     captureCard.host.querySelector(".capture-bar-input")?.focus({ preventScroll: true });
-    setTimeout(() => {
-      captureCard.returning = false;
-    }, 0);
+    captureCard.returning = false;
     captureCard.settle();
   }
 
@@ -514,6 +514,7 @@
       return;
     }
     captureCard.saving = true;
+    captureCard.reopened = false;
     const button = captureCardField("save");
     button.disabled = true;
     captureCardStatus("Saving…");
@@ -588,7 +589,8 @@
       if (late.files.length) addCaptureFiles(late.files);
       keepCaptureDraft();
       if (focused && !root.hidden) focusCaptureCard();
-    } else if (!root.hidden) closeCaptureCard(focused);
+    } else if (!root.hidden && !captureCard.reopened) closeCaptureCard(focused);
+    else if (!root.hidden && focused) focusCaptureCard();
     if (captureCard.root.dataset.extras) syncCaptureExtras();
     if (result.queued) {
       toast(`Saved on this device. It goes into your notebook as soon as the app answers.${draft.due ? " Its reminder was not set: add it once the note is in." : ""}`);

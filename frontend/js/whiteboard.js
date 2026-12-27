@@ -1586,11 +1586,16 @@ async function openWhiteboardBoard(boardId, opts = null) {
       delete $("wb-canvas-view")?.dataset.arrived;
       if ($("tab-library").classList.contains("hidden")) delete $("tab-library").dataset.arrived;
     }
+    //: From another page the board is the one step: the list drawn under it on the way was recorded too, so Back
+    //: went to the list and not to the page the board was opened from (L-general-10653).
+    const walking = tabHistory.navigating;
+    if (document.body.dataset.tab !== "library") tabHistory.navigating = true;
     switchTab("library");
     //: Not pressed when it is already the chosen sub-tab: that press draws the boards list on a promise, which landed after
     //: `wbShowCanvasView` below and hid the board just opened (a second open from a board, seen in wbtrash660.js).
     const sub = document.querySelector('#library-subtabs button[data-target="library-view-whiteboard"]');
     if (!sub?.classList.contains("active")) sub?.click();
+    tabHistory.navigating = walking;
   }
   const arrival = wbShowCanvasView(true);
   const listed = {};
