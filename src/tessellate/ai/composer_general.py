@@ -1015,6 +1015,10 @@ _THE_ONE = re.compile(r"^(?:what|when|where|which|who)\b.* (?:does|did|do|is|was
 _TO_REACH = re.compile(r"^how (?:do|can|could|should) (?:i|we) (?:contact|reach|call|ring|phone|email|get (?:hold of|in touch with)) \w+(?: \w+)?\W*$", re.I)
 
 
+#: "What does CC stand for": what is looked for is CC.
+_STANDS_FOR = re.compile(r"\b(?:stands?|short) for\b", re.I)
+
+
 def looked_for(question: str) -> list[str]:
     """The words a note must hold to be about a general question, or none when the question is not one. "how long do i roast a
     chicken" is not answered by a note that says "chicken"."""
@@ -1025,7 +1029,8 @@ def looked_for(question: str) -> list[str]:
         return []
     if _TO_REACH.match(question):  # a number or an address: the person's note, and the way to put it is said by the notebook
         return []
-    return [w for w in note_words(request.object or request.low) if w not in composer_known.ASKING and w not in ("everything", "everyone", "anything", "something")]
+    said = _STANDS_FOR.sub("", request.object or request.low)
+    return [w for w in note_words(said) if w not in composer_known.ASKING and w not in ("everything", "everyone", "anything", "something")]
 
 
 def not_held(request: Request) -> str:

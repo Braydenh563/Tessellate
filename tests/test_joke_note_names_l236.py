@@ -54,4 +54,5 @@ def test_a_joke_names_the_note_by_its_own_title(client, notes):
 )
 def test_backlinks_are_asked_in_the_words_people_use(client, notes, question):
     said = _post(client, question)
-    assert "linked to [**Orchard**]" in said and "Orchard jokes" in said and "same trees" in said, said
+    #: The tables say it the other way about: "Orchard is linked to 1 note: ... (same trees)" (L-chat-3660).
+    assert ("linked to [**Orchard**]" in said or "[**Orchard**](#/notes/1) is linked to" in said) and "Orchard jokes" in said and "same trees" in said, said

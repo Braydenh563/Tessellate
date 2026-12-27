@@ -307,8 +307,11 @@ def _shown_in_ask(said: query_say.Said) -> bool:
     return bool(said.found and said.found.total) and not (plan.agg or plan.limit or of_a_subject)
 
 
-def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = False) -> bool:
-    """The questions the composer answers better than a table does. In the Ask box it has no list of its own to show."""
+def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = False, model_up: bool = False) -> bool:
+    """The questions the composer answers better than a table does. In the Ask box it has no list of its own to show, and
+    with a model up a ranking would be the model's one line in place of its rows."""
+    if model_up and said.plan.sort and _drawn_with_its_shares(said, question):
+        return False
     if _changes_counted(said, question):
         return True
     if ask and _SHOWN.match(question) and _shown_in_ask(said):
