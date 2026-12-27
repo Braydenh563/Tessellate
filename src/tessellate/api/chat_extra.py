@@ -11,7 +11,7 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
-from tessellate.ai import composer_digest_sentences, told_when
+from tessellate.ai import composer_digest_sentences, told_days, told_when
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
@@ -431,7 +431,7 @@ def told_when_events(session: Session, question: str, now: datetime, as_of: bool
     if not said or not said[0]:
         return None
     telling = {r["note_id"] for r in said[1] if r.pop("tells", False)}
-    if instead_of and not told_when.leaves_open(ask, *instead_of, telling):
+    if instead_of and not told_days.leaves_open(*instead_of, telling):
         return None
     frame = {"note_ids": [r["note_id"] for r in said[1]], "subject": told_when.subject(ask, question), "ask": question, "person": "", "dates": [], "window": [], "items": []}
     return [{"type": "answer", "delta": said[0]}, _cites_event(said[1]), {"type": "frame", "frame": frame}]

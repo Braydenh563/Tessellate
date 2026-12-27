@@ -24,7 +24,6 @@ from tessellate.ai import composer_ask, composer_how_often, composer_table_rows,
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
-from tessellate.ai import promises_deeds
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _says_verb, _stems, _verb_forms, planned,
@@ -431,7 +430,7 @@ def _imperative_of(text: str, verb_word: str) -> bool:
     #: "have I called mum" meets "Call mum": the question's verb is read by its stem (audit 2 G1).
     bare = {typed} | ({typed[:-2], typed[:-1], re.sub(r"(.)\1ed$", r"\1", typed)} if typed.endswith("ed") else set()) | ({typed[:-3]} if typed.endswith("ing") else set())
     #: "Made risotto" is a record; "read" and "put" are the same word either way.
-    return bool(first) and first in bare and not first.endswith("ed") and promises_deeds.PAST.get(first, first) == first
+    return bool(first) and first in bare and not first.endswith("ed") and composer_ask.IRREGULAR_PAST.get(first, first) == first
 
 
 #: A line that lists what is still to come ("Three gates before then: ... the pricing page signed off") is a plan, not a record.

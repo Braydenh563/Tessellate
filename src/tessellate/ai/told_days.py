@@ -11,12 +11,13 @@ from itertools import pairwise
 from typing import NamedTuple
 
 from tessellate.ai import realise
-from tessellate.core.calendar_words import day_said
+from tessellate.core import task_line
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.entry import manager_text
 
-_ITEM = lazy_compile(r"^\s*(?:>\s*)?(?:#{1,6}\s+|[-*+]\s+|\d{1,3}[.)]\s+)?(?:\[(?P<box>[ xX])\]\s+)?")
+_ITEM = lazy_compile(rf"^\s*(?:>\s*)?(?:#{{1,6}}\s+|[-*+]\s+|\d{{1,3}}[.)]\s+)?(?:\[(?P<box>{task_line.EITHER})\]\s+)?")
 ON_THE_DAY = lazy_compile(r"\b(?:today|tonight|yesterday|this (?:morning|afternoon|evening)|last night|finally)\b", re.I)
 #: Marks that are drawn, not read ("my_file" and "2 * 3" keep theirs), and a web link, which is its words.
 _MARKS = lazy_compile(r"\*\*|~~|`+|(?<![\w*_])[*_]{1,2}(?=\w)|(?<=\w)[*_]{1,2}(?![\w*_])")
@@ -150,3 +151,13 @@ def still_open(it: Told, today: date) -> tuple[str, list[dict]]:
     """Only a to-do that is not ticked names it: no day of it is the doing's."""
     said = f"Your notes do not say when that was. It is still open in your [n{_named(it, today).rstrip(',')}: {_quoted(it.words)}"
     return said, [{"note_id": it.note["id"], "sentence": it.words}]
+
+
+_DAY_SAID = lazy_compile(rf"\b(?:{'|'.join((*WEEKDAYS, *MONTHS))}|\d{{4}}|today|yesterday|tonight|ago|days?|weeks?|months?|years?)\b", re.I)
+_TO_COME = lazy_compile(r", in (?:about )?\w+ (?:days?|weeks?|months?|years?)\b", re.I)
+
+
+def leaves_open(said: str, cited: set[int], telling: set[int]) -> bool:
+    """Whether an older reader's answer leaves out when it was: it gives a day still to come, states none, or stands on
+    other notes than the ones that tell it as done."""
+    return bool(_TO_COME.search(said)) or bool(telling) and (not _DAY_SAID.search(said) or not cited & telling)

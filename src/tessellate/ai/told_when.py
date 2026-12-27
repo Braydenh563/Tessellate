@@ -2,7 +2,8 @@
 
 The app shows and does not claim. A sentence can doubt, plan, joke, copy or be put right by a later one in more ways than
 rules can list, so nothing here says on which day a thing happened: it gives the note's own words, the day that note was
-written and how long ago that was, and the notes that speak of one thing stand together in date order."""
+written and how long ago that was, and the notes that speak of one thing stand together in date order. It is asked only
+where no reader of dates has the day (`told_days.leaves_open`)."""
 
 from __future__ import annotations
 
@@ -378,16 +379,6 @@ def _to_read(ask: Ask, notes: list[dict]) -> tuple[list[dict], int]:
     acted = [n for n in notes if doing.search(n["content"])] if ask.acts or ask.ends else notes
     kept = acted[-_READ:] if ask.last else [*acted[:_READ // 2], *acted[_READ // 2:][-_READ // 2:]]
     return kept or notes[-_READ:], len(notes) - len(kept or notes[-_READ:])
-
-
-_DAY_SAID = lazy_compile(rf"\b(?:{_DAY}|\d{{4}}|today|yesterday|tonight|ago|days?|weeks?|months?|years?)\b", re.I)
-_TO_COME = lazy_compile(r", in (?:about )?\w+ (?:days?|weeks?|months?|years?)\b", re.I)
-
-
-def leaves_open(ask: Ask, said: str, cited: set[int], telling: set[int]) -> bool:
-    """Whether an older reader's answer leaves out when it was: it gives a day still to come, states none, or stands on
-    other notes than the ones that tell it as done."""
-    return bool(_TO_COME.search(said)) or bool(telling) and (not _DAY_SAID.search(said) or not cited & telling)
 
 
 def answer(asks: list[Ask], notes: list[dict], now: datetime) -> tuple[str, list[dict]] | None:

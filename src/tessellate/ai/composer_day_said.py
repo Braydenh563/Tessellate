@@ -196,16 +196,18 @@ def _said_from_its_day(found, written: date, today: date) -> bool:  # noqa: ANN0
     return found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (written != today and bool(_RELATIVE_TIME.match(found.text))))
 
 
+def _not_said_here(text: str, spans: list, gone: list[str]) -> list:
+    """"In the week of 1 March, about two weeks ago" is this file's own, counted from today, not the note's to count again."""
+    said = [(at, at + len(phrase)) for phrase in gone if (at := text.find(phrase)) >= 0]
+    return [found for found in spans if not any(a <= found.start < b for a, b in said)]
+
+
 def _pin_spans(text: str, written: date, today: date, gone: list[str]) -> tuple[str, bool]:
     """"Trimmed my first bowl today", written 2 September, is "on 2
     September"; under that day's own label the day is dropped (`_lines`).
     The flag says a gone tomorrow or tonight was pinned: a plan, said as one."""
     planned = False
-    #: "In the week of 1 March, about two weeks ago" is this file's own, counted from today, not the note's to count again.
-    said = [(at, at + len(phrase)) for phrase in gone if (at := text.find(phrase)) >= 0]
-    for found in reversed(_spans(text, written)):
-        if any(a <= found.start < b for a, b in said):
-            continue
+    for found in reversed(_not_said_here(text, _spans(text, written), gone)):
         if _in_a_title(text, found) or _OF_SOMETHING.match(text[found.end:]) or not when_words.tells_the_day(text, found.start, found.end):
             continue
         if _said_from_its_day(found, written, today):
