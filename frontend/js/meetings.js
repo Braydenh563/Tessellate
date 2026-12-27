@@ -139,12 +139,62 @@
     };
   }
 
+  function newFields({ title, when, named, agenda }) {
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.maxLength = 200;
+    titleInput.className = "prop-value";
+    titleInput.placeholder = "Weekly sync";
+    titleInput.value = title;
+    const whenInput = document.createElement("input");
+    whenInput.type = "datetime-local";
+    whenInput.className = "prop-value";
+    whenInput.value = when ? when.replace(" ", "T") : meetingNowValue();
+    const openedAt = when ? "" : whenInput.value;
+    const people = meetingPeopleField(named);
+    const points = document.createElement("textarea");
+    points.className = "prop-value meeting-new-points";
+    points.rows = 3;
+    points.placeholder = "One point per line, like Cabinet 10 min";
+    points.value = agenda.join("\n");
+    return { titleInput, whenInput, openedAt, people, points };
+  }
+
+  const NEW_FORM = "meeting-draft:new";
+  //: **Escape loses nothing** (L-general-12002): a form opened blank comes back with what was typed in it, until the
+  //: meeting is made or Cancel is pressed.
+  const blankForm = (given) => !(given.title || given.people?.length || given.agenda?.length || given.notes || given.when);
+  const formWords = ({ titleInput, points, people, whenInput, openedAt }) => () => ({
+    title: titleInput.value,
+    agenda: points.value ? points.value.split("\n") : [],
+    people: [...people.input.heldTags(), ...(people.input.value.trim() ? [people.input.value.trim()] : [])],
+    when: whenInput.value === openedAt ? "" : whenInput.value,
+  });
+  const heldForm = (given, blank) => (blank ? { ...given, ...prefs.json(NEW_FORM, {}) } : given);
+  function keepForm(card, on, read) {
+    let held = on;
+    const keep = () => {
+      if (!held) return;
+      const words = read();
+      if (Object.values(words).some((value) => value.length)) prefs.setJSON(NEW_FORM, words);
+      else prefs.remove(NEW_FORM);
+    };
+    card.addEventListener("input", keep);
+    card.addEventListener("focusout", keep);
+    return () => {
+      held = false;
+      if (on) prefs.remove(NEW_FORM);
+    };
+  }
+
   //: **New meeting** (decision 1): a sheet with what a meeting is named, when
   //: it is and who is in it, then the note itself in the editor, where the
   //: agenda, notes, decisions and action items are written. `notes` and
   //: `then` are the recorder's: a recording saved as a new meeting arrives
   //: with its transcript under Notes.
-  async function openNewMeeting({ title = "", people: named = [], agenda = [], when = "", notes = "", then = null, stay = false } = {}) {
+  async function openNewMeeting(given = {}) {
+    const blank = blankForm(given);
+    const { title = "", people: named = [], agenda = [], when = "", notes = "", then = null, stay = false } = heldForm(given, blank);
     //: One at a time: a double click on a Create row (whose dialog fades
     //: rather than vanishing) pressed it twice and stacked two sheets.
     if (document.querySelector('[data-sheet="new-meeting"]')) return;
@@ -156,22 +206,7 @@
         card.classList.add("inbox-card", "meeting-new");
         const body = document.createElement("div");
         body.className = "inbox-body";
-        const titleInput = document.createElement("input");
-        titleInput.type = "text";
-        titleInput.maxLength = 200;
-        titleInput.className = "prop-value";
-        titleInput.placeholder = "Weekly sync";
-        titleInput.value = title;
-        const whenInput = document.createElement("input");
-        whenInput.type = "datetime-local";
-        whenInput.className = "prop-value";
-        whenInput.value = when ? when.replace(" ", "T") : meetingNowValue();
-        const people = meetingPeopleField(named);
-        const points = document.createElement("textarea");
-        points.className = "prop-value meeting-new-points";
-        points.rows = 3;
-        points.placeholder = "One point per line, like Cabinet 10 min";
-        points.value = agenda.join("\n");
+        const { titleInput, whenInput, openedAt, people, points } = newFields({ title, when, named, agenda });
         //: The title's chips (quickadd.js): "Sync with Ana friday 2pm" sets When
         //: as it is read and names Ana; a chip pressed off puts When back.
         let typedWhen = whenInput.value;
@@ -205,7 +240,8 @@
         cancel.type = "button";
         cancel.className = "ghost small";
         cancel.textContent = "Cancel";
-        cancel.addEventListener("click", close);
+        const forget = keepForm(card, blank, formWords({ titleInput, points, people, whenInput, openedAt }));
+        cancel.addEventListener("click", () => (forget(), close()));
         const create = document.createElement("button");
         create.type = "button";
         create.className = "accent small";
@@ -242,6 +278,7 @@
             recordButton.disabled = false;
             return;
           }
+          forget();
           close();
           //: The one note it made, not a re-read of the notebook (the
           //: refresh ratchet, tests/test_refresh_entries.py).
@@ -309,9 +346,11 @@
       redraw();
     } catch (error) {
       button.disabled = false;
-      //: The line says no time: ask for one, read by the same rules.
-      if (error.status === 422 && !when) {
-        const asked = await promptDialog(`When should “${item.text}” remind you?`, `tomorrow at ${presetDate.says()}`, { confirmLabel: "Remind me" });
+      //: The line says no time: ask for one, read by the same rules. One they cannot read is asked again with the
+      //: typed words still in the box and why, not thrown away.
+      if (error.status === 422) {
+        const first = when || `tomorrow at ${presetDate.says()}`;
+        const asked = await promptDialog(`When should “${item.text}” remind you?`, first, { confirmLabel: "Remind me", note: when ? error.message : "" });
         if (asked) return meetingRemind(entryId, item, button, redraw, asked);
         return;
       }

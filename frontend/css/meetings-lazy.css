@@ -952,6 +952,11 @@ button.captions-off {
     padding-inline: var(--space-1);
   }
 
+  /* A name is still a full target without making its line of the head twice as tall. */
+  .meeting-page .mp-sub .link-button.is-name {
+    margin-block: calc((1lh - var(--control-h-touch)) / 2);
+  }
+
   .meeting-page .mp-left {
     display: contents;
   }

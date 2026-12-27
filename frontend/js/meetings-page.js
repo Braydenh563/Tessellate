@@ -57,6 +57,7 @@
     input.placeholder = placeholder;
     input.setAttribute("aria-label", label);
     input.value = draft.get();
+    input.dataset.ownEscape = "";
     let queue = Promise.resolve();
     let later = 0;
     const put = (text) => (queue = queue.then(() => add(text)).then(() => draft.set(input.value), () => (input.value ||= text)));
@@ -68,8 +69,11 @@
     };
     input.addEventListener("input", () => draft.set(input.value));
     input.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" || event.isComposing) return;
+      //: A first Escape with words in the box adds them and stays on the page; the next one leaves.
+      const enter = event.key === "Enter" || (event.key === "Escape" && input.value.trim());
+      if (!enter || event.isComposing) return;
       event.preventDefault();
+      event.stopPropagation();
       input.commit();
     });
     input.addEventListener("blur", (event) => {

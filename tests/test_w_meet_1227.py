@@ -70,3 +70,9 @@ def test_a_carried_over_agenda_line_is_not_a_day_waiting_for_a_reminder(client) 
     """The dashboard said "no reminder yet" of a job whose reminder was set, from the next meeting's agenda."""
     client.post("/meetings", json={"title": "Refit", "when": "2030-01-05 10:00", "agenda": ["Ring the plumber on 3 March 2030"]})
     assert [d for d in client.get("/reminders/noted").json()["dates"] if "plumber" in d["text"]] == []
+
+
+def test_a_first_escape_in_a_box_with_words_stays_on_the_meeting() -> None:
+    """Source text: L-general-12250, Escape in Add a decision closed the whole meeting."""
+    page = (JS_DIR / "meetings-page.js").read_text(encoding="utf-8")
+    assert '(event.key === "Escape" && input.value.trim())' in page

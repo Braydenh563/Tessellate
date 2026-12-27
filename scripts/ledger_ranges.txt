@@ -91,7 +91,6 @@ claude/w-design-blend2-1227 11050
 claude/w-roam-sonnet13-1227 12000
 claude/w-citethree-1227 10900
 claude/w-timefinish-1227 11150
-claude/w-roam-sonnet13-1227 12000
 claude/w-sheets-1227 12050
 claude/w-reds-1226 11100
 claude/w-reliable2-1226 11450

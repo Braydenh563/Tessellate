@@ -47,7 +47,7 @@ def test_a_line_starting_with_a_mark_is_a_decision_or_a_job() -> None:
 
 
 ADD_FIELD = """
-const el = () => ({ on: {}, value: "", setAttribute() {}, addEventListener(kind, run) { this.on[kind] = run; } });
+const el = () => ({ on: {}, value: "", dataset: {}, setAttribute() {}, addEventListener(kind, run) { this.on[kind] = run; } });
 """
 
 
@@ -57,8 +57,8 @@ def test_enter_adds_a_line_and_pasted_lines_are_one_each() -> None:
     code = lists + ADD_FIELD + _block("function addField(label, placeholder, add,", "\n  }\n")
     call = (
         'const got = []; const field = addField("Add", "Add", (text) => got.push(text));'
-        ' field.value = "  Ship  "; field.on.keydown({ key: "Enter", preventDefault() {} });'
-        ' field.on.keydown({ key: "Enter", preventDefault() {} });'
+        ' field.value = "  Ship  "; field.on.keydown({ key: "Enter", preventDefault() {}, stopPropagation() {} });'
+        ' field.on.keydown({ key: "Enter", preventDefault() {}, stopPropagation() {} });'
         ' field.on.paste({ clipboardData: { getData: () => "- one\\n2. two\\n\\n- [ ] three" }, preventDefault() {} });'
         " return new Promise((done) => setTimeout(() => done({ got, left: field.value }), 0));"
     )
@@ -139,7 +139,7 @@ def _node(code: str):
 def test_words_left_in_an_adder_are_added_and_kept_until_then() -> None:
     """L-general-12002: Finish, Back and Escape dropped words typed but not entered."""
     code = (
-        "const el = () => ({ on: {}, value: '', setAttribute() {}, addEventListener(kind, run) { this.on[kind] = run; } });"
+        "const el = () => ({ on: {}, value: '', dataset: {}, setAttribute() {}, addEventListener(kind, run) { this.on[kind] = run; } });"
         "const document = { activeElement: null };"
         + _block("function addField(label, placeholder, add,", "\n  }\n")
         + "let kept = 'half a job'; const got = [];"
@@ -168,3 +168,43 @@ def test_a_change_with_the_server_away_is_made_and_kept_once() -> None:
         " console.log(JSON.stringify({ actions: s.model.actions.map((a) => a.text), fields: s.fields })); })();"
     )
     assert _node(code) == {"actions": ["away job"], "fields": {}}
+
+
+def test_a_clash_that_turns_out_the_same_leaves_no_draft_behind() -> None:
+    """A reload right after typing: the dying page's save lands, the new page's is refused, both say the same words. The
+    draft stayed with its old hash, came back on the next load and the words typed after it were lost."""
+    model = (JS_DIR / "meetings-page-model.js").read_text(encoding="utf-8")
+    code = (
+        "const stored = {}; const prefs = { json: (k, d) => (k in stored ? JSON.parse(stored[k]) : d),"
+        " set: (k, v) => (stored[k] = v), setJSON: (k, v) => (stored[k] = JSON.stringify(v)), remove: (k) => delete stored[k] };"
+        "const window = { MeetingsKit: {}, addEventListener() {} }; const document = { addEventListener() {} };"
+        "let now = { content_hash: 'old', agenda: [], notes: '', decision_rows: [], actions: [] };"
+        "const apiJson = async (url, o) => { if (o) throw Object.assign(new Error('moved'), { status: 409 }); return now; };"
+        "const refreshEntries = async () => {}; const voiceLine = () => 'failed';\n" + model
+        + "\n(async () => { const page = window.MeetingsKit.page; const s = await page.load(1);"
+        " s.model.notes = 'R9'; s.dirty.add('notes'); page.keep(s); now = { ...now, content_hash: 'new', notes: 'R9' };"
+        " await page.flush(s); console.log(JSON.stringify({ hash: s.hash, left: Object.keys(stored) })); })();"
+    )
+    assert _node(code) == {"hash": "new", "left": []}
+
+
+def test_the_new_meeting_form_comes_back_until_it_is_made_or_cancelled() -> None:
+    """L-general-12002: Escape or a press outside closed New meeting and everything typed in it was gone."""
+    source = (JS_DIR / "meetings.js").read_text(encoding="utf-8")
+    start = source.index('const NEW_FORM = "meeting-draft:new";')
+    code = (
+        "const stored = {}; const prefs = { setJSON: (k, v) => (stored[k] = v), remove: (k) => delete stored[k] };"
+        + source[start : source.index("//: **New meeting** (decision 1)", start)]
+        + "const on = {}; const card = { addEventListener: (kind, run) => (on[kind] = run) }; let title = 'Roof';"
+        " const forget = keepForm(card, true, () => ({ title })); on.input(); const held = { ...stored };"
+        " forget(); title = 'late'; on.focusout();"
+        " console.log(JSON.stringify([blankForm({}), blankForm({ title: 'x' }), held, stored]));"
+    )
+    assert _node(code) == [True, False, {"meeting-draft:new": {"title": "Roof"}}, {}]
+
+
+def test_a_time_that_cannot_be_read_is_asked_again_with_the_words_in_the_box() -> None:
+    """Source text: "whenever idk" closed the dialog and only a toast said why; what was typed was gone."""
+    source = (JS_DIR / "meetings.js").read_text(encoding="utf-8")
+    assert "const first = when || `tomorrow at ${presetDate.says()}`" in source
+    assert 'note: when ? error.message : ""' in source

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 49 | 8 | 0 | 17 | 57 |
-| all | 0 | 99 | 17 | 1 | 97 | 116 |
+| general | 0 | 46 | 8 | 0 | 17 | 54 |
+| all | 0 | 96 | 17 | 1 | 97 | 113 |
 
 ## Dispatch
 
@@ -163,12 +163,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10851** `general` open, S: A screensaver start's leftover nodes are over the limit when the computer is busy. From w-graphtime, L-general-10151. Evidence: test_a_start_leaves_nothing_behind: 103 nodes a start in one whole run at load average 14 (limit 40), 16 when PART=rest ran alone; the figure may not have dozed off in its 2 s
 - [ ] **L-general-10950** `general` open, M: Notes scrolls at 40 to 55 ms a frame at 4x CPU, glass or not. From hub A brief, w-speedsix-1227, 2026-12-27. Evidence: 4x CPU, 3,000 notes, 1440x900, headless: 50 ms a frame against 34 is not reproduced as a cost of glass on the page's own thread. Default glass 42 to 46 ms a frame, off 42 to 44; clear dark glass with sheen and background art 51 to 57 against 44, and the main thread does the same work: the extra is the graphics process drawing in software (2,550 ms against 670 over 200 frames), which a graphics card does. Sheen, shadow, chip clips and blur were each switched off alone, one at a time: all inside the noise. Fixed on the way: the arrow's search for form buttons and the look for open menus walked the whole page on every frame (script of 80 notches 1,710 to 1,410 ms). What a notch costs now, both looks: script 17, paint 11 to 18, layers 10, style 11, layout 9 ms. Left: each icon's nudge is a transform of its own (204 in view; without them the layer pass read 7.9 from 11.1 in one run, not repeated); a trace from the owner's PC with glass on
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
-- [ ] **L-general-12000** `general` open, S: Meeting page: the clock button on a job's reminder opens Reminders behind the meeting, which stays on top, so nothing appears to happen (two Back taps to close on a phone). From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: frontend/js/meetings-page.js, 1440 and 390
-- [ ] **L-general-12001** `general` open, S: Meeting page on a phone: Before you meet links paint over the Start meeting button, so a tap on it opens a note. From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: 390x844: link at y 777-821 over button at y 792-836
-- [ ] **L-general-12002** `general` open, S: Meeting page: a decision or job typed but not entered is silently dropped by Finish. From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: 390x844 touch
-- [ ] **L-general-12003** `general` open, M: Meeting jobs shown as yours ("You") are missing from Promises, and carried-over jobs read "Came up again" with the same quote twice before the next meeting. From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: Promises: 6 of 9 jobs listed
-- [ ] **L-general-12004** `general` open, S: A saved next meeting and its source show as two identical undated rows in search and Recently added. From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: search and Recently added
-- [ ] **L-general-12005** `general` open, S: Meeting job owners read "Tom" for @Tom Okafor but "Tom Okafor" when written plainly; a finished meeting's card shows the raw "finished 2026-12-27 05:24" line. From blind test of the meeting page, roam sonnet13 2026-12-27 (not reproduced by the roam). Evidence: owner labels and card text
+- [ ] **L-general-12251** `general` open, S: Meeting page: the Finish panel (remind me, next meeting date) is gone after a reload; only the ... menu offers Next meeting. From w-meet blind test 2026-12-27.
+- [ ] **L-general-12252** `general` open, M: Next meeting: carried jobs sit in the agenda as raw text with @names and are listed again under Before you meet. From w-meet blind test 2026-12-27.
+- [ ] **L-general-12253** `general` open, S: New meeting: Start the meeting only makes the page, which offers Start meeting again. From w-meet blind test 2026-12-27.
 
 ## Owner calls
 

@@ -1159,6 +1159,14 @@ function sheetOverOpener(overlay, returnFocus) {
 //: is a class rather than a second recipe so everything else about a sheet,
 //: the scrim, the tier, the head with its X, Escape and the backdrop press,
 //: stays the one thing it already is.
+//: A field in a sheet that takes an Escape of its own: a math field in LaTeX mode, back to the formula (maths1527:
+//: the sheet closed first), and an add box with words in it (`data-own-escape`), which adds them and stays.
+openSheet.fieldTakesEscape = (card) => {
+  const at = document.activeElement;
+  if (!card.contains(at)) return false;
+  return at.closest("math-field")?.mode === "latex" || Boolean(at.matches("[data-own-escape]") && at.value.trim());
+};
+
 function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null, headless = false }) {
   const overlay = document.createElement("div");
   overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
@@ -1268,9 +1276,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: stayed up and the Settings window closed, INBOX 595's sweep).
     const menus = document.querySelectorAll(".action-menu:not(.hidden)");
     if ([...menus].some((menu) => !card.contains(menu) || menu.closest(".menu-wrap"))) return;
-    //: A math field in LaTeX mode takes its own Escape, back to the formula (maths1527: the sheet closed first).
-    const field = document.activeElement?.closest?.("math-field");
-    if (field && card.contains(field) && field.mode === "latex") return;
+    if (openSheet.fieldTakesEscape(card)) return;
     event.stopPropagation();
     //: An open '?' popover takes the first Escape, the sheet the next.
     if (openHelpPopovers.size) {

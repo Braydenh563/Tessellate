@@ -283,6 +283,8 @@
     take(s, data);
     Object.assign(s.model, merged);
     for (const part of dirty) s.dirty.add(part);
+    //: With nothing left to send, the draft goes too: left behind, it came back over newer words with its old hash.
+    kit.page.keep(s);
     s.draw?.all();
     return true;
   }
