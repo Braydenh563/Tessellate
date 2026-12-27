@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Screensavers: Lanterns, Cave, Isles, Balloons and Library have their pictures in the picker at every hour of the day.
 - Speed: a screensaver or an animated background comes up without holding the app (Notebook constellation's longest hold at 4x CPU 175 ms from 544, Night hill 120 from 288, Dusk hills 104 from 289, Above the Earth 211 from 369, Koi pond 189 from 277) (L-general-6801).
 - Speed: going back to Notes after scrolling down it takes about half the time (click to picture at 4x CPU, 3,000 notes: 232 ms from 416), and the place is kept as before (L-general-553).
 - Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
