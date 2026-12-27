@@ -23,22 +23,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @contextmanager
-def serving(data: Path) -> Iterator[dict[str, str]]:
-    """The environment for a script that drives a server started here, on a free port, over `data`."""
-    if not shutil.which("node"):
-        pytest.skip("needs node")
+def server(data: Path, *command: str) -> Iterator[dict[str, str]]:
+    """A server started here, on a free port, over `data`: its environment, with its address as `BASE`. `command` is what
+    runs it with, for one that is not plain uvicorn (`TESSELLATE_PORT` says where it listens)."""
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_NO_AUTO_INSTALL": "1", "TESSELLATE_DATA_DIR": str(data)}
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_NO_AUTO_INSTALL": "1", "TESSELLATE_DATA_DIR": str(data), "TESSELLATE_PORT": str(port)}
     with (data / "server.log").open("w") as log:
-        server = subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)], env=env, stdout=log, stderr=log, cwd=ROOT
-        )
+        plain = ("-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port))
+        running = subprocess.Popen([sys.executable, *(command or plain)], env=env, stdout=log, stderr=log, cwd=ROOT)
         try:
             patience = Patience(60)
             while patience.left():
-                assert server.poll() is None, (data / "server.log").read_text()[-2000:]
+                assert running.poll() is None, (data / "server.log").read_text()[-2000:]
                 try:
                     urllib.request.urlopen(f"http://127.0.0.1:{port}/auth/status", timeout=1)
                     break
@@ -46,13 +44,22 @@ def serving(data: Path) -> Iterator[dict[str, str]]:
                     time.sleep(0.2)
             else:
                 raise AssertionError("the server did not come up: " + (data / "server.log").read_text()[-2000:])
-            env |= {"BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
-            env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
-            env["NODE_PATH"] = os.pathsep.join(filter(None, [env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-            yield env
+            yield {**env, "BASE": f"http://127.0.0.1:{port}"}
         finally:
-            server.terminate()
-            server.wait(timeout=20)
+            running.terminate()
+            running.wait(timeout=20)
+
+
+@contextmanager
+def serving(data: Path) -> Iterator[dict[str, str]]:
+    """The environment for a script that drives a server started here."""
+    if not shutil.which("node"):
+        pytest.skip("needs node")
+    with server(data) as env:
+        env |= {"SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
+        env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
+        env["NODE_PATH"] = os.pathsep.join(filter(None, [env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
+        yield env
 
 
 def node(script: str, env: dict[str, str], timeout: float = 240, **more: str) -> dict | list:

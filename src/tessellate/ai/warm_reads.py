@@ -70,6 +70,7 @@ def _read_with(reader: Callable, session, turns: afterunlock.Turns) -> None:  # 
     """One route's reading. One that fails is said in the log and costs its own first request, not every other's too."""
     try:
         reader(session, turns)
+        session.rollback()  # each reading its own: one held for all of them kept the write-ahead log from being emptied
     except Exception:  # noqa: BLE001  # the route itself still reads what it needs
         logger.warning("The read-ahead of %s did not finish; its first request reads instead.", reader.__module__, exc_info=True)
 
@@ -94,6 +95,7 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
                     for note in insights.recent_notes(session):
                         factgraph.facts(note)
                         turns.rest()
+                    session.rollback()
                     #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
                     read_scope.rescope(session, read_scope.every_open_space(session))
                     kept_numbers_store.read_ahead(session, turns)

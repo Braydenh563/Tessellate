@@ -514,9 +514,9 @@
           if (entry.isIntersecting) nameMarkOnScreen.add(entry.target);
           else nameMarkOnScreen.delete(entry.target);
           if (entry.isIntersecting) entry.target.dataset.nmOn = "";
+          else delete entry.target.dataset.nmOn;
           if (entry.isIntersecting) nameMarkKeyboard(entry.target);
           if (entry.isIntersecting && (Number(entry.target.dataset.nmSize || entry.target.getAttribute("width")) || 0) >= K.NM_IDLE_MIN) nameMarkIdleWake();
-          else delete entry.target.dataset.nmOn;
           if (!entry.target.isConnected) nameMarkObserver.unobserve(entry.target);
         }
       });

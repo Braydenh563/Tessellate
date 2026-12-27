@@ -346,6 +346,19 @@ def _stop_background_work() -> None:
         jobs.stop_all()
     except Exception as exc:  # noqa: BLE001  # best effort on the way out
         logger.warning("couldn't stop background work before exiting: %s", exc)
+    empty_the_log()
+
+
+def empty_the_log() -> None:
+    """A private note's words from before its seal may still be in the write-ahead log, and an abrupt exit runs no
+    lifespan to fold it in. A short wait for a read that is open (`log_emptier.QUIT_WAIT`)."""
+    try:
+        from tessellate.core import deps, log_emptier
+
+        if (db := deps.peek_db()) is not None:
+            log_emptier.at_quit(db.engine)
+    except Exception as exc:  # noqa: BLE001  # best effort on the way out
+        logger.warning("couldn't empty the write-ahead log before exiting: %s", exc)
 
 
 def _leave() -> None:

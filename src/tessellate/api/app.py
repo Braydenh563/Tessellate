@@ -10,6 +10,7 @@ core/security.py, which runs alongside the CSP from the same module.
 
 from __future__ import annotations
 
+import functools
 import gzip
 import hashlib
 import hmac
@@ -379,7 +380,7 @@ class RevalidatedStatic(StaticFiles):
                 **scope,
                 "headers": [(k, v) for k, v in scope.get("headers", []) if k.lower() != b"range"],
             }
-        response = await super().get_response(path, scope)
+        response = await self._found(path, scope)
         response = await self._precompressed(response, scope, strip)
         query = scope.get("query_string", b"")
         if isinstance(query, bytes):
@@ -390,6 +391,32 @@ class RevalidatedStatic(StaticFiles):
         else:
             response.headers.setdefault("Cache-Control", "no-cache")
         return response
+
+    async def _found(self, path: str, scope):
+        response = self._at_hand(path, scope)
+        if response is None:
+            response = await super().get_response(path, scope)
+            if isinstance(response, FileResponse):
+                self._where[path] = str(response.path)
+        return response
+
+    @functools.cached_property
+    def _where(self) -> dict[str, str]:
+        """The file each path was answered with, so one that is not in memory is not looked up twice."""
+        return {}
+
+    def _at_hand(self, path: str, scope):
+        """The answer for a file whose compressed bytes are in memory: looked up here, not on a worker thread, since each
+        hand-over waits for the interpreter behind whatever else is running (`core/gcpace.py`). None for any other."""
+        if scope["method"] not in ("GET", "HEAD") or self._where.get(path) not in self._gzip_cache:
+            return None
+        try:
+            full, stat = self.lookup_path(path)
+        except (OSError, ValueError):  # Starlette's own look says which refusal it is
+            return None
+        if stat is None or self._gzip_cache.get(str(full), (0, 0))[:2] != (stat.st_mtime_ns, stat.st_size):
+            return None
+        return self.file_response(full, stat, scope)
 
     #: **Each file is compressed once, not on every fetch** (INBOX 472).
     #: `GZipMiddleware` compressed a static file afresh on every request:
@@ -1805,6 +1832,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         # tests/test_flaw_class_lints.py): it is the app's housekeeping, a
         # quiet kind, after the server is up (ARCH-19).
         concurrency.apply_worker_limit()
+        gcpace.fine_clock(jobs.timer)
         if not os.environ.get("PYTEST_CURRENT_TEST"):
             _warm_extras_footprints()
             _prewarm_answers()

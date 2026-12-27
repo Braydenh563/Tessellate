@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, backup_files, backup_read, backup_records, backup_tidy, daily_backup, deps, diskspace, extras, jobruns, jobs, older_notebook, selfcheck, stream_steps, sync_state
+from tessellate.core import backup, backup_bundle, backup_files, backup_read, backup_records, backup_tidy, daily_backup, deps, diskspace, extras, jobruns, jobs, log_emptier, older_notebook, selfcheck, stream_steps, sync_state
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.api.this_computer import is_another_device, this_computer_only, without_folders
@@ -253,7 +253,7 @@ def _notebook_replaced(request: Request) -> Iterator[None]:
     happens here, the moment the file is another one, so nothing that fails
     later can leave the old key sealing notes the restored vault never opens."""
     config = deps.get_config()
-    with _jobs_held(request):
+    with _jobs_held(request), log_emptier.held():
         # Every connection must be closed while the file is replaced, and no
         # chat step left inside a query (core/stream_steps.py).
         stream_steps.drain()

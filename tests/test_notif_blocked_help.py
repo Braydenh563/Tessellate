@@ -16,11 +16,11 @@ import json
 import re
 import shutil
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
-from tests._app_js import JS_DIR
-from tests._app_js import frontend_text
+from tests._app_js import JS_DIR, frontend_text
 from tests._surface_assets import surface_text
 
 STATUS = frontend_text("status.js")
@@ -100,6 +100,7 @@ globalThis.location = {{ origin: "http://127.0.0.1:8798" }};
 globalThis.prefs = {{ get: () => {json.dumps(off)}, set() {{}} }};
 globalThis.reminderCounts = {{ open: {reminders_open} }};
 globalThis.healthFacts = async () => ({json.dumps(health or {})});
+globalThis.afterFrames = (fn) => fn();
 globalThis.toast = (t) => toasts.push(t);
 globalThis.copyToClipboard = async (t) => copied.push(t);
 globalThis.apiJson = async (url, o) => posted.push([url, o && o.method]);
@@ -254,10 +255,10 @@ def test_a_system_that_refuses_is_a_503(client, monkeypatch):
 def test_another_device_cannot_open_it_and_is_not_offered_it(client, monkeypatch):
     """The guard is `this_computer_only` (tests/test_this_computer_only.py lists
     the route); health is what keeps the button off a phone."""
-    from tessellate.api import routes_maintenance
+    from tessellate.api import app as app_module
 
-    # A Mac's name: /health also looks for git, and `shutil.which` told "win32" here calls a Windows module.
-    monkeypatch.setattr(routes_maintenance.sys, "platform", "darwin")
+    #: This module's own `sys` alone: the whole process told it is Windows breaks `shutil.which` on Python 3.13.
+    monkeypatch.setattr(app_module, "sys", SimpleNamespace(platform="win32"))
     assert client.get("/health").json()["notification_settings"] is True
     theirs = client.get("/health", headers={"x-forwarded-for": "10.0.0.9"}).json()
     assert theirs["notification_settings"] is False

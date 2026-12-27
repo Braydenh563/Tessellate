@@ -407,7 +407,7 @@ class DatabaseManager(IndexesMixin):
         """Words written over just before a crash (a note being made private) are still in the write-ahead log:
         fold it into the file and empty it. The search tables drop a deleted row's words as they go (secure-delete)."""
         with self.engine.connect() as connection:
-            #: A start must not sit out the whole busy timeout behind another process's read: the next one finishes.
+            #: A start must not sit out the whole busy timeout behind another process's read.
             connection.exec_driver_sql("PRAGMA busy_timeout=500")
             try:
                 busy = connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)").first()
@@ -415,6 +415,7 @@ class DatabaseManager(IndexesMixin):
                 connection.exec_driver_sql(f"PRAGMA busy_timeout={concurrency.WRITE_WAIT_MS}")
         if busy and busy[0]:
             logging.getLogger(__name__).warning("Could not empty the write-ahead log at start: another reader holds it")
+            importlib.import_module("tessellate.core.log_emptier").soon(self.engine)  # tried until it is done
 
     def make_search_tables(self) -> None:
         """The search tables made from the notes where a repair took them out (`filecheck.mend_index`)."""
@@ -666,9 +667,9 @@ class DatabaseManager(IndexesMixin):
         try:
             with self.engine.connect() as connection:
                 connection.exec_driver_sql("PRAGMA optimize")
-                connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
         except Exception as exc:  # noqa: BLE001  # a quit must not fail over statistics
             logging.getLogger(__name__).info("PRAGMA optimize skipped: %s", exc)
+        importlib.import_module("tessellate.core.log_emptier").at_quit(self.engine)  # it reads `jobs`, which reads this
 
     def session(self) -> Session:
         """A fresh session; caller is responsible for closing it."""

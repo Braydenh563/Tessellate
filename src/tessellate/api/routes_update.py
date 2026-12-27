@@ -934,6 +934,8 @@ def _exit_once_launched(watched: _ApplyState | None = None, attempt: int | None 
             # `finally`: the installer the person reopens the app after must
             # not find a lock naming this pid (core/instance_lock.py).
             from tessellate.core import instance_lock
+            from tessellate.launcher_relaunch import empty_the_log
 
+            empty_the_log()  # nor is there a lifespan to fold the write-ahead log in
             instance_lock.release()
             exit_now(0)
