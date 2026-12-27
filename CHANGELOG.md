@@ -22,7 +22,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "files" or "images" on its own also says what else the Library holds, and a question about your categories or tags in words draws the same bar chart as its command.
 - "What is the table number" asks your notes, not the manual's page on numbering tables.
 - A little more room between the greeting's lines, a note's "read again" row and a suggested category on a card.
-- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - "Then and now" on the oldest version scrolls the comparison into view instead of opening it off screen.
 - A note's Earlier versions no longer repeat the newest change as an empty row; the "Now" card says when it was made and by whom.
 - A reminder typed as "Dinner 7pm sat" is called Dinner, and "report due end of month" keeps its small letters.
