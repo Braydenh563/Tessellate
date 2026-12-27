@@ -453,13 +453,29 @@
 //: from, so on a short line the grips lay over them and a tap on the + took hold of the line instead.
 wbSyncMapEdgeHandles.under = (id) => {
   const host = wbInstances.query("#wb-overlay-zoom-group > .wb-map-edge-grips");
-  const buttons = host ? wbInstances.query(`.wb-map-node[data-id="${id}"] .wb-map-actions`)?.children : null;
-  if (!buttons) return;
-  const taken = Array.from(buttons, (button) => button.getBoundingClientRect());
+  const column = host ? wbInstances.query(`.wb-map-node[data-id="${id}"] .wb-map-actions`) : null;
+  if (!column) return;
+  wbSyncMapEdgeHandles.stepAside(column, host._wbHandle?.getBoundingClientRect());
+  const taken = Array.from(column.children, (button) => button.getBoundingClientRect());
   const grips = Array.from(host.children, (grip) => [grip, grip.getBoundingClientRect()]);
   for (const [grip, g] of grips) {
     grip.classList.toggle("is-under", taken.some((r) => g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top));
   }
+};
+//: **The bend grip keeps its place and the buttons step aside for it** (L-mindmap-8503): up or down, whichever is
+//: nearer, at most a button and a half.
+wbSyncMapEdgeHandles.stepAside = (column, grip) => {
+  const box = column.getBoundingClientRect();
+  const zoom = d3.zoomTransform(wbInstances.container()).k || 1;
+  const was = (parseFloat(column.style.marginTop) || 0) * zoom;
+  const top = box.top - was, bottom = box.bottom - was;
+  let to = 0;
+  if (grip?.width && column.parentElement.dataset.flow !== "down" && grip.left < box.right && grip.right > box.left && grip.top < bottom && grip.bottom > top) {
+    const up = grip.top - 2 - bottom, down = grip.bottom + 2 - top;
+    const near = -up <= down ? up : down;
+    if (Math.abs(near) <= box.height * 0.75) to = near;
+  }
+  if (Math.abs(to - was) >= 0.5) column.style.marginTop = to ? `${to / zoom}px` : "";
 };
 function wbSyncMapEdgeHandles() {
   const group = wbInstances.query("#wb-zoom-group .wb-map-edges");

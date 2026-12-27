@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map: on a short line the + and link buttons step up or down so the line's bend grip is never hidden under them (L-mindmap-8503).
 - The running bar no longer sits over the foot of the page for the housekeeping each start does by itself; the Activity panel still lists it (L-general-8517).
 - Chat on a short phone keeps its first starter whole: the line above gives way before it does.
 - Settings, Appearance: Reset counts what is changed again once a look is picked, reset or put back.
