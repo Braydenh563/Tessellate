@@ -252,8 +252,12 @@ def look(folder: Path) -> dict:
 
 def _child(work) -> tuple[int, dict]:  # noqa: ANN001
     """Run `work` in a fork; its exit (negative for a signal) and what it wrote."""
+    from tessellate.core import afterunlock
+
     out = tempfile.TemporaryFile("w+")
-    pid = os.fork()
+    #: Held across the fork: a launch thread of `load` in its turn just then left the child a lock nobody lets go of.
+    with afterunlock._turn:
+        pid = os.fork()
     if pid == 0:
         code = 3
         try:

@@ -166,6 +166,9 @@
   margin-block: calc(-1 * var(--space-2));
   align-self: center;
 }
+#appearance-panel .setting-hint-row > .setting-reset {
+  margin-block-end: 0;
+}
 #appearance-panel .setting-scope {
   position: relative;
   flex: none;

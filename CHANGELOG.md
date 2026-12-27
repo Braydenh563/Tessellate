@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Starting without a password no longer waits for the tidy-up's warm-up: ready in about 0.55 s on an empty notebook, from 0.98.
+- Settings and Appearance on a phone: a row's reset button no longer sits over the line of help under it.
 - Settings, Privacy on a phone: Export and Clear and forget no longer overlap (8 px).
 - Mind map: zooming out over a big map stays smooth. What lies past the window is drawn on the zoom's own frames and starts earlier, so no step stops for it (500 topics: worst step 112 to 209 ms before, 28 to 35 after).
 - Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.

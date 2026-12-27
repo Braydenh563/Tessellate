@@ -476,19 +476,31 @@ def session(app_state):
     s.close()
 
 
+def _started_app():
+    """`create_app()`, with the Tidy badge's warm-up over: it reads the notebook on its own thread, and a test that
+    counts scans or lists what runs would pass or fail on which came first."""
+    from tessellate.api.app import create_app
+    from tessellate.core import jobs
+
+    app = create_app()
+    for job in jobs._seated("thread"):
+        if job.name == "tidy-warmup" and job.thread is not None:
+            job.thread.join(10)
+    return app
+
+
 @pytest.fixture()
 def client(app_state):
     """TestClient with ALL AI unavailable, proves capture and keyword
     search work with zero AI, and keeps results identical whether or not
     the developer happens to have Ollama running."""
-    from tessellate.api.app import create_app
     from tests.fakes import FakeEmbeddingService, FakeOllama
 
     deps.override_ai(
         ollama=FakeOllama(running=False),
         embeddings=FakeEmbeddingService(available=False),
     )
-    return TestClient(create_app())
+    return TestClient(_started_app())
 
 
 @pytest.fixture()
@@ -516,9 +528,7 @@ def ai_client(app_state, fake_ollama, fake_embeddings):
     The categories the fake model names exist already: since L-general-600 a name the notebook
     lacks is a chip, never a write, so a test of "the model files it" starts from a notebook
     that has the category."""
-    from tessellate.api.app import create_app
-
-    client = TestClient(create_app())
+    client = TestClient(_started_app())
     for name in ("Dad Jokes", "Shopping", "Sport Results", "Misc"):
         client.post("/categories", json={"name": name})
     return client

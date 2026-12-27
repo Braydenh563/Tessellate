@@ -6504,6 +6504,10 @@ select {
   margin-block: calc(-1 * var(--space-2));
   align-self: center;
 }
+/* With a line of help under the name, no lower than the gap between them: a thumb-sized one sat 2px into it. */
+#settings-modal .setting-hint-row > .setting-reset {
+  margin-block-end: 0;
+}
 /* A small screen after the name. The words "On this device" stood here on every second row, and in a narrow pane they
    pushed the name, its "?" and the reset onto three lines (the owner, 2026-12-23). */
 #settings-modal .setting-scope {
