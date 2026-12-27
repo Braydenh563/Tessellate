@@ -16,7 +16,8 @@ from types import SimpleNamespace
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import moved_on, promises, reminder_parser, study
+from tessellate.ai import moved_on, promises, reminder_parser, repeats_noted, study
+from tessellate.ai.recognise_repeats import turn_words
 from tessellate.core import clock, config, ring_times
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_END
 from tessellate.repo import address_book
@@ -158,8 +159,30 @@ def _one(row, entry, now: datetime, start: int) -> tuple[dict | None, int]:  # n
         "until": row.until.date().isoformat() if row.until else None,
         "precision": row.precision,
         "at": _instant(row.at, now) if row.precision == "minute" else None,
+        "repeats": turn_words(remind["recurring"], row.at),
         "remind": remind,
     }, read_to
+
+
+def _repeat(said: dict, now: datetime) -> dict:
+    """A turn that comes round again ("Rent is due on the 1st of every month"), listed on its next day."""
+    entry, due = said["entry"], said["due"]
+    alerts = said["clock"] and due - timedelta(minutes=_ALERT_MINUTES) > now.replace(tzinfo=None)
+    return {
+        "key": said["key"],
+        "entry_id": entry.id,
+        "note_title": study.note_title(entry.content or "", size=_TEXT_MOST),
+        "text": said["text"][:_TEXT_MOST],
+        "on": due.date().isoformat(),
+        "until": None,
+        "precision": "minute" if said["clock"] else "day",
+        "at": _instant(due, now) if said["clock"] else None,
+        "repeats": turn_words(said["recurring"], due),
+        "remind": {
+            "text": said["text"][:_TEXT_MOST], "due_at": _instant(due, now), "entry_id": entry.id, "recurring": said["recurring"],
+            **({"alert_minutes": _ALERT_MINUTES} if alerts else {}),
+        },
+    }
 
 
 def _instant(wall: datetime, now: datetime) -> str:
@@ -179,35 +202,58 @@ def _standing(session: Session, rows: list, kept_back: set[str]) -> list:
     return out
 
 
-def noted(session: Session, kept_back: set[str]) -> list[dict]:
-    """Every such day, soonest first, one a note a day."""
+def _rings_for(day: date, phrase: str, due: date, words: str, due_is_named: bool) -> bool:
+    """Whether a reminder on the note is this day's: on it, or ahead of it. Ahead of it on another day the note names
+    it is that day's ("plumber on the 8th, bulbs by the 12th"), unless its own words say this one."""
+    ahead = day - timedelta(days=_LEAD_MOST) <= due < day
+    return due == day or (ahead and (not due_is_named or phrase in words))
+
+
+def _is_set(day: date, phrase: str, notes: tuple[int, ...], reminded: dict, named: set) -> bool:
+    """Whether a reminder of one of these notes rings for this day."""
+    return any(_rings_for(day, phrase, due, words, (note, due) in named) for note in notes for due, words in reminded.get(note, ()))
+
+
+def _reminded(session: Session, notes: list[int], now: datetime) -> tuple[dict[int | None, list[tuple[date, str]]], set]:
+    """The day and words of each reminder by its note, and the marks of all of them."""
+    by_note: dict[int | None, list[tuple[date, str]]] = {}
+    seen: set = set()
+    for entry_id, due, words in reminder_repo.set_already(session, notes, clock.naive_utc(now)):
+        day = config.loaded_users_clock(due).date()
+        by_note.setdefault(entry_id, []).append((day, words))
+        seen.add((day, words.casefold()))
+    return by_note, seen
+
+
+def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> list[dict]:
+    """Every such day, soonest first, one a note a day, and the next turn of what a note says comes round again."""
     now = config.loaded_user_now()
     rows = _standing(session, timeline_repo.dates_from(session, now.replace(tzinfo=None)), kept_back)
-    if not rows:
+    repeats = repeats_noted.noted(session, now, kept_back)
+    if not (rows or repeats):
         return []
+    #: "Renew the insurance every year on 12 March" names a day as well: listed once, as the repeat.
+    listed = {(said["entry"].id, said["due"].date()) for said in repeats} | _kept_promises(session)
     changed = moved_on.ledger(session)
     #: A reminder carried over from the note that first named the day is this day's.
-    before = {(entry.id, row.at.date()): changed.moved_here(entry.id, row.at.date(), kept_back) for row, entry in rows}
-    reminded: dict[int | None, list[date]] = {}
-    seen: set = set()
-    for entry_id, due, words in reminder_repo.set_already(session, list({entry.id for _, entry in rows}.union(*before.values())), clock.naive_utc(now)):
-        day = config.loaded_users_clock(due).date()
-        reminded.setdefault(entry_id, []).append(day)
-        seen.add((day, words.casefold()))
-    kept = _kept_promises(session)
+    held_by = {(entry.id, row.at.date()): (entry.id, *changed.moved_here(entry.id, row.at.date(), kept_back)) for row, entry in rows}
+    notes = list(set().union(*held_by.values()))
+    reminded, seen = _reminded(session, notes, now)
+    named = timeline_repo.days_named(session, notes)
     out: list[dict] = []
     read_to: dict[tuple[int, str], int] = {}
     for row, entry in rows:
         day = row.at.date()
         place = (entry.id, row.phrase)
         item, read_to[place] = _one(row, entry, now, read_to.get(place, 0))
-        if item is None or item["key"] in kept_back or (entry.id, day) in kept:
+        if item is None or item["key"] in kept_back or (entry.id, day) in listed:
             continue
-        if any(day - timedelta(days=_LEAD_MOST) <= due <= day for note_id in (entry.id, *before.get((entry.id, day), ())) for due in reminded.get(note_id, [])):
+        if _is_set(day, row.phrase, held_by[entry.id, day], reminded, named):
             continue
         marks = {item["key"], (day, item["text"].casefold())}
         if marks & seen or _contacts_own(session, item):
             continue
         seen |= marks
         out.append(item)
-    return out
+    out.extend(_repeat(said, now) for said in repeats if with_repeats and said["open"])
+    return sorted(out, key=lambda item: (item["on"], item["at"] or ""))
