@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Desk companion: the log says how long the card took to draw its first frame, so a slow start can be told from a blank window.
 - Speed: a mind map makes a topic's add buttons when it is pointed at, focused or selected; a 500-topic map opens in about 860 ms of CPU, from 970.
 - Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
 - Tests: the Windows read-only day attaches the small disk read-only; a deny rule let a write through, so nothing was checked.
