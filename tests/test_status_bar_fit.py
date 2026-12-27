@@ -27,7 +27,7 @@ def _declared(selector: str, within: str = "") -> dict[str, str]:
     said: dict[str, str] = {}
     for sheet in sorted(CSS.glob("*.css")):
         open_blocks: list[str] = []
-        for head, brace in re.findall(r"([^{}]*)([{}])", re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)):
+        for head, brace in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)([{}])", re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)):
             if brace == "{":
                 open_blocks.append(" ".join(head.split(";")[-1].split()))
                 continue

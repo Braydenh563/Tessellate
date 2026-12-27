@@ -65,7 +65,8 @@ def test_an_edit_over_the_limit_is_refused_before_the_chat_is_cut():
     const calls = [], made = [];
     const node = (tag) => {
       const n = { tag, on: {}, dataset: {}, value: "", textContent: "", classList: { add() {}, remove() {}, contains: () => false },
-        append() {}, appendChild() {}, setAttribute() {}, setSelectionRange() {}, after() {}, focus() {}, remove() {}, querySelector: () => null, addEventListener: (type, fn) => { n.on[type] = fn; } };
+        append() {}, appendChild() {}, setAttribute() {}, setSelectionRange() {}, after() {}, focus() {},
+        remove() {}, querySelector: () => null, addEventListener: (type, fn) => { n.on[type] = fn; } };
       made.push(n);
       return n;
     };

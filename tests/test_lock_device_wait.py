@@ -12,7 +12,6 @@ run here in node, the rest held from the source, since the suite has no browser.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from tests._js_run import function, run
