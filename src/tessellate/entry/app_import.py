@@ -765,10 +765,10 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     if source == "memorymap":
         from tessellate.entry import export_folder
 
-        mine, edited = export_folder.here(session, shown)
+        mine, edited = export_folder.here(session, notes)
         existing = {source_key(source, key): at for key, at in mine.items()}
     else:
-        existing, edited = _already_here(session, [source_key(source, n.key) for n in shown]), set()
+        existing, edited = _already_here(session, [source_key(source, n.key) for n in notes]), set()
     lost = import_files.missing(session, {existing[key]: note for note in shown if (key := source_key(source, note.key)) in existing})
     rows = []
     for note in shown:
@@ -788,7 +788,9 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "files": len(note.files),
             "missing": len(lost.get(here, ())),
         })
-    return {"notes": rows, "more": max(0, len(notes) - len(shown))}
+    #: Past the rows, the ones already here: the run skips them, so the sheet must not count them as coming.
+    more_here = sum(source_key(source, note.key) in existing for note in notes[limit:])
+    return {"notes": rows, "more": max(0, len(notes) - len(shown)), "more_here": more_here}
 
 
 def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001

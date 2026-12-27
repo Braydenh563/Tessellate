@@ -151,3 +151,15 @@ def test_the_folder_is_known_when_it_was_sent_in_parts(client, session):
     client.post(f"/import/app/batches/{batch}?source=obsidian", files=[("files", (name, data)) for name, data in folder.items()])
     seen = client.post(f"/import/app?source=obsidian&dry_run=1&batch={batch}").json()
     assert seen["source"] == "memorymap" and [row["already"] for row in seen["notes"]] == [True]
+
+
+def test_the_preview_counts_what_is_already_here_past_its_rows(client, session):
+    """A re-import of 2,001 notes said "1,001 notes will be imported" with every one here."""
+    from tessellate.entry import app_import
+
+    files = [(f"v/{i}.md", f"Note {i}".encode()) for i in range(3)]
+    from tessellate.entry import dir_import
+
+    notes = app_import.read("obsidian", files, parse_frontmatter=dir_import.parse_frontmatter).notes
+    app_import.write(session, "obsidian", notes)
+    assert app_import.preview(session, "obsidian", notes, limit=1)["more_here"] == 2

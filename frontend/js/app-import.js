@@ -20,7 +20,7 @@
 //: closed it. A note already here starts unticked: the run would skip it.
 (() => {
   //: The words of an import, and what each says of the rows ticked. A backup looked inside brings its own (`asks`).
-  const importWords = (label, rows, more) => ({
+  const importWords = (label, rows, more, moreHere = 0) => ({
     title: "Import preview",
     sub: `${notesAndBoards(rows.filter((row) => !row.board).length + more, rows.filter((row) => row.board).length)} from ${label}. Untick any you do not want.`,
     verb: "Import", what: "note", stop: "Import nothing", off: false,
@@ -28,11 +28,12 @@
       const changed = query.includes(UPDATE_OFF) ? 0 : rows.filter((row, at) => ticked[at] && row.edited).length;
       const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
       const boards = rows.filter((row, at) => ticked[at] && row.board).length;
-      const n = ticked.filter(Boolean).length + more - boards;
+      const n = ticked.filter(Boolean).length + more - moreHere - boards;
       const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
       const over = changed ? ` ${nounCount(changed, "note")} here will be updated.` : "";
       const made = changed && n === mend + changed && !boards ? "" : `${notesAndBoards(n - mend - changed, boards)} will be imported.`;
-      return `${made}${over}${back}`.trim() + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
+      return `${made}${over}${back}`.trim() + (more > moreHere ? ` The ${more - moreHere} past the first ${rows.length} come too.` : "")
+        + (moreHere ? ` ${moreHere} past the first ${rows.length} ${moreHere === 1 ? "is" : "are"} already here.` : "");
     },
     state: (row, query = "") => (row.edited ? (query.includes(UPDATE_OFF) ? "Changed in the files, so it comes in beside the one here. " : "Changed in the files: updates the note here, and its old words stay in History. ") : row.board ? `${row.already ? "Already here. " : ""}A canvas, which becomes a board: ${nounCount(row.items, "thing")} on it. ` : !row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
   });
@@ -82,7 +83,7 @@
   const UPDATE_OFF = "&update=0";
 
   //: Resolves to the keys left unticked, or null when it was closed.
-  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more), choices = {}, loose = 0, looseNames = [], refused = [] }) {
+  function importPreview({ label, rows, more = 0, skipped = "", moreHere = 0, asks = importWords(label, rows, more, moreHere), choices = {}, loose = 0, looseNames = [], refused = [] }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -115,7 +116,7 @@
           }, false);
           run.classList.add("accent");
           const refresh = () => {
-            const n = ticked.filter(Boolean).length + more;
+            const n = ticked.filter(Boolean).length + more - moreHere;
             const files = loose && !(choices.query || "").includes(LOOSE_OFF) ? loose : 0;
             summary.textContent = asks.count(ticked, choices.query);
             setLabel(run, `ph:check ${asks.verb} ${n || nounCount(files, "file")}`);
@@ -376,7 +377,7 @@
         status.textContent = nothing;
         return;
       }
-      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, loose: seen.loose, looseNames: seen.loose_names, refused: seen.refused, choices });
+      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, moreHere: seen.more_here, loose: seen.loose, looseNames: seen.loose_names, refused: seen.refused, choices });
       if (chosen === null) {
         drop();
         status.textContent = "Nothing was imported.";
