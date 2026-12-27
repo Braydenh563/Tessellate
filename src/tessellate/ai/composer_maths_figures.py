@@ -14,6 +14,7 @@ from fractions import Fraction
 
 from tessellate.ai.composer_algebra import decimal, number
 from tessellate.ai.composer_request import Request
+from tessellate.core.lazyre import kept_rx
 
 _N = r"-?\d{1,12}(?:\.\d{1,8})?"
 _NUMBERS = re.compile(rf"(?<![\w.])({_N})(?![\w]|\.\d)")
@@ -110,7 +111,7 @@ _SHORT_UNIT = {"metre": "m", "metres": "m", "meter": "m", "meters": "m", "inch":
 
 def _shape(r: Request, low: str) -> str | None:
     for said, shape in _ALSO.items():
-        low = re.sub(rf"\b{said}\b", shape, low)
+        low = kept_rx(rf"\b{said}\b").sub(shape, low)
     what, shape = _measured(low)
     if (what, shape) not in _SHAPES:
         return None
@@ -126,8 +127,8 @@ def _shape(r: Request, low: str) -> str | None:
 
 def _measured(low: str) -> tuple[str, str]:
     """(what is asked for, the shape), each empty when none is named."""
-    what = next((w for w in ("surface area", "circumference", "perimeter", "volume", "area") if re.search(rf"\b{w}\b", low)), "")
-    shape = next((s for (_w, s) in _SHAPES if re.search(rf"\b{s}s?\b", low)), "")
+    what = next((w for w in ("surface area", "circumference", "perimeter", "volume", "area") if kept_rx(rf"\b{w}\b").search(low)), "")
+    shape = next((s for (_w, s) in _SHAPES if kept_rx(rf"\b{s}s?\b").search(low)), "")
     return ("circumference" if (what, shape) == ("perimeter", "circle") else what), shape
 
 

@@ -184,3 +184,20 @@ def test_a_card_is_looked_up_by_what_was_said_not_by_going_through_them_all(monk
     words = frozenset("my friend is coming over tonight and i remember some lentil thing written down somewhere how long does it take".split())
     composer_known._by_keys("advice", words)
     assert len(calls) < 200, len(calls)
+
+
+def test_a_question_asked_again_compiles_no_table_of_patterns(client):
+    """Python keeps 512 inline patterns for the whole app; past that each question compiled 400 again, 40 ms of every answer."""
+    import re
+
+    asks = ["who's doing the payments bug", "what's the guest wifi called", "how much is my rent", "how many nights is japan altogether"]
+    for ask in asks * 2:
+        _talk(client, ["The payments bug is with Priya."], ask)
+    made, real = [], re._compiler.compile
+    re._compiler.compile = lambda pattern, flags=0: made.append(pattern) or real(pattern, flags)
+    try:
+        for ask in asks:
+            _talk(client, [], ask)
+    finally:
+        re._compiler.compile = real
+    assert len(made) < 40 * len(asks), len(made)

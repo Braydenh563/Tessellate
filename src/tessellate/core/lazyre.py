@@ -13,6 +13,7 @@ the first argument of `re.sub(P, ...)`, and compare a match's `.re` with
 
 from __future__ import annotations
 
+import functools
 import re
 import threading
 from collections.abc import Callable
@@ -55,6 +56,13 @@ def compile_ahead(rest: Callable[[], None]) -> None:
 
 def lazy_compile(pattern: str, flags: int = 0) -> LazyPattern:
     return LazyPattern(pattern, flags)
+
+
+@functools.lru_cache(maxsize=4096)
+def kept_rx(pattern: str, flags: int = 0) -> re.Pattern:
+    """A pattern out of a table, or built from a word, compiled once. `re.search(row, text)` leans on Python's own cache,
+    which holds 512 for the whole app: past that every question compiled hundreds of them again."""
+    return re.compile(pattern, flags)
 
 
 def outside(pattern, said, text: str) -> str:

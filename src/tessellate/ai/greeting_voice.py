@@ -29,6 +29,7 @@ from tessellate.ai import greeting_empty
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_voices as pv
 from tessellate.ai import persona_words
+from tessellate.core.lazyre import kept_rx
 
 NAME_PLACEHOLDER = "{name}"
 #: A custom persona's own name stands in one sentence ("This is Pirate, and you are welcome here"; any name, plural or not, reads right): plain words only.
@@ -97,7 +98,7 @@ def voice_of(prompt: str | None, persona: str = "") -> Voice:
 
 def _cued(text: str, builtin: bool) -> tuple[str, ...]:
     """The voices the words of `text` name: the two strongest cues, else a tone axis."""
-    hits = [(len(re.findall(rx, text)), -i, name) for i, (name, rx) in enumerate(tables.CUES)]
+    hits = [(len(kept_rx(rx).findall(text)), -i, name) for i, (name, rx) in enumerate(tables.CUES)]
     names = tuple(h[2] for h in sorted(hits, reverse=True)[:2] if h[0] > 0)
     if len(names) == 1 and names[0] in pv.ROLES and not builtin:
         #: One role and a tone word ("a strict drill sergeant", "a warm

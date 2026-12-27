@@ -20,6 +20,7 @@ from tessellate.ai import question_noise, recognise_holidays, recognise_units, r
 from tessellate.ai.query_kinds import KINDS, Book, Field, Kind, Part
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import DAY_PARTS, day_said
+from tessellate.core.lazyre import kept_rx
 
 
 @dataclass(frozen=True)
@@ -230,7 +231,7 @@ def plain(question: str) -> str:
     """The question in the words the reader knows: lower case, contractions written out, no closing marks."""
     text = " ".join((question or "").lower().split())
     for pattern, said in _SAME:
-        text = re.sub(pattern, said, text)
+        text = kept_rx(pattern).sub(said, text)
     text = re.sub(r"[?!;]+", " ", text)
     text = " ".join(re.sub(r"(?<![.,])[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
     return _days_written(text) if "day" in text else text

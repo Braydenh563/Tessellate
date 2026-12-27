@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from tessellate.ai import act_synonyms, composer_calendar
 from tessellate.core.listing import listed
-from tessellate.core.lazyre import lazy_compile
+from tessellate.core.lazyre import kept_rx, lazy_compile
 
 #: The act runner's `propose` (acts.py), set when acts.py is imported: the
 #: agent's `propose_act` tool (ai/tools) calls it through this leaf rather
@@ -727,7 +727,7 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
 def cued_tool(text: str) -> str | None:
     """The tool the words alone name (`TOOL_CUES`), or None."""
     low = " ".join(str(text or "").lower().split())
-    return next((tool for tool, pattern in TOOL_CUES if re.search(pattern, low)), None)
+    return next((tool for tool, pattern in TOOL_CUES if kept_rx(pattern).search(low)), None)
 
 #: The read tools Chat runs itself with no model and no arguments, the
 #: answer drawn in its form by the realiser (`realise.tool_answer`).

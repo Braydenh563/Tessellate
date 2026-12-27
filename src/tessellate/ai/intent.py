@@ -29,6 +29,7 @@ import re
 from tessellate.ai.spelling import KEY_ROWS
 from tessellate.core import clock
 from tessellate.ai import composer_remark, sentiment
+from tessellate.core.lazyre import kept_rx
 
 SMALLTALK = "smalltalk"
 ABOUT_APP = "about_app"
@@ -158,7 +159,7 @@ def _matches_any(text: str, patterns: tuple[str, ...]) -> bool:
     """True if the whole message is one of these phrases, allowing a
     trailing name or address ("hey there", "hi mate")."""
     tail = r"(?:\s+(?:there|mate|buddy|friend|again|assistant|tessellate|memorymap|bot))*"
-    return any(re.fullmatch(rf"{pattern}{tail}", text) for pattern in patterns)
+    return any(kept_rx(rf"{pattern}{tail}").fullmatch(text) for pattern in patterns)
 
 
 def _social_run(text: str) -> bool:
@@ -277,7 +278,7 @@ def _reads_as_app_question(text: str) -> bool:
     and "did Sam help with the garden" are about Jake and Sam (2026-10-30
     sweep), and "what should I ask the dentist" about the dentist."""
     return _matches_any(text, _ABOUT_APP_PATTERNS) or any(
-        re.search(rf"\b(?:{pattern}){_APP_TAIL}$", text) for pattern in _ABOUT_APP_PATTERNS
+        kept_rx(rf"\b(?:{pattern}){_APP_TAIL}$").search(text) for pattern in _ABOUT_APP_PATTERNS
     )
 
 

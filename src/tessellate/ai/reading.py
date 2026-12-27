@@ -36,6 +36,7 @@ from tessellate.core.listing import listed
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
 from tessellate.core import bare_hours
+from tessellate.core.lazyre import kept_rx
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -241,7 +242,7 @@ def tool_of(text: str, reading: Reading) -> str | None:
         return None
     low = " ".join(text.lower().split())
     for tool, pattern in act_registry.TOOL_CUES:
-        if re.search(pattern, low):
+        if kept_rx(pattern).search(low):
             return tool
     if reading.intent in act_registry.ACT_TOOLS:
         return act_registry.ACT_TOOLS[reading.intent]

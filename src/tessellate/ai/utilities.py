@@ -33,7 +33,7 @@ from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported: a dated t
 )
 from tessellate.core.listing import listed, numbered
 from tessellate.core import cjk, clock, text_memo
-from tessellate.core.lazyre import lazy_compile
+from tessellate.core.lazyre import kept_rx, lazy_compile
 import sys
 from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
@@ -458,7 +458,7 @@ def _in_symbols(text: str) -> str:
     text = re.sub(r" (?:equal|make|come to)$", "", " ".join(text.split()), flags=re.I)
     text = _WORD_NUMBER.sub(lambda m: _word_number(m.group(0)), text)
     for words, symbol in _SAID_OPS:
-        text = re.sub(words, symbol, text, flags=re.I)
+        text = kept_rx(words, re.I).sub(symbol, text)
     return text
 
 

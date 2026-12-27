@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 from tessellate.ai import common_words
 from tessellate.core import text_memo
 from tessellate.data import DATA_DIR, table
+from tessellate.core.lazyre import kept_rx
 
 if TYPE_CHECKING:
     import numpy as np  # the annotations only: each function that needs it loads it, so start-up does not
@@ -124,7 +125,7 @@ def is_small(word: str) -> bool:
 
 
 def wants(text: str) -> str:
-    return next((name for name, said in _WANTS if re.search(said, text.lower())), "")
+    return next((name for name, said in _WANTS if kept_rx(said).search(text.lower())), "")
 
 
 @dataclass(frozen=True)

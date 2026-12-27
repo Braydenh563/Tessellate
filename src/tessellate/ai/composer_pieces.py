@@ -11,6 +11,7 @@ import re
 from tessellate.ai import composer_ideas, composer_told
 from tessellate.ai.composer_details import Details, read, upper_first
 from tessellate.ai.composer_request import Request
+from tessellate.core.lazyre import kept_rx
 
 #: Asked of their own record, never written fresh.
 _RECORD = re.compile(
@@ -188,5 +189,5 @@ def answer(request: Request, today: datetime.date) -> str | None:
         return None
     if _OTHER_FORM.search(low):
         return None
-    writer = next((w for pattern, w in _KINDS if re.search(pattern, low)), None)
+    writer = next((w for pattern, w in _KINDS if kept_rx(pattern).search(low)), None)
     return writer(said, read(said)) if writer else None

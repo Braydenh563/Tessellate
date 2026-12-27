@@ -44,6 +44,7 @@ from tessellate.ai import (
 )
 from tessellate.ai.composer_draft_plans import day_named
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read, to_somebody
+from tessellate.core.lazyre import kept_rx
 
 CREDIT = "*General knowledge, not from your notes.*"
 MODEL = "Settings, [Models](#/settings/models)"
@@ -247,7 +248,7 @@ def _felt(request: Request, today: datetime.date) -> General | None:
     """A feeling or a piece of news said to it, answered as one: no table, no credit line, one way on."""
     if _ASKED_BACK.match(request.low):
         return None
-    card = next((c for c in composer_known.cards("feelings") if re.search(c["said"], request.low, re.I) or re.search(c["said"], request.raw.replace("’", "'"), re.I)), None)
+    card = next((c for c in composer_known.cards("feelings") if kept_rx(c["said"], re.I).search(request.low) or kept_rx(c["said"], re.I).search(request.raw.replace("’", "'"))), None)
     return General(choose(request, card["answers"], "felt"), "feeling", asks=card.get("asks", [])) if card else None
 
 
