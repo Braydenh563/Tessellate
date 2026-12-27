@@ -65,6 +65,14 @@
    descendants (113ms at 4x CPU) for the four elements that read them: the faces' `.nm-eyes` and
    `.nm-buddy-head`, Atlas's `.atl-layer-lids` and `.atl-iris`. avatars.js `nameMarkBuddyAim.set`
    writes them on those (0.6ms). A new reader is added to `nameMarkBuddyAim.readers` there. */
+/* **Where the pointer is, from -1 to 1 each way** (Faces follow the pointer), written by avatars-lines.js on a face and on
+   its `.nm-eyes` and `.nm-body`, the three that read them. Not inherited (L-general-13000): written on the svg alone and
+   inherited, each frame of a pointer crossing the dashboard restyled all 262 parts of its Atlas, 30ms at 4x CPU, and a
+   press on a tab paid it before its own work. */
+@property --nm-lx { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+@property --nm-ly { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 @property --nmb-ex { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 @property --nmb-ey { syntax: "<number>"; inherits: false; initial-value: 0; }

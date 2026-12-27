@@ -14300,6 +14300,10 @@ input[type="file"]:active::file-selector-button {
   transition: none;
 }
 
+.page-parked.hidden {
+  content-visibility: hidden;
+}
+
 .page-arriving:not(#_#_) {
   opacity: 0;
   transition: none;

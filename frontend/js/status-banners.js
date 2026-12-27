@@ -130,7 +130,7 @@ function noteServerUp() {
   const formError = $("reminder-form-error");
   if (formError?.textContent.includes("Retrying")) formError.classList.add("hidden");
   for (const el of document.querySelectorAll(".is-failed")) {
-    if (typeof el._failedRetry === "function" && el.offsetParent) {
+    if (typeof el._failedRetry === "function" && el.checkVisibility()) {
       surfaceRecovered(el);
       el._failedRetry();
     }

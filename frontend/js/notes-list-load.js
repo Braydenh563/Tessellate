@@ -131,6 +131,7 @@ function renderEntriesWhenShown(appendOnly = false) {
   if ($("tab-notes").classList.contains("hidden")) {
     const list = document.getElementById("entry-list");
     if (list) list.dataset.stale = "1";
+    pageArrives.park?.owed(); //: page-park.js
   } else renderEntries(appendOnly);
 }
 onSurface("notes", () => { $("entry-list").dataset.stale = "1"; fillCategoryOptions($("entry-category"), null); });
@@ -725,7 +726,8 @@ function scheduleNotesRail(browse) {
 
 function notesRailWanted() {
   if (!notesRailWide.matches || notesRailHiddenByChoice()) return null;
-  if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return null;
+  if (!$("tab-notes").matches(".page-ahead")) // page-park.js draws it
+    if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return null;
   if ($("browse")?.classList.contains("hidden") || notesRailId == null) return null;
   return noteEngine.shown?.find((entry) => entry.id === notesRailId && !entry.is_draft);
 }
@@ -746,8 +748,9 @@ async function renderNotesRail() {
   if (!rail) return;
   syncNotesRailToggle();
   //: **Leaving Notes leaves the column as it is** (L-general-527): hidden here, every return drew the list wide, then
-  //: beside it: four layouts and three refits a show (178 to 573 ms at 4x).
-  if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return;
+  //: beside it (178 to 573 ms at 4x).
+  if (!$("tab-notes").matches(".page-ahead")) // page-park.js draws it
+    if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return;
   if ($("browse")?.classList.contains("hidden")) return; // the same with Browse away
   if (pageArrives.holds($("browse"))) return; // or being left
   //: INBOX 571: the rail follows the note in view (notes-rail-spy.js).

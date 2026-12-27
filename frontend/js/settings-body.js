@@ -202,6 +202,15 @@ const SURFACES = Object.assign(new Map(), {
   late(entry, count = Infinity) {
     for (const run of entry.late?.splice(0, count) ?? []) try { run(); } catch (error) { console.error(error); }
   },
+  //: A whole surface put in a piece at a time, `slot` awaited between them; `warm` may end it meanwhile. Its late hooks are the caller's.
+  async whole(name, slot) {
+    const entry = SURFACES.get(name);
+    if (!entry) return;
+    await SURFACES.load(name);
+    if (!entry.done) SURFACES.fragment(name, entry);
+    while (!entry.done) (await slot(), entry.done || SURFACES.insertSlice(name));
+    return entry;
+  },
   insertSlice(name, budget = 8) {
     const entry = SURFACES.get(name);
     if (!entry.slice) {

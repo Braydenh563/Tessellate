@@ -152,7 +152,7 @@ const GUIDE_TAB_LANDING = {
 async function guideShown(find, ms) {
   for (let waited = 0; waited < ms; waited += 100) {
     const el = find();
-    if (el?.getClientRects().length) return el;
+    if (el?.checkVisibility()) return el; //: a page waiting laid out has boxes too (page-park.js)
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   return null;
@@ -163,7 +163,7 @@ async function guideShown(find, ms) {
 //: a section's top is a heading, and a heading is nothing to press.
 //: On screen across: a drawer's control has a box off the left edge.
 function guideOnScreen(el) {
-  const box = el?.getClientRects().length ? el.getBoundingClientRect() : null;
+  const box = el?.checkVisibility() ? el.getBoundingClientRect() : null;
   return Boolean(box && box.right > 0 && box.left < window.innerWidth);
 }
 

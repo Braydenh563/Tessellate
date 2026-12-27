@@ -701,6 +701,7 @@ function renderSidebar() {
   if ($("tab-notes").classList.contains("hidden")) {
     const list = document.getElementById("entry-list");
     if (list) list.dataset.stale = "1";
+    pageArrives.park?.owed(); //: page-park.js
     window.notesSidebarOwed = true;
     return;
   }
