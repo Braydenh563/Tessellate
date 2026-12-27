@@ -13,6 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Windows: the desktop companion's own frames are drawn about three times faster (the same pictures): a minimised window handed 48 over in 10.9 s on a Windows runner, down from 27 s.
 - Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
 - Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
+- Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
 - CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
 - **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - Notices place themselves clear of the page's bars again: every one had been failing to, silently.

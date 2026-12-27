@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 2 | 0 | 21 | 18 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 45 | 10 | 0 | 17 | 55 |
-| all | 0 | 95 | 19 | 1 | 97 | 114 |
+| general | 0 | 44 | 10 | 0 | 17 | 54 |
+| all | 0 | 94 | 19 | 1 | 97 | 113 |
 
 ## Dispatch
 
@@ -312,7 +312,6 @@ A minute or less each; the installer checks are L-general-4525. Report by row id
 - [ ] **L-general-10740** `general` open, S: UI flows (ui-sweeps.yml) runs on every push of an open PR: its paths filter reads the whole PR diff, so about 100 runner minutes queue per landing push; run it only when the push itself touches a flow's files, keeping every flow before merge. From w-ci4 2026-12-27.
 - [ ] **L-general-10741** `general` open, S: gaps.js flags the .code-actions pill's intended 2px seg as touching, and only when the server's data holds a code block, so shards go red by what earlier sweeps left; seed the views it walks and decide the seg once. From w-ci4 2026-12-27.
 - [ ] **L-general-10742** `general` open, M: Sweeps red at c6352ecb on a 4-core box and after: toursteps (390 settings walks 2 of 3 cards), deepflows (palette not open in 4 s; 'Show new looks' does not stay put back), mapperf (zoom frame 104 ms of 50). From w-ci4 2026-12-27.
-- [ ] **L-general-10743** `general` open, S: Packages ticked in Setup install about 3 min late when the app is in use: each start-up maintenance step before them waits the 12 s hold ceiling (run 52064320739 log); start the install before the housekeeping steps. From w-ci4 2026-12-27.
 - [ ] **L-general-10451** `general` open, S: test_a_start_leaves_nothing_behind fails under load and passes alone. From w-small7-1226 2026-12-27. Evidence: tests/test_screensaver_1222.py run whole: (165, 0) nodes left once; PART=rest alone gives [0, 0]; four browsers at once on four cores
 - [ ] **L-general-10720** `general` open, S: Skeletons: Reminders, Settings Skills and Logs placeholders stand off their rows. From w-notefix3, 2026-12-27. Evidence: tests-e2e/specs/skeletons.spec.js at 1440: reminder-groups off 25 to 55px, settings skill-list off 22px, log-list off 40px; 53 other views pass (L-general-7301's run)
 - [ ] **L-general-10721** `general` open, M: CI: the UI sweeps are red (palette, gaps, libreader). From w-notefix3 from hub B, 2026-12-27. Evidence: Not started. UI sweeps red on 99392f792 and 0434020b: jobs 160935810427, 160921012622, 160921012500: palette not open in 4 s (1440 light and dark, 390; check the key press against 78e359f00d), gaps.js shards 1,2,3,6,7,8 of 8, libreader.js 390 page pane 0 wide, 500s in those logs
