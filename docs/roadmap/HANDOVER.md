@@ -2,7 +2,7 @@
 
 - 27 December, hub 25: weekly usage reached 98%, so work rests until 2 January 07:00Z. Everything reviewed is in PR 399.
 - In since the morning: Cancel and Escape clear nothing by accident, unsaved sketches and meeting words survive a reload, restore soon after a start works, Restore all brings everything back, a quicker first half minute after a start, first presses on Notes and Library shorter, 20 slow text patterns cured.
-- Waiting, each on its branch with a row (L-general-8518 to 8522, L-ui-modernisation-12051): the new design behind its switch (21 checks to meet: `claude/w-design-blend2-1227`), private reminder drafts (`w-boardkeep`), import undo (`w-importundo`), companion sizes (`w-companions2` 747eab091a), Find words (`w-findwords`), hub B's three (`w-reds6`, `w-moved4`, `w-readers5`).
+- Waiting, each on its branch with a row (L-general-8518 to 8522, L-ui-modernisation-12051): the new design behind its switch (21 checks to meet: `claude/w-design-blend2-1227`), private reminder drafts (`w-boardkeep`), import undo (`w-importundo`), companion sizes (`w-companions2` 747eab091a), Find words (`w-findwords`), hub B's three, each held by its review with faults to fix first (`w-reds6`: price notes raise an error and give false 'Nothing now'; `w-moved4`; `w-readers5`: private words can still leak).
 - Known red: `tests-e2e/specs/skeletons.spec.js` (placeholders not the size of their rows, L-general-14102).
 - After the reset, first: read the CI of this head, then land the waiting branches in the order above, each with a review of its fix. The merge into `main` waits for the owner's own word.
 
