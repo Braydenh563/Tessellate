@@ -219,6 +219,8 @@ class _Seen:
             return BOTH if APP in self.req.drew else NOTES
         if self.marked:
             return NEITHER
+        if "asked_back" in self.req.drew:
+            return ""  #: "I did not catch what that was after" is a question, and comes from nowhere.
         if self.req.drew:
             return merged(sorted(self.req.drew))
         choice = self.req.choice

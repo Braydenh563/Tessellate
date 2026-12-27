@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Chat, Ask and the Guide: something anyone could teach ("explain recursion", "teach me the quadratic equation", "what is an import tax") is no longer read as a question about your notes or the app's help: 25 of 40 were in Chat, 3 now. A note you have on it is still looked in first, and "explain agent mode" gets the help.
+- Chat and Ask with no model: something anyone could teach, a joke or a sum is told what would answer it (a model, or web search); they said "Not sure what you mean", "Hello", or read out a list of shopping for "what is a linked list".
 - Chat and Ask: an answer from general knowledge says so once, in its last line, not again in a label beside the model's name.
 - Chat and Ask: the box, its help and the no-model line say you can ask about your notes, the app or anything else.
 - Dashboard: the day's digest no longer stops with an error when it is drawn again a little later.
@@ -31,9 +32,6 @@ below). Versioning is `0.x` while the app stabilises.
 - "When is my physio and what do I pay", "who is my plumber and what does he charge": the second half keeps what the first is about.
 - "Which comes first, the dentist or the physio" and "is my MOT due before Mum's birthday" are worked out from the dates by the app, with a model on too.
 - Something to write (an email, a letter, a toast) reads the note it is about first, and says it is the model's writing with your notes to hand.
-- Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
-- Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
-- Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 - Chat: "summarise everything tagged running" (or a category) covers every one of those notes, under the tag's own name, the note that defines the subject first.
 - Chat: "when are the swimming lessons?" keeps the hour ("Wednesdays at 5pm"); it said only the day. "What is X linked to" names every link when there are more than three.
 - Chat: "which board has the most cards", "list my files" and "my tags, most used first" are answered from the notebook's own rows; "got anything interesting for me?" is a question again, not a job said done.
@@ -246,11 +244,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
-- Chat with a model: "teach me the quadratic equation" is taught, from what the model knows, and a line under it says it is not from your notes; what is about you still comes only from your notes.
-- Chat: "show me an example" is an example of the answer before it, with or without a model, and no longer a search for the word example.
-- Chat with a model: notes that do not bear on the question are no longer sent to the model or listed as its sources, and the numbers the app gives notes in the prompt ("(Note 6, 15)") never reach the answer.
-- Chat with a model: small talk and questions about the app are answered without a thinking pass, and on Normal a model that has thought for 20 seconds with no answer begun is asked again without thinking.
-- Chat: a greeting is no longer cut down to a bare name, no empty Evidence chip shows where no notes were read, and the model's name is short and shown once.
 - One tick counts everywhere: a job ticked in Promises, in its note, on its reminder or with Done on an open plan is done in all of them, answers (with a model and without) say it is done instead of still to do, and Undo opens it everywhere. Done on a plan has an Undo in Tidy, Chat, Ask and the dashboard.
 - Chat with no model: a yes in any words ("yeah sure", "go on then", "please") does whatever Atlas just offered, says what it did and can be undone; "yes but call it Pottery" changes it first, "the second one" takes that choice, and a no says nothing was done.
 - Chat with no model: tell it something ("the dentist is at 3pm now") and it names the older note that says otherwise, and offers to update it or to save a new one linked to it. Two facts in one message are offered as two notes, and a short line about your day is offered as a note instead of being searched for.
@@ -289,7 +282,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "what do I know about courses and study" keeps the linked notes filed in that category, even when their words do not name it.
 - Chat with no model: Sources names only notes the answer used. “Nothing matched” no longer lists your newest notes, and “what do I have to do” or “what’s due today” after another question reads the whole notebook, not the last note. What the app cannot do (“order me a pizza”, “play some jazz”) gets one plain no.
 - Chat with no model: “I sent the parcel to Lena”, “I called the vet” and “I finished the report” are met and offered as a note, not searched for; “remember I owe Tom twenty pounds” is kept like “remember that ...”.
-- Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 
 - Fixed: a tick or button held while the notes list redrew lost the press; a tick made while the last one was still saving is no longer refused, and Undo waits for the card to show it.
 - Fixed: nothing in the notes list moves under a press after it is drawn: a new note's card is built with the list, a card that fits is not read again and shrunk, a phone's suggestions are folded from the start, and the offer to sort unfiled notes waits until the list is off screen.
@@ -314,8 +306,6 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
-## [Unreleased]
-
 - Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
 - Agent mode with a small model looks for more notes only when there is one it has not read: "when is the dentist" went on for two minutes after its answer, and showed its own reasoning in the reply.
 - "How much did I pay Sam" says who was paid; a reply that denies or talks round a sum your notes hold is replaced by the app's own line.

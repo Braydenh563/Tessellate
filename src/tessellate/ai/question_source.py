@@ -57,8 +57,6 @@ _SHOW_ME = lazy_compile(r"^\W*(?:can|could|may) (?:i|you) (?:see|show me|have|ge
 _OF_ITS_OWN = lazy_compile(r"\b(?:an?|the) (?:\w+ ){1,4}that\b", re.I)
 #: "What's related", with no thing named: to what was shown last.
 _RELATED = lazy_compile(r"^\W*what(?:'s| is| else is)? (?:related|linked|connected)\W*$", re.I)
-#: "How do I change a tyre": the thing a how-to is on.
-_ON_A_THING = lazy_compile(r"^\W*how (?:do|can|would|should) (?:i|you|we) \w+ an? (?P<thing>\w+)\W*$", re.I)
 #: What the notebook holds now, whatever part of the app its words name: "what is overdue", "what boards are there",
 #: "how many reminders this week", "latest notes", "when did the backup run", "which notes are linked", "do I know a Sam".
 #: "Which file types can I import" asks what the app can do.
@@ -270,6 +268,11 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
         return Choice(NEITHER)
     if fits and (helped := _by_the_help(text, lean, held, together)) is not None:
         return helped
+    return _by_the_notes(text, lean, held, together, fits)
+
+
+def _by_the_notes(text: str, lean: str, held: int, together: bool, fits: bool) -> Choice:
+    """The choice for a question the help does not settle."""
     if held or personal.about_own_record(text):
         return Choice(NOTES, sure=together or not fits)
     return Choice(APP if lean == APP else NOTES, sure=lean == APP or not fits)

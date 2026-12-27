@@ -1,4 +1,5 @@
-"""A question a note answers keeps that note, and one anyone could answer is sent none (L-chat-8400, L-chat-7738).
+"""Source text: the no-model lines and the placeholder are fixed copy, read from the files that hold them (the last
+test). The rest is behaviour: a question a note answers keeps that note, and one anyone could answer is sent none (L-chat-8400, L-chat-7738).
 
 Measured before: 6 of 20 lost their note on `/chat/stream` and 9 on `/chat` when only words were searched ("until", "days"
 and "cost" counted as what was asked about), so a model made up the date the note held; and with search by meaning the

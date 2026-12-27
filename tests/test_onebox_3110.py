@@ -292,7 +292,8 @@ def test_an_answer_that_says_no_note_is_behind_it_has_no_second_line_saying_so(m
         assert got["source"] == {"type": "source", "used": "neither", "label": ""}, (asked, got["source"])
     body = {"question": "explain recursion", "answer": "It calls itself.", "by": {"composed": False, "model": "m", "source": got["source"]}}
     made = client.post("/conversations", json=body).json()
-    assert client.get(f"/conversations/{made['id']}").json()["messages"][1]["by"]["source"] == {"used": "neither", "label": ""}
+    kept = client.get(f"/conversations/{made['id']}").json()["messages"][1]
+    assert kept["by"]["source"] == {"used": "neither", "label": ""}
 
 
 #: Asked of anyone: 25 of these went to the notes or the app's help from Chat, and 22 from the Guide.
@@ -343,3 +344,27 @@ def test_a_line_asked_again_as_typed_keeps_its_spelling_in_the_guide(modelled):
     client, prompts = modelled
     box.guide(client, "As typed: how much is the kichen budgt")
     assert "kichen budgt" in prompts[-1]
+
+
+@pytest.mark.parametrize(
+    ("asked", "says"),
+    [
+        #: Each of these was "Not sure what you mean", "nothing in your notes about boil or egg", or "Hello".
+        ("teach me the quadratic equation", "general knowledge"),
+        ("teach me about photosynthesis", "general knowledge"),
+        ("what is a linked list", "general knowledge"),
+        ("how do I boil an egg", "general knowledge"),
+        ("tell me a joke", "write or work out"),
+        ("help me with my homework: factorise x^2 + 7x + 12", "write or work out"),
+    ],
+)
+def test_with_no_model_a_general_question_is_told_what_would_answer_it(notebook, asked, says):
+    for extra in ({}, {"notes_only": True}):
+        got = box.chat(notebook, asked, **extra)
+        assert says in got["text"] and "[Connect a model](#/settings/models)" in got["text"], (asked, got["text"][:200])
+        assert got["used"] == "neither"
+
+
+def test_a_question_back_names_no_source(notebook):
+    got = box.chat(notebook, "yeet")
+    assert "yeet" in got["text"] and not got["used"], got

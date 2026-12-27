@@ -13,7 +13,7 @@ from collections.abc import Iterator
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
 from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
-from tessellate.ai import briefing, private_asks
+from tessellate.ai import briefing, general_ask, private_asks, relevance
 from tessellate.ai import (
     acts,
     guide_outside,
@@ -80,6 +80,23 @@ def _not_a_miss(req: _StreamRequest) -> list | None:
     return [{"type": "answer", "delta": said}, *_web_chip(req)] if said else None
 
 
+def _to_be_made(req: _StreamRequest, ollama_running: bool) -> list | None:
+    """With no model: "tell me a joke" was told Hello, and "translate good morning into french" good morning."""
+    if ollama_running or req.images_raw or not onebox.of_neither(req) or not general_ask.is_work(req.question or ""):
+        return None
+    said = _world_reply(req, {}, missed=True, follow=None)
+    return [{"type": "answer", "delta": said}, *_web_chip(req)] if said else None
+
+
+def _beside_it(req: _StreamRequest, prepared: dict) -> bool:
+    """Whether anyone could answer it and the notes found only share a word with it: "what is a linked list" was
+    answered with a shopping list."""
+    question = req.question or ""
+    if req.images_raw or not onebox.of_neither(req) or not general_ask.is_general(question):
+        return False
+    return not any(relevance.names_it(question, note) for note in prepared["notes"])
+
+
 def _no_forecast(req: _StreamRequest) -> list | None:
     """The weather, with web search off: no note and no model knows it, and a small model makes a forecast up."""
     if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not guide_outside.asks_the_weather(req.question or ""):
@@ -95,6 +112,8 @@ def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         return early
     if not prepared["notes"] and not req.images_raw:
         return (None if ollama_running else _not_a_miss(req)) or _no_notes_events(req, ollama_running, prepared)
+    if not ollama_running and _beside_it(req, prepared) and (said := _not_a_miss(req)) is not None:
+        return said
     if _composed(req, ollama_running) or not ollama_running:
         return _composed_events(req, prepared, ollama_running)
     return None
@@ -105,6 +124,9 @@ def _plain_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
     exact = _exact_events(req, prepared, ollama_running)
     if exact is not None:
         yield from exact
+        return
+    if (made := _to_be_made(req, ollama_running)) is not None:
+        yield from made
         return
     if not intent.needs_retrieval(prepared["intent"]):
         # Small talk: no notes, no grounding, no "I couldn't find any

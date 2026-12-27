@@ -403,6 +403,12 @@ def is_made(question: str) -> bool:
     return bool(_MADE.match(_LEAD.sub("", _tidy(question))))
 
 
+def is_work(question: str) -> bool:
+    """Whether the turn is work to do on the spot (words to make, a sum, something handed over), which no search answers."""
+    text = _LEAD.sub("", _tidy(question))
+    return is_made(question) or is_general(question) and bool(_SUM.match(text) or _HANDS_OVER.match(text))
+
+
 _MADE = re.compile(
     r"^(?:help (?:me|us) (?:to )?)?(?:write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick))\b",
     re.IGNORECASE,

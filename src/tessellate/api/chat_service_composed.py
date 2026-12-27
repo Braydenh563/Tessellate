@@ -11,7 +11,7 @@ import logging
 
 
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, guide_outside, persona_answer, persona_jobs, persona_vary, realise, said_where
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, general_ask, grounding, persona_answer, persona_jobs, persona_vary, question_source, realise, said_where
 from tessellate.ai import (
     validate,
 )
@@ -478,7 +478,7 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
 
 def _about_the_world(question: str) -> bool:
     """A question for the web, never one that names a day still to come: that is the person's calendar (audit 1222 c1)."""
-    return (personal.general(question) or guide_outside.world_how_to(question)) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
+    return (personal.general(question) or general_ask.is_general(question)) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
@@ -496,9 +496,11 @@ def _leans_on_a_frame(question: str, history: list) -> bool:
 
 def _of_the_world(req: _StreamRequest) -> str:
     """What the notes lack, when the thing asked of is one's own ("when is the dentist"); else that it is general knowledge."""
-    allowed, pref = _web_allowed(req), _web_pref_on()
+    allowed, pref, off = _web_allowed(req), _web_pref_on(), not req.ollama.is_running()
+    if off and general_ask.is_work(req.question or ""):
+        return personal.MADE_REPLY
     return personal.unsaid_reply(req.question or "", allowed, web_pref=pref) or personal.general_reply(
-        allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and req.ollama.is_running())
+        allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and not off, no_model=off)
 
 
 def _once_per_chat(footer: str, history: list | None) -> str:
@@ -544,6 +546,8 @@ def _to_do_events(req: _StreamRequest) -> list | None:
 def _asked_back_events(req: _StreamRequest, result: dict) -> list | None:
     """What an instruction nothing understood asks back (`composer_suggest`),
     or the question for banter and bare words (`_unplaced_events`)."""
+    if req.choice is not None and req.choice.used == question_source.NEITHER and general_ask.is_general(req.question or ""):
+        return None  #: "Teach me the quadratic equation" is plain: it is told of as general knowledge, not asked back.
     unknown = composer_suggest.unknown_action(
         req.question or "", _newest_titles(req.session), embed=_composer_embed(), seed=_reply_seed(req)[1])
     if unknown is not None:
