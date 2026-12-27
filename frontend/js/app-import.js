@@ -463,7 +463,7 @@
     line.className = "import-report-counts";
     const said = (n) => Number(n || 0).toLocaleString();
     const merged = counts.merged ? `, ${said(counts.merged)} already here` : "";
-    const also = [beside.boards && nounCount(beside.boards, "board"), beside.attached && `${nounCount(beside.attached, "file")} on notes`,
+    const also = [beside.boards && nounCount(beside.boards, "board"), beside.reminders && nounCount(beside.reminders, "reminder"), beside.attached && `${nounCount(beside.attached, "file")} on notes`,
       beside.library && `${nounCount(beside.library, "file")} in the Library`].filter(Boolean).join(", ");
     line.textContent = `Read ${said(counts.read)}, wrote ${said(counts.written)}, skipped ${said(counts.skipped)}${merged}.${also ? ` Also ${also}.` : ""}`;
     return line;

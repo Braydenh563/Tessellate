@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **A vault's tasks keep their due days.** "Order timber 📅 2027-01-04" from Obsidian came in as words alone: now it is due in Tasks with a reminder, with its repeat and its priority. The dates of the Tasks, Dataview, Kanban and Reminder plugins are read, the line keeps them as written, and the task's name no longer reads them out.
 - **What's new, in About, shows every release's heading:** where a page of it ran to the end of a month, the next month's first release lost its number and date.
 - **Find room says what takes the space:** every kind in the notebook's folder, biggest first, each a link to where it is cleared, with the largest other files by name. It is weighed again each time you look. A full disk is called full in Settings too, and "Back up now" waits there for room.
 - **Home no longer says you wrote what you imported.** "1,200 notes came in today" instead of "You have written 1000 notes today"; the day's summary counts the two apart and quotes yours first.
