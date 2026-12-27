@@ -100,7 +100,6 @@ def test_without_the_file_the_desk_keeps_its_built_in_numbers(monkeypatch, tmp_p
 @pytest.mark.parametrize("drop", ["seconds", "w", "energy", "id"])
 def test_an_entry_missing_a_key_is_skipped_not_a_crash(monkeypatch, tmp_path, drop: str) -> None:
     """Review of atlascat-1108: a JSON object whose entry lacks `seconds`, `w` or `energy` must leave the built-ins, not raise at import."""
-    import json
 
     raw = json.loads(catalogue.path().read_text(encoding="utf-8"))
     for e in raw["entries"]:
