@@ -104,3 +104,5 @@ claude/w-speedsix-1227 10950
 claude/w-notescroll-1227 13000
 claude/w-keepwords-1227 13050
 claude/w-timewords-1227 13100
+claude/w-notefix3-1226 10720
+claude/w-sweeps2-1226 10940
