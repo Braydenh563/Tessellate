@@ -2597,6 +2597,38 @@ def check_overlay() -> str:
             kill_tree(p)
 
 
+def check_overlay_interval() -> str:
+    """Walking for over a minute, the timer's frame gaps read 16.7 ms in the log's own line (L-general-7840)."""
+    import logging
+    import re
+
+    log = OUT / "overlay-interval.log"
+    logging.basicConfig(filename=str(log), level=logging.INFO, force=True)
+    from tessellate.core.overlay import win32
+    from tessellate.core.overlay.runner import OverlayRunner
+
+    u = user32()
+    runner = OverlayRunner(w=win32.load(), on_died=lambda: None, reduced=False)
+    try:
+        need(runner.start(30), "the overlay did not start")
+        runner.show()
+        time.sleep(2)
+        need(runner.command("come"), "Come here was refused")
+        # It follows the pointer: moved side to side, it keeps walking past the log's minute.
+        ends = (80, u.GetSystemMetrics(0) - 80)
+        for turn in range(30):
+            u.SetCursorPos(ends[turn % 2], u.GetSystemMetrics(1) - 80)
+            time.sleep(2.5)
+    finally:
+        runner.stop()
+    lines = re.findall(r"overlay: frame interval over (\d+) frame wakes: p50 ([\d.]+) ms, p95 ([\d.]+) ms", log.read_text(errors="replace"))
+    need(lines, "no 'overlay: frame interval' line in the log after 75 s of following")
+    wakes, p50, p95 = max(lines, key=lambda row: int(row[0]))
+    said = f"{wakes} frame wakes, p50 {p50} ms, p95 {p95} ms"
+    need(abs(float(p50) - 16.7) <= 1 and float(p95) <= 19.7, said)
+    return said
+
+
 def check_overlay_bubble() -> str:
     """The companion's remark bubble (L-chat-1382): inside the work area, two lines, clicks pass it, gone after its time."""
 
