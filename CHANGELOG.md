@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Documents, Live view: Up from the first line, Ctrl+A and Backspace stop at the words; properties no longer open as raw front matter.
 - A table's column handles no longer stand over the sentence straight above it.
+- A notice that stays up (Can't reach Tessellate) keeps off the toolbar of the page in front, so a phone can still export.
 - A bracket of several sources, `[@a; @b]` (Pandoc), is read as one citation, on the page and in the file.
 - The word suggestion list closes when the caret leaves it (a click, arrows, Home, moving between table cells).
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
 | chat | 0 | 18 | 4 | 1 | 21 | 22 |
 | whiteboard | 0 | 4 | 0 | 0 | 2 | 4 |
-| documents | 0 | 2 | 0 | 0 | 2 | 2 |
+| documents | 0 | 1 | 0 | 0 | 2 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
 | ui-modernisation | 0 | 15 | 2 | 0 | 21 | 17 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 46 | 9 | 0 | 16 | 55 |
-| all | 0 | 92 | 18 | 1 | 96 | 110 |
+| all | 0 | 91 | 18 | 1 | 96 | 109 |
 
 ## Dispatch
 
@@ -86,7 +86,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row. Needs: the owner's Windows PC: record typing in a note with bold text and a link.
-- [ ] **L-documents-10904** `documents` open, S: The Can't reach Tessellate banner covers the document's toolbar at 390, so nothing can be exported offline until it is dismissed. From blind testers, w-citethree 2026-12-27. Evidence: tester at 390 x 844, offline: quote, Edit, Read and the menu are under it
 - [ ] **L-documents-9100** `documents` open, M: A Word file with tracked changes loses its pictures on import. From hub A, driving docs42d.js, 2026-12-27. Evidence: src/tessellate/core/docview.py docx_to_markdown reads no w:drawing; docWordImport hands a file with tracked changes over as upload; docs42d.js 'the import keeps ... the picture' fails until it is built, everything else in it passes. The browser's half stores pictures through docWordUploadPicture
 
 ## mindmap

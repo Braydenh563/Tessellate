@@ -87,3 +87,8 @@ def test_the_column_handles_take_only_the_room_above_the_table():
     menu = _js("documents-tablemenu.js")
     assert "const high = inside ? 6 : Math.min(band, geo.room);" in menu
     assert "y: top, w: Math.max(8, c.w - shorten), h: high }" in menu
+
+
+def test_a_kept_banner_leaves_the_toolbar_pressable():
+    """Source text: where a toast lands is layout, measured at 390 (no control under it while typing)."""
+    assert '...(page ? all(".dock-actions", page) : []),' in _js("toast-place.js")
