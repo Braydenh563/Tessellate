@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Search: Find, the Library and the Timeline read the same words the same way and find the same things; each had its own reading, and one search gave 163, 158 and 161. "Reminders about the boiler" is the reminders alone, "lisbon september" is September, two words are found wherever both are said, and letters inside a title still find it when no word does.
+- Find counts every match of a common word ("30 of 4,324", it stopped at 200) and its kind chips count them too; one read 0 beside twelve documents.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.

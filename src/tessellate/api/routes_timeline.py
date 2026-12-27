@@ -33,12 +33,13 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import day_digest
 from tessellate.core import cjk, clock, note_words
-from tessellate.core.database import Entry, EntryDate, utcnow
+from tessellate.core.database import Entry, EntryDate, Goal, Reminder, utcnow
 from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
-from tessellate.api import timeline_days, timeline_photos, timeline_repeats
+from tessellate.api import bounds, timeline_days, timeline_photos, timeline_repeats
+from tessellate.api.found_words import FoundWords
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo import uploads as uploads_repo
@@ -504,6 +505,8 @@ def timeline(
     #: second or later date (its row stays on the first; `also_on` lists the
     #: rest), so the grid can show it there too (TIMELINE_PLAN decision 23).
     also: bool = False,
+    #: The search box: only what holds the words, as Find finds them (`found_words`).
+    q: bounds.SearchWords = Query(""),
     session: Session = Depends(get_session),
 ) -> dict:
     """The notebook on a time axis, in bands.
@@ -516,7 +519,8 @@ def timeline(
     kinds = _requested_kinds(kind)
     _check_params(scale, group, limit)
 
-    query = timeline_repo.visible_notes()  # private text stays out of a view
+    words = FoundWords(session, q)
+    query = words.among(timeline_repo.visible_notes(), Entry)  # private text stays out of a view
     #: A board is an `Entry` with `is_board` set, so "notes only" and "boards
     #: only" are one query with a flag rather than two code paths.
     if "note" in kinds and "board" not in kinds:
@@ -527,7 +531,8 @@ def timeline(
 
     shift = f"{tz:+d} minutes"
     today_here = (utcnow() + timedelta(minutes=tz)).date().isoformat()
-    in_range = partial(_in_range, since=since, until=until, on=on, shift=shift, today_here=today_here)
+    in_window = partial(_in_range, since=since, until=until, on=on, shift=shift, today_here=today_here)
+    in_range = partial(_found_in_range, in_window, words)
 
     #: Where each note sits is read once per note, by a join, and not by a
     #: correlated subquery that the window clauses and the density each ran
@@ -566,19 +571,19 @@ def timeline(
     goals_found: list = []
     goal_days: list = []
     if "goal" in kinds:
-        goal_days = _goal_days_in(session, since, until, on, today_here)
+        goal_days = [row for row in _goal_days_in(session, since, until, on, today_here) if words.holds(Goal, row[0].id)]
         goals_found = _goal_page(goal_days, marks, limit)
         found = (*found, goals_found)
-    photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here))
+    photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here, words))
     found = (*found, photos_found, later_found)
     entries_found, documents_found, reminders_found = found[:3]
     coming: list = []
     if not cursor:
-        coming = _coming(session, scale, kinds, also, (since, until, tz))
+        coming = [row for row in _coming(session, scale, kinds, also, (since, until, tz)) if words.holds(Reminder, row["id"])]
         _add_source_density(session, kinds, in_range, density)
         if "goal" in kinds:
             _add_goal_density(goal_days, density)
-        timeline_photos.density(session, kinds, (since, until, on, today_here), density)
+        timeline_photos.density(session, kinds, (since, until, on, today_here, words), density)
 
     placed = _placed_rows(session, entries_found, later_found, documents_found, reminders_found, scale)
     _place_goals(goals_found, placed, scale)
@@ -609,6 +614,8 @@ def timeline(
         #: (a note, document or reminder on its day), so the sum is the total;
         #: only the first page has the strip, and a later page leaves it out.
         "total": None if cursor else sum(density.values()),
+        #: How many things of every kind and day hold the words, for "all in Find"; null when none were asked for.
+        "everywhere": words.everywhere,
         #: The calendar's own rows, with the first page (`timeline_repeats`).
         "coming": coming,
         "next_cursor": next_cursor,
@@ -661,6 +668,12 @@ def _in_range(statement: Select, column, since, until, on, shift: str, today_her
             func.strftime("%Y-%m-%d", column, shift) != today_here,
         )
     return statement
+
+
+def _found_in_range(in_window, words: FoundWords, statement: Select, column) -> Select:  # noqa: ANN001
+    """A source's statement held to the window and, by the table its day is read from, to the words looked for. A
+    note's are applied once, before its day is worked out."""
+    return words.among(in_window(statement, column), column.class_)
 
 
 def _page_of(session: Session, statement: Select, column, id_column, marks: dict, source: str, limit: int) -> list:  # noqa: ANN001

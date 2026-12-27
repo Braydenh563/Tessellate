@@ -159,6 +159,7 @@ async function finderSearch(append = false) {
   finderState.said(body);
   finderState.more = Boolean(body.more);
   if (body.total != null) [finderState.total, finderState.capped] = [body.total, Boolean(body.capped)]; // page 1 only: later pages keep it
+  if (body.page === 1) finderState.everywhere = body.everywhere; // past the best few hundred listed, how many hold the words
   if (append) {
     finderHits = [...finderHits, ...(body.hits || [])];
     finderRender();

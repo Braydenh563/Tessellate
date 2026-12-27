@@ -26,13 +26,14 @@ import json
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
+from tessellate.api.found_words import FoundWords
 from tessellate.api.library_found import PER_KIND_LIMIT
 from tessellate.core import cjk, docexport, filetypes, question_seal
 from tessellate.core.database import (
     UNCATEGORISED,
+    Attachment,
     Conversation,
     Entry,
-    like_escape,
 )
 from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
@@ -56,12 +57,6 @@ router = APIRouter(tags=["library"])
 
 #: The document type a diagram is (1546 D5): listed as `kind: "diagram"`, counted apart.
 DIAGRAM_FILE_TYPE = "mmd"
-
-def _like(query: str) -> str:
-    """`query` as a literal LIKE pattern (see `like_escape`): a search for
-    "100%" is not a search for everything starting with 100."""
-    return f"%{like_escape(query)}%"
-
 
 #: A note's own words *are* the note, there is no title to fall back on and no
 #: filename to recognise it by, so 160 characters was cutting most cards off
@@ -102,7 +97,7 @@ def _code_detail(doc) -> str:
     return f"{lines:,} line{'' if lines == 1 else 's'} · {filetypes.get(doc.file_type).label}"
 
 
-def _text_shown(doc, studied: dict | None, code: bool, words: int, held: bool, sketches: set) -> dict:  # noqa: ANN001
+def _text_shown(doc, studied: dict | None, code: bool, count: int, held: bool, sketches: set, words: FoundWords) -> dict:  # noqa: ANN001
     """A document card's preview, second line and retake words. A quiz's card shows its questions, never the
     answers; a set whose note is now private shows none of it (L-chat-3668)."""
     if held:
@@ -112,20 +107,20 @@ def _text_shown(doc, studied: dict | None, code: bool, words: int, held: bool, s
         return {"preview": _clip(study_sets.questions(doc.content)), "detail": study_sets.detail(studied), "retake": studied.get("retake", "")}
     if code:
         return {"preview": filetypes.code_preview(doc.content, PREVIEW_CHARS), "detail": _code_detail(doc), "retake": None}
-    preview = _clip(docexport.without_comments(doc.content))
-    return {"preview": preview, "detail": f"{words:,} word{'' if words == 1 else 's'}", "retake": None, **of_document(doc, preview, sketches)}
+    preview = _clip(words.quote(docexport.without_comments(doc.content), PREVIEW_CHARS))
+    return {"preview": preview, "detail": f"{count:,} word{'' if count == 1 else 's'}", "retake": None, **of_document(doc, preview, sketches)}
 
 
-def _documents(session: Session, q: str = "") -> list[dict]:
-    rows = documents_repo.listing(session, _like(q) if q else None, PER_KIND_LIMIT)
+def _documents(session: Session, words: FoundWords) -> list[dict]:
+    rows = documents_repo.listing(session, PER_KIND_LIMIT, words.among)
     items, shown = [], study_repo.open_sources(session)
-    if q:
+    if words.narrows:
         #: A held set matches no search: its hidden words cannot be probed.
         held = study_repo.held_ids(session, {d.id for d in rows})
         rows = [d for d in rows if d.id not in held]
     sketches = uploads_repo.sketches_shown(session, (doc.content or "" for doc in rows))
     for doc in rows:
-        words = cjk.prose_word_count(doc.content)  # the count the Documents tab and the editor print
+        count = cjk.prose_word_count(doc.content)  # the count the Documents tab and the editor print
         studied = study_sets.marked(doc)
         #: A code file is its lines and its type, as its Documents row says (L-documents-165).
         code = not studied and filetypes.is_code(doc.file_type)
@@ -137,7 +132,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 "id": doc.id,
                 "title": doc.title or "Untitled",
                 #: A quiz's card shows its questions, never the answers.
-                **_text_shown(doc, studied, code, words, bool(studied) and not shown(doc), sketches),
+                **_text_shown(doc, studied, code, count, bool(studied) and not shown(doc), sketches, words),
                 "updated_at": doc.updated_at.isoformat(),
                 "file_type": filetypes.normalise(doc.file_type),
                 # What "biggest" means for this kind. Deliberately not
@@ -145,7 +140,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 # an image's bytes would be a number that sorts and means
                 # nothing, so the sort is within a kind or across a mixed list
                 # where the person can see what they are looking at.
-                "size": words,
+                "size": count,
                 "entry_id": None,
                 "mime": None,
                 "pinned": False,
@@ -154,8 +149,8 @@ def _documents(session: Session, q: str = "") -> list[dict]:
     return items
 
 
-def _chats(session: Session, q: str = "") -> list[dict]:
-    rows = library_repo.chats(session, _like(q) if q else None, PER_KIND_LIMIT)
+def _chats(session: Session, words: FoundWords) -> list[dict]:
+    rows = library_repo.chats(session, PER_KIND_LIMIT, words.among)
     items = []
     for chat in rows:
         try:
@@ -168,16 +163,8 @@ def _chats(session: Session, q: str = "") -> list[dict]:
             (m.get("content", "") for m in messages if m.get("role") == "user"), ""
         )
         turns = len(messages) // 2
-        needle = q.casefold()
         #: Which message holds the words searched for (L78), so the hit opens there.
-        turn = next(
-            (
-                at
-                for at, m in enumerate(messages)
-                if needle and isinstance(m, dict) and needle in str(m.get("content", "")).casefold()
-            ),
-            None,
-        )
+        turn = words.first_in([str(m.get("content", "")) if isinstance(m, dict) else "" for m in messages])
         items.append(
             {
                 "kind": "chat",
@@ -200,29 +187,21 @@ def _chats(session: Session, q: str = "") -> list[dict]:
     return items
 
 
-def _found_boards(session: Session, found: dict, have: set[int]) -> list[dict]:
-    entries = library_found.extra_entries(session, found, have)
-    thumbs = _first_image_by_entry(session, [entry.id for entry in entries])
-    return [_note_item(entry, None, thumbs.get(entry.id)) for entry in entries]
-
-
-def _images(rows: list, q: str = "", found: dict | None = None) -> list[dict]:
+def _images(rows: list, words: FoundWords) -> list[dict]:
     """Attached files, images first, but not images *only*.
 
     §4 says "images", and a Library that showed the photo you attached and
     silently hid the PDF beside it would be lying about what it holds. The
     filter is called Files for that reason, and images are what it mostly is.
     """
-    hits = (found or {}).get("attachments", {})
+    said = words.reasons(Attachment, [attachment.id for attachment, _entry in rows])
     items = []
     for attachment, entry in rows:
-        if q and attachment.id not in hits and q.casefold() not in attachment.filename.casefold():
-            continue
         # An image attachment is never a "file" here: the Images sub-tab and the note card's thumbnail
         # show it (reported twice: a sketch listed in two places, one of them wrong).
         if (attachment.mime or "").startswith("image/"):
             continue
-        kind_word, own_text = library_found.file_facts(attachment, hits.get(attachment.id))
+        kind_word, own_text = library_found.file_facts(attachment, said.get(attachment.id, ""))
         items.append(
             {
                 "kind": "file",
@@ -272,6 +251,7 @@ def _archive(session: Session) -> list[dict]:
                 "preview": _clip(preview_source),
                 "updated_at": entry.created_at.isoformat(),
                 "detail": "in the bin",
+                "_text": content,
                 "size": len(content),
                 "entry_id": entry.id,
                 "mime": None,
@@ -315,7 +295,7 @@ def _other_binned(session: Session) -> list[dict]:
     documents, reminders = other_bin.binned(session)
     items: list[dict] = [
         _bin_row("document", doc, doc.title or "Untitled", _clip(doc.content or ""),
-                 "a document", len(doc.content or "")) | of_document(doc, _clip(doc.content or ""))
+                 "a document", len(doc.content or "")) | of_document(doc, _clip(doc.content or "")) | {"_text": doc.content or ""}
         for doc in documents[:PER_KIND_LIMIT]
     ]
     items.extend(
@@ -409,6 +389,7 @@ def _shelved_chats(session: Session) -> list[dict]:
                 "updated_at": chat.archived_at.isoformat(),
                 "last_at": _last_at(chat, messages),
                 "detail": "archived",
+                "_text": "\n".join(str(m.get("content", "")) for m in messages if isinstance(m, dict)),
                 "size": len(messages) // 2,
                 "entry_id": None,
                 "mime": None,
@@ -429,6 +410,7 @@ def _shelved_note(entry, thumb_id: int | None) -> dict:  # noqa: ANN001
         "preview": _clip(preview_source),
         "updated_at": entry.archived_at.isoformat(),
         "detail": "archived",
+        "_text": content,
         "size": len(content),
         "entry_id": entry.id,
         "mime": None,
@@ -476,6 +458,7 @@ def _shelved(session: Session) -> list[dict]:
             **of_document(doc, _clip(docexport.without_comments(doc.content))),
             "updated_at": doc.archived_at.isoformat(),
             "detail": "archived",
+            "_text": doc.content or "",
             "size": cjk.prose_word_count(doc.content),
             "entry_id": None,
             "mime": None,
@@ -486,7 +469,7 @@ def _shelved(session: Session) -> list[dict]:
     return items
 
 
-def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # noqa: ANN001
+def _note_item(entry, category: str | None, thumb_id: int | None, words: FoundWords) -> dict:  # noqa: ANN001
     private = bool(getattr(entry, "is_private", False))
     text = "" if private else (entry.content or "")
     title, preview_source = title_and_preview(text, "Private note" if private else "Empty note")
@@ -494,7 +477,7 @@ def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # no
         "kind": _entry_kind(entry),
         "id": entry.id,
         "title": title,
-        "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
+        "preview": "" if private else meetings.blank_preview(text) or _clip(words.quote(preview_source, NOTE_PREVIEW_CHARS), NOTE_PREVIEW_CHARS),
         "updated_at": entry.created_at.isoformat(),
         "detail": category or UNCATEGORISED,
         "size": len(text),
@@ -527,7 +510,7 @@ def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # no
     }
 
 
-def _notes(session: Session, q: str = "") -> list[dict]:
+def _notes(session: Session, words: FoundWords) -> list[dict]:
     """Your live notes.
 
     The Notes tab is where you *work with* them; this is where you manage them
@@ -539,27 +522,24 @@ def _notes(session: Session, q: str = "") -> list[dict]:
     entirely would make the Library quietly disagree with the notebook's own
     total, and showing their text would defeat the encryption.
     """
-    return _note_items(session, library_repo.notes(session, _like(q) if q else None, PER_KIND_LIMIT))
-
-
-def _notes_and_meetings(session: Session) -> list[dict]:
-    """The newest notes and the meetings older than them: the Meetings chip lists the meetings there are."""
-    rows = list(library_repo.notes(session, None, PER_KIND_LIMIT))
-    held = {row[0].id for row in rows}
-    rows += [row for row in library_repo.meeting_notes(session, PER_KIND_LIMIT, private=not note_is_sealed(True)) if row[0].id not in held]
-    return _note_items(session, rows)
-
-
-def _note_items(session: Session, rows: list) -> list[dict]:
+    rows = library_repo.notes(session, PER_KIND_LIMIT, words.among, open_text=words.narrows)
+    if not words.narrows:
+        rows = _with_meetings(session, rows)
+    entry_ids = [entry.id for entry, _ in rows]
     # A sketch is a note whose actual content is an Attachment, not text, the
     # caption is all `preview` had to show, which is why a sketch card in the
     # Library read as a bare title with nothing under it. One bulk query for
     # every image attachment on this page of notes, first-per-note kept, so
     # showing a thumbnail costs one extra query total rather than one per
     # note.
-    entry_ids = [entry.id for entry, _ in rows]
     thumb_by_entry = _first_image_by_entry(session, entry_ids)
-    return [_note_item(entry, category, thumb_by_entry.get(entry.id)) for entry, category in rows]
+    return [_note_item(entry, category, thumb_by_entry.get(entry.id), words) for entry, category in rows]
+
+
+def _with_meetings(session: Session, rows: list) -> list:
+    """The newest notes and the meetings older than them: the Meetings chip lists the meetings there are."""
+    held = {row[0].id for row in rows}
+    return [*rows, *(row for row in library_repo.meeting_notes(session, PER_KIND_LIMIT, private=not note_is_sealed(True)) if row[0].id not in held)]
 
 
 #: How many notes are read for their highlights in one request. The marks are
@@ -572,7 +552,7 @@ HIGHLIGHT_NOTES_SCANNED = 400
 HIGHLIGHT_CLIP = 220
 
 
-def _highlights(session: Session, q: str = "") -> list[dict]:
+def _highlights(session: Session, words: FoundWords) -> list[dict]:
     """The passages you marked, each with the note it came from (BACKLOG 109.4).
 
     No table: a highlight is `==words==` in a note's text, so this reads the
@@ -582,14 +562,13 @@ def _highlights(session: Session, q: str = "") -> list[dict]:
     pressing the card opens.
     """
     rows = library_repo.notes_with_marks(session, HIGHLIGHT_NOTES_SCANNED)
-    wanted = q.lower()
     items: list[dict] = []
     for entry in rows:
         text = entry.content or ""
         source = title_and_preview(text, "Untitled note")[0]
         for passage in note_highlights.passages(text):
             #: Found by its note's name too, but not when that name is the line the passages stand in.
-            if wanted and wanted not in passage.lower() and (passage in source or wanted not in source.lower()):
+            if not words.said_in(passage, "" if passage in source else source):
                 continue
             items.append(
                 {
@@ -721,12 +700,13 @@ def _drafts(session: Session) -> list[dict]:
                 "updated_at": entry.created_at.isoformat(),
                 "detail": category or UNCATEGORISED,
                 "size": len(text),
+                "_text": text,
             }
         )
     return items
 
 
-def _activity(session: Session, q: str = "") -> list[dict]:
+def _activity(session: Session, terms: list[str]) -> list[dict]:
     """What you did, as a kind rather than as a panel.
 
     It was behind a button in the Notes sidebar, which is a strange place for a
@@ -742,7 +722,7 @@ def _activity(session: Session, q: str = "") -> list[dict]:
     that item's space, the way the space hook narrows every other read; a row
     about anything else is the notebook's and shows in every space.
     """
-    hidden_now = question_seal.hiding_among(session, rows := library_repo.activity(session, q, PER_KIND_LIMIT))
+    hidden_now = question_seal.hiding_among(session, rows := library_repo.activity(session, terms, PER_KIND_LIMIT))
     items = []
     for row in rows:
         word = _ACTION_WORDS.get(row.action, row.action.capitalize())
@@ -769,7 +749,7 @@ def _activity(session: Session, q: str = "") -> list[dict]:
     return items
 
 
-def _tags(session: Session) -> list[dict]:
+def _tags(session: Session, words: FoundWords) -> list[dict]:
     """Tags, with how many notes carry each.
 
     A tag manager is a finding surface behind a sidebar button, which is the
@@ -787,7 +767,7 @@ def _tags(session: Session) -> list[dict]:
     uncapped: its job is renaming or deleting *any* tag, including a
     rarely-used one that a length cap here would hide from it entirely.
     """
-    counts = list(tags_repo.counts(session).items())[:PER_KIND_LIMIT]
+    counts = [(name, count) for name, count in tags_repo.counts(session).items() if words.said_in(name)][:PER_KIND_LIMIT]
     return [
         {
             "kind": "tag",
@@ -836,19 +816,45 @@ def _overview(session: Session, items: list[dict]) -> dict:
     }
 
 
-def _totals(session: Session) -> dict[str, int]:
+def _totals(session: Session, words: FoundWords | None = None) -> dict[str, int]:
     """The real size of the kinds that grow past a page: live notes,
     documents and chats. Everything else stays well under PER_KIND_LIMIT in
-    any notebook this app has seen, and is counted from the page as before."""
-    notes, chats, by_type, sets, meetings = library_repo.totals(session)
+    any notebook this app has seen, and is counted from the page as before.
+    With `words`, of the ones that hold them (never a private note)."""
+    found = (words.among,) if words else ()
+    notes, chats, by_type, sets, meetings = library_repo.totals(session, *found)
     diagrams = by_type.get(DIAGRAM_FILE_TYPE, 0)
     return {
         "note": notes,
         "document": sum(by_type.values()) - diagrams - sets,
         "diagram": diagrams,
         "chat": chats,
-        "meeting": library_repo.meeting_total(session, meetings, private=not note_is_sealed(True)),
+        "meeting": meetings if words else library_repo.meeting_total(session, meetings, private=not note_is_sealed(True)),
     }
+
+
+def _unindexed(session: Session, words: FoundWords) -> list[dict]:
+    """The kinds no search holds, read by their own words, the whole text of each: tags, and what is out of the way."""
+    kept = []
+    for item in _tags(session, words) + _archive(session) + _shelved(session) + _drafts(session):
+        text = item.pop("_text", "")
+        if words.said_in(item["title"], item["preview"], text):
+            kept.append(item)
+    return kept
+
+
+def _found_per_kind(session: Session, words: FoundWords, items: list[dict]) -> dict[str, int] | None:
+    """How many of each kind hold the words, past the page too; None when nothing was looked for."""
+    if not words.narrows:
+        return None
+    return {**_per_kind(items), **{kind: n for kind, n in _totals(session, words).items() if n}}
+
+
+def _per_kind(items: list[dict]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for item in items:
+        counts[item["kind"]] = counts.get(item["kind"], 0) + 1
+    return counts
 
 
 @router.get("/library")
@@ -867,31 +873,23 @@ def library(
     filter chips show them, and a chip reading "Files 0" is a useful thing to
     see *before* pressing it. `overview` is the same argument one level up.
     """
-    q = q.strip()
-    found = library_found.hits_by_source(session, q)  # L-general-178: one engine for what LIKE cannot read
-    files = library_repo.attached_files(session, PER_KIND_LIMIT, found.get("attachment_images", {}) if q else ())
-    notes = _notes(session, q) if q else _notes_and_meetings(session)
+    words = FoundWords(session, q)
+    files = library_repo.attached_files(session, PER_KIND_LIMIT, words.among)
     items = (
-        notes
-        + _found_boards(session, found, {item["id"] for item in notes})
-        + _highlights(session, q)
-        + _documents(session, q)
-        + _chats(session, q)
-        + _images(files, q, found)
-        + library_found.uploads(session, q, found)
-        + library_found.pictures(session, q, found, files)
-        + library_found.recordings(session, q, found)
-        + library_found.links(session, q, found)
-        + library_found.contacts(session, q)
-        + [tag for tag in _tags(session) if not q or q.casefold() in str(tag["title"]).casefold()]
-        + _archive(session)
-        + _shelved(session)
-        + _drafts(session)
-        + _activity(session, q)
+        _notes(session, words)
+        + _highlights(session, words)
+        + _documents(session, words)
+        + _chats(session, words)
+        + _images(files, words)
+        + library_found.uploads(session, words)
+        + library_found.pictures(session, words, files)
+        + library_found.recordings(session, words)
+        + library_found.links(session, words)
+        + library_found.contacts(session, words)
+        + _unindexed(session, words)
+        + (_activity(session, words.terms) if words.terms or not words.narrows else [])
     )
-    counts: dict[str, int] = {}
-    for item in items:
-        counts[item["kind"]] = counts.get(item["kind"], 0) + 1
+    counts = _per_kind(items)
     # The chips and the overview say how many there are, not how many came
     # back: with 400 notes the Notes chip read "Notes 198" (INBOX 424). A kind
     # with more than a page is named in `truncated`, so the client knows its
@@ -906,6 +904,9 @@ def library(
         "counts": counts,
         "overview": overview,
         "truncated": truncated,
+        #: A search's own counts beside the notebook's, and how many things of every kind Find has for the same words.
+        "found": _found_per_kind(session, words, items),
+        "everywhere": words.everywhere,
     }
 
 

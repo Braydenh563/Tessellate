@@ -16,6 +16,7 @@ this file knowing any of them exist.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from functools import partial
 
 from fastapi import APIRouter, Depends, Query
@@ -98,12 +99,30 @@ def _with_typo_fix(session: Session, q: str, hits: list, ctx: dict, want: int, h
     return hits, (retry if hits else "")
 
 
-def _notices_for(session: Session, q: str, hits: list) -> list[str]:
-    asked = search_query.understand(filed_rows.take_properties(session, q, search_query.RESERVED)[0])
-    notices = list(asked.notices)
+def _typed(session: Session, q: str) -> search_query.Understood:
+    return search_query.typed(filed_rows.take_properties(session, q, search_query.RESERVED)[0])
+
+
+def _notices_for(session: Session, q: str, hits: list, kinds: list[str]) -> list[str]:
+    asked = _typed(session, q)
+    notices = [*_read_as(q, asked, hits, kinds), *asked.notices]
     if asked.filters["title"] and not hits:
         notices.append("No title says " + " or ".join(f"\u201c{value}\u201d" for value in asked.filters["title"]) + ".")
     return notices
+
+
+def _read_as(q: str, asked: search_query.Understood, hits: list, kinds: list[str]) -> list[str]:
+    """What the box took the first and last words for, where they were not searched for: a kind, a bare month."""
+    said = []
+    if hits and asked.kind_said and not kinds:
+        said.append(f"Only {asked.kind_said}." if _of_the_kind_said(asked, hits) else f"No {asked.kind_said} say that, so this is everything.")
+    if hits and asked.since and not asked.unsure and asked.when_phrase.lower() not in q.lower():
+        said.append(f"Only from {asked.since:%B %Y}.")
+    return said
+
+
+def _of_the_kind_said(asked: search_query.Understood, hits: list) -> bool:
+    return bool(asked.kind_said) and all(hit.kind in asked.filters["kind"] for hit in hits)
 
 
 @router.get("")
@@ -141,9 +160,6 @@ def search(
     kinds = [part for part in asked if part in search_index.KINDS]
     #: The kinds the index does not hold (spaces, saved searches, templates, study sets, meetings): read when asked
     #: (L-general-183). A filter naming only those leaves the index out.
-    extras = search_extras.find(session, deps.get_config(), q, asked, space)
-    #: One-letter and symbol queries reach no word of the index: the code files are read for the characters (L-documents-296).
-    extras = [*extras, *code_literal.find(session, q, asked, space)]
     ctx = _scope_of(entry_id, space)
     #: Paged by ranking deeper and slicing: one more than the page asks for,
     #: so `more` is known without a count of the whole notebook.
@@ -156,9 +172,14 @@ def search(
         else engine.search_with_reach(session, q, ctx=ctx or None, limit=want, reach=MAX_LIMIT * MAX_PAGE, hybrid=hybrid, kinds=kinds or None)
     )
     hits, corrected = _with_typo_fix(session, q, hits, ctx, want, hybrid, kinds)
-    notices = _notices_for(session, q, hits)
+    extras = _beyond_index(session, q, asked, space, hits)
+    notices = _notices_for(session, q, [*hits, *extras] if kinds else hits, asked)
     nearest = _first_page_said(session, q, hits, page, kinds, space)
     more = len(hits) > page * limit
+    capped = _is_floor(page, more, reach)
+    #: Past the pool the ranking read, every match is counted as the other pages count it (L-general-10653); what is
+    #: listed stays the pool, best first. Only then: a rarer word's ranking already holds every match.
+    whole = _whole_count(session, q, kinds, extras) if capped and not space else None
     found = {
         "query": q,
         #: How many answer the query, so the count reads "30 of 152" rather than the page's 30
@@ -166,7 +187,9 @@ def search(
         #: when there is a next page; null when the later pages are being read.
         "total": _page_total(page, more, len(hits), len(extras), lambda: _deep_total(reach)),
         #: The total is a floor when the ranking filled its candidate pool (L-search-10650).
-        "capped": _is_floor(page, more, reach),
+        "capped": capped,
+        #: How many things hold the words, listed here or not: the Library's and the Timeline's `everywhere`.
+        "everywhere": sum(whole.values()) + len(extras) if whole else None,
         #: Said beside the results: a filter nothing answers, and a `title:`
         #: nothing is called (audit 1029 N4, N16).
         "notices": notices,
@@ -184,10 +207,28 @@ def search(
         "counts": engine.index_counts(session),
         #: What this search found per kind, every kind present: a query with no hits says zero
         #: everywhere, where `counts` (the index's size) reads as matches (L-general-132).
-        "found": _found_per_kind([*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS), reach.by_kind() if more and page == 1 and hasattr(reach, "by_kind") else None),
+        "found": _found_per_kind(
+            [*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS),
+            whole or (reach.by_kind() if more and page == 1 and hasattr(reach, "by_kind") else None),
+        ),
     }
     session.info.pop(hit_facts.SPACE_NAMES, None)  # read for this search only: a later rename in the session is seen
     return found
+
+
+def _beyond_index(session: Session, q: str, kinds: list[str], space: str, hits: list) -> list[dict]:
+    """The hits of the kinds the index does not hold."""
+    read = _typed(session, q)
+    about, wanted = q, kinds
+    if read.kind_said and not kinds:
+        #: "meetings about the boiler" is the meetings alone; a kind that found nothing is every kind, about the same thing.
+        about, wanted = read.subject, _kind_only(read) if _of_the_kind_said(read, hits) else []
+    #: One-letter and symbol queries reach no word of the index: the code files are read for the characters (L-documents-296).
+    return [*search_extras.find(session, deps.get_config(), about, wanted, space), *code_literal.find(session, q, kinds, space)]
+
+
+def _kind_only(read: search_query.Understood) -> list[str]:
+    return ["meeting"] if "meeting" in read.filters["tag"] else read.filters["kind"]
 
 
 def _first_page_said(session: Session, q: str, hits: list, page: int, kinds: list[str], space: str) -> dict | None:
@@ -202,7 +243,7 @@ def _first_page_said(session: Session, q: str, hits: list, page: int, kinds: lis
 def _dated_out(session: Session, q: str, ctx: dict, kinds: list[str], answered: bool) -> dict | None:
     """What an empty search was held to a date for: the words as typed ("last week") and the same query without them,
     when that finds something. Asked of the same engine with the same scope, so it never hints at what a search hides."""
-    asked = None if answered else search_query.understand(filed_rows.take_properties(session, q, search_query.RESERVED)[0])
+    asked = None if answered else _typed(session, q)
     if asked is None or (asked.since is None and asked.until is None):
         return None
     bare = search_query.undated(q, asked)
@@ -214,7 +255,7 @@ def _in_here(q: str, hits: list) -> bool:
     """Whether the hits hold the words as typed: the offer says they are in here, which a word near in meaning
     ("budget" for "insurance") or a corrected spelling does not make true. As in the search, some of the words
     are enough. A search by tag or kind alone has none."""
-    terms = search_query.search_terms(search_query.understand(q).subject, numbers=True)
+    terms = search_query.search_terms(search_query.typed(q).subject, numbers=True)
     if not terms or not hits:
         return bool(hits)
     return any(matched.Finder(terms).first(f"{hit.title}\n{hit.snippet}") >= 0 for hit in hits)
@@ -230,6 +271,13 @@ def _page_total(page: int, more: bool, shown: int, extra: int, deep) -> int | No
 def _is_floor(page: int, more: bool, reach) -> bool:  # noqa: ANN001
     """Whether page 1's total is "at least": the ranking filled its candidate pool (L-search-10650)."""
     return page == 1 and more and getattr(reach, "capped", False)
+
+
+def _whole_count(session: Session, q: str, kinds: list[str], extras: list[dict]) -> dict[str, int]:
+    """Every match per kind; a note shown as its meeting is counted as the meeting."""
+    meetings = {hit["id"] for hit in extras if hit["kind"] == "meeting"}
+    held = (key for key in engine.matches(session, q).keys if not (key[0] == "note" and key[2] in meetings))
+    return dict(Counter(kind for kind, _source, _ref in held if not kinds or kind in kinds))
 
 
 def _merged(page_hits: list[dict], extras: list[dict]) -> list[dict]:
@@ -290,6 +338,9 @@ def _corrected_query(session: Session, q: str) -> str:
 
     if '"' in q:
         return q
+    #: "Reminders about" names a kind; it is not a word to look for in the notes.
+    if lead := search_query.kind_lead(q):
+        return lead + _corrected_query(session, q[len(lead):])
     tokens = q.split()
     #: The words the search itself matches on: "last-writer-wins" is three, and read as one it was "corrected" to "last".
     words = list(dict.fromkeys(word for token in tokens if _PLAIN_WORD.fullmatch(token) for word in search_query.search_terms(token)))

@@ -29,12 +29,13 @@ and a third in a question was worse than one that understood none.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.core import clock
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 from tessellate.search.query_habits import IS_DERIVED, names_a_number, private_notice, read_shouted
 
@@ -117,6 +118,15 @@ class Understood:
     groups: list[str] = field(default_factory=list)  # `group:"Trip plan"`: in every group named (L-world-class-693)
     only: frozenset[int] | None = None  # the index rows its categories and properties leave, and
     drop: frozenset[int] = frozenset()  # rule out: filled in by the engine (`filed_rows.narrowed`)
+    kind_said: str = ""  # "reminders" of "reminders about the boiler" typed in a box: what `filters["kind"]` was read from
+    unsure: bool = False  # a bare month that may be a name or a verb ("theresa may"): a date only if no thing says the words
+    inside: tuple[str, ...] = ()  # letters each title must hold, words or not: "flow" of "Workflow", when no word was found
+    texts: bool = True  # False when only which rows match is asked, so none brings its text (`engine.matches`)
+
+    def of_any_kind(self) -> Understood:
+        """The same query without the kind its first words named."""
+        tags = [tag for tag in self.filters["tag"] if not (self.kind_said.startswith("meeting") and tag == "meeting")]
+        return replace(self, kind_said="", filters={**self.filters, "kind": [], "tag": tags})
 
     @property
     def has_range(self) -> bool:
@@ -586,6 +596,51 @@ def _day_of(now: datetime | date | None) -> date:
 def _is_the_topic(text: str, phrase: str, quoted: list[str]) -> bool:
     """Whether a time phrase is searched for, not read as a day of writing: "about Christmas", or words in quotes."""
     return recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in quoted)
+
+
+#: What a kind is called at the front of a search box, by the name the index or `search/extras.py` gives it.
+_KIND_CALLED = {
+    "note": "notes?", "document": "documents?|docs?", "board": "(?:white)?boards?", "map": "(?:mind ?)?maps?", "file": "files?|attachments?|pdfs?",
+    "bookmark": "bookmarks?|saved links?", "reminder": "reminders?", "chat": "chats?|conversations?", "recording": "recordings?|voice (?:notes?|memos?)",
+    "image": "images?|pictures?|photos?", "diagram": "diagrams?", "code": "code files?", "goal": "goals?", "meeting": "meetings?",
+}
+_KIND_LED = lazy_compile(
+    r"^\s*(?:(?:show me|find(?: me)?|list|all|any|my|the)\s+)*(?P<said>" + "|".join(f"(?P<{kind}>{called})" for kind, called in _KIND_CALLED.items())
+    + r")\s+(?:about|on|for|with|of|mentioning|called|named)\s+(?=\S)", re.I)
+#: A month by name beside other words, and the ones that are as often a verb or a person.
+_BARE_MONTH = lazy_compile(r"\b(?:" + MONTH_ALT_LOWER + r"|sept|oct|nov|dec|feb)\b", re.I)
+_SURE_AT_END = lazy_compile(r"\b(?!march|may)(?:" + MONTH_ALT_LOWER + r"|sept|oct|nov|dec|feb)\W*$", re.I)
+
+
+def kind_lead(text: str) -> str:
+    """The words at the front that only name a kind: "reminders about " of "reminders about the boiler"."""
+    led = _KIND_LED.match(text)
+    return led[0] if led and "kind:" not in text.lower() else ""
+
+
+def typed(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
+    """What a search box's words ask for: `understand`, and two readings only a box makes, where nobody writes a
+    sentence. A kind at the front narrows to it ("reminders about the boiler", L-general-10650), and a bare month beside
+    other words is that month ("lisbon september" is "lisbon in september", L-general-10651)."""
+    text, kind, said = question or "", "", ""
+    if lead := kind_lead(text):
+        led = _KIND_LED.match(text)
+        kind, said = next(name for name in _KIND_CALLED if led[name]), led["said"].lower()
+        text = text[len(lead):]
+    asked = understand(text, now, locale, dates)
+    if dates and not asked.has_range and (month := _BARE_MONTH.search(asked.subject)) and '"' not in text:
+        in_month = understand(text[: (at := text.lower().find(month[0].lower()))] + "in " + text[at:], now, locale)
+        if in_month.has_range and in_month.subject:
+            asked = replace(in_month, unsure=not _SURE_AT_END.search(text))
+    if kind and not asked.time_only and _asks_beyond_kind(asked):
+        #: A meeting is a note tagged so, as the Library's Meetings chip reads it.
+        narrowed = {"kind": ["note"], "tag": [*asked.filters["tag"], "meeting"]} if kind == "meeting" else {"kind": [kind]}
+        asked = replace(asked, kind_said=said, filters={**asked.filters, **narrowed})
+    return asked
+
+
+def _asks_beyond_kind(asked: Understood) -> bool:
+    return bool(asked.subject or asked.phrases or asked.has_operators)
 
 
 def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:

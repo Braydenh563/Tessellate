@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from datetime import datetime, timezone
 
 from sqlalchemy import delete as sa_delete
@@ -158,10 +159,10 @@ def page(session: Session, *, limit: int, offset: int) -> tuple[list[Bookmark], 
     return first(session, limit, offset), session.scalar(select(func.count(Bookmark.id))) or 0
 
 
-def first(session: Session, limit: int, offset: int = 0) -> list[Bookmark]:
+def first(session: Session, limit: int, offset: int = 0, among: Callable = lambda statement, _model: statement) -> list[Bookmark]:
     """`page`'s rows alone, for a list that says no total."""
     order = (Bookmark.pinned.desc(), Bookmark.created_at.desc(), Bookmark.id.desc())
-    return list(session.scalars(select(Bookmark).order_by(*order).limit(limit).offset(offset)))
+    return list(session.scalars(among(select(Bookmark), Bookmark).order_by(*order).limit(limit).offset(offset)))
 
 
 def by_ids(session: Session, ids: list[int]) -> list[Bookmark]:

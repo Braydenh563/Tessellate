@@ -46,7 +46,7 @@ import itertools
 import logging
 import sys
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -722,14 +722,12 @@ def _term_groups(terms: list[str], mode: str) -> list[str]:
     INBOX 895), with a prefix star in "prefix" mode. The shared threshold,
     not a second 4 written out here: the two stages are meant to agree, and
     a duplicated constant is how they stop agreeing."""
-    if mode == "prefix":
+    if mode in ("prefix", "begun"):
+        #: "begun" is a word two letters in, tried only where nothing says the whole word: 0.3 to 1.3 ms of prefix walk
+        #: over 5,000 notes, so a box does not go empty between "b" and "boi".
+        least = search_manager.PREFIX_MIN_LEN - (mode == "begun")
         return [
-            _or_grouped(
-                term,
-                variants.fts_group(
-                    f"{term}*" if len(term) >= search_manager.PREFIX_MIN_LEN and not search_manager.is_exact_term(term) else term
-                ),
-            )
+            _or_grouped(term, variants.fts_group(f"{term}*" if len(term) >= least and not search_manager.is_exact_term(term) else term))
             for term in terms
         ]
     return [_or_grouped(term, variants.fts_group(term)) for term in terms]
@@ -880,7 +878,23 @@ def _narrow(
         sql.append(f"AND instr(lower(title || ' ' || body || ' ' || tags), :sub{index}) > 0")
         params[f"sub{index}"] = piece.lower()
     if asked is not None:
+        for index, letters in enumerate(asked.inside):
+            sql.append(f"AND instr(lower(title), :inside{index}) > 0")
+            params[f"inside{index}"] = letters.lower()
         filed_rows.narrow_sql(sql, params, asked)
+
+
+def _as_dicts(result) -> list[dict]:  # noqa: ANN001
+    """The rows as dicts, read as plain tuples: SQLAlchemy's own mappings cost more than the match itself."""
+    names = tuple(result.keys())
+    return [dict(zip(names, row, strict=True)) for row in result.all()]
+
+
+def _text_column(asked) -> str:  # noqa: ANN001
+    """The rows' own text, or an empty one when only which rows match is asked and nothing reads it: two thirds of the
+    cost of matching a common word over a whole notebook."""
+    reads = asked is None or asked.texts or asked.excluded or any(asked.filters["has"]) or any(asked.without["has"])
+    return "body" if reads else "'' AS body"
 
 
 def _candidates(
@@ -903,18 +917,22 @@ def _candidates(
     flags and tags are stored on the index row precisely so they can narrow a
     MATCH instead of trimming its results.
     """
+    wanted = f"rowid, kind, ref_id, source, title, {_text_column(asked)}, tags, space, flags, written"
+    ranked = asked is None or asked.texts
     sql = [
         # The match ranks rowids; the row itself is read from `search_rows`
         # (`index_store`: the FTS table holds no text of its own).
-        "SELECT rowid, kind, ref_id, source, title, body, tags, space, flags, written, score FROM ("
+        f"SELECT {wanted}, score FROM ("
         f"SELECT rowid AS hit, bm25(search_index, {', '.join(str(w) for w in search_index.BM25_WEIGHTS)}) AS score "
         "FROM search_index WHERE search_index MATCH :expr) JOIN search_rows ON search_rows.rowid = hit WHERE 1 = 1"
+        if ranked
+        else f"SELECT {wanted}, 0.0 AS score FROM (SELECT rowid AS hit FROM search_index WHERE search_index MATCH :expr) "
+        "JOIN search_rows ON search_rows.rowid = hit WHERE 1 = 1"
     ]
     params: dict = {"expr": expression, "depth": depth}
     _narrow(sql, params, kinds, space, since, until, flags, tags, substrings, asked)
-    sql.append("ORDER BY score LIMIT :depth")
-    rows = session.execute(text(" ".join(sql)), params).mappings().all()
-    return [dict(row) for row in rows]
+    sql.append("ORDER BY score LIMIT :depth" if ranked else "LIMIT :depth")
+    return _as_dicts(session.execute(text(" ".join(sql)), params))
 
 
 def _filter_only(
@@ -938,14 +956,13 @@ def _filter_only(
     than inventing a relevance nobody computed.
     """
     sql = [
-        "SELECT rowid, kind, ref_id, source, title, body, tags, space, flags, written, "
+        f"SELECT rowid, kind, ref_id, source, title, {_text_column(asked)}, tags, space, flags, written, "
         "0.0 AS score FROM search_rows WHERE 1 = 1"
     ]
     params: dict = {"depth": depth}
     _narrow(sql, params, kinds, space, since, until, flags, tags, substrings, asked)
     sql.append("ORDER BY written DESC, rowid DESC LIMIT :depth")
-    rows = session.execute(text(" ".join(sql)), params).mappings().all()
-    return [dict(row) for row in rows]
+    return _as_dicts(session.execute(text(" ".join(sql)), params))
 
 
 def _mentions(row: dict, words: list[str]) -> bool:
@@ -971,6 +988,7 @@ def _keyword_pass(
     phrases = [phrase for phrase in asked.phrases if not cjk.has(phrase)]
     substrings = [term for term in terms if cjk.has(term)] + [p.strip() for p in asked.phrases if cjk.has(p)]
     wanted_is, _has = _flag_filters(asked)
+    scored = asked if asked.texts else replace(asked, texts=True)
     for mode in (("any",) if getattr(asked, "any_word", False) else modes):  # `a OR b` is any word, not a fallback
         expression = _match_expression(plain, phrases, asked.excluded, mode, _title_terms(asked))
         if not expression:
@@ -978,7 +996,7 @@ def _keyword_pass(
         try:
             read = lambda: _candidates(  # noqa: E731
                 session, _match_expression(plain, phrases, asked.excluded, mode, _title_terms(asked)), kinds, space,  # noqa: B023
-                asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], substrings=substrings, asked=asked,
+                asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], substrings=substrings, asked=scored if mode == "any" else asked,  # noqa: B023
             )
             rows = name_terms.more_rows(read(), read)
         except Exception:  # noqa: BLE001  # a malformed MATCH is a typed query, not a bug
@@ -1271,6 +1289,10 @@ def _by_tag_count(rows: list, asked) -> list:  # noqa: ANN001
     return [row for row in rows if compare(len(filed_rows.own_tags(row).split()), want)]
 
 
+#: The fewest letters looked for inside a title's words: fewer are inside half the titles there are, and a number inside a longer one is another number.
+INSIDE_MIN_LEN = 4
+
+
 @name_terms.asked
 def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, wanted_kinds: list, space, hybrid: bool, limit: int, depth: int, strict: bool = False) -> tuple:  # noqa: ANN001
     """The rows the words (or, with none, the filters) select, and the terms
@@ -1296,6 +1318,8 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         return _keyword_pass(session, terms, asked, wanted_kinds, space, depth, ("prefix",)), terms
     rows, terms = _by_words(session, terms, asked, wanted_kinds, space, depth)
     rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid, sys.modules[__name__])
+    if not rows and terms and not asked.phrases and all(len(term) >= INSIDE_MIN_LEN and term.isalpha() for term in terms):
+        rows = _candidate_rows(session, "", "", [], replace(asked, inside=tuple(terms)), wanted_kinds, space, False, limit, depth)[0]
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms
@@ -1306,9 +1330,10 @@ def _by_words(session: Session, terms: list, asked, kinds: list, space, depth: i
     numbers ("week 2"), every word without them, then every word with its slips put right, as chat's search does
     ("gardn tools" listed whatever says "tools" under "Showing results for garden tools")."""
     named = query_habits.without_lone_digits(terms)
+    begun = ("begun",) if any(len(term) == search_manager.PREFIX_MIN_LEN - 1 for term in terms) else ()
     words = named or terms
     for tried in (terms, words) if words != terms else (terms,):
-        rows = _keyword_pass(session, tried, asked, kinds, space, depth, ("all", "prefix"))
+        rows = _keyword_pass(session, tried, asked, kinds, space, depth, ("all", "prefix", *begun))
         if rows:
             return rows, tried
     fixed = search_manager._corrected_terms(session, words) if len(words) > 1 else words  # noqa: SLF001
@@ -1383,7 +1408,7 @@ def _without(rows: list, asked) -> list:  # noqa: ANN001
     return [row for row in rows if not any(test(row, value) for test, value in tests)] if tests else rows
 
 
-def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
+def quoted(row, terms: list[str]) -> str:  # noqa: ANN001
     """The row's quoted line, never the title again (L-general-179): the words after it, or the title when it is all there is."""
     return _snippet(matched.prose(strip_properties(row["body"] or ""), row.get("title") or ""), terms)
 
@@ -1414,7 +1439,7 @@ def _hit_for(scored: Scored, terms: list) -> Hit:
     title = row["title"] or _snippet(row["body"], terms, 60)
     if row["kind"] == "note":  # named as the list and the graph name it: no heading marks, no [[brackets]]
         title = display_title(row["body"] or "", 120)
-    snippet = found[1] if found and found[1] else _own_snippet(row, terms)
+    snippet = found[1] if found and found[1] else quoted(row, terms)
     return Hit(
         kind=row["kind"],
         ref_id=row["ref_id"],
@@ -1459,12 +1484,26 @@ def _ranked(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool
     whether `limit` decided how many rows were read (only a filter with no
     words reads `max(depth, limit)` rows; words read `depth` whatever is asked)."""
     q, properties = filed_rows.take_properties(session, q, query_understanding.RESERVED)
-    asked = query_understanding.understand(q)
-    read = functools.partial(_ranked_as, session, q, ctx, limit, hybrid, kinds, depth, properties=properties)
-    return date_words.with_the_words(q, asked, read) if date_words.names_a_date(q, asked) else read(asked)
+    return _read_as_typed(q, functools.partial(_ranked_as, session, q, ctx, limit, hybrid, kinds, depth, properties=properties))
 
 
-def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int, asked, properties: list = ()) -> tuple[list[Scored], list, bool]:  # noqa: ANN001
+def _read_as_typed(q: str, read: Callable[..., tuple]) -> tuple:
+    """`read` of what `q` asks for, with a date's own words before its days and a kind's own things before the rest."""
+    asked = query_understanding.typed(q)
+    found = date_words.with_the_words(q, asked, read) if date_words.names_a_date(q, asked) else read(asked)
+    if not asked.kind_said:
+        return found
+    #: "Documents for the visa" may be what a note is called: that title leads. A kind that holds none of the words
+    #: narrows nothing, and the page says so.
+    if not found[0]:
+        return read(asked.of_any_kind())
+    seen = {(scored.row["kind"], scored.row["ref_id"]) for scored in found[0]}
+    called = [scored for scored in read(query_understanding.understand(q))[0]
+              if (scored.row["kind"], scored.row["ref_id"]) not in seen and title_rank.tier(scored.row["title"], q)]
+    return [*called, *found[0]], found[1], found[2]
+
+
+def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int, asked, properties: list = (), rank=None) -> tuple[list[Scored], list, bool]:  # noqa: ANN001
     """`_ranked` for one reading of the query."""
     subject, terms = _plan_terms(q, asked)
     context = ctx or {}
@@ -1492,7 +1531,7 @@ def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: b
         rows = [row for row in rows if row["kind"] != "document" or row["ref_id"] not in held]
         if not rows:
             return [], candidates[1], _reads_by_limit(terms, asked)
-    return _rank_rows(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], _reads_by_limit(terms, asked)
+    return (rank or _rank_rows)(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], _reads_by_limit(terms, asked)
 
 
 def _reads_by_limit(terms: list, asked) -> bool:  # noqa: ANN001
@@ -1550,6 +1589,55 @@ def search_with_reach(
     #: The same ranking per kind, for the finder's chips: a kind's count is what the search reaches, not the first page's share (L-chat-1605).
     count.by_kind = lambda: dict(collections.Counter(scored.row["kind"] for scored in found[0][:reach]))  # type: ignore[attr-defined]
     return rerank.apply([_hit_for(scored, found[1]) for scored in found[0][:limit]], q), count
+
+
+@dataclass(frozen=True)
+class Matches:
+    """Every thing in the notebook a query finds, by where it is kept."""
+
+    #: `{(kind, source, ref_id)}`, whatever the number.
+    keys: frozenset[tuple[str, str, int]]
+    #: The words that found them, after any typo fix.
+    terms: tuple[str, ...]
+    #: Whether anything was asked for: an empty box, or "the", narrows nothing.
+    asked: bool
+    understood: object = None
+
+    @functools.cached_property
+    def by_source(self) -> dict[str, set[int]]:
+        found: dict[str, set[int]] = collections.defaultdict(set)
+        for _kind, source, ref in self.keys:
+            found[source].add(ref)
+        return found
+
+
+#: Deeper than any notebook: every row that matches is read.
+WHOLE = 1_000_000_000
+
+
+def matches(session: Session, q: str, *, hybrid: bool = True) -> Matches:
+    """Everything a search for `q` finds, unranked and unwritten: what the Library and the Timeline narrow their own
+    rows by and Find counts by, so the same words find the same things in all three (L-general-10653)."""
+    words, properties = filed_rows.take_properties(session, q.strip(), query_understanding.RESERVED)
+    asked = query_understanding.typed(words)
+    whole = functools.partial(_ranked_as, session, words, None, WHOLE, hybrid, None, WHOLE, properties=properties, rank=_unranked)
+    dated = date_words.names_a_date(words, asked)
+
+    def read(one) -> tuple:  # noqa: ANN001
+        #: A date's own words are looked for in the text; no other reading needs it.
+        return whole(one if dated and not one.has_range else replace(one, texts=False))
+
+    found = _read_as_typed(words, read)
+    keys = frozenset((one.row["kind"], one.row["source"], int(one.row["ref_id"])) for one in found[0])
+    return Matches(keys, tuple(found[1]), bool(keys) or _asks_for_something(_plan_terms(words, asked)[1], asked), asked)
+
+
+def _unranked(session: Session, rows: list, *how) -> list[Scored]:  # noqa: ANN002
+    """The rows as they came. Only where any one word was enough did they come with a score (`_keyword_pass`), for
+    ranking drops the ones that hold just the commonest word."""
+    if all(row["score"] or row.get("by_meaning") for row in rows):
+        return _rank_rows(session, rows, *how)
+    return [Scored(row, {}, 0.0, None) for row in rows]
 
 
 def _reach_count(found: tuple, session: Session, q: str, ctx: dict | None, limit: int, reach: int, hybrid: bool, kinds: list[str] | None) -> int:

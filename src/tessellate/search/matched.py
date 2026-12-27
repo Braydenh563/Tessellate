@@ -43,7 +43,15 @@ class Finder:
         #: A script without spaces, and a name with a mark in it, are found as they stand.
         self._parts = [term for term in terms if cjk.has(term) or not term.isalnum()]
 
+        self._known: dict[str, bool] = {}
+
     def holds(self, word: str) -> bool:
+        """Whether `word` is one of them. A text says the same few words over and over, so each is worked out once."""
+        if (known := self._known.get(word)) is None:
+            known = self._known[word] = self._is_one(word)
+        return known
+
+    def _is_one(self, word: str) -> bool:
         low = word.lower().replace("\u2019", "'")
         bare = low.removesuffix("'s").replace(",", "")
         return low in self._whole or bare in self._whole or low.startswith(self._starts) or _stem(bare) in self._stems

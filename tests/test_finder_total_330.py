@@ -7,8 +7,9 @@ from tests._app_js import frontend_text
 
 def test_summary_says_n_of_total_and_nothing_matched() -> None:
     js = frontend_text("search.js")
-    #: The total is a floor ("200+") when the ranking filled its pool (L-search-10650).
-    assert "`${shown} of ${total}${finderState.capped ? \"+\" : \"\"} results`" in js
+    #: The total is a floor ("200+") when the ranking filled its pool (L-search-10650) and nothing counted past it
+    #: (L-general-10653: `everywhere` is every match, as the Library and the Timeline count them).
+    assert "`${shown} of ${total.toLocaleString()}${finderState.capped && !finderState.everywhere ? \"+\" : \"\"} results`" in js
     assert '["Nothing matched.", ...finderState.notices]' in js
     assert "if (body.total != null) [finderState.total, finderState.capped] = [body.total, Boolean(body.capped)];" in js
 
