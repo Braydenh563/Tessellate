@@ -1975,4 +1975,7 @@ if __name__ == "__main__":
     import multiprocessing
 
     multiprocessing.freeze_support()
+    from tessellate import launcher_relaunch
+
+    launcher_relaunch.EXIT_DEADLINE = 10.0
     main()

@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_a_note_embed_that_names_nothing_else_asks_the_recorder_file():
-    md = frontend_text("markdown.js")
-    assert "(window.docEmbedFill || noteRecording)(body, name" in md
+    late = frontend_text("notes-list-late.js")  # the embed's builder moved here with the note cards' late code
+    assert "(window.docEmbedFill || noteRecording)(body, name" in late
 
 
 def test_an_unresolved_link_tries_a_recording_before_offering_a_note():

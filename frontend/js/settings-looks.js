@@ -307,9 +307,14 @@
       return check;
     }
 
-    async function copyLook() {
+    //: The look showing now, as its one line.
+    function currentLine() {
       const { values, preset } = currentLookValues();
-      if (await copyToClipboard(lookText(values, preset))) toast(voiceLine("done", "Copied your look as one line of text"));
+      return lookText(values, preset);
+    }
+
+    async function copyLook() {
+      if (await copyToClipboard(currentLine())) toast(voiceLine("done", "Copied your look as one line of text"));
     }
 
     //: What a pasted line holds, said before it is applied.
@@ -350,7 +355,7 @@
     }
 
 
-    return { text: lookText, parse: parseLookText, copy: copyLook, paste: pasteLook, preview: previewLookText, apply: applyLookText };
+    return { text: lookText, current: currentLine, parse: parseLookText, copy: copyLook, paste: pasteLook, preview: previewLookText, apply: applyLookText };
   })();
   // LOOK FILE END
 

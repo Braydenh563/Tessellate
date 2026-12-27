@@ -40,7 +40,7 @@ KINDS.forEach((bad, i) => {
 const $ = () => host, none = () => {}, toast = none, dropChatBubble = (n) => n.remove();
 const renderChatUsage = none, renderChatTurnCount = none, renderChatContextMeter = none, refreshFollowupVisibility = none, renderChatEmptyState = none, loadConversationList = none, restoreFocusTo = none, chatWriteRecord = none, voiceLine = none, newChatConversation = none;
 const confirmDialog = async () => true, assistantMessageActions = { versionsOf: () => [] };
-const apiJson = async (url, opts) => { calls.push([opts.method, url, opts.body ? JSON.parse(opts.body) : null]); return {}; };
+const apiJson = async (url, opts) => { calls.push([opts.method, url, opts.body ? JSON.parse(opts.body) : null]); return { turn: Number(url.split("/turns/")[1]) }; }; // the server names the turn it took
 let sent = null;
 const sendChatMessage = (q, o) => { sent = [q, Boolean(o.replaceLast)]; };
 const done = () => console.log(JSON.stringify({ calls, sent, turns: chatConv.turns.map((t) => t.question), left: host.children.map((n) => n.text), index: host.children.map((n) => (n.role === "user" ? Number(n.dataset.turn) : n.turnIndex ?? null)) }));
