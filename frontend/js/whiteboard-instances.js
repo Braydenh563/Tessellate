@@ -662,53 +662,55 @@
       kind: item.kind, parent_id, text: item.data?.content || "", x, y, width: width || undefined, height: height || undefined,
     }];
   }
-  async function sendNew(job, headers) {
-    const { kind, item } = job;
-    //: A card made with its note: the note first, under its own key, and the card then names it.
-    if (item.note && item.entry_id == null) {
-      item.entry_id = job.noteId = (await apiJson("/entries", {
-        method: "POST", headers, body: JSON.stringify({ ...item.note, defer_filing: true, client_key: `${job.key}-note` }),
-      })).id;
-    }
-    job.sent = triedOf(kind, item);
-    job.tried ||= job.sent; // kept should the answer be lost: what the server may have made of it
-    const [path, body] = createOf(job);
-    const res = await apiJson(path, { method: "POST", body: JSON.stringify({ ...body, client_key: job.key }), headers });
-    //: Deleted while its create was out: it is taken back off the server too.
-    if (job.dropped) {
-      await apiJson(`${WB_KIND_INFO[kind].base}/${res.id}`, { method: "DELETE", headers });
-      return true;
-    }
-    if (job.topic) job.sent = ""; // its create carries its words and place alone: the rest is a save of its own
-    if (job.noteId) await refreshEntries([job.noteId]).catch(() => {}); // the card reads its words from the note list
-    const step = { action: "create", kind, id: res.id };
-    if (landed(job, res)) wbPushUndo(job.noteId ? { action: "batch", entries: [step, { action: "noteMade", entryId: job.noteId }] } : step);
-    return true;
+  //: Refused as changed since, and what is there now is what this change's own last send wrote, its answer lost: nobody else's.
+  function ownAnswer(err, before, went, info) {
+    const now = err.status === 409 && err.body?.code === "changed_since" && err.detail.current;
+    return Boolean(now && before && before !== went && same(JSON.parse(before), info.payload(now)));
   }
   //: True when it is settled; false when the item was changed while it was out, and is to be sent again.
   async function sendOne(job) {
     //: Every resend says it is one: a 404 for one is never "gone" while a private space is shut (app_guards.py).
     const headers = { ...inSpace(job.space), "X-Held-For": String(Math.max(0, Date.now() - job.at)) };
-    await sendFiles(job.item, job.space);
-    const info = WB_KIND_INFO[job.kind];
-    if (job.create) return sendNew(job, headers);
-    const went = triedOf(job.kind, job.item);
-    const before = job.tried;
+    const { kind, item } = job, info = WB_KIND_INFO[kind];
+    await sendFiles(item, job.space);
+    //: A card made with its note: the note first, under its own key, and the card then names it.
+    if (job.create && item.note && item.entry_id == null) {
+      item.entry_id = job.noteId = (await apiJson("/entries", {
+        method: "POST", headers, body: JSON.stringify({ ...item.note, defer_filing: true, client_key: `${job.key}-note` }),
+      })).id;
+    }
+    const went = triedOf(kind, item), before = job.tried;
+    if (job.create) {
+      job.sent = went;
+      job.tried ||= went; // kept should the answer be lost: what the server may have made of it
+      const [path, body] = createOf(job);
+      const res = await apiJson(path, { method: "POST", body: JSON.stringify({ ...body, client_key: job.key }), headers });
+      const step = await madeOf(job, res, headers);
+      if (step) wbPushUndo(step);
+      return true;
+    }
     job.tried = went;
     let saved;
     try {
-      saved = await apiJson(`${info.base}/${job.item.id}`, { method: "PUT", body: went, headers });
+      saved = await apiJson(`${info.base}/${item.id}`, { method: "PUT", body: went, headers });
     } catch (err) {
-      //: What is there now is what this change's own last send wrote, its answer lost: nobody else changed it.
-      const now = err.status === 409 && err.body?.code === "changed_since" && err.detail.current;
-      if (now && before && before !== went && same(JSON.parse(before), info.payload(now))) return (job.at = Date.now()), false;
+      if (ownAnswer(err, before, went, info)) return (job.at = Date.now()), false;
       throw err;
     }
     //: Another held change of the same item follows this one, not somebody else's.
-    for (const other of jobs) if (other !== job && other.kind === job.kind && other.item.id === job.item.id) other.at = Date.now();
-    if (triedOf(job.kind, job.item) !== went) return (job.at = Date.now()), false;
+    for (const other of jobs) if (other !== job && other.kind === kind && other.item.id === item.id) other.at = Date.now();
+    if (triedOf(kind, job.item) !== went) return (job.at = Date.now()), false;
     Object.assign(job.item, saved);
     return true;
+  }
+  //: A create is on the server: taken back off it when it was deleted meanwhile, else the board's row. Its Undo step, if it is on the board shown.
+  async function madeOf(job, res, headers) {
+    if (job.dropped) return void (await apiJson(`${WB_KIND_INFO[job.kind].base}/${res.id}`, { method: "DELETE", headers }));
+    if (job.topic) job.sent = ""; // its create carries its words and place alone: the rest is a save of its own
+    if (job.noteId) await refreshEntries([job.noteId]).catch(() => {}); // the card reads its words from the note list
+    const step = { action: "create", kind: job.kind, id: res.id };
+    if (!landed(job, res)) return null;
+    return job.noteId ? { action: "batch", entries: [step, { action: "noteMade", entryId: job.noteId }] } : step;
   }
   const wordsOf = (item) => item.note?.content || (typeof item.data === "object" && item.data?.content) || "";
   const keysOf = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])];

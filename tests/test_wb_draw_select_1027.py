@@ -31,7 +31,7 @@ def test_the_create_undo_entry_is_still_a_single_step():
     create = WB[WB.index("async function create(kind, body, note = null)"):WB.index("async function makeNote(")]
     assert create.count("wbPushUndo(") == 1
     assert 'wbPushUndo({ action: "create", kind, id: res.id })' in create
-    send = WB[WB.index("async function sendNew(job, headers)"):WB.index("async function sendAll(")]
+    send = WB[WB.index("async function sendOne(job)"):WB.index("async function sendAll(")]
     assert send.count("wbPushUndo(") == 1
     #: L-whiteboard-118: a card made with its note is one step with the note's, online (makeNote's, in the gesture) or once it lands.
     note = WB[WB.index("async function makeNote("):WB.index("function keepFile(")]

@@ -572,7 +572,6 @@ EXEMPT: dict[str, str] = {
     "whiteboard-map-notes.js:wbPutNoteText": "board: its callers push the board history step, or are that step",
     "whiteboard.js:openWhiteboardBoard": "board: the bind sync moves cards to match notes edited elsewhere, the notes' state, not a user edit to undo",
     "whiteboard-pan.js:wbInitPanPart8": "board: the background image is set through wbSetBackground, which pushes the board step; the file stays in the Library",
-    "whiteboard-instances.js:sendOne": "board: the held change sent again; its Undo step was pushed when it was made, a held create's by sendNew",
     "whiteboard-instances.js:send": "board: uploads a picture for a board item (Replace picture, a fill, a topic's picture, one kept offline); the address swap is that item's own board Undo step, the file stays in the Library",
     "tidy.js:tidyRunLinkReasons": "job: starts a background pass",
     "library-links.js:refresh": "job: fetches the page again and refills its icon and excerpt; nothing the person wrote changes",
