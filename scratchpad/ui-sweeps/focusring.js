@@ -2,10 +2,10 @@
 // for every focused control, read its focus indicator (outline or box-shadow
 // ring) and the contrast of the ring's colour against the nearest opaque
 // ground behind the control. Bar: every stop has a ring at least 2px wide at
-// 3:1 or more.   BASE=... [THEME=dark] [TABS=notes,chat] [STOPS=40] node focusring.js
+// 3:1 or more, and none cut by the box that clips its control. BASE=... [THEME=dark] [TABS=notes,chat] [STOPS=40] node focusring.js
 const { boot } = require('./lib.js');
 (async () => {
-  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
+  const { browser, page } = await boot({ viewport: { width: +(process.env.W || 1440), height: 900 } });
   const STOPS = +(process.env.STOPS || 40);
   // The ring's colour transitions in (0.12s): read at the start of it, every
   // stop looked ringless. A constructed sheet, since the CSP refuses <style>.
@@ -14,7 +14,7 @@ const { boot } = require('./lib.js');
     sheet.replaceSync('*, *::before, *::after { transition: none !important; }');
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   });
-  let total = 0, weak = [], none = [], min = 99;
+  let total = 0, weak = [], clipped = [], none = [], min = 99;
   for (const tab of (process.env.TABS || 'dashboard,notes,chat,library,timeline,reminders,graph,documents').split(',')) {
     await page.evaluate((t) => switchTab(t), tab); await page.waitForTimeout(1200);
     await page.evaluate(() => document.activeElement && document.activeElement.blur());
@@ -44,15 +44,31 @@ const { boot } = require('./lib.js');
         const id = (e.id ? '#' + e.id : e.tagName.toLowerCase()) + '.' + [...e.classList].slice(0, 2).join('.') + (e.matches(':focus-visible') ? '' : ' (not :focus-visible)') + ' ' + s.outlineStyle + ' ' + s.outlineColor;
         if (!ring) return { id, cr: 0, w: 0 };
         const a = lum(rgba(ring)), b = lum(ground);
-        return { id, w, g: ground.join(','), ring, cr: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100 };
+        //: A ring outside its control is cut by the box that clips the control: a scroller, a card.
+        const out = s.outlineStyle !== 'none' ? parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth) : 0;
+        const at = host.getBoundingClientRect(), cut = {};
+        for (let x = host.parentElement; x && out > 0 && x !== document.body; x = x.parentElement) {
+          const o = getComputedStyle(x), b2 = x.getBoundingClientRect(), z = b2.width / (x.offsetWidth || b2.width) || 1;
+          const margin = o.overflowX === 'clip' ? parseFloat(o.overflowClipMargin) || 0 : 0;
+          const past = (side, by, clips) => { if (clips !== 'visible' && by > 0.6 && by <= out * z + 0.1) cut[side] = `${by.toFixed(1)} by ${x.id ? '#' + x.id : '.' + x.classList[0]}`; };
+          past('left', b2.left + x.clientLeft * z - margin - (at.left - out * z), o.overflowX);
+          past('right', at.right + out * z - (b2.left + (x.clientLeft + x.clientWidth) * z + margin), o.overflowX);
+          past('top', b2.top + x.clientTop * z - margin - (at.top - out * z), o.overflowY);
+          past('foot', at.bottom + out * z - (b2.top + (x.clientTop + x.clientHeight) * z + margin), o.overflowY);
+          if (o.position === 'fixed') break;
+        }
+        const clipped = Object.entries(cut).map(([k, v]) => `${k} ${v}`).join(', ');
+        return { id, clipped, w, g: ground.join(','), ring, cr: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100 };
       });
       if (!r) continue;
       total++;
+      if (r.clipped) clipped.push(`${tab} ${r.id.split(' ')[0]}: ${r.clipped}`);
       if (!r.w) none.push(tab + ' ' + r.id); else { min = Math.min(min, r.cr); if (r.cr < 3 || r.w < 2) weak.push(`${tab} ${r.id} ${r.w}px ${r.cr}:1 ring ${r.ring} on ${r.g}`); }
     }
   }
-  console.log(`${total} focus stops; ${none.length} without a ring; ${weak.length} under 2px or 3:1; min ${min}:1`);
+  console.log(`${total} focus stops; ${none.length} without a ring; ${weak.length} under 2px or 3:1; ${new Set(clipped).size} cut; min ${min}:1`);
   for (const x of [...new Set(none)].slice(0, 12)) console.log('  none ' + x);
   for (const x of [...new Set(weak)].slice(0, 12)) console.log('  weak ' + x);
+  for (const x of [...new Set(clipped)].slice(0, +(process.env.MOST || 30))) console.log('  cut ' + x);
   await browser.close();
 })();
