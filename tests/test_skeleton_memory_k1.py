@@ -76,6 +76,56 @@ console.log(JSON.stringify({ inPress, moved: drawn(list).map((s) => s.translate)
     assert out == {"inPress": 0, "moved": ["0 40px"]}
 
 
+def test_a_line_said_once_is_not_remembered_above_the_list():
+    """L-general-10720: the notifications notice, remembered, left the next placeholders 55px under the rows."""
+    out = run(
+        """
+const list = onPage([], [100, 247, 600, 400]);
+const said = node([100, 200, 600, 39], { cls: "passing" });
+page.appendChild(said);
+page.children.reverse();
+arrive(Object.assign(list, { ariaBusy: "true" }), [node([100, 247, 600, 50])]);
+list.children = [];
+list.size = [100, 200, 600, 0];
+page.children = [list];
+showSkeletons(list, 3);
+for (const job of jobs.splice(0)) job.write(job.read());
+console.log(JSON.stringify(drawn(list).map((s) => s.translate || null)));
+"""
+    )
+    assert out == [None]
+
+
+def test_a_heading_that_settles_late_is_measured_again():
+    out = run(
+        """
+const list = onPage([], [100, 240, 600, 400]);
+arrive(Object.assign(list, { ariaBusy: "true" }), [node([100, 240, 600, 50])]);
+list.children = [];
+list.size = [100, 232, 600, 0];
+showSkeletons(list, 3);
+const at = () => { for (const job of jobs.splice(0)) job.write(job.read()); return drawn(list)[0].translate; };
+const early = at();
+list.size = [100, 240, 600, 0];
+timers.forEach(([f, ms]) => ms === showSkeletons.settled && f());
+console.log(JSON.stringify([early, at()]));
+"""
+    )
+    assert out == ["0 8px", ""]
+
+
+def test_an_opening_dialog_does_not_move_what_is_above_the_list():
+    """A dialog still scaling in reads every rectangle short; the lead is read off the layout."""
+    out = run(
+        """
+const list = onPage([], [100, 200, 600, 400]);
+list.getBoundingClientRect = () => new DOMRect(110, 190, 540, 360);
+console.log(JSON.stringify(skeletonPlace.lead(list)));
+"""
+    )
+    assert out == 100
+
+
 def test_a_hidden_list_is_measured_when_it_is_first_on_screen():
     out = run(
         """
