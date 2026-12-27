@@ -796,7 +796,7 @@ window.addEventListener("storage", lookFromOtherWindow);
 // Which manual overrides are currently sitting on top of the theme. Shown in
 // the UI so "why isn't the theme's colour showing?" has a visible answer.
 const OVERRIDABLE_KEYS = [
-  "theme", "palette", "palette-dark", "palette-own", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
+  "theme", "palette", "palette-dark", "palette-follow", "palette-own", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
   "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash", "page-material",
   "glass-sheen-strength", "bg-style", "bg-motion", "bg-lean", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
   "read-leading", "read-measure", "note-font", "code-font",
@@ -814,8 +814,8 @@ const LOOK_KEYS = [...OVERRIDABLE_KEYS, "bgArt"].filter((key) => !DEVICE_ONLY_KE
 
 function applyPalette(id, remember = true) {
   // "default" means "no palette overrides": the attribute is left off (`LOOK.put`).
-  //: A palette chosen is worn in both modes, until dark mode is given its own again.
-  if (remember) prefs.set("palette", id || "default"), prefs.remove("palette-dark");
+  //: A palette chosen is worn in both modes and all day, until dark mode or the clock is given it again.
+  if (remember) prefs.set("palette", id || "default"), prefs.remove("palette-dark"), prefs.remove("palette-follow");
   LOOK.show(id || "default");
   // The generative background paints from the accent, so it has to be rebuilt, 
   // and so does the dashboard constellation, for the same reason.

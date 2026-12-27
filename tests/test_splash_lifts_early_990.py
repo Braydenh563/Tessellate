@@ -26,3 +26,12 @@ def test_the_dashboard_catches_up_when_the_last_page_lands():
     assert "entriesEarly.lifted" in js
     tail = js[js.index("entriesComplete = true;") :]
     assert "renderDashboard.grown()" in tail[:600]
+
+
+def test_the_rest_of_a_big_notebook_waits_for_the_curtain():
+    """Source text: the order is a race between the server and the page. Fetched beside the dashboard's
+    reads, the other pages held the curtain 1.77 s at 2,000 notes against 1.26 s held back."""
+    js = frontend_text("notes-list-load.js")
+    loop = js[js.index("while (offset < total)") : js.index("const response = await api(")]
+    assert "if (!first) await notesListIdle(entriesEarly.lifted);" in loop
+    assert "if (curtained) await new Promise((go) => pageArrives.after(go));" in js

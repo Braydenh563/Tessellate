@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._browsers import browser_run
+
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = ("plan", "night", "still", "words", "phone")
 
@@ -48,7 +50,7 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
         found: dict = {}
         #: One at a time: its script is timed.
         for part in PARTS:
-            done = subprocess.run(script, capture_output=True, text=True, env={**node_env, "PART": part}, timeout=240)
+            done = browser_run(script, capture_output=True, text=True, env={**node_env, "PART": part}, timeout=240)
             if "Executable doesn't exist" in done.stderr or "Cannot find module" in done.stderr:
                 pytest.skip("needs playwright and its browser")
             assert done.returncode == 0, f"{part}: {done.stderr[-2000:]}"

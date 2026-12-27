@@ -32,7 +32,9 @@ def test_the_hover_card_stands_below_the_top_bar_and_above_the_legend():
     room, place = _fn(text, "gcCardRoom"), _fn(text, "gcCardPlace")
     assert "const { box, floor: under } = graphPanelRoom();" in room
     assert "floor: Math.max(gap, s._cardSeen + gap)" in room and '".graph-legend-row:not(.legend-open)"' in room
-    assert "top: Math.max(floor, Math.min(y, foot - h - gap))" in place
+    #: Since L-graph-10100 `least` is the floor, or lower in a Matrix, whose names the card keeps off.
+    assert "top: Math.max(least.top, Math.min(y, foot - h - gap))" in place
+    assert ": { left: gap, top: floor };" in place and "top: Math.max(floor, Math.min(names.T + gap, foot - h - gap))" in place
 
 
 def test_the_popup_room_names_the_floor_under_the_top_bar():

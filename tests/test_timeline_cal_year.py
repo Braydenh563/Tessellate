@@ -128,7 +128,7 @@ def test_t_on_a_calendar_day_does_not_also_open_the_chord_guide():
 
 
 def test_the_graphs_part_of_the_map_notice_leaves_with_the_graph():
-    assert re.search(r'toast\("Showing part of the map\.[^"]*", "info"\)', _js("graph-render.js"))
+    assert re.search(r'toast\("Showing part of the map\.[^"]*", "info"', _js("graph-canvas-pane.js"))
 
 
 def test_an_open_board_stands_in_from_both_edges_alike():

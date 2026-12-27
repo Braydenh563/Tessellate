@@ -11,6 +11,7 @@ touches only the parts that changed, and every line the page does not read
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from datetime import datetime
 
 from tessellate.entry import meetings as shape
@@ -343,7 +344,7 @@ def tidy(content: str) -> str:
     return content.rstrip("\n") + "\n"
 
 
-def as_read(text: str, now: datetime) -> dict:
+def as_read(text: str, now: datetime, known: Iterable[str] = ()) -> dict:
     """An action's words as a person reads them: `what`, the `owner` named and the `due` as written ("by Monday")."""
     from tessellate.ai.recognise import recognise
 
@@ -359,4 +360,14 @@ def as_read(text: str, now: datetime) -> dict:
     if owner:
         mention = f"@{owner[1]}"
         what = what.removesuffix(mention).rstrip(" ,") if what.endswith(mention) else what
-    return {"what": what.rstrip(" ,") or text, "owner": owner[1] if owner else None, "due": said}
+    return {"what": what.rstrip(" ,") or text, "owner": owner[1] if owner else _starts_with(text, known), "due": said}
+
+
+def _starts_with(text: str, known: Iterable[str]) -> str | None:
+    """"Tom to send it", of somebody kept in the contacts who was not marked as there: theirs, not yours. Only the name
+    as written and a verb of intent, so "Mark tasks as done" is nobody's."""
+    names = {n for person in known for n in (person, person.split(" ")[0]) if n}
+    for name in sorted(names, key=len, reverse=True):
+        if re.match(rf"{re.escape(name)} (?:to|will|can|should|must|has to|needs to|is going to)\b", text):
+            return name
+    return None

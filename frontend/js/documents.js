@@ -372,6 +372,7 @@ docListen("keydown", (event) => {
 //: describing.
 docListen("selectionchange", () => {
   if (!docToolsBoxFor(document.activeElement)) return;
+  window.hideDocComplete?.moved?.();
   //: The engine's own update draws it for a caret in the view (`docCmUpdate`),
   //: so this was a second pass per key there (DX1).
   if (docEventFromCm(document.activeElement)) return;

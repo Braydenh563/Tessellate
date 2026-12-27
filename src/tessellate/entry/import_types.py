@@ -31,6 +31,8 @@ class Imported:
     snippet: str = ""
     due: list[dict] = field(default_factory=list)
     said: list[str] = field(default_factory=list)
+    #: At the top of a vault that keeps its notes in folders: left unfiled on purpose, so it is not filed by guess.
+    left_out_of_folders: bool = False
 
 
 @dataclass

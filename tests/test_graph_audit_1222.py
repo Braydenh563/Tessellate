@@ -51,6 +51,7 @@ def test_the_floor_is_measured_when_a_gesture_starts_and_when_the_notes_rest() -
     stands = """
     let floors = 0;
     const floor = () => floors++, GC = { gcZoomFloor: floor, gcReveal: () => {} }, GraphCanvasKit = { gcZoomFloor: floor };
+    const gcWheelScrolls = () => false;
     const s = { panning: false, size: "pane", nodes: [] }, gcTab = { svg: "tab" };
     const graphZoom = "zoom", graphSvg = "tab", graphGlide = () => {};
     let wheelOrDrag;
