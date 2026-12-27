@@ -83,7 +83,7 @@ def titled(subject: str, rows: list[dict]) -> list[dict]:
 # --- habits: notes titled alike but for a number or a day --------------------------------------
 
 _KEEPING = lazy_compile(r"^(?:which|what)(?: of my)? (?P<x>logs?|series|habits?|notes|journals?|diar(?:y|ies))(?: \w+)? (?:am i|have i been|do i) (?:keeping up|keep up|kept up|keeping|sticking|stick)(?: with| to| at)?(?: (?:the )?(?P<way>best|most|worst|least))?$", re.IGNORECASE)
-_STOPPED = lazy_compile(r"^(?:(?:is there )?(?:anything|something)(?: that)?|what|what things|which (?:logs?|habits?)) (?:i've|ive|i have|have i|did i|i)(?: \w+)? (?:stopped|stop|quit|given up(?: on)?|gave up(?: on)?|dropped|let slip|let slide|fallen behind (?:on|with))(?: (?:doing|writing|keeping|logging|tracking))?(?: (?:lately|recently|about|this year))?$", re.IGNORECASE)
+_STOPPED = lazy_compile(r"^(?:(?:is there )?(?:anything|something)(?: that)?|what|what things|which (?:logs?|habits?)) (?:i've|ive|i have|have i|did i|i)(?: \w+)? (?:stopped|stop|quit|given up(?: on)?|gave up(?: on)?|dropped|let slip|let slide|fallen behind (?:on|with))(?: (?:doing|writing|keeping|logging|tracking))?(?: (?:lately|recently|this year))?$", re.IGNORECASE)
 _NUMBERED = lazy_compile(rf"[\s,:#(-]*(?:\b(?:\d[\d./:-]*(?:st|nd|rd|th)?|week|day|part|no|{WEEKDAY_ALT_LOWER})\b[\s,:)#-]*)+$", re.IGNORECASE)
 
 

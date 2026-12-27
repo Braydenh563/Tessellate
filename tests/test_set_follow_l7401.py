@@ -37,7 +37,12 @@ def after(client, first: str, then: str):
     ("which notes have only a title", "delete those", {"blank", "blank2"}, "bin"),
     ("which notes are tagged work", "pin those", {"work", "hiring"}, "Favourites"),
     ("which notes are tagged work", "not the hiring one though, just archive the rest", {"work"}, "Budget meeting"),
-    ("archive my notes tagged travel", "wait not the packing one, archive those", {"pack"}, "Archive"),
+    #: "Not X, archive those" is the list without X. This once took X alone: X was named to be kept, so the wrong note went.
+    ("archive my notes tagged travel", "wait not the packing one, archive those", {"trip"}, "Archive"),
+    ("which notes are tagged work", "keep the hiring one and delete the rest", {"work"}, "Hiring plan"),
+    ("which notes are tagged work", "delete all but the last", {"work"}, "leaving out the oldest"),
+    ("which notes are tagged work", "delete everything except hiring", {"work"}, "leaving out"),
+    ("which notes have no category", "not the january ones though, delete those", {"bees", "blank", "blank2"}, "leaving out the notes from January"),
     ("what did i write in january", "ok bin them", {"pack", "wifi"}, "bin"),
 ])
 def test_them_is_what_the_last_answer_listed(client, ids, first, then, want, words):  # noqa: F811
@@ -107,3 +112,13 @@ def test_a_typed_no_drops_the_card_that_waits(no):
     from tessellate.ai.yes_no import says
 
     assert says(no) == "no"
+
+
+@pytest.mark.parametrize(("first", "then"), [
+    ("which notes have no category", "not the important ones, delete those"),
+    ("what do i know about the boiler", "delete all but the last"),
+    ("show my 3 oldest notes", "delete all but the last"),
+])
+def test_a_follow_on_not_fully_read_plans_nothing(client, ids, first, then):  # noqa: F811
+    line, card = after(client, first, then)
+    assert not card and line

@@ -207,3 +207,14 @@ def test_as_many_at_random_as_were_asked_for(client, session, sentence, n):
 def test_what_is_not_of_the_notebook_is_left_alone(client, gaps, sentence):
     line, _ = ask(client, sentence)
     assert "no category" not in line and "contacts" not in line and "characters" not in line
+
+
+def test_each_month_in_the_trend_table_is_the_count_in_the_notebook(client, session, growing):
+    from collections import Counter
+
+    from tessellate.core.database import Entry
+
+    made = Counter(e.created_at.strftime("%B %Y") for e in session.query(Entry))
+    rows = dict(re.findall(r"\| (\w+ 20\d\d)(?: so far| \(so far\))? \| (\d+) \|", said(client, "am i writing more or less each month")))
+    assert len(rows) >= 5
+    assert {m: int(n) for m, n in rows.items()} == {m: made[m] for m in rows}

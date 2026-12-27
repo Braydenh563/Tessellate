@@ -158,6 +158,8 @@ _IDLE = {"updated_at": "changed", "last_opened_at": "opened"}
 _SAYS = re.compile(r"\b(?P<not>(?:(?:do|does|are|is|did) )?not |never )?(?:that |which |to )?(?:mention(?:s|ing|ed)?|contain(?:s|ing)? (?:the )?(?:word|phrase)s?|say(?:s|ing)?|talk(?:s|ing)? about|with the words?|about|regarding|concerning|to do with|refer(?:s|ring)? to|discuss(?:es|ing)?|related to)(?: the words?)? (?P<what>.+)$")
 #: A subject, which a category of that name holds; "mention" asks for the word.
 _ABOUT = re.compile(r"\b(?:about|regarding|concerning|to do with|related to|discuss\w*|refer\w*)\b")
+#: "Notes from 10 March": made that day. "Since" and "from 10 March onwards" are the ones with no end.
+_FROM_A_DAY = re.compile(r"^from (?!.*\b(?:to|until|till|through|onwards?|and)\b)(?=\S)", re.IGNORECASE)
 #: The side of a day asked for, in the words `recognise_windows` holds for it: "older than June" is before it.
 _SIDES = (("before", r"from before|before"), ("until", r"until|till|up until|by"), ("after", r"after"), ("since", r"since"))
 _AGES = (("before", r"(?:prior|previous) to|(?:earlier|older) than"), ("until", r"no later than"), ("after", r"(?:later|newer|younger|more recent) than"))
@@ -563,7 +565,10 @@ class _Reading:
             self.add(key, "within", (span[0], span[1]), told + (said.replace("until ", "by ", 1) if said_by else said))
 
     def _ahead_of(self, key: str, phrase: str) -> str:
-        """ "Due this week" asked at its end is the seven days ahead, and said as such (L-chat-484)."""
+        """ "Due this week" asked at its end is the seven days ahead, and said as such (L-chat-484); "from 10 March" is that day."""
+        if key == "created_at" and (day := _FROM_A_DAY.sub("", phrase)) != phrase:
+            today = self.book.now.date()
+            return phrase if recognise_windows.span(day, today, "past") in (None, recognise_windows.span(phrase, today, "past")) else day
         return "the next seven days" if phrase == "this week" and key == self._due() and self.book.now.weekday() > 4 else phrase
 
     def _idle_from(self, key: str, typed: str, phrase: str, first: date) -> date:

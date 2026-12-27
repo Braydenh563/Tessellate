@@ -13,7 +13,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import commands_targets, query_answer, query_kinds, query_run, set_words
+from tessellate.ai import commands_targets, query_answer, query_kinds, query_run, set_spare, set_words
 from tessellate.ai.query_read import Cond, Plan
 from tessellate.core import clock
 from tessellate.core.calendar_words import MONTH_ALT
@@ -81,20 +81,13 @@ def reads_as(phrase: str, book: query_kinds.Book) -> set[int] | None:
     return None if plan is None else {row["id"] for row in query_run.run(plan, book).rows}
 
 
-_WORD = lazy_compile(r"[^\W_]+")
-
-
-def _stems(text: str) -> set[str]:
-    return {w.lower().removesuffix("s") for w in _WORD.findall(text)}
-
-
 def _titled(phrase: str, book: query_kinds.Book) -> tuple[Plan, str, set[int]] | None:
     """(the plan of the rest of the phrase, the words, the notes with them all in their titles), where two or more have."""
     found = set_words.TITLED.match(phrase)
     if not found:
         return None
-    wanted = _stems(found.group("what"))
-    held = {row["id"] for row in book.rows("note") if wanted <= _stems(str(row.get("title") or ""))}
+    wanted = set_spare.stems(found.group("what"))
+    held = {row["id"] for row in book.rows("note") if wanted <= set_spare.stems(str(row.get("title") or ""))}
     rest = _planned(f"all notes{found.group('rest')}", book) if found.group("rest") else Plan("note")
     return (rest, found.group("what"), held) if len(held) > 1 and rest is not None else None
 
@@ -110,21 +103,8 @@ def _is_a_title(phrase: str, book: query_kinds.Book) -> bool:
     return any((row.get("title") or "").strip().lower() == name for row in book.rows("note"))
 
 
-def _left_out(session: Session, but: str, book: query_kinds.Book, helpers: dict) -> tuple[set[int], str]:
-    """(the notes "except ..." names, how to say them); an empty set when it names none."""
-    but = re.sub(r"^(the |my |those |that )?(?:ones|those|anything|everything)\b", "notes", but.strip(), flags=re.I)
-    many = but if re.search(r"\b(?:notes|entries|ones|stuff)\b", but, re.I) or re.search(r"\b(?:note|entry|one)$", but, re.I) else f"{but} notes"
-    plan = _planned(many, book) if set_words.is_a_set(many) else None
-    if plan is not None and not _by_words(plan, but):
-        found = query_run.run(plan, book).rows
-        return {row["id"] for row in found}, f"the {_Set(plan, found, '').noun(2)}"
-    name = re.sub(r"^(?:(?:the|my|our|one|notes?|about|called)\s+)+|\s+(?:notes?|ones?|entry|entries|stuff)$", "", but.strip(), flags=re.I)
-    found = helpers["notes_about"](session, name, False)
-    titled = [e for e in found if all(w in helpers["note_title"](e.content, size=200).lower() for w in helpers["words"](name))]
-    found = titled or found
-    if len(found) > 3:
-        return {e.id for e in found}, f"the {len(found)} notes about {name}"
-    return {e.id for e in found}, " and ".join(f"“{helpers['note_title'](e.content, size=48)}”" for e in found[:3])
+def _reader(session: Session, rows: list[dict], book: query_kinds.Book, helpers: dict) -> set_spare.Reader:
+    return set_spare.Reader(rows, book, session, helpers, _planned, lambda plan, found: _Set(plan, found, "").noun(2))
 
 
 # --- how it is said ----------------------------------------------------------------------------
@@ -163,7 +143,7 @@ class _Set:
     def said(self, title: str) -> str:
         n, of = len(self.rows[:CHANGE_MAX]), len(self.rows)
         if n == 1:
-            return self._the_one(title)
+            return f"{self._the_one(title).rstrip(',')}{self._apart()}" if self.but else self._the_one(title)
         count = f"{n} of {of}" if of > n else f"all {n}" if self.whole and self.found == n and not self.but else str(n)
         return f"{'the ' if self.lead else ''}{count} {self.lead + ' ' if self.lead else ''}{self.noun(n)}{self._apart()}"
 
@@ -266,6 +246,9 @@ def _the_older_readers(asked: Plan | None, named: str, book: query_kinds.Book) -
     return asked is None or _by_words(asked, named) or _is_a_title(named, book)
 
 
+_WHICH = "Which notes? Say them by a time, a tag, a category or a word in them, like “my notes from last week”, or say all my notes."
+
+
 def _too_many(parsed: dict, asked: Plan, named: str) -> dict | None:
     """What is said to an act on every note there is: never a delete, and the rest only when all of them was said."""
     if asked.conds or asked.limit:
@@ -273,7 +256,7 @@ def _too_many(parsed: dict, asked: Plan, named: str) -> dict | None:
     if parsed["intent"] == "delete":
         return {"line": DELETE_ALL_LINE}
     if not set_words.EVERY.match(named):
-        return {"line": "Which notes? Say them by a time, a tag, a category or a word in them, like “my notes from last week”, or say all my notes."}
+        return {"line": _WHICH}
     return None
 
 
@@ -293,6 +276,8 @@ def _cut(phrase: str) -> tuple[str, str, bool]:
 def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict | None:
     """The card for the set, or what there is instead; None when the phrase is the older reader's."""
     named, leaving, only = _cut(parsed["phrase"])
+    if named == set_words.NOT_SAID:
+        return {"line": _WHICH}
     if _PRIVATE.match(named):
         return {"line": PRIVATE_LINE}
     archived = parsed["intent"] == "unarchive" or bool(_ARCHIVED.search(named))
@@ -310,6 +295,8 @@ def _by_fields(session: Session, parsed: dict, book: query_kinds.Book, helpers: 
         return None
     if asked is None:
         return not_read(parsed)
+    if (asked.limit or 0) > 1 and set_spare.count_in(named) is None:
+        return {"line": "How many of them? Say a number, like “my 3 newest notes”, or a time, like “my notes from last week”."}
     if not (leaving or archived) and (stopped := _too_many(parsed, asked, named)):
         return stopped
     return _over(session, parsed, asked, book, helpers, named, leaving, archived=archived, only=only)
@@ -318,14 +305,10 @@ def _by_fields(session: Session, parsed: dict, book: query_kinds.Book, helpers: 
 def _over(session: Session, parsed: dict, asked: Plan, book: query_kinds.Book, helpers: dict, named: str, leaving: str,
           *, archived: bool, only: bool = False, called: tuple[str, set[int]] | None = None) -> dict:
     """The card over the notes `asked` finds (of the ones `called` that), less the ones left out, or `only` those."""
-    rows, but = query_run.run(asked, book).rows, ""
-    if called:
-        rows = [r for r in rows if r["id"] in called[1]]
-    if leaving:
-        out, but = _left_out(session, leaving, book, helpers)
-        if not out:
-            return {"line": f"I found no note {'called' if only else 'to leave out by'} “{leaving}”, so nothing is planned. Say its title, or leave that part off."}
-        rows = [r for r in rows if (r["id"] in out) == only]
+    rows = [r for r in query_run.run(asked, book).rows if not called or r["id"] in called[1]]
+    rows, but, asks = _less(session, rows, asked, book, helpers, (named, leaving, only))
+    if asks:
+        return {"line": asks}
     described = _Set(asked, rows, but, archived and parsed["intent"] != "unarchive", called[0] if called else "", only)
     if set_words.THE_ONE.match(named) and len(rows) > 1:
         return _which_one(rows, described, named)
@@ -334,6 +317,22 @@ def _over(session: Session, parsed: dict, asked: Plan, book: query_kinds.Book, h
         return {"line": _none(parsed, described, state)}
     described.rows = todo
     return _drawn(session, parsed, described, state, helpers)
+
+
+def _less(session: Session, rows: list[dict], asked: Plan, book: query_kinds.Book, helpers: dict, said: tuple[str, str, bool]) -> tuple[list[dict], str, str]:
+    """(the rows an act is on, what was left out in words, the question back where part of it could not be read)."""
+    (named, leaving, only), but = said, ""
+    kept = [r for r in rows if r["id"] in set_spare.named_not(asked, named, book)]
+    if kept:
+        rows, but = [r for r in rows if r not in kept], set_spare.shown(kept)
+    if leaving:
+        spared = _reader(session, rows, book, helpers).read(leaving, only)
+        if spared.unread or not spared.ids:
+            return rows, "", f"I found no note {'called' if only else 'to leave out by'} “{spared.unread or leaving}”, so nothing is planned. Say its title, or leave that part off."
+        if spared.several:
+            return rows, "", f"“{spared.several}” is a tag, a category or a word in some titles, and they are not the same notes, so nothing is planned. Say which, like “tagged {spared.several}”."
+        rows, but = [r for r in rows if (r["id"] in spared.ids) == only], set_spare.join([*filter(None, [but]), *spared.said])
+    return rows, but, ""
 
 
 def _drawn(session: Session, parsed: dict, described: _Set, state: str, helpers: dict) -> dict:

@@ -84,3 +84,10 @@ def test_who_is_known_best_is_who_has_the_most_details(client, session):
 
 def test_who_is_mentioned_most_with_nobody_read_yet(client, logs):
     assert "No person is named" in said(client, "whos mentioned the most")
+
+
+def test_what_i_stopped_writing_about_is_a_question_of_subjects():
+    from tessellate.ai import query_trends_more
+
+    assert not query_trends_more.asks("what have I stopped writing about")
+    assert query_trends_more.asks("what have I stopped doing lately")

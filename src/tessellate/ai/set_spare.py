@@ -1,0 +1,191 @@
+"""What "except ..." leaves out of a set an act is on, or what "but only ..." keeps it to (L-chat-7401).
+
+An exception is what a person asked to be kept, so it is read at its widest: "except garden" spares what is tagged,
+filed or titled garden, and "the pinned ones and the work ones" spares both. A part nobody can read stops the act: the
+question back costs a line, a note taken by mistake costs the note.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+
+from tessellate.ai import query_kinds, query_run, recognise_windows
+from tessellate.ai.query_read import Cond, Plan
+from tessellate.core.lazyre import lazy_compile
+
+Planned = Callable[[str, query_kinds.Book], Plan | None]
+
+_AND = lazy_compile(r"\s*[,;]\s*(?:(?:and|or|nor|plus)\s+)?|\s+(?:and|or|nor|plus|&|but not|except)\s+", re.IGNORECASE)
+_BETWEEN = lazy_compile(r"\b(between \S+(?: \S+)?) and (?=\S)", re.IGNORECASE)
+_AGAIN = lazy_compile(r"^(?:(?:also|not|except|excluding|even|maybe|for|from|please)\s+)+(?=\S)", re.IGNORECASE)
+_LEADS = lazy_compile(r"^(?:(?:the|my|our|a|an|any|all|every|each|those|that|these|one|of|notes?|ones?|about|called|named|titled|anything|everything|stuff|with|tagged)\s+)+", re.IGNORECASE)
+_NOUN = lazy_compile(r"(?:^|\s+)(?:notes?|ones?|entry|entries|stuff|things?)$", re.IGNORECASE)
+#: "Tagged garden", "in Travel": the field was said, so only it is meant.
+_FIELD_SAID = lazy_compile(r"#|\b(?:tag(?:ged|s)?|label(?:l?ed|s)?|categor(?:y|ies)|filed|in|under|space)\b", re.IGNORECASE)
+#: "The one that mentions snacks": what the note says, asked for in those words.
+_SAYS = lazy_compile(r"\b(?:about|mention(?:s|ing)?|that says?|saying|containing?|with the words?)\b", re.IGNORECASE)
+_WORD = lazy_compile(r"[^\W_]+")
+#: Words that name no note by themselves.
+_EMPTY = frozenset("the a an my our it its them this that these those one ones few some couple several any all most many other others rest good best bad worst important useful interesting nice big small old new recent mine and or not to of in on".split())
+_FIELDS = ("tags", "category", "space")
+#: Where a name may stand on a note: its tags, where it is filed, its title.
+_NAMES = (lambda r: r.get("tags") or (), lambda r: (r.get("category") or "", r.get("space") or ""), lambda r: (r.get("title") or "",))
+
+
+@dataclass
+class Spared:
+    ids: set[int] = field(default_factory=set)
+    said: list[str] = field(default_factory=list)
+    unread: str = ""
+    """The part no reader knew: nothing is planned then."""
+    several: str = ""
+    """The word "only ..." was said with, where it is more than one thing."""
+
+
+def stems(text: str) -> set[str]:
+    return {w.lower().removesuffix("s") for w in _WORD.findall(text)}
+
+
+def _a_word(cond: Cond, said: str) -> bool:
+    """Whether a condition is only a word that may be a tag, a category or a title ("the garden ones")."""
+    return cond.op in ("says", "silent") or cond.key in _FIELDS and cond.op in ("is", "any") and not _FIELD_SAID.search(said)
+
+
+def _meanings(name: str, book: query_kinds.Book) -> list[set[int]]:
+    """The notes with the name for a tag, for a category or space, and in the title: one set each."""
+    wanted = stems(name)
+    if not wanted - _EMPTY or all(w.isdigit() for w in wanted):
+        return []
+    found = [{r["id"] for r in book.rows("note") if any(wanted <= stems(str(t)) for t in names(r))} for names in _NAMES]
+    return [ids for ids in found if ids]
+
+
+def _bare(part: str) -> str:
+    return _NOUN.sub("", _LEADS.sub("", _NOUN.sub("", part.strip()) + " ").strip()).strip(" '\"“”")
+
+
+def _in_the_words(part: str, name: str, session, helpers: dict) -> set[int]:  # noqa: ANN001
+    """One note named by what it says ("the one about snacks")."""
+    if not (_SAYS.search(part) or re.search(r"\b(?:one|note|entry)$", part, re.I)) or not stems(name) - _EMPTY:
+        return set()
+    return {e.id for e in helpers["notes_about"](session, name, False)}
+
+
+def _titles(ids: set[int], rows: list[dict]) -> list[str]:
+    return [f"“{r['_title']}”" for r in rows if r["id"] in ids]
+
+
+def shown(rows: list[dict]) -> str:
+    return join(_titles({r["id"] for r in rows}, rows)) if len(rows) <= 3 else f"{len(rows)} others with that name"
+
+
+def count_in(words: str) -> int | None:
+    """The first number said ("the last three")."""
+    return next((n for w in words.lower().split() if (n := int(w) if w.isdigit() else 2 if w == "couple" else recognise_windows.number_word_value(w))), None)
+
+
+def named_not(plan: Plan, phrase: str, book: query_kinds.Book) -> set[int]:
+    """The notes "that aren't about travel" names: said without a field, so a tag or a title of that name counts."""
+    words = [c for c in plan.conds if c.op in ("silent", "not") and (c.op == "silent" or c.key in _FIELDS and not _FIELD_SAID.search(phrase))]
+    values = [v for c in words for v in _values(c)]
+    return set().union(*(m for v in values for m in _meanings(v, book))) if values else set()
+
+
+class Reader:
+    def __init__(self, rows: list[dict], book: query_kinds.Book, session, helpers: dict, planned: Planned, noun: Callable[[Plan, list[dict]], str]) -> None:  # noqa: ANN001
+        self.rows, self.book, self.session, self.helpers, self.planned, self.noun = rows, book, session, helpers, planned, noun
+        self.here = {r["id"] for r in rows}
+
+    def read(self, but: str, only: bool) -> Spared:
+        """Every part of `but`; joined parts add up."""
+        out = Spared()
+        whole = _bare(but).casefold()
+        titled = {r["id"] for r in self.book.rows("note") if whole and str(r.get("title") or "").strip().casefold() == whole}
+        parts = [but] if titled else [p.replace("\0", " and ") for p in _AND.split(_BETWEEN.sub("\\1\0", but)) if p and p.strip()]
+        for part in parts:
+            part = _AGAIN.sub("", part.strip())
+            found = (titled | set().union(*_meanings(_bare(part), self.book)), "") if titled else self._part(part, only, out)
+            if found is None:
+                out.unread = part
+                return out
+            ids, label = found
+            out.ids |= ids
+            out.said += [one for one in self._label(part, ids, label) if one not in out.said]
+        return out
+
+    def _label(self, part: str, ids: set[int], label: str) -> list[str]:
+        shown = ids & self.here
+        if label:
+            return [label]
+        if not shown:
+            return [f"“{_bare(part)}” (none of these)"]
+        return _titles(shown, self.rows) if len(shown) <= 3 else [f"the {len(shown)} notes under “{_bare(part)}”"]
+
+    def _part(self, part: str, only: bool, out: Spared) -> tuple[set[int], str] | None:
+        if ends := self._from_an_end(part):
+            return ends
+        plan = self._plan_of(part)
+        if plan is not None and plan.limit:
+            return None if self._no_number(part) else self._first_of(plan, part)
+        words = [c for c in plan.conds if _a_word(c, part)] if plan else []
+        if plan is not None and not words:
+            found = query_run.run(plan, self.book).rows
+            return {r["id"] for r in found}, f"the {self.noun(plan, found)}"
+        return self._by_name(plan, words, part, only, out)
+
+    def _plan_of(self, part: str) -> Plan | None:
+        """The part as a set of notes in the query reader's words ("pinned ones", "from march")."""
+        many = part if re.search(r"\b(?:notes?|entries|entry|ones?|stuff|anything|everything)\b", part, re.I) else f"{part} notes"
+        many = re.sub(r"\b(?:ones|those|anything|everything)\b", "notes", many, count=1, flags=re.I)
+        return next((p for said in (many, f"notes {part}") if (p := self.planned(said, self.book)) and (p.conds or p.limit)), None)
+
+    def _by_name(self, plan: Plan | None, words: list[Cond], part: str, only: bool, out: Spared) -> tuple[set[int], str] | None:
+        if any(c.op == "silent" for c in words):
+            return self._found(plan), ""
+        name, rest = _bare(part), tuple(c for c in plan.conds if c not in words) if plan else ()
+        means = self._means(words, name, bool(rest))
+        if only and self._differ(means):
+            out.several = name
+        ids = set().union(*means) if means else _in_the_words(part, name, self.session, self.helpers)
+        ids = ids & self._found(replace(plan, conds=rest)) if rest else ids
+        return (ids, "") if ids else None
+
+    def _means(self, words: list[Cond], name: str, more: bool) -> list[set[int]]:
+        named = [v for c in words for v in _values(c)] if more else [name]
+        return [m for v in named for m in _meanings(v, self.book)]
+
+    def _differ(self, means: list[set[int]]) -> bool:
+        return len({frozenset(m & self.here) for m in means if m & self.here}) > 1
+
+    def _found(self, plan: Plan) -> set[int]:
+        return {r["id"] for r in query_run.run(plan, self.book).rows}
+
+    def _no_number(self, part: str) -> bool:
+        """"The last ones": how many was not said."""
+        return bool(re.search(r"\b(?:ones|notes|entries|stuff)$", part, re.I)) and count_in(part) is None
+
+    def _from_an_end(self, part: str) -> tuple[set[int], str] | None:
+        """"The last", "the last 3", "the two newest": of the set itself, not of the notebook."""
+        said = re.sub(r"\b(?:ones?|entry|entries)$", "", part, flags=re.I).strip()
+        if not re.fullmatch(r"(?:the |my )?(?:very )?(?:\S+ )?(?:first|last|oldest|newest|latest|most recent|longest|shortest)(?: \S+)?(?: notes?)?", said, re.I) or self._no_number(part):
+            return None
+        count = count_in(said)
+        said = re.sub(r"\bvery ", "", re.sub(r" notes?$", "", said, flags=re.I), flags=re.I)
+        plan = self.planned(f"{said if said.lower().startswith('the') else 'the ' + said} {'note' if count in (None, 1) else 'notes'}", self.book)
+        return self._first_of(plan, part) if plan is not None and plan.limit and not plan.conds and plan.limit == (count or 1) else None
+
+    def _first_of(self, plan: Plan, part: str) -> tuple[set[int], str]:
+        inside = [r for r in query_run.run(replace(plan, limit=None), self.book).rows if r["id"] in self.here][: plan.limit]
+        ids = {r["id"] for r in inside}
+        name = re.sub(r"^(?:the |my )", "", part, flags=re.I)
+        return ids, f"the {name} ({join(_titles(ids, self.rows))})" if 0 < len(ids) <= 3 else f"the {name}"
+
+
+def _values(cond: Cond) -> list[str]:
+    return [str(v) for v in cond.value] if isinstance(cond.value, (tuple, list, set)) else [str(cond.value)]
+
+
+def join(said: list[str]) -> str:
+    return said[0] if len(said) == 1 else f"{', '.join(said[:-1])} and {said[-1]}"
