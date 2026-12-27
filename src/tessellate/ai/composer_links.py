@@ -8,8 +8,9 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from tessellate.core import note_marks
 from tessellate.core import first_line
-from tessellate.ai import cite_marks, composer_frame, meaning, realise
+from tessellate.ai import composer_frame, meaning, realise
 from tessellate.core.lazyre import lazy_compile
 
 _ASKS = lazy_compile(
@@ -93,8 +94,8 @@ def link_line(first: dict, second: dict, reason: str) -> list[tuple]:
         tail = f", and wrote no reason for it; both mention {realise.join_items(shared)}."
     else:
         tail = ", and wrote no reason for it."
-    return [("template", "You linked "), ("title", cite_marks.linked(first, composer_frame.short_name(first)), first["id"]), ("template", " to "),
-            ("title", cite_marks.linked(second, composer_frame.short_name(second)), second["id"]), ("template", tail)]
+    return [("template", "You linked "), ("title", note_marks.linked(first, composer_frame.short_name(first)), first["id"]), ("template", " to "),
+            ("title", note_marks.linked(second, composer_frame.short_name(second)), second["id"]), ("template", tail)]
 
 
 def answer_parts(question: str, notes: list[dict]) -> list[tuple]:

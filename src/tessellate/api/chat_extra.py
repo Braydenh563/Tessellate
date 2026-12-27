@@ -153,20 +153,30 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
     return chat_layout.records_events(session, result, "" if for_model else said.text)
 
 
+def _as_it_stands(session: Session, question: str, now: datetime) -> list[dict] | None:
+    """A day, a price or a choice a later note changed, or that a note gives without naming the thing, before a reader
+    that would find the first one written or its reminder."""
+    return chat_moved.events(session, question, now) or chat_by_people.events(session, question, now)
+
+
+def _set_events(session: Session, question: str, now: datetime) -> list[dict] | None:
+    """With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
+    "sum up" too; a model reads them itself."""
+    summed = set_summary.said(question, session, now, lambda: _notes(session))
+    return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**grounding.listed_event([]), "next": summed.asks}] if summed else None
+
+
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
     if composer_suggest.open_ended(question) or acronym_ask.name_asked(question):
         return None  # "find a note": which one is asked, and the reply names it
-    #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
-    #: "sum up" too; a model reads them itself.
-    if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
-        return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**grounding.listed_event([]), "next": summed.asks}]
+    if not (for_model or model_up) and (summed := _set_events(session, question, now)):
+        return summed
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
-        #: A day, a price or a choice a later note changed, or that a note gives without naming the thing, before a reader that would find the first one written or its reminder.
-        if not note_open and (stands := chat_moved.events(session, question, now) or chat_by_people.events(session, question, now)):
+        if not note_open and (stands := _as_it_stands(session, question, now)):
             return stands
         if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share

@@ -65,6 +65,16 @@ def _on_it(people: frozenset[str], fact: moved_on.Fact, book: moved_on._Book) ->
     return realise.join_items(sorted(p.capitalize() for p in people & book.names(fact.note)))
 
 
+def _found(session: Session, book: moved_on._Book, home, kinds, asked) -> tuple[frozenset[str], list[moved_on.Fact]]:  # noqa: ANN001
+    """What the notes of its people say, each value once; nothing when a note that names the thing says it."""
+    name = _headed(home)
+    if any(_facts(book, n, kinds, asked) for n in book.notes if name <= _stems(n.content)):
+        return frozenset(), []
+    people, facts = _joined(book, home, kinds, asked)
+    stale = {(c.was.note.id, c.was.place) for c in moved_on.ledger(session).changes}
+    return people, list({f.value: f for f in reversed(facts) if (f.note.id, f.place) not in stale}.values())[::-1][:_SHOWN]
+
+
 def told(session: Session, question: str, now: datetime) -> tuple[str, list[moved_on.Fact]]:
     """The day or the price, and that it is read by the people; "" when a note that names the thing says it itself."""
     kinds, asked = chat_moved.asked_for(question)
@@ -75,12 +85,7 @@ def told(session: Session, question: str, now: datetime) -> tuple[str, list[move
     home = next((n for n in sorted(book.notes, key=lambda n: n.at, reverse=True) if (head := _headed(n)) and head < asked), None)
     if home is None:
         return "", []
-    name = _headed(home)
-    if any(_facts(book, n, kinds, asked - name) for n in book.notes if name <= _stems(n.content)):
-        return "", []
-    people, facts = _joined(book, home, kinds, asked - name)
-    stale = {(c.was.note.id, c.was.place) for c in moved_on.ledger(session).changes}
-    facts = list({f.value: f for f in reversed(facts) if (f.note.id, f.place) not in stale}.values())[::-1][:_SHOWN]
+    people, facts = _found(session, book, home, kinds, asked - _headed(home))
     if not facts:
         return "", []
     said = _line(facts[0], now.date()) + "." if len(facts) == 1 else "\n".join(f"- {_line(f, now.date())}" for f in facts)

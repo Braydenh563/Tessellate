@@ -246,6 +246,15 @@ def _where_name(out: _Answer, view: NoteView, best) -> None:  # noqa: ANN001
     out.parts.append(("title", cite_marks.named({**view.note, "id": view.note.get("source_id", view.id)}, view.written, out.today), view.id))
 
 
+def _in_others(others: int) -> str:
+    return f". It is in {realise.count_word(others)} other note{'s' if others != 1 else ''} too." if others else "."
+
+
+def _named_whole(view, best) -> bool:  # noqa: ANN001
+    """Whether the note was just named by this very line, whole."""
+    return not view.titled and cite_marks.is_its_name(view.note, best.text) and "…" not in cite_marks.named(view.note)
+
+
 def where_written(question: str, notes: list[dict], *, today: date | None = None) -> dict | None:
     """"It is in Gym plan, under Leg day, in Fitness, last edited 3 days ago."
     from the note's own fields; None when no note holds every word."""
@@ -267,10 +276,8 @@ def where_written(question: str, notes: list[dict], *, today: date | None = None
     out.parts.append(("template", "It is in "))
     _where_name(out, view, best)
     _where_tail(out, view, best, today)
-    others = len(held) - 1
-    out.parts.append(("template", f". It is in {realise.count_word(others)} other note{'s' if others != 1 else ''} too." if others else "."))
-    whole = best is not None and not view.titled and cite_marks.is_its_name(view.note, best.text) and "…" not in cite_marks.named(view.note)
-    if best is not None and not whole:  # the title alone may hold the words
+    out.parts.append(("template", _in_others(len(held) - 1)))
+    if best is not None and not _named_whole(view, best):  # the title alone may hold the words
         out.parts.append(("template", " It reads: "))
         #: "It reads:" promises the note's own words, as "It begins:" does (L-chat-330): quoted, not shifted.
         out.verbatim = True
@@ -331,22 +338,27 @@ _DOING = lazy_compile(r"(?:learn|practi[cs]|study|studi|do|train|tak|us)(?:ing|e
 _BEGAN = lazy_compile(r"\b(?:start|started|began|begun|first)\b", re.I)
 
 
-def when_started(question: str, notes: list[dict], *, today: date | None = None) -> tuple[str, int] | None:
-    """"When did I start Spanish practice" of "42 days in a row of Spanish" in a note of 25 October: the day it began,
-    worked out (day one is 41 days before the note) and said as worked out (audit 1031). None when a note says the start."""
+def _started_stems(question: str) -> set[str]:
     asked = _WHEN_STARTED.match(_plain(question))
     said = [w for w in re.findall(r"[\w'-]+", _FILLER.sub("", asked["doing"] or asked["been"])) if w.lower() not in _ASKED_STOP and len(w) > 1] if asked else []
     #: "Learning Spanish", "Spanish practice" and "practising Spanish" are Spanish: the doing is the streak's own.
-    stems = {_stem(w) for w in said if not _DOING.match(w)}
+    return {_stem(w) for w in said if not _DOING.match(w)}
+
+
+def when_started(question: str, notes: list[dict], *, today: date | None = None) -> tuple[str, int] | None:
+    """"When did I start Spanish practice" of "42 days in a row of Spanish" in a note of 25 October: the day it began,
+    worked out (day one is 41 days before the note) and said as worked out (audit 1031). None when a note says the start."""
+    stems = _started_stems(question)
     if not stems:
         return None
     held = [(v, s) for v in _views(notes) for s in v.sentences if all(_holds(st, {*s.words, *v.title_words}) for st in stems)]
     if any(_BEGAN.search(s.text) for _, s in held):
         return None
     counted = max(((v, s, m) for v, s in held if v.written and (m := _IN_A_ROW.search(s.text))), key=lambda c: c[0].written, default=None)
-    if counted is None:
-        return None
-    today, (view, sentence, days) = today or user_today(), counted
+    return _worked_out(*counted, today or user_today()) if counted else None
+
+
+def _worked_out(view, sentence, days: re.Match, today: date) -> tuple[str, int]:  # noqa: ANN001
     note = {**view.note, "id": view.note.get("source_id", view.id)}
     words = sentence.text if cite_marks.is_its_name(note, sentence.text) else days[0]
     began = view.written - timedelta(days=max(int(days[1]) - 1, 0))

@@ -20,6 +20,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 
 from tessellate.ai.grounding import split_sentences
+from tessellate.core import note_marks
 from tessellate.core.calendar_words import day_said
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
@@ -297,28 +298,8 @@ def with_cited(answer: str, grounding: list[dict], scrubber, allowed: set[int]) 
 # --- a note named in an answer's own words -----------------------------------------------------------------------------
 
 
-def address(note: dict) -> str:
-    """The in-app address of what an answer names, by its own id; "" for a web page or a file with no page."""
-    kind, own = str(note.get("kind") or "note"), note.get("source_id", note.get("id"))
-    if own is None:
-        return ""
-    if kind == "document":
-        return f"#/docs/{own}"
-    if kind in ("board", "map"):
-        return f"#/library/board/{own}"
-    if kind in ("image", "file", "recording") and note.get("source"):
-        return f"#/library/{kind}/{own}"
-    return f"#/notes/{own}" if kind == "note" else ""
-
-
-def linked(note: dict, text: str) -> str:
-    """`text` as a link that opens the note."""
-    where = address(note)
-    return f"[{text.replace('[', '(').replace(']', ')')}]({where})" if where else text
-
-
 def _name(note: dict) -> str:
-    from tessellate.ai import composer_frame  # composer_frame's own readers import this file's readers
+    from tessellate.ai import composer_frame  # read when a name is said: the composer is heavy to load
 
     return composer_frame.link_text(note)
 
@@ -329,7 +310,7 @@ def named(note: dict, written: date | None = None, today: date | None = None) ->
     name = _name(note)
     noun = {"document": "document", "board": "board", "map": "mind map"}.get(str(note.get("kind") or "note"), "note")
     after = name.startswith("“") or re.match(r"(?:the|a|an|my|your)\b", name, re.I) or re.search(rf"\b{noun}s?$", name, re.I) or len(name.split()) > 4
-    said = f"your {noun} {linked(note, name)}" if after else f"your {linked(note, name)} {noun}"
+    said = f"your {noun} {note_marks.linked(note, name)}" if after else f"your {note_marks.linked(note, name)} {noun}"
     return f"{said} of {day_said(written, today or written)}" if written else said
 
 
@@ -349,7 +330,7 @@ def quoted(note: dict, words: str, written: date | None = None, today: date | No
     """A note's own words as the link that opens it: "[“Paid the phone bill”](#/notes/5), on 29 October"."""
     from tessellate.ai import realise
 
-    said = linked(note, realise.in_quotes(words.strip().rstrip(".")))
+    said = note_marks.linked(note, realise.in_quotes(words.strip().rstrip(".")))
     return f"{said}, on {day_said(written, today or written)}" if written else said
 
 
@@ -372,10 +353,10 @@ def opened(text: str, notes: list[dict]) -> str:
         if title := composer_frame.link_text(note).strip("“”"):
             names.setdefault(title.casefold(), []).append(note)
     for name, held in names.items():
-        if len(held) > 1 or f"]({address(held[0])})" in text or name not in text.casefold():
+        if len(held) > 1 or f"]({note_marks.address(held[0])})" in text or name not in text.casefold():
             continue
         spoken = re.compile(rf"\b((?:your|the) )({re.escape(name)})(?= note\b)", re.I)
-        text = spoken.sub(lambda m, note=held[0]: m[1] + linked(note, m[2]), text, count=1)
+        text = spoken.sub(lambda m, note=held[0]: m[1] + note_marks.linked(note, m[2]), text, count=1)
     return text
 
 

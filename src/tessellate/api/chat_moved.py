@@ -12,6 +12,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import note_marks
 from tessellate.ai import cite_marks, grounding, moved_on, realise, study
 from tessellate.ai.tools._common import _visible
 from tessellate.api import library_offers, moved_out
@@ -101,7 +102,7 @@ def _lead(change: moved_on.Change, today: date) -> str:
     if now.kind == moved_on.PICK and (mind := _MIND.match(now.quoted)):
         #: Told, not pasted: "You changed your mind: you use Postgres, not MongoDB, for the reporting service."
         note, day = _held(now), day_said(now.at.date(), today)
-        where = f"[That is what you wrote]({cite_marks.address(note)}) on {day}" if cite_marks.is_its_name(note, now.quoted) else f"That is in {cite_marks.named(note, now.at.date(), today)}"
+        where = f"[That is what you wrote]({note_marks.address(note)}) on {day}" if cite_marks.is_its_name(note, now.quoted) else f"That is in {cite_marks.named(note, now.at.date(), today)}"
         said = realise.mend_splice(realise.shift_person(f"I changed my mind{now.quoted[mind.end():]}")).rstrip(". ")
         return f"{said[:1].upper()}{said[1:]}. {where}"
     value = f"{now.value:%A} {day_said(now.value.date(), today)}" if now.kind == moved_on.DATE else now.phrase
@@ -143,16 +144,23 @@ def told(session: Session, question: str, now: datetime) -> tuple[str, list[move
     kinds, asked = asked_for(question)
     if not asked:
         return "", []
-    no, today = set(library_offers.kept_back()), now.date()
-    news = bool(_LATEST.search(" ".join(question.split())))
-    changes = [c for c in moved_on.ledger(session).changes if c.kind in kinds and c.key not in no]
-    held = [c for c in changes if _is_about(c, asked)] or [c for c in changes if news and _is_its_news(session, c, asked)]
+    today, news = now.date(), bool(_LATEST.search(" ".join(question.split())))
+    held = _held_of(session, kinds, asked, news)
     change = _the_one(held, question)
     if change is None:
         return (_each(held, today), [f for c in _newest(held) for f in (c.now, c.was)]) if news else ("", [])
+    return ("", []) if change.kind == moved_on.DATE and change.now.value.date() < today else _one(session, change, today)
+
+
+def _held_of(session: Session, kinds: tuple[str, ...], asked: frozenset[str], news: bool) -> list[moved_on.Change]:
+    """The changes that are about what is asked, less those the person said no to."""
+    no = set(library_offers.kept_back())
+    changes = [c for c in moved_on.ledger(session).changes if c.kind in kinds and c.key not in no]
+    return [c for c in changes if _is_about(c, asked)] or [c for c in changes if news and _is_its_news(session, c, asked)]
+
+
+def _one(session: Session, change: moved_on.Change, today: date) -> tuple[str, list[moved_on.Fact]]:
     was = change.was
-    if change.kind == moved_on.DATE and change.now.value.date() < today:
-        return "", []
     before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {cite_marks.says(_held(was), f'“{was.quoted}”', was.at.date(), today, verb='said')}."
     return f"{_lead(change, today)}. {before}{_left_behind(session, change, today)}", [change.now, was]
 

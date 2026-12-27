@@ -14,7 +14,8 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import cite_marks, composer_ahead, composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
+from tessellate.core import note_marks
+from tessellate.ai import composer_ahead, composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
@@ -37,7 +38,7 @@ _OWNS_IT = re.compile(r"\b(?:in your note|you noted)\b", re.I)
 
 def _address_of(view: NoteView) -> str:
     """The in-app address of a source that is not a note ("" for a note, which the page opens from its row)."""
-    return "" if view.kind == "note" else cite_marks.address({"id": view.id, **view.note, "kind": view.kind})
+    return "" if view.kind == "note" else note_marks.address({"id": view.id, **view.note, "kind": view.kind})
 
 
 class _Answer:

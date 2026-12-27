@@ -33,3 +33,23 @@ NOTE_TARGET = lazy_compile(r"\(#/notes/(\d+)\)")
 PICTURES_HEAD = "[Pictures in this note"
 #: A capitalised word that follows a lower-case word or a comma is a name; one that opens a sentence may only be a word.
 MID_SENTENCE_NAME = re.compile(r"(?<=[a-z,] )[A-Z][a-z]{2,}\b")
+
+
+def address(note: dict) -> str:
+    """The in-app address of what an answer names, by its own id; "" for a web page or a file with no page."""
+    kind, own = str(note.get("kind") or "note"), note.get("source_id", note.get("id"))
+    if own is None:
+        return ""
+    if kind == "document":
+        return f"#/docs/{own}"
+    if kind in ("board", "map"):
+        return f"#/library/board/{own}"
+    if kind in ("image", "file", "recording") and note.get("source"):
+        return f"#/library/{kind}/{own}"
+    return f"#/notes/{own}" if kind == "note" else ""
+
+
+def linked(note: dict, text: str) -> str:
+    """`text` as a link that opens the note."""
+    where = address(note)
+    return f"[{text.replace('[', '(').replace(']', ')')}]({where})" if where else text

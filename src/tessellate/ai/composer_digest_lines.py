@@ -873,6 +873,11 @@ def _section_line(label: str, view, bodies: list[str], today: date | None, same:
     return line[0].upper() + line[1:]
 
 
+def _day_opening(written: date, today: date | None) -> str:
+    recent = _recent(written, today).rstrip(", ")
+    return recent[:1].upper() + recent[1:] + "," if recent else _lead_day(written, today).rstrip()
+
+
 def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None, same: bool = False) -> str:
     """A heading-labelled line said as a paragraph that understands its note
     (the owner, 2026-10-11): "In your first psych lecture you learned that
@@ -893,10 +898,7 @@ def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None
     clauses = [_clause(b, frame, i + n, n == 0) for n, b in enumerate(bodies)]
     if frame in ("planned", "noted") and re.match(r"you\b", clauses[0]):
         #: The person's own doing needs no heading: its day says when.
-        recent = _recent(written, today).rstrip(", ")
-        opening = (recent[:1].upper() + recent[1:] + "," if recent else _lead_day(written, today).rstrip()) if written else f"In your {named} note,"
-        if stands or written and not _TIMED.get():
-            opening = ""
+        opening = "" if stands or written and not _TIMED.get() else _day_opening(written, today) if written else f"In your {named} note,"
     line = composer_naming.line_of(frame, opening, label, clauses, bodies, _your_note(held[0].view) if held[0].view.titled else "")
     return line[0].upper() + line[1:]
 

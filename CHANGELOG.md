@@ -9,6 +9,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 - **New: an answer names the note it speaks of, and the name opens it.** "Your Harlow note of 11 December", or the note's first words when it has no title, in Ask, Chat and the lines about what changed; it used to say only "your note of December 11".
 - **New: Chat answers "which note did I link to the IT one?"**, "what is Harlow linked to" and "what do I know about IT": a name in capitals is read as the name, not the small word.
+- Chat: an answer about something that changed ("what is my rent" after it went up) lists the notes it was read from under it; it showed no source.
+- Chat: a deadline a note writes on its own line is said once, not the day and then the same line again.
+- Chat: days counted from a holiday or a date ("the week after Christmas eve", "two days before 9 January") are read as those days, and a count of overdue reminders is checked against the reminders.
 - Ask: a sentence that only leads into the list under it is no longer counted as having no source.
 - Chat: "summarise everything tagged running" (or a category) covers every one of those notes, under the tag's own name, the note that defines the subject first.
 - Chat: "when are the swimming lessons?" keeps the hour ("Wednesdays at 5pm"); it said only the day. "What is X linked to" names every link when there are more than three.

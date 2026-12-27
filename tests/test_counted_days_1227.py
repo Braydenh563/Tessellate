@@ -47,7 +47,8 @@ def notebook(client):
         "Garden plan: " + "dig the bed and feed the soil then plant the beans in rows " * 3,
         "Bins out", "Post the parcel",
     ):
-        assert client.post("/entries", json={"content": text}).status_code == 201
+        made = client.post("/entries", json={"content": text})
+        assert made.status_code == 201
     return client
 
 

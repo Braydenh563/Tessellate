@@ -1,4 +1,6 @@
-"""An answer names a note by its title or its first words, never by its day alone, and the name opens it (L-chat-8504).
+"""Source text: the last test reads the writers for a day said with no name, a sentence no one question reaches.
+
+An answer names a note by its title or its first words, never by its day alone, and the name opens it (L-chat-8504).
 
 "which note did I link to the IT one?" was asked of an answer that said "your note of December 26": a day is no name.
 """

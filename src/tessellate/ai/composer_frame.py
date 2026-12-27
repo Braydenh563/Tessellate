@@ -23,12 +23,13 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import note_marks
 from tessellate.core import first_line, note_words as counted_words
 from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
 
-from tessellate.ai import cite_marks, composer_casing, composer_threads, realise
+from tessellate.ai import composer_casing, composer_threads, realise
 from tessellate.entry import manager_text
 
 #: A group leads as "the closest" only when its notes score this far above
@@ -636,7 +637,7 @@ def _link_said(group: Group, by_id: dict[int, dict], lower, i: int = 0) -> str: 
     back = len(group.ids) == 2 and {a, b} == set(group.ids)
     #: A reason the two notes' own words already say is not said again (INBOX 1767 c).
     reason = "" if composer_threads.restated(reason or "", by_id[a], by_id[b]) else reason
-    names = [cite_marks.linked(by_id[n], short_name(by_id[n], lower)) for n in (a, b)]
+    names = [note_marks.linked(by_id[n], short_name(by_id[n], lower)) for n in (a, b)]
     return composer_threads.link_said(*names, reason or "", i, back)
 
 
