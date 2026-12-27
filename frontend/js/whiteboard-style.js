@@ -130,44 +130,79 @@
     return data;
   }
 
+  //: Which part of a look a key belongs to. A reset lists the parts it would change, so any of them can be kept.
+  const WB_RESET_ASPECTS = [
+    ["Icon", /^icon$/],
+    ["Web link", /^link$/],
+    ["Label on the line", /^edge_label/],
+    ["Lines to it", /^edge_/],
+    ["Text", /^(font|bold|italic|underline|strike|align|valign|line_height|letter_spacing|text_(dir|shadow)|label_(?!color|alpha|shadow))/],
+    ["Shadow and transparency", /^(alpha|opacity|text_alpha|label_alpha|label_shadow|shadow|effect)/],
+    ["Colours and fill", /^(color|bg|border_color|fill|gradient|glass|label_color|spine|core)/],
+    ["Shape and line", /./],
+  ];
+  const wbResetAspect = (key) => WB_RESET_ASPECTS.find(([, test]) => test.test(key))[0];
+
+  //: Asks over the keys a reset would change; answers which of them may go, or null.
+  async function wbAskStyleReset(keys) {
+    const found = new Set(keys.map(wbResetAspect));
+    const items = WB_RESET_ASPECTS.filter(([label]) => found.has(label)).map(([label]) => ({ key: label, label }));
+    const picked = await askReset("Reset style", items, { same: "Nothing here has a style of its own to reset." });
+    return picked && ((key) => picked.includes(wbResetAspect(key)));
+  }
+
+  //: What a reset would change on one selected item: only what differs from what it has now.
+  function wbStyleResetChanges(entry, item) {
+    if (entry.kind === "object" && WB_MAP_KINDS.has(item.kind)) {
+      return Object.fromEntries(WB_MAP_STYLE_KEYS.filter((key) => item.data?.[key] != null).map((key) => [key, null]));
+    }
+    if (entry.kind === "sketch") {
+      let parsed = null;
+      try { parsed = JSON.parse(item.data); } catch { parsed = null; }
+      return Object.fromEntries(Object.entries(wbSketchStyleReset(parsed) || {}).filter(([key, value]) => value !== parsed[key]));
+    }
+    const data = entry.kind === "object" ? wbObjectStyleReset(item) : null;
+    if (!data) return {};
+    const keys = [...new Set([...Object.keys(item.data), ...Object.keys(data)])];
+    return Object.fromEntries(keys.filter((key) => data[key] !== item.data[key]).map((key) => [key, data[key]]));
+  }
+
   async function wbResetSelectedStyle() {
     const entries = wbMultiSelection.size > 0 ? wbSelectionEntries() : (wbSelectedItem ? [wbSelectedItem] : []);
     if (!entries.length) return toast("Select something to reset its style.");
+    const find = (entry) => (wbState[WB_LIST_BY_KIND[entry.kind]] || []).find((i) => i.id === entry.id);
+    const open = entries.filter((entry) => find(entry) && !wbIsLocked(entry.kind, find(entry)));
+    const may = await wbAskStyleReset(open.flatMap((entry) => Object.keys(wbStyleResetChanges(entry, find(entry)))));
+    if (!may) return;
     let reset = 0;
     await wbRecordGesture(async () => {
       const rows = [];
-      for (const entry of entries) {
-        const item = (wbState[WB_LIST_BY_KIND[entry.kind]] || []).find((i) => i.id === entry.id);
-        if (!item || wbIsLocked(entry.kind, item)) continue;
-        if (entry.kind === "object" && WB_MAP_KINDS.has(item.kind)) {
-          const patch = {};
-          for (const key of WB_MAP_STYLE_KEYS) patch[key] = null;
-          await wbMapSetNodeStyle(item, patch, { undo: false, rows });
-          reset += 1;
-        } else if (entry.kind === "sketch") {
-          let parsed = null;
-          try { parsed = JSON.parse(item.data); } catch { parsed = null; }
-          const patch = wbSketchStyleReset(parsed);
-          if (!patch) continue;
+      for (const entry of open) {
+        const item = find(entry);
+        if (!item) continue;
+        const patch = Object.fromEntries(Object.entries(wbStyleResetChanges(entry, item)).filter(([key]) => may(key)));
+        if (!Object.keys(patch).length) continue;
+        if (entry.kind === "sketch") {
           wbSketchSetProps(item, patch);
           rows.push({ kind: "sketch", item });
-          reset += 1;
-        } else if (entry.kind === "object") {
-          const data = wbObjectStyleReset(item);
-          if (!data) continue;
+        } else if (WB_MAP_KINDS.has(item.kind)) {
+          await wbMapSetNodeStyle(item, patch, { undo: false, rows });
+        } else {
+          const data = { ...item.data, ...patch };
+          for (const [key, value] of Object.entries(patch)) if (value === undefined) delete data[key];
           item.data = data;
           rows.push({ kind: "object", item });
-          reset += 1;
         }
+        reset += 1;
       }
       await wbSaveMany(rows);
     });
     wbScheduleRender();
     wbUpdateContextBar();
     if (typeof wbFormatSyncSoon === "function") wbFormatSyncSoon();
-    if (!reset) return toast("Nothing selected has a style of its own to reset.");
-    wbAnnounce(reset === 1 ? "Style reset." : `Style reset on ${reset} items.`);
+    if (reset) wbAnnounce(reset === 1 ? "Style reset." : `Style reset on ${reset} items.`);
   }
+  wbResetSelectedStyle.ask = wbAskStyleReset;
   const WB_CONTEXT_MENU_SECTIONS = ["more-style", "more-card", "more-guides", "more-notes", "more-mindmap", "more-tidy", "more-shape", "more-link", "more-order"];
 
   //: Which row of the table a selection reads. Returns null when the bar has

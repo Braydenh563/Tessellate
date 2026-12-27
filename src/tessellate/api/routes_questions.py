@@ -3,7 +3,7 @@
 `GET /questions?state=` pages the questions the night pass found in the
 notes, each with where it was asked and, once answered, the sentence that
 answered it. `POST /questions/{id}` moves one to open, answered (by hand,
-naming the note) or dropped. The logic is `ai/questions.py`; this is the
+naming the note or not) or dropped. The logic is `ai/questions.py`; this is the
 HTTP shape only.
 """
 
@@ -58,7 +58,7 @@ def summary(session: Session = Depends(get_session)) -> dict:
 
 class StateBody(BaseModel):
     state: Literal["open", "answered", "dropped"]
-    #: The note that answers it, for `answered` by hand.
+    #: The note that answers it, for `answered` by hand; absent when no note does.
     entry_id: int | None = None
 
 
@@ -67,8 +67,6 @@ def set_state(fact_id: int, body: StateBody, session: Session = Depends(get_sess
     question = questions.visible_question(session, fact_id)
     if question is None:
         raise HTTPException(status_code=404, detail="That question could not be found.")
-    if body.state == "answered" and body.entry_id is None:
-        raise HTTPException(status_code=422, detail="Say which note answers it.")
     if body.state == "answered" and body.entry_id == question.entry_id:
         raise HTTPException(status_code=422, detail="A question cannot be answered by its own note.")
     try:

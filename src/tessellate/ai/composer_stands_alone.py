@@ -25,6 +25,8 @@ _NOT_NOUN = (
 _WORD = rf"(?!(?:{'|'.join(_NOT_NOUN)})\b)[a-z][a-z'-]+"
 #: "that uni friend", "this gym thing": a demonstrative and two plain words.
 _OWN_PHRASE = lazy_compile(rf"\b(?:that|this|those|these)\s+{_WORD}\s+{_WORD}", re.I)
+#: "when does my car need its MOT", "does Biscuit need her jabs": the pronoun's subject is said before it.
+_OWN_SUBJECT = lazy_compile(r"\b(?:(?:my|the|our)\s+\w+|(?-i:[A-Z][a-z]+))\s+(?:needs?|has|have|gets?|wants?|takes?)\s+(?:its|her|his|their)\s+\w", re.I)
 #: "what do you do", "what can't you do", "who are you": the assistant is the subject, whatever the last answer was about.
 _ABOUT_ME = lazy_compile(
     r"^(?:and |so |ok |okay )*(?:what|who|how)\s+(?:do|can|could|can't|cannot|don't|are|will|won't)\s+you\b"
@@ -43,7 +45,7 @@ _ALL_TO_DO = lazy_compile(
 
 
 def own_phrase(text: str) -> bool:
-    return bool(_OWN_PHRASE.search(text))
+    return bool(_OWN_PHRASE.search(text) or _OWN_SUBJECT.search(text))
 
 
 def stands_alone(text: str) -> bool:

@@ -57,4 +57,5 @@ def test_the_answer_says_the_caption_past_its_frame_and_whole(question):
 def test_a_picture_link_names_its_note_by_its_name():
     js = app_js_text()
     assert "`From note ${n}: ${noteNamePlain(entry.content, 40)}`" in js
-    assert re.search(r"const title = g\.title \|\| noteNamePlain\(content, 60\);", js)
+    #: A source beside its answer (answer-sources.js) is named by its title, then its first words.
+    assert re.search(r"const title = g\.title \|\| noteNamePlain\(entry\?\.content, 60\)", js)

@@ -24,6 +24,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._browsers import browser_run
 from tests._css_paths import CSS_DIR
 from tests._layers import layer_tokens, resolve_z
 
@@ -74,7 +75,7 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data), "W": "1440"}
         node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-        run = subprocess.run(["node", str(ROOT / "tests" / "_sheet_stacking_live.js")], capture_output=True, text=True, env=node_env, timeout=180)
+        run = browser_run(["node", str(ROOT / "tests" / "_sheet_stacking_live.js")], capture_output=True, text=True, env=node_env, timeout=180)
         if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
             pytest.skip("needs playwright and its browser")
         assert run.returncode == 0, run.stderr[-2000:]
@@ -91,4 +92,4 @@ def test_a_toast_raised_over_settings_is_topmost(live: dict) -> None:
 def test_sheets_cover_the_peek_and_the_peek_covers_the_page(live: dict) -> None:
     assert live["peekAlone"] == ["peek", "peek"] and live["peekWidth"] > 48, live
     assert live["overSettings"] == ["settings-modal"] * 2, live
-    assert live["overPalette"] == ["palette-overlay"] * 2, live
+    assert live["overPalette"] == ["finder-overlay"] * 2, live

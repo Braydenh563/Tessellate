@@ -31,7 +31,7 @@ def test_the_tick_stands_beside_the_words():
     from tests._css_paths import CSS_DIR
 
     css = (CSS_DIR / "01-forms-settings.css").read_text(encoding="utf-8")
-    assert "display: flex" in css.split(".dash-list li:has(> .dash-check) {", 1)[1].split("}", 1)[0]
+    assert "display: flex" in css.split(".dash-list li:has(> :is(.dash-check, .date-ahead-mark)) {", 1)[1].split("}", 1)[0]
 
 
 STUBS = """

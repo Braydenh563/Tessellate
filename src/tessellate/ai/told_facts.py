@@ -339,7 +339,7 @@ def _change(session, fact: str, now: datetime) -> Change:  # noqa: ANN001
     from tessellate.repo import chat_pool as chat_pool_repo
 
     said = _read(fact)
-    if not said.subject:
+    if said.subject <= _SPEAKERS | {"we"}:  # "I finished the report" is no word on every note with an "I" in it
         return Change(fact)
     rarest = max(said.subject, key=len)
     best: tuple[int, Change] | None = None

@@ -140,7 +140,8 @@ async function linkNoteMention(subjectId, row, button) {
 //: or day, the reason it is listed) in one quiet button with a tint on hover,
 //: never a bordered button per row. The sheet, the Notes rail and the rail's
 //: forgotten notes all draw it here. `sub` is plain text, or
-//: `{ fact, category }`: "Linked · Work", the category wearing its mark.
+//: `{ fact, category, why }`: "Linked · Work", the category wearing its mark;
+//: `why`, whole and right under the title, is what makes the link worth opening (`entry/link_worth.py`).
 function connectionRowEl(icon, name, title, sub, onOpen) {
   const item = document.createElement("button");
   item.type = "button";
@@ -155,8 +156,9 @@ function connectionRowEl(icon, name, title, sub, onOpen) {
   label.className = "connection-row-title";
   label.textContent = name;
   text.appendChild(label);
-  const { fact, category: named } = typeof sub === "string" ? { fact: sub } : sub || {};
+  const { fact, category: named, why } = typeof sub === "string" ? { fact: sub } : sub || {};
   const category = named === "Uncategorised" ? "" : named; //: no category is nothing to say on every row
+  if (why) text.appendChild(Object.assign(document.createElement("span"), { className: "connection-row-why", textContent: why }));
   if (fact || category) {
     const line = document.createElement("span");
     line.className = "connection-row-cue";
@@ -211,7 +213,6 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     // is what lets this say so rather than showing a label that reads like
     // a real (empty-looking) note title.
     const label = link.is_private ? "ph:lock Private note" : `ph:note ${link.preview}`;
-    const why = link.reason ? `\nWhy: ${link.reason}` : "";
     const cue = cues.get(link.id);
     //: KG3: the link's kind, named from this end (an incoming row reads the
     //: inverse: "Has part").
@@ -219,8 +220,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     //: The subline: the link's kind, then what tells this note apart (the
     //: category, or the day and time when two titles collide).
     const facts = [kindName, link.space_name ? `In ${link.space_name}` : "", cue].filter(Boolean).join(" · ");
-    const sub = { fact: facts, category: cue ? "" : link.category };
-    const tip = `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}${why}`;
+    const sub = { fact: facts, category: cue ? "" : link.category, why: link.why };
+    const tip = `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}`;
     return row(label, tip, () => (data.open || flashEntry)(link.id, { from: data.subject }), sub);
   }
   function withContext(item, context) {
@@ -348,6 +349,7 @@ async function drawNotesRail(entry, key) {
     answer = await drawNotesRail.joins(entry.id, flashEntry);
     if (answer.links) notesRailCache.set(key, answer);
   }
+  if (notesRailWide.matches) await window.notesRailMark?.text(); // the note's own text, in the same frame
   if (seq !== notesRailSeq) return;
   body.removeAttribute("aria-busy");
   body.dataset.key = answer.links ? key : "";

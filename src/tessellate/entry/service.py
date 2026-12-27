@@ -23,7 +23,17 @@ from sqlalchemy.orm import Session
 from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
-from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki, named_in_text, same_person
+from tessellate.entry import (
+    app_import,
+    link_worth,
+    manager,
+    manager_links,
+    manager_private,
+    manager_text,
+    manager_wiki,
+    named_in_text,
+    same_person,
+)
 from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
@@ -201,6 +211,8 @@ def _stored_connections(session: Session, entry: Entry) -> tuple[list[dict], lis
             **_connection_cue(session, other),
             "reason": link.reason,
             "reason_confidence": link.reason_confidence,
+            #: The reason as a line to read under the name, "" when it says nothing (L-chat-8506).
+            "why": "" if other.is_private or entry.is_private else link_worth.said(link.reason, connection_label(other)),
             #: KG3: the kind, named from this end, and the link's properties.
             "link_type": link.link_type,
             "link_label": manager_links.relation_label(

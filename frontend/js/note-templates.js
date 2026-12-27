@@ -4,9 +4,9 @@
 // only from the Templates button, so the boot never needs it. Loaded on first
 // use by `LAZY_MODULES.noteTemplates` (lazy-entries.js), whose stand-ins for
 // `openNoteTemplateDialog` and `useNoteTemplate` fetch this file and call the
-// real one. `noteTemplateListKeys` has no stand-in on purpose: it reads
-// `event.currentTarget` and calls `preventDefault`, which an async stand-in
-// would reach too late, so the opener binds it to the list itself, once.
+// real one. The list's keys have no stand-in on purpose: they read
+// `event.currentTarget` and call `preventDefault`, which an async stand-in
+// would reach too late, so the opener binds `choiceListKeys` to the list itself, once.
 
 //: Here since 2026-10-06 (the boot scripts' total cap): only this picker
 //: and the Settings list read it, the list through the stand-in.
@@ -160,27 +160,6 @@
     placeTemplateCaret(box, open ? slot.index : filled.caret, open ? slot.index + slot[0].length : -1);
   }
 
-  function noteTemplateListKeys(event) {
-    const rows = [...event.currentTarget.querySelectorAll(".doc-template-choice")];
-    if (!rows.length) return;
-    const index = rows.findIndex((row) => row.getAttribute("aria-checked") === "true");
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-    let next = null;
-    if (step) next = rows[(index + step + rows.length) % rows.length];
-    else if (event.key === "Home") next = rows[0];
-    else if (event.key === "End") next = rows[rows.length - 1];
-    const find = (row) => noteTemplateRows().find((t) => t.name === row.dataset.template);
-    if (next) {
-      event.preventDefault();
-      chooseNoteTemplate(find(next), { focus: true });
-    } else if (event.key === "Enter") {
-      //: Enter on a focused row would fire its click, which only chooses; on
-      //: this list Enter is the confirmation, as it is on a form.
-      event.preventDefault();
-      useNoteTemplate();
-    }
-  }
-
   //: One row: glyph, name, and the one line saying what it is for.
   function noteTemplateRow(template) {
     const button = document.createElement("button");
@@ -227,7 +206,8 @@
     if (!dialog || !list) return;
     noteTemplateState.made = false;
     if (!list.dataset.keysBound) {
-      list.addEventListener("keydown", noteTemplateListKeys);
+      list.addEventListener("keydown", (event) =>
+        choiceListKeys(event, (row) => chooseNoteTemplate(noteTemplateRows().find((t) => t.name === row.dataset.template), { focus: true }), useNoteTemplate));
       list.dataset.keysBound = "1";
     }
     const templates = noteTemplateRows();

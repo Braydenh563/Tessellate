@@ -43,7 +43,7 @@ def _node(script: str) -> dict:
 
 def test_the_embed_card_counts_the_servers_words_not_the_previews():
     card = _block(frontend_text("reply-kit.js"), "function replyNoteCard(")
-    assert "entry?.word_count ?? (content ? wordCount(plainText(content)) : 0)" in card
+    assert "entry?.word_count ?? wordCount(content, true)" in card
 
 
 @needs_node
@@ -188,7 +188,7 @@ def test_the_choose_a_note_dialog_and_the_map_chips_read_what_the_server_says_of
 
 def test_the_picker_preview_reads_a_picture_past_the_rows_300_characters() -> None:
     """fix1525b found: note-pick-preview.js read a note's first picture from the clipped row."""
-    body = _block(_text("note-pick-preview.js"), "function notePickThumb(")
+    body = _block(_text("dashboard-cards.js"), "function noteThumb(")
     assert "entry.content_truncated" in body and "fullEntry(entry.id)" in body
 
 

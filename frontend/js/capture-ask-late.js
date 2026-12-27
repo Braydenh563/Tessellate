@@ -54,3 +54,16 @@ async function askReloadAnswer(asked) {
   const turn = body?.turns?.find((row) => row.question === question && (parseServerTime(row.created_at)?.getTime() || 0) >= since);
   if (turn && !busy() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
 }
+
+//: The night pass, now, from a button (Questions, Still open): what it answered, or null when nothing was read. It runs
+//: unattended only with background tasks on, which is off by default (INBOX 551).
+async function readNotesNow(button, what) {
+  setBusy(button, true, "Reading\u2026");
+  const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({ budget: 20000 }) }).catch((error) => {
+    toast(voiceLine("failed", `read for ${what}`, error.message), true);
+    return null;
+  });
+  setBusy(button, false);
+  if (reply?.paused) toast("Reading is paused in Settings, What it knows about you.", "info");
+  return reply?.paused ? null : reply;
+}

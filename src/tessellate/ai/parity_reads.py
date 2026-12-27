@@ -68,7 +68,7 @@ _EXPORT = re.compile(
 
 
 def bin_line(session: Session) -> str:
-    from tessellate.ai.composer_frame import note_title
+    from tessellate.ai.study import note_title
     from tessellate.entry import manager
 
     total = manager.count_deleted_entries(session)
@@ -178,6 +178,6 @@ def answer(session: Session, question: str, *, model: bool = False) -> str | Non
     for pattern, reader, bare in _READERS:
         if (found := pattern.match(text)) and not (bare and model):
             return reader(session, found)
-    from tessellate.ai import meetings_about, meetings_ask, promises_ask
+    from tessellate.ai import meetings_about, meetings_ask, meetings_when, promises_ask
 
-    return promises_ask.answer(session, text) or meetings_ask.answer(session, text) or meetings_about.answer(session, text)
+    return promises_ask.answer(session, text) or meetings_when.answer(session, text) or meetings_ask.answer(session, text) or meetings_about.answer(session, text)

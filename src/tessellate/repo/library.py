@@ -67,20 +67,21 @@ def shelved_chats(session: Session, limit: int) -> list[Conversation]:
     ).all()
 
 
-def totals(session: Session) -> tuple[int, int, dict[str, int], int]:
-    """How many live notes and chats there are, how many documents of each file type, and how many of those are study
-    sets, in one read. `json_valid` first: SQLite's `json_extract` raises on properties that are not JSON."""
+def totals(session: Session) -> tuple[int, int, dict[str, int], int, int]:
+    """How many live notes and chats there are, how many documents of each file type, how many of those are study sets
+    and how many public meeting notes, in one read. `json_valid` first: SQLite's `json_extract` raises on properties that are not JSON."""
     set_kind = case((func.json_valid(Document.properties) == 1, func.json_extract(Document.properties, "$.study.kind")))
     parts = (
         select(literal("note").label("kind"), literal("").label("type"), func.count(Entry.id).label("n")).where(*LIVE_NOTE, Entry.is_board == False),  # noqa: E712
         select(literal("chat").label("kind"), literal("").label("type"), func.count(Conversation.id).label("n")),
         select(literal("document").label("kind"), Document.file_type.label("type"), func.count(Document.id).label("n")).group_by(Document.file_type),
         select(literal("study").label("kind"), literal("").label("type"), func.count(Document.id).label("n")).where(set_kind.in_(study.SET_KINDS)),
+        select(literal("meeting").label("kind"), literal("").label("type"), func.count(Entry.id).label("n")).where(*MEETING_NOTE),
     )
     # Each part is a subquery, so the space and bin rules on its table still reach it.
     rows = session.execute(union_all(*(part.subquery().select() for part in parts))).all()
     found = {kind: n for kind, _, n in rows if kind != "document"}
-    return found["note"], found["chat"], {file_type: n for kind, file_type, n in rows if kind == "document"}, found["study"]
+    return found["note"], found["chat"], {file_type: n for kind, file_type, n in rows if kind == "document"}, found["study"], found["meeting"]
 
 
 def attached_files(session: Session, limit: int, also_ids: Iterable[int] = ()) -> list:
@@ -200,8 +201,8 @@ def meeting_notes(session: Session, limit: int, *, private: bool) -> list:
     ).all()
 
 
-def meeting_total(session: Session, *, private: bool) -> int:
-    public = session.scalar(select(func.count(Entry.id)).where(*MEETING_NOTE)) or 0
+def meeting_total(session: Session, public: int, *, private: bool) -> int:
+    """Every meeting note: the `public` ones `totals` counted, and the private ones while the vault is open."""
     return public + (len(_private_meetings(session)) if private else 0)
 
 

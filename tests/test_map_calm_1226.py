@@ -212,3 +212,78 @@ def test_a_calm_timeline_lists_beside_its_lines_and_a_radial_leaf_keeps_its_word
 def test_the_resize_grip_starts_from_the_height_the_topic_has():
     """A calm topic is one line, 33px, under the grip's 40px floor: the first pixel of a drag made it jump by 7."""
     assert "Math.max(Math.min(WB_MAP_NODE_MIN_H, startH), startH +" in _file("whiteboard-map-notes.js")
+
+
+def test_a_thumbnail_takes_a_topics_drawn_size_until_its_words_change(client):
+    """L-mindmap-6650: marks and a date make a topic wider than its words, so the lines of a fishbone thumbnail
+    crossed them (19 of 29 on a 30-topic map). The page sends what it drew; an edit since makes it an estimate again."""
+    from tessellate.core import board_thumbs, deps
+
+    board = _map(client)
+    root = _node(client, board, "Summer fair")
+    marked = _node(client, board, "Budget", root["id"])
+    guess = _preview(client, board)["Budget"]["w"]
+    sent = client.put(f"/whiteboard/boards/{board}/thumbnail/sizes", json={"sizes": {str(marked["id"]): [310, 30], "999999": [50, 50]}})
+    assert sent.status_code == 200, sent.text
+    assert sent.json() == {"kept": 1}
+    drawn = _preview(client, board)
+    assert drawn["Budget"]["w"] > guess * 2
+    #: The picture's own file does not take the sizes with it.
+    state = client.get(f"/whiteboard/boards/{board}/thumbnail/state").json()
+    webp = b"RIFF\x00\x00\x00\x00WEBPVP8 "
+    stored = client.put(f"/whiteboard/boards/{board}/thumbnail?fp={state['fp']}", content=webp)
+    assert stored.status_code == 200, stored.text
+    assert board_thumbs.load_sizes(deps.get_config().data_dir, board)
+    held = next(o for o in client.get(f"/whiteboard/?board_id={board}").json()["objects"] if o["id"] == marked["id"])
+    changed = client.put(f"/whiteboard/objects/{marked['id']}", json={**held, "data": {**held["data"], "content": "Costs"}})
+    assert changed.status_code == 200, changed.text
+    assert _preview(client, board)["Costs"]["w"] < drawn["Budget"]["w"] / 2
+    board_thumbs.forget(deps.get_config().data_dir, [board])
+    assert not board_thumbs.load_sizes(deps.get_config().data_dir, board)
+
+
+def test_a_fishbones_line_from_the_head_runs_along_the_spine(client):
+    """A straight line from the head to a far topic ran through the causes between (L-mindmap-6650)."""
+    made = client.post("/whiteboard/boards", json={"name": "Fish", "type": "map", "layout": "fishbone"}).json()
+    nodes = f"/whiteboard/boards/{made['id']}/nodes"
+    head = client.post(nodes, json={"kind": "topic", "text": "head", "x": 0, "y": 0}).json()
+    for text, x in (("near", -200), ("far", -700)):
+        client.post(nodes, json={"kind": "topic", "parent_id": head["id"], "text": text, "x": x, "y": -200})
+    row = next(b for b in client.get("/whiteboard/boards").json() if b["id"] == made["id"])
+    items = {i["label"]: i for i in row["preview_items"]}
+    spine = items["head"]["y"] + items["head"]["h"] / 2
+    along = [e for e in row["preview_edges"] if abs(e["y1"] - spine) < 0.001 and abs(e["y2"] - spine) < 0.001]
+    assert len(along) == 2 and len(row["preview_edges"]) == 4
+    #: And each leaves the spine under its own topic's right-hand edge.
+    for name in ("near", "far"):
+        right = items[name]["x"] + items[name]["w"]
+        assert any(abs(e["x2"] - right) < 0.001 and 0 <= e["x1"] - right < 0.02 for e in row["preview_edges"])
+
+
+def test_a_radial_maps_cross_link_bows_round_a_topic_instead_of_running_round_the_branch():
+    """The column walk, which a radial or free map has no columns for, ran 2.25 times the distance (L-mindmap-6651)."""
+    radial = _file("whiteboard-map-radial.js")
+    code = radial[radial.index("wbMapCrossLinkLook.round = ") : radial.index("//: Where a drawn line starts and ends")]
+    at = _file("whiteboard-map-notes.js")
+    cubic = at[at.index("  function wbMapCubicAt(") : at.index("  function wbMapRibbonD(")]
+    got = _node_js(
+        "const wbMapCrossLinkLook = {}, wbMapConcealed = () => new Set(), wbMapGapDepth = () => 40;\n"
+        "const wbMapNodeSize = () => ({w: 100, h: 40});\n"
+        "const nodes = [{id: 1, x: 0, y: 300}, {id: 2, x: 0, y: 0}, {id: 3, x: 600, y: 0}, {id: 4, x: 300, y: 0}];\n"
+        "const index = {nodes, roots: [nodes[0]], byId: new Map(nodes.map((n) => [n.id, n]))};\n"
+        "let wbMapCrossLinkMemo;\n"
+        f"{cubic}\n{code}\n"
+        "const draw = (layout) => { wbMapCrossLinkMemo = {};\n"
+        "  return wbMapCrossLinkLook.round(nodes[1], nodes[2], index, layout, 'M100 20L600 20'); };\n"
+        "const free = draw('free');\n"
+        "const n = free.match(/-?[\\d.]+/g).map(Number);\n"
+        "const p = [0, 2, 4, 6].map((i) => ({x: n[i], y: n[i + 1]}));\n"
+        "let length = 0, last = p[0], through = 0;\n"
+        "for (let i = 1; i <= 100; i++) { const q = wbMapCubicAt(i / 100, ...p); length += Math.hypot(q.x - last.x, q.y - last.y);\n"
+        "  through += q.x > 300 && q.x < 400 && q.y > 0 && q.y < 40; last = q; }\n"
+        "console.log(JSON.stringify({radial: draw('radial') === free, cubic: /^M[^LQ]+C[^LQ]+$/.test(free), through,\n"
+        "  ratio: length / Math.hypot(p[3].x - p[0].x, p[3].y - p[0].y), tree: /Q/.test(draw('tree-right') || 'Q')}))"
+    )
+    assert got["radial"] and got["cubic"] and got["tree"]
+    assert got["through"] == 0
+    assert got["ratio"] < 1.4
