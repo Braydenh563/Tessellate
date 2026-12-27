@@ -1308,7 +1308,7 @@ openHistoryEntry.section = async (entry) => {
     await openDocument(Number(entry.section.slice("doc:".length)));
   } else if (restoreTimelineView(entry)) {
     // the timeline's view was a stop in the history
-  } else await openHistoryEntry[entry.tab]?.(entry.section || "");
+  } else await openHistoryEntry[entry.tab]?.(entry.section || "", entry.search);
 };
 //: A sub-tab not seen yet brings its page with it, as one arrival: the page came first, on the sub-tab it was left on.
 //: Another board than the one last open is not seen yet either.
