@@ -34,6 +34,7 @@ const box = (value = "") => ({ value, children: [], dataset: {}, classList: { ad
 const fields = {};
 const $ = (id) => (fields[id] ??= box());
 class Event { constructor(type) { this.type = type; } }
+class MutationObserver { observe() {} }
 const noop = () => {}, stored = {};
 const prefs = { set: (k, v) => { stored[k] = v; }, remove: (k) => { delete stored[k]; }, words: (k, v) => (v.trim() ? prefs.set(k, v) : prefs.remove(k)) };
 const noteBoxPrivate = { draft: [["entry-content", "captureDraft"], ["entry-title", "captureDraftTitle"], ["entry-tags", "captureDraftTags"]] };

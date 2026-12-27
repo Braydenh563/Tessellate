@@ -131,14 +131,6 @@ function captureNeedsWords() {
   $("entry-title")?.addEventListener("input", clear, { once: true });
 }
 
-//: **A line under Save that nobody sees confirms nothing** (a tester, 390px: it was at y 848 of 844). Brought on
-//: screen whenever it says something; not while the next note is being typed, unless it is an error.
-captureNeedsWords.seen = (line) => {
-  if (!line.textContent || (!line.classList.contains("error") && $("entry-content")?.value)) return;
-  line.scrollIntoView({ block: "nearest" });
-};
-new MutationObserver(() => captureNeedsWords.seen($("save-status"))).observe($("save-status"), { childList: true, subtree: true, characterData: true });
-
 
 // --- ask ----------------------------------------------------------------------
 

@@ -339,11 +339,24 @@ function nextCapture(sent, contentBox, titleBox) {
   if (!left.title && !left.tags) focusCaptureBox();
 }
 
+//: **A line under Save that nobody sees confirms nothing** (a tester, 390px: it was at y 848 of 844). Brought on
+//: screen whenever it says something; not while the next note is being typed, unless it is an error.
+saveEntry.seen = (line) => {
+  if (!line.textContent || (!line.classList.contains("error") && $("entry-content")?.value)) return;
+  line.scrollIntoView({ block: "nearest" });
+};
+saveEntry.watch = (line) => {
+  if (saveEntry.watching) return;
+  saveEntry.watching = new MutationObserver(() => saveEntry.seen(line));
+  saveEntry.watching.observe(line, { childList: true, subtree: true, characterData: true });
+};
+
 async function saveEntry() {
   const contentBox = $("entry-content");
   const titleBox = $("entry-title");
   const status = $("save-status");
   const button = $("save-btn");
+  saveEntry.watch(status);
 
   const sent = heldOffline.form();
   const content = withTitle(contentBox.value.trim(), titleBox?.value);
@@ -479,6 +492,7 @@ async function saveEntryAsDraft() {
   const contentBox = $("entry-content");
   const titleBox = $("entry-title");
   const status = $("save-status");
+  saveEntry.watch(status);
   const button = $("save-draft-btn");
 
   const sent = heldOffline.form();
