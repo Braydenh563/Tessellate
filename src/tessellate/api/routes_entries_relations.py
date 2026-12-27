@@ -686,8 +686,8 @@ def _by_words(session: Session, entry: Entry, besides: set[int], room: int) -> l
     return rows
 
 
-#: The [[links]] looked up at each pause in the writing: each is a read of the notes, and a list of links is no subject.
-LINKS_READ = 12
+#: The [[links]] looked up at each pause in the writing: a longer list of links is no subject.
+LINKS_READ = 50
 
 
 class WritingBody(BaseModel):
@@ -699,10 +699,10 @@ class WritingBody(BaseModel):
 @router.post("/close")
 def close_to_writing(body: WritingBody, session: Session = Depends(get_session)) -> list[dict]:
     """The saved notes that say the same things as words still being written. Nothing is kept."""
-    linked = (manager_wiki.find_by_wiki_name(session, name) for name in manager_wiki.wiki_link_targets(body.content)[:LINKS_READ])
+    linked = manager_wiki.find_linked(session, manager_wiki.wiki_link_targets(body.content)[:LINKS_READ])
     #: The words of a [[link]] name what is linked already: they would pull the list toward it.
     words = manager_text.WIKI_LINK.sub(" ", body.content)
-    kin = kindred.close_to(session, words, note_id=body.note_id, besides={e.id for e in linked if e is not None})
+    kin = kindred.close_to(session, words, note_id=body.note_id, besides=linked)
     return [
         {
             "id": k.id, "title": k.title, "written": k.written, "reason": k.reason, "words": k.words,

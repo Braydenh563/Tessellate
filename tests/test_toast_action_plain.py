@@ -28,6 +28,7 @@ let lastToastKey = "";
 %s
 toast.refused = new Set();
 toast.words = () => {};
+toast.oneStop = (message) => message;
 const labels = (el) => [el.textContent, ...el.kids.flatMap(labels)].filter(Boolean);
 const out = [];
 for (const kind of [false, "info", true]) {

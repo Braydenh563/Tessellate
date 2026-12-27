@@ -124,10 +124,11 @@ async function linkNoteMention(subjectId, row, button) {
       body: JSON.stringify({ kind: row.kind, id: row.id, start: row.start, end: row.end }),
     });
     const textAfter = (await apiJson(sourcePath).catch(() => null))?.content;
+    const said = voiceLine("done", `Linked from ${row.title}`);
     if (typeof textBefore === "string" && typeof textAfter === "string" && textBefore !== textAfter) {
-      pushRequestUndo(`Linked a mention in ${row.title}`, sourcePath, "PUT", { content: textBefore }, { content: textAfter }, () => (row.kind === "note" ? refreshEntries([row.id]) : undefined));
-    }
-    toast(voiceLine("done", `Linked from ${row.title}`));
+      const redraw = () => (row.kind === "note" ? refreshEntries([row.id]) : undefined);
+      offerUndo.shown(await pushRequestUndo(`Linked a mention in ${row.title}`, sourcePath, "PUT", { content: textBefore }, { content: textAfter }, redraw), said);
+    } else toast(said);
   } catch (error) {
     toast(error.message, true);
   }
@@ -151,8 +152,7 @@ buildConnectionGroups.linkSimilar = async function (subjectId, otherId, button) 
   };
   try {
     const made = await apiJson(`/entries/${subjectId}/links`, { method: "POST", body: JSON.stringify({ target_id: otherId }) });
-    pushLinkCreateUndo(subjectId, otherId, made, { target_id: otherId }, undefined, redraw);
-    toast(voiceLine("done", "Linked"));
+    offerUndo.shown(await pushLinkCreateUndo(subjectId, otherId, made, { target_id: otherId }, undefined, redraw), voiceLine("done", "Linked"));
     await refreshEntries([subjectId, otherId]);
     await redraw();
   } catch (error) {

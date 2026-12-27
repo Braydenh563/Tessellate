@@ -50,6 +50,17 @@ def test_link_writes_the_name_at_the_end_and_its_row_goes(run):
     assert second_off and "same words" in second_title
 
 
+def test_the_link_notice_undo_takes_out_its_own_words(run):
+    """2026-12-26: "Linked" had no Undo of its own."""
+    assert run["undone"] == "The ferryman leaves the coin on the thwart and more"
+
+
+def test_a_list_below_the_fold_is_counted_beside_save(run):
+    """2026-12-26: on a phone and a touch laptop the first earlier note was below the fold with no cue."""
+    assert run["jump"] == [False, "Go to the earlier notes"]
+    assert run["jumpSeen"] is True
+
+
 def test_a_saved_form_shows_nothing_from_the_note_before(run):
     assert run["afterReset"] is None and run["lateAnswer"] is None
 

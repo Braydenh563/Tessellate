@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Earlier notes like this one: Back after "Open note" returns to the note you were writing, a count beside Save takes you to a list below the fold (phones, touch laptops), and words such as "came" no longer match two notes.
+- Every "Linked" notice has its own Undo, which works with a sheet open over the header.
+- A server that comes back is noticed within 5 seconds, not up to half a minute, and the status follows at once.
+- A notice that ends in a name with its own full stop shows one, the Notes tabs fit beside Connections at 1280, the back-to-top arrow stands clear of new Link buttons on a phone, and ten links that name no note no longer slow each pause in writing on a large notebook.
 - **New: while you write a note, up to three earlier notes like it show under Save** ("Earlier notes like this one"), each with its day and the sentence the two share. Press one to read it without leaving the note; Link writes its name at the end. It goes by the words, so it needs no model, and nothing you press or type in moves.
 - **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
 - Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.

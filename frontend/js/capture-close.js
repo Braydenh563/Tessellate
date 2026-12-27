@@ -24,6 +24,36 @@
   list.append(head, rows);
   form.append(list);
 
+  //: **A list below the fold says so beside Save** (a phone, a touch laptop). It takes no room of its own, so nothing
+  //: moves while someone types, and it goes once the list is in view.
+  const commit = form.querySelector(".capture-commit-row");
+  const jump = document.createElement("button");
+  jump.type = "button";
+  jump.className = "ghost small capture-close-jump hidden";
+  commit?.insertBefore(jump, $("entry-private"));
+  jump.addEventListener("click", (event) => {
+    list.scrollIntoView({ block: "center", behavior: reducedMotionWanted() ? "auto" : "smooth" });
+    if (event.detail === 0) rows.querySelector("button")?.focus({ preventScroll: true });
+  });
+  const count = () => {
+    const at = head.getBoundingClientRect();
+    //: The commit row is stuck to the foot and covers what is behind it, so that much of the window does not count.
+    const below = at.height > 0 && at.top > window.innerHeight - 96;
+    const many = rows.children.length;
+    jump.classList.toggle("hidden", !below || !many);
+    if (!many) return;
+    setLabel(jump, `ph:arrow-down ${many} earlier`);
+    jump.title = jump.ariaLabel = "Go to the earlier notes";
+  };
+  new IntersectionObserver(count, { rootMargin: "0px 0px -96px 0px" }).observe(head); // as it is scrolled to and away
+
+  //: A back-to-top arrow already up has not been scrolled past these rows, so it is asked to stand clear of them.
+  function changed() {
+    list.classList.toggle("hidden", !rows.children.length);
+    count();
+    if (document.querySelector(".scroll-top.visible")) ensureModule("navLate").then(() => liftScrollTop());
+  }
+
   function day(iso) {
     const date = new Date(iso);
     const year = date.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" };
@@ -40,16 +70,25 @@
     if (byKey) citationPeekState.panel?.querySelector(".citation-peek-preview")?.focus({ preventScroll: true }); // as from a citation's mark
   }
 
+  function write(words, from, to) {
+    (noteSurfaceIfAny(box) || box).setRangeText(words, from, to, "preserve");
+    box.dispatchEvent(new Event("input", { bubbles: true })); // kept with the draft
+  }
+
   function link(note, item) {
     const text = box.value;
     const words = `${!text || /\s$/.test(text) ? "" : " "}[[${note.link}]]`;
-    const surface = noteSurfaceIfAny(box);
-    (surface || box).setRangeText(words, text.length, text.length, "preserve");
-    box.dispatchEvent(new Event("input", { bubbles: true })); // kept with the draft
+    write(words, text.length, text.length);
+    asked = ""; //: asked again after an Undo, which puts the words back to the ones last asked about
     item.remove();
-    list.classList.toggle("hidden", !rows.children.length);
-    (surface || box).focus();
-    toast(voiceLine("done", "Linked at the end of your note"));
+    changed();
+    (noteSurfaceIfAny(box) || box).focus();
+    //: Undo takes out those words wherever they are by then: more may have been written after them.
+    const unlink = () => {
+      const at = box.value.lastIndexOf(words);
+      if (at >= 0) write("", at, at + words.length);
+    };
+    offerUndo("Linked a note", voiceLine("done", "Linked at the end of your note"), unlink, () => write(words, box.value.length, box.value.length));
   }
 
   function row(note) {
@@ -76,7 +115,7 @@
     if (list.contains(document.activeElement) || list.contains(citationPeekState.link)) return;
     list.dataset.shown = key;
     rows.replaceChildren(...notes.map(row));
-    list.classList.toggle("hidden", !notes.length);
+    changed();
   }
 
   async function ask() {

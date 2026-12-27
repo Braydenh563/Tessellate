@@ -16,6 +16,7 @@ const context = vm.createContext({
   },
   pushLinkCreateUndo: (from, to, made) => undo.push([from, to, made.id]),
   refreshEntries: async () => {},
+  offerUndo: { shown: (action, words) => said.push([words, false]) },
   renderNotesRail: () => {},
   voiceLine: (_kind, what) => what,
   toast: (words, bad) => said.push([words, !!bad]),

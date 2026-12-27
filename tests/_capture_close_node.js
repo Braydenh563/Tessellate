@@ -18,14 +18,20 @@ function element() {
     dispatchEvent: (event) => (heard[event.type] || []).forEach((fn) => fn(event)),
     setRangeText: (text, from, to) => (el.value = el.value.slice(0, from) + text + el.value.slice(to)),
     focus: () => (el.focused = true),
+    getBoundingClientRect: () => ({ top: 0, height: 0 }),
   };
   return el;
 }
 
 const byId = { capture: element(), "entry-content": element(), "entry-title": element() };
-const document = { createElement: element, activeElement: null };
+const document = { createElement: element, activeElement: null, querySelector: () => null };
+const commit = element();
+commit.insertBefore = (item) => commit.append(item);
+byId.capture.querySelector = () => commit;
 const timers = [];
 const reads = [];
+const undos = [];
+let seen = () => {};
 const control = (press) => Object.assign(element(), { press });
 vm.runInNewContext(fs.readFileSync(process.argv[2], "utf8"), {
   $: (id) => byId[id],
@@ -38,8 +44,13 @@ vm.runInNewContext(fs.readFileSync(process.argv[2], "utf8"), {
   connectionRowEl: (_icon, name, title, sub, press) => Object.assign(control(press), { name, title, sub }),
   smallButton: (_label, title, press) => Object.assign(control(press), { title }),
   noteSurfaceIfAny: () => null,
+  IntersectionObserver: function (fn) { this.observe = () => (seen = fn); },
+  window: { innerHeight: 844 },
+  reducedMotionWanted: () => true,
+  ensureModule: async () => {},
   citationPeekState: { link: null },
   toast: () => {},
+  offerUndo: (_label, words, undo) => undos.push({ words, undo }),
   voiceLine: (_kind, what) => what,
   Object, Promise, Date, JSON,
 });
@@ -64,10 +75,21 @@ const note = (id, extra = {}) => ({
   reads[0].answer([note(1), note(2, { snippet: "Title 2", link: null })]);
   await settle();
   out.shown = shown();
+  const jump = commit.children[0];
+  list.children[0].getBoundingClientRect = () => ({ top: 900, height: 24 });
+  seen();
+  out.jump = [jump.classes.has("hidden"), jump.title];
+  list.children[0].getBoundingClientRect = () => ({ top: 300, height: 24 });
+  seen();
+  out.jumpSeen = jump.classes.has("hidden");
   out.links = rows.children.map((r) => [!!r.children[1].disabled, r.children[1].title]);
   rows.children[0].children[1].press();
   out.linked = box.value;
   out.left = shown();
+  box.value += " and more";
+  undos[0].undo();
+  out.undone = box.value;
+  box.value = out.linked;
   await later();
   out.readsAfterLink = reads.length;
   byId.capture.dispatchEvent({ type: "reset" });

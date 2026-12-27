@@ -87,7 +87,9 @@ _PLAIN = frozenset(
     """month week year time half easy long short work trip sign plan list idea
     start first last next little much many every back keep maybe think feel
     thing once twice three four five early late open close high low small
-    large big best better right left""".split()
+    large big best better right left come came comes coming go goes going went gone
+    get gets got getting make makes made making take takes took taken taking put give
+    gave given say says said see saw seen look looks looked way""".split()
 )
 
 #: Capitalised, but a date word rather than a name: every note has a Monday.

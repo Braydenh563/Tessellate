@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 14 | 4 | 1 | 23 | 18 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
-| general | 0 | 54 | 6 | 0 | 21 | 60 |
-| all | 0 | 127 | 15 | 4 | 106 | 142 |
+| general | 0 | 53 | 6 | 0 | 21 | 59 |
+| all | 0 | 126 | 15 | 4 | 106 | 141 |
 
 ## Dispatch
 
@@ -466,7 +466,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-8555** `general` open, M: Lag: a text size press is 400 to 445 ms at 4x. From split from L-general-6850 by w-lagrest-1226, 2026-12-26. Evidence: 4x CPU, 1,888 notes, 1920x1080, Settings on Appearance with its folds open: press to painted frame 402 to 445 ms (about 100 at 1x), of it 130 ms one style pass of 1,745 elements, 45 to 76 ms layout, 70 ms the folds near the view (content-visibility puts them in a pass of their own), the rest paint. Every size on the page is in rem, so one whole pass is the least; what is left to try is fewer elements drawn behind the Settings window
 - [ ] **L-general-8556** `general` open, S: Screensaver: with two runs of its browsers at once, each start leaves about 960 nodes behind. From w-lagrest-1226, 2026-12-26. Evidence: tests/test_screensaver_1222.py::test_a_start_leaves_nothing_behind with -n 2 (two whole runs of the file's browsers at once on four cores) read 959 nodes and 29 listeners a start on c9440ff7 and 963 and 32 on this branch, in all three such runs; run once by itself it passes. Its rest part alone does not show it at 4x CPU beside ten busy loops, nor at 5x: 0 nodes a start and no waker left in atlasTailCalm.rest.wake, so it is not the waker named in the test. Next: a heap snapshot taken inside the failing run
 - [ ] **L-chat-7411** `chat` open, S: Count the days written in a month. From composer worker, 2026-12-26. Evidence: 'how many days did I write in september' answers 'You wrote 4 notes'; stats_ask.py
-- [ ] **L-general-8513** `general` open, S: A note's Connections says 'Nothing is joined' though another note is about the same person. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
 - [ ] **L-ui-modernisation-9201** `ui-modernisation` open, S: Constellation: on a past day the categories lose their counts, and nothing says why; counts.upTo has them once the times are in. From blind test of L-ui-modernisation-8505, 2026-12-26. Evidence: dash-art-view.js artThere, artLabels
 - [ ] **L-chat-7451** `chat` open, S: tests/test_stats_door_peek_1213.py::test_a_document_peek_says_which_date_it_reads is red on the hub's base. From w-chatquality 2026-12-26. Evidence: Red on bd96037d before this work: the test looks for 'made: doc?.created_at' in kindPeekSource and the source no longer says it
 - [ ] **L-chat-7739** `chat` open, S: A chat turn that runs out of time says the model is not running, and calls it Ollama. From w-realmodel-1226, Qwen2.5-7B on llama-server under load, 2026-12-26. Evidence: core/deadline.py gives POST /chat 60 s. Past it the reply is librarian.OFFLINE_MESSAGE ('Ollama doesn't seem to be running') or 'Hello. The AI model isn't running', though the server was up, answering another turn, and was not Ollama. BUSY_MESSAGE exists for this; offline_message() only asks ollama_client.is_quiet, which a passed deadline does not set. OFFLINE_MESSAGE also names Ollama whatever the provider. The page streams, so this reaches API callers of /chat.
