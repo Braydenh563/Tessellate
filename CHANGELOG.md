@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Settings: the arrow keys, Home and End walk the names in a page's row of sections, which is one Tab stop; the row no
+  longer jumps back while you are moving along it, and the search's count is no longer half hidden.
+- Frosted glass has its grain over the whole card, not in one corner. Ask again gives one question one place, however it
+  was worded. On a narrow window the open Notes tab no longer sits under the row's arrow.
 - Ask: Try asking and Ask again are one block of plain rows with one edge, three questions each, instead of nine boxes in
   two alignments. Small talk, "and tomorrow" and requests that change something are no longer offered again, and the two
   lists never offer the same question in other words. The list's menu forgets one question or all of them.

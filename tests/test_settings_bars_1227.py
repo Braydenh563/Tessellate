@@ -60,3 +60,8 @@ def test_the_search_field_stays_level_with_the_row_while_the_list_scrolls(seen: 
 
 def test_nothing_was_thrown_on_the_way(seen: dict) -> None:
     assert seen["errors"] == []
+
+
+def test_the_arrows_walk_the_names_and_the_row_is_one_tab_stop(seen: dict) -> None:
+    assert [key["at"] for key in seen["keys"]] == [1, 2, "last", "last but one", 0], [k["box"] for k in seen["keys"]]
+    assert all(key["whole"] and key["stops"] == 1 for key in seen["keys"]), [k["box"] for k in seen["keys"]]

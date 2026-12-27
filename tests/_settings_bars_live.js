@@ -73,6 +73,19 @@ const { boot } = require(process.env.SWEEPS + "/lib.js");
     nearestScrollParent.reveal(hidden, nav);
     return { rest, stuck, scrolled, level, clear: hidden ? hidden.getBoundingClientRect().top - field.getBoundingClientRect().bottom : null };
   });
+  // The names by keyboard: one Tab stop, and each key lands on a name that is whole.
+  out.keys = [];
+  await tabs.nth(0).focus();
+  for (const key of ["ArrowRight", "ArrowRight", "End", "ArrowLeft", "Home"]) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(700);
+    out.keys.push(await page.evaluate(() => {
+      const nav = document.querySelector("#settings-appearance .pane-tabs"), names = [...nav.querySelectorAll("button:not([hidden])")];
+      const a = document.activeElement.getBoundingClientRect(), n = nav.getBoundingClientRect(), from = n.left + nav.clientLeft;
+      const at = names.indexOf(document.activeElement);
+      return { box: [a.left, a.right, from, from + nav.clientWidth, nav.scrollLeft, nav.scrollWidth - nav.clientWidth, innerWidth].map(Math.round).join(), at: at === names.length - 1 ? "last" : at === names.length - 2 ? "last but one" : at, whole: a.left >= from - 1 && a.right <= from + nav.clientWidth + 1, stops: names.filter((b) => b.tabIndex === 0).length };
+    }));
+  }
   out.errors = errors;
   console.log(JSON.stringify(out));
   await browser.close();

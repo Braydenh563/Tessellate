@@ -39,3 +39,9 @@ def test_the_light_on_a_pane_is_a_fall_and_not_a_band() -> None:
     material = Path("frontend/css/glass-material-lazy.css").read_text(encoding="utf-8")
     falls = re.findall(r"--glass-face: (linear-gradient[^;]+);", material)
     assert falls and all(fall.endswith("transparent 6rem)") and "px" not in fall for fall in falls), falls
+
+
+def test_the_grain_covers_the_whole_pane() -> None:
+    material = Path("frontend/css/glass-material-lazy.css").read_text(encoding="utf-8")
+    rule = material.split(":where(#status-bar):is(")[1].split("}")[0]
+    assert "background-image: var(--glass-face);" in rule and "background-repeat: repeat;" in rule

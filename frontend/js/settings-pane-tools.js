@@ -542,16 +542,40 @@
       nav.scrollBy({ left: event.deltaY * (event.deltaMode ? 16 : 1) });
     }, { passive: false });
     const middle = (tab) => tab.offsetLeft - nav.offsetLeft - nav.clientLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-    //: The chosen tab is whole whenever the row changes size: a narrower window, a reset arriving beside it, the page shown again.
+    //: The chosen tab is whole whenever the row changes size: a narrower window, a reset arriving beside it, the page
+    //: shown again. Not once the person has moved it out of sight: an arrow coming or going is a change of size too,
+    //: and it threw the row back from where they had got to.
+    const whole = () => {
+      const tab = nav.querySelector("button.active");
+      const at = tab ? tab.offsetLeft - nav.offsetLeft - nav.clientLeft - nav.scrollLeft : 0;
+      return !tab || (at >= 0 && at + tab.offsetWidth <= nav.clientWidth);
+    };
+    let kept = true;
+    nav.addEventListener("scroll", () => (kept = whole()), { passive: true });
     observeSize(nav, {
       read: () => {
-        const tab = nav.querySelector("button.active");
-        const at = tab ? tab.offsetLeft - nav.offsetLeft - nav.clientLeft - nav.scrollLeft : 0;
-        return tab && (at < 0 || at + tab.offsetWidth > nav.clientWidth) ? middle(tab) : null;
+        if (!nav.clientWidth) kept = true;
+        return kept && nav.clientWidth && !whole() ? middle(nav.querySelector("button.active")) : null;
       },
       write: (left) => { if (left !== null) nav.scrollTo({ left, behavior: "auto" }); },
     });
+    //: One Tab stop, the section you are in; the arrows, Home and End walk the names, as on every other row of tabs.
+    const stop = (tab) => nav.querySelectorAll("button").forEach((one) => (one.tabIndex = one === tab ? 0 : -1));
+    stop(nav.querySelector("button.active:not([hidden]), button:not([hidden])"));
+    nav.addEventListener("focusin", (event) => event.target.matches("button") && stop(event.target));
+    nav.addEventListener("keydown", (event) => {
+      const names = [...nav.querySelectorAll("button")].filter((one) => one.getClientRects().length);
+      const at = names.indexOf(event.target);
+      const next = names[{ ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: names.length - 1 }[event.key]];
+      if (at < 0 || !["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      next?.focus();
+    });
     return (tab) => {
+      //: The page's own place moving on does not take the row from under the keyboard.
+      const walked = nav.querySelector("button:focus-visible");
+      if (walked && walked !== tab) return;
+      if (tab) stop(tab);
       if (!tab || nav.scrollWidth <= nav.clientWidth + 1) return;
       nav.scrollTo({ left: middle(tab), behavior: reducedMotionWanted() ? "auto" : "smooth" });
     };

@@ -22,6 +22,10 @@ _ASKED_OF = (
 )
 #: How it was asked, which is no part of what about.
 _ASKING = frozenset(meaning.stem(w) for w in "save saved latest need due outstanding".split())
+#: "Where did I put the key", "where did I leave it": where it is, in the words for how it got there.
+_PUT = frozenset(meaning.stem(w) for w in "put leave left keep kept store stored".split())
+#: What of the subject: "who has the key" and "where is the key" are two questions.
+_WHICH = re.compile(r"\b(who|whose|when|why|how|where)\b", re.I)
 
 
 def _writes(question: str) -> bool:
@@ -55,4 +59,13 @@ def meaning_of(question: str) -> frozenset[str]:
     """What a question asks, for telling two wordings of one: "jokes" and "What have I saved about jokes?" are the same.
     Empty for one that names nothing ("Summarise my notes"), which is compared as it is written."""
     about = frozenset(general_ask.subject_stems(question)) - _ASKING
+    if re.search(r"\bwhere\b", question, re.I):
+        about -= _PUT
     return about.union(name for name, asked in _ASKED_OF if asked.search(question)) if about else about
+
+
+def same_ask(question: str) -> tuple[frozenset[str], str] | None:
+    """What makes two of the person's own questions one: about the same, and asking the same of it. None for one that
+    names nothing, which is only itself."""
+    about, which = meaning_of(question), _WHICH.search(question)
+    return (about, which[1].lower() if which else "") if about else None
