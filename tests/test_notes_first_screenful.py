@@ -38,7 +38,7 @@ def test_other_words_in_the_search_box_draw_a_screenful_not_every_row_built_befo
     """Each letter built the 15 or so rows of the last list again in one frame: 265 ms at 4x CPU, 155 as a first draw."""
     stands = """
     let noteSearch = "", rowEnterIds, rowEnterTimer = 0, scrolled = false;
-    const listedNoteIds = () => [], noteEngine = { jumpId: null }, appState = { get: () => 4 };
+    const listedNoteIds = () => [], noteEngine = { jumpId: null }, noteWindow = { screenful() {} }, appState = { get: () => 4 };
     const scrollEdgeLastState = { get: () => scrolled }, notesScroller = () => ({});
     const list = { querySelectorAll: () => [1, 2, 3].map((id) => ({ dataset: { id } })), replaceChildren() {} };
     const draw = () => { return [...resetNoteList(list)]; };
@@ -60,7 +60,7 @@ def test_other_words_in_the_search_box_draw_a_screenful_not_every_row_built_befo
         "again": rows,
         "below": rows,  # scrolled down, the reader's rows stay
     }
-    assert "i < first || keep.has(item[0].id)" in function("notes-list.js", "renderWindowed")
+    assert "i < noteWindow.first || keep.has(item[0].id)" in function("notes-list.js", "renderWindowed")
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

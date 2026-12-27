@@ -17,7 +17,7 @@ STANDS = """
 const flashEntry = {}, list = { dataset: {}, menu: null, querySelector() { return this.menu; } };
 const $ = () => list, drawn = [], window = { entryItem() {} }, appState = { get: () => editing };
 const [a, b, c] = [{ id: 1 }, { id: 2 }, { id: 3 }];
-let editing = null, now = [[a, 0], [b, 0], [c, 1]], notesViewMode = "cards", scope = "All notes", _entriesLoadGeneration = 1;
+let noteSearch = "", editing = null, now = [[a, 0], [b, 0], [c, 1]], notesViewMode = "cards", scope = "All notes", _entriesLoadGeneration = 1;
 const noteWindow = { list, mode: "cards", items: now.map((row) => [...row]), win: { again: (id) => (drawn.push(id), { id }) } };
 const noteListScope = () => scope, orderedNotesForCurrentView = () => now, paginateNotesForDisplay = (rows) => rows, ensureCardCounts = () => {};
 """
@@ -31,6 +31,7 @@ const open = (before = {}) => {
 };
 const out = { stands: open(), marked: open({ marked: { id: 3, terms: ["pear"] } }), searched: open({ words: "pear" }),
   other: open({ of: "Drafts" }), stale: open({ stale: "1" }) };
+noteSearch = "pear"; out.kept = open(); noteSearch = ""; //: Back to a searched list: its words are to be marked
 list.menu = {}; out.menu = open(); list.menu = null;
 editing = 1; out.editing = open(); editing = null;
 now = [[a, 0], [{ id: 2 }, 0], [c, 1]]; out.edited = open();
@@ -45,6 +46,7 @@ def test_only_the_opened_row_is_drawn_when_the_list_stands():
         "stands": [True, "2", ""],
         "marked": [True, "3,2", ""],  # the note opened before had its words marked
         "searched": again,
+        "kept": again,
         "other": again,
         "stale": again,
         "menu": again,

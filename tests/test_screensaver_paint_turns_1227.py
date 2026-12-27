@@ -5,10 +5,14 @@ card. Measured at 1440, longest task while the sky comes up: 852 to 1259 ms befo
 """
 
 import json
+import re
 import subprocess
+from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests._skeleton_dom import needs_node
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _node(script):
@@ -64,8 +68,8 @@ def test_the_homes_walls_and_gardens_are_painted_a_part_at_a_time():
     garden = rooms[rooms.index("const garden = (kind) =>") : rooms.index("screensaverPaint.rooms = {")]
     out = _node(
         """
-let drawn = 0, painted = 0;
-const P = new Proxy({ raster: () => { painted = drawn; }, wave: () => () => 0.5, inner: () => 1 }, { get: (t, k) => t[k] ?? (() => { drawn += 1; }) });
+let drawn = 0;
+const P = new Proxy({ wave: () => () => 0.5, inner: () => 1 }, { get: (t, k) => t[k] ?? (() => { drawn += 1; }) });
 const FLOOR = 780, PAPERS = [[1, 1, 1]], css = () => "", tone = (c) => c;
 const roll = () => 0.5; roll.of = (a, b) => (a + b) / 2; roll.pick = (list) => list[0];
 const PRINTS = { sprig: () => { drawn += 1; }, plain: () => { drawn += 1; } };
@@ -77,14 +81,33 @@ const windowFrame = () => { drawn += 1; };
         + """
 const ctx = { fillRect() {} };
 const go = (steps) => {
-  let [parts, most, before, late] = [1, 0, drawn, 0];
-  while (!steps.next().done) { parts += 1; late = Math.max(late, drawn - painted); most = Math.max(most, drawn - before); before = drawn; }
-  return [parts, most, late];
+  let [parts, most, before] = [1, 0, drawn];
+  while (!steps.next().done) { parts += 1; most = Math.max(most, drawn - before); before = drawn; }
+  return [parts, most];
 };
 process.stdout.write(JSON.stringify([go(wall(ctx, roll, 2000, "living")), go(garden(0)(ctx, roll, 1520, 480))]));
 """
     )
-    (wall_parts, wall_most, wall_late), (garden_parts, _, garden_late) = out
+    (wall_parts, wall_most), (garden_parts, _) = out
     assert wall_parts >= 8 and wall_most <= 40
     assert garden_parts >= 4
-    assert wall_late == garden_late == 0  # painted before each turn ends, not left for the hand-over
+    #: Each part is painted before the next: a task of its own, as on the sky (test_scene_pieces_10500.py).
+
+
+def test_every_drawing_helper_a_scene_calls_is_there():
+    #: Two branches met here (2026-12-27): one took a helper out, the other's new scene still called it, and the merge
+    #: said nothing. The scene died in its first frame.
+    given = frontend_text("js/screensaver-paint.js").split("window.screensaverPaint = {", 1)[1].split("}", 1)[0]
+    files = sorted((ROOT / "frontend" / "js").glob("screensaver*.js"))
+    text = {path.name: path.read_text(encoding="utf-8") for path in files}
+    have = set(re.findall(r"\w+", given)) | {
+        name for code in text.values() for name in re.findall(r"(?:screensaverPaint|\bP)\.(\w+)\s*=[^=]", code)
+    }
+    missing = {
+        (name, helper)
+        for name, code in text.items()
+        if re.search(r"\bP = (?:window\.)?screensaverPaint\b", code)
+        for helper in re.findall(r"\bP\.(\w+)", code)
+        if helper not in have
+    }
+    assert not missing
