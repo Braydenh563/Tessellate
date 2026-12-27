@@ -1441,45 +1441,6 @@ function syncDueFromParts() {
   updateDueReadout();
 }
 
-// A plain-English echo of whatever is in the datetime field. The raw
-// "27/07/2026 11:20 AM" is hard to sanity-check at a glance; "in about 3
-// hours: Monday 27 July, 11:20" is not (user-reported).
-function updateDueReadout() {
-  const readout = $("reminder-due-readout");
-  if (!readout) return;
-  const raw = $("reminder-due").value;
-  if (!raw) {
-    readout.textContent = "No time set";
-    readout.classList.add("muted");
-    return;
-  }
-  const when = new Date(raw);
-  if (Number.isNaN(when.getTime())) {
-    readout.textContent = "That date doesn't look right";
-    return;
-  }
-  const minutes = Math.round((when.getTime() - Date.now()) / 60000);
-  const pretty = clockOptions.day(when, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-    ...clockOptions(),
-  });
-  let relative;
-  if (minutes < 0) relative = "in the past";
-  else if (minutes < 1) relative = "in under a minute";
-  else if (minutes < 60) relative = `in ${minutes} min`;
-  else if (minutes < 60 * 24) relative = `in about ${Math.round(minutes / 60)} h`;
-  else {
-    const days = Math.round(minutes / (60 * 24));
-    relative = `in ${nounCount(days, "day")}`;
-  }
-  setLabel(readout, `ph:alarm ${relative}: ${pretty}`);
-  readout.classList.toggle("error", minutes < 0);
-}
-
 // True when the compose form is untouched, nothing typed anywhere. Only then
 // is it safe to move the due time out from under the user.
 function reminderComposeIsPristine() {
