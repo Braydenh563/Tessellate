@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 0 | 21 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 3 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 69 | 9 | 0 | 20 | 78 |
-| all | 0 | 127 | 16 | 1 | 100 | 143 |
+| general | 0 | 68 | 9 | 0 | 20 | 77 |
+| all | 0 | 126 | 16 | 1 | 100 | 142 |
 
 ## Dispatch
 
@@ -200,7 +200,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8518** `general` open, M: Land w-boardkeep: a private reminder's edit stays unreadable on the device, and Delete everything drops another window's waiting board change; review the fixes first. From hub 25, 2026-12-27. Evidence: claude/w-boardkeep-1227 7761432364
 - [ ] **L-general-8519** `general` open, M: Land w-importundo: an import's Undo and Bring back; drive import, Undo, edit, Bring back, Undo again and Restore all before the merge. From hub 25, 2026-12-27. Evidence: claude/w-importundo-1227 ad2eb9d8b8
 - [ ] **L-general-8520** `general` open, S: Land w-companions2: size sentences for companions and avatars, and a redo that is no second deed; review the fix diff first. From hub 25, 2026-12-27. Evidence: claude/w-companions2-1227 747eab091a, reported finished
-- [ ] **L-general-8521** `general` open, S: Land w-findwords: searching c++, r or will shows only what holds it, not everything. From hub 25, 2026-12-27. Evidence: claude/w-findwords-1227 0e4d48ff55
 - [ ] **L-general-8522** `general` open, S: Fix what the reviews held in hub B's w-reds6 (price notes raise), w-moved4 and w-readers5 (private leaks), then land them. From hub 25, 2026-12-27. Evidence: claude/w-reds6-1226 b1dc02fce2, claude/w-moved4-1226 68d5783092, claude/w-readers5-1226 3a0a4301e5
 
 ## Owner calls
