@@ -56,7 +56,7 @@ def test_birthdays_are_read_by_the_calendar_the_dashboard_and_reminders():
 def test_the_welcome_card_can_bring_a_notebook_in():
     """L-general-4675."""
     js = frontend_text("onboarding.js")
-    assert "Bring a notebook or backup in" in js and 'openSettingsModal("data")' in js
+    assert "Bring a notebook or backup in" in js and 'openSettingsModal("data", "import-memorymap")' in js
 
 
 def test_calendar_has_a_door_by_name():
