@@ -13,7 +13,7 @@
   const gates = new Map(); // file: its load, while its bundle's gate is shut
   //: A `fetch` into the HTTP cache (the bundle is stamped and immutable), not a `<link rel="preload">`: Chromium keeps
   //: a failed preload for the page's life, so every later open failed with no request until a reload (L-general-8515).
-  const preload = (url) => fetch(url).then((r) => r.ok && r.arrayBuffer().then(() => true)).catch(() => false);
+  const preload = (url) => lazyFiles.fetchWarm(url).then((r) => r.ok && r.arrayBuffer().then(() => true)).catch(() => false);
   const gateFor = (files) => {
     const runs = new Map(lazyBundleRuns(files).flatMap((run) => run.js.map((f) => [f, run.url])));
     const urls = new Set(), shared = new Set();
