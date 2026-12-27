@@ -814,10 +814,7 @@ blend.offerNoteUndo = (id, text) => {
 //: "remind me" reminds, a long line is kept, a short one finds. A press on another word wins until the box is empty.
 //: It is the app's one Find box (search.js) with a field that takes more than a line and these words; none of that is made twice.
 //: It is dressed as it is first built, before the box's own files ask for the field.
-blend.one = () => {
-  const box = SURFACES.get("finder");
-  if (!box.done) box.after.unshift(blend.one.dress);
-};
+blend.one = () => onSurface("finder", blend.one.dress, "unshift");
 blend.one.field = (old) => {
   const field = blend.el("textarea", old.className);
   for (const a of old.attributes) if (a.name !== "type") field.setAttribute(a.name, a.value);

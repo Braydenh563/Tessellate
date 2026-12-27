@@ -43,7 +43,7 @@ def test_the_installer_and_release_read_the_package_line():
 def test_every_stamped_page_url_carries_this_version():
     for page in ("index.html", "offline.html"):
         text = (ROOT / "frontend" / page).read_text(encoding="utf-8")
-        stamps = set(re.findall(r"\?v=([0-9][^\"']*)", text))
+        stamps = set(re.findall(r"\?v=([0-9][^\"'\s]*)", text))
         assert stamps == {__version__}, (page, stamps)
 
 

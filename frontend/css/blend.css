@@ -506,6 +506,7 @@
 :root[data-design="blend"] .select-menu .select-option.is-chosen::after,
 :root[data-design="blend"] .chat-dock-more-panel > button.ghost[aria-pressed="true"]::after {
   content: "\e182";
+  content: "\e182" / "";
   position: static;
   flex: none;
   width: auto;
@@ -7716,6 +7717,7 @@
 }
 :root[data-design="blend"] .library-card-pin > .ph-star.ph-star:not(#glide)::before {
   content: "\e3e2";
+  content: "\e3e2" / "";
   width: auto;
   height: auto;
   background: none;
@@ -7932,6 +7934,7 @@
   }
   :root[data-design="blend"] body:is([data-tab="library"], [data-tab="timeline"], [data-tab="graph"]) > .blend-line > .blend-here > div:has(> .dock-find :is(input:focus, input[type="search"]:not(:placeholder-shown))) .select-opener:not(#glide)::before {
     content: "\e098";
+    content: "\e098" / "";
     flex: none;
     width: var(--target-min);
     font: 400 1.125rem / 1 Phosphor, "Phosphor Full";
@@ -10918,6 +10921,7 @@
 }
 :root[data-design="blend"] #graph-options-toggle > i::before {
   content: "\e136";
+  content: "\e136" / "";
 }
 :root[data-design="blend"] #graph-card #graph-zoom.graph-zoom:not(#glide) {
   position: absolute;
@@ -13751,6 +13755,7 @@
   font: 1.125rem/1 Phosphor, "Phosphor Full";
   translate: 0 -50%;
   content: "\e182";
+  content: "\e182" / "";
 }
 :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .provider-option .provider-detail {
   color: var(--muted);

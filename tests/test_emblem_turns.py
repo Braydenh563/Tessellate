@@ -129,7 +129,9 @@ def test_the_chat_welcome_keeps_its_emblem_when_short() -> None:
     for path in CSS:
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         for match in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", text):
-            if "chat-empty-emblem" in match.group(1):
+            # The new design's empty Chat is one question with no emblem at any height, as its approved pictures
+            # show (2026-12-27); the emblem is at the top of its rail. The short shape is the ordinary look's.
+            if "chat-empty-emblem" in match.group(1) and '[data-design="blend"]' not in match.group(1):
                 assert "display: none" not in match.group(2), (
                     f"{path.name} hides the chat welcome's emblem: {match.group(1).strip()}"
                 )

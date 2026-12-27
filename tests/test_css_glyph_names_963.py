@@ -22,6 +22,8 @@ def test_every_drawn_glyph_has_empty_alt_text():
         text = path.read_text(encoding="utf-8")
         for m in GLYPH.finditer(text):
             after = text[m.end() :]
-            if not re.match(r'(?:\s|/\*.*?\*/)*content:\s*(["\'])' + re.escape(m.group(2)) + r'\1\s*/\s*""', after, re.S):
+            # Empty, or a word said in the glyph's place: a favourite's star stands before the title in the new
+            # design with no button beside it to say so (2026-12-27, `/ "Favourite, "`).
+            if not re.match(r'(?:\s|/\*.*?\*/)*content:\s*(["\'])' + re.escape(m.group(2)) + r'\1\s*/\s*"(?:[A-Z][a-z]+, )?"', after, re.S):
                 bare.append(f"{path.name}:{text[: m.start()].count(chr(10)) + 1}")
     assert not bare, f"a glyph read aloud: {bare}"
