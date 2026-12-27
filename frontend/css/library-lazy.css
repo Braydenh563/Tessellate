@@ -14762,7 +14762,6 @@ textarea.field-lines,
 }
 /* What only an open editor can use is not offered in Read: both pressed and did
    nothing there. */
-#tab-documents:has(#doc-panes.reading) #doc-toolbar-refs,
 #tab-documents:has(#doc-panes.reading) #doc-format-show,
 #tab-documents:has(#doc-panes.reading) #doc-format-toggle,
 #tab-documents:has(#doc-panes.reading) #doc-code-snippets-open,
@@ -18386,6 +18385,8 @@ button.library-image-text:is(:hover, :focus-visible) {
   font-weight: 600;
   color: var(--muted);
 }
+/* Its longest rows are wider than a toolbar menu's 12rem, and were cut there. */
+#doc-toolbar-refs > .doc-dock-menu-list { min-width: 16rem; }
 /* A worded button, not the square the ⋯ beside it is. */
 #doc-toolbar-refs > summary {
   width: auto;
