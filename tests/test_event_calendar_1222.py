@@ -187,7 +187,7 @@ def test_the_phones_calendar_list_runs_forward_and_opens_at_today_or_the_day_ask
     # begins with it and is not scrolled to it.
     body = _fn(BLOCKS, "agenda")
     assert "a.when - b.when" in body and "const picked = timelineCal.focus;" in body
-    assert "rows.filter((row) => on(row) >= picked), picked)" in body
+    assert "const ahead = rows.filter((row) => on(row) >= picked);" in body and "paintTimelineFeed(ahead, picked);" in body
     assert "timelineCal.focus = key;" in _fn(CALENDAR, "timelineCalendarOn"), "the day asked for is the day picked"
 
 

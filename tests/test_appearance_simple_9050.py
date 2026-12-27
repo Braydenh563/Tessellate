@@ -76,7 +76,7 @@ def test_a_rule_for_a_look_is_read_from_the_sheets_never_retyped():
           { media: {}, cssRules: [rule(':root[data-palette="ember"]', { "--page": "print" })] },
         ] };
         """,
-        "return harvest([sheet]).found;",
+        "return (await harvest([sheet])).found;",
     )
     assert "print" not in str(made)
     assert made["ember|"] == {"--page": "p", "--accent": "a"} and made["ember|dark"] == {"--page": "q"}

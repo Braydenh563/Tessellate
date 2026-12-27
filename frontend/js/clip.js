@@ -120,6 +120,7 @@
     });
 
   //: A highlight added to an existing note (L-world-class-942) is undone by putting the note back as it was; Redo adds it again.
+  //: Only over the text this window left: a note written to since keeps its new words, and says so.
   function highlightUndo(id, before, after) {
     const button = document.createElement("button");
     button.type = "button";
@@ -128,8 +129,13 @@
     let undone = false;
     button.addEventListener("click", async () => {
       button.disabled = true;
-      const response = await call(`/entries/${id}`, "PUT", { content: undone ? after : before }).catch(() => null);
+      const [left, wanted] = undone ? [before, after] : [after, before];
+      const now = await call(`/entries/${id}`, "GET").then((read) => (read.ok ? read.json() : null)).catch(() => null);
+      const edited = now && now.content !== left;
+      const response = !now || edited ? null
+        : await call(`/entries/${id}`, "PUT", { content: wanted, base_hash: now.content_hash }).catch(() => null);
       button.disabled = false;
+      if (edited || response?.status === 409) return status("Left as it is: the note was edited since.", true);
       if (!response?.ok) return status("Couldn't do that.", true);
       undone = !undone;
       button.textContent = undone ? "Redo" : "Undo";

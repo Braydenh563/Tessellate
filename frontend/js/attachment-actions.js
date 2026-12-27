@@ -301,9 +301,8 @@
           ? (await apiPagedList("/files/gallery", 200)).find((row) => String(row.id) === id)
           : await attachmentUpload(spec.url);
         if (!current) return toast("That file is no longer in the Library; it may have been deleted.", "info");
-        const typed = await promptDialog(`Description of “${attachmentLabel(spec)}”`, current.caption || "", { confirmLabel: "Save" });
-        // "" is both "cancelled" and "cleared": harmless when there was nothing.
-        if (typed === "" && !current.caption) return;
+        const typed = await promptDialog(`Description of “${attachmentLabel(spec)}”`, current.caption || "", { confirmLabel: "Save", leave: null });
+        if (typed === null || typed === (current.caption || "")) return;
         const row = id
           ? await apiJson(`/files/${id}/analyse`, { method: "POST", body: JSON.stringify({ kind: "caption", text: typed }) })
           : await apiJson(`/media/${current.id}/caption`, { method: "POST", body: JSON.stringify({ text: typed }) });

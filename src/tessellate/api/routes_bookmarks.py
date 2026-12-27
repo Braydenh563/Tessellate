@@ -244,6 +244,12 @@ def create_bookmark(
     return out
 
 
+@router.get("/{bookmark_id}")
+def get_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
+    """One bookmark as it is kept now: a form that stood open compares with it before it saves."""
+    return _to_out(bookmarks.get(session, bookmark_id))
+
+
 @router.put("/{bookmark_id}")
 def update_bookmark(
     bookmark_id: int, body: BookmarkUpdate, session: Session = Depends(get_session)

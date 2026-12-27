@@ -561,7 +561,7 @@
       toast("A card is named by its note: rename the note.");
       return;
     }
-    const name = await promptDialog("Name it in the layers", wbLayerName(kind, item), { confirmLabel: "Rename", required: true });
+    const name = await promptDialog("Name it in the layers", wbLayerName(kind, item), { confirmLabel: "Rename", required: true, leave: null });
     if (name === null || name === undefined) return;
     const clean = String(name).trim().slice(0, 80);
     await wbRecordGesture(async () => {

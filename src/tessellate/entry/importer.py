@@ -8,6 +8,7 @@ what makes it installable from inside the app.
 
 from __future__ import annotations
 
+import threading
 import importlib.util
 import json
 import re
@@ -32,6 +33,10 @@ INSTALL_HINT = (
 #: start of the whole document.
 _H1 = re.compile(r"^# .+$", re.MULTILINE)
 
+
+#: One import of files writes at a time, whichever route took them: two posts of the same files would each find
+#: nothing already here.
+WRITING = threading.Lock()
 
 def markitdown_available() -> bool:
     return importlib.util.find_spec("markitdown") is not None

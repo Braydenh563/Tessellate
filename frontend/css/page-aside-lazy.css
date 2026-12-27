@@ -88,8 +88,3 @@
   contain-intrinsic-block-size: auto 30rem;
   animation: page-aside-after var(--motion-fast);
 }
-@keyframes page-aside-after {
-  from {
-    content-visibility: hidden;
-  }
-}

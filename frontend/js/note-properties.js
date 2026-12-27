@@ -210,7 +210,8 @@
               flashEntry(made.id);
             } },
             { label: "ph:list-plus Fields", title: "Fields, as name: kind", description: "Its fields, as name: kind, separated by commas", run: async () => {
-              const text = await promptDialog(`Fields, as name: kind, separated by commas. Kinds: ${NOTE_FIELD_KINDS.join(", ")}`, t.fields.map((f) => `${f.name}: ${f.kind}`).join(", "));
+              const text = await promptDialog(`Fields, as name: kind, separated by commas. Kinds: ${NOTE_FIELD_KINDS.join(", ")}`,
+                t.fields.map((f) => `${f.name}: ${f.kind}`).join(", "), { leave: null });
               if (text === null || text === undefined) return;
               const ok = await apiJson(`/note-types/${t.id}`, { method: "PATCH", body: JSON.stringify({ fields: noteTypeFieldsParse(text) }) }).catch((e) => {
                 toast(e.message, true);
@@ -250,7 +251,8 @@
           close();
           const name = await promptDialog("Name the note type (for example: Meeting)", "", { confirmLabel: "Next" });
           if (!name || !name.trim()) return;
-          const text = await promptDialog(`Its fields, as name: kind, separated by commas (for example: attendees: list, date: date). Kinds: ${NOTE_FIELD_KINDS.join(", ")}`, "", { confirmLabel: "Create" });
+          const text = await promptDialog(`Its fields, as name: kind, separated by commas (for example: attendees: list, date: date).`
+            + ` Kinds: ${NOTE_FIELD_KINDS.join(", ")}`, "", { confirmLabel: "Create", leave: null });
           if (text === null || text === undefined) return;
           const made = await apiJson("/note-types", { method: "POST", body: JSON.stringify({ name: name.trim(), fields: noteTypeFieldsParse(text) }) }).catch((e) => {
             toast(e.message, true);

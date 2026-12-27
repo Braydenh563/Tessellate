@@ -540,7 +540,7 @@ function renderLogErrorBadge() {
 //: frame after the new colours have painted. Both rebuilds are coalesced, so
 //: pressing the toggle five times rebuilds the art once rather than five
 //: times.
-let themeArtTimer = 0;
+const themeArtWait = { frame: 0, timer: 0 };
 
 function repaintThemeAtOnce(apply) {
   apply(), document.dispatchEvent(new Event("appearance-changed")); // boards re-render on it (whiteboard-clipboard.js)
@@ -551,8 +551,10 @@ function repaintThemeAtOnce(apply) {
   //: class on the root (`* { transition: none }`) whose removal two frames later restyled every
   //: element a second time (1,645 elements, 92 ms at 4x); finishing touches only the few that
   //: transition.
+  //: Not what moves: the switch that was pressed still slides.
+  const MOVES = /^(transform|translate|rotate|scale|opacity)$/;
   const job = {
-    read: () => document.getAnimations().filter((a) => a instanceof CSSTransition),
+    read: () => document.getAnimations().filter((a) => a instanceof CSSTransition && !MOVES.test(a.transitionProperty)),
     write(started) {
       observeSize.stop(document.documentElement, job);
       for (const a of started) a.finish();
@@ -562,14 +564,17 @@ function repaintThemeAtOnce(apply) {
 }
 
 function scheduleThemeArt() {
-  if (themeArtTimer) cancelAnimationFrame(themeArtTimer);
-  themeArtTimer = requestAnimationFrame(() => {
-    themeArtTimer = 0;
-    if (bgArtOn()) startBgArt();
-    //: The dashboard constellation reads light-or-dark when it is built, so
-    //: it is rebuilt too; it returns immediately when the dashboard is not on
-    //: screen.
-    refreshArtForTheme();
+  cancelAnimationFrame(themeArtWait.frame);
+  clearTimeout(themeArtWait.timer);
+  //: The task after that frame: a frame's own callbacks run before it is painted, so the art held the new colours back.
+  themeArtWait.frame = requestAnimationFrame(() => {
+    themeArtWait.timer = setTimeout(() => {
+      if (bgArtOn()) startBgArt();
+      //: The dashboard constellation reads light-or-dark when it is built, so
+      //: it is rebuilt too; it returns immediately when the dashboard is not on
+      //: screen.
+      refreshArtForTheme();
+    });
   });
 }
 

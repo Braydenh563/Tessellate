@@ -114,6 +114,24 @@ def relink(session: Session, goal_id: int, links: list[dict], item_ids: dict) ->
             _put(session, goal_id, row["kind"], row["ref_id"], item_ids.get(old))
 
 
+def move(session: Session, kind: str, old: int, new: int) -> list[tuple[int, int | None, bool]]:
+    """One thing was joined into another: what pointed to it points to the one kept. Each place as `(goal, step, the one
+    kept was there already)`, which `move_back` takes."""
+    rows = session.execute(select(GoalLink.goal_id, GoalLink.item_id).where(GoalLink.kind == kind, GoalLink.ref_id == old)).all()
+    places = [(goal_id, item_id, not _put(session, goal_id, kind, new, item_id)) for goal_id, item_id in rows]
+    session.execute(sa_delete(GoalLink).where(GoalLink.kind == kind, GoalLink.ref_id == old))
+    return places
+
+
+def move_back(session: Session, kind: str, places: list[tuple[int, int | None, bool]], old: int, new: int) -> None:
+    """A place whose link was taken off since the join, or that is gone, stays as it is."""
+    for goal_id, item_id, both in places:
+        if held(session, goal_id, kind, new, item_id):
+            _put(session, goal_id, kind, old, item_id)
+            if not both:
+                unlink(session, goal_id, kind, new, item_id)
+
+
 def drop_goal(session: Session, goal_id: int) -> None:
     goal_notes.drop_goal(session, goal_id)
     session.execute(sa_delete(GoalLink).where(GoalLink.goal_id == goal_id))

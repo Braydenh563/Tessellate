@@ -462,7 +462,7 @@
 
   //: A guess marked or taken back in a note, or its Undo pressed here.
   document.addEventListener("promises:changed", () => {
-    if (view.ready && $("promises").offsetParent) load();
+    if (view.ready && $("promises").checkVisibility()) load(); // not for a page waiting laid out (page-park.js)
   });
   //: No global at all: `showNotesSection` loads this module and then fires `promises:show`, each time it is shown.
   document.addEventListener("promises:show", (event) => {

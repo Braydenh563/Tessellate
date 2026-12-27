@@ -143,6 +143,18 @@ def stirring() -> bool:
     return pulse["at"] > 0 and 0 <= time.monotonic() - pulse["at"] < calm
 
 
+@contextmanager
+def only_waiting() -> Iterator[None]:
+    """A request that holds its answer back until something happens (`/auth/lan-watch`, always open) is not one being
+    answered. Counted as one it kept the app `stirring` for ever: every piece of launch work waited out its longest hold,
+    and the insight reads of 46 notes took 115 s (L-general-12900). On the event loop only, like the count itself."""
+    pulse["waiting"] -= 1
+    try:
+        yield
+    finally:
+        pulse["waiting"] += 1
+
+
 def hold_for_calm(longest: float | None = None) -> None:
     """Wait while `stirring()`, at most `longest` seconds (`LONGEST_HOLD`)."""
     start = time.monotonic()
@@ -161,14 +173,16 @@ def turn() -> Iterator[None]:
 
 class Turns:
     """Launch work in small pieces that a page never waits behind: call `rest` between them. It sleeps a moment after
-    every few milliseconds of work, which lets a request in, and then while the app is `stirring`. One
-    thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran. A stopped job ends
-    here (`jobs.JobStopped`)."""
+    every few milliseconds of work, which lets a request in, and then while the app is `stirring`: `LONGEST` seconds
+    at a time and `LONGEST_HOLD` in all, so one answer that takes minutes (a slow model's) does not stretch a second
+    of work over them. One thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran.
+    A stopped job ends here (`jobs.JobStopped`)."""
 
     WORK, REST, LONGEST = 0.005, 0.002, 1.0
 
     def __init__(self) -> None:
         self._since = time.monotonic()
+        self._left = LONGEST_HOLD
 
     def rest(self) -> None:
         jobs.check_stop()
@@ -176,9 +190,10 @@ class Turns:
         if now - self._since < self.WORK:
             return
         time.sleep(self.REST)
-        while stirring() and time.monotonic() - now < self.LONGEST:
+        while stirring() and time.monotonic() - now < min(self.LONGEST, self._left):
             time.sleep(self.REST)
         self._since = time.monotonic()
+        self._left -= self._since - now
 
 
 def _wait_for_quiet() -> None:

@@ -108,8 +108,7 @@ def test_a_selected_topic_shows_the_grips_of_its_own_line_only():
 def test_the_topic_bar_is_one_row_on_a_phone():
     """It was a pill of two rows of three; a bar a finger uses is one line."""
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    block = lazy[lazy.index("/* The map's topic bar is one row on a phone too") :]
-    block = block[: block.index(".stepper-unit")]
+    block = lazy[lazy.index("/* The map's topic bar is one row on a phone too") :].split("\n}\n")[0]
     assert "flex-wrap: nowrap;" in block and ".wb-word-rest" in block
     assert "wb-map-size-sign" in _js("whiteboard-map-strip.js")
 

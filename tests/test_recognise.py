@@ -125,7 +125,8 @@ def test_no_network_and_no_app_imports():
     assert imported("src/tessellate/core/clock.py") <= {"__future__", "sys", "datetime"}
     # Which half of the day a bare hour is in (2026-12-26): one rule for the reader and the note dates, words only.
     assert imported("src/tessellate/core/bare_hours.py") <= {"__future__", "re", "contextlib", "contextvars", "datetime", "tessellate.core.lazyre"}
-    words = {"tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock", "tessellate.core.bare_hours"}
+    # collections.abc (2026-12-27): Callable, for a type; the standard library, no I/O.
+    words = {"collections", "tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock", "tessellate.core.bare_hours"}
 
     # contextlib and contextvars (2026-10-27): the call's locale for season words
     # rides a ContextVar; both are stdlib with no I/O, so the intent stands.

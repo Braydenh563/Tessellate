@@ -1548,11 +1548,7 @@ function curtainShell(ready) {
   arrival.sole = true; //: its outline stays until the whole of it is there: a slow server showed an empty hero, then a panel at a time
   lazyScript("/js/page-ahead.js").then(() => {
     window.pageAhead?.(document.body.dataset.tab);
-    //: The faces and the companion come once the page is up and still (lazy-entries.js).
-    pageArrives.after(() => {
-      loadCharactersIdle();
-      notesListIdle().then(renderNotesRail.warm);
-    });
+    pageArrives.after(pageArrives.idle);
   });
   //: And the dashboard, when it is the first tab (`dashShown`): its widgets, its hero line and its first steps (L-world-class-879).
   arrival.ready(Promise.resolve(ready).then(() => arrival.to.id === "tab-dashboard" && window.dashShown));

@@ -8,6 +8,15 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - The buttons at the top of a Settings page show their whole focus ring, and on a phone the map's topic bar keeps a gap between its controls.
+- Cancel and Escape change nothing in about twenty dialogs where they used to clear what was there: a recording mark's comment, a goal's target day, a version's name, a note type's fields, a link's properties, a picture's description, and tags and labels on boards and diagrams. A mark typed while the app is out of reach is asked for again with its words, and Goals no longer says there are none when they are all finished.
+- Editing a contact or a bookmark saves only what you changed: a page's own title, a phone number or a tag added meanwhile by Chat or another window stays, and words changed in both places are asked about. Undo puts back only your change, and an open contact's page follows it.
+- Saving from the writing room no longer writes over a note that was edited meanwhile: it asks, and shows both. Save as note has an Undo that puts the words back on the desk, words typed while it saves stay, and a double press files one note.
+- Files: "files nothing uses" no longer counts a picture shown in another space, in a document in the bin, in a long older version, or in a contact's, link's or reminder's words, and it waits while a private chat is locked. Before, each of these was deleted. A note moved to another space takes its pictures with it.
+- Recordings: renaming a speaker to somebody already in the transcript can be undone, one wrongly heard line can be given to another speaker, and the local AI asks before it replaces names you typed. A mark made in one window no longer removes one made in another. Lines can be picked on a phone.
+- Goals: finishing one quiets the reminders of the steps left open, and Reopen or Undo brings them back. Joining two contacts keeps every goal and step that named either.
+- Quick sketch: a drawing you have not saved survives a reload, a crash or an update. It waits sealed on this device, and Carry on opens it with its marks and its words.
+- Text, pictures and passages added to a note keep whatever was written to it in the same moment, and Undo of an added clip or a linked mention never removes later words.
+- A goal's step and its reminder are one thing: the step shows when it rings, its menu sets one, and ticking, renaming, removing or restoring the step does the same to the reminder. A deleted goal's reminders no longer keep ringing.
 - Restoring a backup from before typed links joined the graph joins them at the next start, instead of leaving them off for good.
 - Two icons the first screen draws come from the small icon file again, so they no longer wait for the large one.
 - Tests: twelve checks that no longer matched the app follow it (the clock on a quick-add chip, which does take the 12 or 24 hour setting, the timeline's search by its new name, a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
@@ -26,9 +35,24 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: an idle Dashboard with Atlas on it no longer keeps a sixth of a core busy (9.9 to about 1.2 s of work a minute); the head looks and moves as before.
 - Phones: the code editor's command rows in the search box are now full touch height (36.9 px to 44 px).
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
+- Meetings: nothing typed is lost. Unsent meeting words wait sealed, one draft to a space and a tab, and go with a deleted meeting. Words left in an add box are added by Finish, Back or Escape, New meeting comes back with what you typed until Cancel, a time that cannot be read is asked again, and unsaved words stay in the browser (sealed for a private meeting) through a reload or a server that is away.
+- Meetings: fixed. The clock button opens Reminders in front; on a phone, rows no longer cover Start meeting; one person is named by their whole name; a next meeting's agenda is not listed as a promise; meeting rows and search hits show their day; a card no longer shows a raw "finished" stamp.
+
+- Python files: Enter after `return`, `pass`, `break`, `continue` or `raise` steps back one level, as VS Code does, instead of leaving the next line unreachable inside the block.
+
+- Meetings: an action that starts with a contact's name ("Tom to send the report") says it is theirs, even when they were not marked as there; before, it read "You".
+
+- Left open past midnight, Goals, Tasks, Promises and the chat list now move on to the new day too (dashboard, reminders and timeline already did).
+
+- A small Atlas mark breathes and blinks too when Avatar animation is Always, and a face holds quite still behind the lock, in a hidden window and while it is dragged.
+- The desktop companion moves smoothly while the app is busy: a picture of it that took 72 thousandths of a second beside other work takes 9.
+- A resting face on the dashboard no longer keeps the page at work: its breathing and blinking take about a quarter of the time they did, so presses are not queued behind them.
+- Light and dark, high contrast, a first look at Appearance and the first document you open answer sooner: a press does its own work first, and the art, the list of recent changes and the rest follow it.
+- The first half minute after a start: files, pages and saves no longer wait on the app's own work. The housekeeping and the first readings of your notes finish in seconds instead of minutes, and clearing old copies of private text no longer holds up a save and stops at once when you write. What a private note said before is also cleared from the notebook's log file while the app runs, when you quit, or at the next start if something still had the notebook open.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
-- Restoring a backup soon after a start works: the start-up work it waits for no longer waits for it in turn, which ended
-  in "A background job is still running".
+- Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
+- The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.
+- The first open of the Library no longer restyles the whole page as its styles arrive (one task of about 190 ms at a quarter of the CPU's speed, now about 80).
 - Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
 - Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
 - Chat: "what are my most common tags" has its cards again, each with its share of the notes and its newest one, above the list of notes.
@@ -41,7 +65,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Keyboard: the focus ring is whole on a clock widget's Start, the first row of the chat list and the Library's kind chips on a phone; an edge was cut off it.
 - Boards: a shape drawn while a board was still loading left the screen until the next open; it stays now, and a new board is asked for once instead of twice.
 - Searching "last month" or "last year" means the calendar's month or year, as Chat already counts them; "the past month" is still the last 30 days.
-- On a phone, a notice such as "3 reminders are due" waits while the search page is open, instead of standing on the first results; an error or an Undo still shows at once.
+- On a phone, a notice such as "3 reminders are due" waits while the search page is open or a search field is typed in, instead of standing on the first results; an error or an Undo still shows at once.
 - A code editor file that cannot load no longer makes the app say the server is down and refuse to save; the plain text box works as intended.
 - Find anything and the other full-screen search panels stop the bars under them drawing glass, so they no longer blur behind the panel.
 - The timeline no longer cuts an entry at "Dr." or another abbreviation, and a very long run of punctuation in a plan no longer stalls a reply.
@@ -56,6 +80,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Glass panels have one even edge. A bright line and a dark one were drawn inside the border, with a band of light under
   them, and a crescent showed in the corners of the Notes, Library, Timeline and Settings panes.
 - Settings: the row of sections at the top of each page is one even line at the same height on every page. Its arrows have room of their own instead of covering the next name, the section you are in is always whole, and the search box stays put while the list under it scrolls.
+- A vault already brought in by Import files or a folder is recognised when the same files come in as a vault, so nothing is doubled; two imports of files at once take turns.
+- Restore all brings back the whole bin, not only the first 200 of a kind, and says how many.
+- Automatic category colours change once on upgrade; from then on a category keeps its colour.
 - A zipped or folder vault picked under Import files keeps its boards and pictures (it is read as From Obsidian does), and Obsidian has a From a zip button.
 - Binning a note from anywhere (card, Library, a selection, boards) says its reminders stay set, and Delete for good and Empty the bin say they will no longer be linked.
 - Remind me on a note low on the screen scrolls its form into view.
@@ -75,6 +102,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
 - Tests: the Windows read-only day asks the disk itself to be read-only, and says so when it will not turn; that day has not passed on Windows yet.
 - Windows: a maximised window that was minimised no longer reopens flagged maximised at its small size.
+- Files: saving an uploaded file gives it the name it came in with, not an internal id.
+- A `[[document]]` link in a note now shows the document; it opened it behind the Notes page.
+- Bookmarks: the same address written another way (with or without www, a trailing slash) is recognised as one you already have.
+- Files: "Read this" is offered only for files that can be read; another file's row saves a copy.
+- First run: entering your name no longer pulls the cursor out of a quick note you have started.
+- Settings: the notebook folder now says that contacts and goals are only in the full backup.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Phone: Find is one press in the header from 360 px wide, and a short screen keeps the empty chat's starter questions in sight.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
@@ -204,11 +237,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline, On this day: the chip lights while it is on, and pressing it or Today goes back to the days you were reading.
 - Timeline table: sorting by a column starts the list at its top.
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
-- Python files: Enter after `return`, `pass`, `break`, `continue` or `raise` steps back one level, as VS Code does, instead of leaving the next line unreachable inside the block.
 
-- Meetings: an action that starts with a contact's name ("Tom to send the report") says it is theirs, even when they were not marked as there; before, it read "You".
 
-- Left open past midnight, Goals, Tasks, Promises and the chat list now move on to the new day too (dashboard, reminders and timeline already did).
 
 - The dashboard of a big notebook comes up in under half the time (0.8 s at 5,000 notes, from 1.9): the rest of the notes load once it is on screen, the hidden Reminders page is no longer drawn under it, and its sky is drawn once, in its final colours.
 - Reminders answer about five times sooner on a long list, and each row's ⋯ menu is built when it is pressed.

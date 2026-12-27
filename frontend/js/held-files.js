@@ -137,8 +137,9 @@
     const held = scope && ring?.[scope] ? ring : await sealing();
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
-    const use = scope || held.use, key = held[use];
-    return key ? sealWith(key, use, text) : null;
+    const use = scope || held.use, key = held[use], bare = held.tab?.[0][use];
+    //: Plain http has no crypto.subtle.
+    return bare ? tabSealed(bare, use, text) : key ? sealWith(key, use, text) : null;
   }
 
   //: The seal for a tab that is being locked under it (vault-unlock.js `leaveTyped`): bound now to the keys in memory,
@@ -235,7 +236,8 @@
     } catch {
       why = "this browser has no room for it";
     }
-    const told = stranded.has(id);
+    const told = stranded.has(id) || (slot === "sketch" && sketch.told);
+    if (slot === "sketch") sketch.told = true; // a new copy at every pause: said once
     stranded.set(id, [slot, key, file]);
     if (!told && slot !== "uploads") toast(`“${file.name}” is only in this window for now: ${why}. Save before you close or reload.`, "info");
   }
@@ -332,15 +334,21 @@
     if (sending.delete(file)) heldFilesKeep("uploads", [...sending].map((one) => ({ file: one })));
   }
 
-  //: Uploads the last page never finished. Another window's are its own while it is open (its lock says so).
-  async function offerUnfinished() {
+  //: What a page that closed left in a slot. Another window's is its own while it is open (its lock says so).
+  async function leftBehind(slot) {
     const open = new Set(((await navigator.locks?.query?.())?.held || []).map((lock) => lock.name));
     let left = [];
-    await heldFilesBack("uploads", (rows) => {
-      for (const row of rows) if (open.has(`held-files-${row.by}`)) had("uploads").delete(row.key);
-      left = rows.filter((row) => had("uploads").has(row.key));
-      for (const { file } of left) sending.add(file);
+    await heldFilesBack(slot, (rows) => {
+      for (const row of rows) if (open.has(`held-files-${row.by}`)) had(slot).delete(row.key);
+      left = rows.filter((row) => had(slot).has(row.key));
     });
+    return left;
+  }
+
+  //: Uploads the last page never finished.
+  async function offerUnfinished() {
+    const left = await leftBehind("uploads");
+    for (const { file } of left) sending.add(file);
     if (!left.length) return;
     const what = left.length === 1 ? `“${left[0].file.name}”` : `${left.length} files`;
     toastAction(`${what} did not finish uploading before the page closed.`, "Put in Library", () => sendUnfinished(left), {
@@ -350,6 +358,34 @@
   }
 
   const sendUnfinished = async (left) => (await ensureModule("libraryAdd")) && addLibraryFiles(left.map(({ file }) => file));
+
+  // --- a sketch being drawn --------------------------------------------------------
+
+  //: The quick sketch's page while it is not saved (sketch-pad.js `keepSoon`), and those a closed page left.
+  const sketch = {
+    now: null,
+    waiting: [],
+    hold: (...also) => heldFilesKeep("sketch", [...sketch.waiting, ...also, sketch.now].filter(Boolean).map((file) => ({ file }))),
+    //: The new copy is written before the last one goes, so there is always one.
+    keep(file) {
+      const last = sketch.now;
+      sketch.now = file;
+      sketch.hold(last);
+      return sketch.hold();
+    },
+    async take() {
+      sketch.waiting.push(...(await leftBehind("sketch")).map(({ file }) => file));
+      return (sketch.now = sketch.waiting.pop() || null);
+    },
+    async offer() {
+      sketch.waiting.push(...(await leftBehind("sketch")).map(({ file }) => file));
+      if (!sketch.waiting.length || window.SketchPad?.isOpen()) return;
+      toastAction("A sketch was not saved before the page closed.", "Carry on", () => openSketch(), {
+        sticky: true,
+        also: { label: "Discard", run: () => ((sketch.waiting = []), sketch.hold()) },
+      });
+    },
+  };
 
   // --- the page's start --------------------------------------------------------------
 
@@ -414,6 +450,7 @@
         await chatBack();
         for (const slot of ["card", "quick"]) if (takers.has(slot)) await heldFilesBack(slot, takers.get(slot));
         await offerUnfinished();
+        await sketch.offer();
         document.dispatchEvent(new CustomEvent("held-files-back"));
         await sweep();
       }
@@ -479,7 +516,7 @@
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
-  Object.assign(heldFilesKeep, { sealer, here: lockHere, onlyHere: () => stranded.size > 0 });
+  Object.assign(heldFilesKeep, { sketch, sealer, here: lockHere, onlyHere: () => stranded.size > 0 });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

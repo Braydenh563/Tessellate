@@ -29,7 +29,7 @@ from tessellate.core.picture_kinds import DRAWN, MEDIA as MEDIA_SUFFIXES
 from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import media_kinds, bounds, paging, svg_upload
 from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
-from tessellate.api.downloads import sealed_aware, unsealed
+from tessellate.api.downloads import attachment_headers, sealed_aware, unsealed
 from tessellate.api.edit_conflicts import refuse_if_stale
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.core.content_hash import content_hash
@@ -1865,13 +1865,16 @@ def get_media(
     name = export_filename(filename)
     #: Any other ending is a file the Library keeps (L-general-4610): listed, and served only as a download.
     plain = Path(name).suffix.lower() not in MEDIA_SUFFIXES
-    if plain and not uploads_repo.is_listed(session, name):
+    upload = uploads_repo.by_filename(session, name)
+    #: The person's own name for it on the way out; the stored one is a random id.
+    called = upload.original_name if upload and upload.original_name else name
+    if plain and upload is None:
         raise HTTPException(status_code=404, detail="That media file could not be found.")
     path = deps.get_config().data_dir / "media" / name
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That media file could not be found.")
     is_svg = Path(name).suffix.lower() == ".svg"
-    if is_svg and not uploads_repo.is_listed(session, name):
+    if is_svg and upload is None:
         raise HTTPException(status_code=404, detail="That media file could not be found.")
     # SEC-A2: a picture only a locked private note uses is part of that note.
     if media_gc.sealed_only(session, name):
@@ -1882,14 +1885,14 @@ def get_media(
     # embeds images with <img>, which ignores Content-Disposition.
     # L-world-class-52: sealed bytes are a private space's, served only while
     # its row is in this request's reads (the space is open).
-    if sealed_files.is_sealed(path) and not uploads_repo.is_listed(session, name):
+    if sealed_files.is_sealed(path) and upload is None:
         raise HTTPException(status_code=423, detail=sealed_files.LOCKED_DETAIL)
     if plain:
-        return sealed_aware(path, request_range=range, **media_kinds.download(name))
+        return sealed_aware(path, request_range=range, **media_kinds.download(called))
     return sealed_aware(
         path,
         media_type=VIDEO_TYPES.get(Path(name).suffix.lower()) or mimetypes.guess_type(name)[0],
-        headers={"Content-Disposition": f'inline; filename="{name}"', **({"Content-Security-Policy": SVG_CSP} if is_svg else {})},
+        headers={**attachment_headers(called, "inline"), **({"Content-Security-Policy": SVG_CSP} if is_svg else {})},
         request_range=range,
     )
 

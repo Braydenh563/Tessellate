@@ -260,7 +260,7 @@
       button.classList.add("hidden");
       return;
     }
-    line.textContent = `${nounCount(total, "file", "files")} no note, document, board or chat points at, counting the bin and older versions.`;
+    line.textContent = `${nounCount(total, "file", "files")} nothing here points at, counting every space, the bin and older versions.`;
     button.classList.remove("hidden");
     button.onclick = async () => {
       if (!(await confirmDialog(`Delete ${nounCount(total, "file", "files")} nothing uses?\n\n${GO_TO_BIN.promise(total)}`))) return;
@@ -656,7 +656,7 @@
     }
     const { picked, vault, chosen, skipped } = await readPick(input);
     //: A folder holding more than notes is a vault: the Obsidian reader takes its canvases and files too.
-    if (vault) return importVault(picked);
+    if (vault) return importVault(picked, status);
     if (!chosen.length) {
       status.textContent = `No notes to import. ${skipped}`;
       return;
@@ -668,7 +668,7 @@
       const inside = await zippedNotes(zips, status, (form) => api.upload("/import/markdown/preview", form));
       if (inside.vault) {
         status.textContent = "";
-        return importVault(picked);
+        return importVault(picked, status);
       }
       const ticked = await markdownPreview(chosen, status, zips, inside, skipped);
       if (!ticked) return;
@@ -1487,7 +1487,9 @@
   }
 
   function renderSettingsHistory() {
-    const list = $("recent-changes-list");
+    //: Not `$`: that builds the Settings window to find it, 100 ms of every light or dark press at 4x CPU. The section
+    //: draws the list when it opens (settings-sections.js).
+    const list = document.getElementById("recent-changes-list");
     if (!list) return;
     const entries = settingsHistoryLoad();
     if (!entries.length) {

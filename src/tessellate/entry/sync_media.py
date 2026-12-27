@@ -130,8 +130,7 @@ class Media(Kind):
 
     def remove(self, session: Session, names: Any, row: MediaUpload, private: bool) -> bool:
         """Kept while anything here shows it, or while a locked note cannot be asked."""
-        used, unread = media_gc.usage_map(session)
-        if unread or used.get(row.filename) or row.id in media_gc.chat_ids(session):
+        if media_gc.in_use(session, row):
             return False
         folder = names.data_dir / self.folder
         if private:

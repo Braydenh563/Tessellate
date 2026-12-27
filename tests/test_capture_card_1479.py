@@ -221,7 +221,7 @@ def test_draw_opens_the_sketch_pad_with_a_host_that_adds_the_picture_to_the_card
     assert "saveLabel" in host and "addCaptureSketch" in host
     assert "openSketch({ host:" in _function_body(MORE, "openCaptureDraw")
     assert "window.SketchParts.host(options.host)" in (JS / "media.js").read_text(encoding="utf-8")
-    assert "{ ...APP, ...own }" in (JS / "sketch-host.js").read_text(encoding="utf-8"), "the card's parts go over the app's host"
+    assert "{ ...APP, hold: { ...APP.hold, take: null }, ...own }" in (JS / "sketch-host.js").read_text(encoding="utf-8"), "the card's parts go over the app's host"
     pad = (JS / "sketch-pad.js").read_text(encoding="utf-8")
     assert "S.host.saveLabel" in pad and 'saveLabel: "Save as note"' in pad
 

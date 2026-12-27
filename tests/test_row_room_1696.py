@@ -37,6 +37,7 @@ def _scroll(box_top: float, box_bottom: float, row_top: float, row_h: float, scr
         "function nearestScrollParent() { return null; }\n"
         f"const innerHeight = {window_h};\n"
         "const document = { documentElement: {} };\n"
+        "const getComputedStyle = () => ({ scrollPaddingTop: \"auto\" });\n"
         + _helper()
         + f"const box = {{ scrollTop: {scroll_top}, asked: null, getBoundingClientRect: () => ({{ top: {box_top}, bottom: {box_bottom} }}),"
         " scrollTo(o) { this.asked = o.top; } };\n"

@@ -42,6 +42,7 @@ import threading
 import time
 from typing import Any, Callable
 
+from tessellate.core import gcpace
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.overlay import xlib
 from tessellate.core.overlay.threaded import EventHandler, ThreadedHost
@@ -382,8 +383,9 @@ class X11Host(ThreadedHost):
     def _pump(self) -> None:
         fd = self.w.fileno()
         while not self._done:
-            self._drain()
-            self._read_events()
+            with gcpace.prompt():  # the frame, not the wait for the next event
+                self._drain()
+                self._read_events()
             if self._done:
                 return
             now = time.monotonic()
@@ -395,13 +397,17 @@ class X11Host(ThreadedHost):
                     os.read(self._rd, 4096)
                 except OSError:
                     return
-            now = time.monotonic()
-            if self._reraise_at is not None and now >= self._reraise_at:
-                self._reraise_at = None
-                self.reassert_now()
-            if self._deadline is not None and now >= self._deadline:
-                self._deadline = None
-                self._event("tick")
+            with gcpace.prompt():
+                self._keep_time(time.monotonic())
+
+    def _keep_time(self, now: float) -> None:
+        """What is due by `now`: the raise above the other windows, and the figure's next step."""
+        if self._reraise_at is not None and now >= self._reraise_at:
+            self._reraise_at = None
+            self.reassert_now()
+        if self._deadline is not None and now >= self._deadline:
+            self._deadline = None
+            self._event("tick")
 
     def _drain(self) -> None:
         while True:

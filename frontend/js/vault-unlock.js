@@ -96,7 +96,7 @@
     const fields = Object.fromEntries(found.map((el) => [el.id, el.value]));
     //: The desk's words came from a private note: that goes into the seal with them, never into the browser.
     if (typeof draftFromNote !== "undefined" && draftFromNote && (fields["draft-thoughts"] || fields["draft-text"])) {
-      fields["@desk-from"] = JSON.stringify({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel });
+      fields["@desk-from"] = JSON.stringify({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel, hash: draftNoteHash });
     }
     if (fields["entry-content"] && globalThis.noteBoxPrivate?.($("entry-private"), "captureDraftPrivate")) fields["@shut"] = "1";
     return fields;
@@ -328,7 +328,7 @@
     const refills = ["draft-thoughts", "draft-text"].some((id) => fields[id] && !document.getElementById(id)?.value);
     if (!deskFree && !refills) return;
     const desk = JSON.parse(fields["@desk-from"]);
-    if (deskFree) ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel } = desk);
+    if (deskFree) ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel, hash: draftNoteHash = null } = desk);
     else draftFromNote ||= desk.from;
     renderDraftTarget();
     saveDraftLocally(); // with a private source set, this removes any copy already stored

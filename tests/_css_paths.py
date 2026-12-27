@@ -48,7 +48,6 @@ CSS_FILES = [
     #: A web link's card (`LAZY_MODULES.linkCards`).
     CSS_DIR / "link-cards-lazy.css",
     CSS_DIR / "bench-lazy.css",
-    CSS_DIR / "ask-starters-lazy.css",
     CSS_DIR / "beside-lazy.css",
     #: A note's picture and its controls, on a card before the Library is open (`LAZY_MODULES.notePicture`).
     CSS_DIR / "image-edit-lazy.css",
@@ -90,6 +89,7 @@ CSS_FILES = [
     #: An answer composed from the notes (loaded by ask-compose.js, CHAT_PLAN
     #: decision 33): the quote style of a sentence said from a note.
     CSS_DIR / "ask-compose-lazy.css",
+    CSS_DIR / "ask-starters-lazy.css",
     #: An answer's foot row (answer-kit.js `answerFootGather`, CHAT_PLAN B2),
     #: loaded by answer-kit.js itself, after ask-compose-lazy.css's bundle.
     CSS_DIR / "answer-foot-lazy.css",

@@ -42,11 +42,11 @@ class ItemCreate(ItemIn):
     #: Undo's door: the id of the step just deleted, so it comes back in its place, and what it linked to.
     id: int | None = Field(default=None, ge=1)
     links: list[LinkIn] = Field(default_factory=list, max_length=1000)
+    reminder_id: int | None = Field(default=None, ge=1)
 
 
 class ItemRestore(ItemCreate):
     done_at: str | None = Field(default=None, max_length=40)
-    reminder_id: int | None = Field(default=None, ge=1)
 
 
 class GoalCreate(BaseModel):
@@ -98,7 +98,7 @@ def list_goals(
     limit: int = Query(default=goals.MAX_GOALS, ge=1, le=goals.MAX_GOALS),
     session: Session = Depends(get_session),
 ) -> dict:
-    """`{goals, counts}`: each with its items and `progress` (`total`, `done`, `percent`), newest `limit` first."""
+    """`{goals, counts, finished}`: each with its items and `progress` (`total`, `done`, `percent`), newest `limit` first."""
     body = goals.page(session, kind, state, limit, term)
     session.commit()  # a repeating list that rolled over is saved
     for goal in body["goals"]:
@@ -123,7 +123,7 @@ def _days_in_words(session: Session, goal: dict) -> None:
     for item in goal["items"]:
         if item["done"] or not (day := _day(item["text"], goal["created_at"])):
             continue
-        if not goal_reminders.has_reminder(session, item["id"]):
+        if "reminder_id" not in item:
             item["day"] = day
 
 
@@ -133,11 +133,18 @@ class RemindIn(BaseModel):
 
 @router.post("/{goal_id}/items/{item_id}/remind", status_code=201)
 def remind_step(goal_id: int, item_id: int, body: RemindIn, session: Session = Depends(get_session)) -> dict:
-    """A reminder for a step, linked to it, so that ticking either ticks the other (L-chat-292)."""
+    """A reminder for a step, linked to it, so that ticking either ticks the other (L-chat-292). One that has a reminder
+    to come has that one moved."""
     item = next((i for i in goals.items_of(session, goals.get(session, goal_id).id) if i.id == item_id), None)
     if item is None:
         raise NotFound("That step could not be found.")
-    made = reminder_repo.create(session, text=item.text, due_at=clock.aware_utc(body.due_at).astimezone(timezone.utc), **goals.where(session, goal_id))
+    due = clock.aware_utc(body.due_at).astimezone(timezone.utc)
+    held = goal_reminders.live(session, item)
+    if held is not None and not held.done:
+        reminder_repo.move(held, due)
+        session.commit()
+        return {"id": held.id}
+    made = reminder_repo.create(session, text=item.text, due_at=due, **goals.where(session, goal_id))
     item.reminder_id = made.id
     session.commit()
     return {"id": made.id}
@@ -228,6 +235,7 @@ def add_item(goal_id: int, body: ItemCreate, session: Session = Depends(get_sess
     goal = goals.get(session, goal_id)
     item = goals.add_item(session, goal, body.text, body.done, body.id)
     goal_links.relink(session, goal.id, [link.model_dump() for link in body.links], {body.id: item.id})
+    goal_reminders.put_back(session, item, body.reminder_id)
     session.commit()
     return _out(session, goal)
 

@@ -839,6 +839,7 @@ HELP_TOPICS: list[dict] = [
             "## Start one\n- New meeting is on the Dashboard's Quick access, the command palette, Library's Create and Tools and features.\n"
             "- A title like \"Sync with Ana friday 2pm\" fills When and Who, and Who offers your contacts. To talk about takes one point per line.\n"
             "## Run it\n- Add a point like \"Cabinet 10 min\" and press Enter. Drag, or Alt and Up or Down, to reorder.\n"
+            "- Words left in a box are added when you leave it or finish.\n"
             "- Start meeting times each point and says when it is over; ticking it moves on. Finish tidies the note, with Undo; Start again carries on.\n"
             "- In the notes, start a line with [] for an action item or ! for a decision. \"Send the deck @Sam by Friday\" reads as Sam, by Friday.\n"
             "- Remind me makes a job a reminder. Finish can do it for every job that says when, and set the next meeting.\n"

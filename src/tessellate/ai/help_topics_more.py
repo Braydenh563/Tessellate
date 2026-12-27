@@ -1667,12 +1667,13 @@ MORE_TOPICS.append({
     "id": "quick-sketch-saving",
     "keywords": (
         "save a sketch", "keep a sketch", "edit a sketch", "carry on a sketch", "sketch on a board", "draw on a picture",
-        "annotate a picture", "download png", "copy a sketch", "sketch caption", "write under a sketch",
+        "annotate a picture", "download png", "copy a sketch", "sketch caption", "write under a sketch", "unsaved sketch", "lost a sketch",
     ),
     "body": (
         "A quick sketch can be kept in a note, put back in its place after a change, or taken out as a picture.\n"
         "## Save and carry on\n"
         "- Save as note keeps the sketch in a new note, with what you write in the box beside it. The box grows as you write.\n"
+        "- Until then it is kept on this device: after a reload, Carry on brings it back.\n"
         "- In a note or document, / then Sketch draws one into the text.\n"
         "- To carry on, hover its picture in the note and press the button at its corner, then Draw on this picture.\n"
         "- More actions in the viewer has it too. Any other picture goes under the ink.\n"

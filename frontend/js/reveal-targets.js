@@ -53,7 +53,7 @@
         } catch {
           el = null;
         }
-        if (el && el.getClientRects().length) return resolve(el);
+        if (el && el.checkVisibility()) return resolve(el); //: a page waiting laid out has boxes too (page-park.js)
         if (performance.now() - started > ms) return resolve(null);
         setTimeout(tick, 60);
       };
@@ -71,7 +71,7 @@
   //: The first visible element matching `sel`, or the first whose text
   //: carries `text` when a menu row is picked by its words.
   function revealQuery(sel, text) {
-    const all = [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length);
+    const all = [...document.querySelectorAll(sel)].filter((el) => el.checkVisibility());
     if (!text) return all[0] || null;
     const want = text.toLowerCase();
     return all.find((el) => (el.textContent || "").toLowerCase().includes(want)) || null;

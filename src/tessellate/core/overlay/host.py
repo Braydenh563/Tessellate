@@ -34,7 +34,7 @@ import threading
 import time
 from typing import Any, Callable
 
-from tessellate.core import jobs
+from tessellate.core import gcpace, jobs
 from tessellate.core.overlay import win32 as k
 from tessellate.core.overlay.threaded import EventHandler, ThreadedHost
 
@@ -211,8 +211,9 @@ class OverlayHost(ThreadedHost):
             got = u.GetMessageW(ctypes.byref(msg), None, 0, 0)
             if got <= 0:
                 return
-            u.TranslateMessage(ctypes.byref(msg))
-            u.DispatchMessageW(ctypes.byref(msg))
+            with gcpace.prompt():  # the frame, not the wait for the next message
+                u.TranslateMessage(ctypes.byref(msg))
+                u.DispatchMessageW(ctypes.byref(msg))
 
     def _teardown(self) -> None:
         g, u = self.w.gdi32, self.w.user32
