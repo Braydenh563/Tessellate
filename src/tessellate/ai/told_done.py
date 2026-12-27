@@ -78,6 +78,8 @@ def _verb(word: str, *, mine: bool = True) -> str:
     """The plain form of a word that says something was done, or "" for one that does not. "Set up a meeting" is an order,
     and "I set up a meeting" (`mine`) is not."""
     low = word.casefold()
+    if low == "complete" and not mine:
+        return ""  # "Complete all overdue reminders" is an order; "the form is complete" is told
     if _IS_DONE.match(low):
         return "do"
     if low in _WENT:
@@ -130,9 +132,10 @@ def _of_sentence(sentence: str) -> tuple[Deed | None, list[Deed]]:
 
 def _told(text: str) -> list[str]:
     """The sentences that say something of the past, without what opens them. "Mark buy milk done" asks for the tick."""
-    from tessellate.ai import task_acts
+    from tessellate.ai import composer_checklist, task_acts
 
-    if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
+    #: "I finished everything on my list" is held against the list itself.
+    if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or "") or composer_checklist.FINISHED.match(text or ""):
         return []
     kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", text or ""))
     #: "Stuff done today" asks what was done, as `activity` reads it.
