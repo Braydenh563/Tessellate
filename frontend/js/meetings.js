@@ -139,12 +139,117 @@
     };
   }
 
+  function newFields({ title, when, named, agenda }) {
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.maxLength = 200;
+    titleInput.className = "prop-value";
+    titleInput.placeholder = "Weekly sync";
+    titleInput.value = title;
+    const whenInput = document.createElement("input");
+    whenInput.type = "datetime-local";
+    whenInput.className = "prop-value";
+    whenInput.value = when ? when.replace(" ", "T") : meetingNowValue();
+    const openedAt = when ? "" : whenInput.value;
+    const people = meetingPeopleField(named);
+    const points = document.createElement("textarea");
+    points.className = "prop-value meeting-new-points";
+    points.rows = 3;
+    points.placeholder = "One point per line, like Cabinet 10 min";
+    points.value = agenda.join("\n");
+    return { titleInput, whenInput, openedAt, people, points };
+  }
+
+  //: Unsent words (L-general-12002): sealed under their space's lock, never as typed; a meeting's are its tab's.
+  const latest = new Map();
+  const newTab = () => sessionStorage.setItem("meeting-tab", Math.random().toString(36).slice(2));
+  const tabId = () => sessionStorage.getItem("meeting-tab") || (newTab(), tabId());
+  const tabs = typeof BroadcastChannel === "function" ? new BroadcastChannel("meeting-drafts") : null;
+  const answered = new Set();
+  if (tabs) tabs.onmessage = ({ data }) => (data.ask ? tabs.postMessage({ here: tabId() }) : answered.add(data.here));
+  const ask = async () => {
+    if (!tabs) return;
+    answered.clear();
+    tabs.postMessage({ ask: true });
+    await new Promise((done) => setTimeout(done, 150));
+  };
+  //: A duplicated tab copies sessionStorage: one that hears its own id from another takes a new one.
+  let alone = null;
+  const settle = () => (alone ||= ask().then(() => answered.has(tabId()) && newTab()));
+  const drafts = {
+    tab: tabId,
+    lock: () => (spacesCache.length ? (spacesCache.find((space) => space.id === activeSpaceId())?.is_private ? "space" : "vault") : null),
+    newKey: () => `meeting-draft:new:${activeSpaceId()}`,
+    //: The key is fetched early: the server may be gone at the sealing.
+    ready: () => ensureModule("heldFiles").then(() => heldFilesKeep.scope()),
+    put(key, words, lock = drafts.lock()) {
+      const text = JSON.stringify(words);
+      latest.set(key, text);
+      return ensureModule("heldFiles").then(async () => {
+        const sealed = await heldFilesKeep.seal(text, lock);
+        if (sealed && latest.get(key) === text) prefs.setJSON(key, { at: Date.now(), sealed });
+      });
+    },
+    drop: (key) => (latest.delete(key), prefs.remove(key)),
+    async open(key) {
+      const held = prefs.json(key, null);
+      if (!held?.sealed) return null;
+      await ensureModule("heldFiles");
+      const text = await heldFilesKeep.unseal(held.sealed);
+      return text ? JSON.parse(text) : null;
+    },
+    //: This tab's key, a closed tab's draft moved to it.
+    async claim(prefix) {
+      await settle();
+      const mine = prefix + tabId();
+      const held = () => Object.keys(localStorage).filter((key) => key.startsWith(prefix));
+      if (prefs.has(mine) || !held().length) return mine;
+      await ask();
+      const left = held().filter((key) => !answered.has(key.slice(prefix.length)));
+      const newest = left.sort((a, b) => prefs.json(a, {}).at - prefs.json(b, {}).at).pop();
+      if (newest) prefs.set(mine, prefs.get(newest)), prefs.remove(newest);
+      return mine;
+    },
+  };
+  Object.assign(kit, { drafts });
+
+  //: **Escape loses nothing** (L-general-12002): a form opened blank comes back with what was typed in it, until the
+  //: meeting is made or Cancel is pressed.
+  const blankForm = (given) => !(given.title || given.people?.length || given.agenda?.length || given.notes || given.when);
+  const formWords = ({ titleInput, points, people, whenInput, openedAt }) => () => ({
+    title: titleInput.value,
+    agenda: points.value ? points.value.split("\n") : [],
+    people: [...people.input.heldTags(), ...(people.input.value.trim() ? [people.input.value.trim()] : [])],
+    when: whenInput.value === openedAt ? "" : whenInput.value,
+  });
+  const heldForm = async (given, blank) => (blank ? { ...given, ...(await drafts.open(drafts.newKey())) } : given);
+  function keepForm(card, on, read) {
+    let held = on;
+    const [key, lock] = [drafts.newKey(), drafts.lock()];
+    if (on) drafts.ready();
+    const keep = () => {
+      if (!held) return;
+      const words = read();
+      if (Object.values(words).join("")) drafts.put(key, words, lock);
+      //: A sheet the lock emptied keeps its draft.
+      else if (!lockNow.open || authToken()) drafts.drop(key);
+    };
+    card.addEventListener("input", keep);
+    card.addEventListener("focusout", keep);
+    return () => {
+      held = false;
+      if (on) drafts.drop(key);
+    };
+  }
+
   //: **New meeting** (decision 1): a sheet with what a meeting is named, when
   //: it is and who is in it, then the note itself in the editor, where the
   //: agenda, notes, decisions and action items are written. `notes` and
   //: `then` are the recorder's: a recording saved as a new meeting arrives
   //: with its transcript under Notes.
-  async function openNewMeeting({ title = "", people: named = [], agenda = [], when = "", notes = "", then = null, stay = false } = {}) {
+  async function openNewMeeting(given = {}) {
+    const blank = blankForm(given);
+    const { title = "", people: named = [], agenda = [], when = "", notes = "", then = null, stay = false } = await heldForm(given, blank);
     //: One at a time: a double click on a Create row (whose dialog fades
     //: rather than vanishing) pressed it twice and stacked two sheets.
     if (document.querySelector('[data-sheet="new-meeting"]')) return;
@@ -156,22 +261,7 @@
         card.classList.add("inbox-card", "meeting-new");
         const body = document.createElement("div");
         body.className = "inbox-body";
-        const titleInput = document.createElement("input");
-        titleInput.type = "text";
-        titleInput.maxLength = 200;
-        titleInput.className = "prop-value";
-        titleInput.placeholder = "Weekly sync";
-        titleInput.value = title;
-        const whenInput = document.createElement("input");
-        whenInput.type = "datetime-local";
-        whenInput.className = "prop-value";
-        whenInput.value = when ? when.replace(" ", "T") : meetingNowValue();
-        const people = meetingPeopleField(named);
-        const points = document.createElement("textarea");
-        points.className = "prop-value meeting-new-points";
-        points.rows = 3;
-        points.placeholder = "One point per line, like Cabinet 10 min";
-        points.value = agenda.join("\n");
+        const { titleInput, whenInput, openedAt, people, points } = newFields({ title, when, named, agenda });
         //: The title's chips (quickadd.js): "Sync with Ana friday 2pm" sets When
         //: as it is read and names Ana; a chip pressed off puts When back.
         let typedWhen = whenInput.value;
@@ -205,7 +295,8 @@
         cancel.type = "button";
         cancel.className = "ghost small";
         cancel.textContent = "Cancel";
-        cancel.addEventListener("click", close);
+        const forget = keepForm(card, blank, formWords({ titleInput, points, people, whenInput, openedAt }));
+        cancel.addEventListener("click", () => (forget(), close()));
         const create = document.createElement("button");
         create.type = "button";
         create.className = "accent small";
@@ -242,6 +333,7 @@
             recordButton.disabled = false;
             return;
           }
+          forget();
           close();
           //: The one note it made, not a re-read of the notebook (the
           //: refresh ratchet, tests/test_refresh_entries.py).
@@ -309,9 +401,11 @@
       redraw();
     } catch (error) {
       button.disabled = false;
-      //: The line says no time: ask for one, read by the same rules.
-      if (error.status === 422 && !when) {
-        const asked = await promptDialog(`When should “${item.text}” remind you?`, `tomorrow at ${presetDate.says()}`, { confirmLabel: "Remind me" });
+      //: The line says no time: ask for one, read by the same rules. One they cannot read is asked again with the
+      //: typed words still in the box and why, not thrown away.
+      if (error.status === 422) {
+        const first = when || `tomorrow at ${presetDate.says()}`;
+        const asked = await promptDialog(`When should “${item.text}” remind you?`, first, { confirmLabel: "Remind me", note: when ? error.message : "" });
         if (asked) return meetingRemind(entryId, item, button, redraw, asked);
         return;
       }

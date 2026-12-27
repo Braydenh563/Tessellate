@@ -96,3 +96,9 @@ if (window.BroadcastChannel) {
   setInterval(followDayChange, 60_000);
   document.addEventListener("visibilitychange", followDayChange);
 })();
+
+//: A deleted meeting takes its unsent words.
+document.addEventListener("notebook-written", (e) => {
+  const id = /E.entries.(\d+)(.p|$)/.exec(e.detail)?.[1];
+  if (id) for (const key in localStorage) if (key.startsWith(`meeting-draft:${id}@`)) prefs.remove(key);
+});

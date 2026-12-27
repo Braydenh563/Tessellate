@@ -349,7 +349,9 @@ def as_read(text: str, now: datetime, known: Iterable[str] = ()) -> dict:
     """An action's words as a person reads them: `what`, the `owner` named and the `due` as written ("by Monday")."""
     from tessellate.ai.recognise import recognise
 
+    known = list(dict.fromkeys(known))
     owner = shape._OWNER.search(text)
+    name, mention = (_whole(owner[1], text[owner.start(1) :], known) if owner else (None, ""))
     due = next((s for s in recognise(text, now=now, tense="future") if s.kind in {"date", "datetime"} and s.rank == 0), None)
     what, said = text.strip(), ""
     if due:
@@ -359,9 +361,18 @@ def as_read(text: str, now: datetime, known: Iterable[str] = ()) -> dict:
         said = what[start : due.end]
         what = f"{what[:start].rstrip()} {what[due.end:].lstrip()}".strip()
     if owner:
-        mention = f"@{owner[1]}"
         what = what.removesuffix(mention).rstrip(" ,") if what.endswith(mention) else what
-    return {"what": what.rstrip(" ,") or text, "owner": owner[1] if owner else _starts_with(text, known), "due": said}
+    return {"what": what.rstrip(" ,") or text, "owner": name or _starts_with(text, known), "due": said}
+
+
+def _whole(name: str, rest: str, known: list[str]) -> tuple[str, str]:
+    """Who `@name` is, by the whole name of somebody known, and the mention as written. "@Tom", "@Tom Okafor" and
+    "Tom Okafor to ..." are one person; two Toms leave "@Tom" as it is."""
+    for full in sorted(known, key=len, reverse=True):
+        if found := re.match(rf"{re.escape(full)}(?![\w'-])", rest, re.IGNORECASE):
+            return full, f"@{found[0]}"
+    firsts = [full for full in known if full.split(" ")[0].casefold() == name.casefold()]
+    return (firsts[0] if len(firsts) == 1 else name), f"@{name}"
 
 
 def _starts_with(text: str, known: Iterable[str]) -> str | None:
@@ -370,5 +381,5 @@ def _starts_with(text: str, known: Iterable[str]) -> str | None:
     names = {n for person in known for n in (person, person.split(" ")[0]) if n}
     for name in sorted(names, key=len, reverse=True):
         if re.match(rf"{re.escape(name)} (?:to|will|can|should|must|has to|needs to|is going to)\b", text):
-            return name
+            return _whole(name, name, list(known))[0]
     return None

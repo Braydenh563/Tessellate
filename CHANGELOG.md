@@ -34,6 +34,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: an idle Dashboard with Atlas on it no longer keeps a sixth of a core busy (9.9 to about 1.2 s of work a minute); the head looks and moves as before.
 - Phones: the code editor's command rows in the search box are now full touch height (36.9 px to 44 px).
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
+- Meetings: nothing typed is lost. Unsent meeting words wait sealed, one draft to a space and a tab, and go with a deleted meeting. Words left in an add box are added by Finish, Back or Escape, New meeting comes back with what you typed until Cancel, a time that cannot be read is asked again, and unsaved words stay in the browser (sealed for a private meeting) through a reload or a server that is away.
+- Meetings: fixed. The clock button opens Reminders in front; on a phone, rows no longer cover Start meeting; one person is named by their whole name; a next meeting's agenda is not listed as a promise; meeting rows and search hits show their day; a card no longer shows a raw "finished" stamp.
+
+- Python files: Enter after `return`, `pass`, `break`, `continue` or `raise` steps back one level, as VS Code does, instead of leaving the next line unreachable inside the block.
+
+- Meetings: an action that starts with a contact's name ("Tom to send the report") says it is theirs, even when they were not marked as there; before, it read "You".
+
+- Left open past midnight, Goals, Tasks, Promises and the chat list now move on to the new day too (dashboard, reminders and timeline already did).
+
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
 - Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
@@ -219,11 +228,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline, On this day: the chip lights while it is on, and pressing it or Today goes back to the days you were reading.
 - Timeline table: sorting by a column starts the list at its top.
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
-- Python files: Enter after `return`, `pass`, `break`, `continue` or `raise` steps back one level, as VS Code does, instead of leaving the next line unreachable inside the block.
 
-- Meetings: an action that starts with a contact's name ("Tom to send the report") says it is theirs, even when they were not marked as there; before, it read "You".
 
-- Left open past midnight, Goals, Tasks, Promises and the chat list now move on to the new day too (dashboard, reminders and timeline already did).
 
 - The dashboard of a big notebook comes up in under half the time (0.8 s at 5,000 notes, from 1.9): the rest of the notes load once it is on screen, the hidden Reminders page is no longer drawn under it, and its sky is drawn once, in its final colours.
 - Reminders answer about five times sooner on a long list, and each row's ⋯ menu is built when it is pressed.

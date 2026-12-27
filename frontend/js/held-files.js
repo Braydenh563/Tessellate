@@ -137,8 +137,9 @@
     const held = scope && ring?.[scope] ? ring : await sealing();
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
-    const use = scope || held.use, key = held[use];
-    return key ? sealWith(key, use, text) : null;
+    const use = scope || held.use, key = held[use], bare = held.tab?.[0][use];
+    //: Plain http has no crypto.subtle.
+    return bare ? tabSealed(bare, use, text) : key ? sealWith(key, use, text) : null;
   }
 
   //: The seal for a tab that is being locked under it (vault-unlock.js `leaveTyped`): bound now to the keys in memory,

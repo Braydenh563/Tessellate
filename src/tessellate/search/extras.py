@@ -37,8 +37,11 @@ def _score(terms: list[str], title: str, body: str) -> float:
     return 0.5 + 0.4 * (sum(term in head for term in terms) / len(terms))
 
 
-def _hit(kind: str, source: str, ref: Any, title: str, snippet: str, score: float, *, why: str, space: str = "default", where: str = "", type_word: str = "") -> dict:
-    facts = {"where": where, "type": type_word}
+def _hit(
+    kind: str, source: str, ref: Any, title: str, snippet: str, score: float, *, why: str,
+    space: str = "default", where: str = "", type_word: str = "", held: str = "",
+) -> dict:
+    facts = {"where": where, "type": type_word, "held": held}
     return {
         "kind": kind, "id": ref, "source": source, "title": title, "snippet": snippet[:160],
         "scores": {"bm25": round(score, 4), "cosine": 0.0, "graph": 0.0}, "score": round(score, 4),
@@ -143,6 +146,7 @@ def meetings(session: Session, terms: list[str], space: str) -> list[dict]:
     """Notes typed Meeting, found by their text and tags."""
     from tessellate.core.database import EntryProperty
     from tessellate.core import database as db
+    from tessellate.entry import meetings as shape
     from tessellate.search import index as search_index
 
     typed = select(EntryProperty.entry_id).where(EntryProperty.key == "type", func.lower(EntryProperty.value) == "meeting")
@@ -153,7 +157,15 @@ def meetings(session: Session, terms: list[str], space: str) -> list[dict]:
         title = search_index._first_line(entry.content)  # noqa: SLF001
         score = _score(terms, title, f"{entry.content or ''} {search_index._tagstext(entry.tags)}")  # noqa: SLF001
         if score:
-            out.append(_hit("meeting", "meetings", entry.id, title, _first_other(entry.content, title), score, why="matched the title" if _score(terms, title, "") else "matched the text", space=entry.workspace_id or "default", where="In Notes", type_word="Meeting"))
+            #: Its day, and its first line of words rather than the word "Agenda" (L-general-12004: a meeting and the next
+            #: one, same name and people, read as one row printed twice).
+            words = "\n".join(line for line in (entry.content or "").splitlines() if not line.lstrip().startswith("## "))
+            out.append(_hit(
+                "meeting", "meetings", entry.id, title, _first_other(words, title), score,
+                why="matched the title" if _score(terms, title, "") else "matched the text",
+                space=entry.workspace_id or "default", where="In Notes", type_word="Meeting",
+                held=shape.meeting_day(entry.content),
+            ))
     return out
 
 
