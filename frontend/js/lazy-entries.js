@@ -399,7 +399,7 @@ Object.assign(LAZY_MODULES, {
   //: Improve (improve-panel.js) and a note's re-check and attach actions (lightbox-actions.js).
   noteActions: ["/css/improve-lazy.css", "/js/picture-name.js", "/js/improve-panel.js", "/js/lightbox-actions.js"],
   //: The Library item picker (library-pick.js).
-  libraryPick: ["/js/picture-name.js", "/js/pick-row.js", "/js/library-pick.js", "/js/pick-things.js"],
+  libraryPick: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/pick-row.js", "/js/library-pick.js", "/js/pick-things.js"],
   statusPanels: ["/js/settings-late.js", "/js/status-panels.js"],
   featureModelSheet: ["/js/phone-shell-late.js", "/js/ai-tools-late.js", "/js/feature-model-sheet.js"],
   //: The composer's model picker: search, Recent, a row per source, pins (model-menu.js's header; INBOX 1477).
@@ -441,7 +441,7 @@ Object.assign(LAZY_MODULES, {
   //: One chat turn (chat-turn.js): `sendChatMessage` awaits it; the chat box's focus warms it.
   chatTurn: ["/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/css/moved-lines-lazy.css", "/js/moved-lines.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-sources.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/chat-turn.js", "/js/chat-turn-stream.js", "/js/chat-turn-after.js", "/js/chat-turn-agent.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/chat-aside.js"],
   //: A note card's ... menu rows (entry-menu.js): the first press awaits it, a pointer over a card warms it.
-  entryMenu: ["/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/entry-menu.js"],
+  entryMenu: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/entry-menu.js"],
   //: The Boards & maps gallery on its own (boards-gallery.js; INBOX 1772): it paints before the board code has run.
   boardsGallery: [...LAZY_MODULES.libraryList, "/js/boards-gallery.js"],
   //: A board's miniature (map-preview.js): `mapPreview` returns the empty svg and draws into it once this is in.

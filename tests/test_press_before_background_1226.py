@@ -32,11 +32,10 @@ def _stops(name: str) -> dict[int, str]:
 def test_the_logo_breathes_in_steps(name: str) -> None:
     """A smooth endless loop is a frame of the whole window at every refresh: 120 a second with nothing moving but this."""
     used = re.findall(rf"animation: {name} (\S+) (.+) infinite;", CSS)
-    assert used == [("7s", "var(--emblem-steps)")]
-    assert re.findall(r"^(\.emblem\S*(?: \.emblem\S*)?) \{\n  --emblem-steps: steps\((\d+)\);", CSS, re.M) == [
-        (".emblem-art", "10"),
-        (".emblem-mark .emblem-art", "5"),
-    ]
+    assert used == [("7s", "steps(10)")]
+    #: The bottom bar's mark is on every tab at 24px: half as many steps.
+    mark = re.search(r"\.emblem-mark \.emblem-art:not\(\.is-still\) :is\(([^)]+)\) \{\n  animation-timing-function: steps\((\d+)\);", CSS)
+    assert mark.groups() == (".emblem-float, .emblem-shadow-breathe", "5")
     a_second = (len(_stops(name)) - 1) * 10 / 7
     assert a_second <= 15
 
@@ -52,7 +51,7 @@ def test_no_step_of_the_breath_can_be_seen() -> None:
 def test_the_background_holds_its_picture_for_a_press() -> None:
     parts = [
         ART[ART.index("  const BG_ART_PRESS_MS") : ART.index("  // A timestamp gate")],
-        ART[ART.index("  function bgArtLoop(") : ART.index("  const bgArtContext")],
+        ART[ART.index("  function bgArtLoop(") : ART.index("  // **Depth**")],
     ]
     script = """
 let now = 0, id = 0; const due = new Map(), heard = {}, held = [];

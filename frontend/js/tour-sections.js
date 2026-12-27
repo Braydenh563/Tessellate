@@ -459,6 +459,7 @@
           target: "#timeline-jump-today",
           side: "bottom",
           tab: "timeline",
+          need: "entries", // an empty timeline has no day to jump back to, so no button
           title: "Back to today",
           text: "Today scrolls the timeline back to now.",
         },

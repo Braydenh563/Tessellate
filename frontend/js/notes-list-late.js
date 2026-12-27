@@ -546,3 +546,32 @@ wikiLinks.showHeading = ({ kind, entry, heading }) => {
   const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
   window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
 };
+
+//: The headings a `[TOC]` lists, outside code fences, as level and text.
+function mdTocEntries(text) {
+  const entries = [];
+  let fenced = false;
+  for (const line of String(text || "").split("\n")) {
+    if (MD_CODE_FENCE.test(line)) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced) continue;
+    const heading = /^(#{1,6})\s+(.*\S)\s*$/.exec(line);
+    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/\s+#+$/, "") });
+  }
+  return entries;
+}
+
+//: The reference a note carries for one board, the one place the text form is
+//: written. Read by the "/" menu and by the board's own "Add to a note", so
+//: the two cannot write two different spellings of the same object.
+function boardEmbedMarkdown(board) {
+  const isMap = board?.type !== "board";
+  const title = String(board?.title || (isMap ? "Untitled map" : "Untitled board"))
+    .replace(/[[\]|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
+  return `![[${isMap ? "map" : "board"}:${board?.id}|${title}]]`;
+}

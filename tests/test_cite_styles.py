@@ -115,8 +115,8 @@ def test_a_document_with_no_style_keeps_its_numbered_notes() -> None:
 
 
 def test_a_long_run_of_brackets_is_read_in_no_time() -> None:
-    import time
+    from tests._clock import least_cpu
 
-    start = time.perf_counter()
-    citations.for_export("[@a]: x\n" + "[@a, " * 40_000 + "(2020). \"" * 20_000)
-    assert time.perf_counter() - start < 2
+    text = "[@a]: x\n" + "[@a, " * 40_000 + "(2020). \"" * 20_000
+    cpu, _ = least_cpu(lambda: citations.for_export(text), under=2)
+    assert cpu.took < 2, cpu.why

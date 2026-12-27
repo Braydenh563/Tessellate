@@ -2925,14 +2925,6 @@ button.answer-figure-open {
    refresh, blurred glass included, for as long as it is open, and every press waits behind that. The stops are
    --ease-in-out each way, spelt out because a stepped loop has no curve of its own. The bottom bar's mark, 24px and on
    every tab, takes half as many for the same step. */
-.emblem-art {
-  --emblem-steps: steps(10);
-}
-
-.emblem-mark .emblem-art {
-  --emblem-steps: steps(5);
-}
-
 @keyframes emblem-breathe {
   0%, 100% { transform: none; }
   10% { transform: translateY(-0.804%) rotate(-0.268deg); }
@@ -2979,11 +2971,15 @@ button.answer-figure-open {
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art:not(.is-still) .emblem-float {
-  animation: emblem-breathe 7s var(--emblem-steps) infinite;
+  animation: emblem-breathe 7s steps(10) infinite;
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art:not(.is-still) .emblem-shadow-breathe {
-  animation: emblem-shadow-breathe 7s var(--emblem-steps) infinite;
+  animation: emblem-shadow-breathe 7s steps(10) infinite;
+}
+
+:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-mark .emblem-art:not(.is-still) :is(.emblem-float, .emblem-shadow-breathe) {
+  animation-timing-function: steps(5);
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art.is-arriving:not(.is-still) .emblem-cell-c {

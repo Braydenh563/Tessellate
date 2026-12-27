@@ -34,7 +34,8 @@ def test_the_page_does_not_say_a_model_is_needed_to_file_or_answer():
 def test_the_page_names_every_graph_layout_the_app_offers():
     graph = with_pieces("graph.js")
     kinds = re.search(r'return \[("force"[^\]]*)\]\.includes\(saved\)', graph).group(1)
-    names = [k.strip().strip('"') for k in kinds.split(",") if k.strip().strip('"') != "map"]
+    names = [k.strip().strip('"') for k in kinds.split(",") if k.strip().strip('"') not in ("map", "...graphLayout.scenes")]
+    names += re.findall(r'"([a-z]+)"', re.search(r"graphLayout\.scenes = \[([^\]]*)\]", graph).group(1))
     line = re.search(r"([A-Z][a-z]+(?:, [a-z]+)*,? and [a-z]+ layouts)", _text(PAGE)).group(1).lower()
     assert all(name in line for name in names), (names, line)
 

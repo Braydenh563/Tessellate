@@ -10,6 +10,7 @@ in localStorage until Save or Cancel, and the next start offers it back once.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -49,6 +50,7 @@ def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -
     parts = [
         _function(source, "function keepNoteEditLocally(draft, now = false) {"),
         _function(source, "function forgetNoteEditLocally() {"),
+        *(re.search(rf"  const {name} = .*?;\n", source).group(0) for name in ("keptName", "keptLabel")),
         _function(source, "async function offerKeptNoteEdit() {"),
     ]
     script = (
@@ -71,6 +73,7 @@ async function apiJson() {
 }
 function withTitle(content, title) { return title ? `# ${title}\\n\\n${content}` : content; }
 function clipText(t) { return t; }
+function noteNamePlain(t) { return t; }
 function notePreviewText(t) { return t; }
 """
         + f"const NOTE_CONTENT = {json.dumps(note_content)};\n"
