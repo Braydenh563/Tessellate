@@ -9,6 +9,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import ai_reads
 from tessellate.ai.tools._common import _visible
 from tessellate.core import deps, text_memo
 from tessellate.core.config import loaded_users_clock
@@ -129,10 +130,12 @@ def _reminders(session: Session) -> list[dict]:
     from tessellate.ai.reminder_private import reminder_texts
 
     rows = reminder_repo.every(session, include_done=True, limit=300)
-    #: One kept on a private note is said without its words or its place, as every other lister says it.
-    words = reminder_texts(session, rows)
+    #: One kept on a private note or document is neither counted nor said, but inside its own open private space (L-chat-7400).
+    words, own = reminder_texts(session, rows), ai_reads.own_space(session)
+    words.update({r.id: r.text or "" for r in rows if own and r.workspace_id == own})
+    rows = [r for r in rows if words[r.id] == (r.text or "")]
     return [{"id": r.id, "text": words[r.id], "due_at": _wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
-             "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": _wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
+             "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": _wall(r.end_at), "location": r.location or "",
              "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates,
              "repeat_zone": r.repeat_zone} for r in rows]
 

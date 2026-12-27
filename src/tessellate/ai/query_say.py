@@ -378,7 +378,7 @@ class _Teller:
 
     def _lead(self, rows: list[dict]) -> str:
         plan, total, order = self.plan, self.found.total, self.order()
-        if plan.skip and len(rows) > 1:
+        if plan.skip and rows:
             lead = f"{self.noun(2).capitalize()} {plan.skip + 1} to {plan.skip + len(rows)} of {_number(total)}{order}"
         elif plan.limit and (ahead := next((c for c in plan.conds if c.op == "ahead"), None)) and not plan.down:
             lead = f"Your next {realise.count_word(len(rows))} {self.scope(len(rows), but=ahead)}"

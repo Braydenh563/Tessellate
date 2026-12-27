@@ -17,13 +17,12 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import PurePath
 
-from sqlalchemy import func, inspect, select
+from sqlalchemy import and_, func, inspect, not_, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import study
-from tessellate.ai.reminder_private import PRIVATE_REMINDER, reminder_texts
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
-from tessellate.core import cjk, clock, filetypes, task_line
+from tessellate.core import cjk, clock, filetypes, task_line, vault
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
     NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED, private_step_reminders,
@@ -152,6 +151,7 @@ _TITLE = _of("title:text", "title", "titles", "name", "heading")
 _NOTE = _of("note:text", "note", "notes", "note attached", "linked note")
 _USED_ON = _of("used_on:dates", "days used")
 _NOTES = _of("notes", "notes", "note", "used", "size")
+_ON_DOCUMENT = _of("document:text", "document", "documents", "doc", "docs")
 
 
 class Book:
@@ -208,13 +208,17 @@ class Book:
     def select(self, model: type, *where: object, order: object = None) -> list[dict]:
         """The rows of a model as its fields, dates on the person's clock."""
         kept = [c.key for c in inspect(model).columns if c.key not in _INNER or c.key in _READ_TOO]
-        query = select(*(getattr(model, key) for key in kept)).where(*where)
-        return [{key: self.local(value) for key, value in zip(kept, row, strict=True)} for row in self.session.execute(query.order_by(order if order is not None else model.id))]
+        query = select(*(getattr(model, key) for key in kept)).where(*where, *_visible(self, model))
+        rows = [{key: self.local(value) for key, value in zip(kept, row, strict=True)} for row in self.session.execute(query.order_by(order if order is not None else model.id))]
+        if model is Entry and own_space(self.session):
+            for row in rows:  # a private note's words are sealed in the row itself
+                row["content"] = manager_text.readable(row["content"] or "")
+        return rows
 
 
 #: Read for what is worked out of them, and never said as they are.
 _READ_TOO = frozenset(
-    "id workspace_id category_id entry_id source_id content messages tags details fields filename original_name text kind done archived_at board_settings source_entry_id target_entry_id key due".split()
+    "id workspace_id category_id entry_id document_id source_id content messages tags details fields filename original_name text kind done archived_at board_settings source_entry_id target_entry_id key due".split()
 )
 
 
@@ -240,14 +244,52 @@ def _categories(book: Book) -> dict[int, str]:
     return book.once("categories", lambda: dict(book.session.execute(select(Category.id, Category.name).where(Category.name != UNCATEGORISED)).all()))  # type: ignore[return-value]
 
 
+def _private_spaces(book: Book) -> frozenset[str]:
+    return book.once("private spaces", lambda: frozenset(book.session.scalars(select(Space.id).where(Space.is_private.is_(True)))))  # type: ignore[return-value]
+
+
+def own_space(session: Session) -> str:
+    """The private space the question is asked inside, while the vault is open, else "" (the rule of `core/ai_reads`,
+    by the space the request names, so the Statistics page keeps it too)."""
+    asked = session.info.get("workspace_id") or ""
+    if not asked or vault.key() is None:
+        return ""
+    return asked if session.scalar(select(Space.id).where(Space.id == asked, Space.is_private.is_(True))) else ""
+
+
+def _visible(book: Book, model: type) -> list:
+    """The one rule of what is read, for every kind: nothing private, its own flag's or its space's, but what is in
+    the private space the question is asked inside. Outside it a private thing is neither counted nor said."""
+    if model is Space:
+        return [or_(Space.is_private.is_(False), Space.id == own_space(book.session))]
+    columns, own, out = model.__table__.c, own_space(book.session), []
+    shut = _private_spaces(book) - {own}
+    if "workspace_id" in columns and shut:
+        out.append(or_(columns.workspace_id.is_(None), columns.workspace_id.notin_(shut)))
+    for flag in ("is_private", "in_private_note"):
+        if flag in columns:
+            out.append(or_(columns[flag].is_(False), columns.workspace_id == own) if own else columns[flag].is_(False))
+    return out
+
+
 def _spaces(book: Book) -> dict[str, str]:
-    named = lambda: {"default": "Default", **dict(book.session.execute(select(Space.id, Space.name).where(Space.is_private.is_(False))).all())}  # noqa: E731
+    named = lambda: {"default": "Default", **dict(book.session.execute(select(Space.id, Space.name).where(*_visible(book, Space))).all())}  # noqa: E731
     return book.once("spaces", named)  # type: ignore[return-value]
 
 
+def _unseen(book: Book, model: type) -> frozenset[int]:
+    """The ids `_visible` leaves out: what hangs on one is as private as it is. Off the table itself: a session that
+    reads for the AI is shown no private document, so it could not say which are."""
+    def make() -> frozenset[int]:
+        seen = _visible(book, model)
+        return frozenset(book.session.connection().execute(select(model.__table__.c.id).where(not_(and_(*seen)))).scalars()) if seen else frozenset()
+
+    return book.once(f"unseen:{model.__tablename__}", make)  # type: ignore[return-value]
+
+
 def _hidden(book: Book) -> frozenset[int]:
-    """The private notes and boards: what hangs on one is as private as it is."""
-    return book.once("hidden", lambda: frozenset(book.session.scalars(select(Entry.id).where(Entry.is_private.is_(True)))))  # type: ignore[return-value]
+    """The private notes and boards."""
+    return _unseen(book, Entry)
 
 
 def _placed(book: Book, row: dict) -> dict:
@@ -320,7 +362,7 @@ def _unticked(content: str) -> list[str]:
 
 
 def _notes(book: Book) -> list[dict]:
-    live = (Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_draft.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None))
+    live = (Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_draft.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None), *_visible(book, Entry))
     rows = [_placed(book, row) for row in book.select(Entry, *live, order=Entry.created_at) if (row["content"] or "").strip()]
     by_id = {row["id"]: row for row in rows}
     for row in rows:
@@ -363,19 +405,16 @@ def _status(row: dict, now: datetime) -> str:
 
 def _reminders(book: Book) -> list[dict]:
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
+    notes, papers, own = _hidden(book), _unseen(book, Document), own_space(book.session)
     rows = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
-    stepped = private_step_reminders(book.session, [row["id"] for row in rows])  # a private goal's steps are in no list
-    rows = [row for row in rows if row["id"] not in stepped]
-    kept = {row["id"] for row in rows}
-    texts = reminder_texts(book.session, [r for r in book.session.execute(select(Reminder.id, Reminder.text, Reminder.entry_id, Reminder.document_id)) if r.id in kept])
+    titled = select(Document.id, Document.title).where(Document.id.in_(select(Reminder.document_id)), Document.deleted_at.is_(None), *_visible(book, Document))
+    documents = {i: title or "Untitled" for i, title in book.session.execute(titled)}
+    #: A private goal's step, note or document holds it: it is left out whole, not counted (L-general-639).
+    stepped = private_step_reminders(book.session, [row["id"] for row in rows])
+    rows = [row for row in rows if row["entry_id"] not in notes and row["document_id"] not in papers and (row["id"] not in stepped or (own and row["workspace_id"] == own))]
     for row in rows:
-        #: One on a private note or document is counted, as the Reminders page counts it, and none of its words are said.
-        if texts[row["id"]] == PRIVATE_REMINDER:
-            #: Not "no note": it has one, which is private.
-            held = "Private note" if row["entry_id"] else ""
-            row.update(text=PRIVATE_REMINDER, location=None, entry_id=None)
-        else:
-            held = titles.get(row["entry_id"], "")
+        held = titles.get(row["entry_id"], "")
+        row["document"] = documents.get(row["document_id"], "")
         row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=held, space=_spaces(book).get(row["workspace_id"], ""))
         row["recurring"] = "" if (row["recurring"] or "none") == "none" else row["recurring"]
         row["status"] = _status(row, book.now.replace(tzinfo=None))
@@ -386,7 +425,7 @@ def _documents(book: Book) -> list[dict]:
     from tessellate.repo import study as study_repo
 
     sets = {d.id for d in study_repo.marked_rows(book.session, live_only=False) if study_repo.record_of(d.properties)}
-    rows = book.select(Document, Document.is_private.is_(False), Document.archived_at.is_(None), Document.deleted_at.is_(None), order=Document.created_at)
+    rows = book.select(Document, Document.archived_at.is_(None), Document.deleted_at.is_(None), order=Document.created_at)
     for row in rows:
         _placed(book, row)
         row.update(_title=row["title"] or "Untitled", _open=f"#/docs/{row['id']}", words=cjk.prose_word_count(row["content"]), code=filetypes.is_code(row["file_type"]), left=_unticked(row["content"] or ""))
@@ -397,7 +436,7 @@ def _boards(book: Book) -> list[dict]:
     from tessellate.entry import private_board
     from tessellate.repo import whiteboard as whiteboard_repo
 
-    live = (Entry.is_board.is_(True), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.archived_at.is_(None))
+    live = (Entry.is_board.is_(True), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.archived_at.is_(None), *_visible(book, Entry))
     maps = {i for i, settings in book.session.execute(select(Entry.id, private_board.SETTINGS_COLUMN).where(*live)) if '"map"' in (settings or "")}
     notes = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
     cards: dict[int, list[str]] = defaultdict(list)
@@ -431,12 +470,12 @@ def _file_type(mime: str, name: str) -> str:
 
 def _files(book: Book) -> list[dict]:
     """What is attached to a note, and the pictures put in without one: a private note's stay out."""
-    live = {i: short_name({"content": c}) for i, c in book.session.execute(
-        select(Entry.id, Entry.content).where(Entry.id.in_(select(Attachment.entry_id)), Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.archived_at.is_(None)))}
+    live = {i: short_name({"content": manager_text.readable(c or "")}) for i, c in book.session.execute(
+        select(Entry.id, Entry.content).where(Entry.id.in_(select(Attachment.entry_id)), *_visible(book, Entry), Entry.is_deleted.is_(False), Entry.archived_at.is_(None)))}
     rows = [row for row in book.select(Attachment) if row["entry_id"] in live]
     for row in rows:
         _placed(book, row).update(_title=row["filename"], _open=f"#/library/file/{row['id']}", note=live[row["entry_id"]], mime=_file_type(row["mime"], row["filename"]))
-    for up in book.select(MediaUpload, MediaUpload.in_private_note.is_(False), MediaUpload.board_only.is_(False)):
+    for up in book.select(MediaUpload, MediaUpload.board_only.is_(False)):
         name = up["original_name"] or up["filename"]
         rows.append({**_placed(book, up), "size": up["size_bytes"] or 0, "_title": name, "_open": f"#/library/image/{up['id']}", "note": "", "entry_id": None, "mime": _file_type("", up["filename"])})
     return rows
@@ -451,7 +490,7 @@ def _recordings(book: Book) -> list[dict]:
 
 
 def _contacts(book: Book) -> list[dict]:
-    rows = book.select(Contact, Contact.is_private.is_(False), Contact.deleted_at.is_(None))
+    rows = book.select(Contact, Contact.deleted_at.is_(None))
     for row in rows:
         row.update(_title=row["name"], _open=f"#/library/contacts/{row['id']}", space=_spaces(book).get(row["workspace_id"], ""), phone=[], email=[], address=[], link=[])
         for way in json.loads(row["details"] or "[]"):
@@ -488,8 +527,7 @@ def _bookmarks(book: Book) -> list[dict]:
 
 
 def _chats(book: Book) -> list[dict]:
-    private = getattr(Conversation, "is_private", None)
-    rows = book.select(Conversation, Conversation.archived_at.is_(None), *([private.is_(False)] if private is not None else []))
+    rows = book.select(Conversation, Conversation.archived_at.is_(None))
     for row in rows:
         row.update(_title=row["title"] or "Untitled chat", _open=f"#/chat/{row['id']}", messages=len(json.loads(row["messages"] or "[]")), space=_spaces(book).get(row["workspace_id"], ""))
     return rows
@@ -560,7 +598,7 @@ def _deck_cards(book: Book) -> list[dict]:
     out = []
     for doc in study_repo.marked_rows(book.session):
         record = study_repo.record_of(doc.properties)
-        if not record or record["kind"] != "deck" or doc.is_private or doc.archived_at or not shown(doc):
+        if not record or record["kind"] != "deck" or doc.id in _unseen(book, Document) or doc.archived_at or not shown(doc):
             continue
         day = study_repo.due_day(record, doc.created_at)
         row = {"_open": f"#/docs/{doc.id}", "note": doc.title.split(": ", 1)[-1], "space": _spaces(book).get(doc.workspace_id or "default", ""),
@@ -613,7 +651,7 @@ _KINDS = [
                  _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "todo", "to do", "checkboxes", "left to do"), _of("boxes", "checklist", "checklists", "tick list")), shows=("words", "category", "created_at"),
          parts=(Part("checklist", "checklists", ("checklists", "checklist", "tick lists", "tick list"), "checklist", True),)),
     Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "recurring", "priority", "location"),
-         worked=(_NOTE, _SPACE, _of("status:text", "status", "state")), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
+         worked=(_NOTE, _ON_DOCUMENT, _SPACE, _of("status:text", "status", "state")), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
     Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS), parts=(Part("code file", "code files", ("code files", "code file", "scripts", "script"), "code", True),)),
     Kind("board", Entry, "board", "boards", ("boards", "board"), _boards, size="things", holds="things", shows=("type", "things", "created_at"),
@@ -677,7 +715,7 @@ _BOOKS_MAX = 2
 def book(session: Session, now: datetime) -> Book:
     """The notebook as tables, kept while nothing it is read from has been written: a follow-on reads no row twice."""
     now = clock.on_users_zone(now)
-    where = (scope(session), str(now.tzinfo))
+    where = (scope(session), str(now.tzinfo), own_space(session))
     #: The day too: a card past its day is due on the day it is read.
     seen = (now.date(), tuple(writes(model) for model in _READ), session.execute(select(func.count(Entry.id), func.max(Entry.updated_at))).one())
     held = _BOOKS.get(where)

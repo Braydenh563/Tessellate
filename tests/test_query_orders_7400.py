@@ -56,7 +56,7 @@ def _names(said: str) -> list[str]:
     return re.findall(r"^(?:- |\| )\[\*\*(.+?)\*\*\]", said, re.M)
 
 
-GOALS, REMINDERS = ["Read", "Paint", "Run"], ["Sooner", "A reminder on a private note", "Mid", "Later"]
+GOALS, REMINDERS = ["Read", "Paint", "Run"], ["Sooner", "Mid", "Later"]
 LONGEST, EDITED = ["Alpha", "Charlie", "Bravo"], ["Alpha", "Charlie", "Bravo"]
 
 
