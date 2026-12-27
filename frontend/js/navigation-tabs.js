@@ -501,10 +501,9 @@ function activeNotesSection() {
   return NOTES_SECTIONS.includes(saved) ? saved : "browse";
 }
 
-//: **The pressed tab button's stop** (L-general-541; `revealTab`): its write while it held focus settled the
-//: press's style inside the click (2 to 7ms of every press at 4x). Two frames on, at the companion's clean point: by then a pointer press has handed the focus to the page
-//: (`focusTabPage`, queued first), and a write on a button without focus settles nothing. Read when it runs,
-//: so a second press in between keeps the stop that press gave.
+//: **The pressed tab button's stop** (L-general-541; `revealTab`): a write while it held focus settled the
+//: press's style inside the click (2 to 7ms at 4x). Two frames on the page has the focus (`focusTabPage`, queued first).
+//: Read when it runs, so a second press in between keeps its own stop.
 revealTab.tabStop = (button) => {
   afterFrames(() => {
     const write = () => { button.tabIndex = button.classList.contains("active") ? 0 : -1; };
