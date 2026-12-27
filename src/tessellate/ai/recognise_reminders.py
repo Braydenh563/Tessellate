@@ -289,6 +289,17 @@ def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, 
     return at
 
 
+#: Before the clock bare ("Dinner sat 7pm"), after it only at the end ("7pm sat.", "6pm on sun").
+_DAY_BEFORE = lazy_compile(r"\b(?:on\s+)?(?:sat|sun|wed)\s+\Z", re.I)
+_DAY_AFTER = lazy_compile(r"\s+(?:on\s+)?(?:sat|sun|wed)\b(?=\s*(?:[.,!?]|\Z))", re.I)
+
+
+def _short_day_beside(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    """The spans of a short weekday touching a clock, to cut with it."""
+    before, after = _DAY_BEFORE.search(text[:start]), _DAY_AFTER.match(text, end)
+    return [(before.start(), before.end())] if before else [(after.start(), after.end())] if after else []
+
+
 def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     """The reminder's own words (the time cut out) and its priority."""
     #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
@@ -296,6 +307,8 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else _start_lead(text, _clock_start(text, s)), s.end) for s in spans if _is_time_words(s, text, spans)]
     #: "what I did before at 5pm": the clock's own "at" went, so the "before" ahead of it is the reminder's.
     cuts = [(start if _CLOCK_LEAD.match(text[start:end]) else _deadline_start(text, start), end) for start, end in cuts]
+    #: "sat", "sun" and "wed" are words too, so the reader of spans leaves them; beside a clock they are the day.
+    cuts += [(start, end) for s in spans if s.kind == "time" for start, end in _short_day_beside(text, s.start, s.end)]
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
@@ -372,6 +385,9 @@ def _start_lead(text: str, start: int) -> int:
     return found.start() if found else start
 
 
+_DAY_NAMES = frozenset(
+    "monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december".split()
+)
 _CLOCK_TAIL = lazy_compile(r"(?<!\s)\s+(?:(?:at\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)|at\s+\d{1,2}(?::\d{2})?|\d{1,2}:\d{2})\Z", re.I)
 
 
@@ -384,7 +400,9 @@ def _keep_due_day(rest: str, cut_words: list[str]) -> str:
     day = _CLOCK_TAIL.sub("", cut_words[0].strip()).strip()
     if not day or re.fullmatch(r"(?:at\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)?", day, re.I) or day.lower().startswith("in "):
         return rest
-    return f"{rest} {day[0].upper() + day[1:]}" if day[0].isalpha() else f"{rest} {day}"
+    #: A weekday or month is a name; "end of month" and "next week" are not.
+    named = day.split()[0].lower() in _DAY_NAMES
+    return f"{rest} {day[0].upper() + day[1:]}" if named else f"{rest} {day}"
 
 
 #: "between 8 and 10", "from 8pm to 10pm": a window of the clock. Bare numbers
