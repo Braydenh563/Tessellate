@@ -36,4 +36,5 @@ def test_a_quiet_redraw_keeps_the_place():
     at = TIMELINE.index("async function renderTimeline()")
     body = TIMELINE[at : TIMELINE.index("\n}\n", at)]
     assert "if (!quiet && !feed.closest" in body
-    assert body.count("if (!quiet") == 4 and "if (!quiet) timelineViewWaiting(load);" in body
+    assert body.count("if (!quiet") == 5 and "if (!quiet) timelineViewWaiting(load);" in body
+    assert "if (!quiet) timelineOpenOnNewest();" in body, "opening on the newest moves the place too"
