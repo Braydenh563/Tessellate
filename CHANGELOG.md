@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.
@@ -18,7 +19,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
 - The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
-- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
