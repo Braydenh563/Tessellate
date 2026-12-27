@@ -132,10 +132,11 @@
     const { bottom } = nameMarkBuddyLedges();
     const fallbacks = [];
     if (bottom) {
-      for (let x = innerWidth - NMB_GUTTER - NMB_W; x >= NMB_GUTTER; x -= 96) fallbacks.push({ kind: "bar", pose: "sit", legs: "peek", x, y: bottom.top - NMB_SEAT, edge: { el: document.getElementById("status-bar"), type: "top", kind: "bar", y: bottom.top } });
+      for (let x = innerWidth - NMB_GUTTER - NMB_W; x >= NMB_GUTTER; x -= 96) fallbacks.push({ kind: "bar", pose: "sit", legs: "peek", x, y: bottom.top - NMB_SEAT, edge: { el: bottom.el, type: "top", kind: "bar", y: bottom.top } });
     }
     if (settling) return nameMarkBuddyRestSpot(tab, obstacles, near, fallbacks, best);
-    const corner = { kind: "corner", pose: "stand", legs: "", x: innerWidth - NMB_GUTTER - NMB_W, y: (bottom ? bottom.top : innerHeight) - NMB_FEET - NMB_GUTTER };
+    //: With no bar at the foot of the page it stands on the window's own edge, not a gutter over it.
+    const corner = { kind: "corner", pose: "stand", legs: "", x: innerWidth - NMB_GUTTER - NMB_W, y: bottom ? bottom.top - NMB_FEET - NMB_GUTTER : innerHeight - NMB_FEET };
     fallbacks.push(corner);
     //: A peek is checked too now (`nameMarkBuddyHits`): its eyes were over
     //: New note on the phone (INBOX 521, perchall.js).
