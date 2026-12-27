@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 25 | 0 | 0 | 21 | 25 |
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 52 | 8 | 0 | 18 | 60 |
-| all | 0 | 108 | 15 | 1 | 98 | 123 |
+| general | 0 | 53 | 8 | 0 | 18 | 61 |
+| all | 0 | 109 | 15 | 1 | 98 | 124 |
 
 ## Dispatch
 
@@ -161,6 +161,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-14050** `general` open, M: The notebook folder should carry contacts (vcf) and goals and lists, and Import should read them back. From free roam 16. Evidence: src/tessellate/entry/folder_files.py:67 contacts and goals in LEFT_OUT; /export/folder zip from 5 notes held no contacts.vcf or goals file
 - [ ] **L-general-14051** `general` open, S: Quick note pressed right after unlock keeps every letter typed. From free-roam-16. Evidence: Alt+N within 3 s of unlock: first letter typed is lost while the quick note module loads
 - [ ] **L-general-14052** `general` open, S: The reminder toast says 1 h 30 min, not a rounded hour. From free-roam-16. Evidence: reminder 'in 90 minutes' toasts 'in 1 hour'
+- [ ] **L-general-14053** `general` open, S: A bookmark address with spaces and no dot is refused, not saved encoded. From free-roam-16. Evidence: blind test: 'not a url' saves as not%20a%20url
 
 ## Owner calls
 - [ ] **L-general-3820** `general` partly, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release. Built 2026-12-26 on agent/updsign-1226 (`tests/test_update_signed_version_l3820.py`; the real 0.7.0 installer offered as 9.9.9 passed before and is refused now). Open until the trial pre-release has run the new release step with the real key, and until the old form is deleted at `OLD_FORM_ENDS` (0.10.0). That deletion takes no way back with it: 0.8.0 and before cannot open a newer notebook, so they are refused before the download (L-general-7051). Independent review 2026-12-26 (w-start): no way found to run an unsigned file or an older installer signed as another version than the one asked for; the real 0.7.0 and 0.8.0 `.sig` files verify and are refused under any later number. Its one gap, a stable press not held to the version shown, is fixed (`apply_tag` always; `tests/test_update.py`). Left: the trial pre-release with the real key (no published release has a `.manifest` yet, and no Windows run of the step), then delete the old form at 0.10.0. 2026-12-27: updater-old-installer passed on Windows (run 52044090657): the published 0.8.0 is accepted as itself and refused as 0.8.1. A local server cannot stand in for the listing (the app downloads only from GitHub hosts); the apply path is covered by test_update_signed_version_l3820.py. Reopened 2026-12-27 (w-win13): proven on Windows is only that the published 0.8.0 is accepted and refused as 0.8.1 (run 52044090657); no trial pre-release has used the new signing step with the real key. Publishing one is the owner's.
