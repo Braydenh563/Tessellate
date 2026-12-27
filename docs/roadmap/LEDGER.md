@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
-| ui-modernisation | 0 | 14 | 0 | 0 | 21 | 14 |
+| ui-modernisation | 0 | 13 | 0 | 0 | 21 | 13 |
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 44 | 9 | 0 | 17 | 53 |
-| all | 0 | 90 | 16 | 1 | 97 | 106 |
+| all | 0 | 89 | 16 | 1 | 97 | 105 |
 
 ## Dispatch
 
@@ -100,7 +100,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8510** `ui-modernisation` open, M: Library and every wide list: short eye travel at 1366 to 2560, the view switch in plain sight, and better views than List and Cards where they earn it (a preview beside the list, a gallery by kind). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'when notes like that stretch all the way across th epage it is a lot of eye movement'; 'with the library layout if there are better view options or methods feel free please'. Blend at 1366: title x 370, time x 1300; the List and Cards switch is only behind the more menu
 - [ ] **L-ui-modernisation-8511** `ui-modernisation` open, M: Nothing lost in the new design: a test that every control, menu row, tab and panel of today's look is reachable in the blend, run after every merge. From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'all the new features and things that all the other sessions and free roam agents do will need to be incorporated into the new designs. I want no features lost'
 - [ ] **L-ui-modernisation-519** `ui-modernisation` open, S: Windows laptop: narrow the window below 600 px, tap each bottom bar tab, then scroll a long sidebar: its top rows fade with the scroll. From BACKLOG audit 2026-12-19, BL-device-and-owner-52, area mobile, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: bar taps work. Runner: check_webview_touch with the window narrowed below 600 px asserts a finger tap on each bottom bar tab opens it (the row fade exists only from 820 px up, frontend/css/glass-bars-lazy.css:208, so that half of the row is stale).
-- [ ] **L-ui-modernisation-12050** `ui-modernisation` open, S: Phone: a toast lands on top of an open sheet and hides its rows. From w-sheets-1227 blind test. Evidence: 390: reminders toast about 370x110 covers the first search result and Sort; a theme toast covered both forks in Forks of this chat
 
 ## timeline
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).
