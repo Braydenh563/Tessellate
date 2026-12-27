@@ -149,6 +149,10 @@ const prefs = {
     else if (!shut || !globalThis.keepWords) prefs.set(key, text);
     if (shut || globalThis.keepWords?.read) globalThis.keepWords?.(key, text, shut);
   },
+  //: Every stored key that starts with `prefix`.
+  keys(prefix) {
+    return Object.keys(prefsStore()).filter((key) => key.startsWith(prefix));
+  },
   remove(key) {
     prefs.writes += 1;
     try {
@@ -470,3 +474,9 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
   };
   return { resizeNextFrame, onViewportResize, observeSize };
 })();
+
+//: A deleted meeting takes its unsent words.
+globalThis.document?.addEventListener("notebook-written", (e) => {
+  const id = /^DELETE\/entries\/(\d+)(\/p|$)/.exec(e.detail)?.[1];
+  if (id) prefs.keys(`meeting-draft:${id}@`).forEach(prefs.remove);
+});

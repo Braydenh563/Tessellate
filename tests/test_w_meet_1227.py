@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 
 from datetime import datetime
 
@@ -76,3 +78,93 @@ def test_a_first_escape_in_a_box_with_words_stays_on_the_meeting() -> None:
     """Source text: L-general-12250, Escape in Add a decision closed the whole meeting."""
     page = (JS_DIR / "meetings-page.js").read_text(encoding="utf-8")
     assert '(event.key === "Escape" && input.value.trim())' in page
+
+
+#: Hub 24's review of ad1210a3: drafts were plain text, one key for every space and every tab.
+_DRAFTS = """
+const stored = new Map(), tabStore = new Map();
+const prefs = { has: (k) => stored.has(k), get: (k, f) => stored.get(k) ?? f, set: (k, v) => stored.set(k, v),
+  setJSON: (k, v) => stored.set(k, JSON.stringify(v)), json: (k, f) => (stored.has(k) ? JSON.parse(stored.get(k)) : f),
+  remove: (k) => stored.delete(k), keys: (p) => [...stored.keys()].filter((k) => k.startsWith(p)) };
+const sessionStorage = { getItem: (k) => tabStore.get(k) ?? null, setItem: (k, v) => tabStore.set(k, v) };
+let shut = false, space = "default";
+const spacesCache = [{ id: "default" }, { id: "p", is_private: true }];
+const activeSpaceId = () => space;
+const ensureModule = async () => {};
+const heldFilesKeep = { scope: async () => "vault",
+  seal: async (text, scope) => (shut ? null : { scope, box: Buffer.from(text).toString("base64") }),
+  unseal: async (sealed) => (shut ? null : Buffer.from(sealed.box, "base64").toString()) };
+"""
+
+
+def _drafts(call: str):
+    source = (JS_DIR / "meetings.js").read_text(encoding="utf-8")
+    block = source[source.index("  const latest = new Map();") : source.index("  Object.assign(kit, { drafts")]
+    code = f"{_DRAFTS}\n{block}\n(async () => {{ {call} }})().then((v) => (console.log(JSON.stringify(v)), process.exit(0)));"
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr[-900:]
+    return json.loads(out.stdout)
+
+
+def test_no_meeting_draft_is_stored_as_it_was_typed() -> None:
+    plain, opened = _drafts(
+        "await drafts.put('k', { title: 'secret words' });"
+        " const plain = [...stored.values()].join(' '); return [plain, await drafts.open('k')];"
+    )
+    assert "secret" not in plain and opened == {"title": "secret words"}
+
+
+def test_with_no_key_nothing_is_written_and_a_locked_draft_stays_shut() -> None:
+    assert _drafts(
+        "await drafts.put('k', { a: 1 }); shut = true; await drafts.put('n', { a: 2 });"
+        " return [[...stored.keys()], await drafts.open('k')];"
+    ) == [["k"], None]
+
+
+def test_the_new_meeting_draft_is_its_spaces_own() -> None:
+    assert _drafts("const a = drafts.newKey(); space = 'p'; return [a !== drafts.newKey(), drafts.lock()];") == [True, "space"]
+
+
+def test_a_live_tabs_half_typed_line_stays_with_it_and_a_closed_tabs_is_taken() -> None:
+    live, gone = _drafts(
+        "stored.set('meeting-draft:1@other', JSON.stringify({ at: 1, sealed: {} }));"
+        " const channel = new BroadcastChannel('meeting-drafts'); channel.onmessage = ({ data }) => data.ask && channel.postMessage({ here: 'other' });"
+        " const a = await drafts.claim('meeting-draft:1@'); const live = [stored.has(a), stored.has('meeting-draft:1@other')];"
+        " channel.close(); const b = await drafts.claim('meeting-draft:1@');"
+        " return [live, [stored.has(b), stored.has('meeting-draft:1@other')]];"
+    )
+    assert live == [False, True] and gone == [True, False]
+
+
+LISTENER = 'globalThis.document?.addEventListener("notebook-written'
+
+
+def test_deleting_or_purging_a_meeting_drops_its_drafts() -> None:
+    source = (JS_DIR / "prefs.js").read_text(encoding="utf-8")
+    code = (
+        f"{_DRAFTS}\nlet hear; globalThis.document = {{ addEventListener: (kind, run) => (hear = run) }};\n"
+        f"{source[source.index(LISTENER) :]}\n"
+        "for (const id of [1, 2, 3, 12]) stored.set(`meeting-draft:${id}@t`, 'x');"
+        " hear({ detail: 'DELETE/entries/1' }); hear({ detail: 'DELETE/entries/2/purge' });"
+        " hear({ detail: 'DELETE/entries/3/links/9' }); console.log(JSON.stringify([...stored.keys()]));"
+    )
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr[-900:]
+    assert json.loads(out.stdout) == ["meeting-draft:3@t", "meeting-draft:12@t"]
+
+
+def test_a_mention_in_another_case_still_leaves_the_job() -> None:
+    from tessellate.entry import meeting_page
+
+    for text, known, owner in (
+        ("Call @priya", ["Priya"], "Priya"), ("Call @SAM", ["Sam"], "Sam"), ("Call @tom okafor", ["Tom Okafor"], "Tom Okafor"),
+    ):
+        read = meeting_page.as_read(text, NOW, known)
+        assert (read["what"], read["owner"]) == ("Call", owner)
+
+
+def test_a_date_that_is_not_a_day_gives_no_chip() -> None:
+    from tessellate.entry import meetings
+
+    day = lambda said: meetings.meeting_day(f"---\ntype: Meeting\ndate: {said}\n---\n# Sync\n")  # noqa: E731
+    assert (day("next Tuesday"), day("2026-12-27 14:00")) == ("", "2026-12-27 14:00")

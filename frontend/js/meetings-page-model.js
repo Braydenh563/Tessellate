@@ -76,6 +76,7 @@
   async function load(id) {
     const s = session(id);
     const data = await apiJson(`/entries/${id}/meeting`);
+    kit.drafts.ready();
     //: Words that never reached the server are kept over what it says now; the save then finds out if they clash.
     if (!s.dirty.size) {
       take(s, data);
@@ -85,37 +86,20 @@
   }
 
   // --- what has not reached the server --------------------------------------------------------------------------
-  // **Nothing typed is lost** (L-general-12002): the changed parts, and the words in a field not yet entered, wait in
-  // this browser until a save answers, so a reload or a server that is away loses none of them. A private meeting's
-  // words are sealed (held-files.js), never written as they are.
-  const keptKey = (id) => `meeting-draft:${id}`;
+  // Changed parts and unentered words wait until a save answers (L-general-12002, `kit.drafts`).
+  const keptKey = (id) => `meeting-draft:${id}@`;
   function keep(s) {
     clearTimeout(s.keepLater);
     s.keepLater = 0;
+    const key = keptKey(s.id) + kit.drafts.tab();
     const parts = new Set([...s.dirty, ...(s.sending || [])]);
     const fields = Object.fromEntries(Object.entries(s.fields).filter(([, words]) => words.trim()));
-    if (!parts.size && !Object.keys(fields).length) {
-      s.kept = "";
-      return prefs.remove(keptKey(s.id));
-    }
-    const kept = { hash: s.hash, base: s.base, parts: Object.fromEntries([...parts].map((part) => [part, s.model[part]])), fields };
-    const text = (s.kept = JSON.stringify(kept));
-    if (!s.data.private) return prefs.set(keptKey(s.id), text);
-    return ensureModule("heldFiles").then(async () => {
-      const sealed = await heldFilesKeep.seal(text, await heldFilesKeep.scope());
-      //: Typed on, or saved, while it was sealed: the later turn writes that.
-      if (sealed && s.kept === text) prefs.setJSON(keptKey(s.id), { sealed });
-    });
+    if (!parts.size && !Object.keys(fields).length) return kit.drafts.drop(key);
+    return kit.drafts.put(key, { hash: s.hash, base: s.base, parts: Object.fromEntries([...parts].map((part) => [part, s.model[part]])), fields });
   }
-  const keepSoon = (s) => (s.keepLater ||= setTimeout(() => keep(s), 200));
+  const keepSoon = (s) => (s.keepLater ||= setTimeout(() => keep(s), 30));
 
-  async function readKept(id) {
-    const held = prefs.json(keptKey(id), null);
-    if (!held?.sealed) return held;
-    await ensureModule("heldFiles");
-    const text = await heldFilesKeep.unseal(held.sealed);
-    return text ? JSON.parse(text) : null;
-  }
+  const readKept = async (id) => kit.drafts.open(await kit.drafts.claim(keptKey(id)));
 
   //: The note moved on since: the save is refused, and `resolve` merges or asks, as for any other clash.
   function putBackKept(s, kept) {

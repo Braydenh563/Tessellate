@@ -164,7 +164,7 @@ def meetings(session: Session, terms: list[str], space: str) -> list[dict]:
                 "meeting", "meetings", entry.id, title, _first_other(words, title), score,
                 why="matched the title" if _score(terms, title, "") else "matched the text",
                 space=entry.workspace_id or "default", where="In Notes", type_word="Meeting",
-                held=shape.meeting_date(entry.content),
+                held=shape.meeting_day(entry.content),
             ))
     return out
 

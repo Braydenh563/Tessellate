@@ -445,6 +445,12 @@ def meeting_date(content: str) -> str:
     return values[0] if values else ""
 
 
+def meeting_day(content: str) -> str:
+    """The date, where it reads as one: "next Tuesday" is words, not a day to show."""
+    said = meeting_date(content)
+    return said if starts(said) else ""
+
+
 #: The property Finish writes: when the meeting was over, on the writer's own clock.
 FINISHED = "finished"
 

@@ -106,34 +106,34 @@ def test_one_timer_at_most_and_none_while_hidden() -> None:
     assert "flush(s)" in closing
 
 
-def test_a_private_meetings_words_are_kept_sealed_or_not_at_all() -> None:
-    """A private meeting's words never reach the browser's storage as they are. The clock is numbers; what waits for the
-    server (L-general-12002) is sealed for a private meeting, so nothing typed is lost and nothing private is readable."""
+def test_a_meetings_words_are_kept_sealed_or_not_at_all() -> None:
+    """What waits for the server (L-general-12002) is sealed for every meeting, private or not (hub 24: it was on the
+    lock screen's storage as typed), so `keep` hands the words to `kit.drafts` and writes none itself."""
     assert "clockWrite(s.id, { at: first, since: now, started: now, spent: {} })" in SOURCE
-    code = (
-        "const stored = {}; const prefs = { set: (k, v) => (stored[k] = v), setJSON: (k, v) => (stored[k] = JSON.stringify(v)), remove: (k) => delete stored[k] };"
-        " const ensureModule = async () => {}; const heldFilesKeep = { scope: async () => 'vault', seal: async () => ({ box: 'sealed' }) };"
-        + _block("const keptKey =", "\n") + _block("function keep(s) {", "\n  }\n")
-    )
-    call = (
-        "const s = (priv) => ({ id: 1, data: { private: priv }, dirty: new Set(['notes']), fields: { actions: 'secret job' },"
-        " model: { notes: 'secret words' }, base: {}, hash: 'h' });"
-        " keep(s(false)); const open = stored['meeting-draft:1']; delete stored['meeting-draft:1'];"
-        " return keep(s(true)).then(() => [open.includes('secret words') && open.includes('secret job'), stored['meeting-draft:1']]);"
-    )
-    out = subprocess.run(
-        ["node", "-e", f"{code}\n(() => {{ {call} }})().then((v) => console.log(JSON.stringify(v)))"],
-        capture_output=True, text=True, timeout=30, check=False,
-    )
-    assert out.returncode == 0, out.stderr[-600:]
-    plain, sealed = json.loads(out.stdout)
-    assert plain is True and "secret" not in sealed and "sealed" in sealed
+    block = _block("const keptKey =", "\n") + _block("function keep(s) {", "\n  }\n")
+    assert "prefs." not in block and "kit.drafts.put(key" in block and "kit.drafts.drop(key)" in block
 
 
 def _node(code: str):
     out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=False)
     assert out.returncode == 0, out.stderr[-900:]
     return json.loads(out.stdout)
+
+
+def _drafts_js() -> str:
+    """`kit.drafts` as meetings.js has it, over a seal that only scrambles, for scripts that keep a draft."""
+    source = (JS_DIR / "meetings.js").read_text(encoding="utf-8")
+    block = source[source.index("  const latest = new Map();") : source.index("  Object.assign(kit, { drafts")]
+    return (
+        "const stored = {}; const prefs = { has: (k) => k in stored, get: (k, d) => stored[k] ?? d, set: (k, v) => (stored[k] = v),"
+        " json: (k, d) => (k in stored ? JSON.parse(stored[k]) : d), setJSON: (k, v) => (stored[k] = JSON.stringify(v)),"
+        " remove: (k) => delete stored[k], keys: (p) => Object.keys(stored).filter((k) => k.startsWith(p)) };"
+        " const sessionStorage = { getItem: () => 't', setItem() {} }; const BroadcastChannel = undefined;"
+        " const spacesCache = []; const activeSpaceId = () => 'default'; const ensureModule = async () => {};"
+        " const heldFilesKeep = { scope: async () => 'vault', seal: async (text) => ({ box: Buffer.from(text).toString('base64') }),"
+        " unseal: async (held) => Buffer.from(held.box, 'base64').toString() };\n"
+        "const drafts = (() => {\n" + block + "return drafts; })();\n"
+    )
 
 
 def test_words_left_in_an_adder_are_added_and_kept_until_then() -> None:
@@ -156,9 +156,7 @@ def test_a_change_with_the_server_away_is_made_and_kept_once() -> None:
     in their part are not put back in the adder as well, which added them a second and third time."""
     model = (JS_DIR / "meetings-page-model.js").read_text(encoding="utf-8")
     code = (
-        "const stored = {}; const prefs = { json: (k, d) => (k in stored ? JSON.parse(stored[k]) : d),"
-        " set: (k, v) => (stored[k] = v), setJSON: (k, v) => (stored[k] = JSON.stringify(v)), remove: (k) => delete stored[k] };"
-        "const window = { MeetingsKit: {}, addEventListener() {} }; const document = { addEventListener() {} };"
+        _drafts_js() + "const window = { MeetingsKit: { drafts }, addEventListener() {} }; const document = { addEventListener() {} };"
         "let away = false; const apiJson = async () => { if (away) throw new Error('away');"
         " return { content_hash: 'h', agenda: [], notes: '', decision_rows: [], actions: [] }; };"
         "const voiceLine = () => 'failed';\n" + model + "\n(async () => { const kit = window.MeetingsKit.page;"
@@ -175,32 +173,34 @@ def test_a_clash_that_turns_out_the_same_leaves_no_draft_behind() -> None:
     draft stayed with its old hash, came back on the next load and the words typed after it were lost."""
     model = (JS_DIR / "meetings-page-model.js").read_text(encoding="utf-8")
     code = (
-        "const stored = {}; const prefs = { json: (k, d) => (k in stored ? JSON.parse(stored[k]) : d),"
-        " set: (k, v) => (stored[k] = v), setJSON: (k, v) => (stored[k] = JSON.stringify(v)), remove: (k) => delete stored[k] };"
-        "const window = { MeetingsKit: {}, addEventListener() {} }; const document = { addEventListener() {} };"
+        _drafts_js() + "const window = { MeetingsKit: { drafts }, addEventListener() {} }; const document = { addEventListener() {} };"
         "let now = { content_hash: 'old', agenda: [], notes: '', decision_rows: [], actions: [] };"
         "const apiJson = async (url, o) => { if (o) throw Object.assign(new Error('moved'), { status: 409 }); return now; };"
         "const refreshEntries = async () => {}; const voiceLine = () => 'failed';\n" + model
         + "\n(async () => { const page = window.MeetingsKit.page; const s = await page.load(1);"
         " s.model.notes = 'R9'; s.dirty.add('notes'); page.keep(s); now = { ...now, content_hash: 'new', notes: 'R9' };"
-        " await page.flush(s); console.log(JSON.stringify({ hash: s.hash, left: Object.keys(stored) })); })();"
+        " await page.flush(s); await new Promise((done) => setTimeout(done, 20)); console.log(JSON.stringify({ hash: s.hash, left: Object.keys(stored) })); })();"
     )
     assert _node(code) == {"hash": "new", "left": []}
 
 
 def test_the_new_meeting_form_comes_back_until_it_is_made_or_cancelled() -> None:
-    """L-general-12002: Escape or a press outside closed New meeting and everything typed in it was gone."""
+    """L-general-12002: Escape or a press outside closed New meeting and everything typed in it was gone. Hub 24: what
+    comes back is never in storage as typed."""
     source = (JS_DIR / "meetings.js").read_text(encoding="utf-8")
-    start = source.index('const NEW_FORM = "meeting-draft:new";')
+    start = source.index("  const heldForm = ")
     code = (
-        "const stored = {}; const prefs = { setJSON: (k, v) => (stored[k] = v), remove: (k) => delete stored[k] };"
-        + source[start : source.index("//: **New meeting** (decision 1)", start)]
-        + "const on = {}; const card = { addEventListener: (kind, run) => (on[kind] = run) }; let title = 'Roof';"
-        " const forget = keepForm(card, true, () => ({ title })); on.input(); const held = { ...stored };"
-        " forget(); title = 'late'; on.focusout();"
-        " console.log(JSON.stringify([blankForm({}), blankForm({ title: 'x' }), held, stored]));"
+        _drafts_js() + "const lockNow = { open: true }; const authToken = () => 'k';\n"
+        + source[source.index("  const blankForm = ") : source.index("\n", source.index("  const blankForm = "))]
+        + "\n" + source[start : source.index("//: **New meeting** (decision 1)", start)]
+        + "const on = {}; const card = { addEventListener: (kind, run) => (on[kind] = run) }; let title = 'secret roof';"
+        " const settle = () => new Promise((done) => setTimeout(done, 20));"
+        " (async () => { const forget = keepForm(card, true, () => ({ title })); on.input(); await settle();"
+        " const raw = JSON.stringify(stored); const back = await heldForm({}, true);"
+        " forget(); title = 'late'; on.focusout(); await settle();"
+        " console.log(JSON.stringify([blankForm({}), blankForm({ title: 'x' }), raw.includes('secret'), back, stored])); })();"
     )
-    assert _node(code) == [True, False, {"meeting-draft:new": {"title": "Roof"}}, {}]
+    assert _node(code) == [True, False, False, {"title": "secret roof"}, {}]
 
 
 def test_a_time_that_cannot_be_read_is_asked_again_with_the_words_in_the_box() -> None:

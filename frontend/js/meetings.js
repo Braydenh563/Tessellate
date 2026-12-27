@@ -160,7 +160,49 @@
     return { titleInput, whenInput, openedAt, people, points };
   }
 
-  const NEW_FORM = "meeting-draft:new";
+  //: Unsent words (L-general-12002): sealed under their space's lock, never as typed; a meeting's are its tab's.
+  const latest = new Map();
+  const tabId = () => (sessionStorage.getItem("meeting-tab") || (sessionStorage.setItem("meeting-tab", Math.random().toString(36).slice(2)), tabId()));
+  const tabs = typeof BroadcastChannel === "function" ? new BroadcastChannel("meeting-drafts") : null;
+  const answered = new Set();
+  if (tabs) tabs.onmessage = ({ data }) => (data.ask ? tabs.postMessage({ here: tabId() }) : answered.add(data.here));
+  const drafts = {
+    tab: tabId,
+    lock: () => (spacesCache.length ? (spacesCache.find((space) => space.id === activeSpaceId())?.is_private ? "space" : "vault") : null),
+    newKey: () => `meeting-draft:new:${activeSpaceId()}`,
+    //: The key is fetched early: the server may be gone at the sealing.
+    ready: () => ensureModule("heldFiles").then(() => heldFilesKeep.scope()),
+    put(key, words, lock = drafts.lock()) {
+      const text = JSON.stringify(words);
+      latest.set(key, text);
+      return ensureModule("heldFiles").then(async () => {
+        const sealed = await heldFilesKeep.seal(text, lock);
+        if (sealed && latest.get(key) === text) prefs.setJSON(key, { at: Date.now(), sealed });
+      });
+    },
+    drop: (key) => (latest.delete(key), prefs.remove(key)),
+    async open(key) {
+      const held = prefs.json(key, null);
+      if (!held?.sealed) return null;
+      await ensureModule("heldFiles");
+      const text = await heldFilesKeep.unseal(held.sealed);
+      return text ? JSON.parse(text) : null;
+    },
+    //: This tab's key, a closed tab's draft moved to it.
+    async claim(prefix) {
+      const mine = prefix + tabId();
+      if (prefs.has(mine) || !prefs.keys(prefix).length) return mine;
+      answered.clear();
+      tabs?.postMessage({ ask: true });
+      await new Promise((done) => setTimeout(done, 150));
+      const left = prefs.keys(prefix).filter((key) => !answered.has(key.slice(prefix.length)));
+      const newest = left.sort((a, b) => prefs.json(a, {}).at - prefs.json(b, {}).at).pop();
+      if (newest) prefs.set(mine, prefs.get(newest)), prefs.remove(newest);
+      return mine;
+    },
+  };
+  Object.assign(kit, { drafts });
+
   //: **Escape loses nothing** (L-general-12002): a form opened blank comes back with what was typed in it, until the
   //: meeting is made or Cancel is pressed.
   const blankForm = (given) => !(given.title || given.people?.length || given.agenda?.length || given.notes || given.when);
@@ -170,20 +212,23 @@
     people: [...people.input.heldTags(), ...(people.input.value.trim() ? [people.input.value.trim()] : [])],
     when: whenInput.value === openedAt ? "" : whenInput.value,
   });
-  const heldForm = (given, blank) => (blank ? { ...given, ...prefs.json(NEW_FORM, {}) } : given);
+  const heldForm = async (given, blank) => (blank ? { ...given, ...(await drafts.open(drafts.newKey())) } : given);
   function keepForm(card, on, read) {
     let held = on;
+    const [key, lock] = [drafts.newKey(), drafts.lock()];
+    if (on) drafts.ready();
     const keep = () => {
       if (!held) return;
       const words = read();
-      if (Object.values(words).some((value) => value.length)) prefs.setJSON(NEW_FORM, words);
-      else prefs.remove(NEW_FORM);
+      if (Object.values(words).join("")) drafts.put(key, words, lock);
+      //: A sheet the lock emptied keeps its draft.
+      else if (!lockNow.open || authToken()) drafts.drop(key);
     };
     card.addEventListener("input", keep);
     card.addEventListener("focusout", keep);
     return () => {
       held = false;
-      if (on) prefs.remove(NEW_FORM);
+      if (on) drafts.drop(key);
     };
   }
 
@@ -194,7 +239,7 @@
   //: with its transcript under Notes.
   async function openNewMeeting(given = {}) {
     const blank = blankForm(given);
-    const { title = "", people: named = [], agenda = [], when = "", notes = "", then = null, stay = false } = heldForm(given, blank);
+    const { title = "", people: named = [], agenda = [], when = "", notes = "", then = null, stay = false } = await heldForm(given, blank);
     //: One at a time: a double click on a Create row (whose dialog fades
     //: rather than vanishing) pressed it twice and stacked two sheets.
     if (document.querySelector('[data-sheet="new-meeting"]')) return;
