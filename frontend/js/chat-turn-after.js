@@ -42,6 +42,12 @@
     return due;
   }
 
+  //: A chat whose first answer still waits on this device gets its id from that one, or this turn would begin another.
+  async function chatBegun(conv) {
+    await flushNoteOutbox();
+    if (conv.id === null) throw new TypeError("its first answer still waits");
+  }
+
   //: The chat was deleted meanwhile, or the answer saved as the page went.
   const savedElsewhere = (t) => t.convRef.gone || (chatQueue.leaving && t.left);
 
@@ -466,12 +472,50 @@
       Object.assign(turnRecord, { kept: { ...payload, at: new Date().toISOString() }, cards: t.userBubble?.sent?.attachmentCards });
     },
     //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
-    saveFailed(t, turnRecord) {
-      if (!t.opts.replaceLast && !t.checkpointed) {
+    //: While the app is away the answer waits on this device (`createNoteSafely.turn`) and goes in once it is back.
+    async saveFailed(t, turnRecord, payload, replaces, error) {
+      const counted = !replaces && !t.checkpointed;
+      if (counted) {
         t.convRef.turns.splice(t.convRef.turns.indexOf(turnRecord), 1);
         t.bubble.dataset.unsaved = "1";
       }
-      toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(t.answerRaw)] });
+      const landed = (saved, made) => {
+        if (counted) {
+          delete t.bubble.dataset.unsaved;
+          t.convRef.turns.push(turnRecord);
+        }
+        Kit.chatSendTurn.stage.saved(t, saved, made);
+      };
+      const copy = { action: ["Copy the answer", () => copyToClipboard(t.answerRaw)] };
+      if (createNoteSafely.later?.(error)) t.bubble.held = await createNoteSafely.turn(payload, { conv: t.convRef, replaces: replaces && !t.checkpointed, landed });
+      if (t.bubble.held) toast("This answer is kept on this device. It goes into the chat as soon as the app answers.", "info", copy);
+      else toast(voiceLine("failed", "save this chat turn"), true, copy);
+    },
+    // The saved turn's part on screen: the chat's address and name when this made it, its usage, its place in the list.
+    saved(t, saved, made) {
+      const { bubble, convRef, viewing } = t;
+      const nameChat = (id) =>
+        apiJson(`/conversations/${id}/retitle`, { method: "POST", silent: true })
+          .then((named) => {
+            if (chatConv.id === id) $("chat-title").textContent = named.title;
+            loadConversationList();
+          })
+          .catch(() => {});
+      if (saved && viewing()) renderChatUsage(saved.tokens);
+      if (made) {
+        if (viewing()) {
+          chatAddressFor(saved);
+          $("chat-title").textContent = saved.title;
+        }
+        // A name typed before the first message was sent beats both the
+        // question-derived title and the model's. See `renameCurrentConversation`.
+        // Else the AI names the thread now there is something to name. Silent
+        // best-effort: the question-derived title stays if the model can't.
+        if (!applyPendingChatTitle(saved.id, viewing())) nameChat(saved.id);
+      } else if (saved && newChatNeedsName(t, saved)) nameChat(convRef.id);
+      bubble.turnIndex = convRef.turns.length - 1;
+      chatHistoryToSend.saved(bubble);
+      loadConversationList();
     },
     // The finished turn kept in memory and saved to the conversation, replacing or appending.
     async persist(t) {
@@ -495,59 +539,28 @@
       // row rather than racing it to create a second conversation.
       if (t.checkpointRun) await t.checkpointRun;
       if (savedElsewhere(t)) return;
-      const nameChat = (id) =>
-        apiJson(`/conversations/${id}/retitle`, { method: "POST", silent: true })
-          .then((named) => {
-            if (chatConv.id === id) $("chat-title").textContent = named.title;
-            loadConversationList();
-          })
-          .catch(() => {});
+      const payload = Kit.chatTurnPayload(t, turnRecord);
+      if (convRef.private) {
+        Kit.chatSendTurn.stage.keepInMemory(t, turnRecord, payload);
+        return Kit.chatSendTurn.stage.saved(t);
+      }
+      //: Another try at an answer that waited here: over it if it has gone in since, in its place if not.
+      const earlier = opts.restore?.held;
+      const replaces = Boolean(opts.replaceLast || earlier?.landed);
+      earlier?.drop();
       try {
-        const payload = Kit.chatTurnPayload(t, turnRecord);
-        if (convRef.private) {
-          Kit.chatSendTurn.stage.keepInMemory(t, turnRecord, payload);
-        } else if (convRef.id === null) {
-          const created = await apiJson("/conversations", {
-            method: "POST",
-            body: JSON.stringify(payload),
-          });
-          convRef.id = created.id;
-          if (viewing()) {
-            chatAddressFor(created);
-            $("chat-title").textContent = created.title;
-            renderChatUsage(created.tokens);
-          }
-          // A name typed before the first message was sent beats both the
-          // question-derived title and the model's. See `renameCurrentConversation`.
-          const namedByHand = applyPendingChatTitle(created.id, viewing());
-          // Let the AI name the thread once there's something to name. Silent
-          // best-effort: the question-derived title stays if the model can't.
-          if (!namedByHand) {
-            nameChat(created.id);
-          }
-        } else if (opts.replaceLast || t.checkpointed) {
-          // `checkpointed` matters as much as `replaceLast` here: a long agent
-          // turn has already written a row for this exchange (see checkpointTurn),
-          // so appending would leave the conversation holding the same question
-          // twice: once half-finished and once complete.
-          const saved = await apiJson(`/conversations/${convRef.id}/turns/last`, {
-            method: "PUT",
-            body: JSON.stringify(payload),
-          });
-          if (viewing()) renderChatUsage(saved.tokens);
-          if (newChatNeedsName(t, saved)) nameChat(convRef.id);
-        } else {
-          const saved = await apiJson(`/conversations/${convRef.id}/turns`, {
-            method: "POST",
-            body: JSON.stringify(payload),
-          });
-          if (viewing()) renderChatUsage(saved.tokens);
-        }
-        bubble.turnIndex = convRef.turns.length - 1;
-        chatHistoryToSend.saved(bubble);
-        loadConversationList();
-      } catch {
-        Kit.chatSendTurn.stage.saveFailed(t, turnRecord);
+        if (convRef.id === null && convRef.began) await chatBegun(convRef);
+        const made = convRef.id === null;
+        // `checkpointed` matters as much as `replaces` here: a long agent
+        // turn has already written a row for this exchange (see checkpointTurn),
+        // so appending would leave the conversation holding the same question
+        // twice: once half-finished and once complete.
+        const [method, path] = made ? ["POST", "/conversations"] : replaces || t.checkpointed ? ["PUT", `/conversations/${convRef.id}/turns/last`] : ["POST", `/conversations/${convRef.id}/turns`];
+        const saved = await apiJson(path, { method, body: JSON.stringify(payload) });
+        if (made) convRef.id = saved.id;
+        Kit.chatSendTurn.stage.saved(t, saved, made);
+      } catch (error) {
+        await Kit.chatSendTurn.stage.saveFailed(t, turnRecord, payload, replaces, error);
       }
     },
     afterAnswer(t) {
@@ -587,6 +600,7 @@
         const partial = {
           prior_versions: opts.priorVersions?.length ? opts.priorVersions : null,
           question,
+          turn_key: t.key,
           // A turn that ended by asking saves the question as its answer, so a
           // reloaded thread shows what was asked rather than an empty bubble
           // (INBOX 171: "all the ai responses dissappeared"; the question
@@ -614,6 +628,7 @@
           //: A request that outlives its page may carry 64 KB at most; a longer one is sent plainly and may still land.
           send.keepalive = new Blob([JSON.stringify(partial)]).size < 60000;
         }
+        if (convRef.id === null && convRef.began) await chatBegun(convRef);
         if (convRef.id === null) {
           const created = await apiJson("/conversations", {
             method: "POST",

@@ -149,6 +149,39 @@
     }
   }
 
+  //: **A chat's answer that could not be saved waits here too** (L-general-6552), a row whose key starts `c-`: its
+  //: `turn` is the saved turn's body, `chat` the chat's id, `began` the first held turn of a chat with none yet.
+  //: Answers null when there is no room, else what the page keeps of it: `landed` once it is in, `drop()` to let it go.
+  const heldTurns = new Map(); // key -> { conv, landed }, while this page is open
+  const begun = new Map(); // `began` -> the chat it made
+  const isTurn = (item) => item.client_key.startsWith("c-");
+  createNoteSafely.turn = async (turn, { conv, replaces = false, landed }) => {
+    const key = `c-${turn.turn_key}`;
+    if (conv.id === null) conv.began ||= key;
+    const row = { turn, chat: conv.id, began: conv.began, replaces, private: false, held_space: activeSpaceId(), client_key: key, queued_at: Date.now() };
+    const kept = await outboxRow(row, noteIsPrivate(row));
+    const drop = () => writeNoteOutbox(noteOutbox().filter((item) => item.client_key !== key));
+    if (!kept || !writeNoteOutbox([...noteOutbox().filter((item) => item.client_key !== key), kept])) return null;
+    const held = { drop, landed: false };
+    heldTurns.set(key, { conv, landed: (...told) => ((held.landed = true), landed(...told)) });
+    scheduleNoteOutboxFlush();
+    return held;
+  };
+  //: The app is gone, locked or in trouble: later may be answered, where a refusal never is.
+  createNoteSafely.later = (error) => noteServerGone(error) || error.isLockout || !error.status || error.status >= 500 || error.status === 429;
+
+  async function sendHeldTurn({ turn, chat, began, replaces, client_key: key, queued_at: at }, headers) {
+    const id = chat ?? begun.get(began) ?? null;
+    const [method, path] = id === null ? ["POST", "/conversations"] : replaces ? ["PUT", `/conversations/${id}/turns/last`] : ["POST", `/conversations/${id}/turns`];
+    const saved = await apiJson(path, { method, body: JSON.stringify({ ...turn, waited_ms: Math.max(0, Date.now() - at) }), silent: true, headers });
+    if (id === null) begun.set(began, saved.id);
+    const live = heldTurns.get(key);
+    heldTurns.delete(key);
+    if (!live) return;
+    live.conv.id ??= saved.id;
+    live.landed(saved, id === null);
+  }
+
   let noteOutboxTimer = 0;
   let noteOutboxFlushing = null;
 
@@ -179,6 +212,12 @@
         let files = [];
         let bytes = null;
         try {
+          if (isTurn(item)) {
+            await sendHeldTurn(item, headers);
+            writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
+            sent += 1;
+            continue;
+          }
           if (editId) {
             const { client_key: _key, ...edit } = payload;
             await apiJson(`/entries/${editId}`, { method: "PUT", body: JSON.stringify(edit), silent: true, headers });
@@ -204,12 +243,16 @@
           await remindHeld(saved, heldReminder, headers);
           if (saved.filing_state === "pending") watchFiling(saved, { quiet: true });
         } catch (error) {
-          if (noteServerGone(error) || error.isLockout || !error.status || error.status >= 500 || error.status === 429) break;
+          if (createNoteSafely.later(error)) break;
           if (error.status === 423) continue; // its private space is shut
           //: Answered and refused (a note over the size cap, say): resending
           //: would be refused forever, so the words go back where they can be
           //: fixed, Capture's box, after anything already in it.
           writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
+          if (isTurn(item)) {
+            toast(`An answer kept on this device was refused (${error.message}).`, true, { action: ["Copy the answer", () => copyToClipboard(item.turn.answer)] });
+            continue;
+          }
           hasFiles && quickNoteFiles.drop(item.client_key);
           returnNoteToCapture(bytes ? item.content : stripStagedUrls(payload.content), error.message, Boolean(item.sealed));
           if (bytes) quickNoteFiles.toCaptureAgain(bytes);
@@ -250,9 +293,9 @@
     if (!count) return;
     const text = notice.querySelector(".note-outbox-text");
     const edits = held.filter((item) => item.edit_id).length;
-    const notes = count - edits;
-    const parts = [notes && (notes === 1 ? "1 note" : `${notes} notes`), edits && (edits === 1 ? "1 edit" : `${edits} edits`)].filter(Boolean);
-    setLabel(text, `ph:cloud-slash ${parts.join(" and ")} ${count === 1 ? "is" : "are"} kept on this device until the app answers.`);
+    const turns = held.filter(isTurn).length;
+    const parts = [[count - edits - turns, "note"], [edits, "edit"], [turns, "chat answer"]].filter(([n]) => n).map(([n, what]) => nounCount(n, what));
+    setLabel(text, `ph:cloud-slash ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")} ${count === 1 ? "is" : "are"} kept on this device until the app answers.`);
   }
 
   //: A held note is a pending row at the top of `#entry-list`, in the note
@@ -265,7 +308,7 @@
     if (!list) return;
     for (const old of list.querySelectorAll(":scope > li.pending-note")) old.remove();
     const filtered = noteSearch || activeCategory || draftsOnly || favouritesOnly;
-    const held = filtered ? [] : noteOutbox().filter((item) => !item.edit_id);
+    const held = filtered ? [] : noteOutbox().filter((item) => !item.edit_id && !isTurn(item));
     if (!held.length) return;
     const rows = document.createDocumentFragment();
     //: Newest first, as the list is.

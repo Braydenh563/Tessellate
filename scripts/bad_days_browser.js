@@ -1,9 +1,10 @@
 // Bad days with the page open, on a real server: the half of scripts/bad_days.py that needs a browser.
 //
-//   node scripts/bad_days_browser.js [server_gone|two_windows|asleep] ...
+//   node scripts/bad_days_browser.js [server_gone|answer_cut|two_windows|asleep] ...
 //
 //   server_gone  the server is killed while words are typed into Capture, a note's edit form and a document,
 //                stays away for GONE seconds (default 60), and is started again on the same folder;
+//   answer_cut   the model, the connection and then the app itself go away in the middle of an answer;
 //   two_windows  two windows and a phone change one note and one document at the same moment;
 //   asleep       the computer sleeps for nine hours with a half-typed note open, and wakes on the next day.
 //
@@ -17,6 +18,7 @@ const ROOT = path.join(__dirname, "..");
 const PORT = Number(process.env.PORT || 8871);
 process.env.BASE = `http://127.0.0.1:${PORT}`;
 const { boot, fillLock } = require(path.join(ROOT, "scratchpad/ui-sweeps/lib.js"));
+const PYTHON = process.env.PYTHON || path.join(ROOT, ".venv/bin/python");
 const GONE = Number(process.env.GONE || 60) * 1000;
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 // lib.js says each request the dead server refused; the days say their own lines.
@@ -28,7 +30,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 class Server {
   constructor(dir) { this.dir = dir; }
   async start() {
-    this.child = spawn(process.env.PYTHON || path.join(ROOT, ".venv/bin/python"),
+    this.child = spawn(PYTHON,
       ["-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", String(PORT)],
       { cwd: ROOT, stdio: "ignore", env: { ...process.env, PYTHONPATH: "src", TESSELLATE_DATA_DIR: this.dir, TESSELLATE_NO_AUTO_INSTALL: "1", HF_HUB_OFFLINE: "1" } });
     for (let i = 0; i < 240; i++) {
@@ -42,6 +44,16 @@ class Server {
     // with no line and exit 0.
     if (this.child.exitCode !== null || this.child.signalCode !== null) return null;
     return new Promise((resolve) => { this.child.once("exit", resolve); this.child.kill("SIGKILL"); });
+  }
+}
+
+// The stand-in model, slow enough for an answer to be cut in the middle.
+class Model extends Server {
+  constructor() { super(null); this.port = PORT + 1; this.url = `http://127.0.0.1:${this.port}/v1`; }
+  async start() {
+    this.child = spawn(PYTHON, [path.join(ROOT, "scratchpad/fake_openai_server.py"), "--port", String(this.port)],
+      { stdio: "ignore", env: { ...process.env, FAKE_STREAM_DELAY_MS: "900" } });
+    if (!await until(() => fetch(`${this.url}/models`).then((r) => r.ok), 10000)) throw new Error("the stand-in model did not start");
   }
 }
 
@@ -130,6 +142,56 @@ const DAYS = {
     }, 45000);
     say(await heard(page));
     if (!found) lost(`after the server came back: ${JSON.stringify(page.seen)}`);
+  },
+
+  async answer_cut({ server, page, say, lost }) {
+    const model = new Model();
+    try {
+      await model.start();
+      await api(page, "/models/provider", "POST", { provider: "openai", base_url: model.url });
+      await api(page, "/entries", "POST", { content: "The boiler was serviced in May." });
+      const cuts = {
+        "the model": { cut: () => model.kill(), mend: () => model.start() },
+        "the connection": { cut: () => page.context().setOffline(true), mend: () => page.context().setOffline(false) },
+        "the app": { cut: () => server.kill(), mend: () => server.start() },
+      };
+      for (const [what, { cut, mend }] of Object.entries(cuts)) {
+        step(what);
+        const asked = `When was the boiler serviced, asked as ${what} goes?`;
+        await page.evaluate(() => { switchTab("chat"); newChatConversation(); });
+        await page.locator("#chat-input").fill(asked);
+        await page.keyboard.press("Enter");
+        const talk = () => page.evaluate(() => document.querySelector("#chat-messages").innerText.replace(/\s+/g, " "));
+        if (!await until(async () => (await talk()).includes("I checked your"), 20000)) { lost(`${what}: no answer began: ${(await talk()).slice(-200)}`); continue; }
+        await cut();
+        const over = await until(async () => !await page.locator("#chat-stop").isVisible(), 25000);
+        await wait(800);
+        const left = await talk();
+        say([`${what}: ${left.slice(left.indexOf(asked) + asked.length)}`, ...await heard(page)]);
+        if (!over) lost(`${what}: still answering 25 s after it went`);
+        if (!left.includes(asked)) lost(`${what}: the question left the screen`);
+        //: A model that stops leaves the answer Atlas writes from the notes in its place, and says so.
+        const words = what === "the model" ? "The model stopped before it could answer" : "I checked your";
+        if (!left.includes(words)) lost(`${what}: the words already written left the screen`);
+        await mend();
+        if (await page.locator("#lock-password").waitFor({ timeout: 6000 }).then(() => true, () => false)) await fillLock(page);
+        // What a person finds the next time the chat is opened.
+        let [seen, times] = ["", 0];
+        const kept = async () => {
+          for (const one of await api(page, "/conversations?limit=5")) {
+            const { messages } = await api(page, `/conversations/${one.id}`);
+            const told = JSON.stringify(messages);
+            times = messages.filter((m) => m.role === "user" && m.content === asked).length;
+            if (told.includes(asked)) return (seen = told).includes(words) && told;
+          }
+          return "";
+        };
+        if (!await until(kept, 25000)) lost(`${what}: the chat's history holds ${seen ? "the question alone" : "nothing of it"}`);
+        else if (times !== 1) lost(`${what}: the history holds it ${times} times`);
+      }
+    } finally {
+      model.kill();
+    }
   },
 
   async two_windows({ page, say, lost }) {

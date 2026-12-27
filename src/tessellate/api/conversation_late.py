@@ -1,0 +1,58 @@
+"""Where a chat's turn goes when it is sent again or late (L-general-6552).
+
+The page keeps an answer it could not save and sends it once the app answers, so the same turn can arrive twice, after
+another window's, or after its own half-written row. `turn_key` is the page's own name for one turn: it is written over
+its own row wherever that is, and over no other.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import timedelta
+from typing import Protocol
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tessellate.core.database import Conversation
+
+#: How far back a new chat sent again is looked for: its first try was moments before the app went.
+RECENT = 20
+#: The longest wait believed: a page whose clock was put back or forward says anything.
+LONGEST_MS = 90 * 86_400_000
+
+
+class _Turn(Protocol):
+    question: str
+    turn_key: str | None
+    waited_ms: int | None
+
+
+def waited(turn: _Turn) -> timedelta:
+    """How long the page held this turn: its answer was given that much earlier."""
+    return timedelta(milliseconds=max(0, min(turn.waited_ms or 0, LONGEST_MS)))
+
+
+def _own_row(messages: list[dict], key: str | None) -> int | None:
+    """Where this very turn's question stands already, from an earlier send of it."""
+    if not key:
+        return None
+    return next((i - 1 for i in range(len(messages) - 1, 0, -1) if messages[i].get("turn_key") == key), None)
+
+
+def placed(messages: list[dict], pair: list[dict], turn: _Turn, *, last: bool = False) -> list[dict]:
+    """`messages` with this turn in it: over its own row, else over the last one (`last`: another try at it), else at
+    the end. A turn that waited writes over the last one only if that asks the same question: it may be another's."""
+    at = _own_row(messages, turn.turn_key)
+    if at is None and last and len(messages) >= 2:
+        same = messages[-2].get("content") == pair[0]["content"]
+        at = len(messages) - 2 if same or turn.waited_ms is None else None
+    return [*messages, *pair] if at is None else [*messages[:at], *pair, *messages[at + 2 :]]
+
+
+def earlier(session: Session, turn: _Turn) -> Conversation | None:
+    """The chat this turn already began, when its first send landed and the answer to it was lost."""
+    if turn.waited_ms is None or not turn.turn_key:
+        return None
+    recent = session.scalars(select(Conversation).order_by(Conversation.id.desc()).limit(RECENT))
+    return next((c for c in recent if _own_row(json.loads(c.messages), turn.turn_key) is not None), None)

@@ -27,6 +27,7 @@ import signal
 import sqlite3
 import sys
 import tempfile
+import threading
 import time
 import traceback
 from contextlib import closing
@@ -557,6 +558,8 @@ def load() -> None:
 
     wiring.register()
     afterunlock.arm = lambda held=True: afterunlock.disarm()
+    #: A start-up thread of this process may hold the turn as it forks, and no thread of the fork would ever let go.
+    os.register_at_fork(after_in_child=lambda: setattr(afterunlock, "_turn", threading.RLock()))
     #: On a throwaway folder: with none given the app would open the repository's own `data/`.
     #: The setting too, for a late thread that asks once the state is reset.
     with tempfile.TemporaryDirectory(prefix="kill-load-") as nowhere:

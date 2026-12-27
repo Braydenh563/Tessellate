@@ -71,7 +71,7 @@
     paint("clear-places", places ? "The open tab, sorting, widths and folded groups." : "Every page opens as it does the first time.", places);
     const drafts = draftsHeld();
     const waiting = (prefs.json("noteOutbox", []) || []).length;
-    const parts = [drafts && nounCount(drafts, "draft"), waiting && `${nounCount(waiting, "note")} waiting to be sent`].filter(Boolean);
+    const parts = [drafts && nounCount(drafts, "draft"), waiting && `${nounCount(waiting, "item")} waiting to be sent`].filter(Boolean);
     paint("kept-drafts", parts.length ? `${parts.join(" and ")}. Only saving or emptying them where you wrote them clears them.` : "Nothing unsaved is kept here.");
   }
 

@@ -61,6 +61,22 @@ def test_the_reader_joins_split_lines_skips_a_bad_one_and_gives_up_on_silence():
     assert said["idle"] == "stalled" and "cancelled" in said["logs"]
 
 
+@node
+def test_a_cut_stream_says_what_happened_not_the_browsers_own_words():
+    """L-general-6552: a browser says "network error" when the app goes away in the middle of an answer."""
+    script = HARNESS.split("(async () => {")[0] + r"""
+(async () => {
+  const cut = (error) => ({ body: { getReader: () => ({ read: () => Promise.reject(error), cancel: () => Promise.resolve() }) } });
+  const said = [];
+  for (const error of [new TypeError("network error"), Object.assign(new Error("stopped"), { name: "AbortError" })])
+    await api.ndjson(cut(error), () => {}).catch((e) => said.push([e.name, e.message]));
+  console.log(JSON.stringify(said));
+})();
+"""
+    out = subprocess.run(["node", "-e", script, _helper()], capture_output=True, text=True, timeout=30, check=True).stdout
+    assert json.loads(out) == [["TypeError", "The app stopped answering before this was finished. Try again."], ["AbortError", "stopped"]]
+
+
 @pytest.mark.parametrize("name", CONSUMERS)
 def test_a_consumer_has_no_reader_of_its_own(name):
     text = frontend_text(name)
