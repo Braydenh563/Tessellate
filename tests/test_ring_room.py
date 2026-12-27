@@ -222,3 +222,13 @@ def test_board_sidebar_lists_keep_all_four_sides_of_the_ring():
     body = next(b for s, b in rules if ".wb-lib-list" in s and ".wb-outline-tree" in s and ".wb-layers-tree" in s)
     assert re.search(r"(?<!-)padding:\s*var\(--ring-room\)", body)
     assert "margin: calc(-1 * var(--ring-room))" in body
+
+
+def test_a_clip_margin_is_never_a_space_token():
+    """Every `--space-*` is `calc(... * var(--density))`, and Chromium refuses a calc in `overflow-clip-margin`: the
+    folds of Settings, Appearance held `var(--space-5)`, which computed to 0px and cut both sides of every full-width
+    field's ring (measured 2026-12-26). `--ring-room` is a plain length."""
+    found = [f"{path.name}: {line.strip()}" for path in sorted(CSS_DIR.glob("*.css"))
+             for line in path.read_text(encoding="utf-8").splitlines()
+             if re.match(r"\s*overflow-clip-margin:[^;]*var\(--space-", line)]
+    assert not found, found

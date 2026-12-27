@@ -1411,12 +1411,14 @@ def mid_sentence(span: str) -> str:
 
 
 #: Every phrase `find` reads holds one of these words, or a day or year in figures. Most sentences hold none, and asking
-#: this costs a fortieth of the long pattern (3,000 notes: 18 ms against 700).
+#: this costs a fortieth of the long pattern (3,000 notes: 18 ms against 700). A holiday is known by its longest word, read
+#: from the names themselves, so one added there is never skipped here.
 _TIME_WORDS = frozenset(
     {*_MONTHS, *WEEKDAY_NUMBERS}
     | set("spring summer autumn fall winter day days week weeks weekend month months year years fortnight fortnights".split())
     | set("quarter hour hours morning afternoon evening night tonight today yesterday tomorrow recently lately late eod".split())
-    | set("christmas easter thanksgiving juneteenth matariki diwali birthday".split())
+    | set("easter thanksgiving juneteenth matariki diwali birthday".split())
+    | {max(re.findall(r"[a-z]+", name), key=len) for name in HOLIDAYS}
 )
 _LETTERS = re.compile(r"[a-z]+")
 _DAY_FIGURE = re.compile(r"\d(?:st|nd|rd|th|\d{3})")

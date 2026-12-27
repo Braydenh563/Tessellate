@@ -211,12 +211,16 @@ CSS_FILES = [
     CSS_DIR / "sidebar-folds-lazy.css",
     #: The thrown companion's fates (companion-throw.js loads it, D6).
     CSS_DIR / "companion-throw-lazy.css",
+    #: The look studio in Settings (`LAZY_MODULES.companionSettings`).
+    CSS_DIR / "companion-studio-lazy.css",
     #: The tree of a chat's forks (chat-forks.js, `LAZY_MODULES.chatForks`, L-chat-1654).
     CSS_DIR / "chat-forks-lazy.css",
     #: The lock screen's screensaver scene (screensaver.js; L-documents-264).
     CSS_DIR / "screensaver-lazy.css",
     #: The companion's far moves and small acts (companion-travel.js loads it, INBOX 1429).
     CSS_DIR / "companion-travel-lazy.css",
+    #: The generated companions' doings (companion-menu.js loads it with avatars-doings.js, L-general-8500).
+    CSS_DIR / "companion-doings-lazy.css",
     #: Movable and resizable panels (panel-movable.js loads it, INBOX 1427).
     CSS_DIR / "panel-movable-lazy.css",
     #: The guided equation editor (lazy-entries.js `mathEditor`, DOCUMENTS_PLAN 16).
@@ -231,6 +235,8 @@ CSS_FILES = [
     CSS_DIR / "writing-desk-lazy.css",
     #: Settings, Appearance, Glass controls: icon buttons in glass (lazy-entries.js `glassControls`, INBOX 1409).
     CSS_DIR / "glass-controls-lazy.css",
+    #: The selection, caret, scrollbar and code colour in a look's own accent (lazy-entries.js `lookReach`).
+    CSS_DIR / "look-reach-lazy.css",
     #: The Appearance quick panel (lazy-entries.js `appearancePanel`, INBOX 1435): the Settings
     #: rules copied under #appearance-panel (scripts/appearance_panel_css.py), then its own.
     CSS_DIR / "appearance-panel-lazy.css",
@@ -247,6 +253,11 @@ CSS_FILES = [
     #: One anatomy for every popup: glyph head, glyph tabs, bordered cards (INBOX 1478).
     CSS_DIR / "popup-anatomy-lazy.css",
     CSS_DIR / "glass-bars-lazy.css",
+    #: The four kinds of glass, in the same bundle.
+    CSS_DIR / "glass-material-lazy.css",
+    #: Chat's "Still open" and the board's floating pieces, each with its own bundle.
+    CSS_DIR / "still-open-lazy.css",
+    CSS_DIR / "board-floats-lazy.css",
     #: The Notes capture bar's card (notes-list.js loads it with capture-card.js, INBOX 1479).
     CSS_DIR / "capture-card-lazy.css",
     #: The in-place equation field (lazy-entries.js `mathField` and `mathEditor`, a9a01e5).

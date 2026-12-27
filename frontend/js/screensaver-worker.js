@@ -44,6 +44,7 @@
     },
     curve: (curve) => answer?.(curve),
     alone: (on) => scene?.alone(on),
+    lean: (to) => scene?.lean(to),
     wake(on) {
       page.hidden = !on;
       scene?.wake(on);

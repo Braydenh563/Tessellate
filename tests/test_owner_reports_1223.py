@@ -150,7 +150,7 @@ console.log(JSON.stringify({ cards, rows, otherDensity: seen() }));
 
 def test_a_refit_goes_straight_to_the_frame_the_last_balance_left():
     balance = _cut("graph-canvas-motion.js", "function gcBalanceFit(s, placed, passes = 0) {", "\n  }\n")
-    balance = "".join(_cut("graph-canvas-motion.js", f"function {name}(", "\n  }\n") for name in ("gcDotsBox", "gcOverhang", "gcStands")) + balance
+    balance = "".join(_cut("graph-canvas-motion.js", f"function {name}(", "\n  }\n") for name in ("gcDotsBox", "gcOverhang", "gcStands", "gcNearFrame", "gcOffMiddle")) + balance
     margins = _cut("graph-render.js", "function fitOverhang(whole, instant) {", "\n  }\n")
     out = _run(
         """
@@ -180,7 +180,8 @@ gcBalanceFit(s, names());
 out.next = marginsOf(false);
 const balanced = moves.length;
 const frame = graphFitFrame({ minX: -5, maxX: 995 }, 1000, 600, null, out.next);
-s.transform = { k: frame.k * 0.98, x: 0, y: 0 };
+//: On the frame's own middle: a map off it is framed again whatever its size (2026-12-26).
+s.transform = { k: frame.k * 0.98, x: frame.x + 495 * frame.k * 0.02, y: 0 };
 gcBalanceFit(s, names());
 out.second = moves.length - balanced;
 s.layoutKind = "radial";

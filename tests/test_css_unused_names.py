@@ -18,8 +18,9 @@ from tests._repo_files import repo_files
 ROOT = Path(__file__).resolve().parent.parent
 CSS = sorted((ROOT / "frontend" / "css").glob("*.css"))
 
-#: Unused class names on 2026-11-14 (L-ui-modernisation-30: 196 to 180, 179 on 2026-11-21; the rest are built by template, see the ledger row). Lower it; never raise it.
-CAP = 179
+#: Unused class names on 2026-11-14 (L-ui-modernisation-30: 196 to 180, 179 on 2026-11-21; 57 on 2026-12-26, when names built second in
+#: a template stopped counting as unused). Lower it; never raise it.
+CAP = 57
 
 _COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _CLASS = re.compile(r"\.(-?[A-Za-z_][\w-]*)")
@@ -50,6 +51,8 @@ def unused() -> list[str]:
     corpus = _corpus()
     tokens = set(re.findall(r"[\w-]+", corpus))
     stems = set(re.findall(r"""["'`]([\w-]+-)(?:["'`]|\$\{)""", corpus))
+    # A second name in the same template is built the same way: `nmd nmd-${act}`.
+    stems |= set(re.findall(r"""(?<=[\w}] )([\w-]+-)\$\{""", corpus))
     out = []
     for name in sorted(_selector_classes()):
         if name in tokens:

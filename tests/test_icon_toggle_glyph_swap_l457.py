@@ -19,11 +19,13 @@ def test_the_map_core_toggle_swaps_its_crown():
     assert "ph-crown" in body and "ph-crown-simple" in body
 
 
-def test_the_map_line_toggles_swap_their_glyph():
-    dash = _near("whiteboard-map.js", 'getElementById("wb-map-edge-dashed")')
-    assert re.search(r'on \? "ph ph-rectangle-dashed" : "ph ph-line-segment"', dash)
-    arrow = _near("whiteboard-map.js", 'getElementById("wb-map-edge-arrow")', 1600)
-    assert re.search(r'on \? "ph ph-arrow-right" : "ph ph-minus"', arrow)
+def test_the_map_line_choices_say_which_one_is_on():
+    """The dashed and arrowhead toggles became drawings of each line (L-mindmap-8501): the one that is on is filled
+    and pressed, so there is no glyph left to swap."""
+    strip = frontend_text("whiteboard-map-strip.js")
+    assert '"wb-map-edge-arrow": { off: "svg:line", on: "svg:line-arrow" }' in strip
+    assert 'dashed: "svg:line-dashed"' in strip
+    assert 'button.setAttribute("aria-pressed", showsThis ? "true" : "false")' in strip
 
 
 def test_ask_time_travel_swaps_to_a_calendar_while_open():

@@ -429,7 +429,7 @@ let overlayReturnFocus = null;
 // picked up by the same observer watching <body> for added nodes.
 // `.lightbox` is the same idea under a different class (it's built at runtime
 // rather than living in index.html), so it locks the page too.
-const OVERLAY_SELECTOR = ".modal-overlay, .lightbox";
+const OVERLAY_SELECTOR = ".modal-overlay, .lightbox, #palette-overlay, #sketch-overlay, #improve-overlay";
 
 function syncScrollLock() {
   const anyOpen = [...document.querySelectorAll(OVERLAY_SELECTOR)].some(
@@ -469,6 +469,7 @@ onSurface("graph", () => {
     //: then shadows, so the re-frame asked for here would be lost.
     await ensureModule("graph");
     setGraphPhysicsEnabled(event.target.value);
+    gcTab.fitWhole = false; // Fit pressed on the last shape said nothing of this one (`graphFitWhole`)
     // A different layout is a different shape (a radial ring is nothing like
     // a force-directed cloud): re-frame for it, unlike the filter/slider
     // changes that intentionally leave the camera alone.

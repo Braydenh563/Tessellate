@@ -128,14 +128,15 @@ _GAVE = (
 )
 
 
-#: Every pattern below, for `make_ready`.
+#: Every pattern here that is compiled on its first use, for `make_ready`.
 _LAZY: list[LazyPattern] = []
 
 
 def _rx(pattern: str) -> LazyPattern:
     """Compiled on first use, or by `make_ready`: these fifty were 240 ms of the import the first page waits behind."""
-    _LAZY.append(lazy_compile(pattern))
-    return _LAZY[-1]
+    made = lazy_compile(pattern)
+    _LAZY.append(made)
+    return made
 
 
 def make_ready(rest: Callable[[], None]) -> None:

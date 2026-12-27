@@ -19,8 +19,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  backdrop-filter: var(--glass-filter-clear);
-  -webkit-backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   pointer-events: none;
 }
 /* --- The m guide: one panel of key rows --- */

@@ -385,7 +385,7 @@
       index, strain, form, hue,
       branch: gene.span(19, 101, 0.025, 0.055) * (form === "rhizome" ? 0.6 : 1),
       angle: gene.span(29, 97, 0.35, 0.95),
-      curl: gene.span(31, 83, 0.03, 0.12),
+      curl: gene.span(31, 83, 0.01, 0.036), // more, and a thread goes round on itself until it is a ball
       step: gene.span(11, 71, 0.8, 1.4),
       weight: gene.span(13, 59, 0.8, 1.5) * (form === "rhizome" ? 1.35 : 1),
       seed: (gene.sum % 997) / 10,
@@ -826,7 +826,9 @@
           }
           for (let i = 0; i < n; i++) {
             const r = br[i];
-            by[i] -= bspeed[i] * dt;
+            const near = (0.15 + 1.1 * i / n) * kit.parallax.reach;
+            bx[i] += kit.parallax.dx * near;
+            by[i] += kit.parallax.dy * near * 0.5 - bspeed[i] * dt;
             if (by[i] < -r * 1.1) { by[i] = H + r * 1.1; bx[i] = (bgRand() * 1.04 - 0.02) * W; }
             const x = bx[i] + Math.sin(secs * bsw[i] + bsp[i]) * bdx[i];
             // The wobble: wider as it is shorter and back, 3.5% each way.
@@ -1285,6 +1287,29 @@
     };
   }
 
+  // **Depth**: the picture leans away from the mouse, what is near more than what is far, as a view does through a window.
+  // `x` and `y` run from -1 to 1 and ease toward where the pointer is; `dx`, `dy` are what they moved since the last
+  // draw, for a style whose marks drift and wrap (it adds them to the drift). Nothing here runs between draws. A finger
+  // has no place while it is not touching, so only a mouse or a pen leans it; asking for less motion, or the switch
+  // (`bg-lean`), brings it level.
+  kit.parallax = {
+    x: 0, y: 0, dx: 0, dy: 0, toX: 0, toY: 0, at: 0, reach: 30,
+    allowed: () => prefs.get("bg-lean", "on") === "on" && !reducedMotionWanted(),
+    aim(event) {
+      if (event.pointerType === "touch") return;
+      [this.toX, this.toY] = this.allowed() ? [1 - 2 * event.clientX / window.innerWidth, 1 - 2 * event.clientY / window.innerHeight] : [0, 0];
+    },
+    //: `told`: a place behind the page leans in its own thread, and hears it from here.
+    told: null,
+    level() { this.toX = this.toY = 0; this.told?.(); },
+    step(now) {
+      const by = 1 - Math.exp(-Math.min(0.2, (now - this.at) / 1000) * 2.2);
+      this.at = now;
+      this.x += (this.dx = (this.toX - this.x) * by);
+      this.y += (this.dy = (this.toY - this.y) * by);
+    },
+  };
+
   const bgArtContext = (o) => ({ dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, start: bgArtStart, still: !!o.still, requested: !!o.requested, how: o.how || {} });
   //: A place takes a while the first time (its code, its shaders): its card says so meanwhile (settings-appearance.js).
   const bgArtLoading = (style, entry) => document.dispatchEvent(new CustomEvent("bg-art-loading", { detail: entry?.dom ? style : "" }));
@@ -1388,6 +1413,7 @@
       // Called by the loop through the handle, so a measurement can wrap it
       // (scratchpad/ui-sweeps/bgartcost.js).
       draw() {
+        kit.parallax.step(performance.now());
         surface.frameCount++;
         if (style.background === "wash") {
           // A translucent wash over the last frame, so marks leave gentle
@@ -1416,7 +1442,7 @@
           const c = source.getContext("2d");
           for (const el of [canvas, twin.canvas]) {
             const k = /\* ([\d.]+)\)$/.exec(el.style.opacity);
-            c.globalAlpha = k ? Number(k[1]) : 1;
+            c.globalAlpha = k ? Number(k[1]) : el.style.opacity === "0" ? 0 : 1; // the sheet nobody sees is not in it
             c.drawImage(el, 0, 0);
           }
         }
@@ -1449,6 +1475,7 @@
   const BG_ART_COST = {
     aurora: 0.91, constellation: 1.47, waves: 0.97, bubbles: 1.59, mesh: 1.09, microbes: 1.68,
     mycelium: 0.25, dusk: 0.81, ripples: 0.91, fireflies: 1.76, rain: 1.41, wander: 0.19, drift: 0.63,
+    contours: 0.8, sand: 0.15, marble: 0.8,
   };
 
   function bgArtTier(style) {
@@ -1527,7 +1554,8 @@
 
   // Any input ends idle at once; otherwise it only stamps the time.
   for (const type of ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]) {
-    window.addEventListener(type, () => {
+    window.addEventListener(type, (event) => {
+      if (type === "pointermove" && bgArtInstance) kit.parallax.aim(event);
       if (bgArtLastInput !== Infinity) bgArtLastInput = performance.now();
       if (type !== "keydown") bgArtPaused.pointerAt = performance.now();
       if (bgArtPaused.idle) {
