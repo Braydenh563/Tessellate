@@ -117,7 +117,7 @@ function ok(label, pass, detail) {
       // Every card the count names is walked: a step dropped mid-section, or
       // a handover that ended a section early, is a fault, not a shorter run.
       const of = res.length ? Number((res[0].n.match(/of (\d+)/) || [])[1]) : 0;
-      if (res.length && of && res.length !== of) faults.push(`${vp.width} ${sec}: ${res.length} cards walked of ${of} (${res.map((r) => r.n).join(", ")})`);
+      if (res.length && of && res.length !== of) faults.push(`${vp.width} ${sec}: ${res.length} cards walked of ${of} (${res.map((r) => `${r.title} ${r.n}`).join(", ")})`);
       for (const r of res) {
         steps += 1;
         const tag = `${vp.width} ${sec} "${r.title}" ${r.n}`;

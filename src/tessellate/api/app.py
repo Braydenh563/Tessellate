@@ -711,6 +711,9 @@ def _startup_maintenance() -> None:
     #: when it last ran beside its Run now (`core/passes.py`).
     with jobruns.started_by("start-up"), jobruns.job_run("maintenance") as run:
         steps = (
+            #: First: each step can wait `LONGEST_HOLD` for a calm moment in an app in use, so
+            #: a pick started in its turn began minutes late. It only starts a background job.
+            ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_check_notebook_file", "Check the notebook file"),
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
@@ -725,7 +728,6 @@ def _startup_maintenance() -> None:
             ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_rewrite_old_pages", "Clear old copies of text from the database file"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
-            ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
             #: These three last: their length is the notebook's, and Stop ends any between two notes.

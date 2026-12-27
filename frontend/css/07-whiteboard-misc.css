@@ -11894,6 +11894,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
+/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag" or "Add tags" after it takes no
+   pull-in: any left it lying 2px over that box (gaps.js, 390). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.untagged {
+    margin-inline-start: 0;
+  }
+}
+
 /* The note's links and files, the row under the facts: the same quiet
    voice, a hairline outline rather than a filled pill, so a link still
    reads as a thing you can open without competing with the note. */
