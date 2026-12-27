@@ -22,9 +22,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from tessellate.ai import common_words, line_reading
+from tessellate.ai import common_words
 from tessellate.core import text_memo
-from tessellate.data import DATA_DIR
+from tessellate.data import DATA_DIR, table
 from tessellate.core.lazyre import kept_rx
 
 if TYPE_CHECKING:
@@ -125,9 +125,13 @@ def _stem(word: str) -> str:
     return word
 
 
+def names() -> frozenset[str]:
+    return frozenset(table("word_pairs.json")["names"].split())
+
+
 def is_fixed(word: str) -> bool:
     """A word only itself stands for: a figure, a name, a direction, "longest"."""
-    return word[0].isdigit() or word in _FIXED or len(word) > 5 and word.endswith("est") or word in line_reading.names() and word not in common_words.WORDS
+    return word[0].isdigit() or word in _FIXED or len(word) > 5 and word.endswith("est") or word in names() and word not in common_words.WORDS
 
 
 def is_small(word: str) -> bool:

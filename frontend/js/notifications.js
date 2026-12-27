@@ -201,6 +201,26 @@
     return button;
   }
 
+  //: The panel's own "AI activity" picker.
+  function renderAgentActivityMode() {
+    const select = $("notif-activity-mode");
+    if (!select) return;
+    select.value = agentActivityQuiet() ? "centre" : "toasts";
+  }
+
+  $("notif-activity-mode")?.addEventListener("change", async (event) => {
+    const value = event.currentTarget.value === "centre" ? "centre" : "toasts";
+    try {
+      prefsCache = await apiJson("/preferences", {
+        method: "PUT",
+        body: JSON.stringify({ agent_activity_notices: value }),
+      });
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "save that notification setting"), true);
+    }
+    renderAgentActivityMode();
+  });
+
   //: `keepWatermark`: a re-render from a row's own read/unread toggle must
   //: not also stamp the "seen everything" watermark: that is what made one
   //: tick mark every unread row as read (reported twice).

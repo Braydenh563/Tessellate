@@ -218,19 +218,6 @@ function renderNotificationBadge() {
   );
 }
 
-$("notif-activity-mode")?.addEventListener("change", async (event) => {
-  const value = event.currentTarget.value === "centre" ? "centre" : "toasts";
-  try {
-    prefsCache = await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ agent_activity_notices: value }),
-    });
-  } catch (error) {
-    toast(error.message || voiceLine("failed", "save that notification setting"), true);
-  }
-  renderAgentActivityMode();
-});
-
 //: **Every toast with an action is kept in the bell, with that action**
 //: (INBOX 585, the owner: "all notifiactions that contain links or buttons
 //: need to show and be accessible in the notifications panel"). A toast's
@@ -716,12 +703,6 @@ function agentActivityNotice(message, { isError = false, kind = "task", detail =
   else toast(message, isError);
 }
 
-
-function renderAgentActivityMode() {
-  const select = $("notif-activity-mode");
-  if (!select) return;
-  select.value = agentActivityQuiet() ? "centre" : "toasts";
-}
 
 // Asked for directly: "allow popup notifications to be manually closable
 // with an x button if the user wants them gone faster". A toast that has

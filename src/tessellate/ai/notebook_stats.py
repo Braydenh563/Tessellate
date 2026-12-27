@@ -52,7 +52,7 @@ from tessellate.core.database import Category, Entry, EntryLink, UNCATEGORISED, 
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
-from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
+from tessellate.core.calendar_words import MONTH_ALT, MONTHS, WEEKDAYS, localised_days
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
 #: nobody reads in a chat bubble, and the next question ("show me all of
@@ -242,7 +242,7 @@ def _now() -> datetime:
 
 
 #: "How many days in February" is the calendar, not a count of their notes.
-_CALENDAR = re.compile(r"\W*how many days (?:are )?(?:there )?in (?:a |the )?(?:month of )?(?:january|february|march|april|may|june|july|august|september|october|november|december)(?: have)?\W*$", re.I)
+_CALENDAR = re.compile(r"\W*how many days (?:are )?(?:there )?in (?:a |the )?(?:month of )?(?:" + MONTH_ALT + r")(?: have)?\W*$", re.I)
 
 
 def of_the_calendar(message: str) -> bool:

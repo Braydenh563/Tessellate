@@ -879,10 +879,8 @@ def _app_help(question: str) -> str:
 def app_help_fits(question: str) -> bool:
     """Whether the app's own help is about this question: "how do I solve a quadratic equation" found the equation
     editor's, which holds one word of the three."""
-    from tessellate.ai import composer_known, meaning
+    from tessellate.ai import meaning
 
-    if composer_known.written("advice", question.lower().strip(" ?.!")):
-        return False  # asked in the very words a card was written for ("how do i get rid of hiccups")
     asked = general_ask.subject_stems(question)
     return bool(asked) and asked <= {meaning.stem(w) for w in meaning.words_of(_app_help(question))}
 

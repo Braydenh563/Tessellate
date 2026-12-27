@@ -10,7 +10,7 @@ from typing import NamedTuple
 
 import re
 
-from tessellate.ai import composer_known, act_registry, acts, app_howto, ask_for_whom, ask_meals, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts, composer_study, told_facts
+from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, ask_meals, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts, composer_study, told_facts
 from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
 from tessellate.core.calendar_words import WEEKDAY_ANY
@@ -406,7 +406,7 @@ def _changes_a_note(session, question: str, now) -> bool:  # noqa: ANN001
 
 def _asks_of_the_app(question: str) -> bool:
     """A card written in the very words asked beats a help topic that only holds one of them ("how do i get rid of hiccups")."""
-    return app_howto.answer(question) is not None and not composer_known.written("advice", question.lower().strip(" ?.!"))
+    return app_howto.answer(question) is not None and not composer_general.composer_known.written("advice", question.lower().strip(" ?.!"))
 
 
 def _claimed(session, general: composer_general.General, question: str, now) -> bool:  # noqa: ANN001

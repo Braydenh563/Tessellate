@@ -15,7 +15,7 @@ import sys
 from array import array
 from pathlib import Path
 
-from tessellate.ai import common_words, composer_words_alike as likeness, line_reading
+from tessellate.ai import common_words, composer_words_alike as likeness
 from tessellate.core import text_memo
 
 _DATA = Path(__file__).parent / "data"
@@ -258,6 +258,12 @@ def _phrases(name: str) -> dict[str, array]:
     return table
 
 
+def _covers(held: frozenset, said: frozenset) -> bool:
+    """The asking's words are all said, and at most one more; a figure left over is a sum to work out."""
+    over = said - held
+    return len(held) > 1 and held <= said and len(over) <= (len(said) > 2) and not any(w == "not" or w[0].isdigit() for w in over)
+
+
 def _by_words(name: str, words: frozenset) -> dict | None:
     """The card with an asking whose every word is said, in whatever form, with at most one more word that is about the same
     size of subject ("get red wine out of my carpet"). Two cards that fit as well as each other are no answer."""
@@ -267,7 +273,7 @@ def _by_words(name: str, words: frozenset) -> dict | None:
     fits = set()
     for at in {at for word in said for at in index.get(word, ())}:
         for held in (_told(ask, asking) for ask in cards_[at].get("ask", ())):
-            if len(held) > 1 and held <= said and len(said - held) <= (len(said) > 2) and not any(w == "not" or w[0].isdigit() for w in said - held):  # a figure left over is a sum to work out
+            if _covers(held, said):
                 fits.add((len(held), at))
     top = {at for size, at in fits if size == max(s for s, _ in fits)}
     return cards_[top.pop()] if len(top) == 1 else None
@@ -413,7 +419,7 @@ _TO_DO = re.compile(r"^(?:how (?:to|do i|do you|can i|can you|should i)|can (?:i
 def _too_little(question: str, telling: list[str]) -> bool:
     """"I love you", "thanks", "the leak": one word that tells is no question, unless a card is written for it (`written`).
     Nor is a person's name: "who is Sam" is not the card on "Sam and I"."""
-    return len(telling) < 2 and (all(w in common_words.WORDS or w in line_reading.names() for w in telling) or bool(re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)))
+    return len(telling) < 2 and (all(w in common_words.WORDS or w in likeness.names() for w in telling) or bool(re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)))
 
 
 def _nearest(question: str) -> tuple[dict, bool, bool] | None:
@@ -448,7 +454,7 @@ def clearly(question: str) -> tuple[dict, bool, bool] | None:
 
 def names_in(text: str) -> bool:
     """A person's name is said ("tom burnt the dinner"), so it may be a story of theirs."""
-    return any(w in line_reading.names() and w not in common_words.WORDS and w not in _asked_words() for w in re.findall(r"[a-z]+", text.lower()))
+    return any(w in likeness.names() and w not in common_words.WORDS and w not in _asked_words() for w in re.findall(r"[a-z]+", text.lower()))
 
 
 @functools.lru_cache(maxsize=1)

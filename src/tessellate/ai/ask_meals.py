@@ -139,6 +139,13 @@ def _verdict(notes: list, thing: str, foods: set[str]) -> str:
 _WHEN_NOT_WHAT = re.compile(r"(?:after|before|while|whilst|when|during|with|without|on|if|at|in|for|until)\b", re.I)
 
 
+def _no_food(notes: list, asked: re.Match, thing: str) -> bool:
+    """"Can Marcus have Friday off" is no question of food, nor "can I drink after a jab"."""
+    if _WHEN_NOT_WHAT.match(thing):
+        return True
+    return bool(thing) and not (asked.groupdict().get("eats") or set(_foods(thing)) & _FOODS or _dish(notes, thing))
+
+
 def _diet(notes: list, question: str) -> tuple[str, int, str] | None:
     asked = next((m for form in (*_WHAT, *_CAN) if (m := form.match(question))), None)
     if asked is None:
@@ -148,8 +155,7 @@ def _diet(notes: list, question: str) -> tuple[str, int, str] | None:
     if not lines:
         return None
     thing = (asked.groupdict().get("thing") or "").strip()
-    #: "Can Marcus have Friday off" is no question of food, nor "can I drink after a jab".
-    if _WHEN_NOT_WHAT.match(thing) or thing and not (asked.groupdict().get("eats") or set(_foods(thing)) & _FOODS or _dish(notes, thing)):
+    if _no_food(notes, asked, thing):
         return None
     first = lines[0]
     others = [f for f in lines[1:] if f[2] != first[2]][:1]
