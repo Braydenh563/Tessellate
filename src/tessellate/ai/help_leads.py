@@ -168,6 +168,7 @@ TOPIC_LEADS: dict[str, str] = {
     "web-page": "Save notes as one page with a search that anybody can open in a browser.",
     "print-lists": "Put your calendar, tasks or reminders on paper, with the pages shown first.",
     "document-print": "See a document's real pages, choose how they look, then print them or save a PDF.",
+    "document-styles": "Set how titles, headings, quotes and code look in a document, and keep sets.",
     "document-reading": "Tick boxes, fold sections, run code and pick up where you left off in a document.",
     "document-notes": "Footnotes kept in order, a signature block and page numbers on print.",
     "document-citing": "Cite a source, fill it in from its page or a DOI, and choose APA, MLA or another style.",

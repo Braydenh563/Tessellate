@@ -218,3 +218,13 @@ def test_every_surface_asks_the_styles_file() -> None:
     assert "docStyles.open()" in (JS / "documents-commands.js").read_text(encoding="utf-8")
     assert "docStyles.open()" in (JS / "documents-notes.js").read_text(encoding="utf-8")
     assert "docStyles.open()" in (JS / "documents-file-kind.js").read_text(encoding="utf-8")
+
+
+def test_several_properties_are_written_and_the_last_one_takes_the_block_away() -> None:
+    got = _node("""
+      const added = docStyles.changed("# A\\n", [["style-body", "serif, 12pt"], ["style-quote", "italic"]]);
+      const moved = docStyles.changed(added, [["style-body", ""], ["style-quote", "bold"]]);
+      return [added, moved, docStyles.changed(moved, [["style-quote", ""]])];""")
+    assert got[0] == '---\nstyle-body: "serif, 12pt"\nstyle-quote: italic\n---\n\n# A\n', "a value with a comma or a hex is quoted, new block or old"
+    assert "style-body" not in got[1] and "style-quote: bold" in got[1]
+    assert got[2] == "# A\n"

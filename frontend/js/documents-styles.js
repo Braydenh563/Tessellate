@@ -114,6 +114,46 @@
   const CAPTION = /^(?:Figure|Table):\s.*\^(?:fig|tab)-[\w-]+\s*$/;
 
   //: The line(s) at the selection made this style: `{from, to, insert, caret}`, or `{note}` saying why not.
+  const isFence = (line) => /^ {0,3}(```|~~~)/.test(line);
+  //: A line without its heading or quote marks, or without a caption's label and mark.
+  const plainLine = (line) => line.replace(/^ {0,3}(?:#{1,6}[ \t]+|>[ \t]?)+/, "").replace(/^(?:Figure|Table):[ \t]+(.*?)[ \t]*\^(?:fig|tab)-[\w-]+[ \t]*$/, "$1");
+  const replaced = (from, to, insert) => ({ from, to, insert, caret: from + insert.length });
+
+  //: The title is the first line of the text, as `# words`: made there, or the line at the caret moved there.
+  function titleEdit(text, head, from, line, inCode) {
+    const first = text.indexOf("\n", head);
+    const opening = text.slice(head, first === -1 ? text.length : first);
+    if (/^#[ \t]/.test(opening)) return { note: from === head ? "This line is already the title." : "This document already has a title." };
+    const words = plainLine(line).trim();
+    if (!words) return { note: "Type the title first, then choose Title." };
+    if (inCode) return { note: "A title cannot be inside a code block." };
+    const title = `# ${words}`;
+    if (from === head) return replaced(from, from + line.length, title);
+    const rest = (text.slice(head, from) + text.slice(from + line.length + 1)).replace(/\n{3,}/g, "\n\n").replace(/^\n+/, "");
+    return { from: head, to: text.length, insert: `${title}\n\n${rest}`, caret: head + title.length };
+  }
+
+  //: The whole block loses its fences: from the opening one above to the closing one below.
+  function unfenceEdit(text, from) {
+    const rows = text.split("\n");
+    let open = text.slice(0, from).split("\n").length - 1;
+    while (open > 0 && !(isFence(rows[open]) && rows.slice(0, open).filter(isFence).length % 2 === 0)) open -= 1;
+    let close = open + 1;
+    while (close < rows.length && !isFence(rows[close])) close += 1;
+    const a = rows.slice(0, open).join("\n").length + (open ? 1 : 0);
+    const b = rows.slice(0, Math.min(close + 1, rows.length)).join("\n").length;
+    return replaced(a, b, rows.slice(open + 1, close).join("\n"));
+  }
+
+  function captionEdit(text, from, to, lines) {
+    const words = lines.map((line) => plainLine(line).trim()).filter(Boolean).join(" ") || "Caption";
+    const slug = words.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "caption";
+    const kept = text.slice(0, from) + text.slice(to);
+    let mark = `fig-${slug}`;
+    for (let n = 2; new RegExp(`\\^${mark}(?![\\w-])`).test(kept); n += 1) mark = `fig-${slug}-${n}`;
+    return { from, to, insert: `Figure: ${words} ^${mark}`, caret: from + 8 + words.length };
+  }
+
   function lineEdit(text, start, end, id) {
     const front = /^---[ \t]*\n[\s\S]*?\n---[ \t]*(?:\n|$)\n*/.exec(text);
     const head = front ? front[0].length : 0;
@@ -125,54 +165,19 @@
     const lines = text.slice(from, to).split("\n");
     //: Inside a fence: an odd number of ``` above the first line.
     const fenced = (text.slice(head, from).match(/^ {0,3}(```|~~~)/gm) || []).length % 2 === 1;
-    const fence = (line) => /^ {0,3}(```|~~~)/.test(line);
-    const plain = (line) => line.replace(/^ {0,3}(?:#{1,6}[ \t]+|>[ \t]?)+/, "").replace(/^(?:Figure|Table):[ \t]+(.*?)[ \t]*\^(?:fig|tab)-[\w-]+[ \t]*$/, "$1");
-    const done = (insert, a = from, b = to) => ({ from: a, to: b, insert, caret: a + insert.length });
-    if (id === "title") {
-      const first = text.indexOf("\n", head);
-      const opening = text.slice(head, first === -1 ? text.length : first);
-      if (/^#[ \t]/.test(opening)) return { note: from === head ? "This line is already the title." : "This document already has a title." };
-      const words = plain(lines[0]).trim();
-      if (!words) return { note: "Type the title first, then choose Title." };
-      if (fenced || fence(lines[0])) return { note: "A title cannot be inside a code block." };
-      const title = `# ${words}`;
-      if (from === head) return done(title, from, from + lines[0].length);
-      const lineEnd = from + lines[0].length;
-      const rest = (text.slice(head, from) + text.slice(lineEnd + 1)).replace(/\n{3,}/g, "\n\n").replace(/^\n+/, "");
-      return { from: head, to: text.length, insert: `${title}\n\n${rest}`, caret: head + title.length };
-    }
+    if (id === "title") return titleEdit(text, head, from, lines[0], fenced || isFence(lines[0]));
     if (id === "code") {
-      if (fenced || lines.some(fence)) return { note: "That is already a code block." };
+      if (fenced || lines.some(isFence)) return { note: "That is already a code block." };
       const insert = `\`\`\`\n${lines.join("\n")}\n\`\`\``;
       return { from, to, insert, caret: from + insert.length - 4 };
     }
-    if (fenced || fence(lines[0])) {
-      if (id !== "body") return { note: "Take it out of the code block first, with Body." };
-      //: The whole block loses its fences: from the opening one above to the closing one below.
-      const rows = text.split("\n");
-      const at = text.slice(0, from).split("\n").length - 1;
-      let open = at;
-      while (open > 0 && !(fence(rows[open]) && (rows.slice(0, open).filter(fence).length % 2 === 0))) open -= 1;
-      let close = open + 1;
-      while (close < rows.length && !fence(rows[close])) close += 1;
-      const a = rows.slice(0, open).join("\n").length + (open ? 1 : 0);
-      const b = rows.slice(0, Math.min(close + 1, rows.length)).join("\n").length;
-      return done(rows.slice(open + 1, close).join("\n"), a, b);
-    }
-    if (id === "caption") {
-      const words = lines.map((line) => plain(line).trim()).filter(Boolean).join(" ") || "Caption";
-      const slug = words.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "caption";
-      const kept = text.slice(0, from) + text.slice(to);
-      let mark = `fig-${slug}`;
-      for (let n = 2; new RegExp(`\\^${mark}(?![\\w-])`).test(kept); n += 1) mark = `fig-${slug}-${n}`;
-      const insert = `Figure: ${words} ^${mark}`;
-      return { from, to, insert, caret: from + 8 + words.length };
-    }
+    if (fenced || isFence(lines[0])) return id === "body" ? unfenceEdit(text, from) : { note: "Take it out of the code block first, with Body." };
+    if (id === "caption") return captionEdit(text, from, to, lines);
     const level = /^heading-([1-6])$/.exec(id);
     const prefix = level ? `${"#".repeat(+level[1])} ` : id === "quote" ? "> " : "";
     const many = lines.length > 1;
-    const insert = lines.map((line) => (many && !line.trim() ? line : prefix + plain(line))).join("\n");
-    return done(insert);
+    const insert = lines.map((line) => (many && !line.trim() ? line : prefix + plainLine(line))).join("\n");
+    return replaced(from, to, insert);
   }
 
   //: The sets that ship, saying what the print styles of the same name say in these words.
@@ -222,8 +227,8 @@
 
   //: A .docx's `word/styles.xml` as `[key, value]` pairs for the eight styles. A style's `basedOn` chain is followed as far as
   //: Normal, whose own words are Body's; what Word draws with nothing chosen is left out.
-  function fromWord(xml) {
-    const text = String(xml || "");
+  //: The paragraph styles of a `word/styles.xml`, by id.
+  function paragraphStylesOfXml(text) {
     const styles = new Map();
     for (const [, head, body] of text.matchAll(/<w:style\b([^>]*)>([\s\S]*?)<\/w:style>/g)) {
       if (/w:type="(?!paragraph")/.test(head)) continue;
@@ -231,6 +236,23 @@
       const name = /<w:name w:val="([^"]*)"/.exec(body)?.[1] || id;
       styles.set(id, { id, name: name.toLowerCase(), basedOn: /<w:basedOn w:val="([^"]*)"/.exec(body)?.[1] || "", look: lookOfXml(body), usual: /w:default="(?:1|true)"/.test(head) });
     }
+    return styles;
+  }
+
+  //: A look without what Word's own styles say anyway.
+  function sayingSomething(spec, own) {
+    if (spec.align === "left") delete spec.align;
+    if (spec.italic === false) delete spec.italic;
+    if (own.size?.includes(spec.size)) delete spec.size;
+    if (own.color?.includes(spec.color)) delete spec.color;
+    if (own.italic && spec.italic) delete spec.italic;
+    if (own.font === spec.font) delete spec.font;
+    return spec;
+  }
+
+  function fromWord(xml) {
+    const text = String(xml || "");
+    const styles = paragraphStylesOfXml(text);
     const all = [...styles.values()];
     const named = (...names) => all.find((style) => names.includes(style.name)) || all.find((style) => names.includes(style.id.toLowerCase()));
     const normal = named("normal") || all.find((style) => style.usual);
@@ -245,14 +267,7 @@
       const found = style.id === "body" ? null : named(style.word.toLowerCase(), ...(style.id === "code" ? ["source code", "html preformatted"] : []));
       if (style.id !== "body" && !found) continue;
       const spec = style.id === "body" ? { ...lookOfXml(defaults.replace(/<\/?w:[rp]PrDefault\s*\/?>/g, "")), ...chain(normal) } : chain(found, normal);
-      if (spec.align === "left") delete spec.align;
-      if (spec.italic === false) delete spec.italic;
-      const own = style.own;
-      if (own.size?.includes(spec.size)) delete spec.size;
-      if (own.color?.includes(spec.color)) delete spec.color;
-      if (own.italic && spec.italic) delete spec.italic;
-      if (own.font === spec.font) delete spec.font;
-      const value = write(spec);
+      const value = write(sayingSomething(spec, style.own));
       if (value) out.push([styleKey(style.id), value]);
     }
     return out;
@@ -295,6 +310,13 @@
   const HEADING_KEYS = ["heading-font", "heading-size", "heading-color"];
   const ALL_KEYS = [...STYLES.map((style) => styleKey(style.id)), ...HEADING_KEYS];
   const setChanges = (values) => ALL_KEYS.map((key) => [key, values[key] || ""]);
+
+  //: The text with several properties written, "" taking one out.
+  function changed(text, changes) {
+    let next = text;
+    for (const [key, value] of changes) next = docTableApplyEdits(next, docFrontmatterParse.writeEdits(next, key, value));
+    return next;
+  }
 
   // DOC-STYLES-END
 
@@ -395,21 +417,9 @@
 
   // ---- Writing the document ------------------------------------------------------
 
-  //: Several properties as one edit (one Undo): worked out on a copy of the text, then the one changed stretch is written.
-  function writeKeys(changes) {
+  //: The document made to read `text`, as one edit of the one stretch that differs (one Undo).
+  function replaceText(text) {
     const old = docText();
-    let text = old;
-    for (const [key, value] of changes) {
-      const fm = docFrontmatterParse(text);
-      const has = fm && docFrontmatterEntry(fm, key);
-      if (!value && !has) continue;
-      if (!value && fm.entries.length === 1) {
-        text = text.slice(fm.textFrom).replace(/^\n+/, "");
-        continue;
-      }
-      const edits = fm ? (value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key)) : docFrontmatterCreateEdits(text, key, value);
-      text = docTableApplyEdits(text, edits);
-    }
     if (text === old) return false;
     let from = 0;
     while (from < old.length && old[from] === text[from]) from += 1;
@@ -419,6 +429,7 @@
     renderDocProperties(true);
     return true;
   }
+  const writeKeys = (changes) => replaceText(changed(docText(), changes));
 
   //: The values the document holds now, for saving as a set or putting back.
   function valuesNow() {
@@ -459,6 +470,117 @@
     if (spec.size) node.style.fontSize = `${Math.min(spec.size, 28)}pt`;
   }
 
+  //: The controls under a row, with a live sample; `changeLook(id, change, control)` writes one of them.
+  function styleEditor(style, spec, changeLook) {
+    const form = el("div", "doc-styles-editor");
+    form.id = `doc-styles-editor-${style.id}`;
+    const sample = el("p", "doc-styles-sample", "The quick brown fox jumps over the lazy dog.");
+    dress(sample, { ...style, em: 1 }, spec);
+    const field = (label, control) => {
+      const wrap = el("label", "doc-styles-field");
+      control.dataset.part = label;
+      wrap.append(el("span", "muted", label), control);
+      form.append(wrap);
+      return control;
+    };
+    const choose = (label, part, options) => {
+      const select = document.createElement("select");
+      for (const [value, words] of options) select.append(new Option(words, value));
+      select.value = spec[part] || "";
+      select.addEventListener("change", () => changeLook(style.id, { [part]: select.value || undefined }, label));
+      field(label, select);
+    };
+    choose("Font", "font", [["", "As is"], ["serif", "Serif"], ["sans", "Sans"], ["mono", "Mono"]]);
+    const size = el("input");
+    size.type = "number";
+    [size.min, size.max] = SIZES;
+    size.placeholder = "As is";
+    size.value = spec.size || "";
+    size.addEventListener("change", () => changeLook(style.id, { size: size.value ? Math.min(SIZES[1], Math.max(SIZES[0], Number(size.value))) : undefined }, "Size (pt)"));
+    field("Size (pt)", size);
+    const colour = el("input");
+    colour.type = "color";
+    colour.value = spec.color ? (spec.color.length === 4 ? `#${[...spec.color.slice(1)].map((c) => c + c).join("")}` : spec.color) : "#000000";
+    colour.addEventListener("change", () => changeLook(style.id, { color: colour.value }, "Colour"));
+    field("Colour", colour);
+    choose("Weight", "weight", [["", "As is"], ["bold", "Bold"], ["regular", "Regular"]]);
+    choose("Alignment", "align", [["", "As is"], ["left", "Left"], ["center", "Centre"], ["right", "Right"], ["justify", "Justified"]]);
+    const italic = el("input");
+    italic.type = "checkbox";
+    italic.checked = Boolean(spec.italic);
+    italic.addEventListener("change", () => changeLook(style.id, { italic: italic.checked || undefined }, "Italic"));
+    const tick = el("label", "checkbox-label");
+    italic.dataset.part = "Italic";
+    tick.append(italic, el("span", "", "Italic"));
+    form.append(tick, sample);
+    return form;
+  }
+
+  //: The Sets row: the built-in ones, the saved ones with their menus, and saving. `paint` redraws the dialog.
+  function setsControls(setsRow, paint) {
+  const useSet = (name, values) => {
+    const old = docText();
+    const before = valuesNow();
+    if (!writeKeys(setChanges(values))) return toast(`The document already has the ${name} styles.`, "info");
+    const now = docText();
+    paint();
+    toast(`${name} styles applied.`, false, {
+      action: ["Undo", () => {
+        //: The very text back when nothing was typed since; else only the styles.
+        if (docText() === now) replaceText(old);
+        else writeKeys(setChanges(before));
+        paint();
+      }],
+    });
+  };
+  //: A change to the saved list, with the list it replaced one Undo away.
+  const keep = async (next, said) => {
+    const before = savedSets();
+    await saveSets(next);
+    paint();
+    toast(said, false, {
+      action: ["Undo", async () => {
+        await saveSets(before);
+        paint();
+      }],
+    });
+  };
+  const named = async (message, initial) => {
+    const name = (await promptDialog(message, initial, { required: true })).trim().slice(0, 40);
+    if (!name) return "";
+    const taken = [...BUILT_IN.map((set) => set.name), ...savedSets().map((set) => set.name)].some((other) => other.toLowerCase() === name.toLowerCase() && other !== initial);
+    if (taken) toast(`There is already a set called ${name}.`, true);
+    return taken ? "" : name;
+  };
+  const saveAs = async () => {
+    const values = valuesNow();
+    if (!Object.keys(values).length) return toast("Change a style first, then save the set.", "info");
+    if (savedSets().length >= 20) return toast("Twenty sets are kept. Delete one first.", true);
+    const name = await named("Name this set", "");
+    if (name) await keep([...savedSets(), { name, values }], `Saved the set ${name}.`);
+  };
+  const rename = async (set) => {
+    const name = await named("Rename the set", set.name);
+    if (name && name !== set.name) await keep(savedSets().map((one) => (one.name === set.name ? { ...one, name } : one)), `Renamed to ${name}.`);
+  };
+
+  const paintSets = () => {
+    setsRow.replaceChildren();
+    for (const set of BUILT_IN) setsRow.append(smallButton(set.name, `Use the ${set.name} styles`, () => useSet(set.name, builtInValues(set))));
+    for (const set of savedSets()) {
+      const group = el("span", "doc-styles-set");
+      group.append(smallButton(set.name, `Use the ${set.name} styles`, () => useSet(set.name, set.values)));
+      group.append(kebabMenu([
+        { label: "ph:pencil-simple Rename", run: () => rename(set) },
+        { label: "ph:trash Delete", danger: true, run: () => keep(savedSets().filter((one) => one.name !== set.name), `Deleted the set ${set.name}.`) },
+      ], `More for the set ${set.name}`));
+      setsRow.append(group);
+    }
+    setsRow.append(smallButton("Save as a set", "Keep these styles by name", saveAs));
+  };
+    return paintSets;
+  }
+
   async function open() {
     if (!currentDoc) return toast("Write something first, and the page becomes a document.", "info");
     if (docIsCodeFile()) return toast("A code file has no styles.", "info");
@@ -475,56 +597,13 @@
     setsRow.setAttribute("aria-label", "Sets");
     const { close, open: show } = dialogLife(overlay);
     let editing = "";
+    //: `paint` is declared below and hoisted.
+    const paintSets = setsControls(setsRow, () => paint());
 
-    const changeLook = (id, change) => {
+    const changeLook = (id, change, label) => {
       const spec = { ...(ofText(docText())[id] || read(valuesNow()[styleKey(id)])), ...change };
       writeKeys([[styleKey(id), write(spec)]]);
-      paint();
-    };
-
-    const editor = (style, spec) => {
-      const form = el("div", "doc-styles-editor");
-      form.id = `doc-styles-editor-${style.id}`;
-      const sample = el("p", "doc-styles-sample", "The quick brown fox jumps over the lazy dog.");
-      dress(sample, { ...style, em: 1 }, spec);
-      const field = (label, control) => {
-        const wrap = el("label", "doc-styles-field");
-        control.dataset.part = label;
-        wrap.append(el("span", "muted", label), control);
-        form.append(wrap);
-        return control;
-      };
-      const choose = (label, part, options) => {
-        const select = document.createElement("select");
-        for (const [value, words] of options) select.append(new Option(words, value));
-        select.value = spec[part] || "";
-        select.addEventListener("change", () => changeLook(style.id, { [part]: select.value || undefined }));
-        field(label, select);
-      };
-      choose("Font", "font", [["", "As is"], ["serif", "Serif"], ["sans", "Sans"], ["mono", "Mono"]]);
-      const size = el("input");
-      size.type = "number";
-      [size.min, size.max] = SIZES;
-      size.placeholder = "As is";
-      size.value = spec.size || "";
-      size.addEventListener("change", () => changeLook(style.id, { size: size.value ? Math.min(SIZES[1], Math.max(SIZES[0], Number(size.value))) : undefined }));
-      field("Size (pt)", size);
-      const colour = el("input");
-      colour.type = "color";
-      colour.value = spec.color ? (spec.color.length === 4 ? `#${[...spec.color.slice(1)].map((c) => c + c).join("")}` : spec.color) : "#000000";
-      colour.addEventListener("change", () => changeLook(style.id, { color: colour.value }));
-      field("Colour", colour);
-      choose("Weight", "weight", [["", "As is"], ["bold", "Bold"], ["regular", "Regular"]]);
-      choose("Alignment", "align", [["", "As is"], ["left", "Left"], ["center", "Centre"], ["right", "Right"], ["justify", "Justified"]]);
-      const italic = el("input");
-      italic.type = "checkbox";
-      italic.checked = Boolean(spec.italic);
-      italic.addEventListener("change", () => changeLook(style.id, { italic: italic.checked || undefined }));
-      const tick = el("label", "checkbox-label");
-      italic.dataset.part = "Italic";
-      tick.append(italic, el("span", "", "Italic"));
-      form.append(tick, sample);
-      return form;
+      paint(id, `[data-part="${label}"]`);
     };
 
     const row = (style, looks) => {
@@ -548,75 +627,18 @@
       change.setAttribute("aria-label", `Change ${style.name}`);
       change.setAttribute("aria-expanded", String(editing === style.id));
       line.append(pick, change);
-      if (looks[style.id]) {
-        const reset = smallButton("Reset", `Reset ${style.name}`, () => {
-          writeKeys([[styleKey(style.id), ""]]);
-          paint(style.id, ".doc-styles-change");
-        });
-        reset.classList.add("quiet");
-        reset.setAttribute("aria-label", `Reset ${style.name}`);
-        line.append(reset);
-      }
+      //: Drawn on every row and off where there is nothing to reset, so the rows line up.
+      const reset = smallButton("Reset", `Reset ${style.name}`, () => {
+        writeKeys([[styleKey(style.id), ""]]);
+        paint(style.id, ".doc-styles-change");
+      });
+      reset.classList.add("quiet");
+      reset.setAttribute("aria-label", `Reset ${style.name}`);
+      reset.disabled = !looks[style.id];
+      line.append(reset);
       item.append(line);
-      if (editing === style.id) item.append(editor(style, spec));
+      if (editing === style.id) item.append(styleEditor(style, spec, changeLook));
       return item;
-    };
-
-    const useSet = (name, values) => {
-      const before = valuesNow();
-      if (!writeKeys(setChanges(values))) return toast(`The document already has the ${name} styles.`, "info");
-      paint();
-      toast(`${name} styles applied.`, false, {
-        action: ["Undo", () => {
-          writeKeys(setChanges(before));
-          paint();
-        }],
-      });
-    };
-    //: A change to the saved list, with the list it replaced one Undo away.
-    const keep = async (next, said) => {
-      const before = savedSets();
-      await saveSets(next);
-      paint();
-      toast(said, false, {
-        action: ["Undo", async () => {
-          await saveSets(before);
-          paint();
-        }],
-      });
-    };
-    const named = async (message, initial) => {
-      const name = (await promptDialog(message, initial, { required: true })).trim().slice(0, 40);
-      if (!name) return "";
-      const taken = [...BUILT_IN.map((set) => set.name), ...savedSets().map((set) => set.name)].some((other) => other.toLowerCase() === name.toLowerCase() && other !== initial);
-      if (taken) toast(`There is already a set called ${name}.`, true);
-      return taken ? "" : name;
-    };
-    const saveAs = async () => {
-      const values = valuesNow();
-      if (!Object.keys(values).length) return toast("Change a style first, then save the set.", "info");
-      if (savedSets().length >= 20) return toast("Twenty sets are kept. Delete one first.", true);
-      const name = await named("Name this set", "");
-      if (name) await keep([...savedSets(), { name, values }], `Saved the set ${name}.`);
-    };
-    const rename = async (set) => {
-      const name = await named("Rename the set", set.name);
-      if (name && name !== set.name) await keep(savedSets().map((one) => (one.name === set.name ? { ...one, name } : one)), `Renamed to ${name}.`);
-    };
-
-    const paintSets = () => {
-      setsRow.replaceChildren();
-      for (const set of BUILT_IN) setsRow.append(smallButton(set.name, `Use the ${set.name} styles`, () => useSet(set.name, builtInValues(set))));
-      for (const set of savedSets()) {
-        const group = el("span", "doc-styles-set");
-        group.append(smallButton(set.name, `Use the ${set.name} styles`, () => useSet(set.name, set.values)));
-        group.append(kebabMenu([
-          { label: "ph:pencil-simple Rename", run: () => rename(set) },
-          { label: "ph:trash Delete", danger: true, run: () => keep(savedSets().filter((one) => one.name !== set.name), `Deleted the set ${set.name}.`) },
-        ], `More for the set ${set.name}`));
-        setsRow.append(group);
-      }
-      setsRow.append(smallButton("Save as a set", "Keep these styles by name", saveAs));
     };
 
     //: `focus`: the style and the control to hand the keyboard back to after a repaint.
@@ -628,8 +650,11 @@
       const looks = ofText(docText());
       list.replaceChildren(...STYLES.map((style) => row(style, looks)));
       paintSets();
+      //: Now, not when the observer gets to it, so the focus can go to the control that is drawn.
+      list.querySelectorAll("select").forEach(enhanceSelect);
       body.scrollTop = scrolled;
-      if (was && part) list.querySelector(`[data-style="${was}"]`)?.closest(".doc-styles-row").querySelector(part)?.focus();
+      const node = was && part ? list.querySelector(`[data-style="${was}"]`)?.closest(".doc-styles-row").querySelector(part) : null;
+      (node?.closest(".select-shell")?.querySelector(".select-opener") || node)?.focus();
     }
 
     list.addEventListener("keydown", (event) => {
@@ -639,6 +664,7 @@
       picks[(picks.indexOf(event.target) + (event.key === "ArrowDown" ? 1 : picks.length - 1)) % picks.length].focus();
     });
     body.append(list, el("h3", "doc-styles-heading", "Sets"), setsRow);
+    //: `dialogHead` gives the `.dialog-head` the dialog is dragged and resized by.
     card.append(dialogHead("Styles", () => close()), el("p", "muted", "Press a style to make the line at the caret that style."), body);
     overlay.appendChild(card);
     paint();
@@ -646,5 +672,5 @@
     list.querySelector(".doc-styles-pick").focus();
   }
 
-  window.docStyles = { STYLES, apply, css, word, plugin, open, fromWord, lineEdit };
+  window.docStyles = { STYLES, apply, css, word, plugin, open, fromWord, lineEdit, changed };
 })();

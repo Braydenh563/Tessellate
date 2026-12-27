@@ -715,7 +715,7 @@
     docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
     "doc-vim-row", "doc-paste-special",
   ])];
-  const docStylesRow = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title: "Fonts, sizes and colours of titles, headings, body and quotes" });
+  const docStylesRow = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title: "How headings and body text look" });
   docStylesRow.id = "doc-styles-row";
   setLabel(docStylesRow, "ph:paint-brush Styles");
   docStylesRow.addEventListener("click", () => docStyles.open());

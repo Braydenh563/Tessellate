@@ -50,9 +50,11 @@
   border-block-end: 1px solid var(--border);
 }
 
-.doc-styles-field {
+.doc-styles-editor .doc-styles-field {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   gap: var(--space-1);
   min-inline-size: 0;
 }

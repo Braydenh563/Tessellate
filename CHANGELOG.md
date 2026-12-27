@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents have Styles, as in Word: eight styles to apply or change, built-in and saved sets, drawn in Edit, Read, print, HTML and Word (from /, the palette or the ⋯ menu).
 - Citing: paste a BibTeX or RIS entry, or a DOI, and the source form fills itself in; Look it up asks a page, or a DOI's record, for the title, authors and day (it needs web search on).
 - Saved links keep the author, day, site and journal their page names, so citing one fills the form in.
 - Documents: Download as Word is a row of its own in the ⋯ menu and in Find anything; it was three presses deep, under Print or export.

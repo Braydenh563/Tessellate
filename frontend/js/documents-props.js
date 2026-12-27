@@ -327,7 +327,9 @@
     const source = String(text == null ? "" : text);
     if (docFrontmatterParse(source)) return [];
     const name = String(key == null ? "" : key).trim() || "tags";
-    const body = String(value == null ? "" : value);
+    const said = String(value == null ? "" : value);
+    //: Quoted as `docFrontmatterAddEdits` quotes: a bare `#1f3a5f` after a space is a YAML comment.
+    const body = docFmNeedsQuote(said) && !/^\[.*\]$/.test(said) ? `"${said.split('"').join("")}"` : said;
     return [{ from: 0, to: 0, insert: `---\n${name}:${body ? ` ${body}` : ""}\n---\n${source.trim() ? "\n" : ""}` }];
   }
 
@@ -383,6 +385,16 @@
   function docCoverEdits(fm, key, value) {
     return value == null ? docFrontmatterRemoveEdits(fm, key) : docFrontmatterSetEdits(fm, key, value);
   }
+
+  //: The edits that set one property, or with "" take it out; the last one out takes the block with it, and the blank
+  //: line that stood under it. On the parse function, the one name of this region other files already hold.
+  docFrontmatterParse.writeEdits = (text, key, value) => {
+    const fm = docFrontmatterParse(text);
+    const only = fm && !value && fm.entries.length === 1 && fm.entries[0].key === key;
+    if (only) return [{ from: fm.from, to: fm.textFrom + /^\n*/.exec(text.slice(fm.textFrom))[0].length, insert: "" }];
+    if (fm) return value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key);
+    return value ? docFrontmatterCreateEdits(text, key, value) : [];
+  };
 
   // DOC-FRONTMATTER-END
 
@@ -848,12 +860,7 @@
   //: One property written from elsewhere (the Citation style row), "" taking it out; `also` are edits of the same text.
   docInsertProperties.apply = (edits) => docPropsDispatch(edits);
   docInsertProperties.write = (key, value, also = []) => {
-    const text = docText();
-    const fm = docFrontmatterParse(text);
-    //: The last property taken out takes the block with it, and the blank line that stood under it.
-    const only = fm && !value && fm.entries.length === 1 && fm.entries[0].key === key;
-    const whole = () => [{ from: fm.from, to: fm.textFrom + /^\n*/.exec(text.slice(fm.textFrom))[0].length, insert: "" }];
-    const own = only ? whole() : fm ? (value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key)) : value ? docFrontmatterCreateEdits(text, key, value) : [];
+    const own = docFrontmatterParse.writeEdits(docText(), key, value);
     if (own.length + also.length) docPropsDispatch([...own, ...also]);
     renderDocProperties(true);
   };

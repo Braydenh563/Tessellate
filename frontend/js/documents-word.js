@@ -571,8 +571,8 @@
       } else if (tag === "blockquote") {
         //: Word's Quote style. A one-line quote is inline runs with no paragraph of its own (renderMarkdown), and was lost.
         const quote = (node) => new D.Paragraph({ style: "Quote", keepNext: docWordKeepNext(node, ctx), children: docWordRuns(D, node, {}, ctx) });
-        if (!el.querySelector(":scope > :is(p, ul, ol, pre, table, div, blockquote)")) out.push(quote(el));
-        else for (const kid of el.children) out.push(...(kid.tagName === "P" ? [quote(kid)] : docWordBlocks(D, { children: [kid] }, depth, ctx, instance)));
+        const parts = el.querySelector(":scope > :is(p, ul, ol, pre, table, div, blockquote)") ? [...el.children] : [el];
+        out.push(...parts.flatMap((kid) => (kid === el || kid.tagName === "P" ? [quote(kid)] : docWordBlocks(D, { children: [kid] }, depth, ctx, instance))));
       } else if (tag === "ul" || tag === "ol") {
         //: Word's own lists (bullets, and numbering that restarts per list), so a nested item is a level in Word and
         //: comes back nested: its level is how deep its list stands in the page's own.

@@ -845,5 +845,34 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["document-print"] = {"title": "Printing a document, or saving it as a PDF", "path": "A document, ⋯, Print or export"}
+GAPS_TOPICS.append(
+    {
+        "id": "document-styles",
+        "keywords": (
+            "styles",
+            "document styles",
+            "style gallery",
+            "heading style",
+            "title style",
+            "quote style",
+            "caption style",
+            "code style",
+            "save a style set",
+            "word styles",
+        ),
+        "body": (
+            "Styles sets how the title, headings, body text, quotes, captions and code of one document look, as in Word.\n"
+            "## Open it\n- Type / and pick Styles, use a document's ⋯ menu, or {keys:palette} and Styles.\n"
+            "## Use a style\n- Each style is drawn in its own look. Press one to make the line at the caret, or the selected lines, that style.\n"
+            "- Change sets the font, size, colour, weight, italic and alignment with a live sample. Reset takes the style back.\n"
+            "## Sets\n- Plain, Report and Academic are built in. Save as a set keeps this document's styles by name, to use in any document.\n"
+            "- A set, a rename and a delete can all be undone.\n"
+            "## Where it shows\n- Edit, Read, print and PDF, HTML export, and Word, which writes them as its own styles.\n"
+            "- They are kept in the document's properties, so they travel with its Markdown file."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    }
+)
+GAPS_META["document-styles"] = {"title": "Styles in a document", "path": "A document, ⋯, Styles"}
 GAPS_TOPICS.extend(GAPS_LATE_TOPICS)
 GAPS_META.update(GAPS_LATE_META)

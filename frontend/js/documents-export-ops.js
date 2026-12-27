@@ -135,7 +135,8 @@
       const tag = DOC_EXPORT_HEADINGS[node.tagName];
       if (!tag) continue;
       const swap = document.createElement(tag);
-      for (const attribute of [...node.attributes]) swap.setAttribute(attribute.name, attribute.value);
+      //: Not `style`: CSP refuses the attribute being written, and the clean below takes it out anyway.
+      for (const attribute of [...node.attributes]) if (attribute.name !== "style") swap.setAttribute(attribute.name, attribute.value);
       while (node.firstChild) swap.appendChild(node.firstChild);
       node.replaceWith(swap);
     }
