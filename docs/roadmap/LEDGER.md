@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 21 | 4 | 1 | 21 | 25 |
+| chat | 0 | 20 | 4 | 1 | 21 | 24 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 6 | 3 | 0 | 18 | 9 |
 | general | 0 | 39 | 9 | 0 | 21 | 48 |
-| all | 0 | 104 | 20 | 4 | 106 | 124 |
+| all | 0 | 103 | 20 | 4 | 106 | 123 |
 
 ## Dispatch
 
@@ -78,7 +78,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
 - [ ] **L-chat-7741** `chat` open, S: The newest notes asked of a model come as prose, not as the app's cards: list_notes draws no layout, read_records does (tool_read.py _list_notes). From w-realmodel 2026-12-26, records7 on Qwen2.5-7B. Evidence: tests/test_records_tool_evals.py: 3 of 3 whole turns called list_notes (limit 12, offset 0), none read_records; the answer had no cards
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
-- [ ] **L-chat-8506** `chat` open, M: Elsewhere in your notebook is redrawn: the note first, its reason under it in full, only links worth a look. From owner, 2026-12-26. Evidence: INBOX 1999, picture: a reason line over each button, a reason cut at the edge, weak reasons (Both notes reference a student), four full-width bars
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them Not started 2026-12-26.
 - [ ] **L-mindmap-9350** `mindmap` open, S: A map's Library picture is stale after changing only its theme font or text size. From w-maptwo agent, 2026-12-26. Evidence: _thumb_fp (api/wb_preview.py) covers the look name and rainbow only; read in code, not reproduced
 - [ ] **L-chat-7401** `chat` open, M: Read acts over a filtered set. From composer worker, 2026-12-26. Evidence: 'tag my notes from last week as recent' and 'move all notes with no category to Home' are refused; query_read already gives the set, the act has to take it with one confirmation Already read: tag, file, mark, remove, rename and move acts on a named set. Still refused: "tag my notes from last week as recent", "move all notes with no category to Home", "archive notes from January", "delete all empty notes", "put the notes with no words in the bin", "set all reminders due this week to high priority".

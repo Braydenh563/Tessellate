@@ -72,7 +72,7 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "What is joined to the note you are reading, in a column or a sheet.\n"
             "## What it lists\n- The note is the one you clicked, or the one in view as you scroll, marked at its left edge.\n"
-            "- It lists notes it links to, and notes linking to it with the sentence that says so.\n"
+            "- It lists notes it links to, each with why when the link says one, and notes linking to it with the sentence that says so.\n"
             "- \"Mentioned, not linked\" shows notes and documents naming it, with a Link button.\n"
             "- Link is greyed out when the name has a square bracket, which a [[link]] cannot hold.\n"
             "- On a wide window a note the list cuts short stands whole at the top.\n"
