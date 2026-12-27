@@ -8,6 +8,10 @@ attachments one note at a time."""
 
 from __future__ import annotations
 
+import re
+
+from tessellate.search.index_store import NOT_ON_A_BINNED_THING
+
 from sqlalchemy import event
 
 from tessellate.entry import manager
@@ -60,5 +64,8 @@ def test_a_pool_is_read_in_a_fixed_number_of_queries(client, session):
     _ask(client, "hello")
     per_note = ("FROM entry_dates", "FROM documents", "FROM entry_links", "FROM attachments", "FROM categories")
     said = _statements(client, session, "what do I know about running")
+    #: Queries are counted, not mentions: a reminder select, and an index read, leave a binned thing's out in a subquery of their own.
+    binned = re.compile(r"\(SELECT documents\.id\s+FROM documents\s+WHERE documents\.deleted_at IS NOT NULL\)")
+    said = [binned.sub("", s.replace(NOT_ON_A_BINNED_THING, "")) for s in said]
     counts = {t: sum(1 for s in said if t in s) for t in per_note}
     assert all(n <= 8 for n in counts.values()), counts
