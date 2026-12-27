@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Back to top no longer stands on the AI Skills cards, and a theme's preview notice on a phone is one row.
 - Mind map: a press on a line selects its topic, so a bend grip left behind another topic can be pressed again.
 - With a window open, Tab past its last control reaches a notice's Undo, then returns to the window.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
