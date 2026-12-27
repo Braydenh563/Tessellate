@@ -224,7 +224,8 @@
           source.title = "Edit this source";
           appendInline(source, one.text);
           fullAddresses(source);
-          box.append(source, one.page || "");
+          //: The page is raised with its number, as in Read.
+          box.append(source, one.page ? Object.assign(document.createElement("span"), { className: "cm-md-cite-source", textContent: one.page }) : "");
         });
         box.append(close);
         box.addEventListener("mousedown", (event) => {
@@ -305,11 +306,11 @@
   };
   //: `now` when the document says one; else the last one chosen, when it is still here.
   function lastStyle(now) {
-    const last = localStorage.getItem(LAST);
+    const last = prefs.get(LAST);
     const here = [...Engine.STYLES.map((one) => one.id), ...(window.docCiteStyles?.list() || []).map((one) => one.slug)];
     return now !== "numbers" ? now : here.includes(last) ? last : "apa";
   }
-  lastStyle.keep = (style) => localStorage.setItem(LAST, style);
+  lastStyle.keep = (style) => prefs.set(LAST, style);
 
   //: The style in the document's properties, a choice like its columns.
   function propsRow(host, fm, props) {
@@ -375,7 +376,7 @@
         const found = rows().filter((style) => style.name.toLowerCase().includes(term.toLowerCase()))
           .map((style) => ({ icon: style.id === now ? "ph:check" : "ph:quotes", label: style.name, about: style.about(), value: style.id }));
         if (own) found.push({ icon: "ph:plus", label: "Add a style", about: "A .csl file, for one from zotero.org/styles", value: ADD });
-        box.fill(found, term, pickerEmpty("styles", term, "ph:quotes", ""));
+        box.fill(found, term, pickerEmpty("styles", term, "ph:quotes", ""), term ? undefined : now);
       };
       const foot = document.createElement("ul");
       foot.className = "doc-cite-added";

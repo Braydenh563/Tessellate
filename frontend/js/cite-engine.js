@@ -106,12 +106,20 @@
     ].filter(Boolean).join(" ");
   }
 
+  //: `Martin Luther, Jr.` after the family name: what follows its last comma is no given name (`King, M. L., Jr.`).
+  const suffixed = (given) => /^(.*?),\s*((?:jr|sr)\.?|i{2,3}|iv)$/i.exec(given)?.slice(1) || [given, ""];
   const initials = (given, gap) =>
     given.split(/[\s.]+/).filter(Boolean)
       .map((word) => word.split("-").filter(Boolean).map((bit) => `${[...bit][0].toUpperCase()}.`).join("-")).join(gap);
   //: `short` writes initials, "J. A."; `gap` is what stands between them (Cite Them Right writes "J.A.").
-  const inverted = (one, short, gap = " ") => (one.given ? `${one.family}, ${short ? initials(one.given, gap) : one.given}` : one.family);
-  const natural = (one) => [one.given, one.family].filter(Boolean).join(" ");
+  const inverted = (one, short, gap = " ") => {
+    const [given, after] = suffixed(one.given);
+    return [one.family, short ? initials(given, gap) : given, after].filter(Boolean).join(", ");
+  };
+  const natural = (one) => {
+    const [given, after] = suffixed(one.given);
+    return [given, one.family, after].filter(Boolean).join(" ");
+  };
   const stop = (text) => (/[.?!]["”']?\*?$/.test(text) ? text : `${text}.`);
   const italic = (text) => (text ? `*${text.replace(/\*/g, "")}*` : "");
   const link = (url) => (url ? `[${url.replace(/^https?:\/\/(?:www\.)?/i, "").replace(/\/$/, "").replace(/[[\]]/g, "")}](${url})` : "");
@@ -619,5 +627,8 @@
   }
   // CITE-ENGINE-END
 
-  window.CiteEngine = { STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, noteLines, numbered, numbers, parse, person, place, plan, spliced, style, styleEdits, styleOf, write, written };
+  window.CiteEngine = {
+    STYLES, HEADING, entry, headingEdits, listAt, loose, mask, asNotes, noteLines, numbered, numbers, parse, person, place, plan, spliced, style, 
+    styleEdits, styleOf, suffixed, write, written,
+  };
 })();

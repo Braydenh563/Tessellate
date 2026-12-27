@@ -7,13 +7,13 @@
   //: The styles, in the gallery's order. `word` is Word's own name, `own` what Word draws with no words of ours (never read
   //: back), `em` the size of the row's sample in the gallery, `drawn` what a page draws with none chosen.
   const STYLES = [
-    { id: "title", name: "Title", word: "Title", em: 1.6, own: { size: [28] } },
+    { id: "title", name: "Title", word: "Title", em: 1.6, own: { size: [28], lines: 1 } },
     { id: "heading-1", name: "Heading 1", word: "Heading 1", em: 1.4, own: { size: [16], color: ["#2e74b5", "#2f5496", "#0f4761"] } },
     { id: "heading-2", name: "Heading 2", word: "Heading 2", em: 1.25, own: { size: [13], color: ["#2e74b5", "#2f5496", "#0f4761"] } },
     { id: "heading-3", name: "Heading 3", word: "Heading 3", em: 1.1, own: { size: [12], color: ["#1f4d78", "#1f3763", "#0f4761"] } },
     { id: "body", name: "Body", word: "Normal", em: 1, own: { size: [11, 12], color: ["#000000"] } },
     { id: "quote", name: "Quote", word: "Quote", em: 1, own: { color: ["#404040"], italic: true }, base: { italic: true, color: "#404040" } },
-    { id: "caption", name: "Caption", word: "Caption", em: 0.9, own: { size: [9], color: ["#44546a", "#0e2841"], italic: true }, base: { italic: true, color: "#44546a", size: 9 } },
+    { id: "caption", name: "Caption", word: "Caption", em: 0.9, own: { size: [9], lines: 1, color: ["#44546a", "#0e2841"], italic: true }, base: { italic: true, color: "#44546a", size: 9 } },
     { id: "code", name: "Code", word: "Code", em: 0.95, own: { font: "mono", size: [10] }, drawn: { font: "mono" } },
   ];
   const styleKey = (id) => `style-${id}`;
@@ -263,6 +263,7 @@
     if (own.color?.includes(spec.color)) delete spec.color;
     if (own.italic && spec.italic) delete spec.italic;
     if (own.font === spec.font) delete spec.font;
+    if (own.lines === spec.lines) delete spec.lines;
     return spec;
   }
 

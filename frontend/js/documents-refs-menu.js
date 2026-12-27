@@ -16,7 +16,7 @@
 
   const insertBlock = (line, pos = docSurface().selectionEnd, above = false) => {
     const put = Refs.blockAt(docSurface().value, pos, line, above);
-    write(put.value, put.caret);
+    write(put.value, put.next);
   };
 
   const lineStart = (value, index) => value.split("\n").slice(0, index).reduce((sum, line) => sum + line.length + 1, 0);

@@ -18,14 +18,25 @@
 
   //: `Kim Lee` as `Lee, Kim`, with the small words that belong to a family name (`van der Berg`). An organisation stays
   //: as it is, and a comma after any name keeps it so.
+  //: `Jr.` or `III` is kept last, `King, Martin Luther, Jr.`, as the styles set it.
+  const PARTICLE = /^(?:\p{Ll}.*|De|Del|Della|Den|Der|Di|Dos|Du|La|Le|St\.?|Ten|Ter|Van|Von)$/u;
+  const SUFFIX = /,?\s+(jr\.?|sr\.?|I{2,3}|IV)$/i;
   function turned(name) {
-    const said = name.replace(/\s+/g, " ").trim();
-    if (said.includes(",")) return said.replace(/,\s*$/, "");
+    const whole = name.replace(/\s+/g, " ").trim();
+    if (whole.indexOf(",") === whole.length - 1) return whole.slice(0, -1);
+    const [end, after] = SUFFIX.exec(whole) || ["", ""];
+    const said = whole.slice(0, whole.length - end.length);
+    const kept = after && `, ${after}`;
+    const [family, given] = said.split(/\s*,\s*/);
+    //: `King Jr., Martin Luther`: the ending stood with the family name.
+    const within = given && SUFFIX.exec(family);
+    if (within) return `${family.slice(0, within.index)}, ${given}, ${within[1]}`;
+    if (given) return said + kept;
     const words = said.split(" ");
-    if (words.length < 2 || words.length > 5 || BODY.test(said)) return said;
+    if (words.length < 2 || words.length > 5 || BODY.test(said)) return whole;
     let at = words.length - 1;
-    while (at > 1 && /^\p{Ll}/u.test(words[at - 1])) at -= 1;
-    return `${words.slice(at).join(" ")}, ${words.slice(0, at).join(" ")}`;
+    while (at > 1 && PARTICLE.test(words[at - 1])) at -= 1;
+    return `${words.slice(at).join(" ")}, ${words.slice(0, at).join(" ")}${kept}`;
   }
 
   //: The names as people write them: `Lee, Kim; Ito, Ren`, `Kim Lee and Ren Ito` or `Kim Lee, Ren Ito, Ji Park`.
@@ -33,7 +44,10 @@
     const parts = String(text || "").split(/\s*;\s*|\s*,?\s+(?:and|&)\s+/i).filter((name) => name.trim());
     return parts.flatMap((part) => {
       const bits = part.split(/\s*,\s*/).filter(Boolean);
-      return bits.length > 1 && bits.every((bit) => /\S \S/.test(bit)) ? bits : [part];
+      if (bits.length > 1 && bits.every((bit) => /\S \S/.test(bit.replace(SUFFIX, "")))) return bits;
+      //: `Johns, Adrian, Baron, Sabrina`: four or more, in pairs, are family names each with its given ones.
+      const paired = bits.length > 3 && bits.length % 2 === 0 && !BODY.test(part) && !bits.some((bit) => SUFFIX.test(` ${bit}`));
+      return paired ? bits.flatMap((bit, i) => (i % 2 ? [] : [`${bit}, ${bits[i + 1]}`])) : [part];
     }).map(turned);
   }
 

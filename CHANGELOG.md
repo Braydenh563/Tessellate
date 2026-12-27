@@ -18,9 +18,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Citing: a document's first source starts in the style you chose last, APA 7 until then, where it always began as numbered notes.
 - Citing: what Look it up says stands under the address in the form; it was behind the form, dimmed.
 - Fixed: the spelling and grammar check leaves citations, the lines that name sources, and caption names alone; one press could break a citation's key.
-- Table of contents, asked for from the start of a heading, goes over that heading, not after its text.
+- Table of contents, asked for from the start of a line, goes over that line, not after the text under it. A new caption or list is drawn at once; it stood as raw code until the cursor left it.
 - Tables: Caption is in a table's own menu.
 - Word files look like an essay before Word updates them: Calibri, room between paragraphs, sources with a hanging indent beside a contents list, and a Contents heading with no dots leading nowhere.
+- Citing: Ursula K. Le Guin, Martin Luther King Jr. and Mary Smith III are filed under Le Guin, King and Smith, and "Johns, Adrian, Baron, Sabrina" is two people.
+- Citation style opens with the document's own style lit, so Enter keeps it; a page cited in numbered notes is raised with its number in Edit.
 - Fixed: Undo after adding a citation style also puts the document back to the style it had, and Redo brings the new one back.
 - Documents have Styles, as in Word: eight styles to apply or change, built-in and saved sets, drawn in Edit, Read, print, HTML and Word (from /, the palette or the ⋯ menu).
 - Word files: citations, sources, footnotes and endnotes, captions, cross-references, the contents, lists of figures and tables, and the index are Word's own fields, so its References tab updates them and changes the style.

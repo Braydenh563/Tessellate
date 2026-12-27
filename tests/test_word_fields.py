@@ -151,6 +151,9 @@ def test_the_file_looks_like_an_essay_where_nothing_updates_its_fields(trip: dic
     assert not re.search(r"<w:tab/><w:t[^>]*></w:t>", body)
     looks = archive.read("word/styles.xml").decode("utf-8")
     assert 'w:after="160"' in looks and "Calibri" in looks and '<w:color w:val="2E74B5"/>' in looks
+    #: A line height with no rule was read as a fixed 13 points, so a title of two lines stood on itself.
+    lines = re.findall(r'<w:spacing [^>]*w:line=[^>]*>', looks + body)
+    assert lines and all('w:lineRule="auto"' in one for one in lines)
 
 
 def test_every_field_opened_is_closed_and_every_part_is_xml(trip: dict) -> None:

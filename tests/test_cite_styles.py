@@ -186,6 +186,20 @@ def test_words_in_brackets_never_touch_the_word_before() -> None:
     assert _js("given.texts.map(C.written)", texts=[text]) == [out]
 
 
+@node
+@pytest.mark.parametrize(("style", "cited", "listed"), [
+    ("apa", "(King, 1963)", "King, M. L., Jr. (1963)."),
+    ("mla", "(King)", "King, Martin Luther, Jr."),
+    ("chicago", "(King 1963)", "King, Martin Luther, Jr."),
+    ("harvard", "(King, 1963)", "King, M.L., Jr. (1963)"),
+])
+def test_a_junior_is_cited_by_the_family_name_and_listed_with_the_ending_last(style: str, cited: str, listed: str) -> None:
+    text = f'---\ncitations: {style}\n---\nNow [@k].\n\n[@k]: King, Martin Luther, Jr. (1963). "Strength to Love". Harper.\n'
+    out = citations.for_export(text)
+    assert cited in out and listed in out
+    assert _js("given.texts.map(C.written)", texts=[text]) == [out]
+
+
 def test_a_long_run_of_brackets_is_read_in_no_time() -> None:
     import time
 

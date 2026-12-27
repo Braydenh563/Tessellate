@@ -228,8 +228,13 @@
 
   //: `line` as a block of its own at `pos`: on that line when it is blank, else under the block it stands in, with a
   //: blank line either side (a line written straight under a table would be read as one of its rows).
-  //: `above` puts it over the block instead when the caret is at that block's very start, with text before it: a contents list
+  //: `above` puts it over the line instead when the caret is at that line's very start, with text before it: a contents list
   //: asked for from the first heading's start stood after that section (the document's first line, its title, keeps it under).
+  //: A line of a table, a list, a quote or code is never parted from the one before it. `next` is the line after the block,
+  //: where the caret goes, so what was put in is drawn and not shown as written.
+  const HELD = /^\s*(?:[|>]|[-*+] |\d+[.)] |```|~~~)/;
+  const parts = (lines, at) =>
+    !HELD.test(lines[at]) && !HELD.test(lines[at - 1]) && lines.slice(0, at).filter((one) => /^\s*(?:```|~~~)/.test(one)).length % 2 === 0;
   function blockAt(value, pos, line, above = false) {
     const lines = String(value).split("\n");
     let at = String(value).slice(0, pos).split("\n").length - 1;
@@ -237,7 +242,7 @@
     let gone = 1;
     const start = pos === 0 || value[pos - 1] === "\n";
     const said = String(value).slice(0, pos).replace(/^---\n[\s\S]*?\n---(?:\n|$)/, "").trim();
-    if (above && !blank(at) && start && blank(at - 1) && said) gone = 0;
+    if (above && !blank(at) && start && said && (blank(at - 1) || parts(lines, at))) gone = 0;
     else if (!blank(at)) {
       while (at + 1 < lines.length && !blank(at + 1)) at += 1;
       at += 1;
@@ -248,7 +253,7 @@
     while (before.length && !before[before.length - 1].trim()) before.pop();
     while (after.length && !after[0].trim()) after.shift();
     const head = before.length ? `${before.join("\n")}\n\n${line}` : line;
-    return { value: `${head}${after.length ? `\n\n${after.join("\n")}` : "\n"}`, caret: head.length };
+    return { value: `${head}${after.length ? `\n\n${after.join("\n")}` : "\n"}`, caret: head.length, next: head.length + 1 };
   }
 
   //: `[[#^id]]` in place of `from`..`to`, pointing at line `target`, which is given a name in the same edit if it has

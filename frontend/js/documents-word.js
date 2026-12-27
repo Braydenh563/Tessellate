@@ -183,8 +183,8 @@
   function docWordStyle(D, style) {
     const head = (before, after, size, color, italics) => ({ run: { font: "Calibri Light", size, color, italics }, paragraph: { keepNext: true, spacing: { before, after } } });
     const base = {
-      document: { run: { font: "Calibri", size: 22 }, paragraph: { spacing: { after: 160, line: 259 } } },
-      title: { run: { font: "Calibri Light", size: 56 }, paragraph: { spacing: { after: 160 } } },
+      document: { run: { font: "Calibri", size: 22 }, paragraph: { spacing: { after: 160, line: 259, lineRule: "auto" } } },
+      title: { run: { font: "Calibri Light", size: 56 }, paragraph: { spacing: { after: 160, line: 240, lineRule: "auto" } } },
       heading1: head(320, 80, 32, "2E74B5"), heading2: head(240, 80, 26, "2E74B5"), heading3: head(200, 80, 24, "1F4D78"),
       heading4: head(160, 40, 22, "2E74B5", true), heading5: head(160, 40, 22, "2E74B5"), heading6: head(160, 40, 22, "1F4D78"),
       listParagraph: { paragraph: { contextualSpacing: true } },
@@ -202,7 +202,8 @@
     if (style === "report") return { heading1: { paragraph: rule }, heading2: { paragraph: rule }, heading3: { paragraph: { keepNext: true } } };
     if (style !== "academic") return {};
     const serif = { run: { font: "Georgia" }, paragraph: { keepNext: true } };
-    return { document: { run: { font: "Georgia" }, paragraph: { alignment: D.AlignmentType.JUSTIFIED, spacing: { line: 408 } } }, heading1: serif, heading2: serif, heading3: serif };
+    return { document: { run: { font: "Georgia" }, paragraph: { alignment: D.AlignmentType.JUSTIFIED,
+      spacing: { line: 408, lineRule: "auto" } } }, heading1: serif, heading2: serif, heading3: serif };
   };
 
   async function docWordBlob(D, title, text, setup = null) {
@@ -572,6 +573,11 @@
     return within;
   }
 
+  //: Headed as on the page, unless the writer has headed it.
+  docWordToc.headed = (D, el, toc) => {
+    const own = /^(?:table of )?contents$/i.test(docWordFields.plain(el.previousElementSibling?.textContent || "").trim());
+    return own ? [toc] : [new D.Paragraph({ style: "TOCHeading", text: "Contents" }), toc];
+  };
   function docWordBlocks(D, root, depth, ctx, instance = -1) {
     const out = [];
     for (const el of root.children) {
@@ -631,9 +637,7 @@
         });
       } else if (el.classList.contains("md-toc")) {
         ctx.toc = true;
-        //: Headed as on the page, unless the writer has headed it.
-        if (!/^(?:table of )?contents$/i.test(docWordFields.plain(el.previousElementSibling?.textContent || "").trim())) out.push(new D.Paragraph({ style: "TOCHeading", text: "Contents" }));
-        out.push(docWordToc(D, ctx.fields.contents));
+        out.push(...docWordToc.headed(D, el, docWordToc(D, ctx.fields.contents)));
       } else if (el.classList.contains("callout")) {
         const title = el.querySelector(".callout-title");
         const head = title ? [new D.Paragraph({ children: docWordRuns(D, title, { bold: true }, ctx) })] : [];
@@ -644,7 +648,8 @@
         out.push({ docWordColumns: [...el.children].map((col) => docWordFlat(docWordBlocks(D, col, depth, ctx, instance))) });
       } else if (tag === "table") {
         const rows = [...el.querySelectorAll("tr")].map((tr) => new D.TableRow({
-          children: [...tr.children].map((cell) => new D.TableCell({ children: [new D.Paragraph({ spacing: { after: 0, line: 240 }, children: docWordRuns(D, cell, cell.tagName === "TH" ? { bold: true } : {}, ctx) })] })),
+          children: [...tr.children].map((cell) => new D.TableCell({ children: [new D.Paragraph({
+            spacing: { after: 0, line: 240, lineRule: "auto" }, children: docWordRuns(D, cell, cell.tagName === "TH" ? { bold: true } : {}, ctx) })] })),
         }));
         if (rows.length) out.push(new D.Table({ rows }));
       } else if (el.querySelector("p, h1, h2, h3, h4, ul, ol, table, pre")) {

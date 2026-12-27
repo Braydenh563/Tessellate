@@ -279,8 +279,8 @@
     });
     return {
       //: `items` are `{icon, label, about, value}`; `query` marks the letters;
-      //: `empty` is `pickerEmpty`'s state for when there are none.
-      fill(items, query, empty) {
+      //: `empty` is `pickerEmpty`'s state for when there are none; `now` the value lit first, else the top row.
+      fill(items, query, empty, now) {
         if (!items.length) {
           rows = [];
           values = [];
@@ -299,7 +299,7 @@
         });
         values = items.map((item) => item.value);
         list.scrollTop = 0;
-        light(0);
+        light(Math.max(0, now === undefined ? 0 : values.indexOf(now)));
       },
       loading(text) {
         rows = [];

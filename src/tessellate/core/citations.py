@@ -162,13 +162,20 @@ def _initials(given: str, gap: str = " ") -> str:
     return gap.join("-".join(f"{bit[0].upper()}." for bit in word.split("-") if bit) for word in words)
 
 
+def _suffixed(given: str) -> tuple[str, str]:
+    """`Martin Luther, Jr.`: what follows the last comma is no given name (`King, M. L., Jr.`)."""
+    found = re.match(r"(.*?),\s*((?:jr|sr)\.?|i{2,3}|iv)$", given, re.I)
+    return (found.group(1), found.group(2)) if found else (given, "")
+
+
 def _inverted(one: tuple[str, str], short: bool = False, gap: str = " ") -> str:
-    family, given = one
-    return f"{family}, {_initials(given, gap) if short else given}" if given else family
+    given, after = _suffixed(one[1])
+    return ", ".join(bit for bit in (one[0], _initials(given, gap) if short else given, after) if bit)
 
 
 def _natural(one: tuple[str, str]) -> str:
-    return " ".join(bit for bit in (one[1], one[0]) if bit)
+    given, after = _suffixed(one[1])
+    return " ".join(bit for bit in (given, one[0], after) if bit)
 
 
 def _stop(text: str) -> str:

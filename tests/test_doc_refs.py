@@ -148,6 +148,16 @@ def test_a_list_asked_for_from_the_start_of_a_heading_goes_over_it() -> None:
     assert "# Title\n\n[TOC]\n\n## One\nWords." in got[0]
     assert "# Title\n\n[TOC]\n\n## One" in got[1], "a title is never pushed down"
     assert "Words.\n\n[TOC]" in got[2]
+    #: Paragraphs parted by one Enter, as people type them; a table's rows and a list's items are never parted.
+    single = "# Title\n## One\nFirst.\nSecond."
+    held = "x\n\n| a |\n|---|\n| 1 |"
+    got = _js(
+        "[R.blockAt(given.a, given.a.indexOf('Second'), '[TOC]', true), R.blockAt(given.b, given.b.indexOf('| 1'), '[TOC]', true)]",
+        a=single, b=held,
+    )
+    assert got[0]["value"] == "# Title\n## One\nFirst.\n\n[TOC]\n\nSecond."
+    assert got[0]["value"][: got[0]["next"]].endswith("[TOC]\n"), "the caret stands clear, so the list is drawn"
+    assert got[1]["value"] == held + "\n\n[TOC]\n"
 
 
 @node

@@ -26,7 +26,8 @@
   const dated = (date) => (date ? { "date-parts": [date.split("-").map(Number)] } : undefined);
   const named = (name) => {
     const one = Engine.person(name);
-    return one.given ? { family: one.family, given: one.given } : { literal: one.family };
+    const [given, suffix] = Engine.suffixed(one.given);
+    return given ? { family: one.family, given, ...(suffix && { suffix }) } : { literal: one.family };
   };
   const clean = (text) => String(text || "").replace(/\*/g, "");
 
