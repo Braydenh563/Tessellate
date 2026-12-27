@@ -288,7 +288,7 @@ def test_the_batch_write_tools_still_refuse_a_private_note(session, name, extra)
     if name == "link_notes":
         args = {"note_id": public.id, "other_note_ids": [private.id]}
     result = tools.execute_tool(session, name, args)
-    assert "error" in result and "private" in result["error"].lower()
+    assert "error" in result and "no note with id" in result["error"].lower()
 
 
 def test_a_batch_tag_does_not_rewrite_the_callers_arguments(session):

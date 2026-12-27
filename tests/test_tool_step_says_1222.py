@@ -42,12 +42,16 @@ def test_every_tool_has_words_and_none_is_its_code_name():
         assert re.search(r"\b(?:a|an|the|your|you|for|in|to|text|this|flashcards|on|back|notes|out|what|how|up|again)\b", said), said
 
 
-def test_a_private_note_is_said_and_not_ticked(session, unlocked_vault):
-    events = _run(session, {"name": "get_note", "arguments": {"note_id": _note(session, is_private=True)}})
-    tool = next(e for e in events if e.get("type") == "tool")
-    assert tool["ok"] is False and tool["label"] == "ph:warning Could not open a private note"
-    row = _last_row(events)
-    assert row["text"] == "Could not open a private note" and row["state"] == "failed"
+def test_a_private_note_is_said_as_a_missing_one_and_not_ticked(session, unlocked_vault):
+    """ "Could not open a private note" told whoever asked for an id that there is one."""
+    said = []
+    for note_id in (_note(session, is_private=True), 99999):
+        events = _run(session, {"name": "get_note", "arguments": {"note_id": note_id}})
+        tool = next(e for e in events if e.get("type") == "tool")
+        row = _last_row(events)
+        assert tool["ok"] is False and row["state"] == "failed"
+        said.append((tool["label"], row["text"]))
+    assert said[0] == said[1] and "private" not in str(said)
 
 
 def test_a_tool_that_does_not_exist_is_said_plainly(session):

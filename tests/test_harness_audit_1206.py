@@ -219,9 +219,9 @@ def test_a_refused_private_note_does_not_invite_a_retry(ai_client, session):
     session.add(row)
     session.commit()
     result = tools.execute_tool(session, "get_note", {"note_id": row.id})
-    assert "private" in result["error"]
-    advice = _recovery_hint("get_note", result["error"]).lower()
-    assert "retry" not in advice and "again" not in advice and "do not" in advice
+    #: Refused as a missing id is, so the advice is that one's: nothing says the id is taken.
+    assert result["error"].startswith(f"get_note: No note with id {row.id}") and "private" not in result["error"]
+    assert "private" not in _recovery_hint("get_note", result["error"]).lower()
 
 
 def test_a_search_with_no_match_says_none_matched_and_labels_the_newest(ai_client, session, monkeypatch):

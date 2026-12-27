@@ -7,7 +7,6 @@ holds the names that do not read that way.
 
 from __future__ import annotations
 
-import re
 
 from tessellate.ai import tools
 
@@ -61,7 +60,6 @@ _WORDS = {
     "check_answer": "check the answer against its sources",
 }
 _YOURS = {"list", "search", "count", "summarize", "find", "edit", "move", "link", "unlink", "export", "merge"}
-_PRIVATE = re.compile(r"\b(note|document|file|entry)\b[^.]{0,40}\bis private\b", re.I)
 
 
 def said(name: str) -> str:
@@ -91,8 +89,4 @@ def failed(name: str, error: str = "", why: str = "", icon: str = "warning") -> 
     """The row for a call that did not run or came back with an error."""
     if name not in tools.TOOLS:
         return f"ph:{icon} Tried something the app cannot do"
-    private = _PRIVATE.search(error)
-    if private:
-        thing = private.group(1).lower()
-        return f"ph:{icon} Could not open a private {'note' if thing == 'entry' else thing}"
     return f"ph:{icon} Could not {said(name)}{f': {why}' if why else ''}"

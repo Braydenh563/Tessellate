@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from sqlalchemy import func
+from sqlalchemy import func, or_, select
 
-from tessellate.core.database import Entry
+from tessellate.core.database import Category, Entry
 from tessellate.core.listing import numbered
 
 
@@ -62,6 +62,12 @@ class StatAnswer:
     def measures(self) -> list[Measure]:
         """The counts in `facts`, as `Measure`s of this answer's kind."""
         return [Measure(self.kind, int(f["count"]), source_of(self.kind, f)) for f in self.facts if isinstance(f.get("count"), int)]
+
+
+def shown_categories(query):
+    """A query over categories, without the ones only private notes are filed in: their number and names tell of them."""
+    filed = select(Entry.category_id).where(Entry.category_id.is_not(None), Entry.deleted_at.is_(None))
+    return query.where(or_(Category.id.notin_(filed.where(Entry.is_private.is_(True))), Category.id.in_(filed.where(Entry.is_private.is_(False)))))
 
 
 def _visible(query, archived: bool = False):

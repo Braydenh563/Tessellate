@@ -822,13 +822,9 @@ def _read_mindmap(session: Session, args: dict) -> dict:
         )
     board_id = int(raw_board_id)
     board = session.get(Entry, board_id)
-    if board is None or board.is_deleted:
+    #: A board is an Entry and can be made private; then it reads as missing, as a note does.
+    if board is None or board.is_deleted or board.is_private:
         raise ToolError(f"No board with id {board_id}")
-    # A board is an Entry and can be marked private after being used as one, 
-    # same rule, and the same reason, as `_read_whiteboard`'s own board title
-    # check: this result becomes part of the agent's context.
-    if board.is_private:
-        raise ToolError(f"Board {board_id} is a private note and can't be read by the AI.")
 
     board_type, layout = _board_settings(board)
     objects = _map_objects(session, board_id)

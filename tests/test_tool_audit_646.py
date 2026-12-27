@@ -41,7 +41,7 @@ def test_a_call_refused_on_a_private_note_logs_no_words(client, session):
     privacy = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
     assert privacy.status_code == 200
     out = tools.execute_tool(session, "edit_note", {"note_id": note["id"], "content": SECRET})
-    assert "private" in out["error"]
+    assert f"No note with id {note['id']}" in out["error"]
     assert all("Quillfeather" not in d for d in _details(session))
 
 

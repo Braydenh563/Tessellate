@@ -249,7 +249,7 @@ def test_get_note_refuses_a_private_note_by_id(ai_client, session, unlocked_vaul
 
     result = tools.execute_tool(session, "get_note", {"note_id": private["id"]})
     assert "error" in result
-    assert "private" in result["error"].lower()
+    assert "no note with id" in result["error"].lower()
     assert "ELDERFLOWER" not in json.dumps(result)
 
 
@@ -263,7 +263,7 @@ def test_write_tools_refuse_private_notes_too(ai_client, session, unlocked_vault
         ("pin_note", {"note_id": private["id"]}),
     ]:
         result = tools.execute_tool(session, name, args)
-        assert "error" in result and "private" in result["error"].lower(), name
+        assert "error" in result and "no note with id" in result["error"].lower(), name
 
 
 def test_restore_note_refuses_a_deleted_private_note(ai_client, session, unlocked_vault):
@@ -278,7 +278,7 @@ def test_restore_note_refuses_a_deleted_private_note(ai_client, session, unlocke
     assert deleted.status_code == 200
 
     result = tools.execute_tool(session, "restore_note", {"note_id": private["id"]})
-    assert "error" in result and "private" in result["error"].lower()
+    assert "error" in result and "no note with id" in result["error"].lower()
     assert "ELDERFLOWER" not in json.dumps(result)
 
     # And it must actually still be deleted, refusing to read it should not

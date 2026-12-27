@@ -18,11 +18,13 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session, with_loader_criteria
 
 from tessellate.core import private_turn, vault
-from tessellate.core.database import Document, MediaUpload
+from tessellate.core.database import Document, MediaUpload, _private_space_ids as private_spaces
 from tessellate.core.session_events import on_session
 
 #: `session.info` key: this session answers a chat turn or a tool call.
 FOR_AI = "reads_for_ai"
+#: The spaces no read reaches (`database._add_workspace_filter`).
+SEALED = "sealed_workspaces"
 
 
 def own_space(session: Session) -> str:
@@ -53,10 +55,18 @@ def answer_for_ai(session: Session) -> None:
 
 @contextmanager
 def reading_for_ai(session: Session, on: bool = True) -> Iterator[Session]:
-    """One block that reads for the AI (a tool call), or, with `on` False, one that only counts what is left out."""
-    before = session.info.get(FOR_AI)
+    """One block that reads for the AI (a tool call), or, with `on` False, one that only counts what is left out.
+
+    A private space is out of it but the one the chat was opened inside, on any session: MCP and background work
+    open their own, which no request sealed, and listed a private space's chats as "Private chat" rows."""
+    before = session.info.get(FOR_AI), session.info.get(SEALED)
     session.info[FOR_AI] = on
+    if on and (shut := {*(before[1] or ()), *(private_spaces(session) - {session.info.get("workspace_id") if vault.key() is not None else None})}):
+        session.info[SEALED] = sorted(shut)
     try:
         yield session
     finally:
-        session.info[FOR_AI] = before
+        session.info[FOR_AI] = before[0]
+        session.info.pop(SEALED, None)
+        if before[1] is not None:
+            session.info[SEALED] = before[1]

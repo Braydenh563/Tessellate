@@ -98,7 +98,7 @@ def test_a_note_node_keeps_given_text(session, board):
 
 def test_a_private_or_missing_note_is_refused(session, board):
     private = _note(session, private=True)
-    with pytest.raises(ToolError, match=f"Note #{private.id} is private, so it isn't available to the AI"):
+    with pytest.raises(ToolError, match=f"No note with id {private.id}"):
         _add(session, board_id=board[0], kind="note", note_id=private.id)
     with pytest.raises(ToolError, match="No note with id 99999"):
         _add(session, board_id=board[0], kind="note", note_id=99999)

@@ -46,7 +46,7 @@ from tessellate.core import first_line
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import goes_stale, stats_is_subject
 from tessellate.ai.notebook_filters import _tags_of
-from tessellate.ai.stat_answer import StatAnswer, _plural, _visible
+from tessellate.ai.stat_answer import StatAnswer, _plural, _visible, shown_categories
 from tessellate.core.listing import listed
 from tessellate.core.database import Category, Entry, EntryLink, UNCATEGORISED, utcnow
 from tessellate.entry import manager
@@ -508,7 +508,7 @@ def _tag_count(session: Session) -> StatAnswer:
 
 
 def _category_count(session: Session) -> StatAnswer:
-    total = session.scalar(select(func.count(Category.id))) or 0
+    total = session.scalar(shown_categories(select(func.count(Category.id)))) or 0
     return StatAnswer(
         "category-count",
         f"You have {_plural(total, 'category')}.".replace("categorys", "categories"),
@@ -1133,7 +1133,8 @@ def _coverage(session: Session) -> StatAnswer:
 
 def categories_in_use(session: Session) -> int:
     """How many categories hold a note (an empty one is not counted)."""
-    return session.scalar(manager.note_filter(select(func.count(func.distinct(Entry.category_id))).select_from(Entry))) or 0
+    query = manager.note_filter(select(func.count(func.distinct(Entry.category_id))).select_from(Entry))
+    return session.scalar(query.where(Entry.is_private.is_(False))) or 0
 
 
 def _general_stats(session: Session) -> StatAnswer:
@@ -1141,11 +1142,11 @@ def _general_stats(session: Session) -> StatAnswer:
     span in one opening sentence, the most filed category and the busiest
     month under bold labels, the rest in one line, and Statistics offered."""
     #: The notes and the categories they sit in are the Statistics card's own figures
-    #: (`manager.count_notes`, every category): the overview and the card said 41 and
+    #: (`manager.count_notes` without the private ones, every category): the overview and the card said 41 and
     #: 40 notes, 11 and 16 categories of one notebook (INBOX 1729); an empty category is now said.
-    note_total = manager.count_notes(session)
+    note_total = session.scalar(manager.note_filter(select(func.count()).select_from(Entry)).where(Entry.is_private.is_(False))) or 0
     cat_total = categories_in_use(session)
-    cat_all = session.scalar(select(func.count(Category.id))) or 0
+    cat_all = session.scalar(shown_categories(select(func.count(Category.id)))) or 0
     #: Documents are not entries, so not filtered as entries are (the same
     #: count `_document_count` gives).
     doc_total = study_repo.plain_document_count(session)

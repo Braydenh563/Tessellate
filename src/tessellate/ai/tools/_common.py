@@ -453,21 +453,10 @@ def _real_ids(session: Session) -> str:
 
 def _require_note(session: Session, args: dict, field: str = "note_id") -> Entry:
     entry = manager.get_entry(session, int(args[field]))
-    #: Outside a token's scope reads as missing, so the client learns nothing.
-    if entry is None or entry.is_deleted or not mcp_scope.in_scope(entry.id):
+    #: A private note, and one outside a token's scope, reads as missing: "is private" confirmed the id (L-general-458).
+    if entry is None or entry.is_deleted or entry.is_private or not mcp_scope.in_scope(entry.id):
         #: A small model guesses ids and asks the same one again until the tool is taken away (L-chat-925).
         raise ToolError(f"No note with id {args.get(field)}" + ("" if outside_agent() else _real_ids(session)))
-    if entry.is_private and outside_agent():
-        # An outside agent (MCP) is not the owner's own AI: a private note
-        # reads as missing, so its existence is not told (L-general-458).
-        raise ToolError(f"No note with id {args.get(field)}")
-    if entry.is_private:
-        # Deliberately the same wording as a missing note in spirit, but
-        # honest about why: the model should tell the user it can't see it,
-        # not invent contents for it.
-        raise ToolError(
-            f"Note #{entry.id} is private, so it isn't available to the AI"
-        )
     return entry
 
 

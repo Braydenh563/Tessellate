@@ -1441,8 +1441,6 @@ def _step_undo(name: str, args: dict, result: dict):  # noqa: ANN202
 
 def failure_reason(error: str) -> str:
     """The skip reason a tool's refusal stands for."""
-    if "is private" in error:
-        return "private"
     return "stale" if "changed since" in error else "failed"
 
 
