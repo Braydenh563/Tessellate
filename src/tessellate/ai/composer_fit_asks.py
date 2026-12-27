@@ -7,10 +7,10 @@ import re
 from datetime import date
 
 from tessellate.ai import composer_lists
+from tessellate.core.calendar_words import MONTHS_LOWER
 
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 #: "14 May 2027", "6-12 July 2027", "late October 2027", "April 2028".
-_DAY = re.compile(rf"\b(?:(?P<day>\d{{1,2}})(?:\s?-\s?\d{{1,2}})? |(?P<part>early|mid|late)[ -])?(?P<month>{'|'.join(_MONTHS)}) (?P<year>20\d\d)\b", re.I)
+_DAY = re.compile(rf"\b(?:(?P<day>\d{{1,2}})(?:\s?-\s?\d{{1,2}})? |(?P<part>early|mid|late)[ -])?(?P<month>{'|'.join(MONTHS_LOWER)}) (?P<year>20\d\d)\b", re.I)
 _IN_DATE = re.compile(
     r"^(?:is|will) (?:my|our|the) (?P<thing>passport|visa|driving licence|licence|travel card|railcard|insurance) (?:still )?(?:be )?"
     r"(?:ok|okay|valid|good|fine|in date)(?: enough)? (?:for|until) (?:the |my |our )?(?P<where>[a-z][a-z ]*?)(?: trip| holiday)?$")
@@ -24,7 +24,7 @@ _AGAINST = re.compile(r"\b(?:allerg(?:ic|y)|intoleran(?:t|ce)|can(?:'|\u2019)?t 
 
 def _day(found: re.Match) -> date:
     day = int(found["day"] or {"early": 1, "mid": 11, "late": 21, None: 1}[(found["part"] or "").lower() or None])
-    month = _MONTHS.index(found["month"].lower()) + 1
+    month = MONTHS_LOWER.index(found["month"].lower()) + 1
     try:
         return date(int(found["year"]), month, day)
     except ValueError:
