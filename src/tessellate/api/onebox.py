@@ -197,12 +197,12 @@ class _Seen:
     def __init__(self, req: _StreamRequest) -> None:
         self.req = req
         self.kinds: set[str] = set()
-        self.cited = self.offered = self.counted = False
+        self.cited = self.offered = self.ranked = False
         self.text = ""
 
     def see(self, said: dict) -> None:
         self.kinds.add(str(said.get("type")))
-        self.counted |= said.get("search_mode") == "stats" or bool(said.get("records"))
+        self.ranked |= said.get("panel") == "ranking"
         if said.get("type") == "grounding" and said.get("sentences"):
             self.cited = True
         if said.get("type") == "answer":
@@ -235,8 +235,8 @@ class _Seen:
     def other(self) -> str:
         """The chip that asks the other source, once, under a turn whose question could have meant either."""
         choice = self.req.choice
-        #: A count of the notebook's own rows could not have meant the app.
-        if self.offered or self.counted or choice is None or choice.sure:
+        #: A ranking of the notebook's own tags or categories could not have meant the app; "most used" and "where are" could.
+        if self.offered or choice is None or choice.sure or self.ranked and not {"used", "where"} & set(choice.question.lower().split()):
             return ""
         return replace(choice, used=self.used()).other
 

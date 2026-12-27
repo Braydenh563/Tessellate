@@ -105,7 +105,7 @@ class Choice:
 _DEFINED = lazy_compile(r"^\W*what(?:'s| is| are|s) (?:an? |the )?(?P<word>[\w -]+?)\W*$", re.I)
 #: "Explain agent mode", "teach me the quadratic equation": the thing to be told of.
 _TOLD_OF = lazy_compile(r"^\W*(?:what(?:'s| is| are|s)|(?:please )?(?:explain|describe|define|teach me|tell me)(?: about)?) "
-                        r"(?!(?:the )?differences? between|(?:this|that|these|those)\b)(?:an? |the )?(?P<thing>[\w -]+?)(?: for)?\W*$", re.I)
+                        r"(?!(?:the )?differences? between|(?:this|that|these|those|my|our|your)\b)(?:an? |the )?(?P<thing>[\w -]+?)(?: for)?\W*$", re.I)
 #: The utilities that work a figure out.
 _SUMS = frozenset({"sum", "list", "root", "factorial", "percent", "units", "currency"})
 

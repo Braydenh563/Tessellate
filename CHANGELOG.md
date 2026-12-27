@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Fixed: chat. "What are my most common tags" draws the ranking panel again, with no second table, no "nothing matched" line and no "in the app?" chip. "What is my rent" leads with the rent that holds today and names the coming one, and each part of a two-part message is cited. A note with no title gets the chip "Open your note of 3 October", which opens it.
+- Chat: "where are my tags", "what are my categories" and "how many categories can I have" offer the app again.
 - Chat: the tag ranking panel shows the same rows as the words above it, and is left out when the question has a filter.
 - Chat: a price rise told in the past tense ("went up to £13 in November") is now the answer; only one still to come by its own words waits for its month. "From January" and "starting on 1 March" count as a change.
 - A start-up step that fails is now listed (Activity, and Settings, Background jobs) as a failed Housekeeping run; it was recorded as finished.
