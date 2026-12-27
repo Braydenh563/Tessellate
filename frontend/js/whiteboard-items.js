@@ -1472,8 +1472,13 @@
         }
         if (window.currentTool === "delete" || window.currentTool === "eraser") wbDeleteObject(d);
       })
-      .on("pointerenter", (event, d) => {
+      .on("pointerenter", function (event, d) {
         if (window.currentTool === "eraser" && wbErasing) wbDeleteObject(d);
+        else wbMapCache.reach(this);
+      })
+      //: Before the next Tab: a focused topic's buttons are what it moves to.
+      .on("focusin", function () {
+        wbMapCache.reach(this);
       });
 
     objectEnter.each(function (d) { wbBuildObject.call(this, d, gripDrag); });

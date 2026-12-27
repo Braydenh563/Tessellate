@@ -377,8 +377,8 @@ const one = wbLibOneName({}); wbSelectedItem = null; console.log(JSON.stringify(
 
 
 def test_a_boards_reference_card_has_no_topic_buttons():
-    node = _src("whiteboard-map-node.js")
-    assert "if (!wbIsMap()) return;\n  const actions = " in node
+    #: Source text: the one door the buttons are made through asks for a map first.
+    assert 'if (node.classList.contains("wb-map-node") && wbIsMap()) this.part(node, "actions");' in _src("whiteboard-map-theme.js")
 
 
 def test_a_finger_can_pick_several():

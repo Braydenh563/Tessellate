@@ -184,45 +184,6 @@ function wbBuildMapNode(el, d) {
       wbMapOpenReference(wbMapLiveDatum(d));
     });
   }
-
-  const stopDrag = (event) => event.stopPropagation();
-  //: **Two ways to grow the map, in one row.** `+` makes a topic; the second
-  //: button makes a node that *points at* a real note, document, file or link
-  //: (§5 item 11: the half §10.4 recorded as missing: "a reference node was
-  //: never placed by hand", so the kind rendered and was unreachable outside
-  //: the AI tools).
-  //:
-  //: A second button rather than a mode on `+`: the two are different acts,
-  //: not two settings of one, and a `+` that sometimes opens a dialog is the
-  //: "a second modal that only appears after you commit the first" shape
-  //: CLAUDE.md records costing five reports on bookmark URLs. Both are also
-  //: in the node's context menu, because a right-click is where people look
-  //: for "what can I do with this" and these only appear on hover.
-  //:
-  //: A flex row rather than two absolutely-positioned buttons: two of them
-  //: hand-placed off the same corner is how they come to overlap by a few
-  //: pixels that a screenshot does not show, which this file has already had
-  //: to fix twice for the count badge.
-  //:
-  //: A board's reference card is built here too, and has no tree to add a child to.
-  if (!wbIsMap()) return;
-  const actions = el.append("div").attr("class", "wb-map-actions");
-  for (const [cls, title, label, icon, act] of [
-    ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph ph-plus", wbMapAddChild],
-    ["wb-map-ref", "Add a child from the library…", "Add a child that points at anything you keep", "ph ph-link-simple", wbMapAddReference],
-  ]) {
-    actions.append("button")
-      .attr("type", "button")
-      .attr("class", `ghost small icon-only ${cls}`)
-      .attr("title", title)
-      .attr("aria-label", label)
-      .on("pointerdown", stopDrag)
-      .on("click", (event) => {
-        event.stopPropagation();
-        act(d.id);
-      })
-      .append("i").attr("class", icon).attr("aria-hidden", "true");
-  }
 }
 
 //: A new name written and saved. One that changes the topic's size has it
