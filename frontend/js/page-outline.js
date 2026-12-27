@@ -102,7 +102,7 @@
     "account-facts": [{ h: 39, n: 5 }, { h: 39, n: 5 }],
     "persona-list": [{ h: 101 }, { h: 109 }],
     "skill-list": [{ h: 65, n: 6 }, { h: 118 }],
-    "timeline-table-loading": [{ h: 36, gap: 1 }, { h: 36, gap: 1 }],
+    "timeline-table-loading": [{ head: 33, h: 42, y: 33 }, { head: 46, h: 44, y: 46 }],
     "timeline-calendar-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
     "timeline-cal-loading": [{ h: 0, n: 1 }, { h: 0, n: 1 }],
     "timeline-feed": [{ h: 99, x: 6, y: 6, gap: 1 }, { h: 99, x: 6, y: 6, gap: 1 }],

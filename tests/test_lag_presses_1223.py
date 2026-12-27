@@ -239,4 +239,4 @@ def test_a_link_into_settings_lands_when_its_section_is_drawn_not_when_the_model
     assert '(section === "models" ? models : openSettingsModal.drawn);' in settings
     assert waits < landing.index("flashRevealed(target)") < landing.index("await models;")
     sections = _read("settings-sections.js").split("function openSettingsSection(name) {", 1)[1].split("\n  }\n", 1)[0]
-    assert "openSettingsModal.drawn = ready ? early.work : Promise.all(sectionAhead.works);" in sections
+    assert "openSettingsModal.drawn = ready ? filled : Promise.all(sectionAhead.works);" in sections
