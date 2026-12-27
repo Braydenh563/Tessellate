@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Quick find's command rows are a full 44px under a finger (were 36.9px).
+- A crowded status bar shrinks Guide to its compass before anything is cut off (Redo lost 23px at 600px while the agent worked).
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.

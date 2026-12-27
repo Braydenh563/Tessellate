@@ -453,7 +453,7 @@ const { check, summary } = checker();
     ["order-forward", "order-backward", "order-front", "order-back", "group", "lock"].every((c) => rows.includes(c)), rows);
   const muted = await page.evaluate(() => document.querySelector('#wb-arrange-menu [data-wb-cmd="align-left"]').getAttribute("aria-disabled"));
   check("align is muted with one item selected", muted === "true", muted);
-  await page.click('.wb-board-menu [data-wb-cmd="order-front"]');
+  await page.click('.wb-board-menu [data-wb-cmd="order-front"] >> visible=true');
   await page.waitForTimeout(600);
   check("the menu's Bring to front runs", (await domOrder()) === "BCA", await domOrder());
 
@@ -467,7 +467,7 @@ const { check, summary } = checker();
   await page.waitForTimeout(500);
   await page.keyboard.type("bring to front");
   await page.waitForTimeout(500);
-  const found = await page.evaluate(() => document.querySelector("#palette-overlay")?.innerText || "");
+  const found = await page.evaluate(() => document.querySelector("#finder-overlay")?.innerText || "");
   check("typing a board action's name finds it", /Bring to front/.test(found), found.slice(0, 300));
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
@@ -482,7 +482,7 @@ const { check, summary } = checker();
   // The right-click menu: the same four words.
   await page.evaluate((id) => selectWbItem("sketch", id), ids[1]);
   const menu = await page.evaluate(() => {
-    const m = wbBuildContextMenu("sketch");
+    const m = wbOpenContextMenuFor.sweep.wbBuildContextMenu("sketch");
     return m.innerText;
   });
   check("the right-click menu names the four steps", ["Bring forward", "Send backward", "Bring to front", "Send to back"].every((w) => menu.includes(w)), menu);
