@@ -549,13 +549,13 @@
     const name = (await promptDialog(message, initial, { required: true })).trim().slice(0, 40);
     if (!name) return "";
     const taken = [...BUILT_IN.map((set) => set.name), ...savedSets().map((set) => set.name)].some((other) => other.toLowerCase() === name.toLowerCase() && other !== initial);
-    if (taken) toast(`There is already a set called ${name}.`, true);
+    if (taken) toast(`There is already a set called ${name}.`, "info");
     return taken ? "" : name;
   };
   const saveAs = async () => {
     const values = valuesNow();
     if (!Object.keys(values).length) return toast("Change a style first, then save the set.", "info");
-    if (savedSets().length >= 20) return toast("Twenty sets are kept. Delete one first.", true);
+    if (savedSets().length >= 20) return toast("Twenty sets are kept. Delete one first.", "info");
     const name = await named("Name this set", "");
     if (name) await keep([...savedSets(), { name, values }], `Saved the set ${name}.`);
   };

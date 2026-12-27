@@ -1,4 +1,6 @@
-"""The Styles gallery (L-documents-10000 point 9, documents-styles.js): the `style-*` properties, what each does to the line
+"""Source text: the bundle's calls into the gallery are read, since each needs the whole editor; what they do is run.
+
+The Styles gallery (L-documents-10000 point 9, documents-styles.js): the `style-*` properties, what each does to the line
 at the caret, the CSS they make, the saved sets' round trip and Word there and back. The pure parts run in node.
 
 Measured in the app (Edit, Read, 1366 and 390, both themes): see the CHANGELOG line."""
@@ -132,11 +134,15 @@ def test_the_built_in_sets_say_what_the_print_styles_say() -> None:
 
 def test_a_saved_set_goes_round_the_server_and_into_the_settings_file(client) -> None:
     sets = [{"name": "Essay", "values": {"style-body": "serif, justify", "heading-color": "#123456"}}]
-    assert client.put("/preferences", json={"style_sets": sets}).status_code == 200
-    assert client.get("/preferences").json()["style_sets"] == sets
-    assert client.get("/preferences/export").json()["preferences"]["style_sets"] == sets
+    got = client.put("/preferences", json={"style_sets": sets})
+    assert got.status_code == 200
+    got = client.get("/preferences")
+    assert got.json()["style_sets"] == sets
+    got = client.get("/preferences/export")
+    assert got.json()["preferences"]["style_sets"] == sets
     bad = [{"name": "Bad", "values": {"tags": "x"}}]
-    assert client.put("/preferences", json={"style_sets": bad}).status_code == 422
+    got = client.put("/preferences", json={"style_sets": bad})
+    assert got.status_code == 422
 
 
 def _styles_xml(looks_doc: str) -> str:
