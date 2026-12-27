@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a backup soon after a start works: the start-up work it waits for no longer waits for it in turn, which ended
   in "A background job is still running".
 - A code editor file that cannot load no longer makes the app say the server is down and refuse to save; the plain text box works as intended.
@@ -41,7 +42,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A very long run of blanks or marks in a note or a question no longer stalls the app: the twenty slow patterns CodeQL named, and their neighbours in the same files, now take time in step with the text.
 - Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
 - Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
-- Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
 - Speed: a mind map makes a topic's add buttons when it is pointed at, focused or selected; a 500-topic map opens in about 860 ms of CPU, from 970.
 - Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
 - Tests: the Windows read-only day asks the disk itself to be read-only, and says so when it will not turn; that day has not passed on Windows yet.
