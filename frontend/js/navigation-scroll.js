@@ -141,6 +141,8 @@ const DOCK_FABS = document.getElementsByClassName("dock-fab");
 function aboveDockFab() {
   if (!matchMedia("(max-width: 599.98px)").matches) return 0;
   for (const fab of DOCK_FABS) {
+    //: A page laid out ahead (page-park.js) has boxes on no screen: its New held this button halfway up the page.
+    if (fab.closest(".tab-page.hidden")) continue;
     const r = fab.getBoundingClientRect();
     if (r.width && r.height) return innerHeight - r.top + spacingPx("--space-3", 8);
   }

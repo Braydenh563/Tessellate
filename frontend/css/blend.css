@@ -1997,7 +1997,7 @@
   opacity: 0;
   pointer-events: none;
 }
-:root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
+:root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(.is-held, :focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
   height: auto;
   margin: 0.5rem 0 0.25rem;
   overflow: visible;
@@ -2618,7 +2618,7 @@
   :root[data-design="blend"] #browse.blend-wall > .dock > .dock-actions {
     margin-left: 9rem;
   }
-  :root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
+  :root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(.is-held, :focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
     margin: 1rem 0.25rem 0.25rem 0.5rem;
     padding-right: 0.7rem;
   }
@@ -11830,7 +11830,7 @@
   border-color: transparent;
   opacity: 0;
 }
-:root[data-design="blend"] #chat-sidebar > .chat-sidebar-search:is(:focus-within, :has(> input:not(:placeholder-shown))):not(#glide) {
+:root[data-design="blend"] #chat-sidebar > .chat-sidebar-search:is(.is-held, :focus-within, :has(> input:not(:placeholder-shown))):not(#glide) {
   height: auto;
   min-height: var(--control-h-body);
   margin-block: 0.25rem 0.5rem;
