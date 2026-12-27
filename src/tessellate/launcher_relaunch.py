@@ -284,6 +284,32 @@ def _maybe_relaunch_hidden(show_on_startup: bool, already_relaunched: bool):
     return process
 
 
+#: Seconds an exit may take before the process is ended anyway, under the 15 s a new launch waits for one that
+#: says it is closing. None (the default) arms nothing: only the program's own entry sets it, never a test run.
+EXIT_DEADLINE: float | None = None
+
+
+def _arm_exit_deadline() -> None:
+    """A step of the way out that hangs must not leave the app running (L-general-10840): after
+    `EXIT_DEADLINE` every thread's stack is logged, so the step can be found, and the process ends."""
+    if EXIT_DEADLINE is None:
+        return
+    import threading
+
+    def end() -> None:
+        import traceback
+
+        names = {thread.ident: thread.name for thread in threading.enumerate()}
+        stacks = "".join(f"--- {names.get(ident, ident)}\n{''.join(traceback.format_stack(frame))}"
+                         for ident, frame in sys._current_frames().items())
+        logger.warning("still running %.0f s after closing began, ending now\n%s", EXIT_DEADLINE, stacks)
+        _leave()
+
+    deadline = threading.Timer(EXIT_DEADLINE, end)
+    deadline.daemon = True
+    deadline.start()
+
+
 def _stop_background_work() -> None:
     """Stop every background job before an exit that skips the normal one.
 
@@ -305,6 +331,7 @@ def _stop_background_work() -> None:
         instance_lock.mark_closing()
     except Exception as exc:  # noqa: BLE001  # best effort on the way out
         logger.warning("couldn't mark the instance lock as closing: %s", exc)
+    _arm_exit_deadline()
     # The corner companion's window goes first, and the quick capture's: a hidden second window would
     # keep the web view's loop from ending, and it must not be shown by the
     # main window's own hide on the way out.

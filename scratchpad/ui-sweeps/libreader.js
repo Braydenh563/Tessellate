@@ -57,7 +57,16 @@ const PNG_B64 =
 
   await page.evaluate(() => switchTab('library'));
   await page.waitForTimeout(1200);
-  const opened = await page.evaluate(() => openPageReader());
+  //: Its own picture, not `openPageReader()`: that prefers any PDF the notebook holds, and an undrawable PDF
+  //: has no page pane by design, so another sweep's upload decided what was measured.
+  const opened = await page.evaluate(async (url) => {
+    await ensureModule('libraryOcr');
+    const rows = await ocrLoadSiblings();
+    const mine = rows.find((row) => row.url === url);
+    if (!mine) return false;
+    openOcrWorkspace(mine, rows);
+    return true;
+  }, uploaded.url);
   await page.waitForTimeout(2500);
   check(opened !== false, 'the reader would not open on the uploaded picture');
 

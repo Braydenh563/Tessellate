@@ -981,10 +981,6 @@ button.map-chip:focus-visible {
 .note-tag-pop-line {
   margin: 0;
 }
-/* The "+ Tag" chip after a note's tags: the quiet untagged look. */
-.entry-meta.note-meta > .chip.tag-add {
-  margin-inline-start: calc(var(--space-3) - var(--space-6));
-}
 /* Every search box's suggestions (search-suggest.js, LAZY_MODULES.searchSuggest;
    Brief 86). The list is the rich picker's rows in a box lifted to <body> and
    placed under (or over) the search field, at the escaped menus' tier like the
@@ -1748,6 +1744,10 @@ math .math-xcancel {
   padding: 0;
   overflow: hidden;
 }
+/* The card before its drawing has come: its title alone, held off the edge as the button holds it. */
+.board-embed:not(.board-embed-gone) > .note-embed-head {
+  padding: var(--space-3) var(--space-4);
+}
 .board-embed-open {
   display: block;
   width: 100%;
@@ -1763,6 +1763,10 @@ math .math-xcancel {
 .board-embed-open:hover,
 .board-embed-open:focus-visible {
   background: var(--inner);
+}
+/* The frame clips (the miniature), so the focus ring is drawn inside it. */
+.board-embed-open:focus-visible {
+  outline-offset: -2px;
 }
 .board-embed-open .note-embed-head {
   display: flex;
@@ -4767,6 +4771,10 @@ html[data-chrome="native"] #top-bar #brand-logo {
   border-bottom: 1px solid var(--divider);
 }
 
+.doc-dictionary-list > .doc-dictionary-row {
+  min-height: max(var(--row-h), var(--target-min));
+}
+
 .doc-dictionary-section {
   margin: var(--space-5) 0 var(--space-2);
   color: var(--muted);
@@ -5293,6 +5301,9 @@ button.ghost.doc-template-choice[aria-checked="true"] {
      it off from the dock, and the two together were 14.4px of a row whose
      whole job is to be quiet. */
   margin-top: 0;
+  /* Room for a crumb's hit area, which reaches past its line (.linklike); taken back outside. */
+  padding-block: var(--space-1);
+  margin-block: calc(var(--space-1) * -1);
   /* **Not shrinkable, and this row is why the rule needs saying.** The editor
      column is a flex column, and a flex item's automatic minimum size (the
      thing that normally stops a column from crushing an item below its own
@@ -5316,6 +5327,10 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 }
 .doc-crumbs::-webkit-scrollbar {
   display: none;
+}
+/* The trail scrolls, so it clips: a crumb's focus ring is drawn inside it. */
+.doc-crumb:focus-visible {
+  outline-offset: -2px;
 }
 /* The separator belongs to the list, not to the buttons: a crumb rendered
    with a trailing character of its own would put that character inside the

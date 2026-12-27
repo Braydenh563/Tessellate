@@ -10,7 +10,7 @@
   //: Nothing is offered later than this by itself; an hour under it takes a drop all the same.
   const LAST = 23 * 60;
   const MARK = "fit:";
-  const state = { waiting: [], reminders: [], projects: [], day: "", at: -1, clear: "", all: false, unfold: true, busy: false };
+  const state = { waiting: [], reminders: [], projects: [], day: "", at: -1, clear: "", all: false, unfold: false, busy: false };
 
   const today = () => timelineBucketKey(new Date(), "day");
   const minutesOf = (moment) => moment.getHours() * 60 + moment.getMinutes();
@@ -280,9 +280,11 @@
     details.className = "timeline-cal-fitfold";
     const summary = document.createElement("summary");
     const title = box.querySelector(".timeline-cal-fittitle");
+    summary.className = "fold-summary";
     summary.append(...title.childNodes);
     title.remove();
     box.removeAttribute("aria-labelledby");
+    //: Closed until it is asked for ("Plan today" opens it): open, it put the picked day's own rows under the fold.
     details.open = state.unfold;
     details.addEventListener("toggle", () => { state.unfold = details.open; });
     details.append(summary, box);
