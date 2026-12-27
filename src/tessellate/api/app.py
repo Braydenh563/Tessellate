@@ -728,7 +728,8 @@ def _startup_maintenance() -> None:
             ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
-            #: These two last: their length is the notebook's, and Stop ends either between two chunks.
+            #: These three last: their length is the notebook's, and Stop ends any between two notes.
+            ("_join_waiting_links", "Join links written before their notes"),
             ("_read_notes_for_filing", "Read your notes for filing"),
             ("_join_contacts_to_notes", "Join contacts to the notes that name them"),
         )
@@ -757,6 +758,13 @@ def _read_notes_for_filing() -> None:
 
     with deps.get_db().session() as session:
         lexical_filing.warm(session, _maintenance_stopped)
+
+
+def _join_waiting_links() -> None:
+    """Links an older version left off the graph, once (`entry/relink.py`)."""
+    from tessellate.entry import relink
+
+    relink.run(_maintenance_stopped)
 
 
 def _join_contacts_to_notes() -> None:

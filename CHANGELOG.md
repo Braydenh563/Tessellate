@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.
+- A `[[link]]` written before its note exists joins up when the note is made, also with an alias, a `#part` or a shortened name, so the graph shows it.
+- A note's link count beside it agrees with the graph: two notes that link to each other count once.
 - On a phone, an Undo notice goes above an open menu instead of over its last rows (Move to bin, Quit).
 - The mind map's bar for a topic fits a phone's width; Reset is in the topic's menu.
 - A chat window left behind another one deletes, edits and regenerates the message you pressed, never the one that moved into its place.
