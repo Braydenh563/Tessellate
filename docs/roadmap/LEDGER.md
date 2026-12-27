@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 32 | 4 | 1 | 21 | 36 |
+| chat | 0 | 33 | 4 | 1 | 21 | 37 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
-| timeline | 0 | 1 | 0 | 0 | 4 | 1 |
+| timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 49 | 8 | 0 | 21 | 57 |
-| all | 0 | 126 | 19 | 4 | 107 | 145 |
+| general | 0 | 51 | 8 | 0 | 21 | 59 |
+| all | 0 | 130 | 19 | 4 | 107 | 149 |
 
 ## Dispatch
 
@@ -75,6 +75,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-9200** `chat` open, S: Chat: a day named with a meeting question, and meetings counted by their own date. From w-roam-opus3-1226, 2026-12-26. Evidence: in the running app with no model, 'when is my next meeting tomorrow' and 'how many meetings did I have this month' (counts notes by the day written, not meetings by their date)
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
 - [ ] **L-chat-8506** `chat` open, M: Elsewhere in your notebook is redrawn: the note first, its reason under it in full, only links worth a look. From owner, 2026-12-26. Evidence: INBOX 1999, picture: a reason line over each button, a reason cut at the edge, weak reasons (Both notes reference a student), four full-width bars
+- [ ] **L-chat-10050** `chat` open, S: The chat's Make this a reminder chip misses 'Bins go out every Tuesday', 'Plant garlic by the end of the month' and 'Standup every weekday at 9am'. From free roam 2026-12-27. Evidence: ai/reminder_suggest.py suggest() returns None for all three
 
 ## whiteboard
 
@@ -121,6 +122,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-9650** `ui-modernisation` open, S: Back to top covers a card's words at 1280, and the first theme toast covers a card on a phone. From roam-1226-blind-tester. Evidence: 44x44 at 924,687 at 1280x800; toast 370x109 at 390
 
 ## timeline
+- [ ] **L-timeline-10050** `timeline` open, M: A note's later dates (a dated task line) are not on the Timeline. From free roam 2026-12-27. Evidence: repo/timeline.py places a note at its first mention only; seen in the app
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here.
@@ -179,6 +181,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9600** `general` open, S: Graph labels looked doubled just after the tab opens. From free roam opus5, 2026-12-26. Evidence: seen once in a screenshot 1.5 s after opening the Graph tab; not reproduced or measured
 - [ ] **L-general-8515** `general` open, S: A server drop while a code bundle loads leaves the screen half working until a reload: the next open should load what is missing. From Sonnet free roam, 2026-12-26 21:48Z. Evidence: Aborting one of the documents bundle's file requests: docListen is not defined, setDocView is not defined until the page is reloaded; lazyScript and ensureModule, frontend/js/app.js
 - [ ] **L-general-9650** `general` open, S: Most used shows a bare count with nothing that says it is times opened. From roam-1226-blind-tester. Evidence: Most used rows read x4, x5
+- [ ] **L-general-10050** `general` open, S: 'by month end' is read by neither date reader. From free roam 2026-12-27. Evidence: timewords.find and recognise both return nothing
+- [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
 
 ## Owner calls
 
