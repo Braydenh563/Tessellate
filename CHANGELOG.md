@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A Word file with tracked changes keeps its pictures when imported.
 - Documents, Live view: Up from the first line, Ctrl+A and Backspace stop at the words; properties no longer open as raw front matter.
 - A table's column handles no longer stand over the sentence straight above it.
 - A notice that stays up (Can't reach Tessellate) keeps off the toolbar of the page in front, so a phone can still export.

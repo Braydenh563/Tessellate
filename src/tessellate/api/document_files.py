@@ -7,12 +7,17 @@ title and type become, and the name an export is saved under.
 from __future__ import annotations
 
 import re
+import uuid
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
+from sqlalchemy.orm import Session
 
+from tessellate.api import bounds
 from tessellate.core.safe_filename import safe_filename
-from tessellate.core import docview, filetypes
+from tessellate.core import deps, diskspace, docview, file_drop, filetypes, picture_kinds, sealed_files
+from tessellate.entry import private_files
+from tessellate.repo import uploads as uploads_repo
 
 _TEXT_SUFFIXES = docview.PLAIN_TEXT_SUFFIXES | docview.MARKDOWN_SUFFIXES | docview.CODE_SUFFIXES
 
@@ -78,3 +83,39 @@ def export_name(title: str, ext: str) -> str:
     if ext == "txt" and re.fullmatch(r"\.[A-Za-z0-9][A-Za-z0-9_-]{0,58}", bare):
         return bare
     return safe_filename(title, ext, "document", same=filetypes.spellings(ext))
+
+
+def with_pictures(session: Session, words: str, pictures: list[tuple[str, bytes]]) -> str:
+    """A Word file's pictures stored as a pasted upload is (same types, opening bytes and sealing), and
+    their markers in `words` turned into addresses. Nothing is committed: the caller's commit keeps them.
+    One that cannot be shown (EMF, WMF, an SVG nothing has cleaned) leaves its words."""
+    media_dir = deps.get_config().data_dir / "media"
+    media_dir.mkdir(parents=True, exist_ok=True)
+    sealed = private_files.lands_sealed(session, False)
+    if sealed is None:
+        raise HTTPException(status_code=409, detail="Unlock first.")
+
+    def stored(found: re.Match) -> str:
+        at = int(found.group(2)) - 1
+        if at not in urls:
+            suffix, data = pictures[at]
+            urls[at] = ""
+            if suffix in picture_kinds.MEDIA and suffix != ".svg":
+                try:
+                    bounds.check_image_upload(data[:64], len(data), suffix)
+                except HTTPException:
+                    return found.group(1)
+                name = f"{uuid.uuid4().hex}{suffix}"
+                with diskspace.partial_write(media_dir / name):
+                    file_drop.unless_committed(session, media_dir / name)
+                    try:
+                        sealed_files.append(media_dir / name, data, sealed=sealed)
+                    except sealed_files.LooksSealed:
+                        return found.group(1)
+                    upload = uploads_repo.create_upload(session, name, f"word-picture{suffix}", len(data), False)
+                    private_files.landed(session, upload, False)
+                urls[at] = f"/media/{name}"
+        return f"![{found.group(1)}]({urls[at]})" if urls[at] else found.group(1)
+
+    urls: dict[int, str] = {}
+    return re.sub("!\\[([^\\]\n]*)\\]\\(\x00(\\d+)\x00\\)", stored, words)
