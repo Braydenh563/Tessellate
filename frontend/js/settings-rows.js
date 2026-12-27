@@ -601,6 +601,8 @@
       modal?.addEventListener("click", (event) => {
         if (event.target.closest?.(".seg button")) repaint();
       });
+      //: A look picked, reset or put back changes what the title bar's Reset counts, and no control says "change" for it.
+      document.addEventListener("appearance-rendered", () => currentSettingsSection === "appearance" && repaint());
       // The folder's sheet says when it has run: the one last-synced line follows (decision 14).
       document.addEventListener("sync-folder-done", () => paintSync(() => apiJson("/sync/status")));
     }

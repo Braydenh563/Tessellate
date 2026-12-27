@@ -7758,9 +7758,11 @@ def test_a_worded_button_stands_on_a_fill_or_is_a_blue_link() -> None:
     #: is a brighter place in the pane: white, by half or more. A mix of the two is held to both.
     ink = r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)"
     white = r"rgba\(255, 255, 255, (0\.\d+)\)"
+    #: How far the ink's share comes back as the Opacity dial closes on a flat look.
+    dial = re.escape("clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)")
     for fill in fills:
         inks, whites = re.findall(ink, fill), re.findall(white, fill)
-        rest = re.sub(rf"{ink}|{white}|color-mix\(in srgb, |var\(--solid\)|[ ,)]", "", fill)
+        rest = re.sub(rf"{ink}|{white}|{dial}|color-mix\(\s*in srgb, |[\s,)]", "", fill)
         assert not rest and (inks or whites), f"a fill of something else: {fill}"
         assert all(int(share) >= 8 for share in inks) and all(float(share) >= 0.5 for share in whites), f"a fill too faint to see: {fill}"
     assert re.fullmatch(ink, fills[0]), "at rest the fill is the look's own ink"

@@ -140,7 +140,7 @@ def test_light_glass_over_a_background_is_bright_glass():
     assert fields[1] == "[data-flat]", "every flat palette keeps its own panes, not only the first three"
     assert "--glass-border:" in fields[2] and "--glass-border:" not in light.split("}")[0], "and its own borders"
     assert "--field-inset: rgba(255, 255, 255" in fields[2] and "--btn-fill: rgba(255, 255, 255" in fields[2]
-    assert "--solid: clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)" in COLOURS, "solid at full Opacity"
+    assert COLOURS.count("clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)") == 2, "solid at full Opacity"
     assert re.search(r'&\[data-bg-art="on"\] \.dash-head \{\s*backdrop-filter: var\(--glass-filter\)', RULES)
 
 

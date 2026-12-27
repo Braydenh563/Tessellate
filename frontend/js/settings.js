@@ -568,7 +568,7 @@ function toggleTheme() {
   });
   scheduleThemeArt();
   //: An open Appearance page says the mode too: left alone it showed the one before the press (L-ui-modernisation-6553).
-  if (document.getElementById("theme-seg")?.offsetParent && typeof renderAppearance === "function") renderAppearance();
+  if (document.getElementById("theme-seg")?.checkVisibility() && typeof renderAppearance === "function") renderAppearance();
 }
 
 // --- Wave J: accent themes + generative background --------------------------------
