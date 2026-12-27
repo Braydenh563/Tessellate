@@ -124,7 +124,6 @@ def _raise_kill(*_args):
 
 
 def _killed_at(part):
-    import os
 
     real = os.replace
 
