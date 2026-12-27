@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from itertools import batched
+from typing import NamedTuple
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -30,7 +31,31 @@ def _readable(space: str | None) -> list:
     ]
 
 
-def notes_state(session: Session, space: str | None = None) -> tuple | None:
+class NotesState(NamedTuple):
+    """`notes_state`'s key, its parts by name."""
+
+    notebook: str
+    space: str | None
+    workspace: str | None
+    sees: tuple
+    writes: int
+    count: int
+    ids: int
+    newest: datetime | None
+    size: int
+    archived: int
+
+    @property
+    def reader(self) -> tuple:
+        """Whose view of which notebook this is."""
+        return self[:4]
+
+    @property
+    def tally(self) -> tuple[int, int, int]:
+        return self.count, self.ids, self.size
+
+
+def notes_state(session: Session, space: str | None = None) -> NotesState | None:
     """What `notes` would answer, as a key and in one statement: it changes when a note or what this session may see
     does. None while the session holds writes it has not committed, so a rolled back one is never remembered."""
     row = session.execute(
@@ -47,7 +72,7 @@ def notes_state(session: Session, space: str | None = None) -> tuple | None:
     info = session.info
     sees = tuple(frozenset(info.get(name) or ()) for name in ("sealed_workspaces", "hidden_workspaces"))
     #: `writes(Entry)`: two edits in one clock tick share every column above.
-    return (str(session.get_bind().url), space, info.get("workspace_id"), sees, writes(Entry), *row)
+    return NotesState(str(session.get_bind().url), space, info.get("workspace_id"), sees, writes(Entry), *row)
 
 
 def seen(session: Session, space: str | None = None) -> tuple | None:
@@ -58,27 +83,33 @@ def seen(session: Session, space: str | None = None) -> tuple | None:
     return (*held, tuple(sorted(people(session))), (*sorted(marks(session).items()), *sorted(same_people(session).items())))
 
 
-def notes(session: Session, space: str | None = None) -> list:
+def _of(column, only: list[int] | None) -> list:  # noqa: ANN001
+    return [] if only is None else [column.in_(only)]
+
+
+def notes(session: Session, space: str | None = None, only: list[int] | None = None) -> list:
     """`(id, content, created_at, archived_at, edited_at)` of every note a promise can be read from, oldest first: not binned,
     private, a board or a draft. An archived note is here because it can still settle a promise. `space` keeps
-    to one space's notes, for a reminder's brief in the all view."""
-    rows = session.execute(select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at, Entry.edited_at).where(*_readable(space)))
+    to one space's notes, for a reminder's brief in the all view; `only` to these notes, for a reader that holds the rest."""
+    rows = session.execute(
+        select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at, Entry.edited_at).where(*_readable(space), *_of(Entry.id, only))
+    )
     #: Put in order here: every row is read whichever way, and the database would sort the notes' words along with them.
     return sorted(rows, key=lambda row: (row.created_at, row.id))
 
 
-def saved_pages(session: Session) -> set[int]:
+def saved_pages(session: Session, only: list[int] | None = None) -> set[int]:
     """Pages saved from the web: somebody else's words, which change nothing of yours."""
-    return set(session.scalars(select(Entry.id).where(*_readable(None), Entry.source_url.is_not(None))))
+    return set(session.scalars(select(Entry.id).where(*_readable(None), Entry.source_url.is_not(None), *_of(Entry.id, only))))
 
 
-def named_days(session: Session) -> list:
+def named_days(session: Session, only: list[int] | None = None) -> list:
     """`(note id, the words, the day and time they meant, a range's last day)` for every day those notes name."""
     return list(
         session.execute(
             select(EntryDate.entry_id, EntryDate.phrase, EntryDate.at, EntryDate.until)
             .join(Entry, Entry.id == EntryDate.entry_id)
-            .where(*_readable(None), EntryDate.precision.not_in(("week", "year")))
+            .where(*_readable(None), EntryDate.precision.not_in(("week", "year")), *_of(EntryDate.entry_id, only))
             .order_by(EntryDate.id)
         )
     )

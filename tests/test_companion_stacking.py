@@ -275,6 +275,9 @@ def test_riding_it_is_under_every_bar_that_sticks_in_its_area() -> None:
         for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", text):
             body = m.group(2)
             if re.search(r"position:\s*sticky", body) and "z-index" in body:
+                #: Nothing to see and only there while the wheel turns: no bar, so the companion rides over it.
+                if m.group(1).strip().endswith("[data-wheel-shield]::after"):
+                    continue
                 sticky.append((z_in(body, every), path.name, " ".join(m.group(1).split())[-60:]))
     assert len(sticky) > 20
     over = [s for s in sticky if s[0] <= band_z]

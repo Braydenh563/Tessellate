@@ -143,6 +143,18 @@
     }
     return variant;
   }
+  //: The small show that goes with an act, or follows one that ended quietly (`ended`, null when it was cut short): a generated one's own trick when asked, and
+  //: now and then after a cheer, pleased with itself.
+  function nameMarkBuddyFlourish(buddy, act, ended) {
+    if (act === "trick" || (ended === "cheer" && Math.random() < 0.4)) nmb.micro?.trick(buddy);
+    //: A startle ends in a breath let out 1 to 3 s later (INBOX 1719 b; the desktop's `EXHALE_AFTER`).
+    if (ended === "startle") setTimeout(() => window.atlasMicroDo?.exhale?.(buddy.querySelector(".atl-figure-box")), 1000 + Math.random() * 2000);
+  }
+  //: Which way a turn or a glance goes: a glance to the pointer's side, a turn to either.
+  function nameMarkBuddyTurnSide(buddy, act) {
+    const lx = act === "glance" && nmb.pointer ? nmb.pointer[0] - K.nameMarkBuddyHeadAt()[0] : Math.random() - 0.5;
+    buddy.dataset.turn = lx < 0 ? "l" : "r";
+  }
   function nameMarkBuddyAct(act, ms) {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) return;
@@ -169,6 +181,14 @@
     //: after a throw (no enter blend), keep their own.
     const leave = () => {
       if (easeOut) K.nameMarkBuddyEase(buddy, 1800);
+      //: The slow way out, on in the same style pass as the act's class goes: a pass later the parts had already set off
+      //: on their resting spring (13% of the way in the first frame), and a running transition keeps its timing. The
+      //: unwind out of a scene act lasts 1.3s (inlined to keep the shared scope at its cap, 1587).
+      if (nameMarkBuddyHasProps(was)) {
+        buddy.classList.add("nmb-unwind");
+        clearTimeout(nmb.unwindTimer);
+        nmb.unwindTimer = setTimeout(() => buddy.classList.remove("nmb-unwind"), 1300);
+      }
       buddy.classList.remove(`nmb-act-${was}`);
       if (![...buddy.classList].some((c) => c.startsWith("nmb-act-") && !NMB_FACELESS_ACTS.includes(c.slice(8)))) buddy.classList.remove("nmb-arms");
     };
@@ -193,19 +213,12 @@
     nmb.timer = 0;
     //: Out from behind the panel before anything else.
     act = nameMarkBuddyPeekExit(was, act, ["peek", "peekside"], "emerge");
-    if (NMB_SCENE_ACTS.includes(was)) {
-      buddy.classList.add("nmb-unwind");
-      clearTimeout(nmb.unwindTimer);
-      //: The unwind out of a scene act lasts 1.3s (inlined to keep the shared scope at its cap, 1587).
-      nmb.unwindTimer = setTimeout(() => buddy.classList.remove("nmb-unwind"), 1300);
-    }
     //: Her stars are her left arm's own (INBOX 1576, 1589): a wave or a cheer
     //: casts them as it ends, and an act that takes the arms stops a cast.
     const quiet = !act || NMB_FACELESS_ACTS.includes(act);
+    nameMarkBuddyFlourish(buddy, act, quiet ? was : null);
     if (quiet && (was === "wave" || was === "cheer")) window.atlasMicroCast?.();
     else if (!quiet) window.atlasMicroCast?.stop();
-    //: A startle ends in a breath let out 1 to 3 s later (INBOX 1719 b; the desktop's `EXHALE_AFTER`).
-    if (quiet && was === "startle") setTimeout(() => window.atlasMicroDo?.exhale?.(buddy.querySelector(".atl-figure-box")), 1000 + Math.random() * 2000);
     if (!act) {
       nameMarkBuddySchedule();
       return;
@@ -221,10 +234,7 @@
     if (!ms && NMB_SPELLS[act]) ms = nameMarkBuddySpellMs(act);
     if (act === "glance") nameMarkBuddyAim(nmb.pointer);
     if (act === "look" || act === "nap") nameMarkBuddyRelease();
-    if (act === "turn" || act === "glance") {
-      const lx = act === "glance" && nmb.pointer ? nmb.pointer[0] - K.nameMarkBuddyHeadAt()[0] : Math.random() - 0.5;
-      buddy.dataset.turn = lx < 0 ? "l" : "r";
-    }
+    if (act === "turn" || act === "glance") nameMarkBuddyTurnSide(buddy, act);
     //: A class removed and added in one frame does not restart its animation,
     //: so the same act twice in a row (a second cheer) forces one style pass;
     //: any other act does not, since each style pass here is measurable.
@@ -233,7 +243,7 @@
       joined = false;
       void buddy.offsetWidth;
     }
-    if (NMB_SCENE_ACTS.includes(act)) nameMarkBuddyScene(buddy);
+    nameMarkBuddyProps(buddy, act);
     if (act === "lie") nameMarkBuddyLieDown(buddy, lieSide);
     const variant = nameMarkBuddyNextVariant(act);
     if (act === "tilt") nameMarkBuddyTilt(Math.random() < 0.5 ? -0.7 : 0.7, (ms || spec.ms) - 400);
@@ -360,6 +370,13 @@
     }
     if (manner.give) char.animate([{ translate: "0px 0px" }, { translate: `0px ${manner.give}px`, offset: 0.12 }, { translate: "0px -1px", offset: 0.3 }, { translate: "0px 0px", offset: 0.5 }, { translate: "0px 0px" }], options);
   }
+
+  function nameMarkBuddyProps(buddy, act) {
+    if (NMB_SCENE_ACTS.includes(act)) nameMarkBuddyScene(buddy);
+    //: A generated companion's doings bring their own (avatars-doings.js, once loaded).
+    nmb.doings?.show(buddy, act);
+  }
+  const nameMarkBuddyHasProps = (act) => NMB_SCENE_ACTS.includes(act) || !!nmb.doings?.has(act);
 
   //: The acts that bring something of their own, and how long getting up
   //: out of one takes (the CSS's slow transition, plus the prop's delay).
@@ -657,7 +674,9 @@
     bold: { room: 32, wander: 1.3, loud: 1.2 },
     "": { room: 44, wander: 1, loud: 1 },
   };
-  const NMB_TRAIT_OF = { hedgehog: "shy", mouse: "shy", ghost: "shy", owl: "shy", cat: "shy", sloth: "shy", koala: "shy", monkey: "bold", bunny: "bold", frog: "bold", dog: "bold", fox: "bold" };
+  const NMB_TRAIT_OF = { hedgehog: "shy", mouse: "shy", ghost: "shy", owl: "shy", cat: "shy", sloth: "shy", koala: "shy", monkey: "bold", bunny: "bold", frog: "bold", dog: "bold", fox: "bold",
+    turtle: "shy", redpanda: "shy", mushroom: "shy", forestspirit: "shy", moonrabbit: "shy", golem: "shy", cactus: "shy", jellyfish: "shy", fennec: "shy", kitsune: "shy",
+    otter: "bold", seal: "bold", squirrel: "bold", parrot: "bold", voltling: "bold", emberling: "bold", tideling: "bold", oni: "bold", jackalope: "bold", faun: "bold", dragon: "bold", griffin: "bold", slime: "bold" };
   function nameMarkBuddyTraits() {
     if (isAtlasSeed(document.getElementById("nm-buddy")?.dataset.seed || "")) return NMB_TRAITS.atlas;
     return NMB_TRAITS[NMB_TRAIT_OF[nmb.reading?.animal] || ""];

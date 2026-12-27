@@ -14,6 +14,13 @@
 
 // Wrapped whole (L-documents-62): only `docLivePlugin` goes on `window`.
 (() => {
+  //: What an empty callout body says until something is written in it.
+  function calloutHint(kind) {
+    const own = { "todo": "Write the task", toggle: "Write what folds away", success: "Write what worked", failure: "Write what failed" };
+    const meta = CALLOUT_KINDS[kind];
+    return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
+  }
+
   window.DocsCmKit = window.DocsCmKit || {};
   const Kit = window.DocsCmKit;
 
@@ -33,6 +40,38 @@
     run: "widget", math: "widget", comment: "widget", wikilink: "scan",
   });
 
+
+  //: **A line written right to left is laid out that way** (L-documents-7840): `dir="auto"` on the lines holding such a
+  //: letter, so every other line's DOM is untouched, and CodeMirror told to read each line's direction for the caret.
+  const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
+  let docDirectionCache = null;
+  function docLineDirections(CM) {
+    if (docDirectionCache) return docDirectionCache;
+    const { Decoration, EditorView, ViewPlugin } = CM.view;
+    const auto = Decoration.line({ attributes: { dir: "auto" } });
+    const build = (view) => {
+      const ranges = [];
+      for (const { from, to } of view.visibleRanges) {
+        for (let pos = from; pos <= to; ) {
+          const line = view.state.doc.lineAt(pos);
+          if (RTL_LETTER.test(line.text)) ranges.push(auto.range(line.from));
+          pos = line.to + 1;
+        }
+      }
+      return Decoration.set(ranges);
+    };
+    return (docDirectionCache = [
+      EditorView.perLineTextDirection.of(true),
+      ViewPlugin.fromClass(
+        class {
+          constructor(view) { this.decorations = build(view); }
+          update(update) { if (update.docChanged || update.viewportChanged) this.decorations = build(update.view); }
+        },
+        { decorations: (plugin) => plugin.decorations }
+      ),
+    ]);
+  }
+  Kit.lineDirections = docLineDirections;
 
   const sameOrigin = (url) => {
     const clean = String(url || "").trim();
@@ -391,7 +430,7 @@
             if (first.to < node.to) {
               const second = doc.lineAt(first.to + 1);
               const rest = doc.sliceString(second.from, node.to);
-              if (!rest.replace(/^[ \t]*>[ \t]?/gm, "").trim() && typeof calloutHint === "function") {
+              if (!rest.replace(/^[ \t]*>[ \t]?/gm, "").trim()) {
                 ranges.push(
                   Decoration.widget({ widget: new DocCalloutHintWidget(calloutHint(kind)), side: 1 }).range(second.to)
                 );

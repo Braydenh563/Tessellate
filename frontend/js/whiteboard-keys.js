@@ -143,7 +143,7 @@
   //: (Ctrl+R reloads, Ctrl+Shift+Plus zooms) goes on to that meaning unless the command applies.
   const BOUND = ["edit-data", "select-shapes", "turn-90",
     "copy-image", "copy-svg", "copy-size", "paste-size", "copy-data", "paste-data", "clear-waypoints", "enter-group", "font-bigger", "font-smaller",
-    "item-link", "edit-tooltip", "comment", "edit-tags", "collapse-frame", "expand-frame", "view-grips", "view-ports", "view-grid", "only-board", "edit-ports"];
+    "item-link", "branch-line", "edit-tooltip", "comment", "edit-tags", "collapse-frame", "expand-frame", "view-grips", "view-ports", "view-grid", "only-board", "edit-ports"];
   const ALSO = { ungroup: "Ctrl+Shift+U", "leave-group": "Ctrl+Shift+Home" };
   const PASS_WHEN_IDLE = new Set(["turn-90", "font-bigger", "font-smaller", "enter-group", "leave-group", "ungroup", "collapse-frame", "expand-frame", "edit-ports"]);
   //: Words in a chord that name a key's code: the rest is a letter.
@@ -162,7 +162,10 @@
   function commandFor(e) {
     if (!e.code && !e.key) return "";
     const ids = [...BOUND, ...Object.keys(ALSO)];
+    //: One chord, two meanings by surface (Alt+Shift+L: a board's item link, a map's branch line).
+    const other = wbIsMap() ? "board" : "map";
     for (const id of ids) {
+      if (WB_COMMAND_BY_ID.get(id)?.surface === other) continue;
       const chord = ALSO[id] || WB_COMMAND_BY_ID.get(id)?.keys;
       if (chord && chordMatches(e, chord)) return id;
     }
@@ -172,7 +175,7 @@
   function boardKey(e) {
     const id = commandFor(e);
     const command = id && WB_COMMAND_BY_ID.get(id);
-    if (!command || !forCanvas(e, command.surface === "both") || !wbBoardHasFocus()) return false;
+    if (!command || !forCanvas(e, command.surface !== "board") || !wbBoardHasFocus()) return false;
     if (PASS_WHEN_IDLE.has(id) && !wbCommandApplies(command)) return false;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -227,7 +230,8 @@
       { icon: "ph:arrow-left", label: "Outdent a branch", keys: ["Shift+Tab"] },
       { cmd: "insert-parent" },
       { cmd: "move-under" },
-      { icon: "ph:arrows-out-cardinal", label: "Walk the tree", keys: ["arrows"] },
+      { cmd: "branch-line" },
+      { icon: "ph:arrows-out-cardinal", label: "Go to the topic drawn that way", keys: ["arrows"] },
       { icon: "ph:pencil-simple", label: "Rename a topic", keys: ["F2", "double-click"] },
       { icon: "ph:trash", label: "Delete the topic and its branch", keys: ["Delete"] },
       { icon: "ph:caret-down", label: "Fold or open a branch", keys: ["C"] },

@@ -23,7 +23,9 @@ from collections.abc import Iterator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry
+from tessellate.core import text_memo
+from tessellate.core.database import Entry, writes
+from tessellate.core.read_scope import scope
 
 # Below this, two notes are merely on the same topic rather than duplicates.
 # Chosen high on purpose: a false positive invites someone to merge two notes
@@ -60,6 +62,7 @@ def _parts(plain: str) -> list[str]:
     return _NON_WORD.sub(" ", plain.lower()).split()
 
 
+@text_memo.by_text(MAX_SCAN * 2)
 def _prepare(text: str) -> tuple[str, frozenset[str]]:
     """What a pair comparison needs from one note, computed once per note.
 
@@ -364,6 +367,25 @@ GROUP_TEXT_CHARS = 1000
 #: notes was 1.1 MB gzipped). The merge takes at most 20 ids (`MergeBody`), so a longer list was never usable
 #: whole; `count` says how many notes the group really holds.
 GROUP_ENTRIES_MAX = 20
+
+
+#: The last scan: `key` (whose rows, which version of the notes, the threshold) and its `groups`; `opened`, the key the
+#: Duplicates screen itself last asked by, which is what `api/remarks_warm.py` builds again after a write.
+GROUPS_MEMO: dict = {}
+text_memo.register(GROUPS_MEMO.clear)
+
+
+def kept_duplicates(session: Session, threshold: float = DEFAULT_THRESHOLD, *, opened: bool = False) -> list[dict]:
+    """`find_duplicates`, kept until a note changes (the scan's own job-run row does not count): each next page re-ran it
+    (L-general-158: 0.16 s at 2,000 notes), and Tidy's count ran it beside the list's (L-general-6366)."""
+    key = (scope(session), writes(Entry), threshold)
+    groups = GROUPS_MEMO.get("groups")
+    if GROUPS_MEMO.get("key") != key or groups is None:
+        groups = find_duplicates(session, threshold)
+        GROUPS_MEMO.update(key=key, groups=groups)
+    if opened:
+        GROUPS_MEMO["opened"] = key
+    return groups
 
 
 def find_duplicates(

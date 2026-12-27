@@ -37,7 +37,14 @@
     words.append(`${change.way === "since" ? "Since then" : "Changes what you wrote"}, ${written(change.on)}: `, said);
     box.append(icon, words, end);
 
-    if (reminder) {
+    if (reminder && change.done) {
+      const tick = smallButton("ph:check Tick it", `Mark “${reminder.text}” done`, async () => {
+        tick.disabled = true;
+        await lazyScript("/js/reminder-follow.js").then(() => followReminder.done(reminder.id));
+        tick.disabled = false;
+      });
+      end.append(tick);
+    } else if (reminder) {
       const label = reminder.to ? `${short ? "Move" : "Move reminder"} to ${day(parseServerTime(reminder.to))}` : "Bin its reminder";
       const move = smallButton(label, reminder.to ? `“${reminder.text}”, ${reminderDueText(reminder.due_at)} to ${reminderDueText(reminder.to)}` : `“${reminder.text}”, ${reminderDueText(reminder.due_at)}`, async () => {
         move.disabled = true;

@@ -131,7 +131,7 @@
       run: () => applyMarkdown("footnote") },
     { id: "renumber-footnotes", icon: "ph:list-numbers", label: "Renumber footnotes in reading order", keys: "none", prose: true,
       run: () => applyMarkdown("renumber") },
-    { id: "insert-source", icon: "ph:quotes", label: "Cite a source", keys: "none", prose: true,
+    { id: "insert-source", icon: "ph:quotes", label: "Cite a source", keys: "none", prose: true, words: "citation reference bibliography footnote quote harvard apa mla",
       run: () => applyMarkdown("cite") },
     { id: "insert-citation", icon: "ph:quotes", label: "Insert a citation by key", keys: "none", prose: true,
       run: () => applyMarkdown("citekey") },

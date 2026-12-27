@@ -1401,7 +1401,8 @@ BUILTIN_SKILLS: list[dict] = [
             _step(
                 "Set a reminder for the first milestone with set_reminder, and "
                 "ask before setting the rest.",
-                "tool_optional",
+                #: Not optional: a plan with a deadline has a first milestone, and a 3B ticked it unmade (L-chat-925).
+                "tool_called",
                 "set_reminder",
             ),
         ],

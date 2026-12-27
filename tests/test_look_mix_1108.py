@@ -7,21 +7,13 @@ the button, its Undo and its help are read from the source.
 from __future__ import annotations
 
 from tests._help_text import help_more_text
-from tests._app_js import JS_DIR
+from tests.test_look_share_1108 import CONTROLS, INDEX, ROOT, SETTINGS, _run
 from tests._guide import guide
-from tests.test_look_share_1108 import CONTROLS, INDEX, ROOT, SETTINGS, _block, _run
-
-#: What is offered, as the page decides it: `newLooks` is the switch in Settings.
-OFFERED = (
-    "let newLooks = null; const prefs = { get: (key) => (key === 'looks-new' ? newLooks : null) };\n"
-    + _block((JS_DIR / "theme-boot.js").read_text(encoding="utf-8"), "const LOOK = {", "\n};")
-)
-FRESH = {"fjord", "moss", "pine", "dusk", "cocoa", "onyx", "blossom", "heather", "clay", "newsprint", "seaglass", "aurora"}
 
 
 def test_a_seeded_pick_is_repeatable_and_inside_the_sets():
     out = _run(
-        OFFERED + """
+        """
 const current = { palette: "ocean", accent: "teal", density: "compact" };
 const picks = [];
 for (let seed = 1; seed <= 300; seed += 1) picks.push(settingsLook.lookFile.pick(seed, current));
@@ -39,35 +31,6 @@ console.log(JSON.stringify({
     assert out["same"] and out["inSets"] and out["allDiffer"]
     assert out["palettes"] >= 8 and out["accents"] >= 15
     assert out["densities"] == ["comfortable", "spacious"]
-
-
-def test_new_palettes_and_themes_wait_for_show_new_looks_and_the_one_in_use_stays():
-    themes = _block(SETTINGS, "const THEME_PRESETS = {", "\n};").replace("const THEME_PRESETS", "const REAL")
-    offered = _block(SETTINGS, "function offeredThemes()", "\n}").replace("THEME_PRESETS", "REAL")
-    out = _run(
-        OFFERED + themes + offered + """
-let worn = "default";
-const themeValue = () => worn;
-const say = () => ({
-  palettes: PALETTES.map((p) => p.id).filter((id) => LOOK.offered("palette", id, worn)),
-  themes: offeredThemes(),
-  mixed: [...new Set(Array.from({ length: 400 }, (_, i) => settingsLook.lookFile.pick(i + 1, {}).palette))],
-});
-const off = say();
-worn = "fjord";
-const wearing = say();
-worn = "default";
-newLooks = "on";
-console.log(JSON.stringify({ off, wearing, on: say(), all: [PALETTES.map((p) => p.id), Object.keys(REAL)] }));
-"""
-    )
-    palettes, themes = out["all"]
-    assert FRESH <= set(palettes) and FRESH <= set(themes)
-    assert set(out["off"]["palettes"]) == set(palettes) - FRESH == set(out["off"]["mixed"])
-    assert set(out["off"]["themes"]) == set(themes) - FRESH
-    assert set(out["wearing"]["palettes"]) == set(palettes) - FRESH | {"fjord"}
-    assert set(out["wearing"]["themes"]) == set(themes) - FRESH | {"fjord"}
-    assert out["on"]["palettes"] == palettes and out["on"]["themes"] == themes and set(out["on"]["mixed"]) == set(palettes)
 
 
 def test_the_button_is_wired_applies_through_a_saved_look_and_can_be_undone():

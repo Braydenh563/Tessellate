@@ -749,7 +749,7 @@
           wbMapDeleteSubtree(mapNode.id);
           return null;
         }
-        // The arrows walk the tree, but only unmodified. Shift/Ctrl arrows stay
+        // The arrows go from topic to topic, but only unmodified. Shift/Ctrl arrows stay
         // with the nudge below, so a node that genuinely needs moving by hand
         // still can be.
         if (
@@ -784,6 +784,9 @@
       //: **A key something off the board has answered is spent** (L-mindmap-8501): Enter on a map's card in the Library
       //: opened the map at once when it was still loaded, and then, on its way up here, added a topic to it.
       if (e.defaultPrevented && !wbInstances.container()?.contains(e.target)) return;
+      //: **A menu's own keys are not the board's** (tester, 2026-12-26): Right in the Branch line menu walked the map,
+      //: which shut the menu, and arrows in any open menu nudged the selection under it. Chords (Undo) still pass.
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && /^(.|Arrow\w+|Home|End|Enter|Tab)$/.test(e.key) && e.target?.closest?.("[role=menu]")) return;
       const r1 = wbMenusKeydownPart1({ e, selectWbTool, wbSetSpaceHeld });
       if (!r1) return;
       const { mapNode } = r1;

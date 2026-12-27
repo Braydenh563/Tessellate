@@ -87,7 +87,8 @@ def test_a_phone_toast_stands_above_the_floating_button():
 def test_the_command_palette_carries_the_notes_rows():
     #: The rows moved to palette-notes.js (L624, the file size ratchet).
     palette = _js_scope.unwrapped(_read("palette-notes.js"))
-    rows = _function(palette, "notesPaletteCommands")
+    #: What the typed words may name is its own function (the function size ratchet).
+    rows = _function(palette, "notesPaletteCommands") + _function(palette, "notesPaletteNamed")
     for label in (
         "Manage categories",
         "Go to category: ${name}",

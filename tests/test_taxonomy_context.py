@@ -1,4 +1,4 @@
-"""The pack's word-sense rules run in filing (L663): `taxonomy.in_context` reads the 30 seed rules
+"""The pack's word-sense rules run in filing (L663): `taxonomy.in_context` reads the seed rules
 against the 50 context fixtures, and `lexical_filing.decide` reads topics through it."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from tessellate.entry import manager
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures" / "taxonomy" / "context_acceptance_fixtures.json").read_text(encoding="utf-8"))
 
-#: Fixtures whose word a seed rule names but whose sense the 30 rules cannot yet tell (no cue for it).
+#: Fixtures whose word a seed rule names but whose sense the rules cannot yet tell (no cue for it).
 #: A ratchet: an id leaves this list when a rule is added, and may not join it.
 GAPS = {"10", "12", "13", "15", "39", "43", "44"}
 
@@ -64,3 +64,17 @@ def test_a_price_a_night_is_a_stay_not_the_household_budget():
     plain = "The monthly budget is tight, a night in would help."
     assert "Finance" in taxonomy.in_context(plain, taxonomy.topic_hits(plain))
     assert "Travel" not in taxonomy.in_context("Had a night out with Tom.", taxonomy.topic_hits("Had a night out with Tom."))
+
+
+def test_a_bank_holiday_a_run_and_a_bracket_are_not_a_sport_a_song_and_a_book():
+    """Seen in a year of ordinary notes (2026-12-26): "Boxing Day walk" was offered the category Martial Arts, "Tempo on
+    the common" Music, and "Shelf brackets" Literature."""
+    def read(text: str) -> set[str]:
+        return set(taxonomy.in_context(text, taxonomy.topic_hits(text)))
+
+    assert "Martial Arts" not in read("Boxing Day walk to Grantchester with the kids.")
+    assert "Martial Arts" in read("Boxing class on Monday, bring gloves.") and "Martial Arts" in read("Took up boxing.")
+    assert "Music" not in read("Tempo on the common, 5 km.") and "Fitness" in read("Tempo on the common, 5 km.")
+    assert "Music" in read("The tempo of the song drags.")
+    assert "Literature" not in read("Shelf brackets: 200 mm, screws 5 x 50")
+    assert "Literature" in read("A shelf of books by the window.")

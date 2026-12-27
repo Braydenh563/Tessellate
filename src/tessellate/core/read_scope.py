@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import TypeVar
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Space
+
+_T = TypeVar("_T")
 
 #: What `database._add_workspace_filter` narrows a read by.
 _SCOPED_BY = ("workspace_id", "hidden_workspaces", "sealed_workspaces")
@@ -31,3 +36,15 @@ def every_open_space(session: Session) -> tuple:
         str(session.get_bind().url), "all",
         tuple(sorted(i for i, hidden, _private in rows if hidden)), tuple(sorted(i for i, _hidden, private in rows if private)),
     )
+
+
+def once(session: Session, name: str, version: object, build: Callable[[], _T]) -> _T:
+    """`build()`, read once by this session while `version` (the write counts it hangs on) and what the session may read
+    stand: for a reading a page or a chat turn asks for many times over. With changes not yet written it is read anew."""
+    if session.new or session.dirty or session.deleted:
+        return build()
+    key = (version, scope(session))
+    held = session.info.get(name)
+    if held is None or held[0] != key:
+        held = session.info[name] = (key, build())
+    return held[1]

@@ -29,6 +29,7 @@ SKIP = re.compile(
 #: Reviewed: each has its corner from an element or an ancestor rule the class
 #: scan cannot see, or is not a surface a person points at.
 REVIEWED = {
+    ".open-what:is(:hover": "it takes the button's ground away and underlines the words",
     "#conversation-list li.active-conv:hover": "the li's own `border-radius: var(--radius-md)` (02-chat-graph.css)",
     ".entry-list li.clickable-result:hover": "`.entry-list li` sets the radius (04-chat-dock-appearance.css)",
     "#chat-sidebar .chat-new-row:hover": "a button: `button` sets `border-radius: var(--radius-md)` (01-forms-settings.css)",

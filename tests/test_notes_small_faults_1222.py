@@ -121,6 +121,7 @@ def _most_used(entries: list[dict]) -> list[list[str]]:
             ("shell-reminders.js", "clipText"),
             ("chat-attach.js", "flattenNoteMarkdown"),
             ("chat-attach.js", "noteNamePlain"),
+            ("prefs.js", "nounCount"),
             ("status-quick.js", "loadMostUsed"),
         )
     )

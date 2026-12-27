@@ -238,7 +238,7 @@ def test_a_board_in_the_results_is_drawn_and_opened_as_a_board():
     assert "entry.board_kind ? () => openWhiteboardBoard(entry.id) : () => openBeside(\"note\", entry.id)" in ask
     agent = frontend_text("chat-agent.js")
     assert 'kind: board === "map" ? "map" : board ? "board" : "note",' in agent
-    assert "board" in table_kinds(agent.split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
+    assert "board" in table_kinds(frontend_text("answer-kit.js").split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
 
 
 def test_the_ask_wait_is_on_screen():
@@ -295,7 +295,7 @@ def test_web_pieces_of_the_owners_list():
     #: The web-first order now feeds the first-mention numbering (audit 1029
     #: rank 49), which keeps a web page's place: the intent is unchanged.
     assert '[...sources.filter((s) => s.kind === "web"), ...sources.filter((s) => s.kind !== "web")],' in agent
-    groups = agent[agent.index("const CHAT_SOURCE_GROUPS = [") :][:600]
+    groups = frontend_text("answer-kit.js").split("const CHAT_SOURCE_GROUPS = [")[1][:600]
     assert groups.index('key: "web"') < groups.index('"note"')
     #: The web panel's search code moved to the lazy web-results.js (AI6); the
     #: composer's status line stays in chat.js. The intent is unchanged.

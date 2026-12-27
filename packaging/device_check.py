@@ -43,7 +43,8 @@ WINDOWS = sys.platform == "win32"
 
 
 def say(text: str) -> None:
-    print(text, flush=True)
+    #: A Windows runner's console is cp1252: one "↵" in a page's text ended the whole run with its results unsaid.
+    print(text.encode(sys.stdout.encoding or "utf-8", "replace").decode(sys.stdout.encoding or "utf-8"), flush=True)
 
 
 def need(ok: object, words: str) -> None:

@@ -57,11 +57,17 @@ pageArrives.fade = (to) => {
   to.pageIn = setTimeout(() => to.classList.remove("page-in"), 400);
 };
 pageArrives.ahead = { end() {} }; //: page-ahead.js brings the rule
-//: The page being left is held where it stands (a section: cut to what its page was showing of it).
+//: The page being left is held where it stands (a section: cut to what its page was showing of it). `ahead`: only read, by a
+//: press that writes before it leaves. Read after its writes, the box laid the page out again (157 of 207 ms in the owner's log).
 pageArrives.box = (page, box) => { for (const side of ["top", "left", "width", "height"]) page.style.setProperty(`--stay-${side}`, `${box[side]}px`); };
-pageArrives.stay = (from) => {
+pageArrives.stay = (from, ahead = false) => {
   if (from.classList.contains("page-staying")) return;
-  const box = from.getBoundingClientRect(), page = from.closest(".tab-page, .modal-content")?.getBoundingClientRect() || box;
+  const [box, page = box] = from.stands || [from.getBoundingClientRect(), from.closest(".tab-page, .modal-content")?.getBoundingClientRect()];
+  if (ahead) {
+    from.stands = [box, page];
+    queueMicrotask(() => delete from.stands);
+    return;
+  }
   pageArrives.box(from, box);
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
@@ -162,7 +168,7 @@ pageArrives.part = (to, ids) => (!to || to.closest(".tab-page.hidden") ? null : 
 //: focused meanwhile keeps it and a tab left meanwhile is not pulled back.
 function focusArrivingPage(name) {
   afterFrames(() => setTimeout(() => {
-    if (prefs.get("activeTab", null) !== name || (document.activeElement && document.activeElement !== document.body)) return;
+    if (prefs.get("activeTab") !== name || (document.activeElement && document.activeElement !== document.body)) return;
     document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
   }), 1);
 }
@@ -195,7 +201,7 @@ async function switchTab(name) {
   // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
   // graph, Dashboard busy time measured 21% before opening Graph, 58% right after leaving it, back to ~20% only ~12s
   // later: easily misread as "the app feels slow". Stopping on leave is safe: `renderGraph()` makes a fresh simulation.
-  const leavingGraph = prefs.get("activeTab", null) === "graph" && name !== "graph";
+  const leavingGraph = prefs.get("activeTab") === "graph" && name !== "graph";
   //: Leaving Notes forgets the last card clicked (L709): it is the open note only while you are there.
   //: `getElementById`, not `$`: an unbuilt Notes surface has no card to forget, and `$` would build it (1,092 elements) on a Documents open.
   if (name !== "notes") delete document.getElementById("entry-list")?.dataset.lastCard;
@@ -207,6 +213,7 @@ async function switchTab(name) {
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
   if (from === "documents" && name !== "documents") window.docViewSize?.release(); //: the full screen the editor took is given back on leaving it (L-documents-258)
   recordTabVisit(name, switchTab.sectionOnScreen(name));
+  setTimeout(switchTab.nameNotesStep);
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
@@ -274,7 +281,7 @@ async function switchTab(name) {
     //: before the frame that showed the box you came to type in.
     //: The focus too (INBOX 1534: in the press it forced 100 to 140ms of style at 4x).
     drawing = new Promise((drawn) => requestAnimationFrame(() => setTimeout(() => {
-      if (prefs.get("activeTab", null) !== "chat") return drawn();
+      if (prefs.get("activeTab") !== "chat") return drawn();
       //: **The composer takes the caret, but not the focus ring, on arrival.**
       //: Reported as "chat panel shadow". Measured on a freshly loaded Chat tab
       //: (`scratchpad/ui-sweeps/chatshadow.js`): `.chat-dock` computed
@@ -347,11 +354,29 @@ switchTab.sectionOnScreen = (name) => {
   return name === "library" && window.currentBoardId && shown("wb-canvas-view") && shown("library-view-whiteboard") ? `board:${window.currentBoardId}` : null;
 };
 
-//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
-function tabSkeletonPiece(style, bars = true) {
-  const el = document.createElement("div");
+//: A Notes arrival is recorded with no sub-tab, so that `switchTab(..); showNotesSection(..)` is one step. Left so, a
+//: note opened from the form replaced it (`refine`), and Back went past the draft to the Dashboard. Once both have run,
+//: the step is named for the sub-tab on screen.
+switchTab.nameNotesStep = () => {
+  const step = tabHistory.stack[tabHistory.index];
+  if (tabHistory.navigating || step?.tab !== "notes" || step.section != null) return;
+  step.section = activeNotesSection();
+  paintTabHistory();
+  routerOnVisit(step, false);
+};
+
+//: Every skeleton box, with the sheen that crosses it (`.skeleton-sheen`, 02-chat-graph.css).
+function skeletonBox(tag) {
+  const el = document.createElement(tag);
   el.className = "skeleton";
   el.setAttribute("aria-hidden", "true");
+  el.appendChild(document.createElement("span")).className = "skeleton-sheen";
+  return el;
+}
+
+//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
+function tabSkeletonPiece(style, bars = true) {
+  const el = skeletonBox("div");
   Object.assign(el.style, { margin: "0", height: "auto", minHeight: "0" }, style);
   //: The title and text bars `.skeleton` draws are right on a tile or a row
   //: and wrong on a canvas, a dock or a wrapper: there they are the "line".
@@ -376,7 +401,7 @@ function tabSkeletonPiece(style, bars = true) {
 // outright rather than matching opening/closing pairs, which handles a
 // truncated run the same way as a complete one.
 function stripMarkdownPreview(text) {
-  return previewBlocks(text)
+  return previewBlocks(wikiLinks.said(text))
     //: A task's priority mark is its chip on the list, not words to read back (L-general-4703).
     .replace(/(?<=^|[ \t])!(high|low)\b[ \t]*/gi, "")
     .replace(/^#{1,6}\s+/gm, "")

@@ -40,18 +40,6 @@ const HIGHLIGHTER_STYLE = {
   blendOnDark: "screen",
 };
 
-// The one width both renderers ask for. Takes the pen width rather than
-// reading one: the board's `WB_STROKE_WIDTH` is a `let` inside
-// `initWhiteboard`, and a module-level function that read it threw on the
-// first stroke.
-function highlighterWidth(penWidth) {
-  return Math.min(
-    HIGHLIGHTER_STYLE.maxWidth,
-    Math.max(HIGHLIGHTER_STYLE.minWidth, (penWidth || 3) * HIGHLIGHTER_STYLE.widthMultiplier),
-  );
-}
-
-
 // --- Quick sketch: its door ------------------------------------------------------------
 //
 // The pad is the `sketchPad` bundle (lazy-entries.js), fetched on the first open: a self-contained paint pad (INBOX 1352)

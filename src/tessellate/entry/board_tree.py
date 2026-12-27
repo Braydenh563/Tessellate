@@ -215,6 +215,8 @@ MAP_STYLE_FIELDS = (
     "link",
     "edge_label",
     "edge_style",
+    "edge_line",
+    "branch_line",
     "edge_dashed",
     "edge_width",
     "edge_arrow",

@@ -8,7 +8,9 @@
     const { base, beast, body, creature, face, hairColour, line, make, person, reading, shape, spread, style } = ctx;
     // --- the face ---------------------------------------------------------------------
     const head = make("g", { class: "nm-buddy-head" }, body);
-    const eyeY = creature?.eyesUp ? 10 : 30;
+    K.nmRows(ctx, head, "eyemask");
+    K.nmRows(ctx, head, "facing");
+    const eyeY = K.nmEyeY(creature);
     const eyes = [];
     if (creature?.oneEye || reading.mutant?.eyes === 1) eyes.push([32, eyeY - 1, 1.9]);
     else if (reading.mutant?.eyes === 3) eyes.push([32 - spread, eyeY, 1], [32 + spread, eyeY, 1], [32, eyeY - 10, 0.8]);
@@ -26,6 +28,7 @@
     if (reading.flavours?.includes("scream")) eyeStyle = "wide";
     if (beast?.eyes === "alien") eyeStyle = "alien";
     if (reading.mutant?.googly) eyeStyle = "googly";
+    eyeStyle = K.nmEyeStyle(ctx, eyeStyle);
     const eyesG = make("g", { class: "nm-eyes" }, head);
     const blinks = make("g", { class: "nm-blinks" }, eyesG);
     const stroke = (d, parent, width = 1.8, colour = NM_CHAR_INK) =>
@@ -54,12 +57,13 @@
       //: A frog's eyes sit on its head bumps: a closed or happy eye there was a
       //: dark arc on green with no eye white, so the bump gets the white.
       if (creature?.eyesUp && ["happy", "content", "closed", "squeeze"].includes(s)) white(5.2, 5.2);
-      //: On a dark patch (a panda, a sloth) a closed eye is drawn in white.
-      const lidInk = beast?.patches ? "#ffffff" : NM_CHAR_INK;
+      //: On a dark patch (a panda, a sloth, a raccoon's mask) a closed eye is drawn in white.
+      const lidInk = K.nmFaceInk(ctx);
+      if (K.nmEye(ctx, eye, s, [x, y, k])) return;
       if (s === "squeeze") stroke(`M${x + out * 3} ${y - 3} L${x - out * 3} ${y} L${x + out * 3} ${y + 3}`, eye, 2, lidInk);
       else if (s === "happy" || s === "content") stroke(`M${x - 3.6} ${y + 1.2} Q${x} ${y - (s === "content" ? 2 : 3.6)} ${x + 3.6} ${y + 1.2}`, eye, 2, lidInk);
       else if (s === "closed") stroke(`M${x - 3.6} ${y - 0.6} Q${x} ${y + 3} ${x + 3.6} ${y - 0.6}`, eye, 2, lidInk);
-      else if (s === "beady" && !beast?.patches) pupil(2.8, 0, 0);
+      else if (s === "beady" && !ctx.art.dark) pupil(2.8, 0, 0);
       else if (s === "heart") heart(x, y, 4.2 * k, "#e8364f", eye);
       else if (s === "star") star(x, y, 5 * k, "#f5c518", eye);
       else if (s === "x") stroke(`M${x - 3} ${y - 3} L${x + 3} ${y + 3} M${x + 3} ${y - 3} L${x - 3} ${y + 3}`, eye, 2);
@@ -96,7 +100,7 @@
       } else if (s === "mismatch") {
         white(index ? 3.4 : 5, index ? 3.8 : 5.6);
         pupil(index ? 1.6 : 2.4);
-      } else if (beast?.patches || (beast && nmLuma(base) < 0.12)) {
+      } else if (ctx.art.dark || (beast && nmLuma(base) < 0.12)) {
         //: On a dark patch or a dark coat a dark iris would vanish: whites.
         const big = s === "sparkle" || s === "glossy";
         white(big ? 5 : 4.4, big ? 5.8 : 5.2);
@@ -118,7 +122,7 @@
         stroke(`M${x + (index === 0 ? -4 : 4)} ${y - 3} L${x + (index === 0 ? -6 : 6)} ${y - 5}`, eye, 1.2);
       }
     });
-    if (creature?.stalks || reading.mutant?.stalks) for (const [x] of eyes) stroke(`M${x} ${eyeY - 5} L${x} ${eyeY - 14}`, head, 2, line);
+    if (reading.mutant?.stalks) for (const [x] of eyes) stroke(`M${x} ${eyeY - 5} L${x} ${eyeY - 14}`, head, 2, line);
     // Brows.
     const browY = eyeY - 8.5;
     const browPaths = {
@@ -139,7 +143,7 @@
     const browKind = face.brows || (person ? { masculine: "straight", feminine: "arched" }[reading.look] || "soft" : null);
     const browWeight = !person ? 1.6 : reading.look === "masculine" ? 2.5 : reading.look === "feminine" ? 1.3 : 1.9;
     const browInk = person ? nmMix(hairColour, "#000000", nmLuma(hairColour) > 0.2 ? 0.45 : 0.2) : NM_CHAR_INK;
-    if (browKind && browPaths[browKind] && eyes.length === 2) {
+    if (browKind && browPaths[browKind] && eyes.length === 2 && !creature?.headClear) {
       eyes.forEach(([x], i) => {
         const brow = stroke(browPaths[browKind](x, i), head, browWeight, browInk);
         //: Attitude: one brow up.
@@ -151,6 +155,9 @@
     Object.assign(ctx, { eyeStyle, eyeY, eyes, head, heart, star, stroke });
   }
 
+  //: The cheeks sit under the eyes, or beside the mouth of a kind whose eyes stand up on stalks.
+  const cheekY = (creature, eyeY) => (creature?.mouthY ? creature.mouthY - 3.5 : eyeY + 7.5);
+
   //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
   function drawCharacterMouth(ctx) {
     const { LW, base, beast, creature, eyeY, face, hairColour, hairLine, head, line, make, mini, reading, shape, stroke, style, worn } = ctx;
@@ -159,7 +166,7 @@
     const cheek = face.extras?.includes("greenblush") ? "#7fbf6a" : "#ff6f91";
     const cheekSize = reading.look === "feminine" ? 4.4 : 3.8;
     const cheekLift = reading.look === "masculine" && !flushed ? 0.14 : flushed ? 0.55 : 0.28;
-    for (const sx of [-1, 1]) make("ellipse", { cx: 32 + sx * 16, cy: eyeY + 7.5, rx: cheekSize, ry: cheekSize * 0.6, fill: cheek, "fill-opacity": cheekLift }, head);
+    for (const sx of [-1, 1]) make("ellipse", { cx: 32 + sx * 16, cy: cheekY(creature, eyeY), rx: cheekSize, ry: cheekSize * 0.6, fill: cheek, "fill-opacity": cheekLift }, head);
     if (!mini && style.features?.includes("freckles")) for (const sx of [-1, 1]) for (const [dx, dy] of [[0, 0], [2.4, 1], [-2, 1.4]]) make("circle", { cx: 32 + sx * 16 + dx, cy: eyeY + 6 + dy, r: 0.55, fill: nmMix(base, "#000000", 0.4) }, head);
     if (!mini && style.features?.includes("mole")) make("circle", { cx: 41, cy: eyeY + 13, r: 0.8, fill: NM_CHAR_INK }, head);
     if (beast?.whiskers) for (const sx of [-1, 1]) for (const dy of [-1.5, 1.5]) stroke(`M${32 + sx * 12} ${40 + dy} L${32 + sx * 20} ${39 + dy * 2}`, head, 0.8, line);
@@ -170,29 +177,31 @@
     else if (style.nose === "button") make("ellipse", { cx: 32, cy: 36.5, rx: 1.6, ry: 1.2, fill: nmMix(base, "#000000", 0.25) }, head);
     if (worn.includes("rednose")) shape("circle", { cx: 32, cy: 36.5, r: 3.4, fill: "#e8364f" }, head);
     // The mouth.
-    const my = beast?.beak || beast?.bill ? 44 : eyeY + 11;
+    const my = K.nmMouthY(creature, beast, eyeY);
     let mouth = face.mouth || { smile: "smile", grin: "grin", toothy: "toothy", lopsided: "lopsided", bigD: "grin", buck: "buck", gap: "gap", cat3: "cat" }[style.smile] || "smile";
     if (face.loud && reading.intense) mouth = face.loud;
     if (reading.flavours?.includes("scream")) mouth = "gasp";
     if (beast?.mouth && !face.mouth) mouth = beast.mouth;
     //: Attitude: a smirk in place of a plain smile.
     if (style.features?.includes("smirk") && ["smile", "grin", "toothy", "lopsided", "cat"].includes(mouth)) mouth = "smirk";
+    mouth = K.nmEvenMouth(creature, mouth);
     const inner = "#6b2238";
     const openMouth = (d) => {
       make("path", { d, fill: inner, stroke: NM_CHAR_INK, "stroke-width": 1.4, "stroke-linejoin": "round" }, head);
     };
-    if (mouth === "smile") stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head);
-    else if (mouth === "lopsided") stroke(`M27 ${my} Q33 ${my + 3} 37.5 ${my - 2}`, head);
-    else if (mouth === "smirk") stroke(`M28 ${my + 0.5} Q33 ${my + 1.8} 37 ${my - 1.8}`, head);
+    const lip = K.nmLipInk(creature, style);
+    if (mouth === "smile") stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head, 1.8, lip);
+    else if (mouth === "lopsided") stroke(`M27 ${my} Q33 ${my + 3} 37.5 ${my - 2}`, head, 1.8, lip);
+    else if (mouth === "smirk") stroke(`M28 ${my + 0.5} Q33 ${my + 1.8} 37 ${my - 1.8}`, head, 1.8, lip);
     else if (mouth === "yum") {
       //: A smile licking its lip: the tip of a tongue at one corner.
-      stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head);
+      stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head, 1.8, lip);
       make("ellipse", { cx: 35.6, cy: my + 1.6, rx: 1.9, ry: 1.6, fill: "#ff7a95", stroke: NM_CHAR_INK, "stroke-width": 0.9 }, head);
     }
-    else if (mouth === "frown") stroke(`M27.5 ${my + 1.6} Q32 ${my - 2} 36.5 ${my + 1.6}`, head);
-    else if (mouth === "flat") stroke(`M28 ${my} L36 ${my}`, head);
-    else if (mouth === "wavy") stroke(`M26.5 ${my} Q28.5 ${my - 1.8} 30.5 ${my} Q32.5 ${my + 1.8} 34.5 ${my} Q36.5 ${my - 1.8} 38 ${my}`, head, 1.5);
-    else if (mouth === "cat") stroke(`M27 ${my - 1} Q29.5 ${my + 2} 32 ${my - 0.4} Q34.5 ${my + 2} 37 ${my - 1}`, head, 1.6);
+    else if (mouth === "frown") stroke(`M27.5 ${my + 1.6} Q32 ${my - 2} 36.5 ${my + 1.6}`, head, 1.8, lip);
+    else if (mouth === "flat") stroke(`M28 ${my} L36 ${my}`, head, 1.8, lip);
+    else if (mouth === "wavy") stroke(`M26.5 ${my} Q28.5 ${my - 1.8} 30.5 ${my} Q32.5 ${my + 1.8} 34.5 ${my} Q36.5 ${my - 1.8} 38 ${my}`, head, 1.5, lip);
+    else if (mouth === "cat") stroke(`M27 ${my - 1} Q29.5 ${my + 2} 32 ${my - 0.4} Q34.5 ${my + 2} 37 ${my - 1}`, head, 1.6, lip);
     else if (mouth === "o") make("ellipse", { cx: 32, cy: my + 0.5, rx: 2.2, ry: 2.6, fill: inner, stroke: NM_CHAR_INK, "stroke-width": 1.3 }, head);
     else if (mouth === "gasp" || mouth === "yawn") make("ellipse", { cx: 32, cy: my + 1, rx: 3.4, ry: mouth === "yawn" ? 3.6 : 4.4, fill: inner, stroke: NM_CHAR_INK, "stroke-width": 1.4 }, head);
     else {
@@ -223,7 +232,8 @@
     //: A short beard along the jaw, leaving the mouth clear.
     if (style.accessories?.includes("shortbeard")) make("path", { d: `M10.5 ${my - 7} C10 ${my + 6} 20 ${my + 11} 32 ${my + 11} C44 ${my + 11} 54 ${my + 6} 53.5 ${my - 7} C51 ${my + 1} 46 ${my + 5.5} 41 ${my + 7.5} C37 ${my + 9} 27 ${my + 9} 23 ${my + 7.5} C18 ${my + 5.5} 13 ${my + 1} 10.5 ${my - 7} Z`, fill: hairColour, stroke: hairLine, "stroke-width": LW * 0.7, "stroke-linejoin": "round" }, head);
     if (!mini && (style.accessories?.includes("earrings") || creature?.earrings)) for (const sx of [-1, 1]) make("circle", { cx: 32 + sx * 27, cy: 38, r: 1.6, fill: "#f5c518", stroke: "#8a6d00", "stroke-width": 0.6 }, head);
-    Object.assign(ctx, { my });
+    ctx.my = my;
+    K.nmFaceParts(ctx);
   }
 
   //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
@@ -275,7 +285,7 @@
     const top = make("g", { class: "nmc-top" }, body);
     const props = worn;
     const eyewear = props.find((p) => NAME_MARK_EYEWEAR_KINDS.includes(p)) || (eyeStyle === "shades" ? "shades" : null);
-    if (eyewear && eyes.length === 2) {
+    if (eyewear && eyes.length === 2 && !K.nmFacewear(ctx, eyewear)) {
       const [lx, ly] = eyes[0];
       const [rx2] = eyes[1];
       const rim = { glasses: "#2b2a33", squareglasses: "#2b2a33", monocle: "#b8860b", goggles: "#6b4a2f", threed: "#f5f4ef", starglasses: "#e36fa6", heartglasses: "#e8364f", visor: "#3fd0e0", shades: "#1c1b22" }[eyewear] || "#2b2a33";
@@ -302,7 +312,7 @@
       } else {
         const square = eyewear === "squareglasses";
         const lens = eyewear === "threed" ? ["#e8364f", "#3b82f6"] : eyewear === "goggles" ? ["#9fd8ef", "#9fd8ef"] : ["#ffffff", "#ffffff"];
-        if (eyewear === "goggles") stroke(`M4 ${ly} L60 ${ly}`, g, 3, "#6b4a2f");
+        if (eyewear === "goggles") K.nmStrap(ctx, g, eyes);
         [lx, rx2].forEach((x, i) => {
           if (square) make("rect", { x: x - 6, y: ly - 5, width: 12, height: 10, rx: 2.5, fill: lens[i], "fill-opacity": 0.18, stroke: rim, "stroke-width": 1.5 }, g);
           else make("circle", { cx: x, cy: ly, r: 6.2, fill: lens[i], "fill-opacity": eyewear === "threed" ? 0.55 : 0.18, stroke: rim, "stroke-width": eyewear === "goggles" ? 2.4 : 1.5 }, g);
@@ -328,6 +338,7 @@
   function drawCharacterHats(ctx) {
     const { LW, back, base, beast, creature, line, lock, make, outlined, pair, props, shape, star, stroke, style, top, worn } = ctx;
     const headwear = props.find((p) => NAME_MARK_HAT_KINDS.includes(p) || ["halo", "horns", "antenna", "headphones", "helmet"].includes(p));
+    K.nmRows(ctx, top, "crest");
     const gold = "#f5c518";
     const goldLine = "#9a7300";
     if (props.includes("halo")) make("ellipse", { cx: 32, cy: -6, rx: 14, ry: 3.6, fill: "none", stroke: gold, "stroke-width": 2.4 }, top);
@@ -359,7 +370,7 @@
     if (worn.includes("hood")) {
       //: A hood: its shell behind the head (drawn into the back layer, so it
       //: covers long hair), its rim in front over the hair's edge.
-      const hood = pair.cloth[((style.outfitColour || 0) + 1) % pair.cloth.length];
+      const hood = ctx.paint.h;
       const hoodLine = nmLineFor(hood);
       back.appendChild(make("path", { d: "M-1 38 C-3 10 14 -5 32 -5 C50 -5 67 10 65 38 C64 47 58 53 52 55 L12 55 C6 53 0 47 -1 38 Z", fill: nmMix(hood, "#000000", 0.12), stroke: hoodLine, "stroke-width": LW, "stroke-linejoin": "round" }));
       make("path", { class: "nm-hat", d: "M3 46 C-1 14 14 -1 32 -1 C50 -1 65 14 61 46", fill: "none", stroke: hoodLine, "stroke-width": 5 + LW * 2, "stroke-linecap": "round" }, top);
@@ -367,10 +378,11 @@
     }
     if (creature?.gnomeHat || headwear) {
       const kind = creature?.gnomeHat ? "gnome" : headwear;
-      const hat = make("g", { class: "nm-hat" }, top);
-      const hatColour = pair.cloth[((style.outfitColour || 0) + 1) % pair.cloth.length];
+      const hat = make("g", { class: "nm-hat" }, K.nmHatSeat(ctx, top));
+      const hatColour = ctx.paint.h;
       const hatLine = nmLineFor(hatColour);
       const fill = (d, colour = hatColour, lineColour = hatLine) => make("path", { d, fill: colour, stroke: lineColour, "stroke-width": LW, "stroke-linejoin": "round" }, hat);
+      K.nmHat(ctx, kind, hat);
       if (kind === "hat") {
         fill("M18 8 C24 -4 30 -18 40 -22 C36 -12 44 -2 48 8 Z", "#5b4bb5", "#2d2366");
         make("ellipse", { cx: 32, cy: 8, rx: 24, ry: 4.4, fill: "#5b4bb5", stroke: "#2d2366", "stroke-width": LW }, hat);
