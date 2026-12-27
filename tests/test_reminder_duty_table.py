@@ -409,3 +409,8 @@ def test_a_short_tail_of_days_is_listed_not_counted():
     day = date(2026, 10, 27)
     events = [SimpleNamespace(day=day, line=lambda i=i: f"- item {i}") for i in range(16)]
     assert "more" not in "\n".join(composer_plan._grouped(events, day))
+
+
+@pytest.mark.parametrize("said", ["call mum on sunday", "book the car in for Tuesday"])
+def test_a_reminder_said_in_chat_is_not_answered_with_not_sure(said):
+    assert "Make this a reminder" in said_where.to_do(said, NOW, True)[0]["delta"]

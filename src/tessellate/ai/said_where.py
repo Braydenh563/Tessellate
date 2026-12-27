@@ -101,12 +101,14 @@ def to_do(question: str, now, chip: bool) -> list[dict] | None:  # noqa: ANN001
     said = " ".join((question or "").replace("’", "'").split()).rstrip(" .!")
     lead = reminder_parser._INTENDS.match(said)  # noqa: SLF001
     task = said[lead.end():] if lead else ""
-    if not task or len(said) > 160 or "?" in said or re.search(r"[.!;:]\s", said) or _LOOKS_FOR.match(task):
+    if len(said) > 160 or "?" in said or re.search(r"[.!;:]\s", said) or (task and _LOOKS_FOR.match(task)):
         return None
     if reminder_suggest.suggest(said, now) is None:
-        return _events(f"That sounds like something to do. Say when and I will remind you, like: remind me to {task} tomorrow at 9.") if _MUST.match(said) else None
-    return _events("That sounds like something to do. Press Make this a reminder and I will remind you." if chip
-                   else f"That sounds like something to do. Say it like this and I will remind you: remind me to {task}.")
+        return _events(f"That sounds like something to do. Say when and I will remind you, like: remind me to {task} tomorrow at 9.") if task and _MUST.match(said) else None
+    if chip:
+        #: With no "I need to" too ("call mum on sunday"): the chip stands there, so "not sure I can do that" beside it was wrong (L-chat-10804).
+        return _events("That sounds like something to do. Press Make this a reminder and I will remind you.")
+    return _events(f"That sounds like something to do. Say it like this and I will remind you: remind me to {task}.") if task else None
 
 
 def events(session: Session, question: str) -> list[dict] | None:
