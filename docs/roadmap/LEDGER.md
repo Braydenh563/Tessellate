@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 48 | 9 | 0 | 17 | 57 |
-| all | 0 | 95 | 18 | 1 | 97 | 113 |
+| general | 0 | 47 | 9 | 0 | 17 | 56 |
+| all | 0 | 94 | 18 | 1 | 97 | 112 |
 
 ## Dispatch
 
@@ -172,7 +172,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7840** `general` open, S: Windows check: desktop companion frame interval. From L-general-692 item 12. Evidence: On Windows let the desktop companion walk over a minute, open Settings, Logs: expect 'overlay: frame interval' p50 near 16.7 ms, p95 at most about 19.7 Runner: check_overlay_interval on Windows keeps the companion walking for over a minute and asserts the "overlay: frame interval" log line reads p50 within 1 ms of 16.7 ms and p95 at most 19.7 ms.
 - [ ] **L-general-7842** `general` open, S: Windows check: desktop companion shows from the tray (B63). From L-general-692 item 17. Evidence: Tick tray 'Show desktop companion', wait 10 s: expect the figure; if missing or a square card, send the 'overlay:' lines from Settings, Logs 2026-12-27 (w-win7, 79fc50c6): check installed-tray-companion written (real tray menu), never run; device-checks run 52036533743 was queued. Read its line; fix what fails. Run 52036533743: FAIL installed-tray-companion "timed out after 20 s: the tray's menu" (packaging/device_check.py menu_of). Next: likely EnumWindows does not list #32768 menus; use FindWindowW("#32768", None) (unverified). Nothing after that line has run.
 - [ ] **L-general-10304** `general` open, S: Phone: the editor's two toolbar rows overlap after Save. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 390x844 dark: rows at y 124-168 and 152-196 (16px overlap), seen twice; not rechecked Not reproduced 2026-12-27 (w-notefix3, 390x844 dark, button rects after Save): note edit, capture, writing room (Save disabled, nothing drafted), a Markdown document in Live with its bar, a code file: no two rows overlap (nearest: dock 125-169 over tabs 183-227). Needs the tester's surface.
-- [ ] **L-general-11600** `general` open, M: The dashboard's Atlas head costs a sixth of a core while idle: move its motion to composited layers. From w-slop10 2026-12-27. Evidence: Idle 600 s after 30 s settle, 1440x900 headless, 40 and 2,000 notes alike: Dashboard main thread 9,877 and 10,155 ms/min (style+layout 5,200+); other tabs 115 to 446. Cause: the hero Atlas head (.nm-live, 62px) animates SVG groups (atl-rig breathe, atl-sway, lid and liner blink), restyled every frame; pausing atl- animations: 9,368 to 2,008 ms/min, recalcs 60 to 17 a second. The buddy avoids this with HTML layers (.atl-layer). Measure: CDP TaskDuration over 600 s per tab
 - [ ] **L-general-11601** `general` open, S: Split view of a large document can throw: renderMarkdown.tasks missing. From w-slop10 2026-12-27. Evidence: scratchpad/ui-sweeps/doctype.js at 2,000 notes, twice: setDocView('split') throws TypeError reading 'keep' (renderDocPreview, renderMarkdown.tasks undefined, though read-tasks.js is listed before documents-preview.js). A small document through the same calls did not throw. Cause not found
 
 ## Owner calls

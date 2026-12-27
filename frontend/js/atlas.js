@@ -1236,6 +1236,19 @@ const atlasState = { blinkTimer: 0, rigTrace: null, easeTimer: 0 };
 //: The mood drift's clock and memory (`atlasDrift`), here for the same reason.
 const atlasDriftState = { timer: 0, searchTimer: 0, recent: [], changedAt: 0 };
 
+//: A live head's blink (characters-lazy.css, `atl-head-sway`): once a sway, a double every other time. The
+//: sway's own loop is the clock, so no timer runs where the head is still (motion off, hidden, no head).
+document.addEventListener("animationiteration", (e) => {
+  if (e.animationName !== "atl-head-sway") return;
+  const head = e.target.querySelector(":scope > .atl-head");
+  const blink = () => {
+    head?.classList.add("atl-winking");
+    setTimeout(() => head?.classList.remove("atl-winking"), 360);
+  };
+  blink();
+  if (Math.round(e.elapsedTime / 9.6) % 2 === 0) setTimeout(blink, 420);
+});
+
 //: `easeMs` turns a mood change into a slow cross-fade (`.atl-easing`, whose fade the CSS gives a fixed
 //: length) rather than the quick step every other change takes: waking and dozing are the two that
 //: should never snap. **No length is written** (INBOX 1778 d): a `--atl-ease` custom property was set on

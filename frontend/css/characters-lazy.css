@@ -4741,6 +4741,32 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   &[data-atlas-mood="love"].atl-layer-fx-1, &[data-atlas-mood="love"].atl-layer-fx-2, &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: none !important; }
 }
 
+/* **A live head on a page moves as one box** (L-general-11600: the First steps face kept the main thread
+   7.3 s a minute). A loop on a group inside an svg restyles the drawing every frame, so the head's breath and
+   sway are on its HTML holder (the compositor's), and its blink is one shot, started once a sway
+   (atlas.js). Same gates as the loops above; the companion draws in layers and keeps its own. */
+@media all {
+  :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live:not(#nm-buddy *):has(> .nm-atlas.atl-head) {
+    animation: atl-head-sway 9.6s ease-in-out infinite, atl-head-breathe 4.4s ease-in-out infinite;
+    transform-origin: 48% 84%;
+  }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-rig,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-sway,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink .atl-lid,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink > .atl-lashes,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink > .atl-liner:not(.atl-liner-low) { animation: none; }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks .atl-lid { animation: atl-lid-shut 320ms linear; }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks > .atl-lashes,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks > .atl-liner:not(.atl-liner-low) {
+    animation: atl-liner-shut 320ms linear;
+  }
+}
+@keyframes atl-head-sway { 30% { rotate: 2.2deg; } 65% { rotate: -1.6deg; } }
+@keyframes atl-head-breathe { 50% { scale: 0.99 1.018; } }
+/* The blink of `atl-lid-blink` alone: 120ms down, 40 held, 160 up. */
+@keyframes atl-lid-shut { 37.5%, 50% { translate: 0 8px; } }
+@keyframes atl-liner-shut { 25%, 62% { stroke-opacity: 0; } }
+
 @keyframes atl-breathe { 50% { transform: scale(0.99, 1.018); } }
 
 @keyframes atl-breathe-rise { 50% { transform: translateY(-0.45px) scale(1.006, 1); } }
