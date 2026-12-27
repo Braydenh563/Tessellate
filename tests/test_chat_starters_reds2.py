@@ -1,5 +1,5 @@
-"""A chat starter past the pane's edge is under the composer and cannot be tapped: it goes, the first one too
-(390x560 and 390x440 had it at 282 to 326 in a pane ending at 267)."""
+"""A chat starter past the pane's edge is under the composer and cannot be tapped: it goes. The first one stays, and
+the emblem, heading and line give way for it (390x600 and 390x440 showed none, L-ui-modernisation-11702)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,27 @@ const performance = { now: () => 1000 };
 """
 
 
-@pytest.mark.parametrize("room, shown", [(96, [False, False]), (140, [False, False]), (210, [True, False]), (260, [True, True])])
+@pytest.mark.parametrize("room, shown", [(96, [True, False]), (140, [True, False]), (210, [True, False]), (260, [True, True])])
 def test_a_starter_past_the_pane_goes(room, shown):
     body = f"pane.clientHeight = {room}; fitChatEmpty(); return chips.map((c) => !c.names.has('hidden'));"
     assert run(function("settings-panes.js", "fitChatEmpty"), STANDS, body) == shown
+
+
+#: The same card with its emblem, heading and line, which give way for the first starter.
+DRESSED = """
+const hidden = (e) => e.names.has('hidden');
+const emblem = el(20, 52), title = el(78, 30), line = el(112, 36);
+const pair = [el(155, 44), el(204, 44)];
+const flow = [emblem, title, line, ...pair];
+flow.forEach((e) => { const own = e.offsetHeight; Object.defineProperty(e, 'offsetTop', { get: () =>
+  10 + flow.slice(0, flow.indexOf(e)).reduce((sum, b) => sum + (hidden(b) ? 0 : b.offsetHeight + 6), 0) }); });
+const parts = { ':scope > #chat-empty-emblem': emblem, ':scope > .empty-title': title, ':scope > .chat-empty-line': line };
+empty.querySelectorAll = () => pair; empty.querySelector = (q) => parts[q] || null;
+"""
+
+
+@pytest.mark.parametrize("room, gone", [(260, []), (180, ["emblem"]), (100, ["emblem", "title"]), (70, ["emblem", "title", "line"])])
+def test_the_art_and_heading_give_way_for_the_first_starter(room, gone):
+    body = (f"pane.clientHeight = {room}; fitChatEmpty(); return [!hidden(pair[0]), "
+            "Object.entries({ emblem, title, line }).filter(([, e]) => hidden(e)).map(([n]) => n)];")
+    assert run(function("settings-panes.js", "fitChatEmpty"), STANDS + DRESSED, body) == [True, gone]
