@@ -96,7 +96,7 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
-from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first
+from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first, without_link_names
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [
@@ -429,7 +429,9 @@ _NO_DATE = lazy_compile(
 
 
 def _without_no_date(text: str) -> str:
-    """`text` with each such day blanked to a word of the same length, so every offset stays."""
+    """`text` with each such day, and each link's name (`without_link_names`), blanked to a word of the same
+    length, so every offset stays."""
+    text = without_link_names(text)
     if not ("9999" in text or "000" in text):
         return text
     return _NO_DATE.sub(lambda m: "x" * len(m[0]), text)

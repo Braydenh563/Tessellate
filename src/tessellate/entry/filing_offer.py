@@ -25,13 +25,13 @@ import logging
 import re
 from collections import Counter
 
-from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
 from tessellate.core.listing import listed
 from tessellate.core.database import LINK_TYPES, Entry
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.entry.filing_record import TITLE_MAX, read
 
 logger = logging.getLogger("tessellate.entry.filing_offer")
 
@@ -49,27 +49,6 @@ TITLE_WORDS = 8
 TITLE_CLAUSE = 10
 #: A note that is one sentence of up to this many words is offered no title.
 TITLE_ONE_SENTENCE = 12
-#: A title longer than this is cut at a word.
-TITLE_MAX = 60
-
-
-def _empty() -> dict:
-    return {"title": "", "links": [], "dropped": [], "title_dropped": False}
-
-
-def read(entry) -> dict:  # noqa: ANN001
-    """The kept record, whatever the column holds."""
-    try:
-        value = json.loads(getattr(entry, "filing_offer", "") or "{}")
-    except (TypeError, ValueError):
-        value = {}
-    out = _empty()
-    if isinstance(value, dict):
-        out["title"] = str(value.get("title") or "")[:TITLE_MAX]
-        out["links"] = [link for link in value.get("links") or [] if isinstance(link, dict) and isinstance(link.get("id"), int)]
-        out["dropped"] = [i for i in value.get("dropped") or [] if isinstance(i, int)]
-        out["title_dropped"] = bool(value.get("title_dropped"))
-    return out
 
 
 #: Words a title does not end on ("Bought new golf balls at the").
@@ -231,21 +210,6 @@ def keep(session: Session, entry, filed_by: str | None) -> None:  # noqa: ANN001
     value = derive(session, entry, filed_by)
     if value is not None:
         entry.filing_offer = json.dumps(value)
-
-
-def scrub(session: Session, entry_id: int) -> None:
-    """A note turned private: its own offer goes (a title drawn from its text), and no other note's offer keeps
-    a link to it, whose `name` is its first line (audit 2026-12-21, B1)."""
-    from tessellate.core.database import Entry
-
-    session.execute(update(Entry).where(Entry.id == entry_id).values(filing_offer=""))
-    needle = f'"id": {entry_id}'
-    for row in session.scalars(select(Entry).where(Entry.id != entry_id, Entry.filing_offer.contains(needle))):
-        kept = read(row)
-        value = json.loads(row.filing_offer)
-        value["links"] = [link for link in kept["links"] if link["id"] != entry_id]
-        value["dropped"] = [i for i in kept["dropped"] if i != entry_id]
-        row.filing_offer = json.dumps(value)
 
 
 def waiting(entry) -> bool:  # noqa: ANN001

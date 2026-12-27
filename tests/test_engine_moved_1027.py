@@ -11,9 +11,11 @@ cache here is a fake folder in a temp dir; nothing reaches a network.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
+from tests._js_run import function, run
 
 from tessellate.core import deps, embedmodels
 
@@ -107,14 +109,40 @@ def test_a_plain_write_of_the_switch_is_not_an_answer(client, hf_cache):
     assert client.get("/preferences").json()["semantic_engine_moved"] == {"vectors": "kept", "download": "about 130 MB"}
 
 
+#: Anything `renderSettings` touches that is not about the notice answers to any read or call.
+NOTICE_STANDS = r"""
+globalThis.window = globalThis;
+const anything = new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === "then" ? undefined : anything), apply: () => anything,
+});
+const shown = [];
+const node = () => ({
+  kids: [], textContent: "", isConnected: true,
+  append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); }, addEventListener() {},
+});
+globalThis.document = { createElement: node };
+globalThis.prefs = { limits: { search_download: "about 1 GB" }, get: () => null, set: () => {} };
+globalThis.toastHost = node;
+globalThis.toastStack = (host, add) => add();
+globalThis.toastCloseButton = node;
+globalThis.toastActions = node;
+globalThis.extraNoticeMount = () => Promise.resolve();
+const scope = new Proxy({}, { has: () => true, get: (_, key) => (key === Symbol.unscopables ? undefined : key in globalThis ? globalThis[key] : anything) });
+"""
+
+
 def test_the_notice_uses_the_server_s_words():
-    # The welcome card's offer went with the one-card welcome (55c69ca1); the
-    # notice now gets `moved` from /models/status through status-settings.js.
-    js = (ROOT / "frontend" / "js" / "semantic-notice.js").read_text(encoding="utf-8")
-    assert "function semanticQuestionText(moved)" in js
-    assert "The search engine moved." in js
-    assert "nothing needs reading again" in js
-    assert "function semanticOffer(offered, moved)" in js
-    status_js = (ROOT / "frontend" / "js" / "status-settings.js").read_text(encoding="utf-8")
-    assert "semanticOffer(Boolean(status.semantic_offer), status.semantic_engine_moved)" in status_js
-    assert chr(0x2014) not in js
+    #: `/models/status` as the page holds it, through `renderSettings` into the real notice, in node.
+    notice = (ROOT / "frontend" / "js" / "semantic-notice.js").read_text(encoding="utf-8")
+    render = function("status-settings.js", "renderSettings")
+    said = []
+    for vectors in ("kept", "again"):
+        source = f"{notice}\nglobalThis.toastStack = (host, add) => {{ add(); }}; const host = {{ appendChild: (note) => shown.push(note.kids[0].textContent) }};"
+        source += f"\nglobalThis.toastHost = () => host;\nwith (scope) {{ globalThis.render = {render}; }}"
+        status = {"provider": "ollama", "semantic_offer": True, "semantic_engine_moved": {"vectors": vectors, "download": "about 130 MB"}}
+        said += run(source, NOTICE_STANDS, f"globalThis.modelStatus = {json.dumps(status)}; globalThis.modelStatusProblem = ''; render(); return shown;")
+    moved = "The search engine moved. A one-time download of about 130 MB from huggingface.co and pypi.org replaces the old one. "
+    assert said == [
+        moved + "Your notes keep their search data and nothing needs reading again. Keyword search works meanwhile.",
+        moved + "Your notes are read again in the background once it is here. Keyword search works meanwhile.",
+    ]

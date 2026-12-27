@@ -586,7 +586,7 @@ HELP_TOPICS: list[dict] = [
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
             "- Its close button hides it until the next start of the app.\n"
             "- Under {name:modelServer}, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
-            "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
+            "- Or press Hide these notices, the eye beside Connect a model; Show them again is in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
     },

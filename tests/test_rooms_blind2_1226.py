@@ -113,6 +113,41 @@ def test_a_phone_sheets_undo_covers_neither_the_head_nor_the_row_just_ticked(row
         assert at["bottom"] == 844 - 8  # at the foot unless the row is there
 
 
+def _over_a_dialog(width: int) -> dict:
+    """place() run once with a plain notice (no Undo row) over an open dialog, whose Close is at 68 to 125."""
+    script = f"""
+    const rectAt = (top, bottom) => ({{ left: 10, right: 380, top, bottom, width: 370, height: bottom - top }});
+    const el = (top, bottom, more = {{}}) => ({{ getClientRects: () => [1], getBoundingClientRect: () => rectAt(top, bottom), ...more }});
+    const shut = el(68, 125);
+    const modal = {{ querySelector: (q) => (q === ".sheet-close" ? shut : null), querySelectorAll: () => [] }};
+    let held = 0;
+    const card = el(100, 210, {{ classList: {{ contains: () => false }}, toastBorn: 1, toastTimer: 7 }});
+    const style = {{ removeProperty(k) {{ delete this[k]; }} }};
+    const box = el(100, 210, {{ children: [card], childElementCount: 1, firstElementChild: card, lastElementChild: card,
+      dataset: {{}}, style, matches: () => false, contains: () => false, classList: {{ contains: () => true }} }});
+    globalThis.window = globalThis; globalThis.innerWidth = {width}; globalThis.innerHeight = 844;
+    globalThis.matchMedia = () => ({{ matches: true }}); globalThis.addEventListener = () => {{}};
+    globalThis.afterFrames = (fn) => fn(); globalThis.setTimeout = (fn) => fn();
+    globalThis.clearTimeout = () => {{ held += 1; }};
+    globalThis.document = {{ activeElement: null, addEventListener() {{}}, getElementById: () => box,
+      querySelectorAll: (q) => (q.startsWith(".modal-overlay") ? [modal] : []), querySelector: () => null }};
+    {frontend_text("toast-place.js")}
+    toastPlace();
+    console.log(JSON.stringify({{ top: style.top ?? null, held }}));
+    """
+    return _node(script)
+
+
+@pytest.mark.parametrize("width, top", [(390, "133px"), (1440, None)])
+def test_a_notice_over_a_dialog_is_placed_without_a_fault(width, top):
+    """`settle` read two names of `place`'s own and threw on every notice: the phone's Close stayed covered and a faded
+    notice's clock kept running (L-general-6556 run, 2026-12-27)."""
+    out = _over_a_dialog(width)
+    assert out["held"] == 1
+    if top:
+        assert out["top"] == top
+
+
 def test_the_counts_words_share_one_cell_and_each_card_keeps_its_width():
     """Source text: the faults are a browser's layout (d-04, d-05): the stack opening widened the front card and moved its button."""
     css = (CSS_DIR / "01-forms-settings.css").read_text(encoding="utf-8")

@@ -35,7 +35,7 @@ import requests
 
 from tessellate.core import egress, extras, extras_model, hardware, jobs
 from tessellate.core.extras_bundles import LOCALLLM_IDS
-from tessellate.core.subproc import NO_WINDOW, last_words
+from tessellate.core.subproc import NO_WINDOW, last_words, stop_piped
 
 from . import llama_helper
 
@@ -220,25 +220,7 @@ def _kill() -> None:
     proc, _proc, _port = _proc, None, 0
     if proc is None:
         return
-    try:
-        if proc.stdin:
-            proc.stdin.close()  # the helper exits when its stdin closes
-    except OSError:
-        pass  # already closed by a dead child
-    if proc.poll() is None:
-        proc.terminate()
-        try:
-            proc.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait(timeout=3)
-    #: Only once the child is gone: the stdout reader thread holds the pipe's
-    #: lock while it waits for a line, so closing it earlier blocks here.
-    try:
-        if proc.stdout:
-            proc.stdout.close()
-    except OSError:
-        pass  # already closed by a dead child
+    stop_piped(proc)
 
 
 def ensure_started() -> str:

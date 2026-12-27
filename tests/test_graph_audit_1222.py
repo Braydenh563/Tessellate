@@ -44,21 +44,25 @@ def test_the_map_zooms_out_past_the_scale_its_bubbles_start_at() -> None:
 
 
 def test_the_floor_is_measured_when_a_gesture_starts_and_when_the_notes_rest() -> None:
-    """Source text: the zoom filter is an inline arrow, cut out of its file and run in node with the two functions."""
-    pointer = Path("frontend/js/graph-canvas-pointer.js").read_text(encoding="utf-8")
-    held = pointer[pointer.index(".filter((event) => {") + len(".filter(") :]
-    held = "const wheelOrDrag = " + held[: held.index("\n      })") + len("\n      }")] + ";"
-    source = "\n".join([held, function("graph.js", "graphZoomBy"), function("graph-canvas-worker.js", "gcOnWorkerEnd")])
+    #: `gcMakeZoom` runs in node with a stand-in d3 that keeps the filter it is given: each gesture is put to it.
+    source = "\n".join(
+        [function("graph-canvas-pointer.js", "gcMakeZoom"), function("graph.js", "graphZoomBy"), function("graph-canvas-worker.js", "gcOnWorkerEnd")]
+    )
     stands = """
     let floors = 0;
     const floor = () => floors++, GC = { gcZoomFloor: floor, gcReveal: () => {} }, GraphCanvasKit = { gcZoomFloor: floor };
     const s = { panning: false, size: "pane", nodes: [] }, gcTab = { svg: "tab" };
     const graphZoom = "zoom", graphSvg = "tab", graphGlide = () => {};
+    let wheelOrDrag;
+    const keep = (made, key, value) => { if (key === "filter") wheelOrDrag = value; return made; };
+    const d3 = { zoom: () => { const made = new Proxy({}, { get: (_, key) => (value) => keep(made, key, value) }); return made; } };
+    const GC_ZOOM_RANGE = [0.1, 4], GC_DRAG_THRESHOLD_PX = 4, zoomWheelDelta = () => 0;
     const gcWorldPoint = () => [0, 0], gcNodeAtWorld = () => null, gcPlateAtWorld = () => null;
     const gcGlideFinish = () => {}, gcDrawHeld = () => {}, gcSavePositions = () => {}, gcRequestDraw = () => {};
     const graphMinimapQueuePaint = () => {}, gcAutoFitDone = () => true, gcSetAutoFitDone = () => {};
     """
     body = """
+    gcMakeZoom(s);
     const after = (act) => { floors = 0; act(); return floors; };
     return {
       wheel: after(() => wheelOrDrag({ type: "wheel" })),

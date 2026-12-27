@@ -31,7 +31,7 @@ def test_kept_at_unload_and_on_a_refused_save_and_dropped_by_a_landed_one():
     # The save body moved into docSaveOnce when saves were serialised.
     save = _function(source, "async function docSaveOnce(")
     landed = save[save.index("currentDoc = saved;") : save.index('$("doc-saved").textContent = "Saved";')]
-    assert "forgetDocEditLocally(saved.id)" in landed
+    assert "forgetDocEditLocally(saved.id, saved.content)" in landed
     refused = save[save.index('$("doc-saved").textContent = "Not saved";') :]
     assert "keepDocEditLocally()" in refused[:200]
     assert "offerKeptDocEdit(doc);" in _function(source, "async function openDocument(id) {")
@@ -41,9 +41,11 @@ def _run(kept: dict | None, doc: dict, *, dirty: bool = True, extra: str = "") -
     source = documents_text()
     parts = [
         _function(source, "function docKeptDrafts() {"),
+        _function(source, "function docThisWindow() {"),
+        _function(source, "function adoptKeptDocEdit(id) {"),
         _function(source, "function docStoreDrafts(all, kept) {"),
         _function(source, "function keepDocEditLocally() {"),
-        _function(source, "function forgetDocEditLocally(id) {"),
+        _function(source, "function forgetDocEditLocally(id, landed) {"),
         _function(source, "function offerKeptDocEdit(doc) {"),
     ]
     script = (
@@ -132,3 +134,17 @@ def test_a_kept_copy_older_than_two_weeks_is_not_offered():
     got = _run(old, {"id": 7, "title": "Packing list", "content": "Passport."}, dirty=False)
     assert got["toasts"] == []
     assert got["all"] == {}
+
+
+@needs_node
+def test_a_save_that_lands_keeps_the_words_another_window_could_not_save():
+    """Window B's save is refused (changed elsewhere) and B is closed; window A's next save must not drop B's words."""
+    doc = {"id": 7, "title": "Packing list", "content": "Passport."}
+    theirs = {"id": 7, "title": "Packing list", "content": "from the other window", "by": "other"}
+    got = _run(theirs, doc, dirty=False, extra='forgetDocEditLocally(7, "Passport. More.");')
+    assert got["kept"]["content"] == "from the other window"
+    # the same words landing, or this window's own copy, are dropped
+    got = _run(theirs, doc, dirty=False, extra='forgetDocEditLocally(7, "from the other window");')
+    assert got["kept"] is None
+    got = _run(None, doc, extra='forgetDocEditLocally(7, "Passport. Charger. More.");')
+    assert got["kept"] is None
