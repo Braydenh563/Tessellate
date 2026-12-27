@@ -115,6 +115,55 @@ def test_a_speaker_is_renamed_everywhere_without_a_model(app_state, fake_ollama,
     assert missing.status_code == 404
 
 
+def _named(app_state, fake_ollama, monkeypatch) -> tuple[TestClient, str]:
+    from tessellate.api.app import create_app
+
+    monkeypatch.setattr(voice, "whisper_available", lambda: True)
+    monkeypatch.setattr(voice, "transcribe_segments", lambda path, model_size="base": SEGMENTS)
+    fake_ollama.librarian_reply = "1 | Sam\n2 | Priya\n3 | Sam"
+    client = TestClient(create_app())
+    where = f"/recordings/{_recording(client)}"
+    client.post(f"{where}/transcribe")
+    return client, where
+
+
+def _who(client, where) -> list:
+    return [s["speaker"] for s in client.get(f"{where}/transcript").json()["segments"]]
+
+
+def test_two_speakers_made_one_by_a_rename_come_apart_again(app_state, fake_ollama, monkeypatch) -> None:
+    client, where = _named(app_state, fake_ollama, monkeypatch)
+    before = _who(client, where)
+    kept = client.put(f"{where}/speakers", json={"from_name": "Sam", "to_name": "Priya"}).json()
+    assert set(_who(client, where)) == {"Priya"} and kept["was"] == before
+    assert client.put(f"{where}/speakers/lines", json={"was": kept["now"], "now": kept["was"]}).status_code == 200
+    assert _who(client, where) == before
+
+
+def test_one_line_heard_wrongly_is_given_to_somebody_else(app_state, fake_ollama, monkeypatch) -> None:
+    client, where = _named(app_state, fake_ollama, monkeypatch)
+    was = _who(client, where)
+    client.put(f"{where}/speakers/lines", json={"was": was, "now": [was[0], "  Ana  Lee ", None, *was[3:]]})
+    assert _who(client, where) == ["Sam", "Ana Lee", None, "Priya", "Sam"]
+
+
+def test_an_undo_over_labels_changed_since_is_refused_and_writes_nothing(app_state, fake_ollama, monkeypatch) -> None:
+    client, where = _named(app_state, fake_ollama, monkeypatch)
+    was = _who(client, where)
+    client.put(f"{where}/speakers", json={"from_name": "Sam", "to_name": "Samir"})
+    for body in ({"was": was, "now": was}, {"was": _who(client, where), "now": was[:2]}):
+        assert client.put(f"{where}/speakers/lines", json=body).status_code == 409
+    assert _who(client, where) == ["Samir", "Samir", "Priya", "Priya", "Samir"]
+
+
+def test_a_model_that_cannot_tell_them_apart_leaves_the_names_that_were_there(app_state, fake_ollama, monkeypatch) -> None:
+    client, where = _named(app_state, fake_ollama, monkeypatch)
+    was = _who(client, where)
+    fake_ollama.librarian_reply = "I am not sure"
+    kept = client.post(f"{where}/speakers").json()
+    assert _who(client, where) == was and kept["was"] == kept["now"] == was
+
+
 #: L-world-class-990, a real 3B model and Whisper: a conversation with no pause over 1.5 s was one turn,
 #: so the model was never asked, and "1. | Michael." kept its full stops in the name.
 QUICK = [{"start": i * 2000, "end": i * 2000 + 1500, "speaker": None, "text": text} for i, text in enumerate(("Morning, Priya.", "Yes, Michael.", "All right."))]

@@ -160,7 +160,9 @@ def test_rename_and_markers(client):
     made = _make(client)
     _chunk(client, made["id"], WEBM_HEAD, 9000)
     client.post(f"/recordings/{made['id']}/finish", json={"duration_ms": 9000})
-    body = client.patch(f"/recordings/{made['id']}", json={"title": "Kiln call", "markers": [3000, 1000, 3000]}).json()
+    body = client.patch(f"/recordings/{made['id']}", json={"title": "Kiln call", "mark": {"at": 3000}}).json()
+    client.patch(f"/recordings/{made['id']}", json={"mark": {"at": 1000}})
+    body = client.patch(f"/recordings/{made['id']}", json={"mark": {"at": 3000}}).json()
     assert body["title"] == "Kiln call" and body["markers"] == [1000, 3000]
 
 
@@ -229,19 +231,19 @@ def test_marks_carry_a_comment_and_old_markers_still_read(client):
     made = _make(client)
     _chunk(client, made["id"], WEBM_HEAD, 9000)
     client.post(f"/recordings/{made['id']}/finish", json={"duration_ms": 9000, "markers": [2000]})
-    body = client.patch(
-        f"/recordings/{made['id']}",
-        json={"markers": [2000, {"at": 4500, "note": "  budget question  "}, {"at": 99_000, "note": "past the end"}]},
-    ).json()
+
+
+    def mark(at, note):
+        return client.patch(f"/recordings/{made['id']}", json={"mark": {"at": at, "note": note}}).json()
+
+    mark(4500, "  budget question  ")
+    body = mark(99_000, "past the end")
     assert body["markers"] == [2000, 4500]
     assert body["marks"] == [{"at": 2000, "note": ""}, {"at": 4500, "note": "budget question"}]
     # The same time twice keeps one mark, the later comment winning.
-    body = client.patch(
-        f"/recordings/{made['id']}", json={"markers": [{"at": 4500, "note": "a"}, {"at": 4500, "note": "b"}]}
-    ).json()
-    assert body["marks"] == [{"at": 4500, "note": "b"}]
-    long_note = "x" * 2000
-    body = client.patch(f"/recordings/{made['id']}", json={"markers": [{"at": 1, "note": long_note}]}).json()
+    mark(4500, "a")
+    assert mark(4500, "b")["marks"] == [{"at": 2000, "note": ""}, {"at": 4500, "note": "b"}]
+    body = mark(1, "x" * 2000)
     assert len(body["marks"][0]["note"]) == recordings.MARK_NOTE_MAX
 
 
@@ -287,3 +289,14 @@ def test_trim_validation_messages_are_plain(client):
     assert backwards.status_code == 422 and "must come after the start" in backwards.json()["detail"]
     negative = client.post(f"/recordings/{made['id']}/trim", json={"start_ms": -5, "end_ms": 100})
     assert negative.json()["detail"].startswith("Start time must be")
+
+
+def test_two_windows_each_adding_a_mark_keep_both(client):
+    """Each sent its whole list, so the second save dropped the first window's mark."""
+    made = _make(client)
+    _chunk(client, made["id"], WEBM_HEAD, 9000)
+    client.post(f"/recordings/{made['id']}/finish", json={"duration_ms": 9000, "markers": [2000]})
+    where = f"/recordings/{made['id']}"
+    client.patch(where, json={"mark": {"at": 4000, "note": "first window"}})
+    assert client.patch(where, json={"mark": {"at": 6000}}).json()["markers"] == [2000, 4000, 6000]
+    assert client.patch(where, json={"unmark": 4000}).json()["markers"] == [2000, 6000]

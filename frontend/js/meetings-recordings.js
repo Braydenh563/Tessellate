@@ -556,13 +556,11 @@
     line.scrollIntoView({ block: "nearest" });
   }
 
-  //: The marks saved as the server keeps them: a number, or `{at, note}`.
-  async function saveRecordingMarks(li, marks) {
+  //: One mark put in, changed or taken off (`{mark}` or `{unmark}`), never the list this page holds: another window may
+  //: have marked a moment since.
+  async function saveRecordingMark(li, change) {
     const { rec } = li.recording;
-    const body = await apiJson(`/recordings/${rec.id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ markers: marks.map((m) => (m.note ? { at: m.at, note: m.note } : m.at)) }),
-    });
+    const body = await apiJson(`/recordings/${rec.id}`, { method: "PATCH", body: JSON.stringify(change) });
     Object.assign(rec, { markers: body.markers, marks: body.marks });
     kit.recordingPage(li); // M works on a row whose page was never opened
     recordingMarksFill(li);
@@ -575,38 +573,40 @@
     const at = Math.round(audio.currentTime * 1000);
     const note = await promptDialog(`Comment on the mark at ${meetingClockText(at)} (optional)`, "", { confirmLabel: "Add the mark" });
     if (note === null || note === undefined) return;
-    const before = (rec.marks || []).map((m) => ({ ...m }));
-    const after = [...before.filter((m) => m.at !== at), { at, note: note.trim() }];
+    //: A second mark at one moment gives it the new comment; Undo puts the first one back.
+    const there = (rec.marks || []).find((m) => m.at === at);
+    const back = there ? { mark: { ...there } } : { unmark: at };
+    const mark = { at, note: note.trim() };
     try {
-      await saveRecordingMarks(li, after);
+      await saveRecordingMark(li, { mark });
       kit.recordingOpen(li);
     } catch (error) {
       return toast(error.message || voiceLine("failed", "add that mark"), true);
     }
-    pushUndo("Added a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
+    pushUndo("Added a mark", () => saveRecordingMark(li, back), () => saveRecordingMark(li, { mark }));
   }
 
-  async function editRecordingMark(li, mark) {
-    const { rec } = li.recording;
-    const note = await promptDialog(`Comment on the mark at ${meetingClockText(mark.at)}`, mark.note, { confirmLabel: "Save" });
-    if (note === null || note === undefined || note.trim() === mark.note) return;
-    const before = rec.marks.map((m) => ({ ...m }));
-    const after = before.map((m) => (m.at === mark.at ? { ...m, note: note.trim() } : m));
-    await saveRecordingMarks(li, after).catch((error) => toast(error.message, true));
-    pushUndo("Changed a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
-  }
-
-  async function removeRecordingMark(li, mark) {
-    const { rec } = li.recording;
-    const before = rec.marks.map((m) => ({ ...m }));
-    const after = before.filter((m) => m.at !== mark.at);
+  async function editRecordingMark(li, { at, note: old }) {
+    const typed = await promptDialog(`Comment on the mark at ${meetingClockText(at)}`, old, { confirmLabel: "Save" });
+    const note = typed?.trim();
+    if (note === undefined || note === old) return;
+    const put = (words) => saveRecordingMark(li, { mark: { at, note: words } });
     try {
-      await saveRecordingMarks(li, after);
+      await put(note);
+    } catch (error) {
+      return toast(error.message || voiceLine("failed", "change that mark"), true);
+    }
+    pushUndo("Changed a mark", () => put(old), () => put(note));
+  }
+
+  async function removeRecordingMark(li, { at, note }) {
+    const redo = () => saveRecordingMark(li, { unmark: at });
+    try {
+      await redo();
     } catch (error) {
       return toast(error.message || voiceLine("failed", "remove that mark"), true);
     }
-    pushUndo("Removed a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
-    toastAction(`Removed the mark at ${meetingClockText(mark.at)}.`, "Undo", () => saveRecordingMarks(li, before));
+    offerUndo("Removed a mark", `Removed the mark at ${meetingClockText(at)}.`, () => saveRecordingMark(li, { mark: { at, note } }), redo);
   }
   SURFACES.wire("recordings-sort", "change", (event) => {
     prefs.set("recordings-sort", event.target.value);
