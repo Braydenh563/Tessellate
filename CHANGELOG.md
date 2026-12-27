@@ -13,7 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: the tag ranking panel shows the same rows as the words above it, and is left out when the question has a filter.
 - Chat: a price rise told in the past tense ("went up to £13 in November") is now the answer; only one still to come by its own words waits for its month. "From January" and "starting on 1 March" count as a change.
 - A start-up step that fails is now listed (Activity, and Settings, Background jobs) as a failed Housekeeping run; it was recorded as finished.
-- Fixed: the start's own housekeeping is no longer in the running bar (it stays in Settings, Background jobs), and Chat keeps its first starter on a short phone screen.
+- Fixed: the start's own housekeeping is no longer in the running bar (it stays in Settings, Background jobs), and Chat keeps its first starter on a short phone screen where there is room for it; one that would sit under the composer is left out.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.

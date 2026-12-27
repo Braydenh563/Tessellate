@@ -66,7 +66,8 @@ def test_the_welcome_fact_is_whole_or_not_drawn():
     assert seen == {
         "room for all": [True, True, True],
         "fact through its words": [False],
-        "no room beside the first starter": [False, True, False],
+        #: A starter past the pane is under the composer and cannot be tapped, so it goes and the fact above it stays.
+        "no room beside the first starter": [True, False, False],
         "fits": [True, True],
     }
 

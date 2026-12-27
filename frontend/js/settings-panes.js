@@ -325,7 +325,8 @@ function fitChatEmpty() {
   //: starters slide in with a transform and a rect read mid-slide hid one too many.
   //: The offer under them ("What can you change?") goes first, whole: on a phone its top edge showed over the dock.
   //: Then the starters from the last, then the fact over them, whole: a 134px pane (200% zoom) cut it through its words.
-  //: The first starter stays, and the fact goes before it does: 390x780 with a fact had no starter at all (2026-12-27).
+  //: The fact goes before the first starter: 390x780 with a fact had no starter at all (2026-12-27). A first starter
+  //: still past the pane is under the composer and cannot be tapped (390x560), so it goes too.
   const [first, ...rest] = empty.querySelectorAll("#chat-suggest > .chip-interactive");
   const fact = empty.querySelector(":scope > .chat-empty-fact");
   const goes = [empty.querySelector(":scope > .help-atlas"), ...rest.reverse(), first && fact].filter(Boolean);
@@ -333,7 +334,9 @@ function fitChatEmpty() {
   const over = (el) => el && top(el) - top(pane) + el.offsetHeight > room;
   for (const chip of [...goes, first, fact]) chip?.classList.remove("hidden");
   for (const chip of goes) if (over(chip) || (chip === fact && over(first))) chip.classList.add("hidden");
-  if (!first && over(fact)) fact.classList.add("hidden");
+  const under = first && over(first);
+  if (under) { first.classList.add("hidden"); fact?.classList.remove("hidden"); }
+  if ((!first || under) && over(fact)) fact.classList.add("hidden");
 }
 
 //: `ring-held` holds `.chat-dock:focus-within`'s accent ring off while the
