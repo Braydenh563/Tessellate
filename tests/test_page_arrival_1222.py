@@ -76,7 +76,7 @@ const later = (ms, value) => new Promise((done) => setTimeout(() => done(value),
 def _run(body: str):
     consts = "\n".join(re.findall(r"^const PAGE_\w+ = .*;$", TABS, re.M))
     rule = TABS[TABS.index("function pageArrives(") : TABS.index("\n}\n", TABS.index("function pageArrives(")) + 3]
-    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil|beside) = .*;$", TABS, re.M))
+    hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil|beside|box) = .*;$", TABS, re.M))
     for name in ("pageArrives.fade = ", "pageArrives.stay = ", "pageArrives.soon = "):
         hooks += "\n" + TABS[TABS.index(name) : TABS.index("\n};\n", TABS.index(name)) + 4]
     script = STAGE + consts + "\n" + hooks + "\n" + rule + "(async () => {" + body + "})();"
@@ -154,7 +154,7 @@ def test_a_page_held_while_it_is_left_stays_where_it_was():
     assert "margin: 0;" in css.split("\n.page-staying:not(#_#_) {", 1)[1].split("}", 1)[0]
     phone = (JS_DIR.parent / "css/settings-controls-lazy.css").read_text(encoding="utf-8")
     assert "#settings-modal .settings-section:not(.page-staying):has(> .dock > .dock-identity > h3.jump-echo:only-child)" in phone
-    assert "if (!pageArrives.holds(h))" in frontend_text("js/phone-settings-jump.js")
+    assert "if (!pageArrives.holds(h))" in frontend_text("js/settings-sections.js")
     assert 'from.closest(".tab-page, .modal-content")' in TABS.split("pageArrives.stay = ", 1)[1].split("\n};", 1)[0]
 
 
@@ -341,7 +341,7 @@ def test_a_space_switch_draws_the_page_on_screen_and_makes_the_others_arrive_aga
     assert 'if (name === "timeline") return openTimelineTab();' in active
     swap = frontend_text("js/space-swap.js").split("async function spaceFlip(id, from, heard, seen) {", 1)[1].split("\n}\n", 1)[0]
     assert "return spaceHeld((seen) => spaceFlip(id, from, heard, seen));" in frontend_text("js/space-swap.js"), "the old page until the new"
-    assert "pageArrives.anew();" in swap
+    assert 'querySelectorAll("[data-arrived]")) delete page.dataset.arrived;' in swap
     assert "return new Promise((seen) => done(flip(seen)));" in frontend_text("js/space-swap.js"), "held until the page is shown, not only read"
     assert "pageArrives($(`tab-${active}`), null, { shown: seen })" in swap, "the page on screen arrives as any other"
 

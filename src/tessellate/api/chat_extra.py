@@ -10,14 +10,14 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import open_work, act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, notebook_stats, query_answer, query_say, realise, run_query, set_summary, which_one
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
-from tessellate.api import chat_layout, chat_ranking, chat_table_gate
-from tessellate.api.chat_pool import _stats_out
-from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
+from tessellate.api import chat_layout, chat_table_gate
+from tessellate.api import chat_moved
+from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
 from tessellate.repo import categories as categories_repo
@@ -73,6 +73,16 @@ _FORGETTING = re.compile(
 )
 
 
+def _moved_since(session: Session, now: datetime, subject: str, told: str) -> list[str]:
+    """The days, prices and choices a later note changed, as the notes' own cards say them, less what `told` already says."""
+    from tessellate.ai import moved_on, supersede
+    from tessellate.api import library_offers
+
+    no = set(library_offers.kept_back())
+    held = [c for c in moved_on.ledger(session).changes if c.key not in no and supersede.about(subject, c.was.said, c.now.said)]
+    return [moved_on.spoken(c, now.date()) for c in held if not (c.was.phrase and c.was.phrase.lower() in told)][-6:]
+
+
 def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str:
     """The insights reader's dated changes of mind (a plan left open is none: audit 1222 b1), then each subject a newer
     note replaced (`supersede.changes`, the pairing answers are read through), L-chat-8."""
@@ -82,6 +92,7 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
     #: A named subject keeps only its own changes (L-chat-245): the words in the line or in either note.
     lines = [i.text for i in insights.from_session(session, now.date(), limit=12) if i.rule == "contrast" and supersede.about(subject, i.text)][:4]
     lines += [supersede.changes_line(r, now.date()) for r in supersede.changes(_notes(session)) if supersede.about(subject, str(r.older.get("content")), str(r.newer.get("content")))][-4:]
+    lines += _moved_since(session, now, subject, " ".join(lines).lower())
     if not lines and subject:
         return f"I found no change of mind about {subject} in your dated notes."
     if not lines:
@@ -135,12 +146,7 @@ def _asked_before(history: list[dict] | None) -> list[str]:
     return [str(turn.get("question") or "") for turn in (history or [])[-6:]]
 
 
-def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model: bool, question: str) -> list[dict]:
-    if not for_model and said.plan.kind in ("tag", "category") and not said.plan.group:
-        #: Under the table's words: a ranked count's cards (L-chat-717), else the categories' bars (L-chat-1333).
-        cards = chat_ranking.stats_ranking(_stats_out(notebook_stats.answer(question, session)) or {})
-        drawn = cards or (composer_talk.drawing(session, said.plan.kind, user_now(deps.get_config()).date()) if said.plan.kind == "category" else None)
-        return [drawn] if drawn else []
+def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model: bool) -> list[dict]:
     if not for_model and not query_answer.on_cards(said):
         return []
     return chat_layout.records_events(session, result, "" if for_model else said.text)
@@ -154,12 +160,14 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
     #: "sum up" too; a model reads them itself.
     if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
-        return [{"type": "answer", "delta": summed, "records": True, "tabled": True}]
-    #: Open work by its age is the open-work writer's (L-chat-7412): "longest" is no size there.
-    if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question) or open_work.age_ask(question, 1):
+        return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**_cites_event([]), "next": summed.asks}]
+    if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
-        if not for_model and (share := _share_events(session, question, now)) is not None:
+        #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
+        if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
+            return stands
+        if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share
         return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up, note_open=note_open, ask=ask)
     except Exception:  # noqa: BLE001  # the older readers answer
@@ -179,11 +187,18 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
-    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model, question), *asks]
+    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
 
 
 #: The questions the counts by day answer better than a table does.
 _SHARE = re.compile(r"\b(?:share|percent(?:age)?|proportion|fraction|compared (?:to|with)|versus|vs|than)\b|%", re.I)
+
+
+def _of_the_days(question: str) -> bool:
+    """A share of the days written on, which the table reader counts; the counts by day give only a total."""
+    from tessellate.ai import query_read
+
+    return " share days " in f" {query_read.plain(question)} "
 
 
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
@@ -235,6 +250,10 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
 
 tool_records.use_reader(record_events)  # the model's `read_records` reads what this reads (L-chat-634)
 
+#: An order to set a reminder is never a question about when the person writes ("buy milk after work").
+_REMIND_ORDER = re.compile(r"^(?:(?:please|can you|could you|hey|ok|okay)\b[ ,]*)*(?:remind me\b|set (?:me )?(?:a |an )?(?:reminder|alarm)\b)", re.I)
+
+
 def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
     """The answer to a question about the notebook's shape that rules can
     settle: the Patterns line ("what keeps coming up"), the dated changes of
@@ -244,10 +263,12 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     from tessellate.ai import composer_plan, insight_asks, insights
 
     text = " ".join((question or "").split())
+    if _REMIND_ORDER.match(text):
+        return None
     try:
         if _FORGETTING.search(text):
             pool = _notes(session)
-            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session))
+            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session), open_said=_open_said(session))
             reply = composer_plan._left(ctx)  # noqa: SLF001
             said = "" if reply and reply.empty and re.search(r"\bfollow(?:ing)? up\b", text, re.I) else reply.text if reply else ""  # nothing open on a follow up searches the notes (L-chat-1894)
         elif _CONTRADICTIONS.search(text):
@@ -339,10 +360,29 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
     return notebook_events(session, typed, now=now)
 
 
+def aged_reply(session: Session, question: str, history: list[dict], now: datetime, linked: bool = True) -> str | None:
+    """The oldest or newest of what is still to do (`ai/aged_tasks`), less what a later note records as done."""
+    from tessellate.ai import aged_tasks, composer_plan
+
+    want = aged_tasks.of_the_talk(question, [str(turn.get("question") or "") for turn in (history or [])[-6:]])
+    if want is None:
+        return None
+
+    def keep(items: list) -> list:
+        ctx = Ctx(question=question, notes=_notes(session), now=now)
+        boxes = [(item.title, {"id": item.id}) for item in items if item.kind == "note"]
+        left = {(note["id"], task) for task, note in composer_plan._not_done_later(ctx, boxes)}  # noqa: SLF001
+        return [item for item in items if item.kind != "note" or (item.id, item.title) in left]
+
+    return aged_tasks.answer(want, session, now, linked, keep)
+
+
 def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
            follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "", as_of: bool = False) -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
+    if said_first := aged_reply(session, asked or question, history, now):
+        return [{"type": "answer", "delta": said_first}]
     if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare, ask=ask, as_of=as_of)) is not None:
         return early
     parsed, opened = _to_open(session, asked or question)
@@ -353,7 +393,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     pool = _notes(session)
-    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session),
+    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session), open_said=_open_said(session),
               follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
               documents_made=_documents_made(session), documents_of=_documents_of(session), documents_read=_documents_read(session))
     said = _extra_events(ctx)
@@ -528,6 +568,17 @@ def item_cards(session: Session, grounding: list[dict] | None, question: str | N
         log.exception("chat: the item cards failed")
         return []
     return [found] if found else []
+
+
+def open_item_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """What is still to do about a name ("what do I still need for the seed library"): its page's own open items, the
+    same with a model or none (decision 75). A goal of that name has steps of its own and answers first."""
+    try:
+        reply = room_ask.answer(session, question, now)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the open items reader failed")
+        return None
+    return None if reply is None or goal_events(session, question, now=now) else _reply_events(reply)
 
 
 def topic_events(session: Session, question: str) -> list[dict] | None:

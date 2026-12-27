@@ -1,0 +1,52 @@
+/* A map's offer to join its loose cards, and the two cards board-floats.js finds free space for. */
+.wb-map-loose {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: calc(100% - var(--space-4));
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+.wb-map-loose[hidden],
+.wb-viewing .wb-map-loose {
+  display: none;
+}
+.wb-map-loose-say {
+  margin-inline-end: var(--space-2);
+}
+/* Placed by script from here: the centring its own sheet gives it lets go. */
+.wb-map-templates[data-stands] {
+  right: auto;
+  margin-inline: 0;
+}
+.wb-empty-hint-inner.wb-hint-beside {
+  position: absolute;
+  max-inline-size: calc(100% - var(--space-4));
+}
+/* Beside things already there it is a note, not a page: no picture, or a phone has no room left for it. */
+.wb-hint-beside .empty-icon {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  .wb-map-loose {
+    width: calc(100% - var(--space-4));
+  }
+  .wb-map-loose-say {
+    flex: 1 1 calc(100% - var(--target-min) - var(--space-4));
+    order: -2;
+  }
+  #wb-map-loose-close {
+    order: -1;
+  }
+  /* The offer and its neighbour share the second line; the neighbour keeps its name for a screen reader. */
+  #wb-map-loose-join {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .wb-map-loose-small .ph-text {
+    display: none;
+  }
+}

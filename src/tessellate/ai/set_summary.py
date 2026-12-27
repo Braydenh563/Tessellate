@@ -18,6 +18,7 @@ _ASKS = re.compile(
     r"|summari[sz]e|sum up|recap|tl;?dr(?: of| on)?|brief me on|catch me up on|fill me in on):?\s+(?P<what>.+?)(?:,? please)?[\s?.!]*$", re.I)
 _TAG = re.compile(r"^(?:(?:everything|all|anything)(?: that is| that's)?(?: notes)? tagged #?|#)(?P<name>[\w-]+)$|^(?:the )?(?P<kept>[\w-]+) tag$", re.I)
 _PLACE = re.compile(r"^(?:(?:everything|all)(?: that is)? (?:in|under|filed under)(?: my| the)? (?P<in>.+?)|(?:the |my )?(?P<kind>.+?) category)$", re.I)
+_PICTURE = re.compile(r"!\[[^\]\n]{0,300}\]\(")
 _HELD = re.compile(r"^\W*(?:what(?:'s| is| do i have)?) (?:in|under) (?P<what>(?:the |my )?[\w -]+? (?:tag|category))[\s?.!]*$", re.I)
 #: The one condition of a question on a subject: "my baking notes", "notes tagged baking".
 SUBJECT = frozenset({"tags", "category", "space"})
@@ -47,8 +48,9 @@ def _one_set(plan) -> bool:  # noqa: ANN001
     return plan.conds[0].key in SUBJECT and plan.conds[0].op == "is"
 
 
-def said(question: str, session: Session, now: datetime, notes: Callable[[], list[dict]]) -> str | None:
-    """The summary, or None when the question is no summary of one tag, category or space."""
+def said(question: str, session: Session, now: datetime, notes: Callable[[], list[dict]]) -> composer_study.Reply | None:
+    """The summary and what to ask next, or None when the question is no summary of one tag, category or space, or a
+    note in it holds a picture: the composer says what a picture shows. The note the set is defined in leads."""
     asked = _ASKS.match(question or "")
     if asked is None:
         return None
@@ -58,11 +60,11 @@ def said(question: str, session: Session, now: datetime, notes: Callable[[], lis
     ids = [row["id"] for row in query_run.run(plan, book).rows]
     held = {n["id"]: n for n in notes()}
     found = [held[i] for i in ids if i in held]
-    if not found:
+    if not found or any(_PICTURE.search(str(n.get("content") or "")) for n in found):
         return None
     named = _named(plan.conds)
-    head = f"You have {realise.count_word(len(found))} {'note' if len(found) == 1 else 'notes'} {named}, newest first:"
-    return composer_study._summaries(composer_study.Ctx(question, found, now), found, head=head, cap=query_say.LISTED).text  # noqa: SLF001
+    head = f"You have {realise.count_word(len(found))} {'note' if len(found) == 1 else 'notes'} {named}:"
+    return composer_study._summaries(composer_study.Ctx(question, found, now), found, str(plan.conds[0].value), head=head, cap=query_say.LISTED)  # noqa: SLF001
 
 
 def listing(question: str, session: Session, now: datetime) -> str:

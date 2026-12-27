@@ -317,7 +317,7 @@ def _average(ask: Ask, desk: Desk) -> Counted:
     each = n / len(bars)
     said = f"{each:,.1f}".removesuffix(".0")
     spread = f"{len(bars)} {ask.per}{'' if len(bars) == 1 else 's'}"
-    text = filled(THINGS[key].said, f"{said} {THINGS[key].many}", kept_to(narrow, THINGS[key]), f" a {ask.per} on average{desk.when(period)}") + f": {n:,} over {spread}."
+    text = filled(THINGS[key].said, f"{said} {THINGS[key].one if said == '1' else THINGS[key].many}", kept_to(narrow, THINGS[key]), f" a {ask.per} on average{desk.when(period)}") + f": {n:,} over {spread}."
     return Counted("average", text, [{"label": f"per {ask.per}", "count": round(each)}, {"label": THINGS[key].many, "count": n, "opens": opens(key, period, narrow)}],
                    opens=opens(key, period, narrow), chart=_chart(replace(ask, by=ask.per), bars, f"{THINGS[key].many.capitalize()} by {ask.per}"))
 

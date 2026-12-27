@@ -146,6 +146,8 @@
       };
       draw(entry.content || "");
       renderTimelineRowMedia(entry, media);
+      detail.querySelector(".moved-lines")?.remove();
+      if (entry.moved && (await ensureModule("movedLines"))) body.after(movedLines(entry, { redraw: () => read(id) }));
       //: A picture here takes the same grip and align menu as in the note form
       //: (image-layout.js), and the view draws itself again with the saved text.
       body.dataset.imageEdit = String(id);

@@ -971,11 +971,6 @@ async function loadReminders() {
   //: A sentinel, not `[]`: "you have no reminders" and "the reminders could
   //: not be read" are different facts and only one of them is about the
   //: person. See `surfaceFailed`.
-  //: Placeholders on the first load only (INBOX 454: flicking Open, All and
-  //: Done flashed them in and out, because a filter with nothing in it is an
-  //: empty list and every reload drew them into it). A reload keeps what is
-  //: on screen until the answer replaces it.
-  if (!loadReminders.loaded) showSkeletons($("reminder-groups"), 3);
   //: Open whole always (badge, status bar and timer read it, and it is
   //: small); done one page (the last few under the Open filter, whose total
   //: keeps "Clear completed" and the empty state honest).
@@ -989,6 +984,11 @@ async function loadReminders() {
   const q = await loadReminders.spelled(typed, open);
   if (token !== remindersDone.token) return;
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
+  //: Placeholders on the first load only (INBOX 454: flicking Open, All and
+  //: Done flashed them in and out, because a filter with nothing in it is an
+  //: empty list and every reload drew them into it). A reload keeps what is
+  //: on screen until the answer replaces it.
+  if (!loadReminders.loaded) showSkeletons($("reminder-groups"), 3);
   const [openRows, donePage, briefs] = await Promise.all([
     open.then((rows) => rows.filter((r) => loadReminders.matches(r, q))).catch(() => null), // "" matches all
     api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
@@ -1202,6 +1202,7 @@ function reminderItem(reminder, label) {
   main.append(text, facts);
   drawMentions(text);
   row.appendChild(main);
+  if (reminder.moved) ensureModule("movedLines").then((ok) => ok && main.append(movedLines.reminder(reminder)));
 
   const actions = document.createElement("span");
   actions.className = "entry-actions";
@@ -1533,20 +1534,6 @@ function refreshReminderDefaults() {
     syncPartsFromDue();
     updateDueReadout();
   }
-}
-
-//: Create's inverse is the bin, and its redo the bin's restore, so the
-//: reminder that comes back is the same one, its id and target kept.
-//: Two said in one sentence (`also`, from /reminders/parse) are one act, undone together.
-function reminderMadeUndo(reminder) {
-  if (!reminder?.id) return;
-  const ids = [reminder.id, reminder.also?.id].filter(Boolean);
-  const call = (path, method) => async () => {
-    for (const id of ids) await apiJson(`/reminders/${id}${path}`, { method });
-    loadReminders();
-  };
-  pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
-  lazyScript("/js/reminder-notify.js").then((ok) => ok && offerStartWith());
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.

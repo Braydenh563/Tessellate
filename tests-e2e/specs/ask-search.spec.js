@@ -4,7 +4,7 @@
 // source (global-setup.js); a model, when there is one, is covered by the
 // evals (`pytest -m evals`), never here.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api } = require("../helpers");
+const { watchErrors, openApp, openTab, reloadApp, api } = require("../helpers");
 
 async function browse(page) {
   await openTab(page, "notes");
@@ -137,4 +137,16 @@ test("Chat with no model answers from the notes and says what a model adds", asy
   // And the empty state points at what does work without one: starters asked
   // here, since Chat answers with no model (L-chat-773; it used to say "Try in Ask").
   await expect(page.getByRole("group", { name: "Try asking" }).getByRole("button").first()).toBeVisible();
+});
+
+test("the open chat is still there after going back and reloading", async ({ page }) => {
+  await openApp(page);
+  await openTab(page, "chat");
+  await page.fill("#chat-input", "where is the Alfa Pendular");
+  await page.press("#chat-input", "Enter");
+  await expect(page.locator("#chat-messages .msg.assistant")).toContainText("Pendular");
+  await openTab(page, "dashboard");
+  await reloadApp(page);
+  await openTab(page, "chat");
+  await expect(page.locator("#chat-messages .msg.assistant")).toContainText("Pendular");
 });

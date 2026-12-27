@@ -66,6 +66,17 @@ def _open_more(session: Session):  # noqa: ANN202
     return lambda: open_work.beyond_notes(session, _goals(session))
 
 
+def _open_said(session: Session):  # noqa: ANN202
+    from tessellate.ai import open_needs, promises, promises_ask, study  # noqa: PLC0415
+
+    def said(listed: list[dict]) -> tuple[list[str], list[str]]:
+        owed, needed = open_needs.beside(session, listed, lambda note: study.note_title(note.content or ""))
+        book = promises.ledger(session)
+        return [promises_ask.row(book, p) for p in owed], [f"- {n['text']} ([{n['where']}](#/notes/{n['id']}))" for n in needed]
+
+    return said
+
+
 def _documents_made(session: Session):  # noqa: ANN202
     """The documents made on some days, as note-shaped rows: a list by date names them beside the notes (L-chat-315)."""
     from tessellate.repo import documents as documents_repo
@@ -122,7 +133,8 @@ def _reminders(session: Session) -> list[dict]:
     words = reminder_texts(session, rows)
     return [{"id": r.id, "text": words[r.id], "due_at": _wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
              "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": _wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
-             "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates} for r in rows]
+             "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates,
+             "repeat_zone": r.repeat_zone} for r in rows]
 
 
 def _links(session: Session) -> list[dict]:

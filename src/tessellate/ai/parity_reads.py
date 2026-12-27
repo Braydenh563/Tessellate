@@ -68,7 +68,7 @@ _EXPORT = re.compile(
 
 
 def bin_line(session: Session) -> str:
-    from tessellate.ai.composer_frame import note_title
+    from tessellate.ai.study import note_title
     from tessellate.entry import manager
 
     total = manager.count_deleted_entries(session)

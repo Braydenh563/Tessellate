@@ -944,6 +944,9 @@ def _has_todo_note(ctx: Ctx) -> bool:
     return any(re.fullmatch(r"to[- ]?do", first(n), re.I) for n in ctx.notes[:300])
 
 
+_FOLLOW_UP = re.compile(r"\bfollow(?:ing)? up\b", re.I)
+
+
 def _left(ctx: Ctx) -> Reply | None:
     if ctx.open_ids:
         return None  # with a note open, that note's own list (composer_open)
@@ -951,19 +954,16 @@ def _left(ctx: Ctx) -> Reply | None:
     reminders = _open_reminders(ctx)
     if callable(ctx.older_open) and (older := ctx.older_open()):
         ctx = replace(ctx, notes=[*ctx.notes, *older])  # every open item is counted, not only the pool's
-    tasks = _not_reminded(reminders, open_work.linked(_open_tasks(ctx, limit=len(ctx.notes) * 1000), ctx.open_more, composer_frame.name_of))  # every open item is counted; OPEN_LIMIT are listed
-    if not reminders and not tasks:
+    found = _open_tasks(ctx, limit=len(ctx.notes) * 1000)
+    tasks = _not_reminded(reminders, open_work.linked(found, ctx.open_more, composer_frame.name_of))  # every open item is counted; OPEN_LIMIT are listed
+    owed, needed = _said_besides(ctx, reminders, found)
+    head = _left_head(ctx, [(len(reminders), "reminder"), (len(owed), "promise"), (len(needed), "other thing"), (len(tasks), "unticked checklist item")])
+    #: What to follow up on is in the notes ("applied on 5 December"), so promises alone are no whole answer to it.
+    if not head or not (reminders or tasks) and _FOLLOW_UP.search(ctx.question):
         return Reply(compose.say("left_none", ctx.mood), empty=True)
-    r = realise.counted(len(reminders), "reminder")
-    t = realise.counted(len(tasks), "unticked checklist item")
-    if not reminders or not tasks:
-        #: Never a zero clause ("0 reminders and 6 unticked items"): what is open is said alone.
-        only, n = (t, len(tasks)) if not reminders else (r, len(reminders))
-        lines = [compose.sentence_case(f"{only} {'is' if n == 1 else 'are'} still open.")]
-    else:
-        lines = [compose.sentence_case(compose.frame("left", ctx.mood, r=r, t=t))]
-    if reminders:
-        lines += ["", "**Reminders**"] + realise.capped([_reminder_line(x, today) for x in reminders], MAX_ITEMS)
+    lines = [head]
+    for name, rows in (("Reminders", [_reminder_line(x, today) for x in reminders]), ("Promises", owed), ("From your notes", needed)):
+        lines += ["", f"**{name}**", *realise.capped(rows, MAX_ITEMS)] if rows else []
     if tasks:
         lines += ["", "**Open checklist items**"]
         lines += [f"- {task} ({where})" for task, where in tasks[:OPEN_LIMIT]]
@@ -972,18 +972,27 @@ def _left(ctx: Ctx) -> Reply | None:
 
 
 def _open_list(ctx: Ctx, text: str) -> Reply | None:
-    """What is left, or open work by its age (L-chat-7412); with a note open, that note's own list answers."""
-    age = None if ctx.open_ids else open_work.age_ask(text, OPEN_LIMIT)
-    if age:
-        return _by_age(ctx, age)
     return None if _TODO_LIST.search(text) and _has_todo_note(ctx) else _left(ctx)
 
 
-def _by_age(ctx: Ctx, age: open_work.AgeAsk) -> Reply:
-    if callable(ctx.older_open) and (older := ctx.older_open()):
-        ctx = replace(ctx, notes=[*ctx.notes, *older])
-    said = open_work.aged(age, _open_reminders(ctx), _open_tasks(ctx, limit=len(ctx.notes) * 1000), composer_frame.name_of, _short)
-    return Reply(said) if said else Reply(compose.say("left_none", ctx.mood), empty=True)
+def _said_besides(ctx: Ctx, reminders: list[dict], found: list) -> tuple[list[str], list[str]]:
+    """The open promises and the needs the notes name that no reminder or tick box listed already is."""
+    return ctx.open_said(
+        [{"kind": "reminder", "id": r.get("id"), "entry_id": r.get("entry_id"), "text": str(r.get("text") or "")} for r in reminders]
+        + [{"kind": "checklist", "id": note.get("id"), "text": task} for task, note in found]
+    ) if callable(ctx.open_said) else ([], [])
+
+
+def _left_head(ctx: Ctx, kinds: list[tuple[int, str]]) -> str:
+    """How many of each kind are open, in one sentence; "" for none."""
+    #: Never a zero clause ("0 reminders and 6 unticked items"): what is open is said alone.
+    counts = [realise.counted(n, what) + (" you need to do" if what == "other thing" else "") for n, what in kinds if n]
+    if not counts:
+        return ""
+    *others, last = counts
+    if not others:
+        return compose.sentence_case(f"{last} {'is' if sum(n for n, _ in kinds) == 1 else 'are'} still open.")
+    return compose.sentence_case(compose.frame("left", ctx.mood, r=", ".join(others), t=last))
 
 
 def _when_is(ctx: Ctx, subject: str) -> Reply | None:
@@ -1097,7 +1106,7 @@ def _answer_text(ctx: Ctx, text: str) -> Reply | None:
     today = ctx.now.date()
     if _BARE_ON.match(text):
         return _due(ctx, ahead_default(today))
-    if _LEFT.match(text) or open_work.age_ask(text, 1):
+    if _LEFT.match(text):
         return _open_list(ctx, text)
     if _OVERDUE.match(text):
         return _overdue(ctx)

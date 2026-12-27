@@ -72,7 +72,7 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "What is joined to the note you are reading, in a column or a sheet.\n"
             "## What it lists\n- The note is the one you clicked, or the one in view as you scroll, marked at its left edge.\n"
-            "- It lists notes it links to, and notes linking to it with the sentence that says so.\n"
+            "- It lists notes it links to, each with why when the link says one, and notes linking to it with the sentence that says so.\n"
             "- \"Mentioned, not linked\" shows notes and documents naming it, with a Link button.\n"
             "- Link is greyed out when the name has a square bracket, which a [[link]] cannot hold.\n"
             "- On a wide window a note the list cuts short stands whole at the top.\n"
@@ -680,7 +680,7 @@ PAGE_TOPICS: list[dict] = [
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note its own tile.\n"
             "- Matrix lists notes down and across, a filled square where two link. Past 300 notes it groups by category.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
-            "- Subway draws each category as a line and each note as a station. Galaxy and Brain are in 3D.\n"
+            "- Subway draws each category as a line and each note as a station. The Scenes are in 3D.\n"
             "## Shape, colour and size\n- Organic follows the links, Clusters gathers each category and Galaxy puts the best-connected in the middle.\n"
             "- Colour paints dots by category, topic, note type, age, tag or another rule.\n"
             "- Size grows a dot for more connections, a longer note or a more recent one.\n"
@@ -727,7 +727,8 @@ PAGE_TOPICS: list[dict] = [
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
             "- Their page cannot take every repeat. The menu says so, and the .ics file has it all.\n"
             "- Import a calendar (.ics) reads a file as reminders or events, and names any it left out.\n"
-            "- Repeats keep their skipped and moved days. One that came in only once is named."
+            "- Repeats keep their skipped and moved days. One that came in only once is named.\n"
+            "- One set in another time zone keeps that zone's time and says so (\"New York time\"). A new repeat is on your clock."
         ),
     },
     {

@@ -1,67 +1,18 @@
-// app-palette.js: the Ctrl/Cmd-K palette's window, that is opening and closing
-// it, matching what is typed against the app's commands and places (its
-// content is Find anything's, INBOX 666, but the top three notes whose title
-// matches are offered under the commands, `paletteNoteHits`), drawing the rows and the
-// preview, and its keyboard. Moved out of
-// settings-panes.js on 2026-10-05 (the boot-script gzip budget, ratchet in
-// tests/test_static_compression.py): it opens only by a person's chord or a
-// click on "Commands", so none of it is needed to draw the first screen.
-// Loaded on first use by `LAZY_MODULES.appPalette` (lazy-entries.js), whose stand-in
-// for `openPalette` fetches this file and then calls the real one.
+// app-palette.js: the commands of the Find box (search.js): every command, place, feature, act and setting, ranked
+// against what is typed, and what running one does (usage, recents, learned picks). The box itself, its rows and keys
+// are search.js's and find-box.js's; the order beside the notebook is find-order.js's (L-general-8506).
+// Loaded by `LAZY_MODULES.appPalette` (lazy-entries.js) when the box first opens.
 //
-// **What stayed at boot, and why.** `paletteCommands` (the registry of rows)
-// and `catalogueRun` are read synchronously by other surfaces that are not the palette: Quick access
-// on the dashboard, Find anything's action rows, and the Tools and features
-// dialog. A stand-in returns a promise, so those could not be lazy without
-// making their callers asynchronous; `paletteKeys` and `paletteAbouts`
-// are in app-features.js, which every one of them loads first. `closePalette` and `renderPalette` are
-// called from boot code only behind a "the palette is open" check, and only
-// `openPalette` opens it, so the file is always in by then.
-//
-// The palette's three listeners (the input, its keys, the backdrop) were
-// top-level wiring in settings-wiring.js; they are the last lines here, and
-// run when the file loads, which is before `openPalette` shows the overlay.
+// **What stayed at boot, and why.** `paletteCommands` (the registry of rows) and `catalogueRun` are read
+// synchronously by other surfaces: Quick access on the dashboard and the Tools and features dialog. A stand-in
+// returns a promise, so those could not be lazy without making their callers asynchronous; `paletteKeys` and
+// `paletteAbouts` are in app-features.js, which every one of them loads first.
 
 (() => {
   //: The note, category and tag rows live in palette-notes.js, which the
   //: appPalette bundle loads first (the file size ratchet, L624).
   const kit = window.PaletteKit;
-  const { chatPaletteRows, notesPaletteCommands, utilityPaletteRows, paletteWorked, paletteObjectRows, PALETTE_OPEN } = kit;
-  let paletteIndex = 0;
-
-  //: **The notes that match what is typed** (audit 1018, item 10): typing a
-  //: note's name found only "Search everything for". The top three from the
-  //: search route, fetched after a short pause, kept with the words they answer
-  //: so a stale answer is never drawn under other words. Commands stay first.
-  const paletteNoteHits = kit.noteHits = { query: "", hits: [], timer: null, run: 0 };
-  //: Asked for more than shown: the route also returns neighbours by meaning,
-  //: and only the lexical matches are kept (every typed word in title or snippet).
-  const PALETTE_NOTE_ASK = 15;
-
-  function paletteAskNotes(query) {
-    const typed = query.trim();
-    const state = paletteNoteHits;
-    clearTimeout(state.timer);
-    if (typed.length < 2 || typed.startsWith(">") || typed.startsWith("#")) {
-      if (state.hits.length) Object.assign(state, { query: "", hits: [] });
-      return;
-    }
-    if (state.query === typed) return;
-    const run = ++state.run;
-    state.timer = setTimeout(async () => {
-      const body = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", typed))}&limit=${PALETTE_NOTE_ASK}`, { silent: true }).catch(() => null);
-      if (run !== state.run || !body) return;
-      const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
-      const hits = (body.hits || []).filter((hit) => {
-        const text = `${hit.title || ""} ${hit.snippet || ""} ${hit.type || ""}`.toLowerCase();
-        return Boolean(PALETTE_OPEN[hit.kind]) && words.every((w) => text.includes(w));
-      });
-      if ($("palette-overlay").classList.contains("hidden") || $("palette-input").value.trim() !== typed) return;
-      state.query = typed;
-      state.hits = hits;
-      if (hits.length) renderPalette($("palette-input").value);
-    }, 150);
-  }
+  const { chatPaletteRows, notesPaletteCommands, utilityPaletteRows, paletteWorked } = kit;
 
   //: What the palette was opened over (Brief 89, utilities rows 3 and 4): the
   //: field that had the focus and the text selected in it, caught before the
@@ -103,8 +54,9 @@
   //: counted once either way. The handoff row ("Search everything for") is a
   //: way into another surface, not a feature, and is not counted.
   function paletteRun(match) {
-    const typed = $("palette-input").value.trim().toLowerCase();
-    closePalette();
+    //: Without the ">": the matcher looks a pick up by the words alone.
+    const typed = $("finder-input").value.replace(/^\s*>/, "").trim().toLowerCase();
+    window.closeFinder?.(true);
     if (!match.handoff) {
       const name = paletteFeature(match);
       if (name) {
@@ -123,7 +75,7 @@
     paletteSettleFocus();
   }
 
-  //: **Focus follows what a command opened** (L-ui-modernisation-338): `closePalette` hands focus back to the
+  //: **Focus follows what a command opened** (L-ui-modernisation-338): closing the box hands focus back to the
   //: opener, and a command that navigates (Recordings, Dictate, Count words, Translate) left it there, on a tab
   //: button of the page it had just left. Once the run has settled, a focus still on the opener, the tab bar or
   //: the body moves into the topmost open dialog or popup, else the shown page's first control.
@@ -134,7 +86,7 @@
     const settle = (waits) => setTimeout(() => {
       if (own.signal.aborted) return;
       const lost = document.activeElement === document.body || document.activeElement?.closest("#tab-bar");
-      const drawn = (el) => el.getClientRects().length && !el.closest("#palette-overlay");
+      const drawn = (el) => el.getClientRects().length && !el.closest("#finder-overlay");
       const open = [...document.querySelectorAll("dialog[open], [role=dialog]:not(.hidden), #space-menu:not(.hidden), .help-popover:not(.hidden)")].filter(drawn);
       const page = lost && (open.pop() || [...document.querySelectorAll("main [role=tabpanel]:not(.hidden)")].find(drawn));
       if (page) [...page.querySelectorAll("button:not([disabled]), input:not([type=hidden]), select, textarea, a[href]")].find(drawn)?.focus({ preventScroll: true });
@@ -143,85 +95,25 @@
     settle([350, 650, 1000]);
   }
 
-  async function openPalette(opts) {
-    //: The chord a second time closes it. Once this file loads it replaces the early wrapper in
-    //: settings-wiring.js, so the toggle lives here too; `paletteEarly` set means this is the first open.
-    if (opts?.toggle && !window.paletteEarly && !$("palette-overlay").classList.contains("hidden")) return closePalette();
-    //: Opened early by settings-wiring.js's wrapper while this file loaded: what was typed
-    //: meanwhile stays, and an Enter pressed meanwhile runs the first row.
-    const early = window.paletteEarly;
-    window.paletteEarly = null;
-    if (early?.cancelled) return;
-    //: "days until 25 Dec" is a different answer tomorrow: each opening asks again.
+  //: What one opening of the box asks afresh: "days until 25 Dec" is a different answer tomorrow, the usage
+  //: counts that order the rest list, the ranking's memo, and (idle, not at the first key) the Settings index.
+  function paletteOpened(caught) {
+    Object.assign(paletteCaught, caught);
     paletteWorked.clear();
-    if (early) $("palette-input").removeEventListener("keydown", early.onKey);
-    overlayReturnFocus = early ? early.returnFocus : document.activeElement;
-    //: A text box keeps its own caret through a blur; a rich editor's lives in
-    //: the document's selection, which the palette's box is about to take.
-    const held = window.getSelection();
-    Object.assign(paletteCaught, {
-      target: overlayReturnFocus,
-      selection: early ? early.selection : String(held || ""),
-      start: overlayReturnFocus?.selectionStart ?? null,
-      end: overlayReturnFocus?.selectionEnd ?? null,
-      range: early ? early.range : held?.rangeCount ? held.getRangeAt(0).cloneRange() : null,
-    });
-    const typed = early ? $("palette-input").value : "";
     paletteGen.memo.q = "";
     paletteGen.features = null;
-    //: The Settings index is read once for this open (`settingRows`, settings-find.js).
-    $("palette-overlay").dataset.opened = String(performance.now());
-    $("palette-overlay").classList.remove("hidden");
-    $("palette-input").value = typed;
-    paletteIndex = 0;
-    //: The box takes focus before the catalogue is built (108 rows at rest):
-    //: typing starts at once (the list is drawn right after, in the same turn).
-    $("palette-input").focus();
-    const first = early?.enter && paletteMatches(typed)[0];
-    if (first) return paletteEnter(first);
-    //: The rest-state list kept from the last close is reused when the same rows would be drawn (L-general-521: a
-    //: rebuilt window was +599 nodes, 270 ms of a 4x open); a typed query, or any row that moved, draws afresh.
-    const kept = paletteView.query === "" && !typed && paletteView.rows.length && paletteView.rows.length <= PALETTE_WINDOW + PALETTE_WINDOW / 2 && paletteMatches("");
-    if (kept && kept.length === paletteView.matches.length && kept.every((row, i) => row.label === paletteView.matches[i].label && row.group === paletteView.matches[i].group)) {
-      //: The fresh rows' actions replace the kept ones (a closure made at the last open may hold old state).
-      paletteView.matches = kept;
-      $("palette-list").scrollTop = 0;
-      paletteLight();
-    } else renderPalette($("palette-input").value);
-    //: Words typed while this file loaded had no input listener to ask for
-    //: their notes (E2E shell, 2026-10-27: only "Search everything for" showed).
-    paletteAskNotes($("palette-input").value);
-    quickAddAttach($("palette-input"), "palette", { after: $("palette-input").closest(".palette-head") });
-    //: The Settings index (its lazy bundle) is fetched in an idle slot after the open, not by the first key (L-ui-modernisation-384:
-    //: the first key was 100 to 140 ms at 4x, the bundle's load and a second full draw when it landed).
     if (!paletteGen.settingsAsked) setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => paletteSettingRows("")) : paletteSettingRows("")), 300);
-
     apiJson("/usage/summary", { method: "POST", body: JSON.stringify({ known: [] }), silent: true })
       .then((res) => {
+        const order = () => paletteMatches("").map((row) => row.label).join("\n");
+        const shown = order();
         paletteUsage.clear();
         paletteGen.memo.q = "";
         for (const f of res.features || []) paletteUsage.set(f.name, f.count);
-        if ($("palette-input").value || $("palette-overlay").classList.contains("hidden")) return;
-        //: Redrawn only when the counts moved a row: an unchanged order redrew all 24 rows (66 ms at 4x CPU, L-ui-modernisation-384).
-        const next = paletteMatches("");
-        const shown = paletteView.query === "" ? paletteView.matches : [];
-        if (next.length !== shown.length || next.some((row, i) => row.label !== shown[i].label)) renderPalette("", next);
+        //: Redrawn only when the counts moved a row of the rest list: an unchanged order cost a redraw per open (L-ui-modernisation-384).
+        if (!$("finder-input").value && order() !== shown) paletteRefresh();
       })
       .catch(() => {});
-  }
-
-  function closePalette() {
-    $("palette-overlay").classList.add("hidden");
-    //: A typed list is emptied on close (laying out 108 old rows inside the opening keystroke was about 40 ms).
-    //: Emptied unless it is the rest list (no query): that one is reused by the next open.
-    if (paletteView.query !== "") {
-      $("palette-list").replaceChildren();
-      Object.assign(paletteView, { query: null, matches: [], rows: [], lastGroup: null });
-    }
-    clearTimeout(paletteNoteHits.timer);
-    Object.assign(paletteNoteHits, { query: "", hits: [], run: paletteNoteHits.run + 1 });
-    focusBackTo(overlayReturnFocus, "#tab-bar [aria-selected='true']");
-    overlayReturnFocus = null;
   }
 
   //: Read a field that is *supposed* to be a string, without letting one bad
@@ -275,11 +167,12 @@
     const lowered = query.trim().toLowerCase();
     if (lowered.startsWith(">")) {
       const needle = lowered.slice(1).trim();
-      //: A bare ">" outside an editor lists the app's commands rather than an empty "0 results".
       const rows = paletteEditorMatches(needle);
-      if (!rows.length && !needle) return paletteBase("");
+      if (rows.length) return rows;
+      //: ">" is the app's commands only, outside an editor.
+      if (!needle) return paletteBase("");
+      if (!paletteEditorMatches("").length) return paletteMatches(needle);
       //: Nothing in the editor's list is called that: a row carries the words to Find anything, notes only (audit 1028 S62).
-      if (rows.length || !needle) return rows;
       const typed = query.trim().slice(1).trim();
       return [{ group: "Search", label: `ph:magnifying-glass Search notes for “${typed}”`, about: "No editor command matches. Find anything searches your notes.", handoff: true, run: () => openFinder(typed, { kind: "note" }) }];
     }
@@ -329,51 +222,25 @@
       commands.unshift({
         label: `Ask Atlas: ${query.trim()}`,
         mark: "atlas",
+        ask: true,
         run: () => askAtlasAbout(query.trim()),
       });
     }
 
-    //: **The palette does not search what you keep** (INBOX 666). Notes,
-    //: documents, files, boards, reminders and conversations are Find anything's:
-    //: the palette is commands and places in the app (tabs, sub-tabs, Settings
-    //: pages, actions, a category, a tag). Typed text always ends with one row
-    //: that carries it to Find anything, searched at once; when no command
-    //: matched it is the only row, so it is the lit one and Enter takes it.
-    const typed = query.trim();
-    const handoff = {
-      group: "Search",
-      label: `ph:magnifying-glass Search everything for \u201c${typed}\u201d`,
-      //: With nothing else listed, the row says why (row 3).
-      about: commands.length
-        ? "Find anything searches your notes, documents, files and the app."
-        : `No command or setting is called \u201c${typed}\u201d. Find anything searches what you keep.`,
-      handoff: true,
-      run: () => openFinder(typed),
-    };
-    //: The act the words describe, first (quickadd.js, CHAT_PLAN decision 50):
-    //: "remind me friday 9 dentist" is a reminder, its chips under the box.
-    //: Over a board, a sentence that arranges it (whiteboard-commands.js).
+    //: The act the words describe (quickadd.js, CHAT_PLAN decision 50): "remind me friday 9 dentist" is a
+    //: reminder, its chips under the box. Over a board, a sentence that arranges it (whiteboard-commands.js).
+    //: `act`: the box puts it above the notebook (find-order.js).
     const act = (typeof quickAddPaletteRow === "function" ? quickAddPaletteRow(query) : null)
       || (typeof wbPaletteActRow === "function" ? wbPaletteActRow(query) : null);
-    //: A note that matches the words is the answer: the "Close in meaning"
-    //: commands (guesses by the search model) would only sit above it.
-    const noteRows = paletteObjectRows(typed);
-    const worked = utilityPaletteRows(lowered);
-    const shownCommands = paletteNoGuesses(commands, noteRows.length, act || worked.length);
-    //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention
-    //: it, unless they are the words of a command's own name: "back up now" is that command (L-general-3233).
-    const lead = [!shownCommands.some((row) => paletteName(row).toLowerCase().includes(lowered)) && typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
-    return [...(act ? [act] : []), ...worked, ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
+    return paletteTold(act, utilityPaletteRows(lowered), commands);
   }
 
-  //: A guess is dropped beside a real answer: a matching note makes "Close in
-  //: meaning" noise, and words that made an act or a worked answer are not a
-  //: slip for a command ("nearest is" beside "Remind you").
-  function paletteNoGuesses(commands, noted, answered) {
-    const guesses = new Set([noted && "Close in meaning", answered && "Nearest"]);
-    return commands.filter((row) => !guesses.has(row.group));
+  //: What the words made comes first (`told` puts it above the notebook, find-order.js), and they are then not a slip
+  //: for a command ("nearest is" beside "Remind you").
+  function paletteTold(act, worked, commands) {
+    const told = [act, ...worked].filter(Boolean).map((row) => ({ ...row, told: true }));
+    return [...told, ...commands.filter((row) => !told.length || row.group !== "Nearest")];
   }
-
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
   // Measured before: 11 of 18 words typed here found no command ("statistics",
   // "timer", "word count", "find anything"), while "Tools and features" listed
@@ -443,10 +310,9 @@
     paletteRefresh();
   });
 
-  //: Re-draw an open palette when a generated set arrives after the first draw.
+  //: Draw the open box again when a generated set arrives after the first draw.
   function paletteRefresh() {
-    const input = $("palette-input");
-    if (!$("palette-overlay").classList.contains("hidden") && input.value.trim()) renderPalette(input.value);
+    if (typeof finderState !== "undefined") finderState.refresh?.();
   }
 
   //: Every feature "Tools and features" lists that no hand-written row already
@@ -483,7 +349,7 @@
         .then((got) => { paletteGen.acts = got.rows || []; paletteRefresh(); })
         .catch(() => {});
     }
-    const typed = $("palette-input").value.trim();
+    const typed = $("finder-input").value.trim();
     return (paletteGen.acts || []).map((act) => {
       //: The verb is the row's other word, never the example's nouns: "harbor" put Delete a tag over the Harbor notes.
       const verb = String(act.example || "").split(" ")[0];
@@ -503,7 +369,7 @@
   function paletteTypedActRows(query) {
     const typed = paletteGen.typed;
     //: As typed, capitals and all: the act's words are the person's own.
-    const text = ($("palette-input")?.value || query).trim();
+    const text = ($("finder-input")?.value || query).trim();
     if (text.split(/\s+/).length < 3) {
       typed.q = "";
       typed.act = null;
@@ -531,6 +397,7 @@
         label: `ph:lightning ${act.label || act.line}`,
         about: "Preview only: Enter sends it to Chat, where the card waits for your Confirm.",
         keywords: text,
+        told: true,
         run: async () => {
           await switchTab("chat");
           sendChatMessage(text);
@@ -613,6 +480,17 @@
     return /^[a-z]{1,3}$/.test(word) ? new RegExp(`(^|[^\\p{L}\\p{N}])${word}`, "u").test(text) : text.includes(word);
   }
 
+  //: Whether every typed word starts a word of `text`. Beside notes this is the only match a command may have
+  //: (find-order.js `held`): a slip, a near meaning or a mid-word hit put See the contacts web under "seed".
+  function paletteStarts(text, words) {
+    return words.every((word) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeForFind(word)}`, "u").test(text));
+  }
+
+  //: A row's name and its other words: what "holds the words" is read against.
+  function paletteNamed(row) {
+    return `${paletteName(row)} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
+  }
+
   function paletteScore(row, phrase, words, things = null) {
     const label = paletteName(row);
     //: 5: the place these words name in full, one or many ("reminder" is Go to
@@ -622,14 +500,14 @@
     //: Settings, Models first by list position (blind test 2026-12-21).
     const place = row.tab ? label.replace(/^go to /, "") : !row.help && label.startsWith("open ") ? label.slice(5) : "";
     //: `row.was` is the name the place had before, still the one people say (L-ui-modernisation-2868).
-    //: `row.names` are the words that mean this command in full, so it leads a
-    //: feature that merely holds the word ("dark" is the theme switch, not the
-    //: "Dark room" screensaver).
-    if ([place].concat(row.was || [], row.names || []).some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
+    //: `row.names` are the words that mean this command in full, so it leads a feature that merely holds the word
+    //: ("dark" is the theme switch, not the "Dark room" screensaver). A command named in full counts too ("count
+    //: words"): it is first above the notebook (L-general-8506).
+    if (label === phrase || [place].concat(row.was || [], row.names || []).some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
     //: A slash or a bracket starts a word too: "dark" begins one in "light/dark".
     if (label.startsWith(phrase) || [" ", "/", "("].some((gap) => label.includes(gap + phrase))) return 4;
     if (paletteHolds(label, phrase)) return 3;
-    const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
+    const named = paletteNamed(row);
     if (paletteHolds(named, phrase) || words.every((w) => paletteHolds(named, w))) return 2;
     if (things && meaningHolds(things, named)) return 2;
     const about = `${named} ${paletteText(row.about).replace(/ for example: .*/, "")} ${paletteText(row.body)}`;
@@ -688,7 +566,7 @@
     if (wordStart) scored.splice(0, scored.length, ...scored.filter((s) => s.score !== 3));
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
     const groups = [...new Set(scored.map((s) => s.row.group))];
-    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), place: s.score === 5, loose: s.score === 1 && !s.picked })));
+    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map(({ row, ...s }) => ({ ...row, why: paletteWhy(s, lowered), score: s.score, picked: s.picked, place: s.score === 5, held: paletteStarts(paletteNamed(row), words) })));
   }
 
   //: **Learned ranking** (row 5): the row a person ran for these exact words
@@ -727,7 +605,7 @@
 
   //: Why a row is where it is, in one line: the row's title, so the order can
   //: be asked about with a hover rather than guessed.
-  const PALETTE_WHY = ["", "Its description has these words", "Another word for it matches", "Its name holds these words", "A word of its name starts with these letters", "It is the place these words name"];
+  const PALETTE_WHY = ["", "Its description has these words", "Another word for it matches", "Its name holds these words", "A word of its name starts with these letters", "These words are its name"];
   function paletteWhy({ score, picked, used }, typed) {
     const times = (n) => (n === 1 ? "once" : `${n} times`);
     const reason = picked ? `First because you chose it for \u201c${typed}\u201d ${times(picked)}` : PALETTE_WHY[score];
@@ -806,11 +684,9 @@
       .map((row) => ({ ...row, group: "Close in meaning", why: "Close in meaning to what you typed, by the search model." }));
   }
 
-  //: Find anything's door into the same rows (search.js): its action rows, and
-  //: the nearest feature when nothing at all matched.
+  //: The box's door into these rows (search.js): everything the words reach, best first; at rest the app's own list.
   function paletteFind(query) {
-    const lowered = query.trim().toLowerCase();
-    return lowered ? paletteRanked(palettePool(paletteBase(lowered), lowered), lowered) : [];
+    return paletteMatches(query);
   }
 
   function paletteNearestCommand(query) {
@@ -819,191 +695,10 @@
     return near ? near.row : null;
   }
 
-  //: **The rich picker** (rich-picker.js, DESIGN.md's recipe index): the "/"
-  //: menu's rows, group headings and preview, so the palette and the block
-  //: menu are one object. The keyboard is unchanged: `paletteKeydown` moves
-  //: `paletteIndex` and redraws; the pointer lights the row it is over, so
-  //: Enter and a click always mean the same row.
-  //: **What is drawn is a window, and the rows are one listener's.** A fresh open
-  //: drew 117 rows (+1,086 nodes, +458 listeners) and every key and arrow drew them
-  //: all again with two listeners each (audit 1031 PF3, 4x: 10 arrows were 12 long
-  //: tasks). Now the first `PALETTE_WINDOW` rows are drawn, more come as the lit
-  //: row nears the end, and the list's own click and mousemove find the match by
-  //: the row's `data-index` in `paletteView`.
-  const PALETTE_WINDOW = 24;
-  const paletteView = { query: null, matches: [], abouts: null, rows: [], lastGroup: null, needle: "" };
-
-  function paletteDrawRows(upTo) {
-    const list = $("palette-list");
-    const { matches, abouts, rows, needle } = paletteView;
-    for (let index = rows.length; index < Math.min(upTo, matches.length); index++) {
-      const match = matches[index];
-      // A heading whenever the group changes; not an option, so the keys skip it.
-      if (match.group && match.group !== paletteView.lastGroup) {
-        list.appendChild(richPickerGroup(match.group, { className: "palette-group-header" }));
-        paletteView.lastGroup = match.group;
-      }
-      const parts = paletteRowParts(match, abouts);
-      const row = richPickerRow({
-        ...parts,
-        //: The letters marked only where the label is what matched: a note
-        //: found by its body would otherwise light letters scattered over a
-        //: title that never contained the query.
-        query: needle && parts.label.toLowerCase().includes(needle) ? needle : "",
-        id: `palette-row-${index}`,
-      });
-      if (match.why) row.title = match.why;
-      row.dataset.index = String(index);
-      list.appendChild(row);
-      rows.push(row);
-    }
-  }
-
-  function renderPalette(query, matches = paletteMatches(query)) {
-    const list = $("palette-list");
-    paletteIndex = Math.min(paletteIndex, Math.max(0, matches.length - 1));
-    list.replaceChildren();
-    Object.assign(paletteView, { query, matches, abouts: paletteAbouts(), rows: [], lastGroup: null, needle: query.trim().toLowerCase() });
-    paletteDrawRows(Math.max(PALETTE_WINDOW, paletteIndex + PALETTE_WINDOW / 2));
-    if (!matches.length) {
-      const li = document.createElement("li");
-      li.className = "muted palette-empty";
-      li.textContent = "Run a command or go to a place. Type to see matches.";
-      list.appendChild(li);
-    }
-    //: Only when it changes: arrowing re-renders the list and must not re-announce.
-    const count = $("palette-count");
-    const counted = matches.length === 1 ? "1 result" : `${matches.length} results`;
-    //: The answer is said when it arrives (the count line is aria-live), not only "2 results".
-    const said = matches[0]?.group === "Answer" ? `Answer: ${matches[0].why.replace(/\.$/, "")}. ${counted}` : counted;
-    if (count.textContent !== said) count.textContent = said;
-    paletteLight();
-  }
-
-  $("palette-list").addEventListener("click", (event) => {
-    const match = paletteView.matches[event.target.closest?.("li[data-index]")?.dataset.index];
-    if (match) paletteRun(match);
-  });
-  $("palette-list").addEventListener("mousemove", (event) => {
-    const index = Number(event.target.closest?.("li[data-index]")?.dataset.index);
-    if (!Number.isInteger(index) || paletteIndex === index) return;
-    paletteIndex = index;
-    paletteLight();
-  });
-
-  //: Light the chosen row, tell the input which it is (the input keeps the
-  //: focus, so it carries `aria-activedescendant`), and show the row in the
-  //: pane beside the list: what it does and its key.
-  //: The pane hides itself below 44rem (the stylesheet).
-  function paletteLight() {
-    const { rows, matches, abouts } = paletteView;
-    const lit = richPickerSetActive($("palette-list"), rows, paletteIndex);
-    const input = $("palette-input");
-    if (lit) input.setAttribute("aria-activedescendant", lit.id);
-    else input.removeAttribute("aria-activedescendant");
-    const pane = $("palette-preview");
-    const match = matches[paletteIndex];
-    pane.classList.toggle("hidden", !match);
-    if (!match) return;
-    const parts = paletteRowParts(match, abouts);
-    richPickerPreview(pane, {
-      ...parts,
-      keys: parts.keys.replace(/^T (\w)$/, "T then $1"),
-      keysLead: "Press",
-      keysTail: "to do it without the palette.",
-    });
-  }
-
-  //: What the list shows, when it shows what is typed; matched afresh only when a
-  //: key beat the render (a key is not a match: three matches per letter typed).
-  function paletteShown() {
-    const typed = $("palette-input").value;
-    return paletteView.query === typed ? paletteView.matches : paletteMatches(typed);
-  }
-
-  //: **Enter pressed before a sentence was read waits for its reading**, under a second: "remind me to water plants
-  //: tomorrow at 9am" entered in one go ran the row that stood first until the reading came, and no reminder was made.
-  function paletteEnter(match) {
-    const input = $("palette-input"), asked = input.value;
-    if (paletteIndex || match.group === "Do it" || match.group === "Answer" || asked.trim().split(/\s+/).length < 3) return paletteRun(match);
-    Promise.race([quickAddSlots(input).catch(() => null), new Promise((done) => setTimeout(done, 900))]).then(() => {
-      if ($("palette-overlay").classList.contains("hidden") || input.value !== asked) return;
-      const first = paletteIndex ? paletteShown()[paletteIndex] : paletteMatches(asked)[0];
-      if (first) paletteRun(first);
-    });
-  }
-
-  function paletteArrow(step) {
-    if (paletteFrame || paletteRank) paletteRenderNow();
-    const last = paletteShown().length - 1;
-    paletteIndex = Math.min(Math.max(paletteIndex + step, 0), Math.max(last, 0));
-    //: Rows beyond the window are drawn as the lit one nears the end of it.
-    paletteDrawRows(paletteIndex + PALETTE_WINDOW / 2);
-    paletteLight();
-    scrollPaletteToActive();
-  }
-
-  function paletteKeydown(event) {
-    //: Escape is the document handler's (settings-wiring.js): closed here too, the same press closed the layer behind.
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      paletteArrow(event.key === "ArrowDown" ? 1 : -1);
-    } else if (event.key === "Enter") {
-      const match = paletteShown()[paletteIndex];
-      if (!match) return;
-      //: The row may focus an editor (New note), and the Enter went on into it as a blank line.
-      event.preventDefault();
-      paletteEnter(match);
-    }
-  }
-
-  // Reported live: arrowing past the visible rows left the selection off
-  // screen: nothing followed it. `renderPalette` rebuilds the list from
-  // scratch on every keypress (replaceChildren), so there is no focused or
-  // otherwise browser-tracked element for the browser's own native
-  // scroll-on-focus to follow; `.active` is a plain CSS class on an
-  // unfocused `<li>`, invisible to that mechanism entirely.
-  function scrollPaletteToActive() {
-    $("palette-list").querySelector(".active")?.scrollIntoView({ block: "nearest" });
-  }
-
-  // Wired here, not at boot: see the header.
-  //: **Matched in a task of its own and drawn in the next frame, not inside the key** (L-ui-modernisation-384):
-  //: the key's own task (text insertion, 20 ms at 4x CPU) plus matching and drawing 24 rows came to 49 to
-  //: 123 ms per key, and matching plus drawing inside one frame still 54 to 58 ms. Keys typed faster than
-  //: that are matched and drawn once; an arrow or Enter before the frame reads what is typed.
-  let paletteFrame = 0;
-  let paletteFrames = 0;  // a fresh token per frame asked for, never reused
-  let paletteRank = 0;
-  function paletteRenderNow(ranked = null) {
-    clearTimeout(paletteRank);
-    paletteFrame = paletteRank = 0;
-    if ($("palette-overlay").classList.contains("hidden")) return;
-    const typed = $("palette-input").value;
-    renderPalette(typed, ranked?.query === typed ? ranked.matches : paletteMatches(typed));
-  }
-  $("palette-input").addEventListener("input", () => {
-    paletteIndex = 0;
-    if (!paletteRank && !paletteFrame) {
-      paletteRank = setTimeout(() => {
-        paletteRank = 0;
-        const query = $("palette-input").value;
-        const ranked = { query, matches: paletteMatches(query) };
-        //: The shared frame loop (prefs.js afterFrames), not a loop of its own; a draw made before it (an arrow,
-        //: Enter, a close) zeroes paletteFrame, so this one stands down.
-        const frame = (paletteFrame = ++paletteFrames);
-        afterFrames(() => paletteFrame === frame && paletteRenderNow(ranked), 1);
-      });
-    }
-    paletteAskNotes($("palette-input").value);
-  });
-  $("palette-input").addEventListener("keydown", paletteKeydown);
-  wireBackdropClose($("palette-overlay"), () => closePalette(), "#palette-close, #palette-close *");
-
-  //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { closePalette, openPalette, paletteCaught, paletteFind, paletteNearestCommand, renderPalette });
+  //: The file's whole surface: what other files call (ranked row 37a).
+  Object.assign(window, { paletteCaught, paletteFind, paletteNearestCommand, paletteOpened, paletteRun });
   //: Read by scratchpad/ui-sweeps/richpicker.js; a property, not a name in the shared scope.
-  renderPalette.sweep = { paletteMatches };
+  paletteFind.sweep = { paletteMatches };
   //: For palette-utility.js, which loads first.
   kit.paletteText = paletteText;
 })();

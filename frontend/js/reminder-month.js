@@ -85,7 +85,15 @@
       add.className = "ghost small reminder-day-add";
       setLabel(add, `ph:plus Add for ${state.picked === state.today ? "today" : dayName(state.picked, { weekday: "short", day: "numeric", month: "short" })}`);
       add.addEventListener("click", () => addFor(state.picked));
-      panel.append(add);
+      //: The day by its hours, with the open tasks and late reminders waiting beside it (timeline-cal-fit.js).
+      const plan = smallButton("ph:calendar-check Plan the day", "See this day by the hour and fit your open tasks into it", () => {
+        switchTab("timeline");
+        timelineCalendarCall("timelineCalendarPlan", state.picked);
+      });
+      const acts = document.createElement("div");
+      acts.className = "reminder-day-acts";
+      acts.append(add, plan);
+      panel.append(acts);
     }
     return panel;
   }

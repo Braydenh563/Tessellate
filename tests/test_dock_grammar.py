@@ -95,6 +95,8 @@ ON_THE_GRAMMAR = {
     "promises",
     "timeline",
     "reminders",
+    #: The Reminders tab's second view (still-open.js, L-general-8507).
+    "still-open",
     # The Notes tab's Writing room sub-tab (WORLD_CLASS_PLAN D16): its head
     # was an h2 and a lone round '?' with no control bar at all, and the two
     # filled buttons it carried were one per column.

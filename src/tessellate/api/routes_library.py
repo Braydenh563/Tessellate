@@ -835,13 +835,14 @@ def _totals(session: Session) -> dict[str, int]:
     """The real size of the kinds that grow past a page: live notes,
     documents and chats. Everything else stays well under PER_KIND_LIMIT in
     any notebook this app has seen, and is counted from the page as before."""
-    notes, chats, by_type, sets = library_repo.totals(session)
+    notes, chats, by_type, sets, meetings = library_repo.totals(session)
     diagrams = by_type.get(DIAGRAM_FILE_TYPE, 0)
     return {
         "note": notes,
         "document": sum(by_type.values()) - diagrams - sets,
         "diagram": diagrams,
         "chat": chats,
+        "meeting": library_repo.meeting_total(session, meetings, private=not note_is_sealed(True)),
     }
 
 
@@ -893,7 +894,6 @@ def library(
     totals = _totals(session)
     truncated = {kind: n for kind, n in totals.items() if n > PER_KIND_LIMIT}
     counts.update({kind: n for kind, n in totals.items() if n or kind in counts})
-    counts["meeting"] = library_repo.meeting_total(session, private=not note_is_sealed(True))
     overview = _overview(session, items)
     overview.update(notes=totals["note"], documents=totals["document"], chats=totals["chat"])
     return {

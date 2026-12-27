@@ -11,7 +11,7 @@ from datetime import date
 
 import pytest
 
-from tessellate.ai import composer_digest, composer_oneword, composer_overview
+from tessellate.ai import composer_digest, composer_oneword, composer_overview, composer_piece
 
 TODAY = date(2026, 12, 26)
 PRIYA = [
@@ -223,3 +223,42 @@ def test_a_count_of_things_is_no_fact_told():
     for asked in ("my two runs side by side", "number of work notes", "count my work notes", "my work notes"):
         assert told_facts.facts(asked) == [], asked
     assert told_facts.facts("Priya runs the Harbour team now")
+
+
+MORE_PRIYA = [
+    *PRIYA, "Ask Priya about the budget for the Harbour banners.", "Lunch with Priya at the new Thai place, she had the green curry.", "Priya lent me her copy of The Overstory.",
+    "I promised Priya I'd send the budget on Friday.", "Priya is moving to Leith in March.", "Priya's train gets in at 10:40 on Tuesday.", "Priya and Tom disagree about the venue.",
+]
+
+
+@pytest.mark.parametrize("question", ["what do I know about Priya?", "who is Priya?", "tell me about Priya", "Priya"])
+def test_a_subject_of_many_notes_is_told_by_theme_too(question):
+    """Past seven notes it was "Priya comes up in twelve notes." and one line after another opening on her name."""
+    result = _ask(question, MORE_PRIYA)
+    text, folded = result["text"], result["support"]["more"]["lines"]
+    shown = text
+    for line in folded:
+        shown = shown.replace(line, "")
+    assert "comes up in" not in text and not re.search(r"you wrote|You have \w+ notes", text), text
+    first = text.split("\n\n")[0]
+    assert "leads the Harbour project" in first and first.count("Priya ") <= 3, first
+    assert len(shown.split()) <= composer_piece.WORDS + 10, shown
+    for fact in ("birthday is 14 May", "moving to Leith", "The Overstory", "send the budget", "disagree about the venue", "10:40"):
+        assert text.count(fact) == 1, (fact, text)
+    assert {r["note_id"] for r in result["grounding"]} >= {2, 3, 1, 5, 6, 8, 9, 10}
+    assert text.index("Harbour launch moves") < text.index("To do: “Ask Priya about the budget"), "what is to do follows what is known"
+
+
+@pytest.mark.parametrize("question", ["what do I know about Priya?", "tell me about Priya", "Priya"])
+def test_a_reminder_about_them_is_told_and_is_not_a_note(client, session, question):
+    from tessellate.entry import manager
+    from tests.test_composer_route_688 import _ask as route
+
+    for body in MORE_PRIYA:
+        manager.create_entry(session, body)
+    session.commit()
+    client.post("/reminders", json={"text": "call Priya about the hall", "due_at": "2099-01-04T09:00:00"})
+    said = route(client, question, history=[])["text"]
+    assert said.startswith("Priya leads the Harbour project. Her sister is Anjali."), said
+    assert not re.search(r"\d+ notes|comes up in|You wrote|First mentioned", said), said
+    assert "You have a reminder to call Priya about the hall, 4 January 2099." in said, said

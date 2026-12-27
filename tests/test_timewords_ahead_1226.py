@@ -58,3 +58,20 @@ def test_a_day_that_went_is_behind():
 )
 def test_words_that_name_no_day_stay_unread(text):
     assert timewords.find(text, NOW) == []
+
+
+def _read(text: str) -> list:
+    return [(m.at, m.precision) for m in timewords.find(text, NOW)]
+
+
+def test_a_month_with_a_year_is_read_and_keeps_its_year():
+    """L-general-6700: "Next service due December 2027" beside "today" stored only today."""
+    assert _read("Serviced today. Next service due December 2027.") == [(NOW, "day"), (date(2027, 12, 1), "month")]
+    assert _read("Passport expires in May 2028") == [(date(2028, 5, 1), "month")]
+
+
+def test_a_month_a_day_already_names_is_not_said_twice():
+    """L-general-6700: "in six months. Next check-up is 9 June" read as "Jun, Jun 9"."""
+    assert _read("Come back in six months. Next check-up is 9 June.") == [(date(2027, 6, 9), "day")]
+    assert _read("Next year we move, on 3 March 2027.") == [(date(2027, 3, 3), "day")]
+    assert _read("Last month we met. Today we meet again.") == [(date(2026, 11, 26), "month"), (NOW, "day")]
