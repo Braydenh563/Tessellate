@@ -17,6 +17,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Setup: the packages you picked begin installing at start-up even while you are using the app.
 - Tests: the Windows reliability checks now fill and lock a real small disk, remove their own log, run without fork, and keep their output when stopped.
 - Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
+- Timeline: a past year opens on its newest month with something in it, a year typed alone in the search is that year, and Today leaves a past range.
+- Timeline on a phone: a day pressed in Year opens on that day, days a note only names have their dot, and the day page button no longer pushes the days down.
+- Timeline: the kinds button keeps its width, Today leaves the calendar's head in view, a search that cannot reach the app says so, and the month picker's arrow keys reach days ahead.
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
 - Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.

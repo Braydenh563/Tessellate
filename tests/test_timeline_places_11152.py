@@ -189,7 +189,7 @@ def test_the_kinds_button_says_how_many_and_a_phones_funnel_shows_it():
     got = _node(
         """
 const thingIcon = { glyph: (kind) => kind };
-const parts = { "timeline-kinds-label": {}, "timeline-kinds-btn": { classList: { toggle: (name, on) => (parts.on = on) } } };
+const parts = { "timeline-kinds-label": { dataset: {} }, "timeline-kinds-btn": { classList: { toggle: (name, on) => (parts.on = on) } } };
 const $ = (id) => parts[id];
 """
         + kinds
