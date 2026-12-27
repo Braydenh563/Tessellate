@@ -354,6 +354,30 @@ def test_the_offline_page_script_reloads_in_place():
     assert chr(0x2014) not in js
 
 
+def test_the_offline_page_comes_back_by_itself_when_tessellate_starts():
+    """A person who starts Tessellate should not have to press Retry: the page
+    asks /health on a short timer and reloads once it answers."""
+    js = (FRONTEND / "js" / "offline.js").read_text(encoding="utf-8")
+    run = subprocess.run(
+        ["node", "-e", """
+const calls = []; let up = false; let reloads = 0; const timers = [];
+global.document = { getElementById: () => ({ addEventListener() {} }), addEventListener() {}, visibilityState: 'visible' };
+global.window = { addEventListener(n, f) { if (n === 'online') global.online = f; } };
+global.location = { pathname: '/notes', reload() { reloads++; }, assign() {} };
+global.setTimeout = (f, ms) => { timers.push({ f, ms }); return timers.length; };
+global.fetch = async (u, o) => { calls.push([u, o && o.cache]); if (!up) throw new Error('down'); return { ok: true }; };
+""" + js + """
+(async () => {
+  const tick = async () => { const t = timers.shift(); await t.f(); };
+  await tick(); await tick(); const down = reloads; up = true; await tick();
+  console.log(JSON.stringify({ down, reloads, first: calls[0], waits: timers.length }));
+})();
+"""], capture_output=True, text=True, check=True)
+    got = json.loads(run.stdout)
+    assert got["down"] == 0 and got["reloads"] == 1
+    assert got["first"] == ["/health", "no-store"]
+
+
 def test_the_offline_page_is_served_with_current_stamps(client):
     page = client.get("/offline.html")
     assert page.status_code == 200
