@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
 - A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).
 - Asking which key opens the command palette answers with the one key.
 - Starting without a password no longer waits for the tidy-up's warm-up: ready in about 0.55 s on an empty notebook, from 0.98.

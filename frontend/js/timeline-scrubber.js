@@ -756,9 +756,17 @@
       timelineFocusFirstIn(timelineScrollToToday());
     });
     $("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"));
+    //: What is found is read from its first match, and an emptied box goes back to today: the list kept the place it
+    //: stood at, so on a notebook with days ahead the newest matches were above the edge.
+    const paintSearched = () => {
+      paintTimeline();
+      if (timelineViewMode() === "calendar") return;
+      if ($("timeline-search").value.trim()) $("timeline-scroll").scrollTop = 0;
+      else timelineScrollToToday();
+    };
     //: A search reads the whole range, not the pages scrolled to so far (L-general-10654).
     $("timeline-search").addEventListener("input", debounced(async () => {
-      paintTimeline();
+      paintSearched();
       const box = $("timeline-search");
       const asked = box.value;
       while (asked.trim() && box.value === asked && timelineNextCursor) {
@@ -772,7 +780,7 @@
     }));
     $("timeline-clear-search")?.addEventListener("click", () => {
       $("timeline-search").value = "";
-      paintTimeline();
+      paintSearched();
       $("timeline-search").focus();
     });
     //: The count line is its own tooltip: under 1100 the chip ellipsises ("11 items
