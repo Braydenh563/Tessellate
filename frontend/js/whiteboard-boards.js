@@ -134,14 +134,27 @@
   //: spare (the open's 60ms settle). `list`: a caller that draws first takes
   //: the picker's own round trip as `list.wait` (mapperf phase probe, 500
   //: topics: 30 to 100ms nothing on the canvas reads).
+  //: Writes that reached the server from this window: `api` says each one as it lands.
+  let writesLanded = 0;
+  document.addEventListener("notebook-written", () => { writesLanded += 1; });
+  //: The board as the server holds it now. An answer read before a write that landed while it was on its way lacks that
+  //: write, and drawn it took a shape just made off the board, so it is asked again.
+  async function readBoard(url, first) {
+    for (let again = 0, asked = first; ; again += 1, asked = null) {
+      const before = writesLanded;
+      const answer = await (asked || apiJson(url));
+      if (writesLanded === before || again === 3) return answer;
+    }
+  }
   async function fetchWhiteboardState({ state = null, tree = null, stateFor = null, list = null } = {}) {
     const requestedBoardId = window.currentBoardId ?? null;
     //: A prefetched answer is used only for the board it was asked for: a
     //: second open during the first one's settle asks again (PR 224 review).
     if (state && stateFor !== requestedBoardId) state = tree = null;
+    fetchWhiteboardState.begun = true;
     try {
       const url = requestedBoardId ? `/whiteboard/?board_id=${requestedBoardId}` : "/whiteboard/";
-      const res = await (state || apiJson(url));
+      const res = await readBoard(url, state);
       if ((window.currentBoardId ?? null) !== requestedBoardId) return;
       wbState = res;
       wbInstances.outbox.keep(wbState, requestedBoardId); // writes still waiting stay drawn (L-whiteboard-109)
