@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 23 | 4 | 1 | 21 | 27 |
+| chat | 0 | 25 | 4 | 1 | 21 | 29 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
-| timeline | 0 | 1 | 0 | 0 | 4 | 1 |
+| timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 6 | 3 | 0 | 18 | 9 |
-| general | 0 | 43 | 9 | 0 | 21 | 52 |
-| all | 0 | 110 | 20 | 4 | 106 | 130 |
+| general | 0 | 47 | 9 | 0 | 21 | 56 |
+| all | 0 | 117 | 20 | 4 | 106 | 137 |
 
 ## Dispatch
 
@@ -78,6 +78,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
 - [ ] **L-chat-7741** `chat` open, S: The newest notes asked of a model come as prose, not as the app's cards: list_notes draws no layout, read_records does (tool_read.py _list_notes). From w-realmodel 2026-12-26, records7 on Qwen2.5-7B. Evidence: tests/test_records_tool_evals.py: 3 of 3 whole turns called list_notes (limit 12, offset 0), none read_records; the answer had no cards
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
+- [ ] **L-chat-10050** `chat` open, S: The chat's Make this a reminder chip misses 'Bins go out every Tuesday', 'Plant garlic by the end of the month' and 'Standup every weekday at 9am'. From free roam 2026-12-27. Evidence: ai/reminder_suggest.py suggest() returns None for all three
+- [ ] **L-chat-10051** `chat` open, M: 'What's coming up in the next few days?' covers three days and says 2 of 4 sentences have no source in your notes. From blind test 2026-12-27. Evidence: seen at 1440 on a fresh notebook of five dated notes
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them Not started 2026-12-26.
 - [ ] **L-mindmap-9350** `mindmap` open, S: A map's Library picture is stale after changing only its theme font or text size. From w-maptwo agent, 2026-12-26. Evidence: _thumb_fp (api/wb_preview.py) covers the look name and rainbow only; read in code, not reproduced
 - [ ] **L-chat-7401** `chat` open, M: Read acts over a filtered set. From composer worker, 2026-12-26. Evidence: 'tag my notes from last week as recent' and 'move all notes with no category to Home' are refused; query_read already gives the set, the act has to take it with one confirmation Already read: tag, file, mark, remove, rename and move acts on a named set. Still refused: "tag my notes from last week as recent", "move all notes with no category to Home", "archive notes from January", "delete all empty notes", "put the notes with no words in the bin", "set all reminders due this week to high priority".
@@ -135,6 +137,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-9650** `ui-modernisation` open, S: Back to top covers a card's words at 1280, and the first theme toast covers a card on a phone. From roam-1226-blind-tester. Evidence: 44x44 at 924,687 at 1280x800; toast 370x109 at 390
 
 ## timeline
+- [ ] **L-timeline-10050** `timeline` open, M: A note's later dates (a dated task line) are not on the Timeline. From free roam 2026-12-27. Evidence: repo/timeline.py places a note at its first mention only; seen in the app
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here.
@@ -189,6 +192,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9652** `general` open, S: A called-off lunch is missed by ai/moved_on.py; a hallway colour changed from blue to grey is missed too. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Lunch with Rosalind on Wednesday is called off, she has the flu'; Reminders and Dashboard still offer the Dec 30 lunch, and neither note is marked
 - [ ] **L-general-9653** `general` open, S: A reminder for a debt a later note paid offers no tick. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'pay her' reminder stays open while Promises says 'You are square with everyone.'
 - [ ] **L-general-9654** `general` open, S: The notification badge counts more than its panel shows. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: badge 9, later 18, panel showed three entries
+- [ ] **L-general-10050** `general` open, S: 'by month end' is read by neither date reader. From free roam 2026-12-27. Evidence: timewords.find and recognise both return nothing
+- [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
+- [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
+- [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 
 ## Owner calls
 

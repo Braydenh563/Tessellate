@@ -267,10 +267,10 @@ def reminders_due(session: Session = Depends(get_session)) -> dict:
 
 
 @router.get("/noted")
-def dates_noted(limit: int = Query(default=5, ge=1, le=200), session: Session = Depends(get_session)) -> dict:
+def dates_noted(limit: int = Query(default=5, ge=1, le=200), repeats: bool = True, session: Session = Depends(get_session)) -> dict:
     """The days your notes name that are still to come and have no reminder, soonest first, each with the reminder it
-    would make (`ai/dates_ahead.py`). It offers and never creates. A static path, before `/{reminder_id}`."""
-    found = dates_ahead.noted(session, set(library_offers.kept_back()))
+    would make (`ai/dates_ahead.py`); `repeats=false` leaves out what comes round again, which would always be this week's. It offers and never creates. A static path, before `/{reminder_id}`."""
+    found = dates_ahead.noted(session, set(library_offers.kept_back()), repeats)
     return {"dates": found[:limit], "total": len(found)}
 
 

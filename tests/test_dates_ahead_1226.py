@@ -74,6 +74,20 @@ def test_a_day_with_its_reminder_is_no_longer_offered(client):
     assert _said(client) == [("Hygienist", "2026-11-11")]
 
 
+def test_a_reminder_for_one_day_of_a_note_leaves_its_other_days_listed(client):
+    note = _write(client, "House jobs\n- [ ] Ring the plumber on 8 August\n- [ ] Buy bulbs by 12 August")
+    plumber = _noted(client)[0]["remind"]
+    made = client.post("/reminders", json=plumber).json()
+    assert _said(client) == [("Buy bulbs", "2026-08-12")]
+    #: Ticked off, its line with it: the other is still to do.
+    client.put(f"/reminders/{made['id']}", json={"done": True})
+    assert "[x] Ring" in client.get(f"/entries/{note}").json()["content"]
+    assert _said(client) == [("Buy bulbs", "2026-08-12")]
+    #: One set ahead of a day the note does not name is still that day's.
+    client.post("/reminders", json={"text": "Bulbs", "due_at": "2026-08-10T09:00:00Z", "entry_id": note})
+    assert _said(client) == []
+
+
 def test_not_this_one_and_its_undo(client):
     _write(client, "Mum's birthday is 14 October")
     key = _noted(client)[0]["key"]
