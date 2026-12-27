@@ -354,6 +354,8 @@ def test_a_line_asked_again_as_typed_keeps_its_spelling_in_the_guide(modelled):
         ("teach me about photosynthesis", "general knowledge"),
         ("what is a linked list", "general knowledge"),
         ("solve 2x + 3 = 11", "write or work out"),
+        ("how do I boil an egg", "How to boil an egg is general knowledge"),
+        ("give me ideas for a birthday party", "write or work out"),
         ("help me with my homework: factorise x^2 + 7x + 12", "write or work out"),
     ],
 )

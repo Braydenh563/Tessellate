@@ -194,6 +194,12 @@ def asks_how_i(text: str) -> bool:
     return bool(_HOW_I.match(text))
 
 
+def how_to(text: str) -> str:
+    """"How do I boil an egg" as the thing asked for: "How to boil an egg"; "" for one that speaks of the person."""
+    said = _HOW_I.sub("How to", text.strip().rstrip("?!. "), count=1) if asks_how_i(text) else ""
+    return "" if re.search(r"\b(?:i|me|my|mine|we|us|our)\b", said, re.I) else said
+
+
 def _by_its_shape(text: str, lean: str) -> Choice | None:
     """The choice the question's own shape settles, before any note or help topic is looked at."""
     if intent.asks_the_kind(text):

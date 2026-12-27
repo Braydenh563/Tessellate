@@ -479,9 +479,7 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
 
 def _about_the_world(question: str) -> bool:
     """A question for the web, never one that names a day still to come: that is the person's calendar (audit 1222 c1)."""
-    #: "How do I learn python" keeps the line that names what was looked for.
-    lesson = general_ask.is_lesson(question) and not question_source.asks_how_i(question)
-    if not (personal.general(question) or guide_outside.world_how_to(question) or lesson):
+    if not (personal.general(question) or guide_outside.world_how_to(question) or general_ask.is_lesson(question)):
         return False
     return not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
 
@@ -504,8 +502,11 @@ def _of_the_world(req: _StreamRequest) -> str:
     allowed, pref, off = _web_allowed(req), _web_pref_on(), not req.ollama.is_running()
     if general_ask.is_work(req.question or ""):
         return personal.MADE_REPLY if off else composer_choice.say(personal.MADE_REPLY)
-    return personal.unsaid_reply(req.question or "", allowed, web_pref=pref) or personal.general_reply(
+    said = personal.unsaid_reply(req.question or "", allowed, web_pref=pref) or personal.general_reply(
         allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and not off, no_model=off)
+    #: "How do I learn python" is told what was looked for by its name.
+    thing = question_source.how_to(req.question or "")
+    return said.replace("That's general knowledge", f"{thing} is general knowledge", 1) if thing else said
 
 
 def _once_per_chat(footer: str, history: list | None) -> str:
