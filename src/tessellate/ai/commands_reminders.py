@@ -80,11 +80,17 @@ def _clock_window(rest: str) -> tuple[str, str]:
 _BEFORE_TAIL = re.compile(r"(?<=\s)(?:the (?:day|night|week|morning|evening) before|(?:an?|one|1) (?:hour|hr) before|(?:the|an?|\w{1,20}|a few|a couple of) (?:days?|weeks?|fortnights?|months?) (?:before(?:hand)?|ahead))\s*$", re.I)
 
 
+_EVE_OF = re.compile(r"\bthe (?:night|evening|morning) (?:before|of) (?:the|my|our|a)\s+[a-z]", re.I)
+
+
 def _read_when(rest: str, now: datetime, locale: str | None) -> tuple[str, dict | None]:
     """`rest` with a "between 8 and 10" window read as its start, and the time and words it says (or None)."""
     rest, detail = reminder_detail.split(rest)
     rest, window = _clock_window(rest)
     parsed = reminder_parser.parse_relative(rest, now) or recognise_reminders.asked(when.parse_reminder_text(rest, now, locale=locale))
+    #: "Remind me the night before the service" says a day counted from a thing, not a clock: the notes hold its day.
+    if parsed is not None and _EVE_OF.search(parsed["text"]):
+        parsed = None
     if parsed is not None:
         #: "with Sam", "location: ...", "mark it critical" (L-general-750, 751): the fields `set_reminder` takes, not words of the reminder.
         parsed = {**parsed, "text": (reminder_parser.without_conditions(parsed["text"]) or parsed["text"]) + window, **detail}

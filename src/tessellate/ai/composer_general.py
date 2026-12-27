@@ -16,6 +16,8 @@ from tessellate.ai import (
     composer_advise,
     composer_ask_apart,
     composer_asked,
+    composer_blanks,
+    composer_code_said,
     composer_code_table,
     composer_details,
     composer_draft,
@@ -185,7 +187,9 @@ _PRESENT = re.compile(r"\bwhat (?:should|can|could|do) (?:i|we) (?:get|buy|give)
 
 _IN_CODE = re.compile(r" (?:in|with|using) (?:bash|python|javascript|js|sql|excel|css|html|regex|git)$")
 #: "excel formula to add up column C ...": asked for by language and kind, so no note's figures are what is meant.
-_CODE_NAMED = re.compile(r"^(?:an? )?(?:excel|google sheets|sql|python|javascript|bash|regex)\b(?: \w+)? (?:formula|query|question|script|function|one[- ]liner)\b")
+_CODE_NAMED = re.compile(r"^(?:an? )?(?:excel|google sheets|sql|python|javascript|bash|regex)\b(?: \w+)? (?:formula|query|question|script|function|one[- ]liner)\b"
+    r"|^(?:python|javascript|js|bash|sql) (?:code |snippet )?(?:to |for )?(?:reverse|sort|read|write|loop|convert|merge|split|sum|count|remove|filter|join|open|print|check|download)\b(?!.*\bnotes?\b)"
+    r"|\b(?:python|javascript) (?:code|snippet)\b")
 _TO_SEND = re.compile(r"^(?:please |can you |could you )*(?:send|email|text|message) ", re.I)
 _WORDS_WANTED = re.compile(r"\b(?:write|ask|tell|say|word|put|reply|respond|draft|make|plan|cook|get|give|buy|name|call|caption|invite|thank|apologi[sz]e|resign|complain|thing|text|message|introduce|start|end|sign|pack|bring|wear|structure|format)\b")
 
@@ -218,6 +222,14 @@ def _drafted(request: Request, today: datetime.date) -> General | None:
 def _credited(text: str) -> str:
     """General knowledge says that it is, once: an answer from the encyclopedia or dictionary already names it."""
     return text if re.search(r"\n\*[^*\n]+\*$", text.strip()) or CREDIT in text else f"{text}\n\n{CREDIT}"
+
+
+def _one_device(made: str, low: str) -> str:
+    """A card that lists devices, asked about one of them, gives that one's line and its footer."""
+    named = set(re.findall(r"\b(windows|mac|iphone|ipad|android|chromebook|linux)(?:book|os)?\b", low))
+    if len(named) != 1 or not (line := re.search(rf"^- (\*\*{named.pop()}\b.*)$", made, re.I | re.M)):
+        return made
+    return "\n\n".join([line[1], CREDIT] if CREDIT in made else [line[1]])
 
 
 def _advised(request: Request, today: datetime.date) -> General | None:
@@ -254,8 +266,25 @@ def _idiom(request: Request, today: datetime.date) -> General | None:
     return General(_credited(f"**“{held[0][:1].upper()}{held[0][1:]}”** means {held[1].rstrip('.')}."), "define", held[0], loose=True)
 
 
+_JOKE_WRITTEN = re.compile(r"^(?:(?:can|could|would) you |please )?(?:write|make up|invent|come up with)(?: me| us)? (?:a |an |another )?(?:\w+ )?joke(?: (?:about|on) (?:a |an |the )?(?P<about>[a-z]+))?\W*$")
+
+
+def _joked(request: Request) -> General | None:
+    """"write me a joke about cats": one of the app's own jokes, on the thing named where it has one."""
+    if not (found := _JOKE_WRITTEN.match(request.low)):
+        return None
+    from tessellate.ai import composer_jokebook
+
+    about = (found["about"] or "").rstrip("s")
+    joke = composer_jokebook.pick(request.seed, about=about)
+    mine = "Not from your notes, one of mine" if not about or composer_jokebook.names(joke, about) else f"Not from your notes, and I haven't one about {found['about']}, but here's one of mine"
+    return General(f"{mine}: {joke}", "social")
+
+
 def _coded(request: Request, today: datetime.date) -> General | None:
     """"how do i reverse a string in python": the piece of code itself, before a lesson on strings."""
+    if made := composer_code_said.explained(request.raw):
+        return General(made, "draft")
     made = composer_draft.snippet(request) if request.act in ("teach", "what", "advise", "") else None
     return General(made, "draft", loose=True) if made else None
 
@@ -290,6 +319,8 @@ def _one(request: Request, today: datetime.date) -> General | None:
     if request.given and (made := composer_small_asks.on_the_given(request)):
         return General(made, "draft")
     if request.given and (made := _reworded(request, today)):
+        return made
+    if (made := _joked(request)) is not None:
         return made
     for writer in (_piece, _quick, _origin, _idiom, _coded, *_ORDER[request.act], _reread):
         if (made := writer(request, today)) is not None:
@@ -553,6 +584,9 @@ def _to_hand(request: Request) -> General | None:
     if not (found := _TO_HAND.match(request.low) or _FROM_THESE.match(request.low.strip(" ?.!"))):
         return None
     items = [name for part in re.split(r",| and | plus ", found["items"]) if (name := _HOW_MUCH.sub("", part.strip() + " ").strip())]
+    #: "Eggs spinach and feta", typed with no comma, is three things; "soy sauce", which a recipe writes so, is one.
+    if "," not in found["items"]:
+        items = [word for item in items for word in ([item] if " " not in item or composer_known.written_so(item) else item.split())]
     if len(items) < 2 or not (dish := composer_known.dish_from(items)):
         return None
     card, used = dish
@@ -643,6 +677,16 @@ def _told_with_its_facts(question: str, today: datetime.date, seed: str) -> Gene
     return General(held[0], held[1], read(question, seed).object)
 
 
+def with_their_notes(made: General, question: str, today: datetime.date, seed: str, holding) -> General:  # noqa: ANN001
+    """A draft with what a note says put where it left a blank; `holding` gives the notes' texts for a name."""
+    if made.kind != "draft" or not (name := composer_blanks.wanted(question, made.text)):
+        return made
+    texts = holding(name)
+    if asked := composer_blanks.likes(question, name, texts) if "poem" in question.lower() else "":
+        return answer(asked, today, seed) or made
+    return replace(made, text=composer_blanks.owed(made.text, name, texts))
+
+
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if len(question) > _A_PASTE:
@@ -663,6 +707,8 @@ def _read_plainly(question: str, today: datetime.date, seed: str) -> General | N
     if made is None or made.kind == "near":
         made = _cued_card(question, seed) or _told_card(question, seed) or made
     made = _picked(made, read(question, seed))
+    if made is not None and made.kind == "advice":
+        made = replace(made, text=_one_device(made.text, asked.lower()))
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made and _in_their_capitals(made, asked)
 
 

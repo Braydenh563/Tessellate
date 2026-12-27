@@ -818,7 +818,9 @@ def rejoin(tokens: list[str], known=(), skip=frozenset(), changes: list | None =
         core_b = b.rstrip("?!.,:;")
         tail = b[len(core_b):]
         done = None
-        if b and a.islower() and core_b.islower() and a.isalpha() and core_b.isalpha() and a not in skip and core_b not in skip and not _letter_pair(tokens[i - 1] if i else "", a, core_b):
+        #: "email Priya re annual leave": "re" is "about" there, never the front of "reannual".
+        lower_pair = b and a.islower() and core_b.islower() and a.isalpha() and core_b.isalpha() and a not in skip and core_b not in skip
+        if lower_pair and not _letter_pair(tokens[i - 1] if i else "", a, core_b) and not (a == "re" and is_word(core_b, known)):
             done = _joined_or_cut(a, core_b, known)
         if done is None:
             out.append(a)

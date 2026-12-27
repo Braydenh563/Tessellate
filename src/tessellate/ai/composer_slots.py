@@ -21,7 +21,7 @@ from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
-from tessellate.ai import composer_body, composer_side_by_side
+from tessellate.ai import composer_body, composer_digest_cues, composer_fit_asks, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
@@ -123,15 +123,47 @@ def _left(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     #: list): the composer's own readers answer, as they did before the slots.
     if not open_ and not finished:
         return _left_in_prose(out, stems, views)
-    view = open_[0][0] if open_ else finished[0][0]
-    title = composer_lists._title(view)  # noqa: SLF001
+    _say_left(out, open_, finished, views, today)
+    return True
+
+
+def _say_left(out, open_: list, finished: list, views: list, today: date) -> None:  # noqa: ANN001
+    """A list's open items under their count, or that nothing is left."""
+    title = composer_lists._title((open_ or finished)[0][0])  # noqa: SLF001
     if not open_:
         out.lines.append(f"Nothing is left on {title}: all {len(finished)} items are done.")
     else:
         items = [(task_line.LEAD.sub("", task.text).strip(), v, task) for v, task in open_[:12]]
         composer_lists._block(out, f"{len(open_)} still to do on {title}:", items)  # noqa: SLF001
     _say_recorded(out, views, finished, today)
-    return True
+
+
+#: "Which books haven't I read yet", "what films are left to watch", "what do
+#: I still need for camping", "what have I still got to do on the garden
+#: jobs": the unticked items of the list named, by its title (L-chat-8402).
+_DONE_AS = r"read|watched|seen|bought|packed|done|finished|visited|tried|played|listened\s+to|cooked|made|paid|booked|sent|called|got|ticked(?:\s+off)?"
+_NAMED_LEFT = tuple(lazy_compile(p, re.I) for p in (
+    rf"^(?:which|what)\s+(?P<list>.+?)\s+(?:have\s*n['’]?t\s+i|have\s+i\s+(?:still\s+)?not)\s+(?:yet\s+)?(?:{_DONE_AS})(?:\s+yet)?$",
+    r"^(?:which|what)\s+(?P<list>.+?)\s+(?:are|is|do\s+i\s+have)\s+(?:still\s+)?(?:left\s+)?to\s+(?:read|watch|see|buy|pack|do|get|visit|try|play)$",
+    r"^what\s+(?:else\s+)?(?:do|should)\s+i\s+(?:still\s+)?(?:need|have)(?:\s+to\s+(?:get|buy|pack|bring|take|do))?\s+for\s+(?P<list>.+)$",
+    r"^what\s+(?:else\s+)?have\s+i\s+(?:still\s+)?got\s+(?:left\s+)?to\s+(?:do|get|buy|pack)\s+(?:on|for|from)\s+(?P<list>.+)$",
+))
+
+
+def _named_left(out, q: str, views: list, today: date) -> bool:  # noqa: ANN001
+    """The open items of the list whose title or filing names what was asked;
+    False when no list is called that, so another list never stands in."""
+    found = next((m for p in _NAMED_LEFT if (m := p.match(q))), None)
+    stems = _stems(re.sub(r"^(?:(?:the|my|our)\s+)+|\s+(?:trip|list)$", "", found.group("list"), flags=re.I)) if found else []
+    #: "Reading pile books": the list's own name, then the kind of thing on it.
+    for want in (stems, stems[:-1]):
+        held = [v for v in sorted(views, key=lambda v: v.rank) if want and all(s in v.title_words or s in v.filed_words for s in want)]
+        for view in held:
+            if tasks := [t for t in view.sentences if t.kind == "task"]:
+                later = [t for t in tasks if recorded_later(views, view, t)]
+                _say_left(out, [(view, t) for t in tasks if not t.done and t not in later], [(view, t) for t in tasks if t.done or t in later], views, today)
+                return True
+    return False
 
 
 def _say_recorded(out, views: list, done: list, today: date) -> None:  # noqa: ANN001
@@ -1109,6 +1141,9 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if not near:
         out.lines.append(f"I found no note about {re.sub(r'^my ', 'your ', subject or flat or stems[0])}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True
+    #: "When does Priya swim" of "Priya swims on Mondays": the days are the when.
+    if missing == "date" and composer_digest_cues.WhenCue._DAYS.search(max(near, key=lambda n: n[:2])[3].text):  # noqa: SLF001
+        return False
     if missing == "date" and _said_loosely(out, near):
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
@@ -1297,7 +1332,8 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     q = composer_lists._q(asked)  # noqa: SLF001
     if _pair_subject(q) is not None and _pair(out, q, views, today):
         return True
-    if _counted(out, q, views) or _state(out, " ".join(q.lower().split()).rstrip("?.!"), views, today):
+    flat = " ".join(q.lower().split()).rstrip("?.!")
+    if composer_fit_asks.answer(out, flat, views) or _counted(out, q, views) or _named_left(out, flat, views, today) or _state(out, flat, views, today):
         return True
     if composer_covers.answer(out, q, views):
         return True

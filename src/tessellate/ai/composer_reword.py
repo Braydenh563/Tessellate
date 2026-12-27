@@ -125,7 +125,9 @@ _FIXES: tuple[tuple[re.Pattern, object, str], ...] = tuple((re.compile(p, re.I),
     (r"\ba (?=(?:apple|egg|hour|idea|orange|umbrella|example|email|old|easy|important|interesting|honest|animal|exam|answer|error|elephant|icon|open|empty)\b)", "an ", "“an” comes before a vowel sound"),
     (r"\bshould of\b", "should have", "“should have”, not “should of”"),
     (r"\b(\w+n't|\w+nt|cannot|never)( (?:\w+ ){0,3}?)(no one|nobody|nothing|nowhere|none|no)\b(?! (?:longer|more than|matter|doubt)\b)", lambda m: f"{m[1]}{m[2]}{_ANY[m[3].lower()]}" if m[1].lower() not in _NT else m[0], "two negatives cancel out, so one of them goes"),
-    (r"\bdidn't (went|saw|ate|did|had|came|took|got|knew|made)\b", lambda m: f"didn't {_lemma(m[1])}", "“didn't” already carries the past"),
+    (r"\bdidn'?t (went|saw|ate|did|had|came|took|got|knew|made)\b", lambda m: f"didn't {_lemma(m[1])}", "“didn't” already carries the past"),
+    (r"\b(going|want|wants|wanted|have|has|had|need|needs|needed|try|trying) to (?!(?:bed|shed|need|feed|speed|seed|proceed|succeed|exceed|red|embed|wed)\b)(\w+ed|went|saw|took|ate|did|got|came|made|sent|gave)\b",
+     lambda m: f"{m[1]} to {_plain_verb(m[2])}", "after “to”, the verb keeps its plain form"),
 ))
 _WITH_ME = re.compile(rf"{_S}(?:(me|him|her|them|us) and (me|him|her|them|us|my \w+|[A-Z]\w+)|((?:my \w+|[A-Z]\w+)) and (me|him|her|them|us)) (?=(\w+))", re.I)
 _SUBJECT = {"me": "I", "him": "he", "her": "she", "them": "they", "us": "we"}
@@ -134,6 +136,19 @@ _LAST_TIME = re.compile(rf"\b(?:yesterday|last (?:night|week|month|year|{WEEKDAY
 
 def _lemma(past: str) -> str:
     return next((k for k, v in irregular().items() if v == past.lower()), {"did": "do", "had": "have"}.get(past.lower(), past))
+
+
+def _plain_verb(past: str) -> str:
+    """"reviewed" as "review", "stopped" as "stop", "sent" as "send"."""
+    low = past.lower()
+    if (made := _lemma(low)) != low:
+        return made
+    doubled = low[:-3] if len(low) > 4 and low[-3] == low[-4] else ""
+    tried = (low[:-1], low[:-2], doubled, f"{low[:-3]}y" if low.endswith("ied") else "")
+    #: "noted" is "note" before "not": the stem with its "e" is tried first where English writes one.
+    if re.search(r"(?:[^aeiouwxy][aeiou][^aeiouwxy]|[cgsuvz])ed$", low) and is_verb(low[:-1]):
+        return low[:-1]
+    return next((t for t in (*tried[1:], tried[0]) if t and is_verb(t)), past)
 
 
 def _subjects(found: re.Match) -> str:
@@ -248,10 +263,15 @@ def _put_right(text: str) -> tuple[str, list[str]]:
     return _DAY_SLIP.sub(day, _PLURAL_IS.sub(agree, text)), why
 
 
+#: The past is carried by the helper: "didn't have", not "didn't had", whatever the time word moved.
+_AFTER_DID = re.compile(r"\b(didn't|did not) (had|went|saw|ate|did|came|took|got|knew|made|sent|gave)\b", re.I)
+
+
 def _one_past(text: str) -> str:
     """Only the sentences that say when are moved: "I go yesterday. I like it." keeps its second."""
     parts = re.split(r"(?<=[.!?])(\s+)", text)
-    return "".join(_joined_past(p) if _LAST_TIME.search(p) else p for p in parts)
+    made = "".join(_joined_past(p) if _LAST_TIME.search(p) else p for p in parts)
+    return _AFTER_DID.sub(lambda m: f"{m[1]} {_plain_verb(m[2])}", made)
 
 
 def _joined_past(sentence: str) -> str:
@@ -295,7 +315,17 @@ def _chased(text: str) -> str:
     return _NEED_NOW.sub("Could you send it over today, please? It's quite urgent.", made)
 
 
+#: "… or there's going to be a problem", "or else": the threat goes, the ask and its date stay.
+_THREAT = re.compile(
+    r"[,;]?\s*\b(?:or else\b[^.?!]*|(?:or|otherwise)\b[,]? (?:there(?:'?s| is| will be|'ll be)(?: going to be| gonna be)? [^.?!]*\b(?:problem|problems|trouble|consequences|issue|issues|hell to pay)\b"
+    r"|i(?:'?ll| will| am going to|'?m going to) (?:have to |be forced to )?(?:report|complain|escalate|take|sue|cancel|leave|tell)\b)[^.?!]*)",
+    re.I,
+)
+
+
 def polite(text: str) -> str:
+    if (calm := _THREAT.sub("", text).strip(" ,;")) and calm != text.strip(" ,;"):
+        return polite(calm)
     if (chased := _chased(text)) != text:
         return chased if re.search(r"\bthank", chased, re.I) else f"{_cap(chased)} Thank you."
     if (kinder := _less_blame(text)) != text:

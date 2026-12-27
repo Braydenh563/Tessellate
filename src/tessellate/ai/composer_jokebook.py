@@ -5,6 +5,7 @@ own so it is never mistaken for a note. The Plain answer style opts out."""
 from __future__ import annotations
 
 import hashlib
+import re
 
 JOKES: tuple[str, ...] = (
     "Why did the scarecrow win an award? He was outstanding in his field.",
@@ -110,8 +111,14 @@ JOKES: tuple[str, ...] = (
 )
 
 
-def pick(seed: str, recent: tuple[str, ...] | list[str] = ()) -> str:
-    """One joke, the same for the same seed, never one in `recent`."""
+def names(joke: str, about: str) -> bool:
+    return bool(re.search(rf"\b{re.escape(about)}(?:s|'s)?\b", joke, re.I))
+
+
+def pick(seed: str, recent: tuple[str, ...] | list[str] = (), about: str = "") -> str:
+    """One joke, the same for the same seed, never one in `recent`; one naming `about` where there is one."""
+    if about and (on := [j for j in JOKES if names(j, about) and j not in recent]):
+        return on[int(hashlib.sha256(seed.encode()).hexdigest(), 16) % len(on)]
     start = int(hashlib.sha256(seed.encode()).hexdigest(), 16) % len(JOKES)
     for step in range(len(JOKES)):
         joke = JOKES[(start + step) % len(JOKES)]

@@ -298,6 +298,10 @@ def _of_a_unit(low: str) -> str | None:
         if not re.search(r"\d", low.replace(tablespoons[0], "")):
             return "**8 tablespoons** in a US stick of butter, which is 113 g or half a cup."
     plain = _plainly(low)
+    #: "Marathon in km" is not "42.195 km in km": the race's length is what is asked.
+    if (race := re.search(r"\b(half[- ])?marathon\b", low)) and re.fullmatch(r"[\d.]+ km (?:in|to|into) (?:km|kms|kilomet(?:re|er)s?)", plain):
+        km, miles = ("21.1", "13.1") if race[1] else ("42.195", "26.2")
+        return f"**A {'half ' if race[1] else ''}marathon is {km} km**, about {miles} miles."
     if not re.fullmatch(r"[\d.]+ (?:[a-z]+ )?(?:[a-z]+|ft \d+ in) (?:in|to|into) [a-z]+(?: [a-z]+)?", plain):
         return None
     made = utilities.answer(plain)

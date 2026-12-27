@@ -441,6 +441,15 @@ def _held(items: list, words) -> int:  # noqa: ANN001
     return sum(any(w in words for w in item) for item in items)
 
 
+#: A tin or a bag that a dish is planned round: a recipe that leaves it out is not the answer.
+_STAPLES = _foods("chickpeas lentils beans rice pasta noodles potatoes")
+
+
+def written_so(phrase: str) -> bool:
+    """Whether a recipe writes these words together ("soy sauce"): one thing, not two."""
+    return any(phrase in card["answer"].lower() for card in cards("advice"))
+
+
 def dish_from(items: list[str]) -> tuple[dict, int] | None:
     """The recipe that uses most of what there is in the kitchen, and how many of the things it uses."""
     wanted = [_foods(item) for item in items]
@@ -449,6 +458,8 @@ def dish_from(items: list[str]) -> tuple[dict, int] | None:
         name, method = _foods(card["ask"][0]), _foods(card["answer"])
         if any(main in name for main in _MAINS if not _held(wanted, {main})):
             continue  # a beef stew is no use to someone with no beef
+        if any(item & _STAPLES and not item & method for item in wanted):
+            continue
         if used := _held(wanted, method):
             fits.append((used, _held(wanted, name), card))
     best = max(fits, key=lambda fit: fit[:2], default=None)

@@ -244,6 +244,7 @@ def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once:
         return None
     if _is_chat(general, question):
         return None
+    general = composer_general.with_their_notes(general, question, now.date(), seed, lambda name: [r.content or "" for r in _holding(req.session, [name])])
     return _unless_theirs(req, general, question, held, now)
 
 

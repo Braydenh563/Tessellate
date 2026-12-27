@@ -252,7 +252,7 @@
    ]
   },
   {
-   "said": "\\b(?:nervous|scared|anxious|worried|terrified|stressed) (?:about|for|of) (?:my |the |a |an |this )?(?:\\w+ )?(?:presentation|speech|talk|interview|exam|test|date|performance|audition|meeting)\\b",
+   "said": "\\b(?:nervous|scared|anxious|worried|terrified|stressed) (?:about|for|of) (?:my |the |a |an |this )?(?:\\w+ )?(?:presentation|speech|talk|interview|exam|test|date|performance|audition|meeting)\\b|\\b(?:exam|test|interview|presentation)\\b.*\\b(?:i'?m|i am) (?:really |so |totally |a bit |kind of )?(?:panicking|freaking out|terrified|nervous|stressed|anxious|scared|bricking it)\\b",
    "answers": [
     "That's normal, and a few nerves even help. They usually peak just before you start and fade within a minute or two.\n\n1. Practise it out loud twice, standing up, once with someone listening.\n2. Know your first two sentences by heart. The rest follows from them.\n3. Just before, breathe in for four and out for six, a few times.\n\nWhat part worries you most?"
    ],
