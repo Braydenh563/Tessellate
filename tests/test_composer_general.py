@@ -110,3 +110,9 @@ def test_mended_text_says_what_changed():
 def test_a_rewrite_keeps_every_figure_and_name():
     said = composer_reword.answer(read("make this polite: send the 14 invoices to Dana by 5pm"))
     assert all(x in said for x in ("14", "Dana", "5pm"))
+
+
+@pytest.mark.parametrize("ask", ["who is Sam", "who's sam", "tell me about Sam", "what does Sam like", "Sam", "what about Sam"])
+def test_a_persons_name_alone_finds_no_card(ask):
+    """"Who is Sam" was answered by the card on "Sam and I or Sam and me"."""
+    assert composer_general.answer(ask, TODAY) is None

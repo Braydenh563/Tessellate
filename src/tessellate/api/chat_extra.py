@@ -298,6 +298,15 @@ def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = T
     return [{**e, "records": True} if e.get("type") == "answer" else e for e in found] if found else None
 
 
+def _called_off(session: Session, typed: str, history: list[dict]) -> list[dict] | None:
+    """"cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic."""
+    if (dropped := composer_cancel.reply(typed, history)) is not None:
+        return dropped
+    if (undone := composer_cancel.undo_reply(session, typed, history)) is not None:
+        return undone
+    return composer_cancel.nothing_reply(typed, history)
+
+
 def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
                   bare: str = "", ask: bool = False, as_of: bool = False) -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
@@ -306,13 +315,8 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
     #: of saved graph views, which answered it before any model was asked (L-chat-990).
     if act_registry.cued_tool(typed) == "find_on_screen":
         return None
-    #: "cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic.
-    if (dropped := composer_cancel.reply(typed, history)) is not None:
-        return dropped
-    if (undone := composer_cancel.undo_reply(session, typed, history)) is not None:
-        return undone
-    if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
-        return nothing
+    if (stopped := _called_off(session, typed, history)) is not None:
+        return stopped
     if not as_of and (noted := noted_events(session, typed, now)) is not None:
         return noted
     if not as_of and (tabled := table_events(session, typed, history, now, note_open=note_open, ask=ask)) is not None:

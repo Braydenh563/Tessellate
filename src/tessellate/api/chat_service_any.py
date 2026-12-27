@@ -108,7 +108,7 @@ def _attached(body) -> bool:  # noqa: ANN001
 
 def _of_one_place(question: str, general: composer_general.General) -> bool:
     """Whether it names something the card does not ("what causes the double tides in the Solent"): the web can be asked about that one."""
-    return general.kind in ("advice", "article") and any(w not in general.text.lower() for w in typed_line.typed_as_names(question))
+    return general.kind in ("advice", "teach", "article") and any(w not in general.text.lower() for w in typed_line.typed_as_names(question))
 
 
 def _elsewhere(req, general: composer_general.General, follow, web: bool) -> bool:  # noqa: ANN001

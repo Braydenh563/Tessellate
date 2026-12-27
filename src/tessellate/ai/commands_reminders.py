@@ -198,10 +198,15 @@ def _gap_or_unread(rest: str, parsed: dict | None, now: datetime, locale: str | 
     return None
 
 
+def _to_do_words(words: str, fact: str) -> str:
+    """What is to be done, with no "to" before it and what it is about in brackets after."""
+    words = _without_lead(words, ("to ", "about ", "that ", "for "), once=False)
+    words = _without_dangling(words.rstrip(" ?!."))
+    return f"{words.strip(' ,.;:-')} ({fact})" if fact else words
+
+
 def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | None:
-    if RECALL.search(text):
-        return None
-    text, head = _reminder_head(text)
+    text, head = ("", None) if RECALL.search(text) else _reminder_head(text)
     if head is None:
         return None
     rest = text[len(head):].strip(" :,-")
@@ -228,10 +233,7 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
         due, said, words = None, False, rest
     else:
         due, said, words = parsed["due_at"], True, parsed["text"]
-    words = _without_lead(words, ("to ", "about ", "that ", "for "), once=False)
-    words = _without_dangling(words.rstrip(" ?!."))
-    if fact:
-        words = f"{words.strip(' ,.;:-')} ({fact})"
+    words = _to_do_words(words, fact)
     said_words = _as_typed_case(words.strip(" ,.;:-"), rest)
     words = _cap(words)
     if not words:

@@ -102,7 +102,7 @@ def _context(session: Session, text: str, before: str = "") -> typo_context.Cont
     names = typed_as_names(text)
     world = _of_the_world((w for w in odd if w not in near), names)
     own = dict.fromkeys(world.values(), _GENERAL) | dict.fromkeys(near.values(), _BODY) | dict.fromkeys(titles, _TITLE)
-    kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | {w for w in odd if w in names and w not in near and w not in world} | _as_written(session, text)
+    kept = {w for w, found in near.items() if w == found} | set(said) & set(titles) | (names & set(odd)) - set(near) - set(world) | _as_written(session, text)
     return typo_context.Context(own, frozenset(_WORD.findall(before.lower())), beside, frozenset(kept))
 
 

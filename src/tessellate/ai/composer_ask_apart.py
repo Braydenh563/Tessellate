@@ -164,6 +164,11 @@ def _names(ask: str) -> bool:
     return any(not forms.verb_first(word.lower()) or re.search(rf"\b(?:about|on|of|for|with|to|from|in|the|my|our|an?) {re.escape(word)}\b", ask, re.I) for word in subject_terms(ask))
 
 
+#: "Remind me to buy the tickets, they come out at 10pm": what is told of the thing to be kept is kept with it.
+_KEEPS = re.compile(r"\b(?:remind me|(?:make|take|add) an? (?:note|reminder|task)|note (?:down|that)|save|jot|write down|add)\b", re.I)
+_OF_IT = re.compile(r"\W*(?:it|they|he|she|that|this|those|these)(?:'\w+)?\b", re.I)
+
+
 def asked_of(message: str) -> str:
     """The ask alone, in the person's own words, or `message` as it stands."""
     said = " ".join((message or "").replace("’", "'").split())
@@ -177,6 +182,8 @@ def asked_of(message: str) -> str:
     if not _told_around(before, after, pieces[end - 1].text):
         return message
     ask = _bare(" ".join(p.text for p in pieces[start:end])).strip(" ,;:-")
+    if after and _KEEPS.search(ask) and _OF_IT.match(after[0].text):
+        return message
     told = " ".join(p.text for p in (*before, *after))
     return ask if _stands_alone(ask, told) and composer_advise.urgent(said) is None else message
 

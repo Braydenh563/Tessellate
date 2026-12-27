@@ -34,15 +34,15 @@ def web(monkeypatch):
 
 def test_a_question_no_note_answers_is_answered_from_the_web(client, session, web):
     deps.get_config().set_preference("web_search_enabled", True)
-    out = _ask(client, "what causes spring tides", use_tools=True)
-    assert web == ["what causes spring tides"]
+    out = _ask(client, "what causes the tides in the Solent", use_tools=True)
+    assert web == ["what causes the tides in the Solent"]
     rows = out["grounding"][0]["sentences"]
     assert rows and all(r["kind"] == "web" and r["url"] == PAGE["url"] for r in rows)
     for row in rows:
         assert row["sentence"].rstrip(".") in PAGE["text"] or row["sentence"][0].lower() + row["sentence"][1:].rstrip(".") in PAGE["text"]
     #: Decisions 66 and 70: what was searched, then a line a page under its
     #: title, no bracketed page names.
-    assert out["text"].startswith("I searched the web for \u201cwhat causes spring tides\u201d and read one page")
+    assert out["text"].startswith("I searched the web for \u201cwhat causes the tides in the Solent\u201d and read one page")
     assert "**Tides explained:** Tides are caused by the pull of the moon and the sun." in out["text"]
     assert "[page" not in out["text"]
     source = out["web_sources"][0]["sources"][0]
@@ -62,17 +62,17 @@ def test_pages_found_are_an_answer_even_when_no_sentence_matches(client, session
 
 def test_with_web_search_off_no_search_is_made(client, session, web):
     deps.get_config().set_preference("web_search_enabled", False)
-    _ask(client, "what causes spring tides", use_tools=True)
+    _ask(client, "what causes the tides in the Solent", use_tools=True)
     assert web == []
 
 
 def test_with_tools_off_no_search_is_made(client, session, web):
     deps.get_config().set_preference("web_search_enabled", True)
-    _ask(client, "what causes spring tides", use_tools=False)
+    _ask(client, "what causes the tides in the Solent", use_tools=False)
     assert web == []
 
 
 def test_a_running_model_answers_and_the_engine_does_not_search(ai_client, fake_ollama, session, web):
     deps.get_config().set_preference("web_search_enabled", True)
-    _ask(ai_client, "what causes spring tides", use_tools=False)
+    _ask(ai_client, "what causes the tides in the Solent", use_tools=False)
     assert web == []

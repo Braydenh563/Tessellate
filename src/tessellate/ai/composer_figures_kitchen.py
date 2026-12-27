@@ -162,15 +162,19 @@ def scaled(items: str, by: Fraction, keep: bool = False) -> list[str] | None:
                 return None
             made.append(piece.strip())
             continue
-        whole, top, under, plain = item.groups()[:4]
-        amount = (Fraction(plain) if plain else Fraction(int(whole or 0)) + Fraction(int(top), int(under))) * by
-        unit = item["unit"] or ""
-        if unit.rstrip("s") in _PLURAL:
-            unit = unit.rstrip("s") + ("s" if amount > 1 else "")
-        name = re.sub(r"^ (?:of )?", "", item["name"]).strip()
-        shown = say(float(amount)) if unit in ("g", "kg", "ml", "l", "grams", "gram") else mixed(amount)
-        made.append(" ".join(p for p in (shown, unit, name) if p))
+        made.append(_scaled_item(item, by))
     return made or None
+
+
+def _scaled_item(item: re.Match, by: Fraction) -> str:
+    whole, top, under, plain = item.groups()[:4]
+    amount = (Fraction(plain) if plain else Fraction(int(whole or 0)) + Fraction(int(top), int(under))) * by
+    unit = item["unit"] or ""
+    if unit.rstrip("s") in _PLURAL:
+        unit = unit.rstrip("s") + ("s" if amount > 1 else "")
+    name = re.sub(r"^ (?:of )?", "", item["name"]).strip()
+    shown = say(float(amount)) if unit in ("g", "kg", "ml", "l", "grams", "gram") else mixed(amount)
+    return " ".join(p for p in (shown, unit, name) if p)
 
 
 def _scaled(items: str, by: Fraction, how: str) -> str | None:

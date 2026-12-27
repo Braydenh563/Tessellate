@@ -371,8 +371,9 @@ _TO_DO = re.compile(r"^(?:how (?:to|do i|do you|can i|can you|should i)|can (?:i
 
 
 def _too_little(question: str, telling: list[str]) -> bool:
-    """"I love you", "thanks", "the leak": one word that tells is no question, unless a card is written for it (`written`)."""
-    return len(telling) < 2 and (all(w in common_words.WORDS for w in telling) or bool(re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)))
+    """"I love you", "thanks", "the leak": one word that tells is no question, unless a card is written for it (`written`).
+    Nor is a person's name: "who is Sam" is not the card on "Sam and I"."""
+    return len(telling) < 2 and (all(w in common_words.WORDS or w in likeness.names() for w in telling) or bool(re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)))
 
 
 def _nearest(question: str) -> tuple[dict, bool, bool] | None:

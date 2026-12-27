@@ -68,6 +68,7 @@ SHAPES = (
 )
 #: The background is part of what is asked, or there is no question in it: left as typed.
 WHOLE = (
+    "can you also remind me to buy the pitbull tickets at 930?? they come out at 10pm",
     "which note is longer, running log or baking",
     "what is closer to town, looking glass cafe or the feeling well",
     "If I have 3 apples and give 1 away, how many are left?",
