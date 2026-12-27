@@ -2263,6 +2263,55 @@ def check_installed_capture() -> str:
     return f"{combo} over Notepad opened Quick note with the keyboard; Escape kept the words; Enter saved and it went; the tray's New note opened it; Quit ended the app"
 
 
+def check_installed_snap() -> str:
+    """Win+Up, Win+Left, Win+Right and a drag to the edge in the installed app: flush to the work area (L-general-547)."""
+    u = user32()
+    dwm = ctypes.WinDLL("dwmapi")
+    work = ctypes.wintypes.RECT()
+    u.SystemParametersInfoW(0x30, 0, ctypes.byref(work), 0)  # SPI_GETWORKAREA
+    half = (work.right - work.left) // 2
+
+    with driven(fresh(), 8804, app=exe_in_setup()) as (window, _, ask):
+        hwnd = window[0]
+
+        def drawn() -> tuple[int, int, int, int]:
+            r = ctypes.wintypes.RECT()
+            dwm.DwmGetWindowAttribute(ctypes.wintypes.HWND(hwnd), 9, ctypes.byref(r), ctypes.sizeof(r))  # what is seen, no shadow
+            return r.left, r.top, r.right, r.bottom
+
+        def flush(side: str, how: str) -> None:
+            x = work.left if side == "left" else work.right - half
+            want = (x, work.top, x + half, work.bottom)
+            end = time.time() + 8
+            while time.time() < end and any(abs(a - b) > 2 for a, b in zip(drawn(), want, strict=True)):
+                time.sleep(0.5)
+            shot(f"snap-{how.replace('+', '-').replace(' ', '-')}")
+            need(all(abs(a - b) <= 2 for a, b in zip(drawn(), want, strict=True)), f"after {how} the window is {drawn()}, the {side} half is {want}")
+            tap(0x1B)  # Snap Assist, if it is offering the other windows
+            time.sleep(1)
+
+        u.SetForegroundWindow(hwnd)
+        time.sleep(3)
+        first = drawn()
+        tap(0x5B, 0x26)
+        wait_for(lambda: u.IsZoomed(hwnd), 8, f"Win+Up maximising the window ({drawn()})")
+        tap(0x5B, 0x28)
+        wait_for(lambda: not u.IsZoomed(hwnd), 8, "Win+Down restoring it")
+        time.sleep(1)
+        tap(0x5B, 0x25)
+        flush("left", "Win+Left")
+        tap(0x5B, 0x27)  # from the left half, Right restores
+        time.sleep(1)
+        tap(0x5B, 0x27)
+        flush("right", "Win+Right")
+        box = drawn()
+        drag((box[0] + 200, box[1] + 15), (work.left - box[0] - 200, (work.bottom // 2) - box[1] - 15))
+        flush("left", "a drag to the edge")
+        said = [x for x in re.findall(r'app window:[^"]*', json.dumps(ask("/logs?limit=500"))) if "set again" in x]
+        need(not said, f"the app resized a snapped window: {said[-3:]}")
+    return f"opened at {first}; Win+Up maximised; Win+Left, Win+Right and a drag to the edge were flush with half of {half * 2}x{work.bottom - work.top}"
+
+
 ENGLISH = "The harvest supper is on Saturday evening."
 ENGLISH_HEARD = ("harvest", "supper", "saturday")
 GREEK = "Η συνάντηση είναι το Σάββατο"

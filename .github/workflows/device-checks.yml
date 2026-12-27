@@ -161,7 +161,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PICKED: ${{ inputs.packaged || 'updater-old-installer upgrade-last-release setup-packages installed-day installed-pin installed-settings-file installed-packages installed-needle installed-tray-companion installed-capture installed-ocr' }}
+          PICKED: ${{ inputs.packaged || 'updater-old-installer upgrade-last-release setup-packages installed-day installed-pin installed-settings-file installed-packages installed-needle installed-tray-companion installed-capture installed-snap installed-ocr' }}
         run: |
           version=$(sed -n 's/^__version__ = "\([^"]*\)".*/\1/p' src/tessellate/__init__.py)
           [ -e "dist/installer/Tessellate-Setup-$version-windows-x86_64.exe" ] ||
