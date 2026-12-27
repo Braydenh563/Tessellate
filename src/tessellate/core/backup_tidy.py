@@ -14,7 +14,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import afterunlock, backup, backup_records, filecheck, txguard
+from tessellate.core import afterunlock, backup, backup_records, filecheck, jobs, txguard
 from tessellate.core.backup_read import open_file
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
@@ -44,7 +44,7 @@ def _giving_way(*connections: sqlite3.Connection) -> None:
 
     def look() -> int:
         nonlocal left
-        while afterunlock.pulse["waiting"] > 0 and left > 0:
+        while afterunlock.pulse["waiting"] > 0 and left > 0 and not jobs.wanted_idle():
             began = time.monotonic()
             time.sleep(afterunlock.Turns.REST)
             left -= time.monotonic() - began

@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
+- Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
+- Chat: "what are my most common tags" has its cards again, each with its share of the notes and its newest one, above the list of notes.
+- Chat: an answer about something that changed cites both notes, and a changed mind reads "You changed your mind: ...".
+- The clock in the status bar, when turned on, stands with the bar's other facts rather than among its buttons.
 - Chat: "tell me about courses & study" over many notes is again the counted overview of how the semester went; by theme it had become a list of lines. A person in many notes is still told by theme.
 - Chat: "how do I delete a note" answers that it goes to the bin, where Restore brings it back; it had answered "Bin ends the Notes sidebar."
 - Still open: the number on its Dashboard tab follows a job done anywhere, on a card or in Chat; it waited until the tab was opened again.

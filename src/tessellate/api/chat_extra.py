@@ -10,12 +10,12 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, notebook_stats, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
-from tessellate.api import chat_layout, chat_table_gate
+from tessellate.api import chat_layout, chat_ranking, chat_table_gate
 from tessellate.api import chat_moved
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
@@ -191,13 +191,21 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *rows]
     asks = [{**_cites_event([]), "next": said.next}] if said.next else []
     text = "\n\n".join(filter(None, [said.text, composer_kinds.besides(session, question, now.date())]))
-    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *rows, *_drawn_bar(session, said, now), *asks]
+    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *rows, *_drawn_bar(session, question, said, now), *asks]
 
 
-def _drawn_bar(session: Session, said: query_say.Said, now: datetime) -> list[dict]:
-    """Every category or tag listed comes with its bar, as `/categories` and `/tags` draw it."""
+_MOST = re.compile(r"\b(?:most|top|biggest|largest)\b", re.I)
+
+
+def _drawn_bar(session: Session, question: str, said: query_say.Said, now: datetime) -> list[dict]:
+    """Every category or tag listed comes with its bar, as `/categories` and `/tags` draw it; asked which are used
+    most, with a card each: its share of the notes and its newest one (L-chat-717)."""
     plan = said.plan
-    if plan.kind not in ("tag", "category") or plan.agg or plan.group or plan.conds or plan.limit:
+    if plan.kind not in ("tag", "category") or plan.group or plan.conds:
+        return []
+    if _MOST.search(question) and (ranked := notebook_stats.ranked_names(session, plan.kind)) and (cards := chat_ranking.stats_ranking({"kind": ranked.kind, "facts": ranked.facts[: plan.limit or None]})):
+        return [cards]
+    if plan.agg or plan.limit:
         return []
     drawn = composer_talk.drawing(session, plan.kind, now.date())
     return [drawn] if drawn else []
