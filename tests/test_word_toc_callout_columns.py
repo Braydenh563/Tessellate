@@ -120,7 +120,7 @@ def test_no_columns_is_one_plain_section() -> None:
 def test_the_walker_hands_each_block_to_its_builder() -> None:
     word = _js_scope.unwrapped(WORD.read_text(encoding="utf-8"))
     blocks = _function(word, "docWordBlocks")
-    assert 'classList.contains("md-toc")' in blocks and "docWordToc(D)" in blocks
+    assert 'classList.contains("md-toc")' in blocks and "docWordToc(D, ctx.fields.contents)" in blocks
     assert 'classList.contains("callout")' in blocks and "docWordCallout(" in blocks
     assert 'classList.contains("doc-cols")' in blocks and "docWordColumns" in blocks
     blob = _function(word, "docWordBlob")

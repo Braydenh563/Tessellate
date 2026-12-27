@@ -33,6 +33,7 @@ BOUNDED = {
     "/documents/{document_id}/written": "one document's runs of lines, from its own versions (MAX_REVISIONS), never per note",
     "/kept-numbers": "the numbers a person writes down again and again: one per thing followed, not per note (four in a month of notes)",
     "/mcp-servers": "the outside programs the person added by hand on this computer; a handful",
+    "/citation-styles": "the .csl files the person added by hand, one at a time, names only; a handful",
     "/guides": "the writing guides: four built in plus at most MAX_GUIDES (20) of the person's own",
     "/adapt/capture/guess": "one category and at most MAX_TAGS (3) tags for the note being written",
     "/resurface/connection": "the day's one pair of notes, always two cards or none",

@@ -327,7 +327,9 @@
     const source = String(text == null ? "" : text);
     if (docFrontmatterParse(source)) return [];
     const name = String(key == null ? "" : key).trim() || "tags";
-    const body = String(value == null ? "" : value);
+    const said = String(value == null ? "" : value);
+    //: Quoted as `docFrontmatterAddEdits` quotes: a bare `#1f3a5f` after a space is a YAML comment.
+    const body = docFmNeedsQuote(said) && !/^\[.*\]$/.test(said) ? `"${said.split('"').join("")}"` : said;
     return [{ from: 0, to: 0, insert: `---\n${name}:${body ? ` ${body}` : ""}\n---\n${source.trim() ? "\n" : ""}` }];
   }
 
@@ -383,6 +385,16 @@
   function docCoverEdits(fm, key, value) {
     return value == null ? docFrontmatterRemoveEdits(fm, key) : docFrontmatterSetEdits(fm, key, value);
   }
+
+  //: The edits that set one property, or with "" take it out; the last one out takes the block with it, and the blank
+  //: line that stood under it. On the parse function, the one name of this region other files already hold.
+  docFrontmatterParse.writeEdits = (text, key, value) => {
+    const fm = docFrontmatterParse(text);
+    const only = fm && !value && fm.entries.length === 1 && fm.entries[0].key === key;
+    if (only) return [{ from: fm.from, to: fm.textFrom + /^\n*/.exec(text.slice(fm.textFrom))[0].length, insert: "" }];
+    if (fm) return value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key);
+    return value ? docFrontmatterCreateEdits(text, key, value) : [];
+  };
 
   // DOC-FRONTMATTER-END
 
@@ -754,6 +766,10 @@
     host.append(row);
   }
 
+  //: A citation style is chosen where one cites, so a document whose only property is that shows no panel, as Read view
+  //: shows none, until somebody asks for its properties.
+  const docPropsWanted = (fm) => fm.entries.length !== 1 || fm.entries[0].key !== docCite.KEY || docInsertProperties.asked === currentDoc?.id;
+
   //: Draw the panel from the document. Called on every document change, so it
   //: does as little as it can: if the frontmatter's own text has not moved, the
   //: panel already says the right thing and nothing is rebuilt.
@@ -765,7 +781,8 @@
   function renderDocProperties(force = false) {
     const editor = $("doc-editor");
     if (!editor) return;
-    const fm = docPropsShowing() ? docFrontmatterParse(docText()) : null;
+    const held = docPropsShowing() ? docFrontmatterParse(docText()) : null;
+    const fm = held && docPropsWanted(held) ? held : null;
     const host = docPropsHost(Boolean(fm));
     if (!host) return;
     if (!fm) {
@@ -785,7 +802,8 @@
     docPropsLookRow(host, fm);
     for (const entry of fm.entries) {
       //: The look row owns these two keys: a second, plain text field for each would be two ways to say one thing.
-      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key === docCite.KEY || entry.key.startsWith("heading-") || entry.key === "keep-with-next") continue;
+      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key === docCite.KEY ||
+        entry.key.startsWith("heading-") || entry.key.startsWith("style-") || entry.key === "keep-with-next") continue;
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
@@ -823,6 +841,7 @@
   //: to delete rather than a thing to fill in, and the panel's own "Add
   //: property" covers the rest.
   function docInsertProperties() {
+    docInsertProperties.asked = currentDoc?.id;
     const text = docText();
     const fm = docFrontmatterParse(text);
     if (fm) {
@@ -842,9 +861,7 @@
   //: One property written from elsewhere (the Citation style row), "" taking it out; `also` are edits of the same text.
   docInsertProperties.apply = (edits) => docPropsDispatch(edits);
   docInsertProperties.write = (key, value, also = []) => {
-    const text = docText();
-    const fm = docFrontmatterParse(text);
-    const own = fm ? (value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key)) : value ? docFrontmatterCreateEdits(text, key, value) : [];
+    const own = docFrontmatterParse.writeEdits(docText(), key, value);
     if (own.length + also.length) docPropsDispatch([...own, ...also]);
     renderDocProperties(true);
   };

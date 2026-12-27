@@ -13,8 +13,9 @@
   };
 
   //: A background's builder at work: a unit of its own is a unit of the scene, `fine` how many pixels one gets, `wide` how
-  //: far it goes when that is not the view (a thing with a place of its own in the scene), `turn` which of them this is.
-  screensaverPaint.art = function (kit, name, { hue, dark = true, density = 0.8, fine, wide = 0, turn = 0 }) {
+  //: far it goes when that is not the view (a thing with a place of its own in the scene), `turn` which of them this is,
+  //: `begun`: one that moves has settled in its own `init`.
+  screensaverPaint.art = function (kit, name, { hue, dark = true, density = 0.8, fine, wide = 0, turn = 0, begun = false }) {
     const at = { shown: null };
     const open = () => free(() => {
       const p = { width: wide || kit.size[0], height: 1000, frameCount: 0 };
@@ -26,7 +27,7 @@
       p.drawingContext.setTransform(share, 0, 0, share, 0, 0);
       Object.assign(at, { p, style, wide: kit.size[0], late: 0, fresh: true, share });
       style.init();
-      style.settle?.();
+      if (kit.run.quiet || !begun) style.settle?.();
     });
     at.step = (dt) => {
       if (at.wide !== kit.size[0]) open();

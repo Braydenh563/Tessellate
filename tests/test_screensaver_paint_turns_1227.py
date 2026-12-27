@@ -27,9 +27,7 @@ def test_a_bank_of_cloud_and_a_wooded_ridge_are_painted_a_part_at_a_time():
         """
 let drawn = 0;
 const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any });
-let painted = 0, unpainted = 0;
-const raster = () => { unpainted = Math.max(unpainted, drawn - painted); painted = drawn; };
-const P = new Proxy({ TAU: 6.283, raster, glow: () => drawn++, pine: () => drawn++, broadleaf: () => drawn++, wave: () => () => 0.5, inner: () => 1 },
+const P = new Proxy({ TAU: 6.283, glow: () => drawn++, pine: () => drawn++, broadleaf: () => drawn++, wave: () => () => 0.5, inner: () => 1 },
   { get: (t, k) => t[k] ?? (() => {}) });
 const mix = () => [0, 0, 0], css = () => "";
 const roll = () => 0.5;
@@ -47,11 +45,46 @@ const most = (steps) => {
 const sky = most(clouds(ctx, roll, 2400, 340, [1, 1, 1], [0, 0, 0]));
 const all = drawn;
 const ridged = most(ridge("pines")(ctx, roll, 2400, 270));
-process.stdout.write(JSON.stringify([sky, all, ridged, unpainted]));
+process.stdout.write(JSON.stringify([sky, all, ridged]));
 """
     )
-    cloud_step, cloud_all, ridge_step, unpainted = out
+    cloud_step, cloud_all, ridge_step = out
     assert cloud_all > 2000 and cloud_step <= 250
     assert ridge_step <= 10
-    assert 0 < unpainted <= 250  # each part is painted before its turn ends, not left for the hand-over
+    #: A part is painted before the next because each is a task of its own (tests/test_scene_pieces_10500.py), not read back:
+    #: together the two gave 156 ms at 4x on the sky, the tasks alone 119.
 
+
+
+@needs_node
+def test_the_homes_walls_and_gardens_are_painted_a_part_at_a_time():
+    #: L-general-10150: a room's wall was one 440 to 510 ms task at 4x, and is seven or eight parts of 112 ms at the most.
+    rooms = frontend_text("js/screensaver-rooms.js")
+    wall = rooms[rooms.index("function* wall(") : rooms.index("function windowFrame(")]
+    garden = rooms[rooms.index("const garden = (kind) =>") : rooms.index("screensaverPaint.rooms = {")]
+    out = _node(
+        """
+let drawn = 0;
+const P = new Proxy({ wave: () => () => 0.5, inner: () => 1 }, { get: (t, k) => t[k] ?? (() => { drawn += 1; }) });
+const FLOOR = 780, PAPERS = [[1, 1, 1]], css = () => "", tone = (c) => c;
+const roll = () => 0.5; roll.of = (a, b) => (a + b) / 2; roll.pick = (list) => list[0];
+const PRINTS = { sprig: () => { drawn += 1; }, plain: () => { drawn += 1; } };
+const FITTED = { living: () => { drawn += 1; } }, ROOMS = { living: { glass: [[0, 0, 1, 1]] } };
+const windowFrame = () => { drawn += 1; };
+"""
+        + wall
+        + garden
+        + """
+const ctx = { fillRect() {} };
+const go = (steps) => {
+  let [parts, most, before] = [1, 0, drawn];
+  while (!steps.next().done) { parts += 1; most = Math.max(most, drawn - before); before = drawn; }
+  return [parts, most];
+};
+process.stdout.write(JSON.stringify([go(wall(ctx, roll, 2000, "living")), go(garden(0)(ctx, roll, 1520, 480))]));
+"""
+    )
+    (wall_parts, wall_most), (garden_parts, _) = out
+    assert wall_parts >= 8 and wall_most <= 40
+    assert garden_parts >= 4
+    #: Each part is painted before the next: a task of its own, as on the sky (test_scene_pieces_10500.py).

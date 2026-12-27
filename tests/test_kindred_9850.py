@@ -156,10 +156,10 @@ def test_the_link_names_only_the_note_it_is_for(client, session):
 
     long = "Ferryman: the daughter should recognise him and it is worse if she does and says nothing at all"
     note = client.post("/entries", json={"content": long}).json()["id"]
-    name = manager_wiki.link_name(session, note, long)
+    name = manager_wiki.name_to_link(session, note, long)
     assert name and len(name) <= manager_wiki.LINK_NAME_CHARS and long.startswith(name)
     assert manager_wiki.find_by_wiki_name(session, name).id == note
     twin = client.post("/entries", json={"content": long}).json()["id"]
     session.expire_all()
-    assert [manager_wiki.link_name(session, i, long) is None for i in (note, twin)].count(True) == 1
-    assert manager_wiki.link_name(session, note, "A [draft] of it") is None
+    assert [manager_wiki.name_to_link(session, i, long) is None for i in (note, twin)].count(True) == 1
+    assert manager_wiki.name_to_link(session, note, "A [draft] of it") is None

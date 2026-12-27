@@ -70,7 +70,7 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
         const y = top(x + row * 170) + deep * h * 0.5 - roll() ** 3 * 34 * (1 - deep);
         heap(x, y + r * 0.42, r, mix(dark, light, 0.12), 0.5);
         heap(x - r * 0.12, y - r * 0.06, r * 0.72, mix(light, dark, deep * 0.7), 0.42);
-        if (i % 40 === 39) yield P.raster(ctx);
+        if (i % 40 === 39) yield;
       }
     }
     const g = ctx.createLinearGradient(0, h * 0.6, 0, h);

@@ -95,3 +95,21 @@ def test_render_markdown_runs_the_footnote_passes():
     nav = frontend_text("navigation.js")
     assert "mdFootnotePrepare(" in nav
     assert "mdFootnotesFinish(container" in nav
+
+
+def _pure(expr: str) -> object:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    done = subprocess.run([node, "-e", f"{_source()}\nprocess.stdout.write(JSON.stringify({expr}));"], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_notes_that_stand_together_read_as_a_run() -> None:
+    """A blind tester read "12" where notes 1 and 2 stood side by side (2026-12-27)."""
+    runs = [[2, 1], [1, 2, 3], [2, 1, 3, 5], [4], [1, 2, 3, 4, 6, 7]]
+    expr = "RUNS.map((run) => mdFootnoteRun(run.map((n) => ({ n, place: '' }))).filter((one) => one.shown).map((one) => one.sep + one.n).join(''))"
+    assert _pure(expr.replace("RUNS", str(runs))) == ["1, 2", "1\u20133", "1\u20133, 5", "4", "1\u20134, 6, 7"]
+    paged = "mdFootnoteRun([{ n: 1 }, { n: 2, place: 'p. 4' }, { n: 3 }]).map((one) => one.sep + one.n + mdFootnotePlace(one.place)).join('')"
+    assert _pure(paged) == "1, 2 (p. 4), 3"
