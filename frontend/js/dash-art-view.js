@@ -283,7 +283,11 @@
     });
     range.addEventListener("input", () => state.days.go(Number(range.value)));
     //: One press back from a past day; dragging the slider to its far end was the only way. Always drawn, so the row does not jump.
-    const back = smallButton("ph:arrow-line-right Today", "Show the sky as it is today", () => state.days.go(state.days.last));
+    const back = smallButton("ph:arrow-line-right Today", "Show the sky as it is today", () => {
+      state.days.go(state.days.last);
+      //: It is disabled now, so the focus would fall to the page: the slider it moved takes it.
+      range.focus();
+    });
     back.classList.add("art-back");
     row.append(play, range, said, back);
     //: What the row says for the day in hand; the sky follows.

@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
-| ui-modernisation | 0 | 17 | 2 | 0 | 21 | 19 |
+| ui-modernisation | 0 | 22 | 2 | 0 | 21 | 24 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 49 | 8 | 0 | 17 | 57 |
-| all | 0 | 94 | 17 | 1 | 97 | 111 |
+| all | 0 | 99 | 17 | 1 | 97 | 116 |
 
 ## Dispatch
 
@@ -109,6 +109,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-10650** `ui-modernisation` open, M: Library search box jumps right while typing. From w-roam-sonnet12-1227 fresh tester. Evidence: #library-search x 210 to 264 at 1440 when the heading becomes '115 of 2,965 items'
 - [ ] **L-ui-modernisation-12450** `ui-modernisation` open, M: Graph Tree at 2,000 notes: spread the named rows over every column. From w-plainviews 2026-12-27. Evidence: frontend/js/graph-canvas-frame-more.js gcTakeTurns, 1997 notes 1440x900: only the first 2 to 4 of 7 columns are named
 - [ ] **L-ui-modernisation-12451** `ui-modernisation` open, M: Phone Graph Tree: name the category branches. From w-plainviews 2026-12-27. Evidence: 390x844 Tree fitted: the 9 category dots have no names, the key shows 3 and '6 more'
+- [ ] **L-ui-modernisation-12452** `ui-modernisation` open, M: Phone search: an Undo notice stands on Sort and the first results. From w-plainviews 2026-12-27. Evidence: 390x844 search open, Undo toast at y 210 to 320 over Sort and the first 2 results (#finder-overlay is not .modal-overlay, toast-place.js dialog())
+- [ ] **L-ui-modernisation-12453** `ui-modernisation` open, M: Reminders: the Still open count goes stale after Done. From w-plainviews blind test 2026-12-27. Evidence: 1440 and 390: Still open reads 2 with 1 overdue after Done from the bell; 1 beside All clear
+- [ ] **L-ui-modernisation-12454** `ui-modernisation` open, M: Phone: the due notice covers search fields and results. From w-plainviews blind test 2026-12-27. Evidence: 390 overdue: due notice at y 180 to 290 over Find results and over the constellation's search
+- [ ] **L-ui-modernisation-12455** `ui-modernisation` open, M: Graph: a hover names every dot, cell and cut label. From w-plainviews blind test 2026-12-27. Evidence: 1440 Treemap, Matrix: hovering an unnamed dot or a cut name only rings it; a Matrix column name's tooltip starts with no name
+- [ ] **L-ui-modernisation-12456** `ui-modernisation` open, M: Graph Matrix: say what the dots are when there are no links. From w-plainviews blind test 2026-12-27. Evidence: 1440 Matrix, 0 links: heading explains numbers and none show
 
 ## timeline
 - [ ] **L-timeline-10850** `timeline` open, S: Timeline calendar: '+6 more' on a day switches to the Feed instead of opening that day, and Month to Week keeps the day number, so January opens on an empty week. From blind test of L-timeline-10050. Evidence: tests in the running app, 1280x800
