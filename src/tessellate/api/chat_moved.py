@@ -17,7 +17,7 @@ from tessellate.ai import cite_marks, grounding, moved_on, realise, study
 from tessellate.ai.tools._common import _visible
 from tessellate.api import library_offers, moved_out
 from tessellate.core import config
-from tessellate.core.calendar_words import MONTHS, day_said
+from tessellate.core.calendar_words import day_said
 from tessellate.core.database import Entry
 from tessellate.repo import reminders as reminder_repo
 
@@ -25,7 +25,7 @@ _WHEN = re.compile(
     r"^(?:(?:so|and|ok|hey) )?(?:when(?:'s| is| are| does| do| will)\b|(?:what|which) (?:day|date|time)\b)(?P<about>.+)$|"
     r"^is (?P<still>.+) still (?:on|happening|going ahead)\b|"
     r"^(?:is there|do (?:i|we) have|have (?:i|we) (?:got|set)) (?:a|an|any) (?P<what>(?:[\w'-]+ ){0,3})(?:date|day|time)(?: (?:set|yet|agreed))? for (?P<whose>.+)$", re.I)
-_MUCH = re.compile(r"^(?:(?:so|and|ok|hey) )?(?:how much\b(?P<about>.+)|what(?:'s| is| does| are)\b(?P<worth>.*\b(?:price|cost|costs|quote|budget|fee|rent|deposit|bill)\b.*))$", re.I)
+_MUCH = re.compile(r"^(?:(?:so|and|ok|hey) )?(?:how much\b(?P<about>.+)|what (?:will|would|does|do|did|is|are) (?P<costing>.+?) (?:going to )?cost(?:ing)?(?: me| us)?$|what (?:will|would) i (?:pay|be paying) for (?P<paying>.+?)(?: next (?:month|year))?$|what(?:'s| is| does| are)\b(?P<worth>.*\b(?:price|cost|costs|quote|budget|fee|rent|deposit|bill)\b.*))$", re.I)
 _CHOSE = re.compile(
     r"^(?:(?:so|and|ok|hey) )?(?:what|which|who)\b(?P<about>.*\b(?:decided?|choose|chose|chosen|pick(?:ed)?|us(?:e|ed|ing)|go(?:ing)? with|went with|settled? on)\b.*)$", re.I)
 #: "What's the latest on the fence?": whatever kind of change it was.
@@ -95,6 +95,23 @@ def _from(fact: moved_on.Fact, today: date) -> str:
 _MIND = re.compile(r"(?:i(?:'ve| have)? )?changed my mind\b", re.I)
 
 
+#: "What is my new rent", "what will it be in January": the coming figure is the one asked for, so it leads.
+_ASKS_AHEAD = re.compile(r"\b(?:new|next|will|going to|in (?:january|february|march|april|may|june|july|august|september|october|november|december))\b", re.I)
+
+
+def _ahead(change: moved_on.Change, today: date, coming_first: bool = False) -> str:
+    """The figure as it stands, then the coming one with when it starts; "" for a change that holds already."""
+    if change.kind != moved_on.AMOUNT or not (starts := moved_on.coming(change.now, today)):
+        return ""
+    if starts == moved_on.SOMEDAY:
+        when = "Later"
+    else:
+        when = f"From {starts:%B}" if starts.day == 1 else f"From {day_said(starts, today)}"
+    if coming_first:
+        return f"{when} it is **{change.now.phrase}**: {_from(change.now, today)}. Until then it is **{change.was.phrase}**: {_from(change.was, today)}."
+    return f"**{change.was.phrase}**: {_from(change.was, today)}. {when} it is **{change.now.phrase}**: {_from(change.now, today)}."
+
+
 def _lead(change: moved_on.Change, today: date) -> str:
     now = change.now
     if now.kind == moved_on.OFF:
@@ -135,46 +152,7 @@ def _newest(held: list[moved_on.Change]) -> list[moved_on.Change]:
 
 def _each(held: list[moved_on.Change], today: date) -> str:
     """Several things changed about what is asked: each as it stands, the newest first."""
-    return "\n".join(f"- {_lead(c, today)}; before that “{c.was.quoted}”" for c in _newest(held))
-
-
-#: Words that ask about the figure to come, not the one that holds today.
-_AHEAD = re.compile(r"\b(?:new|will|next|going (?:to|up|down))\b", re.I)
-
-
-#: The words that put a figure ahead of the line that says it, and those that say it has happened.
-_COMING = re.compile(r"\b(?:will|going to|(?:is|are) (?:to|due|set|about)|goes|going (?:up|down)|ris(?:es|ing)|increas(?:es|ing)|drops|dropping|"
-                     r"becom(?:es|ing)|chang(?:es|ing))\b|['\u2019]ll\b", re.I)
-_HAPPENED = re.compile(r"\b(?:went|gone|rose|risen|increased|raised|dropped|fell|became|changed|moved|was|has|have|had|now|charged)\b", re.I)
-_PARTS = re.compile(r"[;.!?]\s+|,\s+|\s+[-\u2013\u2014]\s+|[()]|\s+(?:and|but|because|so)\s+", re.I)
-#: A part that says only when: "From January", "starting on 1st March".
-_ONLY_WHEN = re.compile(r"(?:(?:starting|from|on|and|next|the|\d{1,2}(?:st|nd|rd|th)?)\s*)*", re.I)
-
-
-def _own_words(fact: moved_on.Fact) -> str:
-    """The part of the sentence the figure is in, with any part beside it that says only when it starts."""
-    parts = [p.strip(" .!?") for p in _PARTS.split(fact.said) if p and p.strip(" .!?")]
-    at = next((i for i, p in enumerate(parts) if fact.phrase in p), None)
-    if at is None:
-        return ""
-    beside = [p for i, p in enumerate(parts) if abs(i - at) == 1 and moved_on.STARTS.search(p) and _ONLY_WHEN.fullmatch(moved_on.STARTS.sub("", p).strip())]
-    return ", ".join([parts[at], *beside])
-
-
-def _starts(change: moved_on.Change, question: str, today: date) -> date | None:
-    """The month a new figure starts, when its own words say it is still to come and the question is not about then
-    ("goes up in January", asked in December): until it does, the old figure is the answer. Told as past, it holds."""
-    now = change.now
-    if change.kind != moved_on.AMOUNT:
-        return None
-    words = _own_words(now)
-    if not (said := moved_on.STARTS.search(words)) or not (_COMING.search(words) or (said["onward"] and not _HAPPENED.search(words))):
-        return None
-    month = [m.lower() for m in MONTHS].index(said["month"].lower()) + 1
-    #: The next such month after the line was written ("in January", written in December, is the year after).
-    start = date(now.at.year + (month < now.at.month), month, 1)
-    named = re.search(rf"\b{said['month']}\b", question, re.I)
-    return None if start <= today or named or _AHEAD.search(question) else start
+    return "\n".join(f"- {_ahead(c, today) or f'{_lead(c, today)}; before that “{c.was.quoted}”'}" for c in _newest(held))
 
 
 def told(session: Session, question: str, now: datetime) -> tuple[str, list[moved_on.Fact]]:
@@ -188,7 +166,7 @@ def told(session: Session, question: str, now: datetime) -> tuple[str, list[move
     change = _the_one(held, question)
     if change is None:
         return (_each(held, today), [f for c in _newest(held) for f in (c.now, c.was)]) if news else ("", [])
-    return ("", []) if change.kind == moved_on.DATE and change.now.value.date() < today else _one(session, change, question, today)
+    return ("", []) if change.kind == moved_on.DATE and change.now.value.date() < today else _one(session, change, today, bool(_ASKS_AHEAD.search(question)))
 
 
 def _held_of(session: Session, kinds: tuple[str, ...], asked: frozenset[str], news: bool) -> list[moved_on.Change]:
@@ -198,13 +176,12 @@ def _held_of(session: Session, kinds: tuple[str, ...], asked: frozenset[str], ne
     return [c for c in changes if _is_about(c, asked)] or [c for c in changes if news and _is_its_news(session, c, asked)]
 
 
-def _one(session: Session, change: moved_on.Change, question: str, today: date) -> tuple[str, list[moved_on.Fact]]:
+def _one(session: Session, change: moved_on.Change, today: date, coming_first: bool = False) -> tuple[str, list[moved_on.Fact]]:
     was = change.was
     if change.kind == moved_on.DATE and change.now.value.date() < today:
         return "", []
-    if starts := _starts(change, question, today):
-        said = (f"**{was.phrase}**: {_from(was, today)}. From {starts:%B} it is **{change.now.phrase}**: {_from(change.now, today)}.")
-        return said, [was, change.now]
+    if ahead := _ahead(change, today, coming_first):
+        return ahead, [was, change.now]
     before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {cite_marks.says(_held(was), f'“{was.quoted}”', was.at.date(), today, verb='said')}."
     return f"{_lead(change, today)}. {before}{_left_behind(session, change, today)}", [change.now, was]
 

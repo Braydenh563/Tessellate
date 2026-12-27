@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import functools
 import re
-from datetime import date
+from datetime import date, datetime, time
 from typing import NamedTuple
 
 from tessellate.ai import arithmetic, composer_money_goal, composer_money_scan, realise
@@ -23,7 +23,9 @@ from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, 
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
 
 __all__ = ["left_out_line"]
-from tessellate.ai import composer, composer_frame, composer_lists, recognise
+from tessellate.ai import composer, composer_frame, composer_lists, moved_on, recognise
+from tessellate.ai.composer_ask import user_today
+from tessellate.core.calendar_words import day_said
 from tessellate.core.lazyre import lazy_compile
 
 #: "How much money have I recorded I've spent" and "what have I spent so far"
@@ -609,11 +611,30 @@ def _rates_total(rates: list[tuple[str, Item]]) -> str:
     return f" That is {_money(signs.pop(), sum(item.value for _, item in rates))} a {pers.pop()} in all."
 
 
+def _standing(rates: list[tuple[str, Item]]) -> tuple[list[tuple[str, Item]], list[str]]:
+    """One amount for one thing: a later note's figure takes the earlier one's place from the day it starts; one still
+    to come is told apart, with when (L-chat-11701: "£64 a month in all" for one gym)."""
+    views = {r[1].view.note["id"]: r[1].view for r in rates}
+    notes = [moved_on.Note(i, v.note["content"], datetime.combine(v.written, time(9))) for i, v in views.items() if v.written]
+    gone, later, today = set(), [], user_today()
+    for change in moved_on.changes(notes):
+        if change.kind != moved_on.AMOUNT:
+            continue
+        starts = moved_on.coming(change.now, today)
+        old = change.now if starts else change.was
+        gone.add((old.note.id, old.value[1]))
+        if starts:
+            when = "Later" if starts == moved_on.SOMEDAY else f"From {day_said(starts, today)}"
+            later.append(f" {when} it is {change.now.phrase}.")
+    return [r for r in rates if (r[1].view.note["id"], r[1].value) not in gone], later
+
+
 def _say_rates(out, rates: list[tuple[str, Item]], lead: str) -> bool:  # noqa: ANN001
+    every, (rates, later) = rates, _standing(rates)
     lead = lead.replace("a regular amount", "regular amounts") if len(rates) > 1 else lead
-    line = f"{lead} {realise.listed([said for said, _ in rates])}.{_rates_total(rates)}"
+    line = f"{lead} {realise.listed([said for said, _ in rates])}.{_rates_total(rates)}{''.join(later)}"
     out.lines.append(line)
-    _cite_all(out, [item for _, item in rates], line)
+    _cite_all(out, [item for _, item in (every if later else rates)], line)
     return True
 
 
