@@ -263,6 +263,7 @@ MORE_TOPICS: list[dict] = [
             "- Export look and Import look move one as JSON.\n"
             "## Colour\n- It has Palette, Accent colour or a custom one, Accent per tab and Page background.\n"
             "- Dark mode palette gives dark mode its own.\n"
+            "- Change colours follows the time of day or the season.\n"
             "- Build a scheme makes your own palette, Yours, from a colour, a picture or words (rainy library).\n"
             "- Hint, Tinted or Deep is how much of it the page carries.\n"
             "- Page material adds a faint texture.\n"
@@ -274,10 +275,10 @@ MORE_TOPICS: list[dict] = [
             "- Text size, Density and Zoom carry a small screen: On this device only. Colours and fonts follow you. A change to a look offers Undo.\n"
             "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass picks a kind first; Fine tune has Opacity, Blur and Shine.\n"
             "- It also has Motion (Follow the system, Always on or Off) and Interface animations with Reveal replies.\n"
-            "- Interface animations are on by default, and Reveal replies covers replies no model wrote.\n"
+            "- Reveal replies covers replies no model wrote.\n"
             "- Motion off stills Atlas, the background art, the Graph and the whiteboard.\n"
             "- Advanced has Custom CSS.\n"
-            "- Custom CSS applies on top of the app's styles. Bad CSS only affects looks, and clearing the box undoes it."
+            "- Custom CSS lays on top; clearing the box undoes it."
         ),
         "badge": {"label": "Appearance", "section": "appearance"},
     },
