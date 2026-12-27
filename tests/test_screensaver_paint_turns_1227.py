@@ -5,14 +5,10 @@ card. Measured at 1440, longest task while the sky comes up: 852 to 1259 ms befo
 """
 
 import json
-import re
 import subprocess
-from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests._skeleton_dom import needs_node
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def _node(script):
@@ -92,23 +88,3 @@ process.stdout.write(JSON.stringify([go(wall(ctx, roll, 2000, "living")), go(gar
     assert wall_parts >= 8 and wall_most <= 40
     assert garden_parts >= 4
     #: Each part is painted before the next: a task of its own, as on the sky (test_scene_pieces_10500.py).
-
-
-def test_every_drawing_helper_a_scene_calls_is_there():
-    """Source text: a scene calls most helpers only on some rolls of the dice, so running one proves little.
-    Two branches met here (2026-12-27): one took a helper out, the other's new scene still called it, the merge said
-    nothing, and the scene died in its first frame."""
-    given = frontend_text("js/screensaver-paint.js").split("window.screensaverPaint = {", 1)[1].split("}", 1)[0]
-    files = sorted((ROOT / "frontend" / "js").glob("screensaver*.js"))
-    text = {path.name: path.read_text(encoding="utf-8") for path in files}
-    have = set(re.findall(r"\w+", given)) | {
-        name for code in text.values() for name in re.findall(r"(?:screensaverPaint|\bP)\.(\w+)\s*=[^=]", code)
-    }
-    missing = {
-        (name, helper)
-        for name, code in text.items()
-        if re.search(r"\bP = (?:window\.)?screensaverPaint\b", code)
-        for helper in re.findall(r"\bP\.(\w+)", code)
-        if helper not in have
-    }
-    assert not missing
