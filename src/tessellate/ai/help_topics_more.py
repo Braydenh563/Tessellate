@@ -1351,7 +1351,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
     )),
     ("Look and feel", (
-        "appearance", "appearance-panel", "themes", "colour-picker", "simple-mode", "accessibility", "technical-names", "technical-names-more", "technical-names-packages", "movable-panels",
+        "appearance", "appearance-panel", "themes", "colour-picker", "simple-mode", "accessibility", "new-design", "technical-names", "technical-names-more", "technical-names-packages", "movable-panels",
         "performance", "background-art",
         "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "screensaver-savers", "atlas-look", "faces",
     )),
@@ -2041,6 +2041,21 @@ MORE_TOPICS.append({
     ),
     "badge": {"label": "Packages", "section": "extras"},
 })
+MORE_TOPICS.append({
+    "id": "new-design",
+    "keywords": (
+        "new design", "new look", "old design", "old look", "design preview", "redesign",
+        "go back to the old design", "the app looks different",
+    ),
+    "body": (
+        "New design, preview in Settings, Appearance lays every page out afresh. The app reloads to change.\n"
+        "- The same switch puts the old design back.\n"
+        "- Your notes, settings, theme and tools are the same in both.\n"
+        "- The choice stays on this device, and is off until you turn it on."
+    ),
+    "badge": {"label": "New design", "section": "appearance", "target": "design-toggle"},
+})
+TOPIC_META["new-design"] = {"title": "The new design", "path": "Settings, Appearance, New design, preview", "target": "design-toggle"}
 TOPIC_META["technical-names"] = {"title": "Plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle"}
 TOPIC_META["technical-names-more"] = {
     "title": "More plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle",

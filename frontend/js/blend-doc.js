@@ -226,7 +226,7 @@
   };
   const helps = (put) => {
     put("ph ph-question", "How this page works", { click: () => dock.querySelector(".graph-help-toggle").click() });
-    put("ph ph-list-bullets", "What its parts and links show", { click: () => side.querySelector('[data-help-for="doc-outline-help"]').click() });
+    put("ph ph-list-bullets", "What its parts and links show", { click: () => side.querySelector('[aria-controls="doc-outline-help"]').click() });
     put("ph ph-folder", "Where documents are kept", { click: () => $("doc-storage-toggle").click() });
   };
   //: Without a line to say them on, the words and when they were kept are the menu's first row; it opens the statistics.

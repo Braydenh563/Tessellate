@@ -881,7 +881,7 @@ blend.one.dress = () => {
   //: The words over the list are what the box offers to do with what is typed; the list is what was found.
   overlay.dataset.says = "new ask remind";
   //: The line about the results keeps what is done with a search: sort it, save it, read how it works.
-  card.querySelector(".finder-countline").append($("finder-save"), card.querySelector('[data-help-for="finder-help"]'));
+  card.querySelector(".finder-countline").append($("finder-save"), card.querySelector('[aria-controls="finder-help"]'));
   //: A note in the results wears its subject.
   blend.watch($("finder-results"), { childList: true }, () => {
     for (const row of $("finder-results").querySelectorAll('.finder-row[data-obj^="note:"]:not([style])')) {
@@ -1848,6 +1848,10 @@ blend.start = () => {
     blend.watch($("library-filters"), { childList: true }, blend.library.counted);
     blend.watch($("library-view-contacts"), { childList: true, subtree: true }, blend.people);
     blend.person($("library-view-contacts"));
+    //: Said once, on the page the switch opens: what this is, and the way back in one press.
+    if (!sessionStorage.getItem("design-new")) return;
+    sessionStorage.removeItem("design-new");
+    toast("This is the new design. Your notes and tools are all here.", "info", { action: ["Old design", () => prefs.design("now")] });
   });
 };
 blend.start();

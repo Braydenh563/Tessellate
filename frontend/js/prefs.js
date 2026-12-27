@@ -36,6 +36,8 @@ const PREFS_SCHEMA = {
   "status-autohide": { default: "off", version: 1 },
   //: "on" shows the technical name of a thing, the plain one in its tooltip (names.js).
   "technical-names": { default: "off", version: 1 },
+  //: "blend" is the new design, "now" the one it replaces; theme-boot.js reads it before anything is drawn.
+  design: { default: "now", version: 1 },
   "graph-spread": { default: "50", version: 1 },
   "graph-gravity": { default: "50", version: 1 },
   //: Interface animations: "on" (the default) or "off". Its absence must
@@ -359,6 +361,17 @@ prefs.rootPx = () => {
   const root = document.documentElement, at = `${root.dataset.fontsize}|${root.style.getPropertyValue("--zoom")}`, was = prefs.rootPx;
   if (was.at !== at) [was.at, was.px] = [at, parseFloat(getComputedStyle(root).fontSize) || 16];
   return was.px;
+};
+
+//: **From one design to the other.** They are two sets of files (theme-boot.js), so the page is read again, at an address
+//: that names neither: `?design=` there would win over the switch.
+prefs.design = (to) => {
+  prefs.set("design", to);
+  if (to === "blend") sessionStorage.setItem("design-new", "1"); // said once on the page it opens (blend.js)
+  const url = new URL(location.href);
+  url.searchParams.delete("design");
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
+  location.reload();
 };
 
 //: `fn` once `count` animation frames have passed: the first has painted what was just changed. The one frame loop for
