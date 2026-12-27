@@ -364,7 +364,7 @@ blend.shell = () => {
   const side = blend.side();
   const bar = blend.bar(line);
   const everyKind = blend.shell.all(side, "Every kind of thing");
-  const everyPart = blend.shell.all($("notes-subtabs"), "Every part of Notes");
+  const part = blend.wall.parts();
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
     title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
@@ -376,29 +376,29 @@ blend.shell = () => {
     if (!blend.two.matches) blend.shell.show(document.querySelector(".blend-side.has-kind .library-chip.active") || document.querySelector("#library-subtabs > .active"));
     if (!blend.wide.matches) bar.place(tab), blend.shell.named();
     foot.querySelector(".is-settings").ariaCurrent = document.body.classList.contains("settings-open") ? "page" : null;
-    const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
-    main.classList.toggle("is-quiet", blend.own.includes(part));
-    const here = BLEND_MAIN[part] ? part : tab;
+    const section = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
+    main.classList.toggle("is-quiet", blend.own.includes(section));
+    const here = BLEND_MAIN[section] ? section : tab;
     const at = document.querySelector(BLEND_MAIN[here] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
     if (node && node.parentElement !== main) main.append(blend.borrow(node)), node.classList.remove("dock-fab"), (node.dataset.main = here);
     //: What writes at the foot of its own page is that page's box; on a phone the two never stand on each other.
-    document.documentElement.toggleAttribute("data-boxless", blend.own.includes(part) || tab === "chat" || (tab === "library" && document.documentElement.hasAttribute("data-board")));
+    document.documentElement.toggleAttribute("data-boxless", blend.own.includes(section) || tab === "chat" || (tab === "library" && document.documentElement.hasAttribute("data-board")));
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
-    if (!blend.wide.matches) return void (tab === "notes" && blend.shell.show(document.querySelector("#notes-subtabs > .active"), $("notes-subtabs")));
+    part.draw();
+    if (!blend.wide.matches) return;
     bar.place(tab);
-    document.documentElement.style.setProperty("--line-end", `${one.offsetWidth + everyPart.offsetWidth + 32}px`);
-    if (tab === "notes") blend.shell.show(document.querySelector("#notes-subtabs > .active"), parts);
+    document.documentElement.style.setProperty("--line-end", `${one.offsetWidth + 32}px`);
   };
   blend.shell.phoneHead = blend.phoneHead();
   //: A phone's title is what you are in: the subject you chose, the chat you opened, else the page.
   blend.shell.named = () => {
     if (blend.wide.matches) return;
     const tab = document.body.dataset.tab;
-    const own = tab === "chat" ? $("chat-title") : tab === "notes" && $("browse")?.offsetWidth ? $("entries-heading-label") : null;
+    const own = tab === "chat" ? $("chat-title") : null;
     const page = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
     const name = own?.textContent.trim();
-    title.textContent = name && !["All notes", "Chat", "New chat"].includes(name) ? name : page;
+    title.textContent = name && !["Chat", "New chat"].includes(name) ? name : page;
   };
   blend.shell.show = (tab, row = side) => {
     if (!tab?.offsetWidth || row.scrollWidth <= row.clientWidth) return;
@@ -408,18 +408,16 @@ blend.shell = () => {
     const wide = blend.wide.matches;
     blend.giveBack();
     bar.clear();
-    everyPart.remove();
     everyKind.remove();
     if (wide) {
-      line.append(title, bar.slots[0], everyPart, bar.slots[1], one);
-      parts.append(blend.borrow($("notes-subtabs")));
+      line.append(title, bar.slots[0], bar.slots[1], one);
+      parts.append(part);
       busy.append(...["status-task", "status-timer", "status-activity"].map($).filter(Boolean).map(blend.borrow));
       foot.prepend(blend.borrow($("notif-btn").closest(".notif-wrap")));
     } else {
-      document.querySelector("#top-bar .space-switcher").after(bar.slots[0], title);
+      document.querySelector("#top-bar .space-switcher").after(bar.slots[0], title, part);
       document.querySelector("#top-bar .header-controls").prepend(bar.slots[1]);
       document.body.append(one);
-      $("notes-subtabs").after(everyPart);
     }
     //: Library's choices are a column with room for one, a row that scrolls without.
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
@@ -581,13 +579,13 @@ blend.menu = (opener, fill, foot = "") => {
   menu.showPopover();
   opener.setAttribute("aria-expanded", "true");
   const r = opener.getBoundingClientRect();
-  const low = innerHeight - r.bottom < 200 && !(blend.wide.matches && r.left < 92);
+  const low = innerHeight - r.bottom < 200 && !(blend.wide.matches && r.right < 100);
   const left = r.left < innerWidth / 2;
   if (low) Object.assign(menu.style, { top: "auto", bottom: `${innerHeight - r.top + 6}px`, left: left ? `${r.left}px` : "auto", right: left ? "auto" : `${Math.max(8, innerWidth - r.right)}px`, transformOrigin: left ? "bottom left" : "bottom right" });
-  else if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, Math.min(innerHeight - r.bottom, innerHeight - 12 - menu.offsetHeight))}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
-  else Object.assign(menu.style, { right: `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, left: "auto", bottom: "auto", transformOrigin: "top right" });
+  else if (blend.wide.matches && r.right < 100) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, Math.min(innerHeight - r.bottom, innerHeight - 12 - menu.offsetHeight))}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
+  else Object.assign(menu.style, { left: left ? `${r.left}px` : "auto", right: left ? "auto" : `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, bottom: "auto", transformOrigin: left ? "top left" : "top right" });
   //: A window as short as a phone on its side, or zoomed twice: the menu scrolls and stays whole.
-  menu.style.maxHeight = low ? `${r.top - 18}px` : r.left < 200 ? `${innerHeight - 24}px` : `${innerHeight - r.bottom - 18}px`;
+  menu.style.maxHeight = low ? `${r.top - 18}px` : blend.wide.matches && r.right < 100 ? `${innerHeight - 24}px` : `${innerHeight - r.bottom - 18}px`;
   menu.querySelector('button:not([aria-disabled="true"])')?.focus();
 };
 //: Everything the two bars held as a picture, by its name.
@@ -1025,6 +1023,7 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
     await closeNoteForm();
   }
   blend.note.id = id;
+  blend.wall.cards();
   for (const li of $("entry-list").querySelectorAll("li.is-open-note")) li.classList.remove("is-open-note");
   noteRowFor(id)?.classList.add("is-open-note");
   await ensureModule("entryCard");
@@ -1038,6 +1037,8 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   if (same) return blend.note.aside(entry, page.querySelector(".blend-page"), page.querySelector(".blend-beside"));
   const title = blend.name(entry);
   const article = blend.el("article", "blend-page");
+  article.classList.add("has-subject");
+  article.style.setProperty("--subject", categoryDotColour(entry.category || ""));
   const list = blend.el("ul", "entry-list blend-page-list");
   //: Drawn open, as the phone's page is: a folded card runs its paragraphs together and its tick boxes are a picture.
   const wasOpen = expandedNotes.has(id);
@@ -1055,6 +1056,12 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   }
   blend.unfilled(item);
   blend.closer(item);
+  //: A name in the words wears its own subject's colour, where the note it names has one.
+  const named = new Map(allEntries.map((e) => [blend.name(e).toLowerCase(), e.category]));
+  for (const word of item.querySelectorAll(".wiki-link[data-wiki]")) {
+    const of = named.get(word.dataset.wiki.toLowerCase());
+    if (of) word.classList.add("has-subject"), word.style.setProperty("--subject", categoryDotColour(of));
+  }
   head.setAttribute("role", "heading");
   head.setAttribute("aria-level", "2");
   list.append(item);
@@ -1063,9 +1070,17 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   edit.type = "button";
   edit.addEventListener("click", () => openNoteEditor(id));
   const actions = item.querySelector(".entry-actions");
-  //: The star is said once, by its button; the pencil is the word beside it.
+  //: Whose it is and when, then the two things done to it. The star and the copy are rows of its menu.
+  const star = actions?.querySelector(".favourite-btn");
+  const copy = actions?.querySelector("button:has(.ph-clipboard)");
+  const kebab = actions?.querySelector(".menu-wrap");
   for (const twin of item.querySelectorAll(".chip.favourite, .entry-actions > button:has(.ph-pencil-simple)")) twin.remove();
-  bar.append(blend.where(entry), blend.day(entry), ...(actions ? [...actions.childNodes] : []), edit);
+  bar.append(blend.where(entry), blend.day(entry), edit, ...[star, copy, kebab].filter(Boolean));
+  if (kebab) {
+    const rows = () => (blend.tuck(kebab, copy, "clipboard", "Copy this note's text", true), blend.tuck(kebab, star, "star", star?.classList.contains("is-favourite") ? "Remove from favourites" : "Add to favourites", true));
+    kebab.addEventListener("click", rows);
+    rows();
+  }
   article.append(bar, list);
   const beside = blend.el("aside", "blend-beside");
   beside.setAttribute("aria-label", "What you already know");
@@ -1120,14 +1135,15 @@ blend.company = async (item, entry) => {
   })];
 };
 blend.day = (entry) => {
-  //: "Friday, December 4", and "December 4" where the page is narrow.
+  //: ", begun 9 November", after the subject's name; the year where it is not this one.
   const at = parseServerTime(entry.created_at);
-  const day = blend.el("span", "blend-made");
-  day.append(blend.el("span", "blend-roomy", `${at.toLocaleDateString(undefined, { weekday: "long" })}, `), at.toLocaleDateString(undefined, { day: "numeric", month: "long" }));
+  const past = at.getFullYear() !== new Date().getFullYear();
+  const day = blend.el("span", "blend-made", `, begun ${at.toLocaleDateString(undefined, { day: "numeric", month: "long", ...(past ? { year: "numeric" } : {}) })}${entry.pinned ? ", a favourite" : ""}`);
+  day.title = at.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return day;
 };
 blend.where = (entry) => {
-  const where = blend.el("button", "blend-where", entry.category || "Unfiled");
+  const where = blend.el("button", "blend-where", blend.el("i", "blend-hex"), entry.category || "Unfiled");
   where.type = "button";
   where.title = `Show ${entry.category || "unfiled"} notes`;
   where.style.setProperty("--subject", categoryDotColour(entry.category || ""));
@@ -1200,8 +1216,9 @@ blend.level = (article, beside, title) => {
   };
   CSS.highlights.set("blend-said", new Highlight(...found.map((f) => f.range)));
   lit(null);
-  const head = rows[0].previousElementSibling;
-  let after = head;
+  const over = rows[0].previousElementSibling;
+  const head = over?.classList.contains("visually-hidden") ? null : over;
+  let after = over;
   for (const f of found) after.after(f.row), (after = f.row), f.row.classList.add("is-level");
   const rest = rows.filter((r) => !r.classList.contains("is-level"));
   //: What bears on a line is never behind "more"; what is only linked is, past the fifth of all of them.
@@ -1249,7 +1266,7 @@ blend.gloss = (note, reason, near) => {
   const a = blend.el("a", "blend-gloss");
   a.href = `#/notes/${note.id}`;
   a.style.setProperty("--subject", categoryDotColour(note.subject || ""));
-  a.append(blend.el("b", "", note.name), blend.el("q", "", blend.excerpt(note, 96, near)));
+  a.append(blend.el("i", "blend-hex"), blend.el("b", "", note.name), blend.el("q", "", blend.excerpt(note, 96, near)));
   if (reason) a.append(blend.el("span", "", reason));
   a.addEventListener("click", (e) => (e.preventDefault(), blend.open({ id: note.id })));
   return a;
@@ -1304,7 +1321,7 @@ blend.beside = (entry, data, back, company = []) => {
   const gloss = (note, reason) => blend.gloss(note, reason, near);
   const due = data.due.filter((r) => r.note === entry.id);
   if (due.length) {
-    out.push(blend.el("h3", "", "Coming up"), ...due.slice(0, 3).map((r) => {
+    out.push(blend.el("h3", "visually-hidden", "Coming up"), ...due.slice(0, 3).map((r) => {
       const p = blend.el("p", "blend-due", blend.el("b", "", r.name), blend.el("span", "", blend.when(r.at).replace(/^on /, "")));
       return p;
     }));
@@ -1315,7 +1332,7 @@ blend.beside = (entry, data, back, company = []) => {
   //: A link with a reason says more than one without, so it comes first.
   links.sort((a, b) => Boolean(b.reason) - Boolean(a.reason));
   if (links.length) {
-    out.push(blend.el("h3", "", "What you already know"));
+    out.push(blend.el("h3", "visually-hidden", "What you already know"));
     const rows = links.map((l) => gloss(known(l), l.reason));
     out.push(...rows);
     if (rows.length > 6) {
@@ -1338,9 +1355,10 @@ blend.beside = (entry, data, back, company = []) => {
 blend.thing = (item) => ensureModule("libraryList").then(() => openLibraryItem(item)).catch((error) => toast(error.message, true));
 blend.room = async (name) => {
   const wide = blend.two.matches;
-  const page = wide ? blend.note.page() : $("browse");
+  const page = wide ? blend.note.page() : blend.wall.field;
   if (!page) return;
   blend.note.id = null;
+  blend.wall.cards();
   for (const li of $("entry-list").querySelectorAll("li.is-open-note")) li.classList.remove("is-open-note");
   const ask = (url) => apiJson(url, { silent: true }).catch(() => null);
   const [{ notes, due }, tasks, library, people] = await Promise.all([blend.read(), ask("/note-tasks"), ask("/library"), ask("/contacts?limit=500")]);
@@ -1357,7 +1375,8 @@ blend.room = async (name) => {
   const said = blend.el("p", "blend-room-says");
   const next = due.find((r) => mine.has(r.note));
   if (own.length) said.append("Last written: ", blend.link(own.at(-1)), ` ${blend.when(own.at(-1).at)}. `, ...(next ? ["Next is ", blend.link(next), `, ${blend.when(next.at)}.`] : []));
-  room.append(bar, blend.el("h2", "", name), blend.room.tiles(own), said);
+  //: A phone has one column: the open row already says the name and the count, so what belongs with the notes comes after them.
+  if (wide) room.append(bar, blend.el("h2", "", name), blend.room.tiles(own), said);
   const open = blend.room.open((tasks?.projects || []).filter((p) => mine.has(p.entry_id)), due.filter((r) => mine.has(r.note)));
   if (open.length) room.append(blend.room.part("Still open", open, open[0].children.length));
   const kept = blend.room.kept(name, notes, library?.items || library || []);
@@ -1385,8 +1404,7 @@ blend.room = async (name) => {
   const joined = (n) => n.to.length + own.filter((o) => o.to.includes(n.id)).length;
   const first = own.filter((n) => joined(n) > 1).sort((a, b) => joined(b) - joined(a)).slice(0, 3);
   also("Where to start", first.map((n) => blend.gloss(n, `Joined to ${joined(n)} notes`)));
-  //: A phone has one column: the subject stands at the head of its own list, its parts folded to a line each.
-  if (!wide) return page.querySelector(":scope > .blend-room")?.remove(), page.prepend(room);
+  if (!wide) return room.append(about), page.querySelector(":scope > .blend-room")?.remove(), page.append(room);
   page.replaceChildren(room, beside);
   page.scrollTop = 0;
 };
@@ -1489,19 +1507,7 @@ blend.note.page = () => {
   page = blend.el("div", "blend-note");
   page.id = "blend-note";
   layout.querySelector(".tab-main").after(page);
-  //: "All notes" opens the subjects over the list, where a column of them stood all day.
-  const head = $("entries-heading");
-  const opener = blend.el("button", "blend-subjects");
-  opener.type = "button";
-  opener.setAttribute("aria-expanded", "false");
-  opener.setAttribute("aria-controls", "sidebar");
-  head.replaceWith(opener);
-  opener.append(head);
-  const shut = (open) => (layout.classList.toggle("shows-subjects", open), opener.setAttribute("aria-expanded", String(open)));
-  opener.addEventListener("click", () => shut(!layout.classList.contains("shows-subjects")));
-  $("sidebar").addEventListener("click", (e) => e.target.closest("#category-list li") && setTimeout(() => shut(false), 120));
-  document.addEventListener("pointerdown", (e) => layout.classList.contains("shows-subjects") && !e.target.closest("#sidebar, .blend-subjects, .action-menu, .modal") && shut(false));
-  layout.addEventListener("keydown", (e) => e.key === "Escape" && layout.classList.contains("shows-subjects") && (shut(false), opener.focus()));
+  blend.wall();
   const list = $("entry-list");
   list.addEventListener("click", (e) => {
     const li = e.target.closest("li[data-id]");
@@ -1526,7 +1532,14 @@ blend.note.page = () => {
   let jumped = typeof lastOpenedEntryId === "number" ? lastOpenedEntryId : null;
   blend.watch(list, { childList: true }, () => {
     //: A note reached from elsewhere (a search, a link, the graph) is the page too: `flashEntry` says which.
-    if (typeof lastOpenedEntryId === "number" && lastOpenedEntryId !== jumped) return blend.note((jumped = lastOpenedEntryId));
+    if (typeof lastOpenedEntryId === "number" && lastOpenedEntryId !== jumped) {
+      jumped = lastOpenedEntryId;
+      blend.wall.begun = true;
+      //: Its subject opens with it, unless every note stands open: where you are is where it is kept.
+      const to = allEntries.find((e) => e.id === jumped);
+      if (blend.room.of && !activeCategory && !draftsOnly && to?.category) return (activeCategory = blend.room.of = to.category), (blend.note.id = jumped), blend.note(jumped), renderSidebar(), renderEntries();
+      return blend.note(jumped);
+    }
     if (blend.room.turned()) return;
     const li = blend.note.id && noteRowFor(blend.note.id);
     if (li) li.classList.add("is-open-note");
@@ -1563,7 +1576,9 @@ blend.note.turn = () => {
 };
 blend.notes = () => {
   blend.whisper();
-  if (!blend.two.matches || !blend.note.page() || blend.note.id || blend.room.of) return;
+  blend.wall();
+  if (blend.two.matches) blend.note.page();
+  if (blend.wall.start() || !blend.two.matches || !$("blend-note") || blend.note.id || blend.room.of) return;
   const first = $("entry-list").querySelector("li[data-id]");
   if (first) blend.note(Number(first.dataset.id));
 };
@@ -1587,13 +1602,21 @@ blend.offFirstLine = (content) => {
   }
   return false;
 };
+//: A day at the end of a row, as short as it can be said: the hour, the weekday, the date, then the year.
+blend.short = (at) => {
+  const days = blend.dayGap(at, new Date());
+  if (days <= 0) return blend.clock(at);
+  if (days < 7) return at.toLocaleDateString(undefined, { weekday: "short" });
+  return at.toLocaleDateString(undefined, { day: "numeric", month: "short", ...(at.getFullYear() === new Date().getFullYear() ? {} : { year: "2-digit" }) });
+};
 blend.nameRow = (li) => {
   const name = li.querySelector(":scope > .entry-title");
   const content = li.querySelector(":scope > .entry-content");
+  const entry = allEntries.find((e) => String(e.id) === li.dataset.id);
+  if (entry) li.querySelector(":scope > .entry-meta > .entry-date")?.setAttribute("data-short", blend.short(parseServerTime(entry.created_at)));
   if (!content || (name && !name.dataset.first) || li.querySelector(".note-edit-box")) return;
   //: Drawn again (a tick box pressed, the whole note arrived): the line is back at the head of it.
   if (name && !content.textContent.trimStart().startsWith(name.dataset.first)) return;
-  const entry = allEntries.find((e) => String(e.id) === li.dataset.id);
   if (!entry || entry.title) return;
   if (!name) {
     const made = blend.el("p", "entry-title", blend.name(entry));
@@ -1940,6 +1963,10 @@ blend.body = async (changes) => {
   const id = Number(location.hash.match(/notes\/(\d+)/)?.[1] || blend.note.tapped);
   const list = sheet?.querySelector(".note-page-list");
   if (!list || !id) return;
+  //: Its subject is known before the note is: the sheet arrives in its own colour.
+  const under = allEntries.find((entry) => entry.id === id)?.category;
+  const card = sheet.querySelector(".sheet-card-page");
+  if (under && card) card.classList.add("has-subject"), card.style.setProperty("--subject", categoryDotColour(under));
   const beside = blend.el("li", "blend-beside");
   list.append(beside);
   const [entry, data] = await Promise.all([fullEntry(id), blend.read()]).catch(() => []);
@@ -1948,9 +1975,9 @@ blend.body = async (changes) => {
   const title = sheet.querySelector(".sheet-head > .sheet-title");
   title?.replaceWith(blend.el("p", "blend-page-bar", blend.where(entry), blend.day(entry)));
   if (title) list.prepend(blend.el("li", "blend-day", title));
-  const card = list.querySelector("li[data-id]");
-  if (card) blend.unfilled(card), blend.closer(card);
-  beside.replaceChildren(...blend.beside(entry, data, null, await blend.company(card, entry)));
+  const page = list.querySelector("li[data-id]");
+  if (page) blend.unfilled(page), blend.closer(page);
+  beside.replaceChildren(...blend.beside(entry, data, null, await blend.company(page, entry)));
   blend.level(list, beside, blend.name(entry));
 };
 blend.watch(document.body, { childList: true }, (changes) => blend.body(changes));

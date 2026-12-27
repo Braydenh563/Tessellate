@@ -251,7 +251,7 @@ const LOOK = {
     sheet.href = `${href}?${version}`;
     document.head.appendChild(sheet);
   }
-  for (const src of ["/js/blend.js", "/js/blend-land.js"]) {
+  for (const src of ["/js/blend.js", "/js/blend-land.js", "/js/blend-wall.js"]) {
     const script = document.createElement("script");
     script.src = `${src}?${version}`;
     script.async = false; // in this order, and neither holds the page up

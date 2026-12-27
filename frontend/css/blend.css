@@ -1,6 +1,7 @@
 
 :root[data-design="blend"] {
   --rail: 6rem;
+  --wall: 17.5rem;
   /* A theme's own solid surface is the ground, and the rail is worked out from it, so all of them hold in both modes. */
   --ground: rgb(from var(--modal-bg) r g b);
   --rail-ground: color-mix(in srgb, var(--ink) 6%, var(--ground));
@@ -348,52 +349,7 @@
   :root[data-design="blend"] body[data-tab="notes"] .blend-parts {
     display: flex;
   }
-  :root[data-design="blend"] #notes-subtabs {
-    position: static;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.1rem;
-    width: auto;
-    max-width: none;
-    height: auto;
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-    background: none;
-    border: 0;
-    box-shadow: none;
-    mask: none;
-  }
-  :root[data-design="blend"] #notes-subtabs::before,
-  :root[data-design="blend"] #notes-subtabs::after,
-  :root[data-design="blend"] #notes-subtabs > button::after,
-  :root[data-design="blend"] #notes-subtabs > button > .ph {
-    display: none;
-  }
-  :root[data-design="blend"] #notes-subtabs > button {
-    height: var(--control-h-rail);
-    min-height: var(--control-h-rail);
-    margin: 0;
-    padding: 0 0.6rem;
-    background: none;
-    border: 0;
-    border-radius: var(--radius);
-    box-shadow: none;
-    color: var(--muted);
-    font-size: var(--text-base);
-    font-weight: 400;
-  }
-  :root[data-design="blend"] #notes-subtabs > button:hover {
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
-    color: var(--ink);
-  }
-  :root[data-design="blend"] #notes-subtabs > button:is(.active, [aria-selected="true"]) {
-    background: none;
-    box-shadow: none;
-    color: var(--ink);
-    font-weight: 600;
-  }
+
 }
 /* More, and the keys. */
 :root[data-design="blend"] .blend-more-menu {
@@ -549,7 +505,7 @@
 :root[data-design="blend"] .blend-main button:not([role]):hover {
   background: color-mix(in srgb, var(--act) 86%, var(--ground));
 }
-:root[data-design="blend"] .blend-main button:not([role]) > i:not(:only-child) {
+:root[data-design="blend"] .blend-main button:not([role], .icon-only) > i {
   display: none;
 }
 :root[data-design="blend"] .blend-main i {
@@ -589,10 +545,18 @@
   :root[data-design="blend"][data-boxless] .blend-one {
     display: none;
   }
-  :root[data-design="blend"] .blend-one > .blend-find {
-    margin-right: -5.5rem;
-    padding: 0 6rem 0 1.125rem;
+  /* One slab of paper holds the words and the act, whatever the act is called. */
+  :root[data-design="blend"] .blend-one::before {
+    content: "";
+    position: absolute;
+    inset: 0.75rem 0.75rem 0.25rem;
+    z-index: -1;
     background: var(--ground);
+    border-radius: 16px;
+  }
+  :root[data-design="blend"] .blend-one > .blend-find {
+    padding: 0 0.5rem 0 1.125rem;
+    background: none;
     border-radius: 16px;
     font-size: var(--text-md);
   }
@@ -686,19 +650,19 @@
 :root[data-design="blend"] #dash-hero:hover {
   color: var(--ink);
 }
-:root[data-design="blend"] .dash-hero-menu {
+:root[data-design="blend"] .dash-hero-text > .menu-wrap.menu-wrap {
   position: absolute;
   inset: -0.5rem;
   opacity: 1;
 }
-:root[data-design="blend"] .dash-hero-menu > button {
+:root[data-design="blend"] .dash-hero-text > .menu-wrap.menu-wrap > button {
   width: 100%;
   height: 100%;
   background: none;
   border: 0;
   box-shadow: none;
 }
-:root[data-design="blend"] .dash-hero-menu > button > i {
+:root[data-design="blend"] .dash-hero-text > .menu-wrap.menu-wrap > button > i {
   display: none;
 }
 :root[data-design="blend"] .dash-head .dash-dock {
@@ -1041,159 +1005,739 @@
   display: none;
 }
 
-/* --- Notes: the list, the page, and what you already know --------------------------------------------------------- */
+/* --- Notes: the wall of subjects, the page, and what you already know (blend-wall.js) --------------------------------- */
+/* Rail and wall are one grey ground, flush to the top; the page is paper. Only the open subject takes colour. */
+.has-subject {
+  --field: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76) h);
+  --mark: var(--subject);
+}
+:root[data-mode="dark"] .has-subject {
+  --field: oklch(from var(--subject) 0.42 calc(min(c, 0.13) * 0.52) h);
+  --mark: oklch(from var(--subject) max(l, 0.7) c h);
+}
+:root[data-design="blend"] .blend-field {
+  --on-field: color-mix(in oklab, var(--ink) 82%, var(--field));
+}
+:root[data-design="blend"] .blend-field:not(.has-subject) {
+  --field: color-mix(in srgb, var(--ink) 7%, var(--rail-ground));
+}
+/* One note, and a subject's three. */
+:root[data-design="blend"] .blend-hex {
+  display: inline-block;
+  flex: none;
+  width: 15px;
+  height: 17px;
+  background: var(--mark, var(--subject, var(--muted)));
+  clip-path: path("M5.94 1.1Q7.5 0.2 9.06 1.1L13.14 3.45Q14.7 4.35 14.7 6.15L14.7 10.85Q14.7 12.65 13.14 13.55L9.06 15.9Q7.5 16.8 5.94 15.9L1.86 13.55Q0.3 12.65 0.3 10.85L0.3 6.15Q0.3 4.35 1.86 3.45Z");
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li .category-mark:not(.has-category-icon) {
+  flex: none;
+  width: 19px;
+  height: 18px;
+  margin: 0;
+  background: var(--mark);
+  border-radius: 0;
+  clip-path: path("M8.54 0.68Q9.5 0.15 10.46 0.68L12.84 1.99Q13.8 2.53 13.8 3.63L13.8 6.18Q13.8 7.28 12.84 7.81L10.46 9.12Q9.5 9.65 8.54 9.12L6.16 7.81Q5.2 7.28 5.2 6.18L5.2 3.63Q5.2 2.53 6.16 1.99ZM3.74 8.88Q4.7 8.35 5.66 8.88L8.04 10.19Q9 10.72 9 11.82L9 14.38Q9 15.47 8.04 16.01L5.66 17.32Q4.7 17.85 3.74 17.32L1.36 16.01Q0.4 15.47 0.4 14.38L0.4 11.82Q0.4 10.72 1.36 10.19ZM13.34 8.88Q14.3 8.35 15.26 8.88L17.64 10.19Q18.6 10.72 18.6 11.82L18.6 14.38Q18.6 15.47 17.64 16.01L15.26 17.32Q14.3 17.85 13.34 17.32L10.96 16.01Q10 15.47 10 14.38L10 11.82Q10 10.72 10.96 10.19Z");
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li .category-mark:not(.has-category-icon)::before {
+  content: none;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li .category-mark.has-category-icon {
+  width: 19px;
+  margin: 0;
+  color: var(--mark);
+  font-size: 1.25rem;
+}
+:root[data-design="blend"] #browse.blend-wall {
+  display: flex;
+  flex-flow: row wrap;
+  align-content: flex-start;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #browse.blend-wall > #category-list {
+  display: contents;
+}
+:root[data-design="blend"] #browse.blend-wall > .dock {
+  position: static;
+  order: 0;
+  display: flex;
+  flex: 0 0 100%;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 1.75rem 0.75rem 0.25rem 1rem;
+  box-sizing: border-box;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #browse.blend-wall > .dock > .dock-identity {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] #browse.blend-wall > .dock > .dock-actions {
+  order: 1;
+  gap: 0;
+  margin: 0;
+}
+:root[data-design="blend"] #browse.blend-wall > .dock > .dock-actions > .dock-action-slot,
+:root[data-design="blend"] #browse.blend-wall > .dock .notes-view-toggle,
+:root[data-design="blend"] #browse.blend-wall > .dock .dock-word,
+:root[data-design="blend"] #browse.blend-wall > .dock .dock-menu-caret {
+  display: none;
+}
+/* Looking is one button; pressed, or holding words, it is a row. */
+:root[data-design="blend"] #browse.blend-wall > .dock > .dock-find {
+  order: 2;
+  flex: 0 0 100%;
+  height: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-design="blend"] #browse.blend-wall > .dock > .dock-find:is(:focus-within, :has(> .dock-search input:not(:placeholder-shown)), :has(details[open])) {
+  height: auto;
+  margin: 0.5rem 0 0.25rem;
+  overflow: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+:root[data-design="blend"] #browse.blend-wall > .dock .dock-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* A row of the wall: three tiles, a name, how many. */
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li {
+  position: relative;
+  order: 1;
+  display: none;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0 1.25rem 0 1rem;
+  box-sizing: border-box;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.blend-slat {
+  display: flex;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open ~ li.blend-slat {
+  order: 4;
+}
+@media (hover: hover) {
+  :root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.blend-slat:not(.is-open):hover {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.category-nested {
+  padding-left: calc(1rem + var(--nest, 1) * 1.25rem);
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li > .category-name {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-every > .category-name > i {
+  display: none;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li > .count {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li > .category-actions {
+  position: absolute;
+  inset: 0 0.6rem 0 auto;
+  display: flex;
+  align-items: center;
+  background: none;
+  transform: none;
+}
+/* The open one: the head of its field. */
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open {
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  background: var(--field);
+  border-radius: 18px 0 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open.is-every {
+  --field: color-mix(in srgb, var(--ink) 7%, var(--rail-ground));
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open > .count {
+  display: none;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open > .category-actions {
+  inset: 0.5rem 0.6rem 0 auto;
+  height: auto;
+  opacity: 1;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open.has-subject {
+  --mark: var(--ground);
+}
+:root[data-design="blend"][data-mode="dark"] #browse.blend-wall #category-list#category-list > li.is-open.has-subject {
+  --mark: var(--ink);
+}
+/* The ways to look at every note, while every note is open. */
+:root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.is-way {
+  order: 2;
+  display: flex;
+  flex: 0 0 50%;
+  gap: 0.4rem;
+  min-height: var(--target-min);
+  padding: 0 0.75rem 0 1rem;
+  background: color-mix(in srgb, var(--ink) 7%, var(--rail-ground));
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.is-way:is(:hover, .active) {
+  color: var(--ink);
+}
+:root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.is-way.active {
+  font-weight: 600;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-way > .category-name {
+  flex: 0 1 auto;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-way > .category-name > i {
+  display: none;
+}
+:root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-way > .count {
+  font-size: var(--text-sm);
+}
+/* The field. */
+:root[data-design="blend"] .blend-field {
+  order: 3;
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0 0 0.5rem;
+  padding: 0 0 0.75rem;
+  box-sizing: border-box;
+  background: var(--field);
+  border-radius: 0 0 0 18px;
+}
+:root[data-design="blend"] .blend-field[data-scrolls] {
+  max-height: max(18rem, calc(100dvh - 6.75rem - var(--slats, 8) * 2.5rem));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+:root[data-design="blend"] #browse.blend-wall.is-every > .blend-field[data-scrolls] {
+  max-height: max(18rem, calc(100dvh - 11.5rem - var(--slats, 8) * 2.5rem));
+}
+:root[data-design="blend"] .blend-field-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  margin-bottom: 0.25rem;
+  padding: 0 1.25rem 0 1rem;
+  background: var(--field);
+  color: var(--on-field);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .blend-field-head :is(.select-shell, .select-opener) {
+  flex: 0 1 auto;
+  gap: 0.25rem;
+  width: auto;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--on-field);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .blend-field-count {
+  flex: none;
+}
+/* A note in it: the last three say a little, the rest are a line each. The open one is paper, and joins the page. */
+:root[data-design="blend"] #browse.blend-wall #entry-list {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 1.25rem 0.5rem 1rem;
+  overflow: visible;
+  contain: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing):hover:not(.is-open-note) {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note {
+  margin-left: 0.5rem;
+  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+  background: var(--ground);
+  border-radius: 14px 0 0 14px;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note:first-child {
+  margin-top: 14px;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note::before,
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: 0;
+  left: auto;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 0 0, transparent 13.5px, var(--ground) 14px);
+  pointer-events: none;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note::after {
+  top: 100%;
+  background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--ground) 14px);
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > :is(.row-expand, .entry-more, .entry-links, .entry-media, .entry-attachments, .entry-content, .meeting-glance),
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-meta > *:not(.entry-date) {
+  display: none;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-title {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font: 500 var(--text-base) / 1.4 var(--own-words);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-meta {
+  display: contents;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-meta > .entry-date {
+  position: static;
+  grid-area: 1 / 2;
+  display: block;
+  visibility: visible;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--on-field);
+  font-size: 0;
+  line-height: 1.4;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-meta > .entry-date::after {
+  content: attr(data-short);
+  position: static;
+  font-size: var(--text-sm);
+}
+/* A row cut by the foot of the field fades there, so there is more to see and not a broken row. */
+:root[data-design="blend"] .blend-field[data-scrolls] {
+  mask: linear-gradient(to top, transparent, #000 1.5rem) bottom / 100% 1.5rem no-repeat, linear-gradient(#000, #000) top / 100% calc(100% - 1.5rem) no-repeat;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing):is([aria-posinset="1"], [aria-posinset="2"], [aria-posinset="3"], .is-open-note, .blend-field.is-finding li) {
+  padding-block: 0.75rem;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing):is([aria-posinset="1"], [aria-posinset="2"], [aria-posinset="3"], .is-open-note, .blend-field.is-finding li) > .entry-title {
+  font-weight: 600;
+  white-space: normal;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing):is([aria-posinset="1"], [aria-posinset="2"], [aria-posinset="3"], .is-open-note, .blend-field.is-finding li) > .entry-content:not(.is-said) {
+  grid-area: 2 / 1 / 3 / 3;
+  display: -webkit-box;
+  height: auto;
+  max-height: none;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--on-field);
+  font: 400 var(--text-sm) / 1.4 var(--own-words);
+  mask: none;
+  white-space: normal;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note > .entry-content,
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note > .entry-meta > .entry-date {
+  color: var(--muted);
+}
+:root[data-design="blend"] #browse.blend-wall #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :is(span, p, ul, ol, li, h1, h2, h3, blockquote, .wiki-link) {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content :is(input, img, br, button:not(.wiki-link)) {
+  display: none;
+}
+:root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-favourite-row > .entry-title::before {
+  content: "\e3e2";
+  content: "\e3e2" / "Favourite, ";
+  margin-right: 0.35em;
+  font: 400 0.875em / 1 "Phosphor";
+}
+/* The handle to carry a row by: dots at its edge, with no card of their own. */
+:root[data-design="blend"] .obj-grip.obj-grip:not(:focus-visible) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+/* With every note open a row says whose it is, in words, under its name. */
+:root[data-design="blend"] #browse.blend-wall.is-every:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-meta > .chip.category {
+  grid-area: 2 / 1 / 3 / 3;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 0;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--on-field);
+  font: 400 var(--text-sm) / 1.4 var(--ui-font);
+}
+:root[data-design="blend"] #browse.blend-wall.is-every:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) > .entry-content:not(#glide) {
+  display: none;
+}
+/* Shown as cards: the field is the page, and each note a sheet of paper on its subject's colour. */
+:root[data-design="blend"] #browse.blend-wall.is-cards {
+  --slats: 0;
+  display: grid;
+  grid-template-columns: var(--wall) minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  min-height: 100dvh;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards > .dock,
+:root[data-design="blend"] #browse.blend-wall.is-cards > #category-list#category-list > li {
+  grid-column: 1;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards :is(li.is-open.has-subject, .blend-field.has-subject) {
+  --field: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37) h);
+  --mark: var(--subject);
+}
+:root[data-design="blend"][data-mode="dark"] #browse.blend-wall.is-cards :is(li.is-open.has-subject, .blend-field.has-subject) {
+  --field: oklch(from var(--subject) 0.3 calc(min(c, 0.13) * 0.34) h);
+  --mark: oklch(from var(--subject) max(l, 0.7) c h);
+}
+/* The one box stands on the field there, so it is paper. */
+:root[data-design="blend"] body.shows-cards[data-tab="notes"] .blend-one {
+  background: var(--ground);
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards > .blend-field {
+  grid-area: 1 / 2 / span 200;
+  align-self: start;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--bar) 2rem 2rem 1.5rem;
+  border-radius: 18px 0 0 18px;
+  mask: none;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards > .blend-field > .blend-field-head {
+  position: static;
+  justify-content: flex-start;
+  gap: 1.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id]:not(.is-editing, .is-writing) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: auto;
+  min-height: 11rem;
+  margin: 0;
+  padding: 1rem;
+  overflow: hidden;
+  background: var(--ground);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+  cursor: pointer;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-title {
+  margin: 0;
+  padding: 0;
+  font: 600 var(--text-h3) / 1.3 var(--own-words);
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-content:not(.is-said) {
+  display: -webkit-box;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  color: var(--muted);
+  font: 400 var(--text-base) / 1.5 var(--own-words);
+  mask: none;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > :is(.row-expand, .entry-more, .entry-links, .is-said),
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-meta > *:not(.entry-date, .chip.category) {
+  display: none;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-meta {
+  position: static;
+  display: flex;
+  justify-content: space-between;
+  margin: auto 0 0;
+  padding: 0.5rem 0 0;
+  border: 0;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards:not(.is-every) #entry-list > li[data-id] > .entry-meta > .chip.category {
+  display: none;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-meta > .chip.category {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] #browse.blend-wall.is-cards #entry-list > li[data-id] > .entry-meta > .entry-date {
+  position: static;
+  visibility: visible;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+@media (min-width: 820px) {
+  :root[data-design="blend"] #tab-notes > .layout.layout:has(> .tab-main > #browse.is-cards:not(.hidden)) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse.is-cards) > .blend-note {
+    display: none;
+  }
+}
+/* On a phone the wall is the page, and the open field runs from edge to edge. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] body.shows-wall[data-tab="notes"],
+  :root[data-design="blend"] body.shows-wall[data-tab="notes"] :is(#top-bar#top-bar, #app-main#app-main, #tab-notes#tab-notes) {
+    background: var(--rail-ground);
+  }
+  :root[data-design="blend"] body.shows-wall #tab-notes#tab-notes,
+  :root[data-design="blend"] body.shows-wall #tab-notes > .layout > .tab-main.tab-main {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  :root[data-design="blend"] #browse.blend-wall > .dock#notes-dock,
+  :root[data-design="blend"] #tab-notes#tab-notes #browse.blend-wall > .dock.dock:not(#glide) {
+    min-height: 0;
+    margin: 0;
+    padding: 0 1.25rem;
+  }
+  :root[data-design="blend"] #browse.blend-wall #category-list#category-list > li {
+    min-height: 3.25rem;
+    padding-inline: 1.25rem;
+    font-size: 1.0625rem;
+  }
+  :root[data-design="blend"] #browse.blend-wall #category-list#category-list > li:not(.is-open) > .category-actions {
+    display: none;
+  }
+  :root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open {
+    border-radius: 22px 22px 0 0;
+  }
+  :root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.is-way {
+    min-height: var(--control-h-touch);
+    padding-inline: 1.25rem;
+  }
+  :root[data-design="blend"] .blend-field {
+    margin: 0;
+    padding-bottom: 1rem;
+    border-radius: 0;
+  }
+  :root[data-design="blend"] .blend-field-head {
+    position: static;
+    padding-inline: 1.25rem;
+  }
+  :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing) {
+    min-height: 3rem;
+    padding: 0.6rem 1.25rem;
+  }
+}
+/* The wall's own menu: what is shown, what is changed, what is made, what is taken out. */
+:root[data-design="blend"] .dock-menu-list.is-wall-menu > :is(.dock-arrange, .dock-arrange-label):not(#glide):not(#glide) {
+  display: none !important;
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] .dock-menu-list.is-wall-menu:not(#glide):not(#glide) {
+    width: 20rem;
+    min-width: 0;
+  }
+  :root[data-design="blend"] .dock-menu-list.is-wall-menu .doc-dock-menu-item:not(#glide) {
+    flex: none;
+    height: auto;
+    padding-block: 0.3rem;
+    color: var(--ink);
+    white-space: normal;
+  }
+}
+:root[data-design="blend"] .blend-rule {
+  width: auto;
+  height: 1px;
+  margin: 0.35rem 0.6rem;
+  background: var(--line);
+  border: 0;
+}
+/* The part of Notes you are in, and the way to every other: one word at one place. */
+:root[data-design="blend"] .blend-part {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--control-h-rail);
+  margin-left: -0.5rem;
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
+:root[data-design="blend"] body[data-tab="notes"] .blend-part {
+  display: inline-flex;
+}
+:root[data-design="blend"] .blend-part:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+:root[data-design="blend"] .blend-part > .ph {
+  font-size: 0.75rem;
+}
+:root[data-design="blend"] #notes-subtabs#notes-subtabs {
+  display: none;
+}
+@media (min-width: 820px) {
+  :root[data-design="blend"] #tab-notes > .layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0;
+    height: 100dvh;
+    max-width: none;
+  }
+  :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse:not(.hidden)) {
+    grid-template-columns: var(--wall) minmax(0, 1fr) !important;
+  }
+  :root[data-design="blend"] #tab-notes > .layout:has(> .tab-main > #browse.hidden) > .blend-note {
+    display: none;
+  }
+  :root[data-design="blend"] #tab-notes > .layout > .tab-main.tab-main {
+    grid-area: 1 / 1;
+    min-width: 0;
+    height: 100dvh;
+    margin: 0;
+    padding: var(--bar) 0 0;
+    box-sizing: border-box;
+    overflow: hidden auto;
+    border: 0;
+    border-radius: 0;
+    scrollbar-width: thin;
+  }
+  :root[data-design="blend"] #tab-notes > .layout > .tab-main.tab-main:has(> #browse:not(.hidden)) {
+    padding: 0;
+    background: var(--rail-ground);
+    scrollbar-width: none;
+  }
+  :root[data-design="blend"] #tab-notes > .layout > :is(#sidebar, #notes-rail, .notes-rail-resize) {
+    display: none !important;
+  }
+}
+
+/* --- Notes: the page, and what you already know --------------------------------------------------------- */
 @media (min-width: 820px) {
   :root[data-design="blend"] #tab-notes {
     --page-gutter: 0px;
-    padding: var(--bar) 0 0;
+    padding: 0;
     overflow: hidden;
   }
-  :root[data-design="blend"] #tab-notes > .layout {
-    position: relative;
-    height: 100%;
-    max-width: none;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 0;
-  }
-  :root[data-design="blend"] #tab-notes > .layout:has(#browse:not(.hidden)):not(:has(#notes-view-gallery.active)) {
-    grid-template-columns: 21.5rem minmax(0, 1fr) !important;
-  }
-  :root[data-design="blend"] #tab-notes > .layout:is(:has(#browse.hidden), :has(#notes-view-gallery.active)) > .blend-note {
-    display: none;
-  }
-  :root[data-design="blend"] #tab-notes .tab-main {
-    grid-column: 1;
-    grid-row: 1;
-    min-width: 0;
-    height: calc(100dvh - var(--bar));
-    margin: 0;
-    overflow: hidden auto;
-    padding: 0;
-    border-right: 1px solid var(--line);
-    scrollbar-width: thin;
-    scrollbar-gutter: auto;
-  }
-  :root[data-design="blend"] #tab-notes #browse {
-    padding: 0;
-  }
-  :root[data-design="blend"] :where(#notes-rail):is(#notes-rail, .notes-rail-resize),
-  :root[data-design="blend"] :where(.notes-rail-resize):is(#notes-rail, .notes-rail-resize) {
-    display: none !important;
-  }
-  :root[data-design="blend"] #tab-notes #sidebar {
-    display: none;
-  }
-  :root[data-design="blend"] .shows-subjects > #sidebar {
-    display: flex !important;
-    position: absolute;
-    z-index: var(--layer-panel);
-    top: 3.4rem;
-    left: 0.5rem;
-    width: 19rem;
-    height: auto;
-    max-height: calc(100dvh - 5rem);
-    overflow: auto;
-    padding: 0.6rem;
-    background: var(--modal-bg);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
-  }
-  :root[data-design="blend"] #sidebar .sidebar-collapse-toggle,
-  :root[data-design="blend"] #sidebar .sidebar-resize,
-  :root[data-design="blend"] #sidebar .sidebar-rail-name {
-    display: none;
-  }
 
-  /* The list's own line: whose notes, then find. */
-  :root[data-design="blend"] #browse > .dock {
-    position: sticky;
-    top: 0;
-    z-index: calc(var(--layer-stuck) + 1);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.25rem;
-    margin: 0;
-    padding: 0.65rem 0.75rem 0.6rem;
-    background: var(--ground);
-    border-bottom: 1px solid var(--line);
-  }
-  :root[data-design="blend"] #browse > .dock .dock-identity {
-    flex: 1 1 0;
-    order: 1;
-    min-width: max-content;
-  }
-  :root[data-design="blend"] .blend-subjects {
-    max-width: 100%;
-    min-height: var(--target-min);
-    padding: 0 0.4rem;
-    margin: 0 0 0 -0.4rem;
-    background: none;
-    border: 0;
-    box-shadow: none;
-    color: var(--ink);
-    text-align: left;
-  }
-  :root[data-design="blend"] .blend-subjects::after {
-    content: "";
-    width: 0.4rem;
-    height: 0.4rem;
-    margin: 0 0 0.2rem 0.6rem;
-    border: solid var(--muted);
-    border-width: 0 1.5px 1.5px 0;
-    rotate: 45deg;
-  }
-  :root[data-design="blend"] #browse #entries-heading {
-    font-size: var(--text-h3);
-    font-weight: 600;
-  }
-  :root[data-design="blend"] #browse > .dock .dock-actions {
-    order: 2;
-    margin: 0;
-    gap: 0.25rem;
-  }
-  :root[data-design="blend"] #browse > .dock .dock-actions > .dock-action-slot,
-  :root[data-design="blend"] #browse > .dock #notes-view-rows,
-  :root[data-design="blend"] #browse > .dock #notes-view-cards {
-    display: none;
-  }
-  :root[data-design="blend"] #browse > .dock .dock-find {
-    order: 3;
-    flex: 1 1 calc(100% - 2.75rem);
-    min-width: 0;
-    gap: 0.25rem;
-  }
-  :root[data-design="blend"] #browse > .dock .dock-search {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  :root[data-design="blend"] #browse > .dock .dock-arrange {
-    order: 4;
-    flex: 0 0 auto;
-    gap: 0;
-  }
-  :root[data-design="blend"] #browse > .dock .dock-word,
-  :root[data-design="blend"] #browse > .dock .dock-menu-caret {
-    display: none;
-  }
+  
+
+  
+
+  
 
   /* The page. */
   :root[data-design="blend"] .blend-note {
     grid-column: 2;
     grid-row: 1;
-    height: calc(100dvh - var(--bar));
+    height: 100dvh;
     overflow: hidden auto;
     display: grid;
-    grid-template-columns: minmax(0, 38rem) minmax(15rem, 20rem);
+    grid-template-columns: minmax(0, 35rem) minmax(14rem, 18rem);
     justify-content: start;
     align-content: start;
-    gap: clamp(2.5rem, 4vw, 5rem);
-    padding: 0 2rem 4rem 2.5rem;
+    gap: clamp(2.5rem, 4vw, 4.5rem);
+    padding: 0 2rem 4rem clamp(2.5rem, 4.7vw, 6rem);
     box-sizing: border-box;
   }
 }
 :root[data-design="blend"] .blend-page-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ground);
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -1203,15 +1747,39 @@
 :root[data-design="blend"] .blend-page-bar .blend-made {
   flex: 1 1 auto;
 }
+:root[data-design="blend"] .blend-where + .blend-made {
+  margin-left: -0.25rem;
+}
 :root[data-design="blend"] .blend-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-height: var(--target-min);
   padding: 0;
-  margin: 0 0.75rem 0 0;
+  margin: 0;
   background: none;
   border: 0;
   box-shadow: none;
-  color: var(--subject-ink);
-  font-weight: 600;
+  color: inherit;
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+:root[data-design="blend"] .blend-where:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+/* A name in the text is underlined in its subject's colour; the words stay the words. */
+:root[data-design="blend"] .blend-page-list .entry-content .wiki-link.wiki-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline 2px var(--mark, var(--subject, var(--muted)));
+  text-underline-offset: 5px;
 }
 :root[data-design="blend"] .blend-page > .blend-page-list {
   display: block;
@@ -1230,8 +1798,8 @@
 }
 :root[data-design="blend"] .blend-page-list > li > .entry-title {
   margin: 0 0 1rem;
-  font: 600 1.875rem / 1.25 var(--own-words);
-  letter-spacing: -0.01em;
+  font: 600 2.125rem / 1.2 var(--own-words);
+  letter-spacing: -0.015em;
   white-space: normal;
 }
 :root[data-design="blend"] .blend-page-list .entry-content {
@@ -1267,42 +1835,72 @@
 
 /* What you already know: the other note's own words, then why it is here. */
 :root[data-design="blend"] .blend-beside {
-  padding: 1.05rem 0 0;
+  padding: 0;
+}
+/* What scrolls goes under the page's own line, on both columns of it. */
+:root[data-design="blend"] .blend-note > .blend-beside::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  height: calc(var(--bar) + 1rem);
+  background: linear-gradient(var(--ground) var(--bar), transparent);
 }
 :root[data-design="blend"] .blend-beside h3 {
-  margin: 0 0 0.75rem;
+  margin: 2rem 0 0.75rem;
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 400;
 }
-:root[data-design="blend"] .blend-beside h3:not(:first-child) {
-  margin-top: 1.75rem;
+:root[data-design="blend"] .blend-beside h3:first-child {
+  margin-top: 0;
 }
+/* A tile, the note's name, two lines of it, and why it is here. */
 :root[data-design="blend"] .blend-gloss,
 :root[data-design="blend"] .blend-due {
-  display: block;
-  margin: 0 0 1.1rem;
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  gap: 0 0.875rem;
+  margin: 0 0 1.5rem;
   padding: 0;
   color: var(--ink);
   text-decoration: none;
 }
-:root[data-design="blend"] .blend-gloss b {
-  color: var(--subject-ink);
+:root[data-design="blend"] .blend-gloss > .blend-hex {
+  margin-top: 0.15rem;
 }
-:root[data-design="blend"] :is(.blend-gloss, .blend-due) b,
-:root[data-design="blend"] :is(.blend-gloss, .blend-due) q,
-:root[data-design="blend"] :is(.blend-gloss, .blend-due) span {
-  display: block;
+:root[data-design="blend"] .blend-due::before {
+  content: "";
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: 0.1rem 0 0 -1px;
+  border: 2px solid var(--mark, var(--subject, var(--ink)));
+  border-radius: 5px;
+}
+:root[data-design="blend"] :is(.blend-gloss, .blend-due) :is(b, q, span) {
+  grid-column: 2;
+}
+:root[data-design="blend"] :is(.blend-gloss, .blend-due) b {
+  color: var(--ink);
+  font: 600 var(--text-base) / 1.4 var(--own-words);
 }
 :root[data-design="blend"] .blend-gloss:hover b {
   text-decoration: underline;
 }
 :root[data-design="blend"] .blend-gloss q {
-  margin: 0.1rem 0 0.2rem;
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  font: 400 var(--text-base) / 1.4 var(--own-words);
   quotes: none;
-  font: 400 1rem / 1.5 var(--own-words);
 }
 :root[data-design="blend"] :is(.blend-gloss, .blend-due) span {
+  margin-top: 0.1rem;
   color: var(--muted);
   font-size: var(--text-sm);
 }
@@ -1324,9 +1922,11 @@
   min-height: var(--target-min);
   padding: 0 0.8rem;
   background: none;
-  border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  border: 0;
+  border-radius: 10px;
   box-shadow: none;
   color: var(--ink);
+  font-size: var(--text-base);
   font-weight: 600;
 }
 
@@ -1338,148 +1938,17 @@
 :root[data-design="blend"] .blend-page-list .entry-meta .chip:not(:first-child):is(.when, .tag-add) {
   margin-left: 0.5rem;
 }
-:root[data-design="blend"] .blend-page-list .suggested-tag .ph-text::before {
+:root[data-design="blend"] .blend-page-list .suggested-tag:not(.filing-offer) .ph-text::before {
   content: "#";
 }
 /* A row: its subject's edge, its name, a line of it, when. */
-:root[data-design="blend"] #browse .entry-list {
-  display: block;
-  margin: 0;
-  padding: 0;
-}
+
 /* A row being written in wears `is-editing` or `is-writing`; the gallery's list wears `is-gallery`. The element and the id
    inside `:not` never match: they keep these rules' weight where it was. */
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) {
-  position: relative;
-  display: grid;
-  grid-template: auto auto / minmax(0, 1fr) auto;
-  gap: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0.55rem 0.9rem 0.6rem;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-  cursor: pointer;
-  transform: none;
-}
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:hover {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-}
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id].is-open-note {
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-}
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .row-expand,
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-more,
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-links,
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-media,
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-attachments {
-  display: none;
-}
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-title {
-  grid-area: 1 / 1;
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.5;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content {
-  grid-area: 2 / 1;
-  display: block;
-  height: 1lh;
-  max-height: 1lh;
-  margin: 0;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.4rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  mask: none;
-}
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content span,
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content p,
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content ul,
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content ol,
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content li,
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content h1,
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content h2,
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content h3,
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content blockquote {
-  display: inline;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font: inherit;
-  color: inherit;
-}
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content :where(input):is(input, img, br, button:not(.wiki-link)),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content :where(img):is(input, img, br, button:not(.wiki-link)),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content :where(br):is(input, img, br, button:not(.wiki-link)),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content :where(button:not(.wiki-link)):is(input, img, br, button:not(.wiki-link)) {
-  display: none;
-}
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta {
-  grid-area: 1 / 2 / 3 / 3;
-  position: static;
-  display: flex;
-  flex-flow: column;
-  align-items: flex-end;
-  contain: none;
-  animation: none;
-  transform: none;
-  width: 5.75rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(span):not(.entry-date, .category),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(button):not(.entry-date, .category),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(a):not(.entry-date, .category),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(div):not(.entry-date, .category),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(i):not(.entry-date, .category),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(time):not(.entry-date, .category),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(small):not(.entry-date, .category) {
-  display: none;
-}
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) .entry-date {
-  display: block;
-  text-align: right;
-  line-height: 1.4rem;
-  margin: 0;
-  min-height: 0;
-  height: 1lh;
-  padding: 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
+
 /* Whose note it is: the subject's own name in its own colour, under the date. A stripe down the row's side would say it
    to nobody who does not know the colours by heart. */
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) .chip.category {
-  display: block;
-  width: 100%;
-  min-height: 0;
-  height: 1lh;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  color: var(--subject-ink);
-  font-size: var(--text-sm);
-  line-height: 1.4rem;
-  text-align: right;
-  text-overflow: ellipsis;
-}
-:root[data-design="blend"] #tab-notes #entry-list .chip.category > i {
-  display: none;
-}
+
 /* A subject's colour as ink: the same hue, dark or light enough to read. */
 :root[data-design="blend"] :where(.chip.category):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
 :root[data-design="blend"] :where(.blend-gloss):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
@@ -1597,10 +2066,54 @@
   border: 0;
   box-shadow: none;
 }
+/* A note on a phone: its subject's colour at the head, its page a sheet of paper under it. */
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject,
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject > .sheet-head {
+  background: var(--field);
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject > .sheet-head {
+  min-height: 3.75rem;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject > .sheet-head .blend-made:not(#glide) {
+  color: var(--on-field);
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject .blend-where > .blend-hex {
+  display: none;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject .blend-page-bar {
+  background: none;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject .blend-page-bar > * {
+  color: var(--ink);
+  font-size: 1.0625rem;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.has-subject .blend-where {
+  font-weight: 600;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.sheet-card-page {
+  padding: env(safe-area-inset-top, 0px) 0 calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page.sheet-card-page > .sheet-head {
+  margin-top: 0;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .note-page-list > li > .entry-meta.note-meta.entry-meta {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .note-page-bar.thumb-bar {
+  background: var(--rail-ground);
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .note-page-list {
+  background: var(--ground);
+  margin: 0;
+  padding: 1.25rem 0.25rem 1rem;
+  border-radius: 22px 22px 0 0;
+}
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] :where(h2):is(h2, h3, .sheet-title),
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] :where(h3):is(h2, h3, .sheet-title),
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] :where(.sheet-title):is(h2, h3, .sheet-title) {
-  font: 600 1.375rem / 1.3 var(--own-words);
+  font: 600 1.625rem / 1.3 var(--own-words);
+  letter-spacing: -0.01em;
 }
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] :is(h2, h3, .sheet-title) > i {
   display: none;
@@ -1631,7 +2144,8 @@
   gap: 0.25rem 1rem;
   margin-top: 1rem;
 }
-:root[data-design="blend"] .note-page-list .chip {
+:root[data-design="blend"] .note-page-list .note-meta > .chip.chip {
+  margin-inline: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -1656,18 +2170,7 @@
 :root[data-design="blend"] .note-page-list > li > .entry-meta .chip.category {
   background: none;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta {
-  gap: 0;
-}
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(span),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(button),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(a),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(div),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(i),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(time),
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(small) {
-  flex: 0 0 1.4rem;
-}
+
 :root[data-design="blend"] .blend-more {
   min-height: var(--target-min);
   padding: 0;
@@ -2695,7 +3198,8 @@
 :where(details)::highlight(blend-said),
 :where(figure)::highlight(blend-said),
 :where(tspan)::highlight(blend-said) {
-  text-decoration: underline 1.5px color-mix(in srgb, currentcolor 40%, transparent);
+  text-decoration: underline 2px color-mix(in srgb, currentcolor 28%, transparent);
+  text-underline-offset: 5px;
 }
 :where(p)::highlight(blend-lit),
 :where(li)::highlight(blend-lit),
@@ -2822,7 +3326,26 @@
     background: var(--ground);
   }
   :root[data-design="blend"] body[data-tab="notes"] .blend-title {
-    visibility: hidden;
+    display: none;
+  }
+  :root[data-design="blend"] body[data-tab="notes"] > .blend-line.blend-line {
+    padding-left: 1rem;
+    background: linear-gradient(90deg, transparent var(--wall), var(--ground) 0);
+    pointer-events: none;
+  }
+  :root[data-design="blend"] body[data-tab="notes"] > .blend-line > * {
+    pointer-events: auto;
+  }
+  /* The box has the line, so the page's own bar is the row under it. */
+  :root[data-design="blend"] #tab-notes .blend-note {
+    padding-top: var(--bar);
+  }
+  :root[data-design="blend"] #tab-notes .blend-note .blend-beside::before {
+    display: none;
+  }
+  :root[data-design="blend"] #tab-notes .blend-note .blend-page-bar {
+    position: static;
+    min-height: var(--control-h-touch);
   }
 
   :root[data-design="blend"] .blend-parts {
@@ -2864,9 +3387,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
-  :root[data-design="blend"] #tab-notes > .layout:has(#browse:not(.hidden)):not(:has(#notes-view-gallery.active)) {
-    grid-template-columns: 18rem minmax(0, 1fr) !important;
-  }
+  
 }
 @media (max-width: 819.98px) {
   :root[data-design="blend"] .blend-note.blend-note {
@@ -2932,17 +3453,12 @@
     padding: 0 1rem;
     border: 0;
   }
-  :root[data-design="blend"] #browse,
   :root[data-design="blend"] #chat-main {
     padding: 0;
     border: 0;
     box-shadow: none;
   }
 
-  :root[data-design="blend"] #browse > .dock[data-dock-name="notes"] {
-    top: 0;
-    margin: 0 0 0.5rem;
-  }
   :root[data-design="blend"] #tab-timeline .dock-group,
   :root[data-design="blend"] #tab-timeline .dock-actions {
     flex: none;
@@ -4393,9 +4909,6 @@
     border: 0;
   }
 }
-:root[data-design="blend"] #entry-list .entry-edited {
-  display: none;
-}
 
 /* === the phone: one bar says where you are, one row holds what acts on it ============================================ */
 @media (max-width: 599.98px) {
@@ -4593,11 +5106,7 @@
     mask-image: linear-gradient(to left, transparent, #000 2.5rem);
   }
 }
-@media (pointer: coarse) {
-  :root[data-design="blend"] #notes-subtabs > button {
-    min-height: var(--target-min);
-  }
-}
+
 @media (min-width: 600px) and (max-width: 1099.98px) {
   :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock,
   :root[data-design="blend"] #graph-card#graph-card .graph-overlay > .dock {
@@ -4696,33 +5205,11 @@
 :root[data-design="blend"] .theme-card[aria-pressed="true"] > .theme-card-name {
   color: var(--ink);
 }
-@media (min-width: 600px) and (max-width: 819.98px) {
-  :root[data-design="blend"] :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar).sidebar-sheet-open {
-    box-shadow: 1px 0 0 var(--line), var(--glass-shadow) !important;
-  }
-}
+
 /* A window made narrow keeps the list's name plain: there the subjects open from their own button beside it. */
-@media (max-width: 819.98px) {
-  :root[data-design="blend"] button.blend-subjects.blend-subjects {
-    min-height: 0;
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-    color: var(--ink);
-    pointer-events: none;
-  }
-}
+
 /* Open is a caret that points down; chosen is ink on a fill. Neither is the accent's to say. */
-:root[data-design="blend"] #sidebar .sidebar-fold-toggle[aria-expanded="true"] {
-  background: none;
-  color: var(--muted);
-}
-:root[data-design="blend"] #sidebar .active:not(.sidebar-fold-toggle),
-:root[data-design="blend"] #sidebar [aria-current]:not(.sidebar-fold-toggle) {
-  background: color-mix(in srgb, var(--ink) 13%, transparent);
-  color: var(--ink);
-}
+
 @media (min-width: 1100px) {
   /* The chat's own menu stops where the line's buttons begin. */
   :root[data-design="blend"] #tab-chat #chat-main > .chat-toolbar.dock {
@@ -4837,9 +5324,7 @@
     border-radius: 0;
     color: var(--ink);
   }
-  :root[data-design="blend"] #notes-subtabs > button::after {
-    background: var(--ink);
-  }
+  
 }
 @media (max-width: 599.98px) {
   /* Every row has its rule. */
@@ -5081,35 +5566,9 @@
   font-size: 1.25rem;
 }
 /* In the list it is one line like any note: when, in place of its first words. */
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id].meeting-card:not(textarea, :where(.is-editing, .is-writing)) > .entry-content,
-:root[data-design="blend"] #entry-list > .meeting-card .meeting-glance-row:nth-child(n + 2) {
-  display: none;
-}
-:root[data-design="blend"] #entry-list > .meeting-card > .meeting-glance {
-  grid-area: 2 / 1;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.4rem;
-  pointer-events: none;
-}
-:root[data-design="blend"] #entry-list > .meeting-card .meeting-glance .is-name {
-  color: inherit;
-}
 
 /* A one-line note is its own name; the row stays as tall as the rest. */
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content.is-said {
-  visibility: hidden;
-}
-:root[data-design="blend"] #tab-notes #entry-list .entry-content > .wiki-link,
-:root[data-design="blend"] #tab-notes #entry-list .entry-content .wiki-link {
-  display: inline;
-  min-height: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-}
+
 :root[data-design="blend"] .blend-none {
   color: var(--muted);
 }
@@ -5387,22 +5846,10 @@
   font-size: var(--text-sm);
 }
 /* A list of one subject does not say so on every row. */
-:root[data-design="blend"] #tab-notes #entry-list.is-one-subject > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) .chip.category {
-  display: none;
-}
+
 @media (max-width: 819.98px) {
-  :root[data-design="blend"] #browse > .blend-room {
-    margin: 0 0 1.25rem;
-  }
-  :root[data-design="blend"] #browse > .blend-room > h2 {
-    font-size: 2.5rem;
-  }
-  :root[data-design="blend"] #browse > .blend-room .blend-room-strip {
-    width: 100%;
-  }
-  :root[data-design="blend"] #browse > .blend-room .blend-room-strip a {
-    width: calc(100% / 15.5);
-  }
+
+  
   :root[data-design="blend"] .blend-room > .blend-room-says {
     margin-bottom: 1rem;
     font-size: var(--text-lg);
@@ -5940,12 +6387,7 @@
   align-self: baseline;
 }
 /* What stands on a line stands on it: a row's day level with the words beside it, a note's boxes with theirs. */
-:root[data-design="blend"] #tab-notes #entry-list#entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta {
-  gap: 0;
-}
-:root[data-design="blend"] #tab-notes #entry-list#entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > .entry-date {
-  position: static;
-}
+
 :root[data-design="blend"] .blend-page-list .entry-task input.cm-md-task {
   top: 0.2rem;
 }
@@ -6070,14 +6512,7 @@
   color: var(--muted);
 }
 /* No row has a strip over its date here (its page has the actions), so the date stays under the pointer. */
-@media (min-width: 820px) {
-  :root[data-design="blend"] #entry-list.is-rows.is-rows > li.is-open-note.is-open-note:not(:has(textarea)) > .entry-meta.entry-meta > .entry-date.entry-date {
-    display: block;
-  }
-  :root[data-design="blend"] #entry-list#entry-list > li:not(:has(textarea)) > .entry-meta > .entry-date {
-    visibility: visible;
-  }
-}
+
 :root[data-design="blend"] :is(.blend-page-list, .note-page-list) .note-heading {
   display: inline-block;
   margin-bottom: 0.35rem;
@@ -6514,12 +6949,7 @@
 :root[data-design="blend"] .blend-all > span {
   display: none;
 }
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] #notes-subtabs.notes-subtabs {
-    padding-right: 3.25rem;
-    mask-image: none;
-  }
-}
+
 @media (max-width: 819.98px) {
   :root[data-design="blend"] .blend-side::after {
     content: "";
@@ -6530,14 +6960,7 @@
 :root[data-design="blend"] .blend-more-menu:has(.ph-check) > button:not(:has(> i)) {
   padding-left: calc(0.6rem + 1.15rem + 0.7rem);
 }
-:root[data-design="blend"] #notes-subtabs ~ .blend-all {
-  margin-top: calc(-2.75rem - 10px);
-}
-@media (max-width: 599.98px) {
-  :root[data-design="blend"] #notes-subtabs {
-    scroll-padding-right: 3.5rem;
-  }
-}
+
 @media (max-width: 819.98px) {
   :root[data-design="blend"] .blend-side.has-kind > #library-subtabs > #library-subtab-all {
     box-shadow: none;
@@ -6584,8 +7007,7 @@
   }
 }
 /* One look for each kind of control: a list to choose from and a second-rank button are the quiet fill, a box you write in keeps its line. */
-:root[data-design="blend"] #capture .select-opener:not(:focus-visible),
-:root[data-design="blend"] .blend-edit.blend-edit:not(:hover) {
+:root[data-design="blend"] #capture .select-opener:not(:focus-visible) {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   border-color: transparent;
 }
@@ -6612,22 +7034,7 @@
   min-width: 0;
 }
 /* On a tablet the parts of Notes run past the line's end: the whole list is one press, as on a phone. */
-@media (min-width: 600px) {
-  :root[data-design="blend"] .blend-line > .blend-all.blend-all {
-    position: static;
-    align-self: center;
-    margin: 0;
-    background: none;
-  }
-}
-@media (min-width: 1100px) {
-  :root[data-design="blend"] .blend-line > .blend-all.blend-all {
-    display: none;
-  }
-}
-:root[data-design="blend"] body:not([data-tab="notes"]) .blend-line > .blend-all.blend-all {
-  display: none;
-}
+
 @media (max-width: 599.98px) {
   :root[data-design="blend"] #phone-tab-dock > button {
     flex: 1 1 auto;
@@ -6713,8 +7120,6 @@
   :root[data-design="blend"] #goals-new-goal {
     display: none;
   }
-
-  
 
   /* A month is one press on its name; the week under it said the same days again. */
   :root[data-design="blend"] #timeline-daystrip-days {
@@ -6883,17 +7288,7 @@
 }
 
 /* A row being chosen makes room for its box. */
-:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id].selectable:not(textarea, :where(.is-editing, .is-writing)) {
-  padding-left: 2.9rem;
-}
-:root[data-design="blend"] #browse.selecting #entry-list > li.selectable > input[type="checkbox"].select-check {
-  inset: 50% auto auto 0.9rem;
-  margin: 0;
-  transform: translateY(-50%);
-}
-:root[data-design="blend"] #browse.selecting #entry-list {
-  padding-bottom: 5rem;
-}
+
 @media (max-width: 599.98px) {
   /* On a phone it stands where the tabs are: what is chosen and the way out, then what can be done, each under its sign. */
   :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) {
@@ -7219,13 +7614,7 @@
     display: none;
   }
   /* Ask begins clear of the parts above it, and the notes' own bar starts at the page's edge. */
-  :root[data-design="blend"] #browse > .blend-room {
-    padding-top: 0.75rem;
-  }
-  :root[data-design="blend"] #browse > .blend-room ~ .dock.dock {
-    margin-inline: 0;
-    padding-inline: 0;
-  }
+
 }
 /* On a phone: five places of one width, one ground under every head, and words set where the text above them starts. */
 @media (max-width: 599.98px) {
@@ -7418,18 +7807,12 @@
   background: none;
 }
 /* A tag you have not taken is an offer, and reads as one. */
-:root[data-design="blend"] .entry-meta .suggested-tag .ph-text::before {
+:root[data-design="blend"] .entry-meta .suggested-tag:not(.filing-offer) .ph-text::before {
   content: "Add #";
   font-weight: 400;
 }
 /* Favourites stand first in the list, and say why. */
-:root[data-design="blend"] #tab-notes #entry-list > li.is-favourite-row:not(.is-editing, .is-writing) > .entry-title::before {
-  content: "\2605";
-  content: "\2605" / "";
-  margin-right: 0.35em;
-  color: var(--muted);
-  font-weight: 400;
-}
+
 /* === shelves: what has a face shows it ================================================================================ */
 :root[data-design="blend"] #blend-shelves:not([hidden]) {
   display: grid;
@@ -8105,7 +8488,35 @@
 @media (max-width: 599.98px) {
   :root[data-design="blend"] #top-bar#top-bar {
     gap: 0;
-    padding-inline: 1rem 3.5rem;
+    min-height: 3.75rem;
+    padding-inline: 1.25rem 0.5rem;
+  }
+  /* The name of the page is the head; the emblem is on the lock, the splash and the first page's own words. */
+  :root[data-design="blend"] #top-bar#top-bar > #brand-logo {
+    display: none;
+  }
+  /* In no space there is nothing to say; More has the way to them. */
+  :root[data-design="blend"]:not([data-space]) #top-bar#top-bar > .space-switcher {
+    position: absolute;
+    right: 0.5rem;
+    visibility: hidden;
+  }
+  :root[data-design="blend"][data-space] #top-bar#top-bar > .space-switcher {
+    order: 3;
+  }
+  /* Notes has parts, so its name is the way to them. */
+  :root[data-design="blend"] body[data-tab="notes"] #top-bar#top-bar > :is(.blend-title, .blend-here) {
+    display: none;
+  }
+  :root[data-design="blend"] #top-bar#top-bar > .blend-part {
+    order: 2;
+    min-height: var(--control-h-touch);
+    margin: 0 auto 0 -0.5rem;
+    font-size: clamp(1.25rem, 7vw, 1.75rem);
+    letter-spacing: -0.02em;
+  }
+  :root[data-design="blend"] #top-bar#top-bar > .blend-part > .ph {
+    font-size: 1rem;
   }
   :root[data-design="blend"] #top-bar#top-bar > .header-cluster-nav,
   :root[data-design="blend"] #top-bar#top-bar .ai-status-wrap,
@@ -8201,9 +8612,7 @@
     z-index: var(--layer-sheet);
     overscroll-behavior: contain;
   }
-  :root[data-design="blend"] :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar).sidebar-sheet-open:not(#glide) {
-    box-shadow: 0 0 0 100vmax var(--scrim);
-  }
+  
   /* More: the places, the tools, then what belongs to the app, two and two. */
   :root[data-design="blend"] .blend-places {
     display: grid;
@@ -8291,11 +8700,7 @@
   :root[data-design="blend"] .sheet-card:has(> .blend-places) {
     max-height: calc(100dvh - 4rem);
   }
-  :root[data-design="blend"] #sidebar#sidebar .active:not(.sidebar-fold-toggle),
-  :root[data-design="blend"] #sidebar#sidebar [aria-current]:not(.sidebar-fold-toggle) {
-    background: color-mix(in srgb, var(--ink) 13%, transparent);
-    color: var(--ink);
-  }
+  
   :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar {
     min-height: 0;
     padding: 0 1rem;
@@ -8466,16 +8871,9 @@
   :root[data-design="blend"] :is(#timeline-view-seg, #reminder-filter) > button.active:not(#glide):not(#glide) {
     background: none !important;
   }
-  :root[data-design="blend"] #tab-notes > .layout > .tab-main:not(#glide) {
-    margin-left: -1rem;
-    padding-left: 1rem;
-  }
+  
   /* A chosen row's grey runs to both edges, so its words keep the page's margin and are never tight in their box. */
-  :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(#glide):not(#glide) {
-    width: auto;
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-  }
+  
   :root[data-design="blend"] #graph-card .graph-overlay:not(#glide) {
     margin-inline: 0;
     padding-inline: 0;
