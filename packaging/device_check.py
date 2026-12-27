@@ -2183,6 +2183,86 @@ def check_installed_tray_companion() -> str:
     return f"ticked in the tray's menu: the see-through figure ({wide}x{tall}) came {took:.0f} s after minimising, and left when unticked"
 
 
+def tap(*keys: int) -> None:
+    """These virtual keys down in order and up again, as a hand presses them."""
+    u = user32()
+    for vk in keys:
+        u.keybd_event(vk, 0, 0, 0)
+    for vk in reversed(keys):
+        u.keybd_event(vk, 0, 2, 0)
+    time.sleep(0.1)
+
+
+def type_words(words: str) -> None:
+    for letter in words:
+        tap(0x20 if letter == " " else ord(letter.upper()))
+
+
+def check_installed_capture() -> str:
+    """Quick capture in the installed app (L-general-711): the shortcut over another app, Enter, Escape keeping the words,
+    the tray's New note opening the same window, and the tray's Quit ending the app."""
+    from tessellate.core import hotkey
+
+    port, u = 8803, user32()
+    u.GetForegroundWindow.restype = ctypes.c_void_p
+    u.SendMessageW.restype = ctypes.c_void_p
+    u.FindWindowExW.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p]
+    u.FindWindowExW.restype = ctypes.c_void_p
+    u.IsWindowVisible.argtypes = [ctypes.c_void_p]
+    u.GetMenuItemCount.argtypes = [ctypes.c_void_p]
+    u.GetMenuStringW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_int, ctypes.c_uint]
+    u.GetMenuItemRect.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p]
+
+    def capture():  # noqa: ANN202
+        return [w[0] for w in windows_of(title="Quick note")]
+
+    def opened(how: str) -> None:
+        hwnd = wait_for(capture, 20, f"the Quick note window from {how}")[0]
+        wait_for(lambda: u.GetForegroundWindow() == hwnd, 10, f"the keyboard in the window opened from {how}")
+        time.sleep(1.5)  # the page puts the caret in its box
+
+    def gone(how: str) -> None:
+        wait_for(lambda: not capture(), 15, f"the window put away after {how}")
+
+    with driven(fresh(), port, app=exe_in_setup()) as (window, _, ask):
+        combo = ask("/preferences")["quick_capture_hotkey"]
+        mods, key, _text = hotkey.parse(combo)
+        keys = [vk for bit, vk in ((2, 0x11), (1, 0x12), (4, 0x10), (8, 0x5B)) if mods & bit] + [key]
+        icons = wait_for(
+            lambda: [w[0] for w in windows_of(window[1], hidden=True) if class_of(w[0]).endswith("SystemTrayIcon")], 30, "the tray icon's window"
+        )
+        time.sleep(12)  # the shortcut waits for the app to answer, and the window is made 8 s after that
+        u.ShowWindow(window[0], 6)
+        other = subprocess.Popen(["notepad.exe"])
+        try:
+            wait_for(lambda: [w for w in windows_of() if "Notepad" in w[2]], 20, "Notepad over the app")
+            time.sleep(1)
+            tap(*keys)
+            opened(f"{combo} over Notepad")
+            shot("capture-window")
+            type_words("harvest supper")
+            tap(0x1B)
+            gone("Escape")
+            tap(*keys)
+            opened("the shortcut again")
+            type_words(" saturday")
+            tap(0x0D)
+            wait_for(lambda: any("harvest supper saturday" in e["content"].lower() for e in ask("/entries")), 20,
+                     f"the note saved with the words Escape kept, notes: {[e['content'] for e in ask('/entries')]}")
+            gone("Enter")
+        finally:
+            other.kill()
+        hmenu, items = menu_of(u, icons)
+        click(*items["New note"][1])
+        opened("the tray's New note")
+        tap(0x1B)
+        gone("Escape")
+        hmenu, items = menu_of(u, icons)
+        click(*items["Quit"][1])
+        wait_for(lambda: not health(port) and not app_pids(), 30, "the app ended by the tray's Quit")
+    return f"{combo} over Notepad opened Quick note with the keyboard; Escape kept the words; Enter saved and it went; the tray's New note opened it; Quit ended the app"
+
+
 ENGLISH = "The harvest supper is on Saturday evening."
 ENGLISH_HEARD = ("harvest", "supper", "saturday")
 GREEK = "Η συνάντηση είναι το Σάββατο"
