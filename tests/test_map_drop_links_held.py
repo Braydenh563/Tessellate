@@ -61,7 +61,7 @@ const topics = new Map([
 wbIsMap = () => true;
 wbLinkItem = (kind, id) => topics.get(id) || null;
 wbMapNodeSize = (o) => ({ w: o.width, h: o.height });
-wbMapIndex = () => ({ byId: topics, nodes: [...topics.values()] });
+wbMapIndex = () => ({ byId: topics, nodes: [...topics.values()], roots: [topics.get(1)] });
 wbMapNodeColors = () => new Map([[1, "#3366ff"]]);
 wbMapLayout = () => "tree-right";
 wbMapTheme = () => ({ edge_style: "curve" });
