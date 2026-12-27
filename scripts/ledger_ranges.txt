@@ -95,7 +95,6 @@ claude/w-sheets-1227 12050
 claude/w-reds-1226 11100
 claude/w-composer6-1226 11200
 claude/w-moved-1226 11250
-claude/w-readers2-1226 11300
 claude/w-reliable3-1226 11450
 claude/w-harness4-1226 11400
 claude/w-lifetimes2-1226 11500

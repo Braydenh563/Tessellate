@@ -442,7 +442,8 @@ def _space_known(session: Session, workspace_id: str) -> bool:
 _UNSEALED_PATHS = ("/auth/", "/spaces", "/private-spaces/")
 #: The chat and the model's other readers: a private space is out of them
 #: unless the chat is opened inside it (INBOX 1727).
-_AI_PATHS = ("/chat", "/insights", "/questions", "/help/", "/night", "/editor")
+#: Statistics counts and names what Chat does, so it reads a private space by the same rule (L-chat-7400).
+_AI_PATHS = ("/chat", "/insights", "/questions", "/help/", "/night", "/editor", "/statistics")
 #: Sync between computers reads every space, locked or not. It sends nothing of what is in a private one but that it is
 #: shut away now (`sync_segments.closed`): with the row left out, the other computer was told nothing and kept its
 #: readable copy, and a pull that could not see its own copy here made a second one (2026-12-23).

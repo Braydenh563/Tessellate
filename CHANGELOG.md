@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Statistics leaves out an opened private space unless you are in it, as Chat does.
 - Listing your tags or categories in Chat draws the chart again.
 - A table of documents says Type and Edited again, and a finished reminder keeps its priority in its line.
 - A category that only private notes use is no longer counted or named outside its private space.
