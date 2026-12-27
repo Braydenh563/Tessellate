@@ -10185,6 +10185,10 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 .finder-row {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: max(var(--row-h), var(--target-min));
+  /* A set min-height lets a column squash the row below its text; it keeps its own height. */
+  flex-shrink: 0;
   align-items: flex-start;
   gap: var(--space-1);
   width: 100%;
