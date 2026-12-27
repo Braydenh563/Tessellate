@@ -16,6 +16,11 @@ from tests._css_paths import css_text
 from tests._js_run import function, run
 
 
+def _lead() -> str:
+    """The function and the set of lists it keeps, which stands beside it."""
+    return function("notes-list-view-late.js", "windowRows.lead") + "\nwindowRows.lead.all = new Set();"
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_first_draw_builds_a_screenful():
     js = app_js_text()
@@ -83,9 +88,9 @@ def test_a_list_comes_back_as_the_rows_that_were_on_screen():
     ahead.wake();
     return [away, asked, back, held()];"""
     stands = """const windowRows = {}, root = { up: true, checkVisibility() { return this.up; } };
-    let eye; const afterFrames = () => {};
+    let eye; const afterFrames = () => {}, document = { body: { classList: { contains: () => false } } };
     class IntersectionObserver { constructor(f) { eye = f; } observe() {} unobserve() {} disconnect() {} }"""
-    source = function("notes-list-view-late.js", "windowRows.lead")
+    source = _lead()
     assert run(source, stands, body) == [[0, 1, 6], [0, 1], [0], []]
 
 
@@ -110,9 +115,9 @@ def test_the_library_comes_back_as_the_cards_that_were_on_screen():
     say(1); //: back: two a frame, from the top
     return [drawn, away, held()];"""
     stands = """const windowRows = {}, side = () => ({ up: true, checkVisibility() { return this.up; } }), root = side(), grid = side();
-    let eye; const afterFrames = () => {};
+    let eye; const afterFrames = () => {}, document = { body: { classList: { contains: () => false } } };
     class IntersectionObserver { constructor(f) { eye = f; } observe() {} unobserve() {} disconnect() {} }"""
-    source = function("notes-list-view-late.js", "windowRows.lead")
+    source = _lead()
     assert run(source, stands, body) == [[], [2, 3, 4], [4]]
     draw = frontend_text("library-render.js").split("renderLibrary.lead?.stop();", 1)[1][:1600]
     assert "nearestScrollParent(grid), grid)" in draw and "renderLibrary.lead?.see([card]);" in draw

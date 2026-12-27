@@ -321,6 +321,7 @@
 }
 @media (min-width: 820px) {
   #appearance-panel .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
+    --pane-head-w: inherit;
     padding-inline-end: var(--pane-head-w);
   }
 }

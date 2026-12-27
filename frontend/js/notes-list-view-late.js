@@ -95,7 +95,10 @@ function propQuery(key, value) {
 //: The rows off screen keep their place and height and skip their contents (`contain-intrinsic-height`,
 //: 01-forms-settings.css), and are let back two a frame once the list is seen. `grid` is a list no window keeps (the Library's
 //: cards, `renderLibrary`): it says here itself that it was hidden or came back.
+//: **Under the Settings window** they skip too, from the first press on a setting until it closes (`rest`, `back`;
+//: L-general-8555): a new text size styled and laid out a page of cards nobody could see.
 windowRows.lead = (info, stays, root, grid = null) => {
+  const under = () => document.body.classList.contains("settings-open");
   const shown = () => (grid || root).checkVisibility();
   const rows = new Set(); //: `grid`'s
   const waiting = new Set();
@@ -110,7 +113,9 @@ windowRows.lead = (info, stays, root, grid = null) => {
       if (!target.isConnected) eye.unobserve(target);
     }
   }, { root, rootMargin: "120px 0px" });
+  let built = rows; //: what `rest` hides: the window's own set, or `grid`'s
   function see(live) {
+    if (!grid) built = live;
     for (const li of live) eye.observe(li), grid && rows.add(li);
   }
   function hide(live) {
@@ -122,13 +127,20 @@ windowRows.lead = (info, stays, root, grid = null) => {
   }
   let framed = false;
   function wake() {
+    if (under()) return;
     for (const li of [...waiting].slice(0, 2)) show(li);
     if (framed || !waiting.size) return;
     framed = true;
     afterFrames(() => ((framed = false), shown() && wake()), 1);
   }
-  return { see, hide, show, wake, stop: () => eye.disconnect() };
+  const lead = { see, hide, show, wake, stop: () => (windowRows.lead.all.delete(lead), eye.disconnect()) };
+  lead.rest = () => shown() && hide(built);
+  windowRows.lead.all.add(lead);
+  return lead;
 };
+windowRows.lead.all = new Set();
+windowRows.lead.rest = () => document.body.classList.contains("settings-open") && windowRows.lead.all.forEach((lead) => lead.rest());
+windowRows.lead.back = () => windowRows.lead.all.forEach((lead) => lead.wake());
 
 //: **Cards is a gallery** (L-ui-modernisation-414, the owner 2026-12-12: "like the library view or smth ... a
 //: more gallery view instead of stacked vertically"). Where the list holds two `CARD_MIN_REM` cards it becomes a

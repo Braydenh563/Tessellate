@@ -456,6 +456,8 @@ summary .fold-now {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Not inherited: a new text size moves the head's width, and only the row beside it reads that (L-general-8555). */
+@property --pane-head-w { syntax: "*"; inherits: false; }
 /* From 820px the head keeps no row either (L-ui-modernisation-8250): what it still holds, a '?' and the pane's
    actions, stands over the end of the jump row, stuck with it. Below 820 the rules after this block say. */
 @media (min-width: 820px) {
@@ -479,6 +481,7 @@ summary .fold-now {
     & > .dock-actions { margin-inline-start: 0; }
   }
   #settings-modal .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
+    --pane-head-w: inherit;
     padding-inline-end: var(--pane-head-w);
   }
   /* Peek holds the head's buttons in the clear while the pane behind them is faded. */
