@@ -701,9 +701,14 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if (told := _told_with_its_facts(question, today, seed)) is not None:
         return told
     made = _read_plainly(question, today, seed)
-    if made is not None and made.kind == "teach" and made.loose and _PRICE_ASK.match(question) and not _A_PRICE.search(made.text):
-        return None  # what a current is says nothing of what it costs
+    if _misses_the_price(question, made):
+        return None
     return _in_the_unit(question, today, seed) or made if made is None or made.loose or made.kind == "teach" else made
+
+
+def _misses_the_price(question: str, made: General | None) -> bool:
+    """What a current is says nothing of what the electricity costs."""
+    return made is not None and made.kind == "teach" and made.loose and bool(_PRICE_ASK.match(question)) and not _A_PRICE.search(made.text)
 
 
 def _in_the_unit(question: str, today: datetime.date, seed: str) -> General | None:

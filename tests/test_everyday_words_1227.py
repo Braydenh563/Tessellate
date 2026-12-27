@@ -59,6 +59,11 @@ def test_every_bill_is_told(ask, question):
     assert "£18" not in said, said
 
 
+def test_a_bill_written_twice_is_one_bill(ask, client):
+    client.post("/entries", json={"content": NOTES[3]})
+    assert ask("what bills do I have").count("Water bill") == 1
+
+
 def test_a_price_is_never_an_explanation(client):
     """With no note of it: "how much is the electricity" was told what a current is."""
     with client.stream("POST", "/chat/stream", json={"question": "how much is the electricity"}) as response:

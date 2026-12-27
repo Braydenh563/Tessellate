@@ -92,6 +92,9 @@ button.answer-source-open:is(:focus-visible, :has(:focus-visible)) .answer-sourc
 .answer-source > .answer-grounding-thumbs {
   margin-top: var(--space-2);
 }
+.answer-sources-more {
+  margin-top: var(--space-3);
+}
 .answer-sources-foot {
   margin: var(--space-5) 0 0;
   padding-top: var(--space-3);

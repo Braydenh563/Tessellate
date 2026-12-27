@@ -178,3 +178,11 @@ def test_the_cards_under_an_answer_are_not_its_sentences():
     """A checklist card's head and boxes were read as nine sentences, and one "has no source in your notes"."""
     skips = SOURCE.read_text().split("const SENTENCE_SKIPS = ")[1].split(";")[0]
     assert ".reply-panel" in skips
+
+
+def test_under_an_answer_the_first_sources_stand_and_the_rest_fold():
+    """Ten sources made a phone answer 2,016 px tall (L-chat-8402)."""
+    js = (ROOT / "frontend/js/answer-sources.js").read_text(encoding="utf-8")
+    assert "const SOURCES_FIRST = 2" in js and "more sources`" in js
+    layout = js.split("function layoutSources", 1)[1].split("\n  }", 1)[0]
+    assert layout.index('"is-beside", beside') < layout.index("foldSources(state)"), "folded by the place it stands in now"

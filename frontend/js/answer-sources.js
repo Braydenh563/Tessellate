@@ -414,6 +414,31 @@
     holder.replaceChildren(...parts.map((part) => (want.has(part.toLowerCase()) ? sourceNode("mark", "", part) : part)));
   }
 
+  //: Under the answer (a phone, a narrow pane) the first sources stand and the rest wait behind one row: ten of
+  //: them made an answer 2,000 pixels tall. One more than the rest shown is drawn, never folded behind a row as tall.
+  const SOURCES_FIRST = 2;
+
+  function moreSources(state) {
+    state.more = sourceNode("button", "ghost small disclosure-row answer-sources-more");
+    state.more.type = "button";
+    state.more.addEventListener("click", () => {
+      state.unfolded = !state.unfolded;
+      foldSources(state);
+    });
+    return state.more;
+  }
+
+  function foldSources(state) {
+    const rows = [...state.list.children];
+    const rest = rows.length - SOURCES_FIRST;
+    const folds = rest > 1 && !state.section.classList.contains("is-beside");
+    rows.forEach((li, i) => (li.hidden = folds && !state.unfolded && i >= SOURCES_FIRST));
+    state.more.hidden = !folds;
+    state.more.setAttribute("aria-expanded", String(Boolean(state.unfolded)));
+    state.more.replaceChildren(sourceNode("i", "ph ph-caret-right"), sourceNode("span", "", state.unfolded ? "Fewer sources" : `${rest} more sources`));
+    state.more.firstElementChild.setAttribute("aria-hidden", "true");
+  }
+
   function drawList(state) {
     const section = sourceNode("section", "answer-sources");
     section.setAttribute("aria-label", "Sources of this answer");
@@ -424,7 +449,7 @@
     state.none.hidden = true;
     state.none.id = `answer-source-none-${++drawn}`;
     state.list = list;
-    section.append(list, state.foot, state.none);
+    section.append(list, moreSources(state), state.foot, state.none);
     for (const name of ["pointerover", "focusin"]) section.addEventListener(name, (event) => soften(state, event.target.closest(".answer-source")?.dataset.cite));
     for (const name of ["pointerout", "focusout"]) section.addEventListener(name, () => soften(state, null));
     section.addEventListener("keydown", (event) => event.key === "Escape" && letGo(state, event));
@@ -530,6 +555,7 @@
       if (column.firstElementChild !== section) column.prepend(section);
     } else if (target.nextElementSibling !== section) target.after(section);
     section.classList.toggle("is-beside", beside);
+    foldSources(state);
     scope.classList.toggle("has-beside-sources", chat && beside);
     if (!chat) return;
     const top = scope.getElementsByClassName("bubble-answer")[0]?.closest(".msg > *")?.offsetTop || 0;

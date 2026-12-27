@@ -201,14 +201,23 @@ _HOUSEHOLD = lazy_compile(
     r"\b(?:bills?|rent|mortgage|electric(?:ity)?|gas|energy|water|council tax|broadband|wifi|internet|phone contract|sim|tv licen[cs]e|insurance|direct debit|standing order|subscription|netflix|spotify)\b", re.I)
 
 
+def _bill_row(held: tuple[dict, str]) -> str:
+    """The line as written, itself the link where it is what its note is named by."""
+    note, line = held
+    if line.lower().startswith(title(note).rstrip(" .…").lower()):
+        return f"- [{line.rstrip('.')}](#/notes/{note['id']})"
+    return f"- {composer_study._link(note)}: {line}"  # noqa: SLF001
+
+
 def each_bill(ctx: Ctx, question: str) -> Reply | None:
     """"What bills do I have": each line that names one with its amount, as written, not the one that says "bill"."""
     if not _BILLS_ASK.search(question):
         return None
     held = [(n, s) for n in live(ctx) for s in sentences(n, ticked=False) if _HOUSEHOLD.search(s) and re.search(AMOUNT, s) and not _INCOME.search(s)]
+    held = list({s.lower().rstrip(". "): (n, s) for n, s in held}.values())  # one written down twice is one bill
     if len(held) < 2 or any(len(_rows(n)) >= 3 for n, _s in held):
         return None  # one bill is an answer of its own, and a list of bills is shown whole
-    out = Reply(f"Your notes hold {count_word(len(held))} bills:\n" + "\n".join(f"- {composer_study._link(n)}: {s}" for n, s in held))  # noqa: SLF001
+    out = Reply(f"Your notes hold {count_word(len(held))} bills:\n" + "\n".join(map(_bill_row, held)))
     out.cites = [{"note_id": n["id"], "sentence": s} for n, s in held]
     return out
 
