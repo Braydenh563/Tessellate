@@ -70,14 +70,14 @@ def test_deleting_a_failed_message_leaves_every_saved_turn():
 
 def test_deleting_a_saved_message_after_a_failed_one_deletes_its_own_turn():
     got = _run([False, True, False, False], "deleteChatTurn(host.children[5])")
-    assert got["calls"] == [["DELETE", "/conversations/7/turns/1", None]]
+    assert got["calls"] == [["DELETE", "/conversations/7/turns/1", {"question": "q2"}]]
     assert got["turns"] == ["q0", "q3"]
     assert got["index"] == [0, 0, 1, None, 1, 1]
 
 
 def test_regenerate_after_a_failed_message_cuts_at_its_own_turn():
     got = _run([True, False, False], "regenerateFrom(host.children[3])")
-    assert got["calls"] == [["POST", "/conversations/7/truncate", {"from_turn": 1}]]
+    assert got["calls"] == [["POST", "/conversations/7/truncate", {"from_turn": 1, "turn": 0, "question": "q1"}]]
     assert got["turns"] == ["q1"] and got["sent"] == ["q1", True]
 
 

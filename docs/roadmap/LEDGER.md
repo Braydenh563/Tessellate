@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 43 | 8 | 0 | 17 | 51 |
-| all | 0 | 94 | 17 | 1 | 97 | 111 |
+| general | 0 | 40 | 8 | 0 | 17 | 48 |
+| all | 0 | 91 | 17 | 1 | 97 | 108 |
 
 ## Dispatch
 
@@ -153,9 +153,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9652** `general` open, S: A called-off lunch is missed by ai/moved_on.py; a hallway colour changed from blue to grey is missed too. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Lunch with Rosalind on Wednesday is called off, she has the flu'; Reminders and Dashboard still offer the Dec 30 lunch, and neither note is marked
 - [ ] **L-general-10760** `general` open, M: Map of meaning takes 1.2 s to build at 5,000 notes. From w-flame-1227, 2026-12-27. Evidence: 5,000 notes: GET /graph/projection after a write 1.2 s: the notes' matrix product 0.6 s and the eigen step 0.24 to 0.3 s. Built in the background after a write once Map of meaning has been opened, so it is waited for only on the first open. A vectorised word_vectors gained 18 ms and was not kept. A gain needs an eigenbasis brought up to date for one changed row.
 - [ ] **L-general-10761** `general` open, M: Routes and answers still over 100 ms at 5,000 notes. From w-flame-1227, 2026-12-27. Evidence: 5,000 notes, medians in ms: /still-open after a write 392 to 531 (72 again); /statistics/widgets after a write 241 (70 again); /entries/link-suggestions 191 to 230 (loads every note as an entry); /insights/day 162; /entities 130; /note-tasks 113. Answers with no model: "Is the project finished?" 1,391, of it ask_finished._says reading the days out of 1,200 sentences; "What do I know about" 788. An unlock spends about 36 s of CPU reading ahead, given up to any request.
-- [ ] **L-general-10100** `general` open, S: A half-typed edit of an existing reminder is lost on reload or restart. From w-roam-sonnet11-1227. Evidence: reminder-edit.js keeps only the compose box
-- [ ] **L-general-10101** `general` open, S: A chat window behind can delete the wrong turn if an earlier one was deleted elsewhere. From w-roam-sonnet11-1227. Evidence: DELETE turn by index, routes_conversations.py; has Undo
-- [ ] **L-general-10102** `general` open, S: Two windows with unsaved words in one document share one kept copy. From w-roam-sonnet11-1227. Evidence: documents-kept.js docStoreDrafts, one slot per document
 - [ ] **L-general-10050** `general` open, S: 'by month end' is read by neither date reader. From free roam 2026-12-27. Evidence: timewords.find and recognise both return nothing
 - [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'

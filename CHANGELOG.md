@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A chat window left behind another one deletes, edits and regenerates the message you pressed, never the one that moved into its place.
+- Two windows with unsaved words in the same document each keep their own copy, and both are offered back.
+- A half-typed change to a reminder is still there after a reload or a restart.
+- Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
 - The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.

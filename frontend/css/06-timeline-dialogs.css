@@ -3491,7 +3491,7 @@ aside[data-resizable="1"] {
   color: var(--muted);
 }
 /* Quiet like the month beside it: filled and ringed, "Any year" read as the one control pressed in a row at rest. */
-.timeline-daystrip-head .select-shell > .select-opener {
+.timeline-daystrip-head .select-shell > .select-opener:not(:hover, :focus-visible, [aria-expanded="true"]) {
   background: none;
   box-shadow: none;
 }
