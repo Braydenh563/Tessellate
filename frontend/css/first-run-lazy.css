@@ -175,6 +175,50 @@
   min-width: 0;
   margin: 0;
 }
+/* The welcome, in the card: Atlas and what this is above the steps, and its doors under them. */
+.first-steps-hello:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.first-steps-hello p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.first-steps-face {
+  flex: none;
+  inline-size: 64px; /* Atlas's 56 and the room its orbit paints in, kept before the picture is here */
+  block-size: 64px;
+}
+/* The key's row first, as one more row of the list; then the two quiet doors on one line, the answer under them. */
+.first-steps-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-1);
+}
+.first-steps-foot > .onboarding-row {
+  order: -1;
+  flex: 1 0 100%;
+  margin-top: 0;
+  padding: var(--space-3) var(--space-2) 0;
+}
+.first-steps-foot > .onboarding-path {
+  order: 1;
+  flex: 1 0 100%;
+}
+/* Too narrow for the two doors on one line: the answer stays under its own question. */
+@container first-steps (max-width: 499.98px) {
+  .first-steps-foot > .linklike {
+    order: 2;
+  }
+}
+.first-steps.is-folded > .first-steps-foot {
+  display: none;
+}
 /* The bell's copy of the steps (INBOX 904 B01): a list of quiet rows under
    the row's title; a done step steps back, its tick in the ok colour. */
 .notif-start-steps {
