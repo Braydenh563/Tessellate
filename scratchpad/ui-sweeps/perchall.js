@@ -195,13 +195,20 @@ function verdict(r, label = "") {
     b.value = k;
     b.dispatchEvent(new Event("change", { bubbles: true }));
   }, process.env.KIND || "atlas");
+  //: Seeded here: a server of its own has no board, and the two cells were
+  //: skipped with a pass when no earlier sweep had left one behind.
   const boards = await page.evaluate(async () => {
-    const r = await (await api("/whiteboard/boards")).json();
-    const list = (r.boards || r.items || r).filter((x) => x.id != null);
-    const wb = list.find((x) => x.type === "board");
-    const mm = list.find((x) => x.type === "map");
-    return { wb: wb?.id, mm: mm?.id };
+    const ids = {};
+    for (const [key, type] of [["wb", "board"], ["mm", "map"]]) {
+      const r = await (await api("/whiteboard/boards")).json();
+      const found = (r.boards || r.items || r).find((x) => x.id != null && x.type === type);
+      if (!found) await api("/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: `perch ${type}`, type }) });
+      const again = await (await api("/whiteboard/boards")).json();
+      ids[key] = (again.boards || again.items || again).find((x) => x.id != null && x.type === type)?.id;
+    }
+    return ids;
   });
+  if (!boards.wb || !boards.mm) throw new Error(`perchall needs a board and a map: ${JSON.stringify(boards)}`);
   const subs = ["All", "Documents", "Boards & maps", "Images", "Files", "AI skills", "Bookmarks", "Contents"];
   const steps = [];
   for (const t of ["dashboard", "notes", "chat", "graph", "timeline", "reminders"]) steps.push({ label: t, go: (p) => p.evaluate((x) => switchTab(x), t) });

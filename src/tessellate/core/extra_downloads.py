@@ -64,6 +64,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from tessellate.core import egress, fetch_deadline
+from tessellate.core.envnames import getenv
 
 
 #: The file that says an install finished, and which version it was.
@@ -419,6 +420,21 @@ def _open_retrying(url: str, state):
     raise AssertionError("unreachable")
 
 
+#: The folder Setup lays beside the app (packaging/windows/installer.iss), each file
+#: named by its pinned sha256, and the variable that names one for a checkout.
+SETUP_FOLDER = "setup-extras"
+SETUP_FOLDER_ENV = "TESSELLATE_SETUP_EXTRAS"
+
+
+def _carried(download: Download) -> Path | None:
+    """This file as Setup carried it (L-general-740: a PC with no network), else None."""
+    named = getenv(SETUP_FOLDER_ENV)
+    if not named and not getattr(sys, "frozen", False):
+        return None
+    path = Path(named or Path(sys.executable).parent / SETUP_FOLDER) / download.sha256
+    return path if path.is_file() else None
+
+
 def _fetch(download: Download, dest: Path, state, label: str, part: tuple[int, int] = (0, 1)) -> None:
     """Stream one file to `dest`, hashing as it goes; raise on a mismatch.
     `part` is (files done, files in all) so `state.fraction` runs 0 to 1 over the
@@ -429,7 +445,9 @@ def _fetch(download: Download, dest: Path, state, label: str, part: tuple[int, i
     digest = hashlib.sha256()
     received = 0
     last = 0.0
-    with _open_retrying(url, state) as response, open(dest, "wb") as out:
+    carried = _carried(download)
+    verb = "Copying" if carried else "Downloading"
+    with carried.open("rb") if carried else _open_retrying(url, state) as response, open(dest, "wb") as out:
         while True:
             if state.cancelled:
                 raise DownloadFailed("stopped")
@@ -444,7 +462,7 @@ def _fetch(download: Download, dest: Path, state, label: str, part: tuple[int, i
             now = time.monotonic()
             if now - last > 0.25:
                 last = now
-                state.step = f"Downloading {label}: {_mb(received)} of {_mb(download.size)} MB"
+                state.step = f"{verb} {label}: {_mb(received)} of {_mb(download.size)} MB"
                 state.fraction = (part[0] + received / max(download.size, 1)) / part[1]
     if digest.hexdigest() != download.sha256:
         raise DownloadFailed("checksum")

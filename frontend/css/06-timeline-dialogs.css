@@ -508,6 +508,13 @@
   touch-action: none;
   user-select: none;
 }
+/* The labels' gutter on its left (timeline-ticks.js); the density shape keeps 2rem. Here and not with the labels: the
+   strip's room is held under the placeholders, before their file is loaded (`timelineRecall.hold`). */
+.timeline-scrubber.has-ticks {
+  box-sizing: border-box;
+  width: 5.25rem;
+  padding-inline-start: 3.25rem;
+}
 .timeline-scrubber-svg {
   display: block;
   width: 100%;
@@ -728,6 +735,11 @@
   display: inline-grid;
   margin-right: var(--space-3);
   vertical-align: middle;
+}
+/* Which line of the note names this day, after its title. */
+.timeline-col-title > .timeline-row-snippet {
+  margin-left: var(--space-3);
+  font-weight: 400;
 }
 /* Numbers line up on the right, which is the only way a column of them can be
    compared at a glance. Written at the same weight as the rule above it

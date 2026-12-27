@@ -95,14 +95,17 @@ def test_the_wiring_is_in_place() -> None:
 
 @node
 def test_a_new_source_is_written_where_read_will_list_it() -> None:
-    """Edit and Read show the sources in one order (L-documents-9603); numbered styles go by citing, so theirs stay at the end."""
+    """Edit and Read show the sources in one order (L-documents-9603): by name, and by first citing when they are numbered."""
     page = "A[@zed] B[@abe]\\n\\n[@abe]: Abe, Al (2001). \"One\".\\n[@zed]: Zed, Zo (2002). \"Two\".\\n"
-    cite = "docPairInput.citeInsert('%s', 0, 0, 'Moss, Mo (2003). \"Mid\".', {name: 'moss'}).value"
+    cite = (
+        "((text) => CiteEngine.spliced(text, CiteEngine.styleEdits(text, CiteEngine.styleOf(text).id).map((e) => [e.from, e.to, e.insert])))"
+        "(docPairInput.citeInsert('%s', %d, %d, 'Moss, Mo (2003). \"Mid\".', {name: 'moss'}).value)"
+    )
     keys = lambda value: [line.split("]")[0][2:] for line in value.split("\n") if line.startswith("[@") and "]: " in line]  # noqa: E731
     styled = "---\\ncitations: apa\\n---\\n\\n" + page
     escaped = lambda text: text.replace("'", "\\'").replace('"', '\\"')  # noqa: E731
-    assert keys(_run(cite % escaped(styled))) == ["abe", "moss", "zed"]
-    assert keys(_run(cite % escaped(page))) == ["abe", "zed", "moss"]
+    assert keys(_run(cite % (escaped(styled), 24, 24))) == ["abe", "moss", "zed"]
+    assert keys(_run(cite % (escaped(page), 0, 0))) == ["moss", "zed", "abe"]
 
 
 def test_word_hangs_a_styled_list_of_sources() -> None:

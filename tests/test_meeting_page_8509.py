@@ -372,3 +372,13 @@ def test_what_is_noted_about_somebody_is_said_before_the_meeting(client) -> None
     made = _meeting(client, when="2026-12-30 10:00", attendees=["Ines Varga"])
     [row] = client.get(f"/entries/{made['id']}/meeting/before").json()["people"]
     assert row["known"] == [{"label": "Allergy", "value": "Nuts"}]
+
+
+def test_somebody_known_who_was_not_there_is_named_not_you(client) -> None:
+    """"Tom to send report" read "You, by Friday" when Tom is a contact and was not marked as there."""
+    client.post("/contacts", json={"name": "Tom Okafor"})
+    made = _meeting(client, attendees=["Ines Varga"])
+    got = _read(client, made["id"])
+    said = ["Tom to send report", "Tom Okafor will call", "Book the hall", "Mark tasks as done"]
+    done = client.put(f"/entries/{made['id']}/meeting", json={"base_hash": got["content_hash"], "actions": [{"text": t} for t in said]}).json()
+    assert [a["owner"] for a in done["actions"]] == ["Tom", "Tom Okafor", None, None]

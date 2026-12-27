@@ -30,12 +30,14 @@ def _paths(session):
 
 
 def test_the_export_names_a_private_note_without_its_words(client):
-    made = client.post("/entries", json={"content": f"{WORDS} is where the money is"}).json()
-    client.post(f"/entries/{made['id']}/privacy", json={"private": True})
+    for said in ("is where the money is", "is where the spare key is"):
+        made = client.post("/entries", json={"content": f"{WORDS} {said}"}).json()
+        client.post(f"/entries/{made['id']}/privacy", json={"private": True})
     with zipfile.ZipFile(io.BytesIO(client.get("/export/markdown").content)) as archive:
         names = archive.namelist()
     assert not [n for n in names if WORDS in n], names
-    assert [n for n in names if n.endswith(f"{made['id']}-private.md")], names
+    #: A plain name in a folder another app opens, each its own: "Private note.md", not the id it had before 2026-12-27.
+    assert len({n for n in names if "/Private note" in n}) == 2, names
 
 
 def test_an_uploaded_private_file_keeps_no_words_and_is_still_matched(client, session):

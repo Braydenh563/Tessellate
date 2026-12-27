@@ -61,6 +61,7 @@
       theme: oneOf(["light", "dark", "system"]),
       palette: oneOf([...PALETTES.map((p) => p.id), "own"]),
       "palette-dark": oneOf([...PALETTES.map((p) => p.id), "own"]),
+      "palette-follow": oneOf(["day", "season"]),
       "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)(\/(tinted|deep))?$/.test(v) ? v : null),
       accent: oneOf(ACCENTS.map((a) => a.name)),
       "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
@@ -396,6 +397,7 @@
     }
     //: A look with a palette and no other for dark mode wears it in both.
     if (theme.values?.palette && !theme.values["palette-dark"]) prefs.remove("palette-dark");
+    if (theme.values?.palette && !theme.values["palette-follow"]) prefs.remove("palette-follow");
     if (theme.preset) prefs.set("themePreset", theme.preset);
     else prefs.remove("themePreset");
     // The same functions startup uses, so a restored look is applied by exactly

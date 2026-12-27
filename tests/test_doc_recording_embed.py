@@ -82,9 +82,9 @@ def test_a_name_that_is_no_recording_leaves_the_box_and_asks_once_per_half_minut
 
 
 def test_read_and_live_both_reach_the_player_and_the_css_and_guide_say_so() -> None:
-    markdown = (JS / "markdown.js").read_text(encoding="utf-8")
+    reader = (JS / "notes-list-late.js").read_text(encoding="utf-8")
     #: Read falls back to the note player when the documents bundle is not loaded (L579).
-    assert "(window.docEmbedFill || noteRecording)(body, name, { keep: true })" in markdown
+    assert "(window.docEmbedFill || noteRecording)(body, name, { keep: true })" in reader
     embeds = (JS / "documents-embeds.js").read_text(encoding="utf-8")
     assert "kind: \"recording\"" in embeds and "!options?.keep" in embeds
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")

@@ -13,6 +13,7 @@ data
 node_modules
 scratchpad
 bundled-models
+setup-extras
 dist
 build
 *.db

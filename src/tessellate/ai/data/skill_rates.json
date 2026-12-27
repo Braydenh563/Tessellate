@@ -69,6 +69,62 @@
      "rate": 0.33,
      "failed_step": null,
      "reason": ""
+    },
+    "Find where I disagreed with myself": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Fix my links": {
+     "pass": 0,
+     "partial": 1,
+     "fail": 2,
+     "rate": 0.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Interview me about an idea": {
+     "pass": 1,
+     "partial": 2,
+     "fail": 0,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Link related notes": {
+     "pass": 1,
+     "partial": 0,
+     "fail": 2,
+     "rate": 0.33,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Monthly look back": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Notebook health check": {
+     "pass": 3,
+     "partial": 0,
+     "fail": 0,
+     "rate": 1.0,
+     "failed_step": null,
+     "reason": ""
+    },
+    "Pin the chats I return to": {
+     "pass": 1,
+     "partial": 2,
+     "fail": 0,
+     "rate": 0.33,
+     "failed_step": 4,
+     "reason": "The model said it did this but ran no tool, so nothing changed."
     }
    }
   }

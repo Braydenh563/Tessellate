@@ -107,15 +107,16 @@
     await showReminderNotification(one ? "Reminder" : "Tessellate", text + about, one && !one.early ? one.id : null);
     //: A toast has no title of its own, so its words say what it is; several already do.
     const said = one ? `Reminder: ${text}` : text;
+    //: `record: false` on each: every due reminder has its own row in the bell already, and a filed notice counted again.
     //: The meeting-prep brief (L-general-11): a reminder that names a person
     //: or topic offers the last notes about them, an early alert too (the
     //: time to read up). A private space's reminder (its `notice`) asks nothing.
     const brief = one && !one.notice ? await reminderBrief(String(one.id).replace(/^e/, "")) : null;
-    if (brief) toastAction(said, "Brief", () => reminderBriefSheet(one, brief), { ms: 15000 });
+    if (brief) toastAction(said, "Brief", () => reminderBriefSheet(one, brief), { record: false, ms: 15000 });
     //: Several at once is a page just opened: the Reminders list already leads with them, so it is not said again
     //: over the list (TIMELINE_PLAN decision 32). Anywhere else the notice is the way there.
-    else if (one) toastAction(said, "Show", () => flashReminder(String(one.id).replace(/^e/, ""), reminderFilter !== "done"), { ms: 12000 });
-    else if (document.getElementById("tab-reminders").classList.contains("hidden")) dueNote = toastAction(text, "Show", () => switchTab("reminders"), { ms: 12000 });
+    else if (one) toastAction(said, "Show", () => flashReminder(String(one.id).replace(/^e/, ""), reminderFilter !== "done"), { record: false, ms: 12000 });
+    else if (document.getElementById("tab-reminders").classList.contains("hidden")) dueNote = toastAction(text, "Show", () => switchTab("reminders"), { record: false, ms: 12000 });
   }
 
   //: Null when the reminder names nobody the notebook knows, or the server did

@@ -2635,6 +2635,9 @@ html {
 .legend-toggle:is(:focus-visible, :has(:focus-visible)) {
   background: var(--row-hover-bg);
 }
+.legend-toggle.legend-back {
+  font-weight: 600;
+}
 .legend-toggle.legend-off {
   opacity: 0.4;
   text-decoration: line-through;
@@ -2647,6 +2650,9 @@ html {
 .thumb-wrap {
   position: relative;
   display: inline-block;
+  /* A picture not yet drawn, or broken, still holds its remove button inside the box. */
+  min-width: var(--target-min);
+  min-height: var(--target-min);
 }
 .attachment-thumb {
   max-height: 110px;

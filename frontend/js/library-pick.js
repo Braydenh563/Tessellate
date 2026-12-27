@@ -194,7 +194,9 @@
         const term = shell.search.value.trim();
         for (const tab of seg.children) {
           const source = available.find((one) => one.kind === tab.dataset.pickKind);
-          tab.querySelector(".seg-count").textContent = reader.ready(source) ? String(reader.matching(source, term).length) : "";
+          //: No "All 0" over the rows `typed` gives.
+          const nought = typed && source === EVERYTHING ? "" : 0;
+          tab.querySelector(".seg-count").textContent = reader.ready(source) ? String(reader.matching(source, term).length || nought) : "";
         }
       };
 

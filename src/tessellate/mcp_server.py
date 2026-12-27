@@ -133,7 +133,7 @@ def offered_tools() -> list[tools.ToolSpec]:
     allowed = mcp_scope.SCOPED_TOOLS if _scope() is not None else None
     return [
         spec
-        for spec in tools.TOOLS.values()
+        for spec in list(tools.TOOLS.values())  # the launch warm-up may be adding outside tools
         if not spec.destructive
         and not spec.ends_turn
         and spec.name not in CHAT_ONLY
