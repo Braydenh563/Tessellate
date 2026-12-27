@@ -641,6 +641,8 @@ blend.menu = (opener, fill, foot = "", name = opener.title || opener.ariaLabel |
   document.body.append(menu);
   menu.showPopover();
   opener.setAttribute("aria-expanded", "true");
+  //: Its place is measured from its opener, which another layout moves: crossing over closes it.
+  blend.wide.addEventListener("change", () => menu.isConnected && menu.hidePopover(), { once: true });
   if (!blend.wide.matches) return blend.sheetHead(menu, name);
   const r = opener.getBoundingClientRect();
   const low = innerHeight - r.bottom < 200 && !(blend.wide.matches && r.right < 100);
