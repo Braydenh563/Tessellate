@@ -117,7 +117,7 @@
     const real = $(`library-subtab-${part}`) || $("library-filters").querySelector(`[data-kind="${chip}"]`);
     const head = blend.button("caret-right", (real.querySelector(":scope > span:nth-child(2)") || real).textContent.trim(), () => real.click(), "blend-shelf-name");
     head.title = `All ${nounCount(items.length, "item")}`;
-    const row = blend.el("div", "blend-shelf-row", ...items.slice(0, 6).map((item) => thing(item, draw, boards, of(item))));
+    const row = blend.slides(blend.el("div", "blend-shelf-row", ...items.slice(0, 6).map((item) => thing(item, draw, boards, of(item)))));
     const all = blend.el("section", `blend-shelf${half ? " is-half" : ""}`, blend.el("h2", "", head), row);
     return Object.assign(all, { ariaLabel: head.textContent });
   };

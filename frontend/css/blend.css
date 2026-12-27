@@ -597,7 +597,9 @@
   :root[data-design="blend"] .action-menu-card > .action-menu .menu-item:not(#glide):not(#glide) {
     padding-inline: 0.75rem;
   }
-  :root[data-design="blend"] .blend-more-menu > hr:not(#glide),
+  :root[data-design="blend"] .blend-more-menu > hr:not(#glide) {
+    margin-inline: 0;
+  }
   :root[data-design="blend"] .action-menu-card .menu-sep:not(#glide),
   :root[data-design="blend"] .action-menu-card .menu-heading:not(#glide) {
     margin-inline: 0.75rem;
@@ -1008,7 +1010,8 @@
   grid-area: 1 / 2;
   margin: 0;
 }
-:root[data-design="blend"] .toast.toast:has(> .toast-actions > button + button) > .toast-actions {
+/* How many more wait is a short count and keeps the line; two things to do have a line of their own. */
+:root[data-design="blend"] .toast.toast:has(> .toast-actions > button:not(.toast-more-open) + button:not(.toast-more-open)) > .toast-actions {
   grid-area: 2 / 1 / auto / -1;
   margin-left: calc(-1 * var(--space-2));
 }
@@ -2147,7 +2150,7 @@
 :root[data-design="blend"] .blend-field-head {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2825,7 +2828,7 @@
 :root[data-design="blend"] .blend-page-bar {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   background: var(--ground);
   display: flex;
   align-items: center;
@@ -6986,7 +6989,6 @@
     scrollbar-width: none;
     margin-inline: -1rem;
     padding-inline: 1rem;
-    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
   }
   :root[data-design="blend"] #capture .capture-tools-row > button {
     flex: none;
@@ -14972,7 +14974,7 @@
 :root[data-design="blend"] .blend-doc-named:not(#glide):not(#glide) {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   display: block;
   width: 100%;
   min-height: var(--control-h-row);
@@ -16568,4 +16570,164 @@
   :root[data-design="blend"] #meeting-save-row button:not(#meeting-save, #glide) {
     padding-inline: 0.5rem;
   }
+}
+
+/* --- A panel put aside: one more thing on the rail, over the foot, named as the pages are. --- */
+:root[data-design="blend"] .blend-busy > #panel-min-tray {
+  position: static;
+  display: grid;
+  gap: 2px;
+  max-width: none;
+  padding: 0;
+  pointer-events: auto;
+}
+:root[data-design="blend"] .blend-busy .minimised-pill {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: none;
+}
+:root[data-design="blend"] .blend-busy .minimised-pill:hover {
+  background: var(--btn-fill);
+}
+:root[data-design="blend"] .blend-busy .minimised-pill-open {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: var(--control-h-rail);
+  padding: 0.375rem 0.25rem;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+:root[data-design="blend"] .blend-busy .minimised-pill-open > span {
+  max-width: 100%;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+}
+:root[data-design="blend"] .blend-busy .minimised-pill-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--target-min);
+}
+
+/* --- What an import will bring: a ruled list with its ticks in one column, and each note's words under its name. --- */
+/* The list scrolls, so it cuts at its edge: a step of room each side for the ring round a tick. */
+:root[data-design="blend"] .import-preview-card .import-report-list:not(#glide) {
+  margin-inline: -0.375rem;
+  padding: 0 0.375rem;
+}
+:root[data-design="blend"] .import-preview-card .import-report-list > li:not(#glide) {
+  padding: 0.75rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-design="blend"] .import-preview-card .import-report-list > li:last-child:not(#glide) {
+  border-bottom: 0;
+}
+:root[data-design="blend"] .import-preview-card .import-report-list label {
+  gap: 0.75rem;
+}
+:root[data-design="blend"] .import-preview-card .import-report-list label > input:not(#glide) {
+  flex: none;
+  width: 1.25rem;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  margin: 0;
+}
+:root[data-design="blend"] .import-preview-card .import-report-list .task-detail {
+  margin: 0.25rem 0 0 2rem;
+}
+/* A password's box is as wide as what it asks for: as a grown field beside buttons it ended in bare grey. */
+:root[data-design="blend"] #export-backup-password:not(#glide) {
+  flex: 0 1 auto;
+  field-sizing: content;
+  min-width: 13.5rem;
+  max-width: 100%;
+}
+/* A tick is ink on every list, as a switch that is on is; the mark on it is the page's own ground. */
+:root[data-design="blend"] .library-card-tick:checked:not(#glide, .sr-only),
+:root[data-design="blend"] .library-tile-tick:checked:not(#glide, .sr-only),
+:root[data-design="blend"] .select-check:checked:not(#glide, .sr-only),
+:root[data-design="blend"] .doc-list-tick:checked:not(#glide, .sr-only),
+:root[data-design="blend"] .entry-list:not(#tool-list) input[type="checkbox"]:checked:not(#glide, .sr-only) {
+  border-color: var(--ink);
+  background-color: var(--ink);
+}
+/* One shape in the middle, not two borders turned: those met the pixels differently on every row. */
+:root[data-design="blend"] .library-card-tick:checked:not(#glide, .sr-only)::after,
+:root[data-design="blend"] .library-tile-tick:checked:not(#glide, .sr-only)::after,
+:root[data-design="blend"] .select-check:checked:not(#glide, .sr-only)::after,
+:root[data-design="blend"] .doc-list-tick:checked:not(#glide, .sr-only)::after,
+:root[data-design="blend"] .entry-list:not(#tool-list) input[type="checkbox"]:checked:not(#glide, .sr-only)::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: var(--ground);
+  clip-path: polygon(21% 51%, 30% 42%, 43% 55%, 70% 28%, 79% 37%, 43% 73%);
+  transform: none;
+}
+
+/* --- On a phone a notice is as wide as its words, in the middle; the whole width only when they need it. --- */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #toast-box:not(#glide),
+  :root[data-design="blend"] .toast-host:not(#glide) {
+    align-items: center;
+  }
+  :root[data-design="blend"] #toast-box > .toast {
+    max-width: 100%;
+  }
+  /* The other words this button takes under a pointer kept their room here, and wrapped the notice's own. */
+  :root[data-design="blend"] .toast .toast-more-open > .toast-more-folded {
+    display: none;
+  }
+  :root[data-design="blend"] .toast .toast-more-open > .toast-more-rest:not(#glide) {
+    visibility: visible;
+  }
+}
+/* A finger leaves no hover behind it: the place pressed is told by its ink. */
+@media (hover: none) {
+  :root[data-design="blend"] #phone-tab-dock #tab-bar > button:hover:not(#glide) {
+    background: none;
+  }
+}
+
+/* --- Writing's two rows: how it reads and looks, then what can be put in it, each a line of its own. --- */
+@media (min-width: 600px) {
+  :root[data-design="blend"] #capture .note-composer > .note-toolbar:not(#glide),
+  :root[data-design="blend"] #capture .note-composer > .note-composer-foot:not(#glide) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+  :root[data-design="blend"] #capture .note-composer > .note-toolbar:not(#glide) {
+    justify-content: flex-start;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #capture .capture-tools-row > button.ghost:not(#glide),
+  :root[data-design="blend"] #capture .capture-filing-row button.ghost:not(.icon-only, #glide) {
+    padding-inline: 0;
+  }
+}
+/* The way a note is being read is chosen in ink, as every other choice is. */
+:root[data-design="blend"] .note-toolbar .seg > button.active:not(#glide):not(#glide),
+:root[data-design="blend"] .note-toolbar .seg > button[aria-pressed="true"]:not(#glide):not(#glide),
+:root[data-design="blend"] .note-toolbar .seg > button[aria-checked="true"]:not(#glide):not(#glide) {
+  color: var(--ink);
 }

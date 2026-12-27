@@ -527,8 +527,15 @@ blend.shell = () => {
   blend.shell.fit();
   blend.shell.keep();
 };
+//: A row that runs past its edge fades there and has the app's own arrows to press (the owner, 2026-12-27: "make sure they all do").
+blend.slides = (row) => {
+  row.classList.add("edge-fade", "scroll-row");
+  edgeFadeWire(row);
+  return row;
+};
 //: What the frame follows once it stands: the space's name, the page on screen and the window's width.
 blend.shell.keep = () => {
+  for (const row of document.querySelectorAll("#capture .capture-tools-row, .blend-parts")) blend.slides(row);
   const space = $("space-current-name");
   const inSpace = () => document.documentElement.toggleAttribute("data-space", space.textContent.trim() !== "All spaces");
   blend.watch(space, { childList: true, characterData: true, subtree: true }, inSpace);
