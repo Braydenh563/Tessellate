@@ -412,8 +412,11 @@ filterLibraryImagesGallery.steps = {
     //: longer a reason to send a document to the image viewer.
     const openThisRow = () => {
       if (image._isImage) openLightbox(libraryLightboxItems(images), images.indexOf(image));
-      else openOcrWorkspace(image, images);
+      else if (ocrCanOpen(image)) openOcrWorkspace(image, images);
+      else saveThisRow(); //: Nothing here can show it, so a press saves a copy.
     };
+    //: The app's own save path rather than a clicked `<a download>`, which the desktop window swallows (see `saveFile`).
+    const saveThisRow = () => downloadFromApi(image._isAttachment ? `/files/${image.id}` : image.url, image.original_name || "file");
     img.addEventListener("click", openThisRow);
     //: **The card's own action was pointer-only** (INBOX 164, the fourth report
     //: on these cards: "the image cards in the library images subtab need a
@@ -463,7 +466,7 @@ filterLibraryImagesGallery.steps = {
       syncLibraryMediaSelectbar();
     });
     fig.appendChild(tick);
-    Object.assign(t, { openThisRow });
+    Object.assign(t, { openThisRow, saveThisRow });
   },
 
   thumbDelete(t) {
@@ -505,7 +508,7 @@ filterLibraryImagesGallery.steps = {
     const cap = document.createElement("figcaption");
     cap.textContent = pictureName(image);
     //: The stored name is in the picture's details; the line's own title is the whole of what the line may have cut.
-    cap.title = image._isImage ? pictureName(image) : `${pictureName(image)}\n\nClick to open by page.`;
+    cap.title = image._isImage ? pictureName(image) : `${pictureName(image)}\n\n${ocrCanOpen(image) ? "Click to open by page." : "Click to save a copy."}`;
     //: The title is the row's name, so it opens the row, the same click the
     //: thumbnail takes. Not while it is being renamed: `rename` replaces the
     //: caption's contents with an `<input>`, and a click into a text field
@@ -854,9 +857,7 @@ filterLibraryImagesGallery.steps = {
     setLabel(save, "ph:download-simple");
     save.addEventListener("click", (event) => {
       event.stopPropagation();
-      //: The app's own save path rather than a clicked `<a download>`, which
-      //: the desktop window swallows (see `saveFile`).
-      downloadFromApi(image._isAttachment ? `/files/${image.id}` : image.url, image.original_name || "file");
+      t.saveThisRow();
     });
 
     //: **The card's own way into the picture at full size.** Reported as the
@@ -875,7 +876,7 @@ filterLibraryImagesGallery.steps = {
     openBtn.className = "ghost small library-image-open";
     openBtn.title = image._isImage
       ? `Open “${pictureName(image)}” at full size`
-      : `Open “${pictureName(image)}” page by page, beside the text`;
+      : ocrCanOpen(image) ? `Open “${pictureName(image)}” page by page, beside the text` : `Save a copy of “${pictureName(image)}”`;
     openBtn.addEventListener("click", (event) => {
       event.stopPropagation();
       openThisRow();
@@ -945,10 +946,14 @@ filterLibraryImagesGallery.steps = {
   actionsMenu(t) {
     const { captionBtn, copyRef, del, image, ocrBtn, ocrOpenBtn, openBtn, openUse, rename, save, useIcon, visionOcrBtn, writeCaption, writeReading } = t;
     const menuActions = [
-      {
-        button: openBtn,
-        label: image._isImage ? "ph:arrows-out Open full size" : wordCount(mediaReading(image)) ? "ph:book-open-text Open reader" : "ph:scan Read this",
-      },
+      ...(ocrCanOpen(image)
+        ? [
+            {
+              button: openBtn,
+              label: image._isImage ? "ph:arrows-out Open full size" : wordCount(mediaReading(image)) ? "ph:book-open-text Open reader" : "ph:scan Read this",
+            },
+          ]
+        : []),
       ...(image._isAttachment
         ? []
         : [{ button: copyRef, label: "ph:code {name:copyNoteLink}" }]),
@@ -1224,7 +1229,7 @@ filterLibraryImagesGallery.steps = {
       else openOcrWorkspace(image, libraryImagesCache);
     });
     t.showReading(openRowReadings.has(mediaRowKey(image)));
-    fig.append(img, cap, facts, t.captionField, read, when, actions, visionField);
+    fig.append(img, cap, facts, t.captionField, ...(words || ocrCanOpen(image) ? [read] : []), when, actions, visionField);
     grid.appendChild(fig);
   },
 
