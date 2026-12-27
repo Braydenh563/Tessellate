@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map: a large map that grows both ways renders in about 55ms instead of 160ms after a move, and zooming it no longer stalls.
 - On a phone the tour of Settings shows all its cards again; the companion's was passed over.
 - Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
 - Chat: "I finished everything on my list" is held against the list itself again.

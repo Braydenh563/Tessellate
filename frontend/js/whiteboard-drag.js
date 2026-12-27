@@ -21,8 +21,8 @@
   //: height is written back as a `min-height` and therefore is an input.
   function wbObjectPaintKey(d, ctx) {
     //: No x or y: a position is applied as a transform without a repaint (the
-    //: update pass above). The one paint that reads a topic's own x is the
-    //: both-sides spine, added below with its parent's.
+    //: update pass above). The one paint that depends on x is the
+    //: both-sides spine, added below as a side.
     //: Nor the width of a topic as wide as its words: that is measured, like a height.
     const base = `${d.kind}|${d.z}|${wbMapNodeSize.hugs(d) ? "" : d.width}|${d.rotation ?? ""}|${JSON.stringify(d.data ?? null)}`;
     //: The board's sticky-fold default is read by the paint (`wbStickyFolds`).
@@ -30,17 +30,11 @@
     const index = ctx.index;
     const children = index?.childrenOf.get(d.id)?.length || 0;
     const buried = d.data?.collapsed && index ? wbMapSubtree(index, d.id).length - 1 : 0;
-    //: Only where it is read: `wb-map-node-mirrored` is decided from the
-    //: parent's own box on a both-sides map, and on every other layout the
-    //: side is the layout's, so a parent moving cannot change a child's spine.
-    let parentBox = "";
+    //: Only the side, never an x: `wb-map-node-mirrored` is read from where the parent is.
     //: A branch with its own structure draws its topics by that layout (`_bl`).
-    if ((d._bl || ctx.layout) === "tree-both" && index) {
-      const parent = index.byId.get(d.parent_id);
-      if (parent) parentBox = `${parent.x}:${parent.width ?? ""}:${d.x}`;
-    }
+    const side = wbMapMirrored(d, d._bl || ctx.layout, index);
     return `${base}|${d.data?.sized ? d.height : ""}|${wbMapLabel(d)}|${ctx.colors?.get(d.id) || wbMapCache.accentInk}` +
-      `|${children}|${buried}|${d.parent_id ?? ""}|${parentBox}|${ctx.layout}|${d._bl || ""}|${ctx.theme}` +
+      `|${children}|${buried}|${d.parent_id ?? ""}|${side}|${ctx.layout}|${d._bl || ""}|${ctx.theme}` +
       `|${ctx.fills?.get(d.id) ?? ""}|${wbMapLevelOf(d) ?? ""}` +
       //: The tasks under it (MINDMAP_PLAN.md decision 15): a child ticked
       //: changes this topic's "1/2" without changing anything of its own.

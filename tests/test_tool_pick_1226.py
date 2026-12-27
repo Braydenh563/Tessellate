@@ -80,7 +80,8 @@ const frames = (ranks, zooming) => {
 };
 const n = (k, v) => Array(k).fill(v);
 const all = [...n(30, 2), ...n(40, 1), 0];
-console.log(JSON.stringify({ zoom: frames(all, true), pan: frames(all, false), few: frames(n(5, 2), true) }));
+const due = (ranks) => (wbCullNow.bring(make(ranks), true), wbCullNow.again(true));
+console.log(JSON.stringify({ zoom: frames(all, true), pan: frames(all, false), few: frames(n(5, 2), true), due: [due(all), due(n(30, 2))] }));
 """ % body
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout)
     zoom, pan, few = got["zoom"], got["pan"], got["few"]
@@ -90,3 +91,5 @@ console.log(JSON.stringify({ zoom: frames(all, true), pan: frames(all, false), f
     assert sorted(pan["out"][0]) == [0] + [1] * 40, "a pan draws what the window shows at once"
     assert all(len(frame) <= 12 for frame in pan["out"][1:])
     assert len(few["out"]) == 1
+    #: Mid-zoom another frame is asked for only while the window waits for something: the margin comes at the settle.
+    assert got["due"] == [True, False]

@@ -761,9 +761,8 @@ function wbCullNow(transform, size, unlessDrawn = false) {
     else coming.push({ el, d, rank: keep ? 0 : wbCullNow.outside(view, d.x, d.y, bw, bh) ? 2 : 1 });
   }
   wbCullNow.bring(coming, unlessDrawn);
-  //: On a zoom step the lines come on after their topics, in the frame that has few left to bring.
-  wbCullNow.lines(outside, unlessDrawn && coming.length > wbCullNow.step / 2);
-  if (wbCullNow.more) wbScheduleCull(unlessDrawn);
+  wbCullNow.lines(outside, wbCullNow.hold);
+  if (wbCullNow.again(unlessDrawn)) wbScheduleCull(unlessDrawn);
 }
 
 //: **What comes on is drawn a few items a frame** (L-whiteboard-180). A zoom out brought every item of its new ground on
@@ -786,7 +785,13 @@ wbCullNow.bring = (coming, zooming) => {
     el.classList.remove("wb-culled");
   }
   wbCullNow.more = coming.length > now;
+  wbCullNow.due = held + seen > now;
+  //: On a zoom step the lines come on after their topics, in the frame that has few left to bring.
+  wbCullNow.hold = zooming && wbCullNow.due && coming.length > wbCullNow.step / 2;
 };
+//: Mid-zoom, only what the window shows is worth another frame: each is a whole repaint (mapperf 500, both
+//: sides: 160ms of them in one step), and `wbZoomSettle` brings the margin when the zoom stops.
+wbCullNow.again = (zooming) => wbCullNow.more && (!zooming || wbCullNow.due);
 
 //: A map's tree lines, by the box of their two ends: a line with one end on
 //: screen is on screen. `display: none` is right for these: nothing ever
