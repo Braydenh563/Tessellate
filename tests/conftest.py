@@ -197,7 +197,8 @@ def pytest_collection_modifyitems(config, items):
 def pytest_configure(config):
     _one_scan(config)
     #: The workers read the command line again, not the option changed here, so they are told through the environment.
-    if os.environ.get("PYTEST_XDIST_WORKER"):
+    #: By `workerinput`, not the environment: a pytest that a test starts inherits a worker's name and is not one.
+    if hasattr(config, "workerinput"):
         config.option.loadgroup = config.option.loadgroup or "TESSELLATE_LOADGROUP" in os.environ
     elif getattr(config.option, "dist", "no") == "load":
         config.option.dist = "loadgroup"
