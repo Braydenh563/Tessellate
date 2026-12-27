@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Privacy: a reminder edit left open while its space is made private, in this window or another, is no longer kept readable in the browser.
+- Delete everything reaches every open window: what another one still held is not sent into the emptied notebook, and an open reminder edit goes too.
+- Delete everything works right after a start; it could answer "A background job is still running" for some minutes.
+- Making a second space private while the private spaces are locked asks for your password; it only said to unlock them first.
+- What you typed in a private space that cannot be kept on the device (its storage is full, say) is said to be in that window only.
 - Privacy: words typed in one private space no longer appear in another one, and a private space's reminder edited from All spaces is not kept readable in the browser.
 - Words you were typing in a private space when you pressed Lock come back when that space is opened again.
 - A board made private and then ordinary again keeps a readable history, and Restore brings its words back.

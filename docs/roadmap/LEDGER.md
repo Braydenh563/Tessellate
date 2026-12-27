@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 65 | 9 | 0 | 18 | 74 |
-| all | 0 | 121 | 16 | 1 | 98 | 137 |
+| general | 0 | 64 | 9 | 0 | 18 | 73 |
+| all | 0 | 120 | 16 | 1 | 98 | 136 |
 
 ## Dispatch
 
@@ -163,7 +163,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12701** `general` open, S: A reminder form's unsaved edit is lost in a crash: keep it a moment after each change. From w-boardkeep-1227. Evidence: reminder-edit.js:28-40, 555: kept on pagehide only
 - [ ] **L-general-12702** `general` open, S: A half-typed reminder in a private space is lost on a reload there; keep it sealed. From w-boardkeep-1227. Evidence: frontend/js/reminder-edit.js:559
 - [ ] **L-general-12703** `general` open, S: A scratch board item deleted before its space was made private keeps its words readable in the activity log: the log row names no space, so the sealing cannot find it. From w-boardkeep-1227. Evidence: src/tessellate/entry/private_log.py:26
-- [ ] **L-general-12704** `general` open, S: Delete everything clears what this window and the browser store hold; a second open window still has its own unsent changes in memory and may send them. From w-boardkeep-1227. Evidence: frontend/js/vault-unlock.js:631
 - [ ] **L-general-12853** `general` open, S: Ask again offers a long question as two halves nobody typed: log the line as typed, once. From blind tester, w-setbars, 2026-12-27. Evidence: `POST /chat/stream` with one long question logs `queried` twice (`_stream_prepare` in `chat_service.py`): "What have I written about the spare key" and "where did I leave it, because ..."
 - [ ] **L-general-12854** `general` open, S: Ask History panel stops 50px short of the page's right edge. From blind tester, w-setbars, 2026-12-27. Evidence: 1366 wide: the panel's right edge is at 1368 of 1418, the lists above it end at 1418
 - [ ] **L-general-12855** `general` open, S: An Ask that fails offline leaves an empty companion card instead of saying what happened. From blind tester, w-setbars, 2026-12-27. Evidence: Ask with the server stopped: the companion's card opens empty with only a retry icon

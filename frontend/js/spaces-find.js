@@ -274,7 +274,8 @@ async function loadSpaces() {
     // A notebook that has never had a space made still has to work. A failed
     // read keeps the last list: which spaces are private must outlast an outage (L-general-6552).
   }
-  document.dispatchEvent(new CustomEvent("space-private")); // whiteboard-instances.js
+  if (prefs.has("reminder-edits")) await lazyScript("/js/reminder-edit.js"); // one of a space made private since is sealed
+  document.dispatchEvent(new CustomEvent("space-private")); // whiteboard-instances.js, reminder-edit.js
   renderSpaceMenu();
   updateCaptureSpaceLabel();
   //: A private space open on screen asks for the vault password once it is locked (INBOX 1727).
@@ -406,6 +407,9 @@ initSpaceSwitcher();
     if (id && id !== activeSpaceId()) swapSpace(id, true);
   };
   window.addEventListener("storage", (event) => {
+    //: Another window made a space private or deleted everything (private-spaces.js, vault-unlock.js).
+    if (event.key === "spacesChanged") loadSpaces();
+    if (event.key === "notebookErased") ensureModule("vault").then(() => typedWords("erase", true));
     if (event.key === "spaceId") document.hidden ? document.addEventListener("visibilitychange", follow, { once: true }) : follow();
   });
 }

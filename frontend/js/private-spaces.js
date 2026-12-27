@@ -182,10 +182,15 @@
       body = { private: false, keep_private: keep };
     }
     const send = () => api(`/spaces/${encodeURIComponent(space.id)}/private`, { method: "PUT", body: JSON.stringify(body) });
-    let answer = await send();
-    if (answer.status === 423 && (await unlock())) answer = await send();
-    if (!answer.ok) throw new Error((await answer.json().catch(() => ({})))?.detail?.detail || "Couldn't change that space.");
+    try {
+      await send();
+    } catch (err) {
+      if (err.status !== 423) throw err; // `api` throws a refusal, so the password was never asked for here
+      if (!(await unlock())) return false;
+      await send();
+    }
     toast(on ? `${space.name} is private now.` : `${space.name} is an ordinary space now.`);
+    prefs.set("spacesChanged", String(Date.now())); // the other windows read theirs again (spaces-find.js)
     if (on) offerFreshBackup();
     return true;
   }

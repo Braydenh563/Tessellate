@@ -157,3 +157,20 @@ def test_the_outboxs_pictures_go_with_everything_else():
     name = re.search(r'indexedDB\.open\("(\w+)"', (JS_DIR / "quick-note-files.js").read_text(encoding="utf-8"))[1]
     erase = source[source.index("  async function eraseKept()") :]
     assert f'indexedDB.deleteDatabase("{name}")' in erase[: erase.index("\n  }\n")]
+
+
+def test_what_was_held_before_the_erase_never_lands_after_it(here):
+    """Security read of 2026-12-27: another window's waiting change was sent into the emptied notebook. A held change says
+    how old it is; one from before the erase is refused, one made since is taken, and one from another device too."""
+    _fill(here)
+    body = {"content": "osprey nest"}
+    done = here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"})
+    assert done.status_code == 200, done.text
+    before = here.post("/entries", json=body, headers={"X-Held-For": "600000"})
+    box = {"kind": "text", "data": {"content": "osprey"}, "x": 0, "y": 0, "width": 160, "height": 60}
+    drawn = here.post("/whiteboard/objects", json=box, headers={"X-Held-For": "600000"})
+    assert [before.status_code, drawn.status_code] == [410, 410], before.text
+    assert before.json()["code"] == "erased_since" and "deleted" in before.json()["detail"]
+    assert here.get("/entries").json() == []
+    since = here.post("/entries", json=body, headers={"X-Held-For": "0"})
+    assert since.status_code == 201, since.text

@@ -135,6 +135,85 @@ def test_an_edit_of_a_private_spaces_reminder_is_never_readable_in_the_browser()
     assert got == [True, False, 1, None, False, "shed", ["merlin"], "merlin", 0, 3, False]
 
 
+def _kept_edits(steps: str):
+    """The shipped keeping of open edits, with two spaces, `shed` made private when a step says so."""
+    source = (JS_DIR / "reminder-edit.js").read_text(encoding="utf-8")
+    kept = source[source.index("  const forms = new Map();") : source.index("  //: A control under its name")]
+    return run(kept, """
+    let here = "shed", editingReminderId = null; const stored = {}, heard = {}, away = [], api = {}, window = globalThis;
+    const spacesCache = [{ id: "shed" }, { id: "home" }], activeSpaceId = () => here, toast = () => {}, loadReminders = () => {};
+    const prefs = { json: (k, f) => stored[k] ?? f, setJSON: (k, v) => (stored[k] = v), remove: (k) => delete stored[k] };
+    const document = { addEventListener: (name, fn) => (heard[name] ||= []).push(fn) }, addEventListener = document.addEventListener;
+    const fire = (name) => (heard[name] || []).forEach((fn) => fn());
+    const typedWords = globalThis.typedWords = (action, words) => action === "away" && away.push(words);
+    const ensureModule = async () => true, rest = () => new Promise((done) => setImmediate(done));
+    const gone = [];
+    const open = (id, space, value) => {
+      const box = { type: "text", value: "was" }, form = { querySelectorAll: () => [box], closest: () => ({ remove: () => gone.push(id) }) };
+      forms.set(id, form); openedAs(form, { id, notice: null, workspace_id: space });
+      box.value = value;
+      return form;
+    };
+    const readable = (word) => JSON.stringify(stored).includes(word);
+    """, "return (async () => {" + steps + "})();")
+
+
+def test_an_edit_open_while_its_space_is_made_private_is_never_written_readable():
+    """Security read of 2026-12-27, high: judged private as the form opened, it was written plain as the page went."""
+    got = _kept_edits("""
+    open(1, "shed", "osprey"); open(2, "home", "kestrel");
+    fire("pagehide"); const said = [readable("osprey"), readable("kestrel")];
+    spacesCache[0].is_private = true;
+    fire("space-private"); said.push(readable("osprey")); // the copy made before goes
+    fire("pagehide"); said.push(readable("osprey"), readable("kestrel"));
+    return said;
+    """)
+    assert got == [True, True, False, False, True]
+
+
+def test_an_edit_kept_from_before_its_space_was_private_is_sealed_not_lost():
+    got = _kept_edits("""
+    open(1, "shed", "osprey"); fire("pagehide"); forms.clear(); here = "home"; // the page came back, on another space
+    spacesCache[0].is_private = true;
+    fire("space-private"); await rest();
+    return [readable("osprey"), away.length, away[0]["@in"], JSON.parse(away[0]["@shut-edits"])[1].now];
+    """)
+    assert got == [False, 1, "shed", ["osprey"]]
+
+
+def test_an_open_edit_leaves_the_screen_with_its_private_space():
+    """The list is not drawn again while the app is away: the form stayed readable in the next space."""
+    got = _kept_edits("""
+    spacesCache[0].is_private = true;
+    open(1, "shed", "osprey"); open(2, "home", "kestrel"); fire("spaceleave");
+    return [gone, away.length, [...forms.keys()]];
+    """)
+    assert got == [[1], 1, [2]]
+
+
+def test_delete_everything_takes_an_open_edit_too():
+    got = _kept_edits("""
+    open(1, "home", "osprey"); fire("pagehide"); fire("notebook-erased"); delete stored["reminder-edits"]; fire("pagehide");
+    return [readable("osprey"), forms.size, gone];
+    """)
+    assert got == [False, 0, [1]]
+
+
+def test_private_words_that_cannot_be_kept_are_said_to_be_in_this_window_only():
+    """Security read of 2026-12-27: with the browser's storage full they were in memory alone and nothing said so."""
+    source = (JS_DIR / "vault-unlock.js").read_text(encoding="utf-8")
+    away = source[source.index("  async function keepAway(") : source.index("  //: Only now and then is there anything")]
+    got = run(away, """
+    const window = {}, SHARED = "shared", waiting = [], said = [], toast = (text) => said.push(text);
+    let room = true; const stow = async () => room;
+    """, """
+    const kept = await keepAway({ a: "osprey" }); const quiet = said.length;
+    room = false; const lost = await keepAway({ a: "osprey" });
+    return [kept, quiet, lost, waiting.length, said];
+    """)
+    assert got[:4] == [True, 0, False, 1] and len(got[4]) == 1 and "keep it open" in got[4][0]
+
+
 def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
     """A saved edit was undoable by Ctrl+Z only; it now offers the Undo toast too. The form is built by the shipped code,
     its words changed, Save pressed and then Undo."""

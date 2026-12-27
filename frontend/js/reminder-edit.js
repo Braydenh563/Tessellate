@@ -33,31 +33,52 @@
   function keepEdits() {
     //: One not opened again since the last reload is kept as it was.
     const kept = Object.fromEntries(Object.entries(prefs.json(EDITS, {}) || {}).filter(([, one]) => one.at > Date.now() - KEEP_FOR));
+    const moved = [];
     for (const [id, form] of forms) {
-      if (form.shut) continue;
-      if (changed(form)) kept[id] = { at: Date.now(), was: form.was, now: read(form) };
+      if (!isShut(form) && changed(form)) kept[id] = { at: Date.now(), was: form.was, now: read(form), in: form.space };
       else delete kept[id];
     }
+    for (const [id, one] of Object.entries(kept)) {
+      if (!isPrivate(one.in)) continue;
+      moved.push([id, one]); // its space was made private since, with no form open on it
+      delete kept[id];
+    }
     Object.keys(kept).length ? prefs.setJSON(EDITS, kept) : prefs.remove(EDITS);
-    return kept;
+    if (moved.length) sealKept(moved);
   }
   //: A private space's reminder, also one opened from All spaces, is never readable in this browser (L-general-12702):
   //: its edit is sealed at a lock, and when its space shuts (vault-unlock.js `keepAway`); a reload there drops it.
-  const inPrivate = () => Boolean(spacesCache.find((space) => space.id === activeSpaceId())?.is_private);
+  //: Asked as it is written, not as the form opened: the space may have been made private since, in another window too.
+  const isPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
+  const inPrivate = () => isPrivate(activeSpaceId());
+  const isShut = (form) => form.shut || isPrivate(form.space);
+  //: Off the screen as well: with the app away the list is not drawn again.
+  const letForm = (id, form) => (forms.delete(id), form.closest?.("li")?.remove());
+  const sealAway = (id, one) => window.typedWords?.("away", { "@shut-edits": JSON.stringify({ [id]: one }), "@in": one.in });
+  async function sealKept(moved) {
+    await Promise.all([ensureModule("vault"), ensureModule("heldFiles")]); // an ordinary space may not have needed them yet
+    for (const [id, one] of moved) sealAway(id, one);
+  }
   //: What came back from its seal and is not opened yet, by reminder; each says the space it is of (`in`). Never stored.
   api.shutEdits = {};
   function sealEdits() {
     for (const [id, form] of forms) {
-      if (!form.shut) continue;
+      if (!isShut(form)) continue;
       if (changed(form)) api.shutEdits[id] = { at: Date.now(), was: form.was, now: read(form), in: form.space };
-      forms.delete(id);
+      letForm(id, form);
     }
-    for (const [id, one] of Object.entries(api.shutEdits)) window.typedWords?.("away", { "@shut-edits": JSON.stringify({ [id]: one }), "@in": one.in });
+    for (const [id, one] of Object.entries(api.shutEdits)) sealAway(id, one);
     api.shutEdits = {};
   }
   const keptEdits = () => ({ ...prefs.json(EDITS, {}), ...(inPrivate() && api.shutEdits) });
   addEventListener("pagehide", keepEdits);
-  document.addEventListener("spaceleave", () => inPrivate() && sealEdits());
+  document.addEventListener("spaceleave", sealEdits); // from All spaces too
+  document.addEventListener("space-private", keepEdits);
+  document.addEventListener("notebook-erased", () => {
+    api.shutEdits = {};
+    forms.forEach((form, id) => letForm(id, form));
+    editingReminderId = null;
+  });
   document.addEventListener("private-spaces-closed", sealEdits, true); // before the key goes
   //: A lock seals what is kept and then loads the page afresh: written first, and not again as the page goes.
   document.addEventListener("typed-words-keep", () => (keepEdits(), sealEdits(), forms.clear()));
@@ -70,9 +91,9 @@
   setTimeout(() => (reopen(), window.typedWords?.("restore")), 0); // one sealed waits for this file
 
   //: What it held when it opened, then what was typed in it before a reload.
-  function openedAs(form, { id, notice }) {
+  function openedAs(form, { id, notice, workspace_id: space }) {
     form.was = read(form);
-    Object.assign(form, { space: inPrivate() ? activeSpaceId() : undefined, shut: inPrivate() || Boolean(notice) }); // `notice`: only a private space's has one
+    Object.assign(form, { space: space ?? (inPrivate() ? activeSpaceId() : undefined), shut: Boolean(notice) }); // `notice`: only a private space's has one
     const kept = keptEdits()[id];
     if (!kept) return;
     forgetEdit(id);

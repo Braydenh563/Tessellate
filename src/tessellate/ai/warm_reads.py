@@ -70,6 +70,8 @@ def _read_with(reader: Callable, session, turns: afterunlock.Turns) -> None:  # 
     """One route's reading. One that fails is said in the log and costs its own first request, not every other's too."""
     try:
         reader(session, turns)
+    except jobs.JobStopped:
+        raise
     except Exception:  # noqa: BLE001  # the route itself still reads what it needs
         logger.warning("The read-ahead of %s did not finish; its first request reads instead.", reader.__module__, exc_info=True)
 

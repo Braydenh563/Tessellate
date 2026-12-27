@@ -154,9 +154,13 @@ def hold_for_calm(longest: float | None = None) -> None:
 @contextmanager
 def turn() -> Iterator[None]:
     """One piece of start-up work: alone among them, begun in a calm moment."""
-    with _turn:
+    while not _turn.acquire(timeout=QUIET_POLL_SECONDS):
+        jobs.check_stop()  # Stop, a restore or Delete everything would wait for the one whose turn it is too
+    try:
         hold_for_calm()
         yield
+    finally:
+        _turn.release()
 
 
 class Turns:

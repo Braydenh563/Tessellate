@@ -14,17 +14,19 @@ import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Callable, TypeVar
 
 from fastapi import HTTPException, Request
+from sqlalchemy import select
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
 
 from tessellate.core import bundled, embedmodels, jobruns, read_scope, spacelock, stream_steps, text_memo
 from tessellate.core.config import ConfigManager
 from tessellate.core import board_thumbs, save_lock, sealed_files, vault
-from tessellate.core.database import Entry
+from tessellate.core.database import AuditLog, Entry, utcnow
 from tessellate.core.database_manager import DatabaseManager
 from tessellate.core.newer_notebook import from_newer_version
 
@@ -616,6 +618,17 @@ def brief_session(request: Request | None = None) -> Iterator[Session]:
         held.close()
 
 
+def _held_from_before_the_erase(session: Session, held_for: str | None) -> bool:
+    """Whether a change held while the app was away (`X-Held-For`, how long in milliseconds) is older than the last Delete
+    everything: any window or device may still hold one, and it would have gone into the emptied notebook. Undo of the
+    erase brings back a notebook that never had it, and takes the change again."""
+    if not held_for or not held_for.isdigit() or len(held_for) > 11:
+        return False
+    made = utcnow() - timedelta(milliseconds=int(held_for))
+    erased = select(AuditLog.id).where(AuditLog.action == "erased", AuditLog.entity_type == "data", AuditLog.created_at >= made)
+    return session.scalar(erased.limit(1)) is not None
+
+
 def _open_session(request: Request | None, *, seal: bool = True) -> Iterator[Session]:
     """One session per request, always closed.
 
@@ -625,6 +638,12 @@ def _open_session(request: Request | None, *, seal: bool = True) -> Iterator[Ses
     anything and ignore it, so a stale id can never lock the person out."""
     session = get_db().session()
     if request is not None:
+        if _held_from_before_the_erase(session, request.headers.get("X-Held-For")):
+            session.close()
+            raise HTTPException(
+                status_code=410,
+                detail={"detail": "Everything in this notebook was deleted after this was written.", "code": "erased_since"},
+            )
         workspace_id = request.headers.get("X-Workspace-ID")
         if workspace_id and not request.url.path.startswith("/auth/"):
             if workspace_id != "all" and not _space_known(session, workspace_id):

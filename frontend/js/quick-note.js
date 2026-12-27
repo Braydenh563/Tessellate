@@ -740,6 +740,7 @@
     //: as the server answering again.
     window.addEventListener("online", () => flushNoteOutbox());
     document.addEventListener("spacechange", () => flushNoteOutbox()); // a private space's go in from there
+    document.addEventListener("notebook-erased", () => (outboxOpen.clear(), heldTurns.clear())); // vault-unlock.js
     //: A modal dialog is drawn in the top layer, above the lock screen, so a
     //: lock closes Quick note (its words wait in storage, as Capture's draft
     //: does) rather than leaving them readable over it; an unlock sends

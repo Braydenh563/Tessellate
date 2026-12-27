@@ -316,6 +316,7 @@
     const seal = keep?.sealer?.("space") || (keep && ((text) => keep.seal(text, "space")));
     if (await stow(words, SHARED, seal)) return true;
     waiting.push({ words, scope: "space" });
+    toast("What you typed in a private space could not be kept on this device. It is in this window only: keep it open.");
     return false;
   }
   //: Only now and then is there anything to do, and `leaving` holds an unlock's restore back until it is sealed.
@@ -652,9 +653,12 @@
   }
 
   //: Everything was deleted (settings-controls-data.js): so is every copy of its words this browser waits to bring back.
+  //: What a window holds in memory goes at `notebook-erased`; the others hear of it by the mark (spaces-find.js) and,
+  //: emptied too, load afresh: each still showed, and would have kept or sent, what was deleted.
   async function eraseKept() {
+    locks += 1; // words on their way back stop
     waiting = [];
-    if (api.shutEdits) api.shutEdits = {};
+    document.dispatchEvent(new CustomEvent("notebook-erased"));
     for (const key of [...KEPT_TEXT_KEYS, SHARED, "sealedWords", "noteOutbox", "captureDraft"]) prefs.remove(key);
     dropTabWords();
     tabStore((store) => store.removeItem(HERE));
@@ -667,7 +671,8 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: `typedWords` is the one door to the typed-words trio (one name in the shared scope, ranked row 37a).
   const typedWords = (action, words) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh,
-    erase: eraseKept, typed: typedFields, drop: dropTabWords, leave: leaveTyped,
+    erase: () => eraseKept().then(() => (words ? location.reload() : prefs.set("notebookErased", String(Date.now())))),
+    typed: typedFields, drop: dropTabWords, leave: leaveTyped,
     away: () => (aways = Promise.allSettled([aways, keepAway(words)])) })[action]();
   Object.assign(window, { unlockPrivateNotes, ensureVaultOpen, typedWords });
 })();
