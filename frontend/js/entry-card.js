@@ -14,6 +14,9 @@
   const rowHandlers = new WeakMap(), rowHosts = new WeakSet();
   const ROW_EVENTS = ["click", "keydown", "change", "dragstart", "contextmenu", "remove-inline-image"];
   const rowOn = (el, type, fn) => { const kinds = rowHandlers.get(el) || {}; rowHandlers.set(el, kinds); (kinds[type] ||= []).push(fn); };
+  //: A note's colour: a swatch key, or one of the person's own as the shade of it that shows in this mode.
+  const noteSwatch = (colour) => CATEGORY_PALETTE[colour] || (hexRgb.six(colour) && readableTone.both(colour));
+
   function rowRun(event, host, type = event.type, ...rest) {
     for (let el = event.target; el; el = el === host ? null : el.parentNode) {
       for (const fn of rowHandlers.get(el)?.[type] || []) fn(event, ...rest);
@@ -397,8 +400,21 @@
     renderNoteInline.files = files;
     //: Heading hashes are source, not words (dogfood item 18). Run on the
     //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
-    renderNoteText(host, text, terms, (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•"));
+    renderNoteText(host, stripBlockIds(text), terms, (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•"));
     renderNoteInline.files = null;
+  }
+
+  //: Everything a note holds, drawn in `host` under a `title` said already, for a preview outside the list: false when
+  //: it holds nothing else (L-ui-modernisation-8504: a preview of its own said "Only a title" of a note with a sketch).
+  function noteCardBody(host, entry, title) {
+    const lines = stripFrontmatter(entry.content).trimStart().split("\n");
+    if (plainText(lines[0]) === title) lines.shift();
+    const text = lines.join("\n").trim();
+    host.classList.add("entry-content");
+    noteCardText(host, text, entry.attachments);
+    const files = entry.attachments?.length > 0;
+    if (files) host.append(renderAttachmentCards(entry, false));
+    return Boolean(text || files);
   }
 
   function entryItem(entry, options = {}) {
@@ -416,9 +432,10 @@
     // The phone's swipe underlays read their words from the row (`initRowSwipe`,
     // 10-responsive.css): what a swipe right and a swipe left will do to it.
     if (entry.pinned) li.classList.add("is-favourite-row");
-    if (CATEGORY_PALETTE[entry.colour]) {
+    const swatch = noteSwatch(entry.colour);
+    if (swatch) {
       li.dataset.colour = entry.colour;
-      li.style.setProperty("--swatch", CATEGORY_PALETTE[entry.colour]);
+      li.style.setProperty("--swatch", swatch);
     }
     if (!entry.is_board && !entry.is_draft && options.actions) {
       li.dataset.swipeRight = entry.pinned ? "Unfavourite" : "Favourite";
@@ -1550,5 +1567,11 @@
   entryItem.dropRepeatedTitle = dropRepeatedTitle;
 
   entryItem.heldMark = heldCategoryMark;
-  Object.assign(window, { entryItem });
+  //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+  function noteClampRefit(content) {
+    noteClampFit.unobserve(content);
+    noteClampFit.observe(content);
+  }
+
+  Object.assign(window, { entryItem, noteCardBody });
 })();

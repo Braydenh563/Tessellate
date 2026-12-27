@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
 BASELINE = TESTS / "source_text_baseline.txt"
 FILE_READS = re.compile(r"\.read_text\(|app_js_text\(|\.read_bytes\(")
-FILE_SOURCE = re.compile(r"frontend|\"src\"|'src'|src/tessellate|app_js_text|\.github|packaging|docker|docs")
+FILE_SOURCE = re.compile(r"frontend|\"src\"|'src'|src/tessellate|app_js_text|\.github|packaging|docker|(?<!search_)docs")
 READS = re.compile(r"\b(?:read_text|app_js_text|css_text|html_text)\(")
 
 

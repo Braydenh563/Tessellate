@@ -163,7 +163,7 @@ sentence.
 
 <p align="center">
   <img src="docs/screenshots/settings.png" alt="Settings open on Appearance, with a grid of themes to pick from" width="850">
-  <br><sub><b>Settings</b>: twenty-seven themes and your own accent</sub>
+  <br><sub><b>Settings</b>: thirty-one themes and your own accent</sub>
 </p>
 
 <p align="center">
@@ -382,7 +382,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 39,500+ tests, fully offline, every AI call faked
+pytest -n auto                  # 40,500+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

@@ -83,12 +83,15 @@ step() {  # name, command...
   elif [ "$rc" = 5 ]; then failed+=("$name (exit 5: no tests collected)")
   else failed+=("$name"); fi
 }
-LINTS=(tests/test_undefined_names.py tests/test_whats_new_4748.py tests/test_private_copies_keep_own_words.py tests/test_css_rule_buckets.py tests/test_stack_recipe.py tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+LINTS=(tests/test_changelog.py tests/test_undefined_names.py tests/test_whats_new_4748.py tests/test_private_copies_keep_own_words.py tests/test_css_rule_buckets.py tests/test_stack_recipe.py tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
   # The cheap files that went red in CI three times or more on 2026-12-19 to 12-22 (scripts/ci_red.py says why that
   # matters), and three ratchets that were a hand list in CLAUDE.md 5a. All of them together are under a minute of CPU.
   tests/test_import_module_cycles.py tests/test_vendor_provenance.py tests/test_appearance_panel.py
   tests/test_no_silent_except.py tests/test_no_import_cycles.py tests/test_surface_template_budget.py
   tests/test_core_message_wording.py tests/test_static_warm_333.py tests/test_address_g7_1110.py
+  # Seven that stood red for a day outside this list (2026-12-26): five seconds together.
+  tests/test_no_bare_fetch.py tests/test_diagram_dgfold_1110.py tests/test_wheel_reaches_the_page_1222.py
+  tests/test_surface_warm_fetch_1630.py tests/test_hover_is_grey.py tests/test_motion_resolved.py tests/test_accent_per_tab_508.py
   tests/test_hover_focus_pairs.py tests/test_map_node_controls.py tests/test_wb_instances.py
   tests/test_settings_surface_760.py tests/test_settings_no_sideways.py tests/test_help_settings_paths.py tests/test_help_short.py
   tests/test_undo_store.py tests/test_list_limits.py tests/test_doc_conflict_banner.py

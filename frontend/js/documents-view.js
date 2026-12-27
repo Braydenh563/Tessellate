@@ -443,7 +443,7 @@ function docCmExtensions(CM) {
     CM.view.keymap.of(CM.language.foldKeymap),
     docHeadingFold(CM),
     docCalloutFold(CM),
-    CM.view.highlightSpecialChars(),
+    CM.view.highlightSpecialChars(), window.DocsCmKit.lineDirections(CM),
     CM.commands.history(),
     ...docCmParts.drawSelectionWhenNeeded(CM, docCmParts.select),
     CM.view.dropCursor(),

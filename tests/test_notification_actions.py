@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_run import run
 from tests._design import design_text
 from tests._js_scope import unwrapped
 
@@ -26,7 +27,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 #: The bell's panel is notifications.js (lazy) since Brief 101a; its store stays in status.js (the server-down banner is status-banners.js, L624).
-STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-banners.js", "status-embedding.js", "notifications.js"))
+STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-late.js", "status-banners.js", "status-embedding.js", "notifications.js"))
 APP = app_js_text()
 CSS = css_text()
 
@@ -217,7 +218,7 @@ def test_an_undo_merges_only_with_the_same_undo():
     action = _stack_fn("toastAction")
     assert "if (toastMerge(box, key, onAction)) return;" in action
     # The progress toast never merges: its key is null.
-    assert "toastMark(note, null," in _stack_fn("toastProgress")
+    assert "toastMark(note, null," in _body(STATUS, "function toastProgress(")
 
 
 def test_a_double_fired_gesture_is_one_notice_but_a_later_repeat_counts():
@@ -262,12 +263,28 @@ def test_the_recipe_says_so():
 
 def test_a_toast_holds_while_pointed_at_or_focused():
     """Audit 1028 S19 (WCAG 2.2.1): toasts left on a fixed timer, even under
-    the pointer or with focus on their button. Measured in the browser by a
-    one-off sweep (its numbers are in the CHANGELOG line)."""
+    the pointer or with focus on their button. And the other way (2026-12-27):
+    one that only rose under a still pointer, or under the spot a finger had
+    tapped (:hover stays there), was held for minutes."""
     status = frontend_text("status.js")
     start = status.index("function toastHold(")
-    body = status[start: status.index("\n}\n", start)]
-    assert "clearTimeout(note.toastTimer)" in body
-    assert 'note.matches(":hover, :focus-within")' in body and "note.toastLife" in body
-    assert '[["pointerover", true], ["pointerout", false], ["focusin", true], ["focusout", false]]' in status
-    assert "document.addEventListener(kind, (event) => toastHold(event, on))" in status
+    source = status[start : status.index("\n}\n", status.index('["focusout", false]', start)) + 3]
+    stands = """
+    const heard = {}; const document = { addEventListener: (kind, fn) => (heard[kind] = fn) };
+    let armed = 0; const setTimeout = () => ++armed; let cleared = 0; const clearTimeout = () => cleared++;
+    const dismissToast = () => {}; const TOAST_LIFE_MS = 8000;
+    let under = []; const note = { toastTimer: 9, classList: { contains: () => false }, contains: () => false,
+      matches: (s) => s.split(", ").some((part) => under.includes(part)) };
+    const at = (kind, pointerType) => heard[kind]?.({ target: { closest: () => note }, pointerType });
+    """
+    said = run(source, stands, """
+    const out = {};
+    under = [":hover"]; at("pointerover", "mouse"); out.rose = cleared;
+    at("pointermove", "mouse"); out.moved = cleared;
+    armed = 0; at("pointerout", "mouse"); out.stillOver = armed;
+    under = []; at("pointerout", "mouse"); out.left = armed;
+    under = [":hover"]; armed = 0; at("pointerdown", "touch"); at("pointerout", "touch"); out.lifted = armed;
+    under = [":focus-within"]; armed = 0; at("focusout"); out.focused = armed;
+    return out;
+    """)
+    assert said == {"rose": 0, "moved": 1, "stillOver": 0, "left": 1, "lifted": 1, "focused": 0}

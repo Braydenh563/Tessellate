@@ -364,7 +364,8 @@ globalThis.prefs = { json: () => kept };
 """ + saver + """
 function light(many, w) {
   Object.assign(kept, { hues: [20, 200], stars: Array.from({ length: many }, (_, i) => [i % 2, 100, i ? [Math.floor(i / 3)] : []]) });
-  const roll = Object.assign(S.dice(4), { pick: (list) => list[0] });
+  const roll = S.dice(4);
+  Object.assign(roll, { pick: (list) => list[0], of: (a, b) => a + (b - a) * roll() });
   const place = screensaverPlaces.galaxy({ roll, run: { quiet: true } });
   let sum = 0;
   const sprite = (sheet, cell, x, y, wide, high, turn, ink, lit) => { if (cell === "glow" && wide < 200) sum += wide * high * lit; };

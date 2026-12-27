@@ -5,6 +5,8 @@ Measured on 500 notes at 390x844 touch: the whole-map fit stopped at k 0.29 (med
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 JS = Path("frontend/js/graph-render.js").read_text()
 MOTION = Path("frontend/js/graph-canvas-motion.js").read_text()
 
@@ -17,7 +19,10 @@ def test_the_crowd_fit_is_coarse_pointer_only_and_whole_map_only():
 
 
 def test_it_says_it_shows_part_of_the_map():
-    assert 'toast("Showing part of the map.' in JS
+    #: One place says it, for the force map and a tree alike (`gcSayPart`), and takes it down when a fit shows all.
+    pane = frontend_text("graph-canvas-pane.js").split("function gcSayPart(", 1)[1].split("\n  }\n", 1)[0]
+    assert 'toast("Showing part of the map.' in pane and "dismissToast(said)" in pane
+    assert "gcSayPart(Boolean(part))" in JS and "gcSayPart(tall && !radial && !whole)" in frontend_text("graph-layout.js")
 
 
 def test_the_label_balance_does_not_undo_a_part_fit():

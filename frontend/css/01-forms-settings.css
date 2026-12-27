@@ -3386,8 +3386,8 @@ body.notebook-locked #toast-box {
   border-radius: var(--radius-lg);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow);
 }
 #global-find-bar.hidden {
@@ -3457,8 +3457,8 @@ mark.global-find-hit.global-find-current {
   border-radius: var(--radius-lg);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   box-shadow: var(--glass-shadow);
 }
 #status-clock-detail.hidden {
@@ -3541,7 +3541,6 @@ mark.global-find-hit.global-find-current {
   position: fixed;
   inset: 0;
   background: var(--scrim);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   /* Should a dialog ever be taller than the screen, its top (and its close)
@@ -3846,18 +3845,6 @@ mark.global-find-hit.global-find-current {
 #custom-theme-save {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-.theme-swatch {
-  display: flex;
-  align-items: center;
-  /* The eye is the tile's corner (settings-controls-lazy.css), so the dots stay left of it. */
-  justify-content: flex-start;
-  padding-inline-start: var(--space-2);
-  height: 38px;
-  /* Concentric: a surface inside its theme card (DESIGN.md rule 3, op4-1005). */
-  border-radius: var(--radius-inner);
-  background: var(--field-inset);
-  box-sizing: border-box;
 }
 /* Scroll lock: while any overlay is open the page behind must not move.
    Applied to <html> as well as <body> - originally because the app scrolled
@@ -6715,6 +6702,14 @@ select {
   padding-inline: var(--space-2) var(--space-1);
 }
 
+/* One line, cut short: a long category's name wrapped to two inside the 24px chip at 390 wide. */
+.entry-meta > .chip.suggested-tag > .suggested-tag-take > .ph-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .entry-meta > .chip.suggested-tag > .suggested-tag-dismiss {
   position: relative;
   width: 1.5rem;
@@ -6763,6 +6758,22 @@ select {
   content: none;
 }
 
+/* **A note's hit areas are there once a mouse is on its card.** Each is a positioned box over a positioned chip, about 20
+   to a card, and every frame of a scroll walked them for the 40 cards built: half its work (3,000 notes, 12 notches). A
+   press on a chip is always over its card first; a finger's are always there. */
+@media (hover: hover) and (pointer: fine) {
+  #entry-list > li:not(:hover, :focus-within) .chip,
+  #entry-list > li:not(:hover, :focus-within) .suggested-tag-take,
+  #entry-list > li:not(:hover, :focus-within) .entry-more {
+    position: static;
+  }
+  #entry-list > li:not(:hover, :focus-within) .chip::after,
+  #entry-list > li:not(:hover, :focus-within) .suggested-tag-take::after,
+  #entry-list > li:not(:hover, :focus-within) .entry-more::after {
+    content: none;
+  }
+}
+
 /* In the rows view the date keeps its corner and the metadata lane beside
    the title starts under it (the owner at release: "the date clashes with
    the metadata below, needs to be a vertical gap"); the lane was centred on
@@ -6774,6 +6785,11 @@ select {
    beside the title stops short of it by the time's own width. */
 #entry-list.is-rows > li:not(:has(textarea)) > .entry-meta {
   align-self: center;
+}
+
+/* The height a row keeps while its contents are skipped (`windowRows.lead`, notes-list-view-late.js). */
+#entry-list > li {
+  contain-intrinsic-height: auto 90px;
 }
 
 #entry-list > li:not(.list-window-sentinel) > .entry-meta.entry-meta {

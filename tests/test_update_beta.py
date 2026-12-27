@@ -66,7 +66,8 @@ def test_off_by_default_and_never_offered_a_pre_release(client, app_state, monke
     body, asked = _ask(client, app_state, monkeypatch, False, [], latest=_tag("v99.0.0"))
     assert asked[0].endswith("/releases/latest")
     assert body["update_available"] is True and body["prerelease"] is False
-    assert body["apply_tag"] is None
+    #: A press is held to the version shown, stable ones too: "latest" may be another release by then.
+    assert body["apply_tag"] == "v99.0.0"
 
 
 def test_on_takes_the_highest_version_including_pre_releases(client, app_state, monkeypatch):

@@ -851,13 +851,13 @@ function initGraphOptionFolds() {
     const key = `graph-fold-${fold.id}`;
     try {
       fold.open = prefs.get(key, null) === "1";
-    } catch (error) {
+    } catch {
       fold.open = false;
     }
     fold.addEventListener("toggle", () => {
       try {
         prefs.set(key, fold.open ? "1" : "0");
-      } catch (error) {
+      } catch {
         /* A browser with storage refused still folds, it just forgets. */
       }
     });

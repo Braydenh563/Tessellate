@@ -1,13 +1,14 @@
-"""Source text: the drawing and the picker cannot be asserted here, only read (the browser sweep measures them).
+"""Source text: the drawing needs a canvas, so the picker and the bundle are read as data (the browser sweep measures the rest).
 
 L-graph-114: the Matrix layout, notes along both axes and a filled square per link.
 
-The maths is pure (`gcLayouts.matrix.layout`, graph-matrix.js) and runs here in node; the picker,
-the help line, the lazy bundle and the canvas hooks are read from source. The drawing itself is
+The maths is pure (`gcLayouts.matrix.layout`, graph-matrix.js) and runs here in node, as does the
+saved choice; the picker's options and the lazy bundle are read as data. The drawing itself is
 measured in a browser sweep, not here.
 """
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,6 +16,7 @@ from pathlib import Path
 import pytest
 from tests._app_js import index_html_text
 from tests._guide import guide as page
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -133,11 +135,26 @@ console.log(JSON.stringify({ ms, blocks: tree.matrix.blocks.length, last: tree.m
 
 
 def test_the_picker_the_help_the_bundle_and_the_guide_know_the_matrix():
-    """Source text: the picker's option, the lazy bundle and the Guide's list are three files that must name the one layout."""
-    html = index_html_text()
-    assert '<option value="matrix">Matrix</option>' in html
+    """The picker's options against what the app keeps, what the graph's bundle brings in and what the Guide lists."""
+    select = index_html_text().split('title="How the map is laid out">')[1].split("</select>")[0]
+    options = dict(re.findall(r'<option value="(\w+)">([^<]+)</option>', select))
+    assert options["matrix"] == "Matrix"
+
+    #: A saved choice survives a reload: `graphLayout` keeps every value the picker can give it.
+    scenes = re.search(r"^graphLayout\.scenes = .*;$", (JS / "graph-layout.js").read_text(encoding="utf-8"), re.M).group(0)
+    stands = "let saved; const window = {}, prefs = { get: () => saved };\n" + scenes
+    kept = run(function("graph-layout.js", "graphLayout"), stands, f"return {json.dumps(list(options))}.map((v) => {{ saved = v; return graphLayout(); }});")
+    assert kept == list(options)
+
+    #: The file that registers the layout is one the graph's bundle loads.
+    bundle = json.loads(re.search(r"^  graph: (\[[^\]]*\])", (JS / "lazy-entries.js").read_text(encoding="utf-8"), re.M).group(1))
+    files = [JS / path.removeprefix("/js/") for path in bundle if path.startswith("/js/")]
+    registers = [f.read_text(encoding="utf-8") for f in files if "gcLayouts.matrix = {" in f.read_text(encoding="utf-8")]
+    assert run("\n".join(registers), "globalThis.window = globalThis;", "return typeof window.gcLayouts?.matrix?.layout;") == "function"
+
+    #: The Guide names every layout the picker offers ("Web" is the force layout's label).
+    listed = page("graph-controls").split("Layout, in the bar: ")[1].split("\n")[0]
+    #: The 3D scenes (`graphLayout.scenes`) go under one name, "a 3D scene".
+    assert [label for value, label in options.items() if label not in listed and f'"{value}"' not in scenes] == []
+    assert "a 3D scene" in listed
     assert "Matrix lists" in page("graph-lines")
-    assert "/js/graph-matrix.js" in (JS / "lazy-entries.js").read_text(encoding="utf-8")
-    assert '"matrix"' in (JS / "graph-layout.js").read_text(encoding="utf-8")
-    guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail.py").read_text(encoding="utf-8")
-    assert "Matrix, Timeline, Subway" in guide

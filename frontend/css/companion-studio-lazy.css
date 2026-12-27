@@ -1,0 +1,109 @@
+/* companion-studio-lazy.css: the avatar builder's preview, its box of words and its costumes (companion-studio.js) */
+.look-studio {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.look-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Room above for a tall hat and beside for what it holds: the figure draws past its own box. */
+.look-stage {
+  display: grid;
+  place-items: end center;
+  width: 13rem;
+  padding: calc(var(--space-6) * 2.5) var(--space-5) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.look-figure {
+  overflow: visible;
+}
+
+/* The same figure, small, over the open fold's own rows as they scroll. */
+.look-follow {
+  position: sticky;
+  z-index: var(--layer-stuck);
+  top: var(--pane-stick-h, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--surface-3), var(--surface-3)), var(--modal-bg-opaque);
+}
+
+/* Room for a tall hat, as on the stage above. */
+.look-follow-figure {
+  padding: var(--space-6) var(--space-5) 0;
+}
+
+.look-note:empty {
+  display: none;
+}
+
+.look-costumes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--space-2);
+}
+
+button.look-costume-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-2) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+
+button.look-costume-tile:is(:hover, :focus-visible) {
+  background: var(--hover-veil);
+}
+
+button.look-costume-tile[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.profile-look-parts > .profile-look-group {
+  grid-column: 1 / -1;
+}
+
+.profile-look-group {
+  margin: var(--space-3) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+@media (max-width: 599.98px) {
+  .look-top {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .look-describe {
+    width: 100%;
+  }
+
+  .look-costumes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

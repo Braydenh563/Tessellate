@@ -15,16 +15,317 @@
 .theme-card-cell > .theme-card {
   flex: 1 1 auto;
 }
-/* Four dots that overlap (INBOX 1478): each ringed in the tile's own ground so
-   the one beside it reads as a separate colour. */
-.theme-dot {
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 2px var(--inner), inset 0 0 0 1px var(--border);
+/* A card is a tiny drawn page (settings-appearance.js `miniPage`): ground, side list, a card with a title, two
+   lines, a chosen row and a button. Every colour, the corner and the font are the look's own tokens, set by
+   `[data-mini]` and `[data-mini-theme]`; with neither it reads the page's, so it is the app as it is. */
+.look-mini {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 6.35em;
+  box-sizing: border-box;
+  padding: var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--ui-font, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: var(--text-sm);
+  text-align: left;
+  /* The halo glass gives words on a pane is not the look's. */
+  text-shadow: none;
 }
-.theme-dot + .theme-dot {
-  margin-inline-start: -0.5rem;
+/* The drawing is sized in em throughout, so a larger one is the same drawing with larger type. */
+.lm-side {
+  flex: 0 0 22%;
+  border-radius: calc(var(--radius) * 0.25);
+  background:
+    linear-gradient(var(--muted), var(--muted)) 0 0.2em / 80% 0.27em no-repeat,
+    linear-gradient(var(--accent-soft), var(--accent-soft)) 0 0.75em / 100% 0.85em no-repeat,
+    linear-gradient(var(--muted), var(--muted)) 0 1.95em / 65% 0.27em no-repeat,
+    linear-gradient(var(--muted), var(--muted)) 0 2.85em / 75% 0.27em no-repeat;
+}
+.lm-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.5);
+  background: var(--card);
+}
+.lm-card > b {
+  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1;
+}
+.lm-lines {
+  flex: none;
+  padding-block-start: 0.8em;
+  background:
+    linear-gradient(var(--muted), var(--muted)) 0 0 / 92% 0.2em no-repeat,
+    linear-gradient(var(--muted), var(--muted)) 0 0.55em / 64% 0.2em no-repeat;
+  opacity: 0.7;
+}
+/* The chosen row, then the button. */
+.lm-card::before,
+.lm-card::after {
+  content: "";
+  flex: none;
+  order: 1;
+  padding-block-start: 0.8em;
+  border-radius: calc(var(--radius) * 0.3);
+}
+.lm-card::before {
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0.25em 100% no-repeat var(--accent-soft);
+}
+.lm-card::after {
+  width: 40%;
+  background: var(--accent);
+}
+/* The look in use, large. */
+.look-mini.is-large {
+  gap: var(--space-4);
+  padding: var(--space-4);
+  font-size: var(--text-md);
+}
+.is-large > .lm-card {
+  justify-content: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+.is-large > .lm-card::before,
+.is-large > .lm-card::after {
+  content: none;
+}
+.is-large > .lm-card > span {
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.lm-quiet {
+  color: var(--muted);
+}
+.lm-link {
+  color: var(--accent-text);
+}
+.look-mini .lm-row {
+  padding: var(--space-1) var(--space-2);
+  border-radius: calc(var(--radius) * 0.5);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.look-mini .lm-rest {
+  background: none;
+  color: var(--ink);
+}
+.look-mini .lm-press {
+  align-self: flex-start;
+  margin-block-start: auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--accent-surface);
+  color: var(--on-accent);
+}
+/* A palette's card is the same drawing small and beside its name: colours only, where a theme is a whole tile. */
+.theme-preview.look-mini {
+  gap: var(--space-1);
+  min-height: 0;
+  padding: var(--space-1);
+  background: var(--page);
+}
+.theme-preview.look-mini::before,
+.theme-preview.look-mini::after {
+  content: none;
+}
+.theme-preview .lm-card {
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+}
+.theme-preview b,
+.theme-preview .lm-lines,
+.theme-preview .lm-side {
+  display: none;
+}
+.theme-preview .lm-card::before,
+.theme-preview .lm-card::after {
+  padding-block-start: 0.6em;
+}
+#settings-modal #palette-grid .theme-preview.look-mini {
+  width: 3.9em;
+  aspect-ratio: 14 / 11;
+}
+/* The tick on the card in use: chosen is never colour alone. */
+.look-check {
+  display: none;
+  flex: none;
+  color: var(--accent-text);
+}
+[aria-pressed="true"] > .look-check {
+  display: block;
+}
+/* A palette's eye is the end of its row, where the tick stands on the one in use: beside the name, not in its row,
+   where it took the width "Rosewood" needs and broke the word. */
+#palette-grid .theme-card {
+  position: relative;
+  gap: var(--space-1);
+}
+#palette-grid .look-check {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--space-3);
+  translate: 0 -50%;
+}
+#palette-grid .theme-eye {
+  top: 50%;
+  right: var(--space-1);
+  translate: 0 -50%;
+}
+#palette-grid [aria-pressed="true"] ~ .theme-eye {
+  display: none;
+}
+#palette-grid .theme-name {
+  padding-inline-end: var(--space-4);
+  overflow-wrap: normal;
+}
+.saved-look-foot > .theme-eye {
+  position: static;
+}
+:is(#theme-presets, [data-look-suggest]) .theme-card {
+  position: relative;
+}
+:is(#theme-presets, [data-look-suggest]) .look-check {
+  position: absolute;
+  inset-block-end: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+#theme-presets .theme-card-name {
+  padding-inline-end: var(--space-6);
+}
+.theme-card-cell[hidden] {
+  display: none;
+}
+/* The look in use and the six beside it. */
+.look-now {
+  container-type: inline-size;
+}
+.look-now-top {
+  display: grid;
+  grid-template-areas: "stage" "mode" "picks";
+  gap: var(--space-4);
+}
+.look-now-stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+}
+.look-now-picks {
+  grid-area: picks;
+}
+.look-now-top > .setting-row {
+  grid-area: mode;
+}
+.look-now-stage > .look-mini.is-large {
+  flex: 1 1 auto;
+}
+@container (min-width: 600px) {
+  .look-now-top {
+    grid-template-areas: "stage picks" "mode mode";
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  /* Beside the picks it has the room; alone on a phone it stays short, so the picks are in the first screen. */
+  .look-now-stage > .look-mini.is-large {
+    font-size: var(--text-h2);
+  }
+}
+/* Short on a phone, so Mode and the looks are on the first screen: the words and the button show the most. */
+@container (max-width: 599.98px) {
+  .is-large > .lm-card > .lm-row {
+    display: none;
+  }
+  .look-now-stage > .look-mini.is-large {
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+  .look-now-stage .lm-card {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+}
+.look-now-name {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+}
+.look-now-picks > p.muted:first-child {
+  margin-block-start: 0;
+}
+.look-suggest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+}
+/* Three across a phone: the words get the card's whole width, so the tick sits on the drawing. */
+.look-suggest .theme-card {
+  padding: var(--space-1);
+}
+.look-suggest .look-check {
+  inset-block: var(--space-2) auto;
+  inset-inline-end: var(--space-2);
+}
+.look-suggest .look-mini {
+  min-height: 5.35em;
+}
+.look-suggest .theme-card-name {
+  font-size: var(--text-sm);
+}
+/* What a closed group is set to, at the end of its own row. */
+summary > .help-head {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+}
+summary .help-head > .fold-help-slot {
+  order: 1;
+}
+#settings-modal .settings-section .settings-fold > summary > .help-head > span.fold-now,
+summary .fold-now {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+/* A colour read out of a picture (own-palette.js). */
+.picture-dot {
+  width: 0.8rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+}
+.look-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.look-filters [aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: var(--pick-ring);
+}
+/* Its own line, held open while empty: words appearing there must not move the card under the pointer. */
+.look-said {
+  flex: 1 0 100%;
+  line-height: 1.4;
+  min-height: 1.4em;
+  font-size: var(--text-sm);
 }
 .theme-eye {
   position: absolute;
@@ -180,6 +481,10 @@
   #settings-modal .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
     padding-inline-end: var(--pane-head-w);
   }
+  /* The intro line's cap counted the head's room as its own, and a line of 88 characters took two. */
+  #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + p.muted {
+    max-width: calc(68ch + var(--pane-head-w));
+  }
   /* Peek holds the head's buttons in the clear while the pane behind them is faded. */
   #settings-modal.peeking .dock.settings-pane-title > .dock-actions {
     background: color-mix(in srgb, var(--card) 88%, transparent);
@@ -190,7 +495,7 @@
     margin-top: 0;
   }
 }
-/* The head of a lone open first section, clipped (`fold-echo`): the recipe, so it stays a summary and a heading. */
+/* The head of an open first section, clipped (`fold-echo`): the recipe, so it stays a summary and a heading. */
 #settings-modal details.fold-echo[open] {
   position: relative;
 }
@@ -205,7 +510,7 @@
   white-space: nowrap;
 }
 /* The group's '?' keeps its corner, and the first row under it stops short of it. */
-#settings-modal .fold-help-wrap > .fold-echo[open] > :is(summary:not(:focus-visible) + :not(.help-body), summary:not(:focus-visible) + .help-body + *) {
+#settings-modal .fold-help-wrap > .fold-echo[open] > :is(p, div, label):nth-child(2 of :not(.help-body)) {
   padding-inline-end: var(--control-h-lg);
 }
 
@@ -260,8 +565,8 @@
 }
 
 /* Eleven jump tabs need the row: on the same line, Appearance's buttons keep their glyphs and give up their
-   words (each stays the button's name, and its title says it). */
-@media (min-width: 820px) {
+   words (each stays the button's name, and its title says it). A phone too: with "Reset 4 changes" they made two rows. */
+@media (min-width: 820px), (max-width: 599.98px) {
   #settings-appearance.pane-head-over > .dock #settings-peek,
   #settings-appearance.pane-head-over > .dock :where([data-pop-out]):is([data-pop-out], #settings-peek),
   #settings-appearance.pane-head-over > .dock :where(.settings-fold-all):is(.settings-fold-all, #settings-peek) {
@@ -812,28 +1117,73 @@
    sharp where it is bare and softened by the blur behind the pane, which covers it as much as its opacity says. Two
    gradients, no `backdrop-filter`: the preview costs nothing on a machine that has the glass off. */
 #glass-looks {
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   width: 100%;
   margin: 0;
 }
-.glass-preview {
-  background: radial-gradient(circle at 60% 50%, var(--accent) 1rem, transparent calc(1rem + 1px)),
-    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+/* Each card is the material itself over one colourful scrap: the pane's own fill, rim and blur, the scrap behind it
+   smeared as far as that kind blurs. A `filter` on a copy of the scrap, not `backdrop-filter`: four more live blur layers
+   would be spent on a picture (settings-appearance.js gives each card its two dials). */
+.theme-preview.glass-preview {
+  position: relative;
+  height: auto;
+  aspect-ratio: 4 / 3;
 }
-.glass-preview::before {
+/* The scrap, on the card and again behind each pane. */
+.theme-preview.glass-preview,
+.glass-demo::before {
+  background: repeating-linear-gradient(115deg, transparent 0 9px, var(--ink) 9px 12px),
+    conic-gradient(from 40deg at 45% 55%, var(--error), var(--warn), var(--ok), var(--accent), var(--error));
+}
+.glass-preview::before,
+.glass-preview::after {
   display: none;
 }
-.glass-preview::after {
-  inset: 0 40% 0 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-inline-end: 1px solid var(--border);
-  border-radius: 0;
-  background:
-    linear-gradient(color-mix(in srgb, var(--modal-bg-opaque) calc(var(--look-pane) * 0.8), transparent)),
-    radial-gradient(circle at 100% 50%, var(--accent) calc(1rem - var(--look-blur) / 2), transparent calc(1rem + var(--look-blur) / 2)),
-    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+.glass-demo {
+  position: absolute;
+  inset: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+.glass-demo::before,
+.glass-demo::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: calc(-1 * var(--space-3));
+  filter: blur(calc(var(--glass-blur) * 0.45));
+}
+.glass-demo[data-glass-kind="frosted"]::before {
+  filter: blur(calc(var(--glass-blur) * 0.6)) saturate(112%);
+}
+/* The pane's fill over its plate, as the app lays them; the plate keeps the words readable on the clearest. */
+.glass-demo::after {
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-face), color-mix(in srgb, var(--pane-fill) calc(30% + 62% * var(--glass-opacity)), transparent);
+  box-shadow: var(--glass-rim);
+  filter: none;
+}
+.glass-demo-line {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-shadow: 0 0 0.4em var(--modal-bg-opaque);
+}
+.glass-demo-btn {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--accent-surface);
+  color: var(--on-accent);
+  font-size: var(--text-sm);
 }
 .disabled-row {
   pointer-events: none;
@@ -876,30 +1226,38 @@
   z-index: var(--layer-stuck);
 }
 /* Glass on: Settings and the Appearance panel follow the Opacity and Blur dials (the owner, 2026-12-23: "the clearest I can
-   make it"), down to an 8% ground under at least 6px of blur: the app's own words behind a floating panel have to stay a
-   smear (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
+   make it"), down to an 8% ground in the dark and 36% in the light (at 8% its own labels read 3.4:1 over the page,
+   L-ui-modernisation-6559) under at least 6px of blur: the app's words behind a floating panel stay a smear (461, 462). `:where()` keeps Peek winning. */
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
-:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
-:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
-  backdrop-filter: var(--glass-filter-clear);
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), light-dark(color-mix(in srgb, var(--modal-bg-opaque) 30%, transparent), transparent));
+  backdrop-filter: var(--glass-filter-float);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  --glass-filter-clear: blur(max(var(--glass-blur), 6px));
+  --glass-filter-float: blur(max(var(--glass-blur), 6px));
 }
 /* **A light window keeps more ground than a dark one** (the owner, 2026-12-26: Settings labels hard to read at the lowest
    glass). Light glass over the dimmed page is mid grey, and the labels' dark words fell to 1.8:1 on it at 8%; at 72% the
    worst run is 4.5:1. A chosen name, in the accent, leans to the ink while the glass is that clear (3.7:1 without). */
 :where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking),
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.72) * 100%), transparent);
 }
-:root[data-glass-clear="on"] :is(#settings-modal, #appearance-panel) .theme-card[aria-pressed="true"] > .theme-card-name {
+/* The stuck heading and section tabs keep that ground in the dark as well: the section's own rows scroll under their
+   words, and the glass previews read straight through them (2.27:1 on "Effects and accessibility" at 8%, and a legible ghost of the passing line at 72%). */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
+  backdrop-filter: var(--glass-filter-float);
+}
+/* And it lifts the dimmed page behind it, as pale glass does: the window came out a flat grey with its heading and tabs
+   as two white bands across it (218 of 255 against 246). The same layer, so it costs nothing more. */
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before {
+  --glass-filter-float: blur(max(var(--glass-blur), 6px)) brightness(1.7);
+}
+:root:not([data-glass="off"]):not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) .theme-card[aria-pressed="true"] > .theme-card-name {
   color: color-mix(in srgb, var(--accent-text) 60%, var(--ink));
 }
 /* The window's glass is a layer behind its content, not the card's own: a blur inside a blurred box cannot smear what
@@ -923,7 +1281,7 @@
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar {
-  --glass-filter-clear: blur(max(var(--glass-blur), 16px));
+  --glass-filter-float: blur(max(var(--glass-blur), 16px));
   border-radius: 0;
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card > .dialog-head {
@@ -955,12 +1313,31 @@
     radial-gradient(9rem 7rem at 22% 30%, var(--accent), transparent 70%),
     radial-gradient(10rem 8rem at 80% 75%, var(--ok), transparent 70%);
 }
+.glass-sample-controls {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.glass-fine > summary {
+  list-style: none;
+  margin-block: var(--space-2);
+}
 .glass-sample > .card.glass-sample-card {
   display: grid;
   gap: var(--space-1);
-  inline-size: min(18rem, 80%);
+  inline-size: min(26rem, 92%);
   margin: 0;
   padding: var(--space-4);
+  background: var(--modal-bg-opaque);
+}
+/* The pane being shown: a card inside a card is flattened (00-tokens-shell.css), and this one is the picture of it. */
+:root:not([data-glass="off"]):not([data-contrast="on"]) .glass-sample > .card.glass-sample-card {
+  background: var(--card);
+  background-image: var(--glass-face);
+  box-shadow: var(--glass-shadow), var(--glass-rim);
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .glass-sample > .card.glass-sample-card {
+  backdrop-filter: var(--glass-filter);
 }
 
 /* Settings-only rules moved from the boot sheets (04, 07) in their order, so the
@@ -1128,6 +1505,11 @@
 .privacy-range-row > h3 {
   margin: 0;
   margin-inline-end: auto;
+}
+/* The choice is the height of the button beside it (it stood 40px against 32), each half at the target floor. */
+#privacy-range {
+  --settings-control-h: var(--target-min);
+  padding: max(2px, calc((var(--control-h-lg) - var(--target-min)) / 2));
 }
 /* A group whose head shares its row with a control has the size of every other group's head. */
 #settings-modal .settings-group > .row:first-child > h3.flush {
@@ -1575,7 +1957,7 @@
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   gap: var(--space-2);
 }
-#settings-modal #palette-grid > .theme-card {
+#settings-modal #palette-grid .theme-card {
   flex-direction: row;
   align-items: center;
   min-height: var(--target-min);
@@ -1596,6 +1978,27 @@
 #settings-modal #palette-grid .theme-preview::after {
   width: 40%;
 }
+/* On a phone the eye is a finger's size, so a palette is a tile as a theme is: the drawing across it, the name under. */
+@media (max-width: 599.98px) {
+  #settings-modal #palette-grid .theme-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #settings-modal #palette-grid .theme-preview.look-mini {
+    width: 100%;
+    aspect-ratio: 3;
+  }
+  #palette-grid .theme-eye {
+    top: var(--space-2);
+    right: var(--space-2);
+    translate: none;
+  }
+  #palette-grid .look-check {
+    position: absolute;
+    inset-block-end: var(--space-2);
+    inset-inline-end: var(--space-2);
+  }
+}
 /* A short window (a page zoomed to 200%) gives the settings its whole height. */
 @media (max-height: 499.98px) {
   #settings-modal > .modal-card {
@@ -1611,25 +2014,26 @@
   #settings-modal .mic-controls .setting-row > .select-shell {
     justify-self: stretch;
   }
-  /* A button wrapped onto its own line hangs like the first of a row. */
-  #settings-modal #settings-appearance #custom-theme-save,
-  #settings-modal #settings-appearance #theme-clear-overrides,
-  #settings-modal #settings-appearance #harmony-apply {
-    margin-inline-start: calc(-1 * var(--space-3));
-  }
 }
 
-/* Address names: both fields one width, the ".localhost" ending beside its field (it had wrapped under it). */
+/* Address names, and a name with its random button: the fields one width, the ".localhost" ending beside its field (it had wrapped under it). */
 @media (min-width: 600px) {
-  .setting-row > .address-name-field {
+  .setting-row > .address-name-field,
+  .setting-row > .name-field {
     width: min(20rem, 45vw);
   }
 }
-#settings-modal .settings-section .row.address-name-field {
+#settings-modal .settings-section .row:is(.address-name-field, .name-field) {
   flex-wrap: nowrap;
 }
-#settings-modal .settings-section .row.address-name-field > input[type="text"] {
+#settings-modal .settings-section .row:is(.address-name-field, .name-field) > input[type="text"] {
   min-width: 0;
+}
+
+/* As tall as the field it fills, in a settings row or not (28 beside a 32 field in a persona and a saved companion). */
+#settings-modal button.icon-only[data-name-for] {
+  min-inline-size: max(var(--control-h-lg), var(--target-min));
+  min-block-size: max(var(--control-h-lg), var(--target-min));
 }
 
 /* The line that counts what the filters hide, then its button. */
@@ -1708,11 +2112,12 @@
 #settings-appearance .settings-group[open]::details-content {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
-  overflow-clip-margin: var(--space-5);
+  /* A plain length: Chromium takes a bare `calc()` here, which every spacing token is, as 0, and cut the ring of each control at the edge. */
+  overflow-clip-margin: var(--ring-room);
 }
 #settings-appearance .settings-group > p:nth-child(2),
 #settings-appearance .settings-group > summary + .setting-label,
-#settings-appearance .settings-group > summary + .help-body.hidden + .glass-sample,
+#settings-appearance .settings-group > summary + .help-body.hidden + #glass-perf-hint,
 #settings-appearance .settings-group > summary + .help-body.hidden + .screensaver-room,
 #settings-appearance .settings-group > summary + .fold-help-wrap,
 #settings-appearance .advanced-css > summary {

@@ -655,8 +655,9 @@ def check_for_update(manual: bool = False, request: Request = None) -> dict:  # 
         "checked": True,
         "current": __version__,
         "latest": latest,
-        #: A beta is asked for by its tag: "the latest release" is never one (L-general-7050).
-        "apply_tag": release.get("tag_name") if prerelease else None,
+        #: The press asks for this release by name: "the latest" may be another one by then (a beta never is it,
+        #: L-general-7050; an edited listing could swap it, L-general-3820).
+        "apply_tag": release.get("tag_name"),
         "update_available": update_available,
         "prerelease": prerelease,
         "url": (
@@ -816,7 +817,7 @@ def _release_to_apply(tag: str | None) -> dict:
     if tag:
         release = next((r for r in _tagged_releases(body) if r["tag_name"] == tag), None)
         if release is None:
-            raise HTTPException(status_code=404, detail="No release found for that tag.")
+            raise HTTPException(status_code=404, detail="That version is no longer listed, so nothing was installed. Check for updates again.")
     else:
         release = body
     return release

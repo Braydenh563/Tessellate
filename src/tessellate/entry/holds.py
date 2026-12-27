@@ -118,6 +118,16 @@ def holds(content: str, attachments: list, sketches: frozenset[str] | set[str] =
     return _sentence(counts)
 
 
+def of_document(document, preview: str, sketches: frozenset[str] | set[str] = frozenset()) -> dict:  # noqa: ANN001
+    """What to merge over a document's row whose `preview` says nothing past its title: what it holds, as `holds`
+    and as the preview, so every list that draws a preview says it. Nothing for a private one. A document has no
+    attached files."""
+    if document.is_private or re.search(r"\w", preview.replace(document.title or "", "", 1)):
+        return {}
+    said = holds(document.content or "", [], sketches)
+    return {"holds": said, "preview": said} if said else {}
+
+
 def _sentence(counts: dict) -> str:
     said = [one if counts[key] == 1 else f"{counts[key]} {many}" for key, one, many in _WORDS if counts[key]]
     #: One sentence: only its first word keeps its capital.

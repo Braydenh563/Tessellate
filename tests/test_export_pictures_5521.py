@@ -196,7 +196,6 @@ SAVES = {
     "whiteboard-ink-replay.js": "a moving picture of the ink as it was drawn, named by wbExportFileName: no frame is wrapped round a film",
     "whiteboard-library.js": "a library of shapes, under its own name",
     "documents-export.js": "a document as a web page: its title line is on the page unless its text opens on one",
-    "documents-export-ops.js": "the server's file under the server's name (docexport.with_title)",
     "lightbox-read.js": "the words read from a picture, under the picture's name",
     "attachment-actions.js": "an attached file as it was given, not a picture of something in the app",
     "documents-dictionary.js": "the writing dictionary, a list of words",
