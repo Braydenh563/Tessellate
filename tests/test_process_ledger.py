@@ -490,7 +490,8 @@ def test_the_apps_own_start_up_work_is_not_in_the_runs_a_person_reads(client):
         assert "maintenance" not in listed()
         assert ("maintenance", "running") not in history()
     assert ("maintenance", "completed") not in history()
-    assert "maintenance" not in [row["kind"] for row in client.get("/activity").json()["finished"]]
+    got = client.get("/activity")
+    assert "maintenance" not in [row["kind"] for row in got.json()["finished"]]
     with pytest.raises(RuntimeError), jobruns.started_by("start-up"), jobruns.job_run("maintenance"):
         raise RuntimeError("a step broke")
     assert ("maintenance", "failed") in history()

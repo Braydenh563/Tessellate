@@ -204,7 +204,8 @@ def test_a_debt_a_later_note_paid_offers_the_tick(client):
     assert sorted(offered) == ["Pay Priyanka back", "pay her"]
     line = offered["pay her"]
     assert (line["done"], line["way"], line["entry_id"], line["said"]) == (True, "since", paid, "Paid Priyanka the $45 today.")
-    assert client.post("/entries/moved/not-now", json={"key": line["key"]}).status_code == 200
+    got = client.post("/entries/moved/not-now", json={"key": line["key"]})
+    assert got.status_code == 200
     assert _offered(client) == {}
 
 
