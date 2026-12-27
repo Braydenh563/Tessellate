@@ -32,6 +32,7 @@ import threading
 import time
 from pathlib import Path
 
+from tessellate.ai import presets
 from tessellate.core.picture_kinds import READABLE
 from tessellate.ai.unreachable import server_unreachable
 from tessellate.core import jobs, pdfpages
@@ -181,6 +182,7 @@ def vision_ocr_text(image_path: Path, model: str, ollama) -> str | None:
         reply = ollama.chat(
             model,
             [{"role": "user", "content": VISION_OCR_PROMPT, "images": [uri]}],
+            mode=presets.BACKGROUND_MODE,
         )
         text = cut_reading_loops((reply.get("content") or "").strip())
         if not text or text.upper() == _NO_TEXT_SENTINEL:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Annotated
 
@@ -24,11 +25,12 @@ from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
-from tessellate.ai import consent_store, forms
+from tessellate.ai import consent_store, forms, presets
 from tessellate.api.onebox import LABELS
 from tessellate.api.chat_related import MOST
 from tessellate.entry.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
+from tessellate.entry import private_answers
 from tessellate.entry.manager import log_action
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
@@ -521,7 +523,7 @@ def _summary(conversation: Conversation) -> dict:
     )
     return {
         "id": conversation.id,
-        "title": conversation.title,
+        "title": private_answers.title_of(conversation),
         "updated_at": conversation.updated_at.isoformat(),
         "turns": len(messages) // 2,
         "pinned": bool(conversation.pinned),
@@ -712,7 +714,7 @@ def unarchive_conversation(
 @router.post("", status_code=201)
 def create_conversation(body: TurnBody, session: Session = Depends(get_session)) -> dict:
     """First turn of a new chat, the question becomes the title."""
-    title = _question_title(body.question)
+    title = first_line.question_title(body.question)
     conversation = Conversation(
         title=title, messages=json.dumps(_turn_messages(body))
     )
@@ -819,12 +821,28 @@ def _entry_cards(session: Session, note_ids: set, board_ids: set) -> tuple[dict,
     return notes, maps
 
 
+_UNLOCK_FIRST = "Unlock your private notes and spaces first."
+
+
+def _not_lose(session: Session, messages: list) -> None:
+    """Refuses to write over or cut off an answer this request cannot read: it would be gone for good."""
+    if private_answers.unreadable(session, messages):
+        raise HTTPException(status_code=423, detail=_UNLOCK_FIRST)
+
+
+def _change(session: Session, reply: dict, how: Callable[[dict], None]) -> None:
+    try:
+        private_answers.change(session, reply, how)
+    except private_answers.StillHeld as exc:
+        raise HTTPException(status_code=423, detail=_UNLOCK_FIRST) from exc
+
+
 @router.get("/{conversation_id}")
 def get_conversation(
     conversation_id: int, session: Session = Depends(get_session)
 ) -> dict:
     conversation = _existing(session, conversation_id)
-    messages = json.loads(conversation.messages)
+    messages = private_answers.shown(session, json.loads(conversation.messages))
     #: Chats saved before the composed rule above kept the model counter's
     #: notice on a notes-only answer; mended on the way out (INBOX 1706).
     for message in messages:
@@ -857,13 +875,6 @@ TITLE_PROMPT = (
 )
 
 
-def _question_title(question: str) -> str:
-    """A question as a chat's name: one line, a stray trailing backslash (a
-    pasted escape, "what is there about a gaming mouse?\\") dropped, cut at 60."""
-    text = " ".join((question or "").split()).rstrip("\\ ")
-    return text if len(text) <= 60 else text[:59].rstrip() + "…"
-
-
 def _clean_title(raw: str) -> str | None:
     text = first_line.of(raw)
     text = text.strip().strip("\"'`*#").rstrip(".!,;:\\").strip()
@@ -889,7 +900,7 @@ def retitle_conversation(
     first_question = next(
         (m["content"] for m in messages if m.get("role") == "user"), ""
     )
-    fallback = _question_title(first_question)
+    fallback = first_line.question_title(first_question)
 
     title = None
     ollama = deps.get_ollama()
@@ -908,12 +919,15 @@ def retitle_conversation(
                     {"role": "system", "content": system},
                     {"role": "user", "content": transcript},
                 ],
+                mode=presets.BACKGROUND_MODE,
             )
             title = _clean_title(reply.get("content", "") if isinstance(reply, dict) else "")
         except Exception:  # noqa: BLE001  # a failed rename is never fatal
             title = None
 
-    conversation.title = title or fallback or conversation.title
+    #: The app's own naming never takes the place of a title that cannot be read now; the person's rename may.
+    if not private_answers.title_is_shut(conversation):
+        conversation.title = title or fallback or conversation.title
     conversation.updated_at = utcnow()
     session.commit()
     return {**_summary(conversation), "ai_named": bool(title)}
@@ -927,9 +941,15 @@ def replace_last_turn(
     place, instead of appending a duplicate below it (user request)."""
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
+    replaced = []
     if len(messages) >= 2:
-        messages = messages[:-2]  # drop the last user+assistant pair
-    messages.extend(_turn_messages(body))
+        messages, replaced = messages[:-2], messages[-2:]  # drop the last user+assistant pair
+    if private_answers.unreadable(session, replaced):
+        #: Shut since it was asked: the new answer is kept and the held one is not written over, so it goes after.
+        messages, replaced = [*messages, *replaced], []
+    fresh = _turn_messages(body)
+    private_answers.carry(session, replaced, fresh[-1])
+    messages.extend(fresh)
     conversation.messages = json.dumps(messages)
     conversation.updated_at = utcnow()
     session.commit()
@@ -1014,6 +1034,7 @@ def truncate_conversation(
     if len(keep) == len(messages):
         return {**_summary(conversation), "removed": 0}
 
+    _not_lose(session, messages[len(keep):])
     removed = (len(messages) - len(keep)) // 2
     #: What Undo sends back (INBOX 898): the cut-off messages, or the whole row
     #: when the cut took the chat with it.
@@ -1091,10 +1112,13 @@ def set_turn_followups(
         return {"saved": False}
 
     cleaned = [text.strip()[:200] for text in body.followups if text.strip()]
-    if cleaned:
-        messages[position]["followups"] = cleaned
-    else:
-        messages[position].pop("followups", None)
+
+    def keep(reply: dict) -> None:
+        reply.pop("followups", None)
+        if cleaned:
+            reply["followups"] = cleaned
+
+    _change(session, messages[position], keep)
     # `updated_at` is deliberately held where it was, and holding it takes an
     # explicit assignment, because the column carries `onupdate=utcnow` and
     # would otherwise move on any UPDATE at all. A suggestion the user has not
@@ -1170,21 +1194,33 @@ def set_turn_act_outcome(
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
     position = index * 2 + 1
-    acts = messages[position].get("acts") if 0 <= position < len(messages) else None
-    if not acts or not 0 <= n < len(acts):
+    if not 0 <= position < len(messages):
         return {"saved": False}
-    card = acts[n]
+    found = []
+
+    def answer(reply: dict) -> None:
+        acts = reply.get("acts") or []
+        if 0 <= n < len(acts):
+            found.append(acts[n])
+            _settle_card(acts[n], body, session)
+
+    _change(session, messages[position], answer)
+    if not found:
+        return {"saved": False}
+    conversations_repo.set_quietly(session, conversation, messages=json.dumps(messages))
+    session.commit()
+    return {"saved": True, "state": body.outcome}
+
+
+def _settle_card(card: dict, body: ActOutcomeBody, session: Session) -> None:
     if (card.get("consent_id") or "") != body.consent_id or (card.get("label") or "") != body.label:
         raise HTTPException(status_code=409, detail="That is not the card saved there.")
     if card.get("outcome") == body.outcome:
-        return {"saved": True, "state": body.outcome}
+        return
     if not _may_become(card, body.outcome):
         raise HTTPException(status_code=409, detail="That card was already answered.")
     _apply_outcome(card, body, session)
     card["outcome"] = body.outcome
-    conversations_repo.set_quietly(session, conversation, messages=json.dumps(messages))
-    session.commit()
-    return {"saved": True, "state": body.outcome}
 
 
 class AnswerBody(BaseModel):
@@ -1244,14 +1280,18 @@ def edit_answer(
     position = index * 2 + 1  # user, assistant, user, assistant, …
     if index < 0 or position >= len(messages):
         raise HTTPException(status_code=404, detail="That turn could not be found.")
-    messages[position]["content"] = body.content
-    messages[position]["edited"] = True
-    if messages[position].get("versions"):
-        # The pager opens on the last version, which is this answer.
-        messages[position]["versions"][-1]["text"] = body.content
-    steps = _rewrite_answer_steps(messages[position].get("steps"), body.content)
-    if steps:
-        messages[position]["steps"] = steps
+
+    def write(reply: dict) -> None:
+        reply["content"] = body.content
+        reply["edited"] = True
+        if reply.get("versions"):
+            # The pager opens on the last version, which is this answer.
+            reply["versions"][-1]["text"] = body.content
+        steps = _rewrite_answer_steps(reply.get("steps"), body.content)
+        if steps:
+            reply["steps"] = steps
+
+    _change(session, messages[position], write)
     conversation.messages = json.dumps(messages)
     conversation.updated_at = utcnow()
     session.commit()
@@ -1277,6 +1317,7 @@ def _restore_row(conversation: Conversation) -> dict:
     return {
         "id": conversation.id,
         "title": conversation.title,
+        "sealed_title": conversation.sealed_title,
         "messages": conversation.messages,
         "pinned": bool(conversation.pinned),
         "folder": conversation.folder or "",
@@ -1304,6 +1345,8 @@ def delete_conversation(
 class RestoreBody(BaseModel):
     id: int
     title: str = Field(max_length=120)
+    #: No length bound: it grows with what it quotes, and a refusal here would lose the chat (`messages` likewise).
+    sealed_title: str = ""
     messages: str
     pinned: bool = False
     folder: str = Field(default="", max_length=60)
@@ -1332,7 +1375,7 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
         return when.replace(tzinfo=None) if when else None
 
     conversation = Conversation(
-        id=body.id, title=body.title, messages=body.messages, pinned=body.pinned, folder=body.folder,
+        id=body.id, title=body.title, sealed_title=body.sealed_title, messages=body.messages, pinned=body.pinned, folder=body.folder,
         archived_at=plain(body.archived_at),
         created_at=plain(body.created_at) or utcnow(),
         updated_at=plain(body.updated_at) or utcnow(),

@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai.filing_decision import Decision, Proposal
+from tessellate.ai.recognise_units import kitchen_measures
 from tessellate.entry import people_names
 
 #: A present to get. "Present the findings" and "at present" are neither.
@@ -41,6 +42,16 @@ _LIST = re.compile(
     r"^\W*(?:#{1,6}[ \t]*)?(?:(?:(?:weekly|big|food)[ \t]+)?(?:shopping|grocery|groceries)(?:[ \t]+(?:list|run))?|to buy|buy)[ \t]*(?::|\n|$)",
     re.I,
 )
+#: What people write down to buy, by the last word of the item ("oat milk", "bin bags"). Everyday things only: a list
+#: with none of them may be anything.
+_STAPLES = frozenset(
+    "milk bread egg eggs butter cheese yoghurt yogurt cream bananas banana apples oranges lemons grapes berries strawberries"
+    " potatoes tomatoes onions onion garlic carrots peppers mushrooms salad lettuce spinach broccoli cucumber avocado avocados"
+    " chicken bacon ham mince sausages fish salmon tuna pasta rice cereal oats flour sugar salt coffee tea teabags juice"
+    " water wine beer crisps biscuits chocolate wraps bagels rolls beans soup oil vinegar ketchup mayo houmous hummus"
+    " roll towels tissues nappies wipes soap shampoo toothpaste detergent powder liquid tablets bags batteries foil bulbs".split()
+)
+_ITEMS = re.compile(r"[,;\n]|\s(?:and|&)\s")
 #: A name, then something that is true of a person: theirs, or what they like.
 _ABOUT = re.compile(
     r"^\W*(?:#{1,6}[ \t]*[A-Z][a-z]+\s+)?(?P<name>[A-Z][a-z]+)(?: [A-Z][a-z]+)?"
@@ -58,7 +69,17 @@ _NEW = {"gift": "Gifts", "errand": "Shopping", "person": "People"}
 
 
 def is_list(text: str) -> bool:
-    return _LIST.match(text) is not None
+    return _LIST.match(text) is not None or bool(_bare_list(text))
+
+
+def _bare_list(text: str) -> str:
+    """The first thing to buy of a note that is nothing but such things ("Milk, eggs, bread"), or "". The topic list read
+    them as Cooking; amounts to cook with ("200g flour, 2 eggs") are a recipe's, and stay so."""
+    items = [item.strip(" \t-*.[]").lower() for item in _ITEMS.split(text) if item.strip(" \t-*.[]")]
+    if len(items) < 3 or kitchen_measures(text) or any(len(item.split()) > 3 for item in items):
+        return ""
+    known = [item for item in items if item.split()[-1] in _STAPLES]
+    return known[0] if len(known) >= 2 and 2 * len(known) >= len(items) else ""
 
 
 def _about(text: str) -> re.Match | None:
@@ -92,6 +113,8 @@ def _said(kind: str, text: str) -> str:
     if kind == "person":
         found = _about(text)
         return f"{found['name']} {found['theirs'] or found['does']}" if found["does"] else f"{found['name']}'s {found['theirs']}"
+    if bare := _bare_list(text):
+        return bare
     return "shopping" if is_list(text) else "buy"
 
 

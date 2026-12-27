@@ -124,7 +124,7 @@ def test_a_phone_chip_says_its_count_instead_of_cutting_its_words():
 console.log(JSON.stringify([
   footShortLabel("ph:books Sources: 6 notes · 1 document · 1 mind map"),
   footShortLabel("ph:books Also read: 2 reminders"),
-  footShortLabel("ph:list-checks Evidence"),
+  footShortLabel("ph:list-checks How it was made"),
 ]));
 """
     )

@@ -39,3 +39,14 @@ def test_no_module_loaded_after_the_start_registers_a_listener(tmp_path):
     done = subprocess.run([sys.executable, "-c", PROBE], capture_output=True, text=True, env=env, timeout=110)
     assert done.returncode == 0, done.stderr[-2000:]
     assert done.stdout.split("LATE", 1)[1].split("\n")[1:] in ([], [""]), done.stdout
+
+
+def test_a_binned_meeting_note_rests_its_reminder_from_the_first_save():
+    """The rule was registered by a module the start does not load, so it did not run until something else loaded it."""
+    from tessellate.core import session_events
+    from tessellate.entry import session_hooks
+
+    assert session_hooks._meeting_reminder_rests in session_events._handlers["before_flush"]
+    probe = "import sys; from tessellate.api.app import create_app; create_app(lazy_routes=True); print('tessellate.entry.session_hooks' in sys.modules)"
+    done = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": "src"}, timeout=110)
+    assert done.stdout.strip().endswith("True"), done.stderr[-2000:]

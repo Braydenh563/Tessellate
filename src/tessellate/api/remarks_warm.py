@@ -18,15 +18,17 @@ from tessellate.core import jobs, text_memo
 from tessellate.core.config import user_now
 from tessellate.core.read_scope import rescope, scope
 from tessellate.core.database import writes_total as _writes_total
-from tessellate.core.database_models_jobs import BOOKKEEPING
+from tessellate.core.database_models_jobs import ActivityRun, JobRun, JobRunLog
+from tessellate.core.session_events import on_session
 
 logger = logging.getLogger("tessellate.remarks_warm")
 
 #: Models no remark is built from: background jobs write them all the time.
+_NOT_NOTES = (ActivityRun, JobRun, JobRunLog)
 
 
 def writes_total() -> int:
-    return _writes_total(BOOKKEEPING)
+    return _writes_total(_NOT_NOTES)
 
 
 #: Seconds without a write before the build starts.
@@ -115,8 +117,9 @@ def settle(timeout: float = 10.0) -> None:
         worker.join(0.05)
 
 
-#: Last in the file: `entry/session_hooks.py` calls it as soon as the module has the name.
-def after_commit(session) -> None:  # noqa: ANN001
+#: Last in the file: a commit elsewhere may call it the moment it is given, and it reads names from the whole module.
+@on_session("after_commit")
+def _after_commit(session) -> None:  # noqa: ANN001
     global _worker  # noqa: PLW0603
     if getattr(_here, "warming", False) or not _asked():
         return

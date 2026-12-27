@@ -23,6 +23,8 @@ MARK = ("backfilled", "private_sealed_4")
 NAMES_MARK = ("names_sealed", "contact_names")
 #: The reminders left readable on private documents (L-chat-7406).
 PAPERS_MARK = ("papers_sealed", "document_reminders")
+#: The reminders of private goals' steps, written in plain words before they followed their goal.
+STEPS_MARK = ("steps_sealed", "step_reminders_sealed")
 _SAME_MOMENT = timedelta(seconds=1)
 
 
@@ -41,7 +43,7 @@ def run(session) -> None:  # noqa: ANN001
 
     if vault.key() is None:
         return
-    for mark, part in ((MARK, _seal_rows), (NAMES_MARK, _seal_names), (PAPERS_MARK, _seal_papers)):
+    for mark, part in ((MARK, _seal_rows), (NAMES_MARK, _seal_names), (PAPERS_MARK, _seal_papers), (STEPS_MARK, _seal_steps)):
         with database.impersonate_workspace(session, ""):
             if _done(session, mark):
                 continue
@@ -82,6 +84,16 @@ def _seal_rows(session) -> None:  # noqa: ANN001
     session.execute(update(runs).where(runs.kind.in_(("transcription", "studio", "code-run"))).values(plain))
     #: Names left by notes made private or deleted for good while only the mention went.
     importlib.import_module("tessellate.entry.names_let_go").let_go(session)
+
+
+def _seal_steps(session) -> None:  # noqa: ANN001
+    import importlib
+
+    from tessellate.core import database
+
+    reminders = select(database.Reminder.__table__.c.id)
+    ids = database.private_step_reminders(session, session.connection().execute(reminders).scalars().all())
+    importlib.import_module("tessellate.entry.private_space").seal_step_reminders(session, ids)
 
 
 def _seal_names(session) -> None:  # noqa: ANN001
