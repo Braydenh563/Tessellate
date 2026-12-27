@@ -98,7 +98,10 @@
     const early = sectionAhead.kept;
     sectionAhead.kept = null;
     sectionAhead.works = [];
-    return early?.name === name && performance.now() - early.at < 4000 ? early.work : fillSettingsSection(name);
+    const ready = early?.name === name && performance.now() - early.at < 4000;
+    const filled = ready ? early.work : fillSettingsSection(name);
+    openSettingsModal.drawn = ready ? early.work : Promise.all(sectionAhead.works); // a link's landing waits for it
+    return filled;
   }
   document.getElementById("settings-nav")?.addEventListener("pointerover", (event) => {
     const name = event.target.closest?.("[data-section]")?.dataset.section;
