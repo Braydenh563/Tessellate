@@ -132,3 +132,12 @@ def test_a_fence_marker_one_bracket_short_is_taken_out_too(parts):
     scrubber = fence.AnswerScrubber()
     assert "".join(scrubber.feed(p) for p in parts) + scrubber.flush() == "1. Planning meeting"
     assert scrubber.feed("so <<<end data>>") + scrubber.flush() == "so "
+
+
+@pytest.mark.parametrize(("question", "general"), [
+    ("how do I look after a cactus?", True), ("how do I look up a word in latin", True), ("how do I compare two files", True), ("how do I spend less on food", True),
+    ("how do I look", False), ("how do I feel lately", False), ("how do I compare to last year", False), ("how do I spend my mornings", False),
+])
+def test_looking_after_a_thing_is_not_how_one_looks(question, general):
+    """In an empty notebook "how do I look after a cactus?" was told there are no notes yet, though a model ran."""
+    assert general_ask.is_general(question) is general

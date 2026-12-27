@@ -232,7 +232,7 @@ _ADVICE = re.compile(
 
 
 #: Asked of oneself, not for advice: only the person, or their notes, could say.
-_OF_ONESELF = re.compile(r"^how (?:do|am|are) (?:i|we) (?:feel|look|usually|normally|typically|spend|rate|rank|compare|sound|doing)\b|^what do (?:i|we) (?:like|have|own|owe|remember|think|want|love|hate|prefer|usually|believe)\b|^what do i (?:\w+ly |already )?know\b", re.IGNORECASE)
+_OF_ONESELF = re.compile(r"^how (?:do|am|are) (?:i|we) (?:feel|look(?! (?:after|up|for|into|out)\b)|usually|normally|typically|spend(?! less\b)|(?:rate|rank|compare)(?= (?:to|with|against|among|on|myself|ourselves)\b|\W*$)|sound|doing)\b|^what do (?:i|we) (?:like|have|own|owe|remember|think|want|love|hate|prefer|usually|believe)\b|^what do i (?:\w+ly |already )?know\b", re.IGNORECASE)
 
 
 def is_on_notes(question: str) -> bool:

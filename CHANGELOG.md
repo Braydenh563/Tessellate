@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Chat, with a very small model: it no longer reads out its own instructions or the app's clock as the answer; the app's own answer stands in when nothing else was said. "What year did ww2 end" and "recommend a film for tonight" are answered as general questions, not looked for in your notes.
+- Chat: "how do I look after a cactus?" and "how do I compare two files" go to the model when no note answers, in an empty notebook too.
 - Chat: "what do I still need to pack?" after "who is Lena?" is asked of all your notes, "I haven't called the vet, put it back" with nothing ticked says so and offers the reminder, "I called the vet" of a line that names two jobs leaves it open and says what is left, and a day's date is said once.
 - Promises: where a journey goes ("book the tram to Sintra") is no longer listed as somebody you owe it to.
 - Chat, with no model: "I need to buy milk and eggs" offers to remind you, and yes sets it; if it is on your list already, it says so. The words were searched for, and a recipe came back.
