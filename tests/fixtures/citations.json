@@ -420,5 +420,83 @@
     ]
    }
   }
+ },
+ {
+  "name": "one bracket of several sources",
+  "text": "Both [@s, p. 12; @four] and [-@s2, 4; -@who][@four] say. Not [@s; @gone].\n\n[@s]: Smith, Jane Ann; Lee, Kim (2020). \"On tiling\". In Nature, 12(3), 4-9. <https://doi.org/10.1/x>.\n[@s2]: Smith, Jane Ann; Lee, Kim (2020). \"Another\". Penguin.\n[@who]: World Health Organization (2021-03-04). \"Sleep and health?\". World Health Organization. <https://www.who.int/a_b>. Accessed 2026-12-26. Kept as [[Sleep]].\n[@four]: Ada, Bo; Cole, De; Émile, Fé; Gray, Hi (2019). \"Chapter one\". In The Big Book, pp. 10-20.",
+  "styles": {
+   "numbers": {
+    "marks": [
+     "(Smith and Lee, 2020, p. 12; Ada et al., 2019)",
+     "(2020, p. 4; 2021; Ada et al., 2019)"
+    ],
+    "entries": [
+     "Smith, J. A., & Lee, K. (2020). On tiling. *Nature*, *12*(3), 4–9. <https://doi.org/10.1/x>",
+     "Ada, B., Cole, D., Émile, F., & Gray, H. (2019). Chapter one. In *The Big Book* (pp. 10–20).",
+     "Smith, J. A., & Lee, K. (2020). *Another*. Penguin.",
+     "World Health Organization. (2021, March 4). *Sleep and health?* <https://www.who.int/a_b>"
+    ]
+   },
+   "apa": {
+    "marks": [
+     "(Ada et al., 2019; Smith & Lee, 2020b, p. 12)",
+     "(Ada et al., 2019; 2020a, p. 4; 2021)"
+    ],
+    "entries": [
+     "Ada, B., Cole, D., Émile, F., & Gray, H. (2019). Chapter one. In *The Big Book* (pp. 10–20).",
+     "Smith, J. A., & Lee, K. (2020a). *Another*. Penguin.",
+     "Smith, J. A., & Lee, K. (2020b). On tiling. *Nature*, *12*(3), 4–9. <https://doi.org/10.1/x>",
+     "World Health Organization. (2021, March 4). *Sleep and health?* <https://www.who.int/a_b>"
+    ]
+   },
+   "apa6": {
+    "marks": [
+     "(Ada, Cole, Émile, & Gray, 2019; Smith & Lee, 2020b, p. 12)",
+     "(Ada et al., 2019; 2020a, p. 4; 2021)"
+    ],
+    "entries": [
+     "Ada, B., Cole, D., Émile, F., & Gray, H. (2019). Chapter one. In *The Big Book* (pp. 10–20).",
+     "Smith, J. A., & Lee, K. (2020a). *Another*. Penguin.",
+     "Smith, J. A., & Lee, K. (2020b). On tiling. *Nature*, *12*(3), 4–9. <https://doi.org/10.1/x>",
+     "World Health Organization. (2021, March 4). *Sleep and health?* Retrieved from <https://www.who.int/a_b>"
+    ]
+   },
+   "harvard": {
+    "marks": [
+     "(Ada *et al.*, 2019; Smith and Lee, 2020b, p. 12)",
+     "(Ada *et al.*, 2019; 2020a, p. 4; 2021)"
+    ],
+    "entries": [
+     "Ada, B. *et al.* (2019) 'Chapter one', in *The Big Book*, pp. 10–20.",
+     "Smith, J.A. and Lee, K. (2020a) *Another*. Penguin.",
+     "Smith, J.A. and Lee, K. (2020b) 'On tiling', *Nature*, 12(3), pp. 4–9. Available at: <https://doi.org/10.1/x>.",
+     "World Health Organization (2021) *Sleep and health?* World Health Organization. Available at: <https://www.who.int/a_b> (Accessed: 26 December 2026)."
+    ]
+   },
+   "mla": {
+    "marks": [
+     "(Smith and Lee 12; Ada et al.)",
+     "(4; Ada et al.)"
+    ],
+    "entries": [
+     "Ada, Bo, et al. \"Chapter one.\" *The Big Book*, 2019, pp. 10–20.",
+     "Smith, Jane Ann, and Kim Lee. *Another*. Penguin, 2020.",
+     "Smith, Jane Ann, and Kim Lee. \"On tiling.\" *Nature*, vol. 12, no. 3, 2020, pp. 4–9, [https://doi.org/10.1/x](https://doi.org/10.1/x).",
+     "World Health Organization. \"Sleep and health?\" 4 Mar. 2021, [who.int/a_b](https://www.who.int/a_b)."
+    ]
+   },
+   "chicago": {
+    "marks": [
+     "(Smith and Lee 2020b, 12; Ada et al. 2019)",
+     "(2020a, 4; 2021; Ada et al. 2019)"
+    ],
+    "entries": [
+     "Ada, Bo, De Cole, Fé Émile, and Hi Gray. 2019. \"Chapter one.\" In *The Big Book*, 10–20.",
+     "Smith, Jane Ann, and Kim Lee. 2020a. *Another*. Penguin.",
+     "Smith, Jane Ann, and Kim Lee. 2020b. \"On tiling.\" *Nature* 12 (3): 4–9. <https://doi.org/10.1/x>.",
+     "World Health Organization. 2021. \"Sleep and health?\" World Health Organization. March 4. <https://www.who.int/a_b>."
+    ]
+   }
+  }
  }
 ]

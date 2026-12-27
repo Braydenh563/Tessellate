@@ -214,7 +214,7 @@
         //: A dock that scrolls away (a phone's actions line) takes no room above the stuck row.
         const dockH = dock && getComputedStyle(dock).position === "sticky" ? dock.offsetHeight : 0;
         //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
-        const rem = (px) => `${+(px / remPx()).toFixed(3)}rem`;
+        const rem = (px) => `${+(px / prefs.rootPx()).toFixed(3)}rem`;
         return [rem(dockH), rem(dockH + nav.offsetHeight), tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
       },
       write: ([dockH, stickH, shown]) => {
@@ -228,8 +228,6 @@
     //: **No read here** (L-general-1108: the first measure and write in the Settings press laid the opening pane out, 71ms of
     //: forced style at 4x): `observeSize` reports a box it is newly given on the next frame's resize phase, before paint.
   }
-
-  const remPx = () => prefs.rootPx();
 
   //: **The tab says where the page is** (the owner, 2026-12-22: "when Im on general settings, and I press expand all, the
   //: quick nav selection goes to the last section on what you use even though it is still scrolled to the top"). Each fold
@@ -250,7 +248,7 @@
       if (!scroller) return;
       const top = scroller.scrollTop;
       //: In the panel the row stands over the scroller, not in it.
-      const stuck = scroller.contains(nav) ? (parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0) * remPx() : 0;
+      const stuck = scroller.contains(nav) ? (parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0) * prefs.rootPx() : 0;
       const line = scroller.getBoundingClientRect().top + stuck + 16;
       const foot = top > 0 && top + scroller.clientHeight >= scroller.scrollHeight - 2;
       const reached = shown.filter((tab) => aim(tab).getBoundingClientRect().top <= line);

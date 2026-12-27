@@ -52,6 +52,7 @@ that a new dependency is a decision rather than a side effect.
 from __future__ import annotations
 
 import logging
+import posixpath
 import re
 import zipfile
 from dataclasses import dataclass
@@ -303,6 +304,26 @@ def _docx_links(rels) -> dict[str, str]:  # noqa: ANN001
     return links
 
 
+#: A picture's place in the words until it is stored: NUL, which XML cannot hold, so no document can write one.
+_PICTURE_AT = "\x00{}\x00"
+_DRAWING = "{http://schemas.openxmlformats.org/drawingml/2006/"
+_R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+
+
+def _docx_run_pictures(run, links: dict[str, str]) -> str:  # noqa: ANN001
+    """A marker for each picture in the run, when `links` names pictures (`docx_with_pictures`)."""
+    ids = [node.get(f"{_R}embed") for node in run.iter(f"{_DRAWING}main}}blip")]
+    ids += [node.get(f"{_R}id") for node in run.iter("{urn:schemas-microsoft-com:vml}imagedata")]
+    out = []
+    for rel_id in ids:
+        if at := links.get(f"picture:{rel_id}"):
+            alt = next((n.get("descr") or "" for n in run.iter(f"{_DRAWING}wordprocessingDrawing}}docPr")), "")
+            #: The words of a picture's address cannot close it early.
+            alt = re.sub(r"[\[\]|\s]+", " ", alt).strip()
+            out.append(f"![{alt}]({_PICTURE_AT.format(at)})")
+    return "".join(out)
+
+
 def _docx_is_mono(run) -> bool:  # noqa: ANN001
     props = run.find(f"{_W}rPr")
     fonts = props.find(f"{_W}rFonts") if props is not None else None
@@ -380,6 +401,7 @@ def _docx_inline(node, links: dict[str, str], deleted: bool = False) -> str:  # 
     for child in node:
         if child.tag == f"{_W}r":
             out.append(_docx_run_text(child, deleted))
+            out.append(_docx_run_pictures(child, links))
         elif child.tag == f"{_W}hyperlink":
             out.append(_docx_hyperlink(child, links, deleted))
         elif child.tag in (f"{_W}ins", f"{_W}del"):
@@ -564,10 +586,38 @@ def docx_to_markdown(path: Path) -> str:
     on its existing "no text found" path rather than a traceback.
     """
     parts = _docx_parts(path)
+    return "" if parts is None else _docx_markdown(parts, _docx_links(parts[1]))
+
+
+@parse_guard.isolated("document", timeout=60, on_stop=lambda: ("", []))
+def docx_with_pictures(path: Path) -> tuple[str, list[tuple[str, bytes]]]:
+    """`docx_to_markdown` for an import that keeps the pictures: the words, each picture's address a
+    marker, and `(suffix, bytes)` for marker 1, 2 and so on. A viewer uses `docx_to_markdown`, which
+    reads none. All of them together are held to the cap one part has."""
+    parts = _docx_parts(path)
     if parts is None:
-        return ""
-    root, rels, numbering = parts
-    links = _docx_links(rels)
+        return "", []
+    links = _docx_links(parts[1])
+    pictures: list[tuple[str, bytes]] = []
+    room = _DOCX_PART_CAP
+    with zipfile.ZipFile(path) as archive:
+        for rel in [] if parts[1] is None else parts[1].iter(_REL):
+            target = rel.get("Target") or ""
+            if rel.get("TargetMode") == "External" or not (rel.get("Type") or "").endswith("/image"):
+                continue
+            member = target.lstrip("/") if target.startswith("/") else posixpath.normpath(f"word/{target}")
+            try:
+                data = zipread.member_bytes(archive, archive.getinfo(member), room)
+            except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+                continue  # not there, or over the cap: its words still arrive
+            room -= len(data)
+            pictures.append((posixpath.splitext(member)[1].lower(), data))
+            links[f"picture:{rel.get('Id')}"] = str(len(pictures))
+    return _docx_markdown(parts, links), pictures
+
+
+def _docx_markdown(parts, links: dict[str, str]) -> str:  # noqa: ANN001
+    root, _rels, numbering = parts
     kinds = _docx_list_kinds(numbering)
     body = root.find(f"{_W}body")
     blocks = list(body) if body is not None else list(root.iter(f"{_W}p"))

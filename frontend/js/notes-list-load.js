@@ -58,7 +58,12 @@ const ENTRIES_PAGE_SIZE = 200;
 //: before anything drew, and the 46 rows a window keeps are all a first paint shows. The rest waits for an
 //: idle moment (`notesListIdle`), so the tab's first frames are the list's alone.
 const ENTRIES_FIRST_PAGE = 50;
-const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 0)));
+//: `curtained`: the curtain lifted on page one, so the next one waits for the lift. Fetched beside the dashboard's
+//: own reads the two held each other up (2,000 notes: 1.77 s to the page, 1.26 s with the rest held).
+const notesListIdle = async (curtained) => {
+  if (curtained) await new Promise((go) => pageArrives.after(go));
+  return new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 0)));
+};
 
 //: **A note's filter words, folded once** (L-ui-modernisation-336): each keystroke lowercased every
 //: note's text, tags and categories again. Kept per row object and rebuilt when what it was folded
@@ -218,7 +223,7 @@ async function _loadEntries() {
     //: response's total says how much is left, so one more request (up to the server's own page, 1000) fetches
     //: it. A notebook past 1,200 still pages, in thousands.
     const want = first ? ENTRIES_FIRST_PAGE : Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset));
-    if (!first) await notesListIdle();
+    if (!first) await notesListIdle(entriesEarly.lifted);
     if (generation !== _entriesLoadGeneration) return; // superseded while it waited
     //: The rows behind the first page leave their links and offers out (`light`, half the answer): a card reads its own (`answerFilingOffer.rest`).
     const response = await api(`/entries?limit=${want}${after}&preview=300${light}${NOTE_CARD_WHOLE}`);

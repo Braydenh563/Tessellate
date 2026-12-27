@@ -20,11 +20,9 @@
 //
 // Split on 2026-11-30 (L-world-class-914): seven wrapped siblings share `window.SettingsControlsKit` (`SC`)
 // and load after this file in the `settingsControls` bundle (lazy-entries.js).
-//: The marker `openSettingsModal` looks for, so it only waits for this file once.
 (() => {
   window.SettingsControlsKit ||= {};
   const SC = window.SettingsControlsKit;
-  const SETTINGS_CONTROLS_READY = true;
   //: Built here if nothing asked for a control first (settings-body.js; INBOX 1501), so every `$` finds its element.
   surfaceBuild("settings");
   //: The panes are surfaces of their own (L675): a control's listener waits for its pane to be built.
@@ -1886,5 +1884,5 @@
   }
 
   Object.assign(SC, { restartMemoryMap, wire });
-  Object.assign(window, { SETTINGS_CONTROLS_READY, lanSwitch, refreshSearxngHost });
+  Object.assign(window, { lanSwitch, refreshSearxngHost });
 })();

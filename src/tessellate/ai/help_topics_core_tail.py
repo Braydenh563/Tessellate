@@ -1210,7 +1210,7 @@ TAIL_TOPICS.extend(
                 "- That covers bold, italic, code, strike through, highlight, colour, superscript, subscript, underline, links, wiki links and equations.\n"
                 "- With several cursors or selections, each one counts.\n"
                 "- A heading, list or quote shows its mark while the cursor is on its line, and a code block while the cursor is in it.\n"
-                "- Source view shows all of it.\n"
+                "- Source view shows all of it, properties too: in Live, the caret stops at the words.\n"
                 "- A line written right to left (Arabic, Hebrew) reads from the right.\n"
                 "## Code and links\n- A code block that names a language (python, js, html, css, sql and more) is coloured as that language.\n"
                 "- It indents, closes brackets and suggests words as that language does. Typing a name after the opening fence lists the languages.\n"

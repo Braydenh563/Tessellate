@@ -99,7 +99,7 @@ def test_the_panes_park_one_a_task_and_stop_when_settings_opens():
     code = (
         """
 let closeSettingsModal; const close = () => {}; const parked = []; const timers = []; let open = false;
-const SETTINGS_SECTIONS = ["a", "b", "c", "d"]; const settingsControlState = {};
+const windowRows = {}; const SETTINGS_SECTIONS = ["a", "b", "c", "d"]; const settingsControlState = {};
 const SURFACES = { park: (name) => parked.push(name) };
 const windowRows = {};  // the lists' window: closing Settings wakes it
 const $ = () => ({ classList: { contains: () => !open } });
