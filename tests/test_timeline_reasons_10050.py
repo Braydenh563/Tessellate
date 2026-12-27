@@ -60,3 +60,25 @@ const row = {id: 1, kind: "note", key: "note:1", when: timelineCalDate("2027-03-
 console.log(JSON.stringify([...timelineCalDays([row])].map(([k, d]) => [k, d.rows.length]).sort()));"""
     )
     assert got == [["2027-03-03", 1], ["2027-03-04", 1], ["2027-03-05", 1], ["2027-04-01", 1]]
+
+
+def test_the_date_strips_room_is_held_under_the_placeholders():
+    #: L-timeline-10150: placeholders 1396 px wide over rows of 1306, once the strip was drawn.
+    hold = _cut("timeline.js", "timelineRecall.holdStrip = () => {", "\n};\n")
+    got = _run(
+        """
+let kept = "", timelineRows = []; const timelineRecall = {}, prefs = {get: () => kept};
+let on = new Set(["hidden"]);
+const classList = {contains: (c) => on.has(c), remove: (c) => on.delete(c), toggle: (c, to) => (to ? on.add(c) : on.delete(c))};
+const $ = () => ({classList});
+"""
+        + hold
+        + """
+const out = [];
+for (const [was, drawn] of [["", []], ["plain", []], ["ticks", []], ["ticks", [{}]]]) {
+  kept = was; timelineRows = drawn; on = new Set(["hidden"]); timelineRecall.holdStrip(); out.push([...on]);
+}
+console.log(JSON.stringify(out));"""
+    )
+    assert got == [["hidden"], [], ["has-ticks"], ["hidden"]]
+    assert 'prefs.set("timeline-strip", show ? (timelineTicksWanted() ? "ticks" : "plain") : "")' in (JS / "timeline-ticks.js").read_text(encoding="utf-8")

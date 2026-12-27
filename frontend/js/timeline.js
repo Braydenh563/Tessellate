@@ -710,7 +710,16 @@ const timelineRecall = { day: "", memories: [], years: {} };
 //: holds the row's one-chip slot from the first frame, and the chips fill it.
 //: Only the first open of a day can still move the list.
 timelineRecall.today = (now = new Date()) => `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+//: The date strip's room, the same way: it takes 90px from the rows once it is drawn (L-timeline-10150), and whether it is
+//: drawn is known only from the answer, so the last answer's is held.
+timelineRecall.holdStrip = () => {
+  const strip = $("timeline-scrubber"), held = prefs.get("timeline-strip", "");
+  if (!held || timelineRows.length || !strip?.classList.contains("hidden")) return;
+  strip.classList.remove("hidden");
+  strip.classList.toggle("has-ticks", held === "ticks");
+};
 timelineRecall.hold = () => {
+  timelineRecall.holdStrip();
   const row = $("timeline-recall");
   if (!row || row.children.length) return;
   const held = prefs.get("timeline-recall-day", "") === `${timelineRecall.today()}:1`;

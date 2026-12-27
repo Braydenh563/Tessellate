@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 1 | 0 | 0 | 7 | 1 |
+| graph | 0 | 0 | 0 | 0 | 7 | 0 |
 | chat | 0 | 20 | 4 | 1 | 21 | 24 |
 | whiteboard | 0 | 0 | 0 | 0 | 3 | 0 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 0 | 0 | 0 | 7 | 0 |
 | ui-modernisation | 0 | 16 | 3 | 0 | 23 | 19 |
-| timeline | 0 | 2 | 0 | 0 | 4 | 2 |
+| timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 2 | 3 | 0 | 18 | 5 |
 | general | 0 | 34 | 10 | 0 | 20 | 44 |
-| all | 0 | 79 | 20 | 1 | 105 | 99 |
+| all | 0 | 77 | 20 | 1 | 105 | 97 |
 
 ## Dispatch
 
@@ -54,7 +54,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## graph
 - [ ] **L-graph-110** `graph` blocked-hardware, M: [low] First visit to the graph at 2,000 notes keeps the main thread busy for the whole settle. From deep audit graph 2026-12-19, G-14, low perf. Evidence: m1.js, fresh page, 2,000 notes: 4x throttle 59 long tasks over 30 s, sum 6,933 ms, max 517 ms (TBT over 50 ms about 3,980 ms); 1x 9 long tasks, sum 943 ms, max 299 ms (m1 with CPU=1) and 7 tasks / 577 ms in m32.js (profile: GC 156 ms, `drawImage` 87 ms, `gcLabelText` 42 ms). Tick work in the worker is not the cost; main-thread draws per tick are. Tree switch costs one 395 ms task at 1x, almost all `drawImage` (software canvas, L-general-531). Verified: A first visit never blocks input over 100 ms; draw once per few ticks while alpha is high.. Fix (the class): Cap settle draws at 4 per second above alpha 0.3 and skip label seating while settling. Worker graph9 2026-12-21: built the hot-draw cap (alpha over 0.3, draw cost over 8 ms: one draw per 250 ms, `gcTickDraw`); the unit test passes, the 2,000-note long-task count at 4x is not re-measured, and label seating while settling is not skipped. Worker graph10 2026-12-21: re-measured (gprobe 4x, 2,000 notes, 30 s, three runs): 13/15/15 long tasks, sum 1,390/1,441/1,459 ms, max 348/178/322 (was 59, 6,933, 517). Trace of the visit: canvas Commit 364 ms and drawImage 306 ms (this box rasters canvas in software), GC 280, style 180; script spread with no task-sized hotspot (gcPaintNodes 67, gcDraw 54, gcCollectNodes 45 self). Label seating while settling not skipped: L-graph-1505's A/B of that made the visit worse. Recommendation: keep as blocked-hardware; re-measure on a GPU-backed canvas before more work. Worker uix 2026-12-21: not re-measured and not rebuilt; the cost is software-canvas Commit and drawImage on this box (graph10), and L-graph-1505 already took the two software-bound steps; the open items (slice gcLabelItems, defer minimap init) are worth doing only against a GPU-backed canvas, where the long tasks can be seen to move.
 - [ ] **L-graph-129** `graph` blocked-hardware, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms. Worker visual2 2026-12-21 (gsearch.js, 2,000 notes, 1x, typing 'note 1', 3 runs each, idle box): long tasks 6/3/3 (max 81, sums 399/180/155 ms) before L-graph-1506's sort keys, 2/0/2 (max 77, sums 114/0/130) after; 4x unchanged, 9 to 10 tasks of 100 to 300 ms. What is left is the key's own frame (gcDraw, 664 ms over a 6-key profile, drawImage 158 ms self on this box's software raster, L-general-531) and a seating's first step (gcLabelItems with gcLabelRooms, about 45 ms); the 50 ms target needs a measure on a GPU canvas. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
-- [ ] **L-graph-10100** `graph` open, M: Matrix: its names are too small to read at 1366. From hub A, 2026-12-27 00:31Z, on 8f0379a8. Evidence: At 1366 the names are 9 px, below the app's smallest text. Wanted: a size a person reads, by fewer rows with scroll, or a names lens on hover and focus. headPx in graph-matrix.js. Not started
 
 ## chat
 - [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
@@ -114,7 +113,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-9806** `ui-modernisation` open, S: On a phone the preview's Matched on line is cut off. From w-capturefix-1226,2026-12-27. Evidence: 390 wide, preview of an earlier note
 
 ## timeline
-- [ ] **L-timeline-10150** `timeline` open, S: Timeline table placeholders on a desktop are 90px wider than the rows: the date rail narrows them. From w-smallB. Evidence: timeline.js timelineViewWaiting; 1440 table view: placeholders 1396px wide, rows 1306 once the date scrubber is in
 - [ ] **L-timeline-10050** `timeline` open, M: A note's later dates (a dated task line) are not on the Timeline. From free roam 2026-12-27. Evidence: repo/timeline.py places a note at its first mention only; seen in the app
 
 ## world-class
