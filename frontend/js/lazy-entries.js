@@ -645,7 +645,7 @@ installStandIns({
   syncFolder: ["openFolderSync"],
   privateSpaces: ["privateSpaces"],
   companionRemark: ["nameMarkBuddyRemark", "nameMarkBuddyFiled"],
-  remindersLate: ["reminderMadeUndo"],
+  remindersLate: ["reminderMadeUndo", "updateDueReadout"],
   chatPrivate: ["chatPrivateStart", "chatPrivateToggle", "chatPrivateLeave"],
   settingsPanes: ["renderTasks", "renderTaskHistory", "renderHealthBlock", "renderSamplingRows", "renderPersonas", "savePersonaList"],
   noteActions: ["openImprove", "closeImprove", "runImprove", "applyImprove", "reevaluateEntry", "attachFileTo", "attachFromLibrary"],

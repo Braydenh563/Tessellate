@@ -803,6 +803,8 @@ class _RunState:
     #: The index the run did not get past, None when it finished.
     stopped_at: int | None = None
     paused: bool = False
+    #: Where a run that asked the person something resumes, None when it did not.
+    waiting_at: int | None = None
     replans: int = 0
     #: By step: how often it was tried over all its wordings, and the reply its last wording ended on.
     tries: dict[int, int] = dc_field(default_factory=dict)
@@ -899,7 +901,7 @@ def _turn_instruction(setup: _RunSetup, run: _RunState, st: _StepState) -> str:
     # earlier one, and a history entry is something the model may or may not
     # weigh against everything else in the window.
     if setup.manual_note and st.index == setup.resume_from:
-        instruction = f"Before this step, the person running this added: “{setup.manual_note}”\n\n{instruction}"
+        instruction = f"The person running this has just said: “{setup.manual_note}”\n\n{instruction}"
     if st.nudge:
         # First, and on its own line: this is a correction, and a correction
         # buried under three paragraphs of restated context is one a small
@@ -1102,7 +1104,31 @@ def _stall(run: _RunState, st: _StepState, answer: str, replannable: bool = True
     return _halt(run, st, "stalled", reason, _unmet_reason(st.spec), replannable)
 
 
-def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
+#: A step whose own words say the person is to be asked. A report that ends "want
+#: more?" is not one, so the step's text is read and not the reply alone.
+_ASKS_ME = re.compile(r"(?<!n't )(?<!not )\bask(?:ing)? (?:me|before)\b|(?<!n't )(?<!not )\bask\b[^.]{0,40}\bquestions?\b|\bwait for my\b", re.IGNORECASE)
+
+
+def _asks_person(step: str, answer: str) -> bool:
+    """The step was to ask, and the reply's last line is the question."""
+    lines = answer.rstrip().splitlines()
+    return bool(lines) and "?" in lines[-1][-200:] and bool(_ASKS_ME.search(step))
+
+
+def _wait_for_answer(setup: _RunSetup, run: _RunState, st: _StepState, seen: _Seen, answer: str, met: bool) -> Iterator[dict]:
+    """End the turn on a question (L-chat-10100): pause on the next step, or on
+    this one when it has not done its work yet (it asks before it saves)."""
+    again = not met or st.index + 1 >= len(run.steps)
+    run.waiting_at = st.index if again else st.index + 1
+    st.outcome = "done"
+    if again:
+        yield {"type": "step", "index": st.index, "state": "waiting", "text": _shown(st.step)}
+    else:
+        yield _done_event(st, run.changes[seen.changes_before :], seen.called)
+    run.step_history.append({"question": st.step, "answer": answer[:STEP_ANSWER_CHARS] or "(asked you a question)", "whole": True})
+
+
+def _judge_turn(setup: _RunSetup, run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
     """Decide what the turn means for the step: sets `st.outcome` when the step
     is over, and leaves it None when the step is to be tried again."""
     answer = "".join(seen.said).strip()
@@ -1116,12 +1142,16 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
         state, reason, fail_reason, replannable = stop
         yield _halt(run, st, state, reason, fail_reason, replannable)
         return
+    if seen.handed_over or _asks_person(st.step, answer):
+        met = _contract_met(st.spec, seen.called, step_changes, answer)
+        yield from _wait_for_answer(setup, run, st, seen, answer, met)
+        return
     #: **More pages to read: the step is not over** (CHAT_PLAN decision 10).
     #: Checked before the contract because the two say different things: the
     #: contract is "you never reached for the tool", this is "you reached for it
     #: and stopped a quarter of the way through". The event says `paging`, as
     #: `retrying` does, because what the person watches is progress, not a fault.
-    page = None if seen.handed_over else _pages_left(st.spec, seen.tool_events)
+    page = _pages_left(st.spec, seen.tool_events)
     if page is not None and st.pages < MAX_PAGES_PER_STEP:
         st.pages += 1
         st.nudge = _paging_nudge(page, st.pages, MAX_PAGES_PER_STEP)
@@ -1141,7 +1171,7 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
     if page is not None:
         run.truncated = True
         st.truncated = _truncation_note(run)
-    if seen.handed_over or _contract_met(st.spec, seen.called, step_changes, answer):
+    if _contract_met(st.spec, seen.called, step_changes, answer):
         yield _done_event(st, step_changes, seen.called)
         run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated), "whole": True})
         st.outcome = "done"
@@ -1198,6 +1228,10 @@ def _replan_or_stop(setup: _RunSetup, run: _RunState, st: _StepState) -> Iterato
 
 
 def _after_done(setup: _RunSetup, run: _RunState, index: int) -> str:
+    #: A question is waited for whatever the mode: the person's answer is the input of what comes next.
+    if run.waiting_at is not None:
+        run.stopped_at, run.paused = run.waiting_at, True
+        return "stop"
     # Manual mode: the same stop-and-resume machinery `stopped_at` already gives
     # a failed/stalled step, used deliberately here instead of a second
     # mechanism: the difference is only `paused`, so the client can render
@@ -1280,7 +1314,7 @@ def _attempt_observe(at: _Attempt) -> Iterator[dict]:
 
 
 def _attempt_judge(at: _Attempt) -> Iterator[dict]:
-    yield from _judge_turn(at.run, at.st, at.seen)
+    yield from _judge_turn(at.setup, at.run, at.st, at.seen)
     return Step.OPEN
 
 
@@ -1640,6 +1674,7 @@ def _run_stepless(
         "stopped_at": None,
         "steps": 0,
         "paused": False,
+        "waiting": False,
         "truncated": False,
         "stopped_by": "budget" if spent_out else "",
         "verification": checked.as_event(),
@@ -1723,6 +1758,7 @@ def _close_run(
         "stopped_at": run.stopped_at,
         "steps": len(run.steps),
         "paused": run.paused,
+        "waiting": run.waiting_at is not None,
         "clean_sig": None
         if run.stopped_at is None or run.seen.outside
         else consent_store.sign_call(**_clean_tag(skill, run.stopped_at)),

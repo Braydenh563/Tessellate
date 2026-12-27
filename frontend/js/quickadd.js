@@ -168,6 +168,13 @@
   function qaChipWords(span) {
     //: The icon already says "tag", "person" or "place": the chip is the name.
     if (["tag", "person", "place"].includes(span.kind)) return qaChipValue(span);
+    //: A clock is written the way Settings says (the server's own words are 24-hour), its note kept.
+    const clock = (span.kind === "time" || span.kind === "datetime") && qaDateTime(span.value);
+    if (clock?.time) {
+      const at = clockOptions.day(new Date(`2000-01-01T${clock.time}`), { hour: "numeric", minute: "2-digit" });
+      const note = /\s\(.*\)$/.exec(String(span.read_as || ""))?.[0] || "";
+      return `${clock.date ? `${qaDayWords(clock.date)} at ` : ""}${at}${note}`;
+    }
     if (span.read_as) return String(span.read_as);
     if (span.kind === "date") return qaDayWords(qaDateTime(span.value).date || span.text);
     return String(span.text || "");
@@ -475,6 +482,8 @@
     if (!text) {
       status.classList.add("error");
       status.textContent = "Type what to remind you of first, like “pay rent on the 1st at 9am”.";
+      //: Words typed are the answer to it.
+      input.addEventListener("input", () => { status.classList.remove("error"); status.textContent = ""; }, { once: true });
       input.focus();
       return;
     }
@@ -524,6 +533,7 @@
     line.classList.remove("hidden");
     control.setAttribute("aria-invalid", "true");
     control.setAttribute("aria-describedby", "reminder-form-error");
+    for (const on of ["input", "change"]) control.addEventListener(on, reminderFormClear, { once: true });
     control.focus();
   }
 

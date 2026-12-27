@@ -238,29 +238,18 @@ function timelineDailyNote(bucketKey, rows) {
 function timelineBucketLabel(key, scale) {
   const day = new Date(`${key}T00:00:00`);
   if (Number.isNaN(day.getTime())) return key;
-  const thisYear = day.getFullYear() === new Date().getFullYear();
   if (scale === "year") return String(day.getFullYear());
   if (scale === "month") {
-    return day.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    return clockOptions.day(day, { month: "long", year: "numeric" });
   }
-  if (scale === "week") {
-    return `Week of ${day.toLocaleDateString(undefined, {
-      day: "numeric",
-      month: "short",
-      ...(thisYear ? {} : { year: "numeric" }),
-    })}`;
-  }
+  //: The year only when it is another one, and its formatter kept: a feed drawn again made one a heading.
+  if (scale === "week") return `Week of ${clockOptions.day(day, { day: "numeric", month: "short" })}`;
   const today = timelineBucketKey(new Date(), "day");
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   if (key === today) return "Today";
   if (key === timelineBucketKey(yesterday, "day")) return "Yesterday";
-  return day.toLocaleDateString(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    ...(thisYear ? {} : { year: "numeric" }),
-  });
+  return clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
 }
 
 //: **The four kinds a row can be** (TIMELINE_PLAN Phase 4, decision 9), the

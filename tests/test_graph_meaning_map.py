@@ -107,3 +107,46 @@ def test_the_layout_control_says_what_distance_means_and_the_guide_agrees():
     from tests._help_text import help_chat_text
 
     assert "shared words" in help_chat_text()
+
+
+def _topics(notes: int, width: int, each: int) -> np.ndarray:
+    """Notes of few words each, by topic, as `word_vectors` makes them: mostly empty rows."""
+    rng = np.random.default_rng(5)
+    rows = np.zeros((notes, width), dtype=np.float32)
+    for r in range(notes):
+        places = (r % 7) * 40 + rng.choice(40, each, replace=False)
+        rows[r, places] = rng.random(each)
+    return rows / np.linalg.norm(rows, axis=1, keepdims=True)
+
+
+def test_the_axes_of_the_words_are_the_covariances_own_l10760(monkeypatch):
+    """The two axes come from a short search, not from all 1,024 directions, and they are the same two."""
+    rows = _topics(900, 1024, 12) * np.linspace(1, 3, 900, dtype=np.float32)[:, None]
+    centred = rows - rows.mean(axis=0)
+    whole = np.linalg.eigh(centred.T @ centred)[1][:, ::-1][:, :2]
+    sizes = []
+    real = np.linalg.eigh
+    monkeypatch.setattr(np.linalg, "eigh", lambda m, *a, **k: sizes.append(m.shape[0]) or real(m, *a, **k))
+    found = proj.axes(centred)
+    assert max(sizes) <= proj.ABREAST * proj.STEPS, sizes
+    assert np.abs((found * whole).sum(axis=0)).min() > 0.9999
+
+
+def test_axes_too_close_to_tell_apart_are_read_whole_l10760():
+    """Nothing varies more than anything else: the search is not sure, so the whole covariance answers."""
+    rows = np.random.default_rng(1).normal(size=(700, 600)).astype(np.float32)
+    whole = np.linalg.eigh(rows.T @ rows)[1][:, ::-1][:, :2]
+    assert np.abs((proj.axes(rows) * whole).sum(axis=0)).min() > 0.999
+
+
+def test_the_nearest_are_the_same_with_few_words_or_many_l10760():
+    """Leaving out the places no note in a block fills changes no neighbour, and of two as alike the lower comes first."""
+    for rows in (_topics(700, 1024, 12), np.random.default_rng(2).normal(size=(700, 64)).astype(np.float32)):
+        unit = rows / np.linalg.norm(rows, axis=1, keepdims=True)
+        table = unit @ unit.T
+        np.fill_diagonal(table, -2)
+        idx, sim = meaning_map.neighbours(rows, 5)
+        assert np.allclose(sim, -np.sort(-table, axis=1)[:, :5], atol=1e-5)
+        assert np.allclose(np.take_along_axis(table, idx, axis=1), sim, atol=1e-5)
+    idx, _ = meaning_map.neighbours(np.ones((6, 4), dtype=np.float32), 3)
+    assert idx.tolist() == [[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2], [0, 1, 2], [0, 1, 2]]

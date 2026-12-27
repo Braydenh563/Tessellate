@@ -329,18 +329,11 @@
       //: like. The owner's report is the reason this matters, a step that says
       //: "I unlinked the ones that did not hold up" over an untouched notebook
       //: reads exactly like one that did the work.
-      if (
-        (state === "failed" ||
-          state === "stalled" ||
-          state === "retrying" ||
-          state === "replanned" ||
-          state === "done" ||
-          state === "paging") &&
-        (reason || state === "retrying" || state === "replanned" || state === "paging")
-      ) {
+      const worded = ["retrying", "replanned", "paging", "waiting"].includes(state);
+      if (worded || (reason && ["failed", "stalled", "done"].includes(state))) {
         const why = document.createElement("span");
         why.className = "plan-step-reason";
-        const said = state === "retrying" || state === "replanned" || state === "paging" ? stepStateWords(state, { ...event, reason }) : reason;
+        const said = worded ? stepStateWords(state, { ...event, reason }) : reason;
         why.textContent = afterStep(entry.plan.steps[index], said);
         //: Right after the step's own words: after the writes line it began a line with its comma.
         item.insertBefore(why, item.querySelector(".plan-step-writes"));

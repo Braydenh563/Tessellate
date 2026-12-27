@@ -409,20 +409,20 @@
       paint();
       shell.open(resolve, { foot });
     });
-    if (picked === ADD) return pickFile(own);
+    if (picked === ADD) return pickFile(own, now);
     if (!picked || picked === now) return;
     //: Its heading is the style's, known once it is loaded.
     if (!Engine.STYLES.some((style) => style.id === picked)) await own.want(picked);
     setStyle(picked);
   }
 
-  function pickFile(own) {
+  function pickFile(own, before) {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".csl,application/xml,text/xml";
     input.className = "hidden doc-cite-file";
     //: Undo of the adding takes the style out of this document's properties too: left there it names nothing.
-    const [id, before] = [currentDoc?.id, Engine.styleOf(docText()).id];
+    const id = currentDoc?.id;
     const swap = (from, to) => currentDoc?.id === id && Engine.styleOf(docText()).id === from && setStyle(to);
     input.addEventListener("change", async () => {
       input.remove();

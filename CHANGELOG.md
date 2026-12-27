@@ -7,9 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Placeholders on Reminders and in Settings, Skills and Account stand where the rows then come, instead of up to 55px under them.
 - Searching "last month" or "last year" means the calendar's month or year, as Chat already counts them; "the past month" is still the last 30 days.
 - On a phone, a notice such as "3 reminders are due" waits while the search page is open, instead of standing on the first results; an error or an Undo still shows at once.
+- Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
+- Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
+- Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
+- Tests: the Windows kill and companion-card checks read the notebook under test and find Python in a picked run; a `map-zoom` device check times the mind map there.
+- Setup: the packages you picked begin installing at start-up even while you are using the app.
+- Tests: the Windows reliability checks now fill and lock a real small disk, remove their own log, run without fork, and keep their output when stopped.
+- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
 - Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.
@@ -17,6 +23,10 @@ below). Versioning is `0.x` while the app stabilises.
 - "What is the table number" asks your notes, not the manual's page on numbering tables.
 - A little more room between the greeting's lines, a note's "read again" row and a suggested category on a card.
 - Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
+- "Then and now" on the oldest version scrolls the comparison into view instead of opening it off screen.
+- A note's Earlier versions no longer repeat the newest change as an empty row; the "Now" card says when it was made and by whom.
+- A reminder typed as "Dinner 7pm sat" is called Dinner, and "report due end of month" keeps its small letters.
+- The "Tessellate is not running" page opens your notebook again by itself once Tessellate starts; no need to press Retry.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.
@@ -41,6 +51,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
 - The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
+- Graph: names alike at both ends show the part that differs.
+- The notebook constellation has a Today button beside its day slider.
+- Reminders: typing clears the add error; a chip's time follows the 12/24-hour setting and a chip switched off is dashed, not struck through; Done in the bell names the reminder, marks the row read and adds no second "Done." row.
+- Graph: a Tree now names some notes of every category (413 notes: the last three had none) and a Treemap gives small categories a box with a heading; names cut alike keep the end that differs ("...12: layout..."); Matrix column names are no longer cut with room above.
 - A screensaver starts in smaller steps: its grain is made a little at a time, its canvases are sized once and the companion that comes in is styled once, not twice; the longest wait at a start is half what it was (L-general-10850).
 - Notes scrolls with less work: the cards a scroll comes near are drawn ahead and put in six at a time, and cards that ask where a note could be filed share one question. Fifty turns of the wheel over 3,000 notes took 3.6 s and take 2.5 s on a slowed-down computer (L-general-10950).
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
@@ -50,6 +64,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
 - CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
 - **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
+- On a phone, a document's Edit and Read buttons stay side by side instead of Read hanging over the page.
+- A skill that asks you something waits for your answer before its next step; reply in the message box, or carry on without one. "Interview me about an idea" used to run all its steps with nobody answering.
+- Loading placeholders on Reminders and Settings stand where the rows come: a notice shown once and a late heading no longer push them down.
+- On a phone the companion tucks behind the bottom tabs instead of hanging over the greeting.
 - Adding a note's cards to review offers Review on the same notice, and the note's name under a card sits on the question's left edge.
 - The Meetings list, with meetings in it, has a Start a meeting button beside Add a note.
 - Binning a note with a reminder says the reminder stays set, and "Open its note" from it opens the binned note with Restore instead of "No such note".
@@ -122,6 +140,14 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Left open past midnight, Goals, Tasks, Promises and the chat list now move on to the new day too (dashboard, reminders and timeline already did).
 
+- The dashboard of a big notebook comes up in under half the time (0.8 s at 5,000 notes, from 1.9): the rest of the notes load once it is on screen, the hidden Reminders page is no longer drawn under it, and its sky is drawn once, in its final colours.
+- Reminders answer about five times sooner on a long list, and each row's ⋯ menu is built when it is pressed.
+- A long Reminders page opens in a quarter of the time: only the rows near the screen are laid out. The Library and the Timeline draw sooner, their dates made once and not a row.
+- Faster with thousands of notes (5,000 measured): "Is the project finished?" answers in 0.4 s after a change, from 3.6; "What do I know about" in 0.8, from 2.9; after a change, Still open takes 0.16 s from 0.43, link suggestions 0.09 from 0.18 and the dashboard's statistics 0.18 from 0.24.
+- Unlocking a big notebook works the processor for about half as long afterwards (19 s at 5,000 notes, from 36), and finding what later notes changed is three times quicker.
+- Map of meaning is ready in about half the time (0.45 s at 5,000 notes, from 1.0).
+- Fixed: "I called Dr. Osei" marks the call to Dr. Osei done; it was cut in two after "Dr.".
+- Fixed: a promise with its day in figures ("by 18/08/2026") had no due day, and unrelated promises of one month could be taken for the same one.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
 - A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).

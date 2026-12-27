@@ -20,7 +20,7 @@ from tessellate.core.database import Goal, Reminder
 from tessellate.entry import private_once, sync_reminders
 from tessellate.search import index
 from tests.test_goals_sealed_8440 import (  # noqa: F401  (signed_in is a fixture)
-    PASSWORD, STEP, TITLE, WORDS, _clean, _files_bytes, _goal, _in, _lock, _ok, _space, signed_in,
+    STEP, TITLE, WORDS, _clean, _files_bytes, _goal, _in, _lock, _ok, _space, signed_in,
 )
 
 DUE = {"due_at": "2027-03-01T09:00:00Z"}

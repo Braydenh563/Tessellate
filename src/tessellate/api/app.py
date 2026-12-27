@@ -19,7 +19,7 @@ import os
 import re
 import sys
 import threading
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
 from typing import Callable, NamedTuple
 from urllib.parse import parse_qs
@@ -67,7 +67,7 @@ from tessellate.core import (
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
-from tessellate.entry import manager_purge, session_hooks  # noqa: F401  # its listeners
+from tessellate.entry import manager_purge, session_hooks
 from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
 from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
     RequestPulse,
@@ -91,6 +91,8 @@ wiring.register()
 #: used to bring in at import; with routes loaded lazily (L-world-class-230) the app
 #: loads them itself, about 5 ms, so the first question reads the app's own words.
 importlib.import_module("tessellate.ai.help_topics_core")
+
+session_hooks.keep()
 
 BUNDLE_ROOT = paths.bundle_root()
 FRONTEND_DIR = BUNDLE_ROOT / "frontend"
@@ -739,7 +741,9 @@ def _startup_maintenance() -> None:
         for index, (step, words) in enumerate(steps):
             run.say(f"{words}.")
             try:
-                with afterunlock.turn():
+                #: The Setup pick takes no turn: it only starts a job of its own, and waiting for a calm
+                #: moment while the app is in use had it late or never (L-general-11804).
+                with nullcontext() if step == "_install_pending_extras" else afterunlock.turn():
                     getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
@@ -1738,6 +1742,8 @@ def _add_changelog_route(app: FastAPI, locked: list) -> None:
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
+                #: A window must not end on the loaded text's last line: the next month starts on it.
+                _changelog_reach(lines, older, end)
             nxt = end if end < len(lines) or older else None
             headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
             return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)

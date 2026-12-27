@@ -28,6 +28,13 @@ sizeDashWidgets.held = (entries, grid) =>
 //: asks for a refresh) draws it whole.
 //: Home adapts (dash-home.js): the learned order, asked for before the first draw.
 renderDashboard.home = async () => (await lazyScript("/js/dash-home.js")) && dashLayout.home.load();
+//: A widget that paints category colours waits for them, though never past what the page itself waits.
+renderDashboard.coloured = async () => {
+  let late;
+  await Promise.race([loadCategories.first, new Promise((resolve) => { late = setTimeout(resolve, PAGE_LATE_MS); })]);
+  clearTimeout(late);
+  renderDashboard.coloured.painted = true;
+};
 renderDashboard.away = () => $("tab-dashboard")?.classList.contains("hidden") === true;
 
 async function renderDashboard({ refresh = false } = {}) {
@@ -670,8 +677,10 @@ document.fonts?.addEventListener?.("loadingdone", ({ fontfaces = [] }) => {
 //: Not before the first draw (L603): categories load while the opening render is still
 //: on its way, and that render reads the colours as it draws, so a second one only
 //: threw the first away (every widget fetched and built twice, 80 ms apart at boot).
+//: Nor before a widget has painted one (`coloured`): an automatic colour is a place on a ring as long as the
+//: categories are many, so the sky and the pies drawn ahead of them were all drawn again, on every start.
 document.addEventListener("categorycolours", () => {
-  if (!window.dashSettled) return;
+  if (!window.dashSettled || !renderDashboard.coloured.painted) return;
   if (!$("tab-dashboard")?.classList.contains("hidden")) afterFrames(renderDashboard.recolour);
 });
 

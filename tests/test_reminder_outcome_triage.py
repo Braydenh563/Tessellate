@@ -18,7 +18,7 @@ from tests._clock import SUITE_NOW, pin_clock
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 TRIAGE = (JS / "reminder-triage.js").read_text(encoding="utf-8")
-REMINDERS = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+REMINDERS = "".join((JS / name).read_text(encoding="utf-8") for name in ("shell-reminders.js", "reminder-edit.js"))
 
 
 def test_the_outcome_reaches_the_source_note_and_undo_puts_it_back(client, monkeypatch) -> None:

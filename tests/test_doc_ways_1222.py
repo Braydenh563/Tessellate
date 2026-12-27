@@ -59,7 +59,10 @@ def test_a_name_with_a_known_extension_sets_the_type():
 
 
 def test_a_date_from_another_year_says_so():
-    assert 'getFullYear() ? undefined : "numeric"' in _between(_js("sheets-selects.js"), "function relativeTime(", "\n}\n")
+    #: The year is `clockOptions.day`'s to add, as for every other date; what it says for 200 days across the years is run
+    #: in test_formatters_kept_1227.
+    assert 'clockOptions.day(then, { day: "numeric", month: "short" })' in _between(_js("sheets-selects.js"), "function relativeTime(", "\n}\n")
+    assert "when.getFullYear() !== new Date().getFullYear()" in _between(_js("prefs.js"), "clockOptions.day = ", "\n};\n")
 
 
 def test_ctrl_p_and_clipping():

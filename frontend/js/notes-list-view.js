@@ -669,7 +669,7 @@ async function loadCategories() {
   //: A read that failed keeps the categories already known: an empty map took every name out of the sidebar.
   const rows = await apiJson("/categories", { silent: true }).catch(() => null);
   loadCategories.failed = !rows;
-  if (!rows) return;
+  if (!rows) return loadCategories.landed?.();
   const was = categoryMeta;
   //: In All spaces two spaces can each have a "Work"; the server lists the
   //: bigger first, and the first is kept (INBOX 432: the empty one used to
@@ -690,7 +690,10 @@ async function loadCategories() {
     for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
     document.dispatchEvent(new Event("categorycolours"));
   }
+  loadCategories.landed?.();
 }
+//: Settles once the categories have been read, or could not be: what paints their colours waits for it.
+loadCategories.first = new Promise((resolve) => { loadCategories.landed = resolve; });
 
 
 function renderSidebar() {
@@ -761,6 +764,7 @@ function showEntrySkeletons() {
 //: `work`, the load itself where the caller holds it: its end takes the placeholders out, whatever that end was. A caller
 //: that awaits clears on every path (tests/test_skeletons_end_1222.py), and none outlives `showSkeletons.most`.
 showSkeletons.most = 20_000;
+showSkeletons.settled = 400;
 function showSkeletons(container, count = 3, tag = "div", work = null) {
   if (!container || container.children.length > 0) return;
   if (container.parentElement?.querySelector(":scope > .empty-state:not(.hidden)")) return; //: it says there is nothing: rows over it pushed it down and back
@@ -786,18 +790,17 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
     Object.assign(container.style, { position: "relative", minWidth: `min(${reach(0, 2)}px, 100vw)`, minHeight: `${reach(1, 3)}px` });
   }
   const first = container.children[0];
-  //: Lower by what is not above the list yet (read in the next frame, not in the press), and again while the page over
-  //: it settles: a Settings pane's head takes some frames, and read once its rows stood 9px low (L-general-10720).
+  //: Lower by what is not above the list yet (read in the next frame, not in the press).
   if (boxes && seen?.[2]) {
-    let frames = 12;
-    const job = {
-      read: () => (first.isConnected ? Math.max(0, seen[2] - skeletonPlace.lead(container)) : 0),
+    const lower = () => resizeNextFrame({
+      read: () => (first.isConnected ? seen[2] - skeletonPlace.lead(container) : 0),
       write(by) {
-        for (const el of container.querySelectorAll(":scope > .skeleton")) el.style.translate = `0 ${by}px`;
-        if (by && --frames) resizeNextFrame(job);
+        for (const el of container.querySelectorAll(":scope > .skeleton")) el.style.translate = by > 0 ? `0 ${by}px` : "";
       },
-    };
-    resizeNextFrame(job);
+    });
+    lower();
+    //: Again once a late stylesheet has settled the heading above (Settings' own moves it 8px on a first open).
+    setTimeout(lower, showSkeletons.settled);
   }
   setTimeout(() => first?.isConnected && end(), showSkeletons.most);
 }
