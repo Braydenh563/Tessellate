@@ -544,16 +544,23 @@
     const act = grouped
       ? `${press} one to see its notes, a row each.${narrow ? "" : ` ${m.blocks.reduce((sum, b) => sum + b.count, 0)} notes are too many for that at once.`}`
       : `${point} a square to read both names.${narrow ? "" : more}`;
+    const lines = [...wrapped(what, true, wide), ...wrapped(act, false, wide)];
+    return grouped ? lines : [...lines, ...keyLines(s, m, wide)];
+  }
+
+  function wrapped(text, strong, wide) {
     const lines = [];
-    for (const [text, strong] of [[what, true], [act, false]]) {
-      let line = "";
-      for (const word of text.split(" ")) {
-        if (line && textWidth(`${line} ${word}`, TEXT) * (strong ? 1.08 : 1) > wide) lines.push({ text: line, strong }), (line = "");
-        line = line ? `${line} ${word}` : word;
-      }
-      lines.push({ text: line, strong });
+    let line = "";
+    for (const word of text.split(" ")) {
+      if (line && textWidth(`${line} ${word}`, TEXT) * (strong ? 1.08 : 1) > wide) lines.push({ text: line, strong }), (line = "");
+      line = line ? `${line} ${word}` : word;
     }
-    if (grouped) return lines;
+    return [...lines, { text: line, strong }];
+  }
+
+  //: What each kind of square is, as many to a line as fit.
+  function keyLines(s, m, wide) {
+    const lines = [];
     const marks = [["Linked, one category", s.colourOf({ isGroup: true, category: m.bands[0].category }), true], ["Linked, two categories", null, true]];
     if (s.edges.some((e) => e.kind === "similar")) marks.push(["Alike, not linked", null, false]);
     let row = null;

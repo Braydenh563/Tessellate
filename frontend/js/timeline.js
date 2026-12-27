@@ -182,7 +182,7 @@ function timelineRow(entry) {
     placedBy: entry.placed_by,
     //: The other days the note names (the row sits on the first): the calendar draws an "also on" chip there.
     alsoOn: entry.also_on || [],
-    alsoNames: entry.also_names || {},
+    alsoNames: entry.also_names,
     //: The last day of a written range ("3 to 7 March"); the row sits on the first.
     until: entry.until || null,
     phrase: entry.phrase || "",

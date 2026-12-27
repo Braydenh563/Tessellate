@@ -242,12 +242,7 @@ def _place_notes(
                 "placed_by": "meeting" if meeting else "mentioned" if mention else "written",
                 #: The other days the note names (the row sits on one): the
                 #: calendar draws an "also on" chip there (decision 23).
-                "also_on": (also_on := _also_on(every, entry.id, when)),
-                #: And the line that names each, where the title is not it: the chip says why it is there.
-                "also_names": _also_names(text, (every or {}).get(entry.id, {}), also_on),
-                "phrase": mention.phrase if mention else "",
-                #: The line that names the day, for a row to say why it is here.
-                "names": _clip(timeline_days.naming_line(text, mention.phrase)) if mention else "",
+                **_named_days(text, mention, (every or {}).get(entry.id, {}), when),
                 "written_at": entry.created_at.isoformat(),
                 "category": categories.get(entry.category_id, manager.UNCATEGORISED),
                 "tags": manager.shown_tags(entry),
@@ -283,19 +278,17 @@ def _holds_field(entry, text: str, held: tuple[dict, set] | None) -> dict:  # no
     return {"holds": said} if said else {}
 
 
-def _also_names(text: str, phrases: dict[str, str], days: list[str]) -> dict[str, str]:
-    lines = {day: _clip(timeline_days.naming_line(text, phrases[day])) for day in days}
-    return {day: line for day, line in lines.items() if line}
-
-
-def _also_on(every: dict | None, entry_id: int, when: dict) -> list[str]:
-    """The days a note names besides the one it is placed on, in text order."""
+def _named_days(text: str, mention, phrases: dict[str, str], when: dict) -> dict:  # noqa: ANN001
+    """The words that put a note on its day, and the other days it names (`day: phrase`, in text order), each with the
+    line that names it where the title is not that line."""
     placed = when.get("date") or str(when.get("at", ""))[:10]
-    seen: list[str] = []
-    for day in (every or {}).get(entry_id, {}):
-        if day != placed and day not in seen:
-            seen.append(day)
-    return seen
+    lines = {day: _clip(timeline_days.naming_line(text, phrase)) for day, phrase in phrases.items() if day != placed}
+    return {
+        "also_on": list(lines),
+        "also_names": {day: line for day, line in lines.items() if line},
+        "phrase": mention.phrase if mention else "",
+        "names": _clip(timeline_days.naming_line(text, mention.phrase)) if mention else "",
+    }
 
 
 class _MeetingAt:
@@ -543,7 +536,7 @@ def timeline(
     stands = func.coalesce(own_date, mention_at, Entry.created_at)
     #: The later days a note names (`timeline_days`): the feed's alone, and no part of what was written "on this day".
     has_notes = "note" in kinds or "board" in kinds
-    later = timeline_days.LaterDays(query, stands, since, until, tz) if has_notes and not also and not on else None
+    later = timeline_days.later_days(has_notes, (also, on), query, stands, since, until, tz)
     query = _ranged_entries(
         query, in_range, (start, end, on), since, until, tz, also, func.coalesce(own_date, mention_at)
     )
@@ -569,7 +562,7 @@ def timeline(
     marks = _marks_from(cursor)
 
     found = _source_pages(session, kinds, query, in_range, marks, limit, stands)
-    later_found = later.page(session, marks.get(timeline_days.SOURCE), limit) if later else []
+    later_found = timeline_days.page(later, session, marks, limit)
     goals_found: list = []
     goal_days: list = []
     if "goal" in kinds:

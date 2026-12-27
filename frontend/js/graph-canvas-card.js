@@ -327,7 +327,7 @@
       s._cardFoot = key?.height && key.top - top > s.dims.h / 2 ? key.top - top : s.dims.h;
       s._cardSeenAt = now;
     }
-    return { floor: Math.max(gap, s._cardSeen + gap), foot: s._cardFoot };
+    return { floor: Math.max(gap, s._cardSeen + gap), foot: s._cardFoot, names: s.tree?.matrix?.head };
   }
 
   //: No card while the map is being moved, nor beside a note's own right-click menu: its rows are what is being read.
@@ -459,8 +459,8 @@
     const w = card._w || 0;
     const h = card._h || 0;
     const gap = 12;
-    const { floor, foot } = gcCardRoom(s, now, gap);
-    const { left, top } = gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims: s.dims, names: s.tree?.matrix?.head }, fill || card._w !== card._placedW ? null : card._side, () => gcLitBoxes(s, node, t), card);
+    const room = gcCardRoom(s, now, gap);
+    const { left, top } = gcCardPlace({ sx, sy, r, w, h, gap, ...room, dims: s.dims }, fill || card._w !== card._placedW ? null : card._side, () => gcLitBoxes(s, node, t), card);
     card._placedW = w;
     card._ax = left;
     card._ay = top;

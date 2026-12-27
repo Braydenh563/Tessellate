@@ -55,7 +55,7 @@ out.push(gcShowBack(), [...graphHiddenCategories], gcShowBack(), drawn);
 console.log(JSON.stringify(out));"""
     )
     assert got == [False, ["B", "C", "Old"], True, ["Old"], False, 2]
-    assert "gcShowBack?.()) return true" in (JS / "router-overlays.js").read_text(encoding="utf-8")
+    assert "Boolean(GraphCanvasKit.gcShowBack?.())" in (JS / "router-overlays.js").read_text(encoding="utf-8")
     assert "GraphCanvasKit.gcShowBack()" in (JS / "graph-render.js").read_text(encoding="utf-8")
 
 

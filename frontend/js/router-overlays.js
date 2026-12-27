@@ -89,13 +89,16 @@ function routerCloseTopOverlay() {
     return true;
   }
   //: The graph's note panel is a sheet at a phone and floats on a desktop; Back left it open on the hidden map (L593).
-  const popup = document.getElementById("graph-popup");
-  if (!place && popup && popup.offsetParent !== null && !popup.classList.contains("hidden")) {
-    call("closeGraphPopup");
-    return true;
-  }
-  //: A Matrix's square opened for its notes is a step in: Back is the way out of it, not off the Graph.
-  if (!place && document.body.dataset.tab === "graph" && window.GraphCanvasKit?.gcShowBack?.()) return true;
+  const graphStepped = () => {
+    const popup = document.getElementById("graph-popup");
+    if (popup && popup.offsetParent !== null && !popup.classList.contains("hidden")) {
+      call("closeGraphPopup");
+      return true;
+    }
+    //: A Matrix's square opened for its notes is a step in: Back is the way out of it, not off the Graph.
+    return typeof GraphCanvasKit !== "undefined" && document.body.dataset.tab === "graph" && Boolean(GraphCanvasKit.gcShowBack?.());
+  };
+  if (!place && graphStepped()) return true;
   const closers = [
     ["sketch-overlay", "closeSketch"],
     ["finder-overlay", "closeFinder"],

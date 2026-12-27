@@ -53,6 +53,15 @@ class LaterDays:
         return timeline_repo.later_days_page(session, self.query, self.date, mark, limit)
 
 
+def later_days(has_notes: bool, without: tuple, *asked) -> LaterDays | None:  # noqa: ANN002
+    """The source for a feed that holds notes, or None where `without` asks for a view that has no such rows."""
+    return LaterDays(*asked) if has_notes and not any(without) else None
+
+
+def page(later: LaterDays | None, session: Session, marks: dict, limit: int) -> list[tuple]:
+    return later.page(session, marks.get(SOURCE), limit) if later else []
+
+
 def rows_of(found: list[tuple], place: partial) -> list[dict]:
     """A feed row for each (note, date): the note's own row, on that day and known by it."""
     rows: list[dict] = []

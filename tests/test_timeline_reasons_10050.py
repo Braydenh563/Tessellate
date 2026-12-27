@@ -1,4 +1,6 @@
-"""Why a note stands on a day it names (L-timeline-10050): the rows' words and the count's, run in node."""
+"""Source text: the functions live in classic scripts with no exports, so each is cut out by name and run in node.
+
+Why a note stands on a day it names (L-timeline-10050): the rows' words and the count's, run in node."""
 
 import json
 import subprocess
