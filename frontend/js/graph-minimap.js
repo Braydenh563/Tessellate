@@ -613,7 +613,12 @@ function graphMinimapFrame() {
   if (box) {
     const [left, top, right, bottom] = notes;
     const covered = fx0 <= left + 1 && fy0 <= top + 1 && fx1 >= right - 1 && fy1 >= bottom - 1;
-    box.classList.toggle("graph-minimap-redundant", covered || Boolean(gcTab.tree?.solid));
+    const spare = covered || Boolean(gcTab.tree?.solid);
+    if (spare !== box.classList.contains("graph-minimap-redundant")) {
+      box.classList.toggle("graph-minimap-redundant", spare);
+      gcTab._overlayRects = null; // the names under it are free again (`gcReadOverlays`)
+      gcRequestDraw(gcTab);
+    }
   }
 }
 

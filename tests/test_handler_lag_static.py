@@ -42,9 +42,10 @@ def test_filter_settings_defers_pane_build():
     # Building the matched pane on the key that changes the first match was 100-190 ms of that key.
     src = read("settings.js")
     body = src.split("function filterSettings", 1)[1].split("\nfunction ", 1)[0]
-    assert "setTimeout(function showFirstSettingsMatch" in body
-    tail = body.split("showFirstSettingsMatch", 1)[0]
-    assert "showSettingsSection(first)" not in tail
+    assert "settingsMatchSoon(query, first" in body, "the key only asks for it"
+    assert "showSettingsSection(" not in body.split("settingsMatchSoon(query, first", 1)[0]
+    soon = src.split("function settingsMatchSoon", 1)[1].split("\nfunction ", 1)[0]
+    assert "showSettingsSection(" not in soon.split("setTimeout(function showFirstSettingsMatch", 1)[0], "built in the timer, not before it"
 
 
 def test_label_optics_waits_for_the_first_frame():
@@ -258,8 +259,8 @@ def test_the_open_subject_never_builds_a_surface_to_ask_if_it_shows():
     # Lane LG (the owner's 0.8.0 log, chat send): `$()` falls back to building the surface that
     # holds an id, so asking whether the Library's board view showed built it on every chat send
     # (surfaceBuild 51 ms of a 157 ms Enter at 4x). A page that was never built is not on screen.
-    src = read("palette-boot.js")
-    body = src[src.index("function agentOpenSubject("):src.index("const cmdPaletteOverlay")]
+    src = read("chat-agent-late.js")
+    body = src[src.index("function agentOpenSubject("):].split("\n}\n", 1)[0]
     assert not re.search(r"(?<![\w.])\$\(", body), "agentOpenSubject asks $() and builds an unbuilt surface"
 
 
@@ -279,7 +280,7 @@ def test_the_cards_of_appearance_are_built_once():
     swatches = src.split("function renderAppearance() {", 1)[1].split("renderCustomThemes();", 1)[0]
     assert "replaceChildren" not in swatches and "if (!holder.childElementCount) {" in swatches
     #: A card is a switch, so what it does is asked when it is pressed, not when it was built.
-    assert 'applyThemePreset(name === activeThemePreset() ? "" : name, true)' in src
+    assert 'chooseTheme(name === activeThemePreset() ? "" : name)' in src
 
 
 def test_the_timeline_s_day_goes_to_its_top_only_after_a_scroll():

@@ -19,9 +19,10 @@ from tessellate.ai import chat_record, composer, composer_frame, composer_intent
 from tessellate.ai import done_jobs, line_kind, relevance
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
-from tessellate.api import chat_items, document_sources
+from tessellate.api import chat_items, chat_loaders, document_sources
 from tessellate.entry import study_sets
-from tessellate.core import deps
+from tessellate.ai import composer_extra, moved_on, promises, warm_reads
+from tessellate.core import afterunlock, deps, read_scope, text_memo
 from tessellate.core.database import Entry, like_escape, writes
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import memberships
@@ -54,18 +55,45 @@ PICTURE_MATCHES = 3
 
 #: The person's abbreviations, learned once per state of the notebook (the
 #: count and the newest edit), not once per question.
-_GLOSSARY: dict[str, object] = {"key": None, "terms": {}, "units": {}, "stand_ins": {}}
+_GLOSSARY: dict[str, object] = {}
+
+
+def _forget_glossary() -> None:
+    _GLOSSARY.update(key=None, terms={}, units={}, stand_ins={})
+
+
+_forget_glossary()
+text_memo.register(_forget_glossary)
 
 
 def _glossary(session: Session) -> dict[str, str]:
     """`ai/glossary.learn` over every note (CHAT_PLAN B7): "CC" is Cloud
     Computing because the notes say so, or name it in full beside it."""
-    key = (writes(Entry), *chat_pool_repo.glossary_key(session))
+    key = (read_scope.scope(session), writes(Entry), *chat_pool_repo.glossary_key(session))
     if _GLOSSARY["key"] != key:
         texts = chat_pool_repo.live_texts(session)
         units = glossary.learn_units(texts)
         _GLOSSARY.update(key=key, terms=glossary.learn(texts), units=units, stand_ins=glossary.unit_stand_ins(texts, units))
     return _GLOSSARY["terms"]  # type: ignore[return-value]
+
+
+def read_ahead(session: Session, turns: afterunlock.Turns) -> None:
+    """What any question reads of the notes first, read once after an unlock (`warm_reads`): the money in the newest,
+    the abbreviations, the promises and what later notes changed. At 5,000 notes the first answer took 4.7 s."""
+    for note in chat_loaders._notes(session):
+        composer_extra.composer_money_rows.money_records.of_note(note)
+        turns.rest()
+    for text in chat_pool_repo.live_texts(session):
+        glossary.of_text(text or "")
+        turns.rest()
+    _glossary(session)
+    turns.rest()
+    promises.ledger(session)
+    turns.rest()
+    moved_on.ledger(session)
+
+
+warm_reads.READERS.append(read_ahead)
 
 
 def _units() -> dict[str, list[str]]:

@@ -87,9 +87,6 @@ button.ghost.quiet.tidy-back-link {
 }
 
 .tidy-overview-row.note-picker-row {
-  /* Two lines and a tight pad, so all nine rows are in view on a laptop
-     window without a scroll (the owner asked to see every issue). */
-  padding-block: var(--space-1);
   width: 100%;
   background: transparent;
   box-shadow: none;

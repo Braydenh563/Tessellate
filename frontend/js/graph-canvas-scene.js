@@ -614,17 +614,15 @@
     if (!kept) gcComposeBase(s, scene, t, layered ? 0 : shown);
     if (layered) gcDimLayer(s, scene, t, shown, [scene, scene.dim, s.layerPaints, t.k, t.x, t.y, W, H]);
     //: The hover's labels fade on their own, apart from the scene's.
-    const labels = [s.labelLit, s.labelGhosts];
+    const labels = s.labelLit;
     s.labelLit = s.overLabelLit;
-    s.labelGhosts = s.overLabelGhosts;
     s.paintMode = "over";
     s.paintFade = layered ? 1 : step;
     try {
       if (!layered || !gcHoverLayerPaint(s, t, scene, shown)) GC.gcDraw(s);
     } finally {
       s.overLabelLit = s.labelLit;
-      s.overLabelGhosts = s.labelGhosts;
-      [s.labelLit, s.labelGhosts] = labels;
+      s.labelLit = labels;
       s.paintMode = null;
     }
     GC.gcDrawLassoOver(s, t);

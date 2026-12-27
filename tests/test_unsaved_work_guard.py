@@ -83,7 +83,7 @@ def test_switch_tab_asks_before_leaving_unsaved_work() -> None:
     down."""
     app = app_js_text()
     guard = _function(app, "confirmLeavingUnsavedWork")
-    assert 'prefs.get("activeTab", null) === name' in guard, (
+    assert 'prefs.get("activeTab") === name' in guard, (
         "re-pressing the tab already on screen is not a departure"
     )
     # INBOX 711: an open note form stays open with its words kept, so only a

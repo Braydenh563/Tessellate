@@ -35,7 +35,8 @@ def _count(text: str) -> int:
     return sum(1 for token in body.split() if _HAS_ALNUM(token) and token not in _TICKED)
 
 
-kept = text_memo.lru(4096)(_count)
+#: Room for every note there is: read in order past its size, a cache drops each row just before it is asked for again.
+kept = text_memo.by_text(32768)(_count)
 
 
 def count(text: str) -> int:

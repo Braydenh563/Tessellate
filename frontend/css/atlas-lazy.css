@@ -49,11 +49,17 @@
 .nm-atlas[data-atlas-mood="love"] .atl-cue-love,
 .nm-atlas[data-atlas-mood="worried"] .atl-cue-worried,
 .nm-atlas[data-atlas-mood="miffed"] .atl-cue-miffed,
-.nm-atlas[data-atlas-mood="smirk"] .atl-cue-smirk { opacity: 1; }
+.nm-atlas[data-atlas-mood="smirk"] .atl-cue-smirk,
+.nm-atlas[data-atlas-mood="focused"] .atl-cue-focused,
+.nm-atlas[data-atlas-mood="grateful"] .atl-cue-grateful,
+.nm-atlas[data-atlas-mood="awed"] .atl-cue-awed,
+.nm-atlas[data-atlas-mood="cosy"] .atl-cue-cosy,
+.nm-atlas[data-atlas-mood="playful"] .atl-cue-playful { opacity: 1; }
 .nm-atlas .atl-cue .atl-cue-ink,
 .nm-atlas .atl-cue .atl-cue-blush { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .nm-atlas .atl-cue .atl-cue-bold { stroke-width: 3; }
-.nm-atlas .atl-cue .atl-cue-z { stroke: var(--atl-line); stroke-width: 2.1; }
+/* The z keeps Atlas's navy but leans on the page's ink, which follows the theme: the bare outline colour is 1.8:1 on the dark page. */
+.nm-atlas .atl-cue .atl-cue-z { stroke: color-mix(in srgb, var(--atl-line) 40%, var(--ink)); stroke-width: 2.1; }
 .nm-atlas .atl-cue .atl-cue-blush { stroke: var(--atl-heart-c); stroke-width: 2.6; }
 .nm-atlas .atl-cue .atl-cue-ink-fill { fill: var(--ink); }
 .nm-atlas .atl-cue .atl-cue-dot { fill: var(--atl-hi); stroke: var(--ink); stroke-width: 1.1; }
@@ -81,27 +87,14 @@
    at 1x was 10,169 style invalidations in 1.3 s, 3,000 of them the rings'
    and the planets' loops (atlasinval.js). The legs' flick while held
    (`atl-lower-flick`) is the carry's own and keeps running. */
-/* **Three reasons to hold the loops, one rule** (the `!important` ratchet).
+/* **Two reasons to hold the loops, one rule** (the `!important` ratchet).
    A slow machine (atlas-life.js, `atlasFrameBudget`): once frames run past
    20 ms the companion keeps its sway, breath and blink and drops the
    planets' own light and swirl and every drift on the nebula, hair, hem and
    rings (about half of its 65 animations at rest; 4.9 s of main thread per
-   5 s at 4x CPU became 2.2 s). Dozing (`data-atlas-idle`, "Always alive"
-   30 s without input, L-general-3500): the same loops, the planets' light
-   paused rather than hidden so nothing pops. Away (`nmb-away`: faded out and hidden, as on
+   5 s at 4x CPU became 2.2 s). Away (`nmb-away`: faded out and hidden, as on
    every tab but its own, see `atlasMotionOK`): not drawn, so nothing of it
    runs. Carried or thrown, as above. */
-[data-atlas-idle] .atl-figure-box .atl-orbit-arm,
-[data-atlas-idle] .atl-figure-box .atl-orbiter,
-[data-atlas-idle] .atl-figure-box .atl-orbiter-glow,
-[data-atlas-idle] .atl-figure-box .atl-orbiter-swirl,
-[data-atlas-idle] .atl-figure-box .atl-lw-neb,
-[data-atlas-idle] .atl-figure-box .atl-lw-neb-front,
-[data-atlas-idle] .atl-figure-box .atl-lw-tail,
-[data-atlas-idle] .atl-figure-box .atl-lw-hair,
-[data-atlas-idle] .atl-figure-box .atl-lw-lower,
-[data-atlas-idle] .atl-figure-box .atl-lw-root,
-[data-atlas-idle] .atl-figure-box .atl-ring-spin,
 :root[data-atlas-lite] .atl-figure-box .atl-orbit-arm,
 :root[data-atlas-lite] .atl-figure-box .atl-orbiter,
 :root[data-atlas-lite] .atl-figure-box .atl-lw-neb,
@@ -821,6 +814,11 @@
 #nm-buddy.nmb-act-tap .atl-figure .nmb-arm-l { transform: rotate(-34deg); }
 #nm-buddy.nmb-act-tap .nm-atlas { --atl-lean: -2deg; --atl-tail: -10deg; }
 #nm-buddy.nmb-act-tap .nm-atlas .atl-pupil { --atl-px: 1.2px; --atl-py: 0.2px; }
+/* **Three still ones** (L-general-8500): a bow, hand to heart; a hand to the ear, ears up; a contented bask, eyes shut. */
+#nm-buddy.nmb-act-bow .nm-atlas { --atl-open: 0; --atl-happy: 1; --atl-tilt: 3deg; --atl-head-y: 1.6px; --atl-tail: -6deg; --atl-cheek: 0.7; }
+#nm-buddy.nmb-act-listen .nm-atlas { --atl-crest: -12deg; --atl-tilt: 13deg; --atl-px: 1.6px; --atl-brow-y: -1.4px; --atl-tail: -4deg; }
+#nm-buddy.nmb-act-bask .nm-atlas { --atl-open: 0; --atl-doze: 1; --atl-cheek: 0.75; --atl-tilt: -7deg; --atl-head-y: -0.8px; --atl-tail: 12deg;
+  --atl-glow: 1.3; }
 /* **Four more again** (INBOX 1710, 1711; the catalogue's `act.star_catch`, `act.count_stars`, `act.card_nap`, `act.wave_pointer`, each also the desk's): no prop. A firefly chased with cupped hands, a little star pile counted on the fingers, a nap curled on a note card with the eyes shut, a wave at the pointer. */
 #nm-buddy:is(.nmb-act-firefly, .nmb-act-starpile, .nmb-act-cardnap, .nmb-act-wavepointer) .nm-atlas .atl-iris { translate: none; }
 #nm-buddy.nmb-act-firefly .atl-figure .nmb-arm-r { transform: rotate(-75deg); }
@@ -1432,6 +1430,8 @@
 @keyframes atl-ds-leanedge-tail { 0%, 100% { rotate: 0deg; } 33% { rotate: 7deg; } 66% { rotate: -5deg; } }
 :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) {
   /* L178 loops */
+  & #nm-buddy.nmb-act-bow .nm-atlas { animation: atl-bow 2.2s ease-in-out 1; transform-origin: 50% 80%; }
+  & #nm-buddy.nmb-act-bask .nm-atlas { animation: atl-bask 5s ease-in-out 1; transform-origin: 50% 90%; }
   & #nm-buddy.nmb-act-cloudpillow .atl-ds-cloud { animation: atl-l178-breathe 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   & #nm-buddy.nmb-act-plane .atl-figure .nmb-arm-r { animation: atl-ds-plane-arm 5s ease-in-out infinite; }
   & #nm-buddy.nmb-act-plane .atl-ds-flight { animation: atl-l178-fly 5s ease-out infinite; }
@@ -1552,3 +1552,17 @@
 /* Standing on the bottom bar the lifted band is cut at the bar's edge (`nameMarkBuddyAloft.rest`), and Atlas's drawn-out
    legs end 10 of its units under the soles' line the perch is measured by: its feet were missing (the owner, 2026-12-25). */
 #nm-buddy[data-perch="bar"][data-pose="stand"] .atl-figure-box { translate: 0 -10px; }
+
+@keyframes atl-bow { 0%, 100% { rotate: 0deg; translate: 0 0; } 30%, 62% { rotate: 9deg; translate: 0 2px; } }
+@keyframes atl-bask { 0%, 100% { scale: 1; } 35% { scale: 1.035; } 65% { scale: 0.995; } }
+
+/* Left alone for thirty seconds on "Always alive" (atlas-life.js, `rest.lighten`, L-general-3500): every loop inside is held,
+   and the figure breathes and sways as one layer about its feet, or its hands where it hangs. `atl-ds-` keeps the rest from holding it. */
+:root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) :is(#nm-buddy, #desk-pet)[data-atlas-light] .atl-figure-box { animation: atl-ds-light 11.2s ease-in-out infinite; }
+:root:not([data-avatar-motion="off"]) #nm-buddy[data-atlas-light][data-pose="hang"] .atl-figure-box { transform-origin: 50% 0; }
+@keyframes atl-ds-light {
+  0%, 100% { scale: 1; rotate: 0deg; }
+  25% { scale: 0.992 1.016; rotate: -0.7deg; }
+  50% { scale: 1; rotate: 0deg; }
+  75% { scale: 0.992 1.016; rotate: 0.7deg; }
+}

@@ -24,9 +24,14 @@ def _body(name: str) -> str:
 def test_the_strip_placement_asks_where_the_handle_is():
     body = _body("wbUpdateSelectionBar")
     assert "wbMapStripClearOfHandle(" in body
-    # Only for the map's strip, and not during a drag, where nothing about the
-    # line moves against the bar and every frame's read would be waste.
-    assert re.search(r"active === strip && !held\)\s*\{\s*\[left, y\] = wbMapStripClearOfHandle", body)
+    # Only for the map's strip, and not reading the board during a drag, where nothing
+    # about the line moves against the bar and every frame's read would be waste. The
+    # call is made held or not since L-whiteboard-9601 (a phone's strip has a fixed
+    # line to stand on either way), so the helper is what leaves a held desktop alone.
+    assert re.search(r"active === strip\)\s*\{\s*\[left, y\] = wbMapStripClearOfHandle", body)
+    helper = _body("wbMapStripClearOfHandle")
+    assert helper.index("if (held) return [left, y];") < helper.index(".wb-map-edge-handle")
+    assert "held.pin ||= line()" in helper
 
 
 def test_it_reads_the_handle_of_the_line_into_the_topic():

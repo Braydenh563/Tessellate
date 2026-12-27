@@ -565,6 +565,10 @@ const WB_INV_ZOOM_GRIPS = [
   ".wb-map-node[data-look=calm] > .wb-map-count",
   ".wb-map-node[data-look=calm] > .wb-map-count::after",
   ":is(#whiteboard-container, .wb-embed) .wb-map-node-mirrored > .wb-map-actions",
+  ":is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node[data-look=calm]:not([data-flow=down]) > .wb-map-actions",
+  ":is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions",
+  ":is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions",
+  ":is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions",
   //: A task box's and a note mark's reach (L-ui-modernisation-442).
   ".wb-map-task::after",
   ".wb-map-link::after",
