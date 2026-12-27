@@ -126,7 +126,7 @@
     const grid = $("library-grid");
     let all = $("blend-shelves");
     if (!all) grid.before((all = Object.assign(blend.el("div"), { id: "blend-shelves", hidden: true })));
-    const looking = $("library-search").value.trim() || document.querySelector("#library-view-documents .dock-filter-clear:not(.hidden)") || document.body.classList.contains("blend-picking");
+    const looking = $("library-search").value.trim() || $("library-filter-menu").querySelector("summary.is-on") || document.body.classList.contains("blend-picking");
     const rows = SHELVES.map(([kinds]) => librarySorted(libraryItems.filter((i) => kinds.includes(i.kind))));
     const on = libraryKind === "all" && !looking && !grid.classList.contains("library-list") && rows.some((of) => of.length);
     all.hidden = !on;

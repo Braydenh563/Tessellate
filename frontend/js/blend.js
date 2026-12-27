@@ -302,7 +302,8 @@ blend.bar = (line) => {
     if (views) folded(views, list);
     for (const b of rest) if (b.tagName === "BUTTON") row(list, b);
     if (help) helped(help, list, group);
-    if (phone && tab === "library") blend.tuck(more, $("blend-select"), "check-square", "Select", true);
+    //: Beside a mouse a tick comes with the pointer; for a finger on a tablet, and to be found at all, it is a row here too.
+    if (tab === "library" && (phone || blend.ticked.includes(key))) blend.tuck(more, $("blend-select"), "check-square", "Select", true);
     if (key === "library-skills") blend.tuck(more, document.querySelector("#skills-sidebar .sidebar-rail-name"), "scroll", "Skill logs");
     //: Looking through a page is a sign at the end of its words until it is wanted, so nothing moves as it opens.
     if (!phone && tab !== "graph" && part("dock-find")) words.append(blend.borrow(part("dock-find")));
@@ -430,7 +431,8 @@ blend.shell = () => {
   const makes = (here) => {
     const at = document.querySelector(blend.main[here] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
-    if (node && node.parentElement !== main) main.append(blend.borrow(node)), node.classList.remove("dock-fab"), (node.dataset.main = here);
+    if (node && node.parentElement !== main) main.append(blend.borrow(node)), node.classList.remove("dock-fab");
+    if (node) node.dataset.main = here; // Images and Files share one Upload
     const mine = [...main.children].some((k) => k.dataset.main === here);
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && !mine));
     return node;
@@ -524,10 +526,11 @@ blend.phoneHead = () => {
     blend.shell.phoneHead();
   });
   return () => {
-    if (blend.wide.matches) return;
-    help.classList.toggle("hidden", !ask());
     pick.classList.toggle("hidden", document.body.dataset.tab !== "library");
-    pick.dataset.menuLabel = document.body.classList.contains("blend-picking") ? "ph:x Stop choosing" : "ph:check-square Select";
+    help.classList.toggle("hidden", blend.wide.matches || !ask());
+    const on = document.body.classList.contains("blend-picking");
+    pick.dataset.menuLabel = on ? "ph:x Stop choosing" : "ph:check-square Select";
+    for (const said of document.querySelectorAll('[data-tucks="blend-select"] > span')) said.textContent = on ? "Stop choosing" : "Select";
   };
 };
 //: On a phone every menu is the same sheet from the bottom edge, with its name and a way out at the top, whichever of the
@@ -571,6 +574,8 @@ blend.sheet = (list, close) => {
 };
 blend.says = { any: "Write, find or ask", reminders: "Remind me to", timeline: "Find in time", graph: "Find in the graph" };
 blend.main = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
+//: The Library's pages whose things can be chosen.
+blend.ticked = ["library", "library-docs", "library-boards", "library-media", "library-links"];
 //: These have a main button of their own beside what they make, so the line's stands back.
 blend.own = ["capture", "writing-room", "ask"];
 //: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
