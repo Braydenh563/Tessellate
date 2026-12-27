@@ -113,12 +113,12 @@ def test_the_categories_panel_is_reachable_from_the_sidebar_the_menu_and_setting
     #: The Settings button's listener is in settings-controls.js now.
     wiring = "\n".join(with_pieces(name) for name in ("wiring.js", "settings-controls.js"))
     # The panel moved to its own lazy piece (categories-panel.js).
-    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js"))
+    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js", "tag-manager.js"))
     assert 'id="manage-categories-btn"' in html and 'id="settings-manage-categories"' in html
     assert '$("manage-categories-btn").addEventListener("click", () => openManageCategories());' in wiring
     assert 'wire("settings-manage-categories").addEventListener("click", () => openManageCategories());' in wiring
     assert "kebabMenu(categoryMenuItems(meta), `Actions for ${category}`)" in notes
-    assert 'data-help-for", "manage-cat-help"' in notes
+    assert 'manageSheetHead(card, "manage-cat-help"' in notes
     # Every change offers undo.
     assert notes.count("offerCategoryUndo(") >= 5
 
@@ -130,14 +130,15 @@ def test_the_category_tools_count_as_writes():
 def test_the_categories_panel_is_a_managed_list_with_the_reference_head():
     # The owner: "needs some ui redesign ... like the ai assistant panel".
     # The panel moved to its own lazy piece (categories-panel.js).
-    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js"))
+    notes = "\n".join(frontend_text(name) for name in ("notes-list.js", "notes-sidebar.js", "categories-panel.js", "tag-manager.js"))
     assert 'head.classList.add("dialog-head");' in notes
     # A grid since INBOX 433 (an option may not hold its ⋯; a grid cell may).
     assert 'list.setAttribute("role", "grid");' in notes and 'list.setAttribute("aria-multiselectable", "true");' in notes
     # L-general-1768: a selection change repaints in place, so the keys no longer take `redraw`
     assert "function wireManageCategoryKeys(list, state)" in notes
+    assert 'manageSheetHead(card, "manage-cat-help"' in notes
     assert "function drawManageCategoryFooter(footer, state, redraw)" in notes
-    assert 'filter.placeholder = "Filter categories";' in notes
+    assert 'manageSearchField("Filter categories")' in notes
 
 
 #: The person's small tools (UI_MODERNISATION utilities row 5, Brief 89):

@@ -1,6 +1,62 @@
 // library-ocr-reads.js: OCR read tracking and the reading summaries, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
+//: Click-to-edit for a picture's two readings, Tesseract's (`ocr`) and the vision model's (`vision-ocr`). The paint is optimistic and put back if the
+//: server refuses. An emptied box deletes the whole reading, to the bin like the workspace's Delete (L581).
+function editReading(image, shown, kind, label, show) {
+  if (shown.querySelector("textarea")) return; // already editing
+  const field = kind === "ocr" ? "ocr" : "vision_ocr";
+  const [was, model] = [image[`${field}_text`], image[`${field}_model`]];
+  // A <textarea> squashed into the 2-line clamped box reads as "collapsed" while editing.
+  shown.classList.remove(`library-image-${kind}-clamped`);
+  const box = document.createElement("textarea");
+  box.className = "library-image-ocr-input";
+  box.value = was || "";
+  box.setAttribute("aria-label", label);
+  box.maxLength = 10000;
+  shown.replaceChildren(box);
+  box.focus();
+  box.select();
+  autoGrow(box);
+  box.addEventListener("input", () => autoGrow(box));
+
+  let settled = false;
+  const finish = (text, by) => {
+    if (settled) return;
+    settled = true;
+    show(text, by);
+  };
+  const cancel = () => finish(was, model);
+  const save = async () => {
+    const next = box.value.trim();
+    if (next === (was || "")) return cancel();
+    // Emptying drops the model badge too: "read by <model>" is a claim about text that no longer exists.
+    finish(next, next ? model : "");
+    try {
+      if (!next) {
+        const binned = await ocrBinField(image, kind);
+        ocrOfferBinUndo(image, "Delete the reading", "Reading moved to the bin.", binned, () => ocrBinField(image, kind));
+        return;
+      }
+      const updated = await analyseMediaRow(image, kind, { text: next });
+      show(updated[`${field}_text`], updated[`${field}_model`]);
+    } catch (error) {
+      show(was || "", model);
+      toast(error.message || voiceLine("failed", "save that text"), true);
+    }
+  };
+  box.addEventListener("keydown", (keyEvent) => {
+    if (keyEvent.key === "Enter" && !keyEvent.shiftKey) {
+      keyEvent.preventDefault();
+      save();
+    } else if (keyEvent.key === "Escape") {
+      keyEvent.preventDefault();
+      cancel();
+    }
+  });
+  box.addEventListener("blur", save);
+}
+
 //: **A reading outlives the window that started it.**
 //:
 //: Reported: *"I begin generating ocr for a document, I close the lightbox,
@@ -218,59 +274,7 @@ const ocrTileSteps = {
 
   ocrEdit(t) {
     const { image, images, ocrBtn, ocrText, setOcrState } = t;
-    const startEditingOcr = () => {
-      if (ocrText.querySelector("textarea")) return; // already editing
-      // Same reasoning as captionText's own clamp removal above: a <textarea>
-      // squashed into a 2-line clamped box reads as "collapsed" while editing.
-      ocrText.classList.remove("library-image-ocr-clamped");
-      const box = document.createElement("textarea");
-      box.className = "library-image-ocr-input";
-      box.value = image.ocr_text || "";
-      box.setAttribute("aria-label", `Extracted text for “${pictureName(image)}”`);
-      box.maxLength = 10000;
-      ocrText.replaceChildren(box);
-      box.focus();
-      box.select();
-      autoGrow(box);
-      box.addEventListener("input", () => autoGrow(box));
-
-      let settled = false;
-      const finish = (text) => {
-        if (settled) return;
-        settled = true;
-        setOcrState(text);
-      };
-      const cancel = () => finish(image.ocr_text);
-      const save = async () => {
-        const next = box.value.trim();
-        const saved = image.ocr_text || "";
-        if (next === saved) return cancel();
-        finish(next); // optimistic, corrected below if the server refuses it
-        try {
-          if (!next) {
-            //: Emptying the box deletes the whole reading, so it goes to the bin like the workspace's Delete (L581).
-            const binned = await ocrBinField(image, "ocr");
-            ocrOfferBinUndo(image, "Delete the reading", "Reading moved to the bin.", binned, () => ocrBinField(image, "ocr"));
-            return;
-          }
-          const updated = await analyseMediaRow(image, "ocr", { text: next });
-          setOcrState(updated.ocr_text);
-        } catch (error) {
-          setOcrState(saved);
-          toast(error.message || voiceLine("failed", "save that text"), true);
-        }
-      };
-      box.addEventListener("keydown", (keyEvent) => {
-        if (keyEvent.key === "Enter" && !keyEvent.shiftKey) {
-          keyEvent.preventDefault();
-          save();
-        } else if (keyEvent.key === "Escape") {
-          keyEvent.preventDefault();
-          cancel();
-        }
-      });
-      box.addEventListener("blur", save);
-    };
+    const startEditingOcr = () => editReading(image, ocrText, "ocr", `Extracted text for “${pictureName(image)}”`, setOcrState);
     ocrText.addEventListener("click", startEditingOcr);
     ocrText.addEventListener("keydown", (event) => {
       if (event.target !== ocrText) return; // a space typed in the open field is the field's
@@ -423,63 +427,7 @@ const ocrTileSteps = {
 
   visionOcrEdit(t) {
     const { image, setVisionOcrState, visionOcrText } = t;
-    // Click-to-edit, mirroring `startEditingOcr` above. Clearing the box is
-    // the case that matters most and is why the empty string is sent rather
-    // than skipped: an empty save clears the model badge too, server-side, so
-    // a wrong reading can be deleted outright instead of only overwritten.
-    const startEditingVisionOcr = () => {
-      if (visionOcrText.querySelector("textarea")) return; // already editing
-      visionOcrText.classList.remove("library-image-vision-ocr-clamped");
-      const box = document.createElement("textarea");
-      box.className = "library-image-ocr-input";
-      box.value = image.vision_ocr_text || "";
-      box.setAttribute("aria-label", `Text read from “${pictureName(image)}”`);
-      box.maxLength = 10000;
-      visionOcrText.replaceChildren(box);
-      box.focus();
-      box.select();
-      autoGrow(box);
-      box.addEventListener("input", () => autoGrow(box));
-
-      let settled = false;
-      const finish = (text, model) => {
-        if (settled) return;
-        settled = true;
-        setVisionOcrState(text, model);
-      };
-      const cancel = () => finish(image.vision_ocr_text, image.vision_ocr_model);
-      const save = async () => {
-        const next = box.value.trim();
-        if (next === (image.vision_ocr_text || "")) return cancel();
-        const previousText = image.vision_ocr_text;
-        const previousModel = image.vision_ocr_model;
-        // Emptying it drops the badge with it: "read by <model>" is a claim
-        // about text that no longer exists.
-        finish(next, next ? previousModel : "");
-        try {
-          if (!next) {
-            const binned = await ocrBinField(image, "vision-ocr");
-            ocrOfferBinUndo(image, "Delete the reading", "Reading moved to the bin.", binned, () => ocrBinField(image, "vision-ocr"));
-            return;
-          }
-          const updated = await analyseMediaRow(image, "vision-ocr", { text: next });
-          setVisionOcrState(updated.vision_ocr_text, updated.vision_ocr_model);
-        } catch (error) {
-          setVisionOcrState(previousText, previousModel);
-          toast(error.message || voiceLine("failed", "save that text"), true);
-        }
-      };
-      box.addEventListener("keydown", (keyEvent) => {
-        if (keyEvent.key === "Enter" && !keyEvent.shiftKey) {
-          keyEvent.preventDefault();
-          save();
-        } else if (keyEvent.key === "Escape") {
-          keyEvent.preventDefault();
-          cancel();
-        }
-      });
-      box.addEventListener("blur", save);
-    };
+    const startEditingVisionOcr = () => editReading(image, visionOcrText, "vision-ocr", `Text read from “${pictureName(image)}”`, setVisionOcrState);
     visionOcrText.addEventListener("click", startEditingVisionOcr);
     visionOcrText.addEventListener("keydown", (event) => {
       if (event.target !== visionOcrText) return; // a space typed in the open field is the field's
