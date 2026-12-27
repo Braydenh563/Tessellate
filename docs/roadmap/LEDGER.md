@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
 | chat | 0 | 18 | 4 | 1 | 21 | 22 |
-| whiteboard | 0 | 1 | 0 | 0 | 2 | 1 |
+| whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
 | ui-modernisation | 0 | 17 | 3 | 0 | 21 | 20 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 35 | 8 | 0 | 16 | 43 |
-| all | 0 | 82 | 18 | 1 | 96 | 100 |
+| general | 0 | 38 | 8 | 0 | 16 | 46 |
+| all | 0 | 86 | 18 | 1 | 96 | 104 |
 
 ## Dispatch
 
@@ -81,6 +81,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
 
 ## whiteboard
+- [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored
 - [ ] **L-whiteboard-159** `whiteboard` open, L: Windows laptop: open a board with a sticky note and pinch to about 300%: the text is sharp a second after you stop. From BACKLOG audit 2026-12-19, BL-whiteboard-parke-3, area whiteboard, impact 2. Evidence: emulated 2026-12-26, not checked on a device: pinch, touch drag, clipboard, rail flyout and model wording passed 2026-12-23. Runner: a Windows check in the app's window that opens a board with a sticky note, pinches to about 300% with injected touch and asserts a crop taken one second later matches the same view drawn afresh, within a pixel-difference bound.
 
 ## documents
@@ -156,6 +157,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9652** `general` open, S: A called-off lunch is missed by ai/moved_on.py; a hallway colour changed from blue to grey is missed too. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Lunch with Rosalind on Wednesday is called off, she has the flu'; Reminders and Dashboard still offer the Dec 30 lunch, and neither note is marked
 - [ ] **L-general-9653** `general` open, S: A reminder for a debt a later note paid offers no tick. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'pay her' reminder stays open while Promises says 'You are square with everyone.'
 - [ ] **L-general-9654** `general` open, S: The notification badge counts more than its panel shows. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: badge 9, later 18, panel showed three entries
+- [ ] **L-general-10100** `general` open, S: A half-typed edit of an existing reminder is lost on reload or restart. From w-roam-sonnet11-1227. Evidence: reminder-edit.js keeps only the compose box
+- [ ] **L-general-10101** `general` open, S: A chat window behind can delete the wrong turn if an earlier one was deleted elsewhere. From w-roam-sonnet11-1227. Evidence: DELETE turn by index, routes_conversations.py; has Undo
+- [ ] **L-general-10102** `general` open, S: Two windows with unsaved words in one document share one kept copy. From w-roam-sonnet11-1227. Evidence: documents-kept.js docStoreDrafts, one slot per document
 - [ ] **L-general-10050** `general` open, S: 'by month end' is read by neither date reader. From free roam 2026-12-27. Evidence: timewords.find and recognise both return nothing
 - [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'

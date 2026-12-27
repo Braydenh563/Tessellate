@@ -168,7 +168,7 @@ pageArrives.part = (to, ids) => (!to || to.closest(".tab-page.hidden") ? null : 
 //: focused meanwhile keeps it and a tab left meanwhile is not pulled back.
 function focusArrivingPage(name) {
   afterFrames(() => setTimeout(() => {
-    if (prefs.get("activeTab", null) !== name || (document.activeElement && document.activeElement !== document.body)) return;
+    if (prefs.get("activeTab") !== name || (document.activeElement && document.activeElement !== document.body)) return;
     document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
   }), 1);
 }
@@ -201,7 +201,7 @@ async function switchTab(name) {
   // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
   // graph, Dashboard busy time measured 21% before opening Graph, 58% right after leaving it, back to ~20% only ~12s
   // later: easily misread as "the app feels slow". Stopping on leave is safe: `renderGraph()` makes a fresh simulation.
-  const leavingGraph = prefs.get("activeTab", null) === "graph" && name !== "graph";
+  const leavingGraph = prefs.get("activeTab") === "graph" && name !== "graph";
   //: Leaving Notes forgets the last card clicked (L709): it is the open note only while you are there.
   //: `getElementById`, not `$`: an unbuilt Notes surface has no card to forget, and `$` would build it (1,092 elements) on a Documents open.
   if (name !== "notes") delete document.getElementById("entry-list")?.dataset.lastCard;
@@ -281,7 +281,7 @@ async function switchTab(name) {
     //: before the frame that showed the box you came to type in.
     //: The focus too (INBOX 1534: in the press it forced 100 to 140ms of style at 4x).
     drawing = new Promise((drawn) => requestAnimationFrame(() => setTimeout(() => {
-      if (prefs.get("activeTab", null) !== "chat") return drawn();
+      if (prefs.get("activeTab") !== "chat") return drawn();
       //: **The composer takes the caret, but not the focus ring, on arrival.**
       //: Reported as "chat panel shadow". Measured on a freshly loaded Chat tab
       //: (`scratchpad/ui-sweeps/chatshadow.js`): `.chat-dock` computed
