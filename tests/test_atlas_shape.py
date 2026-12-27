@@ -1513,7 +1513,7 @@ def test_a_live_head_on_a_page_moves_as_one_box_and_blinks_once_a_sway():
     """L-general-11600: loops on groups inside the head's svg restyled it every frame (9.9 s a minute idle)."""
     sway = _keyframes("atl-head-sway") + _keyframes("atl-head-breathe")
     assert set(re.findall(r"([a-z-]+)\s*:", sway.replace("@keyframes", ""))) <= {"rotate", "scale"}
-    assert ":has(> .nm-atlas.atl-head) {\n    animation: atl-head-sway" in CSS
+    assert ".nm-live.nm-head-box:not(#nm-buddy *) {\n    animation: atl-head-sway" in CSS
     for inner in (".atl-rig", ".atl-sway", ".atl-blink .atl-lid", ".atl-blink > .atl-lashes"):
         assert f".nm-atlas.atl-head {inner},\n" in CSS, inner
     assert 'if (e.animationName !== "atl-head-sway") return;' in ATLAS

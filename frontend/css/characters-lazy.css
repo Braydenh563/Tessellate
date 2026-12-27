@@ -4746,7 +4746,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    sway are on its HTML holder (the compositor's), and its blink is one shot, started once a sway
    (atlas.js). Same gates as the loops above; the companion draws in layers and keeps its own. */
 @media all {
-  :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live:not(#nm-buddy *):has(> .nm-atlas.atl-head) {
+  :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live.nm-head-box:not(#nm-buddy *) {
     animation: atl-head-sway 9.6s ease-in-out infinite, atl-head-breathe 4.4s ease-in-out infinite;
     transform-origin: 48% 84%;
   }

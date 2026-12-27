@@ -947,6 +947,9 @@ function atlasDraw(size = 20, mood = atlasMoodNow, level = atlasLevelFor(size)) 
     focusable: "false",
   });
   svg.dataset.nmSeed = "Atlas";
+  //: The wrapper takes the head's sway (characters-lazy.css, `.nm-head-box`): a box composites, a group in an svg does
+  //: not. The caller appends the svg after this returns.
+  if (level === "head") queueMicrotask(() => svg.parentElement?.matches(".nm-live") && svg.parentElement.classList.add("nm-head-box"));
   const look = atlasLook();
   svg.dataset.atlasLook = look;
   atlasTuneStyle(svg);
