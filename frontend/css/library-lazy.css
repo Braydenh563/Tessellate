@@ -5480,6 +5480,11 @@ textarea.has-gutter {
   outline-offset: 3px;
 }
 
+#whiteboard-container[data-current-tool] .wb-link-from.wb-link-from {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
+
 #whiteboard-container[data-current-tool] .wb-map-link-cue-cross.wb-object {
   outline: 2px dashed var(--muted);
   outline-offset: 3px;

@@ -186,6 +186,26 @@
     return source?.changedTouches?.[0] || source?.touches?.[0] || source;
   }
 
+  //: Tap one, then the other (a finger's first try, and a mouse's): the first tap with a link tool
+  //: held is remembered, for this tool and board, and the next tap on something else joins them.
+  let wbLinkFirst = null;
+  const LINK_TAP_PX = 8;
+  function wbLinkForget() {
+    wbLinkFirst?.el?.classList.remove("wb-link-from");
+    wbLinkFirst = null;
+  }
+  function wbLinkTap(d, kind, el) {
+    const first = wbLinkFirst;
+    wbLinkForget();
+    const here = first && first.tool === window.currentTool && first.board === window.currentBoardId && first.el?.isConnected;
+    if (here && (first.item !== d || first.kind !== kind)) return first;
+    if (here) return null; // the same one again lets go
+    wbLinkFirst = { item: d, kind, el, tool: window.currentTool, board: window.currentBoardId };
+    el?.classList.add("wb-link-from");
+    announce(matchMedia("(pointer: coarse)").matches ? "Now tap what to link it to." : "Now click what to link it to.");
+    return null;
+  }
+
   function dragStart(event, d) {
     // Eraser/delete don't move cards: a swipe meant to erase a run of cards
     // must not also drag the first one it touches out from under the pointer.
@@ -198,6 +218,8 @@
       // render in `wbLinkEndpoints` instead of frozen at drag-start.
       const [startX, startY] = d3.pointer(wbEventPoint(event), wbInstances.layer("wb-zoom-group"));
       d.linkSourceAnchor = wbNearestAnchor(d._linkKind || "node", d, startX, startY);
+      const down = wbEventPoint(event);
+      d._linkDown = { x: down.clientX, y: down.clientY };
       wbLinkDragActive = true;
       wbShowAnchorHints(d._linkKind || "node", d, d.linkSourceAnchor);
       d.linkingPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -245,6 +267,66 @@
     }
   }
 
+  //: Two things joined by the held link tool, whether dragged between or tapped in turn.
+  async function wbLinkJoin(from, to) {
+    const d = from.item, sourceKind = from.kind, targetNode = to.item, targetKind = to.kind;
+    // The map may take it as a branch: see `wbMapJoinByLink`. No sketch then, and
+    // the transplant has already tidied, rendered and said what it did.
+    if (await wbMapJoinByLink(d, targetNode)) return;
+    // The release point's own nearest anchor on the target, same as the
+    // source got at drag-start, `null` (nothing near enough) persists
+    // as a free/floating end, same as the source's own case.
+    const targetAnchor = to.at && wbNearestAnchor(targetKind, targetNode, ...to.at);
+    const crossLink = wbIsMap() && WB_MAP_KINDS.has(d.kind) && WB_MAP_KINDS.has(targetNode.kind);
+    const tool = crossLink ? wbMapCrossLinkType() : window.currentTool;
+    const linkBase = {
+         type: tool,
+         sourceId: d.id,
+         targetId: targetNode.id,
+         sourceKind: sourceKind === "node" ? undefined : sourceKind,
+         targetKind: targetKind === "node" ? undefined : targetKind,
+         color: window.currentStrokeColor || "#ffffff",
+         sourceAnchor: from.anchor || undefined,
+         targetAnchor: targetAnchor || undefined,
+         //: A board link wears the held tool's ends; a map's cross-link
+         //: keeps the map's own look.
+         ...(crossLink ? {} : wbToolCaps()),
+    };
+    //: A board's default connector style (Set as default style) starts every new link, a map's cross-link too.
+    const sketchData = {
+      data: JSON.stringify(wbFmtState.board?.withDefaults("link", linkBase) ?? linkBase),
+      x: 0, y: 0, z: wbStackNewZ("sketch"),
+      board_id: window.currentBoardId
+    };
+    try {
+      const res = await apiJson("/whiteboard/sketches", { method: "POST", body: JSON.stringify(sketchData) });
+      wbState.sketches.push(res);
+      wbPushUndo({ action: "create", kind: "sketch", id: res.id });
+      //: **A cross-link has to be *told* it is one, before it is drawn**
+      //: (MINDMAP_PLAN §13c). What marks a link sketch as a cross-link is
+      //: the board tree's `cross_links`, which is fetched with the map's
+      //: state, so a link drawn now and rendered now carried none of the
+      //: map's treatment: it was drawn as an ordinary board connector, in
+      //: the pen's colour and solid, until the board was next opened. That
+      //: is the most literal possible form of "there are two types of
+      //: connections" and the reason this refresh is awaited before the
+      //: render rather than left to the next reload.
+      if (wbIsMap()) await wbRefreshMapState();
+      wbScheduleRender();
+      //: **Say which of the two it made** (MINDMAP_PLAN §13c). One gesture
+      //: produces either kind, decided by whether the far end is already in
+      //: the tree (`wbMapJoinByLink`), and §13.2's finding was that nothing
+      //: on screen says which is about to happen. The branch half has said
+      //: so since it was built ("Connected to ... as a branch"); this is
+      //: the other half, in the same words the ring and the rail now use.
+      if (wbIsMap() && wbMapCrossLinkInfo(res.id)) {
+        toast("Cross-link made: it joins two branches without changing the tree.");
+      }
+    } catch (err) {
+      toast(voiceLine("failed", "connect those", err.message), true);
+    }
+  }
+
   async function dragEndNode(event, d) {
     if (window.currentTool && window.currentTool.startsWith("link-")) {
       const cancelledLink = wbEndGesture(d._gesture);
@@ -263,73 +345,20 @@
       wbClearAnchorHints();
 
       const [mx, my] = d3.pointer(wbEventPoint(event), wbInstances.layer("wb-zoom-group"));
-
       const sourceKind = d._linkKind || "node";
       const hit = wbLinkCandidateAt(mx, my, sourceKind, d.id);
-      const targetNode = hit ? hit[1] : null;
-      const targetKind = hit ? hit[0] : "node";
-
-      if (targetNode && await wbMapJoinByLink(d, targetNode)) {
-        // The map took it as a branch: see `wbMapJoinByLink`. No sketch, and
-        // the transplant has already tidied, rendered and said what it did.
-        d.linkSourceAnchor = null;
-        return;
-      }
-      if (targetNode) {
-         // The release point's own nearest anchor on the target, same as the
-         // source got at drag-start, `null` (nothing near enough) persists
-         // as a free/floating end, same as the source's own case.
-         const targetAnchor = wbNearestAnchor(targetKind, targetNode, mx, my);
-         const crossLink = wbIsMap() && WB_MAP_KINDS.has(d.kind) && WB_MAP_KINDS.has(targetNode.kind);
-         const tool = crossLink ? wbMapCrossLinkType() : window.currentTool;
-         const linkBase = {
-              type: tool,
-              sourceId: d.id,
-              targetId: targetNode.id,
-              sourceKind: sourceKind === "node" ? undefined : sourceKind,
-              targetKind: targetKind === "node" ? undefined : targetKind,
-              color: window.currentStrokeColor || "#ffffff",
-              sourceAnchor: d.linkSourceAnchor || undefined,
-              targetAnchor: targetAnchor || undefined,
-              //: A board link wears the held tool's ends; a map's cross-link
-              //: keeps the map's own look.
-              ...(crossLink ? {} : wbToolCaps()),
-         };
-         //: A board's default connector style (Set as default style) starts every new link, a map's cross-link too.
-         const sketchData = {
-           data: JSON.stringify(wbFmtState.board?.withDefaults("link", linkBase) ?? linkBase),
-           x: 0, y: 0, z: wbStackNewZ("sketch"),
-           board_id: window.currentBoardId
-         };
-         try {
-           const res = await apiJson("/whiteboard/sketches", { method: "POST", body: JSON.stringify(sketchData) });
-           wbState.sketches.push(res);
-           wbPushUndo({ action: "create", kind: "sketch", id: res.id });
-           //: **A cross-link has to be *told* it is one, before it is drawn**
-           //: (MINDMAP_PLAN §13c). What marks a link sketch as a cross-link is
-           //: the board tree's `cross_links`, which is fetched with the map's
-           //: state, so a link drawn now and rendered now carried none of the
-           //: map's treatment: it was drawn as an ordinary board connector, in
-           //: the pen's colour and solid, until the board was next opened. That
-           //: is the most literal possible form of "there are two types of
-           //: connections" and the reason this refresh is awaited before the
-           //: render rather than left to the next reload.
-           if (wbIsMap()) await wbRefreshMapState();
-           wbScheduleRender();
-           //: **Say which of the two it made** (MINDMAP_PLAN §13c). One gesture
-           //: produces either kind, decided by whether the far end is already in
-           //: the tree (`wbMapJoinByLink`), and §13.2's finding was that nothing
-           //: on screen says which is about to happen. The branch half has said
-           //: so since it was built ("Connected to ... as a branch"); this is
-           //: the other half, in the same words the ring and the rail now use.
-           if (wbIsMap() && wbMapCrossLinkInfo(res.id)) {
-             toast("Cross-link made: it joins two branches without changing the tree.");
-           }
-         } catch (err) {
-           toast(voiceLine("failed", "connect those", err.message), true);
-         }
-      }
+      const up = wbEventPoint(event);
+      const tapped = !hit && d._linkDown && Math.hypot(up.clientX - d._linkDown.x, up.clientY - d._linkDown.y) < LINK_TAP_PX;
+      delete d._linkDown;
+      const anchor = d.linkSourceAnchor;
       d.linkSourceAnchor = null;
+      if (tapped) {
+        const first = wbLinkTap(d, sourceKind, this);
+        if (first) await wbLinkJoin({ item: first.item, kind: first.kind }, { item: d, kind: sourceKind });
+      } else {
+        wbLinkForget();
+        if (hit) await wbLinkJoin({ item: d, kind: sourceKind, anchor }, { item: hit[1], kind: hit[0], at: [mx, my] });
+      }
     } else {
       //: Dropped on the delete target: put back, then deleted (INBOX 660).
       wbTrashTake(d._gesture, "node", d);
@@ -377,5 +406,5 @@
 
   //: The file's surface: what other files call (L634).
   Object.assign(window, { wbObjectPaintKey, wbLinkSketchIndex, wbParsedLink, wbLinkedSketchesFor, wbUpdateLinkedSketches,
-    dragStart, dragEndNode, wbEventPoint });
+    dragStart, dragEndNode, wbEventPoint, wbLinkForget });
 })();

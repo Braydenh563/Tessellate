@@ -649,6 +649,7 @@ MID_TOPICS: list[dict] = [
             "- Drag a topic onto another to move its branch, or onto Drop here to delete at the foot.\n"
             "- Let go between two of its siblings, at the line that shows, and it takes that place.\n"
             "- Right-click a topic for its menu (hold it, on touch, for the ring). Cross-link joins any two topics.\n"
+            "- With the connector (C), drag from one to the other, or tap one and then the other.\n"
             "## Look, attach and templates\n- Format, in the top bar, sets branch colours (the named palettes, or More colours for a scheme from one colour of your own), font and spacing (Compact, Normal or Roomy).\n"
             "- It also sets the look every topic follows unless given its own. A topic's pickers can pull it back to default.\n"
             "- A topic's Add, From the library… points a new topic at a note, document, file or bookmark.\n"

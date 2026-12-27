@@ -43,3 +43,24 @@ def test_no_board_gesture_reads_a_raw_touch_event() -> None:
         if raw.search(line)
     ]
     assert not hits, hits
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_tap_on_one_then_another_names_the_two_to_join() -> None:
+    """The first tap with a link tool held is remembered; the second, on something else, hands it
+    back. The same thing again lets go, and so does another tool."""
+    source = (JS / "whiteboard-drag.js").read_text(encoding="utf-8")
+    block = re.search(r"  let wbLinkFirst = null;.*?\n  function dragStart", source, re.S)
+    assert block, "wbLinkTap is gone"
+    script = "const window = { currentTool: 'link-straight', currentBoardId: 1 };\n"
+    script += "const announce = () => {}, matchMedia = () => ({ matches: true });\n"
+    script += block.group(0).removesuffix("  function dragStart")
+    script += r"""
+const el = () => ({ isConnected: true, classList: { add() {}, remove() {} } });
+const a = {}, b = {}, out = [];
+const tap = (d) => { const got = wbLinkTap(d, "object", el()); out.push(got ? got.item === a : null); };
+tap(a); tap(b); tap(a); tap(a); tap(b); window.currentTool = "link-curved"; tap(a);
+console.log(JSON.stringify(out));
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert run.stdout.strip() == "[null,true,null,null,null,null]", run.stderr

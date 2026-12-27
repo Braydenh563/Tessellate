@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Connector tools (C) also link by tapping or clicking one topic or card, then the other; the first end is outlined until you do.
 - Mind maps on a phone or tablet: a finger can link two topics and drag a topic onto another again (it failed with "non-finite" and did nothing), and turning an object by finger works.
 - Compact mind maps: a topic's + and link buttons step back to one + before they reach the next topic, and a mirrored topic's touch area grows away from its words.
 - Settings, Appearance, Colour: Change colours lets the palette follow the time of day (four parts) or the season, from the first paint; choosing a palette by hand keeps that one.
