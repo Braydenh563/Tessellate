@@ -5978,3 +5978,16 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 :root[data-graph-skin="sea"] #graph-box, :root[data-graph-skin="sea"] #graph-pane-box { background: radial-gradient(120% 120% at 50% 40%, #f8eed6, transparent 70%), #f2e4c4; }
 :root[data-graph-skin="sky"] :is(#graph-box, #graph-pane-box) canvas { --card: #0b1430; --ink: #e3e9ff; --muted: #93a0c8; --accent: #a8bbff; }
 :root[data-graph-skin="sea"] :is(#graph-box, #graph-pane-box) canvas { --card: #f2e4c4; --ink: #3f2c17; --muted: #7d6446; --accent: #1f5f80; }
+
+/* A look reaches everything: the selection, caret, scrollbar and code colour take the look's own accent, for every look
+   but Quiet, Paper and Mono. At boot, not lazy: all of it inherits from the root, so a sheet landing later restyled the
+   whole page (95 ms at 4x CPU). Words over the selection hold 4.5:1 at 16% (tests/test_look_reaches_9050.py). */
+:root:not([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) {
+  caret-color: var(--accent-text);
+  scrollbar-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--ink)) 34%, transparent) transparent;
+  --syntax-keyword: var(--accent-text);
+}
+
+:root:not([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])::selection {
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+}

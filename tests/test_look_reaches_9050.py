@@ -15,12 +15,13 @@ from tests._repo_files import ROOT
 from tests.test_palette_contrast_8501 import PALETTES
 
 JS = ROOT / "frontend" / "js"
-SHEET = ROOT / "frontend" / "css" / "look-reach-lazy.css"
+SHEET = ROOT / "frontend" / "css" / "05-sidebars-themes.css"
 PINNED = ("utilitarian", "paper", "mono")
 
 
 def _css() -> str:
-    return re.sub(r"/\*.*?\*/", "", SHEET.read_text(encoding="utf-8"), flags=re.S)
+    """The reach rules alone: the sheet holds the looks' own rules before them."""
+    return re.sub(r"/\*.*?\*/", "", SHEET.read_text(encoding="utf-8").split("/* A look reaches everything", 1)[1].split("*/", 1)[1], flags=re.S)
 
 
 def test_every_rule_leaves_quiet_paper_and_mono_alone():
@@ -54,11 +55,11 @@ def test_words_over_the_selection_read_in_every_look(mode):
     assert not low
 
 
-def test_it_is_loaded_for_every_other_look_and_never_at_boot():
-    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "look-reach" not in index
-    assert 'lookReach: ["/css/look-reach-lazy.css", "/js/look-reach.js"]' in (JS / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'if (!/^(utilitarian|paper|mono)$/.test(id)) ensureModule("lookReach");' in (JS / "ai-tools.js").read_text(encoding="utf-8")
+def test_it_is_there_at_boot_and_never_lands_later():
+    """It inherits from the root, so arriving after boot it restyled the whole page (95 ms at 4x CPU)."""
+    assert "05-sidebars-themes.css" in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'lookReach: ["/js/look-reach.js"]' in (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert "lookReach" not in (JS / "ai-tools.js").read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
