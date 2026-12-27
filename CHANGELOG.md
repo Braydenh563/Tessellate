@@ -10,6 +10,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
+- Fixed: restoring a backup no longer drops the newest changes if the app is stopped half way while the notebook is busy; it now says so and changes nothing.
+- Windows: the desktop companion's own frames are drawn about three times faster (the same pictures): a minimised window handed 48 over in 10.9 s on a Windows runner, down from 27 s.
+- Windows: going into and out of full screen is one move each way; leaving it no longer jumps through a smaller window before maximising.
+- Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
+- Notices place themselves clear of the page's bars again: every one had been failing to, silently.
+- Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
+- Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.
 - Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
 - Live captions: Translate names the installed language pair; it said Spanish whichever one was installed.
@@ -120,10 +127,11 @@ below). Versioning is `0.x` while the app stabilises.
 - A note that is only a list of groceries ("Milk, eggs, bread") is offered Shopping, not Cooking
 - On a phone an open note shows what it is joined to under its text; pressing one opens it, and Back returns. A note with no title says its first words once.
 - The note editor says "Needs a category" as its card does, with the same offers first in its menu; a joined note's name is cut at a word.
-- Notices place themselves clear of the page's bars again: every one had been failing to, silently.
-- Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
-- Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
+- Boards on a phone: the first row's name no longer touches the filter chips above it.
+- Tests: CI's sweeps that time something run on a server the shared ones never wrote to, the server logs go up with a run, and a Settings head clipped on purpose is no longer reported as overflowing (this had turned CI red).
+- Tests: a long test worker no longer keeps every database it opened (908 MB to 660 MB over 1,600 tests), which ran unsharded runs out of memory; two browser-test runs at once now both pass.
+- Notices: a phone or dialog notice no longer fails to place itself (every one threw an error after a merge).
 - Speed: a text size, font or density press in Settings shows your choice at once (about 70 ms at 4x CPU, 2,000 notes, from 1,000), and the page changes straight after (L-general-8555).
 - Mind map: on a short line the + and link buttons step up or down so the line's bend grip is never hidden under them (L-mindmap-8503).
 - The running bar no longer sits over the foot of the page for the housekeeping each start does by itself; the Activity panel still lists it (L-general-8517).

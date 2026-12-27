@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sqlite3
 import zipfile
 
@@ -123,7 +124,6 @@ def _raise_kill(*_args):
 
 
 def _killed_at(part):
-    import os
 
     real = os.replace
 
@@ -157,3 +157,42 @@ def test_damage_through_the_route_is_a_sentence_not_an_error(client):
     reply = client.post("/backups/bundle/restore", files={"file": ("b.zip", bytes(broken))})
     assert reply.status_code == 422, json.dumps(reply.json())
     assert "not been touched" in reply.json()["detail"]
+
+
+def test_a_restore_does_not_drop_the_log_of_a_notebook_it_could_not_write_in(pair, monkeypatch):
+    """A checkpoint another connection holds up answers "busy" and raises
+    nothing; the log it left was then deleted with the only copy of the latest
+    words, and a kill before the rename left the notebook without them."""
+    archive, live = pair
+    db_path = live / "tessellate.db"
+    writer = sqlite3.connect(db_path)
+    writer.execute("PRAGMA journal_mode=WAL")
+    reader = sqlite3.connect(db_path)
+    reader.execute("BEGIN")
+    reader.execute("SELECT count(*) FROM entries").fetchone()
+    with writer:
+        writer.execute("INSERT INTO entries VALUES (99, 'written since the last checkpoint')")
+    at_kill = live.parent / "at-kill.db"
+
+    def killed(source, target):
+        if str(source).endswith("restore-tmp"):
+            at_kill.write_bytes(db_path.read_bytes())  # what a start would find with the log gone
+            wal = db_path.with_name(db_path.name + "-wal")
+            if wal.exists():
+                at_kill.with_name(at_kill.name + "-wal").write_bytes(wal.read_bytes())
+            raise KeyboardInterrupt
+        return real(source, target)
+
+    real = os.replace
+    monkeypatch.setattr("tessellate.core.backup.os.replace", killed)
+    try:
+        with pytest.raises((ValueError, KeyboardInterrupt)):
+            _restore(archive, live)
+    finally:
+        reader.close()
+        writer.close()
+    monkeypatch.undo()
+    found = at_kill if at_kill.exists() else db_path
+    with sqlite3.connect(found) as db:
+        assert db.execute("SELECT count(*) FROM entries").fetchone()[0] == 10
+    db.close()

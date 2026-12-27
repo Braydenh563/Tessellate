@@ -694,7 +694,9 @@ def _keep_current(db_path: Path, data_dir: Path, keep: int) -> Path | None:
         #: Into the file itself, so a kill after the caller drops the `-wal`
         #: and before its rename leaves every word in the notebook still live.
         with contextlib.closing(sqlite3.connect(db_path, timeout=5)) as live:
-            live.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            #: Held up by another connection it answers busy and raises nothing.
+            if live.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]:
+                raise ValueError("The notebook was busy, so nothing was changed. Try again.")
         return safety
     except (sqlite3.DatabaseError, OSError):
         forget_boot_check(db_path)
