@@ -89,10 +89,6 @@ def _fold(text: str) -> str:
     return _THEN.sub(r"\1 than", _AND_SIDE.sub(" and ", " ".join(str(text or "").replace("’", "'").split()).strip(" .!?")))
 
 
-def has_exception(phrase: str) -> bool:
-    return bool(EXCEPT.search(phrase) or ONLY.search(phrase))
-
-
 def is_a_set(phrase: str) -> bool:
     """Whether the words name notes as a set ("my notes from January"), or the one that leads one ("my longest note")."""
     if re.search(r"[\"“”]", phrase):
