@@ -1,4 +1,6 @@
-"""L-chat-10051: "the next few days" said only three, and the day headings were counted as sentences with no source."""
+"""Source text: the heading rule is DOM code in answer-sources.js, driven by hand in the app.
+
+L-chat-10051: "the next few days" said only three, and the day headings were counted as sentences with no source."""
 
 from datetime import timedelta
 

@@ -1027,7 +1027,7 @@ async function loadReminders() {
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
   lazyScript("/js/dates-ahead.js").then((ok) => ok && datesAhead.onReminders(reminderFilter !== "done" && !q));
-  if (!q && (wantDone || openRows.length <= REMINDERS_SHORT)) lazyScript("/js/reminder-edit.js").then((ok) => ok && loadReminders.rolledList(groupsBox, token));
+  if (!q) lazyScript("/js/reminder-edit.js").then((ok) => ok && loadReminders.rolledList(groupsBox, token));
 }
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
 //: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;

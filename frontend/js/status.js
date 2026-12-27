@@ -1423,10 +1423,11 @@ function toastActionButton(note, label, run, title = "", category = "") {
 //: A binned note takes its reminders with it and a restore brings them back (the server counts, `X-Reminders-*`): said on
 //: the bin's own notice, by count and never by name, and the lists that show them are read again.
 function remindersMoved(headers) {
+  if (!headers.has("X-Reminders-Binned") && !headers.has("X-Reminders-Restored")) return;
   const binned = Number(headers.get("X-Reminders-Binned")) || 0;
   const was = toastAction.moved;
   if (binned) toastAction.moved = { n: (Date.now() - was?.at < 5000 ? was.n : 0) + binned, at: Date.now() };
-  if (typeof loadReminders === "function") loadReminders().catch(() => {});
+  loadReminders().catch(() => {});
 }
 
 function toastAction(message, actionLabel, onAction, opts = {}) {

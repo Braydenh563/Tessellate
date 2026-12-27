@@ -288,7 +288,7 @@ async function api(path, options = {}) {
   if (write && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
   }
-  if (response.headers.has("X-Reminders-Binned") || response.headers.has("X-Reminders-Restored")) remindersMoved(response.headers);
+  remindersMoved(response.headers);
   return response;
 }
 api.retries = 0;

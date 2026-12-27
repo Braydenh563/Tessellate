@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 16 | 4 | 1 | 21 | 20 |
+| chat | 0 | 21 | 4 | 1 | 21 | 25 |
 | whiteboard | 0 | 4 | 0 | 0 | 2 | 4 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 19 | 4 | 1 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 38 | 8 | 0 | 15 | 46 |
-| all | 0 | 98 | 19 | 4 | 95 | 117 |
+| general | 0 | 42 | 8 | 0 | 15 | 50 |
+| all | 0 | 107 | 19 | 4 | 95 | 126 |
 
 ## Dispatch
 
@@ -85,6 +85,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-9601** `whiteboard` open, S: On a phone the topic toolbar hides a branch. From blind tester, w-stillopen 2026-12-26. Evidence: 390 wide, after Make them branches: the selected topic's floating toolbar stands over one new branch until the map is tapped. Placement should ask for free space as board-floats.js stand() does
 - [ ] **L-chat-7963** `chat` partly, M: Saying it is done ticks it: a told deed offers Mark it done?, tick off X finds promises too. From hub B 2026-12-26 (owner: comply to absolutely any request); named L-chat-7913 in the brief, a number another branch's range holds. Evidence: ai/told_facts.py, ai/task_acts.py read_complete: 'I called the vet' with that plan open only offers a note; 'tick off send Priya the budget' says no open task. Built 2026-12-26: the offer, the tick everywhere, Undo (ai/told_done.py, ai/open_jobs.py, ai/open_needs.py). Still missing, from a blind test: (1) taking it back in plain words ("actually no, I haven't renewed it yet, put it back", "I haven't returned the books after all") does not reopen a job marked done; (2) a plan or promise marked done shows no mark on its note, only a tick box does; (3) "how much did I spend?" after a question about a person takes that question as its subject ("no amounts spent on about ... eat the noodles"), and so does "what do I still need to pack?"; (4) a job with no verb gets "Remind me to tent tomorrow"; (5) "undo that" after another turn undoes the older act without saying which
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
+- [ ] **L-chat-10550** `chat` open, M: 'Every other Friday' and 'every second Friday' get no reminder offer; two repeats in one line offer the wrong one or none. From w-remind blind test 2026-12-27.
+- [ ] **L-chat-10551** `chat` open, S: Saying the same repeat again and accepting makes a second identical reminder with nothing said. From w-remind blind test 2026-12-27.
+- [ ] **L-chat-10552** `chat` open, M: Chat and note disagree: 'expires on 14/1' and a birthday are offered in a note, not in chat; a birthday is one-off and titled 'Mum's birthday is', not yearly. From w-remind blind test 2026-12-27.
+- [ ] **L-chat-10553** `chat` open, S: 'What's coming up this week?' ends 'And 2 more.', which cannot be opened. From w-remind blind test 2026-12-27.
+- [ ] **L-chat-10554** `chat` open, S: A reminder statement gets 'I am not sure I can do that' beside its correct chip. From w-remind blind test 2026-12-27.
 
 ## whiteboard
 - [ ] **L-whiteboard-159** `whiteboard` open, L: Windows laptop: open a board with a sticky note and pinch to about 300%: the text is sharp a second after you stop. From BACKLOG audit 2026-12-19, BL-whiteboard-parke-3, area whiteboard, impact 2. Evidence: emulated 2026-12-26, not checked on a device: pinch, touch drag, clipboard, rail flyout and model wording passed 2026-12-23. Runner: a Windows check in the app's window that opens a board with a sticky note, pinches to about 300% with injected touch and asserts a crop taken one second later matches the same view drawn afresh, within a pixel-difference bound.
@@ -184,6 +189,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10200** `general` open, M: Notes tab press is over 100 ms warm at 2,000 notes. From w-proven, 2026-12-27. Evidence: scratchpad/ui-sweeps/lagbudget.js on 2,000 notes, 1440x900, headless, one run: Notes warm input 104 ms (budget 100), Graph 128 (L-graph-8550)
 - [ ] **L-general-7840** `general` open, S: Windows check: desktop companion frame interval. From L-general-692 item 12. Evidence: On Windows let the desktop companion walk over a minute, open Settings, Logs: expect 'overlay: frame interval' p50 near 16.7 ms, p95 at most about 19.7 Runner: check_overlay_interval on Windows keeps the companion walking for over a minute and asserts the "overlay: frame interval" log line reads p50 within 1 ms of 16.7 ms and p95 at most 19.7 ms.
 - [ ] **L-general-7842** `general` open, S: Windows check: desktop companion shows from the tray (B63). From L-general-692 item 17. Evidence: Tick tray 'Show desktop companion', wait 10 s: expect the figure; if missing or a square card, send the 'overlay:' lines from Settings, Logs 2026-12-27 (w-win7, 79fc50c6): check installed-tray-companion written (real tray menu), never run; device-checks run 52036533743 was queued. Read its line; fix what fails. Run 52036533743: FAIL installed-tray-companion "timed out after 20 s: the tray's menu" (packaging/device_check.py menu_of). Next: likely EnumWindows does not list #32768 menus; use FindWindowW("#32768", None) (unverified). Nothing after that line has run.
+- [ ] **L-general-10550** `general` open, S: A note's offers stop at two reminders: four repeating lines offer two, and taking one reveals no third. From w-remind blind test 2026-12-27.
+- [ ] **L-general-10551** `general` open, S: A reminder chip tapped offline says Retrying, then the chip is gone and nothing was made. From w-remind blind test 2026-12-27.
+- [ ] **L-general-10552** `general` open, S: 404 on /reminders/{id}/brief/contacts in the console. From w-remind blind test 2026-12-27.
+- [ ] **L-general-10553** `general` open, S: Reminder leftovers: restoring one from the bin while its note is binned leaves it on a binned note; the restore notice does not say reminders came back; 'what have I done' omits ticked repeats. From w-remind blind test 2026-12-27.
 
 ## Owner calls
 - [ ] **L-general-3820** `general` open, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release. Built 2026-12-26 on agent/updsign-1226 (`tests/test_update_signed_version_l3820.py`; the real 0.7.0 installer offered as 9.9.9 passed before and is refused now). Open until the trial pre-release has run the new release step with the real key, and until the old form is deleted at `OLD_FORM_ENDS` (0.10.0). That deletion takes no way back with it: 0.8.0 and before cannot open a newer notebook, so they are refused before the download (L-general-7051). Independent review 2026-12-26 (w-start): no way found to run an unsigned file or an older installer signed as another version than the one asked for; the real 0.7.0 and 0.8.0 `.sig` files verify and are refused under any later number. Its one gap, a stable press not held to the version shown, is fixed (`apply_tag` always; `tests/test_update.py`). Left: the trial pre-release with the real key (no published release has a `.manifest` yet, and no Windows run of the step), then delete the old form at 0.10.0.
