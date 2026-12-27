@@ -149,14 +149,17 @@ class _Teller:
 
     def cells(self, row: dict) -> list[str]:
         """What is said of a thing in a list, after its name."""
+        beside = [key for key in self.plan.beside if key in self.fields]
+        keys = [*beside, *(key for key in self._said_of_each() if key not in beside)][: 3 + len(self.plan.tells) + len(beside)]
+        cells = [self._told(row, key) if key in beside else _cell(row, self.fields[key], self.today, counts=key == self.plan.sort)
+                 for key in keys if key in self.fields]
+        return [said for said in dict.fromkeys(cells) if said]
+
+    def _said_of_each(self) -> list[str]:
+        """The fields a line may say, the ones the question turned on first."""
         finished = ["done_at"] if any(c.key == "done" and c.op == "true" for c in self.plan.conds) else []
         shows = [key for key in self.kind.shows if key != "type" or not self.plan.part]  # each is a mind map
-        keys = list(dict.fromkeys([*([self.plan.sort] if self.plan.sort else []), *finished, *(c.key for c in self.plan.conds if c.op in ("over", "under", "least", "most", "exactly", "within", "late", "ahead", "month", "has", "any")), *self.plan.tells, *shows]))
-        beside = [key for key in self.plan.beside if key in self.fields]
-        keys = [*beside, *(key for key in keys if key not in beside)]
-        cells = [self._told(row, key) if key in beside else _cell(row, self.fields[key], self.today, counts=key == self.plan.sort)
-                 for key in keys[: 3 + len(self.plan.tells) + len(beside)] if key in self.fields]
-        return [said for said in dict.fromkeys(cells) if said]
+        return list(dict.fromkeys([*([self.plan.sort] if self.plan.sort else []), *finished, *(c.key for c in self.plan.conds if c.op in ("over", "under", "least", "most", "exactly", "within", "late", "ahead", "month", "has", "any")), *self.plan.tells, *shows]))
 
     def _told(self, row: dict, key: str) -> str:
         """A field asked for beside each name: the names of the notes linked to it, and not how many there are."""
@@ -355,17 +358,7 @@ class _Teller:
     def listing(self) -> str:
         plan, total = self.plan, self.found.total
         rows = self.found.rows[: LISTED * 2 if plan.table or plan.sort and not plan.limit else LISTED]  # put in order, or laid out, to be read through
-        order = self.order()
-        if plan.skip and len(rows) > 1:
-            lead = f"{self.noun(2).capitalize()} {plan.skip + 1} to {plan.skip + len(rows)} of {_number(total)}{order}"
-        elif plan.limit and (ahead := next((c for c in plan.conds if c.op == "ahead"), None)) and not plan.down:
-            lead = f"Your next {realise.count_word(len(rows))} {self.scope(len(rows), but=ahead)}"
-        elif plan.limit and len(rows) < total:
-            lead = f"Your {realise.count_word(len(rows))} {_ENDS.get(plan.sort, ('top', 'bottom'))[0 if plan.down else 1]} {self.scope(len(rows))}"
-        else:
-            lead = f"{self.have(total)}{order if total > 1 else ''}"
-            if total > len(rows):
-                lead += f". Here are the first {len(rows)}"
+        lead = self._lead(rows)
         if plan.asks_any and not (plan.sort or plan.limit):
             lead = f"Yes, {lead[:1].lower()}{lead[1:]}"
             if total == 1:
@@ -376,10 +369,27 @@ class _Teller:
             return f"{self.have(1, 'one')}: {self.line(rows[0])}."
         return f"{lead}:\n\n" + "\n".join(f"- {self.line(r)}" for r in rows)
 
+    def _lead(self, rows: list[dict]) -> str:
+        plan, total, order = self.plan, self.found.total, self.order()
+        if plan.skip and len(rows) > 1:
+            lead = f"{self.noun(2).capitalize()} {plan.skip + 1} to {plan.skip + len(rows)} of {_number(total)}{order}"
+        elif plan.limit and (ahead := next((c for c in plan.conds if c.op == "ahead"), None)) and not plan.down:
+            lead = f"Your next {realise.count_word(len(rows))} {self.scope(len(rows), but=ahead)}"
+        elif plan.limit and len(rows) < total:
+            lead = f"Your {realise.count_word(len(rows))} {_ENDS.get(plan.sort, ('top', 'bottom'))[0 if plan.down else 1]} {self.scope(len(rows))}"
+        else:
+            lead = f"{self.have(total)}{order if total > 1 else ''}"
+            if total > len(rows):
+                lead += f". Here are the first {len(rows)}"
+        return lead
+
+    def _columns_with_something(self, rows: list[dict]) -> list[str]:
+        first = [self.plan.sort] if self.plan.sort else []
+        return [key for key in dict.fromkeys([*first, *self.kind.shows]) if key in self.fields and any(self.under(row, key) for row in rows)][:2]
+
     def table(self, rows: list[dict]) -> str:
         """The rows under the columns asked for, or the two a list of these says first."""
-        asked = [key for key in self.plan.table if key in self.fields and key not in ("title", "name")]
-        keys = asked or [key for key in dict.fromkeys(([self.plan.sort] if self.plan.sort else []) + list(self.kind.shows)) if key in self.fields and any(self.under(row, key) for row in rows)][:2]
+        keys = [key for key in self.plan.table if key in self.fields and key not in ("title", "name")] or self._columns_with_something(rows)
         head = [self.kind.one.capitalize(), *("Due" if key == "due_at" else self.fields[key].called[0].capitalize() for key in keys)]
         cells = [[self.name(row), *(self.under(row, key) for key in keys)] for row in rows]
         return "\n".join("| " + " | ".join(cell.replace("|", "\\|") for cell in line) + " |" for line in (head, ["---"] * len(head), *cells))

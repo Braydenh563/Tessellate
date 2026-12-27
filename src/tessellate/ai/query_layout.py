@@ -7,12 +7,26 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import Any, Protocol
 
 from tessellate.ai import recognise_windows
 
-if TYPE_CHECKING:
-    from tessellate.ai.query_read import _Reading
+
+class _Reading(Protocol):
+    """What is used here of `query_read._Reading`, said and not imported: that module imports this one."""
+
+    kind: Any
+    fields: dict[str, Any]
+    words: Any
+    plan: Any
+
+    def _called(self, *types: str) -> dict[str, Any]: ...
+
+    def _due(self) -> str: ...
+
+    def add(self, key: str, op: str, value: object = None, said: str = "") -> None: ...
+
+    def _sorted(self, key: str, down: bool, limit: int | None = 1) -> bool: ...
 
 _NUM = rf"(?:\d{{1,4}}|{recognise_windows.NUMBER_WORD_PATTERN}|(?:a )?dozen)"
 _NEW, _OLD = "newest|latest|most recent", "oldest|earliest"
@@ -79,14 +93,20 @@ def _by_what_was_done(one: _Reading) -> None:
         return
     last = re.compile(rf"\b(?:the |my )*(?:last|latest|most recent(?:ly)?) (?:(?P<n>{_NUM}) )?(?:(?:i )?(?P<v>{verbs}) (?:an? |my )?(?P<k>{nouns})|(?P<k2>{nouns}) (?:that )?(?:i |i have |was |to be )?(?:last )?(?P<v2>{verbs}))\b|\b(?:the |my )?(?P<k3>{nouns}) (?:that )?i (?:last|most recently) (?P<v3>{verbs})\b")
     if found := last.search(words.text):
-        verb, noun = next(v for v in (found["v"], found["v2"], found["v3"]) if v), next(k for k in (found["k"], found["k2"], found["k3"]) if k)
-        done = not re.fullmatch(_EDITS, verb)
-        words.taken.append(found[0])
-        words.text = f"{words.text[:found.start()]} | {'finished ' if done else ''}{noun} | {words.text[found.end():]}"
-        one._sorted("done_at" if done else "updated_at", True, _count(found["n"]) if found["n"] else None if noun == one.kind.many else 1)  # noqa: SLF001
+        _the_last_done(one, found)
     elif one._due() and (ahead := words.take(rf"(?:the |my )?next (?P<n>{_NUM})(?= (?:{nouns})\b)")):  # noqa: SLF001
         one.add(one._due(), "ahead", None, "still to come")  # noqa: SLF001
         one.plan = replace(one.plan, sort=one._due(), down=False, limit=_count(ahead["n"]))  # noqa: SLF001
+
+
+def _the_last_done(one: _Reading, found: re.Match[str]) -> None:
+    words = one.words
+    verb, noun = found["v"] or found["v2"] or found["v3"], found["k"] or found["k2"] or found["k3"]
+    done = not re.fullmatch(_EDITS, verb)
+    words.taken.append(found[0])
+    words.text = f"{words.text[:found.start()]} | {'finished ' if done else ''}{noun} | {words.text[found.end():]}"
+    every = None if noun == one.kind.many else 1
+    one._sorted("done_at" if done else "updated_at", True, _count(found["n"]) if found["n"] else every)  # noqa: SLF001
 
 
 def _columns(one: _Reading) -> tuple[str, ...]:

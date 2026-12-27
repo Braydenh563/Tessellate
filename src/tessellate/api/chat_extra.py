@@ -178,17 +178,22 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
 _A_TABLE = re.compile(r"\b(?:table|spreadsheet)\b", re.I)
 
 
+def _another_answers(said: query_say.Said, book: query_answer.query_kinds.Book, question: str, *, model_up: bool, note_open: bool, ask: bool) -> bool:
+    if chat_table_gate.left_to_the_composer(said, question, ask=ask) or chat_table_gate.the_notes_say_more(said, book):
+        return True
+    if model_up and chat_table_gate.handed_to_the_model(said) or note_open and chat_table_gate.of_the_open_note(said, question):
+        return True
+    #: "Which notes have a table", "what does the table say": a table in the notes, and not the answer's shape.
+    return bool(_A_TABLE.search(question)) and not said.plan.table
+
+
 def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask: bool) -> list[dict] | None:
     if query_answer.by_its_place(question) or chat_table_gate.picks_from_the_composer(question, earlier, session, now):
         return None
     said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
     if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):
         return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
-    if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question, ask=ask) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
-        return None
-    if _A_TABLE.search(question) and not said.plan.table:
-        return None  # "which notes have a table", "what does the table say": a table in the notes, and not the answer's shape
-    if note_open and chat_table_gate.of_the_open_note(said, question):
+    if not isinstance(said, query_say.Said) or _another_answers(said, book, question, model_up=model_up, note_open=note_open, ask=ask):
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
