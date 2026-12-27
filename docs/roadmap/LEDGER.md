@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
 | chat | 0 | 28 | 4 | 1 | 21 | 32 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
-| documents | 0 | 8 | 0 | 0 | 2 | 8 |
+| documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 17 | 4 | 1 | 23 | 21 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 48 | 8 | 0 | 21 | 56 |
-| all | 0 | 115 | 19 | 4 | 107 | 134 |
+| all | 0 | 117 | 19 | 4 | 107 | 136 |
 
 ## Dispatch
 
@@ -100,6 +100,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-9603** `documents` open, S: Edit shows a styled document's sources in the order they were cited, and Read in alphabetical order. From free roam opus5, 2026-12-26, two blind testers. Evidence: documents-cite.js draws each [@key]: line where it stands; Read, print and Word sort theirs
 - [ ] **L-documents-9604** `documents` open, S: The document toolbar has no visible way to cite a source. From free roam opus5, 2026-12-26, two blind testers. Evidence: both testers looked for a Cite button and guessed /cit; it is in the slash menu and the command palette only
 - [ ] **L-documents-8503** `documents` open, S: Find anything has no row for citing a source, and Cite a source offers the open document as its own source. From hub 18, 2026-12-26 21:55Z. Evidence: Driven at 1904ad65: Ctrl+K then cite, with a document open or not, lists Kinds of link and Paste a highlight; the Cite a source list's first item is the open document
+- [ ] **L-documents-10000** `documents` open, S: Added citation styles rebuild every citation when one changes: use processCitationCluster incrementally or move citeproc to a worker. From w-references csl 2026-12-27. Evidence: node, 200 sources and 240 citations: chicago notes 1.3 s, IEEE 0.2 s after one citation changes; unchanged citations under 20 ms
+- [ ] **L-documents-10001** `documents` open, S: Undo on the add-style toast removes the style but leaves the document's citations property naming it (numbered notes show until chosen again). From w-references csl 2026-12-27. Evidence: frontend/js/documents-cite-styles.js add(): Undo calls dropStyle only
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
