@@ -175,7 +175,6 @@ const AUDIT = ({ scope, floor }) => {
 
   // Menus and dialogs reached from the surfaces above.
   await tab('chat');
-  await dialog('no-model caret menu', async () => { await page.click('.ai-offline-split .split-button-caret'); }, '.action-menu:not(.hidden)', { returnsTo: '.ai-offline-split .split-button-caret', trap: false });
   await dialog('chat Skills panel', async () => { await page.click('#chat-skills-btn'); }, '#chat-skills-panel', { returnsTo: '#chat-skills-btn', trap: false });
   await tab('notes');
   await page.evaluate(async () => { await apiJson('/entries/' + allEntries[0].id, { method: 'PUT', body: JSON.stringify({ tags: ['sweep-tag'] }) }); await loadEntries?.(); });

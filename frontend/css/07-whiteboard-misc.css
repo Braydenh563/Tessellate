@@ -7817,8 +7817,9 @@ summary > .ph-lead,
      Cancel and the meeting recorder's and the widget picker's buttons stood
      at 36px, under a 44px floor that every `button.small` already took;
      `touch.js` walks the tabs' docks, never a dialog, so none of these had
-     been measured. A menu's rows take theirs in 07-whiteboard-misc.css. */
-  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only):not(.icon-button) {
+     been measured. A menu's rows take theirs in 07-whiteboard-misc.css.
+     A link inside a sentence (`.in-words`) stands on its line of text: 44px each set the lines 44px apart. */
+  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only, .icon-button, .in-words) {
     min-height: var(--target-min);
   }
   /* Their square icon buttons too (the widget picker's move and remove stood
@@ -9116,7 +9117,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     padding-inline: var(--space-6);
   }
   /* The page's own button sits under an open drawer, not over it. */
-  body:has(.sidebar-sheet-open) .dock-fab,
+  body.sidebar-drawer-open .dock-fab,
   .dock-fab.bar-in-sight {
     visibility: hidden;
   }
@@ -10115,6 +10116,13 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 .finder-filters .library-chip {
   padding-inline: var(--space-3);
   flex: none;
+}
+/* "All" is short enough to fall under a finger's width. */
+@media (pointer: coarse) {
+  .finder-filters .library-chip {
+    min-width: var(--target-min);
+    justify-content: center;
+  }
 }
 /* **One row, at every width, that never wraps and never scrolls** (L-chat-724, the owner: the kind tabs wrapping over
    three rows were "messy and unprofessional"). search-kinds.js shows as many kind chips as the row holds and puts
@@ -15705,7 +15713,8 @@ header#top-bar[data-scrolled="1"],
   #improve-card > .space-dialog-actions,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
-  .dgm-dock:has(> .dgm-addsplit) .dgm-more {
+  .dgm-dock:has(> .dgm-addsplit) .dgm-more,
+  .sheet-card > .confirm-actions {
     container-type: scroll-state;
   }
   @container scroll-state(stuck: top) or scroll-state(stuck: bottom) or scroll-state(stuck: inline-end) {
@@ -15718,7 +15727,8 @@ header#top-bar[data-scrolled="1"],
     #improve-card > .space-dialog-actions::before,
     .timeline-table thead th::before,
     .doc-prose-panel > .doc-prose-head::before,
-    .dgm-dock:has(> .dgm-addsplit) .dgm-more::before {
+    .dgm-dock:has(> .dgm-addsplit) .dgm-more::before,
+    .sheet-card > .confirm-actions::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -15729,6 +15739,10 @@ header#top-bar[data-scrolled="1"],
     /* Over the page's own margins as well: a strip of tile showed above it and beside it. */
     .dash-editbar::before {
       inset: calc(-1 * var(--page-top)) calc(-1 * var(--page-gutter)) 0;
+    }
+    /* Over the card's own padding too, or the next row showed under and beside a sheet's foot. */
+    .sheet-card > .confirm-actions::before {
+      inset: 0 calc(-1 * var(--card-pad-x)) calc(-1 * var(--card-pad-y));
     }
     .contents-heading:is(:hover, :focus-visible)::before {
       background-image: linear-gradient(var(--row-hover-bg), var(--row-hover-bg));
@@ -15746,7 +15760,8 @@ header#top-bar[data-scrolled="1"],
   #improve-card > .space-dialog-actions,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
-  .dgm-dock:has(> .dgm-addsplit) .dgm-more {
+  .dgm-dock:has(> .dgm-addsplit) .dgm-more,
+  .sheet-card > .confirm-actions {
     background: var(--card);
   }
 }
@@ -16093,9 +16108,29 @@ header#top-bar[data-scrolled="1"],
     max-width: calc(100% - 7rem);
     min-width: 0;
   }
+  /* The time fits beside "+1" and Add tags: by 3px it had a line of its own. */
+  #entry-list .entry-meta.note-meta {
+    column-gap: var(--space-4);
+  }
+  /* The rows' own gap already keeps two presses 44px apart; its margins put 20px more over and under the offer. */
+  #entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {
+    margin-block: 0;
+  }
   #entry-list .note-meta > .chip.filing-offer {
     flex: 1 1 7rem;
     min-width: 0;
+    max-width: max-content;
+  }
+  /* One line, a long name ending in an ellipsis: "New: Vehicle Maintenance" stood on two lines, out of its chip. */
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .ph,
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .category-mark {
+    margin-inline-end: var(--space-1);
   }
 }
 /* Capture: the shut format strip ends the tools row. */

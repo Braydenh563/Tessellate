@@ -416,6 +416,18 @@ def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001
     reminder.due_at = clock.aware_utc(to)
 
 
+def copy_series(session: Session, copy: Reminder, of: int) -> None:
+    """A copy's repeat as that of the one it was made from: the days that one leaves out (a moved time left out plain,
+    its own reminder standing for the first series), and the day of the month it means while the copy starts where it
+    did."""
+    source = session.get(Reminder, of)
+    if source is None or copy.recurring == "none" or source.recurring != copy.recurring:
+        return
+    copy.skip_dates = event_times.kept_skips(dict.fromkeys(event_times.skipped(source.skip_dates), ""))
+    if clock.naive_utc(copy.due_at) == clock.naive_utc(source.due_at):
+        copy.repeat_day = source.repeat_day
+
+
 def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> None:
     """Done, or for a repeating reminder its next time: the rule is rolled on
     from the due time (`recognise.next_occurrence`) until it is ahead of now,

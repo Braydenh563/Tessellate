@@ -10,6 +10,8 @@ import re
 from pathlib import Path
 from tests._app_js import frontend_text
 
+from tests._js_run import function, run
+
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = frontend_text("library.js")
 NAVIGATION = frontend_text("navigation.js")
@@ -77,3 +79,23 @@ def test_the_timeline_grouping_is_remembered_and_its_band_filter_is_not():
     assert "prefs.get(TIMELINE_GROUP_KEY, null)" in timeline
     band = timeline[timeline.index('$("timeline-band").addEventListener("change"') :][:300]
     assert "localStorage" not in band
+
+
+def test_a_card_with_one_action_is_that_button_not_a_menu_of_one_row():
+    """A search's link, recording or contact card offers only Copy title; a ⋯ that opened one row was two presses for
+    one act (L-general-6364, two menus of one item). Run: the button is named for the card and does the act."""
+    seen = run(
+        function("library-cards.js", "libraryCard.single"),
+        """
+        const libraryCard = {}, ran = [];
+        const document = { createElement: () => ({ kids: [], dataset: {}, append(k) { this.kids.push(k); } }) };
+        const smallButton = (label, title, run) => ({ label, title, run });
+        """,
+        """
+        const wrap = libraryCard.single({ label: "ph:copy Copy title", run: (on) => ran.push(on) }, "Harbour");
+        const button = wrap.kids[0];
+        button.run({ currentTarget: "the button" });
+        return [wrap.className + ("rowMenu" in wrap.dataset ? " right-clickable" : ""), button.label, button.title, ran];
+        """,
+    )
+    assert seen == ["menu-wrap right-clickable", "ph:copy", "Copy title: Harbour", ["the button"]]

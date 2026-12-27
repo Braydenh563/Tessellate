@@ -87,7 +87,12 @@ def follow(rows: list, before: str, after: str) -> set[int]:
 
 def about(session: Session, reminder) -> str:  # noqa: ANN001
     """The words a reminder's brief looks for people in: its own, and for a meeting's, those of everybody coming."""
+    return ", ".join([reminder.text, *coming(session, reminder)])
+
+
+def coming(session: Session, reminder) -> list[str]:  # noqa: ANN001
+    """Everybody coming to the meeting a reminder is of, as written; nobody for any other reminder."""
     entry = reminder.entry_id and reminder_repo.its_note(session, reminder)
     if not entry or entry.is_private or not is_of(reminder, entry.content or ""):
-        return reminder.text
-    return ", ".join([reminder.text, *shape.attendees(entry.content or "")])
+        return []
+    return shape.attendees(entry.content or "")

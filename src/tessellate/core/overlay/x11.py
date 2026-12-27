@@ -42,9 +42,9 @@ import threading
 import time
 from typing import Any, Callable
 
-from tessellate.core import jobs
 from tessellate.core.subproc import NO_WINDOW
-from tessellate.core.overlay import pacing, xlib
+from tessellate.core.overlay import xlib
+from tessellate.core.overlay.threaded import EventHandler, ThreadedHost
 from tessellate.core.overlay.win32 import IDC_SIZENESW, IDC_SIZENWSE, WinInfo
 
 logger = logging.getLogger(__name__)
@@ -315,83 +315,38 @@ def windows(w: Any, own_pid: int, ignore: int | None, monitors_: list[tuple[int,
 
 # --- the window and its loop ----------------------------------------------------------------
 
-EventHandler = Callable[[str, int, int], "int | None"]
-
 
 #: The runner names a cursor as Windows does; X's cursor font has the same two diagonals as its corner glyphs
 #: (XC_top_right_corner and XC_bottom_right_corner).
 CURSOR_SHAPES = {IDC_SIZENESW: 136, IDC_SIZENWSE: 14}
 
 
-class X11Host:
+class X11Host(ThreadedHost):
     """What `OverlayHost` is on Windows: one window on its own thread, driven by calls
     from any thread (`present`, `move`, `show`, `hide`, `wake`, `stop`) and answering the
     runner's `on_event`. The loop blocks in `select` on the X connection and a wake pipe,
     for as long as the next timer asks, so a standing figure costs nothing between blinks."""
 
+    THREAD_NAME = "tessellate-overlay-x11"
+    START_TIMEOUT = 3.0
+    log = logger
+
     def __init__(self, w: Any, on_event: EventHandler | None = None, on_exit: Callable[[], Any] | None = None, *, through: bool = False) -> None:
-        #: A window no click reaches (the remark bubble, `bubble.py`).
-        self.through = through
-        self.w = w
-        self.on_event = on_event
-        self.on_exit = on_exit
-        self._stopping = False
-        self._thread: threading.Thread | None = None
-        self._ready = threading.Event()
-        self._error: str | None = None
-        self._queue: queue.SimpleQueue[tuple[Any, ...]] = queue.SimpleQueue()
+        super().__init__(w, on_event, on_exit, through=through)
         self._rd, self._wr = os.pipe()
-        self.hwnd: int | None = None
-        self._tid: int | None = None
         self._deadline: float | None = None
-        self.pacer = pacing.Pacer()  # a moving figure wakes on a 60 Hz grid, as on Windows (pacing.py)
         self._reraise_at: float | None = None
         self._done = False
         self._grabbed = False
-        self.pos = (0, 0)
-        self._size = (0, 0)
-        self.visible = False
-        self._drawn = False
-        self._late = False
-        self._logged_ok = False
 
-    # --- life ------------------------------------------------------------------------------
-
-    def start(self, timeout: float = 3.0) -> bool:
-        if self._thread is not None:
-            return self.alive
-        self._thread = jobs.thread("tessellate-overlay-x11", self._run)
-        if not self._ready.wait(timeout):
-            self._late = True  # see host.py: not a failure, the owner adopts the window when it comes
-            logger.warning("overlay: the window thread did not start within %.1f s, still waiting for it", timeout)
-            return False
-        if self._error:
-            logger.warning("overlay: the window could not be made (%s)", self._error)
-            return False
-        return True
-
-    @property
-    def starting(self) -> bool:
-        return bool(self._thread and self._thread.is_alive() and not self._ready.is_set() and not self._error and not self._stopping)
-
-    @property
-    def alive(self) -> bool:
-        return bool(self._thread and self._thread.is_alive() and self.hwnd)
-
-    def stop(self, timeout: float = 1.0) -> bool:
-        thread = self._thread
-        if thread is None:
-            return True
-        self._stopping = True
+    def _ask_close(self) -> None:
         self._queue.put(("close",))
         self._poke()
-        thread.join(timeout)
-        ended = not thread.is_alive()
-        if not ended:
-            logger.warning("overlay: the window thread did not end within %.1f s", timeout)
-        return ended
 
     # --- calls from any thread ----------------------------------------------------------------
+
+    def _signal(self) -> None:
+        self._poke()
 
     def _poke(self) -> None:
         if self._wr < 0:
@@ -401,59 +356,17 @@ class X11Host:
         except OSError:
             pass  # the pipe is full (a wake is already waiting) or just closed: either way the loop wakes or has ended
 
-    def _call(self, *command: Any) -> None:
-        if threading.get_ident() == self._tid:
-            self._apply(command)
-            return
-        self._queue.put(command)
-        self._poke()
-
-    def present(self, bgra: bytes, width: int, height: int, x: int, y: int) -> None:
-        self._call("present", bgra, int(width), int(height), int(x), int(y))
-
-    def move(self, x: int, y: int) -> None:
-        self._call("move", int(x), int(y))
-
-    def show(self) -> None:
-        self._call("show")
-
-    def hide(self) -> None:
-        self._call("hide")
-
-    def wake(self, ms: int) -> None:
-        self._call("wake", int(ms))
-
-    def cursor(self, idc: int) -> None:
-        """The pointer over the size handle: one of the two diagonals, or 0 for the arrow."""
-        self._call("cursor", int(idc))
-
     # --- the window's thread ----------------------------------------------------------------
+
+    def _make_window(self) -> None:
+        self.hwnd = int(self.w.create_window(TITLE))
+        if self.through:
+            self.w.click_through(self.hwnd)
 
     def _run(self) -> None:
         self._tid = threading.get_ident()
-        try:
-            self.hwnd = int(self.w.create_window(TITLE))
-            if self.through:
-                self.w.click_through(self.hwnd)
-            if self._stopping:  # given up on before the window was made (L-general-114): its owner is gone, no ready path
-                logger.warning("overlay: the window came up after it was given up on, closing it")
-                self._ready.set()
-                self._teardown()
-                return
-            if self.on_event is not None:
-                self.on_event("ready", 0, 0)
-        except Exception as exc:  # noqa: BLE001 - reported to start(); the coordinator falls back
-            logger.warning("overlay: setup failed", exc_info=True)
-            self._error = f"{type(exc).__name__}: {exc}"
-            self._ready.set()
-            self._teardown()
-            if self._late and self.on_exit is not None and not self._stopping:
-                try:
-                    self.on_exit()
-                except Exception:  # noqa: BLE001
-                    logger.warning("overlay: the exit callback failed", exc_info=True)
+        if not self._brought_up(self._make_window):
             return
-        self._ready.set()
         try:
             self._pump()
         except Exception:  # noqa: BLE001 - the thread ends, the app does not

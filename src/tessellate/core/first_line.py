@@ -11,3 +11,10 @@ def of(text: object) -> str:
 def unmarked(text: object) -> str:
     """`of`, without the `#` marks that make it a heading."""
     return of(text).lstrip("# ")
+
+
+def question_title(question: object) -> str:
+    """A question as a chat's name: one line, a stray trailing backslash (a
+    pasted escape, "what is there about a gaming mouse?\\") dropped, cut at 60."""
+    text = " ".join(str(question or "").split()).rstrip("\\ ")
+    return text if len(text) <= 60 else text[:59].rstrip() + "…"

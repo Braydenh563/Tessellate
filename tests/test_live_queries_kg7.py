@@ -109,3 +109,16 @@ def test_a_quoted_value_finds_its_notes(client):
     a = _note(client, "---\nstatus: in progress\n---\n# Glaze")
     _note(client, "---\nstatus: done\n---\n# Kiln")
     assert _ids(client, 'prop:status="in progress"') == [a["id"]]
+
+
+def test_a_property_named_with_a_space_is_asked_for_in_quotes(client):
+    ids = [client.post("/entries", json={"content": f'---\nraise with: "[[@{name}]]"\n---\n# {name}'}).json()["id"] for name in ("Sam Lee", "Kay")]
+
+    def found(q):
+        return client.get("/entries/query", params={"q": q}).json()["ids"]
+
+    assert found('prop:"raise with"="@Sam Lee"') == [ids[0]]
+    assert found('prop:"raise with"=@Kay') == [ids[1]]
+    assert found('-prop:"raise with"="@Sam Lee"') == [ids[1]]
+    assert sorted(found('prop:"raise with"')) == sorted(ids)
+    assert [(t.kind, t.key, t.value) for t in parse('prop:"raise with"="@Sam Lee" lunch')] == [("prop", "raise with", "@Sam Lee"), ("word", None, "lunch")]

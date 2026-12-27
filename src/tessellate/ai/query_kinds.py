@@ -20,11 +20,15 @@ from pathlib import PurePath
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import study
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.core import cjk, clock, filetypes, task_line
 from tessellate.core.database import (
-    Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space, UNCATEGORISED,
+    Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
+    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED, private_step_reminders,
 )
+from tessellate.core.database_models_review import ReviewCard
+
 from tessellate.core.database_contacts import Contact
 from tessellate.core.database_models_more import Document, MediaUpload, Recording, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.picture_kinds import PICTURES
@@ -105,7 +109,7 @@ _INNER = frozenset(
     "source_entry_id target_entry_id filing_similar_id client_key stored_name filename is_private sealed_by_space deleted_at is_deleted is_draft is_board board_settings map_topic "
     "archived_at suggested_tags discarded_tags tag_suggest_off filing_state filing_proposal filing_offer user_filed pinned_context entities_extracted_at source_title source_path "
     "graph_pin_x graph_pin_y threads caption_model caption_edited vision_ocr_text vision_ocr_model gps_lat gps_lon content messages tags peaks markers segments derived state recovered "
-    "favicon page_text picture excerpt icon color details fields history period_start properties people importance repeat_day repeat_zone in_private_note board_only original_name text "
+    "favicon page_text picture excerpt icon color details fields history period_start properties people importance repeat_day repeat_zone in_private_note board_only original_name text due merged_into "
     "reason_confidence origin two_way props hidden_from_all ai_confidence done kind".split()
 )
 _TYPES = {bool: "flag", datetime: "date", int: "number", float: "number"}
@@ -209,7 +213,7 @@ class Book:
 
 #: Read for what is worked out of them, and never said as they are.
 _READ_TOO = frozenset(
-    "id workspace_id category_id entry_id source_id content messages tags details fields filename original_name text kind done archived_at board_settings source_entry_id target_entry_id".split()
+    "id workspace_id category_id entry_id source_id content messages tags details fields filename original_name text kind done archived_at board_settings source_entry_id target_entry_id key due".split()
 )
 
 
@@ -356,8 +360,10 @@ def _reminders(book: Book) -> list[dict]:
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
     docs = dict(book.session.execute(select(Reminder.id, Reminder.document_id).where(Reminder.document_id.is_not(None))).all())
     out = []
-    for row in book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at):
-        if row["entry_id"] in _hidden(book) or docs.get(row["id"]) in private_docs:
+    rows = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
+    stepped = private_step_reminders(book.session, [row["id"] for row in rows])  # a private goal's steps
+    for row in rows:
+        if row["id"] in stepped or row["entry_id"] in _hidden(book) or docs.get(row["id"]) in private_docs:
             continue
         row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=titles.get(row["entry_id"], ""), space=_spaces(book).get(row["workspace_id"], ""))
         row["recurring"] = "" if (row["recurring"] or "none") == "none" else row["recurring"]
@@ -504,8 +510,87 @@ def _space_rows(book: Book) -> list[dict]:
     return _held_by(book, "space", _spaces(book).values(), lambda name: {"_open": ""})
 
 
+def _flashcards(book: Book) -> list[dict]:
+    """The cards in the review queue and in saved decks. A card is due on a day, at no hour, and one past its day is due today, as the queue has it."""
+    today = book.now.replace(tzinfo=None, hour=0, minute=0, second=0, microsecond=0)
+    out = [*_queued_cards(book), *_deck_cards(book)]
+    for row in out:
+        row["due_at"] = max(row["due_at"].replace(hour=0, minute=0, second=0, microsecond=0), today) if row["due_at"] else None
+    return out
+
+
+def _queued_cards(book: Book) -> list[dict]:
+    """A queued card's words are read from its note again, so a rewritten note leaves none behind."""
+    notes = {row["id"]: row for row in book.rows("note")}
+    asked: dict[int, dict[str, str]] = {}
+    out = []
+    for row in book.select(ReviewCard, order=ReviewCard.due):
+        note = notes.get(row["entry_id"])
+        if note is None:
+            continue
+        if note["id"] not in asked:
+            asked[note["id"]] = {study.card_key(card): card.q for card in study.cards(note["content"])}
+        if q := asked[note["id"]].get(row["key"]):
+            row.update(_title=q, due_at=row.pop("due"), _open=note["_open"], note=note["_title"], space=note["space"])
+            out.append(row)
+    return out
+
+
+def _deck_cards(book: Book) -> list[dict]:
+    from tessellate.repo import study as study_repo
+
+    shown = study_repo.open_sources(book.session)
+    out = []
+    for doc in study_repo.marked_rows(book.session):
+        record = study_repo.record_of(doc.properties)
+        if not record or record["kind"] != "deck" or doc.is_private or doc.archived_at or not shown(doc):
+            continue
+        day = study_repo.due_day(record, doc.created_at)
+        row = {"_open": f"#/docs/{doc.id}", "note": doc.title.split(": ", 1)[-1], "space": _spaces(book).get(doc.workspace_id or "default", ""),
+               "due_at": datetime.combine(day, datetime.min.time()) if day else None, "created_at": book.local(doc.created_at)}
+        out.extend({"_title": line[6:].strip(), **row} for line in (doc.content or "").splitlines() if line.startswith("**Q:**"))
+    return out
+
+
+def _entities(book: Book) -> list[dict]:
+    """The people, places and things the notes name: one a person cannot see a mention of is not among them."""
+    notes = {row["id"]: row for row in book.rows("note")}
+    named: dict[int, list[str]] = defaultdict(list)
+    for entity, entry in book.session.execute(select(EntityMention.entity_id, EntityMention.entry_id).order_by(EntityMention.id)):
+        if entry in notes:
+            named[entity].append(notes[entry]["_title"])
+    rows = [row for row in book.select(Entity, Entity.merged_into.is_(None), order=Entity.name) if row["id"] in named]
+    for row in rows:
+        row.update(_title=row["name"], _open="", notes=list(dict.fromkeys(named[row["id"]])))
+    return rows
+
+
+def _note_groups(book: Book) -> list[dict]:
+    notes = {row["id"]: row["_title"] for row in book.rows("note")}
+    members: dict[int, list[str]] = defaultdict(list)
+    for group, entry in book.session.execute(select(NoteGroupMember.group_id, NoteGroupMember.entry_id).order_by(NoteGroupMember.added_at)):
+        if entry in notes:
+            members[group].append(notes[entry])
+    rows = book.select(NoteGroup, order=NoteGroup.name)
+    for row in rows:
+        row.update(_title=row["name"], _open="", notes=members.get(row["id"], []), space=_spaces(book).get(row["workspace_id"], ""))
+    return rows
+
+
+def _revisions(book: Book) -> list[dict]:
+    """Each kept earlier version of a note, never its words."""
+    notes = {row["id"]: row for row in book.rows("note")}
+    out = []
+    for entry, at in book.session.execute(select(EntryRevision.entry_id, EntryRevision.created_at).order_by(EntryRevision.created_at)):
+        if note := notes.get(entry):
+            out.append({"_title": note["_title"], "_open": note["_open"], "note": note["_title"], "created_at": book.local(at), "category": note["category"], "tags": note["tags"], "space": note["space"]})
+    return out
+
+
 _TYPED = ("image", "images", "photo", "photos", "picture", "pictures", "pic", "pics", "screenshot", "screenshots")
 _KINDS = [
+    #: Before notes: "note groups" begins with a note's own word.
+    Kind("group", NoteGroup, "note group", "note groups", ("note groups", "note group"), _note_groups, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _SPACE)),
     Kind("note", Entry, "note", "notes", ("notes", "note", "entries", "entry", "pages", "page"), _notes, holds="words", size="words",
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS, _LINKS, _FILES, _of("images", "images", *_TYPED), _of("pdfs", "PDFs", "pdf", "pdfs"),
                  _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "todo", "to do", "checkboxes", "left to do"), _of("boxes", "checklist", "checklists", "tick list")), shows=("words", "category", "created_at"),
@@ -515,7 +600,7 @@ _KINDS = [
     Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS), parts=(Part("code file", "code files", ("code files", "code file", "scripts", "script"), "code", True),)),
     Kind("board", Entry, "board", "boards", ("boards", "board", "whiteboards", "whiteboard"), _boards, size="things", holds="things", shows=("cards", "created_at"),
-         worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _of("cards", "cards", "card"), _of("things:number", "things on it", "things", "items")),
+         worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _of("cards", "cards", "card"), _of("things:number", "items", "things", "things on it")),
          parts=(Part("mind map", "mind maps", ("mind maps", "mind map", "mindmaps", "mindmap", "maps", "map"), "map", True),)),
     Kind("file", Attachment, "file", "files", ("files", "file", "attachments", "attachment", "uploads"), _files, size="size", shows=("size", "note"),
          worked=(_NOTE, _TAGS, _CATEGORY, _SPACE), parts=(Part("image", "images", _TYPED, "mime", "image"), Part("PDF", "PDFs", ("pdfs", "pdf", "pdf files"), "mime", "PDF"),
@@ -534,9 +619,17 @@ _KINDS = [
     Kind("tag", Entry, "tag", "tags", ("tags", "tag", "hashtags", "hashtag", "labels"), _tag_rows, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _WORDS, _of("last_used:date", "last used"), _USED_ON)),
     Kind("category", Category, "category", "categories", ("categories", "category"), _category_rows, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _WORDS, _of("last_used:date", "last used"), _USED_ON)),
     Kind("space", Space, "space", "spaces", ("spaces", "space", "workspaces", "workspace"), _space_rows, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _WORDS)),
+    Kind("flashcard", ReviewCard, "flashcard", "flashcards", ("flashcards", "flashcard", "flash cards", "flash card", "review cards", "review card"), _flashcards, when="due_at",
+         shows=("note", "due_at"), worked=(_of("due_at:date", *_CALLED["due_at"]), _NOTE, _SPACE)),
+    Kind("entity", Entity, "entity", "entities", ("entities", "entity"), _entities, size="notes", holds="notes", shows=("kind", "notes"),
+         parts=(Part("person", "people", ("people", "persons", "person"), "kind", "person"),),
+         worked=(_of("kind:text", "type", "kind"), _NOTES)),
+    Kind("revision", EntryRevision, "revision", "revisions", ("revisions", "revision", "versions", "version"), _revisions, shows=("created_at",),
+         worked=(_NOTE, _TAGS, _CATEGORY, _SPACE)),
 ]
 #: Tag, category and space rows are their notes counted: the model's own columns say nothing of them.
-_COUNTED = {"tag", "category", "space"}
+#: An entity's and a revision's columns say nothing a row does not.
+_COUNTED = {"tag", "category", "space", "revision", "entity"}
 
 
 def _with_fields(kind: Kind) -> Kind:
@@ -548,17 +641,18 @@ def _with_fields(kind: Kind) -> Kind:
 KINDS: dict[str, Kind] = {kind.key: _with_fields(kind) for kind in _KINDS}
 
 #: The tables a kind above is read with, as one of its fields.
-PARTS = frozenset("entry_properties goal_items whiteboard_nodes whiteboard_sketches whiteboard_objects media_uploads".split())
+PARTS = frozenset("entry_properties goal_items whiteboard_nodes whiteboard_sketches whiteboard_objects media_uploads entity_mentions note_group_members".split())
 #: Tables no question reads as a kind of thing: the app's own records, copies of what a kind already says, and what the
 #: app worked out about a note. A new table fails `tests/test_query_kinds.py` until it is a kind, a part or named here.
 LEFT_OUT = frozenset(
     "activity_runs ask_turns audit_log binned_readings board_libraries board_library_items board_library_marks chunk_vectors contact_interactions contact_notes contact_relations "
-    "derived_facts document_ai_edits document_ask_turns document_bookmarks document_links document_revisions document_vectors embeddings embeddings_staged entities "
-    "entity_mentions entry_bookmarks entry_categories entry_dates entry_opens entry_revisions goal_links goal_notes job_run_log job_runs jobs night_runs note_group_members "
-    "note_groups note_scores note_types page_reads promise_marks relation_types review_cards stays_home tensions user_preferences users vault web_pages".split()
+    "derived_facts document_ai_edits document_ask_turns document_bookmarks document_links document_revisions document_vectors embeddings embeddings_staged "
+    "entry_bookmarks entry_categories entry_dates entry_opens goal_links goal_notes job_run_log job_runs jobs night_runs "
+    "note_scores note_types page_reads promise_marks relation_types stays_home tensions user_preferences users vault web_pages".split()
 )
 
-_READ = (Entry, Reminder, Document, Attachment, MediaUpload, Recording, Contact, Goal, GoalItem, Bookmark, Conversation, Category, Space, EntryLink, EntryProperty, WhiteboardNode, WhiteboardSketch, WhiteboardObject)
+_READ = (Entry, Reminder, Document, Attachment, MediaUpload, Recording, Contact, Goal, GoalItem, Bookmark, Conversation, Category, Space, EntryLink, EntryProperty, WhiteboardNode, WhiteboardSketch, WhiteboardObject,
+         ReviewCard, Entity, EntityMention, NoteGroup, NoteGroupMember, EntryRevision)
 _BOOKS: dict[tuple, tuple[tuple, Book]] = {}
 _BOOKS_MAX = 2
 
@@ -567,7 +661,8 @@ def book(session: Session, now: datetime) -> Book:
     """The notebook as tables, kept while nothing it is read from has been written: a follow-on reads no row twice."""
     now = clock.on_users_zone(now)
     where = (scope(session), str(now.tzinfo))
-    seen = (tuple(writes(model) for model in _READ), session.execute(select(func.count(Entry.id), func.max(Entry.updated_at))).one())
+    #: The day too: a card past its day is due on the day it is read.
+    seen = (now.date(), tuple(writes(model) for model in _READ), session.execute(select(func.count(Entry.id), func.max(Entry.updated_at))).one())
     held = _BOOKS.get(where)
     if held and held[0] == seen:
         #: This request's own session and clock over the rows already read: another thread may be reading them too.

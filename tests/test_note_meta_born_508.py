@@ -21,7 +21,7 @@ def _fit() -> str:
 def test_a_line_is_born_measuring() -> None:
     born = JS.split("noteMetaFit.observe = ", 1)[1].split("\n};\n", 1)[0]
     assert 'meta.classList.add("is-measuring")' in born
-    assert "more.hidden = !folds" in born and "more.firstChild.textContent = `+${folds}`" in born, "the reset state"
+    assert "more.hidden = !folds.length" in born and "more.firstChild.textContent = `+${folds.length}`" in born, "the reset state"
     assert 'more.style.visibility = "hidden"' in born, "the +N it is measured with is not seen before the fit"
     assert "ResizeObserver.prototype.observe.call(noteMetaFit, meta)" in born
 
@@ -45,6 +45,10 @@ def test_a_line_still_measuring_is_fitted_again_when_shown() -> None:
 
 def test_phone_line_is_not_born_measuring() -> None:
     """A phone's line wraps rather than folds (L-ui-modernisation-439): born measuring, it folded tags at 390 that
-    the wrapped line shows (79 of 80 rows folded against 0 on the base, measured 2026-12-12)."""
+    the wrapped line shows (79 of 80 rows folded against 0 on the base, measured 2026-12-12). Since L-general-6362 it
+    is born folded, its branch apart from the measuring one."""
     body = JS.split("noteMetaFit.observe = ", 1)[1].split("\n};\n", 1)[0]
-    assert '!matchMedia("(max-width: 599.98px)").matches' in body
+    assert 'const phone = matchMedia("(max-width: 599.98px)").matches;' in body
+    phone, wide = body.split("if (phone) ", 1)[1].split("\n    else {", 1)
+    assert "el.hidden = true" in phone and "is-measuring" not in phone
+    assert 'meta.classList.add("is-measuring")' in wide

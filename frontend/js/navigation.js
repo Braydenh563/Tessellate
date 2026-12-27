@@ -151,7 +151,7 @@ function rowMenuAtEvent(event) {
   if (target.closest("#entry-list img") && !target.closest(".att-card")) return null;
   const host = target.closest(ROW_MENU_HOSTS);
   if (!host) return null;
-  const opener = [...host.querySelectorAll('.menu-wrap > [aria-haspopup="menu"]')].find(
+  const opener = [...host.querySelectorAll('.menu-wrap > [aria-haspopup="menu"], .menu-wrap[data-row-menu] > button')].find(
     (button) => button.closest(ROW_MENU_HOSTS) === host
   );
   return opener ? { host, opener } : null;
@@ -765,7 +765,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       !mdColumnsFrom.opens(lines[i]) &&
       !MD_TOC_LINE.test(lines[i]) &&
       !MD_PAGE_BREAK.test(lines[i]) &&
-      lines[i].trim() !== "$$" &&
+      !mdMathBlockFrom(rawLines, i) &&
       !mdList.item(lines[i], false) &&
       !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
     ) {

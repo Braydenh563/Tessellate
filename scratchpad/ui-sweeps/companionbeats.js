@@ -57,7 +57,10 @@ const SHOTS = `${process.env.SCRATCH || '.'}/shots`;
   console.log('resize small', JSON.stringify(small));
   // 4. Call back from off screen.
   await page.evaluate(() => { const b = document.getElementById('nm-buddy'); b.style.transform = 'translate(3000px, -400px)'; nmb.x = 3000; nmb.y = -400; });
-  await page.evaluate(() => nameMarkBuddyCallBack());
+  //: With a place kept it asks which pages to forget, and answers only once that is closed.
+  const called = page.evaluate(() => nameMarkBuddyCallBack());
+  await page.getByRole('button', { name: 'Call back', exact: true }).click({ timeout: 4000 }).catch(() => {});
+  await called;
   await page.waitForTimeout(1200);
   const back = await page.evaluate(() => { const r = document.getElementById('nm-buddy').getBoundingClientRect(); return { box: [r.left, r.top, r.right, r.bottom].map(Math.round), spots: localStorage.getItem('nm-buddy-spots'), pinned: nmb.pinned }; });
   console.log('call back', JSON.stringify(back));

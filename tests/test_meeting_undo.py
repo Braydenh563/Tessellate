@@ -18,7 +18,7 @@ def _block(head: str) -> str:
 def test_each_meeting_act_pushes_an_undo():
     assert 'pushUndo("Started a meeting"' in _block("async function openNewMeeting(")
     assert 'pushUndo("Made a reminder from an action item"' in _block("async function meetingRemind(")
-    assert 'pushUndo(\n    "Added a transcript to the meeting"' in _block("async function meetingAppendUndoable(")
+    assert 'pushEntriesPutUndo("Added a transcript to the meeting"' in _block("async function meetingAppendUndoable(")
     assert 'pushUndo("Saved a recording as a meeting"' in _block("async function meetingCreateUndoable(")
     assert 'pushUndo("Saved a transcript as a document"' in _block("async function saveMeetingDocument(")
 

@@ -1476,7 +1476,7 @@ TAIL_TOPICS.extend(
                 "- Press a legend colour to hide that category.\n"
                 "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
                 "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links.\n"
-                "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline, Subway, or a 3D scene.\n"
+                "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Map of meaning, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline, Subway, or a 3D scene.\n"
                 "- View, in Options, has Lines (Main lines or All lines), Shape (Organic, Clusters or Galaxy; Web only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
                 "- Legend hides the key.\n"
                 "## The other sections\n- Show has Similar notes, People and places, Documents, Boards, Tags, Attachments, Goals, Reminders, Bookmarks, Recordings, Unwritten links and Hide unlinked.\n"
@@ -1791,7 +1791,7 @@ TAIL_TOPICS.extend(
                 "- Press a sentence (or arrows, Enter) to light its line; Escape lets go.\n"
                 "- The foot line counts sentences with no source.\n"
                 "- When an agent answer takes more than one step, a line above counts them; press it for details.\n"
-                "- A number or name found in nothing it read gets a heads-up, so check it."
+                "- A number or name found in nothing it read gets a heads-up, so check it; one made up about you is taken out."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import bounds, library_offers, moved_out, paging, typed_line
 from tessellate.entry import reminder_events
-from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule, repeat_zone
+from tessellate.api.reminder_calendar import google_once, ics_response, ics_time, link_zone, repeat_rule
 from tessellate.entry.reminder_detail_schemas import DetailIn
 from tessellate.entry.schemas import not_blank
 from tessellate.api.this_computer import this_computer_only
@@ -26,7 +26,7 @@ from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, ics_zones, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
-from tessellate.core.database import paper_private, PRIVATE_SPACES, Entry, utcnow
+from tessellate.core.database import PRIVATE_SPACES, Entry, paper_private, private_step_reminders, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space, reminders
 from tessellate.entry.reminders import Priority, Recurring, ReminderUpdate
@@ -66,6 +66,8 @@ class ReminderCreate(DetailIn):
     #: rule below otherwise refuses.
     restore: bool = False
     done: bool = False
+    #: Duplicate's door: the reminder this one is a copy of, whose repeat it takes whole (`copy_series`).
+    like: int | None = None
 
     @field_validator("repeat_zone")
     @classmethod
@@ -129,7 +131,7 @@ def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
     return {"text": PRIVATE_REMINDER, "target_title": None} if reminder.workspace_id in private else None
 
 
-def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) -> dict:
+def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None, stepped: set[int] | None = None) -> dict:
     entry_preview = None
     #: About a private note or document: the lock screen's list (INBOX 1553), the pickers and "Ask Atlas" leave
     #: such a reminder out (L-chat-7406).
@@ -154,7 +156,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
         "done": reminder.done,
         "entry_id": reminder.entry_id,
         "entry_preview": entry_preview,
-        "private": private,
+        "private": private or reminder.id in (private_step_reminders(session, [reminder.id]) if stepped is None else stepped),
         #: Laid over the row where it is announced (a notification, the toast,
         #: the centre): a private space's reminder without its words or what
         #: it is about (INBOX 1727); null for any other.
@@ -172,6 +174,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
         #: How the repeat and the alert read back, from the reader that read them.
         "repeat_words": _repeat_words(reminder.recurring, reminder.repeat_zone),
         "repeat_zone": reminder.repeat_zone,
+        "google_once": google_once(reminder),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
         **reminder_events.fields(reminder),
         #: A later note moved or called off the day it was set for; null for most.
@@ -331,7 +334,10 @@ def end_feed_link(session: Session = Depends(get_session)) -> dict:
 
 
 def _keeps_to_itself(session: Session, reminder) -> bool:  # noqa: ANN001
-    """A reminder about a private or binned note or document stays out of a followed link whole: its own words are about it."""
+    """A reminder about a private or binned note or document, or of a private goal's step, stays out of a followed
+    link whole: its own words are about it."""
+    if private_step_reminders(session, [reminder.id]):
+        return True
     if reminder.document_id is not None:
         document = documents_repo.find(session, reminder.document_id)
         if document is None or document.is_private or document.deleted_at is not None:
@@ -394,13 +400,11 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "text": reminder.text,
         "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    zone = ics_zones.series_zone(reminder.repeat_zone, repeat_zone())
+    zone = link_zone(reminder)
     #: A link's times are moments unless the person's zone is named, and then its rule's last day is one too.
-    #: A kept zone Google has no name for (a fixed offset, a file's own) cannot carry the repeat's days.
-    unnamed = reminder.repeat_zone and getattr(zone, "key", None) is None
-    if not unnamed and (rule := repeat_rule(reminder, zone or timezone.utc)):
+    if not google_once(reminder) and (rule := repeat_rule(reminder, zone or timezone.utc)):
         google["recur"] = f"RRULE:{rule}"
-        if zone and zone is not timezone.utc:  # the person's clock and its zone, so the rule's days are theirs
+        if zone and zone is not timezone.utc:  # that clock and its zone, so the rule's days are its own
             first, last = (clock.aware_utc(at).astimezone(zone) for at in (reminder.due_at, end))
             google |= {"dates": f"{first:%Y%m%dT%H%M%S}/{last:%Y%m%dT%H%M%S}", "ctz": zone.key}
     outlook = {
@@ -529,7 +533,8 @@ def list_reminders(
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     moved = moved_out.for_reminders(session, rows)
-    return [_to_out(session, r, moved) for r in rows]
+    stepped = private_step_reminders(session, [r.id for r in rows])  # read once for the page, not once a row
+    return [_to_out(session, r, moved, stepped) for r in rows]
 
 
 @router.post("", status_code=201)
@@ -562,6 +567,8 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
         **reminder_detail.stored(body.model_dump()),
         **reminder_events.stored(body.kind, body.end_at),
     )
+    if body.like is not None:
+        reminder_repo.copy_series(session, reminder, body.like)
     session.commit()
     return {**_to_out(session, reminder), "duplicate": twin is not None}
 

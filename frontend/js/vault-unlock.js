@@ -25,6 +25,7 @@
     if (!opened) return false;
     vaultOpen = true;
     toast("Private notes unlocked.");
+    document.dispatchEvent(new CustomEvent("private-notes-open")); // a hidden answer in the open chat (chat-list.js)
     await loadEntries().catch(() => {});
     return true;
   }
@@ -71,6 +72,7 @@
   const TAB_KEEPS = [
     "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
     "shelvesOfferDismissed", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
+    "chat-open", // the open chat's number, never a private one's
   ];
   //: Things gathered by hand, sealed with the typed words and handed back.
   const TAB_SEALS = ["obj-tray"];

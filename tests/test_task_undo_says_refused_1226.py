@@ -40,10 +40,9 @@ def test_the_tasks_views_undo_and_redo_send_the_hash_of_the_text_they_replace():
     put = _function(frontend_text("undo-kit.js"), "function pushEntriesPutUndo(")
     out = _node(
         "const sent = []; let step; const renderRemindersWidget = () => {};\n"
-        "const apiJson = async () => ({ before: 'a', content: 'b', before_hash: 'A', content_hash: 'B', reminders: [],"
+        "const apiJson = async (path, o) => o.method === 'PUT' ? void sent.push([path, JSON.parse(o.body).base_hash]) : ({ before: 'a', content: 'b', before_hash: 'A', content_hash: 'B', reminders: [],"
         " to: { entry_id: 9, before: 'c', content: 'd', before_hash: 'C', content_hash: 'D' } });\n"
         "const loadTasks = async () => {}; const refreshEntries = async () => {}; const listRefocus = () => {}; const $ = () => null;\n"
-        "const api = async (path, o) => sent.push([path, JSON.parse(o.body).base_hash]);\n"
         "const pushUndo = (label, undo, redo) => (step = { undo, redo });\n"
         f"{put}\n{send}\n"
         "send({ entry_id: 4 }, '/to-note', { line: 2 }, 'x').then(() => step.undo()).then(() => step.redo()).then(() => console.log(JSON.stringify(sent)));"
@@ -57,7 +56,7 @@ def test_a_refused_undo_says_so_and_leaves_the_stack():
     put = _function(frontend_text("undo-kit.js"), "function pushEntriesPutUndo(")
     out = _node(
         "let step; const pushUndo = (label, undo, redo) => (step = { undo, redo }); const refreshEntries = async () => {}; const toast = { refused: new Set() };\n"
-        "const api = async () => { throw Object.assign(new Error('x'), { status: 409, detail: { code: 'edit_conflict' } }); };\n"
+        "const apiJson = async () => { throw Object.assign(new Error('x'), { status: 409, detail: { code: 'edit_conflict' } }); };\n"
         f"{put}\n"
         "pushEntriesPutUndo('x', [{ id: 1, before: {}, after: {} }]);\n"
         "const said = async (run) => run().catch((e) => [e.message, e.refused]);\n"

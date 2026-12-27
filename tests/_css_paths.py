@@ -148,6 +148,7 @@ CSS_FILES = [
     CSS_DIR / "questions-lazy.css",
     #: The Notes tab's Goals view (goals-view.js loads it, Brief 98).
     CSS_DIR / "goals-lazy.css",
+    CSS_DIR / "still-open-lazy.css",
     #: The Notes tab's Promises view (promises-view.js loads it).
     CSS_DIR / "promises-lazy.css",
     CSS_DIR / "screen-driver-lazy.css",
@@ -197,8 +198,6 @@ CSS_FILES = [
     CSS_DIR / "quick-access-lazy.css",
     #: Files dragged in from outside the window (settings-wiring.js's dragenter stub).
     CSS_DIR / "file-drop-lazy.css",
-    #: The no-model notice's split button (offline-split.js loads it, INBOX 904 B05).
-    CSS_DIR / "offline-split-lazy.css",
     #: The Settings listeners' additions: the theme cards' eye (settings-controls.js).
     CSS_DIR / "settings-controls-lazy.css",
     #: The density strip's year and month labels (timeline-ticks.js loads it).
@@ -207,6 +206,8 @@ CSS_FILES = [
     CSS_DIR / "sketch-pad.css",
     #: A private chat's empty pane (chat-private.js, `LAZY_MODULES.chatPrivate`, INBOX 1481).
     CSS_DIR / "chat-private-lazy.css",
+    #: A locked private space's own page (private-spaces.js, `LAZY_MODULES.privateSpaces`, L-general-8440).
+    CSS_DIR / "private-spaces-lazy.css",
     #: The Notes sidebar's folds (C43).
     CSS_DIR / "sidebar-folds-lazy.css",
     #: The thrown companion's fates (companion-throw.js loads it, D6).

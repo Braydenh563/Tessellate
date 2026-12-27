@@ -111,10 +111,9 @@ def test_the_agent_created_category_starts_automatic(client):
 
 
 def test_a_database_that_needs_the_per_space_rebuild_keeps_its_colours(tmp_path):
-    """`_rebuild_categories_unique_constraint` copies a fixed column list into
-    a new table. A column it does not name is gone after the rebuild, and a
-    `colour` the person chose would silently disappear on the one start that
-    rebuilds, so the copy names it."""
+    """The rebuild copies the rows into a new table. A column it left out would
+    be gone after it, and a `colour` the person chose would silently disappear
+    on the one start that rebuilds (`database_ids`)."""
     path = tmp_path / "old.db"
     conn = sqlite3.connect(str(path))
     try:

@@ -36,7 +36,9 @@ SUITE_LOCAL = SUITE_NOW.astimezone().replace(tzinfo=None)
 HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.briefing", "utcnow"),
     ("tessellate.api.chat_by_name", "user_now"),
+    ("tessellate.api.chat_elsewhere", "user_now"),
     ("tessellate.api.chat_extra", "user_now"),
+    ("tessellate.api.chat_general", "user_now"),
     ("tessellate.api.chat_nearest", "user_now"),
     ("tessellate.api.onebox", "user_now"),
     ("tessellate.api.routes_kept_numbers", "user_now"),
@@ -187,8 +189,10 @@ def pin_clock(monkeypatch, now: datetime | Callable[[], datetime]) -> None:  # n
     # and calls it reads the pinned clock like the app does.
     fakes = {"user_now": user, "utcnow": utc}
     for name, attr in HOLDERS:
-        if (module := sys.modules.get(name)) is not None:
-            monkeypatch.setattr(module, attr, fakes[attr])
+        module = sys.modules.get(name)
+        if module is None or (not hasattr(module, attr) and getattr(module.__spec__, "_initializing", False)):
+            continue  # half imported on another thread: its own import line, still to run, takes the pinned one
+        monkeypatch.setattr(module, attr, fakes[attr])
 
 
 def unpin_late_imports() -> None:
