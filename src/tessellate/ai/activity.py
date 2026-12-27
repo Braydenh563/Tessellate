@@ -702,7 +702,7 @@ def _theme_group(notes: list[tuple[str, dict[str, str], dict[str, str]]]) -> tup
     while len(found) < _THEME_MOST and (best := _theme_best(notes, left)):
         stem, held = best
         word = next(notes[i][1][stem] for i in held if stem in notes[i][1])
-        found.append((realise.opening(word).lower(), [notes[i][0] for i in held]))
+        found.append((realise.opening(word.lower()), [notes[i][0] for i in held]))
         left = [i for i in left if i not in held]
     return found, [notes[i][0] for i in left]
 

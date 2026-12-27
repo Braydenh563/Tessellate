@@ -8,6 +8,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from tessellate.ai.composer_tally import _MONEY
 from tessellate.core.calendar_words import MONTHS_SHORT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
@@ -17,7 +18,6 @@ _NO_FIGURE = lazy_compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)? {_MONTH}\b(?:,? \d{{4}}
 _CLOCKED = lazy_compile(r"(?<![\d:])(?:(\d{1,2}):)?(\d{1,3}):(\d\d)(?![\d:])")
 _LASTED = lazy_compile(r"\b(?:(\d{1,2})\s?(?:h|hrs?|hours?)\s?)?(\d{1,3})\s?(?:m|mins?|minutes?)\b", re.I)
 _FAR = lazy_compile(r"\b(\d{1,4}(?:\.\d+)?)\s?(km|k|miles?|mi)\b", re.I)
-_PRICE = lazy_compile(r"([$£€¥])\s?(\d[\d,]*(?:\.\d+)?)")
 #: "Spotify 11.99 a month", "Rent 650": a label, then its number, with nothing after but what it is per.
 _LABELLED = lazy_compile(r"^[A-Za-z][\w' &/-]{0,40}?[: ]\s?(\d[\d,]*(?:\.\d+)?)(?: (?:a|per|each) \w+)?\W*$")
 
@@ -35,7 +35,7 @@ def _number(text: str) -> float:
 def of(line: str) -> list[Figure]:
     """The line's figures: its price, its distance and how long it took, or the one number after its label."""
     text = _NO_FIGURE.sub(" ", line).strip(" ,")
-    out = [Figure(_number(m[2]), m[1]) for m in _PRICE.finditer(text)]
+    out = [Figure(_number(m[2]), m[1]) for m in _MONEY.finditer(text)]
     out += [Figure(float(m[1]), "km" if m[2].lower().startswith("k") else "mi") for m in _FAR.finditer(text)]
     if found := _CLOCKED.search(text):
         out.append(Figure(int(found[1] or 0) * 3600 + int(found[2]) * 60 + int(found[3]), "time"))

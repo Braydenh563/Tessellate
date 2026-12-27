@@ -144,7 +144,8 @@ def _pay(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
 
 def _course(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
     words = m["what"].lower().split()
-    if any(all(_has(content, w) for w in words) for _, content, _t, _s in notes):
+    #: A final is an exam; an exam need not be the final.
+    if any(all(_has(content, w) or (w == "exam" and _has(content, "final")) for w in words) for _, content, _t, _s in notes):
         return None
     return _unsaid(f"when the {m['course'].upper()} {' '.join(words[1:])} is")
 

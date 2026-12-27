@@ -38,7 +38,7 @@ _PER = re.compile(rf"{ASK_LEAD}(?:how much|what)(?:'s| is| was| does| would| wil
 _VERB = re.compile(rf"{ASK_LEAD}what (?:does|did|do|will|has|have) (?P<who>it|that|this|she|he|they) (?P<verb>[a-z]+?)(?:s|ed)?(?: (?P<obj>me|us)(?: (?:to do|for))?)?{_END}", re.I)
 #: "How much will it cost", "for how long": the framed note's own price or length (L-chat-1906).
 _COST = re.compile(rf"{ASK_LEAD}(?:how much(?: (?:is|was|(?:will|does|would|did) {IT} (?:cost(?: me)?|be)|(?:is|was) {IT}|(?:do|did|will) (?:i|we) (?:pay|owe|lend|spend)))?|what (?:does|will|did) {IT} cost){_END}", re.I)
-_LONG = re.compile(rf"{ASK_LEAD}(?:for )?how long(?: for| is {IT}(?: for)?| (?:does|will|did|do) (?:{IT}|they) (?:be|last|go for|run for|take))?{_END}", re.I)
+_LONG = re.compile(rf"{ASK_LEAD}(?:for )?how long(?: for| is {IT}(?: for)?| (?:does|will|did|do) (?:{IT}|they) (?:be|last|go for|run for|take)| (?:am i|are we|will i be|will we be) (?:away|gone|there)(?: for)?)?{_END}", re.I)
 #: "What days", "which days is it on": the weekdays the note repeats on, else the day it names.
 _DAYS = re.compile(rf"{ASK_LEAD}(?:on )?(?:what|which) days(?: (?:is|are|was) (?:{IT}|they)(?: on)?)?{_END}", re.I)
 #: "To who", "who with", "what for", "where from": the words after that preposition in the framed note.
@@ -78,14 +78,8 @@ class Ask:
 def read(question: str, now: datetime) -> Ask | None:
     """The ask of a follow-up that names no thing of its own; None for any other sentence."""
     said = " ".join((question or "").split())
-    if _WHERE.match(said):
-        return Ask("where")
-    if _COST.match(said):
-        return Ask("cost")
-    if _LONG.match(said):
-        return Ask("long")
-    if _DAYS.match(said):
-        return Ask("days")
+    if plain := next((kind for kind, shape in (("where", _WHERE), ("cost", _COST), ("long", _LONG), ("days", _DAYS)) if shape.match(said)), None):
+        return Ask(plain)
     if after := _AFTER.match(said):
         return Ask("after", (after["to"] or after["then"]).lower(), who="who" if re.search(r"\bwhom?\b", said, re.I) else "")
     if (per := _PER.match(said)) and (period := _period(per["per"], now)):
@@ -110,6 +104,11 @@ def _framed(history: list[dict] | None) -> dict:
     return {}
 
 
+def _listed_figures(history: list[dict] | None) -> bool:
+    """"What's that a year" after a list of amounts is of them all, which the readers over the lines add."""
+    return len(re.findall(r"^- .*\d", str((history or [{}])[-1].get("answer") or ""), re.M)) > 1
+
+
 def said(session: Session, question: str, history: list[dict] | None, now: datetime) -> str | None:
     """The follow-up answered from the notes the last frame holds, read again by id (client input, so a
     binned or private note is never reached); None when it is no such follow-up or they do not say."""
@@ -118,6 +117,8 @@ def said(session: Session, question: str, history: list[dict] | None, now: datet
     frame = _framed(history)
     ids = [i for i in frame.get("note_ids") or [] if type(i) is int][:3]
     ask = read(question, now) if ids else None
+    if ask and ask.kind == "per" and _listed_figures(history):
+        return None
     rows = visible_notes.by_ids(session, ids) if ask else []
     told = answer(ask, [(row.id, row.content or "") for row in rows], str(frame.get("subject") or ""), now) if rows else None
     #: "Who with" names nothing to search for: the one note it is about says it, or does not.

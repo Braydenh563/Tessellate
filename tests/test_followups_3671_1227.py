@@ -161,3 +161,22 @@ def test_an_answer_of_one_line_is_the_only_one(notebook):
 def test_a_thing_the_notes_do_not_hold_is_not_priced_from_an_older_note(notebook):
     said = notebook([(9, "Born in 1994, passport renewed for $90")])("how old am I?", "tell me about the pottery course", "how much will it cost", "for how long")
     assert "will the" not in said[2] and "1994" not in said[2] + said[3], said
+
+
+def test_a_list_of_figures_is_averaged_and_counted_by_the_year(notebook):
+    said = notebook(NOTES)("what are my subscriptions", "what's that a year", "how many are under 5", "average?", "average number of words per note")
+    assert said[1] == "401.76 a year: 33.48 times 12.", said
+    assert said[2].startswith("One of those 3 is under 5:") and "iCloud" in said[2], said
+    assert said[3] == "The average of the 3 is 11.16.", said
+    assert "words" in said[4], said
+    assert "words" in notebook([])("average?")[0]
+
+
+def test_how_far_in_total_adds_the_runs_listed(notebook):
+    assert notebook(RUNS)("list my runs", "which was longest", "how far in total")[-1] == "Together they come to 13 km in 1:12:00."
+
+
+def test_the_nights_away_and_an_exam_the_note_calls_a_final(notebook):
+    said = notebook(NOTES)("tell me about the trip to Lisbon", "how long am I away", "when's my stat1070 exam")
+    assert said[1].startswith("7 nights, from 9 January"), said
+    assert "22 January" in said[2], said

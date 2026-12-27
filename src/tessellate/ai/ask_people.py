@@ -119,17 +119,18 @@ _WITH_ME = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| am| are)? (?:(?:i|we) (?:g
 _GO = re.compile(r"\b(?:go(?:ing)?|fly(?:ing)?|flights?|travell?(?:ing)?|trip|driv(?:e|ing)|heading|holiday|weekend away|train|ferry)\b", re.I)
 
 
+def _days_ahead(sentence: str, written: datetime, now: datetime) -> list:
+    spans = [s for s in recognise.recognise(sentence, now=written) if s.kind in ("date", "datetime") and s.rank == 0]
+    return [d for s in spans if (d := s.value.date() if isinstance(s.value, datetime) else s.value) >= now.date()]
+
+
 def _along(session: Session, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
     """The soonest line ahead that says a going and who it is with."""
     from tessellate.repo import visible_notes
 
-    ahead = []
-    for row in visible_notes.texts(session):
-        for sentence in ask_focus._sentences(row.content or "") if _GO.search(row.content or "") else ():  # noqa: SLF001
-            days = [d for s in recognise.recognise(sentence, now=row.created_at or now) if s.kind in ("date", "datetime") and s.rank == 0
-                    if (d := s.value.date() if isinstance(s.value, datetime) else s.value) >= now.date()]
-            if days and _GO.search(sentence) and ask_focus.after("with", sentence, now):
-                ahead.append((min(days), row.id, row.content, sentence))
+    goings = [(row, s) for row in visible_notes.texts(session) for s in ask_focus._sentences(row.content or "") if _GO.search(s)]  # noqa: SLF001
+    ahead = [(min(days), row.id, row.content, s) for row, s in goings
+             if (days := _days_ahead(s, row.created_at or now, now)) and ask_focus.after("with", s, now)]
     if not ahead:
         return None
     _day, note_id, content, sentence = min(ahead)

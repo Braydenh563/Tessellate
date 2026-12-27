@@ -167,11 +167,17 @@ def _set_events(session: Session, question: str, now: datetime) -> list[dict] | 
     return [{"type": "answer", "delta": summed.text, "records": True, "tabled": True}, {**grounding.listed_event([]), "next": summed.asks}] if summed else None
 
 
+def _not_of_the_tables(question: str, history: list[dict] | None, now: datetime) -> bool:
+    """"Find a note": which one is asked, and the reply names it; "average?" after a list of figures is of that list."""
+    return bool(composer_suggest.open_ended(question) or acronym_ask.name_asked(question)
+                or composer_extra.composer_follow.composer_working_set.averages(question, history, now))
+
+
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
-    if composer_suggest.open_ended(question) or acronym_ask.name_asked(question):
-        return None  # "find a note": which one is asked, and the reply names it
+    if _not_of_the_tables(question, history, now):
+        return None
     if not (for_model or model_up) and (summed := _set_events(session, question, now)):
         return summed
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):

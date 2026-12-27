@@ -5,6 +5,8 @@ read the same lines). "Which is newest", "sort them by date", "how many of them 
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date
 
 from tessellate.ai import composer_shown, composer_working_table, fact_check, composer_line_figures, realise
@@ -30,16 +32,30 @@ _SORT_BY = re.compile(rf"{request_words.SET_LEAD}(?:sort|order|rank|arrange) (?:
 _WHICH = re.compile(rf"{request_words.SET_LEAD}which (?:one )?(?:is|was)(?: the)? (?P<w>earliest|oldest|soonest|next|newest|most recent|latest|furthest)(?: one)?\W*$", re.I)
 _HOW_MANY = re.compile(rf"{request_words.SET_LEAD}how many (?:of (?:them|those|these) |are there |is there )?(?:(?:are|is|do|mention) )?(?:(?:about|on|for|with|mention(?:s|ing)?|say|says) )?(?P<x>[\w' -]{{0,40}}?)\W*$", re.I)
 _OVER = re.compile(
-    rf"{request_words.SET_LEAD}how many (?:of (?:them|those|these) )?(?:are |is |cost |were |was )?"
+    rf"{request_words.SET_LEAD}how many (?:of (?:them|those|these) )?(?:are |is |costs? |were |was |go |went )?"
     r"(?P<way>over|above|more than|longer than|at least|under|below|less than|shorter than|cheaper than|at most) (?P<sign>[$£€])?(?P<n>\d[\d,]*(?:\.\d+)?) ?(?P<unit>[a-z]+)?\W*$", re.I)
 _WAYS = {"over": "o", "above": "o", "more than": "o", "longer than": "o", "at least": "ge", "under": "u", "below": "u", "less than": "u", "shorter than": "u",
          "cheaper than": "u", "at most": "le"}
 #: How a typed unit names one of the lines' ("minutes" is their time).
 _UNIT_WORDS = {"time": "min", "km": "k", "mi": "mi", "$": "dollar", "£": "pound", "€": "euro"}
 _MOST = re.compile(rf"{request_words.SET_LEAD}(?:which|what)(?: one| of (?:them|those|these))?(?:'s| is| was| costs?| were)?(?: the)? (?P<w>{'|'.join(composer_line_figures.WORDS)})(?: one| of (?:them|those|these))?\W*$", re.I)
-_TOTAL = re.compile(rf"{request_words.SET_LEAD}(?:total|sum|add up) (?:them|those|these|it)(?: up)?\W*$|{request_words.SET_LEAD}what(?:'s| is) the total\W*$", re.I)
+_TOTAL = re.compile(rf"{request_words.SET_LEAD}(?:total|sum|add up) (?:them|those|these|it)(?: up)?\W*$|{request_words.SET_LEAD}what(?:'s| is) the total\W*$"
+                    rf"|{request_words.SET_LEAD}how (?:much|far|long) (?:is (?:it|that) )?(?:in total|altogether|all up|in all)\W*$", re.I)
+_MEAN = re.compile(rf"{request_words.SET_LEAD}(?:(?:what(?:'s| is) )?(?:the |their )?average|average (?:them|those|these))\W*$", re.I)
+#: "What's that a year" over amounts said by the week or month: the total times how many of them a year holds.
+_YEARLY = re.compile(rf"{request_words.SET_LEAD}(?:(?:what(?:'s| is) (?:that|it|the total)|how much is (?:that|it)) )(?:a|per|each) year\W*$", re.I)
+_PER_YEAR = {"week": 52, "fortnight": 26, "month": 12, "quarter": 4}
+_PER = re.compile(r"\b(?:a|per|each) (week|fortnight|month|quarter)\b", re.I)
 _COMPARE = re.compile(rf"{request_words.SET_LEAD}compare (?:them|those|these)\W*$", re.I)
 _NTH = re.compile(rf"{request_words.SET_LEAD}(?:which (?:one )?is |what(?:'s| is) )?(?:the )?(?P<n>first|second|third|fourth|fifth|last)(?: one)?\W*$", re.I)
+
+
+@dataclass(frozen=True)
+class _Turn:
+    ctx: Ctx
+    listed: dict
+    items: list[str]
+    today: date
 
 
 def _plain(text: str) -> str:
@@ -63,7 +79,7 @@ def rows(answer: str) -> list[str]:
 
 
 #: What a turn over the lines says of them: that turn is no new list, so "sort them" still means the list before it.
-_OF_THE_LINES = re.compile(r"\bThat is the [a-z ]+ of the \d+\b|\bamounts add up to\b|^None of those \d+ |^Together they come to\b")
+_OF_THE_LINES = re.compile(r"\bThat is the [a-z ]+ of the \d+\b|\bamounts add up to\b|^None of those \d+ |^Together they come to\b|^The average of the \d+ is\b|^[$£€]?[\d,.]+ a year: ")
 _PICKED = re.compile(r"^(?:The (?:first|second|third|fourth|fifth|last) one|There is only the one): ")
 
 
@@ -188,6 +204,30 @@ def _total(items: list[str]) -> Reply | None:
     return Reply(f"Together they come to {' in '.join(sums)}.")
 
 
+def _mean(items: list[str]) -> Reply | None:
+    """"Average?" over the lines: of each unit they share."""
+    units = composer_line_figures.by_unit(items)
+    said = [composer_line_figures.said(sum(v for _, v in rows) / len(rows), unit) for unit, rows in units.items()]
+    counted = max((len(rows) for rows in units.values()), default=0)
+    return Reply(f"The average of the {counted} is {' in '.join(said)}.") if said else None
+
+
+def averages(question: str, history: list[dict] | None, now) -> bool:  # noqa: ANN001
+    """Whether "average?" is of the figures the last list gave, so the notebook's own averages are not read for it."""
+    asked = " ".join((question or "").split())
+    return bool(history and _MEAN.match(asked)) and _mean(_said_rows(listed_turn(Ctx(asked, [], now, history=history)))) is not None
+
+
+def _yearly(items: list[str]) -> Reply | None:
+    units = composer_line_figures.by_unit(items)
+    pers = {found[1].lower() if (found := _PER.search(r)) else "" for r in items}
+    if len(units) != 1 or len(pers) != 1 or not (times := _PER_YEAR.get(pers.pop())):
+        return None
+    unit, rows = next(iter(units.items()))
+    each = sum(v for _, v in rows)
+    return Reply(f"{composer_line_figures.said(each * times, unit)} a year: {composer_line_figures.said(each, unit)} times {times}.")
+
+
 def _past(items: list[str], found: re.Match) -> Reply | None:
     """"How many of them are over 10": the lines whose figure is past the one named, never the ones that hold the words."""
     units = composer_line_figures.by_unit(items)
@@ -209,8 +249,7 @@ def _most(items: list[str], word: str, today: date) -> Reply | None:
     if weighed is None:
         return None
     rows, say, least = weighed
-    #: "Which was faster" of two runs whose lines give no day: the two notes compared name each by its day.
-    if word.endswith("er") and len(rows) == 2 and not any(when(r, today) for r, _ in rows) and "time" in composer_line_figures.by_unit(items):
+    if _runs_with_no_day(rows, items, word, today):
         return None
     best = (min if least else max)(v for _, v in rows)
     won = [r for r, v in rows if v == best]
@@ -219,8 +258,12 @@ def _most(items: list[str], word: str, today: date) -> Reply | None:
     others = sorted((v for _, v in rows if v != best), reverse=not least)
     told = say(best)
     by = f", at {told}" if told not in won[0] else ""
-    against = f" The {'other' if len(others) == 1 else 'next'} is {say(others[0])}."
-    return Reply(f"{won[0]} That is the {word} of the {len(rows)}{by}.{against}")
+    return Reply(f"{won[0]} That is the {word} of the {len(rows)}{by}. The {'other' if len(others) == 1 else 'next'} is {say(others[0])}.")
+
+
+def _runs_with_no_day(rows: list, items: list[str], word: str, today: date) -> bool:
+    """"Which was faster" of two runs whose lines give no day: the two notes compared name each by its day."""
+    return word.endswith("er") and len(rows) == 2 and "time" in composer_line_figures.by_unit(items) and not any(when(r, today) for r, _ in rows)
 
 
 def _nth(ctx: Ctx, turn: dict, items: list[str], said: str) -> Reply | None:
@@ -236,36 +279,42 @@ def _only(items: list[str], asked: str) -> Reply | None:
     return Reply(f"There is only the one: {items[0]}")
 
 
+def _which(turn: _Turn, found: re.Match) -> Reply | None:
+    word = found["w"].lower()
+    return (_by_note(turn.ctx, turn.listed, word) if word not in ("soonest", "next", "furthest") else None) or _pick(turn.items, turn.today, word)
+
+
+def _of_them(turn: _Turn, found: re.Match) -> Reply | None:
+    return _count(turn.items, found["x"]) if re.search(r"\bof (?:them|those|these)\b|\bthere\b", found[0], re.I) else None
+
+
+#: Each ask over the lines, in the order they are read, with what answers it; one that cannot leaves the ask to the next.
+_ASKS: tuple[tuple[re.Pattern, Callable[[_Turn, re.Match], Reply | None]], ...] = (
+    (_SORT, lambda t, m: _by_note(t.ctx, t.listed, "") or _sorted(t.items, t.today)),
+    (_SORT_BY, lambda t, m: _by_words(t.ctx, t.listed, (m["how"] or "").lower())),
+    (_WHICH, _which),
+    (_MOST, lambda t, m: _most(t.items, m["w"].lower(), t.today)),
+    (_OVER, lambda t, m: _past(t.items, m)),
+    (_TOTAL, lambda t, m: _total(t.items)),
+    (_MEAN, lambda t, m: _mean(t.items)),
+    (_YEARLY, lambda t, m: _yearly(t.items)),
+    (_COMPARE, lambda t, m: Reply(f"My last answer gave {len(t.items)} lines:\n{_list(t.items)}")),
+    (_NTH, lambda t, m: _nth(t.ctx, t.listed, t.items, m["n"].lower())),
+    (_HOW_MANY, _of_them),
+)
+
+
 def answer(ctx: Ctx) -> Reply | None:
     """The reply to a question about the lines the last answer gave, or None when the ask is not one."""
+    if not ctx.history:
+        return None
     asked = " ".join((ctx.asked or ctx.question or "").split())
-    if ctx.history and (tabled := composer_working_table.answer(composer_working_table.latest(ctx.history, ctx.last_answer), asked)) is not None:
+    if (tabled := composer_working_table.answer(composer_working_table.latest(ctx.history, ctx.last_answer), asked)) is not None:
         return tabled
     listed = listed_turn(ctx)
     items = _said_rows(listed)
-    if not ctx.history:
-        return None
     if len(items) < 2:
         before = [t for t in reversed(ctx.history) if not _PICKED.match(str(t.get("answer") or ""))]
         return _only(next(filter(None, map(_said_rows, before)), []), asked)
-    today = ctx.now.date()
-    if _SORT.match(asked):
-        return _by_note(ctx, listed, "") or _sorted(items, today)
-    if found := _SORT_BY.match(asked):
-        return _by_words(ctx, listed, (found["how"] or "").lower())
-    if found := _WHICH.match(asked):
-        word = found["w"].lower()
-        return (_by_note(ctx, listed, word) if word not in ("soonest", "next", "furthest") else None) or _pick(items, today, word)
-    if (found := _MOST.match(asked)) and (won := _most(items, found["w"].lower(), today)):
-        return won
-    if (found := _OVER.match(asked)) and (past := _past(items, found)):
-        return past
-    if _TOTAL.match(asked):
-        return _total(items)
-    if _COMPARE.match(asked):
-        return Reply(f"My last answer gave {len(items)} lines:\n{_list(items)}")
-    if found := _NTH.match(asked):
-        return _nth(ctx, listed, items, found["n"].lower())
-    if (found := _HOW_MANY.match(asked)) and re.search(r"\bof (?:them|those|these)\b|\bthere\b", asked, re.I):
-        return _count(items, found["x"])
-    return None
+    turn = _Turn(ctx, listed, items, ctx.now.date())
+    return next((said for shape, reader in _ASKS if (found := shape.match(asked)) and (said := reader(turn, found))), None)
