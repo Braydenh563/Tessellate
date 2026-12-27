@@ -763,7 +763,7 @@ def delete_entry(
         companion_events.record("private_note" if _kept_private(session, entry) else "note_binned")  # kind and time only (W31)
         #: A count and no words: what a private note's reminder says stays its own.
         if response is not None and (went := reminder_repo.gone_with(session, entry)):
-            response.headers["X-Reminders-Binned"] = str(went)
+            response.headers.update({"X-Reminders": "1", "X-Reminders-Binned": str(went)})
     return entry_out.to_out(session, entry)
 
 
@@ -774,7 +774,7 @@ def restore_entry(entry_id: int, response: Response, session: Session = Depends(
     entry, _was_binned = content_repo.restore(session, "note", entry_id)
     session.commit()
     if back:
-        response.headers["X-Reminders-Restored"] = str(back)
+        response.headers.update({"X-Reminders": "1", "X-Reminders-Restored": str(back)})
     return entry_out.to_out(session, entry)
 
 
@@ -798,7 +798,7 @@ def unarchive_entry(entry_id: int, session: Session = Depends(get_session)) -> E
 
 
 @router.delete("/{entry_id}/purge")
-def purge_entry(entry_id: int, session: Session = Depends(get_session)) -> dict:
+def purge_entry(entry_id: int, response: Response, session: Session = Depends(get_session)) -> dict:
     """Permanently delete ONE note from the recycle bin. Asked for directly.
 
     Emptying the whole bin was all-or-nothing, so getting rid of a single note
@@ -817,6 +817,9 @@ def purge_entry(entry_id: int, session: Session = Depends(get_session)) -> dict:
             status_code=400,
             detail="Only notes in the bin can be permanently deleted.",
         )
+    #: Deleting the note for good brings its reminders back, without the note; the screen says so.
+    if back := reminder_repo.gone_with(session, entry):
+        response.headers.update({"X-Reminders": "1", "X-Reminders-Kept": str(back)})
     removed = manager_purge.purge_entries(
         session, [entry], uploads_dir=deps.get_config().uploads_dir
     )

@@ -94,3 +94,17 @@ def test_tidys_merge_undone_moves_them_back(client, session):
     tidy.undo(session, done["undo_id"])
     session.commit()
     assert [r["entry_id"] for r in client.get("/reminders").json() if r["id"] == one] == [fold]
+
+
+def test_deleting_the_note_for_good_says_its_reminders_stay(client):
+    for path, method in (("/entries/{}/purge", "delete"), ("/recycle-bin/empty", "post")):
+        note = client.post("/entries", json={"content": "Water the plants"}).json()["id"]
+        client.post("/reminders", json={"text": "Water", "due_at": "2031-01-01T09:00:00+00:00", "entry_id": note})
+        client.delete(f"/entries/{note}")
+        gone = getattr(client, method)(path.format(note))
+        assert gone.headers["X-Reminders-Kept"] == "1", path
+
+
+def test_undoing_a_merge_onto_a_note_that_is_gone_is_a_404(client):
+    missing = client.post("/duplicates/reminders", json={"moves": {"99999": [1]}})
+    assert missing.status_code == 404

@@ -7,10 +7,9 @@ from itertools import count
 
 import pytest
 
-from tessellate.core.database import AuditLog, Document, Entity, EntityMention, Entry, EntryRevision, NoteGroup, NoteGroupMember
+from tessellate.core.database import AuditLog, Document, Entity, EntityMention, Entry, EntryRevision, NoteGroup, NoteGroupMember, utcnow
 from tessellate.core.database_models_review import ReviewCard
 from tessellate.ai import study
-from tessellate.core import database
 from tests._clock import SUITE_NOW, pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
 
@@ -32,8 +31,8 @@ def kept(session, client):
     session.add_all([note, other, hidden])
     session.flush()
     (card,) = study.cards(PLAN)
-    session.add(ReviewCard(entry_id=note.id, key=study.card_key(card), due=database.utcnow() - timedelta(days=1)))
-    session.add(ReviewCard(entry_id=hidden.id, key="x" * 16, due=database.utcnow()))
+    session.add(ReviewCard(entry_id=note.id, key=study.card_key(card), due=utcnow() - timedelta(days=1)))
+    session.add(ReviewCard(entry_id=hidden.id, key="x" * 16, due=utcnow()))
     session.add(Document(title="Flashcards: Capitals", content="# Flashcards: Capitals\n\n**Q:** Capital of Peru?\n**A:** Lima\n",
                          properties='{"study": {"kind": "deck", "retake": "", "cards": 1, "notes": []}}'))
     ana = Entity(name="Ana", kind="person")

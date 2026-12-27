@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **Fixed: reminder offers on lines that asked for none.** "Bins don't go out every Tuesday", "Every Monday is awful", "Sort my notes from Monday", quotes and questions offer nothing; "at month end every month" stays on the last day; "starting January" starts then.
+- **Fixed: ticked repeats and reminders of a deleted note.** A private note's ticked repeat is listed again; deleting a note for good says its reminder stays; undoing a merge onto a note that is gone says so.
 - Reminder offers: a repeat already set is not offered again; a reminder made before saving joins only the note with that line; times are read in your own zone across a clock change; another person's habit is not offered.
 - Reminders: one weekday's repeat no longer hides another's offer; a note deleted for good gives its reminder back; undoing a merge moves reminders back; a past or somebody else's habit is not offered; a reminder made from a box then emptied is no longer given to the next note.
 - **Fixed: "the next few days" stopped at the third day, and said sentences had no source.** It names what waits just past them, and a day heading is not counted as a sentence.

@@ -204,7 +204,8 @@ async function api(path, options = {}) {
   }
   refuseStagedUrls(fetchOptions.body, path, fetchOptions.method);
   // Any write invalidates the read cache above, see clearApiCache().
-  const write = !readOnly && !/^(GET|HEAD)$/.test(fetchOptions.method || "GET");
+  const method = fetchOptions.method || "GET",
+    write = !readOnly && !/^(GET|HEAD)$/.test(method);
   if (write) clearApiCache();
   //: Which space switch this request started under (`api.epoch`, bumped by space-swap.js).
   const sentAt = api.epoch;
@@ -249,7 +250,7 @@ async function api(path, options = {}) {
     //: status, which shows "slow" and asks again) not even that.
     if (networkErr?.name !== "AbortError" && !(silent && networkErr?.name === "TimeoutError")) {
       recordBrowserLog(networkErr?.name === "TimeoutError" ? "WARN" : "ERROR", [
-        `[Network] ${fetchOptions.method || 'GET'} ${path}: ${networkErr.message}`
+        `[Network] ${method} ${path}: ${networkErr.message}`
       ]);
     }
     //: **The backend is not there to answer, not just this one request.** A `TimeoutError` is a slow answer (see the comment above), not proof the server is down, so it does not raise the banner; every other `fetch()` throw here (connection refused, DNS failure, offline) does. `noteServerDown` (status.js) is idempotent, so the dozen requests a busy tab fires while the server is stopped raise one banner, not twelve.
@@ -272,7 +273,7 @@ async function api(path, options = {}) {
   //: Its rows are the old space's: applied after a switch they would sit in the new one's
   //: lists. The error is quiet (`isStale`: no toast, no log line), and a write is never
   //: refused, it happened.
-  if (sentAt !== api.epoch && (!fetchOptions.method || fetchOptions.method === "GET" || readOnly) && /json/.test(response.headers.get("content-type"))) {
+  if (sentAt !== api.epoch && (method === "GET" || readOnly) && /json/.test(response.headers.get("content-type"))) {
     throw Object.assign(new Error("Space changed."), { isStale: true });
   }
   if (response.status === 401 && !ownsAuthErrors) {
@@ -288,7 +289,7 @@ async function api(path, options = {}) {
   if (write && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
   }
-  remindersMoved(response.headers);
+  if (response.headers.has("X-Reminders") && await lazyScript("/js/reminder-edit.js")) loadReminders.gone(response);
   return response;
 }
 api.retries = 0;

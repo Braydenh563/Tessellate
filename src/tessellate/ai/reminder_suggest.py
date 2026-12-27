@@ -62,10 +62,23 @@ _PAST = re.compile(
 #: What the date reader leaves behind once it takes the date out.
 #: The hanging word alone; the separators before it are checked in code, so a
 #: long blank run is never rescanned from every start (CodeQL 2134).
-_DANGLING = re.compile(r"\b(?:before|by|until|till|on|at|from|for|between|in|this|next)$", re.IGNORECASE)
+_DANGLING = re.compile(r"\b(?:(?:before|by|until|till|on|at|from|for|between|in) the|before|by|until|till|on|at|from|for|between|in|this|next)$", re.IGNORECASE)
 _SEPARATORS = " \t\n\r\f\v,;:"
-_NEGATED = re.compile(r"\b(?:didn'?t|did not|don'?t|do not|won'?t|will not|never|no need|not going to|doesn'?t)\b", re.IGNORECASE)
-_FORGET = re.compile(r"\b(?:don'?t|do not) forget\b", re.IGNORECASE)
+#: Verbal negation, anywhere: what is not to be done is no duty. "n't" has no word boundary before it, so it stands
+#: outside the group (it never matched inside one: "Bins don't go out" was offered).
+_NEGATED = re.compile(r"n't\b|\b(?:not|never|cannot|no need|no longer)\b|^no\b", re.IGNORECASE)
+#: A nudge in a negative's clothes, and the two other "not"s that refuse nothing.
+_NUDGE = re.compile(r"\b(?:do not|don't|dont|mustn't|must not|can't|cannot|won't) forget\b", re.IGNORECASE)
+_NO_LATER = re.compile(r"\bno later than\b", re.IGNORECASE)
+_NOT_ONLY = re.compile(r"\bnot only\b", re.IGNORECASE)
+_FORGET = re.compile(r"\bdon't forget\b", re.IGNORECASE)
+_QUOTED = re.compile(r'"[^"]*"|“[^”]*”')
+#: Asked of the app, not of oneself: a verb aimed at "me", the app's own things, or a new piece to be written.
+_ASKS_APP = re.compile(
+    r"^(?:\w+ )?(?:me|us)\b|\b(?:my|the) notes?\b|\bnotes? from\b|\bremind(?:ers?|ing)\b"
+    r"|^(?:draft|write|plan) (?:a|an|my (?:day|week|month))\b",
+    re.IGNORECASE,
+)
 _QUESTION_FIRST = re.compile(
     r"^(?:what|who|where|when|how|why|which|whether|do|does|did|can|could|should|would|will|is|are|am|shall|may|have|has)\b",
     re.IGNORECASE,
@@ -82,20 +95,26 @@ def over(sentence: str) -> bool:
 
 
 def intends(sentence: str) -> bool:
-    if sentence.endswith("?") or _QUESTION_FIRST.match(sentence):
+    """A first-person intention, or a nudge to oneself, still ahead."""
+    if sentence.endswith("?") or _QUESTION_FIRST.match(sentence) or over(sentence):
         return False
-    if over(sentence):
-        return False
-    if not (_INTENT.search(sentence) or _BARE_HEAD.match(sentence)):
-        return False
-    return not _NEGATED.search(_FORGET.sub("", sentence))
+    return bool(_INTENT.search(sentence) or _BARE_HEAD.match(sentence)) and not _refused(sentence)
 
 
-#: Somebody's habit, a rule with no turn to be ready for, or something over.
+def _plain(sentence: str) -> str:
+    """The sentence with its nudges read as nudges, not refusals."""
+    return _NOT_ONLY.sub("also", _NO_LATER.sub("by", _NUDGE.sub("don't forget", sentence)))
+
+
+def _refused(sentence: str) -> bool:
+    return bool(_NEGATED.search(_FORGET.sub("", _plain(sentence))))
+
+
+#: Somebody's habit, or a rule with no turn to be ready for.
 _SOMEBODY = re.compile(
     r"\b(?:i|we|he|she|they|it|you)(?:['\u2019]\w+)?\b|^(?:my |our )?(?:mum|mom|dad|everyone|everybody|people|someone|nobody)\b(?!['\u2019]s)",
     re.IGNORECASE)
-_NO_TURN = re.compile(r"\b(?:used to|no longer|stopped|cancelled|canceled|closed|shut|not|never|n['\u2019]t|except|nearly|almost)\b", re.IGNORECASE)
+_NO_TURN = re.compile(r"\b(?:used to|stopped|cancelled|canceled|closed|shut|except|nearly|almost)\b", re.IGNORECASE)
 
 
 #: A telling, not a plan: what happened ("came every Sunday"), what a named person does, what nature does on its own.
@@ -107,13 +126,53 @@ _TOLD = re.compile(
 )
 
 
-def _is_no_plan(sentence: str) -> bool:
-    """A question, what is over or called off, and what somebody else does are nothing to be reminded of. "Don't forget"
-    is a nudge and no refusal."""
-    plain = _FORGET.sub("", sentence)
-    if plain.endswith("?") or _QUESTION_FIRST.match(plain) or _NO_TURN.search(plain) or over(plain):
+def declined(sentence: str) -> bool:
+    """A question, what is refused or over, or an ask of the app: not even a bare date in such a line is offered."""
+    plain = _FORGET.sub("", _plain(sentence)).strip()
+    if plain.endswith("?") or _QUESTION_FIRST.match(plain) or _refused(sentence):
         return True
-    return bool(_SOMEBODY.search(plain)) and not intends(plain)
+    return not intends(_plain(sentence)) and bool(over(plain) or _ASKS_APP.search(plain))
+
+
+def no_duty(sentence: str) -> bool:
+    """Whether a sentence states nothing of the person's own still ahead, whatever time it names: declined, or
+    somebody else's habit. What is left still has to be a thing to do or a thing due (`_read`, `comes_round`)."""
+    if declined(sentence):
+        return True
+    plain = _FORGET.sub("", _plain(sentence)).strip()
+    if intends(_plain(sentence)):
+        return False
+    return bool(_NO_TURN.search(plain) or _TOLD.search(plain) or _SOMEBODY.search(plain))
+
+
+#: What happens to a thing on a schedule ("Bins go out", "Rent is due").
+_HAPPENS = re.compile(
+    r"\b(?:go(?:es)? (?:out|off)|(?:is|are|gets?) (?:due|collected|emptied|payable|paid|delivered|on)|due|collected|renews|comes? (?:out|round))\b",
+    re.IGNORECASE,
+)
+#: A clause about something, not the name of a thing.
+_CLAUSE_WORDS = frozenset("am is are was were be being feel feels seem seems look looks get gets will would me us him her them".split())
+_DETERMINERS = ("the ", "a ", "an ", "my ", "our ")
+
+
+def _named(words: str) -> bool:
+    """Whether what stands before the time is the name of a thing ("Gym", "Team meeting"), not a remark."""
+    said = words.strip(" ,;:-.").lower()
+    head = next((word for word in _DETERMINERS if said.startswith(word)), "")
+    named = said[len(head):].split()
+    return 0 < len(named) <= (2 if head.strip() in ("the", "a", "an") else 3) and not _CLAUSE_WORDS.intersection(named)
+
+
+def _scheduled(sentence: str, spans: list) -> bool:
+    """A repeat's line is a task ("put the bins out"), a happening ("Rent is due") or a named thing ("Gym")."""
+    plain = _FORGET.sub("", _plain(sentence)).strip()
+    if plain != _plain(sentence).strip() or intends(sentence) or _EVENT.search(plain) or _HAPPENS.search(plain):
+        return True
+    first = min(spans, key=lambda span: span.start)
+    lead = sentence[:first.start].strip().lower()
+    if lead in ("", "on", "from"):
+        return bool(_IMPERATIVE.match(sentence[first.end:].lstrip(" ,:-")) or _IMPERATIVE.match(plain))
+    return bool(_IMPERATIVE.match(plain)) or _named(sentence[:first.start])
 
 
 def _turn(spans: list) -> bool | None:
@@ -130,10 +189,11 @@ def comes_round(sentence: str, now: datetime) -> tuple[dict, bool] | None:
     """(the repeating reminder a sentence states, read from `now`; whether it says its time of day), or None: the one
     reader for a note's line (`repeats_noted`), the chat's chip and the note editor's. A line counts when it says which
     day or what time and tells of a thing rather than of somebody ("I run every morning" is a diary)."""
-    if _is_no_plan(sentence) or (_TOLD.search(sentence) and not intends(sentence)):
+    if no_duty(sentence):
         return None
-    clock = _turn([span for span in recognise.recognise(sentence, now=now, tense="future") if span.rank == 0])
-    if clock is None:
+    spans = [span for span in recognise.recognise(sentence, now=now, tense="future") if span.rank == 0]
+    clock = _turn(spans)
+    if clock is None or not _scheduled(sentence, spans):
         return None
     said = reminder_parser.read_by_rule(sentence, now)
     if said is None or said.get("due_at") is None or said.get("recurring", "none") == "none" or not said["text"].strip():
@@ -155,6 +215,12 @@ def _one_time(sentence: str, now: datetime) -> dict | None:
     """The reading of a sentence with one time in it: an offer never asks which of two was meant."""
     parsed = reminder_parser.read_by_rule(sentence, now)
     return None if parsed is not None and parsed["due_at"] is None else parsed
+
+
+def _own_words(sentence: str) -> str:
+    """What the duty is read from: nudges as nudges, and words in quotes taken out, as they are somebody's; what is
+    left has to carry the duty and its time."""
+    return " ".join(_QUOTED.sub(" ", _plain(sentence)).split())
 
 
 def _read(sentence: str, now: datetime) -> dict | None:
@@ -197,11 +263,10 @@ def suggest(text: str, now: datetime) -> dict | None:
     for sentence in _sentences(said):
         if reminder_parser.reminder_head(sentence)[1] is not None:
             continue
-        if sentence.endswith("?") or _QUESTION_FIRST.match(sentence) or over(sentence):
-            continue
         #: The task is what follows the intention: "I should email Priya
         #: tomorrow" is "Email Priya", whatever the verb that carried it.
-        parsed = _read(sentence, now)
+        said_by_them = _own_words(sentence)
+        parsed = None if no_duty(said_by_them) else _read(said_by_them, now)
         if parsed is not None:
             parsed["text"] = _tidy(parsed["text"]) or parsed["text"]
         #: A time already gone ("yesterday", "a week ago") is the recogniser's

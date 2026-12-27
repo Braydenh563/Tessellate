@@ -56,10 +56,12 @@ def test_a_binned_one_is_not_listed(client):
     assert _ticked(client) == []
 
 
-def test_a_private_notes_repeat_is_still_listed(client):
-    note = client.post("/entries", json={"content": "Take the tablets", "is_private": True}).json()
+def test_a_private_notes_repeat_is_still_listed_and_the_log_keeps_no_words(client, session, unlocked_vault):
+    note = client.post("/entries", json={"content": "Take the tablets", "private": True}).json()
+    assert note["is_private"]
     made = _make(client, text="Take the tablets")
     client.put(f"/reminders/{made['id']}", json={"entry_id": note["id"]})
     client.post(f"/reminders/{made['id']}/complete")
-    listed = client.get("/reminders").json()
-    assert [r["id"] for r in _ticked(client)] == [r["id"] for r in listed if r["id"] == made["id"]]
+    assert [r["id"] for r in _ticked(client)] == [made["id"]]
+    rows = session.query(database.AuditLog).filter_by(entity_type="reminder", entity_id=made["id"]).all()
+    assert all(set(row.payload or {}) <= {"ticked_from"} and "tablets" not in (row.detail or "") for row in rows if row.action == "edited")

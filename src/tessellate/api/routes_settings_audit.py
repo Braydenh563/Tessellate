@@ -26,6 +26,7 @@ from tessellate.core import deps, events, events_redo, file_bin, logbuffer, ques
 from tessellate.core.database import utcnow
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.deps import get_session
+from tessellate.repo import reminders as reminder_repo
 from tessellate.entry import manager
 from tessellate.entry import manager_purge
 from tessellate.repo import audit as audit_repo
@@ -317,9 +318,11 @@ def clear_audit_log(
 
 
 @router.post("/recycle-bin/empty")
-def empty_recycle_bin(session: Session = Depends(get_session)) -> dict:
+def empty_recycle_bin(response: Response, session: Session = Depends(get_session)) -> dict:
     from tessellate.entry import bin as other_bin
 
+    if back := reminder_repo.gone_with_bin(session):
+        response.headers.update({"X-Reminders": "1", "X-Reminders-Kept": str(back)})
     removed = manager_purge.empty_recycle_bin(
         session, uploads_dir=deps.get_config().uploads_dir
     )

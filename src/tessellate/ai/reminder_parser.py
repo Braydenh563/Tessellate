@@ -17,7 +17,7 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from tessellate.core.calendar_words import WEEKDAYS_LOWER
+from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import presets
 from tessellate.ai import recognise, recognise_reminders
 from tessellate.ai.recognise_days import ahead
@@ -247,6 +247,9 @@ _APPROX = re.compile(
 _SOUNDS_TWO = re.compile(r"\b(in|for|after)\s+(?:too|to)\s+(?=(?:minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|years?)\b)", re.I)
 
 
+_STARTING_MONTH = re.compile(rf"\b(?:starting|beginning)(?: in| from)? ({MONTH_ALT_LOWER})\b(?! (?:the )?\d)", re.I)
+
+
 def heard(text: str) -> str:
     """The sentence as the reminder readers should read it: misspellings
     and shorthand put right ("tmrw" is tomorrow, so the day is read), and the
@@ -254,6 +257,8 @@ def heard(text: str) -> str:
     from tessellate.ai import question_noise
 
     tidy = question_noise.tidy(text or "") or (text or "")
+    #: "Every week starting January" starts on its first day.
+    tidy = _STARTING_MONTH.sub(r"from 1 \1", tidy)
     tidy = _SOUNDS_TWO.sub(r"\1 two ", tidy)
     return unhedged(question_noise.repair(tidy) or tidy)
 

@@ -330,12 +330,35 @@
     if (reminder.entry_id) loadReminders.act("outcome", reminder);
   };
 
+  //: A binned note takes its reminders with it and a restore brings them back (the server counts, `X-Reminders-*`): said on
+  //: the bin's own notice, by count and never by name, and the lists that show them are read again.
+  let binned = 0;
+  loadReminders.gone = function ({ headers }) {
+    const n = Number(headers.get("X-Reminders-Binned"));
+    if (n) {
+      binned += n;
+      setTimeout(() => { binned = 0; }, 5000);
+    }
+    const kept = Number(headers.get("X-Reminders-Kept"));
+    if (kept) toast(`${kept === 1 ? "Its reminder stays" : `${kept} reminders stay`}, without the deleted note.`);
+    loadReminders().catch(() => {});
+  };
+  //: Added where every notice's words already pass (`toast.oneStop`), so the eager files carry nothing for it.
+  const oneStop = toast.oneStop;
+  toast.oneStop = (said) => {
+    const message = oneStop(said);
+    const n = binned;
+    if (!n || !/\bbin\b/.test(message)) return message;
+    binned = 0;
+    return `${message} ${n === 1 ? "Its reminder" : `${n} reminders`} went too.`;
+  };
+
   //: A repeat that was ticked is open again for its next time, so the Done rows never hold it (L-general-10052).
-  loadReminders.rolledList = async function (box, token) {
+  loadReminders.rolled = async function (box, token) {
     const rows = await apiJson("/reminders/ticked", { silent: true }).catch(() => []);
     if (token !== remindersDone.token || !rows.length) return;
-    box.querySelector(":scope > .reminders-none")?.remove(); // "Nothing completed yet." is not so
-    const heading = Object.assign(document.createElement("h3"), { className: "reminder-group-head", textContent: "Repeats ticked" });
+    box.querySelector(":scope > p.muted")?.remove(); // "Nothing completed yet." is not so
+    const heading = Object.assign(document.createElement("h3"), { className: "reminder-group-head reminders-ticked", textContent: "Repeats ticked" });
     const list = Object.assign(document.createElement("ul"), { className: "entry-list reminders-ticked" });
     for (const one of rows) {
       const row = document.createElement("li");
@@ -345,8 +368,7 @@
       );
       list.appendChild(row);
     }
-    box.querySelectorAll(":scope > .reminders-ticked, :scope > .reminders-ticked-head").forEach((el) => el.remove());
-    heading.classList.add("reminders-ticked-head");
+    box.querySelectorAll(":scope > .reminders-ticked").forEach((el) => el.remove());
     box.append(heading, list);
   };
 

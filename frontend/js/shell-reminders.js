@@ -1005,7 +1005,7 @@ async function loadReminders() {
   // Nothing in this filter, but reminders do exist elsewhere.
   if ((everything || q) && !reminders.length) {
     const none = document.createElement("p");
-    none.className = "muted reminders-none";
+    none.className = "muted";
     none.textContent = loadReminders.none(q);
     groupsBox.appendChild(none);
   }
@@ -1014,8 +1014,7 @@ async function loadReminders() {
   loadReminders.draw(groupsBox, groups, donePage.total);
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
-  lazyScript("/js/dates-ahead.js").then((ok) => ok && datesAhead.onReminders(reminderFilter !== "done" && !q));
-  if (!q) lazyScript("/js/reminder-edit.js").then((ok) => ok && loadReminders.rolledList(groupsBox, token));
+  lazyScript("/js/dates-ahead.js").then((ok) => ok && datesAhead.onReminders(reminderFilter !== "done" && !q, !q && [groupsBox, token]));
 }
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
 //: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;

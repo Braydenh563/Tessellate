@@ -183,6 +183,9 @@ class MovesBody(BaseModel):
 @router.post("/reminders")
 def move_reminders(body: MovesBody, session: Session = Depends(get_session)) -> dict:
     """The merge's Undo and Redo: each reminder back on the note it came from, or onto the kept one again."""
+    missing = next((entry_id for entry_id in body.moves if session.get(Entry, entry_id) is None), None)
+    if missing is not None:
+        raise HTTPException(status_code=404, detail="That note could not be found.")
     reminder_repo.rehome(session, body.moves)
     session.commit()
     return {"ok": True}

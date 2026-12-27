@@ -266,7 +266,9 @@ _PERIODS = (_LEAD_IN + _PART_OF_MONTH, *_SEASON_FIND)
 _PART_WORD = r"(?:(?:in|at|during|towards?) (?:the )?)?(?:mid|early|late|end of) (?:" + _MONTH_RE + _YEAR_NAMED + r"|(?:this|next|last) (?:month|year)|(?:19|20)\d{2})"
 #: "month end" said the short way, after the word that makes it a day ("by month end"); "the month end report" is a thing.
 _END_SHORT = r"(?:month|year)(?:['\u2019]s)?[ -]end|eo[my]"
-_END_SHORT_SAID = "(?:" + "|".join(rf"(?<=\b{lead}{the} )" for lead in ("by", "at", "before", "until", "till", "due") for the in ("", " the")) + f")(?:{_END_SHORT})"
+#: Not before the noun it describes ("at the month end meeting" is a meeting, on no day it says).
+_END_STANDS = r"(?=\s*(?:$|[,.;:!?)]|\d)|\s+(?:every|each|at|by|and|or|please|on|of|if|so|then|with|for|to|in|is|are)\b)"
+_END_SHORT_SAID = "(?:" + "|".join(rf"(?<=\b{lead}{the} )" for lead in ("by", "at", "before", "until", "till", "due") for the in ("", " the")) + f")(?:{_END_SHORT})" + _END_STANDS
 #: A day and its month, either way round, with a year or a year word.
 _DAY_FORMS = (
     #: "on the 14th of November" whole, never "on the 14th" of this month
@@ -1440,7 +1442,7 @@ def mid_sentence(span: str) -> str:
 _TIME_WORDS = frozenset(
     {*_MONTHS, *WEEKDAY_NUMBERS}
     | set("spring summer autumn fall winter day days week weeks weekend month months year years fortnight fortnights".split())
-    | set("quarter hour hours morning afternoon evening night tonight today yesterday tomorrow recently lately late eod".split())
+    | set("quarter hour hours morning afternoon evening night tonight today yesterday tomorrow recently lately late eod eom eoy".split())
     | set("easter thanksgiving juneteenth matariki diwali birthday".split())
     | {max(re.findall(r"[a-z]+", name), key=len) for name in HOLIDAYS}
 )

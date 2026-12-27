@@ -123,7 +123,9 @@
   }
 
   /** Draws the section on the Reminders page, or takes it away (`show` false: a search, or the done list). */
-  async function onReminders(show) {
+  async function onReminders(show, ticked) {
+    //: The repeats ticked, under Done: called from here so the eager list pays for one lazy call, not two.
+    if (ticked) lazyScript("/js/reminder-edit.js").then((ok) => ok && loadReminders.rolled(...ticked));
     const mine = ++turn;
     const shown = $("dates-ahead");
     if (!show) return shown?.remove();

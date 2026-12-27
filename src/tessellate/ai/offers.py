@@ -113,14 +113,19 @@ def _reminder_offer(text: str, span: recognise.Span, label: str, reason: str, va
 _MOST_REPEATS = 8
 
 
+def _line(text: str, span: recognise.Span) -> str:
+    """The sentence holding `span`, its list mark off and its closing "?" kept."""
+    head, tail = _sentence(text, span.start, span.end)
+    return LINE_MARK.sub("", text[head:tail + (text[tail:tail + 1] == "?")].strip(), count=1)
+
+
 def _repeat_offer(text: str, span: recognise.Span, now: datetime) -> dict | None:
     """The repeating reminder the line holding `span` states, as the chat's chip reads it; a ticked line is done with."""
     head, tail = _sentence(text, span.start, span.end)
-    line = text[head:tail]
     box = LINE_MARK.match(text[text.rfind("\n", 0, span.start) + 1:tail]).group("box")
     if (box or " ") != " ":
         return None
-    said = reminder_suggest.suggest(LINE_MARK.sub("", line.strip(), count=1), now)
+    said = reminder_suggest.suggest(_line(text, span), now)
     if said is None or said.get("recurring", "none") == "none":
         return None
     due = said["due_at"] if said["due_at"].tzinfo else said["due_at"].replace(tzinfo=now.tzinfo)
@@ -137,6 +142,8 @@ def _held(taken: list[tuple[int, int]], at: int) -> bool:
 
 def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: list) -> Iterator[dict]:
     spans = [s for s in spans if not s.rank and not _inside(s.start, s.end, quoted)]
+    #: A line that is a question, a refusal, something over or an ask of the app offers nothing (`reminder_suggest`).
+    spans = [s for s in spans if not reminder_suggest.declined(_line(text, s))]
     #: The repeats first: a day in the same line ("from 5 January") is part of one, not an offer of its own.
     taken: list[tuple[int, int]] = []
     for span in [s for s in spans if s.kind == "recurrence"][:_MOST_REPEATS]:

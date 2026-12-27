@@ -43,7 +43,9 @@ def kept(session: Session, action: str, entity_type: str, entity_id: int | None,
     if entity_id is not None and entity_type in PRIVATE_LABELS and owner_private(session, entity_type, entity_id):
         if entity_type == "document" and (detail or "").startswith(SWITCH):  # sync compares when both copies were shut
             return detail, None
-        return PRIVATE_LABELS[entity_type], None
+        #: A tick's own time is no word of the note's, and without it a private repeat never read as ticked.
+        ticked = (payload or {}).get("ticked_from")
+        return PRIVATE_LABELS[entity_type], {"ticked_from": ticked} if ticked else None
     if entity_id is not None and entity_type == "entry" and names_words(action, detail) and owner_private(session, entity_type, entity_id):
         detail = PRIVATE_NOTE_LABEL
     #: A map node's log line carries the note's title; imported here, as `private_map` sits above this layer.

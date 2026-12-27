@@ -877,12 +877,22 @@ def _is_time_words(found: Span, text: str, spans: list | tuple = ()) -> bool:
     return found.kind in _TIME_KINDS and not thing
 
 
+_ENDS_A_MONTH = lazy_compile(r"\bmonth(?:['\u2019]s)?[ -]end\b|\beom\b|\bend of (?:the |each |every )?month\b", re.I)
+
+
+def _last_of_the_month(rule: str, spans: list) -> str:
+    """"At month end every month" means each month's last day; plain monthly from a 31st drifts to the 30th or 28th."""
+    ends = rule == "monthly" and any(s.kind == "date" and _ENDS_A_MONTH.search(s.text) for s in spans)
+    return "FREQ=MONTHLY;BYMONTHDAY=31" if ends else rule
+
+
 def _repeat_and_alert(parsed: dict, repeat: Span | None, spans: list) -> None:
     """A reminder's stored repeat and its early alert, when the words say them; `clock_unsaid` when they give a day alone."""
     if repeat is None and spans and not any(s.kind in ("time", "datetime") for s in spans):
         parsed["clock_unsaid"] = True  # the time is the default, and said as that
     if repeat is not None and stored_repeat(repeat.value):
         parsed["recurring"] = stored_repeat(repeat.value)
+        parsed["recurring"] = _last_of_the_month(parsed["recurring"], spans)
         if "BYDAY" in repeat.value and not says_repeat(repeat.text):
             parsed["confirm"] = weekly_question(repeat.value)
     alert = next((s for s in spans if s.kind == "alert"), None)

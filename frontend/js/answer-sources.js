@@ -92,9 +92,8 @@
   //: A paragraph that is one bold run with no full stop is a heading ("**Tuesday 29 December**"): the day headings
   //: of a dated list were counted, and three of six sentences "had no source" (L-chat-10051).
   function labelLine(block) {
-    const bold = block.firstElementChild;
-    return block.matches("p") && block.children.length === 1 && bold.matches("strong, b")
-      && block.textContent.trim() === bold.textContent.trim() && !/[.!?…]$/.test(bold.textContent.trim());
+    const said = block.textContent.trim();
+    return block.matches("p:has(> strong:only-child, > b:only-child)") && said === block.firstElementChild.textContent.trim() && !/[.!?…]$/.test(said);
   }
 
   //: The line at the foot: how much of the answer came from the notes. "" where the answer used none (the app

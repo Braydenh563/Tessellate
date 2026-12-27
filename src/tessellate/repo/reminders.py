@@ -586,6 +586,13 @@ def gone_with(session: Session, entry: Entry) -> int:
     return sum(row.deleted_at == entry.deleted_at for row in on_note_with_binned(session, entry.id))
 
 
+def gone_with_bin(session: Session) -> int:
+    """How many reminders are in the bin because their note is, over the whole bin."""
+    theirs = select(func.count(Reminder.id)).join(Entry, Entry.id == Reminder.entry_id).where(Reminder.deleted_at == Entry.deleted_at)
+    with including_binned(session):
+        return session.scalar(theirs) or 0
+
+
 def carry(session: Session, from_ids: list[int], to_id: int) -> dict[int, list[int]]:
     """A merge keeps one note: the folded notes' reminders are its own now, not binned with them. Which went from where,
     for the merge's Undo."""

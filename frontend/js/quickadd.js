@@ -941,7 +941,7 @@
     made: [],
     async ids(saved) {
       const held = noteRings.made.filter((one) => saved.includes(one.line));
-      return (await Promise.allSettled(held.map((one) => one.making))).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
+      return (await Promise.allSettled(held.map((one) => one.making))).flatMap((one) => one.value?.id ?? []);
     },
   };
 

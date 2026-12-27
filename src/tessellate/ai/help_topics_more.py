@@ -1487,6 +1487,7 @@ MORE_TOPICS.append({
         "- Line breaks are kept; \"remember that I am allergic to nuts\" goes to What it remembers.\n"
         "- \"schedule lunch with Priya on Thursday at 1pm\" adds an event.\n"
         "- \"I need to call the plumber tomorrow\" or \"Bins go out every Tuesday\" offers Make this a reminder.\n"
+        "- Only your own jobs and due things are offered: not a question, a \"not\" or another's habit.\n"
         "## Many at once\n- \"remove the tag work from all notes\" or \"cancel all reminders about the boiler\" lists each first.\n"
         "- So does \"link my two harbor notes\".\n"
         "- Your whole list of reminders is not cleared in one go.\n"
