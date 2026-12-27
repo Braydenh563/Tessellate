@@ -249,6 +249,12 @@ survive its archiving; the numbering is that file's.
    words are sealed like a private note's); the tab's own filter finds them.
    rather than a same-session, same-commit add. Left inline then; the
    later pass is built (briefs-1011, 2026-10-11: countjs 1+1 to 0, HISTORY).
+9. **The free designs become one blend (L-ui-modernisation-8502, hub 15,
+   2026-12-26, from the owner's marks):** no whole-app jump and no pile of
+   separate tweaks. Today's design is the base and every feature and theme is
+   kept; the yeses are ledger rows, the maybes are drawn and judged inside the
+   blend (`data-design="blend"`), the noes are not built under any name. The
+   blend is shown to the owner page by page before anything lands.
 
 ## Phases 0 to 6: built
 
