@@ -222,3 +222,43 @@ blend.land.write = (svg, names, open) => {
 blend.land.curve = (a, b) => `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2 - Math.hypot(a.x - b.x, a.y - b.y) * 0.12).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
 //: The notes a note is joined to, either way round.
 blend.land.joined = (note, notes) => [...new Set([...note.to, ...notes.filter((n) => n.to.includes(note.id)).map((n) => n.id)])];
+
+//: **Many counts over time are tiles too** (the owner, 2026-12-27: "i dont like the thin line graphs"): a day a tile, in
+//: weeks as on a calendar, the stronger the more, with its number on it. Hours and months stand twelve to a row. A few
+//: counts keep their bars, which are wide then. ask-chart.js asks for this, and its pointer, keys and press work on it.
+blend.land.counts = (chart, width, says) => {
+  const { by, rows, title } = chart;
+  const few = { day: 10, week: 18, month: 16, hour: 12 }[by];
+  if (!few || !["bar", "line", "area"].includes(chart.kind) || rows.length <= few || rows.length > 120) return null;
+  if (rows.some((row) => !Number.isInteger(row.value) || row.value < 0 || row.value2 != null || row.text)) return null;
+  const [LEFT, GAP, coarse] = [52, 4, matchMedia("(pointer: coarse)").matches];
+  const across = by === "day" ? 7 : width - LEFT < 12 * 34 ? 6 : 12;
+  const at = (label) => new Date(by === "hour" ? 2026 : +label.slice(0, 4), by === "hour" ? 0 : label.slice(5, 7) - 1, by === "hour" ? 1 : +(label.slice(8, 10) || 1), by === "hour" ? parseInt(label, 10) : 12);
+  const dates = rows.map((row) => at(row.label));
+  const skip = { day: (dates[0].getDay() + 6) % 7, month: dates[0].getMonth() % across, hour: dates[0].getHours() % across }[by] || 0;
+  const place = dates.map((d, i) => skip + (by === "day" ? blend.dayGap(dates[0], d) : i));
+  const w = Math.min(64, (width - LEFT + GAP) / across - GAP);
+  const h = coarse ? 44 : 32;
+  const said = { day: { weekday: "narrow" }, month: { month: w < 34 ? "narrow" : "short" } }[by];
+  const heads = said && (by === "day" || across === 12);
+  const top = heads ? 22 : 0;
+  const line = (d) => (by === "hour" ? d.toLocaleTimeString([], { hour: "numeric", ...clockOptions() }) : d.toLocaleDateString(undefined, by === "month" ? { month: "short", year: "2-digit" } : { day: "numeric", month: "short" }));
+  const most = Math.max(1, ...rows.map((row) => row.value));
+  const high = top + (Math.floor(place.at(-1) / across) + 1) * (h + GAP) - GAP;
+  const svg = blend.svg("svg", { viewBox: `0 0 ${width} ${high}`, class: "ask-chart-svg blend-counts", role: "group", "aria-label": `${title || "Chart"}, a tile for each ${by}` });
+  svg.dataset.row = across;
+  const word = (x, y, text, name, home = svg) => (blend.svg("text", { x, y, class: name }, home).textContent = text);
+  if (heads) for (let i = 0; i < across; i += 1) word(LEFT + i * (w + GAP) + w / 2, 12, (by === "day" ? new Date(2026, 5, 1 + i) : new Date(2026, i, 1)).toLocaleDateString(undefined, said), "blend-counts-head");
+  let row = -1;
+  place.forEach((slot, i) => {
+    const [x, y, { value }] = [LEFT + (slot % across) * (w + GAP), top + Math.floor(slot / across) * (h + GAP), rows[i]];
+    if (Math.floor(slot / across) !== row) word(0, y + h / 2 + 4, line(dates[i]), "blend-counts-when");
+    row = Math.floor(slot / across);
+    const tile = blend.svg("g", { class: "ask-chart-pt", tabindex: i ? -1 : 0, role: chart.onPick ? "button" : "img", "aria-label": says(chart, rows[i]), "data-i": i }, svg);
+    const box = { x, y, width: w, height: h, rx: 6 };
+    blend.svg("rect", { ...box, class: "blend-count", "fill-opacity": value ? (0.12 + 0.38 * (value / most)).toFixed(3) : 0.04 }, tile);
+    if (value) word(x + w / 2, y + h / 2 + 4, value.toLocaleString(undefined, value > 999 ? { notation: "compact", maximumFractionDigits: 1 } : {}), "blend-count-n", tile);
+    blend.svg("rect", { ...box, class: "ask-chart-hit" }, tile);
+  });
+  return svg;
+};

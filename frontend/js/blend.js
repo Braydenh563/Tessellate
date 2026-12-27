@@ -529,14 +529,22 @@ blend.shell = () => {
   blend.shell.fit();
   blend.shell.keep();
 };
+//: A row that runs past its edge fades there and has the app's own arrows to press (the owner, 2026-12-27: "make sure they all do").
+blend.slides = (row) => {
+  row.classList.add("edge-fade", "scroll-row");
+  edgeFadeWire(row);
+  return row;
+};
 //: What the frame follows once it stands: the space's name, the page on screen and the window's width.
 blend.shell.keep = () => {
+  for (const row of document.querySelectorAll("#capture .capture-tools-row, .blend-parts")) blend.slides(row);
   const space = $("space-current-name");
   const inSpace = () => document.documentElement.toggleAttribute("data-space", space.textContent.trim() !== "All spaces");
   blend.watch(space, { childList: true, characterData: true, subtree: true }, inSpace);
   inSpace();
   const parted = { attributes: true, attributeFilter: ["class"] };
   for (const id of ["library-subtabs", "notes-subtabs"]) blend.watch($(id), { ...parted, subtree: true }, () => blend.shell.place());
+  blend.watch($("ocr-workspace"), { attributes: true, attributeFilter: ["class"] }, () => blend.reader());
   for (const part of [document.body, $("library-view-whiteboard"), $("wb-canvas-view")]) part && blend.watch(part, parted, () => blend.shell.place());
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
   for (const query of [blend.wide, blend.two, matchMedia("(min-width: 1100px)")]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
@@ -1803,6 +1811,7 @@ blend.settings = () => lazyScript("/js/blend-settings.js").then(() => blend.sett
 
 blend.dark = () => document.documentElement.dataset.mode === "dark";
 
+blend.recording = () => $("meeting-overlay")?.classList.contains("hidden") === false;
 //: The phone's note page gets the same company: what is already known, under the note, in place of its link chips.
 //: A name's page leads with what there is. The parts with nothing in them are said in one line at its foot, not in five.
 blend.named = (sheet) => {
@@ -1822,6 +1831,8 @@ blend.body = async (changes) => {
   const id = Number(location.hash.match(/notes\/(\d+)/)?.[1] || blend.note.tapped);
   const list = sheet?.querySelector(".note-page-list");
   if (!list || !id) return;
+  //: A recorder started with the note stands over its page: the keys, and the room a notice leaves, are the recorder's.
+  if (blend.recording()) afterFrames(() => focusBackTo($("meeting-record"), "#meeting-close"));
   //: Its subject is known before the note is: the sheet arrives in its own colour.
   const under = allEntries.find((entry) => entry.id === id)?.category;
   const card = sheet.querySelector(".sheet-card-page");
@@ -1838,9 +1849,19 @@ blend.body = async (changes) => {
   const page = list.querySelector("li[data-id]");
   if (page) blend.unfilled(page), blend.closer(page);
   if (page && !entry.title) blend.offFirstLine(page.querySelector(".entry-content"));
+  blend.refiled.now = () => {
+    const now = allEntries.find((e) => e.id === id)?.category;
+    if (!sheet.isConnected || !now || now === entry.category) return;
+    entry.category = now;
+    card.style.setProperty("--subject", categoryDotColour(now));
+    sheet.querySelector(".sheet-head > .blend-page-bar")?.replaceChildren(blend.where(entry), blend.day(entry));
+    for (const offer of list.querySelectorAll(".filing-choice")) offer.remove();
+  };
   beside.replaceChildren(...blend.beside(entry, data, null, await blend.company(page, entry)));
   blend.level(list, beside, blend.name(entry));
 };
+//: A note filed from its own page is on its new subject at once: the name over it, its colour, and no offer left to take.
+blend.refiled = () => blend.refiled.now?.();
 blend.watch(document.body, { childList: true }, (changes) => blend.body(changes));
 document.addEventListener("click", (e) => (blend.note.tapped = e.target.closest?.("#entry-list li[data-id]")?.dataset.id || blend.note.tapped), true);
 document.addEventListener("notebook-written", () => {
@@ -1880,6 +1901,21 @@ blend.person = (host) => {
   body.prepend(about);
   if (!part.querySelector(":scope > :not(.contact-section-head)")) part.remove();
 };
+//: **The agent is Chat's smaller self**: what it can do is read first, what it said stands over that, and the box is at the
+//: foot with everything that goes with a message inside it. The page's own parts, in another order.
+blend.agent = () => {
+  const card = $("command-palette-overlay").querySelector(".command-palette-card");
+  const bar = card.querySelector(".command-palette-bar");
+  const intro = $("command-palette-intro");
+  const send = $("command-palette-send");
+  const title = blend.el("p", "blend-agent-asks", "What should I do?");
+  intro.prepend(title);
+  title.after($("command-palette-offline"));
+  bar.append($("command-palette-attach"), $("command-palette-use-note-label"), $("command-palette-status"), $("command-palette-clear"), $("command-palette-menu"), $("command-palette-stop"), send);
+  send.classList.remove("icon-only", "icon-primary");
+  setLabel(send, "Send");
+  card.append(intro, $("command-palette-results"), $("command-palette-attachments"), bar);
+};
 blend.people = () => blend.person($("library-view-contacts"));
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 blend.start = () => {
@@ -1887,12 +1923,16 @@ blend.start = () => {
   if (typeof whenScriptsLoaded !== "function" || !blend.days || !blend.wait) return setTimeout(blend.start, 30);
   return whenScriptsLoaded().then(() => {
     blend.days();
+    prefs.countTiles = blend.land.counts;
+    prefs.noteShown = () => document.body.dataset.tab === "notes" && !$("browse").classList.contains("hidden") && blend.note.id;
+    onSurface("palette", blend.agent);
     pageArrives.shape = blend.wait;
     enhanceSelect.sheet = blend.choices;
     blend.arrive();
     blend.watch(document.body, { attributes: true, attributeFilter: ["data-tab"] }, () => blend.arrive());
     blend.keys();
     blend.watch($("entry-list"), { childList: true, subtree: true }, blend.rows);
+    blend.watch($("category-list"), { childList: true, subtree: true }, blend.refiled);
     blend.watch($("entry-list"), { attributes: true, attributeFilter: ["class"], subtree: true }, blend.reached);
     $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
     for (const id of ["library-grid", "library-docs-list", "library-boards-grid"]) blend.watch($(id), { childList: true }, blend.library);

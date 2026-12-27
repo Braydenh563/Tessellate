@@ -125,9 +125,9 @@
   }
 
   //: Which mark an arrow key lands on; the ends stop rather than wrap.
-  function askChartStep(index, key, count) {
-    if (key === "ArrowRight" || key === "ArrowDown") return Math.min(count - 1, index + 1);
-    if (key === "ArrowLeft" || key === "ArrowUp") return Math.max(0, index - 1);
+  function askChartStep(index, key, count, row = 1) {
+    if (key === "ArrowRight" || key === "ArrowDown") return Math.min(count - 1, index + (key === "ArrowDown" ? row : 1));
+    if (key === "ArrowLeft" || key === "ArrowUp") return Math.max(0, index - (key === "ArrowUp" ? row : 1));
     if (key === "Home") return 0;
     if (key === "End") return count - 1;
     return index;
@@ -230,6 +230,9 @@
   //: `shown` is the width in pixels it will be drawn at, when known (the 320-unit floor can be wider).
   function askChartSvg(chart, width = ASK_CHART_W, shown = width) {
     if (chart.kind === "pie") return askChartPieSvg(chart, width);
+    //: The new design draws many counts over time as tiles (blend-land.js).
+    const tiles = chart.interactive && prefs.countTiles?.(chart, width, askChartTipText);
+    if (tiles) return tiles;
     const rows = chart.rows;
     const { ticks, said } = askChartAxis(chart);
     const [base, top] = [ticks[0], ticks[ticks.length - 1] || 1];
@@ -497,7 +500,7 @@
     const groupOf = (event) => {
       const hit = event.target.closest?.(".ask-chart-pt");
       //: A dated line's marks crowd where the readings did, so it too.
-      if (!hit || !(askChartCoarse() || chart.floor) || !(event.clientX >= 0)) return hit;
+      if (!hit || hit.ownerSVGElement.dataset.row || !(askChartCoarse() || chart.floor) || !(event.clientX >= 0)) return hit;
       const away = (group) => Math.abs(event.clientX - askChartMid(group));
       return [...host.querySelectorAll(".ask-chart-pt")].reduce((near, group) => (away(group) < away(near) ? group : near), hit);
     };
@@ -527,7 +530,7 @@
         return;
       }
       const from = Number(group.dataset.i);
-      const to = askChartStep(from, event.key, chart.rows.length);
+      const to = askChartStep(from, event.key, chart.rows.length, Number(group.ownerSVGElement.dataset.row) || 1);
       if (to === from && !["Home", "End"].includes(event.key)) return;
       event.preventDefault();
       const marks = [...host.querySelectorAll(".ask-chart-pt")];

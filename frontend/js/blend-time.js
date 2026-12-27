@@ -430,6 +430,9 @@
       blend.tuck(menu, $("timeline-month-btn"), "calendar-blank", "Another day's page", true);
       setLabel($("timeline-jump-today"), "ph:clock-clockwise Back to now");
       blend.tuck(menu, blend.timeline.today, "calendar-dot", "Today's page", true);
+      //: What the page shows first, then what can be done: the two were mixed row by row.
+      const list = menu.querySelector(".doc-dock-menu-list");
+      list.prepend(...[about, ...list.querySelectorAll(":scope > .dock-menu-section")].filter((row) => row.parentElement === list));
     },
   };
 })();

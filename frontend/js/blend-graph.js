@@ -41,6 +41,12 @@
   // --- what there is -----------------------------------------------------------------------------------------------------
   //: The map's own answer, before its filters: every note, and what joins them. Oldest first, as the Dashboard lays them.
   const keep = ({ nodes, edges }) => {
+    //: People have the side to themselves: who they are, the most joined first.
+    const people = window.graphPeople?.on ? nodes.filter((n) => n.type === "contact") : null;
+    const turned = Boolean(people) !== Boolean(state.people);
+    state.people = people;
+    state.ties = edges || [];
+    if (people || turned) sync();
     if (elsewhere()) return;
     const mine = nodes.filter((n) => !n.isGroup && GraphCanvasKit.gcIsNote(n));
     state.notes = mine.map((n) => ({ id: n.id, name: n.preview || "Untitled note", subject: subject(n), at: parseServerTime(n.created_at), node: n })).sort((a, b) => a.at - b.at);
@@ -405,6 +411,8 @@
     words.append(b);
   }
   const sync = () => {
+    //: People are drawn by the map's own hand, whichever door they came in by (a contact's page opens them too).
+    if (window.graphPeople?.on) state.free = true;
     const land = isLand();
     card.dataset.way = land ? "land" : "free";
     const now = way();
@@ -508,6 +516,15 @@
       const found = state.notes.filter((n) => state.lit.has(n.id)).reverse();
       side.replaceChildren(blend.el("h2", "", found.length ? `${nounCount(found.length, "note")} found` : "Nothing found"), ...found.slice(0, 60).map(toRow));
       if (paired.matches) over_map.append(key);
+      return foot();
+    }
+    if (state.people) {
+      const ties = (n) => state.ties.filter((e) => [e.source, e.target].some((end) => (end?.id ?? end) === n.id)).length;
+      side.replaceChildren(
+        blend.el("h2", "", `${nounCount(state.people.length, "person", "people")}, ${nounCount(state.ties.length, "link")}`),
+        blend.el("p", "", "Joined by a company, a tag or an email address they share."),
+        ...state.people.map((n) => [n, ties(n)]).sort((x, y) => y[1] - x[1]).map(([n, count]) => row(hex("People"), n.preview, blend.el("small", "", String(count)), () => openContact(n.contact_id))),
+      );
       return foot();
     }
     const tally = new Map();

@@ -743,6 +743,23 @@
   // six-bar meter on the Record button was not enough: a recording with no
   // visible response to your voice is indistinguishable from a broken
   // microphone, and that is what was actually being reported.
+  const blendOn = () => document.documentElement.dataset.design === "blend";
+
+  //: The new design's meter: a round-ended bar for each moment, newest at the right, a dot where it was quiet.
+  function meetingBars(canvas, paint, levels, colour) {
+    const { width, height } = canvas;
+    const bar = Math.max(2, Math.round((width / canvas.clientWidth) * 3)) || 2;
+    const step = bar * 2;
+    paint.clearRect(0, 0, width, height);
+    paint.fillStyle = colour;
+    for (let i = 0, x = width - bar; i < levels.length && x >= 0; i++, x -= step) {
+      const tall = Math.max(bar, levels[levels.length - 1 - i] * height);
+      paint.beginPath();
+      paint.roundRect(x, (height - tall) / 2, bar, tall, bar / 2);
+      paint.fill();
+    }
+  }
+
   function startMeetingWave(stream) {
     const canvas = document.getElementById("meeting-wave");
     if (!canvas) return () => {};
@@ -781,7 +798,8 @@
     //: bar from the middle whose length is the level now.
     const still = reducedMotionWanted();
     canvas.dataset.mode = still ? "meter" : "line";
-    const ink = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#4664f0";
+    const look = getComputedStyle(document.documentElement);
+    const ink = () => (blendOn() ? look.getPropertyValue("--ink") : look.getPropertyValue("--accent")).trim() || "#4664f0";
 
     function drawStill(level) {
       const { width, height } = canvas;
@@ -796,6 +814,7 @@
     }
 
     function draw() {
+      if (blendOn()) return meetingBars(canvas, paint, levels, ink());
       const { width, height } = canvas;
       const middle = height / 2;
       paint.clearRect(0, 0, width, height);
@@ -942,6 +961,10 @@
     $("meeting-status").textContent = "";
     $("meeting-status").classList.remove("error");
     $("meeting-transcript").value = "";
+    if (blendOn()) {
+      $("meeting-title").placeholder = "Name this recording";
+      $("meeting-status").after($("meeting-mic"));
+    }
     if ($("meeting-live")) $("meeting-live").textContent = "";
     $("meeting-record").disabled = false;
     $("meeting-record").classList.remove("recording");

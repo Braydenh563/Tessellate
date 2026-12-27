@@ -208,7 +208,7 @@ function agentOpenSubject() {
   if (openBoardId && shown("library-view-whiteboard") && showing("library")) {
     return asBoard(openBoardId) || { kind: "board", id: openBoardId, label: `board ${openBoardId}` };
   }
-  const noteId = appState.get("note") || lastOpenedEntryId;
+  const noteId = prefs.noteShown?.() || appState.get("note") || lastOpenedEntryId; //: the new design's page beside the wall first
   if (!noteId) return null;
   const board = asBoard(noteId);
   if (board) return board;

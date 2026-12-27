@@ -847,7 +847,8 @@
   }
   function panelTitle(panel) {
     const el = panel.querySelector(".dialog-head-title");
-    return el ? el.dataset.panelName || el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
+    //: `innerText`, so a head that keeps two names and shows one (Meeting notes, Voice note) says the one shown.
+    return el ? el.dataset.panelName || (el.innerText || el.textContent).trim().replace(/\s+/g, " ") || "Panel" : "Panel";
   }
   //: **One order for every popup head** (INBOX 1498, the owner: "this order of
   //: buttons on the guide doesnt make sense"): the position menu this file adds
@@ -936,8 +937,11 @@
     const tray = document.getElementById("panel-min-tray");
     if (!tray) return;
     const shown = (el) => (el && el.getClientRects().length ? el.getBoundingClientRect() : null);
-    const bar = document.getElementById("status-bar");
-    const home = shown(bar) ? bar.querySelector('[data-status-zone="state"]') : document.body;
+    //: The new design keeps that bar for a screen reader alone, so its rail holds the pill, by the work in progress.
+    const blend = document.documentElement.dataset.design === "blend";
+    const rail = blend && document.querySelector(".blend-busy");
+    const bar = blend ? null : document.getElementById("status-bar");
+    const home = shown(rail)?.width ? rail : shown(bar) ? bar.querySelector('[data-status-zone="state"]') : document.body;
     if (tray.parentElement !== home) {
       const focused = tray.contains(document.activeElement) ? document.activeElement : null;
       if (home === document.body) tray.setAttribute("popover", "manual");

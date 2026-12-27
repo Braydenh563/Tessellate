@@ -108,6 +108,7 @@
   "reminders-more-menu>More": ["reminders", "More for this page"],
   "graph-more-menu>More": ["graph", "More for this page"],
   "timeline-options-menu>More": ["timeline", "More for this page"],
+  "ocr-page-field": { "when": "Beside the words of a wide window, where the same field stands over what was read; everywhere else it is in the head." },
   "brand-logo": { "when": "The rail's own mark is the same drawing and goes to the Dashboard." },
   "lock-emblem": { "when": "The mark on a card that asks for the password once more; the opening and the lock screen show the notebook as tiles." },
   "notif-btn": ["dashboard", "Notifications"],
@@ -161,6 +162,7 @@
   "doc-attach-bookmark": { "when": "In the page's …, under Files and links." },
   "doc-storage-toggle": { "when": "In the page's …: Where documents are kept." },
   "doc-bookmarks-wrap": { "when": "Only while there are none." },
+  "meeting-mic": { "when": "Only while it can be chosen: before a recording and after it is kept." },
   "doc-outline-empty": { "when": "Only words: a page with no headings shows no outline." },
   "doc-browse-all": { "when": "Documents, at the head of the side, is the same press." },
   "doc-sidebar": { "when": "Below 1100 it opens over the page from the head's own button." },
@@ -168,6 +170,7 @@
   "doc-problems-chip": { "when": "On a phone, while code is written: the problems are marked in the code and listed in the page's …." },
   "doc-py-chip": { "when": "On a phone, while code is written: Python is in the page's …." },
   "phone": {
+    "manage-categories-foot": ["notes", "More for this page", "Manage subjects"],
     "tasks-new-task": ["notes", "Your notes", "Tasks", "New task"],
     "goals-new-goal": ["notes", "Your notes", "Goals and lists", "New goal"],
     "privacy-chip": ["dashboard", "More: ", "Privacy record"],

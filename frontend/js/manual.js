@@ -278,6 +278,8 @@
     recordTabVisit("Manual");
     manualOpen.show = (...at) => manualShow(parts.topics, ...at);
     manualOpen.show(topicId, heading);
+    //: Asked again now it is on the page: before that every group stood at 0, so the last one was marked.
+    parts.follow();
     search.focus();
   }
 
