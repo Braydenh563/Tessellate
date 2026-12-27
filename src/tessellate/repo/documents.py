@@ -90,6 +90,11 @@ def create(session: Session, *, title: str, content: str, file_type: str, from_n
 MAX_DEPTH = 64
 
 
+def pages_above(session: Session) -> dict[int, int | None]:
+    """The page each page is directly under."""
+    return {row_id: parent_id for row_id, parent_id in session.execute(select(Document.id, Document.parent_id))}
+
+
 def parents(session: Session, document: Document) -> list[Document]:
     """The live documents above this one, root first: the breadcrumb (D14).
     A parent this request cannot see (binned, or another space's) ends it."""

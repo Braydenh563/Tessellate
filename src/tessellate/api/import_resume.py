@@ -23,9 +23,8 @@ from pathlib import Path
 
 from fastapi import HTTPException, Response
 
-from sqlalchemy import select
-
 from tessellate.core import deps
+from tessellate.repo import imports
 
 logger = logging.getLogger("tessellate")
 
@@ -106,13 +105,11 @@ def _finish(folder: Path, asked: dict, run) -> dict:  # noqa: ANN001
         raise HTTPException(status_code=409, detail="It closed the app each time it was tried. Bring the files in a few at a time.")
     asked["tries"] += 1
     (folder / MARK).write_text(json.dumps(asked), encoding="utf-8")
-    from tessellate.core.database import Space
-
     session = deps.get_db().session()
     try:
         space = asked.get("space")
         if space and space != "all":
-            row = session.get(Space, space)
+            row = imports.space(session, space)
             if row is None:
                 raise HTTPException(status_code=409, detail="The space it was going into is gone.")
             #: No session has opened it at a launch, so nothing could seal what lands there.
@@ -132,11 +129,8 @@ def written(folder: Path, asked: dict) -> None:
 
 def with_earlier(session, written: dict, made: list, rows) -> list:  # noqa: ANN001
     """What the cut-off run wrote (`rows.earlier`) counts, and is searched and filed, with the rest: it had come to neither."""
-    from tessellate.core.database import Entry, MediaUpload
-
     earlier = rows.earlier
-    notes = [found for at in range(0, len(earlier["notes"]), 500)
-             for found in session.scalars(select(Entry).where(Entry.id.in_(earlier["notes"][at : at + 500])))]
+    notes = imports.by_id(session, "notes", earlier["notes"])
     updated, boards = rows.updated(), [note.id for note in notes if note.is_board]
     #: The second run met each of them as already here; a vault's boards are not counted among its notes.
     came = len(notes) - (len(boards) if "library" in written else 0)
@@ -145,7 +139,6 @@ def with_earlier(session, written: dict, made: list, rows) -> list:  # noqa: ANN
     if "updated" in written:
         written["updated"] = len(updated)
     if "library" in written:
-        filed = select(MediaUpload.id).where(MediaUpload.id.in_(earlier["media"]), MediaUpload.board_only.is_(False))
-        written["library"] += len(session.scalars(filed).all())
+        written["library"] += imports.listed_media(session, earlier["media"])
     written |= {"boards": boards + written["boards"], "ids": rows.ids["notes"], "media": rows.ids["media"], "reminders": rows.ids["reminders"]}
     return notes + made

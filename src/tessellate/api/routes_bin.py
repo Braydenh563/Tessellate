@@ -11,17 +11,16 @@ from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_contacts, routes_documents, routes_files, routes_goals, routes_recordings, routes_reminders
 from tessellate.core import deps, file_bin, reading_bin, recordings
-from tessellate.core.database import Document
 from tessellate.core.deps import get_session
 from tessellate.core.one_change import whole
 from tessellate.entry import bin as other_bin
 from tessellate.entry import kept_bin, manager
 from tessellate.repo import bookmarks, content
+from tessellate.repo import documents as document_repo
 from tessellate.repo import library as library_repo
 
 router = APIRouter(tags=["library"])
@@ -168,7 +167,7 @@ def _held(session: Session) -> Lot:
 def _parents_first(session: Session, ids: list[int]) -> list[int]:
     """A sub-page stamped apart from its page would stay behind when the page is restored on its own (D14)."""
     here = set(ids)
-    parents = dict(session.execute(select(Document.id, Document.parent_id)).tuples().all())
+    parents = document_repo.pages_above(session)
     return sorted(ids, key=lambda row_id: parents.get(row_id) in here)
 
 
