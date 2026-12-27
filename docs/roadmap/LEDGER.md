@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
 | ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
-| timeline | 0 | 4 | 0 | 0 | 3 | 4 |
+| timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 43 | 8 | 0 | 17 | 51 |
-| all | 0 | 84 | 17 | 1 | 97 | 101 |
+| all | 0 | 94 | 17 | 1 | 97 | 111 |
 
 ## Dispatch
 
@@ -107,8 +107,18 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-519** `ui-modernisation` open, S: Windows laptop: narrow the window below 600 px, tap each bottom bar tab, then scroll a long sidebar: its top rows fade with the scroll. From BACKLOG audit 2026-12-19, BL-device-and-owner-52, area mobile, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: bar taps work. Runner: check_webview_touch with the window narrowed below 600 px asserts a finger tap on each bottom bar tab opens it (the row fade exists only from 820 px up, frontend/css/glass-bars-lazy.css:208, so that half of the row is stale).
 
 ## timeline
-- [ ] **L-timeline-10850** `timeline` open, S: Timeline calendar: '+6 more' on a day switches to the Feed instead of opening that day, and Month to Week keeps the day number, so January opens on an empty week. From blind test of L-timeline-10050. Evidence: tests in the running app, 1280x800
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).
+- [ ] **L-timeline-11150** `timeline` open, M: Timeline search with a date's words finds only notes that write the date. From blind tester and drive, w-timefinish 2026-12-27. Evidence: "March 2026": 2 of 270 where the calendar holds 8; "yesterday", "last week", "last month" find nothing (1366, 390). A range said in words should be the range, its chip on.
+- [ ] **L-timeline-11151** `timeline` open, S: Timeline feed lists a row twice after leaving the tab during a search. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Tester, 3 of 3 at 1366: search "queued" (25 of 270), Notes, back: "Bug hunt, Dec 8" twice, 26 rows, count "25 items". Not reproduced by the worker; cause unknown.
+- [ ] **L-timeline-11152** `timeline` open, S: Timeline: Any year after a year reads Everything, though the page opened on Last year. From blind tester and drive, w-timefinish 2026-12-27. Evidence: 270 items on load, 383 after a year then Any year; nothing on the page names the range in use.
+- [ ] **L-timeline-11153** `timeline` open, M: Timeline: Open in editor goes to the Notes list, and Back loses the place. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Lands on the note card, not its editor, unmarked at 390; Back puts the feed at today (5137 to 2737 px) with the note closed.
+- [ ] **L-timeline-11154** `timeline` open, M: Timeline kinds: the menu closes at every switch, and a filter in use is easy to miss. From blind tester and drive, w-timefinish 2026-12-27. Evidence: At 390 the funnel looks the same with Notes off and the calendar says "Nothing for today yet"; at 1366 the button names four kinds and search goes 450 to 186 px.
+- [ ] **L-timeline-11155** `timeline` open, S: Timeline day strip: a day opens a blank day page on Notes, not that day. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Tester pressed Wed 23 and expected its items; only the small label "Day pages" says otherwise.
+- [ ] **L-timeline-11156** `timeline` open, S: Timeline calendar on a phone has no Week. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Month, year and the day list only at 390; a week cannot be read.
+- [ ] **L-timeline-11157** `timeline` open, S: Timeline: a row opened near the window's foot opens out of sight. From blind tester and drive, w-timefinish 2026-12-27. Evidence: The detail expands under the edge and the list does not scroll to it, 1366, 2 of 2.
+- [ ] **L-timeline-11158** `timeline` open, S: Timeline keyboard: Tab from a row leaps to a far gap, and Escape inside an open note does not close it. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Tab lands on "What happened here?" about three months down; Escape closes from the row only.
+- [ ] **L-timeline-11159** `timeline` open, S: Timeline small: Back from a calendar day, Today in the year view, an added reminder out of view, month dots one size. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Back stays on the day; Today at 390 leaves the year grid at January; the new row sits above the view; 1 item and 11 draw the same dot.
+- [ ] **L-timeline-11160** `timeline` open, S: Timeline first page: the notes statement sorts by a coalesce of three tables' dates. From blind tester and drive, w-timefinish 2026-12-27. Evidence: 7 ms of 76 at 5,000 notes; an index cannot serve it while the date is worked out in the query.
 - [ ] **L-timeline-10650** `timeline` open, M: Timeline search matches titles and snippets, not full text, so it disagrees with Find and Notes. From w-roam-sonnet12-1227. Evidence: frontend/js/timeline.js timelineVisibleRows; 113 hits for boiler from title, snippet, category, tags only
 - [ ] **L-timeline-10651** `timeline` open, M: Timeline count is cut off on a phone. From w-roam-sonnet12-1227 fresh tester. Evidence: #timeline-count 82px client, 88px content at 390
 

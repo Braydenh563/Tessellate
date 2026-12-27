@@ -68,6 +68,7 @@
   const birthdayWords = (b) => birthdays.who(b);
 
   function openMonth(first) {
+    timelineCal.stepped = false;
     timelineCal.focus = timelineCal.focus.slice(0, 7) === first.slice(0, 7) ? timelineCal.focus : first;
     timelineCal.parts.span("month");
   }
