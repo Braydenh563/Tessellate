@@ -16137,7 +16137,8 @@ header#top-bar[data-scrolled="1"],
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > :is(.ph, .category-mark) {
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .ph,
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .category-mark {
     margin-inline-end: var(--space-1);
   }
 }
