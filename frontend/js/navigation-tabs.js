@@ -401,7 +401,8 @@ function tabSkeletonPiece(style, bars = true) {
 // outright rather than matching opening/closing pairs, which handles a
 // truncated run the same way as a complete one.
 function stripMarkdownPreview(text) {
-  return previewBlocks(wikiLinks.said(text))
+  text = wikiLinks.said(text);
+  return previewBlocks(text)
     //: A task's priority mark is its chip on the list, not words to read back (L-general-4703).
     .replace(/(?<=^|[ \t])!(high|low)\b[ \t]*/gi, "")
     .replace(/^#{1,6}\s+/gm, "")

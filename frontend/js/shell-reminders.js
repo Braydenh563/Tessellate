@@ -801,11 +801,11 @@ function wikiLinkLabel(name) {
 const wikiLinks = {
   pattern: /\[\[([^[\]]{1,120})\]\]/g,
   shown: /\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g,
-  words: (text) => wikiLinks.unpictured(text).replace(wikiLinks.shown, "$1"),
+  words: (text) => wikiLinks.said(wikiLinks.unpictured(text)).replace(wikiLinks.shown, "$1"),
   //: A name says no picture: `![[harbour.png|360|left]] Harbour walk` is "Harbour walk", a picture alone its file (`manager_text.unpictured`).
   unpictured: (text) => {
     const put = (word) => text.replace(/!\[\[([^\]\n|#]{1,300}\.\w{2,5})(?:[|#][^\]\n]{0,200})?\]\]/g, word);
-    return wikiLinks.said(/[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1"));
+    return /[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1");
   },
   //: `![[board:12|House jobs]]` is "House jobs".
   said: (text) => text.replace(/!\[\[([^\]\n|]{1,300})(?:\|([^\]\n]{0,200}))?\]\]/g,
@@ -886,7 +886,7 @@ function previewBlocks(text) {
 }
 
 function notePreviewText(content) {
-  return footnoteMarks(wikiLinks.unpictured(previewBlocks(stripFrontmatter(content || ""))), true)
+  return footnoteMarks(wikiLinks.said(wikiLinks.unpictured(previewBlocks(stripFrontmatter(content || "")))), true)
     .replace(/[\u202a-\u202e\u2066-\u2069]/g, "") // bidi controls reorder a label (N20)
     .replace(/^#{1,6}\s+/gm, "")
     .replace(wikiLinks.shown, "$1")

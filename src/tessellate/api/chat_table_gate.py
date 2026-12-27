@@ -23,6 +23,7 @@ _A_FIGURE = re.compile(r"\W*(?:what(?:'s| is|s)? (?:the |my )?)?(?:average|mean|
 
 _TOWARD = re.compile(r"\btowards? (?:my|the|our) (?:\S+ ){0,3}(?:goal|target)\b", re.I)
 _ABOUT_WHAT = re.compile(r"\bwhat\b.*\b(?:writ\w+|wrote|taking notes|noting)\b.*\babout(?: (?:lately|recently|most(?:ly)?))?\W*$", re.I)
+_TAGS_LISTED = re.compile(r"\W*(?:please |can you )?(?:list|show)(?: me)?(?: all)?(?: of)? my tags\W*$", re.I)
 _THIS_ONE = re.compile(r"\b(?:it|this(?: note)?|that(?: note)?|this one|that one)\W*$", re.I)
 
 
@@ -311,8 +312,8 @@ def _shown_in_ask(said: query_say.Said) -> bool:
 
 def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = False) -> bool:
     """The questions the composer answers better than a table does. In the Ask box it has no list of its own to show."""
-    if _changes_counted(question):
-        return True
+    if _changes_counted(question) or said.plan.kind == "tag" and _TAGS_LISTED.match(question):
+        return True  # "list my tags" is the read tool's, which draws their chart too
     if ask and _SHOWN.match(question) and _shown_in_ask(said):
         return False
     if said.plan.agg == "tell":

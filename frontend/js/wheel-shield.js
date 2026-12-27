@@ -11,8 +11,7 @@
   const PAGES = ":scope > .card"; //: the page a surface scrolls (Notes, its Questions and Goals, each Library view)
   const REST_MS = 120; //: after the last notch or scroll event, the row under the pointer is hovered again
   const WHEEL_MS = 500; //: a scroll this soon after a notch was heard is the wheel's
-  const quiet = { capture: true, passive: true };
-  const shield = { host: null, timer: 0, turn: 0, wheeled: -Infinity, pressed: null };
+    const shield = { host: null, timer: 0, turn: 0, wheeled: -Infinity, pressed: null };
 
   function drop() {
     clearTimeout(shield.timer);
@@ -31,7 +30,7 @@
     if (event.ctrlKey || event.buttons) return;
     shield.wheeled = performance.now(); //: heard, not turned: on a busy page the two are a frame or more apart
     if (shield.host) rest();
-  }, quiet);
+  }, { capture: true, passive: true });
 
   document.addEventListener("scroll", (event) => {
     if (!shield.host) {
@@ -44,7 +43,7 @@
       shield.host = host;
     }
     rest();
-  }, quiet);
+  }, { capture: true, passive: true });
 
   //: A press before the shield is down is meant for what is seen there: the press ends the shield, and its click goes on.
   document.addEventListener("pointerdown", (event) => {

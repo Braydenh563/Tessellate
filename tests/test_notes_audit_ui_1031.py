@@ -43,7 +43,7 @@ def _function(path: str, name: str) -> str:
     ],
 )
 def test_one_preview_pass_for_tables_fences_and_formulas(text, expected):
-    script = _function("shell-reminders.js", "previewBlocks") + "\nconsole.log(JSON.stringify(previewBlocks(process.argv[1])));"
+    script = _function("shell-reminders.js", "stripBlockIds") + _function("shell-reminders.js", "previewBlocks") + "\nconsole.log(JSON.stringify(previewBlocks(process.argv[1])));"
     out = subprocess.run([NODE, "-e", script, text], capture_output=True, text=True, timeout=30)
     assert json.loads(out.stdout) == expected
 

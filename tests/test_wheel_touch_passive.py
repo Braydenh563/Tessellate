@@ -25,6 +25,7 @@ CALL = re.compile(r"addEventListener\(\s*(?:\"(?:wheel|touchstart|touchmove|touc
 CANCELLING = {
     "avatars-build.js": 1,
     "chat-progress.js": 2,
+    "dash-art-move.js": 1,  # a wheel over the art zooms it and the page under it keeps still
     "diagram-view.js": 1,
     "documents-focus.js": 1,
     "documents-graph.js": 1,

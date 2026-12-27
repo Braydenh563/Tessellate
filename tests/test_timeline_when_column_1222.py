@@ -61,6 +61,7 @@ def test_the_date_stands_between_the_mark_and_the_title():
 @needs_node
 def test_a_preview_drops_a_tasks_box_and_keeps_its_words():
     preview = _cut(frontend_text("shell-reminders.js"), "function previewBlocks(text) {", "\n}\n")
+    preview = _cut(frontend_text("shell-reminders.js"), "function stripBlockIds(text) {", "\n}\n") + preview
     script = preview + """
 process.stdout.write(JSON.stringify([
   previewBlocks("Plan\\n- [ ] Call the office\\n  * [x] Book it"),

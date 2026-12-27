@@ -87,6 +87,7 @@ def test_enter_on_the_graph_does_what_a_click_does_there() -> None:
     const graphNodeScreenPoint = () => ({{ clientX: 1, clientY: 2 }});
     const openGraphPopup = () => calls.push("note popup");
     const GraphCanvasKit = {{ gcClickNode: (event, hit) => calls.push("click " + hit.id) }};
+    {_function("graph-render.js", "graphEnterNode")}
     {_function("graph-render.js", "initGraphKeyboard")}
     initGraphKeyboard();
     on.keydown({{ key: "Enter", target: null, preventDefault() {{}} }});
@@ -202,6 +203,8 @@ def test_a_rename_asks_for_room_only_when_the_topics_height_changed() -> None:
     const wbMapInlineText = (el, words) => {{ el.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}}, wbTextLinks = () => {{}};
     const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn) => fn() }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
     const document = {{ querySelector: () => (pressed ? {{}} : null) }}, setTimeout = (fn) => {{ release = fn; }};
+    //: The rename measures its box: as tall as the words in it.
+    text.closest = () => ({{ offsetWidth: 100, get offsetHeight() {{ return text.offsetHeight; }} }});
     {body}
     const live = {{ id: 2, data: {{ content: "Short" }} }};
     wbBuildMapNode.rename(text, live, "Other"); out.push(asked);

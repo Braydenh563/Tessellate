@@ -256,6 +256,8 @@ def test_another_device_cannot_open_it_and_is_not_offered_it(client, monkeypatch
     the route); health is what keeps the button off a phone."""
     from tessellate.api import routes_maintenance
 
+    #: A pretended Windows sends `shutil.which` to `_winapi`, which this machine has none of (Python 3.12 on).
+    monkeypatch.setattr(shutil, "which", lambda *args, **kwargs: None)
     monkeypatch.setattr(routes_maintenance.sys, "platform", "win32")
     assert client.get("/health").json()["notification_settings"] is True
     theirs = client.get("/health", headers={"x-forwarded-for": "10.0.0.9"}).json()
