@@ -2,7 +2,7 @@
 offered for, the changes a later note made, and their one "Not now".
 
 A no is remembered whether or not Adapt to me is on, so it is a setting and not a correction: a list of marks, a hash
-for an address, a number for a person, a note's number and a day for a date, two notes' numbers for a change, never a note's words. Every route's
+for an address or for what comes round again, a number for a person, a note's number and a day for a date, two notes' numbers for a change, never a note's words. Every route's
 `not-now` is `keep_back`.
 """
 
@@ -18,7 +18,7 @@ MOST_KEPT = 2000
 
 
 class NotNow(BaseModel):
-    key: str = Field(max_length=60, pattern=r"^(?:link:[0-9a-f]{20}|person:\d{1,18}|date:\d{1,18}:\d{4}-\d\d-\d\d|moved:\d{1,18}:\d{1,18})$")
+    key: str = Field(max_length=60, pattern=r"^(?:link:[0-9a-f]{20}|person:\d{1,18}|date:\d{1,18}:\d{4}-\d\d-\d\d|moved:\d{1,18}:\d{1,18}|repeat:[0-9a-f]{20})$")
     undo: bool = False
 
 
