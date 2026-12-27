@@ -641,7 +641,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Make a mind map in the Library, under Boards & maps: press New's arrow, then Mind map.\n"
-            "## Start a map\n- It opens as Untitled map N with its central topic ready to type. What you type names it.\n"
+            "## Start a map\n- It opens as Untitled map N with its central topic ready to type. An unnamed map takes its centre topic's words.\n"
             "- A new map grows both ways from the centre, or to the right on a phone. Map layout changes it.\n"
             "- A note's ⋯ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
             "- In Chat, an answer's Mind map this and the chat menu's Make a mind map of this chat do the same for the answer or the whole conversation.\n"
@@ -649,6 +649,7 @@ MID_TOPICS: list[dict] = [
             "- Drag a topic onto another to move its branch, or onto Drop here to delete at the foot.\n"
             "- Let go between two of its siblings, at the line that shows, and it takes that place.\n"
             "- Right-click a topic for its menu (hold it, on touch, for the ring). Cross-link joins any two topics.\n"
+            "- With the connector (C), drag from one to the other, or tap one and then the other.\n"
             "## Look, attach and templates\n- Format, in the top bar, sets branch colours (the named palettes, or More colours for a scheme from one colour of your own), font and spacing (Compact, Normal or Roomy).\n"
             "- It also sets the look every topic follows unless given its own. A topic's pickers can pull it back to default.\n"
             "- A topic's Add, From the library… points a new topic at a note, document, file or bookmark.\n"

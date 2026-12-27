@@ -154,9 +154,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: on a phone, if the row gestures failed to load, a later press now loads them.
 - Settings, Appearance: Save as picture writes your look into a picture, and Import look reads it back, even resized.
 - Dialog list rows keep one height (a search result keeps its match line): search results, a chat's forks, overdue reminders, tidy history, your dictionary and the Features list stand on the app's row heights.
+- Mind map and boards: the text format bar closes when the text box does, instead of staying over the board.
+- Mind map on a narrow phone: every control of the topic bar stays inside its pill or can be swiped to.
+- Mind map: "Export the map" now offers a picture (PNG, SVG or PDF), not only text formats.
+- Mind maps on a phone: a new map says to tap + instead of naming keys, and the notice no longer covers the tools.
+- Mind maps on a phone open with the centre and every main branch across the screen (two-sided maps were cut off at both edges at 75%).
+- Mind map: renaming the centre topic names an untitled map, whenever it happens, not only in the first editor.
+- Mind map: a link between the two main branches arcs over the centre topic instead of running behind it.
+- Mind map: the style bar stays off the selected topic's own +, link and fold buttons, and off the topics around it.
+- Mind map on a phone: the resize grip of a selected topic hangs under its corner, not over its words, and when zoomed out the + takes a full 44 px touch.
+- Connector tools (C) also link by tapping or clicking one topic or card, then the other; the first end is outlined until you do.
+- Mind maps on a phone or tablet: a finger can link two topics and drag a topic onto another again (it failed with "non-finite" and did nothing), and turning an object by finger works.
 - Compact mind maps: a topic's + and link buttons step back to one + before they reach the next topic, and a mirrored topic's touch area grows away from its words.
 - Settings, Appearance, Colour: Change colours lets the palette follow the time of day (four parts) or the season, from the first paint; choosing a palette by hand keeps that one.
 - Mind maps: after naming a topic its bar comes back, and Alt+Shift+L opens the Branch line menu beside it instead of in the window's top left corner.
+- Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
+- Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
+- A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).
 - Asking which key opens the command palette answers with the one key.
 - Starting without a password no longer waits for the tidy-up's warm-up: ready in about 0.55 s on an empty notebook, from 0.98.
 - Settings and Appearance on a phone: a row's reset button no longer sits over the line of help under it.

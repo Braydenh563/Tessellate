@@ -126,3 +126,4 @@ claude/w-timeline2-1227 13250
 claude/w-codeql2-1227 14000
 claude/w-roam-sonnet16-1227 14050
 claude/w-roam-sonnet15-1227 12650
+claude/w-maptouch-1227 12150

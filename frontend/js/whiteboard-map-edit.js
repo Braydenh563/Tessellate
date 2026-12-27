@@ -248,6 +248,8 @@ function mapPaletteCommands() {
     if (value !== wbMapLayout()) row("Map layout", `ph:tree-structure Layout: ${name}`, () => wbMapSetLayout(value));
   }
   row("This map", "ph:file-text Write as a document", () => wbMapWriteDocument());
+  //: A picture is what "export the map" means to most, and it was only under Board, Export.
+  row("Export the map", "ph:image Export as a picture…", () => wbExportBoard(), "", "PNG, SVG or PDF.");
   for (const [format, name] of [["markdown", "Markdown outline"], ["opml", "OPML"], ["freemind", "FreeMind (.mm)"], ["xmind", "XMind (.xmind)"], ["text", "plain text"], ["mermaid", "Mermaid mindmap"]]) {
     row("Export the map", `ph:export Export as ${name}`, () => wbExportMapText(format));
   }
