@@ -526,6 +526,10 @@ _DURATION = re.compile(
     r"|\b\d{1,2}\s?h(?:\s?\d{1,2}\s?(?:m(?:in)?)?)?\b", re.I)
 
 
+#: "what did beta testers complain about": the line that holds the complaint leads, not the one that counts the testers.
+_SAID_ASK = lazy_compile(r"^\s*what (?:did|do|does|have|has) [\w' ]{1,40}?\b(complain|suggest|recommend|advise|warn|propose|promise|request)(?:e?s|e?d)?\b", re.I)
+
+
 def _single_cue(kind: str, asked: str) -> re.Pattern | None:
     """What the leading sentence should say: the kind's own cue, the work for
     "what does Priya do", the place for a where."""
@@ -542,6 +546,8 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
         return _SINGLE_CUES["when"]
     if _ROLE_ASK.match(asked):
         return _ROLE_CUE
+    if said := _SAID_ASK.match(asked):
+        return re.compile(rf"\b{said[1][:-1] if said[1].endswith('e') else said[1]}\w*", re.I)
     return _PlaceCue() if _WHERE_ASK.match(asked) else None
 
 

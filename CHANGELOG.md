@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "what did beta testers complain about" leads with the complaint, not the line above it that counts the testers.
 - Chat: a one-line note's answer says its line once: no note named after it by the same words, no card repeating it.
 - Chat: a date or price joined to a thing only by the people in two notes now skips a note that names another topic in any case, and leads with neither when the values differ.
 - **New: an answer names the note it speaks of, and the name opens it.** "Your Harlow note of 11 December", or the note's first words when it has no title, in Ask, Chat and the lines about what changed; it used to say only "your note of December 11".
