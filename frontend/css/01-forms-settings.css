@@ -3743,6 +3743,7 @@ mark.global-find-hit.global-find-current {
 }
 
 #features-overlay .modal-nav button {
+  flex-shrink: 0;
   min-height: max(var(--row-h), var(--target-min));
 }
 .modal-nav button:hover,

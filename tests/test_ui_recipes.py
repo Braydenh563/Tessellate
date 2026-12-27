@@ -3712,6 +3712,9 @@ def test_a_dialog_list_row_stands_on_the_row_scale() -> None:
         for selector, step in rows:
             body = re.search(r"^" + re.escape(selector) + r" \{([^}]*)\}", css, re.M)
             assert body and re.search(r"min-height: (max\()?var\(" + step + r"\)", body[1]), f"{name}: {selector} is not on {step}"
+    #: A set min-height drops a flex item's content floor: a search result shrank to 44px and lost its match line.
+    misc = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "flex-shrink: 0" in re.search(r"^\.finder-row \{([^}]*)\}", misc, re.M)[1]
     inbox = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
     phone = inbox[inbox.index("@media (max-width: 599.98px)") :]
     assert "min-height: calc(var(--row-h-2) + 1rem)" in phone and '"facts facts"' in phone, "a phone suggestion: reason under names and buttons"

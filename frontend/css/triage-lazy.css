@@ -8,6 +8,7 @@
 .triage-list > .triage-row {
   display: flex;
   min-height: var(--row-h-2);
+  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
