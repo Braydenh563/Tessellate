@@ -117,7 +117,7 @@ def test_every_note_is_cited_and_each_claim_cites_one_note(answer):
     rows = _rows(answer)
     assert len({row["note_id"] for row in rows}) >= 11
     for row in rows:
-        assert row["sentence"] in answer["text"], row
+        assert row["sentence"] in cite_marks.plain(answer["text"]), row  # a note's name is a link now (L-chat-8504)
         assert not row.get("parts"), row
     sentences = [row["sentence"] for row in rows]
     assert len(sentences) == len(set(sentences)), "one citation per claim line"
@@ -229,7 +229,7 @@ def test_twenty_notes_are_told_in_short_paragraphs_with_no_filler(client, sessio
 
 def test_notes_that_go_together_are_one_sentence_not_time_alone(answer):
     """The linked July notes (uni days, Cloud computing, the lectures) are one sentence, each still cited."""
-    first = next(p for p in answer["text"].split("\n\n") if p.startswith("In July"))
+    first = next(p for p in cite_marks.plain(answer["text"]).split("\n\n") if p.startswith("In July"))
     sentence = first.split(". ")[0]
     assert "uni days" in sentence and "Cloud computing note defines" in sentence, first
     assert "you had three lectures" in sentence or "three lectures" in first
