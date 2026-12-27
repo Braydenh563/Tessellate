@@ -924,7 +924,7 @@ HELP_TOPICS: list[dict] = [
         "id": "command-palette",
         "keywords": ("command palette", "jump anywhere", "quick actions", "jump to", "answer in the palette"),
         "body": (
-            "{keys:palette} opens the box that finds things and runs commands, the same one as Find anything ({keys:findAnything}).\n"
+            "{keys:palette} opens the command palette, the box that finds things and runs commands. It is the same one as Find anything ({keys:findAnything}).\n"
             "## Run something\n- Your notebook comes first. Commands sit under Do, or start with > to see only them.\n"
             "- A command or place typed by its full name is first.\n"
             "- Words match by meaning too (\"trash\" finds the bin), and a word a letter out offers the nearest.\n"
