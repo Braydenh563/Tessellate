@@ -155,9 +155,8 @@
 
   /** A day written again moved the reminder made from it: said, with the way back. */
   function followed({ id, text, was, due_at }) {
-    const back = () => apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify({ due_at: was, restore: true }) })
-      .then(() => loadReminders())
-      .catch((error) => toast(error.message, true));
+    const at = (due) => () => apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify({ due_at: due, restore: true }) }).then(() => loadReminders());
+    const back = () => at(was)().then(() => pushUndo("Kept the old time", at(due_at), at(was))).catch((error) => toast(error.message, true));
     toastAction(`Its reminder moved too: ${text}, ${reminderDueText(due_at)}.`, "Keep the old time", back);
   }
 

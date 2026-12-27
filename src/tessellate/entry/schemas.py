@@ -159,6 +159,8 @@ class EntryCreate(FromDesk):
     # connection is obvious while you are writing and forgotten by the time
     # the note is in a list.
     document_ids: list[int] = Field(default_factory=list, max_length=10)
+    #: Reminders its own chips made before it was saved: each is this note's from its first write.
+    reminder_ids: list[int] = Field(default_factory=list, max_length=50)
     #: INBOX 1695: sealed from the first write (never filed, indexed or
     #: embedded). None follows Settings, "New notes start private".
     private: bool | None = None

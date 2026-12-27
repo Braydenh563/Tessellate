@@ -935,15 +935,12 @@
     }
   }
 
-  //: Reminders made from a note not yet saved. The save (capture-save.js) gives each the note it is about, so an edit, a
-  //: tick or the list of dates finds it there; a box emptied without a save lets them be.
+  //: Reminders made from a note not yet saved. The save (capture-save.js) sends their ids and each is given the note, so an
+  //: edit, a tick or the list of dates finds it there; a box emptied without a save lets them be.
   const noteRings = {
     made: [],
-    async join(entryId) {
-      const made = (await Promise.allSettled(noteRings.made.splice(0))).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
-      const body = JSON.stringify({ entry_id: entryId });
-      await Promise.allSettled(made.map((id) => apiJson(`/reminders/${id}`, { method: "PUT", silent: true, body })));
-      if (made.length) loadReminders();
+    async ids() {
+      return (await Promise.allSettled(noteRings.made)).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
     },
   };
 
