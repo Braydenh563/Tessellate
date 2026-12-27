@@ -96,3 +96,29 @@ def test_the_deed_done_instead_is_still_read():
     assert [d.verb for d in told_done.deeds("I emailed the landlord instead of calling")] == ["email"]
     assert told_done.deeds("did another load of washing")
     assert told_off.read("the dentist is cancelled")
+
+
+@pytest.mark.parametrize(("turns", "due"), [
+    (["I watered the houseplants", "yes", "wait, I haven't watered the houseplants", "yes"], 7),
+    (["I watered the houseplants", "yes", "oh wait, no I didn't", "yes"], 7),
+    (["not doing the houseplants watering this week", "yes"], 14),
+])
+def test_a_yes_finds_the_reminder_the_app_linked(client, session, monkeypatch, turns, due):
+    """The app sends its answers back with a link on each reminder's name, and a yes then found no job of that name."""
+    import datetime
+
+    from tessellate.api import chat_named_links, chat_service
+    from tessellate.core.database import Reminder
+
+    monkeypatch.setattr(chat_service, "_meaning_off", lambda: True)
+    session.add(Reminder(text="Water the houseplants", due_at=datetime.datetime(2099, 1, 7, 9), recurring="weekly"))
+    session.commit()
+    history = []
+    for question in turns:
+        with client.stream("POST", "/chat/stream", json={"question": question, "use_tools": False, "history": history}) as sent:
+            events = [json.loads(line) for line in sent.iter_lines() if line]
+        session.expire_all()
+        said = "".join(e.get("delta", "") for e in events if e["type"] == "answer")
+        history.append({"question": question, "answer": chat_named_links.link_names(session, said)})
+    assert any("](#/reminders/" in turn["answer"] for turn in history), history
+    assert session.query(Reminder).one().due_at.day == due, history

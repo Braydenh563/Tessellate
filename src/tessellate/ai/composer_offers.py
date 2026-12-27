@@ -17,7 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from tessellate.ai import composer_long, composer_shift, consent_store, follow_items, recognise, yes_no
+from tessellate.ai import composer_long, composer_shift, composer_tidy, consent_store, follow_items, recognise, yes_no
 from tessellate.core import task_line
 
 NOT_SAVED, NOT_SET, LEFT = "Not saved.", "No reminder set.", "Left as it is."
@@ -114,7 +114,7 @@ _LINK = re.compile(r"\[\**([^\]*]+)\**\]\(#/notes/\d+\)")
 
 
 def _lines(answer: str) -> list[str]:
-    return [ln.strip(" *_") for ln in _LINK.sub(r"“\1”", answer).splitlines() if ln.strip()]
+    return [ln.strip(" *_") for ln in _LINK.sub(r"“\1”", composer_tidy.items_unlinked(answer)).splitlines() if ln.strip()]
 
 
 def standing(history: list[dict], as_note: Callable[[str], str] = str) -> Offer | None:
