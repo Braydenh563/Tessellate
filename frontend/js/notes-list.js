@@ -145,6 +145,12 @@ async function openNoteEditor(id, { focusTags = false } = {}) {
   return true;
 }
 
+//: Said before the server would cut it (L-general-10303): every box that names a category asks here.
+function categoryNameProblem(name) {
+  const max = prefs.limits.category_name_max;
+  return name.length > max ? `A category name is ${max} characters at most; this one is ${name.length}.` : "";
+}
+
 // Category <select> shared by capture (guided mode) and the edit form.
 function fillCategoryOptions(select, selected) {
   if (!select) return;
