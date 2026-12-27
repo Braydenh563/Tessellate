@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Settings: the row of sections at the top of each page is one even line at the same height on every page. Its arrows have room of their own instead of covering the next name, the section you are in is always whole, and the search box stays put while the list under it scrolls.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.

@@ -103,8 +103,8 @@ def test_a_scrolled_page_goes_to_its_top_as_it_is_left():
 
 def test_the_arrows_of_a_scrolling_row_read_nothing_after_a_write():
     row = frontend_text("scroll-row.js")
-    assert "const [top, left, width] = at ||" in row
-    assert row.index("const [top, left, width]") < row.index("start.hidden =")
+    assert "const [top, left, width, content] = at ||" in row
+    assert row.index("const [top, left, width, content]") < row.index("start.hidden =")
     fade = frontend_text("shell-reminders.js")
     assert "scrollRowArrows(bar, hidden > 1, seen.at)" in fade
 
