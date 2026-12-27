@@ -64,7 +64,8 @@ def test_every_surface_reads_through_the_one_grammar():
     assert 'quickAddAttach($("finder-input"), "palette"' in QUICKADD.read_text(encoding="utf-8")
     own = QUICKADD.read_text(encoding="utf-8")
     assert 'quickAddAttach($("reminder-magic"), "reminder"' in own
-    assert 'quickAddAttach(search, "timeline"' in own
+    #: The Timeline reads its box itself (L-timeline-11150: a range is applied as it is typed, not at Enter).
+    assert 'quickAddAttach(search, "timeline"' not in own
     #: Magic add moved with the chips; the boot file no longer defines it.
     assert "function magicAddReminder" not in _text("shell-reminders.js")
     assert "async function magicAddReminder" in own
@@ -149,10 +150,6 @@ out.zoned = run("reminder", t, [span(t, "datetime", "friday 9am", "2026-10-16T09
 out.off = run("reminder", t, [span(t, "datetime", "friday 9am", "2026-10-16T09:00:00")], { off: ["datetime:8:18"] });
 t = "water the plants every day at 8am";
 out.ruleHour = run("reminder", t, [span(t, "recurrence", "every day at 8am", "FREQ=DAILY;BYHOUR=8;BYMINUTE=0")], { intent: "reminder", slots: { text: "Water the plants", due_at: "2026-10-15T08:00", recurring: "daily" } });
-t = "harbor last week";
-out.range = run("timeline", t, [span(t, "range", "last week", { start: "2026-10-05", end: "2026-10-11" })]);
-t = "garden yesterday";
-out.day = run("timeline", t, [span(t, "date", "yesterday", "2026-10-13")]);
 t = "Sync with Ana friday 2pm";
 out.meeting = run("meeting", t, [span(t, "person", "Ana", "Ana"), span(t, "datetime", "friday 2pm", "2026-10-16T14:00")]);
 process.stdout.write(JSON.stringify(out));
@@ -230,9 +227,3 @@ def test_a_missing_slot_is_asked_never_guessed(slots):
     assert slots["hours"]["due"] == "2026-10-16T15:00:00.000Z" and slots["hours"]["missing"] == ""
     assert slots["asksWhen"]["missing"].startswith("Remind you when?")
     assert slots["duration"]["due"] is not None and slots["duration"]["missing"] == ""
-
-
-def test_the_timeline_takes_a_window_and_keeps_the_rest(slots):
-    assert slots["range"]["range"] == {"start": "2026-10-05", "end": "2026-10-11"}
-    assert slots["range"]["title"] == "harbor"
-    assert slots["day"]["range"] == {"start": "2026-10-13", "end": "2026-10-13"}

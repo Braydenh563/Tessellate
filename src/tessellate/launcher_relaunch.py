@@ -296,6 +296,8 @@ def _arm_exit_deadline() -> None:
         return
     import threading
 
+    from .core import jobs
+
     def end() -> None:
         import traceback
 
@@ -305,9 +307,7 @@ def _arm_exit_deadline() -> None:
         logger.warning("still running %.0f s after closing began, ending now\n%s", EXIT_DEADLINE, stacks)
         _leave()
 
-    deadline = threading.Timer(EXIT_DEADLINE, end)
-    deadline.daemon = True
-    deadline.start()
+    jobs.timer(EXIT_DEADLINE, end)
 
 
 def _stop_background_work() -> None:
