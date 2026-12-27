@@ -14,7 +14,7 @@
 // Dark at 1440x900, one device pixel a CSS pixel: the README shows them at
 // 850px, and two device pixels doubled every file past the 400 KB a README
 // image should stay under. ONLY=graph,map retakes some; SKIP=phone leaves
-// some, and DESIGN=blend takes them in the new design. Three files are not a tab: `theme-split.png` (one view, both
+// some, and DESIGN=now takes them in the old design. Three files are not a tab: `theme-split.png` (one view, both
 // themes, joined down the middle), `atlas.png` (Atlas with a mood, from the
 // app's own renderer) and `phone.png` (390 wide, its own context).
 //
@@ -675,7 +675,7 @@ async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' 
       //: A hairline where they meet, so the seam reads as intended.
       c.fillStyle = 'rgba(127,127,127,0.85)';
       c.fillRect(at - 2, 0, 4, 1800);
-    }, { seam: process.env.DESIGN === 'blend' ? 1064 : 720, a: 'data:image/png;base64,' + light.toString('base64'), b: 'data:image/png;base64,' + dark.toString('base64') });
+    }, { seam: process.env.DESIGN !== 'now' ? 1064 : 720, a: 'data:image/png;base64,' + light.toString('base64'), b: 'data:image/png;base64,' + dark.toString('base64') });
     const p = `${OUT}/theme-split.png`;
     await frame(browser, TOKENS, await join.screenshot(), p, 'shot');
     done.push({ file: 'theme-split' });

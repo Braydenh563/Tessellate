@@ -107,7 +107,9 @@ async function openPart(page, section) {
 // The notes' own search: one button until it is wanted, then the field with its filters beside it.
 async function openNoteSearch(page) {
   await openPart(page, "browse");
-  if (!(await page.locator("#note-search").isVisible())) await page.click(".blend-look");
+  // Folded, the row keeps its boxes and only fades, so Playwright calls its field visible either way.
+  const folded = () => page.locator("#note-search").evaluate((el) => getComputedStyle(el.closest(".dock-find")).pointerEvents === "none");
+  if (await folded()) await page.click(".blend-look");
   await expect(page.locator("#note-search")).toBeVisible();
 }
 

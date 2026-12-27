@@ -85,6 +85,8 @@ test("the Timeline shows a new note and a reminder, and its search narrows to th
   await expect(timeline).toContainText(`Timeline probe ${stamp}`);
   // Reminders are on it too (the seed has eight; the first spec added more).
   await expect(timeline.locator(".timeline-row").first()).toBeVisible();
+  // In the new design the field has no width until it is in use.
+  await page.focus("#timeline-search");
   await page.fill("#timeline-search", `probe ${stamp}`);
   await expect.poll(() => timeline.locator(".timeline-row:visible").count()).toBe(1);
 });
