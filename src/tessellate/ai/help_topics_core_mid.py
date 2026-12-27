@@ -437,7 +437,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About says which version you have and has the Check for updates button.\n"
-            "## What About shows\n- It shows the build, start time, address and port, and where the data folder is.\n"
+            "## What About shows\n- It shows the build, start time, address and port, and where the data folder is.\n- The build is the exact copy running: its date and short id, such as 26 Dec 2026, bdedd11.\n"
             "- Copy details puts them on the clipboard for a bug report.\n"
             "## Installing\n- A found update shows a bar with Update and close; the Windows app installs only when pressed.\n"
             "- Closing the bar hides it for that version, and Show the update bar turns it off.\n"
