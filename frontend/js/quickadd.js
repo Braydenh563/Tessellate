@@ -918,7 +918,7 @@
             recurring: offer.value.recurring || "none",
           }),
         });
-        if (!state.opts.entryId) noteRings.made.push(making);
+        if (!state.opts.entryId) noteRings.made.push({ making, said: offer.said });
         const reminder = await making;
         loadReminders();
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));
@@ -931,11 +931,13 @@
   }
 
   //: Reminders made from a note not yet saved. The save (capture-save.js) sends their ids and each is given the note, so an
-  //: edit, a tick or the list of dates finds it there; a box emptied without a save lets them be.
+  //: edit, a tick or the list of dates finds it there. Only a reminder whose words are still in the note saved: one made
+  //: from a box then emptied was given to the next note, and went to the bin with it.
   const noteRings = {
     made: [],
-    async ids() {
-      return (await Promise.allSettled(noteRings.made)).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
+    async ids(saved) {
+      const held = noteRings.made.filter((one) => saved.includes(one.said));
+      return (await Promise.allSettled(held.map((one) => one.making))).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
     },
   };
 

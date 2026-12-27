@@ -791,7 +791,13 @@ batchEach.merge = async (ids, useAi = false) => {
   const binned = result.binned_ids || [];
   const swap = (back) => async () => {
     if (keeper) await api(`/entries/${result.id}`, { method: "PUT", body: JSON.stringify(back ? { content: keeper.content, tags: keeper.tags } : { content: result.content }) });
+    //: Its reminders go home with each note, and onto the kept one again before a redo bins them.
+    const moved = result.moved_reminders || {};
+    const moves = back ? moved : { [result.id]: Object.values(moved).flat() };
+    const move = () => api("/duplicates/reminders", { method: "POST", body: JSON.stringify({ moves }) });
+    if (!back) await move();
     for (const id of binned) await api(back ? `/entries/${id}/restore` : `/entries/${id}`, { method: back ? "POST" : "DELETE" });
+    if (back) await move();
     await refreshEntries([result.id, ...binned]);
   };
   const action = pushUndo(`Merged ${nounCount(result.merged_count, "note")}`, swap(true), swap(false));

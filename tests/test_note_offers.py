@@ -203,8 +203,12 @@ def test_a_reminder_made_before_the_save_joins_the_note(client):
     rings = rings[: rings.index("\n  };") + 5]
     script = f"""
       {rings}
-      noteRings.made.push(Promise.resolve({{ id: 4 }}), Promise.reject(new Error("no")));
-      noteRings.ids().then((ids) => console.log(JSON.stringify(ids)));
+      const made = (making, said) => noteRings.made.push({{ making, said }});
+      made(Promise.resolve({{ id: 4 }}), "6 January");
+      made(Promise.reject(new Error("no")), "6 January");
+      //: Made, then the box emptied and another note typed: not that note's.
+      made(Promise.resolve({{ id: 5 }}), "on Friday");
+      noteRings.ids("Dentist on 6 January").then((ids) => console.log(JSON.stringify(ids)));
     """
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=20)
     assert json.loads(done.stdout) == [4], done.stderr

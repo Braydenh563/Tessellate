@@ -388,6 +388,11 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     if whole:
         _take_board_contents(session, [e.id for e in entries if e.is_board])
     _detach_board_contents(session, ids, uploads_dir)
+    #: What went to the bin with a note comes back before it is destroyed: unattached, not lost to the bin's expiry.
+    for entry in entries:
+        if entry.deleted_at is not None:
+            went = Reminder.__table__.update().where(Reminder.entry_id == entry.id, Reminder.deleted_at == entry.deleted_at)
+            session.execute(went.values(deleted_at=None))
     # A reminder's entry is optional, so it is detached rather than deleted:
     # "water the tomatoes" is still a thing you asked to be reminded of after
     # the note that prompted it has gone, and deleting the reminder would throw

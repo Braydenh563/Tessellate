@@ -98,6 +98,14 @@ _SOMEBODY = re.compile(
 _NO_TURN = re.compile(r"\b(?:used to|no longer|stopped|cancelled|canceled|closed|shut|not|never|n['\u2019]t|except|nearly|almost)\b", re.IGNORECASE)
 
 
+#: A telling, not a plan: what happened ("came every Sunday"), what a named person does, what nature does on its own.
+_TOLD = re.compile(
+    r"(?i:\b(?:came|went|ran|rang|was|were|had|took|got|met|did|ate|swam|drove|sang|visited|played|walked|called|happened)\b.*\b(?:every|each)\b)"
+    r"|^(?!(?:The|A|An|This|That|Our|My)\b)[A-Z][a-z]+ (?:goes|has|does|plays|works|swims|runs|visits|takes|sees|attends|teaches|walks|rides|sings|dances|trains|volunteers|studies|practi[cs]es|comes)\b"
+    r"|^(?i:the|a|an) (?:\w+ )?\w+ (?:rises|sets|shines|sings|crows|barks|chirps|howls)\b"
+)
+
+
 def _is_no_plan(sentence: str) -> bool:
     """A question, what is over or called off, and what somebody else does are nothing to be reminded of. "Don't forget"
     is a nudge and no refusal."""
@@ -121,7 +129,7 @@ def comes_round(sentence: str, now: datetime) -> tuple[dict, bool] | None:
     """(the repeating reminder a sentence states, read from `now`; whether it says its time of day), or None: the one
     reader for a note's line (`repeats_noted`), the chat's chip and the note editor's. A line counts when it says which
     day or what time and tells of a thing rather than of somebody ("I run every morning" is a diary)."""
-    if _is_no_plan(sentence):
+    if _is_no_plan(sentence) or (_TOLD.search(sentence) and not intends(sentence)):
         return None
     clock = _turn([span for span in recognise.recognise(sentence, now=now, tense="future") if span.rank == 0])
     if clock is None:

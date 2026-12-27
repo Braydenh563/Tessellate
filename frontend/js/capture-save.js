@@ -343,7 +343,7 @@ function nextCapture(sent, contentBox, titleBox) {
 //: What a note takes with it when it is saved: its pictures, uploaded, and the reminders its own chips made.
 async function captureCarries(payload, content) {
   payload.content = rewriteStagedUrls(content, await commitCaptureImages(content));
-  payload.reminder_ids = (await window.noteRings?.ids()) || [];
+  payload.reminder_ids = (await window.noteRings?.ids(`${payload.title || ""}\n${content}`)) || [];
 }
 
 //: **A line under Save that nobody sees confirms nothing** (a tester, 390px: it was at y 848 of 844). Brought on

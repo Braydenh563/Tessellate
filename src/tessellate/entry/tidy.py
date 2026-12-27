@@ -924,7 +924,7 @@ def _apply_merge_notes(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa
         undo.append({"keeper": keeper.id, "content": keeper.content, "tags": _tags(keeper), "binned": ids[1:]})
         manager.record_revision(session, keeper)
         manager.update_entry(session, keeper, content=_merged_content(entries), tags=tags)
-        reminder_repo.carry(session, ids[1:], keeper.id)
+        undo[-1]["reminders"] = reminder_repo.carry(session, ids[1:], keeper.id)
         for entry in entries[1:]:
             manager.soft_delete_entry(session, entry)
     return len(undo), {"merged": undo}
@@ -1159,6 +1159,7 @@ def _undo_merged(session, undo: dict) -> int:  # noqa: ANN001
             manager.update_entry(session, keeper, content=item["content"], tags=item["tags"])
         for entry_id in item["binned"]:
             _restore_binned(session, entry_id)
+        reminder_repo.rehome(session, item.get("reminders", {}))
         restored += 1
     return restored
 

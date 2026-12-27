@@ -51,6 +51,9 @@ def test_the_chat_offers_it(said, words, due, repeat):
     "said",
     [
         "I drink coffee every morning",
+        "The old bus came every Sunday",
+        "Sam goes swimming every Tuesday",
+        "The sun rises every morning",
         "I love walking on Sundays",
         "We used to meet every Friday",
         "The bins no longer go out every Tuesday",
@@ -86,3 +89,12 @@ def test_the_chats_suggestion_says_that_it_repeats(client):
     assert say("Bins go out every Tuesday")["repeat_words"] == "weekly"
     assert say("Standup every weekday at 9am")["repeat_words"] == "every weekday"
     assert say("Plant garlic by month end")["repeat_words"] is None
+
+
+def test_setting_one_days_repeat_keeps_the_other_days_offer(client):
+    text = "Gym every Tuesday\nGym every Friday"
+    offers = lambda body: [o for o in client.post("/read/offers", json=body).json()["offers"] if o["kind"] == "reminder"]  # noqa: E731
+    note = client.post("/entries", json={"content": text}).json()["id"]
+    first, second = offers({"content": text, "entry_id": note})
+    client.post("/reminders", json={**first["value"], "entry_id": note})
+    assert [o["label"] for o in offers({"content": text, "entry_id": note})] == [second["label"]]

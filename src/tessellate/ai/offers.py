@@ -157,6 +157,18 @@ def _day_offers(text: str, spans: list[recognise.Span], now: datetime) -> Iterat
         )
 
 
+def _same_turn(rule: str, at: datetime, due: datetime) -> bool:
+    """Whether two turns of one rule are the same day of it: "weekly" on Friday is not "weekly" on Tuesday."""
+    by = "BY" in rule  # the days are written into the rule, so the rules being equal says it
+    if rule == "weekly" or ("FREQ=WEEKLY" in rule and not by):
+        return at.weekday() == due.weekday()
+    if rule == "monthly" or ("FREQ=MONTHLY" in rule and not by):
+        return at.day == due.day
+    if rule == "yearly" or ("FREQ=YEARLY" in rule and not by):
+        return (at.month, at.day) == (due.month, due.day)
+    return True
+
+
 def _not_set(session: Session, found: Iterator[dict], entry_id: int | None) -> Iterator[dict]:
     """The reminder offers the note being edited has no open reminder for already: same moment, same job. A repeat is held
     by the same job on the same repeat, whenever its next turn now is."""
@@ -167,7 +179,7 @@ def _not_set(session: Session, found: Iterator[dict], entry_id: int | None) -> I
     for offer in found:
         due = clock.naive_utc(datetime.fromisoformat(offer["value"]["due_at"]))
         repeat = offer["value"].get("recurring", "none")
-        if not any((at == due if repeat == "none" else rule == repeat) and done_jobs.same_job(offer["value"]["text"], words) for at, words, rule in held):
+        if not any((at == due if repeat == "none" else rule == repeat and _same_turn(rule, at, due)) and done_jobs.same_job(offer["value"]["text"], words) for at, words, rule in held):
             yield offer
 
 

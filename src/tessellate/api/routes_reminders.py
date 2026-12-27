@@ -367,9 +367,9 @@ def followed_calendar(token: str, session: Session = Depends(deps.get_plain_sess
 
 
 @router.get("/ticked")
-def ticked_repeats(session: Session = Depends(get_session)) -> list[dict]:
+def ticked_repeats(limit: int = Query(default=5, ge=1, le=50), session: Session = Depends(get_session)) -> list[dict]:
     """The repeats ticked lately, open again for their next time: the Done list's word on them."""
-    return [{**_to_out(session, r), "ticked_at": at.replace(tzinfo=timezone.utc).isoformat()} for r, at in reminder_repo.ticked(session)]
+    return [{**_to_out(session, r), "ticked_at": at.replace(tzinfo=timezone.utc).isoformat()} for r, at in reminder_repo.ticked(session, limit)]
 
 
 @router.get("/{reminder_id}")

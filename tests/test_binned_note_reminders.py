@@ -2,7 +2,10 @@
 
 from datetime import timedelta
 
+import pytest
+
 from tessellate.core.database import Reminder, utcnow
+from tessellate.entry import tidy
 
 
 def _note(client, text="Dentist on Friday at 3pm"):
@@ -48,3 +51,34 @@ def test_a_merge_moves_them_to_the_note_that_is_kept(client):
     assert client.post("/duplicates/merge", json={"ids": [keep, fold], "use_ai": False}).status_code == 200
     assert _open(client) == [held]
     assert [r["entry_id"] for r in client.get("/reminders").json()] == [keep]
+
+
+@pytest.mark.parametrize("path", ["/entries/{}/purge", "/recycle-bin/empty"])
+def test_deleting_the_note_for_good_brings_its_reminder_back(client, path):
+    """It stayed binned with no note, and the bin's expiry then destroyed it with nothing said."""
+    note = _note(client)
+    one = _reminder(client, note)
+    client.delete(f"/entries/{note}")
+    url = path.format(note)
+    gone = client.delete(url) if "purge" in url else client.post(url)
+    assert gone.status_code == 200
+    [row] = [r for r in client.get("/reminders").json() if r["id"] == one]
+    assert row["entry_id"] is None
+
+
+def test_a_merge_undone_moves_them_back(client):
+    keep, fold = _note(client, "Dentist on Monday"), _note(client, "Dentist on Monday.")
+    one = _reminder(client, fold)
+    merged = client.post("/duplicates/merge", json={"ids": [keep, fold], "use_ai": False}).json()
+    client.post(f"/entries/{fold}/restore")
+    assert client.post("/duplicates/reminders", json={"moves": merged["moved_reminders"]}).status_code == 200
+    assert [r["entry_id"] for r in client.get("/reminders").json() if r["id"] == one] == [fold]
+
+
+def test_tidys_merge_undone_moves_them_back(client, session):
+    keep, fold = _note(client, "Dentist on Monday"), _note(client, "Dentist on Monday.")
+    one = _reminder(client, fold)
+    done = tidy.merge_pair(session, keep, fold)
+    tidy.undo(session, done["undo_id"])
+    session.commit()
+    assert [r["entry_id"] for r in client.get("/reminders").json() if r["id"] == one] == [fold]

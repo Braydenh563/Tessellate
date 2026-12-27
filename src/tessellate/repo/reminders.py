@@ -586,6 +586,18 @@ def gone_with(session: Session, entry: Entry) -> int:
     return sum(row.deleted_at == entry.deleted_at for row in on_note_with_binned(session, entry.id))
 
 
-def carry(session: Session, from_ids: list[int], to_id: int) -> None:
-    """A merge keeps one note: the folded notes' reminders are its own now, not binned with them."""
+def carry(session: Session, from_ids: list[int], to_id: int) -> dict[int, list[int]]:
+    """A merge keeps one note: the folded notes' reminders are its own now, not binned with them. Which went from where,
+    for the merge's Undo."""
+    moved: dict[int, list[int]] = {}
+    rows = select(Reminder.id, Reminder.entry_id).where(Reminder.entry_id.in_(from_ids), Reminder.deleted_at.is_(None))
+    for reminder_id, entry_id in session.execute(rows):
+        moved.setdefault(entry_id, []).append(reminder_id)
     session.execute(update(Reminder).where(Reminder.entry_id.in_(from_ids), Reminder.deleted_at.is_(None)).values(entry_id=to_id))
+    return moved
+
+
+def rehome(session: Session, moves: dict) -> None:
+    """Each note's listed reminders onto it (a merge undone, or done again); a JSON undo row keys them by text."""
+    for entry_id, ids in moves.items():
+        session.execute(update(Reminder).where(Reminder.id.in_(ids)).values(entry_id=int(entry_id)))

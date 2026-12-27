@@ -175,7 +175,7 @@ def merge_notes(body: MergeBody, session: Session = Depends(get_session)) -> dic
     manager.log_action(
         session, "edited", "entry", keeper.id, f"merged {len(entries)} notes"
     )
-    reminder_repo.carry(session, [e.id for e in entries[1:]], keeper.id)
+    moved = reminder_repo.carry(session, [e.id for e in entries[1:]], keeper.id)
     for entry in entries[1:]:
         manager.soft_delete_entry(session, entry)
 
@@ -187,4 +187,17 @@ def merge_notes(body: MergeBody, session: Session = Depends(get_session)) -> dic
         "merged_count": len(entries),
         "used_ai": preview["used_ai"],
         "binned_ids": [e.id for e in entries[1:]],
+        "moved_reminders": moved,
     }
+
+
+class MovesBody(BaseModel):
+    moves: dict[int, list[int]]
+
+
+@router.post("/reminders")
+def move_reminders(body: MovesBody, session: Session = Depends(get_session)) -> dict:
+    """The merge's Undo and Redo: each reminder back on the note it came from, or onto the kept one again."""
+    reminder_repo.rehome(session, body.moves)
+    session.commit()
+    return {"ok": True}
