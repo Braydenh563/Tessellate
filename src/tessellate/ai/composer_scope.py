@@ -66,20 +66,22 @@ def animal(name: str) -> bool:
     return name in _ANIMALS
 
 
+def _unwritten(asked: str, asks: str, whole: str) -> str:
+    """Who, which war or which kind the question names and the card does not."""
+    for rules, text in ((_WHO_RX.items(), asks), (((n, s) for s, n in _WARS), asks), (_KIND_RX.items(), whole)):
+        for name, said in rules:
+            if said.search(asked) and not said.search(text):
+                return name
+    return ""
+
+
 def beyond(question: str, card: dict) -> str:
     """What the question names that the card is not written for, as it is said back; "" when the card covers it."""
     asked = _LEVEL.sub("", question.replace("’", "'").replace("'", ""))
     asks = " . ".join(card.get("ask", ())).replace("'", "")
     whole = f"{asks} . {card.get('answer', '')}".replace("'", "")
-    for name, said in _WHO_RX.items():
-        if said.search(asked) and not said.search(asks):
-            return name
-    for said, name in _WARS:
-        if said.search(asked) and not said.search(asks):
-            return name
-    for name, said in _KIND_RX.items():
-        if said.search(asked) and not said.search(whole):
-            return name
+    if named := _unwritten(asked, asks, whole):
+        return named
     for place in places(asked):
         if not re.search(rf"\b(?:{_ALSO.get(place, re.escape(place))})\b", whole, re.I):
             return place.upper() if place in ("uk", "usa") else place.title()

@@ -175,6 +175,14 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         return None
 
 
+def _whole_tag_chart(session: Session, plan, now: datetime, for_model: bool) -> list[dict]:  # noqa: ANN001
+    """The whole tag list is drawn as well as named: a count each is a chart."""
+    if plan.kind != "tag" or plan.conds or plan.agg or plan.group or for_model:
+        return []
+    drawn = composer_talk.drawing(session, "tag", now.date())
+    return [drawn] if drawn else []
+
+
 def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask: bool) -> list[dict] | None:
     if query_answer.by_its_place(question) or chat_table_gate.picks_from_the_composer(question, earlier, session, now):
         return None
@@ -188,10 +196,8 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
     text = "\n\n".join(filter(None, (said.text, composer_kinds.besides(session, question, now.date()))))
-    #: The whole tag list is drawn as well as named: a count each is a chart.
-    plan = said.plan
-    drawn = composer_talk.drawing(session, "tag", now.date()) if plan.kind == "tag" and not (plan.conds or plan.agg or plan.group or for_model) else None
-    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *([drawn] if drawn else []), *asks]
+    drawn = _whole_tag_chart(session, said.plan, now, for_model)
+    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *drawn, *asks]
 
 
 def keeps_any(session: Session, question: str, now: datetime) -> bool:

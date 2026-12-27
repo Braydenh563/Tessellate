@@ -423,7 +423,8 @@ def _unless_theirs(req, general: composer_general.General, question: str, held: 
         return _said(f"{general.text}\n\n{due[0]['delta']}", general.asks)
     asks = general.kind == "feeling" and chat_extra.felt_about(req.session, question) or composer_general.next_asks(general, question)
     whose = ask_for_whom.known(req.session, question, now.date(), composer_general.day_named) if general.kind in ("advice", "draft", "list") else ""
-    if personal.must_be_exact(question) and (theirs := _what_they_wrote(req.session, question)):
+    theirs = _their_word(req.session, question)
+    if theirs is not None:
         #: Their note has every word of it: the notebook answers, in their words. "Should I" asks advice too, so the card follows.
         if theirs.whole and not re.search(r"\bshould\b", question, re.I):
             return None
@@ -438,6 +439,10 @@ class _Theirs(NamedTuple):
 
 #: Of the asking and not of what is asked about.
 _OF_THE_ASKING = frozenset("take takes taking much many should safe eat drink give have get long often need".split())
+
+
+def _their_word(session, question: str) -> _Theirs | None:  # noqa: ANN001
+    return _what_they_wrote(session, question) if personal.must_be_exact(question) else None
 
 
 def _what_they_wrote(session, question: str) -> _Theirs | None:  # noqa: ANN001
