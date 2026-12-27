@@ -32,11 +32,9 @@ const { boot } = require('./lib.js');
     await route.fulfill({ response, body: JSON.stringify(body) });
   });
 
-  await page.evaluate(() => {
-    if (typeof openSettingsModal === 'function') openSettingsModal();
-    else document.getElementById('settings-btn')?.click();
-  });
-  await page.waitForTimeout(600);
+  await page.evaluate(() => openSettingsModal());
+  //: The first open fetches the window's files: a press on its list before it shows is one nobody can make.
+  await page.waitForSelector('#settings-modal:not(.hidden)', { timeout: 15000 });
   await page.evaluate(() => {
     document.querySelector('#settings-nav button[data-section="data"]')?.click();
   });

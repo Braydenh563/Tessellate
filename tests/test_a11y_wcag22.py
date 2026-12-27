@@ -123,7 +123,7 @@ def test_the_keyboard_lands_somewhere_after_every_note_step():
     # notekeys.js: F2 left the focus on <body>, Escape too, and a move by the
     # chooser too; a chooser opened on its X, so Enter closed it.
     notes = frontend_text("notes-list.js")
-    assert "else focusBodyAfterRender = id;" in _function(notes, "openNoteEditor")
+    assert "else focusBodyAfterRender = id;" in _function(frontend_text("notes-lazy.js"), "openNoteEditor")
     assert "focusNoteRow(back)" in _function(_read("note-edit-panels.js"), "closeNoteForm")
     # Since notes N11 the guard (only when focus is lost) and the focus call
     # live in the one `restoreFocusTo` contract, which focusNoteRow calls.

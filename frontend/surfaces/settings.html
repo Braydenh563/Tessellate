@@ -1981,9 +1981,10 @@
                   <div class="row look-share-row">
                     <button id="look-export" class="ghost small"
                       title="Download this look as a JSON file">Export look</button>
+                    <button id="look-picture" class="ghost small" aria-description="Download this look as a picture that Import look reads back">Save as picture</button>
                     <button id="look-import" class="ghost small"
-                      title="Apply a look from a JSON file" aria-description="Apply a look from a JSON file; Undo puts yours back">Import look</button>
-                    <input id="look-import-file" aria-label="Import a look from a JSON file" title="Import a look from a JSON file" type="file" accept=".json" class="hidden">
+                      title="Apply a look from a file or a picture" aria-description="Apply a look from a file or a picture; Undo puts yours back">Import look</button>
+                    <input id="look-import-file" aria-label="Import a look from a file or a picture" title="Import a look from a file or a picture" type="file" accept=".json,image/png,image/jpeg,image/webp" class="hidden">
                     <button id="look-copy" class="ghost small" aria-description="One line of text to paste into a message">Copy as text</button>
                     <button id="look-paste" class="ghost small" aria-description="Apply a look from a line of text; Undo puts yours back">Paste a look</button>
                   </div>
@@ -2032,6 +2033,19 @@
                   <small class="muted">Light by day in one palette, dark by night in another.</small>
                 </div>
                 <div class="setting-control"><select id="palette-dark" class="small-select"></select></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label" data-synonyms="change automatically time of day season morning evening night spring summer autumn winter schedule">
+                  <label for="palette-follow">Change colours</label>
+                  <small class="muted" id="palette-follow-says">The palette can follow the clock or the season.</small>
+                </div>
+                <div class="setting-control">
+                  <select id="palette-follow" class="small-select">
+                    <option value="">Keep as chosen</option>
+                    <option value="day">With the time of day</option>
+                    <option value="season">With the season</option>
+                  </select>
+                </div>
               </div>
 
               <div class="setting-row setting-row-stack">

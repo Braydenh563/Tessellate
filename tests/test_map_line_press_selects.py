@@ -28,7 +28,7 @@ let up;
 const window = {{ currentTool: {json.dumps(tool)} }};
 const document = {{ addEventListener: (k, fn) => (up = fn) }};
 const hit = {{ addEventListener: (k, fn) => (on[k] = fn) }};
-const wireLongPress = () => {{}}, setTimeout = (fn) => fn(), selectWbItem = (kind, id) => picked.push([kind, id]);
+const wireLongPress = () => {{}}, wbMapCache = {{ defer: (fn) => fn() }}, selectWbItem = (kind, id) => picked.push([kind, id]);
 {wire}
 wbWireMapEdgeGestures(hit, 7);
 on.pointerdown({{ button: 0, clientX: 10, clientY: 10, target: {{ closest: () => {json.dumps(on_grip)} || null }} }});

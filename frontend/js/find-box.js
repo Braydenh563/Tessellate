@@ -58,9 +58,16 @@
     };
   }
 
-  function showAll() {
+  //: "All" means the rows the count names, so the later pages are asked for too (L-general-10653).
+  async function showAll() {
     finderState.all = true;
     finderRender();
+    const asked = `${finderKind} ${finderQuery}`;
+    while (finderState.more && asked === `${finderKind} ${finderQuery}`) {
+      const held = finderHits.length;
+      await finderSearch(true);
+      if (finderHits.length === held) break;
+    }
   }
 
   const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text || "" });

@@ -129,7 +129,7 @@ function chatTurnUndo(id, index, gone) {
     `Message deleted.${said}`,
     async () => { await back(); await reopen(); loadConversationList(); },
     async () => {
-      await apiJson(`/conversations/${id}/turns/${index}`, { method: "DELETE" });
+      await apiJson(`/conversations/${id}/turns/${index}`, { method: "DELETE", body: JSON.stringify({ question: gone.removed?.[0]?.content }) });
       if (chatConv?.id === id) await (gone.conversation_deleted ? newChatConversation() : openConversation(id));
       loadConversationList();
     }

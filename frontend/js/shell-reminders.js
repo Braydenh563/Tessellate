@@ -827,7 +827,8 @@ function wikiLinkShown(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
   const bar = text.indexOf("|");
-  if (bar === -1) return text.replace(/(.)#\^[A-Za-z0-9-]+$/, "$1"); // a block's address is not words
+  //: A part reads as "Note > Part"; a block's address is not words (`manager_text.wiki_shown`, the server's twin).
+  if (bar === -1) return text.replace(/([^\s#])#\^[A-Za-z0-9-]+$/, "$1").replace(/([^\s#])#(?=[^\s#])/, "$1 > ").replace(/^#/, "");
   return text.slice(bar + 1).trim() || text.slice(0, bar).trim();
 }
 

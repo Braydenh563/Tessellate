@@ -108,7 +108,10 @@ const SUPPORT_EMAIL = "a@b.c", TOAST_LIFE_MS = 6000;
 def test_an_error_toast_is_an_alert():
     """A failure takes `role="alert"` (Radix's foreground toast, the app's own load-failed.js), a plain one stays in
     #toast-box's polite region (L440). The role is on the words: the card's buttons stay outside it."""
-    source = "\n".join(function("status.js", name) for name in ("toast", "toast.words", "toast.life", "toastProgress"))
+    source = "\n".join(
+        [function("status.js", name) for name in ("toast", "toast.words", "toast.life", "toast.oneStop")]
+        + [function("status-late.js", "toastProgress")]
+    )
     seen = run(source, TOAST_STANDS, """
     toast.refused = new Set();
     const read = () => {

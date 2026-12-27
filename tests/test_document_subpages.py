@@ -143,7 +143,7 @@ def test_move_under_leaves_out_the_page_and_its_sub_pages():
     js = read_text("frontend/js/documents-subpages.js")
     pick = read_text("frontend/js/library-pick.js")
     assert "exclude: await selfAndBelow(doc)" in js and "out.has(d.parent_id)" in js
-    assert "exclude = null" in pick and "exclude.has(row.id)" in pick
+    assert "exclude = null" in pick and "exclude.has(row.id, kind)" in pick
 
 
 def test_a_public_sub_page_never_shows_its_private_parents_title(client, session):

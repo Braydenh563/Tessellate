@@ -382,10 +382,10 @@ function renderTraceReadout(result) {
       const hops = route.steps.length;
       label.textContent = `Route ${index + 1} · ${nounCount(hops, "step")}`;
       chip.append(swatch, label);
-      chip.title =
-        index === 0
-          ? "The shortest route, drawn solid"
-          : "Another way these two notes connect";
+      //: The first is the closest by what joins it (a link counts for more than a shared tag), which can take more steps.
+      const fewest = graphTraceRoutes.every((other) => other.steps.length >= hops);
+      const first = index === 0 ? "The strongest route, drawn solid: links count for more than shared tags" : "Another way these two notes connect";
+      chip.title = `${first}${fewest ? ". No other route here has fewer steps" : ""}`;
       chip.addEventListener("click", () => selectTraceRoute(index));
       switcher.appendChild(chip);
     });

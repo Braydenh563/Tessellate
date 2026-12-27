@@ -107,19 +107,6 @@ def _candidates(db: Session, board_id: int, query: str, skip_titles: set[str]) -
     return out
 
 
-def _refs_on_map(db: Session, board_id: int) -> set:
-    """The note ids already placed on this map as topics."""
-    on_map = set()
-    for obj in whiteboard_repo.board_objects(db, board_id):
-        try:
-            ref = json.loads(obj.data or "{}").get("ref_id")
-        except (TypeError, ValueError):
-            ref = None
-        if ref:
-            on_map.add(ref)
-    return on_map
-
-
 def _candidate_row(db: Session, ref_id: int, skip_titles: set[str]) -> tuple[Entry, str, str] | None:
     """(note, title, body) for a live public ordinary note whose title is new, else None."""
     from tessellate.entry import manager_text

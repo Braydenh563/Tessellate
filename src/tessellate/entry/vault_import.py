@@ -21,6 +21,8 @@ CANVAS = ".canvas"
 _NO_NAME = re.compile(r"untitled(?: \d+)?", re.IGNORECASE)
 #: The format's six preset colours, by number, as this app's own sticky papers and lines read them.
 PRESETS = {"1": "#e03131", "2": "#e8590c", "3": "#f2c037", "4": "#2f9e44", "5": "#1098ad", "6": "#7048e8"}
+#: What a canvas line with no colour is drawn in here, so it goes out with none.
+LINE_COLOUR = "#888888"
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 #: The middle of each side of a box, as a connector's anchor.
 SIDES = {"left": (0.0, 0.5), "right": (1.0, 0.5), "top": (0.5, 0.0), "bottom": (0.5, 1.0)}
@@ -42,21 +44,21 @@ def without_sidecars(files: list[tuple[str, bytes]], manifest: str, made: str) -
     page, board and picture, and the manifest) is left, or fifteen of them were filed in the Library. With it, what each
     file of its `media` folder is called: there it has the name it is stored by."""
     names = {name for name, _ in files}
-    roots = {posixpath.dirname(name) for name, data in files if posixpath.basename(name) == manifest and _said(data, "format") == made}
+    roots = {posixpath.dirname(name) for name, data in files if posixpath.basename(name) == manifest and said(data, "format") == made}
     if not roots:
         return files, {}
-    called = {name[:-5]: said for name, data in files if posixpath.dirname(name) in {posixpath.join(root, "media") for root in roots}
-              and name.endswith(".json") and isinstance(said := _said(data, "original_name"), str) and said}
+    called = {name[:-5]: was for name, data in files if posixpath.dirname(name) in {posixpath.join(root, "media") for root in roots}
+              and name.endswith(".json") and isinstance(was := said(data, "original_name"), str) and was}
 
     def kept(name: str) -> bool:
         stem, ext = posixpath.splitext(name)
-        ours = any(name.startswith(f"{root}/" if root else "") and not name[len(root):].lstrip("/").startswith("notes/") for root in roots)
+        ours = any(name.startswith(f"{root}/" if root else "") and not name[len(root):].lstrip("/").startswith(("notes/", "attachments/")) for root in roots)
         return ext != ".json" or not (ours or f"{stem}.md" in names)
 
     return [(name, data) for name, data in files if kept(name)], called
 
 
-def _said(data: bytes, field: str) -> object:
+def said(data: bytes, field: str) -> object:
     """One field of a small `.json`; one still on disk or in a zip is read here."""
     try:
         read = json.loads(data if isinstance(data, bytes) else b"".join(zipread.steps(data)))
@@ -65,13 +67,18 @@ def _said(data: bytes, field: str) -> object:
     return read.get(field) if isinstance(read, dict) else None
 
 
+def unnamed(stem: str) -> bool:
+    """A file name that names nothing: Obsidian's "Untitled", "Untitled 2"."""
+    return not stem.strip() or _NO_NAME.fullmatch(stem.strip()) is not None
+
+
 def titled(stem: str, body: str) -> str:
-    """The page's words under its file name, which is its title in Obsidian. A page that opens with a heading or
-    carries a `title:` names itself, and so does one Obsidian called Untitled: those are left as written."""
+    """The page's words under its file name, which is its title in Obsidian. A page that opens with a first-level heading or
+    carries a `title:` names itself (a `##` opens a section, not the page), and so does one Obsidian called Untitled: those are left as written."""
     body = properties.lift_title(_said_once(body)).strip()
     end = properties.block_end(body)
     block, words = body[:end], body[end:].strip()
-    if not stem.strip() or _NO_NAME.fullmatch(stem.strip()) or re.match(r"#{1,6}\s", words):
+    if unnamed(stem) or re.match(r"#\s", words) or words.lstrip("# ").partition("\n")[0].strip().casefold() == stem.strip().casefold():
         return body
     return f"{block}{_with_title(stem.strip(), words)}".strip()
 

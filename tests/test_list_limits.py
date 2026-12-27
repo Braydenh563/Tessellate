@@ -45,6 +45,8 @@ BOUNDED = {
     # (ai/writing_guides.py); outside servers: at most MAX_SERVERS (ai/mcp_tools.py).
     "/guides",
     "/mcp-servers",
+    # Citation styles: .csl files added by hand one at a time, names only.
+    "/citation-styles",
     "/extras",
     # The document file types the importer accepts: also a literal.
     "/documents/file-types",

@@ -264,3 +264,9 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
 }
+/* A switch with a long line wraps its words on a phone instead of running past the card. */
+.import-report-tools > .checkbox-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+}

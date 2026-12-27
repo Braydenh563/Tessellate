@@ -32,7 +32,7 @@ from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text, meeting_page, meeting_people, meeting_reminder, reminders, task_lines
+from tessellate.entry import manager_text, meeting_page, meeting_people, meeting_reminder, people, reminders, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import MeetingCreate
 
@@ -61,10 +61,11 @@ def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
     parts = meeting_page.read_page(content)
     held = _held_at(content) or routes_reminders.their_clock(routes_reminders.utcnow(), 0).replace(tzinfo=None)
     lines = content.split("\n")
+    kept = [person.name for person in people.known(session).people if person.contact]
     actions = [
         {
             **row,
-            **meeting_page.as_read(row["text"], held),
+            **meeting_page.as_read(row["text"], held, kept),
             #: An item read from an "Actions: ..." line has no box to tick and is edited as text.
             "fixed": shape._task_words(lines[row["line"]]) is None,
         }

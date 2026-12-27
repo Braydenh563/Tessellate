@@ -326,6 +326,13 @@
     mark.setAttribute("aria-label", timelineKindName(row));
     title.append(mark, row.title);
     title.title = row.title;
+    if (row.named) {
+      const why = document.createElement("span");
+      why.className = "timeline-row-snippet";
+      why.textContent = row.snippet;
+      title.append(why);
+      title.title += `\n${row.snippet}`;
+    }
     tr.appendChild(title);
 
     const kind = document.createElement("td");
@@ -465,8 +472,13 @@
     // A repaint, not a reload: `timelineRows` is already in memory and both
     // views render from it. A feed painted from the table or the calendar has
     // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
-    paintTimeline();
-    if (mode === "feed" || mode === "table") timelineScrollToToday();
+    //: In the task after the next frame: a year of rows takes longer to build than the pressed segment to draw, and
+    //: one task for both held the press back (measured 264 to 656 ms at 4x CPU). The last press is the one painted.
+    afterFrames(() => setTimeout(() => {
+      if (mode !== timelineViewMode()) return;
+      paintTimeline();
+      if (mode === "feed" || mode === "table") timelineScrollToToday();
+    }), 1);
   }
 
   //: Today's section at the top of the feed's window, the days ahead above it
@@ -684,6 +696,9 @@
           ? { key, dir: timelineSort.dir === "asc" ? "desc" : "asc" }
           : { key, dir: column.type === "text" ? "asc" : "desc" };
       paintTimeline();
+      //: A new order is read from its start (it kept the old place, so A to Z opened at B); by date, from today.
+      if (key === "when") timelineScrollToToday();
+      else $("timeline-scroll").scrollTop = 0;
     });
     $("timeline-view-seg").addEventListener("click", onTimelineViewPress);
     //: Scale is a repaint, not a request (see `timelineBucketKey`), and it is
@@ -743,6 +758,7 @@
     $("timeline-options-menu").addEventListener("toggle", () => lazyScript("/js/timeline-ticks.js"), { once: true });
     $("timeline-jump-today")?.addEventListener("click", () => {
       if (timelineViewMode() === "calendar") return void timelineCalendarCall("timelineCalendarToday");
+      if (timelineRecall.leave?.()) return; //: On this day leaves today out: its days come back first, and land on today
       //: Home for the strip too, when it was walked back to an earlier week.
       if (timelineStripEnd) {
         timelineStripEnd = null;

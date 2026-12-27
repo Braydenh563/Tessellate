@@ -994,48 +994,41 @@ async function settingsBody(env, toggled) {
 
 const activeTab = (env) => env.js(() => [...document.querySelectorAll('.tab-page')].filter((t) => !t.classList.contains('hidden')).map((t) => t.id.replace(/^tab-/, '')));
 
-async function openPaletteUi(env) {
+//: Ctrl+K and `openPalette` open the one Find box (cc2854a66): commands are rows in it, below what the notebook holds.
+async function openCommands(env) {
   if (!env.phone) await env.page.keyboard.press('Control+k');
-  //: A phone has no Ctrl+K and no status bar; its way in is the More sheet's "Commands" row,
-  //: so the flow opens it by its function there and covers the palette itself.
+  //: A phone's way in is the More sheet's row; the flow opens the box by its function there and covers the box itself.
   else await env.js(() => openPalette());
-  await env.page.waitForSelector('#palette-overlay:not(.hidden)', { timeout: 4000 });
+  await env.page.waitForSelector('#finder-overlay:not(.hidden)', { timeout: 4000 });
   await env.wait(500);
 }
 
 flows.palette = async (env) => {
+  const rows = () => env.js(() => [...document.querySelectorAll('#finder-overlay [role="option"]')].filter((e) => e.offsetParent).map((e) => e.textContent));
   env.at('open');
-  await openPaletteUi(env);
-  const rows = await env.js(() => document.querySelectorAll('#palette-list li').length);
-  if (rows < 4) throw new Error(`the palette lists ${rows} rows with nothing typed`);
-  if (!(await env.js(() => document.activeElement === document.getElementById('palette-input')))) throw new Error('the palette input is not focused on open');
-  await env.overflow('palette open');
-  env.at('find a note');
-  await env.page.keyboard.type('Alpha project');
-  await env.wait(900);
-  const found = await env.js(() => [...document.querySelectorAll('#palette-list li')].some((li) => /Alpha project/.test(li.textContent)));
-  if (!found) throw new Error('typing a note\'s title finds no row for it');
-  await env.overflow('palette with results');
+  await openCommands(env);
+  const first = await rows();
+  if (first.length < 4) throw new Error(`Find lists ${first.length} rows with nothing typed`);
+  if (!(await env.js(() => document.activeElement === document.getElementById('finder-input')))) throw new Error('the Find input is not focused on open');
+  await env.overflow('commands open');
   env.at('run a command');
-  await env.page.keyboard.press('Escape');
-  await env.wait(400);
-  if (await env.page.isVisible('#palette-overlay')) throw new Error('Escape did not close the palette');
-  await openPaletteUi(env);
   await env.page.keyboard.type('go to graph');
-  await env.wait(700);
+  await until(env, () => (/Go to Graph/.test(document.querySelector('#finder-overlay [role="option"]')?.textContent || '') ? true : null), null, 6000);
+  await env.overflow('commands with results');
   await env.page.keyboard.press('Enter');
   await env.wait(1200);
-  if (await env.page.isVisible('#palette-overlay')) throw new Error('the palette stayed open after running a command');
+  if (await env.page.isVisible('#finder-overlay')) throw new Error('Find stayed open after running a command');
   const tab = await activeTab(env);
   if (!tab.includes('graph')) throw new Error(`"Go to Graph" left the app on ${tab.join(',')}`);
-  //: The palette does not search what you keep (INBOX 666): a typed title offers
-  //: "Search everything for", and Enter there opens Find anything.
-  env.at('hand a typed title to Find anything');
-  await openPaletteUi(env);
+  env.at('a note leads a command');
+  await openCommands(env);
   await env.page.keyboard.type('Alpha project');
-  await env.wait(900);
-  const typedRows = await env.js(() => [...document.querySelectorAll('#palette-overlay [role="option"]')].map((e) => e.textContent));
-  if (!typedRows.some((t) => /Search everything for/.test(t))) throw new Error('the palette offers no way on to Find anything for a typed title');
+  const lead = await until(env, () => (/Alpha project/.test(document.querySelector('#finder-overlay [role="option"]')?.textContent || '') ? true : null), null, 8000);
+  if (!lead) throw new Error(`a note's title does not lead the rows: ${(await rows()).slice(0, 3).join(' | ')}`);
+  env.at('Escape');
+  await env.page.keyboard.press('Escape');
+  await env.wait(400);
+  if (await env.page.isVisible('#finder-overlay')) throw new Error('Escape did not close Find');
 };
 
 flows.tabs = async (env) => {

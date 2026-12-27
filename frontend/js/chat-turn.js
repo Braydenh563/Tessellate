@@ -813,7 +813,7 @@
     await apiJson(`/conversations/${conversationId}/turns/${index}/followups`, {
       method: "PUT",
       silent: true,
-      body: JSON.stringify({ followups: picks }),
+      body: JSON.stringify({ followups: picks, question: chatConv.turns[index]?.question }),
     }).catch(() => {});
   }
 
@@ -1521,14 +1521,20 @@
         const id = chatConv.id;
         result = await apiJson(`/conversations/${id}/turns/${index}`, {
           method: "DELETE",
+          body: JSON.stringify({ question: chatConv.turns[index]?.question }),
         });
-        chatWriteRecord("chatTurnUndo", id, index, result);
+        chatWriteRecord("chatTurnUndo", id, result.turn ?? index, result);
         if (result.conversation_deleted) {
           newChatConversation();
           loadConversationList();
           return restoreFocusTo($("chat-input"));
         }
-      } catch {
+        if (result.turn !== index) return openConversation(id); // another window changed it: what is on screen is behind
+      } catch (error) {
+        if (error.status === 409) {
+          toast(error.message, true);
+          return openConversation(chatConv.id);
+        }
         toast(voiceLine("failed", "delete that message"), true, { action: ["Try again", () => deleteChatTurn(assistantBubble)] });
         return;
       }

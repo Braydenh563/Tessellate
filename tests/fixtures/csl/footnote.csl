@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="note" version="1.0">
+  <info><title>Test Footnote</title><id>http://example.org/footnote</id><updated>2026-01-01T00:00:00+00:00</updated></info>
+  <citation>
+    <layout delimiter="; " suffix=".">
+      <group delimiter=", ">
+        <names variable="author"><name form="short" and="text"/></names>
+        <text variable="title" font-style="italic"/>
+        <text variable="locator"/>
+      </group>
+    </layout>
+  </citation>
+</style>

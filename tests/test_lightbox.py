@@ -127,7 +127,7 @@ def test_the_viewer_is_readable_over_whatever_is_behind_it():
     transcribed text, and through the scrim its captions still read beside
     the picture. The whole viewer stands on the app's opaque ground."""
     block = CSS.split("\n.lightbox {")[1].split("}")[0]
-    assert "background: var(--lightbox-ground)" in block and "transparent" not in block
+    assert "background: color-mix(in srgb, var(--modal-bg-opaque) 94%, black)" in block and "transparent" not in block
     for selector in ("\n.lightbox-info {", "\n.lightbox-doc {", "\n.lightbox .lightbox-topbar,\n.lightbox .lightbox-bottom {"):
         assert "background: var(--modal-bg-opaque)" in CSS.split(selector)[1].split("}")[0], selector
 

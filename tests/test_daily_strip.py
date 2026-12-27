@@ -153,6 +153,7 @@ def test_walking_the_strip_never_asks_the_streak_again():
     keep = body[body.index("  if (fresh ||") : body.index("  }\n", body.index("  if (fresh ||")) + 4]
     script = """
 const timelineRenders = { streak: null };
+const timelineRecall = { day: "" }; // the same listener forgets the year menu's day
 const asked = [];
 function apiJson(url) { asked.push(url); return Promise.resolve({ streak: 3 }); }
 function strip(today, fresh) {
