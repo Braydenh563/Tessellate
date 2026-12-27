@@ -567,6 +567,8 @@ def _place(rel: str, data: bytes, bases: set[str], groups: dict) -> bool:
             groups["boards"][base] = data
     elif rel.startswith(folder_files.ATTACHMENTS):
         groups["files"][rel] = data
+    elif rel.startswith(folder_files.MEDIA) and rel in bases:
+        groups["kept"][rel] = data  # its record is beside it, so a `.md` here is a file the Library keeps, not a page
     elif rel.startswith("notes/") and posixpath.dirname(rel) in bases:
         #: Before the note test: an attached `.json` or `.md` is a file.
         groups["notes"].setdefault(posixpath.dirname(rel), _Parts()).files[posixpath.basename(rel)] = data
@@ -1206,7 +1208,8 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     folder_refs.point(landing, earlier + made, result.notes, idmap, same=known is not None)
     session.commit()
     came = back + [entry for entry, _ in made]
+    in_library = landing.in_library(result.notes)
     return {"imported": len(came), "already": merged, "ids": [entry.id for entry in came], "entries": came,
             "idmap": idmap, "said": said, "stopped": stopped, "updated": len(updated), "documents": documents[0], "documents_already": documents[1],
-            "attachments": landing.files, "mended": list(mended),
+            "attachments": landing.files - in_library, "library": in_library, "mended": list(mended),
             "people": [], "places": []}
