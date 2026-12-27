@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 34 | 4 | 1 | 21 | 38 |
+| chat | 0 | 37 | 4 | 1 | 21 | 41 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 53 | 8 | 0 | 21 | 61 |
-| all | 0 | 133 | 19 | 4 | 107 | 152 |
+| general | 0 | 57 | 8 | 0 | 21 | 65 |
+| all | 0 | 140 | 19 | 4 | 107 | 159 |
 
 ## Dispatch
 
@@ -182,6 +182,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9600** `general` open, S: Graph labels looked doubled just after the tab opens. From free roam opus5, 2026-12-26. Evidence: seen once in a screenshot 1.5 s after opening the Graph tab; not reproduced or measured
 - [ ] **L-general-8515** `general` open, S: A server drop while a code bundle loads leaves the screen half working until a reload: the next open should load what is missing. From Sonnet free roam, 2026-12-26 21:48Z. Evidence: Aborting one of the documents bundle's file requests: docListen is not defined, setDocView is not defined until the page is reloaded; lazyScript and ensureModule, frontend/js/app.js
 - [ ] **L-general-9650** `general` open, S: Most used shows a bare count with nothing that says it is times opened. From roam-1226-blind-tester. Evidence: Most used rows read x4, x5
+- [ ] **L-general-9651** `general` open, M: A thing lent is still owed after a note says it was dropped back. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Duncan dropped the drill back this morning', then 'did Duncan give my drill back?': 'Not yet'; Promises still lists it
+- [ ] **L-general-9652** `general` open, S: A called-off lunch is missed by ai/moved_on.py; a hallway colour changed from blue to grey is missed too. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Lunch with Rosalind on Wednesday is called off, she has the flu'; Reminders and Dashboard still offer the Dec 30 lunch, and neither note is marked
+- [ ] **L-general-9653** `general` open, S: A reminder for a debt a later note paid offers no tick. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'pay her' reminder stays open while Promises says 'You are square with everyone.'
+- [ ] **L-general-9654** `general` open, S: The notification badge counts more than its panel shows. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: badge 9, later 18, panel showed three entries
 - [ ] **L-general-10050** `general` open, S: 'by month end' is read by neither date reader. From free roam 2026-12-27. Evidence: timewords.find and recognise both return nothing
 - [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
@@ -498,6 +502,9 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-7412** `chat` open, S: Answer the oldest tasks and the oldest checklist items. From composer worker, 2026-12-26. Evidence: 'the oldest tasks' is not read by Statistics, and Chat finds nothing in the notes; query_read.py, the open tasks Part
 - [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
 - [ ] **L-chat-9651** `chat` open, S: "When does Harlow launch" says no date where the launch day stands in a note joined to Harlow only by its people. From roam-1226-blind-tester. Evidence: note headed Harlow, launch in a meeting note that does not name it
+- [ ] **L-chat-9652** `chat` open, M: Asked the latest on a person, Chat gives a debt a later note paid. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: note 'Paid Priyanka the $45 today', asked 'what's the latest with Priyanka?': 'You owe Priyanka $45'; 'how much do I still need to pay Priyanka?' was right
+- [ ] **L-chat-9653** `chat` open, M: A question over a week lists days a later note moved or called off (moved_on.ledger is not read there). From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'what am I doing this week?' listed a dentist moved to Jan 4, a lunch called off and a rehearsal moved to Jan 1; asked one at a time, dentist and rehearsal were right
+- [ ] **L-chat-9654** `chat` open, S: A new answer's citation says 'Edited since this answer. Open the note to check.'. From roam-1226-blind-tester-2. Evidence: tester, seen in two asks on a note never edited
 - [ ] **L-chat-7405** `chat` open, S: Flashcards, entities, note groups and revisions as kinds the table reader knows. From composer worker, 2026-12-26. Evidence: query_kinds LEFT_OUT names them; they are not counted or listed
 - [ ] **L-chat-7406** `chat` open, S: Seal the words of a reminder on a private document at rest. From composer worker, 2026-12-26. Evidence: a reminder on a private document outside a private space is masked in every answer (d6460b16) but its text is stored plain
 - [ ] **L-chat-7404** `chat` open, S: Summary of a tag or category says all of it, by its name. From composer worker, 2026-12-26. Evidence: 'summarize everything tagged running' uses 3 of 5 notes; 'quick summary of my health notes' says 'about running'

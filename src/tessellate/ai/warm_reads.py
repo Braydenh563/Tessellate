@@ -73,8 +73,6 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
     `/insights/patterns` at 200 notes took 0.7 s). A failure leaves the first request to pay as before."""
     if _DONE["ran"] and not emptied():
         return
-    from tessellate.core import afterunlock
-
     with afterunlock.turn():
         _DONE.update(ran=True, at=text_memo.times_forgotten())
         try:

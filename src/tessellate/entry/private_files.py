@@ -50,7 +50,7 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-from sqlalchemy import event, inspect as sa_inspect, select, text
+from sqlalchemy import inspect as sa_inspect, select, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -59,6 +59,7 @@ from tessellate.core.database import (
     Attachment, Contact, Entry, MediaUpload, Space, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
 )
 from tessellate.core.database_base import note_private
+from tessellate.core.session_events import on_session
 from tessellate.entry.manager_text import MEDIA_NAME_RE, readable_content
 
 logger = logging.getLogger(__name__)
@@ -390,7 +391,7 @@ def scrub_private_leftovers(session: Session) -> None:
         jobs.enqueue("clear-copies", backup_tidy.clear_copies, session.get_bind(), dedupe_key="clear-copies")
 
 
-@event.listens_for(Session, "after_commit")
+@on_session("after_commit")
 def _settle_after_commit(session: Session) -> None:
     ids = session.info.pop(_PENDING, None)
     if ids:
@@ -432,7 +433,7 @@ def _uploads_by_id(session: Session, ids: set[int]) -> list[MediaUpload]:
         return list(session.scalars(select(MediaUpload).where(MediaUpload.id.in_(ids))))
 
 
-@event.listens_for(Session, "after_soft_rollback")
+@on_session("after_soft_rollback")
 def _forget_after_rollback(session: Session, previous_transaction) -> None:  # noqa: ANN001
     if not previous_transaction.nested:
         session.info.pop(_PENDING, None)
@@ -475,7 +476,7 @@ def _settings_write(session: Session, board: Entry) -> None:
             queue_release(session, shown)
 
 
-@event.listens_for(Session, "before_flush")
+@on_session("before_flush")
 def _board_writes(session: Session, flush_context, instances) -> None:  # noqa: ANN001
     """A picture put on, changed on or taken off a board (L-general-789): on a
     private board it is sealed as it lands; the one it no longer shows may be
@@ -488,7 +489,7 @@ def _board_writes(session: Session, flush_context, instances) -> None:  # noqa: 
             _settings_write(session, obj)
 
 
-@event.listens_for(Session, "before_commit")
+@on_session("before_commit")
 def _release_board_pictures(session: Session) -> None:
     if session.new or session.dirty or session.deleted:
         session.flush()  # the commit's own flush comes after this event: `_board_writes` runs in it
