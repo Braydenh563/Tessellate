@@ -39,6 +39,7 @@ const location = {};
 eval(BACK);
 (async () => {
   heard.error({ target: { tagName: 'LINK', rel: 'preload', ownerDocument: document, getAttribute: () => '/vendor/hint.js' } }); // a hint is not lost
+  heard.error({ target: { tagName: 'LINK', rel: 'prefetch', ownerDocument: document, getAttribute: () => '/vendor/module.js' } }); // nor is this one
   heard.load({ target: els[0] });
   heard.load({ target: els[2] });
   heard.error({ target: els[1] });

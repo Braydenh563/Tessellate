@@ -349,9 +349,9 @@ def test_the_heads_read_from_the_script_headers_are_alembics_own():
     """The ordinary launch compares the stamp with `_script_heads` instead of
     loading Alembic (L-general-6366): a script header written another way, or a
     second head, must read the same as Alembic reads it."""
-    from tessellate.core import database_manager
+    from tessellate.core import database_manager, newer_notebook
 
-    versions = database_manager._migrations_root() / "migrations" / "versions"
+    versions = newer_notebook.migrations_root() / "migrations" / "versions"
     assert database_manager._script_heads(versions) == set(_script().get_heads())
 
 

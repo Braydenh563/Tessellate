@@ -75,6 +75,7 @@
     const { opts, question, sentAttachments, sentImages, sentDocuments, sentFiles, sentBoards, followupOf, sentPersona, bubble, timeline, toolEvents, effectiveUseTools, answerRaw, thinkingRaw, elapsedMs, resumeState, model } = t;
     return {
       question,
+      turn_key: t.key,
       answer: answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""),
       thinking: thinkingRaw || null,
       tools: toolEvents.length ? toolEvents : null,
@@ -173,7 +174,10 @@
     // The turn's bubbles, its live state and its place in the conversation: everything the stages after it share.
     open(p) {
       const { opts, question, input, status, answeringAgent, sentAttachments, sentImages, sentDocuments, sentFiles, sentMediaFiles, sentBoards, sentAttachmentCards } = p;
-      const t = { ...p };
+      //: `key`: this turn's own name, so sent twice it is saved once (conversation_late.py).
+      //: `space`: where it was asked, for an answer kept here to go back to.
+      const t = { ...p, key: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`, space: activeSpaceId() };
+      createNoteSafely.ready?.();
       // Regenerate re-runs the same question without adding a duplicate "you".
       //
       // `displayText` is what the *user* said when the message carries an
@@ -1512,6 +1516,7 @@
     const index = bubbles.indexOf(assistantBubble);
     if (index === -1 && !unsaved) return;
     if (!(await confirmDialog("Delete this message?"))) return;
+    assistantBubble.held?.drop(); // one still waiting for the app is never sent
 
     let result = null;
     if (chatConv.id !== null && !unsaved) {

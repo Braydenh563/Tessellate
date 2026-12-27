@@ -8,12 +8,14 @@ quick-note.js's outbox) with the key held-files.js holds for files; an ordinary 
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._js_run import function
 from tests.test_held_files_page_3340 import HARNESS
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -38,9 +40,13 @@ const more = (ctx, state) => ({
     return { id: 9 };
   },
   fileKey: ctx.apiJson,
+  api: { later: (error) => !error.status || Boolean(error.isLockout) || error.status >= 500 || error.status === 429 },
+  heldUntil,
 });
 const atRest = () => JSON.stringify([...stored]);
 """
+    + function("prefs.js", "heldUntil")
+    + "\n"
 )
 assert PAGE.count("state.fire = fire") == PAGE.count("more(ctx, state)); vm") == PAGE.count("dispatchEvent: (e) => (fire") == PAGE.count("init?.detail") == 1
 
@@ -50,7 +56,8 @@ def _page(tmp_path, script: str, *files: str):
     source.write_text("\n".join((JS_DIR / name).read_text(encoding="utf-8") for name in files), encoding="utf-8")
     out = subprocess.run(["node", "-e", PAGE + "(async () => {" + script + "; process.exit(0)})();", str(source)], capture_output=True, text=True, timeout=60, check=False)
     assert out.returncode == 0, out.stderr[-2000:]
-    return json.loads(out.stdout)
+    #: `X-Held-For` is how long the change really waited: here only that it is said.
+    return json.loads(re.sub(r'("X-Held-For":\s*)"\d+"', r'\1"*"', out.stdout))
 
 
 WORDS = ("held-files.js", "kept-words.js")
@@ -247,6 +254,7 @@ say([back, await one.ctx.heldFilesKeep.unseal(JSON.parse(stored.get("sealedWords
 
 def test_everything_of_a_held_note_goes_to_the_space_it_was_written_in(tmp_path):
     """The words, its pictures, its files and its reminder: with any of the last three it went to the open space."""
+    went = {"X-Workspace-ID": "barn", "X-Held-For": "*"}  # and each says it is a resend
     assert _page(tmp_path, """
 const one = page(); one.space = "barn"; await rest(); one.gone = true;
 await one.ctx.createNoteSafely({ content: "osprey nest" });
@@ -256,7 +264,7 @@ one.ctx.quickNoteFiles = { get: async () => ({ images: [1], files: [2] }), drop:
 one.ctx.uploadStagedFiles = async (id, files, headers) => { told.push(headers); }; one.ctx.stripStagedUrls = (t) => t;
 one.gone = false; one.space = "home"; await one.ctx.flushNoteOutbox(); await rest();
 say([told, one.sent.map((s) => [s[1], s[3]])])""", *OUTBOX) == [
-        [{"X-Workspace-ID": "barn"}] * 2, [["/entries", {"X-Workspace-ID": "barn"}], ["/reminders", {"X-Workspace-ID": "barn"}]]]
+        [went] * 2, [["/entries", went], ["/reminders", went]]]
 
 
 def test_a_private_note_waits_for_the_server_sealed_and_goes_in_whole(tmp_path):
@@ -286,7 +294,7 @@ await one.ctx.createNoteSafely({ content: "osprey nest" });
 const text = atRest(); one.gone = false; one.space = "home"; await one.ctx.flushNoteOutbox(); await rest();
 const away = one.sent.length; one.space = "shed"; await one.ctx.flushNoteOutbox(); await rest();
 say([text.includes("osprey"), away, one.sent, stored.has("noteOutbox")])""", *OUTBOX) == [
-        False, 0, [["POST", "/entries", "osprey nest", {"X-Workspace-ID": "shed"}]], False]
+        False, 0, [["POST", "/entries", "osprey nest", {"X-Workspace-ID": "shed", "X-Held-For": "*"}]], False]
 
 
 def test_with_no_key_a_private_note_is_not_held_so_its_words_stay_in_the_box(tmp_path):

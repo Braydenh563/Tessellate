@@ -1868,15 +1868,14 @@ function chatMidStream() {
 //: audio is only kept as far as it was sent). Not in `hasUnsavedWork`: a tab
 //: switch leaves it running in the dock. `typeof`: meetings.js loads lazily.
 function recordingLive() {
-  //: And unsent board changes.
-  return window.wbInstances?.outbox.size || window.meetingRecordingLive?.();
+  return window.meetingRecordingLive?.() === true;
 }
 
 window.addEventListener("beforeunload", (event) => {
   //: A private chat is gone with its tab (chat-private.js), and words in a Settings row's editor (row-edit.js) with a reload.
   const gone = chatConv.private && chatConv.turns.length;
   if (lockedByHand && !recordingLive()) return; //: Lock sealed the words, then loads the page afresh (`lockNow`)
-  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !gone && !document.querySelector(".row-editor.is-dirty")) return;
+  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !window.wbInstances?.outbox.size && !gone && !document.querySelector(".row-editor.is-dirty")) return;
   event.preventDefault();
   event.returnValue = "";
 });

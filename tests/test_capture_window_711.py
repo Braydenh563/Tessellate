@@ -297,7 +297,8 @@ def test_a_note_is_held_on_this_device_while_the_server_is_gone():
     out = page("""server.up = false; type("offline words"); key(box(), "Enter"); await wait(150);
       return { sent, held: outbox(), said, left: box().value };""")
     assert out["sent"] == [] and out["left"] == ""
-    assert out["held"][0]["content"] == "offline words" and out["held"][0]["held_space"] == "all"
+    #: A held note is never sent under All: what All makes goes into the default space, and it says so.
+    assert out["held"][0]["content"] == "offline words" and out["held"][0]["held_space"] == "default"
     assert any(line.startswith("Saved on this device") for line in out["said"])
 
 

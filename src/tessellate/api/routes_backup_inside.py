@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import routes_board_history, routes_files
 from tessellate.api.this_computer import this_computer_only
-from tessellate.core import deps
+from tessellate.core import backup, deps
 from tessellate.core.deps import get_session
 from tessellate.entry import backup_inside, manager
 
@@ -26,6 +26,8 @@ def _said() -> Iterator[None]:
         yield
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail="That backup could not be found.") from exc
+    except backup_inside.FromNewer as exc:
+        raise HTTPException(status_code=422, detail=backup.NEWER_BACKUP) from exc
     except backup_inside.CannotRead as exc:
         raise HTTPException(status_code=422, detail="That backup could not be read. The notebook is as it was.") from exc
 

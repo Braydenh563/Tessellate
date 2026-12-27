@@ -409,6 +409,18 @@ def private_step_reminders(session, ids) -> set[int]:  # noqa: ANN001
     return found
 
 
+def scratch_private(session, item) -> bool:  # noqa: ANN001
+    """A scratch board item of a private space: with no board note to be private with, its space says. Off the
+    table itself, as `note_private` is: a shut space is not hidden from the question."""
+    from sqlalchemy import select
+
+    if item.board_id is not None:
+        return False
+    space = item.workspace_id or session.info.get("workspace_id") or "default"
+    table = Base.metadata.tables["spaces"].c
+    return bool(session.connection().execute(select(table.is_private).where(table.id == space)).scalar())
+
+
 def logged_thread(node) -> list | str | None:  # noqa: ANN001  (a WhiteboardNode)
     """A card's thread for the board's log (`events.node_state`): one sealed
     string while its note or its board is private (L-whiteboard-204), as
@@ -421,7 +433,7 @@ def logged_thread(node) -> list | str | None:  # noqa: ANN001  (a WhiteboardNode
     thread, session = node.comments, object_session(node)
     if not isinstance(thread, list) or not thread or session is None:
         return thread
-    if not any(note_private(session, owner) for owner in (node.board_id, node.entry_id) if owner is not None):
+    if not scratch_private(session, node) and not any(note_private(session, owner) for owner in (node.board_id, node.entry_id) if owner is not None):
         return thread
     key = LinkReason.key_source()  # the vault's key by the seam, never an import of it (a cycle)
     return crypto.encrypt(key, json.dumps(thread)) if key is not None else None

@@ -30,8 +30,8 @@
   }
 
   //: Sealed like every file this browser holds (held-files.js `pack`); null when they cannot be, and nothing is kept.
-  async function put(key, held) {
-    const packed = (await ensureModule("heldFiles")) && (await heldFilesKeep.pack(held).catch(() => null));
+  async function put(key, held, lock) {
+    const packed = (await ensureModule("heldFiles")) && (await heldFilesKeep.pack(held, lock).catch(() => null));
     return packed ? run((store) => store.put(packed, key)) : null;
   }
 

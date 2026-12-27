@@ -187,7 +187,7 @@ def restore(folder: Path, bundle: Path) -> dict:
     #: What the restore and the server write of their own accord: the log of it, the jobs run, who is signed in, and
     #: how the index is packed on the disk. The words it holds (`search_docs`) are compared.
     packed = {f"search_index_{part}" for part in ("data", "idx", "docsize", "content", "config")}
-    for name in sorted(set(before) - {"audit_log", "job_runs", "jobs", "users"} - packed):
+    for name in sorted(set(before) - {"audit_log", "job_run_log", "job_runs", "jobs", "users"} - packed):
         lost, more = set(before[name]) - set(after.get(name, [])), set(after.get(name, [])) - set(before[name])
         if lost or more:
             wrong.append(f"{name}: {len(lost)} not restored, {len(more)} not in the notebook, first {str(sorted(lost or more)[0])[:200]}")

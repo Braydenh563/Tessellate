@@ -13,6 +13,7 @@ answered with a bare error, or the app did not come back by itself.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -26,6 +27,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -34,17 +36,24 @@ PASSWORD = "bad-days-password"
 BARE = "Something went wrong inside"
 
 
+def _hash(text: str) -> str:
+    """What a window sends with a save: the fingerprint of the words it opened (core/content_hash.py)."""
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 class Server:
     """One server on one folder. `call` answers `(status, body)` and never raises on a status."""
 
-    def __init__(self, folder: Path, root: Path = ROOT, **env: str) -> None:
+    def __init__(self, folder: Path, root: Path = ROOT, stepped: bool = False, **env: str) -> None:
+        """`stepped`: its clock is the number in the file `clock` beside the folder (scripts/soak_server.py)."""
         with closing(socket.socket()) as probe:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
         self.folder, self.token = folder, ""
         self.log = Path(tempfile.mkstemp(prefix="bad-days-", suffix=".log")[1])
+        plain = ["-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(self.port)]
         self.process = subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(self.port)],
+            [sys.executable, *([str(ROOT / "scripts/soak_server.py"), "serve", str(folder), str(self.port)] if stepped else plain)],
             cwd=root, stdout=self.log.open("w"), stderr=subprocess.STDOUT, start_new_session=True,
             env={**os.environ, "PYTHONPATH": str(root / "src"), "TESSELLATE_DATA_DIR": str(folder),
                  "TESSELLATE_NO_AUTO_INSTALL": "1", **env},
@@ -109,8 +118,8 @@ class Day:
         self.name, self.box, self.wrong, self.said = name, box, [], []
 
     @contextmanager
-    def server(self, folder: Path, **env: str):  # noqa: ANN201
-        server = Server(folder, **env)
+    def server(self, folder: Path, stepped: bool = False, **env: str):  # noqa: ANN201
+        server = Server(folder, stepped=stepped, **env)
         try:
             if not server.up():
                 self.unopened(server)
@@ -293,7 +302,87 @@ def torn_files(day: Day) -> None:
             day.same(server, held, f"{shape}, after new writes")
 
 
-SCENARIOS = {f.__name__: f for f in (full_disk, read_only, held_by_another, torn_files)}
+def two_copies(day: Day) -> None:
+    """Two copies of the app on one folder, both writing at once, one of them killed in the middle of it."""
+    folder = day.box / "n"
+    with day.server(folder) as one, day.server(folder) as two:
+        wanted = _seed(one)
+        day.same(two, wanted, "the second copy")
+        first, *rest = sorted(wanted)
+
+        def writes(server: Server, mark: str, mine: list[int]) -> dict[int, str]:
+            kept = {}
+            for n in range(40):
+                status, body = server.call("POST", "/entries", {"content": f"{mark} {n} while both were open"})
+                if day.heard(status, body):
+                    kept[body["id"]] = body["content"]
+                words = f"{mark} edit {n}"
+                if day.heard(*server.call("PUT", f"/entries/{mine[n % len(mine)]}", {"content": words})):
+                    kept[mine[n % len(mine)]] = words
+            return kept
+
+        with ThreadPoolExecutor(2) as pool:
+            for done in [pool.submit(writes, one, "one", rest[::2]), pool.submit(writes, two, "two", rest[1::2])]:
+                wanted.update(done.result())
+        day.same(one, wanted, "both writing, read by the first")
+        day.same(two, wanted, "both writing, read by the second")
+        # One note open in both and saved at the same moment: one save is taken, the other hears of it, never covers it.
+        odd = 0
+        for n in range(25):
+            base = _hash(wanted[first])
+            said = [f"{who} words {n}" for who in ("the first copy's", "the second copy's")]
+            with ThreadPoolExecutor(2) as pool:
+                saves = [pool.submit(s.call, "PUT", f"/entries/{first}", {"content": w, "base_hash": base}) for s, w in zip((one, two), said)]
+            got = [save.result()[0] for save in saves]
+            odd += sorted(got) != [200, 409]
+            wanted[first] = one.notes()[first]
+            if 200 in got and wanted[first] not in [w for w, status in zip(said, got) if status == 200]:
+                day.wrong.append("one note saved in both at once: neither save is there")
+        if odd:
+            day.wrong.append(f"one note saved in both at once: {odd} of 25 rounds did not refuse the later one")
+        with ThreadPoolExecutor(1) as pool:
+            going = pool.submit(writes, one, "after", rest[:3])
+            time.sleep(0.3)
+            two.stop(signal.SIGKILL)
+            wanted.update(going.result())
+        day.same(one, wanted, "one copy killed")
+    with day.server(folder) as server:
+        day.same(server, wanted, "opened again")
+    with closing(sqlite3.connect(folder / "tessellate.db")) as conn:
+        if conn.execute("PRAGMA integrity_check").fetchone() != ("ok",):
+            day.wrong.append("the notebook file is damaged")
+
+
+def clock_and_zone(day: Day) -> None:
+    """The computer's zone changes, then its clock runs eleven years ahead for one start and is put back."""
+    folder, clock = day.box / "n", day.box / "clock"
+    year = 366 * 86400
+
+    def at(server: Server) -> tuple:
+        due = [(r["id"], r["due_at"]) for r in server.call("GET", "/reminders")[1]]
+        return due, sorted(e["id"] for e in server.call("GET", "/entries?deleted=true")[1])
+
+    clock.write_text("0")
+    with day.server(folder, stepped=True, TZ="Australia/Sydney") as server:
+        wanted = _seed(server)
+        gone = min(wanted)
+        day.heard(*server.call("POST", "/reminders", {"text": "ring the bank", "due_at": "2026-06-03T09:00:00+10:00"}))
+        day.heard(*server.call("DELETE", f"/entries/{gone}"), good=(200, 204))
+        wanted.pop(gone)
+        before = at(server)
+    for when, seconds, zone in (("another zone", 3600, "America/Los_Angeles"), ("eleven years ahead", 11 * year, "Australia/Sydney"),
+                                ("the clock put back", 7200, "Australia/Sydney"), ("a day before it was written", -86400, "Pacific/Kiritimati")):
+        clock.write_text(str(seconds))
+        with day.server(folder, stepped=True, TZ=zone) as server:
+            day.same(server, wanted, when)
+            if at(server) != before:
+                day.wrong.append(f"{when}: the reminder or the bin changed: {before} is {at(server)}")
+            status, body = server.call("POST", "/entries", {"content": f"written with {when}"})
+            if day.heard(status, body):
+                wanted[body["id"]] = body["content"]
+
+
+SCENARIOS = {f.__name__: f for f in (full_disk, read_only, held_by_another, torn_files, two_copies, clock_and_zone)}
 
 
 def main(argv: list[str]) -> int:

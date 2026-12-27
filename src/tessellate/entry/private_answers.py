@@ -58,8 +58,8 @@ TITLE_HELD = "Chat with a private answer"
 SEALED = "sealed"
 #: What a turn's sealed whole is made of.
 _TURN = {"answer": HELD, "grounding": "[]", "match_info": "{}", "raw_result_ids": "[]", "connected_ids": "[]"}
-#: What stays beside a held reply: who spoke, when, and what it cost.
-_KEPT = ("role", "persona", "at", "elapsed_ms", "tokens")
+#: What stays beside a held reply: who spoke, when, what it cost, and the page's own name for the turn.
+_KEPT = ("role", "persona", "at", "elapsed_ms", "tokens", "turn_key")
 
 #: This many words of the note in a row, found in an answer, count as a
 #: quote: long enough that ordinary phrasing does not trip it, short enough

@@ -618,6 +618,8 @@ HELP_TOPICS: list[dict] = [
             "- Restore from a file reads a full backup.\n"
             "- Export notebook folder saves each note as markdown with its attachments. Unzipped, Obsidian opens it as a vault: titles, links and boards work.\n"
             "- It also saves documents, boards, pictures, recordings and bookmarks.\n- From a Tessellate folder reads it back. A note you changed in the files comes in beside the one here.\n"
+            "## When a save cannot land\n- With the app away, the disk full or the drive unplugged, a note waits on this device and goes in by itself.\n"
+            "- A board change waits the same way. One the app refuses stays on the tab until you discard it.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
             "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
             "- The five add up to less than the folder, which also holds the search index, logs and working files."

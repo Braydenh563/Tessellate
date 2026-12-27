@@ -348,7 +348,7 @@
         await ensureModule("quickNote");
         const done = await createNoteSafely({ content });
         box.value = "";
-        if (done.queued) toast("Saved on this device. It goes into your notebook as soon as the app answers.", "info");
+        if (done.queued) toast(`Saved on this device. It goes into your notebook as soon as ${done.queued}.`, "info");
         else {
           pushEntryCreateUndo(done.saved, `Added a note about ${page.name}`);
           refreshEntries([done.saved.id]).catch(() => {});

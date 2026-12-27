@@ -72,6 +72,7 @@
   const TAB_KEEPS = [
     "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
     "shelvesOfferDismissed", "update-ask-hidden", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
+    "wb-outbox", // board changes waiting for the app, sealed as they are written (whiteboard-instances.js `writeCopy`)
     "chat-open", // the open chat's number, never a private one's
   ];
   //: Things gathered by hand, sealed with the typed words and handed back.
@@ -157,7 +158,8 @@
     for (const key of kept) fields[`@${key}`] = prefs.get(key, "");
     const held = sealedTabKeys();
     for (const key of held) fields[`@${key}`] = tabStore((store) => store.getItem(key));
-    if (!found.length && !kept.length && !held.length) return true;
+    const boards = (await window.wbInstances?.outbox.settled()) ?? true; // a board change in this window alone: no fresh page
+    if (!found.length && !kept.length && !held.length) return boards;
     const seal = () => apiJson("/kept-words", { method: "PUT", body: JSON.stringify({ fields, add: true }), silent: true, ownsAuthErrors: true });
     try {
       await seal();
@@ -179,7 +181,7 @@
     for (const el of [...found, ...fieldsOf(SEARCH_ONLY_IDS)]) el.value = "";
     for (const key of kept) prefs.remove(key);
     if (typeof noteFormDraft !== "undefined") noteFormDraft = null;
-    return true;
+    return boards;
   }
 
   // --- a tab whose session went away under it (L-general-3171) ---------------------
@@ -191,7 +193,7 @@
   //
   // **What can be kept:** every box in `TYPED_IDS`, the kept copies in `KEPT_TEXT_KEYS`, the tray, an open private
   // note's or document's edit, and the one box being typed in that no list names (`@loose`, put in the Capture box).
-  // **What cannot:** an answer still coming in chat, a private chat, and an object moved on a board in the last
+  // **What cannot:** an answer still coming in chat, a private chat, and a picture put on a board in the last
   // moment (no server to take them, and none of it is typed words). **With no key** (an address that is not a secure
   // one, a tab open for under three seconds, a file only this window has) nothing can be sealed: the words stay in
   // this window's memory, out of every box, the page is not loaded afresh, and the lock screen says not to close it.
@@ -287,7 +289,7 @@
       if (Object.keys(words).length && !(await stow(words, at, seal))) waiting.push({ words, scope });
     }
     for (const key of Object.keys(shared)) if (!key.startsWith("@held:")) prefs.remove(key.slice(1));
-    return (await sealMemory()) && !window.heldFilesKeep?.onlyHere?.();
+    return (await sealMemory()) && !window.heldFilesKeep?.onlyHere?.() && ((await window.wbInstances?.outbox.settled()) ?? true);
   }
 
   //: What this browser sealed itself, opened, and still where it was. One whose lock is still shut (a private space's) stays.

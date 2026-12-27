@@ -26,7 +26,13 @@ _BATCH = 500
 
 
 def hide_rows(session: Session, rows: list) -> None:
-    """The lines about these reminders, links, recordings and chats, which a private space now seals."""
+    """The lines about these reminders, links, recordings and chats, which a private space now seals, and the
+    saved states of its scratch board items (their detail names no words)."""
+    for name, entity_type in (("WhiteboardNode", "whiteboard_node"), ("WhiteboardSketch", "whiteboard_sketch"), ("WhiteboardObject", "whiteboard_object")):
+        ids = [row.id for row in rows if type(row).__name__ == name]
+        for start in range(0, len(ids), _BATCH):
+            line = update(AuditLog).where(AuditLog.entity_type == entity_type, AuditLog.entity_id.in_(ids[start : start + _BATCH]))
+            session.execute(line.where(AuditLog.payload.is_not(None)).values(payload=None))
     for model, entity_type in _NAMED_ROWS.items():
         ids = [row.id for row in rows if isinstance(row, model)]
         label = event_words.PRIVATE_LABELS[entity_type]

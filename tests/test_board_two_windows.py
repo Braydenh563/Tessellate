@@ -44,17 +44,18 @@ def test_a_board_looked_at_again_is_read_and_never_under_a_drag_or_a_box_being_t
 def test_a_board_change_waiting_for_the_server_is_not_thrown_away_by_the_lock():
     """After a restart the first send answers 401: that dropped the change as "refused", and a new drawing left the board."""
     source = (JS_DIR / "whiteboard-instances.js").read_text(encoding="utf-8")
-    parts = [next(one for one in source.splitlines() if one.startswith("  const away = "))]
-    for head in ("  function hold(err, kind, item) {", "  async function sendAll() {"):
+    app = (JS_DIR / "app.js").read_text(encoding="utf-8")
+    parts = [next(one for one in app.splitlines() if one.startswith("api.later = "))]
+    for head in ("  function add(job) {", "  function hold(err, kind, item", "  async function sendAll() {"):
         start = source.index(head)
         parts.append(source[start : source.index("\n  }\n", start) + 4])
     script = (
-        "const jobs = [], sent = { landed: 0 }, said = [], window = {};\n"
-        "const say = () => {}, toast = (t) => said.push(t), recordBrowserLog = () => {}, voiceLine = () => 'refused';\n"
-        "const locked = Object.assign(new Error('Locked'), { isLockout: true });\n"
-        "const sendOne = async () => { throw locked; };\n"
-        "const WB_KIND_INFO = { object: { list: 'objects' } }, wbState = { objects: [] }, wbScheduleRender = () => {};\n"
-        "const document = { querySelectorAll: () => [] }, dismissToast = () => {}, plural = () => '';\n"
+        "const api = {}, jobs = [], sent = { landed: 0 }, said = [], window = {};\n"
+        "const say = () => {}, keepCopy = () => {}, toast = (t) => said.push(t), flush = () => {}, plural = () => '';\n"
+        "const newKey = () => 'k', spaceOf = () => 'default', activeSpaceId = () => 'default';\n"
+        "const locked = Object.assign(new Error('Locked'), { status: 401, isLockout: true });\n"
+        "const sendOne = async () => { throw locked; }, refused = () => { throw new Error('dropped'); };\n"
+        "const document = { querySelectorAll: () => [] }, dismissToast = () => {}, wbScheduleRender = () => {};\n"
         + "\n".join(parts)
         + "\nconst held = hold(locked, 'object', { id: 1 });\n"
         "sendAll().then(() => console.log(JSON.stringify([held, jobs.length, said])));"
@@ -63,9 +64,10 @@ def test_a_board_change_waiting_for_the_server_is_not_thrown_away_by_the_lock():
     assert json.loads(out.stdout) == [True, 1, []]
 
 
-def test_unsent_board_changes_hold_the_page_as_a_recording_does():
-    """Source text: the reload is a whole page going, so only the running app shows it; measured 2026-12-27, a text box
-    edited with the server down was lost at the unlock after its restart. Both locks and the close ask `recordingLive`."""
+def test_unsent_board_changes_are_not_lost_to_a_close_or_a_lock():
+    """Source text: the reload is a whole page going. Closing the tab asks first; a lock loads the page afresh only
+    once every held change is in the sealed copy (`outbox.settled`; `test_wb_offline_outbox.py` shows it running)."""
     source = (JS_DIR / "navigation.js").read_text(encoding="utf-8")
-    body = source[source.index("function recordingLive() {") :]
-    assert "window.wbInstances?.outbox.size" in body[: body.index("\n}\n")]
+    close = source[source.index('window.addEventListener("beforeunload"') :][:600]
+    assert "window.wbInstances?.outbox.size" in close
+    assert "window.wbInstances?.outbox.settled()" in (JS_DIR / "vault-unlock.js").read_text(encoding="utf-8")

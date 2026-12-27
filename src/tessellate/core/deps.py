@@ -23,9 +23,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps, text_memo
 from tessellate.core.config import ConfigManager
-from tessellate.core import board_thumbs, sealed_files, vault
+from tessellate.core import board_thumbs, save_lock, sealed_files, vault
 from tessellate.core.database import Entry
-from tessellate.core.database_manager import DatabaseManager, from_newer_version
+from tessellate.core.database_manager import DatabaseManager
+from tessellate.core.newer_notebook import from_newer_version
 
 _ModelT = TypeVar("_ModelT")
 
@@ -184,16 +185,19 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
     if _config is None:
         _config = ConfigManager(data_dir=data_dir)
     if _db is None:
-        from tessellate.core import selfcheck, start_check
+        from tessellate.core import selfcheck, start_check, startup_status
 
         start_check.ready(Path(_config.data_dir), Path(_config.db_path))
         selfcheck.observe_start(Path(_config.db_path))
         try:
             _db = DatabaseManager(_config.db_path)
+        except start_check.CannotOpenError as exc:
+            startup_status.fail(str(exc))
+            raise
         except DatabaseError as exc:
             # The check tells damage apart from a locked or busy file, which
             # keeps its own error (WORLD_CLASS 25e).
-            from tessellate.core import backup, startup_status
+            from tessellate.core import backup
 
             if backup.mend_at_boot(Path(_config.db_path)):
                 _db = DatabaseManager(_config.db_path)
@@ -325,6 +329,7 @@ def get_config() -> ConfigManager:
 spacelock.config_source = get_config
 board_thumbs.data_dir_source = lambda: get_config().data_dir
 sealed_files.data_dir_source = lambda: get_config().data_dir
+save_lock.data_dir_source = lambda: get_config().data_dir
 #: T28: a lock or a sign-out waits for background steps holding a plain copy;
 #: the idle timeout (found inside any request) only marks and removes.
 spacelock.lock_hooks.append(sealed_files.end_readers)
@@ -489,6 +494,7 @@ def _seal_private_spaces(session: Session, request: Request, workspace_id: str |
     if not private:
         return
     session.info["sealed_workspaces"] = private
+    request.state.sealed_some = True
     if (
         workspace_id in private
         and request.method not in ("GET", "HEAD", "OPTIONS")

@@ -704,11 +704,13 @@ def _item_data(item: WhiteboardSketch | WhiteboardObject) -> str:
 
     from tessellate.core import crypto, vault
     from tessellate.core.database import Entry
+    from tessellate.core.database_base import scratch_private
 
     owner = object_session(item)
     board = owner.get(Entry, item.board_id) if owner is not None and item.board_id is not None else None
     data = item.data
-    if board is None or not board.is_private or not isinstance(data, str) or crypto.is_encrypted(data):
+    private = board.is_private if board is not None else owner is not None and scratch_private(owner, item)
+    if not private or not isinstance(data, str) or crypto.is_encrypted(data):
         return data
     key = vault.key()
     return crypto.encrypt(key, data) if key is not None else ""
