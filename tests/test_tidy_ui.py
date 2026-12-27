@@ -281,3 +281,10 @@ def test_the_palette_says_each_thing_once():
     assert "palette-preview" not in (front / "index.html").read_text(encoding="utf-8")
     for name in ("app-palette.js", "find-box.js"):
         assert "richPickerPreview(" not in _read(name), name
+
+
+def test_the_graph_cards_close_out_ranks_the_icon_buttons_centring():
+    """Source text: one selector; measured in the app. `button.icon-only` centres itself on its row, so a one-class
+    rule left the X halfway down a five-line title (the owner, 2026-12-27)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "graph-lazy.css").read_text()
+    assert re.search(r"\.graph-hovercard-head > \.graph-hovercard-close \{[^}]*align-self: flex-start", css)

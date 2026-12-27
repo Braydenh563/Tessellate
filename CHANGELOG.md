@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph: the close button on a note's card stays in the corner however long the title is.
 - A window's position and minimise buttons stay in its head instead of appearing under the pointer, and the icons over a Settings page sit in the middle of their buttons, clear of the line below.
 - The buttons at the top of a Settings page show their whole focus ring, and on a phone the map's topic bar keeps a gap between its controls.
 - Cancel and Escape change nothing in about twenty dialogs where they used to clear what was there: a recording mark's comment, a goal's target day, a version's name, a note type's fields, a link's properties, a picture's description, and tags and labels on boards and diagrams. A mark typed while the app is out of reach is asked for again with its words, and Goals no longer says there are none when they are all finished.

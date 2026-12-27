@@ -203,6 +203,7 @@ with its owner named in the entry.
    13:39Z: "where's the design toggle switch?" (hub 25: answered; it is on the design branch until that lands)
    13:41Z: "those buttons disappear so it looks wierd" (two pictures of a Settings head: position and minimise gone when not pointed at) (hub 25: fixed, always drawn)
    13:44Z: "not centred, no propper spacing" (pictures of Peek, Pop out and Expand all over Settings, Appearance) (hub 25: fixed; each glyph stood 3px left, and the buttons filled the row to its line)
+   13:51Z: "text pushes x close button down. issue across app but redesign may fix?" (a picture of the graph's card, its X halfway down a five-line title) (hub 25: the card fixed; the rest of the app is a LEDGER row, both looks)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
