@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 18 | 4 | 1 | 21 | 22 |
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
-| mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
+| mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
 | ui-modernisation | 0 | 13 | 0 | 0 | 21 | 13 |
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 41 | 9 | 0 | 17 | 50 |
-| all | 0 | 86 | 16 | 1 | 97 | 102 |
+| all | 0 | 85 | 16 | 1 | 97 | 101 |
 
 ## Dispatch
 
@@ -230,7 +230,6 @@ A minute or less each; the installer checks are L-general-4525. Report by row id
 - [ ] **L-mindmap-42** `mindmap` blocked-hardware, S: Time map Tab-to-caret on the owner's idle desktop against the 100 ms gate. From BACKLOG audit 2026-12-19, BL-device-and-owner-5, area mindmap, impact 2. Evidence: Needs the owner's idle machine and DevTools; L-mindmap-4 Checked 2026-12-21 (w-hw-rest): not doable here; it is a timing on the owner's own idle desktop against a gate; this container's CPU and software raster differ, so only the owner's hardware can pass or fail it. Needs: the owner's idle desktop: time Tab to caret on a map in DevTools (under 100 ms).
 - [ ] **L-mindmap-43** `mindmap` blocked-hardware, S: iPhone: with the companion on, open a phone map and a document with a diagram: it never covers a topic's words, its buttons or the diagram. From BACKLOG audit 2026-12-19, BL-device-and-owner-6, area mindmap, impact 1. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: 0 px over topic words and buttons; 0 over a live or rendered diagram. Needs: an iPhone: with the companion on, open a phone map and a document with a diagram and see that it covers neither.
 - [ ] **L-mindmap-44** `mindmap` blocked-hardware, S: iPhone: on a map topic choose Branches from my notes, tap two ghost topics: each shows as chosen. From BACKLOG audit 2026-12-19, BL-device-and-owner-7, area mindmap, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: two ghosts 201x46 px in view, a tap toggles aria-pressed; adding needs L-mindmap-7250. Needs: an iPhone: choose Branches from my notes on a topic and tap two ghost topics.
-- [ ] **L-mindmap-11350** `mindmap` open, S: A two-sided 500-topic map's zoom-out step sits at the 50ms frame budget: paint per cull frame is the cost, level of detail is the next cut. From w-sweeps mapperf. Evidence: mapperf 500, 7 of 9 runs under 50ms, misses 50.5 to 72ms
 - [ ] **L-timeline-25** `timeline` blocked-hardware, S: iPad: on Timeline, touch and hold a day page until it lifts, drag it to another day and let go: it moves. From BACKLOG audit 2026-12-19, BL-timeline-parked--2, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: emulated touch drag passed earlier. Needs: an iPad: touch and hold a day page, drag it to another day and let go.
 - [ ] **L-timeline-27** `timeline` blocked-hardware, S: Time the Timeline tab to first rows under 300 ms on the owner's idle hardware. From BACKLOG audit 2026-12-19, BL-timeline-parked--4, area timeline, impact 2. Evidence: Sandbox timing is not the owner's machine; L912 Checked 2026-12-21 (w-hw-rest): not doable here; it is a timing on the owner's own idle desktop against a gate; this container's CPU and software raster differ, so only the owner's hardware can pass or fail it. Needs: the owner's idle computer: time the Timeline tab to its first rows (under 300 ms).
 - [ ] **L-timeline-29** `timeline` blocked-hardware, S: Windows laptop: block notifications in the desktop app (and in Firefox if installed), open Reminders: the How steps match what you see. From BACKLOG audit 2026-12-19, BL-timeline-parked--6, area timeline, impact 1. Evidence: emulated 2026-12-26, not checked on a device: Firefox, WebKit and Chromium engines each show their own steps, desktop mode its own, with the permission stubbed denied. Needs: the owner's Windows 11 laptop: block notifications, open Reminders and follow the How steps.
