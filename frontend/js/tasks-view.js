@@ -789,7 +789,7 @@
       loadTasks();
     });
     $("tasks-list").addEventListener("keydown", taskKeys);
-    //: n anywhere on the tab (shown: `checkVisibility`, since another tab hides the page, not this section, and a waiting page has boxes), when no field has the keys, is a new task.
+    //: n anywhere on the tab (shown: `checkVisibility`, since another tab hides the page, not this section, and a page waiting laid out has boxes), when no field has the keys, is a new task.
     document.addEventListener("keydown", (event) => {
       if (event.key !== "n" || event.ctrlKey || event.metaKey || event.altKey || !$("tasks").checkVisibility()) return;
       if (event.target.closest?.("input, textarea, select, [contenteditable], .modal-overlay")) return;

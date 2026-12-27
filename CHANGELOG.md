@@ -9,6 +9,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
+- The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.
+- The first open of the Library no longer restyles the whole page as its styles arrive (one task of about 190 ms at a quarter of the CPU's speed, now about 80).
 - Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
 - Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
 - Chat: "what are my most common tags" has its cards again, each with its share of the notes and its newest one, above the list of notes.
@@ -67,8 +69,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline: a past year opens on its newest month with something in it, a year typed alone in the search is that year, and Today leaves a past range.
 - Timeline on a phone: a day pressed in Year opens on that day, days a note only names have their dot, and the day page button no longer pushes the days down.
 - Timeline: the kinds button keeps its width, Today leaves the calendar's head in view, a search that cannot reach the app says so, and the month picker's arrow keys reach days ahead.
-- The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.
-- The first open of the Library no longer restyles the whole page as its styles arrive (one task of about 190 ms at a quarter of the CPU's speed, now about 80).
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
 - Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.

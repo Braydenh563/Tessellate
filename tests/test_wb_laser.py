@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-#: A lazy sheet holds no keyframes (test_tabs_wait_drawn_13000.py): they stand in the sheet that is there from the start.
-KEYFRAMES = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+#: A lazy sheet holds no keyframes (test_tabs_wait_drawn_13000.py): they stand in the sheet every start brings in at idle.
+KEYFRAMES = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
 
 
 def _body(name: str) -> str:
