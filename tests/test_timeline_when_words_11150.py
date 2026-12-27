@@ -69,6 +69,7 @@ let answer = null, found = 3;
 const apiJson = async (url) => { did.push("read"); return answer; };
 const syncTimelineWhenChip = () => {};
 const renderTimeline = async () => did.push("range");
+const surfaceRecovered = () => {}, timelineBodyEmpty = () => {};
 const timelineScrollToToday = () => did.push("today");
 const timelineViewMode = () => "feed";
 const timelineVisibleRows = () => Array(found).fill(0);

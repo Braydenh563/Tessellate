@@ -637,7 +637,7 @@
           box.value = text || "title: My chart\nMon, 3\nTue, 5\nWed, 4";
           box.setAttribute("aria-label", "Chart values");
           const kinds = document.createElement("div");
-          kinds.className = "tabs-line popup-kinds chart-maker-kinds edge-fade scroll-row";
+          kinds.className = "tabs-line popup-kinds chart-maker-kinds edge-fade scroll-row scroll-rail";
           kinds.setAttribute("role", "tablist");
           kinds.setAttribute("aria-label", "Chart kind");
           let kind = text ? chartMaker.parse(text).kind || "bar" : "bar";

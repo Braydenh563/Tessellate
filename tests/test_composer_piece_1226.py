@@ -262,3 +262,13 @@ def test_a_reminder_about_them_is_told_and_is_not_a_note(client, session, questi
     assert said.startswith("Priya leads the Harbour project. Her sister is Anjali."), said
     assert not re.search(r"\d+ notes|comes up in|You wrote|First mentioned", said), said
     assert "You have a reminder to call Priya about the hall, 4 January 2099." in said, said
+
+
+def test_a_topic_in_many_notes_keeps_its_counted_overview():
+    """A name is capital wherever it is written; a topic is not, and read by theme its ten notes were a list of lines."""
+    from tessellate.ai import composer_casing
+
+    texts = ["Priya is moving to Leith.", "Lunch with Priya."]
+    assert composer_casing.is_name("priya", texts)
+    assert not composer_casing.is_name("pottery", ["Pottery class at six.", "Signed up for the pottery term."])
+    assert not composer_casing.is_name("courses & study", texts), "a topic no note says is only a label"

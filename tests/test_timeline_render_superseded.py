@@ -41,6 +41,7 @@ const requestAnimationFrame = () => {};
 const timelineRecall = { hold: () => {}, show: () => {} };  // the on-this-day row, outside this test
 const timelineBodyEmpty = () => {};  // toggles a class on the feed body, no DOM here
 const timelineBucketKey = (d) => d.toISOString().slice(0, 10), timelinePlace = () => null, timelineReadAll = () => {};
+const timelineOpenOnNewest = () => {};
 const timelineScrollToToday = () => {};  // the scroll after a paint, table or feed
 %s
 (async () => {

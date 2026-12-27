@@ -64,10 +64,10 @@ const CHIP = { note: 'Note', document: 'Document', board: 'Board', map: 'Mind ma
   out.palette = {};
   for (const [kind, word] of Object.entries(KINDS)) {
     await page.keyboard.press('Control+k');
-    await page.waitForSelector('#palette-input', { state: 'visible', timeout: 8000 });
-    await page.fill('#palette-input', '');
-    await page.type('#palette-input', word, { delay: 15 });
-    const seen = await page.waitForFunction((w) => [...document.querySelectorAll('#palette-list > *, #palette-results > *, #palette-overlay [role="option"]')]
+    await page.waitForSelector('#finder-input', { state: 'visible', timeout: 8000 });
+    await page.fill('#finder-input', '');
+    await page.type('#finder-input', word, { delay: 15 });
+    const seen = await page.waitForFunction((w) => [...document.querySelectorAll('#finder-results > *, #finder-results > *, #finder-overlay [role="option"]')]
       .some((r) => r.textContent.toLowerCase().includes(w) && r.textContent.length < 400), word, { timeout: 4000 }).then(() => 'ok').catch(() => 'MISSING');
     out.palette[kind] = seen;
     await page.keyboard.press('Escape');
@@ -145,7 +145,7 @@ const CHIP = { note: 'Note', document: 'Document', board: 'Board', map: 'Mind ma
   // A saved search is a row in the Notes sidebar, and the row opens the box with it.
   await page.keyboard.press('Control+p');
   await page.waitForSelector('#finder-input', { state: 'visible' });
-  await page.fill('#finder-input', 'tag:ink quill');
+  await page.fill('#finder-input', 'quillnote');
   await page.click('#finder-save');
   await page.waitForSelector('.prompt-card input', { timeout: 5000 });
   await page.fill('.prompt-card input', `Ink ${WIDTH}`);

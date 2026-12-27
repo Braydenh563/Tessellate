@@ -8,7 +8,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED
 from tessellate.ai import (
     composer, composer_account, composer_piece, composer_refer,
-    composer_aliases,
+    composer_aliases, composer_casing,
     composer_ask, composer_digest_cues,
     composer_frame, composer_naming, composer_note_time,
     composer_overview, composer_quote, composer_rank,
@@ -1574,6 +1574,9 @@ def _overview(out: _Out, question: str, members, facts, today: date, kind: str) 
     topic = _topic(question, members)
     asked = composer_overview.topic(question) or composer_overview.named_alone(question)
     plain = kind == "overview" and asked and len(members) <= composer_piece.NOTES and not _labelled(members) and composer_piece.reads_out(told.lines + told.more) and not any(p.search(question) for p in (_HISTORY_ASKED, _GOING, _COUNT_ASKED, _NOTES_ASKED))
+    #: Many notes on a topic keep the counted overview: by theme, a semester lost its months and how it went, and ten
+    #: notes on pottery were read out. A name's many notes are one piece, or every line opens on the name.
+    plain = plain and (len(members) <= _FEW or composer_casing.is_name(topic, [v.note.get("content") for v in members]))
     made = _told_as_piece(_definer_first(question, members, facts)[0], topic, today) if plain else None
     if made:
         told.lines, told.more, told.rows = made

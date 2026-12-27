@@ -24,6 +24,31 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-3);
+  /* Today scrolls a Year's month into view: the head stays with it (L-timeline-13102). The ground is the stuck-ground
+     recipe (07-whiteboard-misc.css). */
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-stuck);
+}
+@supports (container-type: scroll-state) {
+  .timeline-cal-head {
+    container-type: scroll-state;
+  }
+  @container scroll-state(stuck: top) {
+    .timeline-cal-head::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--modal-bg-opaque);
+    }
+  }
+}
+@supports not (container-type: scroll-state) {
+  .timeline-cal-head {
+    background: var(--modal-bg-opaque);
+  }
 }
 /* **One row, one control height** (the Library head's recipe, `.library-head`
    in 07-whiteboard-misc.css): the steps, the Show chip and the span strip
