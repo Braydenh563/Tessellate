@@ -17,6 +17,6 @@ def test_client_limit_matches_the_server() -> None:
 
 
 def test_every_save_path_checks_it() -> None:
-    ask = frontend_text("capture-ask.js")
-    assert ask.count("if (captureNeedsWords.overLimit(content)) return;") == 2
+    #: Too long is offered as a document (note-over-limit.js), never sent.
+    assert frontend_text("capture-save.js").count("if (captureNeedsWords.overLimit(content)) return lazyScript(\"/js/note-over-limit.js\")") == 2
     assert "captureNeedsWords.overLimit(text, " in frontend_text("capture-card.js")
