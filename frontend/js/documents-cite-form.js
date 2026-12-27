@@ -109,8 +109,11 @@
       appendInline(p, text);
       return p;
     };
-    const mark = style === "numbers" ? `A raised number${page ? ` ${Engine.place(page, "apa")}` : ""}` : drawn.marks[0].words;
-    box.replaceChildren(line("cite-preview-mark", mark), line("cite-preview-entry", drawn.entries[0].text));
+    //: An added style not yet run says so; a footnote style shows its note, and some have no list.
+    if (drawn.pending) return (box.replaceChildren(line("cite-preview-mark muted", "Loading the style")), false);
+    const mark = style === "numbers" ? `A raised number${page ? ` ${Engine.place(page, "apa")}` : ""}` : drawn.notes?.[0] ?? drawn.marks[0].words;
+    box.replaceChildren(line("cite-preview-mark", mark), ...drawn.entries.map((one) => line("cite-preview-entry", one.text)));
+    return true;
   }
 
   //: What the form asks, filled with what is known. A kind of source names its `where` and `detail` itself.
@@ -129,7 +132,7 @@
   //: How it will read, with the style it reads in beside its name.
   function previewBox(style) {
     const picked = document.createElement("select");
-    for (const one of Engine.STYLES) picked.append(new Option(one.name, one.id));
+    for (const [id, name] of [...Engine.STYLES.map((one) => [one.id, one.name]), ...docCite.added(style)]) picked.append(new Option(name, id));
     picked.value = style;
     picked.setAttribute("aria-label", "Citation style");
     const preview = document.createElement("div");
@@ -180,7 +183,8 @@
         it.where.words.textContent = now.where;
         it.detail.words.textContent = now.detail || "";
         it.detail.label.classList.toggle("hidden", !now.detail);
-        drawPreview(shown, read(), cited(), picked.value);
+        const asked = picked.value;
+        if (!drawPreview(shown, read(), cited(), asked)) void window.docCiteStyles?.want(asked).then((writer) => writer && picked.value === asked && paint());
       };
       const refuse = (one, words) => {
         one.input.setCustomValidity(words);

@@ -32,17 +32,22 @@ def test_a_style_is_kept_listed_and_removed(client):
     assert "csl" not in listed[0]
     one = client.get("/citation-styles/plain-test-style").json()
     assert one["csl"] == csl() and one["used_by"] == 0
-    assert client.delete("/citation-styles/plain-test-style").status_code == 204
-    assert client.get("/citation-styles").json() == []
-    assert client.get("/citation-styles/plain-test-style").status_code == 404
-    assert client.delete("/citation-styles/plain-test-style").status_code == 404
+    response = client.delete("/citation-styles/plain-test-style")
+    assert response.status_code == 204
+    response = client.get("/citation-styles")
+    assert response.json() == []
+    response = client.get("/citation-styles/plain-test-style")
+    assert response.status_code == 404
+    response = client.delete("/citation-styles/plain-test-style")
+    assert response.status_code == 404
 
 
 def test_the_same_file_twice_is_one_style(client):
     add(client, csl())
     again = add(client, csl())
     assert again.status_code == 200 and again.json()["already"] is True
-    assert len(client.get("/citation-styles").json()) == 1
+    response = client.get("/citation-styles")
+    assert len(response.json()) == 1
 
 
 def test_a_slug_that_meets_a_built_in_or_another_style_gets_a_number(client):
@@ -57,8 +62,10 @@ def test_a_slug_that_meets_a_built_in_or_another_style_gets_a_number(client):
 def test_used_by_counts_the_documents_that_ask_for_it(client):
     add(client, csl())
     for body in ("---\ncitations: plain-test-style\n---\nx [@a]\n", "---\ncitations: apa\n---\ny\n"):
-        assert client.post("/documents", json={"title": "d", "content": body}).status_code in (200, 201)
-    assert client.get("/citation-styles/plain-test-style").json()["used_by"] == 1
+        response = client.post("/documents", json={"title": "d", "content": body})
+        assert response.status_code in (200, 201)
+    response = client.get("/citation-styles/plain-test-style")
+    assert response.json()["used_by"] == 1
 
 
 @pytest.mark.parametrize(
@@ -79,7 +86,8 @@ def test_a_file_that_is_not_a_whole_style_is_refused_in_a_sentence(client, text,
     response = add(client, text)
     assert response.status_code == 422, response.text
     assert says in response.json()["detail"]
-    assert client.get("/citation-styles").json() == []
+    response = client.get("/citation-styles")
+    assert response.json() == []
 
 
 def test_a_note_style_is_kept_and_marked(client):
@@ -99,5 +107,7 @@ def test_a_backup_holds_the_styles_and_a_restore_brings_one_back(client):
     add(client, csl())
     name = client.post("/backups").json()["name"]
     client.delete("/citation-styles/plain-test-style")
-    assert client.post("/backups/restore", json={"name": name}).status_code == 200
-    assert client.get("/citation-styles/plain-test-style").json()["csl"] == csl()
+    response = client.post("/backups/restore", json={"name": name})
+    assert response.status_code == 200
+    response = client.get("/citation-styles/plain-test-style")
+    assert response.json()["csl"] == csl()
