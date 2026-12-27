@@ -275,6 +275,14 @@ def _debt_lines(theirs: list, mine: list, named: list, sides: tuple[bool, bool])
     return lines + ([f"You owe {who} {amount}{why}." for who, amount, why in mine] if sides[1] else [])
 
 
+_ANYONE_AT_ALL = lazy_compile(r"^(?:and |so )?(?:who (?:still )?owes me|who do i (?:still )?owe|(?:does|do) any(?:one|body) (?:still )?owe me|do i owe any(?:one|body))(?: any)?(?: (?:money|cash|anything))?$", re.I)
+
+
+def _no_debt(question: str, sides: tuple[bool, bool]) -> Reply | None:
+    """Their own money asked for, and none written down: said so, never a card on lending."""
+    return Reply(f"No note says {'anyone owes you' if sides[0] else 'you owe anyone'} money.") if _ANYONE_AT_ALL.match(question.strip(" ?!.")) else None
+
+
 def debts(ctx: Ctx, question: str) -> Reply | None:
     if not (_DEBT_ASK.search(question) and _DEBT_QUESTION.match(question)):
         return None
@@ -288,9 +296,7 @@ def debts(ctx: Ctx, question: str) -> Reply | None:
     lines = _debt_lines(theirs, mine, named, sides)
     if not lines and not named and cited:  # only the other side is written down: say so, and tell it
         lines = [f"No note says {'you owe anyone' if sides[1] else 'anyone owes you'}, but"] + _debt_lines(theirs, mine, named, (True, True))
-    if not lines or not cited:
-        return None
-    return reply(" ".join(lines), *cited)
+    return reply(" ".join(lines), *cited) if lines and cited else _no_debt(question, sides)
 
 
 # --- a present given --------------------------------------------------------------------------------------------

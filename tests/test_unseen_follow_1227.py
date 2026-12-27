@@ -117,3 +117,9 @@ def test_a_fact_asked_both_ways_opens_on_the_fact():
     cards = json.loads((Path(general_ask.__file__).parent / "data" / "general_facts.json").read_text(encoding="utf-8"))["cards"]
     both = [c for c in cards if re.search(r"\b(?:bad|poison\w*|toxic|harmful|dangerous|unsafe)\b", " ".join(c["ask"])) and re.search(r"^(?:can|is it (?:safe|ok))\b", "\n".join(c["ask"]), re.M)]
     assert both and not [c["ask"][0] for c in both if re.match(r"\W*(?:yes|no)\b", c["answer"], re.I)]
+
+
+@pytest.mark.parametrize(("ask", "says"), [("who owes me money", "No note says anyone owes you money."), ("do i owe anyone money", "No note says you owe anyone money.")])
+def test_no_debt_written_is_said_not_advice_on_lending(client, ask, says):
+    said = _talk(client, [NIA], ask)
+    assert said.startswith(says) and "From your" not in said
