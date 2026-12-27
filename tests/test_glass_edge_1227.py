@@ -1,4 +1,6 @@
-"""L-general-12851 (the owner, 2026-12-27: "there's this odd glow or border on glass panels"): a pane's edge is one
+"""Source text: only that no rule draws a second line; the edge itself is read as pixels in the running app.
+
+L-general-12851 (the owner, 2026-12-27: "there's this odd glow or border on glass panels"): a pane's edge is one
 line, the same all the way round. By pixels, a dark Thick card had its border (85), a lit line inside it (111) fading
 over 17px, and two dark ones (30) inside its foot; a pane that keeps its glass on `::before` had a crescent in each
 corner, where the layer's outer radius met the inside of the border. Measured by tests/_glass_edge_live.js."""

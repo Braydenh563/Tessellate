@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_registry, general_ask, intent, meaning
-from tessellate.ai.composer_aware import is_date_word
+from tessellate.ai import act_registry, general_ask, intent, meaning, when
 from tessellate.ai.note_recency import is_recency_ask
 from tessellate.core import clock
 
 #: "and tomorrow", "what about friday": a day on its own is the turn before it, asked of another day.
-_LEAD = re.compile(r"^\W*(?:(?:and|but|or|so|ok|okay|also|then)\b\W*)*(?:(?:what|how) about\b\W*)?(?:(?:on|for|in|this|next|last)\b\W*)*", re.I)
+_LEAD = re.compile(r"^\W*(?:(?:and|but|or|so|ok|okay|also|then)\b\W*)*(?:(?:what|how) about\b\W*)?(?:(?:on|for|in)\b\W*)*", re.I)
 #: What is asked of a subject, where that is a different question: what is due on it, and the whole of it said short.
 _ASKED_OF = (
     ("due", re.compile(r"\b(?:need to|have to|got to|must|should i|to[- ]?do|due|outstanding)\b", re.I)),
@@ -32,13 +31,22 @@ def _writes(question: str) -> bool:
     return known is not None and known.writes
 
 
+def _is_a_day(words: str) -> bool:
+    """A day and nothing else: "friday", "next week", "3 November", and "january", which is read as "in january"."""
+    for said in (words, f"in {words}"):
+        found = when.find(said)
+        if found and not said.replace(found[0][2], "").strip(" ,"):
+            return True
+    return False
+
+
 def worth_asking_again(question: str) -> bool:
     """Whether this is a question about something, that means the same with no turn before it."""
     asks = intent.classify(question)
     if asks in (intent.SMALLTALK, intent.ABOUT_APP) or asks == intent.ACT and _writes(question):
         return False
     rest = _LEAD.sub("", question).strip(" ?.!")
-    if not rest or rest != question.strip(" ?.!") and is_date_word(rest):
+    if not rest or rest != question.strip(" ?.!") and _is_a_day(rest):
         return False
     return bool(meaning_of(question)) or general_ask.is_personal(question) or is_recency_ask(question)
 

@@ -1,4 +1,6 @@
-"""Ask's own page: what to try and what was asked before, as one piece (L-general-12852).
+"""Source text: only where a rule of the stylesheet or the page's markup is the fact; the rest asks the app.
+
+Ask's own page: what to try and what was asked before, as one piece (L-general-12852).
 
 The owner, 2026-12-27, with a picture of nine outlined boxes in two alignments, "yeah" and "what up" among them: "also I
 dont like this in the ask tab". Three of each now, real questions only, and nothing in both.
@@ -28,7 +30,7 @@ def _asked(client, *questions):
 
 @pytest.mark.parametrize("said", [
     "yeah", "what up", "thanks", "hi", "ok", "asdf", "lol",  # small talk
-    "why?", "go on", "and tomorrow", "tell me more", "which one", "really?", "what about friday",  # leans on the turn before
+    "why?", "go on", "and tomorrow", "tell me more", "which one", "really?", "what about friday", "and next week?", "what about january", "and 3 November",  # leans on the turn before
     "remind me to call Sam on Friday",  # done once already
 ])
 def test_a_turn_that_is_no_question_by_itself_is_never_offered_again(said):
