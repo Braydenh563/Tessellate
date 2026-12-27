@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 13 | 0 | 0 | 21 | 13 |
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 45 | 9 | 0 | 17 | 54 |
-| all | 0 | 90 | 16 | 1 | 97 | 106 |
+| general | 0 | 44 | 9 | 0 | 17 | 53 |
+| all | 0 | 89 | 16 | 1 | 97 | 105 |
 
 ## Dispatch
 
@@ -294,7 +294,6 @@ A minute or less each; the installer checks are L-general-4525. Report by row id
 - [ ] **L-ui-modernisation-9009** `ui-modernisation` open, S: Measure the dashboard head's blur over a moving background on a real graphics card, and drop it where it costs a frame. From owner 2026-12-26, w-backgrounds. Evidence: glass-bars-lazy.css .dash-head backdrop-filter; only software GL was available
 - [ ] **L-general-10200** `general` blocked-hardware, M: Lag: long frames with almost no script in the owner's log need a real graphics card. From owner lag log 2026-12-26, w-lagowner-1226. Evidence: Software drawing at 1x, 2560x1504, glass on: a change of background leaves the longest gap between frames at 395 to 430 ms (468 to 591 before) with 33 ms of script or less; the trace has the time in the compositor's one draw (171 to 182 ms) and the worker's canvas copy. The owner's 1,465 ms frame, the script-less 1,029 and 522 ms frames on chat and timeline, and the 400 ms a key waited before its handler are not reproduced: needs a trace on the owner's PC
 - [ ] **L-general-10451** `general` open, S: test_a_start_leaves_nothing_behind fails under load and passes alone. From w-small7-1226 2026-12-27. Evidence: tests/test_screensaver_1222.py run whole: (165, 0) nodes left once; PART=rest alone gives [0, 0]; four browsers at once on four cores
-- [ ] **L-general-10720** `general` open, S: Skeletons: Reminders, Settings Skills and Logs placeholders stand off their rows. From w-notefix3, 2026-12-27. Evidence: tests-e2e/specs/skeletons.spec.js at 1440: reminder-groups off 25 to 55px, settings skill-list off 22px, log-list off 40px; 53 other views pass (L-general-7301's run)
 - [ ] **L-general-10940** `general` open, M: Sweeps outside CI still drive the old command palette: point them at the one box or delete them. From w-sweeps2 2026-12-27. Evidence: scratchpad/ui-sweeps/{quickadd,search,richpicker,wrapzoom-shell,code-keys,deepen72b}.js still query #palette-overlay, #palette-list, #palette-input, removed by L-general-8506
 - [ ] **L-general-10450** `general` blocked-hardware, M: Notes tab press at 2,000 notes is over 100 ms only at 2560x1440 with software drawing: needs a trace with a graphics card. From w-small7-1226 2026-12-27. Evidence: 2,000 notes: scratchpad/ui-sweeps/lagbudget.js (1440x900) passes, Notes warm 72 ms in three runs; at 2560x1440 software drawing the press is 96 to 112 ms (120 to 144 after scrolling), main thread about 50 ms (style 19, layout 9, paint 13 over 2,311 elements), the rest compositor draws of 28 to 45 ms; content-visibility on the rows did not help (112); hiding the list gives 72
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.

@@ -9,6 +9,7 @@ recogniser itself reads it.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise import recognise, resolve
@@ -198,44 +199,45 @@ def _range_count(word: str) -> int:
     }.get(word, 1)
 
 
+def _month_before(today: date) -> date:
+    """The last day of the calendar month before this one."""
+    return today.replace(day=1) - timedelta(days=1)
+
+
+def _days_back(match: re.Match, today: date) -> tuple[date, date]:
+    """"The last 3 weeks", "the past month": counted back from today."""
+    groups = [g for g in match.groups() if g]
+    if len(groups) >= 2:
+        days = _range_count(groups[0]) * _RANGE_UNIT_DAYS[groups[1].lower()]
+    else:
+        days = _RANGE_UNIT_DAYS[groups[0].lower()] if groups else RECENT_DAYS
+    return today - timedelta(days=days), today
+
+
+#: Each named stretch's first and last day, by its kind in `_QUESTION_RANGES`.
+_NAMED_RANGES: dict[str, Callable[[date], tuple[date, date]]] = {
+    "today": lambda today: (today, today),
+    "yesterday": lambda today: (today - timedelta(days=1), today - timedelta(days=1)),
+    "this_week": lambda today: (today - timedelta(days=today.weekday()), today),
+    "last_week": lambda today: (today - timedelta(days=today.weekday() + 7), today - timedelta(days=today.weekday() + 1)),
+    "last_month": lambda today: (_month_before(today).replace(day=1), _month_before(today)),
+    "last_year": lambda today: (date(today.year - 1, 1, 1), date(today.year - 1, 12, 31)),
+    "this_month": lambda today: (today.replace(day=1), today),
+    "month_start": lambda today: (today.replace(day=1), today.replace(day=7)),
+    "last_month_end": lambda today: (_month_before(today) - timedelta(days=6), _month_before(today)),
+    "this_year": lambda today: (today.replace(month=1, day=1), today),
+    "recent": lambda today: (today - timedelta(days=RECENT_DAYS), today),
+}
+
+
 def _range_for(kind: str, match: re.Match, today: date) -> tuple[date, date]:
-    if kind == "back":
-        groups = [g for g in match.groups() if g]
-        if len(groups) >= 2:
-            days = _range_count(groups[0]) * _RANGE_UNIT_DAYS[groups[1].lower()]
-        else:
-            days = _RANGE_UNIT_DAYS[groups[0].lower()] if groups else RECENT_DAYS
-        return today - timedelta(days=days), today
-    if kind == "today":
-        return today, today
-    if kind == "yesterday":
-        return today - timedelta(days=1), today - timedelta(days=1)
-    if kind == "this_week":
-        return today - timedelta(days=today.weekday()), today
-    if kind == "last_week":
-        monday = today - timedelta(days=today.weekday() + 7)
-        return monday, monday + timedelta(days=6)
-    if kind == "last_month":
-        last = today.replace(day=1) - timedelta(days=1)
-        return last.replace(day=1), last
-    if kind == "last_year":
-        return date(today.year - 1, 1, 1), date(today.year - 1, 12, 31)
-    if kind == "this_month":
-        return today.replace(day=1), today
-    if kind == "month_start":
-        first = today.replace(day=1)
-        return first, first + timedelta(days=6)
-    if kind == "last_month_end":
-        last = today.replace(day=1) - timedelta(days=1)
-        return last - timedelta(days=6), last
-    if kind == "this_year":
-        return today.replace(month=1, day=1), today
-    return today - timedelta(days=RECENT_DAYS), today  # "recent"
+    return _days_back(match, today) if kind == "back" else _NAMED_RANGES[kind](today)
 
 
 def is_lately(phrase: str) -> bool:
     """True for a bare "recently" or "lately": a lean towards new, not a span."""
     return bool(re.fullmatch(_LATELY, (phrase or "").strip().lower()))
+
 
 def question_range(text: str, today: date) -> tuple[date, date, str, int, int, bool] | None:
     """(since, until, phrase, start, end, soft) for the first stretch-ending-now
