@@ -255,7 +255,9 @@
         ? { icon: /^https?:\/\//i.test(term) ? "ph:globe" : "ph:plus", label: term, about: "A new source", value: { kind: "typed", text: term } }
         : { icon: "ph:plus", label: "A new source", about: "Type its title, authors and date", value: { kind: "typed", text: "" } },
     ];
-    const chosen = await pickLibraryItemDialog("Cite a source", { all: true, typed });
+    //: A document is not a source for itself; a note with the same number still is.
+    const self = box === docSurfaceById("doc-content") ? currentDoc?.id : null;
+    const chosen = await pickLibraryItemDialog("Cite a source", { all: true, typed, exclude: { has: (id, kind) => kind === "document" && id === self } });
     if (!chosen) return;
     const again = chosen.kind === "cited" ? lines.get(chosen.key) : null;
     const source = again ? again.said : chosen.kind === "typed" ? chosen.text : pickLibraryItemDialog.markdown(chosen);

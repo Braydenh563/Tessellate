@@ -216,7 +216,38 @@ def test_the_completion_scan_stops_at_the_rows_it_shows():
 
 def test_the_vocabulary_is_rebuilt_in_the_idle_after_a_pause():
     body = _function(DOCS, "function docToolsOnInput(", "")
-    assert "requestIdleCallback(() => { if (!docCompleteWords) docBuildVocabulary(); docCompleteIndexOf(docCompleteWords); })" in body
+    assert "docCompleteWords = null;" in body and "docBuildVocabulary.idle();" in body
+
+
+@needs_node
+def test_the_idle_rebuild_is_many_short_turns_and_the_same_words():
+    """One turn split the whole document and 400 notes: 102 ms with nobody typing (the owner's lag log, 2026-12-26)."""
+    source = (ROOT / "frontend" / "js" / "documents-complete.js").read_text(encoding="utf-8")
+    parts = source[source.index("function* docVocabularyParts(") : source.index("\n  };\n", source.index("docBuildVocabulary.idle = ")) + 6]
+    code = (
+        """
+let docCompleteWords = null; const DOC_COMPLETE_MIN = 3; const indexed = [];
+const docCompleteIndexOf = (words) => indexed.push(words.length);
+const text = Array.from({ length: 9000 }, (_, n) => "word" + "abcdefghij"[n % 10] + "klmnopqrst"[(n / 10 | 0) % 10] + " it's").join(" ");
+const docText = () => text;
+const allEntries = Array.from({ length: 90 }, (_, n) => ({ content: "garden letter " + "xyz"[n % 3].repeat(5), is_private: n === 0 }));
+const turns = []; const requestIdleCallback = (fn) => turns.push(fn);
+"""
+        + parts
+        + """
+docBuildVocabulary(); const whole = JSON.stringify(docCompleteWords);
+docCompleteWords = null; docBuildVocabulary.idle(); docBuildVocabulary.idle();
+let count = 0; while (turns.length) { turns.shift()({ timeRemaining: () => 0 }); count += 1; }
+const same = JSON.stringify(docCompleteWords) === whole;
+docCompleteWords = null; docBuildVocabulary.idle(); let room = 0; while (turns.length) { turns.shift()({ timeRemaining: () => 40 }); room += 1; }
+const straddled = docCompleteWords.filter(([w]) => w.startsWith("word") && w.length !== 6).length;
+process.stdout.write(JSON.stringify({ count, same, room, straddled, indexed: indexed.length }));
+"""
+    )
+    got = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60, check=True).stdout)
+    assert got["count"] >= 12 and got["same"] and got["straddled"] == 0
+    assert got["room"] == 1, "an idle turn with room does all it can"
+    assert got["indexed"] == 3, "a rebuild a later pause started over never finishes"
 
 
 @needs_node

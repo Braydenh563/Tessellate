@@ -158,7 +158,7 @@ async function finderSearch(append = false) {
   finderIndexTotals = body.counts || {};
   finderState.said(body);
   finderState.more = Boolean(body.more);
-  if (body.total != null) finderState.total = body.total; // page 1 only: later pages keep it
+  if (body.total != null) [finderState.total, finderState.capped] = [body.total, Boolean(body.capped)]; // page 1 only: later pages keep it
   if (append) {
     finderHits = [...finderHits, ...(body.hits || [])];
     finderRender();

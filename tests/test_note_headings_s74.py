@@ -54,7 +54,7 @@ def test_a_heading_line_on_the_card_is_a_span_the_jump_can_find():
 def test_the_count_leaves_out_the_title_line_and_code_fences(entry, want):
     script = (
         "const MD_CODE_FENCE = /^\\s*(```|~~~)/;\n"
-        + _block((JS / "markdown.js").read_text(encoding="utf-8"), "function mdTocEntries(")
+        + _block((JS / "notes-list-late.js").read_text(encoding="utf-8"), "function mdTocEntries(")
         + "const fillEntryMenu = {};\nconst stripFrontmatter = (t) => t;\n"
         + "const bodyWithoutTitleLine = (t) => t.split('\\n').slice(1).join('\\n');\n"
         + _block(MENU, "fillEntryMenu.headingCount = function")

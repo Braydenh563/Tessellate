@@ -21,6 +21,7 @@ function applyThemePreset(name, chosenByUser = false) {
     // than read through `appearancePref`, so they need clearing by hand or a
     // custom accent outlives the palette it was picked against.
     if (THEME_PRESETS[name].values.palette) {
+      prefs.remove("palette-dark");
       prefs.remove("accent");
       prefs.remove("accent-custom");
       prefs.remove("page-bg");
@@ -36,7 +37,7 @@ function applyThemePreset(name, chosenByUser = false) {
   // manual choice, or merely picking a theme would pin its values as
   // overrides and the next theme couldn't change them.
   applyThemeChoice(appearancePref("theme"), false);
-  applyPalette(appearancePref("palette"), false);
+  applyPalette(activePalette(), false);
   renderBrandLogo();
   if (bgArtOn()) startBgArt();
 }
@@ -55,17 +56,6 @@ async function downloadSupportBundle() {
   } finally {
     setBusy(button, false);
   }
-}
-
-// The four colours a theme tile shows as overlapping dots (INBOX 1478): the
-// page, its card, the accent and the ink. Read from the palette itself so a
-// palette tweak can never leave the tiles advertising a colour the app no
-// longer uses; the ink is the one neutral a palette does not carry.
-function themeSwatch(preset) {
-  const palette = PALETTES.find((p) => p.id === preset.values.palette) || PALETTES[0];
-  const isDark = document.documentElement.dataset.mode === "dark";
-  const set = isDark ? palette.dark : palette.light;
-  return [set.page, set.card, set.accent, isDark ? "#ecebe8" : "#1c1c1a"];
 }
 
 // Why it is on, for the hint under the setting: the person's own choice

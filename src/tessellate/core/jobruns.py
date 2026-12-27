@@ -621,6 +621,12 @@ class Run:
         _persist(entry, replaced, self._db, quotes=bool(self.log_title))  # a chat run's title quotes the question
 
 
+def own_start_up(run: dict, outcome: str = "running") -> bool:
+    """The app's own work at each start: minutes long behind a person's requests, so it is not in the running bar or
+    the runs they read (Settings, Background jobs has it). One that failed is listed."""
+    return run.get("origin") == "start-up" and outcome != "failed"
+
+
 def merged_history(entries: list[dict], limit: int = FINISHED_KEEP) -> list[dict]:
     """`taskhistory`'s endings and the ledger's, newest first, one row per run.
 
@@ -646,6 +652,7 @@ def merged_history(entries: list[dict], limit: int = FINISHED_KEEP) -> list[dict
         row.setdefault("ended", at)
         out.append(row)
     out.extend(ledger)
+    out = [row for row in out if not own_start_up(row, str(row.get("outcome") or row.get("status") or "completed"))]
     out.sort(key=lambda row: row.get("ended") or 0.0, reverse=True)
     for row in out:
         row["lane"] = lane_of(str(row.get("kind") or ""))

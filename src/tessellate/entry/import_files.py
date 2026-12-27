@@ -7,6 +7,7 @@ it does not hold are put on it, by their names.
 
 from __future__ import annotations
 
+import mimetypes
 import posixpath
 import uuid
 from dataclasses import replace
@@ -32,7 +33,8 @@ def write_files(session, entry, note, uploads_dir: Path) -> int:  # noqa: ANN001
         file_drop.unless_committed(session, uploads_dir / stored)
         for step in zipread.steps(data):
             sealed_files.append(uploads_dir / stored, step, sealed=sealed_files.wanted_for_note(session, entry))
-        attachment = Attachment(entry_id=entry.id, filename=record.get("filename") or record["file"], stored_name=stored, size=len(data))
+        attachment = Attachment(entry_id=entry.id, filename=record.get("filename") or record["file"], stored_name=stored, size=len(data),
+                                mime=mimetypes.guess_type(stored)[0] or "application/octet-stream")
         _restore(attachment, record, {"id", "workspace_id", "entry_id", "stored_name", "size", "file", "sha1", "sha256"})
         session.add(attachment)
     return len(note.files)

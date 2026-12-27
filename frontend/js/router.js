@@ -75,7 +75,7 @@
   //: a kind with no address or an id that is not a number. With a search index `source`, a picture or a file is
   //: addressed by the table its id is in (L-general-551): an attachment is a `file`, an upload an `image`,
   //: a PDF or a video among them.
-  const ROUTE_SOURCE_KINDS = { attachments: "file", attachment_images: "file", media_images: "image", media: "image" };
+  const ROUTE_SOURCE_KINDS = { attachment: "file", attachments: "file", attachment_images: "file", media_images: "image", media: "image" };
   function routeHashFor(kind, id, source) {
     const object = ROUTE_OBJECTS[Object.hasOwn(ROUTE_SOURCE_KINDS, source) ? ROUTE_SOURCE_KINDS[source] : kind];
     return object && /^\d+$/.test(String(id)) ? routeHash({ tab: object.tab, section: object.prefix + id }) : "";

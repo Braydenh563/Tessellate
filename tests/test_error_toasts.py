@@ -262,6 +262,7 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'lazy-back.js': {'"Part of the app did not load."': 'a file still fails to load with the server answering: missing from the install'},
     'theme-boot.js': {
         '"That palette could not load."': 'the palettes file failed to load: missing from the install or a broken fetch',
     },
