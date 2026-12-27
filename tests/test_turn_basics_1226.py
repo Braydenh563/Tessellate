@@ -177,7 +177,7 @@ def test_the_model_saying_the_apps_answer_and_the_last_round_are_bounded_too(mon
     said = lambda *_a, **_k: iter([{"content_delta": "Friday."}])  # noqa: E731
     fake = SimpleNamespace(chat_stream=said, chat_tools_stream=said)
     slow = _Slow(fake, monkeypatch, 90)
-    req = SimpleNamespace(ollama=fake, model_manager=SimpleNamespace(chat_model=lambda: "m"), mode="normal")
+    req = SimpleNamespace(question="when is it", ollama=fake, model_manager=SimpleNamespace(chat_model=lambda: "m"), mode="normal")
     assert chat_said._held_reply(req, [])["prose"] == "Friday."
     assert slow.modes == ["normal", presets.BACKGROUND_MODE]
     slow.modes.clear()
