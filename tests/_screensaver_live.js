@@ -491,11 +491,20 @@ async function rest(out) {
     await page.waitForFunction(() => atlasTailCalm.rest.wake.size > 0, null, { timeout: 8000 }).catch(() => {});
     await page.keyboard.press('k'); await wait(page, 200);
   };
-  //: What every start adds. The app goes on loading its own parts for the first of them on a new notebook, thousands of
-  //: nodes at a time, so the third lowest of nine: a start that leaves something leaves it each time.
+  //: What every start adds, not what the app adds meanwhile: with no start at all it loads its own parts for the first
+  //: forty seconds, 10,000 nodes in lumps, and on a busy machine for longer than nine starts took (L-general-10851). A
+  //: start that leaves something leaves the same each time, so: until three in a row agree, and the most of the three.
+  //: Never that steady in 24, the third lowest of them all.
   const counts = [];
-  for (let i = 0; i < 10; i += 1) { await up(); counts.push(await left()); }
-  out.left = [0, 1].map((k) => counts.slice(1).map((n, i) => n[k] - counts[i][k]).sort((a, b) => a - b)[2]);
+  const added = () => counts.slice(1).map((n, i) => [n[0] - counts[i][0], n[1] - counts[i][1]]);
+  const steady = () => {
+    const three = added().slice(1).slice(-3);
+    return three.length === 3 && [10, 2].every((by, k) => Math.max(...three.map((n) => n[k])) - Math.min(...three.map((n) => n[k])) <= by) && three;
+  };
+  while (!steady() && counts.length < 24) { await up(); counts.push(await left()); }
+  const three = steady();
+  out.left = [0, 1].map((k) => (three ? Math.max(...three.map((n) => n[k])) : added().map((n) => n[k]).sort((x, y) => x - y)[2]));
+  out.starts = counts.length;
   out.flat = {};
   await page.evaluate(() => { screensaverScene.flat = true; });
   for (const id of await page.evaluate(() => screensaverScenes.filter((one) => one.group !== 'saver').map((one) => one.id))) {
