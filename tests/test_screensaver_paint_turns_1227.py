@@ -95,8 +95,9 @@ process.stdout.write(JSON.stringify([go(wall(ctx, roll, 2000, "living")), go(gar
 
 
 def test_every_drawing_helper_a_scene_calls_is_there():
-    #: Two branches met here (2026-12-27): one took a helper out, the other's new scene still called it, and the merge
-    #: said nothing. The scene died in its first frame.
+    """Source text: a scene calls most helpers only on some rolls of the dice, so running one proves little.
+    Two branches met here (2026-12-27): one took a helper out, the other's new scene still called it, the merge said
+    nothing, and the scene died in its first frame."""
     given = frontend_text("js/screensaver-paint.js").split("window.screensaverPaint = {", 1)[1].split("}", 1)[0]
     files = sorted((ROOT / "frontend" / "js").glob("screensaver*.js"))
     text = {path.name: path.read_text(encoding="utf-8") for path in files}
