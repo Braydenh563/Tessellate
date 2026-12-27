@@ -13,7 +13,7 @@ import re
 from sqlalchemy.orm import Session
 
 from tessellate.api.found_words import FoundWords
-from tessellate.core.database import Attachment, Bookmark, MediaUpload, Recording
+from tessellate.core.database import Attachment, MediaUpload, Recording
 from tessellate.core.picture_kinds import PICTURES
 from tessellate.repo import bookmarks as bookmarks_repo
 from tessellate.repo import contacts as contacts_repo
@@ -132,7 +132,7 @@ def _address(url: str) -> tuple[str, str]:
 def links(session: Session, words: FoundWords) -> list[dict]:
     """Every saved link, or with a query the ones the search found by title, address or note."""
     marks = bookmarks_repo.first(session, PER_KIND_LIMIT, among=words.among)
-    said = words.reasons(Bookmark, [mark.id for mark in marks])
+    said = words.reasons(bookmarks_repo.Bookmark, [mark.id for mark in marks])
     return [
         {
             "kind": "link",

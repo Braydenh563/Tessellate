@@ -32,9 +32,7 @@ from tessellate.core import cjk, docexport, filetypes, question_seal
 from tessellate.core.database import (
     UNCATEGORISED,
     Attachment,
-    Bookmark,
     Conversation,
-    Document,
     Entry,
     MediaUpload,
     Recording,
@@ -50,6 +48,7 @@ from tessellate.entry import private_answers, study_sets
 from tessellate.entry.holds import of_document
 from tessellate.repo import uploads as uploads_repo
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url, title_and_preview
+from tessellate.repo import bookmarks as bookmarks_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import study as study_repo
@@ -925,7 +924,7 @@ def library(
         "everywhere": words.everywhere,
         "corrected": words.corrected,
         "notices": words.notices,
-        "elsewhere": words.elsewhere(Entry, Document, Conversation, Attachment, MediaUpload, Recording, Bookmark),
+        "elsewhere": words.elsewhere(Entry, documents_repo.Document, Conversation, Attachment, MediaUpload, Recording, bookmarks_repo.Bookmark),
     }
 
 

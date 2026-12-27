@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import slash_more, stats_ranked
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import visible_notes
 
 #: A counted answer's facts drawn as a bar of counts (decision 59, step 2):
 #: the stats kinds whose facts are a count per name, and what a bar names.
@@ -25,9 +25,9 @@ def stats_ranking(stats: dict) -> dict | None:
 
 def listed_cards(session: Session, by: str, limit: int) -> dict | None:
     """The cards for the most used tags or categories listed from the tables, the same ones the count in words draws."""
-    entry, visible = slash_more._notes()  # noqa: SLF001
     counts = slash_more.tag_counts(session).most_common(limit) if by == "tag" else slash_more.category_counts(session)[0][:limit]
-    facts = stats_ranked.ranked(session, by, [(str(n), int(c)) for n, c in counts], session.scalar(select(func.count(entry.id)).where(*visible)) or 0)
+    #: The floor the counts themselves were read through.
+    facts = stats_ranked.ranked(session, by, [(str(n), int(c)) for n, c in counts], visible_notes.how_many(session, slash_more._notes()[1]))
     return stats_ranking({"kind": "tags" if by == "tag" else "categories", "facts": facts})
 
 

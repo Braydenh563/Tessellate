@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import day_digest
 from tessellate.core import cjk, clock, note_words
-from tessellate.core.database import Attachment, Document, Entry, EntryDate, Goal, MediaUpload, Reminder, utcnow
+from tessellate.core.database import Attachment, Entry, EntryDate, Goal, MediaUpload, utcnow
 from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
@@ -579,7 +579,7 @@ def timeline(
     entries_found, later_found = timeline_days.on_this_page(standing, later_found, limit)
     coming: list = []
     if not cursor:
-        coming = [row for row in _coming(session, scale, kinds, also, (since, until, tz)) if words.holds(Reminder, row["id"])]
+        coming = [row for row in _coming(session, scale, kinds, also, (since, until, tz)) if words.holds(reminder_repo.Reminder, row["id"])]
         _add_source_density(session, kinds, in_range, density)
         _add_goal_density(goal_days, density)
         timeline_photos.density(session, kinds, (since, until, on, today_here, words), density)
@@ -617,7 +617,7 @@ def timeline(
         "everywhere": words.everywhere,
         "corrected": words.corrected,
         "notices": words.notices,
-        "elsewhere": words.elsewhere(Entry, Document, Reminder, Goal, *((Attachment, MediaUpload) if "photo" in kinds else ())),
+        "elsewhere": words.elsewhere(Entry, documents_repo.Document, reminder_repo.Reminder, Goal, *((Attachment, MediaUpload) if "photo" in kinds else ())),
         #: The calendar's own rows, with the first page (`timeline_repeats`).
         "coming": coming,
         "next_cursor": next_cursor,
@@ -701,7 +701,7 @@ def _source_pages(session: Session, kinds, query: Select, in_range, marks: dict,
         clause = _older_than(stands, Entry.id, marks.get("entry"))
         standing = timeline_repo.standing_page(session, query if clause is None else query.where(clause), stands, limit)
 
-    documents_found: list[Document] = []
+    documents_found: list[documents_repo.Document] = []
     if "document" in kinds:
         documents_found = _page_of(
             session, documents_repo.created_in(in_range), *documents_repo.CREATED, marks, "document", limit

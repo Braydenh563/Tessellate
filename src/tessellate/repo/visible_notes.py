@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
@@ -19,6 +19,11 @@ from tessellate.core.read_scope import once
 
 def _visible():  # noqa: ANN202
     return (Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
+
+
+def how_many(session: Session, floor: Iterable) -> int:
+    """How many notes pass the caller's own floor (the reading tools' leaves out boards and what a token may not see)."""
+    return session.scalar(select(func.count(Entry.id)).where(*floor)) or 0
 
 
 def holding(session: Session, words: str, *, limit: int, besides: Iterable[int] = ()) -> list:
@@ -30,6 +35,13 @@ def holding(session: Session, words: str, *, limit: int, besides: Iterable[int] 
     if besides:
         query = query.where(Entry.id.notin_(besides))
     return session.execute(query.limit(limit)).all()
+
+
+def among_ids(statement: Select, model: type, ids_json: str) -> Select:
+    """`statement` with only the rows of `model` in this JSON list: one bound value however many were found, where a
+    common word is in more notes than SQLite takes parameters."""
+    listed = func.json_each(ids_json).table_valued("value")
+    return statement.where(model.id.in_(select(listed.c.value)))
 
 
 def named_with(session: Session, word: str, *, limit: int) -> list:

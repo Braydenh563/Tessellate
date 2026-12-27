@@ -10,9 +10,10 @@ import json
 import re
 from collections import Counter
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select
 from sqlalchemy.orm import Session
 
+from tessellate.repo import visible_notes
 from tessellate.search import engine, index_core, index_read, matched, query, search_manager
 
 
@@ -120,9 +121,7 @@ class FoundWords:
         """`statement` with only the rows of `model` that were found."""
         if not self.narrows:
             return statement
-        #: One bound value however many were found: a common word is in more notes than SQLite takes parameters.
-        listed = func.json_each(self._held(model)[1]).table_valued("value")
-        return statement.where(model.id.in_(select(listed.c.value)))
+        return visible_notes.among_ids(statement, model, self._held(model)[1])
 
     def holds(self, model: type, row_id: int) -> bool:
         return not self.narrows or row_id in self.ids(model)
