@@ -156,6 +156,8 @@ def data_folder(**prefs: object) -> Path:
 
 def powershell(script: str) -> str:
     done = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, errors="replace", timeout=60)
+    if done.stderr.strip():
+        say(f"powershell: {done.stderr.strip()[:600]}")
     return done.stdout
 
 
@@ -1716,7 +1718,7 @@ def check_reminder_toast() -> str:
 def installed(extras: list[str], setup: Path | None = None) -> Path:
     """Setup (this build's, or `setup`) run silently, with these packages ticked: the folder the app is in."""
     setup = setup or max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
-    folder = Path(tempfile.mkdtemp()) / "Tessellate"
+    folder = Path(tempfile.mkdtemp()).resolve() / "Tessellate"  # long names: the firewall refuses the runner's 8.3 temp path
     done = subprocess.run(
         [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}", f"/EXTRAS={','.join(extras)}"], timeout=600,
     )
@@ -2078,11 +2080,21 @@ def check_installed_needle() -> str:
     return f"Needle, ticked in Setup, was in {took:.0f} s after the first sign-in, and runs the tools with no model server"
 
 
-def menu_of(user, icon: int):  # noqa: ANN001, ANN201
+def open_menu(user) -> int:  # noqa: ANN001
+    """The popup menu on screen now, or 0. Asked for by class: the window list does not promise to hold menus."""
+    hwnd = user.FindWindowExW(None, None, "#32768", None)
+    while hwnd and not user.IsWindowVisible(hwnd):
+        hwnd = user.FindWindowExW(None, hwnd, "#32768", None)
+    return hwnd or 0
+
+
+def menu_of(user, icons: list[int]):  # noqa: ANN001, ANN201
     """The tray icon's own menu, opened as a right click opens it: (its handle, {words: (place, item)})."""
     user.SetCursorPos(500, 500)
-    user.PostMessageW(icon, 0x0400 + 11, 0, 0x0205)  # pystray's WM_NOTIFY with WM_RBUTTONUP, what the shell sends it
-    menu = wait_for(lambda: [w for w in windows_of() if class_of(w[0]) == "#32768"], 20, "the tray's menu")[0][0]
+    # pystray makes two windows of one class (the icon's and the menu's owner) and only the icon's listens: send to both.
+    for icon in icons:
+        user.PostMessageW(icon, 0x0400 + 11, 0, 0x0205)  # pystray's WM_NOTIFY with WM_RBUTTONUP, what the shell sends it
+    menu = wait_for(lambda: open_menu(user), 20, "the tray's menu")
     hmenu = ctypes.c_void_p(user.SendMessageW(menu, 0x01E1, 0, 0))  # MN_GETHMENU
     items = {}
     for place in range(user.GetMenuItemCount(hmenu)):
@@ -2099,6 +2111,9 @@ def check_installed_tray_companion() -> str:
     port = 8801
     u = user32()
     u.SendMessageW.restype = ctypes.c_void_p
+    u.FindWindowExW.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p]
+    u.FindWindowExW.restype = ctypes.c_void_p
+    u.IsWindowVisible.argtypes = [ctypes.c_void_p]
     u.GetMenuItemCount.argtypes = [ctypes.c_void_p]
     u.GetMenuState.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint]
     u.GetMenuStringW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_int, ctypes.c_uint]
@@ -2109,10 +2124,10 @@ def check_installed_tray_companion() -> str:
         return [w for w in windows_of(title="Tessellate companion") if class_of(w[0]) == "TessellateOverlayWindow" and w[3][2] - w[3][0] > 40]
 
     with driven(fresh(), port, app=exe_in_setup()) as (window, _, ask):
-        icon = wait_for(
-            lambda: [w for w in windows_of(window[1], hidden=True) if class_of(w[0]).endswith("SystemTrayIcon")], 30, "the tray icon's window"
-        )[0][0]
-        hmenu, items = menu_of(u, icon)
+        icons = wait_for(
+            lambda: [w[0] for w in windows_of(window[1], hidden=True) if class_of(w[0]).endswith("SystemTrayIcon")], 30, "the tray icon's window"
+        )
+        hmenu, items = menu_of(u, icons)
         need(words in items, f"the tray menu holds {list(items)}")
         need(not u.GetMenuState(hmenu, items[words][0], 0x400) & 0x8, "ticked before anyone ticked it")
         click(*items[words][1])
@@ -2139,7 +2154,7 @@ def check_installed_tray_companion() -> str:
         solid = [p for p in corners if max(abs(a - b) for a, b in zip(seen.getpixel(p), bare.getpixel(p), strict=True)) > 12]
         need(not solid, f"a square card, not a see-through figure: solid at {solid} of {wide}x{tall}")
         need(not [line for line in said() if "using the card window" in line], f"the card stood in for the figure: {said()[-6:]}")
-        hmenu, items = menu_of(u, icon)
+        hmenu, items = menu_of(u, icons)
         need(u.GetMenuState(hmenu, items[words][0], 0x400) & 0x8, "the menu does not show the tick")
         click(*items[words][1])
         wait_for(lambda: not figure(), 15, "the figure gone after unticking")
