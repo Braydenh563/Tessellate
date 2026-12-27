@@ -234,7 +234,7 @@ def test_the_last_step_is_ticked_before_the_window_swaps_not_after():
 
     # Past the docstring, which names load_url in prose.
     src = inspect.getsource(launcher._boot_and_swap)
-    body = src[src.index('_close_launch_splash()') :]
+    body = src[src.index('os.environ["TESSELLATE_DESKTOP"]') :]
     assert body.index("_mark_start_step_done(window)") < body.index("window.load_url(")
 
 
