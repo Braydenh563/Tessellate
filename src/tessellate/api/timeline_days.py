@@ -7,7 +7,6 @@ the note already stands on, each saying the line of the note that names it. The 
 
 from __future__ import annotations
 
-import re
 from datetime import timedelta
 from functools import partial
 
