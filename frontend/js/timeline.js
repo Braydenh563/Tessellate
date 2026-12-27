@@ -714,6 +714,8 @@ const timelineRecall = { day: "", memories: [], years: {} };
 //: is remembered ("MM-DD:1" had chips, ":0" had none); a later open that day
 //: holds the row's one-chip slot from the first frame, and the chips fill it.
 //: Only the first open of a day can still move the list.
+//: The time range On this day was pressed from; chosen in the menu, it goes back to the default year.
+timelineRecall.before = "365";
 timelineRecall.today = (now = new Date()) => `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 //: The date strip's room, the same way: it takes 90px from the rows once it is drawn (L-timeline-10150), and whether it is
 //: drawn is known only from the answer, so the last answer's is held.
@@ -770,7 +772,23 @@ async function renderTimelineRecall() {
     const ago = years > 0 ? `${nounCount(years, "year")} ago` : `${now.getMonth() - memory.when.getMonth() + 12 * years} months ago`;
     if (seen.has(ago) || seen.size >= 3) continue;
     seen.add(ago);
-    chips.push(button(`ph:clock-counter-clockwise On this day, ${ago}: ${clipText(memory.title, 30)}`, "Show what you wrote on this date in earlier months and years", range("onthisday")));
+    chips.push(button(`ph:clock-counter-clockwise On this day, ${ago}: ${clipText(memory.title, 30)}`, "Show what you wrote on this date in earlier months and years", () => {
+      timelineRecall.before = $("timeline-days").value;
+      range("onthisday")();
+      renderTimelineRecall();
+    }));
+  }
+  //: While it is on, the row is the way out: the chip stayed as it was, and pressing it, Today or another view all left one item.
+  timelineRecall.leave = $("timeline-days").value === "onthisday" ? () => {
+    range(timelineRecall.before)();
+    renderTimelineRecall();
+    return true;
+  } : null;
+  if (timelineRecall.leave) {
+    const out = button("ph:x On this day", "Go back to the days you were reading", timelineRecall.leave);
+    out.classList.add("active");
+    out.setAttribute("aria-pressed", "true");
+    chips.splice(0, chips.length, out);
   }
   syncTimelineYears(range);
   row.replaceChildren(...chips);

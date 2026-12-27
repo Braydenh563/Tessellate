@@ -127,3 +127,15 @@ console.log(JSON.stringify([still, uiTiming("slow").duration]));"""
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=20).stdout
     assert json.loads(out) == [0, 240]
+
+
+def test_on_this_day_has_a_way_out_and_a_sort_starts_at_its_top():
+    """First-time tester, both widths: the chip, Today and another view all left one item; Title opened at "Bug hunt" (1955 px down)."""
+    recall = _js("timeline.js").split("async function renderTimelineRecall()", 1)[1][:4200]
+    assert "timelineRecall.before = $(\"timeline-days\").value;" in recall
+    assert "range(timelineRecall.before)();" in recall and 'setAttribute("aria-pressed", "true")' in recall
+    scrubber = _js("timeline-scrubber.js")
+    today = scrubber.split('$("timeline-jump-today")?.addEventListener', 1)[1][:400]
+    assert "if (timelineRecall.leave?.()) return;" in today
+    sort = scrubber.split('$("timeline-table-head").addEventListener', 1)[1][:1100]
+    assert '$("timeline-scroll").scrollTop = 0;' in sort

@@ -696,6 +696,9 @@
           ? { key, dir: timelineSort.dir === "asc" ? "desc" : "asc" }
           : { key, dir: column.type === "text" ? "asc" : "desc" };
       paintTimeline();
+      //: A new order is read from its start (it kept the old place, so A to Z opened at B); by date, from today.
+      if (key === "when") timelineScrollToToday();
+      else $("timeline-scroll").scrollTop = 0;
     });
     $("timeline-view-seg").addEventListener("click", onTimelineViewPress);
     //: Scale is a repaint, not a request (see `timelineBucketKey`), and it is
@@ -755,6 +758,7 @@
     $("timeline-options-menu").addEventListener("toggle", () => lazyScript("/js/timeline-ticks.js"), { once: true });
     $("timeline-jump-today")?.addEventListener("click", () => {
       if (timelineViewMode() === "calendar") return void timelineCalendarCall("timelineCalendarToday");
+      if (timelineRecall.leave?.()) return; //: On this day leaves today out: its days come back first, and land on today
       //: Home for the strip too, when it was walked back to an earlier week.
       if (timelineStripEnd) {
         timelineStripEnd = null;

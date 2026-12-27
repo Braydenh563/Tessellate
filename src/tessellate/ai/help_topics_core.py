@@ -386,7 +386,7 @@ HELP_TOPICS: list[dict] = [
             "- The thin strip at the feed's right edge shows how much you wrote. Press or drag it to jump.\n"
             "- Options, Dates beside the strip hides its month or year labels.\n"
             "- Shift and drag reads a span, with the notes beside it. Options, Review some days asks for two days instead.\n"
-            "- The chip under the daily strip offers On this day, and the year menu beside the month narrows the list to one year.\n"
+            "- The chip under the daily strip turns On this day on and off, and the year menu beside the month narrows the list to one year.\n"
             "## Where a note sits\n- A note that names a day (\"on Friday\") sits there and says All day. One with a time shows the time.\n"
             "- A note that names more days is on each, once a day, with the line that names it.\n"
             "- A range (\"away 3 to 7 March\") sits on its first day and runs through the last in the calendar.\n"

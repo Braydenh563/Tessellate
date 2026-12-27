@@ -15,6 +15,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline on a wide window: the day beside the feed says each name once, with its buttons in line with the words.
 - Timeline calendar on a phone: the count is the month's own, and "To fit in" starts folded so the picked day's items show first.
 - Where the system asks for less motion, the mark under a pressed segment moves without sliding, in every bar.
+- Timeline, On this day: the chip lights while it is on, and pressing it or Today goes back to the days you were reading.
+- Timeline table: sorting by a column starts the list at its top.
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
