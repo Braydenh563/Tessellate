@@ -152,6 +152,14 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
     return chat_layout.records_events(session, result, "" if for_model else said.text)
 
 
+def _bar_of_names(result: dict) -> list[dict]:
+    """A list of tags or categories is drawn too, notes in each, as the list read draws it (`realise.render`)."""
+    by = {"tags": "tag", "categorys": "category"}.get(result["table"])
+    listed = [{"name": r["title"], "notes": len(r["notes"])} for r in result["rows"] if isinstance(r.get("notes"), list)] if by else []
+    bars = sorted((r for r in listed if r["notes"]), key=lambda r: -r["notes"])[:15]
+    return [{"type": "chart", "chart": realise.chart(f"Notes per {by}", by, bars)}] if len(bars) > 1 else []
+
+
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
@@ -187,7 +195,7 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
-    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_bar_of_names(result), *_drawn_rows(session, said, result, for_model), *asks]
 
 
 #: The questions the counts by day answer better than a table does.
