@@ -658,6 +658,8 @@ const PHONE_TABS = "(max-width: 599.98px)";
 //: The phone's own row gestures and note page (phone-gestures.js, lazy): fetched in the phone band only, so a
 //: desktop never pays for them. Its listeners check the band again when they fire, as they always did.
 dockAt(PHONE_TABS, (on) => on && ensureModule("phoneGestures"));
+//: A load that failed is forgotten (app.js), so the next press asks again; a load that worked answers from memory.
+addEventListener("pointerdown", () => matchMedia(PHONE_TABS).matches && ensureModule("phoneGestures"), { capture: true, passive: true });
 
 //: The Settings jump list (phone-settings-jump.js, lazy): the select is shown below 820 px (07-whiteboard-misc.css), so a wider window never fetches it.
 dockAt("(max-width: 819.98px)", (on) => on && ensureModule("phoneSettingsJump"));

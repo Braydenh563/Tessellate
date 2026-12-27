@@ -29,7 +29,7 @@ def test_the_kept_copy_remembers_the_server_text_it_was_typed_over() -> None:
 
 
 def test_a_newer_kept_copy_is_restored_on_open_with_an_undo() -> None:
-    offer = _body("offerKeptDocEdit")
+    offer = _body("offerKeptCopy")
     assert "kept.base && kept.base === doc.content_hash" in offer
     assert '"Undo"' in offer
     assert '"Put them back"' in offer, "a kept copy over older server text still asks first"
@@ -37,6 +37,6 @@ def test_a_newer_kept_copy_is_restored_on_open_with_an_undo() -> None:
 
 
 def test_undo_puts_the_server_text_back_and_forgets_the_kept_copy() -> None:
-    offer = _body("offerKeptDocEdit")
+    offer = _body("offerKeptCopy")
     undo = offer[offer.index('"Undo"'):]
     assert "doc.content" in undo and "forgetDocEditLocally(doc.id)" in undo

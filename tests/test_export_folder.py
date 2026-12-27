@@ -81,10 +81,9 @@ def test_the_markdown_links_its_attachments_relatively(notebook):
     text = archive.read(row["md"]).decode()
     assert text.startswith("---\ncategory: ")
     assert export_folder.ATTACHMENTS_MARK in text
-    folder = row["md"].rsplit("/", 1)[0]
+    up = "../" * row["md"].count("/")
     for member in row["attachments"]:
-        relative = member[len(folder) + 1:]
-        assert f"]({quote(relative)})" in text, relative  # a title has spaces, an address does not
+        assert f"]({up}{quote(member)})" in text, member  # a name has spaces, an address does not
     assert len(set(row["attachments"])) == 2, "two attachments with one name keep two files"
 
 

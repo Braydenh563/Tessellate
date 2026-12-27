@@ -195,7 +195,7 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
-    text = "\n\n".join(filter(None, (said.text, composer_kinds.besides(session, question, now.date()))))
+    text = "\n\n".join(filter(None, (said.text, composer_kinds.beside_a_bare_kind(session, question, now.date()))))
     drawn = _whole_tag_chart(session, said.plan, now, for_model)
     return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *drawn, *asks]
 

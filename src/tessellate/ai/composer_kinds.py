@@ -426,9 +426,9 @@ def _library_besides(session: Session, kind: str) -> str:
     return f" Your library also holds {realise.listed(parts)}." if parts else ""
 
 
-def besides(session: Session, typed: str, today: date) -> str:
-    """What the library holds besides the kind a bare word ("files?") asks for; empty for any other question."""
-    asked = _asked_kind(" ".join(typed.lower().replace("?", " ").replace(".", " ").split()), today)
+def beside_a_bare_kind(session: Session, typed: str, today: date) -> str:
+    """The same line for a kind typed bare that another reader listed ("files", from the tables); "" for any other question."""
+    asked = _asked_kind(" ".join(str(typed or "").lower().replace("?", " ").replace(".", " ").split()), today)
     return _library_besides(session, asked[0]).strip() if asked and asked[3] else ""
 
 

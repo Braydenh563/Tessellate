@@ -22,6 +22,7 @@ function applyThemePreset(name, chosenByUser = false) {
     // custom accent outlives the palette it was picked against.
     if (THEME_PRESETS[name].values.palette) {
       prefs.remove("palette-dark");
+      prefs.remove("palette-follow");
       prefs.remove("accent");
       prefs.remove("accent-custom");
       prefs.remove("page-bg");

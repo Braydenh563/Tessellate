@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import NamedTuple
 
-from sqlalchemy import Select, String, func, or_, select
+from sqlalchemy import Select, String, and_, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.core.database import LIKE_ESCAPE, Attachment, Entry, EntryDate, MediaUpload, Space, like_escape
@@ -18,6 +18,12 @@ from tessellate.core.database import LIKE_ESCAPE, Attachment, Entry, EntryDate, 
 def page_of(session: Session, statement: Select, column, id_column, limit: int) -> list:  # noqa: ANN001
     """The next `limit + 1` rows of a statement, newest first by `column` then id."""
     return list(session.scalars(statement.order_by(column.desc(), id_column.desc()).limit(limit + 1)))
+
+
+def standing_page(session: Session, statement: Select, stands, limit: int) -> list[tuple]:  # noqa: ANN001
+    """`page_of` for notes, each with the moment it stands at."""
+    found = statement.add_columns(stands).order_by(stands.desc(), Entry.id.desc()).limit(limit + 1)
+    return [(row[0], row[1]) for row in session.execute(found)]
 
 
 def visible_notes() -> Select:
@@ -81,7 +87,7 @@ def dates_from(session: Session, since_wall: datetime) -> list[tuple[NamedDay, N
 def days_named(session: Session, entry_ids: list[int]) -> set[tuple[int, date]]:
     """(note, day) for every single day these notes name, past ones too."""
     query = select(EntryDate.entry_id, EntryDate.at).where(
-        EntryDate.entry_id.in_(entry_ids), EntryDate.precision.not_in(("week", "month", "year"))
+        EntryDate.entry_id.in_(entry_ids), EntryDate.precision.not_in(LOOSE)
     )
     return {(row[0], row[1].date()) for row in session.execute(query)}
 
@@ -93,18 +99,45 @@ def space_names(session: Session) -> dict[str, str]:
 def with_first_mention(query: Select):  # noqa: ANN201
     """`query` joined to each note's first mentioned date (its lowest-id row).
 
-    Found once for the whole notebook as a grouped subquery and joined, so the
-    window, the density and the page read a plain column. As correlated
-    subqueries they ran per note for every use. Returns (query, the alias).
+    Looked up in the join, so once for each note a statement reads, and the
+    window, the density and the page read a plain column. Grouped over the
+    whole notebook first, a page of 300 paid for every date there is.
+    Returns (query, the alias).
     """
-    first_pick = (
-        select(EntryDate.entry_id.label("entry_id"), func.min(EntryDate.id).label("pick"))
-        .group_by(EntryDate.entry_id)
-        .subquery("first_mention")
+    mention, named = aliased(EntryDate), aliased(EntryDate)
+    first = select(func.min(named.id)).where(named.entry_id == Entry.id).correlate(Entry).scalar_subquery()
+    return query.select_from(Entry).outerjoin(mention, mention.id == first), mention
+
+
+#: A phrase as loose as these is not a day: "next month" is no reason to stand on its first.
+LOOSE = ("week", "month", "year")
+
+
+def _day(column):  # noqa: ANN001, ANN202
+    """A stored moment's day: dates are kept as naive text, so it is the first ten characters."""
+    return func.substr(column, 1, 10, type_=String)
+
+
+def with_later_days(query: Select, stands):  # noqa: ANN001, ANN201
+    """`query` (one row a note) with a row for each day the note names besides `stands`, the moment it is placed at.
+
+    A day named twice is its first mention's. Returns (query, the date's alias).
+    """
+    later, earlier = aliased(EntryDate), aliased(EntryDate)
+    said_before = select(earlier.id).where(
+        earlier.entry_id == later.entry_id, earlier.id < later.id,
+        earlier.precision.not_in(LOOSE), _day(earlier.at) == _day(later.at),
     )
-    mention = aliased(EntryDate)
-    joined = query.outerjoin(first_pick, first_pick.c.entry_id == Entry.id).outerjoin(mention, mention.id == first_pick.c.pick)
-    return joined, mention
+    joined = query.join(later, later.entry_id == Entry.id)
+    return joined.where(later.precision.not_in(LOOSE), _day(later.at) != _day(stands), ~said_before.exists()), later
+
+
+def later_days_page(session: Session, query: Select, later, mark: tuple | None, limit: int) -> list[tuple]:  # noqa: ANN001
+    """The next `limit + 1` (note, date) rows of `with_later_days`, latest day first, past `mark` (at, date id)."""
+    if mark is not None:
+        query = query.where(or_(later.at < mark[0], and_(later.at == mark[0], later.id < mark[1])))
+    found = session.execute(query.add_columns(later).order_by(later.at.desc(), later.id.desc()).limit(limit + 1))
+    return [(row[0], row[1]) for row in found]
 
 
 def names_a_date_between(since_wall: datetime | None, until_wall: datetime | None):  # noqa: ANN201
@@ -113,18 +146,36 @@ def names_a_date_between(since_wall: datetime | None, until_wall: datetime | Non
     A span overlaps the window when it starts before the window ends and ends
     after it starts; a day's end is its own start.
     """
-    named = [EntryDate.entry_id == Entry.id]
+    named = [EntryDate.entry_id == Entry.id, EntryDate.precision.not_in(LOOSE)]
     named += [func.coalesce(EntryDate.until, EntryDate.at) >= since_wall] if since_wall is not None else []
     named += [EntryDate.at <= until_wall] if until_wall is not None else []
     return select(EntryDate.id).where(*named).correlate(Entry).exists()
 
 
-def day_counts(session: Session, ranged: Select, mention_at) -> dict[str, int]:  # noqa: ANN001
-    """Notes per day, counted in SQL (ARCH-11). Dates are stored as naive UTC text, so the day is its first ten characters."""
-    day = func.substr(func.coalesce(mention_at, Entry.created_at), 1, 10, type_=String)
-    rows = session.execute(
-        ranged.with_only_columns(day.label("day"), func.count()).select_from(Entry).order_by(None).group_by("day")
-    ).all()
+def day_counts(session: Session, ranged: Select, stands, named: tuple | None) -> dict[str, int]:  # noqa: ANN001
+    """Rows per day: the notes of `ranged` on the day each `stands`, and with `named` (the notes, a first and a last
+    wall-clock moment) a row for each other day a note names. Counted in SQL (ARCH-11), in one statement.
+
+    A note has one row on a day however it came to be there, so a named day counts its notes once each and a note's
+    own day is left to that count when the note names it: no pairing of every date with the rest of its note's.
+    """
+    own = ranged.with_only_columns(_day(stands).label("day"), literal(1).label("rows")).order_by(None)
+    if named is not None:
+        notes, since_wall, until_wall = named
+        date = aliased(EntryDate)
+        own = own.where(
+            ~select(date.id).where(date.entry_id == Entry.id, date.precision.not_in(LOOSE), _day(date.at) == _day(stands)).exists()
+        )
+        day = _day(EntryDate.at)
+        dates = select(day.label("day"), func.count(EntryDate.entry_id.distinct()).label("rows")).where(
+            EntryDate.precision.not_in(LOOSE), EntryDate.entry_id.in_(notes.with_only_columns(Entry.id))
+        )
+        dates = dates.where(EntryDate.at >= since_wall) if since_wall is not None else dates
+        dates = dates.where(EntryDate.at <= until_wall) if until_wall is not None else dates
+        days = union_all(own, dates.group_by(day)).subquery()
+    else:
+        days = own.subquery()
+    rows = session.execute(select(days.c.day, func.sum(days.c.rows)).group_by(days.c.day)).all()
     return {str(when): int(count) for when, count in rows if when}
 
 

@@ -162,7 +162,10 @@
   //: True while this file is opening an entry: the visits that opening makes
   //: are the same view, so they replace rather than push.
   let routerReplacing = false;
-  let routerNextId = 1;
+  //: Numbers this page alone gave out: the browser keeps the entries of the page before a reload, and theirs, counted from 1
+  //: as well, opened this page's (Back said `#/library` over a note). At or over the first, an entry is this page's.
+  const routerFirstId = Date.now();
+  let routerNextId = routerFirstId;
 
   //: The window's title for an entry: the open thing (a note, a document, a
   //: conversation, a board), the view, and the app's name (`setTitleView`,
@@ -190,11 +193,16 @@
     const hash = routeHash(entry);
     //: `depth`: how many of this app's entries sit under this one in the
     //: browser's history, so a step back never leaves the app (router-overlays.js).
-    const depth = (history.state && history.state.depth) || 0;
+    const { depth = 0, navId } = history.state || {};
     const url = `${location.pathname}${location.search}${hash}`;
     try {
-      if (pushed && !routerReplacing && history.state && history.state.navId) history.pushState({ navId: entry.navId, depth: depth + 1 }, "", url);
-      else history.replaceState({ navId: entry.navId, depth }, "", url);
+      //: The first visit after a reload takes the entry it was reloaded on: pushed over it, the first Back did nothing
+      //: (L-whiteboard-10650). `from`: what is under it, for the list a reload emptied (router-overlays.js).
+      const under = tabHistory.stack[tabHistory.index - 1];
+      const own = pushed && !routerReplacing && navId >= routerFirstId;
+      if (own) history.pushState({ navId: entry.navId, depth: depth + 1, from: { tab: under?.tab, section: under?.section } }, "", url);
+      else history.replaceState({ ...history.state, navId: entry.navId, depth }, "", url);
+      entry.depth = depth + own;
     } catch {
       // A sandboxed or file: page can refuse; the in-app stack still works.
     }
@@ -211,6 +219,8 @@
     //: `edited`: rows taken off the list (nav-history.js) put the stack and the
     //: browser's history out of step, so the stack walks on its own from then.
     if (!delta || tabHistory.edited || !here || !history.state || history.state.navId !== here.navId) return false;
+    //: Nothing of this app's under it (opened at an address): the browser's Back would leave, so the list walks on its own.
+    if (history.state.depth + delta < 0) return !(tabHistory.edited = true);
     history.go(delta);
     return true;
   }
@@ -258,7 +268,7 @@
       return;
     }
     const entry = routeEntry(location.hash);
-    if (entry) await routerOpen(entry);
+    if (entry && !globalThis.routerBackHook?.older(entry, event.state)) await routerOpen(entry);
   });
 
   //: The boot's half (app.js, once the notes are in): the view the page was

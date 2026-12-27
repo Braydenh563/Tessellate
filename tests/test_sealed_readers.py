@@ -72,6 +72,8 @@ THROUGH = {
 #: Hands the folder or a path in it to a function above (or to one that
 #: refuses a sealed file with a 409), and reads nothing itself.
 HANDS_ON = {
+    "api/document_files.py::_stored": "seals with sealed_files.append, as a pasted upload is (private_files.lands_sealed)",
+    "api/document_files.py::stored": "as _stored, the writer inside it",
     "entry/folder_files.py::take_note_files": "copy_plain reads each file through sealed_files",
     "entry/import_files.py::beside": "write_files seals a private space's file",
     "api/chat_attach.py::_picture_sizes": "core/imagesize reads the header through sealed_files",
@@ -88,7 +90,7 @@ HANDS_ON = {
     "api/routes_board_library.py::_process_pasted_images": "media_process skips a sealed file",
     "api/routes_conversations.py::_process_committed_media": "media_process skips a sealed file",
     "api/routes_documents.py::_process_committed_media": "media_process skips a sealed file",
-    "api/routes_documents.py::export_bundle": "docexport.bundle reads through sealed_files",
+    "api/routes_documents.py::bundle_file": "docexport.bundle reads through sealed_files",
     "entry/capture.py::process_committed_media": "media_process skips a sealed file",
     "api/routes_files_exports.py::_describe_media_document": "_extracted_text opens the file with unsealed",
     "api/routes_files.py::_already_attached": "_same_bytes reads both files through sealed_files",

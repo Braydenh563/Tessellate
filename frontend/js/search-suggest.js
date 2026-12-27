@@ -422,6 +422,9 @@
     for (const ms of [120, 400]) setTimeout(() => searchSuggest === state && state.items?.length && placeSearchSuggest(), ms);
   }
 
+  //: One job for every watched neighbour, so reopening a box adds none.
+  const searchSuggestMoved = { write: () => searchSuggest?.items.length && placeSearchSuggest() };
+
   //: Put a suggestion in the box. `commit` is a press: the box's own search
   //: runs by the `input` event, and the words are remembered as recent.
   function takeSearchSuggest(item, { commit = false } = {}) {
@@ -597,6 +600,9 @@
     input.addEventListener("keydown", onKey, true);
     input.addEventListener("blur", onBlur);
     const stopResize = onViewportResize({ write: onWindow }); // the one resize phase (prefs.js)
+    //: A neighbour that changes size later (the Library's count label, once the results land) slides the box
+    //: along without any event of its own: watch the boxes beside it and above it (L-ui-modernisation-10656).
+    for (let node = input, up = 0; node.parentElement && up < 3; node = node.parentElement, up++) for (const el of node.parentElement.children) observeSize(el, searchSuggestMoved);
     window.addEventListener("scroll", onScroll, true);
     searchSuggest = { stopResize, input, box, list, foot, ghost, items: [], rows: [], active: -1, moved: false, quiet: false, accepting: false, ghostItem: null, announced: 0, touched: performance.now(), onInput, onKey, onBlur, onWindow, onScroll };
     fillSearchSuggest();

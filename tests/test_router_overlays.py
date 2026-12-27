@@ -64,8 +64,8 @@ def test_settings_escape_never_steps_off_the_app():
     writes carries how many of its own sit under it, and Escape steps back only
     onto one of those."""
     router = unwrapped((JS / "router.js").read_text(encoding="utf-8"))
-    assert "history.pushState({ navId: entry.navId, depth: depth + 1 }" in router
-    assert "history.replaceState({ navId: entry.navId, depth }" in router
+    assert "history.pushState({ navId: entry.navId, depth: depth + 1," in router
+    assert "history.replaceState({ ...history.state, navId: entry.navId, depth }" in router
     settle = LAZY[LAZY.index("function routerSettle"):]
     #: Settings now steps off all its pane entries at once (L-world-class-356); the
     #: guard is the same, as many of the app's own entries under it as steps taken.

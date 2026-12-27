@@ -63,6 +63,7 @@ LIBRARY_KEYS = {
     "Mermaid": "mermaid",
     "MathLive": "mathlive",
     "docx": "docx",
+    "citeproc-js": "citeproc",
     "perfect-freehand": "perfectfreehand",
     "noble-ciphers": "nobleciphers",
     "draw.io stencils": "stencils",
@@ -990,6 +991,19 @@ def mammoth_report(scripts: dict[str, str]) -> Report:
     return Report("mammoth", "Mammoth", list(MAMMOTH_API), called, {}, ["read in documents-word.js, a .docx brought into the Library"])
 
 
+#: The processor's own calls a caller of citeproc-js reaches for.
+CITEPROC_API = [
+    "Engine", "updateItems", "updateUncitedItems", "rebuildProcessorState", "processCitationCluster", "previewCitationCluster",
+    "makeCitationCluster", "makeBibliography", "setOutputFormat", "setAbbreviations", "setLangTagsForCslSort",
+]
+
+
+def citeproc_report(scripts: dict[str, str]) -> Report:
+    text = scripts.get("documents-cite-styles.js", "")
+    called = [name for name in CITEPROC_API if re.search(rf"\b(?:CSL|engine)\.{name}\b", text)]
+    return Report("citeproc", "citeproc-js", list(CITEPROC_API), called, {}, ["a style a person added, run in documents-cite-styles.js"])
+
+
 #: perfect-freehand's exports (window.perfectFreehand); the whiteboard's ink calls getStroke (whiteboard-ink-more.js).
 PERFECT_FREEHAND_API = ["getStroke", "getStrokePoints", "getStrokeOutlinePoints"]
 
@@ -1245,6 +1259,7 @@ def collect() -> dict[str, Report]:
         mermaid_report(scripts),
         mathlive_report(),
         docx_report(scripts),
+        citeproc_report(scripts),
         perfectfreehand_report(scripts),
         nobleciphers_report(scripts),
         translate_report(scripts),

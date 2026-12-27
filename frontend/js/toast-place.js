@@ -1,6 +1,6 @@
 // toast-place.js: a toast never covers what is being worked with: the focused control, an open menu or popover, an
 // open dialog's controls, Chat's composer or the last answer's buttons, a note's Save row, a phone's
-// formatting bar or a surface's title
+// formatting bar or a surface's title and toolbar (L-documents-10904: a kept banner left Export under it)
 // (L-ui-modernisation-2866, L-general-3360). Lazy: `toastLift` (status.js) fetches it with the first toast and asks on
 // every toast, tab change and Notes section. `toastYield` still fades a toast when there is no free space at all.
 (() => {
@@ -55,7 +55,7 @@
     const title = page?.querySelector("#chat-title, #doc-title") || [...(page?.querySelectorAll("h2") || [])].find((h) => h.offsetWidth > 1);
     const open = all(OPEN).filter(Boolean);
     //: Under an open menu the floating button only closes the menu, so there the toast may stand on it.
-    return [focused(), ...open, ...(open.length ? [] : all(".dock-fab")), rect(title), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), rect(document.getElementById("doc-phone-bar")), ...editRows()];
+    return [focused(), ...open, ...(open.length ? [] : all(".dock-fab")), rect(title), ...(page ? all(".dock-actions", page) : []), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), rect(document.getElementById("doc-phone-bar")), ...editRows()];
   }
 
   //: **In Settings a notice stays by its corner.** The page there is one long column of controls: stepping over every one
@@ -114,8 +114,9 @@
     if (was === "foot" || box.style.bottom === "auto") box.style.removeProperty("bottom");
   }
 
-  //: **On a phone a sheet's Undo stands clear of its title, its close button and the row just changed** (m-04, m-21): at the
-  //: foot of the window, or above the row where the row is there.
+  //: **On a phone a sheet's Undo stands clear of its title, its close button and the row just changed** (m-04, m-21): above
+  //: the sheet where it fits (`toastYield`), as every other notice; else on a blank part of it, at the foot of the window,
+  //: or above the row where the row is there. At the foot of a short sheet it lay on Move to bin and Quit (L-ui-modernisation-12050).
   function overSheet(box) {
     const sheet = [...document.querySelectorAll("[data-sheet]:not(.hidden) > .sheet-card")].pop();
     const cards = [...box.children];
@@ -124,8 +125,10 @@
     const row = rect(sheet.querySelector(".is-just")) || focused();
     const { left, height } = box.getBoundingClientRect();
     const foot = innerHeight - GAP;
+    if (sheet.getBoundingClientRect().top >= height + 24) return false;
     const spot = [left, foot - height, innerWidth - left, foot];
-    const at = top(spot, [head, row].filter(Boolean), [head ? head[3] : GAP, foot]) ?? spot[1];
+    const keep = [head, row].filter(Boolean), band = [head ? head[3] : GAP, foot];
+    const at = top(spot, [...keep, ...all("button, a, input, select, textarea", sheet).filter(Boolean)], band) ?? top(spot, keep, band) ?? spot[1];
     const low = at + height / 2 > innerHeight / 2;
     //: The newest nearest the edge the box is held by.
     const newest = cards.reduce((a, b) => ((b.toastBorn || 0) > (a.toastBorn || 0) ? b : a));

@@ -5576,7 +5576,7 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
 .sheet-card > .confirm-actions {
   position: sticky;
   bottom: 0;
-  z-index: 1;
+  z-index: var(--layer-stuck);
   padding-block: var(--space-2);
 }
 

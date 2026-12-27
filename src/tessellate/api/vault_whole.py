@@ -15,17 +15,19 @@ from typing import BinaryIO, Callable
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_files
+from tessellate.api import media_kinds, routes_files
 from tessellate.core import events, zipread
 from tessellate.core.database import Entry, MediaUpload, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.picture_kinds import DRAWN
 from tessellate.entry import app_import, manager, vault_import
 from tessellate.entry.import_folders import folders_of, kept_folder
 from tessellate.repo import uploads as uploads_repo
+from tessellate.repo import whiteboard as whiteboard_repo
 
 #: Why a loose file is not in the notebook when the person left the switch off.
 LEFT = "no note points at it, so it stayed in the folder"
-_LINE_COLOUR = "#888888"
+#: How many loose files the preview names.
+NAMED = 8
 
 
 def preview(session: Session, source: str, extra: dict) -> dict:
@@ -34,7 +36,12 @@ def preview(session: Session, source: str, extra: dict) -> dict:
     here = app_import._already_here(session, [app_import.source_key(source, board["key"]) for board in boards])  # noqa: SLF001
     rows = [{"key": board["key"], "title": board["title"], "snippet": "", "path": board["key"], "tags": [], "folder": "", "board": True,
              "items": len(board["shapes"]), "already": app_import.source_key(source, board["key"]) in here, "files": 0, "missing": 0} for board in boards]
-    return {"rows": rows, "loose": len(extra.get("loose") or []), "boards": len(boards)}
+    called = extra.get("called") or {}
+    loose = [posixpath.basename(called.get(name, name)) for name, _ in extra.get("loose") or []]
+    #: What the Library's upload refuses whatever is in it: named before the press, not only in the report after it.
+    refused = [name for name in loose if posixpath.splitext(name)[1].lower() in media_kinds.UNSHOWN_PICTURES]
+    return {"rows": rows, "loose": len(loose) - len(refused), "loose_names": [name for name in loose if name not in refused][:NAMED],
+            "refused": refused[:NAMED], "boards": len(boards)}
 
 
 def leave_out(extra: dict, left_out: set[str]) -> None:
@@ -108,7 +115,7 @@ def _write_loose(session: Session, extra: dict, skipped: list[str], folders: boo
         kept.append(made["id"])
         folder = kept_folder(under.get(name)) if folders and name not in called else ""
         if folder:
-            session.get(MediaUpload, made["id"]).category_id = manager.get_or_create_category(session, folder).id
+            uploads_repo.get(session, made["id"]).category_id = manager.get_or_create_category(session, folder).id
             session.commit()
     return kept
 
@@ -129,7 +136,7 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
         if keys[board["key"]] in here:
             continue
         entry = Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=keys[board["key"]])
-        session.add(entry)
+        whiteboard_repo.add_rows(session, [entry])
         session.flush()
 
         def file_shape(shape: dict) -> tuple[str, object]:
@@ -156,7 +163,7 @@ def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[di
             what, found = file_shape(shape)
             if what == "note":
                 row = WhiteboardNode(board_id=board_id, entry_id=found, z=z, **place)
-                session.add(row)
+                whiteboard_repo.add_rows(session, [row])
                 rows[shape["id"]] = ("node", row)
                 continue
             kind, data = _file_box(session, shape["words"], found, extra, board["key"], skipped)
@@ -164,10 +171,12 @@ def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[di
             data = {"content": shape["words"]}
         else:
             kind, data = "text", {"content": shape["words"], "md": True}
-        if shape["colour"] and kind == "text":
+        if shape["colour"] and kind == "frame":
+            data["border_color"] = shape["colour"]
+        elif shape["colour"] and kind == "text":
             data |= {"bg": shape["colour"], "bg_alpha": 0.15, "border_color": shape["colour"]}
         row = WhiteboardObject(board_id=board_id, kind=kind, data=json.dumps(data), z=z, **place)
-        session.add(row)
+        whiteboard_repo.add_rows(session, [row])
         rows[shape["id"]] = ("object", row)
     session.flush()
     return rows
@@ -204,9 +213,9 @@ def _connect(session: Session, board_id: int, line: dict, rows: dict) -> None:
     if line["from"] not in rows or line["to"] not in rows:
         return
     (from_kind, start), (to_kind, end) = rows[line["from"]], rows[line["to"]]
-    data = {"type": "link-straight", "color": line["colour"] or _LINE_COLOUR, "width": 2, "sourceId": start.id, "sourceKind": from_kind,
+    data = {"type": "link-straight", "color": line["colour"] or vault_import.LINE_COLOUR, "width": 2, "sourceId": start.id, "sourceKind": from_kind,
             "targetId": end.id, "targetKind": to_kind, **_anchors(line, start, end)}
     data |= {cap: "arrow" for cap, on in (("startCap", line["from_arrow"]), ("endCap", line["to_arrow"])) if on}
     if line["label"]:
         data["label"] = line["label"]
-    session.add(WhiteboardSketch(board_id=board_id, data=json.dumps(data), z=0))
+    whiteboard_repo.add_rows(session, [WhiteboardSketch(board_id=board_id, data=json.dumps(data), z=0)])

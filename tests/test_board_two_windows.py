@@ -1,7 +1,7 @@
-"""A board left open in one window is read afresh when it is looked at again.
+"""A board showing in one window is read afresh when it is looked at again.
 
 The boards' BroadcastChannel reaches only the same browser's tabs. With words typed on a phone (or in the app's own
-window beside a browser tab), moving that card on the board left open saved its old words back over them: every
+window beside a browser tab), moving that card on the board still showing saved its old words back over them: every
 board save sends the whole item.
 """
 

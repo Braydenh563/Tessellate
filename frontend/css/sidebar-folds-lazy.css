@@ -116,3 +116,7 @@
   flex: none;
   margin-block: calc(var(--space-2) * -1);
 }
+/* An open row's button stands off the first row it shows (gaps sweep: 2.7px). */
+#category-list li[aria-expanded="true"] + li.category-nested {
+  margin-block-start: var(--space-1);
+}

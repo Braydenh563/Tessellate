@@ -14,6 +14,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests.test_doc_edit_kept import KEPT_PARTS
 from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
@@ -161,7 +162,7 @@ def test_a_plain_copy_from_before_is_sealed_when_the_page_opens():
 
 def _docs(steps: str, held: dict | None = None, private: bool = True) -> dict:
     source = frontend_text("documents-kept.js")
-    heads = ("function docKeptDrafts() {", "function docThisWindow() {", "function adoptKeptDocEdit(id) {", "function docStoreDrafts(", "function keepDocEditLocally() {", "function forgetDocEditLocally(id, landed) {", "function offerKeptDocEdit(doc) {", "async function offerHeldDocEdit(doc) {")
+    heads = ("function docKeptDrafts() {", "function docThisWindow() {", "function adoptKeptDocEdit(place) {", "function docStoreDrafts(", "function keepDocEditLocally() {", "function forgetDocEditLocally(id, landed) {", "function offerKeptDocEdit(doc) {", "async function offerHeldDocEdit(doc, place) {", *KEPT_PARTS)
     doc = {"id": 7, "title": "Plan", "content": "old", "content_hash": "h", "is_private": private}
     return _node(
         PAGE.replace("HELD", json.dumps(held or {}))

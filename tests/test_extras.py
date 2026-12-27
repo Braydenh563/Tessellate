@@ -8,6 +8,10 @@ of validating the string afterwards makes it safe.
 
 from __future__ import annotations
 
+import inspect
+import re
+import threading
+
 import pytest
 
 from tessellate.api import routes_tasks
@@ -785,7 +789,6 @@ def test_the_installer_page_runs_the_apps_own_installer():
     assert "pending-extras.txt" in iss and "GetSelectedExtras('')" in iss
     assert "waituntilterminated runasoriginaluser; Check: HasSelectedExtras" not in iss
     assert "install-extras.ps1" not in iss
-    import re
 
     #: Every id the page can hand over, whether a box sends one or several
     #: ("documents,pdfpages," since Brief 42), is a real extra.
@@ -959,3 +962,35 @@ def test_pip_started_after_a_stop_is_terminated_at_once(client, monkeypatch):
     extras._run_install(extras.EXTRAS_BY_ID["rapidocr"], reinstall=False)
     assert seen["terminated"] is True
     assert extras._state.outcome == "cancelled"
+
+
+def test_the_setup_pick_starts_before_the_housekeeping(app_state, monkeypatch):
+    """Each step can wait 12 s for a calm moment, so a later place was minutes late (L-general-11803)."""
+    from tessellate.api import app as app_module
+
+    ran = []
+    for name in re.findall(r'\("(_\w+)",', inspect.getsource(app_module._startup_maintenance)):
+        monkeypatch.setattr(app_module, name, lambda name=name: ran.append(name))
+    app_module._startup_maintenance()
+    assert ran[0] == "_install_pending_extras"
+
+
+def test_the_setup_pick_begins_while_the_app_is_in_use(app_state, monkeypatch):
+    """`turn()` held it for a calm moment like any housekeeping step (L-general-11804)."""
+    from tessellate.api import app as app_module
+    from tessellate.core import afterunlock
+
+    began = threading.Event()
+    for name in re.findall(r'\("(_\w+)",', inspect.getsource(app_module._startup_maintenance)):
+        monkeypatch.setattr(app_module, name, lambda: None)
+    monkeypatch.setattr(app_module, "_install_pending_extras", began.set)
+    monkeypatch.setitem(afterunlock.pulse, "waiting", 1)
+    monkeypatch.setattr(afterunlock, "LONGEST_HOLD", 60.0)
+    run = threading.Thread(target=app_module._startup_maintenance, daemon=True)
+    run.start()
+    try:
+        assert began.wait(10)
+    finally:
+        monkeypatch.setattr(afterunlock, "LONGEST_HOLD", 0.0)
+        afterunlock.pulse["waiting"] = 0
+        run.join(30)

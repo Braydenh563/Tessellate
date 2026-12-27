@@ -712,6 +712,8 @@
     wbDetachEditorMenu(contentEl);
     contentEl.setAttribute("contenteditable", "false");
     contentEl.closest(".wb-object")?.classList.remove("wb-text-editing");
+    //: The bar that stood aside for the typing comes back (L-mindmap-8504).
+    wbQueueSelectionBar();
   }
 
   function wbItemTransform(d) {
