@@ -267,13 +267,34 @@ def _run_and_record(
     undo = result.pop("undo", None)
     signature = (name, json.dumps(arguments, sort_keys=True))
     change = _record_call(state, name, arguments, result, undo, signature)
+    missing = name == "get_note" and "No note with id" in str(result.get("error", ""))
     if "error" in result:
         result = _with_advice(state, name, signature, result)
     event = _tool_event(name, arguments, result)
     if change:
         event["change"] = change
     yield from _tool_events(event, result)
+    if missing:
+        result = yield from _second_half(session, plan, state, result)
     return result
+
+
+def _second_half(session: Session, plan: _TurnPlan, state: _TurnState, failed: dict) -> Iterator[dict]:
+    """A missing note's failure with the notes its request asks for instead ("if it is not there, tell me what the plumber
+    note says"): a real 1.5B wrote an apology in ten runs of ten and never made the second call."""
+    from tessellate.ai import toolwords
+
+    rest = toolwords.or_else(_last_request(state.messages))
+    if not rest:
+        return failed
+    arguments = {"query": rest}
+    found = tools.execute_tool(session, "search_notes", arguments, context_tokens=plan.window, model=plan.agent_model)
+    if found.pop("from_outside", False):
+        state.read_outside()
+    yield from _tool_events(_tool_event("search_notes", arguments, found), found)
+    if not found.get("notes"):
+        return failed
+    return {"error": failed["error"], "instead": f"The user then asks: {rest}. Answer that now, from these notes.", "notes": found["notes"]}
 
 
 def _tidied_arguments(name: str, arguments: dict, messages: list[dict]) -> dict:

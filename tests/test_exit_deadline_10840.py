@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HUNG = """
     import logging, sys, time
     from tessellate import launcher_relaunch as relaunch
-    from tessellate.core import jobs
+    from tessellate.core import instance_lock, jobs  # the lock is imported on the way out: not on the clock here
 
     logging.basicConfig(stream=sys.stdout)
 
@@ -20,7 +20,7 @@ HUNG = """
         time.sleep(60)
 
     jobs.stop_all = stuck_step
-    relaunch.EXIT_DEADLINE = 0.5
+    relaunch.EXIT_DEADLINE = 3  # a busy runner took over half a second to reach the step
     relaunch._stop_background_work()
     print("returned")
 """

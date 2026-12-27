@@ -493,6 +493,7 @@ def _unplaced_events(req: _StreamRequest) -> list[dict]:
     web search the person did not ask for."""
     if (by_name := chat_by_name.events(req, None, composer._words, composer_unplaced.unplaced)) is not None:
         return by_name
+    req.drew.add("asked_back")
     web_on = _web_pref_on()
     said = composer_unplaced.clarify(req.question or "", web_on=web_on, voice=_composer_voice(), seed=_reply_seed(req)[1])
     asks = composer_unplaced.chips(req.question or "", web_on=web_on, previous=composer_talk.stumped_asks(req.session, req.history, user_now(deps.get_config()).date()))

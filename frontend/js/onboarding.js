@@ -127,7 +127,7 @@
     //: users"): its own face, pleased and always moving, with one line in its own voice.
     const say = document.createElement("p");
     say.className = "onboarding-atlas-say";
-    say.textContent = `Hi, I'm ${aiNameNow()}. Ask me about your notes.`;
+    say.textContent = `Hi, I'm ${aiNameNow()}. Ask me about your notes or this app.`;
     $("onboarding-atlas").replaceChildren(welcomeFace(104), say);
     $("onboarding-title").textContent = WELCOME.title;
     $("onboarding-text").textContent = WELCOME.text;

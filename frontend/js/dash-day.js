@@ -81,7 +81,8 @@
     //: engine's lines show at once; with a model running (and Save power off) the
     //: count lines are reworded by it only where every number and link survived,
     //: so a slow model never holds the dashboard back.
-    if (refined && day.later && (box.dayTries = (box.dayTries || 0) + 1) < 5) setTimeout(() => box.isConnected && renderDayDigest(box, true), day.later * 1000 + 500);
+    const again = refined && day.later && (box.dayTries = (box.dayTries || 0) + 1) < 5;
+    if (again) setTimeout(() => box.isConnected && renderDayDigest(box, quietBox, true), day.later * 1000 + 500);
     if (!refined && !box.dataset.refined) {
       box.dataset.refined = "1";
       pageArrives.after(() => renderDayDigest(box, quietBox, true));

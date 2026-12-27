@@ -32,10 +32,11 @@ _TIME_AFTER = frozenset({
     *WEEKDAYS_LOWER, "summer", "winter", "spring", "autumn",
 })
 _DEFAULT_MANY = 5
-#: "the dozen notes I wrote most recently": the order said last, which read as the window "recently" (L-general-720).
+#: "the dozen notes I wrote most recently": the order said last, which read as the window "recently" (L-general-720), asked as
+#: a question too: "which twelve notes did I add last".
 _ORDER_LAST = lazy_compile(
     r"\b(?P<n>\d{1,3}|" + "|".join(sorted(_COUNTS, key=len, reverse=True)) + r")\s+(?P<kind>[a-z]+)\s+"
-    r"(?P<did>i(?:'ve| have)?\s+[a-z]+)\s+(?:most recently|last)(?=$|[,.?!]|\s+(?:about|on|as|and|with)\b)", re.IGNORECASE)
+    r"(?P<did>(?:(?:did|have)\s+)?i(?:'ve| have)?\s+[a-z]+)\s+(?:most recently|last)(?=$|[,.?!]|\s+(?:about|on|as|and|with)\b)", re.IGNORECASE)
 _WORD = lazy_compile(r"[a-z0-9']+")
 #: "i've", "you're", "don't": the person speaking, not a word of the subject
 #: (INBOX 1590: "recent notes I've made" searched for "i've"). A possessive

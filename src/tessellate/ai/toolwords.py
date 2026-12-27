@@ -324,6 +324,12 @@ _SEVERAL_JOBS = lazy_compile(
 
 #: "Open note 9999": the number is the call's whole argument.
 _NOTE_NUMBER = lazy_compile(r"^\s*(?:please\s+|can you\s+)?(?:open|read|get|fetch|show(?:\s+me)?|look at)\s+(?:my\s+)?note\s+(?:number\s+|no\.?\s*|id\s+)?#?\d+\b", re.IGNORECASE)
+#: "If it is not there, ..." and "otherwise, ...": what to do when the note asked for is missing.
+_OR_ELSE = lazy_compile(
+    r"\bif (?:it|that|that one|there|the note|this)\b(?:(?:\s+(?:is|does|can))?(?:n['’]?t|\s+not?)\b|(?:['’]s|\s+is) (?:not?|gone|missing)\b)[^,.;]{0,30}?(?:,\s*(?:then\s+)?|\s+then\s+|\s+(?=(?:tell|show|find|open|read|get|say|give|look)\b))(?P<rest>.+)"
+    r"|[,.;]\s*(?:otherwise|or else|failing that),?\s+(?P<other>.+)",
+    re.IGNORECASE | re.DOTALL,
+)
 #: A web address as it is typed, its trailing stop included.
 WEB_ADDRESS = r"(?:https?://|www\.)[^\s<>\"“”]+"
 #: "Open https://..." and "on the page you have open, find ...": a 7B said there was no page (L-general-720).
@@ -339,6 +345,14 @@ def _browser_move(text: str) -> str | None:
     if OPENS_ADDRESS.search(text):
         return "browser_open"
     return "browser_find" if _ON_OPEN_PAGE.search(text) and _LOOKS_FOR.search(text) else None
+
+
+def or_else(question: str) -> str:
+    """What a request for a note by its number wants when that note is missing: "open note 9999. If it is not there, tell
+    me what the plumber note says" gives its second half; "" when it has none."""
+    text = (question or "").strip()
+    found = _OR_ELSE.search(text) if _NOTE_NUMBER.search(text) else None
+    return (found["rest"] or found["other"]).strip(" .!?") if found else ""
 
 
 def named_move(question: str) -> str | None:

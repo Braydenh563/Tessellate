@@ -34,6 +34,7 @@ ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_window
 # in the scan with no verdict prints "unjudged": judge it, then add it here.
 VERDICT = {
     "src/tessellate/ai/composer_money.py": "not a reader: `_SUM` is a mask inside `_IN` that finds where a figure stands in 'sold the bike for £80', to tell money that came in from money paid; no word becomes a value, recognise reads the amounts",
+    "src/tessellate/ai/standing_amounts.py": "not a reader: `_AFTER` and `_DROPPED` are masks that end 'cancelled the gym' at a word such as `yesterday`; no word becomes a value there, the day of a price change is read by recognise",
     "src/tessellate/ai/librarian.py": "not a reader: `_NAMES_DAYS` is a mask that tells whether small talk names a day to come, so the prompt states the week ahead; no word becomes a date, window or quantity",
     "src/tessellate/ai/composer_overview.py": "not a reader: `_A_TIME` is a mask that keeps 'my week' from being the subject of a summary; no word becomes a value, recognise reads the window",
     "frontend/js/entry-card.js": "not a reader: a mask that cuts a meeting point's own bracket, `(10 min)`, off the card's line; no word becomes a value",

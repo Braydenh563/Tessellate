@@ -20,7 +20,7 @@ from typing import NamedTuple
 from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
-from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
+from tessellate.ai import composer_ask, composer_how_often, composer_how_well, composer_table_rows, recognise_reminders, recognise_windows
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
@@ -571,19 +571,68 @@ def _say_taste(out, view, said: list, today: date) -> None:  # noqa: ANN001
         composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
 
 
-def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
-    words = rest.split()
-    if len(words) < 2:
+_GONE_FOR = lazy_compile(r"^(?:go|gone|been) (?:for|on) (?:a |an |my )?((?:run|walk|swim|ride|cycle|hike|jog)\b.*)$", re.I)
+
+
+_TO_COME = lazy_compile(
+    rf"\b(?:plan\w*|need\w*|want\w*|will|going to|next|should|hope\w*|before i|target\w*|goal\w*|aim\w*|meet\w*|every|cost\w*|{recognise_windows.AHEAD_DAY_WORDS}|race|sign(?:ed)? up)\b", re.I)
+
+
+def _is_a_time(sentence) -> bool:  # noqa: ANN001
+    text = sentence.text
+    return bool(sentence.kind != "task" and recognise.says_how_far(text)) and not (_TO_COME.search(text) or _UNDONE.search(text) or planned(text))
+
+
+def _did_bare(out, verb: str, views: list, today: date) -> bool:  # noqa: ANN001
+    """"Did I go for a run": the line that says so, else the note called by it that is not a plan."""
+    said = _first_did(views, _verb_forms(verb), [])
+    titled = next(((v, s) for v in sorted(views, key=lambda v: v.rank) if _titled_for(v, _stems(verb)) for s in v.sentences if _is_a_time(s)), None)
+    if (best := said if said and said[1].kind != "task" and not (_UNDONE.search(said[1].text) or _TO_COME.search(said[1].text)) else titled) is None:
         return False
-    verb = _verb_forms(words[0])
-    obj = _stems(_asked_thing(words))
-    if not obj:
-        return False
+    if _is_a_time(best[1]):
+        _say_line(out, *best, f"Yes, {_note_of(best[0], today)} says so")  # "Walk with Priya, 8 km" is no order to walk
+    else:
+        _say_did(out, *best, verb, today)
+    return True
+
+
+def _say_seen(out, words: list, obj, views: list, today: date) -> bool:  # noqa: ANN001
+    """A liking or a piece of writing, which any note on the thing answers; False for every other doing."""
     if words[0] in _TASTE and (best := _taste_said(views, obj) or _one_line(_first_did(views, frozenset(), obj))):
         _say_taste(out, *best, today)
         return True
     if words[0].lower() in _WRITING and (seen := _first_did(views, frozenset(), obj)):
         _say_line(out, *seen, f"Yes, {_note_of(seen[0], today)} mentions {_asked_thing(words)}")
+        return True
+    return False
+
+
+def _say_how_well(out, words: list, verb, views: list, today: date) -> bool:  # noqa: ANN001
+    how = composer_how_well.find(words, verb, views)
+    if how is not None and how[0] is None:
+        line = f"Both: {_note_of(how[1], today)} says “{'” and “'.join(_MARKED.sub('', s.text).strip(' .') for s in how[2])}”."
+        out.lines.append(line)
+        for s in how[2]:
+            composer_lists._cite(out, how[1], s, line)  # noqa: SLF001
+    elif how is not None:
+        _say_line(out, how[1], how[2], f"{'Yes' if how[0] else 'No'}, {_note_of(how[1], today)} says")
+    return how is not None
+
+
+def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
+    words = rest.split()
+    #: "Did I go for a run" asks what "did I run" does.
+    if gone := _GONE_FOR.match(rest):
+        words = gone[1].split()
+    if len(words) < 2:
+        return bool(gone) and _did_bare(out, words[0], views, today)
+    verb = _verb_forms(words[0])
+    if _say_how_well(out, words, verb, views, today):
+        return True
+    obj = _stems(_asked_thing(words))
+    if not obj:
+        return False
+    if _say_seen(out, words, obj, views, today):
         return True
     best = _first_did(views, verb, obj)
     if best is not None and best[1].kind == "task" and not best[1].done:
@@ -892,8 +941,10 @@ def _quantity_pattern(unit: str) -> re.Pattern[str]:
 
 
 def _read_temperature(text: str, unit: str | None) -> str | None:
-    found = _temperature_pattern().search(text)
-    return found.group(0).strip() if found else None
+    if found := _temperature_pattern().search(text):
+        return found.group(0).strip()
+    #: "Bake at 220 for 25 minutes": an oven's figure with no degree sign.
+    return recognise.oven_figure(text) or None
 
 
 def _read_quantity(text: str, unit: str | None) -> str | None:
@@ -1018,12 +1069,8 @@ def _slot_line(slot: Slot, value: str, view, s, today: date) -> str:  # noqa: AN
     return f"Your notes say {value}, in {composer_lists._title(view)}: {said}"  # noqa: SLF001
 
 
-def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
-    """The sentence of the notes that names the subject AND holds the slot's
-    value; else the plain statement that none does, with the nearest note."""
-    stems = _subject_stems(ask.subject)
-    if not stems:
-        return False
+def _held_and_near(slot: Slot, ask: Ask, views: list, stems: list[str]) -> tuple[list, list]:
+    """The sentences that say the asked words with a value the slot reads, and every one that says the words."""
     held, near = [], []
     for view in views:
         for s in view.sentences:
@@ -1038,6 +1085,16 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
             if value and fit >= 0:
                 held.append((score, bound, fit, -view.rank, view, s, value))
     held = _of_the_thing(held, ask)
+    return held, near
+
+
+def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
+    """The sentence of the notes that names the subject AND holds the slot's
+    value; else the plain statement that none does, with the nearest note."""
+    stems = _subject_stems(ask.subject)
+    if not stems:
+        return False
+    held, near = _held_and_near(slot, ask, views, stems)
     if held and slot.plain:
         return False
     if held:
@@ -1319,7 +1376,8 @@ def _by_words(out, tokens: list[str], views: list, today: date, raw: str = "") -
 def _how(out, tokens: list[str], views: list, today: date, raw: str = "") -> bool:  # noqa: ANN001
     """A doing counted from the lines that say it was done (audit 1030 Z23),
     how often the notes are filed under a subject, or how old a thing is."""
-    if composer_how_often.answer(out, " ".join(tokens), views, today) or composer_doings.answer(out, " ".join(tokens), views, today):
+    text = " ".join(tokens)
+    if any(reader.answer(out, text, views, today) for reader in (composer_how_often, composer_how_well, composer_doings)):
         return True
     if len(tokens) > 4 and tokens[1] == "often" and tokens[2] in _AUX - {"should"} and tokens[3] in _SELF and _often(out, tokens[4:], views, today):
         return True

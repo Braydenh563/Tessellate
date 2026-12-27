@@ -247,9 +247,29 @@ def _happened(ledger: Ledger, promise: Promise) -> str:
     return f"Not yet, from what your notes say. The last word on it is from {_day(ledger, said.at)}: “{said.line.quote}” ({_link(ledger, said)})"
 
 
+#: "What do I owe dad", "do I owe dad anything", of a person no note names: another person's debt is no answer.
+_OWE_SOMEBODY = re.compile(
+    _LEAD + r"(?:(?:what|how much)(?: else)? do i (?:still )?owe|do i (?:still )?owe) (?:my )?(?P<who>[^\W\d_][\w'’-]*)(?: anything| any money| money)?" + _END, re.I)
+
+
+def _owed_to_nobody_noted(session: Session, text: str) -> str | None:
+    """Said plainly when no note holds the name asked about."""
+    from tessellate.repo import visible_notes
+
+    m = _OWE_SOMEBODY.match(text)
+    if m is None or re.fullmatch(f"{_ANYONE}|the|for|to|on|in|anything|money", m["who"], re.I):
+        return None
+    name = re.compile(rf"\b{re.escape(m['who'])}\b", re.I)
+    if any(name.search(row.content or "") for row in visible_notes.texts(session)):
+        return None
+    return f"No note says you owe {m['who'].capitalize()} anything."
+
+
 def answer(session: Session, question: str) -> str | None:
     """The promises a sentence asks for, in words, or None when it asks for none."""
     text = " ".join((question or "").split())
+    if nobody := _owed_to_nobody_noted(session, text):
+        return nobody
     for side, pattern in _ASKED:
         m = pattern.match(text)
         if m is None:

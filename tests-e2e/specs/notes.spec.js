@@ -69,7 +69,10 @@ test("a tab pressed while the app is still starting stays", async ({ page }) => 
   await page.evaluate(() => window.routerRestore.done);
   await page.waitForTimeout(500);
   await expect(page.locator("#tab-notes")).toBeVisible();
-  await expect(page.locator("#tab-library")).toBeHidden();
+  //: The Library may wait drawn out of sight (page-park.js), which has a box and so counts as visible: `hidden` is what
+  //: says which page is up.
+  await expect(page.locator("#tab-library")).toHaveClass(/(^| )hidden( |$)/);
+  await expect(page.locator(".tab-page:not(.hidden)")).toHaveId("tab-notes");
   expect(await page.evaluate(() => location.hash)).toContain("#/notes");
 });
 

@@ -5,6 +5,8 @@
 const { test, expect } = require("@playwright/test");
 const { openApp, api } = require("../helpers");
 
+//: One after another, not side by side: the first visits write notes, goals and reminders, and a row that comes between a
+//: view's two openings reads as a placeholder out of place (2026-12-27).
 test.use({ serviceWorkers: "block", bypassCSP: true, viewport: { width: 1440, height: 900 } });
 
 //: Views whose placeholders are known to differ, each with its LEDGER row.
@@ -63,7 +65,13 @@ const astray = (page, held) => page.evaluate((boxes) => boxes.flatMap(({ list, b
   return off > 4 ? [`${list} ${box.map(Math.round)} off ${Math.round(off)}`] : [];
 }), held);
 
-test("every list's placeholders stand where its rows come", async ({ page }) => {
+//: Pages at work on the views at once: one after another they are a quarter of an hour, past the test's own limit
+//: (2026-12-27). One test still, so what was compared is counted over them all.
+const LANES = Number(process.env.LANES || 3);
+//: TESSELLATE_E2E_VIEWS: only the views whose names it matches, for a run by hand.
+const ONLY = new RegExp(process.env.TESSELLATE_E2E_VIEWS || "");
+
+test("every list's placeholders stand where its rows come", async ({ page, browser }, info) => {
   test.setTimeout(600_000);
   await openApp(page);
   await seed(page);
@@ -71,16 +79,19 @@ test("every list's placeholders stand where its rows come", async ({ page }) => 
   const home = page.url().split("#")[0];
   const all = await views(page);
   expect(all.length).toBeGreaterThan(30);
-
-  let holding = false;
-  const waiting = [];
-  await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
-  const release = () => { holding = false; for (const route of waiting.splice(0)) route.fallback().catch(() => {}); };
+  const left = all.filter((view) => ONLY.test(view.name));
 
   const faults = [];
   let compared = 0;
-  for (const view of all) {
-    const go = async (hold) => {
+  //: A browser context each: what a list's rows were is remembered per browser, and one lane's held answers are its own.
+  const lane = async () => {
+    const context = await browser.newContext({ ...info.project.use, serviceWorkers: "block", bypassCSP: true, viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    let holding = false;
+    const waiting = [];
+    await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
+    const release = () => { holding = false; for (const route of waiting.splice(0)) route.fallback().catch(() => {}); };
+    const go = async (view, hold) => {
       release();
       await page.evaluate(() => { for (const key of ["activeTab", "notesSection"]) localStorage.removeItem(key); });
       await page.goto("about:blank");
@@ -89,29 +100,41 @@ test("every list's placeholders stand where its rows come", async ({ page }) => 
       holding = hold;
       await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, view.press);
       await page.waitForTimeout(hold ? 2000 : 1500);
+      if (hold) return;
+      //: What a list showed is kept a second after its rows are drawn (skeleton-memory.js): left before that, the next
+      //: visit has the usual row's shape and not this list's.
+      await expect(page.locator("[id][aria-busy='true'] > .skeleton:visible")).toHaveCount(0);
+      await page.waitForTimeout(2700); //: that second, and the idle slot it then asks for (1.5 s at most)
     };
-    await go(false);
-    await go(true);
-    const held = await placeholders(page);
-    release();
-    if (!held.length) continue;
-    compared += held.length;
-    await expect(page.locator("[id][aria-busy='true'] > .skeleton:visible")).toHaveCount(0);
-    await page.waitForTimeout(1200);
-    faults.push(...(await astray(page, held)).map((fault) => `${view.name}: ${fault}`));
-  }
-  expect(compared).toBeGreaterThan(20);
+    await openApp(page, home);
+    for (let view = left.shift(); view; view = left.shift()) {
+      await go(view, false);
+      await go(view, true);
+      const held = await placeholders(page);
+      release();
+      if (!held.length) continue;
+      compared += held.length;
+      await expect(page.locator("[id][aria-busy='true'] > .skeleton:visible")).toHaveCount(0);
+      await page.waitForTimeout(1200);
+      faults.push(...(await astray(page, held)).map((fault) => `${view.name}: ${fault}`));
+    }
+    await context.close();
+  };
+  await Promise.all(Array.from({ length: LANES }, lane));
+  if (!process.env.TESSELLATE_E2E_VIEWS) expect(compared).toBeGreaterThan(20);
   expect(faults).toEqual([]);
 });
 
 //: **A list never drawn yet** (L-general-6500, 6501): with nothing remembered, the first placeholder is the first row's box.
 //: Not the Library's All grid, whose card heights are its notes' own.
+//: A shelf is pressed once the Library's files have run, as the page takes no pointer before that.
+const shelf = (name) => `switchTab('library'); ensureModule('libraryList').then(() => setTimeout(() => document.querySelector('#library-subtab-${name}').click(), 700))`;
 const FIRST = [
   ["goals-list", "switchTab('notes'); setTimeout(() => document.querySelector('#tab-notes [data-section=\"goals\"]').click(), 700)"],
-  ["library-docs-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-docs').click(), 700)"],
-  ["bookmark-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-links').click(), 700)"],
-  ["contacts-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-contacts').click(), 700)"],
-  ["library-boards-grid", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-boards').click(), 700)"],
+  ["library-docs-list", shelf("docs")],
+  ["bookmark-list", shelf("links")],
+  ["contacts-list", shelf("contacts")],
+  ["library-boards-grid", shelf("boards")],
   ["persona-list", "openSettingsModal('personas')"],
   ["reminder-groups", "switchTab('reminders')", 0, true],
   ["tasks-list", "switchTab('notes'); setTimeout(() => document.querySelector('#tab-notes [data-section=\"tasks\"]').click(), 700)", 0, true],
@@ -128,8 +151,9 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
   test("a first visit's placeholder is its row's box", async ({ page }) => {
     test.setTimeout(300_000);
     await openApp(page);
+    //: Both widths write into one notebook at once: a year each, so a day of the Timeline holds one row.
     for (let i = 1; i <= 3; i += 1) {
-      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `2031-02-0${i}T09:00:00` }) });
+      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `${width < 600 ? 2032 : 2031}-02-0${i}T09:00:00` }) });
       await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: `Jobs ${i}\n- [ ] one thing` }) });
       await api(page, "/goals", { method: "POST", body: JSON.stringify({ title: `Goal ${i}`, items: [{ text: "First step" }] }) });
       await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: `Document ${i}`, content: "Some words here." }) });
@@ -143,7 +167,7 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
     const waiting = [];
     await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
     const faults = [];
-    for (const [id, press, only, within] of FIRST) {
+    for (const [id, press, only, within] of FIRST.filter(([id]) => ONLY.test(id))) {
       if (only && only !== width) continue;
       holding = false;
       await page.goto("about:blank");
@@ -155,7 +179,8 @@ for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
       const first = () => page.evaluate(([list, own]) => {
         const el = [...(document.getElementById(list)?.children || [])].find((c) => c.getBoundingClientRect().height);
         const r = el?.getBoundingClientRect();
-        const from = own && r ? el.parentElement.getBoundingClientRect() : { x: 0, y: 0 };
+        const box = own && r && el.parentElement.getBoundingClientRect();
+        const from = box ? { x: box.x, y: box.y - el.parentElement.scrollTop } : { x: 0, y: 0 }; //: the log opens at its newest line, scrolled
         return r && [el.classList.contains("skeleton"), r.x - from.x, r.y - from.y, r.width, r.height].map((n) => Math.round(n));
       }, [id, within]);
       await expect.poll(async () => (await first())?.[0], { message: `${id}: placeholders` }).toBe(1);
@@ -205,7 +230,10 @@ test("a phone's Timeline table comes where its placeholders stood, recall row an
     //: The "on this day" answer is given a note from a year back: what gives the recall row its chip.
     const response = await route.fetch({ url: url.replace(/&on=[0-9-]+/, "") });
     const body = await response.json();
-    body.rows = body.rows.slice(0, 1).map((row) => ({ ...row, at: `${new Date().getFullYear() - 1}${row.at.slice(4)}` }));
+    body.rows = body.rows.slice(0, 1).map((row) => {
+      const at = `${new Date().getFullYear() - 1}${row.at.slice(4)}`;
+      return { ...row, at, date: at.slice(0, 10) }; //: the day it names too, which may lie ahead: that is no memory
+    });
     return route.fulfill({ response, json: body });
   });
   const home = page.url().split("#")[0];

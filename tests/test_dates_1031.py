@@ -3,6 +3,9 @@ mention is shown as the month."""
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
 from datetime import date
 from pathlib import Path
 
@@ -42,4 +45,12 @@ def test_next_month_alone_is_still_a_month():
 def test_the_chip_shows_a_month_as_the_month():
     cards = ((Path(__file__).resolve().parents[1] / "frontend" / "js" / "note-cards.js").read_text() + (Path(__file__).resolve().parents[1] / "frontend" / "js" / "entry-card.js").read_text())
     assert '`${when.precision} of ${dayLabel}`' not in cards
-    assert 'when.precision === "month"' in cards
+    assert "clockOptions.named(" in cards
+    prefs = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "prefs.js").read_text()
+    said = prefs[prefs.index("clockOptions.day = (when, options)") : prefs.index("//: `clockOptions.day` for a list that writes")]
+    ask = "[['month', '2026-11-30'], ['week', '2026-11-30'], ['day', '2026-11-30']].map(([precision, at]) => clockOptions.named({ precision, at }))"
+    code = f"const clockOptions = () => ({{}}); {said} console.log(JSON.stringify({ask}))"
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=True, env={**os.environ, "LC_ALL": "en_US.UTF-8"})
+    month, week, day = json.loads(out.stdout)
+    assert "Nov" in month and "30" not in month
+    assert week == f"week of {day}" and "30" in day
