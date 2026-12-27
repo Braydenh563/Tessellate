@@ -285,6 +285,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     result, follow, current, older = _composed_result(req, prepared)
     if (howto := _app_howto_events(req, result, follow)) is not None:
         return howto
+    if unsaid := chat_extra.of_another_unsaid(req.session, req.question or ""):
+        return [*chat_web.nothing_found_meta(prepared), {"type": "answer", "delta": unsaid}]
     result = chat_nearest.off_subject(req, result, follow, composer._words)
     said_none, missed = _said_none_or_missed(result)
     if (instead := _instead_of_a_miss(req, prepared, result, follow, missed)) is not None:

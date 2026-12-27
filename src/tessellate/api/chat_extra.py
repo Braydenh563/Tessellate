@@ -11,7 +11,7 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
-from tessellate.ai import composer_digest_sentences, told_days, told_when
+from tessellate.ai import composer_digest_sentences, told_days, told_when, of_whom
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
@@ -458,6 +458,15 @@ def _instead(session: Session, ask: told_when.Ask, since: date | None, until: da
     if _stands(session, ask, older, cited):
         return None, None
     return _told(session, ask, since, until, now, older), instead_of
+
+
+def of_another_unsaid(session: Session, question: str) -> str:
+    """"Did my sister have surgery" over a note of the writer's own surgery: no note says it of them (`ai/of_whom.py`)."""
+    if (found := of_whom.asked(question)) is None:
+        return ""
+    who, ask = found
+    #: The notes of the thing, and those of the person, which may give their name ("Mel is my sister").
+    return of_whom.unsaid(who, ask, _told_rows(session, (*told_when.probes(ask), who.split()[-1].lower())))
 
 
 def told_when_events(session: Session, question: str, now: datetime, as_of: bool = False, instead_of: tuple[str, set[int]] | None = None) -> list[dict] | None:
