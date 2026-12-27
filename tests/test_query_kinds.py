@@ -164,7 +164,7 @@ def test_chat_and_the_ask_box_say_one_share(client, book, question):
 
 def test_no_act_names_back_a_reminder_on_a_private_thing(book, unlocked_vault):
     """The acts that look a reminder up by its words: rename, set a repeat twice, tick off."""
-    from tessellate.ai import commands_targets, reminder_private, rename_acts, task_acts
+    from tessellate.ai import commands_targets, rename_acts, task_acts
 
     _private(book)
     book.query(Reminder).filter(Reminder.text.like(f"{SECRET}%")).update({"recurring": "weekly"}, synchronize_session=False)
@@ -174,7 +174,6 @@ def test_no_act_names_back_a_reminder_on_a_private_thing(book, unlocked_vault):
     assert "card" not in renamed and renamed["line"].startswith("I found no reminder")
     assert commands_targets.like_recurring(book, SECRET, "weekly") == ""
     assert SECRET not in repr([task_acts._reminders(book, done) for done in (False, True)])  # noqa: SLF001
-    assert reminder_private.sayable([reminder_private.PRIVATE_REMINDER, "Pay rent"]) == ["Pay rent"]
 
 
 def _said(book, question, earlier=()):

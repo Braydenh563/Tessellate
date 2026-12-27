@@ -443,7 +443,8 @@ def test_the_reminder_list_withholds_a_private_notes_words(client, session) -> N
 
     _private_reminder(client, session)
     texts = [r["text"] for r in tools.execute_tool(session, "list_reminders", {})["reminders"]]
-    assert texts == [tools.PRIVATE_REMINDER, "pay rent"]
+    #: Neither counted nor said outside its own open private space (L-chat-7400).
+    assert texts == ["pay rent"]
 
 
 @SURFACES

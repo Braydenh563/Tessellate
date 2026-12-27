@@ -184,7 +184,6 @@ def _reminded(session: Session, directory: people.Directory, asked: str, until: 
         text = wiki_plain(reminder.text or "")
         if due < now or (until is not None and due >= until) or not _MEET.search(text):
             continue
-        note = reminder_repo.its_note(session, reminder)
         if asked and not _says(directory, asked, text):
             continue
         return f"You have a reminder first: “{text}”, {_when(due, True)}.\n\n"

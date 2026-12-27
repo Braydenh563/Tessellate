@@ -23,7 +23,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import study
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
-from tessellate.core import cjk, clock, filetypes, task_line, vault
+from tessellate.ai.reminder_private import own_space, spoken
+from tessellate.core import cjk, clock, filetypes, task_line
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
     NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED,
@@ -249,15 +250,6 @@ def _private_spaces(book: Book) -> frozenset[str]:
     return book.once("private spaces", lambda: frozenset(book.session.scalars(select(Space.id).where(Space.is_private.is_(True)))))  # type: ignore[return-value]
 
 
-def own_space(session: Session) -> str:
-    """The private space the question is asked inside, while the vault is open, else "" (the rule of `core/ai_reads`,
-    by the space the request names, so the Statistics page keeps it too)."""
-    asked = session.info.get("workspace_id") or ""
-    if not asked or vault.key() is None:
-        return ""
-    return asked if session.scalar(select(Space.id).where(Space.id == asked, Space.is_private.is_(True))) else ""
-
-
 def _visible(book: Book, model: type) -> list:
     """The one rule of what is read, for every kind: nothing private, its own flag's or its space's, but what is in
     the private space the question is asked inside. Outside it a private thing is neither counted nor said."""
@@ -404,8 +396,6 @@ def _status(row: dict, now: datetime) -> str:
 
 
 def _reminders(book: Book) -> list[dict]:
-    from tessellate.ai.reminder_private import spoken
-
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
     #: `spoken` reads the rows' `.entry_id` and the rest, and `select` gives dicts.
     found = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)

@@ -109,11 +109,11 @@ def test_no_lister_link_or_sync_names_a_private_goals_step(signed_in):
     session = deps.get_db().session()
     try:
         from tessellate.ai import query_kinds
-        from tessellate.ai.reminder_private import PRIVATE_REMINDER, reminder_texts
+        from tessellate.ai.reminder_private import spoken
         from tessellate.api.routes_reminders import _keeps_to_itself
 
         rows = list(session.scalars(select(Reminder)))
-        assert reminder_texts(session, rows) == {rid: PRIVATE_REMINDER}
+        assert [r.id for r in rows] == [rid] and spoken(session, rows) == []
         assert query_kinds._reminders(query_kinds.Book(session, datetime(2026, 12, 26, 12))) == []
         assert _keeps_to_itself(session, rows[0])
         assert sync_reminders.Reminders().owners(session, None)[rid] is None

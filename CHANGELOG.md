@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A reminder on a private note or document, or in a private space, is no longer counted or mentioned by digests, slash commands, tools or Statistics; inside its own open private space its words are read (L-chat-7400).
 - Chat and Statistics tables: a private thing is neither counted nor said outside its own open private space, and is read inside it.
 - Chat, Ask and Statistics read notes, boards, documents, reminders, goals, tags and categories with one reader, not two: "as a table: name, due date, status", "skip the first 2 and show me the next 3", "from most words to fewest", "the 5 notes I edited most recently" and "notes tagged running with their links" are answered from the rows themselves, every row counted. A board counts as edited when a card or drawing on it changes.
 - Chat: a list is put in order by any date or size its kind has, in any words ("goals by target date", "documents by last edited", "boards by items"), and "which document did I edit last" goes by the edit.

@@ -5,8 +5,18 @@ from __future__ import annotations
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import events, vault
 from tessellate.core.database import Entry, Space, private_step_reminders
 from tessellate.core.database_models_more import Document
+
+def own_space(session: Session) -> str:
+    """The private space the question is asked inside, while the vault is open, else "" (the rule of `core/ai_reads`,
+    by the space the request names, so the Statistics page keeps it too)."""
+    asked = session.info.get("workspace_id") or ""
+    if not asked or vault.key() is None:
+        return ""
+    return asked if session.scalar(select(Space.id).where(Space.id == asked, Space.is_private.is_(True))) else ""
+
 
 def private_note_ids(session: Session, ids: list) -> set[int]:
     """Which of these note ids are private (the day's activity reads it too, `ai/activity.py`). Off the table itself,
@@ -22,13 +32,10 @@ def spoken(session: Session, rows) -> list:  # noqa: ANN001
     private note or document, or a private goal's step is neither counted nor said, but inside its own open private
     space, where its words are read. An outside agent is inside none. Every answer, digest and tool that counts or
     names a reminder asks here, so a new one cannot forget the guard."""
-    from tessellate.ai.query_kinds import own_space
-    from tessellate.ai.tools._common import outside_agent
-
     rows = list(rows)
     if not rows:
         return rows
-    own = "" if outside_agent() else own_space(session)
+    own = "" if events.current_actor().startswith(events.ACTOR_AGENT_PREFIX) else own_space(session)
     spaces, papers = Space.__table__.c, Document.__table__.c
     shut = set(session.scalars(select(spaces.id).where(spaces.is_private.is_(True))))
     #: What it hangs on is private by its own flag or by its space, off the tables (as `private_note_ids`).

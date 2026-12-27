@@ -13,7 +13,7 @@ from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _l
 from tessellate.core.database import Reminder
 from sqlalchemy.orm import Session
 from tessellate.core import deps
-from sqlalchemy import func, select
+from sqlalchemy import select
 from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types

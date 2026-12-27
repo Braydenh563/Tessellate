@@ -9,7 +9,6 @@ import logging
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import ai_reads
 from tessellate.ai.tools._common import _visible
 from tessellate.core import deps, text_memo
 from tessellate.core.config import loaded_users_clock

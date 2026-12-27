@@ -435,7 +435,7 @@ def test_an_outside_client_does_not_see_a_private_space_reminder(app_state):
 
 def test_a_reminder_on_a_private_note_reads_the_same_in_every_lister(app_state):
     """L-general-639: list_reminders redacted its text but list_everything returned it verbatim; one
-    function (`reminder_texts`) now words every lister."""
+    rule (`reminder_private.spoken`) now holds for every lister: it is left out, not worded (L-chat-7400)."""
     from datetime import datetime
 
     from tessellate.core import deps
@@ -449,7 +449,7 @@ def test_a_reminder_on_a_private_note_reads_the_same_in_every_lister(app_state):
     listed = json.dumps(_rpc("tools/call", {"name": "list_reminders", "arguments": {"include_done": True}}))
     everything = json.dumps(_rpc("tools/call", {"name": "list_everything", "arguments": {}}))
     assert "CANARYREMX" not in listed and "CANARYREMX" not in everything
-    assert "A reminder on a private note" in listed and "A reminder on a private note" in everything
+    assert "A reminder on a private note" not in listed + everything
 
 
 def test_a_long_note_resource_is_the_whole_note(app_state):
