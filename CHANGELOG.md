@@ -14,6 +14,7 @@ below). Versioning is `0.x` while the app stabilises.
 - About's Build row shows the day the running copy was last changed beside its short id, with help saying what the two mean.
 - Fixed: a document of only a picture or a table says what it holds, as a note does, in the Timeline, the Library, the Documents list and the dashboard (L-timeline-9200).
 - Fixed: a map or board's Library picture is drawn again after its font, text size, lines, layout or background changes, not only its branch colours (L-mindmap-9350).
+- Timeline: placeholders stand where the rows come: the On this day row's room is held at every width (not only a phone), a phone's table and day strip keep theirs, and a phone's table rows no longer drop 100px when they arrive.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.

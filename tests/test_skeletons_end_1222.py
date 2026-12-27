@@ -145,4 +145,4 @@ process.stdout.write(JSON.stringify([tall("timeline-calendar-loading", 8), tall(
     )
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr[-800:]
-    assert json.loads(done.stdout) == [[784], [784], 8]
+    assert json.loads(done.stdout) == [[784], [784], 9]  # the table: its sort heads, then the eight rows

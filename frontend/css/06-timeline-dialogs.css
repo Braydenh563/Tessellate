@@ -3528,6 +3528,12 @@ aside[data-resizable="1"] {
 .timeline-days:empty {
   min-block-size: calc(max(var(--control-h-dense) - var(--space-1), var(--target-min)) + 2 * var(--space-1));
 }
+/* A phone's days stand their weekday over the number (the container query below): 77px, not 52. */
+@media (max-width: 599.98px) {
+  .timeline-days:empty {
+    min-block-size: calc(1.5 * var(--text-sm) + var(--space-8) + 2 * var(--space-2) + 5 * var(--space-1));
+  }
+}
 .timeline-days .timeline-day.ghost.small {
   display: flex;
   align-items: center;
