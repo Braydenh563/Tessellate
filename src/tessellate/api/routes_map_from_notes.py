@@ -40,6 +40,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.database import Entry, UNCATEGORISED
 from tessellate.repo import categories as categories_repo
 from tessellate.core.deps import get_session
@@ -381,7 +382,7 @@ def map_from_note(note_id: int, db: Session = Depends(get_session)):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return wb.BoardOut(
         id=board.id, title=board.content[2:], node_count=0, sketch_count=0, object_count=count,
-        type="map", layout="tree-right", **wb._preview_fields(db, board.id),
+        type="map", layout=DEFAULT_MAP_LAYOUT, **wb._preview_fields(db, board.id),
     )
 
 
@@ -404,7 +405,7 @@ def map_from_text(body: MapFromText, db: Session = Depends(get_session)):
         raise HTTPException(status_code=422, detail="There is nothing here to make a map from.")
     name = _clip(body.name.strip() or title or "Chat map", 100)
     board = Entry(content=f"# {name}", is_board=True)
-    wb._store_board_settings(board, "map", "tree-right")
+    wb._store_board_settings(board, "map", DEFAULT_MAP_LAYOUT)
     whiteboard_repo.add_row(db, board)
     created = wb._place_map_nodes(db, board.id, [{"text": title or name, "children": branches}])
     wb._record_map_creation(db, board.id, name, f"map from chat text, {len(created)} nodes", {}, created)
@@ -412,7 +413,7 @@ def map_from_text(body: MapFromText, db: Session = Depends(get_session)):
     db.refresh(board)
     return wb.BoardOut(
         id=board.id, title=board.content[2:], node_count=0, sketch_count=0, object_count=len(created),
-        type="map", layout="tree-right", **wb._preview_fields(db, board.id),
+        type="map", layout=DEFAULT_MAP_LAYOUT, **wb._preview_fields(db, board.id),
     )
 
 

@@ -151,6 +151,8 @@ def sealed_sql(model: type) -> str:
     asks = [f"kept.{name} = 1" for name in ("is_private", "in_private_note") if name in columns]
     if model.__tablename__ in _FOLLOWS_ITS_NOTE:
         asks.append("EXISTS (SELECT 1 FROM entries WHERE entries.id = kept.entry_id AND entries.is_private = 1)")
+    if "document_id" in columns and model.__tablename__ in _FOLLOWS_ITS_NOTE:
+        asks.append("EXISTS (SELECT 1 FROM documents WHERE documents.id = kept.document_id AND documents.is_private = 1)")
     if model.__tablename__ in _SEALED_BY_ITS_SPACE:
         asks.append("EXISTS (SELECT 1 FROM spaces WHERE spaces.id = kept.workspace_id AND spaces.is_private = 1)")
     if not asks:

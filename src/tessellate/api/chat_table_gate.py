@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import query_answer, query_say, question_noise, realise, recognise
+from tessellate.ai import composer_links, query_answer, query_say, question_noise, recognise, set_summary
 
 _RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
@@ -25,8 +25,6 @@ _TOWARD = re.compile(r"\btowards? (?:my|the|our) (?:\S+ ){0,3}(?:goal|target)\b"
 _ABOUT_WHAT = re.compile(r"\bwhat\b.*\b(?:writ\w+|wrote|taking notes|noting)\b.*\babout(?: (?:lately|recently|most(?:ly)?))?\W*$", re.I)
 _THIS_ONE = re.compile(r"\b(?:it|this(?: note)?|that(?: note)?|this one|that one)\W*$", re.I)
 
-#: The one condition of a question on a subject: "my baking notes", "notes tagged baking".
-_SUBJECT = frozenset({"tags", "category", "space"})
 
 
 def says_what_is_missing(question: str, unread: query_answer.Unread) -> bool:
@@ -43,10 +41,16 @@ def _no_such_figure(question: str, unread: query_answer.Unread) -> bool:
     return bool(what and _A_FIGURE.match(question) and re.search(rf"\b(?:how many|average|mean|median|total|sum of) (?:number of )?{what}\b(?! (?:notes?|entries)\b)|\b(?:have|has|with|without|no) (?:an? |the |any )?{what}\b", question, re.I))
 
 
-def _told_of_one(said: query_say.Said) -> bool:
-    """A board's words and boxes, and what a note has left to do, are read by the readers that know a card from a drawing."""
+_HOW_MANY = re.compile(r"\bhow many\b", re.I)
+
+
+def _told_of_one(said: query_say.Said, question: str) -> bool:
+    """A board's words and boxes, what a note has left to do and what links to it, are read by the readers that know a card from a drawing."""
     if said.plan.kind == "board":
         return said.plan.tells == ("cards",) and not said.found.rows[0].get("cards")
+    if said.plan.kind == "note" and said.plan.tells == ("links",):
+        #: The composer says the first few with their reasons; how many there are, and every one of a long list, only the table says.
+        return not _HOW_MANY.search(question) and len(said.found.rows[0].get("links") or ()) <= composer_links.LINKS_MAX
     return said.plan.kind == "note" and said.plan.tells == ("left",)
 
 
@@ -143,7 +147,7 @@ def _newest_on_a_subject(said: query_say.Said, _question: str) -> bool:
 def _notes_on_a_subject(said: query_say.Said, question: str) -> bool | None:
     """ "My baking notes": by what they say too, and none of them tagged is not none. None where it is no such question."""
     plan = said.plan
-    if plan.kind != "note" or plan.group or len(plan.conds) != 1 or plan.conds[0].key not in _SUBJECT or plan.conds[0].op != "is":
+    if plan.kind != "note" or plan.group or len(plan.conds) != 1 or plan.conds[0].key not in set_summary.SUBJECT or plan.conds[0].op != "is":
         return None
     if plan.agg == "count" or not said.found.total:
         return not said.value
@@ -154,7 +158,7 @@ def _notes_on_a_subject(said: query_say.Said, question: str) -> bool | None:
 
 def _on_what_they_say(plan: query_answer.query_read.Plan) -> bool:
     """ "My notes about Lisbon", "my Health notes about the physio"."""
-    return any(c.op == "says" for c in plan.conds) and all(c.op == "says" or c.key in _SUBJECT and c.op == "is" for c in plan.conds)
+    return any(c.op == "says" for c in plan.conds) and all(c.op == "says" or c.key in set_summary.SUBJECT and c.op == "is" for c in plan.conds)
 
 
 def _a_recap_or_a_mention(said: query_say.Said, question: str) -> bool:
@@ -227,19 +231,19 @@ def _a_board_by_its_own_reader(said: query_say.Said, _question: str) -> bool:
 
 def _a_library_kind_by_its_own_reader(said: query_say.Said, question: str) -> bool:
     """A document or a file by what was used, by its days, or none found by its name: their reader weighs the use, reads
-    the text and says what else the library holds (L-chat-223, L-chat-673). Every file or picture there is, those on a
-    document's page with those on a note, is the table's: their reader knows the notes' own."""
+    the text and says what else the library holds (L-chat-223, L-chat-673). Every file attached is the table's: that
+    reader leaves the pictures to the picture list."""
     plan = said.plan
     if plan.kind not in _LIBRARY or plan.group or plan.agg:
         return False
-    return bool(_USED.search(question)) or plan.kind == "document" and _listed_whole(plan) or not (said.found and said.found.total)
+    return bool(_USED.search(question)) or plan.kind != "file" and _listed_whole(plan) or not (said.found and said.found.total)
 
 
 def _drawn_with_its_shares(said: query_say.Said, _question: str) -> bool:
     """ "My tags", "what are my most common tags": the list comes with its bars or its ranking (L-chat-717, L-chat-1333).
     More of them than its line names are the table's, which holds every one."""
     plan = said.plan
-    return plan.kind in ("tag", "category") and not (plan.group or plan.agg or plan.conds) and (said.found.total <= realise.NAMED_IN_LEAD if not plan.sort else plan.sort == "notes" and plan.down and said.found.total > 1)
+    return plan.kind in ("tag", "category") and not (plan.group or plan.agg or plan.conds or plan.limit) and plan.sort == "notes"
 
 
 def _none_of_it_then(said: query_say.Said, _question: str) -> bool:
@@ -249,9 +253,9 @@ def _none_of_it_then(said: query_say.Said, _question: str) -> bool:
     return plan.kind == "note" and not (found or plan.agg == "count" and not plan.group or plan.sort) and "says" in {c.op for c in plan.conds} <= {"says", "within"}
 
 
-def _changes_counted(_said: query_say.Said, question: str) -> bool:
-    """ "How many times have I edited the launch plan": the history of its edits, which is no field of its row. How often it was
-    opened is."""
+def _changes_counted(question: str) -> bool:
+    """ "How many times have I edited the launch plan": the history of its edits, which is no field of its row; how
+    often it was opened is one."""
     return bool(re.search(r"\bhow (?:often|many times)\b.*\b(?:edit|chang|revis|updat)\w*", question, re.I))
 
 
@@ -310,14 +314,14 @@ def _shown_in_ask(said: query_say.Said) -> bool:
 def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = False, model_up: bool = False) -> bool:
     """The questions the composer answers better than a table does. In the Ask box it has no list of its own to show, and
     with a model up a ranking would be the model's one line in place of its rows."""
-    if model_up and said.plan.sort and _drawn_with_its_shares(said, question):
+    if model_up and _drawn_with_its_shares(said, question):
         return False
-    if _changes_counted(said, question):
+    if _changes_counted(question):
         return True
     if ask and _SHOWN.match(question) and _shown_in_ask(said):
         return False
     if said.plan.agg == "tell":
-        return _told_of_one(said) or _a_name_it_holds(said, question) or _birthday_not_kept(said) or _goals_and_their_steps(said, question)
+        return _told_of_one(said, question) or _a_name_it_holds(said, question) or _birthday_not_kept(said) or _goals_and_their_steps(said, question)
     if any(rule(said, question) for rule in _BETTER_TOLD):
         return True
     on_a_subject = _notes_on_a_subject(said, question)

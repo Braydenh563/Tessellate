@@ -164,6 +164,15 @@ def _seed(salt: str | None, turn: int, retry: int) -> str:
     return f"{salt}:{first_turn}" if (salt or turn) else ""
 
 
+def _closed(asked: str, result: dict, notes: list[dict], rec) -> dict:  # noqa: ANN001
+    """The last word on an answer. "who with" or "when is she coming" of a note in hand that shares
+    no word with it is answered by the note's own words; anything else out of domain (step 11) gets
+    the plain no-answer, the closest note and what the app can do."""
+    if composer_ood.of_the_note_in_hand(asked, result, notes):
+        return composer_ood.its_words(result, notes, month_first=rec._reads_month_first(None))
+    return composer_judge.lead(asked, composer_ood.framed(asked, result, notes), notes)
+
+
 def compose(
     question: str,
     notes: list[dict],
@@ -259,8 +268,7 @@ def compose(
         helped = _help_result(asked, salt=salt, turn=turn, dialogue=None, previous=previous)
         if helped:
             result = helped
-    #: Out of domain (step 11): the plain no-answer, the closest note, what the app can do.
-    result = composer_judge.lead(asked, composer_ood.framed(asked, result, notes), notes)
+    result = _closed(asked, result, notes, rec)
     if dialogue is not None:
         dialogue.record(asked, result)
     return result

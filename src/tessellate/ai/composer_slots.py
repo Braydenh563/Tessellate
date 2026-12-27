@@ -923,14 +923,17 @@ def _read_pace(text: str, unit: str | None) -> str | None:
 
 #: A week, a month or a year told from the note's own day; which one does not matter here.
 _POINTED = lazy_compile(r"(?:(?:later|earlier|early|late) )?(?:this|next|last) (?:week|weekend|month|year)", re.I)
+#: A day that comes round: "on Thursdays", "every Wednesday", "each other Monday". A day for "what day is it", though no date.
+_WEEKLY = lazy_compile(rf"\b(?:(?:every|each)\s+(?:other\s+|second\s+)?(?:{'|'.join(WEEKDAYS_LOWER)})s?|(?:{'|'.join(WEEKDAYS_LOWER)})s)\b", re.I)
 
 
 def _read_date(text: str, unit: str | None) -> str | None:
-    """The first time phrase that names a day: a date, not a bare "May"."""
+    """The first time phrase that names a day: a date (not a bare "May"), else a day that comes round."""
     for _start, _end, phrase in when_words.find(text):
         if recognise.names_a_day(phrase) or _POINTED.fullmatch(phrase.strip()):
             return phrase
-    return None
+    weekly = _WEEKLY.search(text)
+    return weekly[0] if weekly else None
 
 
 #: The table. A new kind is a row here.

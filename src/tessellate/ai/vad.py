@@ -1,27 +1,27 @@
-"""Where speech is in a clip, by Silero VAD, all on this computer (Brief 87, L691).
+"""Whether a clip holds speech, by Silero VAD, all on this computer (Brief 87, L691).
+
+**Who asks.** Live captions (`ai/captions.py`): a pause ends a line, and a fan is a
+pause. Measured on read speech with noise added (2026-12-26): at 600 RMS of noise the
+loudness threshold found 0 of 10 two-second pauses, this model 10 of 10; at a seventh
+of the speech's level loudness dropped 78% of the speech, the model none. Dictation is
+faster-whisper's `vad_filter`, its own copy of the same model (`voice.options_from`).
 
 **Comes with the app, or a click away.** The engine is `onnxruntime` (`vad`) and the
 model is one pinned 2.2 MB file (`vad-model`, MIT, snakers4/silero-vad). The
 installers carry both (`core/bundled.py`); a source checkout fetches them on an
 Install click in Settings, Packages. Neither is in the repository. This reads the
-model directly: no torch, no `silero-vad` wheel.
-
-**With the extra absent nothing changes**: `available()` is False and a caller keeps
-what it did before (`voice.options_from` already hands faster-whisper its own
-bundled copy of this model for `vad_filter`; this module is for the callers that
-want the segments themselves, such as trimming a recording or captions deciding a
-chunk is silence).
+model directly: no torch, no `silero-vad` wheel. Without them `stream()` is None and
+captions go by loudness.
 
 **The model.** It reads 512 samples at 16 kHz (32 ms) per call, with the last 64
 samples of the previous window in front of it and a `(2, 1, 128)` recurrent state
-carried between calls. It answers one probability. A window is speech above
+carried between calls. It answers one probability. A window is speech at
 `THRESHOLD` and stays speech until the probability falls under `THRESHOLD - 0.15`
 (the model's own hysteresis), so one quiet frame does not split a word.
 
 **The seam.** `set_runner` replaces the engine with a function from samples to
 per-window probabilities, so tests never load a model (CLAUDE.md section 4: real
-inference is unverified in tests; the real model was run once on a synthetic
-signal and the numbers are in the CHANGELOG line).
+inference is unverified in tests).
 """
 
 from __future__ import annotations
@@ -50,14 +50,6 @@ CONTEXT = 64
 #: A window is speech at or above this; it stays speech until it falls under `THRESHOLD - HYSTERESIS`.
 THRESHOLD = 0.5
 HYSTERESIS = 0.15
-#: A run shorter than this is a click, not speech; a gap shorter than this is a breath inside a phrase.
-MIN_SPEECH_MS = 250
-MIN_SILENCE_MS = 100
-#: Each segment is widened by this much so a word's edge is not clipped.
-PAD_MS = 30
-
-#: `(start ms, end ms)` of one stretch of speech.
-Segment = tuple[int, int]
 
 _runner: Callable[[Sequence[float]], list[float]] | None = None
 
@@ -89,10 +81,8 @@ def available() -> bool:
     return _runner is not None or (engine_installed() and model_path() is not None)
 
 
-def probabilities(samples) -> list[float]:  # noqa: ANN001  # a float32 array at 16 kHz, mono
-    """The model's speech probability for each `WINDOW` of the samples (the tail is zero-padded)."""
-    if _runner is not None:
-        return _runner(samples)
+def _engine() -> Callable[[object], list[float]]:
+    """The model, loaded: each call reads whole windows and carries its state to the next."""
     path = model_path()
     if path is None or not engine_installed():
         raise RuntimeError(INSTALL_HINT)
@@ -103,56 +93,64 @@ def probabilities(samples) -> list[float]:  # noqa: ANN001  # a float32 array at
     options.inter_op_num_threads = 1
     options.intra_op_num_threads = 1
     session = onnxruntime.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
-    audio = np.asarray(samples, dtype=np.float32).reshape(-1)
-    tail = (-len(audio)) % WINDOW
-    if tail:
-        audio = np.concatenate([audio, np.zeros(tail, dtype=np.float32)])
     state = np.zeros((2, 1, 128), dtype=np.float32)
     context = np.zeros(CONTEXT, dtype=np.float32)
     rate = np.array(RATE, dtype=np.int64)
-    found: list[float] = []
-    for start in range(0, len(audio), WINDOW):
-        window = audio[start : start + WINDOW]
-        heard = np.concatenate([context, window])[None, :]
-        out, state = session.run(None, {"input": heard, "state": state, "sr": rate})
-        found.append(float(out[0][0]))
-        context = heard[0, -CONTEXT:]
-    return found
+
+    def run(audio) -> list[float]:  # noqa: ANN001
+        nonlocal state, context
+        found: list[float] = []
+        for start in range(0, len(audio), WINDOW):
+            heard = np.concatenate([context, audio[start : start + WINDOW]])[None, :]
+            out, state = session.run(None, {"input": heard, "state": state, "sr": rate})
+            found.append(float(out[0][0]))
+            context = heard[0, -CONTEXT:]
+        return found
+
+    return run
 
 
-def segments_from(probs: Sequence[float], total_ms: int | None = None) -> list[Segment]:
-    """Speech stretches from per-window probabilities: the hysteresis, the minimum run and gap, the padding."""
-    step = WINDOW * 1000 / RATE
-    runs: list[list[float]] = []
-    inside = False
-    for index, probability in enumerate(probs):
-        if probability >= THRESHOLD or (inside and probability >= THRESHOLD - HYSTERESIS):
-            if not inside:
-                runs.append([index * step, (index + 1) * step])
-                inside = True
-            else:
-                runs[-1][1] = (index + 1) * step
-        else:
-            inside = False
-    merged: list[list[float]] = []
-    for run in runs:
-        if merged and run[0] - merged[-1][1] < MIN_SILENCE_MS:
-            merged[-1][1] = run[1]
-        else:
-            merged.append(run)
-    end = total_ms if total_ms is not None else len(probs) * step
-    return [
-        (max(0, round(start - PAD_MS)), min(round(end), round(stop + PAD_MS)))
-        for start, stop in merged
-        if stop - start >= MIN_SPEECH_MS
-    ]
+def probabilities(samples) -> list[float]:  # noqa: ANN001  # a float32 array at 16 kHz, mono
+    """The model's speech probability for each `WINDOW` of a whole clip (the tail is zero-padded)."""
+    if _runner is not None:
+        return _runner(samples)
+    run = _engine()
+    import numpy as np
+
+    audio = np.asarray(samples, dtype=np.float32).reshape(-1)
+    return run(np.pad(audio, (0, (-len(audio)) % WINDOW)))
 
 
-def speech_segments(samples) -> list[Segment]:  # noqa: ANN001
-    """Where speech is in 16 kHz mono float samples, as `(start ms, end ms)`."""
-    return segments_from(probabilities(samples), round(len(samples) * 1000 / RATE))
+class Stream:
+    """Speech or not for a live microphone, chunk by chunk."""
+
+    def __init__(self, run: Callable[[object], list[float]]) -> None:
+        self._run = run
+        self._rest = b""
+        self.speaking = False
+
+    def hear(self, pcm: bytes) -> bool:
+        """Is there speech in the windows this 16-bit mono chunk completes? A part window waits."""
+        import numpy as np
+
+        data = self._rest + pcm
+        whole = len(data) - len(data) % (WINDOW * 2)
+        self._rest = data[whole:]
+        if not whole:
+            return self.speaking
+        heard = False
+        for probability in self._run(np.frombuffer(data[:whole], dtype=np.int16).astype(np.float32) / 32768):
+            self.speaking = probability >= THRESHOLD - (HYSTERESIS if self.speaking else 0)
+            heard = heard or self.speaking
+        return heard
 
 
-def speech_share(segments: Sequence[Segment], total_ms: int) -> float:
-    """The fraction of the clip that is speech, 0 to 1."""
-    return min(1.0, sum(stop - start for start, stop in segments) / total_ms) if total_ms > 0 else 0.0
+def stream() -> Stream | None:
+    """A detector for one microphone run, or None when there is none to use."""
+    if not available():
+        return None
+    try:
+        return Stream(_runner or _engine())
+    except Exception:  # a model that will not load must not stop captions
+        logger.warning("speech detection did not start", exc_info=True)
+        return None

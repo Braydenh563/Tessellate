@@ -322,15 +322,17 @@ def _open_reminders(session) -> list:  # noqa: ANN001
 
 
 def _entry_titles(session, reminders) -> dict[int, str]:  # noqa: ANN001
-    """The titles of the notes open reminders hang on, for the "About" line."""
+    """What the notes open reminders hang on are called, for the "from your note" words: never a private or deleted one."""
     from sqlalchemy import select
 
+    from tessellate.ai.study import note_title
     from tessellate.core.database import Entry
 
     ids = {r.entry_id for r in reminders if getattr(r, "entry_id", None)}
     if not ids:
         return {}
-    return {e.id: e.title for e in session.scalars(select(Entry).where(Entry.id.in_(ids))) if e.title}
+    notes = select(Entry).where(Entry.id.in_(ids), Entry.is_private.is_(False), Entry.is_deleted.is_(False))
+    return {note.id: name for note in session.scalars(notes) if (name := note_title(note.content or ""))}
 
 
 #: Who is signed in is the sign-in routes' to know: `api/routes_auth` registers its answer at import, the

@@ -9,6 +9,7 @@ from request text. Only the newest thumbnail per board and look is kept.
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import re
 from collections.abc import Callable
@@ -68,7 +69,7 @@ def save(data_dir: Path, board_id: int, fp: str, mime: str, data: bytes, look: L
     #: The other look's picture stays while it is of the same board state.
     twins = {f"{int(board_id)}-{other}-{fp}" for other in get_args(Look) if other != look}
     for old in folder.glob(f"{int(board_id)}-*"):
-        if old != target and old.stem not in twins:
+        if old != target and old.stem not in twins and old.suffix != ".json":
             old.unlink(missing_ok=True)
 
 
@@ -93,6 +94,38 @@ def stored_looks(data_dir: Path, board_id: int) -> dict[str, str]:
     kept = _kept(data_dir, board_id)
     #: In the looks' own order: a folder lists its files in any.
     return {look: kept[look][1] for look in get_args(Look) if look in kept}
+
+
+def _sizes_path(data_dir: Path, board_id: int) -> Path:
+    return thumb_dir(data_dir) / f"{int(board_id)}-sizes.json"
+
+
+def load_sizes(data_dir: Path, board_id: int) -> dict[int, list]:
+    """Each topic's size as the page drew it, `{id: [width, height, hash of its data then]}`: a thumbnail drawn
+    by the server cannot measure text, marks or a date chip (L-mindmap-6650)."""
+    try:
+        stored = json.loads(_sizes_path(data_dir, board_id).read_text(encoding="utf-8"))
+        return {int(key): value for key, value in stored.items()}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def save_sizes(data_dir: Path, board_id: int, sizes: dict[int, list]) -> None:
+    """Written only when it changed, since its time is part of the preview's cache key."""
+    if sizes == load_sizes(data_dir, board_id):
+        return
+    path = _sizes_path(data_dir, board_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(sizes, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(path)
+
+
+def sizes_stamp(data_dir: Path, board_id: int) -> int:
+    try:
+        return _sizes_path(data_dir, board_id).stat().st_mtime_ns
+    except OSError:
+        return 0
 
 
 def forget(data_dir: Path, board_ids: list[int]) -> None:

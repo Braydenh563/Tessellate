@@ -30,17 +30,27 @@ LOCAL_MODEL_VERSION = "hf-9217f5d-qwen2.5-0.5b-q4_k_m"
 
 #: PyPI has only the source of llama-cpp-python, which needs a C++ compiler; its own index has built CPU wheels.
 LLAMA_WHEEL_INDEX = "https://abetlen.github.io/llama-cpp-python/whl/cpu"
-#: Version 0.3.36's wheels there, read 2026-12-26: Windows x64, macOS arm64, Linux x86_64 and aarch64 (glibc, musl).
-#: **Not simply the newest.** Each Windows wheel is built for whatever processor built it: 0.3.38's (and 0.3.27, 29, 30,
-#: 32, 33's) is full of AVX-512, which most computers lack, and it dies there the moment it loads. Before a bump, run
-#: the `packages` device check, which reads the installed library for it (packaging/device_check.py).
-LLAMA_WHEEL_HASHES = (
-    "ae5e88a2cf464e5a2dde7c8898c2d5c71cc24d03cac6396bf7509456bde0b9fb",
-    "1bec5e1d9fc7c4919aaece647bbd3e1a7f36ac8fd2714c8cda7e6991a544557b",
-    "c8a3e98093e950d7a770f794842e36f2db82b2933e8762ed7b5ffd435011e8e4",
-    "410bdf3cf66478f55de0ad51dd6ab241424591bdd36aff086b000d155ac182c6",
-    "1b7ba90f51316b590c22face58bc5902c7b8774e567f93c000a38149e25ed113",
-    "cd36015cf5ccc1f9aae7411aa8f7d976930cb336b90edcabc935c62d838f1278",
+#: The lock's line for each kind of computer, and its wheels there (read 2026-12-26; none for an Intel Mac).
+#: **Not simply the newest, and not one version for all.** Each Windows wheel is built for whatever processor built it:
+#: 0.3.38's (and 0.3.27, 29, 30, 32, 33's) is full of AVX-512, which most computers lack, and it dies there the moment
+#: it loads. Most Mac wheels are damaged as published (0.3.36's and 0.3.30 to 35's match their hash and do not unpack).
+#: Before a bump, run the `packages` device check on Windows, which reads the installed library for AVX-512, and
+#: `served-packages` on a Mac (packaging/device_check.py).
+LLAMA_PINS = (
+    (
+        "llama-cpp-python==0.3.36 ; sys_platform != 'darwin'",
+        (
+            "ae5e88a2cf464e5a2dde7c8898c2d5c71cc24d03cac6396bf7509456bde0b9fb",
+            "c8a3e98093e950d7a770f794842e36f2db82b2933e8762ed7b5ffd435011e8e4",
+            "410bdf3cf66478f55de0ad51dd6ab241424591bdd36aff086b000d155ac182c6",
+            "1b7ba90f51316b590c22face58bc5902c7b8774e567f93c000a38149e25ed113",
+            "cd36015cf5ccc1f9aae7411aa8f7d976930cb336b90edcabc935c62d838f1278",
+        ),
+    ),
+    (
+        "llama-cpp-python==0.3.38 ; sys_platform == 'darwin'",
+        ("1b239fcfd73288435d09f30a1c46488132cfa65a14c0d3fb71dc51daf355e197",),
+    ),
 )
 
 
@@ -117,8 +127,9 @@ class Extra:
     platforms: tuple[str, ...] = ()
     #: Extra arguments for this entry's `pip install`, ahead of the lock.
     pip_args: tuple[str, ...] = ()
-    #: sha256 of the first package's wheels on an index other than PyPI (`pip_args`), added to its lock.
-    wheel_hashes: tuple[str, ...] = ()
+    #: For wheels from an index other than PyPI (`pip_args`): what the lock is resolved from in place of `packages`,
+    #: each line with its wheels' sha256, which uv does not see there.
+    lock_pins: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
 
 #: **Spelling packs (D30, owner decision 2026-11-11).** A Hunspell word list for another

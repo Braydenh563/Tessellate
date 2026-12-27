@@ -140,6 +140,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_questions", "router", LOCKED, "/questions"),
     Row("routes_note_tasks", "router", LOCKED, "/note-tasks"),
     Row("routes_promises", "router", LOCKED, "/promises"),  # what is owed, both ways, read from the notes
+    Row("routes_still_open", "router", LOCKED, "/still-open"),  # tasks, promises, questions and late reminders in one list
     Row("routes_screen_acts", "router", LOCKED, "/screen-acts"),
     Row("routes_resurface", "router", LOCKED, "/resurface"),
     Row("routes_insights", "router", LOCKED, "/insights"),

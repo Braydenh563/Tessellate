@@ -34,7 +34,7 @@ def test_both_panels_share_one_tool_row_and_one_set_of_helpers() -> None:
         #: Categories draw the server's tidy proposals there (world-class row
         #: 11, `drawCategoryTidy`), in the same box and the same row shape.
         assert "drawManageSuggestions(state.suggestBox" in source or "drawCategoryTidy(state.suggestBox" in source
-        assert "manageCountButton(" in source
+        assert "manageRowTail(li, main, " in source
         assert "manageSorted(" in source
     # The categories panel reads the helpers from the tag manager's module.
     opener = _body(CATS, "async function openManageCategories(focusName = null)")
@@ -53,8 +53,9 @@ def test_the_sort_is_remembered_safely() -> None:
 def test_the_count_opens_the_notes_and_stays_out_of_the_tab_order() -> None:
     count = _body(TAGS, "function manageCountButton(count, onShow)")
     assert "button.tabIndex = -1" in count and "event.stopPropagation()" in count
-    assert "manageCountButton(count, () => showTagNotes(name))" in TAGS
-    assert "manageCountButton(meta.count, () => showCategoryNotes(meta.name))" in CATS
+    assert "main.append(manageCountButton(count, onShow));" in _body(TAGS, "function manageRowTail(li, main, count, onShow, items, name)")
+    assert "manageRowTail(li, main, count, () => showTagNotes(name)" in TAGS
+    assert "manageRowTail(li, main, meta.count, () => showCategoryNotes(meta.name)" in CATS
 
 
 def test_bulk_delete_asks_once_and_bulk_colour_has_one_undo() -> None:

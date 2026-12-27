@@ -34,7 +34,8 @@ def _fn(name: str) -> str:
 SCRIPT = "\n".join(
     [
         "let still = false, frames = 0;",
-        "const gcStill = () => still; const gcRequestDraw = () => frames++; gcRequestDraw.selfCap = 300;",
+        "const gcStill = () => still; const gcRequestDraw = () => frames++; gcRequestDraw.selfCap = 300;"
+        "gcRequestDraw.own = (s) => { if ((s.selfFrames = (s.selfFrames || 0) + 1) <= 300) gcRequestDraw(s); };",
         "const TESS_ARRIVE_MS = 1400;",
         _fn("tessArrivals"),
         _fn("tessArrivePose"),

@@ -80,11 +80,6 @@ function warmNoteFilterIndex(rows) {
   for (const entry of rows || []) noteFold(entry);
 }
 
-//: How long the list may go without showing a newly arrived page while the
-//: background paging runs. Short enough that a big notebook still visibly
-//: fills in, long enough that twenty-one pages are a handful of repaints
-//: rather than twenty-one.
-const ENTRIES_PROGRESS_MS = 250;
 let _entriesProgressTimer = null;
 
 function paintEntriesProgress(list = true) {
@@ -139,7 +134,11 @@ const ENTRIES_PROGRESS_LIST_MAX = 600;
 function scheduleEntriesProgress() {
   if (_entriesProgressTimer !== null) return;
   //: A repaint costs more as the list grows (27 to 46ms over eight at 2,000 notes), so the gap grows with it.
-  const gap = ENTRIES_PROGRESS_MS * Math.max(1, allEntries.length / 800);
+  //: How long the list may go without showing a newly arrived page while the
+  //: background paging runs. Short enough that a big notebook still visibly
+  //: fills in, long enough that twenty-one pages are a handful of repaints
+  //: rather than twenty-one.
+  const gap = 250 * Math.max(1, allEntries.length / 800);
   _entriesProgressTimer = setTimeout(paintEntriesProgress, gap, allEntries.length <= ENTRIES_PROGRESS_LIST_MAX ? true : "append");
 }
 
@@ -741,13 +740,13 @@ async function renderNotesRail() {
   if ($("browse")?.classList.contains("hidden")) return; // the same with Browse away
   if (pageArrives.holds($("browse"))) return; // or being left
   //: INBOX 571: the rail follows the note in view (notes-rail-spy.js).
-  if (notesRailWide.matches) ensureModule("notesRail");
-  const mark = typeof notesRailMark === "function" ? notesRailMark : () => {};
+  const spy = notesRailWide.matches && ensureModule("notesRail");
+  const mark = window.notesRailMark;
   const entry = notesRailWanted();
   if (!entry) {
     if (rail.contains(document.activeElement)) notesRailFocusSubject();
     rail.hidden = true;
-    mark(null);
+    mark?.(null);
     return;
   }
   rail.hidden = false;
@@ -759,7 +758,7 @@ async function renderNotesRail() {
   const subject = $("notes-rail-subject");
   subject.textContent = entry.is_private ? "Private note" : entry.title || noteNamePlain(entry.content);
   subject.title = subject.textContent;
-  mark(entry);
+  mark?.(entry);
   const body = $("notes-rail-body");
   const key = `${entry.id}:${_entriesLoadGeneration}`;
   if (body.dataset.key === key) return (notesRailSeq++, body.removeAttribute("aria-busy")); // a draw for a note passed by is dropped, not drawn over this one
@@ -767,7 +766,10 @@ async function renderNotesRail() {
   body.setAttribute("aria-busy", "true");
   body.dataset.asked = key;
   //: The rows are drawn by connections.js (the sheet's own bundle), which also draws the answer (`drawNotesRail`).
-  return (renderNotesRail.asked = ensureModule("connections").then(() => drawNotesRail(entry, key)));
+  return (renderNotesRail.asked = Promise.all([ensureModule("connections"), spy]).then(() => {
+    if (!mark) window.notesRailMark?.(entry); // the first draw: its text comes with it too
+    return drawNotesRail(entry, key);
+  }));
 }
 //: **The column comes with the page** (`pageArrives`): picked by the spy it was there 600 ms after the list, and the list
 //: it stands beside was drawn wide, then narrow. The first visit opens it on the first note, pinned as an opened one is.

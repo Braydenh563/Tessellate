@@ -28,7 +28,7 @@ def test_a_short_window_puts_the_composer_on_one_row():
     css = _css("04-chat-dock-appearance.css")
     block = css[css.index("@media (min-width: 600px) and (max-height: 520px) {\n  .chat-dock {") :]
     assert "grid-template-columns: minmax(0, 1fr) auto" in block[:200]
-    assert "window.matchMedia(`${PHONE_TABS}, (max-height: 520px)`)" in frontend_text("phone-shell.js")
+    assert "dockAt(`${PHONE_TABS}, (max-height: 520px)`, dockChatTools)" in frontend_text("phone-shell.js")
 
 
 def test_the_welcome_fact_is_whole_or_not_drawn():

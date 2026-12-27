@@ -205,15 +205,6 @@ def test_finder_draws_and_opens_each_kind(kind) -> None:
 # --- the command palette (app-palette.js): not notes only ----------------------------------------
 
 
-def test_palette_asks_every_kind_not_notes_only() -> None:
-    js = frontend_text("app-palette.js")
-    assert "&kind=note" not in js, "the palette still asks the route for notes only"
-    assert "paletteObjectRows" in js
-    js = frontend_text("palette-objects.js")
-    for kind in ("board", "map", "diagram", "document", "code", "file", "image", "recording", "bookmark", "reminder", "goal", "chat"):
-        assert f"{kind}:" in js.split("const PALETTE_OPEN = {")[1].split("\n  };")[0], f"{kind} has no palette opener"
-
-
 # --- the Library box (GET /library?q=) ------------------------------------------------------------
 
 

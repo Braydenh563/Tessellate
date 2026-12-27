@@ -16,6 +16,16 @@
     });
   }
 
+  //: Here since L-ui-modernisation-8501 (the board is its one caller); `editorSurfaceGone` stays with the editor.
+  function editorCloseOrphans() {
+    if (editorSurfaceGone(selectionBarState.textarea)) selectionBarHide();
+    if (editorMenuState.open && editorSurfaceGone(editorMenuState.textarea)) editorCloseMenu();
+    if (typeof selectionPopupField !== "undefined" && selectionPopupField?.el && !selectionPopupField.el.isConnected) {
+      selectionPopupField = null;
+      hideSelectionPopup();
+    }
+  }
+
   function wbCloseOrphanedPopovers() {
     editorCloseOrphans();
     for (const popover of WB_ITEM_POPOVERS) {
@@ -1435,9 +1445,8 @@
     // this file read the DOM, a `display: none` node would still be found by
     // all four, so a folded branch would keep showing up in exports and keep
     // stretching the board's bounds while being invisible on screen.
-    const objectData = mapHidden?.size
-      ? (wbState.objects || []).filter((o) => !mapHidden.has(o.id))
-      : (wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo);
+    const built = renderWhiteboard.parts.phases.drawn("object", wbState.objects || []);
+    const objectData = mapHidden?.size ? built.filter((o) => !mapHidden.has(o.id)) : built;
     const objectSelection = canvas.selectAll(".wb-object")
       .data(objectData, (d) => d.id);
 

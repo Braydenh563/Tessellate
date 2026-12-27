@@ -73,7 +73,7 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
         return []  # locked: a sealed question reads as the placeholder, an older plain one is hidden too (L-general-804)
     rows = chat_pool_repo.ask_log(session, ("queried", "forgot", "cleared", "remembered"), ASK_SURFACE, 100)
     questions: list[str] = []
-    forgotten: set[str] = set()
+    passed: set[str] = set()
     #: A `remembered` row is Undo of a `forgot` or `cleared` one (INBOX 898):
     #: it names that row's id, and walking back, the row it names no longer counts.
     lifted: set[str] = set()
@@ -86,8 +86,10 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
         if row.action == "cleared":
             break
         if row.action == "forgot":
-            forgotten.add(row.detail or "")
-        elif row.detail and row.detail != question_seal.QUESTION_HIDDEN and row.detail not in questions and row.detail not in forgotten:
+            passed.add(_asked_key(row.detail or ""))
+        elif row.detail and row.detail != question_seal.QUESTION_HIDDEN and _asked_key(row.detail) not in passed:
+            #: One question however it was typed, as it was last: "What do I need" and "what do I need" stood side by side.
+            passed.add(_asked_key(row.detail))
             questions.append(row.detail)
         if len(questions) == limit:
             break

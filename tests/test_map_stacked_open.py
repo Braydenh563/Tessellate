@@ -12,8 +12,9 @@ def test_opening_a_map_tidies_it_once_when_its_topics_are_stacked():
     assert "async function wbMapTidyFresh({ onlyStacked = false } = {})" in tidy and "if (!stacked) return;" in tidy
     board = frontend_text("whiteboard.js")
     at = board.index("await wbMapTidyFresh({ onlyStacked: true });")
-    assert ".parts.phases.open();" in board[at - 80 : at], "measured after the render: a topic's size only exists once drawn"
-    assert board.index("await wbMapTidyFresh({ onlyStacked: true });") < board.index("wbRestoreOrFrameBoard(boardId ?? null")
+    assert ".parts.phases.open(frame, showNow);" in board[at - 160 : at], "measured after the render: a topic's size only exists once drawn"
+    assert board.index("await wbMapTidyFresh({ onlyStacked: true });") < board.index('if (got !== "framed") frame();')
+    assert "const staged = big && !wbIsMap();" in board, "only a board is framed inside its open; a map after its tidy"
 
 
 def test_a_free_map_is_never_moved_on_open():
