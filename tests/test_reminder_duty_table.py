@@ -619,8 +619,12 @@ def test_a_note_binned_before_the_upgrade_lets_its_reminder_rest(client, session
     #: As an older version left it: the note marked binned, its reminder untouched.
     session.execute(update(Entry).where(Entry.id == note).values(is_deleted=True, deleted_at=datetime(2026, 1, 1)))
     session.commit()
-    assert "Zither" in client.get("/reminders").text
+    listed = client.get("/reminders").text
+    assert "Zither" in listed
     assert (reminder_events.rest_binned(session), reminder_events.rest_binned(session)) == (1, 0)
-    assert "Zither" not in client.get("/reminders").text
-    assert client.post(f"/entries/{note}/restore").status_code == 200
-    assert "Zither" in client.get("/reminders").text
+    listed = client.get("/reminders").text
+    assert "Zither" not in listed
+    restored = client.post(f"/entries/{note}/restore")
+    assert restored.status_code == 200
+    listed = client.get("/reminders").text
+    assert "Zither" in listed

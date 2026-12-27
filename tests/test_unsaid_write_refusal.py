@@ -37,7 +37,10 @@ def test_only_a_change_the_person_made_is_marked_a_write():
     source = frontend_text("app.js")
     start = source.index("api.refuse = async")
     refuse = source[start : source.index("\n};\n", start) + 4]
-    decide = next(line for line in source.splitlines() if line.startswith("  const write = "))
+    lines = source.splitlines()
+    at = next(i for i, line in enumerate(lines) if line.startswith("  const write = "))
+    assert lines[at - 1].startswith("  const method = ")
+    decide = "\n".join(lines[at - 1 : at + 1])
     assert "api.refuse(response, path, fetchOptions, silent, write && !silent);" in source
     script = (
         "const api = {}, toast = { refused: new Set() }, SPACE_ALL = 0; const setActiveSpace = () => {}, recordBrowserLog = () => {}, plainHttpError = () => 'no';\n"
