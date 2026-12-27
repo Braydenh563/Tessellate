@@ -54,7 +54,7 @@ _LISTS = (
     (THEIRS, rf"what did {_WHO} say (?:he|she|they)(?:'d|’d| would) do(?: for me)?"),
     (_LENT, r"(?:what(?: money)?|how much(?: money)?|who) (?:have i|did i) (?:lent|lend)(?: (?:out|(?:things |money )?to|anyone|people))?"
      r"|(?:have i lent|did i lend) (?:(?:anyone |anybody |people )?(?:anything|(?:any )?money)|money to (?:anyone|anybody|people))(?: out)?|who has (?:my things|my stuff|something of mine)"),
-    (_LENT, rf"what(?: money)? (?:have i|did i) (?:lent|lend) (?:to )?{_WHO}"),
+    (_LENT, rf"(?:what|how much)(?: money)? (?:have i|did i) (?:lent|lend) (?:to )?{_WHO}"),
     ("", rf"what(?:'s|’s| is)?(?: still)? (?:open|outstanding|unfinished|pending|between me|between us|left)(?: and| with| between me and) {_WHO}"),
     ("", rf"(?:(?:is there|do i have|have i got) )?(?:anything|something)(?: else)?(?: still)? (?:open|outstanding|unfinished|pending|left)(?: to do)? (?:with|for|between me and) {_WHO}"),
     ("", rf"what (?:do|have) {_WHO} and i (?:still )?(?:owe each other|have open|outstanding|got open)"),
