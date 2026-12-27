@@ -337,7 +337,8 @@ def test_a_private_space_answers_inside_it_and_gives_nothing_locked(client, sess
         inside = _streamed(client, "how long have we had the dog", space)
         assert "You wrote that 206 days ago" in inside and "Zanzibar" in inside, inside
         assert "Zanzibar" not in _streamed(client, "how long have we had the dog")
-        assert client.post("/private-spaces/lock").status_code == 200
+        locked = client.post("/private-spaces/lock")
+        assert locked.status_code == 200
         for question in ("how long have we had the dog", "when did we get the dog"):
             assert "Zanzibar" not in _streamed(client, question) + _streamed(client, question, space)
     assert "Zanzibar" not in caplog.text
@@ -365,7 +366,8 @@ def test_a_beside_note_of_a_locked_private_space_is_not_shown(client, session, k
         space = _private_space(client)
         keep("Walked the dog today.")
         _sealed(client, session, space, "Too icy to walk the dog, Zanzibar shut.", "2026-12-20")
-        assert client.post("/private-spaces/lock").status_code == 200
+        locked = client.post("/private-spaces/lock")
+        assert locked.status_code == 200
         for headers in ("default", space):
             said = _streamed(client, "when did I last walk the dog", headers)
             assert "Zanzibar" not in said and "more note" not in said, said
@@ -379,6 +381,7 @@ def test_a_beside_note_of_a_locked_private_space_is_not_shown(client, session, k
     ("how long have we had the dog", "We got a dog three days ago."),
     ("how long have I known Priya", "Met Priya today at the allotment."),
     ("how long have we lived in Leeds", "Moved to Leeds today."),
+    ("how long have I had the orchid", "Priya gave me an orchid today."),
 ])
 def test_a_note_that_says_today_still_tells_how_long(client, keep, question, text):
     keep(text)

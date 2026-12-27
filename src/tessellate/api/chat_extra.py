@@ -412,17 +412,23 @@ def _told_rows(session: Session, probes: tuple[str, ...], only: set[int] | None 
     return [{"id": i, "content": text, "created_at": _wall(made), "edited_at": _wall(changed), "brought": brought} for i, text, made, changed, brought in found if made]
 
 
-def _cited_tells(session: Session, ask: told_when.Ask, cited: set[int]) -> bool:
-    """Whether a note an answer cites tells it as done, read without the rest."""
+def _stands(session: Session, ask: told_when.Ask, older: str, cited: set[int]) -> bool:
+    """Whether an older answer is kept, decided before the notebook is read: it is dated and a note it cites tells it as
+    done. "The last time" may be newer than what it cites."""
+    if ask.last or not told_days.dated(older):
+        return False
     rows = _told_rows(session, told_when.probes(ask), cited)
     return any(t is not None and t.level == told_days.TELLS for t in (told_when.told(ask, r) for r in rows))
 
 
-def _told(session: Session, ask: told_when.Ask, since: date | None, until: date | None, now: datetime) -> tuple[str, list[dict]] | None:
+def _told(session: Session, ask: told_when.Ask, since: date | None, until: date | None, now: datetime, older: str = "") -> tuple[str, list[dict]] | None:
+    """`older`: another reader's answer. Where that says when, only a note that tells it as done can change it."""
     rows = _told_rows(session, told_when.probes(ask))
     asks = [ask, *told_when.also_called(ask, rows)]
     if len(asks) > 1:
         rows = _told_rows(session, tuple(p for a in asks for p in told_when.probes(a)))
+    if told_days.dated(older) and not told_when.could_tell(ask, rows):
+        return None
     #: "When did I miss the bus last week": the notes of that week, or all of them when it has none.
     of_then = [r for r in rows if (since or date.min) <= r["created_at"].date() <= (until or date.max)]
     return told_when.answer(asks, of_then or rows, now)
@@ -435,11 +441,11 @@ def told_when_events(session: Session, question: str, now: datetime, as_of: bool
     asked = understand(question, now)
     if as_of or (ask := told_when.read(undated(question, asked) or question)) is None:
         return None
+    older, cited = instead_of or ("", set())
     try:
-        #: Decided before the notebook is read: a dated answer on a note that tells it stands. "The last time" may be newer.
-        if instead_of and not ask.last and told_days.dated(instead_of[0]) and _cited_tells(session, ask, instead_of[1]):
+        if _stands(session, ask, older, cited):
             return None
-        said = _told(session, ask, asked.since, asked.until, now)
+        said = _told(session, ask, asked.since, asked.until, now, older)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the notes could not be read for when a thing was")
         return None

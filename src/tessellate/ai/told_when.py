@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterator
+from collections.abc import Container
 from dataclasses import dataclass, replace
 from datetime import datetime
+from functools import lru_cache
 
 from tessellate.ai import factgraph, promises_deeds, promises_read, realise, study, variants
 from tessellate.ai.told_days import HALF, NAMED, NEAR, ON_THE_DAY, TELLS, Told, as_told, chosen, say, sentences, still_open
@@ -34,7 +35,7 @@ _LAST_TIME = lazy_compile(r"^(?P<told>.*?)(?:(?:when(?:'?s| is| was) )?(?:the )?
 _AS_VERB = tuple((lazy_compile(rf"\b(?:{said})\b", re.I), verb, tuple(search.split())) for said, verb, search in (
     ("pass(?:ed|es)? away|passing away", "died", "pass"), ("pick(?:ed|ing)? (?:up|out)", "got", "pick"),
     ("last (?:day|shift)|(?:handed in|gave) my notice", "left", "last notice"), ("first day", "started", "first"),
-    ("(?:broke|break|split) up", "separated", "broke break split")))
+    ("(?:broke|break|split) up", "separated", "broke break split"), ("(?:gave|given) (?:me|us)", "I got", "gave given")))
 #: Doings said by more than one word. A question of one is answered by a note of any.
 _SAME = (
     "move relocate", "get buy adopt collect receive bring", "die death dead", "leave quit resign", "start begin join", "finish complete", "sell",
@@ -108,6 +109,7 @@ def _plain(text: str) -> str:
     return text if text.isascii() else "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
 
 
+@lru_cache(maxsize=8192)  # a notebook says the same words over and over
 def _key(word: str) -> str:
     """The one form a word is matched on: "retired", "retiring" and "retire" are one."""
     low = _plain(word).lower().removesuffix("'s")
@@ -126,9 +128,12 @@ _STATES = frozenset("married engaged divorced separated born".split())
 _VAGUE = _family("have do be make take put set see start finish leave go get come give")
 
 
+_ANY_AS_VERB = lazy_compile("|".join(pattern.pattern for pattern, _, _ in _AS_VERB), re.I)
+
+
 def _words(text: str) -> list[str]:
     text = text.replace("’", "'")
-    for pattern, verb, _ in _AS_VERB:
+    for pattern, verb, _ in _AS_VERB if _ANY_AS_VERB.search(text) else ():
         text = pattern.sub(verb, text)
     return _WORD.findall(text)
 
@@ -167,9 +172,18 @@ def read(question: str) -> Ask | None:
         ask = _done(words, (asked["aux"] or "").lower())
         ask = ask and replace(ask, last="last" in words, began=_key("start") in ask.acts or "first" in words,
                               counted=bool(asked["since"]) and said.startswith(("the ", "my ", "our ")))
-    head = next((i for i, w in enumerate(words) if ask and _key(w) in ask.thing), 0)
+    return ask and _of_whom(ask, words)
+
+
+_ARTICLES = (["the"], ["a"], ["an"])
+
+
+def _of_whom(ask: Ask, words: list[str]) -> Ask:
+    """The question's words kept, and whose the thing is."""
+    head = next((i for i, w in enumerate(words) if _key(w) in ask.thing), 0)
     #: "How long have I had the dog" is my dog, article or none: Sam's is another.
-    return ask and replace(ask, typed=tuple(words), whose=bool(ask.mine and ask.ends) or words[head - 1:head] not in (["the"], ["a"], ["an"]))
+    whose = bool(ask.mine and ask.ends) or words[head - 1:head] not in _ARTICLES
+    return replace(ask, typed=tuple(words), whose=whose, who=_who(ask, words))
 
 
 def alone(asked: str, widened: str) -> str:
@@ -185,20 +199,19 @@ def _done(words: list[str], aux: str = "") -> Ask | None:
     if at is None and aux == "did":  # "the tomatoes ripen"
         at = next((i for i in range(len(words) - 1, 0, -1) if words[i] not in _SMALL), None)
     if at is None:
-        ask = _made(frozenset(), words) if mine or _is_named(words) else None
-        return ask and replace(ask, who=_who(ask, words, []))
+        return _made(frozenset(), words) if mine or _is_named(words) else None
     #: "Have a haircut" says no more than "a haircut", and "go to a wedding" than "a wedding".
     acts = frozenset() if _only_been(words[at], words) else _family(words[at] + (" born" if "baby" in words else ""))
     ask = _made(acts, words[:at] + words[at + 1:])
     ends = next((ended for began, ended in _HELD.values() if ask and _family(began.split()[0]) & ask.acts), "")
-    return ask and replace(ask, ends=_family(ends), mine=mine, who=_who(ask, words, [] if mine else words[:at]))
+    return ask and replace(ask, ends=_family(ends), mine=mine)
 
 
-def _who(ask: Ask, words: list[str], doer: list[str]) -> tuple[str, ...]:
+def _who(ask: Ask, words: list[str]) -> tuple[str, ...]:
     """The people or owners the question names beside the thing: "my dad" before the verb, "my sister's" anywhere. "The
     kitchen tap" is one thing."""
-    if words[:1] in (["the"], ["a"], ["an"]):
-        doer = []
+    at = 0 if words[:1] in (["i"], ["we"], *_ARTICLES) else next((i for i, w in enumerate(words) if _key(w) in ask.acts or w in ("have", "had")), 0)
+    doer = words[:at]
     named = (_key(w) for w in (*doer, *(w for w in words if w.endswith("'s"))))
     return tuple(dict.fromkeys(k for k in named if k in ask.thing[:-1]))
 
@@ -271,7 +284,7 @@ def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
     the thing. `box`: "x" for a to-do ticked, " " for one that is not."""
     words = _words(sentence)
     held = {*map(_key, words)} | _TICKED[box.lower() == "x"]
-    named = _names_it(ask, sentence, words, held) and not _is_anothers_own(ask, words)
+    named = _names_it(ask, sentence, words, held)
     ended = 2 if ask.ends & held and (named or not ask.thing) else 0
     if not (named or ended):
         return None
@@ -285,7 +298,7 @@ def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
 
 def _names_it(ask: Ask, sentence: str, words: list[str], held: set[str]) -> bool:
     if ask.thing:
-        return ask.thing[-1] in held
+        return ask.thing[-1] in held and not _is_anothers_own(ask, words)
     #: "We moved the piano" is no move of ours.
     moved = _key("move") not in ask.acts or _HOME & {w.lower() for w in words} or _MOVED_THERE.search(sentence)
     return bool(ask.acts & held and moved)
@@ -370,10 +383,22 @@ def _is_owned(ask: Ask, words: list[str]) -> bool:
     return not {_key(w) for w in owned} & {*ask.thing} - {keys[at]}
 
 
-def _speaks_of(ask: Ask, text: str) -> Iterator[bool]:
-    """Whether each person asked about is in `text`."""
-    held = {*map(_key, _words(text[:40_000]))}
-    return (who in held for who in ask.who)
+def _speaks_of(ask: Ask, text: str) -> bool:
+    """Whether every person asked about is in `text`."""
+    return {*ask.who} <= {*map(_key, _words(text[:40_000]))}
+
+
+def _theirs(ask: Ask, content: str, lines: list[tuple[int, bool, str, str]]) -> Container[int]:
+    """The sentences that can speak of the person asked about: of somebody else's doing, one that neither names them nor
+    points ("she") is mine or anybody's, unless the note is headed by their name."""
+    every = range(len(lines))
+    if not ask.who:
+        return every
+    if not _speaks_of(ask, content):
+        return ()
+    if lines and lines[0][1] and _speaks_of(ask, lines[0][2]):
+        return every
+    return {i for i, (_, _, s, _) in enumerate(lines) if _POINTS.search(s) or _speaks_of(ask, s)}
 
 
 def told(ask: Ask, note: dict) -> Told | None:
@@ -381,17 +406,23 @@ def told(ask: Ask, note: dict) -> Told | None:
     lines = list(sentences(str(note["content"] or "")))
     #: A log's first dated line ("Running log", then "3 October: 5 km") is where "when did I start running" begins.
     log = ask.began and bool(lines) and lines[0][1] and _fit(ask, lines[0][2]) is not None
-    if ask.who and not all(_speaks_of(ask, str(note["content"]))):
-        return None
-    #: Of somebody else's doing, a sentence that neither names them nor points ("she") is mine or anybody's.
-    topped = bool(lines) and lines[0][1] and all(_speaks_of(ask, lines[0][2]))
+    theirs = _theirs(ask, str(note["content"] or ""), lines)
     ranked = [(*fit, ON_THE_DAY.search(s) is not None, not heading, -i) for i, (_, heading, s, box) in enumerate(lines)
-              if (not ask.who or topped or _POINTS.search(s) or all(_speaks_of(ask, s)))
-              and (fit := (TELLS, 0) if log and _STATED.match(s) else _fit(ask, s, box))]
+              if i in theirs and (fit := (TELLS, 0) if log and _STATED.match(s) else _fit(ask, s, box))]
     if not ranked:
         return None
     level, turn, _, _, back = max(ranked)
     return as_told(note, lines, -back, level, turn)
+
+
+def could_tell(ask: Ask, notes: list[dict]) -> bool:
+    """Whether any note could tell of it as done, by its doing's words alone: no "called" or "rang" anywhere, and no
+    "call" is one. A doing with an end, a beginning or none is left to the reading."""
+    if not ask.acts or ask.ends or ask.began:
+        return True
+    doing = re.compile(rf"\b(?:{'|'.join(map(re.escape, probes(replace(ask, thing=()))))})[\w']*", re.I)
+    return any("[x]" in text or "[X]" in text or any(_past(w) or ON_THE_DAY.search(text) for w in doing.findall(text))
+               for text in (str(n["content"] or "") for n in notes))
 
 
 def also_called(ask: Ask, notes: list[dict]) -> list[Ask]:

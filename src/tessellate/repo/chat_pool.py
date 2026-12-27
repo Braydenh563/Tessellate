@@ -189,7 +189,8 @@ def notes_holding(session: Session, filters: tuple, probes: Iterable[str] = ()) 
     sealed text, which holds none."""
     brought = or_(Entry.source_path != "", Entry.source_url.is_not(None), Entry.source_title.is_not(None), Entry.origin_document_id.is_not(None))
     holds = [Entry.content.like(f"%{like_escape(p)}%", escape=LIKE_ESCAPE) for p in probes]
-    return list(session.execute(select(Entry.id, Entry.content, Entry.created_at, Entry.edited_at, brought).where(*filters, *([or_(*holds)] if holds else []))).all())
+    wanted = (*filters, *([or_(*holds)] if holds else []))
+    return list(session.execute(select(Entry.id, Entry.content, Entry.created_at, Entry.edited_at, brought).where(*wanted)).all())
 
 
 def open_box_notes_outside(session: Session, filters: tuple, seen_ids: list[int]) -> list[tuple]:
