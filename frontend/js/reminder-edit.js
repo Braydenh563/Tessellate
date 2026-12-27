@@ -406,8 +406,8 @@
 
   //: A repeat that was ticked is open again for its next time, so the Done rows never hold it (L-general-10052).
   loadReminders.rolled = async function (box, token) {
-    const rows = await apiJson("/reminders/ticked", { silent: true }).catch(() => []);
-    if (token !== remindersDone.token || !rows.length) return;
+    const rows = await apiJson("/reminders/ticked", { silent: true }).catch(() => null); // an extra under Done: none of it is drawn when it cannot be read
+    if (token !== remindersDone.token || !rows?.length) return;
     box.querySelector(":scope > p.muted")?.remove(); // "Nothing completed yet." is not so
     const heading = Object.assign(document.createElement("h3"), { className: "reminder-group-head reminders-ticked", textContent: "Repeats ticked" });
     const list = Object.assign(document.createElement("ul"), { className: "entry-list reminders-ticked" });
