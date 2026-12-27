@@ -44,7 +44,7 @@ def test_new_note_links_back_and_is_one_undo_step():
     body = _fn(PROSE, "docSelectionToNote")
     assert '"/entries"' in body and "pushEntryCreateUndo(" in body
     assert "pickLibraryItemDialog(" in body and 'sources: ["note"]' in body
-    assert 'method: "PUT"' in body and "pushUndo(" in body
+    assert "appendToNote(chosen.id, block" in body, "the one append, which keeps what was written meanwhile and holds the Undo"
     assert body.count('"Undo"') == 2, "both ends offer Undo on the notice"
     block = _fn(PROSE, "docSelectionNoteBlock")
     assert "From [[${title}]]" in block, "the back link is a wiki link the resolver reads"

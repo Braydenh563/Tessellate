@@ -30,7 +30,9 @@ def test_escape_closes_the_password_prompt_from_any_of_its_controls():
 def test_the_name_step_hands_the_focus_to_the_next_step():
     js = frontend_text("first-run.js")
     after = js.split("await renderFirstSteps(host);", 1)[1]
-    assert after.split(";", 1)[0].strip().startswith('(host.querySelector("button.start-step:not(.is-done)")')
+    #: Only a focus nobody else holds is taken (a quick note opened during the save keeps the keyboard).
+    handed = after[after.index('(host.querySelector("button.start-step:not(.is-done)")') :]
+    assert "host.contains(document.activeElement)) return" in after[: -len(handed)]
 
 
 def test_the_tour_card_holds_the_focus_while_next_is_disabled():

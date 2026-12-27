@@ -175,6 +175,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         return None
 
 
+
 def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask: bool) -> list[dict] | None:
     if query_answer.by_its_place(question) or chat_table_gate.picks_from_the_composer(question, earlier, session, now):
         return None

@@ -828,8 +828,11 @@
   }
 
   function applyContrast(on) {
-    if (on) document.documentElement.dataset.contrast = "on";
-    else delete document.documentElement.dataset.contrast;
+    //: In one step, as light and dark change: every colour fading by itself redrew the whole window ten times over.
+    repaintThemeAtOnce(() => {
+      if (on) document.documentElement.dataset.contrast = "on";
+      else delete document.documentElement.dataset.contrast;
+    });
     prefs.set("contrast", on ? "on" : "off");
   }
 

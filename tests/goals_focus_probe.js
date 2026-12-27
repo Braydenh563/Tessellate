@@ -46,6 +46,7 @@ const fs = require("fs");
     window.offerUndo = () => {};
   });
   await page.addScriptTag({ content: fs.readFileSync(require("path").join(__dirname, "../frontend/js/list-kit.js"), "utf8") });
+  await page.addScriptTag({ content: fs.readFileSync(require("path").join(__dirname, "../frontend/js/tasks-acts.js"), "utf8") });
   await page.addScriptTag({ content: fs.readFileSync(process.argv[2], "utf8") });
   await page.evaluate(() => document.dispatchEvent(new Event("goals:show")));
   await page.waitForSelector(".task-row input");

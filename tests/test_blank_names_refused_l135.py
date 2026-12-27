@@ -68,4 +68,4 @@ def test_every_rename_prompt_asks_for_a_required_name():
                 missing.append(f"{path.name}: {line[:70]}")
     assert missing == []
     app = (js / "dialogs.js").read_text()
-    assert 'input.setCustomValidity("Type a name first")' in app and "required = false" in app
+    assert 'input.setCustomValidity(`Type a ${type === "text" ? "name" : "day"} first`)' in app and "required = false" in app

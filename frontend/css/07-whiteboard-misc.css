@@ -8955,6 +8955,11 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    beside it. Seven icons at 45.7px is the better trade at that width, and 320 is
    the width the shell is held to rather than the width it is used at. */
 @media (max-width: 359.98px) {
+  /* No room for a seventh square in the header: Find stays a row of its menu. */
+  #top-bar #status-find {
+    display: none;
+  }
+
   /* INBOX 1859: the Dashboard caption reads "Home" below 480: 62.6px of
      "Dashboard" in a 64px column at 320, 33.9px of "Home". CSS, so the text
      other code reads stays "Dashboard". */
@@ -14262,6 +14267,10 @@ input[type="file"]:active::file-selector-button {
 }
 
 /* The held page's place does not inherit: as a plain custom property, holding a page restyled every element in it, in the press. */
+/* **Keyframes of the pages' own lazy sheets stand here** (L-general-13000), the Library's in characters-lazy.css (idle, always): a
+   sheet that brings an `@keyframes` in late makes the browser style the whole document again (198 ms at 4x CPU, in a press). */
+@keyframes graph-arriving { from { scale: 0.9; } to { scale: 1.05; } }
+@keyframes page-aside-after { from { content-visibility: hidden; } }
 @property --stay-top { syntax: "*"; inherits: false; }
 @property --stay-left { syntax: "*"; inherits: false; }
 @property --stay-width { syntax: "*"; inherits: false; }
@@ -14301,6 +14310,10 @@ input[type="file"]:active::file-selector-button {
   margin: 0;
   clip-path: inset(50%);
   transition: none;
+}
+
+.page-parked.hidden {
+  content-visibility: hidden;
 }
 
 .page-arriving:not(#_#_) {

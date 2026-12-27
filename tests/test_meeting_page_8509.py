@@ -358,9 +358,10 @@ def test_finish_says_when_and_the_meeting_is_no_longer_coming(client, monkeypatc
 
 @pytest.mark.parametrize(
     "said,owner",
-    [("Ines sends the invoice", "Ines"), ("ines varga to call the printer", "ines"), ("Ask Ines about paper", None), ("Ines's invoice", None), ("Rosa sends the invoice", None)],
+    [("Ines sends the invoice", "Ines Varga"), ("ines varga to call the printer", "Ines Varga"), ("Ask Ines about paper", None), ("Ines's invoice", None), ("Rosa sends the invoice", None)],
 )
 def test_a_job_that_starts_with_somebody_there_is_theirs(client, said, owner) -> None:
+    #: L-general-12005: one person is said by one name, the whole one, however much of it was typed.
     made = _meeting(client, attendees=["Ines Varga"])
     got = _read(client, made["id"])
     done = client.put(f"/entries/{made['id']}/meeting", json={"base_hash": got["content_hash"], "actions": [{"text": said}]}).json()
@@ -381,4 +382,5 @@ def test_somebody_known_who_was_not_there_is_named_not_you(client) -> None:
     got = _read(client, made["id"])
     said = ["Tom to send report", "Tom Okafor will call", "Book the hall", "Mark tasks as done"]
     done = client.put(f"/entries/{made['id']}/meeting", json={"base_hash": got["content_hash"], "actions": [{"text": t} for t in said]}).json()
-    assert [a["owner"] for a in done["actions"]] == ["Tom", "Tom Okafor", None, None]
+    #: The whole name, as for the chip (L-general-12005).
+    assert [a["owner"] for a in done["actions"]] == ["Tom Okafor", "Tom Okafor", None, None]

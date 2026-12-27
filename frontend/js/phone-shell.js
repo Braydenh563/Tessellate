@@ -348,7 +348,7 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
     //: The tab you are on, pressed again, goes to the top of its page (INBOX 1314).
     const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
     //: Notes paints first; a list gone stale is drawn in the next task (INBOX 1516).
-    if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
+    if (button.dataset.tab === "notes" && $("entry-list").dataset.stale) {
       $("entry-list").dataset.stale = "";
       //: Owed again at the draw: `renderEntries` draws the sidebar's rows and carets only for a stale list (owner 2026-12-05).
       afterFrames(() => setTimeout(() => {
@@ -732,6 +732,7 @@ const PHONE_STATUS_ROWS = [
   { id: "status-nav-history", label: "ph:clock-counter-clockwise Recent places" },
   { id: "status-redo", label: "ph:arrow-clockwise Redo" },
   { id: "status-task", label: "ph:gear Background tasks" },
+  //: In the header from 360 up.
   { id: "status-find", label: "ph:magnifying-glass Find" },
   //: INBOX 896: the bar's button opens a sheet itself when it has no box.
   { id: "status-lan", label: "ph:wifi-high Other devices" },
@@ -792,7 +793,8 @@ function initPhoneHeaderMore() {
         row.hidden =
           !source ||
           source.classList.contains("hidden") ||
-          source.classList.contains("status-slot-off");
+          source.classList.contains("status-slot-off") ||
+          source.offsetParent?.closest("#top-bar");
         if (spec.live && source?.dataset.menuLabel) setLabel(row, source.dataset.menuLabel);
         const unavailable = Boolean(source?.disabled);
         row.classList.toggle("menu-item-unavailable", unavailable);
@@ -821,11 +823,10 @@ function watchStatusBarIdle() {
 
 watchStatusBarIdle();
 
-// The three status-bar controls that move into the phone header, and back
-// above 600. Moved, never copied: a marker holds each one's place in the bar,
+// The status-bar controls that move into the phone header, and back above 600. Moved, never copied: a marker holds each one's place in the bar,
 // as `floatPrimaryActions` does for the floating +. Back and Undo sit after
 // the space switcher, where a phone keeps its back chevron (the HIG's
-// navigation-bar order); the AI dot sits before the bell, since both say
+// navigation-bar order), with Find after them (one press, DESIGN.md rule 9); the AI dot sits before the bell, since both say
 // what the app is doing rather than go anywhere.
 const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE.media}`;
 
@@ -841,8 +842,9 @@ function dockPhoneStatus(phone) {
     switcher.after(nav);
   }
   const moves = [
-    { el: $("status-back"), into: nav, first: false },
-    { el: $("status-undo"), into: nav, first: false },
+    { el: $("status-back"), into: nav },
+    { el: $("status-undo"), into: nav },
+    { el: $("status-find"), into: nav },
     { el: $("ai-status")?.closest(".ai-status-wrap"), into: bellCluster, first: true },
   ];
   for (const { el, into, first } of moves) {

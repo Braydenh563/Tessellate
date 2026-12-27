@@ -267,7 +267,8 @@ async function api(path, options = {}) {
   //: the retry poll's own backoff.
   noteServerUp();
   //: A write that landed tells the other windows (notes-sync.js hears it, L585).
-  if (response.ok && !readOnly && !/^(GET|HEAD)?$/.test(fetchOptions.method || "") && typeof document !== "undefined") document.dispatchEvent(new Event("notebook-written"));
+  if (response.ok && !readOnly && !/^(GET|HEAD)?$/.test(fetchOptions.method || "") && typeof document !== "undefined")
+    document.dispatchEvent(new CustomEvent("notebook-written", { detail: fetchOptions.method + path }));
   //: **A read that started in the old space is dropped here, for every loader at once.**
   //: Its rows are the old space's: applied after a switch they would sit in the new one's
   //: lists. The error is quiet (`isStale`: no toast, no log line), and a write is never
@@ -1126,7 +1127,7 @@ const LAZY_ENTRY_POINTS = {
   notifications: ["openNotifications"],
   webClip: ["runWebSearch", "renderWebSearchHistory", "startSearxng", "toggleWebSearch"],
   sharedIntake: ["takeSharedIntake"],
-  undoKit: ["pushEntryCreateUndo", "pushLinkCreateUndo", "pushRequestUndo", "pushEntriesPutUndo", "pushBinPairUndo", "pushRoutePairUndo", "pushTensionLinkUndo", "pushTokenUndo", "pushUploadUndo", "pushCorrectionUndo", "pushMadeUndo", "pushTextUndo", "pushWikiRenameUndo"],
+  undoKit: ["pushEntryCreateUndo", "pushLinkCreateUndo", "pushRequestUndo", "pushEntriesPutUndo", "appendToNote", "pushBinPairUndo", "pushRoutePairUndo", "pushTensionLinkUndo", "pushTokenUndo", "pushUploadUndo", "pushCorrectionUndo", "pushMadeUndo", "pushTextUndo", "pushWikiRenameUndo"],
   tidy: ["openTidySheet"],
   selectionPopup: ["showSelectionPopupAt"],
   semanticNotice: ["semanticOffer"],

@@ -109,7 +109,10 @@ def test_the_start_waits_for_the_whole_page_and_what_can_wait_comes_after_it():
     assert "arrival.sole = true;" in shell, "a slow server shows the outline, never an empty hero and then a panel at a time"
     lift = shell.split("const lift = () => {", 1)[1].split("\n  };", 1)[0]
     assert "loadCharactersIdle" not in lift, "the companion's bundles come after the page, not with its outline"
-    assert shell.index("window.pageAhead?.(") < shell.index("pageArrives.after(") < shell.index("loadCharactersIdle()")
+    #: What waits is `pageArrives.idle`'s (page-ahead.js) since L-general-13000: the faces first, and asked nowhere else in the start.
+    assert shell.index("window.pageAhead?.(") < shell.index("pageArrives.after(pageArrives.idle)")
+    assert "loadCharactersIdle()" not in shell
+    assert "pageArrives.idle = () => (loadCharactersIdle()," in frontend_text("page-ahead.js")
     late = frontend_text("js/dashboard-activity.js").split("startAppBeforeRecover.apply", 1)[1].split("app-started", 1)[0]
     assert late.index("pageArrives.after(") < late.index("streamAgentLogs()") < late.index("/recordings/recover")
     assert "pageArrives.after(() => renderDayDigest(box, quietBox, true));" in frontend_text("js/dash-day.js")

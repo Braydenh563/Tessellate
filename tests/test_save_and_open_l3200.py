@@ -12,7 +12,7 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _run(script: str):
-    source = (JS / "notes-list.js").read_text()
+    source = (JS / "notes-list-late.js").read_text()
     start = source.index("async function noteFormMayClose(")
     fn = source[start : source.index("\n}\n", start) + 2]
     stubs = """

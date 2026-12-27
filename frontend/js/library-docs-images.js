@@ -696,3 +696,16 @@ const ocrPageCaptions = new Map();
 function ocrIsPdf(image) {
   return Boolean(image) && /\.pdf$/i.test(image.original_name || image.filename || "");
 }
+
+//: A file the reader can open (the Read this offer and the reader's rail): a picture, a PDF, or a text-ish file
+//: (`GET /files/{id}/text` also converts .docx). A workbook, a zip or any other binary cannot be shown, and
+//: offering it opened a reader that could only refuse.
+function ocrIsTextFile(row) {
+  if (!row || row._isImage || ocrIsPdf(row)) return false;
+  if (/\.(txt|md|markdown|csv|tsv|json|ya?ml|log|py|js|ts|html?|css|sql|sh|ini|toml|docx|rtf)$/i.test(row.original_name || row.filename || "")) return true;
+  return (row.mime || "").startsWith("text/");
+}
+
+function ocrCanOpen(row) {
+  return Boolean(row && (row._isImage || ocrIsPdf(row) || ocrIsTextFile(row)));
+}

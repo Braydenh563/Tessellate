@@ -173,6 +173,10 @@ const weighted = layoutTreemap(nodes.map((n) => ({ ...n })), W, H, info);
 const w = (id) => 1 + Math.min(info.degree.get(id) || 0, 12);
 const want = {}; let total = 0;
 for (const n of nodes) { want[n.category] = (want[n.category] || 0) + w(n.id); total += w(n.id); }
+// The smallest categories keep a fortieth of the page, so their names still fit (e2afc6308); the rest share what is left by weight.
+const least = 0.025 * total;
+total = 0;
+for (const c in want) total += want[c] = Math.max(want[c], least);
 const err = weighted.treemap.map((c) => {
   const share = want[c.category] / total;
   const inner = (c.x1 - c.x0) * (c.y1 - c.y0);
@@ -182,7 +186,10 @@ console.log(JSON.stringify({ flat: flat.treemap.map((c) => c.count), counts, err
 """
     )
     assert sorted(r["flat"], reverse=True) == [220, 130, 70, 45, 25, 10]
+    # No category is given less than 2.5% of the page (a box of two notes was a sliver with no name); the rest share what is left.
+    floored = {row["cat"]: max(row["share"], 0.025) for row in r["err"]}
     for row in r["err"]:
+        row["share"] = floored[row["cat"]] / sum(floored.values())
         assert row["count"] == r["counts"][row["cat"]]  # the header still counts notes
         assert abs(row["got"] - row["share"]) < 0.04 * max(row["share"], 0.05) + 0.01, row
 

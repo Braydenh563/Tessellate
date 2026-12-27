@@ -38,7 +38,9 @@ const $ = () => ({{ classList: {{ contains: () => false }} }}); // Notes is the 
 const scrollEditingEntryIntoView = () => order.push('scroll');
 const renderEntries = () => order.push('render');
 const swapNoteRows = () => false; // the row swap is a fast path; these cases are the full redraw
-let shown = {{ closest: () => null }};
+let shown = {{ closest: () => null }}, tabHidden = false;
+const $ = () => ({{ classList: {{ contains: () => tabHidden }} }});
+const switchTab = (name) => order.push(`tab ${{name}}`), showNotesSection = (name) => order.push(`section ${{name}}`);
 const noteRowFor = () => shown;
 const refreshEntries = async (ids) => order.push(`fetch ${{ids}}`);
 const flashEntry = async (id) => order.push(`bring ${{id}}`);
@@ -87,3 +89,8 @@ def test_a_note_the_list_does_not_show_is_brought_there_first():
 
 def test_a_note_on_screen_is_left_where_it_is():
     assert _run("let notePageClose = null;", "openNoteEditor(7)")["order"] == ["render", "scroll"]
+
+
+def test_from_another_tab_notes_comes_first():
+    got = _run("let notePageClose = null; tabHidden = true;", "openNoteEditor(7)")
+    assert got["order"] == ["tab notes", "section browse", "render", "scroll"]

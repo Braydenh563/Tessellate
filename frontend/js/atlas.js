@@ -947,6 +947,9 @@ function atlasDraw(size = 20, mood = atlasMoodNow, level = atlasLevelFor(size)) 
     focusable: "false",
   });
   svg.dataset.nmSeed = "Atlas";
+  //: The wrapper takes the head's sway (characters-lazy.css, `.nm-head-box`): a box composites, a group in an svg does
+  //: not. The caller appends the svg after this returns.
+  if (level === "head") queueMicrotask(() => svg.parentElement?.matches(".nm-live") && svg.parentElement.classList.add("nm-head-box"));
   const look = atlasLook();
   svg.dataset.atlasLook = look;
   atlasTuneStyle(svg);
@@ -1236,6 +1239,20 @@ function atlasRestingMood() {
 const atlasState = { blinkTimer: 0, rigTrace: null, easeTimer: 0 };
 //: The mood drift's clock and memory (`atlasDrift`), here for the same reason.
 const atlasDriftState = { timer: 0, searchTimer: 0, recent: [], changedAt: 0 };
+
+//: A live head's blink (characters-lazy.css, `atl-head-sway`): once a sway, a double every other time. The
+//: sway's own loop is the clock, so no timer runs where the head is still (motion off, hidden, no head).
+document.addEventListener("animationiteration", (e) => {
+  if (e.animationName !== "atl-head-sway") return;
+  const head = e.target.querySelector(":scope > .atl-head");
+  const blink = () => {
+    head?.classList.add("atl-winking");
+    setTimeout(() => head?.classList.remove("atl-winking"), 360);
+  };
+  blink();
+  //: The sway's length is the stylesheet's (first of the two animations on the holder).
+  if (Math.round(e.elapsedTime / parseFloat(getComputedStyle(e.target).animationDuration)) % 2 === 0) setTimeout(blink, 420);
+});
 
 //: `easeMs` turns a mood change into a slow cross-fade (`.atl-easing`, whose fade the CSS gives a fixed
 //: length) rather than the quick step every other change takes: waking and dozing are the two that

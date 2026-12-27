@@ -117,7 +117,7 @@ docViewState.tableFilter = {
   async ask(context) {
     const column = (context.table.rows[0].cells[context.cell.col] || "").trim() || `column ${this.letters(context.cell.col)}`;
     const was = this.of(context.table);
-    const needle = await promptDialog(`Show rows where ${column} contains`, was ? was.needle : "", { confirmLabel: "Filter" });
+    const needle = await promptDialog(`Show rows where ${column} contains`, was ? was.needle : "", { confirmLabel: "Filter", leave: null });
     if (needle !== null && needle !== undefined) {
       this.set(context.surface.view, context.table, { col: context.cell.col, needle: needle.trim() });
     }
@@ -767,8 +767,14 @@ async function ensureDocEditor() {
   if (docCmBroken) return null;
   const CM = await loadCodeMirror();
   if (!CM) return null;
+  //: Reading the library's code, building the editor and filling it are a frame each, or the first document opens in one long
+  //: one. A timer, not `scheduler.yield`, which goes on ahead of the frame; the page shows the same empty sheet throughout.
+  const frame = () => new Promise((resolve) => setTimeout(resolve, 0));
+  await frame();
   try {
-    return mountDocEditor(CM);
+    const view = docCmView || mountDocEditor(CM);
+    await frame();
+    return view;
   } catch (error) {
     docCmBroken = true;
     console.warn(

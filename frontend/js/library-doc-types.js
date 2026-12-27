@@ -273,6 +273,7 @@ function renderIncrementally(container, items, buildItem, options = {}) {
     { root: null, rootMargin: "600px 0px" }
   );
   observer.observe(sentinel);
+  Object.assign(observer, { sentinel, buildNext }); //: for a page filled before its first press, where nothing is on screen to report (page-ahead.js)
   listWindows.set(container, observer);
 }
 

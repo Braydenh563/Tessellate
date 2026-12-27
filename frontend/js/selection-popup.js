@@ -428,15 +428,8 @@ async function appendSelectionToNote(text, { jump = true, message = null, what =
   const entry = await pickEntryDialog(message || "Add the selected text to which note?");
   if (!entry) return;
   if (!(await appendSelectionToNote.mayTake(from, entry))) return;
-  const before = entry.content;
-  const after = `${before.trimEnd()}\n\n${text}`;
   try {
-    await api(`/entries/${entry.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ content: after }),
-    });
-    pushEntryPutUndo(entry.id, "Added text to a note", { content: before }, { content: after });
-    await refreshEntries([entry.id]);
+    await appendToNote(entry.id, text);
     if (jump) {
       toast(voiceLine("done", "Added to the note"));
       flashEntry(entry.id);

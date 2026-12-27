@@ -25,19 +25,25 @@ onSurface("library", () => {
 //: **Out of the bin, whatever the kinds** (one card's Restore, or the ticked ones'): how many came back, with one
 //: Undo for them all. What did not is counted and says why; a reading has no way back in, so it has no Undo. Notes
 //: come first, since a file of one goes back only to a note that is there.
-async function bringBack(items) {
+async function bringBack(items, more) {
   const send = (step) =>
     apiJson(step.bin.restore, { method: "POST", ...(step.bin.token ? { body: JSON.stringify({ token: step.bin.token }) } : {}) });
   const back = [];
-  const refused = [];
-  for (const item of [...items].sort((a, b) => (b.subtype === "note") - (a.subtype === "note"))) {
-    const step = { item, bin: binRoutes(item) };
-    try {
-      step.made = await send(step);
-      back.push(step);
-    } catch (error) {
-      refused.push(error);
+  let refused = [];
+  //: The bin is listed a page at a time: `more` reads the next, until a round brings nothing back.
+  for (let batch = items; batch.length; ) {
+    const before = back.length;
+    refused = [];
+    for (const item of [...batch].sort((a, b) => (b.subtype === "note") - (a.subtype === "note"))) {
+      const step = { item, bin: binRoutes(item) };
+      try {
+        step.made = await send(step);
+        back.push(step);
+      } catch (error) {
+        refused.push(error);
+      }
     }
+    batch = more && back.length > before ? await more() : [];
   }
   const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : []), ...[...new Map(back.map(({ bin }) => [bin.noun, bin.redraw])).values()].map((draw) => draw?.())]);
   const undoable = back.filter((step) => step.bin.bin || step.bin.token);

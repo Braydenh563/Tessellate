@@ -68,7 +68,5 @@ def read(content: str, written: datetime) -> list[Line]:
 def over(lines: list[Line], content: str, written: datetime) -> list[Line]:
     """A note's reading with its owned action items in place of what their lines were read as."""
     owned = read(content, written)
-    if not owned:
-        return lines
-    taken = {line.at for line in owned}
+    taken = {line.at for line in owned} | set(meetings.talked_about(content) if lines else ())
     return sorted([*(line for line in lines if line.at not in taken), *owned], key=lambda line: line.at)

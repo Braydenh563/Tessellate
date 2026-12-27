@@ -19,10 +19,8 @@
   async function keep(page, changes, said, key = "") {
     const from = document.querySelector(".contact-line-form.is-keeping");
     const byKey = from?.contains(document.activeElement);
-    const before = Object.fromEntries(Object.keys(changes).map((name) => [name, page[name]]));
-    const send = async (body) => {
-      await apiJson(`/contacts/${page.id}`, { method: "PATCH", body: JSON.stringify(body) });
-      Object.assign(page, body);
+    const path = `/contacts/${page.id}`;
+    const drawn = async () => {
       window.mentionStale?.();
       //: Another line opened while this one was being kept: what is typed there stays, and it draws the page when it is done.
       const other = document.activeElement?.closest(".contact-line-form");
@@ -31,13 +29,21 @@
       document.activeElement?.closest(".contact-line-form") && document.activeElement.blur();
       await on.redraw(page.id);
     };
+    let saved;
     try {
-      await send(changes);
+      //: The page may be older than the contact (another window, Chat): only this line's change is written (edit-merge.js).
+      saved = await editMerge.save(path, "PATCH", page, changes, ContactPage.fieldNames);
+      if (!saved) return false;
+      Object.assign(page, Object.fromEntries(Object.keys(changes).map((name) => [name, saved.made[name]])));
+      await drawn();
     } catch (error) {
       toast(error.message, true);
       return false;
     }
-    offerUndo(`Changed ${toastName(page.name, "a contact")}`, said, () => send(before), () => send(changes));
+    const { before, after } = saved;
+    if (!Object.keys(after).length) return true;
+    const turn = (from, to) => editMerge.turn(path, "PATCH", from, to).then(drawn);
+    offerUndo(`Changed ${toastName(page.name, "a contact")}`, said, () => turn(after, before), () => turn(before, after));
     //: The line is a new one: the keyboard stays on it, a press somewhere else is left there.
     if (key && byKey) document.querySelector(`.contact-page-body [data-line="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
     return true;
@@ -177,5 +183,7 @@
     remove: page.birthday ? () => keep(page, { birthday: "" }, "Birthday removed.") : null,
   });
 
-  window.ContactPage = { lines: { on, el, line, form, keep, editing, adding, about, born } };
+  //: What a save calls a field somebody else changed meanwhile.
+  const fieldNames = { name: "The name", description: "About", details: "Contact details", fields: "Fields", birthday: "The birthday" };
+  window.ContactPage = { fieldNames, lines: { on, el, line, form, keep, editing, adding, about, born } };
 })();

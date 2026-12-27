@@ -279,7 +279,7 @@ def test_a_bad_hit_opens_the_app_with_no_script(made, prefs):
 
 def test_the_page_can_ask_for_nothing_else():
     public = {name for name in dir(dc.DeskApi) if not name.startswith("_")}
-    assert public == {"open_app", "open_hit", "set_size", "drag_start", "drag_to", "drag_end", "hide_companion", "hide_panel", "panel_blur", "panel_kind", "panel_motion", "let_it_walk", "set_roam", "figure_do", "set_stay", "set_lively", "set_figure_size", "snooze", "companion_choices", "choose_companion"}
+    assert public == {"open_app", "open_hit", "set_size", "drag_start", "drag_to", "drag_end", "hide_companion", "hide_panel", "page_drawn", "panel_blur", "panel_kind", "panel_motion", "let_it_walk", "set_roam", "figure_do", "set_stay", "set_lively", "set_figure_size", "snooze", "companion_choices", "choose_companion"}
 
 
 def test_hide_turns_the_preference_off_and_hides_the_window(made, prefs):
@@ -902,3 +902,16 @@ def test_where_the_figure_is_looking_is_not_part_of_its_cache_key():
     ahead = "--nmb-ex: 0; --nmb-ey: 0; --nmb-hx: 0; --nmb-hy: 0; --nmb-lean: 0deg; --nmb-tilt: 0deg; --nmb-sink: 0px;"
     assert keyed(looking) == keyed(ahead)
     assert "left: 7%" in keyed(looking)
+
+
+def test_the_card_says_how_long_its_first_frame_took(caplog):
+    """The card's window is see-through: a late page is a late companion, and the log is the only place that says so."""
+    clock = [100.0]
+    companion = dc.DeskCompanion.__new__(dc.DeskCompanion)
+    companion._now, companion._made_at = lambda: clock[0], 100.0
+    clock[0] = 112.0
+    with caplog.at_level("INFO"):
+        assert dc.DeskApi(companion).page_drawn(2500)
+        assert not dc.DeskApi(companion).page_drawn("soon")
+    assert "the card drew 12.0 s after its window was made (2.5 s of page)" in caplog.text
+    assert 'ask("page_drawn"' in (Path(__file__).parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")

@@ -128,5 +128,6 @@ def test_when_and_who_come_first_from_the_properties():
 
 
 def test_a_meeting_card_says_when_and_who_once():
-    """Audit a3: the properties table repeated the When line and the meeting chip."""
-    assert re.search(r"filter\(\(\[key\]\) => !\(glance && /\^\(type\|date\|attendees\)\$/\.test\(key\)\)\)", CARDS)
+    """Audit a3: the properties table repeated the When line and the meeting chip; L-general-12005: nor the raw
+    "finished" stamp."""
+    assert re.search(r"filter\(\(\[key\]\) => !\(glance && /\^\(type\|date\|attendees\|finished\)\$/\.test\(key\)\)\)", CARDS)

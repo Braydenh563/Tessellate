@@ -65,6 +65,34 @@
    descendants (113ms at 4x CPU) for the four elements that read them: the faces' `.nm-eyes` and
    `.nm-buddy-head`, Atlas's `.atl-layer-lids` and `.atl-iris`. avatars.js `nameMarkBuddyAim.set`
    writes them on those (0.6ms). A new reader is added to `nameMarkBuddyAim.readers` there. */
+/* **Where the pointer is, from -1 to 1 each way** (Faces follow the pointer), written by avatars-lines.js on a face and on
+   its `.nm-eyes` and `.nm-body`, the three that read them. Not inherited (L-general-13000): written on the svg alone and
+   inherited, each frame of a pointer crossing the dashboard restyled all 262 parts of its Atlas, 30ms at 4x CPU, and a
+   press on a tab paid it before its own work. */
+/* The Library sheet's keyframes: here they come at idle with a sheet that restyles the page once anyway (07-whiteboard-misc.css says why). */
+@keyframes doc-margin-in { from { opacity: 0; } }
+@keyframes wb-laser-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes wb-laser-fade {
+  to {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes doc-read-progress { to { transform: scaleX(1); } }
+@keyframes doc-bar-fade { from { mask-size: calc(100% - 28px) 100%, 28px 100%; } to { mask-size: 100% 100%, 28px 100%; } }
+@property --nm-lx { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+@property --nm-ly { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 @property --nmb-ex { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 @property --nmb-ey { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -4740,6 +4768,32 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   & .atl-mane, & .atl-zf, &[data-atlas-mood="sleepy"].atl-layer-fx-1, &[data-atlas-mood="sleepy"].atl-layer-fx-2 { animation: none !important; }
   &[data-atlas-mood="love"].atl-layer-fx-1, &[data-atlas-mood="love"].atl-layer-fx-2, &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: none !important; }
 }
+
+/* **A live head on a page moves as one box** (L-general-11600: the First steps face kept the main thread
+   7.3 s a minute). A loop on a group inside an svg restyles the drawing every frame, so the head's breath and
+   sway are on its HTML holder (the compositor's), and its blink is one shot, started once a sway
+   (atlas.js). Same gates as the loops above; the companion draws in layers and keeps its own. */
+@media all {
+  :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live.nm-head-box:not(#nm-buddy *) {
+    animation: atl-head-sway 9.6s ease-in-out infinite, atl-head-breathe 4.4s ease-in-out infinite;
+    transform-origin: 48% 84%;
+  }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-rig,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-sway,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink .atl-lid,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink > .atl-lashes,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head .atl-blink > .atl-liner:not(.atl-liner-low) { animation: none; }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks .atl-lid { animation: atl-lid-shut 320ms linear; }
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks > .atl-lashes,
+  .nm-live:not(#nm-buddy *, #nm-buddy#nm-buddy) > .nm-atlas.atl-head.atl-winking .atl-blink.nm-blinks > .atl-liner:not(.atl-liner-low) {
+    animation: atl-liner-shut 320ms linear;
+  }
+}
+@keyframes atl-head-sway { 30% { rotate: 2.2deg; } 65% { rotate: -1.6deg; } }
+@keyframes atl-head-breathe { 50% { scale: 0.99 1.018; } }
+/* The blink of `atl-lid-blink` alone: 120ms down, 40 held, 160 up. */
+@keyframes atl-lid-shut { 37.5%, 50% { translate: 0 8px; } }
+@keyframes atl-liner-shut { 25%, 62% { stroke-opacity: 0; } }
 
 @keyframes atl-breathe { 50% { transform: scale(0.99, 1.018); } }
 

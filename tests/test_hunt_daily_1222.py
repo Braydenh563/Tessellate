@@ -56,7 +56,8 @@ def test_the_add_line_keeps_what_was_typed():
 
 
 def test_n_is_a_new_task_only_while_tasks_is_on_screen():
-    assert '!$("tasks").offsetParent' in TASKS
+    #: `checkVisibility`, not `offsetParent`: a page waiting laid out has boxes and is not on screen (L-general-13000).
+    assert '!$("tasks").checkVisibility()' in TASKS
 
 
 def test_a_task_changes_project_whole_and_today_is_never_a_time_gone_by():

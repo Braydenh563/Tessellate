@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock, deps, jobruns, jobs
 from tessellate.core.database import utcnow
 from tessellate.entry import app_import, frontmatter_keys, manager, manager_wiki, people, properties, provenance
+from tessellate.entry.cleantext import import_path
 from tessellate.entry.export_folder import BIN_FOLDER
 from tessellate.entry.import_folders import kept_folder
 from tessellate.entry.tagnames import inline_tags, normalise_tags
@@ -123,6 +124,15 @@ def already_in(session, known: dict, meta: dict, body: str, relative: str) -> bo
     if seen is not None and (seen is _PRIVATE or text_hash(text) in seen):
         return True
     return frontmatter_keys.is_own_note(session, meta.get("created"), text, _was_binned(relative))
+
+
+def by_markdown(session, source: str, notes: list) -> set[str]:  # noqa: ANN001
+    """The vault pages Import files or a folder import already made notes of, by their path and words: those runs
+    remember the bare path, not `obsidian:<path>`, so the same vault read as one would double every note."""
+    if source != "obsidian":
+        return set()
+    known = already_imported(session)
+    return {n.key for n in notes if n.as_file and already_in(session, known, *n.as_file, import_path(n.key, "imported.md"))}
 
 
 def _bin_again(session, entry) -> None:  # noqa: ANN001

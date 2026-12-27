@@ -86,8 +86,8 @@
   //: Send, and its close button could not be pressed).
   //: A minimised panel is hidden but keeps its box, so it no longer counts: the toast goes home to its corner.
   const panels = () => all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min]), .sheet-modeless:not(.hidden, [data-panel-min]) > .sheet-card").filter(Boolean);
-  function beside(box, card) {
-    const lefts = panels().filter((r) => over(card, r)).map((r) => r[0]);
+  function beside(box, card, out) {
+    const lefts = out.filter((r) => over(card, r)).map((r) => r[0]);
     const to = Math.min(...lefts) - GAP;
     if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
     box.dataset.placed = "side";
@@ -155,10 +155,11 @@
 
   //: **A phone's search page is all results**, with no room beside or above them: "3 reminders are due" stood on the first
   //: two for as long as the search was open (L-ui-modernisation-12050). A notice there waits, unseen and with its time
-  //: held, until the search closes. An error or an Undo is about what was just pressed, so it still comes at once.
+  //: held, until the search closes; so does one while a search field is typed in, on any page. An error or an Undo is about what was just pressed, so it still comes at once.
   function wait(box) {
-    const search = document.getElementById("finder-overlay");
-    const on = innerWidth < 600 && Boolean(search) && !search.classList.contains("hidden");
+    const page = document.getElementById("finder-overlay");
+    const searching = (page && !page.classList.contains("hidden")) || document.activeElement?.type === "search";
+    const on = innerWidth < 600 && Boolean(searching);
     for (const note of box.children) note.classList?.toggle("is-waiting", on && !note.toastUndo && !note.classList.contains("error"));
   }
 
@@ -177,13 +178,14 @@
     const elsewhere = innerWidth < 600 ? modal || document.querySelector("dialog:modal, [data-sheet][role=dialog]") : !modal && document.querySelector("dialog:modal");
     const cards = elsewhere ? [] : [...box.children].map(rect).filter(Boolean);
     if (cards.length) {
-      const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))));
+      const out = panels();
+      const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))), out);
       const foot = modal ? [] : [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
       const head = modal ? null : rect(document.querySelector("header"));
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
       //: As wide as the page (a phone's sheet), the panel has no beside: the toast goes above it, where a look tried on
       //: keeps its Apply and Cancel.
-      const on = modal ? [] : panels().filter((r) => over(card, r));
+      const on = modal ? [] : out.filter((r) => over(card, r));
       const at = on.length ? top(card, on, band) : inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) anchor(box, at - (card[1] - box.getBoundingClientRect().top));
     }

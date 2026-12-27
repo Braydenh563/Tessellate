@@ -139,7 +139,10 @@ function docDebugBreakMenu(view, pos, x, y) {
     if (at === line.from) had = mark;
   });
   const ask = async () => {
-    const cond = await promptDialog(`Stop on line ${line.number} only when this is true (empty for always)`, had?.cond || "", { confirmLabel: "Set" });
+    const cond = await promptDialog(`Stop on line ${line.number} only when this is true (empty for always)`, had?.cond || "", {
+      confirmLabel: "Set",
+      leave: null,
+    });
     if (cond === null || cond === undefined) return;
     docDebugToggleAt(view, line.from, String(cond).trim());
   };

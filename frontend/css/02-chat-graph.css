@@ -415,6 +415,33 @@ textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body
   margin-top: var(--space-2);
 }
 
+/* A phone-short window: the line goes first, then the mark, so a question stays in sight. */
+@media (max-height: 639.98px) {
+  .chat-empty.is-short .chat-empty-line {
+    display: none;
+  }
+}
+
+@media (max-height: 499.98px) {
+  /* Out of the flow, so it costs no height and is still there (INBOX 426 h). */
+  .chat-empty.is-short {
+    position: relative;
+  }
+
+  .chat-empty.is-short #chat-empty-emblem {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 2rem;
+  }
+
+  .chat-empty.is-short .empty-title {
+    /* Clear of the mark in the corner, on both sides so it stays centred. */
+    padding-inline: calc(2rem + var(--space-2));
+    font-size: var(--text-lg);
+  }
+}
+
 /* The other search fields are an inset with no edge at rest and an edge on
    focus (08-consistency.css, `.dock .dock-search`); this was the one still
    drawn as a form field, a 58% ink edge round white, its words at 12px

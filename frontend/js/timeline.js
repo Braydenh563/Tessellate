@@ -834,7 +834,7 @@ async function renderTimelineRecall() {
     ]);
     if (!on || !all) return;
     timelineRecall.day = md;
-    timelineRecall.memories = on.rows.map(timelineRow);
+    timelineRecall.memories = on.rows.map(timelineRow).filter((row) => row.when < now); //: a note dated ahead said "-3 months ago"
     timelineRecall.years = {};
     for (const [day, count] of Object.entries(all.density || {})) timelineRecall.years[day.slice(0, 4)] = (timelineRecall.years[day.slice(0, 4)] || 0) + count;
   }

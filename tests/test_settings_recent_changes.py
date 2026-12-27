@@ -176,6 +176,7 @@ def test_the_list_keeps_twenty_newest_first_and_every_row_can_undo() -> None:
         f"""
 globalThis.settingsModalOpen = () => false;
 globalThis.$ = () => null;
+globalThis.document = {{ getElementById: () => null }};
 eval({json.dumps(LISTED)} + "; globalThis.settingsHistoryAdd = settingsHistoryAdd; globalThis.settingsHistoryLoad = settingsHistoryLoad; globalThis.settingsHistoryBigKept = settingsHistoryBigKept;");
 for (let i = 0; i < 25; i++) settingsHistoryAdd({{ kind: "prefs", at: 100000 + i * 10000, sig: "prefs:k" + i, label: "L" + i, changes: [{{ key: "k" + i, old: i, new: i + 1 }}] }});
 settingsHistoryAdd({{ kind: "prefs", at: 900000, sig: "prefs:x", label: "unknown", changes: [{{ key: "x", old: undefined, new: 1 }}] }});
