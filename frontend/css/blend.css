@@ -16264,7 +16264,6 @@
 }
 :root[data-design="blend"] #settings-modal .screensaver-pick-card > canvas {
   border-radius: var(--radius-md);
-  transition: box-shadow var(--ui-base) var(--ease-out);
 }
 :root[data-design="blend"] #settings-modal .screensaver-pick-card:hover > canvas {
   box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--line);
