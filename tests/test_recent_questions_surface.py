@@ -135,3 +135,16 @@ def test_a_question_typed_two_ways_is_offered_once_as_typed_last(ai_client, fake
     _stream(ai_client, "What did I write about beans", notes_only=True)
 
     assert ai_client.get("/chat/recent").json() == ["What did I write about beans"]
+
+
+def test_only_questions_that_stand_alone_are_offered_again(client, session):
+    """The owner, 2026-12-27, over a row of throwaway questions: "I dont like this in the ask tab". A hello, an order
+    already carried out and a reply to the turn before mean nothing pressed tomorrow (L-general-12852)."""
+    from tessellate.api.chat_recent import ASK_SURFACE
+
+    kept = ["what do I know about bread", "boiler", "what's due this week", "which notes mention beans"]
+    thrown = ["hi", "thanks", "ok", "why", "more", "shorter", "what about tuesday", "list them", "what can you do", "remind me to call mum tomorrow"]
+    for question in [*kept, *thrown]:
+        manager.log_action(session, "queried", ASK_SURFACE, detail=question)
+    session.commit()
+    assert sorted(client.get("/chat/recent").json()) == sorted(kept)

@@ -40,7 +40,7 @@
 
   //: **A thing's name on another thing opens it** (L-general-3325): a task group's note, a file's note, a meeting's people.
   //: The words keep the look of the line they are in (`.link-button.is-name`), with an underline under the pointer.
-  thingKind.link = function thingLink(kind, id, name, item) {
+  thingKind.link = function (kind, id, name, item) {
     const link = document.createElement("button");
     link.type = "button";
     link.className = "link-button is-name";

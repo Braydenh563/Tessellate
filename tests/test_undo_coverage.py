@@ -637,7 +637,7 @@ EXEMPT: dict[str, str] = {
     "web-results.js:startSearxng": "job: starts or stops work or a model; deletes no user data",
     "dash-night.js:renderNightCard": "job: starts or stops work or a model; deletes no user data",
     "dash-day.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
-    "date-field.js:dateFieldTyped": "read: reads or asks the model; shows a result, writes nothing",
+    "date-field.js:dateFieldRead": "read: reads or asks the model; shows a result, writes nothing",
     "documents-codekit.js:docAssistAsk": "read: reads or asks the model; shows a result, writes nothing",
     "documents-word.js:docWordUploadPicture": "job: a picture inside a Word file being imported goes to the media store; the imported document is the step (Undo bins it)",
     "fullscreen-soft.js:appDesktopFsToggle": "job: starts or stops work or a model; deletes no user data",
@@ -674,7 +674,6 @@ EXEMPT: dict[str, str] = {
     "notifications.js:exportsFolder": "job: opens the exports folder in the computer's own file manager; writes nothing",
     "app-reset.js:quitApp": "auth: sign-in, recovery or lock; no user data",
     "capture-ask-late.js:readNotesNow": "job: starts or stops work or a model; deletes no user data",
-    "quickadd.js:noteOffersAsk": "read: sends the words being written to be read (offers, earlier notes); keeps nothing",
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
     "reminder-notify.js:openSystemSettings": "settings: opens the system's own settings window; the app changes nothing",
     "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
@@ -727,7 +726,6 @@ EXEMPT: dict[str, str] = {
     "whiteboard-items.js:wbSaveObject": "board: low-level board save; its callers push wbPushUndo",
     "whiteboard-sketch-text.js:wbSaveSketchProps": "board: low-level board save; its callers push wbPushUndo",
     "contacts-vcf.js:importContactsFile": "read: sends the file to /contacts/vcf/preview; nothing is written until Import, which has its Undo",
-    "documents-languagetool.js:ask": "read: sends a document's paragraphs to the local grammar checker; shows matches, writes nothing",
     "answer-kit.js:applyPendingChatTitle": "send: names a chat as its first message creates it; renaming a chat afterwards has Undo",
 }
 

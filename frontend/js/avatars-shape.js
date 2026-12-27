@@ -376,12 +376,8 @@
     const floor = top ? top.bottom : 0;
     const ceiling = bottom ? bottom.top : innerHeight;
     const edges = [];
-    if (top) edges.push({ el: document.getElementById("top-bar"), type: "under", kind: "hang", y: top.bottom, left: top.left, right: top.right, top: top.top, bottom: top.bottom });
-    if (bottom) {
-      const dock = document.getElementById("phone-tab-dock");
-      const el = nameMarkBuddyShown(dock) ? dock : document.getElementById("status-bar");
-      edges.push({ el, type: "top", kind: "bar", y: bottom.top, left: bottom.left, right: bottom.right, top: bottom.top, bottom: bottom.bottom });
-    }
+    if (top) edges.push({ el: top.el, type: "under", kind: "hang", y: top.bottom, left: top.left, right: top.right, top: top.top, bottom: top.bottom });
+    if (bottom) edges.push({ el: bottom.el, type: "top", kind: "bar", y: bottom.top, left: bottom.left, right: bottom.right, top: bottom.top, bottom: bottom.bottom });
     const page = document.getElementById(`tab-${tab}`);
     //: Two surfaces whose edges fall on the same line (a card and the list
     //: inside it) are one edge to stand on.

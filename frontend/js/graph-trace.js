@@ -172,6 +172,9 @@ function fitTraceToView() {
   if (!s?.svg || !s.zoom || !s.byId || !s.dims) return;
   const seen = new Set(graphTraceRoutes.flatMap((route) => (route.nodes || []).map((n) => n.id)));
   const framed = [...seen].map((id) => s.byId.get(id)).filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
+  //: Where the panel stands beside the map instead of over it, opening it made the map smaller this very frame, before
+  //: the observer has said so: a route framed for the old size ran out under the panel.
+  if (framed.length) GraphCanvasKit.gcResize(s);
   if (framed.length) fitGraphToView(s.svg, s.zoom, framed, s.dims.w, s.dims.h);
 }
 

@@ -34,11 +34,19 @@
 
   //: The two ledges every page has: the top bar's lower edge and the bottom
   //: bar's upper one (the phone's tab dock where it has one).
+  //: A ledge runs along the page: a bar down its side (the new look's rail) or one there is only a pixel of is none.
+  //: In the new look the one box is the ledge, at the head of the page or, on a phone, at its foot.
   function nameMarkBuddyLedges() {
-    return {
-      top: nameMarkBuddyShown(document.getElementById("top-bar")),
-      bottom: nameMarkBuddyShown(document.getElementById("phone-tab-dock")) || nameMarkBuddyShown(document.getElementById("status-bar")),
-    };
+    const ledges = { top: null, bottom: null };
+    for (const el of document.querySelectorAll(".blend-one, #top-bar, #phone-tab-dock, #status-bar")) {
+      const box = nameMarkBuddyShown(el);
+      if (!box || box.width < 200 || box.height > innerHeight / 3) continue;
+      const end = box.top < innerHeight / 2 ? "top" : "bottom";
+      if (ledges[end] && !el.classList.contains("blend-one") && el.id !== "phone-tab-dock") continue;
+      if (ledges[end]?.el.classList.contains("blend-one")) continue;
+      ledges[end] = { el, left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+    }
+    return ledges;
   }
 
   //: **No message on show is covered, nor what it carries** (L-general-8510, the owner's picture: Atlas over the end of a

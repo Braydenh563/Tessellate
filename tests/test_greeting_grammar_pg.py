@@ -140,7 +140,9 @@ def test_the_page_drops_a_stop_before_the_dot():
     js = with_pieces("dashboard.js")
     assert 'text.replace(/(?<!\\.)\\.$/, "")' in js
     #: The pattern has a line of its own (2026-12-22), so no dot stands before it.
-    assert 'bit.textContent = (i && kind !== "patterns" ? " · " : "") + (i < bits.length - 1 ? text.replace(' in js
+    #: The dot is a span of its own, before the words.
+    assert 'dot.textContent = i && kind !== "patterns" ? " · " : "";' in js
+    assert "bit.append(dot, i < bits.length - 1 ? text.replace(" in js
 
 
 # --- small talk in the persona's voice (the owner 2026-12-13: a Tired Wizard answered "hii" with "Hii.") ---

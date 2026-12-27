@@ -541,7 +541,7 @@
   const SOURCES_WIDE = "(min-width: 1100px)";
   //: The narrowest a thread (or Ask's pane) can be and still hold the answer and its sources side by side.
   const SOURCES_ROOM = 680;
-  const roomBeside = (scope) => window.matchMedia(SOURCES_WIDE).matches && (scope.matches(".msg") ? scope.parentElement : $("chat-results"))?.clientWidth >= SOURCES_ROOM;
+  const roomBeside = (scope) => window.matchMedia(SOURCES_WIDE).matches && (scope.matches(".msg") ? scope.parentElement : $("chat-results"))?.clientWidth >= SOURCES_ROOM && !(scope.matches(".msg") && scope.parentElement.clientWidth < Kit.threadRoom);
 
   //: Beside: Ask keeps it at the head of the records column, Chat in a column of the answer's own box. No answer
   //: element moves (an iframe would reload). Under: after the answer's own holder.

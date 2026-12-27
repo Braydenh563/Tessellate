@@ -95,7 +95,8 @@
   //: The row's two-line preview, or null when it has nothing beyond the title. Opens without the row's own title,
   //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
   function snippetLine(hit) {
-    let own = hit.snippet || "";
+    //: A first line written as a heading ("# Harbor launch plan") is the title too, so its marks go before the two are compared.
+    let own = (hit.snippet || "").replace(/^#{1,6}\s+/, "");
     //: A long title cut inside a word leaves its last letters ("r)."), which quote nothing; "He purrs." is a line.
     const cut = hit.title && own.startsWith(hit.title) && /^[\s.:]*[a-z\W][^\n]{0,10}$/.test(own.slice(hit.title.length)) && !own.includes("\n");
     //: A one-line note is its own title: nothing is quoted again.

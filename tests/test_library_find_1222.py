@@ -28,7 +28,7 @@ def test_the_heading_says_how_much_of_the_whole_is_showing():
     script = f"""
       const title = {{ textContent: "", style: {{ set minWidth(w) {{ widths.push(w); }} }}, append: (el) => (title.textContent += el.textContent) }}; const widths = []; const said = [];
       const group = {{}}; const bar = {{ querySelectorAll: (q) => (q.includes("search") ? [] : [group]) }}; title.closest = () => bar;
-      const document = {{ querySelector: () => title, createElement: () => ({{}}) }};
+      const document = {{ documentElement: {{ dataset: {{}} }}, querySelector: () => title, createElement: () => ({{}}) }};
       const announce = (text) => said.push(text);
       const nounCount = (n, one, many = `${{one}}s`) => `${{n}} ${{n === 1 ? one : many}}`;
       {_method("dock")}

@@ -209,12 +209,12 @@
     const link = document.createElement("a");
     link.href = "#";
     link.className = "dash-pattern-open";
-    link.textContent = bit.textContent.replace(/^ · /, "");
+    link.textContent = bit.lastChild.textContent;
     link.addEventListener("click", (event) => {
       event.preventDefault();
       openTidySheet("shelves");
     });
-    bit.replaceChildren(bit.textContent.startsWith(" · ") ? " · " : "", link);
+    bit.lastChild.replaceWith(link); // the dot before it stays
   }
 
   function dashPatternBit(bit, pattern) {

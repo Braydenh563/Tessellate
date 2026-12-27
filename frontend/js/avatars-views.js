@@ -147,9 +147,9 @@
       }
       return;
     }
-    //: A bar or a hang is the window's and goes on over the new page's controls: the same look
+    //: A bar, a hang or the window's own corner is the window's and goes on over the new page's controls: the same look
     //: that its perch is clear (companion dive 1107: New note covered 6.1 s, Attach 7 s on a phone).
-    if ((nmb.perch === "bar" || nmb.perch === "hang") && !nmb.away) {
+    if (["bar", "hang", "corner"].includes(nmb.perch) && !nmb.away) {
       nmb.tab = tab;
       //: This page's words are under it as a scroll's would be: that look asks about them too (L-general-3763).
       nmb.wordsAt = -1;

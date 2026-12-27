@@ -8,6 +8,8 @@
   if (!box) return;
   const dayKey = dateFieldWire.key;
   const wide = matchMedia("(min-width: 1100px)");
+  //: The blended design shows the month after it too, until a day is pressed: then that day stands there.
+  const blended = document.documentElement.dataset.design === "blend";
   const state = { month: "", picked: dayKey(new Date()), today: dayKey(new Date()), drawn: "" };
   state.month = `${state.picked.slice(0, 7)}-01`;
 
@@ -126,19 +128,20 @@
     const rows = openRows();
     const late = rows.filter((r) => new Date(r.due_at) < new Date()).length;
     const noted = notedRows();
-    const sig = JSON.stringify([state.month, state.picked, state.today, late, rows.map((r) => [r.id, r.due_at, r.text]), noted.map((date) => [date.key, date.on, date.text])]);
+    const sig = JSON.stringify([state.month, state.picked, state.shown, state.today, late, rows.map((r) => [r.id, r.due_at, r.text]), noted.map((date) => [date.key, date.on, date.text])]);
     if (sig === state.drawn && !focusKey) return;
     state.drawn = sig;
     const held = focusKey ? `[data-key="${focusKey}"]` : heldFocus();
     const days = byDay(rows, (row) => dayKey(new Date(row.due_at)));
     const notedDays = byDay(noted, (date) => date.on);
-    const parts = dateFieldWire.month(state.month, {
+    const drawMonth = (month) => dateFieldWire.month(month, {
       focusKey,
-      picked: state.picked,
-      onDay: (key) => { state.picked = key; draw(key); },
+      picked: blended && !state.shown ? "" : state.picked,
+      onDay: (key) => { state.shown = !(state.shown && state.picked === key); state.picked = key; if (blended) state.month = `${key.slice(0, 7)}-01`; draw(key); },
       onMonth: (month) => { state.month = month; draw(); },
       mark: (day, key) => {
         const mine = days.get(key);
+        day.classList.toggle("is-past", key < state.today);
         const said = notedDays.get(key);
         if (said) {
           day.classList.toggle("is-noted", !mine);
@@ -146,12 +149,16 @@
         }
         if (!mine) return;
         day.classList.add("is-written");
+        if (blended) blend.dots(day, mine);
         const over = mine.filter((r) => new Date(r.due_at) < new Date()).length;
         day.classList.toggle("is-late", over > 0);
         day.setAttribute("aria-label", `${day.getAttribute("aria-label")}, ${nounCount(mine.length, "reminder")}${over ? `, ${over} overdue` : ""}`);
       },
     });
-    box.replaceChildren(...parts, dayPanel(rows, days.get(state.picked) || [], noted, notedDays.get(state.picked) || []));
+    const after = blended && !state.shown
+      ? drawMonth(dayKey(new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 1)))
+      : [dayPanel(rows, days.get(state.picked) || [], noted, notedDays.get(state.picked) || [])];
+    box.replaceChildren(...drawMonth(state.month), ...after);
     box.classList.remove("hidden");
     if (held) box.querySelector(held)?.focus({ preventScroll: true });
   }

@@ -266,9 +266,9 @@ function initScrollTopButton() {
     if (wanted && typeof coversAFormPrimary !== "function") return void ensureModule("navLate").then((ok) => ok && scheduleUpdate());
     const visible = wanted && !coversAFormPrimary(button);
     button.classList.toggle("visible", visible);
-    //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288).
+    //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288). The blended design has no such line.
     const foot = tab === "documents" && innerWidth < 600 && $("doc-statusbar");
-    if (foot && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
+    if (foot && !document.documentElement.dataset.design && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
     else if (button.parentElement?.id === "doc-statusbar") home.append(button);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty

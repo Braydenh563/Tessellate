@@ -257,7 +257,7 @@ function enhanceSelect(select) {
     if (menu.classList.contains("hidden")) {
       if (rich && !enhanceSelect.richMenu) ensureModule("modelMenu").then(() => menu.classList.contains("hidden") || rebuild());
       rebuild();
-      openActionMenu(menu, opener);
+      if (rich || !enhanceSelect.sheet?.(menu, opener, label)) openActionMenu(menu, opener);
       focusMenuItem(menu.querySelector(".is-chosen"), menu);
     } else {
       closeActionMenus();

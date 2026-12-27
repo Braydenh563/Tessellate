@@ -430,6 +430,7 @@
     const item = document.createElement("li");
     item.className = "doc-comment-item";
     item.dataset.comment = comment.id;
+    item.dataset.at = comment.anchorFrom ?? comment.from; //: where in the text it stands, for a page that shows it beside its words
     if (comment.id === docCommentCurrent) item.setAttribute("aria-current", "location");
 
     const open = document.createElement("button");

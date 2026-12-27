@@ -574,5 +574,5 @@ def test_the_fallback_names_every_list_the_heap_still_held():
     """Source text: the heap snapshot of the page that stays named these (the graph's own copy, the library's base list)."""
     swap = (JS / "space-swap.js").read_text(encoding="utf-8")
     table = swap[swap.index("const SPACE_SCOPED") : swap.index("const SPACE_PANES")]
-    for name in ("libraryBaseItems", "librarySignature", "graphNodesRef", "gcTab", "graphSearch", "fullNodes", "gcLabelWidth"):
+    for name in ("libraryBaseItems", "librarySignature", "graphNodesRef", "gcTab", "graphSearch", "fullNodes", "fullEdges", "gcLabelWidth"):
         assert name in table

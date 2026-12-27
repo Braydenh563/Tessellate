@@ -551,7 +551,7 @@
     if (reminderComposeBusy) return;
     reminderComposeBusy = true;
     try {
-      await reminderComposeAddOnce();
+      (await reminderComposeLines()) || (await reminderComposeAddOnce());
     } finally {
       reminderComposeBusy = false;
     }
@@ -562,10 +562,19 @@
     return $("reminder-compose").dataset.dueByHand ? slots : qaAssume(slots);
   }
 
-  async function reminderComposeAddOnce() {
-    reminderFormClear();
+  //: Several lines that each name a time are a reminder each, as in the sentence box.
+  async function reminderComposeLines() {
     const box = $("reminder-text");
-    let text = box.value.trim();
+    const problem = $("reminder-form-error");
+    reminderFormClear();
+    if (!/\n\s*\S/.test(box.value.trim()) || !(await quickLines.add(box, problem, reminderComposeDone))) return false;
+    problem.classList.toggle("hidden", !problem.textContent);
+    return true;
+  }
+
+  async function reminderComposeAddOnce() {
+    const box = $("reminder-text");
+    let text = box.value.trim().replace(/\s+/g, " ");
     let due = $("reminder-due").value;
     let recurring = $("reminder-recurring").value;
     const slots = text ? await qaFormSlots(await quickAddSlots(box).catch(() => null)) : null;
@@ -617,6 +626,7 @@
           : slots.both ? "two reminders" : "when?";
       return {
         group: "Do it",
+        does: "remind",
         label: `${thingIcon("reminder")} Remind you: ${slots.title || query.trim()} (${words})`,
         about: "Makes the reminder the chips under the box describe. A missing day or time is asked in Reminders.",
         run: () => qaPaletteRemind(query.trim(), slots),
@@ -792,7 +802,7 @@
   //: Words still being written, sent to be read and kept nowhere (a POST, as a note does not fit in an address). The
   //: earlier notes under Save (capture-close.js) ask through it too.
   function noteOffersAsk(path, words, options) {
-    return apiJson(path, { method: "POST", body: JSON.stringify(words), ...options });
+    return apiJson(path, { method: "POST", readOnly: true, body: JSON.stringify(words), ...options });
   }
   noteOffersAttach.ask = noteOffersAsk;
 

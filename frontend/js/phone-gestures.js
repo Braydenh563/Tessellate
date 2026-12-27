@@ -226,5 +226,6 @@
   }
 
   onSurface("notes", initNotePage);
+  refreshNotePageNow.open = openNotePage;
   Object.assign(window, { initRowSwipe, refreshNotePageNow });
 })();

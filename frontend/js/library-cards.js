@@ -133,7 +133,7 @@ function libraryCard(item) {
   // A note's title is its first line, markup and all, so block markdown comes off before inline
   // rendering: `# Title` showed the raw `# `. Everything else has a real title, which it leaves alone.
   const said = libraryCard.called(item);
-  let cleanTitle = said.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+  let cleanTitle = libraryCard.words(said);
   const { title: shownTitle, preview: shownPreview } = libraryTitleAndPreview(
     cleanTitle,
     item.preview,
@@ -177,7 +177,7 @@ function libraryCard(item) {
     if (item.kind === "activity") {
       preview.textContent = activityDetailText(shownPreview);
     } else if (!libraryCard.codePreview(preview, item)) {
-      const cleanPreview = shownPreview.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+      const cleanPreview = libraryCard.words(shownPreview);
       renderInlineMarkdown(preview, cleanPreview, []);
     }
     card.appendChild(preview);
@@ -190,6 +190,7 @@ function libraryCard(item) {
   const when = document.createElement("span");
   when.className = "library-card-when";
   libraryCard.when(when, item);
+  detail.classList.add("library-card-fact");
   foot.append(detail, when);
   card.appendChild(foot);
 
@@ -231,6 +232,8 @@ libraryCard.when = (when, item) => {
   when.textContent = libraryCard.age(item);
   when.title = whenText(item.last_at || item.updated_at);
 };
+//: Words without their block marks, or a flattened list's empty items ("Trip · - [ ] · x").
+libraryCard.words = (text) => text.replace(/^(?:#{1,6}\s+|>\s?)/gm, "").replace(/ · (?:- )?(?:-|\[.?\])(?= ·|\s*$)/g, "");
 //: A picture goes by one name here and on Images: "harbour-dawn.jpg" there read "harbour dawn".
 libraryCard.called = (item) => (item.kind === "image" && pictureName({ original_name: item.title })) || item.title;
 //: A card's picture, split from `libraryCard`.
@@ -575,7 +578,7 @@ async function refreshLibraryServerSearch() {
 //: words dropped, a slip folded), which match beside the literal words.
 const libraryPhrase = { q: "", ids: null, rest: "", words: null };
 
-async function refreshLibraryPhrase() {
+libraryPhrase.read = async () => {
   const query = ($("library-search")?.value || "").trim().toLowerCase();
   if (query === libraryPhrase.q) return;
   Object.assign(libraryPhrase, { q: query, ids: null, rest: "", words: null });
@@ -588,10 +591,10 @@ async function refreshLibraryPhrase() {
   } catch {
     // No reading: the words search as before.
   }
-}
+};
 
 async function runLibrarySearch() {
-  await Promise.all([refreshLibrarySemantic(), refreshLibraryServerSearch(), refreshLibraryPhrase()]);
+  await Promise.all([refreshLibrarySemantic(), refreshLibraryServerSearch(), libraryPhrase.read()]);
   libraryCurrentPage = 1; // a new search can move an item off whatever page it was on
   renderLibraryFilters();
   renderLibrary();

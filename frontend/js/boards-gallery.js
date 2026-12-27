@@ -233,7 +233,7 @@
     //: a board card is already a `.library-card`, so this is the whole change:
     //: the same class the All sub-tab toggles, driven by the same preference.
     //: Rows by default on a phone, where a card is about 318 px tall and two fit a screen (L-whiteboard-102); a saved choice wins.
-    grid.classList.toggle("library-list", libraryView() === "list");
+    grid.classList.toggle("library-list", libraryView("boards") === "list");
     grid.replaceChildren();
     if (!shown.length) {
       //: First-run copy only with no boards at all (L-whiteboard-99).
@@ -284,6 +284,7 @@
       // lines here and four in the dashboard's own widget, which is how the two
       // came to disagree about what to call a map's objects.
       const count = document.createElement("span");
+      count.className = "library-card-fact";
       count.textContent = mapCountLabel(board);
       meta.appendChild(count);
       //: **When it last changed**, which every other Library card says and this

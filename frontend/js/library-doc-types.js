@@ -8,11 +8,12 @@
 //: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents". With none it is the plain name:
 //: the empty state under it says there are none (DESIGN.md, Page anatomy 5).
 nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
-  const title = document.querySelector(`.dock[data-dock-name="${dock}"] .dock-identity h2`);
+  const title = document.querySelector(`:is(.dock[data-dock-name="${dock}"] .dock-identity, div > [data-of="${dock}"]) > h2`);
   if (!title) return;
   //: With nothing in the view, search, sort and filter have nothing to act on: they keep their place, dimmed. A control already holding
   //: a value stays live, so it can be taken off; All stays live, since its Show binned finds what is not counted.
-  const bar = title.closest(".dock");
+  const bar = title.closest(".dock, [data-of]");
+  if (document.documentElement.dataset.design) blend.counted(title, n, of, nounCount(of, one, many));
   const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
   const idle = !of && dock !== "library" && !asked;
   for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
@@ -396,10 +397,11 @@ const LIBRARY_VIEW_KEY = "libraryView";
 
 //: A phone with no saved choice takes rows on every tab (a card is one to a screen's width there, L-whiteboard-102).
 //: Every Rows/Cards switch is a `button[data-library-view]`; they share the one stored choice.
+//: The blend starts everything as cards (blend-library.js).
 function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
-  if (saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
-  return saved === "list" ? "list" : "grid";
+  const rows = saved || (!document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches && "list");
+  return rows === "list" ? "list" : "grid";
 }
 
 function libraryKeyOf(item) {

@@ -102,7 +102,7 @@
       const node = picked && (s.byId.get(picked.id) || picked);
       if (!node || !Number.isFinite(node.x) || !Number.isFinite(node.y)) continue;
       ctx.beginPath();
-      ctx.arc(node.x, node.y, gcDotR(node, s) + 9 / k, 0, Math.PI * 2);
+      GC.gcDot(ctx, node.x, node.y, gcDotR(node, s) + 9 / k);
       ctx.strokeStyle = gcTokens.card;
       ctx.lineWidth = 6 / k;
       ctx.stroke();
@@ -128,7 +128,7 @@
           continue;
         }
         ctx.beginPath();
-        ctx.arc(node.x, node.y, gcDotR(node, s) + 5 / k, 0, Math.PI * 2);
+        GC.gcDot(ctx, node.x, node.y, gcDotR(node, s) + 5 / k);
         ctx.stroke();
       }
       ctx.restore();
@@ -660,5 +660,5 @@
     else done();
   }
 
-  Object.assign(GC, { gcClearSelection, gcThemeGhost, gcDrawSelection, gcDrawLasso, gcDrawLassoOver, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock });
+  Object.assign(GC, { gcClearSelection, gcThemeGhost, gcDrawSelection, gcDrawLasso, gcDrawLassoOver, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock, gcShowNodeMenu, gcShowGroundMenu });
 })();

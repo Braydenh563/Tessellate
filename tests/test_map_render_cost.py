@@ -244,7 +244,7 @@ def test_a_closed_select_menu_is_not_rebuilt_for_an_option_that_changed() -> Non
     src = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
     assert "new MutationObserver(rebuild)" not in src
     assert 'menu.classList.contains("hidden") ? syncValue() : rebuild()' in src
-    assert "      rebuild();\n      openActionMenu(menu, opener);" in src
+    assert "      rebuild();\n      if (rich || !enhanceSelect.sheet?.(menu, opener, label)) openActionMenu(menu, opener);" in src
 
 
 def test_the_render_after_the_servers_answer_redraws_only_the_new_topics_lines() -> None:

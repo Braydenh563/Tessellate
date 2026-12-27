@@ -256,7 +256,7 @@ const LOOK = {
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
   //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.
   _r.style.setProperty("--opening-hue", pref("opening-hue", ""));
-  if (localStorage.getItem("contrast") === "on") _r.dataset.contrast = "on";
+  if (pref("contrast", "") === "on") _r.dataset.contrast = "on";
 
   _r.dataset.fontsize = pref("fontsize", "normal");
   _r.dataset.font = pref("font", "system");
@@ -287,4 +287,28 @@ const LOOK = {
   _r.style.setProperty("--bg-art-opacity", Number(pref("bg-intensity", "45")) / 100);
   const page = pref("page-bg", null);
   if (CSS.supports("background", page)) _r.style.setProperty("--page", page);
+})();
+
+//: **The blended design** (design/blend/system.md): `?design=blend` or `?design=now` chooses, and the choice is kept.
+(function () {
+  const asked = /[?&]design=(blend|now)(?:&|$)/.exec(location.search)?.[1];
+  //: Kept through `prefs`, which loads at the end of the body; this boot reads the address itself.
+  if (asked) document.addEventListener("DOMContentLoaded", () => prefs.set("design", asked), { once: true });
+  if ((asked || localStorage.getItem("design")) !== "blend") return;
+  document.documentElement.dataset.design = "blend";
+  //: Listed on this script's own tag, where the server gives each file its own stamp.
+  //: The opening's tiles, put in as each sheet lands: the first picture waits for those, so they are in it. What the
+  //: page has not read by then comes when it is read.
+  const tiles = () => {
+    const art = document.getElementById("open-tiles-art");
+    if (art && !document.getElementById("open-tiles")) document.body.prepend(art.content.cloneNode(true));
+    for (const at of document.querySelectorAll("#boot-splash:not(:has(> .open-tiles)), #lock-card:not(:has(> .open-tiles))"))
+      at.insertAdjacentHTML("afterbegin", '<svg class="open-tiles" aria-hidden="true"><use href="#open-tiles"></use></svg>');
+  };
+  document.addEventListener("readystatechange", tiles, { once: true });
+  for (const src of document.currentScript.dataset.blend.split(" ")) {
+    const sheet = /css/.test(src);
+    //: The scripts run in this order, and neither they nor the fonts hold the page up.
+    document.head.append(Object.assign(document.createElement(sheet ? "link" : "script"), sheet ? { rel: "stylesheet", blocking: "render", href: src, onload: tiles } : { src, async: false }));
+  }
 })();

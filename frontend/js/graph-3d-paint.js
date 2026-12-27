@@ -36,10 +36,11 @@ varying vec4 ink; varying float edge; void main() {
   r = vec2(disc.z, all) * dpr; ink = rgba; if (glow <= 0.0) r.y = -r.y; }`,
     `precision highp float; varying vec4 ink; varying vec2 r; uniform vec3 rim; uniform float dpr, halo;
 float soft(float x) { return x * x * (0.8 + 0.2 * x); }
+float tile(vec2 p) { p = abs(p); return max(p.x, p.x * 0.5 + p.y * 0.866) / 0.9; } // a design's own mark (GC.look), flat: a halo under nothing asks for it
 void main() {
-  float all = abs(r.y); float d = length(gl_PointCoord - 0.5) * 2.0 * all; float body = clamp(r.x + 0.5 - d, 0.0, 1.0);
-  float ring = clamp(r.x - dpr + 0.5 - d, 0.0, 1.0); vec3 c = mix(rim, ink.rgb * (1.0 + 0.16 * (1.0 - d / max(r.x, 1.0))), r.x > 3.0 * dpr ? ring : 1.0);
-  float g = r.y > 0.0 ? halo * soft(clamp(1.0 - (d - r.x) / (all - r.x), 0.0, 1.0)) * (1.0 - body) : 0.0;
+  float all = abs(r.y); vec2 p = (gl_PointCoord - 0.5) * 2.0 * all; bool flat_ = halo < 0.0; float d = flat_ ? tile(p) : length(p); float body = clamp(r.x + 0.5 - d, 0.0, 1.0);
+  float ring = clamp(r.x - dpr + 0.5 - d, 0.0, 1.0); vec3 c = mix(rim, ink.rgb * (1.0 + (flat_ ? 0.0 : 0.16) * (1.0 - d / max(r.x, 1.0))), r.x > 3.0 * dpr ? ring : 1.0);
+  float g = flat_ ? (all > r.x * 3.0 && r.y > 0.0 ? 0.25 * clamp(r.x * 1.7 - d, 0.0, 1.0) * (1.0 - body) : 0.0) : r.y > 0.0 ? halo * soft(clamp(1.0 - (d - r.x) / (all - r.x), 0.0, 1.0)) * (1.0 - body) : 0.0;
   float a = (body + g) * ink.a; gl_FragColor = vec4((min(c, 1.0) * body + ink.rgb * g) * ink.a, a); }`],
   };
   const NOTE = 8; // x, y, r, red, green, blue, alpha, glow
@@ -307,13 +308,13 @@ void main() {
             ctx.globalAlpha = alpha * 0.22;
             ctx.fillStyle = css(red, green, blue);
             ctx.beginPath();
-            ctx.arc(x, y, r * 2, 0, Math.PI * 2);
+            window.GraphCanvasKit.gcDot(ctx, x, y, r * 2);
             ctx.fill();
           }
           ctx.globalAlpha = alpha;
           ctx.fillStyle = css(red, green, blue);
           ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
+          window.GraphCanvasKit.gcDot(ctx, x, y, r);
           ctx.fill();
         }
         ctx.globalAlpha = 1;

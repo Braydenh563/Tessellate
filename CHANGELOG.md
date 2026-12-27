@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: the check of every list's placeholders opens three screens at a time on a runner of its own; one by one it outlasted the whole browser job.
 - Chat: a long repeated line in a note can no longer hold up a question about what something costs now.
 - Dashboard: with a slow local model, the day's lines no longer stop with an error when they are asked for again.
+- A new design, as a preview: Settings, Appearance, "New design, preview" lays every page out afresh, with every tool kept; the same switch puts the old one back.
+- Ask: only questions that make sense on their own come back under "Ask again"; "yes", "hello" or "the second one" no longer do, and a note called Inbox is no longer offered as something to ask about.
 - Graph: the close button on a note's card stays in the corner however long the title is.
 - A window's position and minimise buttons stay in its head instead of appearing under the pointer, and the icons over a Settings page sit in the middle of their buttons, clear of the line below.
 - The buttons at the top of a Settings page show their whole focus ring, and on a phone the map's topic bar keeps a gap between its controls.

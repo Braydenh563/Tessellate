@@ -1,0 +1,1066 @@
+
+/* === Settings: a list and its page ===================================================================================
+   A grey list beside the rail, the page's name large, one column of rows no wider than the eye takes in at once, and room
+   between them instead of lines. A choice is words, the chosen one in ink; one field finds any of it. Moved or sized by
+   hand it is the app's panel again: the frame below is for the card at rest. */
+¶ > .dialog-head,
+¶ > .panel-grip,
+@@ > .panel-sized-w > .dialog-head #settings-profile-btn,
+@@ > .panel-sized-w > .dialog-head #settings-guide-btn,
+@@ > .panel-sized-w > .dialog-head #settings-modal-nav,
+§ .settings-section > .pane-tabs-bar,
+§ .settings-section > .dock .settings-fold-all,
+§ .settings-section > .dock [data-pop-out],
+§ .settings-section > .dock .settings-reset-section,
+§ .settings-section > .dock #settings-peek:not([aria-pressed="true"]),
+@@ .blend-set-head,
+@@ #settings-jump {
+  display: none;
+}
+¶ {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+@@:not(#glide):has(> .modal-card:not(.panel-sized-w)) {
+  left: var(--rail);
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+}
+@@:not(.peeking) > .modal-card:not(.panel-sized-w) {
+  background: var(--ground);
+}
+/* The page behind is seen whole: Settings steps aside for one button that brings it back, and that page can be used. */
+@@.peeking {
+  pointer-events: none;
+}
+@@.peeking > .modal-card.modal-card {
+  visibility: hidden;
+  background: none;
+}
+@@.peeking #settings-peek {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--bottom-tabs-h, 0px) + 1.5rem);
+  left: 0;
+  z-index: 2;
+  width: fit-content;
+  height: auto;
+  min-height: var(--control-h-row);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  pointer-events: auto;
+  visibility: visible;
+  background: var(--ink);
+  border: 0;
+  border-radius: 14px;
+  color: var(--ground);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+§ > .modal-body {
+  flex: 1;
+  gap: 0;
+  min-height: 0;
+}
+/* --- the list ------------------------------------------------------------------------------------------------------- */
+§ #settings-nav {
+  position: static;
+  gap: 0;
+  box-sizing: border-box;
+  padding: 1.75rem 0 1.5rem 0.5rem;
+  background: var(--rail-ground);
+  scrollbar-width: none;
+}
+§ #settings-nav::before {
+  display: none;
+}
+§ #settings-nav > [role="group"] {
+  gap: 0;
+}
+§ #settings-nav > .nav-group-label {
+  margin: 1.25rem 0 0.375rem;
+  padding: 0 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+§ #settings-nav > .settings-search-count + .nav-group-label,
+§ #settings-nav > .settings-results + .nav-group-label {
+  margin-top: 0;
+}
+§ #settings-nav button[data-section] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--control-h-body);
+  padding: 0 0.75rem;
+  background: none;
+  border-radius: 12px 0 0 12px;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+§ #settings-nav button[data-section]:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+§ #settings-nav button[data-section].active {
+  background: var(--ground);
+  font-weight: 600;
+}
+/* --- finding one ---------------------------------------------------------------------------------------------------- */
+§ #settings-nav > .settings-search-field {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(var(--control-h-row) + 0.25rem);
+  margin: 0;
+  padding: 0 0.75rem 0 1rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+}
+§ .settings-search-field > .ph {
+  display: none;
+}
+§ #settings-search {
+  height: 100%;
+  min-height: var(--target-min);
+  padding: 0;
+  font-size: var(--text-sm);
+}
+§ #settings-search::placeholder {
+  color: var(--muted);
+}
+§ .settings-search-field:focus-within {
+  outline: 2px solid var(--ink);
+}
+@@ .settings-result {
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+@@ .settings-result:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+@@ .settings-result-name {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+/* --- the page ------------------------------------------------------------------------------------------------------- */
+§ .modal-content {
+  box-sizing: border-box;
+  padding: 1.625rem 2rem 6rem 4rem;
+  scrollbar-gutter: auto;
+}
+§ .settings-section {
+  max-width: 35rem;
+}
+§ .settings-section > .dock {
+  position: static;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  height: auto;
+  min-height: calc(var(--control-h-row) + 0.25rem);
+  margin: 0 0 1.25rem;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+§ .settings-section > .dock > .dock-identity {
+  flex: 0 1 auto;
+  gap: 0.375rem;
+  min-width: 0;
+}
+§ .settings-section > .dock > .dock-identity > h3 {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: 2.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  white-space: normal;
+  outline: 0;
+}
+§ .settings-section > .dock > .dock-actions {
+  flex: none;
+  gap: 0.25rem;
+  margin: 0 0 0 auto;
+}
+@@ .blend-set-more {
+  flex: none;
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+§ .settings-section > .dock > .dock-actions + .blend-set-more {
+  margin-left: 0.25rem;
+}
+@@ .blend-set-more:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+§ .settings-section > .dock + p.muted {
+  max-width: none;
+  margin: -0.75rem 0 1.25rem;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+/* --- its parts: a heading, what it is set to, and an arrow where every row's value ends ------------------------------- */
+@@ .settings-section .settings-group,
+@@ .settings-section .fold-help-wrap {
+
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+§ .settings-section > .settings-group,
+§ .settings-section > .fold-help-wrap {
+  margin-top: 1.25rem;
+}
+§ .settings-section > .dock ~ .settings-group:not(.settings-group ~ *, .fold-help-wrap ~ *),
+§ .settings-section > .dock ~ .fold-help-wrap:not(.settings-group ~ *, .fold-help-wrap ~ *) {
+  margin-top: 0;
+}
+§ .settings-section > .settings-fold[open]:not(.is-page),
+§ .settings-section > .fold-help-wrap:has(> [open]) {
+  margin-bottom: 2.5rem;
+}
+@@ .settings-section .settings-group > summary:not(#glide) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: auto;
+  min-height: var(--control-h-row);
+  margin: 0;
+  padding: 0 2rem 0 0;
+  overflow: visible;
+  clip-path: none;
+  background: none;
+  border: 0;
+  white-space: normal;
+}
+@@ .settings-section .settings-group.is-page > summary:not(#glide):not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@@ .settings-section .settings-group > summary > h3.inline-h3 {
+  flex: 0 1 auto;
+}
+@@ .settings-section .settings-group > summary > h3 + .fold-help-slot {
+  margin-left: 0.5rem;
+}
+/* The mark stands by the heading, so what comes under it needs no room kept for it. */
+@@ .settings-section .fold-help-wrap > .fold-echo[open] > div:not(#glide) {
+  padding-inline-end: 0;
+}
+@@ .settings-section .settings-group > summary .help-head {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin: 0;
+}
+@@ .settings-section .settings-group > summary h3,
+@@ .settings-section > .settings-group > h3,
+@@ .settings-section > .settings-group > .help-head > h3:not(#glide) {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+@@ .settings-section .settings-group > summary .fold-now {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+@@ .settings-section .settings-group > summary:not(#glide)::before {
+  position: absolute;
+  right: 0.25rem;
+  font-size: 1rem;
+  color: var(--muted);
+}
+@@ .settings-section .settings-group > summary:not(#glide):hover {
+  color: var(--ink);
+}
+@@ .settings-section .fold-help-wrap > .fold-help {
+  color: var(--muted);
+}
+/* The mark that explains stands by the words it explains, here as beside the page's name. */
+@@ .settings-section .fold-help-slot {
+  align-self: center;
+  order: 1;
+  margin: 0 0 0 -0.375rem;
+}
+@@ .settings-section .fold-now {
+  order: 2;
+}
+@@ .settings-section > .settings-group > .help-head {
+  margin: 0 0 0.375rem;
+  padding: 0;
+  border: 0;
+}
+/* What a part holds may ring itself at the column's edge. */
+@@ .settings-section details[open]:not(#glide)::details-content {
+  overflow: clip;
+  overflow-clip-margin: 0.75rem;
+}
+/* A part inside a part: a smaller heading, the arrow in the same place. */
+%% .settings-section .settings-group details > summary:not(.doc-dock-menu-btn, #glide) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h-row);
+  margin: 0;
+  padding: 0 2rem 0 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+%% .settings-section .settings-group details > summary:not(.doc-dock-menu-btn, #glide)::before {
+  position: absolute;
+  right: 0.25rem;
+  margin: 0;
+  color: var(--muted);
+}
+@@ .settings-section .setting-subhead:not(#glide) {
+  margin: 1.5rem 0 0.375rem;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+/* --- its rows: what it is at the left, what it is set to at the right; space parts them ------------------------------- */
+%% .settings-section .setting-row:not(#glide):not(#glide),
+%% .settings-section .setting-check:not(#glide):not(#glide) {
+  min-height: var(--control-h-row);
+  margin: 0;
+  padding: 0.5rem 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+%% .settings-section .setting-row:not(.setting-row-stack) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+%% .settings-section .setting-row:not(.setting-row-stack) > .setting-label {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+%% .settings-section .setting-row:not(.setting-row-stack) > .setting-control,
+%% .settings-section .setting-row:not(.setting-row-stack) > .select-shell,
+%% .settings-section .setting-row:not(.setting-row-stack) > .seg {
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin: 0;
+}
+%% .settings-section .setting-label > span,
+%% .settings-section .setting-label label,
+%% .settings-section .setting-check > span {
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+%% .settings-section .setting-label > small,
+%% .settings-section .setting-check small {
+  max-width: 24rem;
+  margin-top: 0.125rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+%% .settings-section .setting-keys:not(:focus-visible) {
+  padding: 0 0.25rem;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+%% .settings-section .setting-hint-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+%% .settings-section .setting-hint-row > span:has(> button) {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+/* A mark beside a row's name takes no height from the row. */
+%% .settings-section .setting-label button.icon-only.ghost {
+  margin-block: -0.375rem;
+}
+/* What you changed says so by the arrow that puts it back, beside its name. */
+%% .settings-section .setting-modified:not(#glide)::before {
+  display: none;
+}
+%% .settings-section .setting-reset {
+  margin-inline-start: 0;
+  color: var(--muted);
+}
+/* What a row is set to: its words and an arrow. */
+%% .settings-section .select-opener:not(:focus-visible) {
+  border-color: transparent;
+}
+%% .settings-section .select-opener {
+  gap: 0.5rem;
+  width: auto;
+  min-width: 0;
+  margin-inline-start: -0.5rem;
+  padding: 0 0.25rem 0 0.5rem;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+%% .settings-section .select-opener:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+%% .settings-section .select-caret {
+  color: var(--muted);
+}
+/* One of a few: every choice in sight, the chosen one in ink. */
+%% .settings-section .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 0.25rem 0 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+%% .settings-section .seg::before,
+%% .settings-section .seg .ph-lead {
+  display: none;
+}
+%% .settings-section .seg > button:not(#glide) {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+%% .settings-section .seg > button:not(#glide):is(:hover, .active, [aria-pressed="true"]) {
+  color: var(--ink);
+}
+%% .settings-section .seg > button:not(#glide):is(.active, [aria-pressed="true"]) {
+  font-weight: 600;
+}
+/* The words that thin a grid of looks are the same words. */
+%% .look-filters {
+  gap: 0 1.25rem;
+}
+%% .look-filters > .look-filter:not(#glide) {
+  min-height: var(--target-min);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+%% .look-filters > .look-filter:not(#glide)[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+%% .settings-section input[type="checkbox"][role="switch"]:checked {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+%% .settings-section input[type="checkbox"][role="switch"]:checked::after {
+  background: var(--ground);
+}
+%% .settings-section.settings-section button.ghost:not([role], .icon-only, .fold-help, .select-opener, .linklike, .setting-keys, .shortcut-key, .settings-pane-new, .menu-item, .theme-card) {
+  padding: 0 0.875rem;
+  background: var(--btn-fill);
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+/* One of several, each with a line about itself: a tick stands where the switch would. */
+%% .settings-section .provider-option {
+  gap: 0;
+  padding: 0.5rem 2.5rem 0.5rem 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+%% .settings-section .provider-option strong {
+  font-weight: 400;
+}
+%% .settings-section .provider-option:has(:checked) strong {
+  font-weight: 600;
+}
+%% .settings-section .provider-option:has(:checked)::after {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  color: var(--ink);
+  font: 1.125rem/1 Phosphor, "Phosphor Full";
+  translate: 0 -50%;
+  content: "\e182";
+}
+%% .settings-section .provider-option .provider-detail {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+%% .settings-section .status:not(.hidden, :empty, #glide) {
+  margin: 0.25rem 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-indent: 0;
+}
+%% .settings-section button:is(.small, :not([class])):not(.ghost, .icon-only, .select-opener, .menu-item, .linklike) {
+  background: var(--ink);
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--ground);
+}
+%% .settings-section button:is(.small, :not([class])):not(.ghost, .icon-only, .select-opener, .menu-item, .linklike):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 86%, var(--ground));
+}
+%% .settings-section > .dock + .status:not(.hidden, :empty, #glide) {
+  margin: -0.75rem 0 1.25rem;
+}
+/* Its light stands before the words, on the column's own edge. */
+%% .settings-section .status:not(.hidden, :empty, #glide)::before {
+  position: static;
+  display: inline-block;
+  margin: 0 0.5rem 0 0;
+  translate: none;
+  transform: none;
+}
+@@ .settings-section > p.muted:not(#glide) {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+%% .settings-section .linklike {
+  text-align: left;
+}
+/* What a page keeps is a list: a name, what is said of it, and its acts in words. */
+%% .settings-section .entry-list > li:not(#glide),
+%% .settings-section .extras-list > li:not(#glide),
+%% .settings-section .shortcut-list > li:not(#glide) {
+  padding: 0.5rem 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+%% .settings-section .entry-list .item-title,
+%% .settings-section .entry-list .entry-title,
+%% .settings-section .extras-list strong {
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+%% .settings-section .entry-list .item-writes {
+  color: var(--muted);
+}
+/* What there is to read about one of them opens from a quiet word, not from a second heading. */
+%% .settings-section .settings-group li details > summary:not(.doc-dock-menu-btn, #glide):not(#glide) {
+  width: fit-content;
+  min-height: var(--target-min);
+  padding: 0 1.25rem 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+%% .settings-section .settings-group li details > summary:not(.doc-dock-menu-btn, #glide):not(#glide)::before {
+  right: 0;
+}
+/* A part of the app to be shown round is a row that opens, like any other list's. */
+@@ .settings-section.settings-section button.tour-row:not([role]) {
+  padding: 0.5rem 0.75rem;
+  margin-inline: -0.75rem;
+  width: calc(100% + 1.5rem);
+  background: none;
+}
+@@ .settings-section.settings-section button.tour-row:not([role]):hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+@@ .settings-section .tour-row-name {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+@@ .settings-section .tour-row-blurb {
+  color: var(--muted);
+}
+@@ .settings-section .tour-replay-row:not(#glide) {
+  margin: 0.25rem 0 0;
+}
+@@ .settings-section .tour-replay-row > button:not(#glide) {
+  flex: none;
+  width: auto;
+}
+/* How many of them are here is a fact about the row, not a label on it. */
+%% .settings-section .extras-list .item-label {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+@@ .settings-section .tour-replay-buttons {
+  margin-top: 1rem;
+}
+/* Facts are one column of two: what, and what it is. */
+@@ .settings-section .about-hero:not(#glide) {
+  margin-top: 0;
+}
+@@ .settings-section .about-facts:not(#glide) {
+  display: block;
+  margin-top: 1rem;
+}
+@@ .settings-section .about-facts:not(#glide) > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  padding: 0.375rem 0;
+  border: 0;
+}
+%% .settings-section .look-check {
+  color: var(--ink);
+}
+%% .settings-section .skill-blurb {
+  font-size: var(--text-sm);
+}
+%% .settings-section .entry-actions > .ghost:not(.icon-only, #glide) {
+  padding: 0 0.625rem;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+%% .settings-section .entry-actions > .ghost:not(.icon-only, #glide):hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+%% .settings-section .notice {
+  padding: 0.75rem 1rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+/* A warning and a failure are known by the word before them. */
+@@ .log-list li:not(#glide) {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+/* A field that thins the page out is the grey kind, as finding always is; a field you fill in has an edge. */
+%% .settings-section .search-field {
+  background: var(--rail-ground);
+  border-color: transparent;
+  border-radius: 10px;
+  box-shadow: none;
+}
+/* The log is read across, with a field and acts of its own: they stand on a line under its name. */
+§ #settings-logs {
+  max-width: 52rem;
+}
+§ #settings-logs .log-live:not(#glide) {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+§ #settings-logs > .dock {
+  max-width: 35rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 0.25rem;
+}
+§ #settings-logs > .dock > .dock-identity {
+  flex: 1 1 calc(100% - 3rem);
+}
+§ #settings-logs > .dock > .blend-set-more {
+  order: 1;
+}
+§ #settings-logs > .dock > .dock-find {
+  flex: 1 1 14rem;
+  order: 2;
+}
+§ #settings-logs > .dock > .dock-actions {
+  order: 3;
+}
+/* --- a wide enough window: the list beside the page ------------------------------------------------------------------ */
+@media (min-width: 819.98px) {
+  § > .modal-body {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+  }
+  § #settings-nav > .settings-search-field {
+    height: var(--control-h-touch);
+    margin: 0 0.75rem 1.25rem 0;
+    padding: 0 0.75rem;
+    background: var(--ground);
+    border-radius: 12px;
+  }
+}
+/* Where the window has room past the column, the field stands where every other page has its box, and what it finds hangs
+   from it. Anywhere narrower it heads the list, and what it finds takes the list's place. */
+@@[data-aside] > .modal-card:not(.panel-sized-w) #settings-nav > .settings-search-field {
+  height: calc(var(--control-h-row) + 0.25rem);
+  margin: 0;
+  padding: 0 0.75rem 0 1rem;
+  background: var(--rail-ground);
+  border-radius: 14px;
+  position: absolute;
+  z-index: 2;
+  top: 1.25rem;
+  right: 2rem;
+  width: 17.5rem;
+}
+@@[data-aside][data-find] #settings-nav > .settings-search-count {
+  position: absolute;
+  z-index: 2;
+  top: 4.75rem;
+  right: 2rem;
+  box-sizing: border-box;
+  width: 21rem;
+  margin: 0;
+  padding: 0.75rem 1.25rem 0.25rem;
+  background: var(--ground);
+  border-radius: 16px 16px 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+@@[data-aside][data-find] #settings-nav > .settings-results {
+  position: absolute;
+  z-index: 2;
+  top: 6.875rem;
+  right: 2rem;
+  box-sizing: border-box;
+  width: 21rem;
+  max-height: calc(100% - 8.5rem);
+  margin: 0;
+  padding: 0.25rem 0.5rem 0.5rem;
+  overflow-y: auto;
+  background: var(--ground);
+  border: 0;
+  border-radius: 0 0 16px 16px;
+}
+@@:not([data-aside])[data-find] #settings-nav > .nav-group-label:not(#glide),
+@@:not([data-aside])[data-find] #settings-nav > [role="group"]:not(#glide) {
+  display: none;
+}
+@@:not([data-aside]) #settings-nav > .settings-search-count {
+  margin: 0.5rem 0 0.25rem;
+  padding: 0 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+@@:not([data-aside]) #settings-nav > .settings-results {
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+}
+/* --- no room for both: the list is the page you go back to ----------------------------------------------------------- */
+@media (max-width: 819.98px) {
+  § > .blend-set-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: var(--control-h-row);
+    padding: 0.5rem 0.75rem 0 1.25rem;
+  }
+  @@[data-list] .blend-set-back,
+  @@:not([data-list]) .blend-set-word,
+  @@[data-list] .modal-content,
+  @@:not([data-list]) > .modal-card:not(.panel-sized-w) #settings-nav {
+    display: none;
+  }
+  @@ .blend-set-back {
+    gap: 0.25rem;
+    margin-left: -0.375rem;
+    padding: 0 0.5rem 0 0;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  @@ .blend-set-word {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  § > .modal-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  § #settings-nav {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    max-height: none;
+    padding: 0.75rem 1.25rem 7rem;
+    overflow-y: auto;
+    background: none;
+    border: 0;
+  }
+  § #settings-nav > [role="group"],
+  § #settings-nav > .nav-group-label:not(.hidden) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  § #settings-nav > .nav-group-label {
+    padding: 0;
+  }
+  § #settings-nav button[data-section] {
+    width: 100%;
+    min-height: var(--control-h-row);
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    font-size: 1.0625rem;
+  }
+  § #settings-nav button[data-section].active {
+    background: none;
+    font-weight: 400;
+  }
+  @@:not([data-aside]) #settings-nav > .settings-search-count {
+    padding: 0;
+  }
+  @@ .settings-result {
+    margin-inline: -0.75rem;
+    width: calc(100% + 1.5rem);
+  }
+  § .modal-content {
+    padding: 0.25rem 1.25rem 7rem;
+  }
+  § .settings-section {
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+  § .settings-section > .dock > .dock-identity > h3 {
+    font-size: 1.75rem;
+  }
+  %% .settings-section .setting-row:not(.setting-row-stack):has(> .seg) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  %% .settings-section .setting-row:not(.setting-row-stack):has(> .seg) > .setting-label {
+    flex: none;
+  }
+}
+@media (max-width: 599.98px) {
+  %% .settings-section .setting-row:not(.setting-row-stack) > .setting-label {
+    flex-basis: 9.25rem;
+  }
+}
+/* On a phone the list is a page over the same dock, and its field lies where the box lies on every other page. */
+@media (max-width: 599.98px) {
+  @@:not(#glide):has(> .modal-card:not(.panel-sized-w)) {
+    bottom: calc(var(--dock) + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    height: auto;
+  }
+  @@[data-list] > .modal-card:not(.panel-sized-w) > .modal-body {
+    padding-bottom: 4rem;
+  }
+  § #settings-nav {
+    padding-bottom: 1.5rem;
+  }
+  § .modal-content {
+    padding-bottom: 3rem;
+  }
+  § #settings-nav > .settings-search-field {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: calc(var(--control-h-row) + 1.25rem);
+    padding: 0.75rem 0.75rem 0.25rem;
+    border-radius: 0;
+  }
+  § #settings-nav > .settings-search-field:focus-within {
+    outline: 0;
+  }
+  § #settings-nav #settings-search {
+    height: 100%;
+    min-height: var(--target-min);
+    padding: 0 1rem;
+    background: var(--ground);
+    border-radius: 14px;
+    font-size: 1rem;
+  }
+}
+/* A finger leaves no hover behind it. */
+@media (hover: none) {
+  %% .settings-section .setting-keys {
+    display: none;
+  }
+  § #settings-nav button[data-section]:not(.active):hover,
+  @@ .settings-result:hover {
+    background: none;
+  }
+}
+/* Set down beside the page it is the same thing, smaller. */
+@@ > .modal-card.panel-sized-w:not(#glide) {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+@@ > .modal-card.panel-sized-w > .dialog-head {
+  margin: 0;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+}
+/* The corner that sizes it floats over the page's foot. */
+@@ > .panel-sized-w > .panel-grip,
+~~#appearance-panel > .panel-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+@@ > .panel-sized-w > .modal-body {
+  gap: 0;
+  padding: 0;
+}
+@@ > .modal-card.panel-sized-w .modal-content {
+  padding: 1.25rem 1.5rem 3rem;
+}
+@@ > .modal-card.panel-sized-w #settings-nav {
+  padding-top: 1rem;
+  border-radius: 0 12px 0 0;
+}
+@@ > .panel-sized-w .pop-glyph,
+~~#appearance-panel .pop-glyph,
+~~#appearance-panel .pop-tab-glyph,
+~~#appearance-panel .pop-count {
+  display: none;
+}
+/* Appearance taken out of Settings: the same column, floating over the page it changes. */
+~~#appearance-panel:not(.peeking) {
+  background: var(--ground);
+  border-color: var(--line);
+  border-radius: 14px;
+}
+~~#appearance-panel > .dialog-head {
+  padding: 0.75rem 0.75rem 0.5rem 1.25rem;
+}
+~~#appearance-panel > .pane-tabs-bar {
+  padding: 0 1.25rem;
+}
+~~#appearance-panel > .pane-tabs-bar button:not(.scroll-row-arrow, #glide) {
+  padding: 0;
+  margin-right: 1.25rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-weight: 400;
+}
+~~#appearance-panel > .pane-tabs-bar button:not(.scroll-row-arrow, #glide).active {
+  color: var(--ink);
+  font-weight: 600;
+}
+~~#appearance-panel .settings-group {
+  padding-inline: 0;
+  background: none;
+}
+~~#appearance-panel > .appearance-panel-body {
+  padding: 0.75rem 1.25rem 1.5rem;
+  background: none;
+}
+@@ > .modal-card.panel-sized-w .settings-section > .dock > .dock-identity > h3 {
+  font-size: 1.5rem;
+}
+@media (min-width: 820px) {
+  @@ > .modal-card.panel-sized-w > .modal-body {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+}
+/* One place is chosen at a time: with Settings open it is Settings, and the page behind it gives its up. */
+~~body.settings-open #top-bar #tab-bar > button[role="tab"].active:not(#glide),
+~~body.settings-open #top-bar #tab-bar > button[role="tab"].active:not(#glide) .tab-label {
+  color: var(--muted) !important;
+  font-weight: 400;
+}
+/* What the app says in passing stands clear of the column. */
+@media (min-width: 1100px) {
+  ~~body.settings-open #toast-box > .toast {
+    max-width: 21.5rem;
+  }
+}
+~~body.settings-open #phone-tab-dock #tab-bar > button.active:not(#glide),
+~~body.settings-open #phone-tab-dock #tab-bar > button.active:not(#glide) .tab-label,
+~~body.settings-open #phone-tab-dock #tab-bar > button.active:not(#glide) .tab-icon {
+  color: var(--muted) !important;
+  font-weight: 400;
+}
+~~body.settings-open #phone-tab-dock > button:last-child:not(#glide),
+~~body.settings-open .blend-foot > .is-settings {
+  color: var(--ink);
+  font-weight: 600;
+}

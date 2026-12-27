@@ -983,7 +983,7 @@ openNavHistoryMenu.tableScroller = function tableScroller() {
 
 //: A popup opened from the keyboard takes focus to its first item, as action menus and Notifications do (L-ui-modernisation-375);
 //: a pointer press leaves focus alone. `:focus-visible` on the opener is how a key press shows.
-openNavHistoryMenu.focusFirst = function focusMenuForKeyboard(opener, menu) {
+openNavHistoryMenu.focusFirst = function (opener, menu) {
   if (!opener?.matches?.(":focus-visible")) return;
   //: The first one that is drawn: a filter field stays `hidden` until a list is long.
   [...menu.querySelectorAll('[role^="menuitem"], button, input, a[href]')].find((item) => item.getClientRects().length)?.focus({ preventScroll: true });

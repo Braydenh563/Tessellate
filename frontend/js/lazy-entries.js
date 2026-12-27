@@ -698,7 +698,7 @@ document.addEventListener("keydown", (event) => {
 //: **The characters** (audit 1028 S3). avatars.js and atlas.js, the faces, the
 //: companion and Atlas, were 248 KB of the 574 KB gzipped the lock screen waited
 //: for; they are the `characters` bundle now and arrive once the app is open and
-//: idle (`loadCharactersIdle`, called when the opening curtain lifts). Until then
+//: idle (page-ahead.js `loadCharactersIdle`, called when the opening curtain lifts). Until then
 //: a call into them goes one of three ways, and each is chosen by what the caller
 //: does with the answer:
 //:
@@ -766,13 +766,6 @@ function runCharacterJob(fn, args = []) {
   } catch (error) {
     console.error(error);
   }
-}
-
-
-function loadCharactersIdle() {
-  const load = () => ensureModule("characters").then((ok) => ok || charactersLost());
-  if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 3000 });
-  else setTimeout(load, 400);
 }
 
 function installCharacterStandIns(names, replay) {

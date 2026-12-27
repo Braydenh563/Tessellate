@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 0 | 21 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 3 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 69 | 9 | 0 | 20 | 78 |
-| all | 0 | 135 | 16 | 1 | 100 | 151 |
+| general | 0 | 70 | 9 | 0 | 20 | 79 |
+| all | 0 | 136 | 16 | 1 | 100 | 152 |
 
 ## Dispatch
 
@@ -209,6 +209,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8519** `general` open, M: Land w-importundo: an import's Undo and Bring back; drive import, Undo, edit, Bring back, Undo again and Restore all before the merge. From hub 25, 2026-12-27. Evidence: claude/w-importundo-1227 ad2eb9d8b8
 - [ ] **L-general-8520** `general` open, S: Land w-companions2: size sentences for companions and avatars, and a redo that is no second deed; review the fix diff first. From hub 25, 2026-12-27. Evidence: claude/w-companions2-1227 747eab091a, reported finished
 - [ ] **L-general-8523** `general` open, M: A long title pushes the close button down its row, outside dialogs. From owner, 2026-12-27. Evidence: "text pushes x close button down. issue across app but redesign may fix?" The graph's hover card is fixed (graph-lazy.css). Cause: `button.icon-only { align-self: center }` (07-whiteboard-misc.css:2828) beats a one-class rule. Dialogs and sheets keep a one-line title and are sound. To measure with a five-line title, in both looks: every hand-built head and row with a person's own words beside an icon button (popover-head, tour-head, contact-pane-head, capture-card-head, digest-card-head, note-embed-head, library-file-reading-head, model-card-head, toasts, banners)
+- [ ] **L-general-8524** `general` open, S: New design: the update bar under the Library rail, and a Reminders line naming a box that is not there. From hub 25 look at the new design, 2026-12-27. Evidence: Measured on ten notes, 1366 and 390: with ?design=blend, the update bar's first words sit under the Library's section rail at 1366; the empty Reminders line says 'the box beside this' where there is only New reminder
 - [ ] **L-general-14300** `general` open, S: Windows screen check: fullscreen sometimes finds no window ("list index out of range") when WebView2 stops its start with E_ABORT. From hub B's closing, 2026-12-27. Evidence: run 52099595142 on 1bc8b1858, right after overlay-interval; run 52096266835 on ea1519463 passed the same check. packaging/device_check.py check_fullscreen: find why the window before it is still closing
 
 ## Owner calls
