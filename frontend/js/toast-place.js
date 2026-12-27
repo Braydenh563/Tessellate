@@ -155,10 +155,11 @@
 
   //: **A phone's search page is all results**, with no room beside or above them: "3 reminders are due" stood on the first
   //: two for as long as the search was open (L-ui-modernisation-12050). A notice there waits, unseen and with its time
-  //: held, until the search closes. An error or an Undo is about what was just pressed, so it still comes at once.
+  //: held, until the search closes; so does one while a search field is typed in, on any page. An error or an Undo is about what was just pressed, so it still comes at once.
   function wait(box) {
-    const search = document.getElementById("finder-overlay");
-    const on = innerWidth < 600 && Boolean(search) && !search.classList.contains("hidden");
+    const page = document.getElementById("finder-overlay");
+    const searching = (page && !page.classList.contains("hidden")) || document.activeElement?.type === "search";
+    const on = innerWidth < 600 && Boolean(searching);
     for (const note of box.children) note.classList?.toggle("is-waiting", on && !note.toastUndo && !note.classList.contains("error"));
   }
 
