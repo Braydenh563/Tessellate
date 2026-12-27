@@ -28,6 +28,15 @@ def _text(events: list[dict]) -> str:
     return "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
 
 
+@pytest.mark.parametrize(("typed", "line"), [
+    ("what causes the double tides in the Solent", "what causes the double tides in the Solent"),
+    ("what is the capital of Frnace", "what is the capital of France"),
+    ("What Is The Captial Of Spain", "What Is The capital Of Spain"),
+])
+def test_a_word_typed_as_a_name_is_only_read_as_a_name(book, typed: str, line: str) -> None:  # noqa: ANN001
+    assert typed_line.read(typed, book[1]).line == line
+
+
 #: One of each shape, and the readers that looked at the words as typed: the router of general knowledge, the
 #: converter, the counts, the Guide.
 @pytest.mark.parametrize(("typed", "clean"), [

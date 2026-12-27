@@ -15,6 +15,7 @@ from tessellate.repo import chat_pool as chat_pool_repo, documents, references
 
 typed_line.AS_TYPED[0] = composer_general.complete_as_typed
 typed_line.AS_SPELT[0] = composer_general.composer_known.prose
+typed_line.NAMES[0] = composer_general.composer_known.names
 #: Kinds a note could answer better; a sum, a rewrite or a letter is the same whatever the notes hold.
 _NOTES_COULD = frozenset({"teach", "advice", "article", "sides", "near", "cannot"})
 #: Kinds that hold whatever is attached or open: help in an emergency, a feeling, work on text that came with the ask.
@@ -105,12 +106,17 @@ def _attached(body) -> bool:  # noqa: ANN001
     return bool(body.note_ids or body.document_ids or body.file_ids or body.media_file_ids or body.board_ids or body.thing_refs)
 
 
+def _of_one_place(question: str, general: composer_general.General) -> bool:
+    """Whether it names something the card does not ("what causes the double tides in the Solent"): the web can be asked about that one."""
+    return general.kind in ("advice", "article") and any(w not in general.text.lower() for w in typed_line.typed_as_names(question))
+
+
 def _elsewhere(req, general: composer_general.General, follow, web: bool) -> bool:  # noqa: ANN001
     """Whether another reader has the better claim: the web when it is on, what is attached or open, the talk so far."""
     body = req.body
     if general.kind in _WHATEVER:
         return False
-    if web and composer_general.WEB in general.text:
+    if web and (composer_general.WEB in general.text or _of_one_place(req.body.question or "", general)):
         return True
     if general.kind in ("maths", "draft"):
         return False

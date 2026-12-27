@@ -31,6 +31,8 @@ from tessellate.search import own_vocabulary, query, search_manager
 AS_TYPED = [lambda text: False]
 #: The words the general answers are written with, put here the same way: "isa" is no slip.
 AS_SPELT = [frozenset]
+#: The names among them, put here the same way.
+NAMES = [frozenset]
 #: Words in quotes, a link's or in code are given letter by letter.
 _GIVEN = re.compile(r"“[^“”]*”|\"[^\"]*\"|\[\[[^\[\]]*\]\]")
 #: A name being given to something: "add the tag blindtest" makes that tag, not the word it is one letter from.
@@ -75,9 +77,18 @@ def _as_written(session: Session, text: str) -> set[str]:
     return given | (unread & AS_SPELT[0]()) | own_vocabulary.spelt_so(session, unread)
 
 
-def _of_the_world(odd: Iterator[str]) -> list[str]:
-    """ "Captial of frnace": near nothing written here, a word is read as one the general answers use, France and not fence."""
-    return [w for typed in odd for w in question_noise.one_slip_from(typed, AS_SPELT[0]())[:1]]
+def _of_the_world(odd: Iterator[str], names: set[str]) -> dict[str, str]:
+    """ "Captial of frnace": near nothing written here, a word is read as one the general answers use, France and not fence.
+    One typed as a name is only ever read as a name: the Solent is not "silent"."""
+    near = ((typed, question_noise.one_slip_from(typed, (NAMES if typed in names else AS_SPELT)[0]())) for typed in odd)
+    return {typed: found[0] for typed, found in near if found}
+
+
+def typed_as_names(text: str) -> set[str]:
+    """The words given a capital inside a line that does not give one to every word."""
+    after = _WORD.findall(text)[1:]
+    capital = {w.lower() for w in after if w[:1].isupper() and w[1:].islower()}
+    return capital if 2 * len(capital) < len(after) else set()
 
 
 def _context(session: Session, text: str, before: str = "") -> typo_context.Context:
@@ -88,8 +99,10 @@ def _context(session: Session, text: str, before: str = "") -> typo_context.Cont
     odd = [w for w in said if w not in titles and not variants.is_english(w) and w not in spelling.NAMED]
     near = search_manager.nearest_words(session, odd) if odd else {}
     #: The word nearest to them wins: a title's over a note's text, and that over one the general answers use.
-    own = dict.fromkeys(_of_the_world(w for w in odd if w not in near), _GENERAL) | dict.fromkeys(near.values(), _BODY) | dict.fromkeys(titles, _TITLE)
-    kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | _as_written(session, text)
+    names = typed_as_names(text)
+    world = _of_the_world((w for w in odd if w not in near), names)
+    own = dict.fromkeys(world.values(), _GENERAL) | dict.fromkeys(near.values(), _BODY) | dict.fromkeys(titles, _TITLE)
+    kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | {w for w in odd if w in names and w not in near and w not in world} | _as_written(session, text)
     return typo_context.Context(own, frozenset(_WORD.findall(before.lower())), beside, frozenset(kept))
 
 

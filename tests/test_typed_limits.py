@@ -80,7 +80,8 @@ def test_the_bench_refusal_names_the_switch_the_page_has():
 
 
 def test_atlas_without_a_model_says_neither_please_nor_plain_rule():
-    """Source text: the app never says Please, and "by plain rule" means nothing to a newcomer (L-chat-8601)."""
+    """Source text: the app never says Please, and "by plain rule" means nothing to a newcomer (L-chat-8601). A letter, an
+    invitation or a toast it writes is said to someone else, in the person's own name."""
     from pathlib import Path
 
     said = re.compile(r"""["'“][^"'\n]*(?:\bPlease [a-z]|by plain rule)""")
@@ -88,6 +89,7 @@ def test_atlas_without_a_model_says_neither_please_nor_plain_rule():
     found = [
         f"{path.name}: {line.strip()[:120]}"
         for path in sorted(ai.glob("composer*.py"))
+        if path.name not in ("composer_draft_letters.py", "composer_occasion.py", "composer_pieces.py")
         for line in path.read_text(encoding="utf-8").splitlines()
         if said.search(line) and not line.lstrip().startswith(("#", '"""'))
     ]

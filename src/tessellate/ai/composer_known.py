@@ -128,6 +128,12 @@ def prose() -> frozenset[str]:
     return frozenset(w for name in ("advice", "explain") for card in cards(name) for w in re.findall(r"[^\W\d_]{3,}", card["answer"].lower()))
 
 
+@functools.lru_cache(maxsize=1)
+def names() -> frozenset[str]:
+    """The names among them: written with a capital inside a sentence."""
+    return frozenset(w.lower() for name in ("advice", "explain") for card in cards(name) for w in re.findall(r"(?<=[a-z,] )[A-Z][a-z]{2,}", card["answer"]))
+
+
 def naming(name: str, thing: str) -> list[dict]:
     """Every card whose own askings name `thing`: "octopuses" finds how many hearts an octopus has."""
     wanted = frozenset(map(_stem, plain(thing).split()))
