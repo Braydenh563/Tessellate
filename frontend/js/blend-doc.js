@@ -95,14 +95,20 @@
   let on = null;
   //: A name takes as many lines as its width gives it, so it is measured again whenever the width is another.
   let across = 0;
-  const tall = { read: () => [head.offsetHeight, name.clientWidth], write: ([h, w]) => (on && (on.style.paddingTop = `${h}px`), w && w !== across && ((across = w), fit()), placed()) };
+  //: An empty page's own words were placed when the editor last measured itself, which this does not ask of it: they move along.
+  const room = (host, h) => {
+    host.style.paddingTop = `${h}px`;
+    const words = host.querySelector(".cm-layer > .cm-placeholder");
+    if (words) words.style.top = host.style.paddingTop;
+  };
+  const tall = { read: () => [head.offsetHeight, name.clientWidth], write: ([h, w]) => (on && room(on, h), w && w !== across && ((across = w), fit()), placed()) };
   const seat = () => {
     const host = rides();
     if (on && on !== host) on.style.paddingTop = "";
     on = host;
     head.classList.toggle("is-riding", Boolean(host));
     if (host ? head.parentElement !== host : head.parentElement !== main) host ? host.prepend(head) : panes.before(head);
-    if (host) host.style.paddingTop = `${head.offsetHeight}px`;
+    if (host) room(host, head.offsetHeight);
     const filed = main.querySelector(".doc-filed");
     if (filed && filed.parentElement !== head) head.append(filed);
     const run = $("doc-run-split");
