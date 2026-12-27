@@ -927,9 +927,10 @@ def replace_last_turn(
     place, instead of appending a duplicate below it (user request)."""
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
-    if len(messages) >= 2:
-        messages = messages[:-2]  # drop the last user+assistant pair
-    messages.extend(_turn_messages(body))
+    #: The pair that asked this, not simply the last one: another window may have asked more since this one was
+    #: drawn, and its turns are not this answer's to write over. None asking it: the answer is added.
+    at = next((i for i in range(len(messages) - 2, -1, -2) if messages[i].get("content") == body.question), len(messages))
+    messages[at : at + 2] = _turn_messages(body)
     conversation.messages = json.dumps(messages)
     conversation.updated_at = utcnow()
     session.commit()

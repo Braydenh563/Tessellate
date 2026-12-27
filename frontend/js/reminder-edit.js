@@ -200,12 +200,16 @@
         const timeChanged = dueInput.value !== toLocalInputValue(reminder.due_at);
         const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow, description: reminder.description || "", location: reminder.location || "", people: reminder.people || [], importance: reminder.importance || "normal" };
         const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value), description: descriptionInput.value.trim(), location: placeInput.value.trim(), people: peopleOf(peopleInput.value), importance: importanceSelect.value };
+        //: **Only what was changed here is sent.** A form open since before another window saved the same
+        //: reminder wrote every field back and undid that save.
+        for (const key of Object.keys(after)) if (JSON.stringify(after[key]) === JSON.stringify(before[key])) delete after[key], delete before[key];
         if (moved) {
           if (JSON.stringify(moved) !== JSON.stringify(times.was)) Object.assign(before, times.was), Object.assign(after, moved);
         } else if (timeChanged) {
           before.due_at = reminder.due_at;
           after.due_at = new Date(dueInput.value).toISOString();
         }
+        if (!Object.keys(after).length) return close(false);
         editingReminderId = null;
         try {
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);

@@ -636,3 +636,13 @@ def test_chat_reload_and_live_path_draw_the_chart_with_one_recipe():
     assert "drawAnswerPanels(handles.timeline.holder, message.panels)" in js
     assert "t.chart = event.chart" in js and "chart: t.chart || null" in js
     assert "if (message.chart) ensureModule(\"askHistory\").then(() => drawAskChart.inChat(handles.timeline.holder, message.chart))" in js
+
+
+def test_regenerating_in_a_window_behind_keeps_the_turns_asked_since(client):
+    """Two windows on one chat: A asks a second question, B (still showing one) asks the first again.
+    B's `turns/last` wrote its new answer over A's turn, which was then nowhere."""
+    made = client.post("/conversations", json={"question": "first question", "answer": "v1"}).json()
+    client.post(f"/conversations/{made['id']}/turns", json={"question": "asked in the other window", "answer": "theirs"})
+    client.put(f"/conversations/{made['id']}/turns/last", json={"question": "first question", "answer": "v2"})
+    said = [m["content"] for m in client.get(f"/conversations/{made['id']}").json()["messages"]]
+    assert said == ["first question", "v2", "asked in the other window", "theirs"]
