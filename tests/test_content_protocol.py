@@ -303,7 +303,9 @@ def test_the_exports_read_the_walker():
     from tessellate.entry import export_rows
     from tessellate.entry import export_folder
 
-    for fn in (export_folder.snapshot, export_folder.export, export_folder._write_documents, export_rows.export_rows):
+    #: `_write_documents` is handed the rows `export` walked, so it reads none of its own.
+    assert "session" not in inspect.signature(export_folder._write_documents).parameters
+    for fn in (export_folder.snapshot, export_folder.export, export_rows.export_rows):
         source = inspect.getsource(fn)
         assert "walk(session" in source, fn.__name__
         assert "select(Entry)" not in source and "select(Document)" not in source, fn.__name__
@@ -344,7 +346,7 @@ def test_the_folder_export_carries_a_binned_note_and_a_binned_document(client):
     finally:
         session.close()
     names = folder.namelist()
-    assert any(n.startswith(f"notes/_recycle-bin/{gone_note}-") for n in names)
+    assert any(n == "notes/_recycle-bin/a binned note.md" for n in names)
     assert index["counts"]["documents"] == 2
     ids = {d["id"] for d in index["documents"]}
     assert ids == {kept_doc, gone_doc}

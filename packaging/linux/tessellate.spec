@@ -155,7 +155,7 @@ a = Analysis(
         (str(REPO_ROOT / "LICENSE"), "."),
         (str(REPO_ROOT / "docs" / "THIRD_PARTY.md"), "."),
         # Same reason, same extraction-root convention:
-        # core/database.py's _migrations_root() looks for these two right
+        # core/paths.py's bundle_root() looks for these two right
         # beside "frontend" once sys.frozen is true. Without them, a frozen
         # build silently falls back to "Alembic config not found" (logged,
         # never fatal — see _ensure_alembic_baseline's own docstring) and

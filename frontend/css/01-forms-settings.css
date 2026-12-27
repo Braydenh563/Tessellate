@@ -3743,6 +3743,11 @@ mark.global-find-hit.global-find-current {
   border-radius: var(--radius-md);
   font-weight: 500;
 }
+
+#features-overlay .modal-nav button {
+  flex-shrink: 0;
+  min-height: max(var(--row-h), var(--target-min));
+}
 .modal-nav button:hover,
 .modal-nav button:is(:focus-visible, :has(:focus-visible)) {
   background: var(--row-hover-bg);

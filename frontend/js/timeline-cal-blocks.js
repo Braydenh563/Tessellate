@@ -187,6 +187,7 @@
     const label = `${date.toLocaleDateString(undefined, { weekday: "short" })} ${date.getDate()}`;
     const head = smallButton(label, `${timelineCal.parts.label(key, day)}: show this day`, () => {
       timelineCal.focus = key;
+      timelineCal.stepped = false;
       timelineCal.parts.span("day");
     });
     head.classList.add("timeline-cal-dayhead");
@@ -216,6 +217,7 @@
   function phoneMonth(picked, counts) {
     const go = (key) => {
       timelineCal.focus = key;
+      timelineCal.stepped = false;
       $("timeline-calendar").dataset.refocus = "1";
       paintTimelineCalendar();
     };
@@ -411,6 +413,7 @@
     input.addEventListener("change", () => {
       if (!input.value) return;
       timelineCal.focus = input.value;
+      timelineCal.stepped = false;
       $("timeline-calendar").dataset.refocus = "1";
       paintTimelineCalendar();
     });

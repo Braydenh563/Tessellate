@@ -958,9 +958,29 @@ def replace_last_turn(
     return _summary(conversation)
 
 
+class AskedBody(BaseModel):
+    """The question of the turn a window means, as that window shows it."""
+
+    question: str | None = None
+
+
+def _asked_at(messages: list[dict], index: int, question: str | None) -> int:
+    """Which turn a window means by "turn `index`" (L-general-10101).
+
+    A window counts the turns it drew, and another may have deleted or cut some since: by the count alone, Delete
+    took out the message after the one pressed. So a page names the question too, and the turn is where that
+    question now stands. Not there, or there more than once, is refused: a wrong guess loses someone's words."""
+    if question is None or (0 <= index * 2 < len(messages) and messages[index * 2].get("content") == question):
+        return index
+    found = [i // 2 for i in range(0, len(messages), 2) if messages[i].get("content") == question]
+    if len(found) != 1:
+        raise HTTPException(status_code=409, detail="This chat changed in another window, so nothing was done here.")
+    return found[0]
+
+
 @router.delete("/{conversation_id}/turns/{index}")
 def delete_turn(
-    conversation_id: int, index: int, session: Session = Depends(get_session)
+    conversation_id: int, index: int, body: AskedBody | None = None, session: Session = Depends(get_session)
 ) -> dict:
     """Remove a single question/answer exchange (a turn) from a saved chat.
 
@@ -970,6 +990,7 @@ def delete_turn(
     """
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
+    index = _asked_at(messages, index, body.question if body else None)
     start = index * 2
     if index < 0 or start >= len(messages):
         raise HTTPException(status_code=404, detail="That turn could not be found.")
@@ -985,7 +1006,7 @@ def delete_turn(
     conversation.messages = json.dumps(messages)
     conversation.updated_at = utcnow()
     session.commit()
-    return {**_summary(conversation), "deleted": True, "conversation_deleted": False, "removed": removed}
+    return {**_summary(conversation), "deleted": True, "conversation_deleted": False, "removed": removed, "turn": index}
 
 
 class TurnRestoreBody(BaseModel):
@@ -1016,6 +1037,9 @@ class TruncateBody(BaseModel):
     """Drop this turn and everything after it."""
 
     from_turn: int = Field(ge=0)
+    #: The turn that was pressed, and its question: the cut moves with it when the chat has changed (`_asked_at`).
+    turn: int | None = Field(default=None, ge=0)
+    question: str | None = None
 
 
 @router.post("/{conversation_id}/truncate")
@@ -1030,9 +1054,11 @@ def truncate_conversation(
     """
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
-    keep = messages[: body.from_turn * 2]
+    turn = body.from_turn if body.turn is None else body.turn
+    from_turn = body.from_turn + _asked_at(messages, turn, body.question) - turn
+    keep = messages[: from_turn * 2]
     if len(keep) == len(messages):
-        return {**_summary(conversation), "removed": 0}
+        return {**_summary(conversation), "removed": 0, "from_turn": from_turn}
 
     _not_lose(session, messages[len(keep):])
     removed = (len(messages) - len(keep)) // 2
@@ -1049,7 +1075,7 @@ def truncate_conversation(
     conversation.messages = json.dumps(keep)
     conversation.updated_at = utcnow()
     session.commit()
-    return {**_summary(conversation), "removed": removed, "conversation_deleted": False, "removed_messages": cut}
+    return {**_summary(conversation), "removed": removed, "conversation_deleted": False, "removed_messages": cut, "from_turn": from_turn}
 
 
 class TruncateRestoreBody(BaseModel):
@@ -1082,6 +1108,7 @@ class FollowupsBody(BaseModel):
     #: a body that arrives with two hundred of them is a bug or an attack, not
     #: a longer list of good questions.
     followups: list[str] = Field(default_factory=list, max_length=6)
+    question: str | None = None
 
 
 @router.put("/{conversation_id}/turns/{index}/followups")
@@ -1107,7 +1134,7 @@ def set_turn_followups(
     """
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
-    position = index * 2 + 1  # the assistant half of the pair
+    position = _asked_at(messages, index, body.question) * 2 + 1  # the assistant half of the pair
     if position >= len(messages) or messages[position].get("role") != "assistant":
         return {"saved": False}
 
@@ -1225,6 +1252,7 @@ def _settle_card(card: dict, body: ActOutcomeBody, session: Session) -> None:
 
 class AnswerBody(BaseModel):
     content: str = Field(min_length=1)
+    question: str | None = None
 
 
 def _rewrite_answer_steps(steps: list[dict] | None, content: str) -> list[dict] | None:
@@ -1277,6 +1305,7 @@ def edit_answer(
     """
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
+    index = _asked_at(messages, index, body.question)
     position = index * 2 + 1  # user, assistant, user, assistant, …
     if index < 0 or position >= len(messages):
         raise HTTPException(status_code=404, detail="That turn could not be found.")

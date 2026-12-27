@@ -299,17 +299,6 @@ def _note_passage_scores(sentence: str, pool) -> dict[int, float]:
     return best
 
 
-def note_passage_scores(sentence: str, notes: list[dict]) -> dict[int, float]:
-    """`{note_id: score}` for one sentence against a candidate set.
-
-    The public form of `_note_passage_scores`, for the fixture harness
-    (`tests/test_grounding_fixtures.py`) and for anything that wants to see the
-    margin between the note that was cited and the one that was not.
-    """
-    return _note_passage_scores(sentence, _pool_passages(notes))
-
-
-
 #: A line that opens a new block when rendered: a heading, a quote, a list
 #: item. Its marker is not part of any sentence, because the rendered block
 #: does not print it.

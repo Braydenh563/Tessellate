@@ -341,6 +341,9 @@ class IndexesMixin:
             "ix_conversations_live_pinned",
             "conversations (workspace_id, archived_at, pinned DESC, updated_at DESC, id DESC)",
         ),
+        # repo/timeline.py later_days_page(): the feed's days named, latest first. Without it every date in the
+        # notebook was read and sorted for one page of them (31 ms at 15,000 dates; 8 with it).
+        ("ix_entry_dates_at", "entry_dates (at)"),
     )
 
     #: Unique indexes, partial where the column is optional: the same
