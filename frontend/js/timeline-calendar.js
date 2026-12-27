@@ -163,16 +163,6 @@
       else if (!day.page && timelineIsDailyNote(row)) day.page = row;
       else day.dots.push(row);
     }
-    //: A note that names more than one day sits on the first and shows an "also
-    //: on" chip on each other (decision 23): a ghost of the row, not a second row.
-    for (const row of rows) {
-      for (const key of row.alsoOn || []) {
-        const day = dayOf(key);
-        const ghost = { ...row, key: `${row.key}@${key}`, also: true, when: timelineCalDate(key), allDay: true };
-        day.rows.push(ghost);
-        day.dots.push(ghost);
-      }
-    }
     //: A written range ("3 to 7 March") sits on its first day and continues on
     //: each day through its last (decision 13): the same ghost, said as a span.
     for (const row of rows) {
@@ -182,6 +172,17 @@
         const ghost = { ...row, key: `${row.key}@${key}`, also: true, span: true, from: row.when, when: timelineCalDate(key), allDay: true };
         day.rows.push(ghost);
         (row.event ? day.items : day.dots).push(ghost);
+      }
+    }
+    //: A note that names more than one day sits on the first and shows an "also
+    //: on" chip on each other (decision 23): a ghost of the row, not a second row.
+    for (const row of rows) {
+      for (const key of row.alsoOn || []) {
+        const day = dayOf(key);
+        if (day.rows.some((one) => one.kind === row.kind && one.id === row.id)) continue; //: the range reached it already
+        const ghost = { ...row, key: `${row.key}@${key}`, also: true, when: timelineCalDate(key), allDay: true };
+        day.rows.push(ghost);
+        day.dots.push(ghost);
       }
     }
     //: An evening that ends after midnight is a block on both its days.

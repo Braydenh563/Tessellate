@@ -125,7 +125,14 @@ TIMELINE_ROW_FULL_DATE.span = function timelineSpanLabel(from, until) {
 };
 
 //: What a row says under its title: a note's words, or what a note of a sketch or a recording alone holds.
+//: A note standing on a day it names says so with the line that names it: its opening words are no reason to be there.
+timelineRow.names = (entry) => {
+  const line = stripMarkdownPreview(entry.names || "").replace(/\s+/g, " ").trim();
+  const task = /^\s*[-*+]\s+\[([ xX])\]/.exec(entry.names || "");
+  return line && `${!task ? "Names this day" : task[1] === " " ? "To do by this day" : "Done, for this day"}: ${line}`;
+};
 timelineRow.snippet = function timelineSnippet(entry, rest, title) {
+  if (entry.names) return timelineRow.names(entry);
   if (entry.holds && !noteSays(entry.preview, title)) return entry.holds;
   if (entry.kind === "note" || !entry.kind) return rest;
   const other = stripMarkdownPreview(entry.preview || "").replace(/\s+/g, " ").trim();
@@ -178,6 +185,8 @@ function timelineRow(entry) {
     //: The last day of a written range ("3 to 7 March"); the row sits on the first.
     until: entry.until || null,
     phrase: entry.phrase || "",
+    //: True when a line past the title put it on this day: said in every density, not the full one alone.
+    named: Boolean(entry.names),
     tags: Array.isArray(entry.tags) ? entry.tags : [],
     category: entry.category || "",
     space: entry.space ?? null,
@@ -830,13 +839,20 @@ function timelineUnitText(n, unit) {
 //: count itself: in the dock the bracket was 400px of a row the search box shares.
 function timelineKindsText(rows) {
   const counts = new Map();
-  for (const row of rows) counts.set(row.kind, (counts.get(row.kind) || 0) + 1);
-  if (counts.size < 2) return "";
+  //: A note on three of its days is one note, so its other days are said beside it.
+  const again = new Map(), seen = new Set();
+  for (const row of rows) {
+    const id = `${row.kind}:${row.id}`, into = seen.has(id) ? again : counts;
+    seen.add(id);
+    into.set(row.kind, (into.get(row.kind) || 0) + 1);
+  }
+  if (counts.size < 2 && !again.size) return "";
   const word = (kind, n) => {
     const name = (TIMELINE_KIND_NAMES[kind] || "Note").toLowerCase();
     return nounCount(n, name);
   };
-  return TIMELINE_KINDS.filter((k) => counts.has(k.key)).map((k) => word(k.key, counts.get(k.key))).join(", ");
+  const days = (kind) => (again.has(kind) ? ` (and ${nounCount(again.get(kind), "more day")} they name)` : "");
+  return TIMELINE_KINDS.filter((k) => counts.has(k.key)).map((k) => word(k.key, counts.get(k.key)) + days(k.key)).join(", ");
 }
 
 function timelineCountLine(shown, loaded, tail) {
@@ -1700,7 +1716,7 @@ function timelineRowElement(row, density) {
   // other escape hatch and the text is already plain.
   title.title = plainTitle;
   main.appendChild(title);
-  if (density === "full" && row.snippet) {
+  if (row.snippet && (density === "full" || row.named)) {
     const snippet = document.createElement("span");
     snippet.className = "timeline-row-snippet";
     snippet.dir = "auto";
