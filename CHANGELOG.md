@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: a press on a day of the Timeline's strip opens it again, and a picture whose uses could not all be checked opens its menu again.
 - Setting the first password could answer with an error just after installing on Windows, and a meeting note put in the bin kept its reminder until a meetings screen had been opened.
 - Duplicating a repeating reminder keeps the days it leaves out, and a calendar file with two series under one id gives each its own exceptions.
 - Undo: pressed after a note was edited again, an Undo (a tick, a tag, a wrap-up, a picture, a property, a transcript) leaves that edit and says so, rather than writing the older text over it.

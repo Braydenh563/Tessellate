@@ -36,6 +36,8 @@ VERDICT = {
     "src/tessellate/ai/composer_money.py": "not a reader: `_SUM` is a mask inside `_IN` that finds where a figure stands in 'sold the bike for £80', to tell money that came in from money paid; no word becomes a value, recognise reads the amounts",
     "src/tessellate/ai/librarian.py": "not a reader: `_NAMES_DAYS` is a mask that tells whether small talk names a day to come, so the prompt states the week ahead; no word becomes a date, window or quantity",
     "src/tessellate/ai/composer_overview.py": "not a reader: `_A_TIME` is a mask that keeps 'my week' from being the subject of a summary; no word becomes a value, recognise reads the window",
+    "frontend/js/entry-card.js": "not a reader: a mask that cuts a meeting point's own bracket, `(10 min)`, off the card's line; no word becomes a value",
+    "frontend/js/contact-brief.js": "not a reader: a mask over the day the page has just written itself, so `Today` stands without `on` in a sentence; no word becomes a value",
     "src/tessellate/ai/ask_meals.py": "not a reader: `tonight`, `today`, `tomorrow` in `_END` are a mask that lets a meal question end in a day word; no word becomes a value",
     "src/tessellate/ai/told_done.py": "not a reader: its day words are masks that cut `today`, `yesterday` off what the person says they did; no word becomes a value",
     "src/tessellate/ai/general_ask.py": "not a reader: `_NEAR_NOW` is a mask that hands a question about a day near now to the notes; no word becomes a value",

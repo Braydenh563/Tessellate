@@ -44,7 +44,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from tessellate.core import clock, config, deps, task_line
-from tessellate.entry import meetings_cues
+from tessellate.entry import meetings_cues, timewords
 from tessellate.entry import properties as note_properties
 from tessellate.entry.schemas import EntryCreate
 from tessellate.entry.task_lines import said, strip_cite
@@ -127,7 +127,6 @@ def _clean(text: str, limit: int) -> str:
     return " ".join(str(text or "").split())[:limit]
 
 #: A part of the bracket after a point's words; anything else in it makes the bracket part of the words.
-_MINUTES = re.compile(r"(\d{1,4}) ?(?:m|min|mins)")
 _TOOK = re.compile(r"took (\d{1,4})")
 MAX_POINT = 300
 
@@ -144,9 +143,9 @@ def _bracket(text: str, typed: bool) -> dict | None:
     parts = [part.strip() for part in text[opened + 1 : -1].split(",")]
     found: dict = {}
     for part in parts:
-        minutes, took = _MINUTES.fullmatch(part), _TOOK.fullmatch(part)
-        if minutes or (typed and len(parts) == 1 and part.isdigit() and len(part) <= 3):
-            found["minutes"] = int(minutes[1] if minutes else part)
+        minutes, took = timewords.minutes(part), _TOOK.fullmatch(part)
+        if minutes is not None or (typed and len(parts) == 1 and part.isdigit() and len(part) <= 3):
+            found["minutes"] = int(part) if minutes is None else minutes
         elif took:
             found.update(took=int(took[1]), done=True)
         elif part == "done":
@@ -156,23 +155,13 @@ def _bracket(text: str, typed: bool) -> dict | None:
     return {**found, "text": text[:opened].rstrip()}
 
 
-def _spoken_minutes(text: str) -> dict | None:
-    """"Cabinet 10 min" and "Cabinet 10m" as typed: the words and the minutes."""
-    head, _, tail = text.rpartition(" ")
-    minutes = re.fullmatch(r"(\d{1,3})(?:m|min|mins|minutes)", tail)
-    if not minutes and tail in ("m", "min", "mins", "minutes"):
-        head, _, number = head.rpartition(" ")
-        minutes = re.fullmatch(r"(\d{1,3})", number)
-    return {"text": head.rstrip(), "minutes": int(minutes[1])} if minutes and head else None
-
-
 def read_point(words: str, typed: bool = False) -> dict:
     """`{"text", "minutes", "done", "took"}` from a point's words. `typed` also reads what a person types at the
     end of a line ("Cabinet 10 min", "Cabinet 10m", "Cabinet (10)"); a stored line needs its unit."""
     text = one_line(words)
     point = {"text": text, "minutes": None, "done": False, "took": None}
     closed = text.endswith(")")
-    found = _bracket(text, typed) if closed else _spoken_minutes(text) if typed else None
+    found = _bracket(text, typed) if closed else timewords.closing_minutes(text) if typed else None
     return {**point, **found} if found else point
 
 
