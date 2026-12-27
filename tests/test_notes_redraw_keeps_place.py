@@ -1,4 +1,6 @@
-"""A redraw of the Notes list leaves the reader where they were.
+"""Source text: a node stub cannot lay a page out, so the shipped functions run over fakes that record the reads.
+
+A redraw of the Notes list leaves the reader where they were.
 
 A tester, 390px: Save changes threw the list to its top. On a phone, reading `innerWidth`
 lays the page out, and a layout taken while the list is empty clamps the scroll to 0.
