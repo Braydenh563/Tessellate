@@ -12084,6 +12084,7 @@ sheet-host.doc-history-dialog {
 
 /* A code file's AI control is the code panel's Assistant (INBOX 788): the
    prose AI edit beside it would be a second sparkle for the same file. */
+#tab-documents.doc-is-code #doc-cite,
 #tab-documents.doc-is-code #doc-ai {
   display: none;
 }
@@ -18274,4 +18275,16 @@ button.library-image-text:is(:hover, :focus-visible) {
 .cite-preview p {
   margin: var(--space-2) 0 0;
   overflow-wrap: anywhere;
+}
+
+/* On a phone Cite is its marks alone, a square like AI edit's wand beside it (L-documents-9604). */
+@media (max-width: 599.98px) {
+  #tab-documents #doc-cite {
+    flex: none;
+    inline-size: var(--target-min);
+    justify-content: center;
+    padding-inline: 0;
+  }
+  #tab-documents #doc-cite > span { display: none; }
+  #tab-documents #doc-cite > .ph-lead { margin: 0; }
 }

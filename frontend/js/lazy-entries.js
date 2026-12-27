@@ -935,6 +935,8 @@ const screensaverArm = () => {
   setTimeout(() => document.getElementById("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);
 };
 
+lazyScript("/js/lazy-back.js"); // what fetches a lost file again, in before any bundle is
+
 //: **A door stays a stand-in until its whole bundle is in.** The files run one by one, so a press in the gap reached the
 //: real function before its neighbours: an Ask in the app's first second stopped at `digestMore is not defined`, its Stop
 //: button up for good (CI, 2026-12-25). Called as each script lands and once the bundle is whole; a call made by a file
