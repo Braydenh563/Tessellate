@@ -30,10 +30,10 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(400);
   await page.keyboard.type('companion');
   await page.waitForTimeout(400);
-  const paletteRow = await page.evaluate(() => [...document.querySelectorAll('#palette-overlay [role="option"]')].map((el) => el.textContent.trim()).find((t) => /^(Hide|Show) companion/.test(t)) || '');
+  const paletteRow = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"] .finder-row-title')].map((el) => el.textContent.trim()).find((t) => /^(Hide|Show) companion/.test(t)) || '');
   steps.push(['palette says hide', /Hide companion/.test(paletteRow), true]);
   await page.keyboard.press('Backspace');
-  await page.evaluate(() => { const i = document.querySelector('#palette-overlay input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.evaluate(() => { const i = document.querySelector('#finder-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.keyboard.type('hide companion');
   await page.waitForTimeout(400);
   await page.keyboard.press('Enter');
@@ -46,7 +46,7 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(1200);
   const row = await page.evaluate(() => [...document.querySelectorAll('#finder-results [role="option"], #finder-results li, #finder-results button')].find((el) => /companion/i.test(el.textContent))?.textContent.trim().slice(0, 60) || '');
   steps.push(['find lists it', !!row, true]);
-  await page.evaluate(() => { const hit = finderHits.find((h) => h.kind === 'action' && /companion/i.test(h.title)); hit?.run(); });
+  await page.click('#finder-results [role="option"]:has-text("Show companion")').catch(() => {});
   await page.waitForTimeout(1200);
   steps.push(['find shows', await shown(), true]);
   await page.keyboard.press('Escape');
@@ -62,12 +62,12 @@ const { boot } = require('./lib.js');
   steps.push(['chord while typing hides', await shown(), false]);
   steps.push(['text box untouched', await page.evaluate(() => document.getElementById('probe-box').value), 'abc']);
   await page.evaluate(() => document.getElementById('probe-box').remove());
-  // Rebound: the chord that answers and the toast both follow.
-  await page.evaluate(() => { shortcuts.toggleCompanion.keys = 'Alt+Shift+C'; });
+  // Rebound (Alt+Shift+9 is no other shortcut's): the chord that answers and the toast both follow.
+  await page.evaluate(() => { shortcuts.toggleCompanion.keys = 'Alt+Shift+9'; });
   await page.keyboard.press('Control+Shift+Y');
   await page.waitForTimeout(500);
   steps.push(['old chord does nothing once rebound', await shown(), false]);
-  await page.keyboard.press('Alt+Shift+C');
+  await page.keyboard.press('Alt+Shift+9');
   await page.waitForTimeout(1200);
   steps.push(['new chord shows', await shown(), true]);
   //: The hide says it through `toastAction` (a Show it button beside the line), so both are listened to.
@@ -75,19 +75,20 @@ const { boot } = require('./lib.js');
     window.__said = [];
     for (const name of ['toast', 'toastAction']) {
       const was = window[name];
-      window[name] = (m, ...rest) => { window.__said.push(m); return was(m, ...rest); };
+      window[name] = Object.assign((m, ...rest) => { window.__said.push(m); return was(m, ...rest); }, was); // keeps toast.oneStop
     }
   });
-  await page.keyboard.press('Alt+Shift+C');
+  await page.keyboard.press('Alt+Shift+9');
   await page.waitForTimeout(500);
   steps.push(['new chord hides', await shown(), false]);
   const said = await page.evaluate(() => window.__said.join(' | '));
   console.log('said:', said);
-  steps.push(['toast names the new chord', /Alt\+Shift\+C/.test(said) && !/Ctrl\+Shift\+Y/.test(said), true]);
+  steps.push(['toast names the new chord', /Alt\+Shift\+9/.test(said) && !/Ctrl\+Shift\+Y/.test(said), true]);
   await page.evaluate(() => { shortcuts.toggleCompanion.keys = 'Ctrl+Shift+Y'; });
   // Locked: no chord answers.
-  await page.evaluate(() => lockNow());
-  await page.waitForTimeout(800);
+  await page.evaluate(() => lockNow()).catch(() => {}); // the lock may reload the page mid-call
+  await page.waitForLoadState('domcontentloaded');
+  await page.waitForTimeout(2500);
   await page.keyboard.press('Control+Shift+Y');
   await page.waitForTimeout(800);
   steps.push(['locked, the chord does nothing', await shown(), false]);

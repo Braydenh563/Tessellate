@@ -467,7 +467,7 @@ const { check, summary } = checker();
   await page.waitForTimeout(500);
   await page.keyboard.type("bring to front");
   await page.waitForTimeout(500);
-  const found = await page.evaluate(() => document.querySelector("#palette-overlay")?.innerText || "");
+  const found = await page.evaluate(() => document.querySelector("#finder-overlay")?.innerText || "");
   check("typing a board action's name finds it", /Bring to front/.test(found), found.slice(0, 300));
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);

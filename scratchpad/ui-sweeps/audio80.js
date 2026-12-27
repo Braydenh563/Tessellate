@@ -185,10 +185,10 @@ async function stop(page) {
     for (const [name, check] of Object.entries(DEST)) {
       await home();
       await page.keyboard.press('Control+k');
-      await page.waitForSelector('#palette-input');
-      await page.fill('#palette-input', name);
+      await page.waitForSelector('#finder-input');
+      await page.fill('#finder-input', name);
       await page.waitForTimeout(400);
-      const first = await page.evaluate(() => (document.querySelector('#palette-list [aria-selected="true"], #palette-list .active, #palette-list li') || {}).textContent || '');
+      const first = await page.evaluate(() => (document.querySelector('#finder-results [role="option"][aria-selected="true"] .finder-row-title, #finder-results [role="option"]') || {}).textContent || '');
       await page.keyboard.press('Enter');
       await page.waitForTimeout(1500);
       out[name] = { palette: await page.evaluate(check), firstRow: first.trim().slice(0, 40) };

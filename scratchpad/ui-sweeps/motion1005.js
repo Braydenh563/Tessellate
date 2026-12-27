@@ -33,6 +33,12 @@ const ROUNDS = Number(process.env.ROUNDS || 20);
 const CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active, :scope > [aria-current="location"]';
 
 async function setSwitch(page, on) {
+  //: The switch is in Settings, whose page is built when first opened.
+  if (!(await page.$('#ui-motion-toggle'))) {
+    await page.evaluate(() => openSettingsModal('appearance'));
+    await page.waitForSelector('#ui-motion-toggle', { state: 'attached', timeout: 8000 });
+    await page.keyboard.press('Escape');
+  }
   await page.evaluate((on) => {
     const box = document.getElementById('ui-motion-toggle');
     if (box.checked !== on) box.click();
@@ -218,10 +224,10 @@ async function popups(page) {
     // A dialog: the command palette (app-palette.js).
     openPalette();
     await frame();
-    const live = document.getElementById('palette-overlay');
+    const live = document.getElementById('finder-overlay');
     out.dialog = { id: live?.id, firstFrameOpacity: +(+getComputedStyle(live).opacity).toFixed(2), anims: live.getAnimations({ subtree: true }).map((a) => a.transitionProperty || a.animationName).filter(Boolean).slice(0, 6) };
     await wait(350);
-    closePalette();
+    closeFinder();
     await frame();
     await wait(30);
     out.dialog.closing = { display: getComputedStyle(live).display, opacity: +(+getComputedStyle(live).opacity).toFixed(2) };

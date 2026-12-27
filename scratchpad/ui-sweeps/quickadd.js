@@ -17,13 +17,13 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, '../../tests/fixture
 const WIDTH = Number(process.env.WIDTH || 1440);
 const phone = WIDTH < 600;
 
-const FIELD = { reminder: '#reminder-magic', note: '#quick-note-text', meeting: '#meeting-new-title', palette: '#palette-input' };
+const FIELD = { reminder: '#reminder-magic', note: '#quick-note-text', meeting: '#meeting-new-title', timeline: '#timeline-search', palette: '#finder-input' };
 
 async function openSurface(page, surface) {
   await page.evaluate(async (s) => {
     document.querySelectorAll('[data-sheet] .sheet-close, [data-sheet] [aria-label="Close"]').forEach((b) => b.click());
     if (document.getElementById('quick-note')?.open) document.getElementById('quick-note').close();
-    if (!document.getElementById('palette-overlay').classList.contains('hidden')) closePalette();
+    if (typeof closeFinder === 'function') closeFinder();
     if (s === 'reminder') { await switchTab('reminders'); openReminderCompose(); }
     if (s === 'note') await openQuickNote();
     if (s === 'meeting') await openNewMeeting();
@@ -106,8 +106,14 @@ async function score(page) {
     let got = {};
     let ok = false;
     let chipOk = true;
-    if (row.surface === 'palette') {
-      const first = await page.evaluate(() => document.querySelector('#palette-list [role="option"], #palette-list li:not(.palette-group-header)')?.textContent.trim() || '');
+    if (row.surface === 'timeline') {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      got = await page.evaluate(() => ({ start: $('timeline-start-date').value, end: $('timeline-end-date').value, rest: $('timeline-search').value, days: $('timeline-days').value }));
+      ok = got.days === 'custom' && got.start === e.range.start && got.end === e.range.end && got.rest === e.rest;
+      await page.evaluate(() => { $('timeline-days').value = '30'; $('timeline-days').dispatchEvent(new Event('change')); $('timeline-search').value = ''; $('timeline-start-date').value = ''; $('timeline-end-date').value = ''; });
+    } else if (row.surface === 'palette') {
+      const first = await page.evaluate(() => document.querySelector('#finder-results [role="option"]')?.textContent.trim() || '');
       got.first = first;
       if (!e.act) ok = !/^Remind you/.test(first);
       else {
@@ -177,6 +183,7 @@ async function score(page) {
   console.log(`LATENCY ms median ${pct(0.5)} p90 ${pct(0.9)} max ${lat.length ? Math.round(lat[lat.length - 1]) : null} over ${lat.length}; over 150: ${lat.filter((x) => x > 150).length}`);
   console.log(`NO READING ${rows.filter((r) => !r.reading).length}`);
   fs.writeFileSync(path.join(process.env.SCRATCH || '.', 'quickadd-score.json'), JSON.stringify(rows, null, 1));
+  if (rows.some((r) => !r.ok || !r.chipOk)) process.exitCode = 1;
 }
 
 async function layout(page) {
