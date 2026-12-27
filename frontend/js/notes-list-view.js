@@ -678,7 +678,8 @@ async function loadCategories() {
   renderSidebar();
   //: Only when a colour moved: this runs after every category change, and the map and the dashboard
   //: redraw when told.
-  if (rows.some((c) => c.place !== was.get(c.name)?.place || (c.colour || null) !== (was.get(c.name)?.colour || null) || (c.icon || null) !== (was.get(c.name)?.icon || null))) {
+  const moved = (c) => ["place", "colour", "icon"].some((key) => (c[key] ?? null) !== (was.get(c.name)?.[key] ?? null));
+  if (rows.some(moved)) {
     //: Every dot on screen repainted (an icon too), then the map and the dashboard told.
     for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
     document.dispatchEvent(new Event("categorycolours"));
