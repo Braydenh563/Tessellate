@@ -494,5 +494,5 @@
     }
     return false;
   }
-  Object.assign(window, { docBuildVocabulary, hideDocComplete, docCompleteKeydown, docCompleteGhostAt, renderDocComplete, docCompleteIndexOf });
+  Object.assign(window, { docBuildVocabulary, hideDocComplete, docCompleteKeydown, docCompleteGhostAt, renderDocComplete });
 })();
