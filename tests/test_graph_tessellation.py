@@ -186,7 +186,10 @@ console.log(JSON.stringify({ flat: flat.treemap.map((c) => c.count), counts, err
 """
     )
     assert sorted(r["flat"], reverse=True) == [220, 130, 70, 45, 25, 10]
+    # No category is given less than 2.5% of the page (a box of two notes was a sliver with no name); the rest share what is left.
+    floored = {row["cat"]: max(row["share"], 0.025) for row in r["err"]}
     for row in r["err"]:
+        row["share"] = floored[row["cat"]] / sum(floored.values())
         assert row["count"] == r["counts"][row["cat"]]  # the header still counts notes
         assert abs(row["got"] - row["share"]) < 0.04 * max(row["share"], 0.05) + 0.01, row
 

@@ -87,7 +87,7 @@ def _placed(row_top: int, toasts: int = 1, width: int = 390, sheet_top: int = 60
     const head = el(68, 125), row = el({row_top}, {row_top} + 70);
     const sheet = el({sheet_top}, 836, {{ querySelector: (q) => (q === ".sheet-head" ? head : q === ".is-just" ? row : null),
       querySelectorAll: () => {json.dumps([list(c) for c in controls])}.map(([a, b]) => el(a, b)) }});
-    const cards = Array.from({{ length: {toasts} }}, (_, i) => el(0, 110, {{ toastUndo: i === 0, toastBorn: i + 1, classList: {{ contains: () => false }} }}));
+    const cards = Array.from({{ length: {toasts} }}, (_, i) => el(0, 110, {{ toastUndo: i === 0, toastBorn: i + 1, classList: {{ contains: () => false, toggle() {{}} }} }}));
     const style = {{ removeProperty(k) {{ delete this[k]; }} }};
     const box = el(100, 100 + {toasts} * 118 - 8, {{ children: cards, childElementCount: {toasts}, firstElementChild: cards[0], lastElementChild: cards.at(-1), dataset: {{}}, style,
       matches: () => false, contains: () => false, append() {{}}, prepend() {{}} }});
@@ -134,7 +134,7 @@ def _over_a_dialog(width: int) -> dict:
     const shut = el(68, 125);
     const modal = {{ querySelector: (q) => (q === ".sheet-close" ? shut : null), querySelectorAll: () => [] }};
     let held = 0;
-    const card = el(100, 210, {{ classList: {{ contains: () => false }}, toastBorn: 1, toastTimer: 7 }});
+    const card = el(100, 210, {{ classList: {{ contains: () => false, toggle() {{}} }}, toastBorn: 1, toastTimer: 7 }});
     const style = {{ removeProperty(k) {{ delete this[k]; }} }};
     const box = el(100, 210, {{ children: [card], childElementCount: 1, firstElementChild: card, lastElementChild: card,
       dataset: {{}}, style, matches: () => false, contains: () => false, classList: {{ contains: () => true }} }});

@@ -63,7 +63,8 @@ def test_every_time_formatter_takes_the_setting():
                 continue
             #: A multi-line options object is read a few lines on.
             span = "\n".join(lines[max(0, i - 3):i + 8])
-            if "clockOptions()" in span or "clockOptions.formatter(" in span:
+            #: `clockOptions.day` puts the setting in itself wherever an hour is asked for (prefs.js).
+            if "clockOptions()" in span or "clockOptions.formatter(" in span or "clockOptions.day(" in code:
                 continue
             if re.search(r"clockOptions\.day\([^;]*\bhour:", code):
                 continue  # it adds the setting itself when an hour is asked for (the test above)

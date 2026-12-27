@@ -272,6 +272,12 @@
   //: into a small eye shift and head tilt. Nothing runs while it is off.
   let nameMarkFollowFrame = 0;
   let nameMarkPointer = null;
+  //: On the parts that read the two numbers (they do not inherit: L-general-13000), and only when the look has moved.
+  const nameMarkFollowLook = (face, look) => {
+    for (const el of [face, ...face.querySelectorAll(".nm-eyes, .nm-body")]) {
+      ["--nm-lx", "--nm-ly"].forEach((name, i) => el.style.getPropertyValue(name) === look[i] || el.style.setProperty(name, look[i]));
+    }
+  };
   document.addEventListener("pointermove", (event) => {
     if (document.documentElement.dataset.avatarFollow !== "on") return;
     nameMarkPointer = [event.clientX, event.clientY];
@@ -294,8 +300,7 @@
         const dx = px - (box.left + box.width / 2);
         const dy = py - (box.top + box.height / 2);
         const reach = Math.max(160, box.width * 3);
-        face.style.setProperty("--nm-lx", Math.max(-1, Math.min(1, dx / reach)).toFixed(2));
-        face.style.setProperty("--nm-ly", Math.max(-1, Math.min(1, dy / reach)).toFixed(2));
+        nameMarkFollowLook(face, [dx, dy].map((d) => Math.max(-1, Math.min(1, d / reach)).toFixed(2)));
       });
     });
   }, { passive: true });

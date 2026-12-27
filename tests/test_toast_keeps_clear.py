@@ -136,7 +136,7 @@ console.log(JSON.stringify(asked));
     assert "shown" in asked and "skipped" not in asked
 
 
-def _waiting(width: int, searching: bool) -> list[bool]:
+def _waiting(width: int, searching: bool, typing_in: str = "") -> list[bool]:
     """Which of a plain notice, an Undo and an error `toastPlace.wait` holds back."""
     node = shutil.which("node")
     if not node:
@@ -147,7 +147,7 @@ const has = (...names) => {{
   const set = new Set(names);
   return {{ contains: (n) => set.has(n), toggle: (n, on) => (on ? set.add(n) : set.delete(n)) }};
 }};
-const document = {{ addEventListener() {{}}, getElementById: () => ({{ classList: has({'' if searching else '"hidden"'}) }}) }};
+const document = {{ activeElement: {{ type: "{typing_in}" }}, addEventListener() {{}}, getElementById: () => ({{ classList: has({'' if searching else '"hidden"'}) }}) }};
 {script_file_text("toast-place.js")}
 const notes = [{{ classList: has() }}, {{ classList: has(), toastUndo: true }}, {{ classList: has("error") }}];
 window.toastPlace.wait({{ children: notes }});
@@ -160,6 +160,8 @@ def test_a_notice_waits_while_a_phone_is_searching():
     """ "3 reminders are due" stood on the first two results for as long as the search was open (L-ui-modernisation-12050)."""
     assert _waiting(390, searching=True) == [True, False, False]
     assert _waiting(390, searching=False) == [False, False, False]
+    assert _waiting(390, searching=False, typing_in="search") == [True, False, False], "the constellation's own field"
+    assert _waiting(390, searching=False, typing_in="text") == [False, False, False]
     assert _waiting(1440, searching=True) == [False, False, False]
     js = script_file_text("toast-place.js")
     assert "wait(box);" in js.split("function place()")[1], "asked every time a notice is placed"

@@ -162,8 +162,6 @@ _RESTORED = frozenset(
         "chat_list_view",
         "chat_model",
         "chat_model_chosen_why",
-        "dates_read_cursor",
-        "dates_read_version",
         "embedding_backend",
         "embedding_model",
         "graph_topic_edits",
@@ -195,12 +193,15 @@ _RESTORED = frozenset(
         "word_said",
     }
 )
+#: How far a one-time read of the notes has got: true of the notes it read, so it comes with them. A zip that says nothing of
+#: one is older than it, and its notes have not been read (`routes_backups.restore_bundle`).
+ONE_TIME_READS = ("dates_read_version", "dates_read_cursor", "links_joined_version")
 _RESTORED_PREFIXES = ("learn.", "feature_model_")
 
 
 def may_restore(key: str) -> bool:
     """Whether a setting that is not in the Settings form may come back from a zip."""
-    return key in _RESTORED or key.startswith(_RESTORED_PREFIXES)
+    return key in _RESTORED or key in ONE_TIME_READS or key.startswith(_RESTORED_PREFIXES)
 
 
 class BundleError(ValueError):

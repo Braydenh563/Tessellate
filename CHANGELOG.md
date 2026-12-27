@@ -44,6 +44,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Left open past midnight, Goals, Tasks, Promises and the chat list now move on to the new day too (dashboard, reminders and timeline already did).
 
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
+- Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
+- The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.
+- The first open of the Library no longer restyles the whole page as its styles arrive (one task of about 190 ms at a quarter of the CPU's speed, now about 80).
 - Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
 - Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
 - Chat: "what are my most common tags" has its cards again, each with its share of the notes and its newest one, above the list of notes.
@@ -56,7 +59,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Keyboard: the focus ring is whole on a clock widget's Start, the first row of the chat list and the Library's kind chips on a phone; an edge was cut off it.
 - Boards: a shape drawn while a board was still loading left the screen until the next open; it stays now, and a new board is asked for once instead of twice.
 - Searching "last month" or "last year" means the calendar's month or year, as Chat already counts them; "the past month" is still the last 30 days.
-- On a phone, a notice such as "3 reminders are due" waits while the search page is open, instead of standing on the first results; an error or an Undo still shows at once.
+- On a phone, a notice such as "3 reminders are due" waits while the search page is open or a search field is typed in, instead of standing on the first results; an error or an Undo still shows at once.
 - A code editor file that cannot load no longer makes the app say the server is down and refuse to save; the plain text box works as intended.
 - Find anything and the other full-screen search panels stop the bars under them drawing glass, so they no longer blur behind the panel.
 - The timeline no longer cuts an entry at "Dr." or another abbreviation, and a very long run of punctuation in a plan no longer stalls a reply.

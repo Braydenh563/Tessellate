@@ -348,7 +348,7 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
     //: The tab you are on, pressed again, goes to the top of its page (INBOX 1314).
     const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
     //: Notes paints first; a list gone stale is drawn in the next task (INBOX 1516).
-    if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
+    if (button.dataset.tab === "notes" && $("entry-list").dataset.stale) {
       $("entry-list").dataset.stale = "";
       //: Owed again at the draw: `renderEntries` draws the sidebar's rows and carets only for a stale list (owner 2026-12-05).
       afterFrames(() => setTimeout(() => {

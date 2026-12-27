@@ -4065,10 +4065,6 @@ html.modal-open body {
   /* Where in its loop this face starts; `nameMark` sets it per face from
      the seed, and a face drawn anywhere else starts at the top. */
   --nm-delay: 0s;
-  /* Where the pointer is, from -1 to 1 each way; avatars.js sets them on the
-     faces on screen while "Faces follow the pointer" is on. */
-  --nm-lx: 0;
-  --nm-ly: 0;
 }
 
 /* --- a poke, a look, a large view and a companion (avatars.js) -----------
