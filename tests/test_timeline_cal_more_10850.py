@@ -34,6 +34,7 @@ const prefs = { set() {} }, box = { dataset: {} };
 const $ = () => box;
 const timelineCal = { span: "month", focus: "2027-01-27", rows: [], stepped: false, unfolded: "" };
 const timelineCalSpan = () => timelineCal.span;
+const timelineCalVisit = () => {}; // the way back: test_timeline_places_11152.py
 const paintTimelineCalendar = () => said.push("paint");
 const timelineCalOpenDay = (key) => said.push("feed " + key);
 const timelineVisibleRows = (rows) => rows;

@@ -45,6 +45,42 @@ def sample(ids: list[int], cap: int) -> list[int]:
     return [ids[round(k * step)] for k in range(cap)]
 
 
+#: Up to this width the whole covariance is read (a model's vectors); a wider one (the notes' words) is searched, by
+#: this many directions at a time, this many times over, until the axes are this sure.
+WIDE, ABREAST, STEPS, SURE = 512, 8, 16, 1e-3
+
+
+def axes(centred: np.ndarray) -> np.ndarray:
+    """The two directions the notes vary most along, as columns.
+
+    All 1,024 of the words' directions took a quarter of a second to find for the two that are drawn (L-general-10760).
+    Those two show in what the matrix does to a few directions, over and over (a block Krylov search), kept only when
+    what is left over is small beside the gap to the third axis; otherwise the covariance is read whole."""
+    import numpy as np
+
+    width = centred.shape[1]
+    if width > WIDE and len(centred) > WIDE:
+        fresh = np.random.default_rng(0).standard_normal((width, ABREAST)).astype(centred.dtype)
+        basis = np.zeros((width, 0), dtype=centred.dtype)
+        seen = np.zeros((len(centred), 0), dtype=centred.dtype)
+        for step in range(STEPS):
+            for _ in range(2):  # once leaves float32's rounding in, and the basis bends
+                fresh = np.linalg.qr(fresh - basis @ (basis.T @ fresh))[0]
+            basis = np.hstack([basis, fresh])
+            seen = np.hstack([seen, centred @ fresh])
+            fresh = centred.T @ seen[:, -ABREAST:]
+            if step < STEPS // 2 - 1:
+                continue
+            found, mix = np.linalg.eigh(seen.T @ seen)
+            best = basis @ mix[:, :-3:-1]
+            left = centred.T @ (seen @ mix[:, :-3:-1]) - best * found[:-3:-1]
+            gap = min(found[-1] - found[-2], found[-2] - found[-3])
+            if np.linalg.norm(left, axis=0).max() <= SURE * gap:
+                return best
+    # `eigh` answers in ascending order: the last two columns are the axes.
+    return np.linalg.eigh(centred.T @ centred)[1][:, ::-1][:, :2]
+
+
 def lay_out(vectors: dict[int, np.ndarray], cap: int = MAX_PROJECTED):
     """`(ids, plane, idx, sim)`: the notes in the unit square, one scale on
     both axes so the picture is not stretched, each drawn toward its nearest
@@ -57,9 +93,7 @@ def lay_out(vectors: dict[int, np.ndarray], cap: int = MAX_PROJECTED):
         return ids, np.array([[0.5, 0.5]]), np.zeros((1, 0), dtype=np.int64), np.zeros((1, 0), dtype=np.float32)
     matrix = np.stack([np.asarray(vectors[i], dtype=np.float32) for i in ids])
     centred = matrix - matrix.mean(axis=0)
-    # `eigh` answers in ascending order: the last two columns are the axes.
-    _, eigvecs = np.linalg.eigh(centred.T @ centred)
-    plane = centred @ eigvecs[:, ::-1][:, :2]
+    plane = centred @ axes(centred)
     if plane.shape[1] < 2:
         plane = np.hstack([plane, np.zeros((len(ids), 2 - plane.shape[1]), dtype=np.float32)])
     for k in range(2):

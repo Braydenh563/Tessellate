@@ -109,11 +109,7 @@
     let shown = row.id;
     let strip = null;
     actions.appendChild(
-      smallButton("ph:pencil-simple Open in editor", "Open this note in the Notes tab", () => {
-        switchTab("notes");
-        showNotesSection("browse");
-        flashEntry(shown);
-      })
+      smallButton("ph:pencil-simple Open in editor", "Edit this note in the Notes tab. Back returns here", () => openNoteEditor(shown))
     );
 
     const read = async (id) => {

@@ -85,6 +85,10 @@
    drawn so the journal always has a today to write into; the line says which
    of "nothing happened" and "nothing loaded" this is, because an empty section
    under a date reads as a fault otherwise. */
+/* A phone's week draws all seven days: an empty one is its heading. */
+.timeline-feed[data-week] .timeline-bucket-empty {
+  display: none;
+}
 .timeline-bucket-empty {
   margin: 0 0 var(--space-4);
   padding: 0 var(--space-3);
@@ -3436,6 +3440,10 @@ aside[data-resizable="1"] {
   gap: var(--space-2);
 }
 /* A line longer than a phone ends in an ellipsis, not at the card's edge. */
+/* No chip shown, no row (and no gap for one). */
+.timeline-shown:not(:has(> button:not(.hidden))) {
+  display: none;
+}
 .timeline-recall > .library-chip {
   max-width: 100%;
 }
@@ -3452,11 +3460,6 @@ aside[data-resizable="1"] {
   align-items: center;
   gap: var(--space-3) var(--space-5);
   margin: 0 0 var(--space-4);
-}
-.timeline-daystrip-name {
-  margin-inline-end: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--muted);
 }
 .timeline-daystrip-head {
   display: flex;
@@ -3553,6 +3556,10 @@ aside[data-resizable="1"] {
 .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
 }
+/* The day the list was sent to. */
+.timeline-days .timeline-day.ghost.small[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
 .timeline-day-name {
   font-size: var(--text-sm);
   color: var(--muted);
@@ -3629,8 +3636,7 @@ aside[data-resizable="1"] {
     flex: 1 1 9rem;
     max-width: none;
   }
-  .dock[data-dock-name="timeline"] :where(.dock-menu):is(.dock-menu, #timeline-filter-clear),
-  .dock[data-dock-name="timeline"] #timeline-filter-clear {
+  .dock[data-dock-name="timeline"] .dock-menu {
     order: 1;
   }
   .dock[data-dock-name="timeline"] #timeline-jump-today {
@@ -3661,8 +3667,12 @@ aside[data-resizable="1"] {
     gap: var(--space-2) var(--space-5);
     margin-bottom: var(--space-2);
   }
-  .timeline-daystrip-name {
+  /* The day's page is offered once a day is pressed: at rest the head's one row is full. */
+  .timeline-day-page:not(.is-picked) {
     display: none;
+  }
+  .timeline-day-page {
+    flex: 1 1 100%;
   }
   /* Room to scroll the last row clear of the floating Today button. */
   #timeline-scroll {

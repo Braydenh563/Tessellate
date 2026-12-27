@@ -76,6 +76,9 @@ ALLOWED = {
     # The colour palettes' own style sheet, read as text for the one look in
     # use: a static file, not an API request.
     "settings-appearance.js": 1,
+    # The "not running" page (offline.html) has no app.js and so no `api()`:
+    # it asks the open /health route until Tessellate answers.
+    "offline.js": 1,
 }
 
 #: `fetch(` as a call: not `.fetch(` (a method), not a word ending in fetch.

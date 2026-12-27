@@ -50,10 +50,11 @@ from tessellate.core import (
     sealed_files,
     undo_bin,
 )
-from tessellate.core.database import Attachment, Category, MediaUpload
+from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager, manager_purge, private_files
+from tessellate.repo import categories as categories_repo
 from tessellate.repo import library_meta, uploads as uploads_repo
 from tessellate.repo.content import FILES
 
@@ -1833,7 +1834,7 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     if uploads_repo.by_filenames(session, [row["filename"]]):
         raise HTTPException(status_code=409, detail="That file is already back.")
     file_drop.put_back(session, kept.get("bytes"), _within(config.data_dir / "media", row["filename"]))
-    if row.get("category_id") and session.get(Category, row["category_id"]) is None:
+    if row.get("category_id") and categories_repo.find(session, row["category_id"]) is None:
         row = row | {"category_id": None}  # its category has been removed since: the file still comes back
     upload = uploads_repo.restore_upload(session, row)
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))

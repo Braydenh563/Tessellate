@@ -11892,6 +11892,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
+/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag" or "Add tags" after it takes no
+   pull-in: any left it lying 2px over that box (gaps.js, 390). */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.untagged {
+    margin-inline-start: 0;
+  }
+}
+
 /* The note's links and files, the row under the facts: the same quiet
    voice, a hairline outline rather than a filled pill, so a link still
    reads as a thing you can open without competing with the note. */
@@ -16122,6 +16130,9 @@ header#top-bar[data-scrolled="1"],
   /* The rows' own gap already keeps two presses 44px apart; its margins put 20px more over and under the offer. */
   #entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {
     margin-block: 0;
+  }
+  #entry-list:not(.is-rows) .note-meta > .chip.filing-offer {
+    margin-block-start: var(--space-1);
   }
   #entry-list .note-meta > .chip.filing-offer {
     flex: 1 1 7rem;

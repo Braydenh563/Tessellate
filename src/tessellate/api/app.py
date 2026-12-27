@@ -19,7 +19,7 @@ import os
 import re
 import sys
 import threading
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
 from typing import Callable, NamedTuple
 from urllib.parse import parse_qs
@@ -67,7 +67,7 @@ from tessellate.core import (
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
-from tessellate.entry import manager_purge, session_hooks  # noqa: F401  # its listeners
+from tessellate.entry import manager_purge, session_hooks
 from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
 from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
     RequestPulse,
@@ -91,6 +91,8 @@ wiring.register()
 #: used to bring in at import; with routes loaded lazily (L-world-class-230) the app
 #: loads them itself, about 5 ms, so the first question reads the app's own words.
 importlib.import_module("tessellate.ai.help_topics_core")
+
+session_hooks.keep()
 
 BUNDLE_ROOT = paths.bundle_root()
 FRONTEND_DIR = BUNDLE_ROOT / "frontend"
@@ -711,6 +713,9 @@ def _startup_maintenance() -> None:
     #: when it last ran beside its Run now (`core/passes.py`).
     with jobruns.started_by("start-up"), jobruns.job_run("maintenance") as run:
         steps = (
+            #: First: each step can wait `LONGEST_HOLD` for a calm moment in an app in use, so
+            #: a pick started in its turn began minutes late. It only starts a background job.
+            ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_check_notebook_file", "Check the notebook file"),
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
@@ -725,10 +730,10 @@ def _startup_maintenance() -> None:
             ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_rewrite_old_pages", "Clear old copies of text from the database file"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
-            ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
-            #: These two last: their length is the notebook's, and Stop ends either between two chunks.
+            #: These three last: their length is the notebook's, and Stop ends any between two notes.
+            ("_join_waiting_links", "Join links written before their notes"),
             ("_read_notes_for_filing", "Read your notes for filing"),
             ("_join_contacts_to_notes", "Join contacts to the notes that name them"),
         )
@@ -736,7 +741,9 @@ def _startup_maintenance() -> None:
         for index, (step, words) in enumerate(steps):
             run.say(f"{words}.")
             try:
-                with afterunlock.turn():
+                #: The Setup pick takes no turn: it only starts a job of its own, and waiting for a calm
+                #: moment while the app is in use had it late or never (L-general-11804).
+                with nullcontext() if step == "_install_pending_extras" else afterunlock.turn():
                     getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
@@ -757,6 +764,13 @@ def _read_notes_for_filing() -> None:
 
     with deps.get_db().session() as session:
         lexical_filing.warm(session, _maintenance_stopped)
+
+
+def _join_waiting_links() -> None:
+    """Links an older version left off the graph, once (`entry/relink.py`)."""
+    from tessellate.entry import relink
+
+    relink.run(_maintenance_stopped)
 
 
 def _join_contacts_to_notes() -> None:
@@ -1728,6 +1742,8 @@ def _add_changelog_route(app: FastAPI, locked: list) -> None:
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
+                #: A window must not end on the loaded text's last line: the next month starts on it.
+                _changelog_reach(lines, older, end)
             nxt = end if end < len(lines) or older else None
             headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
             return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)
