@@ -289,14 +289,20 @@ const LOOK = {
   if (CSS.supports("background", page)) _r.style.setProperty("--page", page);
 })();
 
-//: **The blended design** (design/blend/system.md): `?design=blend` or `?design=now` chooses, and the choice is kept.
+//: **The app's design** (design/blend/system.md; the owner, 2026-12-27: "Make it the default"): the blended one, unless
+//: "now", the one before it, was chosen in Settings, Appearance or by `?design=now`. The choice is kept.
 (function () {
+  //: Its files are listed on this script's own tag, where the server gives each its own stamp. The small windows (capture,
+  //: clip, the companion, offline) list none.
+  if (!document.currentScript.dataset.blend) return;
   const asked = /[?&]design=(blend|now)(?:&|$)/.exec(location.search)?.[1];
   //: Kept through `prefs`, which loads at the end of the body; this boot reads the address itself.
   if (asked) document.addEventListener("DOMContentLoaded", () => prefs.set("design", asked), { once: true });
-  if ((asked || localStorage.getItem("design")) !== "blend") return;
+  const kept = localStorage.getItem("design");
+  if ((asked || kept) === "now") return;
+  //: A browser that has been here before and never chose is told once (blend.js); a new one has nothing to miss.
+  if (!asked && !kept && localStorage.length) sessionStorage.setItem("design-new", "1");
   document.documentElement.dataset.design = "blend";
-  //: Listed on this script's own tag, where the server gives each file its own stamp.
   //: The opening's tiles, put in as each sheet lands: the first picture waits for those, so they are in it. What the
   //: page has not read by then comes when it is read.
   const tiles = () => {

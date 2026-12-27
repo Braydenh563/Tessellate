@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- A new design, as a preview: Settings, Appearance, "New design, preview" lays every page out afresh, with every tool kept; the same switch puts the old one back.
+- A new design: every page is laid out afresh, with every tool kept. To go back to the old one, turn off "New design" in Settings, Appearance; the app says so once after the update.
 - Ask: only questions that make sense on their own come back under "Ask again"; "yes", "hello" or "the second one" no longer do, and a note called Inbox is no longer offered as something to ask about.
 - Graph: the close button on a note's card stays in the corner however long the title is.
 - A window's position and minimise buttons stay in its head instead of appearing under the pointer, and the icons over a Settings page sit in the middle of their buttons, clear of the line below.

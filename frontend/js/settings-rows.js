@@ -195,7 +195,7 @@
     { key: "read-aloud-voice-name", id: "pref-read-aloud-voice-name", base: "" },
     { key: "read-aloud-rate", id: "pref-read-aloud-rate", base: "1" },
     { key: "status-autohide", id: "status-autohide-toggle", on: "on", base: "off" },
-    { key: "design", id: "design-toggle", on: "blend", base: "now" },
+    { key: "design", id: "design-toggle", on: "blend", base: "blend" },
     { key: "lock-notices", id: "lock-notices-toggle", on: "on", base: "off" },
     { key: "avatar-buddy-size", id: "avatar-buddy-size", base: "1" },
     { key: "avatar-buddy-actions", id: "avatar-buddy-actions", base: "calm" },

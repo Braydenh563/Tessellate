@@ -200,7 +200,7 @@ function featureCatalog() {
     ]},
     { group: "Make it yours", items: [
       { name: "Theme", desc: "Light, dark, or follow your system.", reveal: "set-theme", chord: "toggleTheme" },
-      { name: "New design", desc: "A preview: every page laid out afresh. The same switch puts the old one back.", reveal: "set-design" },
+      { name: "New design", desc: "Every page laid out afresh. The same switch puts the old one back.", reveal: "set-design" },
       { name: "Accent colour", desc: "Presets or any custom colour you like.", reveal: "set-accent" },
       { name: "Typography & density", desc: "Font, text size, and how roomy the layout feels.", reveal: "set-typography" },
       { name: "Corner rounding & glass", desc: "Tune the shape and blur of every surface.", reveal: "set-radius" },
