@@ -1304,7 +1304,11 @@ def web_view_port(cdp: int):  # noqa: ANN201
 
 
 def sign_in(page, secret: str = PASSWORD) -> None:  # noqa: ANN001
-    page.wait_for_selector("#lock-password", state="visible", timeout=60_000)
+    try:
+        page.wait_for_selector("#lock-password", state="visible", timeout=60_000)
+    except Exception as error:  # what the page was showing instead, or the run says only that 60 s passed
+        lock = "[...document.querySelectorAll('#lock-overlay, #lock-password')].map((e) => [e.id, e.className, e.dataset.mode, e.getClientRects().length])"
+        raise AssertionError(f"no lock screen: {page.url[:80]}; {page.evaluate(f'[document.readyState, document.visibilityState, {lock}]')}") from error
     page.evaluate("() => { for (const key of ['onboardingDone', 'tourDone']) localStorage.setItem(key, '1'); localStorage.setItem('nm-buddy-hint', 'done'); }")
     # The page can have asked before `signed_in` set the password, and then still says "choose one": asked again.
     if page.get_attribute("#lock-overlay", "data-mode") != "unlock":
