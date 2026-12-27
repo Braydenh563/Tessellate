@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -22,6 +22,9 @@ from tests._clock import SUITE_NOW, pin_clock
 SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 #: "your note of {day}", "a note from 3 May": a note called by nothing but when it was written.
 BY_DAY = re.compile(r"\b(?:your|an?|the|older|earlier|one) (?:note|entry) (?:of|from) (?:\d{1,2} [A-Z][a-z]+|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d)", re.I)
+
+#: The notes are dated back from here, and the app reads the same instant.
+NOW = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
 
 NOTES = (
     (15, "Harlow\nLaunch is 2 February, with Priya and Sam."),
@@ -49,11 +52,11 @@ def answer_text(response) -> str:
 
 @pytest.fixture()
 def ask(client, monkeypatch):
-    pin_clock(monkeypatch, SUITE_NOW)
+    pin_clock(monkeypatch, NOW)
     ids = [client.post("/entries", json={"content": text}).json()["id"] for _ago, text in NOTES]
     with deps.get_db().session() as session:
         for made, (ago, _text) in zip(ids, NOTES, strict=True):
-            session.get(Entry, made).created_at = SUITE_NOW - timedelta(days=ago)
+            session.get(Entry, made).created_at = NOW - timedelta(days=ago)
         session.commit()
     client.post(f"/entries/{ids[2]}/links", json={"target_id": ids[3], "reason": "both are about IT at home"})
     client.post(f"/entries/{ids[0]}/links", json={"target_id": ids[7], "reason": ""})
