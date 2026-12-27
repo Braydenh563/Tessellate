@@ -98,8 +98,9 @@ def test_a_bigger_page_does_not_add_a_statement_per_row(client, session):
 
 def test_where_a_note_sits_is_not_a_subquery_per_note(client, session):
     """The window and the density read a note's first mention and a meeting's
-    own date from one grouped join. A correlated subquery here ran again per
-    note for each use, 40 ms at 5,000 notes and rising with the notebook."""
+    own date as plain columns, joined on once. A correlated subquery in their
+    place ran again per note for each use, 40 ms at 5,000 notes and rising with
+    the notebook. (The mention's join looks its row up once a note, by index.)"""
     _notebook(session, 30)
     window = _statements(session, lambda: client.get("/timeline?start=2026-01-01T00:00:00&end=2027-12-31T00:00:00&limit=10"))
     for statement in window:
