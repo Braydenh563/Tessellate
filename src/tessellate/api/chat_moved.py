@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import moved_on, study
 from tessellate.api import library_offers, moved_out
+from tessellate.api.chat_cites import cites_event
 from tessellate.core import config
 from tessellate.core.calendar_words import day_said
 from tessellate.repo import reminders as reminder_repo
@@ -101,23 +102,30 @@ def _each(held: list[moved_on.Change], today: date) -> str:
     return "\n".join(f"- {_lead(c, today)}, from {_note(c.now.note, c.now.at, today)}; before that “{c.was.quoted}”" for c in newest)
 
 
-def answer(session: Session, question: str, now: datetime) -> str:
-    """The value as it stands, what it was, and any reminder left on the old day; "" when no later note changed what is asked."""
+def _cited(changes: list[moved_on.Change]) -> list[dict]:
+    """The notes the words are quoted from, as the answer's evidence: each once, what stands before what it was."""
+    said = {n.note.id: n.quoted for c in reversed(changes) for n in (c.was, c.now)}
+    return [{"note_id": i, "sentence": said[i]} for i in dict.fromkeys(n.note.id for c in changes for n in (c.now, c.was))]
+
+
+def answer(session: Session, question: str, now: datetime) -> tuple[str, list[dict]]:
+    """The value as it stands, what it was, and any reminder left on the old day, with the notes they are quoted from;
+    ("", []) when no later note changed what is asked."""
     kinds, asked = _asked(question)
     if not asked:
-        return ""
+        return "", []
     no, today = set(library_offers.kept_back()), now.date()
     held = [c for c in moved_on.ledger(session).changes if c.kind in kinds and c.key not in no and _is_about(c, asked)]
     change = _the_one(held, question)
     if change is None:
-        return _each(held, today) if _LATEST.search(question.strip()) else ""
+        return (_each(held, today), _cited(held)) if held and _LATEST.search(question.strip()) else ("", [])
     was = change.was
     if change.kind == moved_on.DATE and change.now.value.date() < today:
-        return ""
+        return "", []
     before = f"One line up it said “{was.quoted}”." if was.note.id == change.now.note.id else f"Before that, {_note(was.note, was.at, today)} said “{was.quoted}”."
-    return f"{_lead(change, today)}, from {_note(change.now.note, change.now.at, today)}. {before}{_left_behind(session, change, today)}"
+    return f"{_lead(change, today)}, from {_note(change.now.note, change.now.at, today)}. {before}{_left_behind(session, change, today)}", _cited([change])
 
 
 def events(session: Session, question: str, now: datetime) -> list[dict] | None:
-    said = answer(session, question, now)
-    return [{"type": "answer", "delta": said}] if said else None
+    said, cited = answer(session, question, now)
+    return [{"type": "answer", "delta": said}, cites_event(cited)] if said else None

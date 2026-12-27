@@ -11,7 +11,8 @@ import logging
 
 
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, general_ask, grounding, guide_outside, persona_answer, persona_jobs, persona_vary, question_source, realise, said_where
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, general_ask, grounding, guide_outside
+from tessellate.ai import persona_answer, persona_jobs, persona_vary, question_source, realise, said_where
 from tessellate.ai import (
     validate,
 )
@@ -480,7 +481,9 @@ def _about_the_world(question: str) -> bool:
     """A question for the web, never one that names a day still to come: that is the person's calendar (audit 1222 c1)."""
     #: "How do I learn python" keeps the line that names what was looked for.
     lesson = general_ask.is_lesson(question) and not question_source.asks_how_i(question)
-    return (personal.general(question) or guide_outside.world_how_to(question) or lesson) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
+    if not (personal.general(question) or guide_outside.world_how_to(question) or lesson):
+        return False
+    return not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
