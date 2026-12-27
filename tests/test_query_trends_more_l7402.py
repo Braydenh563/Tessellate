@@ -91,3 +91,13 @@ def test_what_i_stopped_writing_about_is_a_question_of_subjects():
 
     assert not query_trends_more.asks("what have I stopped writing about")
     assert query_trends_more.asks("what have I stopped doing lately")
+
+
+def test_what_i_stopped_writing_about_names_the_quiet_subject(client, session):
+    from tests.test_query_trends_l7402 import note
+
+    for n in range(4):
+        note(session, f"Seed swap {n}", 12, (2026, 5 + n, 3), tags=["garden"])
+        note(session, f"Standup {n}", 12, (2026, 12, 10 + n), tags=["work"])
+    line, card = ask(client, "what have I stopped writing about")
+    assert card is None and "garden" in line and "log or habit" not in line, line
