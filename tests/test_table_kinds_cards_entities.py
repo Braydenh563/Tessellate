@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import pytest
 
-from tessellate.core.database import Document, Entity, EntityMention, Entry, EntryRevision, NoteGroup, NoteGroupMember
+from tessellate.core.database import Document, Entity, EntityMention, Entry, EntryRevision, NoteGroup, NoteGroupMember, utcnow
 from tessellate.core.database_models_review import ReviewCard
 from tessellate.ai import study
 from tests._clock import SUITE_NOW, pin_clock
@@ -28,8 +28,8 @@ def kept(session, client):
     session.add_all([note, other, hidden])
     session.flush()
     (card,) = study.cards(PLAN)
-    session.add(ReviewCard(entry_id=note.id, key=study.card_key(card), due=SUITE_NOW - timedelta(days=1)))
-    session.add(ReviewCard(entry_id=hidden.id, key="x" * 16, due=SUITE_NOW))
+    session.add(ReviewCard(entry_id=note.id, key=study.card_key(card), due=utcnow() - timedelta(days=1)))
+    session.add(ReviewCard(entry_id=hidden.id, key="x" * 16, due=utcnow()))
     session.add(Document(title="Flashcards: Capitals", content="# Flashcards: Capitals\n\n**Q:** Capital of Peru?\n**A:** Lima\n",
                          properties='{"study": {"kind": "deck", "retake": "", "cards": 1, "notes": []}}'))
     ana = Entity(name="Ana", kind="person")
