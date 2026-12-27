@@ -75,7 +75,11 @@
 
   async function load(id) {
     const s = session(id);
+    //: The space's lock as it is now: a draft kept after a space switch is still this space's.
+    const lock = kit.drafts.lock();
     const data = await apiJson(`/entries/${id}/meeting`);
+    s.lock = lock;
+    s.space = activeSpaceId();
     kit.drafts.ready();
     //: Words that never reached the server are kept over what it says now; the save then finds out if they clash.
     if (!s.dirty.size) {
@@ -95,7 +99,8 @@
     const parts = new Set([...s.dirty, ...(s.sending || [])]);
     const fields = Object.fromEntries(Object.entries(s.fields).filter(([, words]) => words.trim()));
     if (!parts.size && !Object.keys(fields).length) return kit.drafts.drop(key);
-    return kit.drafts.put(key, { hash: s.hash, base: s.base, parts: Object.fromEntries([...parts].map((part) => [part, s.model[part]])), fields });
+    const kept = { hash: s.hash, base: s.base, parts: Object.fromEntries([...parts].map((part) => [part, s.model[part]])), fields };
+    return kit.drafts.put(key, kept, s.lock);
   }
   const keepSoon = (s) => (s.keepLater ||= setTimeout(() => keep(s), 30));
 
@@ -177,6 +182,8 @@
 
   async function send(s, { tidy = false, keepalive = false } = {}) {
     if (!s.dirty.size && !tidy) return true;
+    //: Another space has no such note: the words stay in the draft and go when the meeting is next opened.
+    if (s.space !== activeSpaceId()) return keep(s), false;
     const parts = new Set(s.dirty);
     //: A tick names a line of the text as it was read, so words go first and the tick after, on the new text.
     if (parts.has("actions") && parts.size > 1) parts.delete("actions");

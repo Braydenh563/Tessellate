@@ -17,7 +17,7 @@ from datetime import datetime
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import one_line, read_point, write_point
 
-_POINT_HEADING = re.compile(r"^###[ \t]+(.+?(?<![ \t]))[ \t]*(?:#{1,60}[ \t]*)?$")
+_POINT_HEADING = re.compile(r"^###[ \t](.+)$")
 _NUMBERED = re.compile(r"(\d{1,3})[.)][ \t]")
 
 
@@ -87,8 +87,9 @@ def _note_blocks(body: list[str]) -> tuple[list[str], list[dict]]:
     blocks: list[dict] = []
     for line in body:
         heading = _POINT_HEADING.match(line)
-        if heading:
-            blocks.append({"name": heading[1], "head": line, "lines": []})
+        name = shape.heading_words(heading[1]).strip(" \t") if heading else ""
+        if name:
+            blocks.append({"name": name, "head": line, "lines": []})
         elif blocks:
             blocks[-1]["lines"].append(line)
         else:

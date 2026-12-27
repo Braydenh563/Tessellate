@@ -15,7 +15,7 @@ from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
-from tessellate.api import chat_layout, chat_table_gate
+from tessellate.api import chat_layout, chat_ranking, chat_table_gate
 from tessellate.api import chat_moved
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
@@ -165,7 +165,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         return None
     try:
         #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
-        if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
+        if not note_open and (stands := chat_moved.events(session, question, now, composer_digest_sentences._second_person)) is not None:
             return stands
         if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share
@@ -195,11 +195,15 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
 
 
 def _drawn_bar(session: Session, said: query_say.Said, now: datetime) -> list[dict]:
-    """Every category or tag listed comes with its bar, as `/categories` and `/tags` draw it."""
+    """Every category or tag listed comes with its bar, as `/categories` and `/tags` draw it; "the most used"
+    ones come as ranked cards (L-chat-717), and as nothing when too few to rank."""
     plan = said.plan
-    if plan.kind not in ("tag", "category") or plan.agg or plan.group or plan.conds or plan.limit:
+    if plan.kind not in ("tag", "category") or plan.agg or plan.group or plan.conds or plan.skip:
         return []
-    drawn = composer_talk.drawing(session, plan.kind, now.date())
+    if not plan.limit:
+        drawn = composer_talk.drawing(session, plan.kind, now.date())
+    else:
+        drawn = chat_ranking.listed_cards(session, plan.kind, plan.limit) if plan.sort == "notes" and plan.down else None
     return [drawn] if drawn else []
 
 
@@ -314,7 +318,8 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
         week = now.date() + timedelta(days=7)
         if any(not r["done"] and r["due_at"] is not None and now.date() <= r["due_at"].date() <= week for r in _reminders(session)):
             leads.append("What's due this week?")
-        leads += [str(s["query"]) for s in composer_voice.suggested_searches(_notes(session), today=now.date(), limit=2)]
+        #: "What else" follows an answer; a starter has none before it (L-general-12852).
+        leads += [str(s["query"]).replace("What else do", "What do", 1) for s in composer_voice.suggested_searches(_notes(session), today=now.date(), limit=2)]
     except Exception:  # noqa: BLE001  # the category chips stand in
         log.exception("chat: the starter leads failed")
     return leads

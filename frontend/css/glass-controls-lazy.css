@@ -141,11 +141,11 @@
       var(--shadow-sm);
   }
 
-  /* A menu keeps its solid ground and its "more below" shade (07-whiteboard-misc.css); the glass is its rim. */
+  /* A menu keeps its solid ground and its "more below" shade (07-whiteboard-misc.css); the glass is its shadow. */
   & :where(.action-menu),
   & :where(.select-menu),
   & :where(.context-menu) {
-    box-shadow: var(--glass-rim), var(--glass-shadow);
+    box-shadow: var(--glass-shadow);
   }
 }
 

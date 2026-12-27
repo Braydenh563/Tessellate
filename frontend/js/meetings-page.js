@@ -705,6 +705,8 @@
     onward = true;
     current.close();
   });
+  //: Another space has no such note: left open, the page saved into it and said so again and again.
+  document.addEventListener("spaceleave", () => current?.close());
   Object.assign(kit, { openMeetingSheet, closeMeeting: () => current?.close() });
   Object.assign(window, { openMeetingSheet });
 })();

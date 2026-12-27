@@ -162,10 +162,20 @@
 
   //: Unsent words (L-general-12002): sealed under their space's lock, never as typed; a meeting's are its tab's.
   const latest = new Map();
-  const tabId = () => (sessionStorage.getItem("meeting-tab") || (sessionStorage.setItem("meeting-tab", Math.random().toString(36).slice(2)), tabId()));
+  const newTab = () => sessionStorage.setItem("meeting-tab", Math.random().toString(36).slice(2));
+  const tabId = () => sessionStorage.getItem("meeting-tab") || (newTab(), tabId());
   const tabs = typeof BroadcastChannel === "function" ? new BroadcastChannel("meeting-drafts") : null;
   const answered = new Set();
   if (tabs) tabs.onmessage = ({ data }) => (data.ask ? tabs.postMessage({ here: tabId() }) : answered.add(data.here));
+  const ask = async () => {
+    if (!tabs) return;
+    answered.clear();
+    tabs.postMessage({ ask: true });
+    await new Promise((done) => setTimeout(done, 150));
+  };
+  //: A duplicated tab copies sessionStorage: one that hears its own id from another takes a new one.
+  let alone = null;
+  const settle = () => (alone ||= ask().then(() => answered.has(tabId()) && newTab()));
   const drafts = {
     tab: tabId,
     lock: () => (spacesCache.length ? (spacesCache.find((space) => space.id === activeSpaceId())?.is_private ? "space" : "vault") : null),
@@ -190,12 +200,11 @@
     },
     //: This tab's key, a closed tab's draft moved to it.
     async claim(prefix) {
+      await settle();
       const mine = prefix + tabId();
       const held = () => Object.keys(localStorage).filter((key) => key.startsWith(prefix));
       if (prefs.has(mine) || !held().length) return mine;
-      answered.clear();
-      tabs?.postMessage({ ask: true });
-      await new Promise((done) => setTimeout(done, 150));
+      await ask();
       const left = held().filter((key) => !answered.has(key.slice(prefix.length)));
       const newest = left.sort((a, b) => prefs.json(a, {}).at - prefs.json(b, {}).at).pop();
       if (newest) prefs.set(mine, prefs.get(newest)), prefs.remove(newest);

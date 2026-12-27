@@ -24,8 +24,8 @@ NAMES = {
 }
 _APA = ("apa", "apa6")
 
-_HEADING = re.compile(r"^#{1,6}\s+(?:references?|reference list|works cited|bibliography)\s*#*\s*$", re.I)
-_DEFINITION = re.compile(r"^\[@([^\]\s]{1,40})\]:[ \t]*(.*)$")
+_HEADING = re.compile(r"^#{1,6}\s+(?:references?|reference list|works cited|bibliography)\s*(?:#+\s*)?$", re.I)
+_DEFINITION = re.compile(r"^\[@([^\]\s]{1,40})\]:")
 _BRACKET = re.compile(r"\[(-?@[^\]\n]{1,300})\](?!\()")
 _ITEM = re.compile(r"(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?")
 _BETWEEN = re.compile(r"(;[ \t]*)(?=-?@)")
@@ -95,6 +95,11 @@ def style_of(text: str) -> str:
         if said:
             return said.group(1).lower()
     return "numbers"
+
+
+def _defined_as(line: str) -> str:
+    """The words a source's line gives after its key."""
+    return _DEFINITION.sub("", line, count=1).lstrip(" \t")
 
 
 def parse(line: str) -> Facts | None:
@@ -167,7 +172,7 @@ def _initials(given: str, gap: str = " ") -> str:
 
 def _suffixed(given: str) -> tuple[str, str]:
     """`Martin Luther, Jr.`: what follows the last comma is no given name (`King, M. L., Jr.`)."""
-    found = re.match(r"(.*?),\s*((?:jr|sr)\.?|i{2,3}|iv)$", given, re.I)
+    found = re.match(r"^(.*?),\s*((?:jr|sr)\.?|i{2,3}|iv)$", given, re.I)
     return (found.group(1), found.group(2)) if found else (given, "")
 
 
@@ -449,8 +454,8 @@ def _defined(body: str, masked: str) -> tuple[dict[str, _Source], list[tuple[int
         found = _DEFINITION.match(line)
         if found:
             lines.append((at, at + len(line)))
-            real = _DEFINITION.match(body[at : at + len(line)])
-            facts = parse(real.group(2)) or _loose(real.group(2))
+            words = _defined_as(body[at : at + len(line)])
+            facts = parse(words) or _loose(words)
             sources.setdefault(found.group(1), _Source(found.group(1), facts, [_person(name) for name in facts.authors]))
         at += len(line) + 1
     return sources, lines
@@ -566,7 +571,7 @@ def _paged(found: list[_Cite], taken: set[str]) -> dict[str, dict[str, str]]:
 def _notes_of(line: str, paged: dict[str, dict[str, str]], said: list[str]) -> list[tuple[str, str]]:
     """The notes one source's line becomes, `(name, words)`: itself, and one for each page of it that is cited."""
     found = _DEFINITION.match(line)
-    key, text = found.group(1), found.group(2)
+    key, text = found.group(1), _defined_as(line)
     facts = parse(text)
     if facts:
         text = " ".join(_some(*_apa(facts, [_person(name) for name in facts.authors], "")))
@@ -618,14 +623,14 @@ def list_at(lines: list[str]) -> tuple[int, int] | None:
     if head is None:
         return None
     end = head + 1
-    while end < len(lines) and (not lines[end].strip() or re.match(r"\d+\.\s", lines[end])):
+    while end < len(lines) and (not lines[end].strip() or re.match(r"^\d+\.\s", lines[end])):
         end += 1
     return head, end
 
 
 def _unnamed(text: str) -> str:
     """The properties without the style's name, which has done its work once the citations are written; none left, no block."""
-    block = re.match(r"---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)", text, re.S | re.M)
+    block = re.match(r"^---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)", text, re.S | re.M)
     if not block:
         return text
     kept = re.sub(r"^citations[ \t]*:.*\n", "", block.group(1), count=1, flags=re.I | re.M)

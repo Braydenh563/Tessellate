@@ -265,7 +265,7 @@ def test_a_topics_add_buttons_are_surfaces_at_the_target_floor():
         lazy,
     )
     js = frontend_text("whiteboard-map.js")
-    assert '"ph ph-link-simple"' in js and "bookmarks-simple" not in js
+    assert '"link-simple", wbMapAddReference' in js and "bookmarks-simple" not in js
     wb = frontend_text("whiteboard.js")
     assert '".wb-map-actions"' in wb
 

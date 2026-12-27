@@ -137,13 +137,13 @@ def test_a_live_tabs_half_typed_line_stays_with_it_and_a_closed_tabs_is_taken() 
     assert live == [False, True] and gone == [True, False]
 
 
-LISTENER = 'globalThis.document?.addEventListener("notebook-written'
+LISTENER = '//: A deleted meeting takes its unsent words.'
 
 
 def test_deleting_or_purging_a_meeting_drops_its_drafts() -> None:
-    source = (JS_DIR / "prefs.js").read_text(encoding="utf-8")
+    source = (JS_DIR / "notes-sync.js").read_text(encoding="utf-8")
     code = (
-        f"{_DRAFTS}\nlet hear; globalThis.document = {{ addEventListener: (kind, run) => (hear = run) }};\n"
+        f"{_DRAFTS}\nlet hear; const document = {{ addEventListener: (kind, run) => (hear = run) }};\n"
         f"{source[source.index(LISTENER) :]}\n"
         "for (const id of [1, 2, 3, 12]) stored.set(`meeting-draft:${id}@t`, 'x');"
         " hear({ detail: 'DELETE/entries/1' }); hear({ detail: 'DELETE/entries/2/purge' });"
@@ -169,3 +169,34 @@ def test_a_date_that_is_not_a_day_gives_no_chip() -> None:
 
     day = lambda said: meetings.meeting_day(f"---\ntype: Meeting\ndate: {said}\n---\n# Sync\n")  # noqa: E731
     assert (day("next Tuesday"), day("2026-12-27 14:00")) == ("", "2026-12-27 14:00")
+
+
+def test_a_draft_is_sealed_under_the_space_its_meeting_was_opened_in() -> None:
+    """Hub 25: a private space's meeting left open over a space switch had its draft sealed again under the ordinary
+    lock, readable with the private space shut."""
+    source = (JS_DIR / "meetings.js").read_text(encoding="utf-8")
+    block = source[source.index("  const latest = new Map();") : source.index("  Object.assign(kit, { drafts")]
+    model = (JS_DIR / "meetings-page-model.js").read_text(encoding="utf-8")
+    code = (
+        f"{_DRAFTS}\nconst BroadcastChannel = undefined; const drafts = (() => {{\n{block}return drafts; }})();\n"
+        "const window = { MeetingsKit: { drafts }, addEventListener() {} }; const document = { addEventListener() {} };"
+        "const apiJson = async () => ({ content_hash: 'h', agenda: [], notes: '', decision_rows: [], actions: [] });"
+        f"const voiceLine = () => 'failed';\n{model}\n"
+        "(async () => { const page = window.MeetingsKit.page; space = 'p'; const s = await page.load(1);"
+        " space = 'default'; s.fields.actions = 'secret'; await page.keep(s);"
+        " s.dirty.add('notes'); if (await page.send(s)) throw new Error('sent into another space');"
+        " console.log(JSON.stringify([...stored.values()].map((v) => JSON.parse(v).sealed.scope))); process.exit(0); })();"
+    )
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr[-900:]
+    assert json.loads(out.stdout) == ["space"]
+    assert 'addEventListener("spaceleave"' in (JS_DIR / "meetings-page.js").read_text(encoding="utf-8")
+
+
+def test_a_duplicated_tab_takes_an_id_of_its_own() -> None:
+    """A copied tab copies sessionStorage: both held one id, and the copy showed the other's half-typed line."""
+    assert _drafts(
+        "stored.set('meeting-draft:1@t', JSON.stringify({ at: 1, sealed: {} })); tabStore.set('meeting-tab', 't');"
+        " const other = new BroadcastChannel('meeting-drafts'); other.onmessage = ({ data }) => data.ask && other.postMessage({ here: 't' });"
+        " const mine = await drafts.claim('meeting-draft:1@'); return [mine.endsWith('@t'), stored.has(mine), stored.has('meeting-draft:1@t')];"
+    ) == [False, False, True]

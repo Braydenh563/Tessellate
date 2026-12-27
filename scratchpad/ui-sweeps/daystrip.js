@@ -57,8 +57,11 @@ const key = (d) =>
       };
     });
     const w = viewport.width;
+    //: A note that names a day ahead lets the strip and the month walk on to it (INBOX 1316).
+    const last = await page.evaluate(() => timelineMonth.last());
+    const ahead = last > key(today);
     check(`${w} seven days in one row`, strip.count === 7 && strip.tops === 1 && strip.inside, strip);
-    check(`${w} today is current, last, and the later arrow is off`, strip.current === 1 && strip.lastIsToday && strip.laterDisabled, strip);
+    check(`${w} today is current and last; the later arrow is on only with days ahead`, strip.current === 1 && strip.lastIsToday && strip.laterDisabled === !ahead, { strip, last });
     check(`${w} the two seeded days carry a dot`, strip.written >= 2, strip);
     if (w === 390) check(`${w} each day is at least 44px`, strip.minH >= 44 && strip.minW >= 44, strip);
 
@@ -66,7 +69,11 @@ const key = (d) =>
     // the days' well ends at the dock's right edge, and one day is a Tab stop.
     const head = await page.evaluate(() => {
       const r = (id) => document.getElementById(id).getBoundingClientRect();
-      const dock = document.querySelector('#timeline-daystrip').parentElement.querySelector('.dock').getBoundingClientRect();
+      //: The dock bleeds into the card's padding; its content edge is what the strip lines up with.
+      const el = document.querySelector('#timeline-daystrip').parentElement.querySelector('.dock');
+      const box = el.getBoundingClientRect();
+      const pad = getComputedStyle(el);
+      const dock = { left: box.left + parseFloat(pad.paddingLeft), right: box.right - parseFloat(pad.paddingRight) };
       const [prev, month, next, days] = ['timeline-days-earlier', 'timeline-month-btn', 'timeline-days-later', 'timeline-daystrip-days'].map(r);
       const stops = [...document.querySelectorAll('#timeline-daystrip-days .timeline-day')].filter((d) => d.tabIndex === 0);
       return {
@@ -192,7 +199,9 @@ const key = (d) =>
     });
     const todayKey = key(today);
     check(`${w} Enter on the month opens the popover inside the window`, pop.shown && pop.popover && pop.inside && pop.expanded === 'true', pop);
-    check(`${w} focus lands on today, one Tab stop, the next month is off`, pop.focus === todayKey && pop.stops === 1 && pop.nextDisabled && pop.lastEnabled === todayKey, pop);
+    const monthEnd = key(new Date(today.getFullYear(), today.getMonth() + 1, 0));
+    check(`${w} focus lands on today, one Tab stop, the month ends at the last day`, pop.focus === todayKey && pop.stops === 1
+      && pop.nextDisabled === (last.slice(0, 7) <= todayKey.slice(0, 7)) && pop.lastEnabled === (last < monthEnd ? last : monthEnd), { pop, last });
     check(`${w} the two seeded days carry a dot in the month`, pop.written.includes(todayKey) && pop.written.includes(key(yesterday)), pop);
     if (w === 390) check(`${w} each day in the month is at least 44px`, pop.minW >= 44 && pop.minH >= 44, pop);
     await page.screenshot({ path: `${OUT}/monthpop-${w}-${process.env.THEME || 'light'}.png` });
@@ -213,7 +222,7 @@ const key = (d) =>
       nextDisabled: document.getElementById('timeline-month-next').disabled,
     }));
     const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-    check(`${w} ArrowLeft moves a day, ArrowRight stops at today`, left && left < todayKey && stay === todayKey, { left, stay });
+    check(`${w} ArrowLeft moves a day, ArrowRight stops at the last`, left && left < todayKey && stay === (ahead ? key(new Date(today.getTime() + 86400000)) : todayKey), { left, stay });
     check(`${w} Page Up turns to the month before and keeps the focus in it`, paged.title !== monthBefore && paged.focus.startsWith(key(prevMonth).slice(0, 7)) && paged.inside && !paged.nextDisabled, { monthBefore, paged });
 
     // Escape closes it and hands the focus back to the month button.

@@ -167,12 +167,12 @@ function noteSays(content, title) {
 noteSays.held = (entry, heading, file) => (entry.holds && !(file && entry.holds === "1 file") && !noteSays(entry.content, heading) ? entry.holds : "");
 
 //: A meeting says its own day, so it and the next one (same name, same people) are not one row twice.
-function meetingDay({ tags, properties, is_private }) {
+miniEntryList.meetingDay = ({ tags, properties, is_private }) => {
   const held = properties?.date?.[0];
-  if (is_private || !held || !(tags?.includes("meeting") || /^meeting$/i.test(properties.type?.[0]))) return null;
+  if (is_private || !held || !(tags?.includes("meeting") || /^meeting$/i.test(properties.type?.[0]))) return "";
   const day = new Date(String(held).replace(" ", "T").padEnd(16, "T00:00"));
-  return Number.isNaN(day.getTime()) ? null : clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
-}
+  return isNaN(day) ? "" : clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
+};
 
 function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = null) {
   if (!entries.length) {
@@ -206,8 +206,8 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     const file = !image && !entry.is_private && noteRowImage.file(entry);
     const textEl = document.createElement("span");
     textEl.className = "dash-list-text";
-    const when = whenOf ? whenOf(entry) : meetingDay(entry);
-    if (when !== null) {
+    const when = (whenOf || miniEntryList.meetingDay)(entry);
+    if (when) {
       const stamp = document.createElement("span");
       stamp.className = "dash-list-when";
       stamp.textContent = when;

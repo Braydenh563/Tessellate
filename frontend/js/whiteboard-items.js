@@ -981,7 +981,7 @@
         const rect = el.getBoundingClientRect();
         d.rotation = wbAngleFromCenterDeg(
           rect.left + rect.width / 2, rect.top + rect.height / 2,
-          event.sourceEvent.clientX, event.sourceEvent.clientY,
+          wbEventPoint(event).clientX, wbEventPoint(event).clientY,
           event.sourceEvent.shiftKey
         );
         el.style.transform = wbItemTransform(d);
@@ -1472,8 +1472,13 @@
         }
         if (window.currentTool === "delete" || window.currentTool === "eraser") wbDeleteObject(d);
       })
-      .on("pointerenter", (event, d) => {
+      .on("pointerenter", function (event, d) {
         if (window.currentTool === "eraser" && wbErasing) wbDeleteObject(d);
+        else wbMapCache.reach(this);
+      })
+      //: Before the next Tab: a focused topic's buttons are what it moves to.
+      .on("focusin", function () {
+        wbMapCache.reach(this);
       });
 
     objectEnter.each(function (d) { wbBuildObject.call(this, d, gripDrag); });
