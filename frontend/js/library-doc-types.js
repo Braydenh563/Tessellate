@@ -566,9 +566,7 @@ function renderLibraryFilters() {
     icon.setAttribute("aria-hidden", "true");
     const label = document.createElement("span");
     setLabel(label, kind.label);
-    // The count is on the chip, not discovered by pressing it. A filter you
-    // have to try before you learn it is empty is a filter that wastes a click
-    // every time: and with five of them that is most of the toolbar.
+    // The count is on the chip: a filter pressed to learn that it is empty wastes a click.
     const badge = document.createElement("span");
     badge.className = "library-chip-count";
     badge.textContent = count.toLocaleString();
@@ -578,9 +576,7 @@ function renderLibraryFilters() {
     badge.hidden = kind.key === "activity" && everything === 0;
     button.append(icon, label, badge);
     //: **An empty kind is not offered** (the owner's de-vibecoding pass:
-    //: thirteen chips over two rows at 1440, six of them reading 0). The
-    //: count above already says a filter is empty before it is pressed; the
-    //: next step is not drawing a filter that can only show nothing. Kept in
+    //: thirteen chips over two rows at 1440, six of them reading 0). Kept in
     //: the row (a class, not a removal) so the active chip, and a kind that
     //: fills while the tab is open, need no second code path; "Everything"
     //: and whichever chip is selected always show.
