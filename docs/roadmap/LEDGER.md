@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
 | ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
-| timeline | 0 | 12 | 0 | 0 | 3 | 12 |
+| timeline | 0 | 2 | 0 | 0 | 3 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 40 | 8 | 0 | 17 | 48 |
-| all | 0 | 89 | 17 | 1 | 97 | 106 |
+| all | 0 | 79 | 17 | 1 | 97 | 96 |
 
 ## Dispatch
 
@@ -108,17 +108,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## timeline
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).
-- [ ] **L-timeline-11152** `timeline` open, S: Timeline: Any year after a year reads Everything, though the page opened on Last year. From blind tester and drive, w-timefinish 2026-12-27. Evidence: 270 items on load, 383 after a year then Any year; nothing on the page names the range in use.
-- [ ] **L-timeline-11153** `timeline` open, M: Timeline: Open in editor goes to the Notes list, and Back loses the place. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Lands on the note card, not its editor, unmarked at 390; Back puts the feed at today (5137 to 2737 px) with the note closed.
-- [ ] **L-timeline-11154** `timeline` open, M: Timeline kinds: the menu closes at every switch, and a filter in use is easy to miss. From blind tester and drive, w-timefinish 2026-12-27. Evidence: At 390 the funnel looks the same with Notes off and the calendar says "Nothing for today yet"; at 1366 the button names four kinds and search goes 450 to 186 px.
-- [ ] **L-timeline-11155** `timeline` open, S: Timeline day strip: a day opens a blank day page on Notes, not that day. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Tester pressed Wed 23 and expected its items; only the small label "Day pages" says otherwise.
-- [ ] **L-timeline-11156** `timeline` open, S: Timeline calendar on a phone has no Week. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Month, year and the day list only at 390; a week cannot be read.
-- [ ] **L-timeline-11157** `timeline` open, S: Timeline: a row opened near the window's foot opens out of sight. From blind tester and drive, w-timefinish 2026-12-27. Evidence: The detail expands under the edge and the list does not scroll to it, 1366, 2 of 2.
-- [ ] **L-timeline-11158** `timeline` open, S: Timeline keyboard: Tab from a row leaps to a far gap, and Escape inside an open note does not close it. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Tab lands on "What happened here?" about three months down; Escape closes from the row only.
-- [ ] **L-timeline-11159** `timeline` open, S: Timeline small: Back from a calendar day, Today in the year view, an added reminder out of view, month dots one size. From blind tester and drive, w-timefinish 2026-12-27. Evidence: Back stays on the day; Today at 390 leaves the year grid at January; the new row sits above the view; 1 item and 11 draw the same dot.
-- [ ] **L-timeline-11160** `timeline` open, S: Timeline first page: the notes statement sorts by a coalesce of three tables' dates. From blind tester and drive, w-timefinish 2026-12-27. Evidence: 7 ms of 76 at 5,000 notes; an index cannot serve it while the date is worked out in the query.
 - [ ] **L-timeline-10650** `timeline` open, M: Timeline search matches titles and snippets, not full text, so it disagrees with Find and Notes. From w-roam-sonnet12-1227. Evidence: frontend/js/timeline.js timelineVisibleRows; 113 hits for boiler from title, snippet, category, tags only
-- [ ] **L-timeline-10651** `timeline` open, M: Timeline count is cut off on a phone. From w-roam-sonnet12-1227 fresh tester. Evidence: #timeline-count 82px client, 88px content at 390
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here. Needs: the owner's Windows PC: hover the calculator widget's head and keys, then send the lag log (Settings, Logs, Copy diagnostics).

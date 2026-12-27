@@ -817,6 +817,7 @@
       if (timelineViewMode() === "calendar") return void timelineCalendarCall("timelineCalendarToday");
       if (timelineRecall.leave?.()) return; //: On this day leaves today out: its days come back first, and land on today
       //: Home for the strip too, when it was walked back to an earlier week.
+      timelineMonth.picked = null;
       if (timelineStripEnd) {
         timelineStripEnd = null;
         renderTimelineDayStrip();

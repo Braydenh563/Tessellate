@@ -85,6 +85,10 @@
    drawn so the journal always has a today to write into; the line says which
    of "nothing happened" and "nothing loaded" this is, because an empty section
    under a date reads as a fault otherwise. */
+/* A phone's week draws all seven days: an empty one is its heading. */
+.timeline-feed[data-week] .timeline-bucket-empty {
+  display: none;
+}
 .timeline-bucket-empty {
   margin: 0 0 var(--space-4);
   padding: 0 var(--space-3);
@@ -3457,11 +3461,6 @@ aside[data-resizable="1"] {
   gap: var(--space-3) var(--space-5);
   margin: 0 0 var(--space-4);
 }
-.timeline-daystrip-name {
-  margin-inline-end: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
 .timeline-daystrip-head {
   display: flex;
   flex: 0 1 auto;
@@ -3556,6 +3555,10 @@ aside[data-resizable="1"] {
 .timeline-days .timeline-day.ghost.small:hover,
 .timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
+}
+/* The day the list was sent to. */
+.timeline-days .timeline-day.ghost.small[aria-pressed="true"] {
+  background: var(--accent-soft);
 }
 .timeline-day-name {
   font-size: var(--text-sm);
@@ -3664,8 +3667,12 @@ aside[data-resizable="1"] {
     gap: var(--space-2) var(--space-5);
     margin-bottom: var(--space-2);
   }
-  .timeline-daystrip-name {
+  /* The day's page is offered once a day is pressed: at rest the head's one row is full. */
+  .timeline-day-page:not(.is-picked) {
     display: none;
+  }
+  .timeline-day-page {
+    flex: 1 1 100%;
   }
   /* Room to scroll the last row clear of the floating Today button. */
   #timeline-scroll {

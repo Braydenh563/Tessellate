@@ -9,6 +9,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Timeline: the search box takes days as well as words. "March 2026", "yesterday" or "invoices last week" shows those days in the feed, the table and the calendar as you type, and a chip says which days they are. What the list is narrowed to stands above it, so the search box keeps its width.
 - Timeline: a custom range starts and ends at your own midnight, not at midnight UTC.
+- Timeline: a day pressed in the strip shows that day in the list, with a button beside the month for its page. It used to leave for a blank page on Notes.
+- Timeline: the menu beside the month names the range in use, and goes back to it after a year.
+- Timeline: Open in editor opens the note's editor with the caret in it, and Back returns to the same row, still open.
+- Timeline kinds: the menu stays open while you choose, the button says "4 of 6 kinds", and an empty day says when a filter is why.
+- Timeline calendar on a phone has a Week: seven days, one under another. Its month shows one to three dots for how full a day is.
+- Timeline calendar: Back from a day returns to the month, Today in the year goes to today's month, and a reminder you add is brought into view.
+- Timeline: a row opened near the foot of the window scrolls into sight, Tab leaves the list instead of leaping months down it, and Escape closes the open note from anywhere in it.
 - Timeline: a row a later page repeats is drawn once, and coming back to the tab keeps the place and the open note.
 - A chat window left behind another one deletes, edits and regenerates the message you pressed, never the one that moved into its place.
 - Two windows with unsaved words in the same document each keep their own copy, and both are offered back.

@@ -163,10 +163,8 @@
  spanning the rest, a dot under a day with a page, today's number
  filled. Built by `renderTimelineDayStrip`; outside the dock on
  purpose, the dock is at its control ceiling. -->
-      <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Day pages">
+      <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Go to a day">
         <div class="timeline-daystrip-head">
-          <!-- What the strip is: its days open day pages, they do not move the list. -->
-          <span class="timeline-daystrip-name">Day pages</span>
           <button type="button" id="timeline-days-earlier" class="ghost small icon-only" title="Earlier days" aria-label="Earlier days"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
           <!-- The month: a button, because it is the way past the seven days.
  It opens `#timeline-month-pop` (`renderTimelineMonthPop`) on the
@@ -179,11 +177,14 @@
  by `renderTimelineRecall` with a year and its count each. It was
  a chip per year on a row of its own under the strip. Hidden
  while the notebook has no dated notes. -->
-          <select id="timeline-year" class="small-select timeline-year hidden" aria-label="Show one year"
-            title="Narrow the timeline to one year"></select>
+          <select id="timeline-year" class="small-select timeline-year hidden" aria-label="How far back to show, or one year"
+            title="How far back to show, or one year"></select>
           <!-- The journal streak (D6, L495): quiet text, not a control; hidden
  under two days. Filled by `renderTimelineDayStrip`. -->
           <span id="timeline-streak" class="timeline-streak muted hidden"></span>
+          <!-- The page of the day pressed, or today's: a day in the strip shows that day in the list. On a phone it is
+ there once a day is pressed, on a line of its own. -->
+          <button type="button" id="timeline-day-page" class="ghost small timeline-day-page"><i class="ph ph-note-pencil" aria-hidden="true"></i> <span>Open today's page</span></button>
         </div>
         <div class="timeline-days" id="timeline-daystrip-days"></div>
       </div>

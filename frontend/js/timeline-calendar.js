@@ -89,11 +89,12 @@
   }
 
   //: The span drawn at this width (decision 14): the month needs 1024, the
-  //: hour rows 768, and below that the month is dots over a list ("agenda").
+  //: hour rows 768. Below that the month is dots over a list ("agenda") and the week its seven days, one under another
+  //: ("weeklist", L-timeline-11156).
   //: A year is twelve small months, which fit at any width.
   function timelineCalSpan() {
     if (timelineCal.span === "year") return "year";
-    if (!window.matchMedia("(min-width: 768px)").matches) return "agenda";
+    if (!window.matchMedia("(min-width: 768px)").matches) return timelineCal.span === "week" ? "weeklist" : "agenda";
     if (timelineCal.span === "month" && !window.matchMedia("(min-width: 1024px)").matches) return "week";
     return timelineCal.span;
   }
@@ -103,7 +104,7 @@
   function timelineCalRange(span, key) {
     if (span === "day") return [key, key];
     if (span === "year") return [`${key.slice(0, 4)}-01-01`, `${key.slice(0, 4)}-12-31`];
-    if (span === "week") {
+    if (span === "week" || span === "weeklist") {
       const first = timelineBucketKey(timelineCalDate(key), "week");
       return [first, timelineDayShift(first, 6)];
     }
@@ -229,7 +230,7 @@
     if (pressed) box.dataset.refocusAct = pressed.dataset.calAct;
     if (url !== timelineCal.url) {
       //: The same period read again (something added, moved or undone in it) keeps what is drawn until the new rows are here.
-      const again = timelineCal.painted === `${span}:${first}` && (span === "agenda" || box.querySelector(".timeline-cal-month, .timeline-cal-weekwrap, .timeline-cal-year"));
+      const again = timelineCal.painted === `${span}:${first}` && (span === "agenda" || span === "weeklist" || box.querySelector(".timeline-cal-month, .timeline-cal-weekwrap, .timeline-cal-year"));
       if (!again) timelineCalMount(box, timelineCalHead(span, first));
       //: The head is already mounted, so `showSkeletons(box)` saw a non-empty
       //: box and drew nothing (owner, 2026-10-12: no loading state). The
@@ -280,12 +281,15 @@
     const shown = rows.length + ghosts;
     //: Writes, then reads, then the trim (INBOX 1446): cells have fixed
     //: heights, so the trim moves nothing the reads below measure.
-    feed.classList.toggle("hidden", span !== "agenda");
+    feed.classList.toggle("hidden", span !== "agenda" && span !== "weeklist");
     let trim = null;
     const drawn = `${span}:${first}`;
     //: Where the hours stood: a repaint of the same days keeps it (L-general-4717: adding threw the Day view to midnight).
     const stood = timelineCal.painted === drawn ? box.querySelector(".timeline-cal-hours")?.scrollTop : undefined;
-    if (span === "agenda") {
+    if (span === "weeklist") {
+      timelineCalMount(box, head);
+      timelineBlocks.weekList(box, all.filter((row) => timelineSpanAsked.holds(timelineBucketKey(row.when, "day"))), days, first, timelineCal.painted === drawn);
+    } else if (span === "agenda") {
       timelineCalMount(box, head);
       timelineBlocks.agenda(box, all.filter((row) => timelineSpanAsked.holds(timelineBucketKey(row.when, "day"))), days, timelineCal.painted === drawn);
     } else {
@@ -312,6 +316,13 @@
     timelineCalRefocus(box);
     timelineCal.keep = undefined;
     timelineBlocks.shown(box);
+    if (timelineCal.toDay) {
+      timelineCal.toDay = false;
+      const day = span === "weeklist" ? feed.querySelector(`[data-bucket="${timelineCal.focus}"]`) : span === "year" && box.querySelector(".is-today")?.closest("section");
+      const pane = $("timeline-scroll").getBoundingClientRect();
+      const out = day && day.getBoundingClientRect();
+      if (out && (out.top < pane.top || out.bottom > pane.bottom)) day.scrollIntoView({ block: span === "year" ? "center" : "start" });
+    }
     if (span === "day" || span === "agenda") window.timelineFit?.refocus(box);
   }
 
@@ -368,9 +379,9 @@
     //: cancels its running animation, which is the strip's glide.
     const head = timelineCal.headEl || (timelineCal.headEl = Object.assign(document.createElement("div"), { className: "timeline-cal-head" }));
     const phone = !window.matchMedia("(min-width: 768px)").matches;
-    const seg = phone ? null : timelineCalSpanSeg(span);
+    const seg = phone ? timelineCalSpanPick(span) : timelineCalSpanSeg(span);
     for (const child of [...head.children]) if (child !== seg) child.remove();
-    const unit = span === "agenda" ? "month" : span;
+    const unit = { agenda: "month", weeklist: "week" }[span] || span;
     const step = (delta) => smallButton(
       delta < 0 ? "ph:caret-left" : "ph:caret-right",
       `${delta < 0 ? "Earlier" : "Later"} ${unit}`,
@@ -388,7 +399,7 @@
     const [from, to] = [timelineCalDate(first), timelineCalDate(timelineCalRange(span, first)[1])];
     title.textContent = span === "year" ? first.slice(0, 4)
       : span === "day" ? TIMELINE_CAL_LONG.format(from)
-      : span === "week" && to.getMonth() !== from.getMonth()
+      : unit === "week" && to.getMonth() !== from.getMonth()
         ? timelineMonthsText(from, to)
         : TIMELINE_CAL_MONTH.format(from);
     const name = smallButton(`${title.textContent} ph:caret-down`, "Go to another day, month or year", () => lazyScript("/js/timeline-cal-blocks.js").then((ok) => ok && timelineBlocks.jump(name)));
@@ -407,15 +418,6 @@
     //: Both steps before the title: after it, the later one moved with the date's length.
     head.prepend(back, on, title, ...(feed ? [feed] : []));
     if (seg && seg.parentNode !== head) head.appendChild(seg);
-    //: A phone has two spans, the month and the year, and one button between them: a strip took a row of its own.
-    if (phone) {
-      const other = span === "year" ? "month" : "year";
-      const swap = smallButton(other === "year" ? "ph:squares-four" : "ph:calendar-blank", `Show the ${other}`, () => timelineCalSetSpan(other));
-      swap.classList.add("icon-only", "timeline-cal-swap");
-      swap.setAttribute("aria-label", swap.title);
-      swap.dataset.calAct = "swap";
-      head.appendChild(swap);
-    }
     if (timelineCal.only) {
       const only = smallButton("ph:x Show: reminders", "Show every kind again", () => {
         timelineCal.only = null;
@@ -426,6 +428,23 @@
       seg ? seg.before(only) : head.appendChild(only);
     }
     return head;
+  }
+
+  //: A phone's spans in one select: a strip took a row of its own. Kept between paints as the strip is, so the focus stays on it.
+  function timelineCalSpanPick(span) {
+    const now = { agenda: "month", weeklist: "week" }[span] || span;
+    let pick = timelineCal.spanPick;
+    if (!pick) {
+      pick = timelineCal.spanPick = document.createElement("select");
+      pick.className = "small-select";
+      pick.setAttribute("aria-label", "How much the calendar shows");
+      for (const name of ["week", "month", "year"]) pick.appendChild(new Option(name[0].toUpperCase() + name.slice(1), name));
+      pick.addEventListener("change", () => timelineCalSetSpan(pick.value));
+      timelineCal.spanPickBox = Object.assign(document.createElement("span"), { className: "timeline-cal-pick" });
+      timelineCal.spanPickBox.appendChild(pick);
+    }
+    if (pick.value !== now) pick.value = now;
+    return timelineCal.spanPickBox;
   }
 
   //: The strip is kept between paints and only its buttons' state changes: a
@@ -719,11 +738,28 @@
     return held.sort()[0] || first;
   }
 
+  //: Each closer look is a step, so Back from a day returns to the month it was pressed in (L-timeline-11159).
+  function timelineCalVisit(how) {
+    const { span, focus } = timelineCal;
+    recordTabVisit("timeline", `cal:${span}:${focus}`, `Calendar, ${span} of ${TIMELINE_CAL_SHORT.format(timelineCalDate(focus))}`, how);
+  }
+
+  openHistoryEntry.timeline = (section) => {
+    const [, span, focus] = section.match(/^cal:(\w+):([\d-]+)$/) || [];
+    if (!span) return;
+    Object.assign(timelineCal, { span, focus, stepped: false });
+    prefs.set("timeline-view", "calendar");
+    syncTimelineViewSeg();
+    paintTimeline();
+  };
+
   function timelineCalSetSpan(span) {
     //: Only a closer look: from a week out to its month and back is the same week.
     if (timelineCal.stepped && TIMELINE_CAL_SPANS.indexOf(span) > TIMELINE_CAL_SPANS.indexOf(timelineCal.span)) timelineCal.focus = timelineCalLand();
     timelineCal.stepped = false;
+    timelineCalVisit({ refine: true });
     timelineCal.span = span;
+    timelineCalVisit();
     try { prefs.set(TIMELINE_CAL_SPAN_STORE, span); } catch { /* a private window */ }
     $("timeline-calendar").dataset.refocus = "1";
     paintTimelineCalendar();
@@ -752,27 +788,52 @@
   //: A day in the feed: the Day view's own button and Enter (decision 20).
   //: The feed is scrolled to the day when its range holds it; otherwise the
   //: range becomes that one day, said in the Options menu like any custom range.
-  function timelineCalOpenDay(key) {
-    prefs.set("timeline-view", "feed");
-    syncTimelineViewSeg();
-    paintTimeline();
+  async function timelineCalOpenDay(key) {
+    if (timelineViewMode() !== "feed") {
+      if (timelineViewMode() === "calendar") timelineCalVisit({ refine: true });
+      recordTabVisit("timeline", "view:feed");
+      prefs.set("timeline-view", "feed");
+      syncTimelineViewSeg();
+      paintTimeline();
+    }
     const feed = $("timeline-feed");
-    const find = () => feed.querySelector(`.timeline-bucket[data-bucket="${timelineBucketKey(timelineCalDate(key), feed.dataset.scale || "day")}"]`);
-    const show = (section) => {
+    const dayOf = (row) => timelineBucketKey(timelineById.get(row.dataset.key).when, "day");
+    //: By row, not by heading: a feed told by weeks or months has the day inside one of its sections.
+    const find = (on) => [...feed.querySelectorAll(".timeline-row, .row-shell")].find((row) => on(dayOf(row)));
+    const show = (row) => {
       const box = $("timeline-scroll");
-      box.scrollTop += section.getBoundingClientRect().top - box.getBoundingClientRect().top;
-      timelineFocusFirstIn(section, { preventScroll: true });
+      const section = row.closest(".timeline-bucket");
+      const top = section.querySelector(".timeline-row, .row-shell") === row ? section : row;
+      box.scrollTop += top.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      timelineFocusFirstIn(row, { preventScroll: true });
     };
-    const section = find();
-    if (section) return show(section);
+    const oldest = () => timelineBucketKey(timelineRows.at(-1).when, "day");
+    const range = $("timeline-days").value;
+    const that = (day) => day === key;
+    //: A day of this range the feed has not reached yet is read up to; a day outside it changes the range.
+    const inside = range === "custom"
+      ? key >= $("timeline-start-date").value && (!$("timeline-end-date").value || key <= $("timeline-end-date").value)
+      : range === "0" || (Number(range) > 0 && key >= timelineDayShift(timelineBucketKey(new Date(), "day"), -Number(range)));
+    if (inside && timelineRows.length && !find(that)) await timelineReadAll(() => key <= oldest());
+    const row = find(that);
+    if (row) return show(row);
+    //: Nothing on it: the feed stands at what came before it, and says so. Narrowing to the day left an empty page.
+    const before = inside && find((day) => day < key);
+    const near = before || (inside && [...feed.querySelectorAll(".timeline-row, .row-shell")].at(-1));
+    if (near) {
+      show(near);
+      return toast(`Nothing on ${TIMELINE_CAL_LONG.format(timelineCalDate(key))}. This is what came ${before ? "before" : "after"} it.`);
+    }
+    if (inside) return;
+    //: Outside the range: its year becomes the range, as the year menu sets it, so the day has what is around it.
+    if (Number.isInteger(Number(range))) timelineRecall.before = range;
     $("timeline-days").value = "custom";
     $("timeline-custom-range").classList.remove("hidden");
-    $("timeline-start-date").value = key;
-    $("timeline-end-date").value = key;
-    return renderTimeline().then(() => {
-      const found = find();
-      if (found) show(found);
-    });
+    $("timeline-start-date").value = `${key.slice(0, 4)}-01-01`;
+    $("timeline-end-date").value = `${key.slice(0, 4)}-12-31`;
+    await renderTimeline();
+    timelineRenders.placed = timelineRenders.n; // on this day, not today
+    return timelineCalOpenDay(key);
   }
 
   function timelineCalMove(delta, unit) {
@@ -798,6 +859,7 @@
     timelineCal.focus = timelineBucketKey(new Date(), "day");
     $("timeline-calendar").dataset.refocus = "1";
     timelineCal.painted = ""; // the hours go back to now, also when today is the day drawn
+    timelineCal.toDay = true;
     paintTimelineCalendar();
   }
 
@@ -818,7 +880,8 @@
   //: A note offer's "Show on calendar" (INBOX 904 B72): this view on that day,
   //: every kind shown, the span the reader last chose kept. The read is dropped:
   //: the reminder was made after it, and the month's cached rows lack it.
-  function timelineCalendarOn(key) {
+  function timelineCalendarOn(key, { feed = false } = {}) {
+    if (feed) return timelineCalOpenDay(key); //: the day strip's press: the same day, in the feed under it
     timelineCal.url = "";
     timelineCal.only = null;
     timelineCal.focus = key;
@@ -1076,7 +1139,12 @@
 
   //: Sweeps read the span drawn (scratchpad/ui-sweeps/calendar.js) through the entry point, not a new global.
   paintTimelineCalendar.sweep = { timelineCalSpan };
-  paintTimelineCalendar.paper = /* the period on screen, as its filters leave it: print-lists.js */ (span = timelineCalSpan(), [first, last] = timelineCalRange(span === "agenda" ? "month" : span, timelineCal.focus)) => ({ span, first, last, days: timelineCalDays(timelineVisibleRows(timelineCal.rows)), holidays: timelineCal.holidays, more: timelineCal.more, clock: timelineCalClock });
+  //: The period on screen, as its filters leave it (print-lists.js).
+  paintTimelineCalendar.paper = (span = timelineCalSpan().replace("weeklist", "week"), range = undefined) => {
+    const [first, last] = range || timelineCalRange(span === "agenda" ? "month" : span, timelineCal.focus);
+    const days = timelineCalDays(timelineVisibleRows(timelineCal.rows));
+    return { span, first, last, days, holidays: timelineCal.holidays, more: timelineCal.more, clock: timelineCalClock };
+  };
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { TIMELINE_CAL_LONG, TIMELINE_CAL_SHORT, TIMELINE_CAL_TIME, paintTimelineCalendar, timelineCal, timelineCalAdd, timelineCalDate, timelineCalendarOn, timelineCalendarReminders, timelineCalendarToday });
