@@ -755,6 +755,7 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     #: The category this binned note was in when an import's Undo removed it; restore makes it again (`manager.restore_entry`).
     binned_category: Mapped[str | None] = mapped_column(SealedTitle(100), default=None)
+    binned_place: Mapped[int | None] = mapped_column(Integer, default=None)  # and its colour's place
     # ROADMAP.md item 34. Null means "never scanned"; set (even with zero
     # entities found) after a pass, so a note that genuinely mentions none
     # isn't rescanned by every autonomous pass forever. A plain timestamp

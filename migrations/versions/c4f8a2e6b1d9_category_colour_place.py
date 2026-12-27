@@ -17,7 +17,7 @@ down_revision: Union[str, Sequence[str], None] = "e7a1c4d9b2f5"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-_ADDED = (("categories", "colour_place", "INTEGER"), ("entries", "binned_category", "VARCHAR(100)"))
+_ADDED = (("categories", "colour_place", "INTEGER"), ("entries", "binned_category", "VARCHAR(100)"), ("entries", "binned_place", "INTEGER"))
 
 
 def _columns(table: str) -> set:

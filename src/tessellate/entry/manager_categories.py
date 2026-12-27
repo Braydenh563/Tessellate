@@ -202,7 +202,7 @@ def delete_category(session: Session, category_id: int, remember_binned: bool = 
     )
     if remember_binned:
         for entry in session.scalars(select(Entry).where(Entry.category_id == category.id, Entry.is_deleted.is_(True))):
-            entry.binned_category = category.name
+            entry.binned_category, entry.binned_place = category.name, category.colour_place
     moved = _reassign(session, category.id, fallback.id, filed=False)
     log_action(session, "deleted", "category", category.id, category.name)
     session.delete(category)

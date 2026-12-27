@@ -47,3 +47,25 @@ def test_a_restored_note_does_not_keep_pulling_it_back(client, session):
     client.delete(f"/entries/{first}")
     client.post(f"/entries/{first}/restore")
     assert client.get(f"/entries/{first}").json()["category"] == "Elsewhere"
+
+
+def _places(client) -> dict:
+    return {c["name"]: c["place"] for c in client.get("/categories").json() if c["name"] != "Uncategorised"}
+
+
+def test_the_categories_come_back_in_their_own_colours_whatever_the_order(client, session):
+    """Restored last note first, or redone, each category takes the colour place it had."""
+    report = _import(client)["report"]
+    before = _places(client)
+    client.post(f"/import/reports/{report}/undo")
+    for entry_id in reversed(_ids(session)):
+        client.post(f"/entries/{entry_id}/restore")
+    assert _places(client) == before
+
+
+def test_redo_gives_the_colours_back_too(client, session):
+    report = _import(client)["report"]
+    before = _places(client)
+    client.post(f"/import/reports/{report}/undo")
+    client.post(f"/import/reports/{report}/redo")
+    assert _places(client) == before
