@@ -134,14 +134,27 @@
   //: spare (the open's 60ms settle). `list`: a caller that draws first takes
   //: the picker's own round trip as `list.wait` (mapperf phase probe, 500
   //: topics: 30 to 100ms nothing on the canvas reads).
+  //: Writes that reached the server from this window: `api` says each one as it lands.
+  let writesLanded = 0;
+  document.addEventListener("notebook-written", () => { writesLanded += 1; });
+  //: The board as the server holds it now. An answer read before a write that landed while it was on its way lacks that
+  //: write, and drawn it took a shape just made off the board, so it is asked again.
+  async function readBoard(url, first) {
+    for (let again = 0, asked = first; ; again += 1, asked = null) {
+      const before = writesLanded;
+      const answer = await (asked || apiJson(url));
+      if (writesLanded === before || again === 3) return answer;
+    }
+  }
   async function fetchWhiteboardState({ state = null, tree = null, stateFor = null, list = null } = {}) {
     const requestedBoardId = window.currentBoardId ?? null;
     //: A prefetched answer is used only for the board it was asked for: a
     //: second open during the first one's settle asks again (PR 224 review).
     if (state && stateFor !== requestedBoardId) state = tree = null;
+    fetchWhiteboardState.begun = true;
     try {
       const url = requestedBoardId ? `/whiteboard/?board_id=${requestedBoardId}` : "/whiteboard/";
-      const res = await (state || apiJson(url));
+      const res = await readBoard(url, state);
       if ((window.currentBoardId ?? null) !== requestedBoardId) return;
       wbState = res;
       wbInstances.outbox.keep(wbState, requestedBoardId); // writes still waiting stay drawn (L-whiteboard-109)
@@ -439,20 +452,7 @@
     }
     const root = wbMapIndex().roots[0];
     if (!root) return;
-    wbMapEditNode(root.id);
-    requestAnimationFrame(() => {
-      const label = wbInstances.query(`.wb-object[data-id="${root.id}"] .wb-map-text`);
-      label?.addEventListener("blur", () => setTimeout(async () => {
-        const typed = (label.textContent || "").trim();
-        if (!typed || typed === name || window.currentBoardId !== boardId) return;
-        try {
-          const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });
-          await refreshBoardList(board);
-          wbBoardPutStep(`Named the map “${board.title}”`, boardId, { title: name }, { title: board.title });
-          offerWikiRename(boardId, { renamed_from: name });
-        } catch (err) { /* the map keeps its number; the topic kept its words */ }
-      }), { once: true });
-    });
+    wbMapEditNode(root.id); // what is typed names the map (`wbBuildMapNode.nameMap`)
   }
 
   function wbRememberedBoardKind() {
@@ -607,7 +607,11 @@
         //: header, and Tab there walks the header, not the map the toast says Tab grows.
         wbInstances.container()?.focus({ preventScroll: true });
         //: One line and an action (U41, the owner 2026-11-03): the typing keys are in the Guide's map keys topic.
-        toast(`Mind map “${board.title}” created. Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { about: "board-made", action: ["All keys", () => askAtlas("Mind map keys and controls")] });
+        //: A finger has no Tab or Enter, and four lines of keys stood over a third of a phone's map and its tools.
+        if (window.matchMedia?.("(pointer: coarse)").matches) {
+          toast(`Mind map “${board.title}” created. Tap + to add a branch.`, false, { about: "board-made" });
+        } else toast(`Mind map “${board.title}” created. ` +
+          `Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { about: "board-made", action: ["All keys", () => askAtlas("Mind map keys and controls")] });
       } else {
         toast(`Board “${board.title}” created.`, false, { about: "board-made" });
       }

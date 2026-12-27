@@ -16,13 +16,67 @@ below). Versioning is `0.x` while the app stabilises.
 - Quick sketch: a drawing you have not saved survives a reload, a crash or an update. It waits sealed on this device, and Carry on opens it with its marks and its words.
 - Text, pictures and passages added to a note keep whatever was written to it in the same moment, and Undo of an added clip or a linked mention never removes later words.
 - A goal's step and its reminder are one thing: the step shows when it rings, its menu sets one, and ticking, renaming, removing or restoring the step does the same to the reminder. A deleted goal's reminders no longer keep ringing.
+- Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
+- Restoring a backup soon after a start works: the start-up work it waits for no longer waits for it in turn, which ended
+  in "A background job is still running".
+- Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
+- Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
+- Chat: "what are my most common tags" has its cards again, each with its share of the notes and its newest one, above the list of notes.
+- Chat: an answer about something that changed cites both notes, and a changed mind reads "You changed your mind: ...".
+- The clock in the status bar, when turned on, stands with the bar's other facts rather than among its buttons.
+- Chat: "tell me about courses & study" over many notes is again the counted overview of how the semester went; by theme it had become a list of lines. A person in many notes is still told by theme.
+- Chat: "how do I delete a note" answers that it goes to the bin, where Restore brings it back; it had answered "Bin ends the Notes sidebar."
+- Still open: the number on its Dashboard tab follows a job done anywhere, on a card or in Chat; it waited until the tab was opened again.
+- Timeline: a day picked in the month under the month name now moves the list to that day, clear of the sticky month heading; before, only the strip of days moved.
+- Keyboard: the focus ring is whole on a clock widget's Start, the first row of the chat list and the Library's kind chips on a phone; an edge was cut off it.
+- Boards: a shape drawn while a board was still loading left the screen until the next open; it stays now, and a new board is asked for once instead of twice.
+- Searching "last month" or "last year" means the calendar's month or year, as Chat already counts them; "the past month" is still the last 30 days.
+- On a phone, a notice such as "3 reminders are due" waits while the search page is open, instead of standing on the first results; an error or an Undo still shows at once.
+- A code editor file that cannot load no longer makes the app say the server is down and refuse to save; the plain text box works as intended.
+- Find anything and the other full-screen search panels stop the bars under them drawing glass, so they no longer blur behind the panel.
+- The timeline no longer cuts an entry at "Dr." or another abbreviation, and a very long run of punctuation in a plan no longer stalls a reply.
+- Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
+- Settings: the arrow keys, Home and End walk the names in a page's row of sections, which is one Tab stop; the row no
+  longer jumps back while you are moving along it, and the search's count is no longer half hidden.
+- Frosted glass has its grain over the whole card, not in one corner. Ask again gives one question one place, however it
+  was worded. On a narrow window the open Notes tab no longer sits under the row's arrow.
+- Ask: Try asking and Ask again are one block of plain rows with one edge, three questions each, instead of nine boxes in
+  two alignments. Small talk, "and tomorrow" and requests that change something are no longer offered again, and the two
+  lists never offer the same question in other words. The list's menu forgets one question or all of them.
+- Ask uses the whole page when you open it while Notes is still loading; an empty column could stay at the right.
+- Glass panels have one even edge. A bright line and a dark one were drawn inside the border, with a band of light under
+  them, and a crescent showed in the corners of the Notes, Library, Timeline and Settings panes.
+- Settings: the row of sections at the top of each page is one even line at the same height on every page. Its arrows have room of their own instead of covering the next name, the section you are in is always whole, and the search box stays put while the list under it scrolls.
+- A zipped or folder vault picked under Import files keeps its boards and pictures (it is read as From Obsidian does), and Obsidian has a From a zip button.
+- Binning a note from anywhere (card, Library, a selection, boards) says its reminders stay set, and Delete for good and Empty the bin say they will no longer be linked.
+- Remind me on a note low on the screen scrolls its form into view.
+- The Tasks list's first loading placeholder is the height of a task row.
+- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
+- After an import is undone and restored from the Bin, categories keep their colours and the report offers Undo again, not an empty "Bring back".
+- Import: a failed import says it failed, the report's Undo button is no longer a large square, and "Untick any you do not want" is gone when nothing can be unticked.
+- Two windows importing the same files at once make one copy, not two.
+- The Bin has Restore all, and on a phone the Restore button keeps its word. The documents-package notice says it is about PDF, Word and slide files.
+- Import preview: a note already here cannot be ticked (the same file never becomes two notes), so the button counts what will happen.
+- Links written as [[names]] in an imported vault now count in the Graph, not only on the note.
+- A category keeps its colour when others are added, renamed or removed; before, a new one could recolour the rest.
+- A note restored from the Bin after an import was undone comes back in its folder's category, not Uncategorised.
+
+- A very long run of blanks or marks in a note or a question no longer stalls the app: the twenty slow patterns CodeQL named, and their neighbours in the same files, now take time in step with the text.
+- Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
+- Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
+- Speed: a mind map makes a topic's add buttons when it is pointed at, focused or selected; a 500-topic map opens in about 860 ms of CPU, from 970.
+- Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
+- Tests: the Windows read-only day asks the disk itself to be read-only, and says so when it will not turn; that day has not passed on Windows yet.
+- Windows: a maximised window that was minimised no longer reopens flagged maximised at its small size.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
 - Tests: the Windows kill and companion-card checks read the notebook under test and find Python in a picked run; a `map-zoom` device check times the mind map there.
 - Setup: the packages you picked begin installing at start-up even while you are using the app.
 - Tests: the Windows reliability checks now fill and lock a real small disk, remove their own log, run without fork, and keep their output when stopped.
-- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
+- Timeline: a past year opens on its newest month with something in it, a year typed alone in the search is that year, and Today leaves a past range.
+- Timeline on a phone: a day pressed in Year opens on that day, days a note only names have their dot, and the day page button no longer pushes the days down.
+- Timeline: the kinds button keeps its width, Today leaves the calendar's head in view, a search that cannot reach the app says so, and the month picker's arrow keys reach days ahead.
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
 - Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.
@@ -33,6 +87,8 @@ below). Versioning is `0.x` while the app stabilises.
 - A note's Earlier versions no longer repeat the newest change as an empty row; the "Now" card says when it was made and by whom.
 - A reminder typed as "Dinner 7pm sat" is called Dinner, and "report due end of month" keeps its small letters.
 - The "Tessellate is not running" page opens your notebook again by itself once Tessellate starts; no need to press Retry.
+- Quick find's command rows are a full 44px under a finger (were 36.9px).
+- A crowded status bar shrinks Guide to its compass before anything is cut off (Redo lost 23px at 600px while the agent worked).
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.
@@ -66,14 +122,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.
-- Phone: "Add tags" no longer lies over the "more suggestions" chip on a note.
-- Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
-- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
-- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - On a phone, a document's Edit and Read buttons stay side by side instead of Read hanging over the page.
 - A skill that asks you something waits for your answer before its next step; reply in the message box, or carry on without one. "Interview me about an idea" used to run all its steps with nobody answering.
 - Loading placeholders on Reminders and Settings stand where the rows come: a notice shown once and a late heading no longer push them down.
 - On a phone the companion tucks behind the bottom tabs instead of hanging over the greeting.
+- Phone: "Add tags" no longer lies over the "more suggestions" chip on a note.
+- Packages ticked in Setup start installing first at start-up, not minutes later when the app is in use.
+- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
+- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - Adding a note's cards to review offers Review on the same notice, and the note's name under a card sits on the question's left edge.
 - The Meetings list, with meetings in it, has a Start a meeting button beside Add a note.
 - Binning a note with a reminder says the reminder stays set, and "Open its note" from it opens the binned note with Restore instead of "No such note".
@@ -160,6 +216,17 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: on a phone, if the row gestures failed to load, a later press now loads them.
 - Settings, Appearance: Save as picture writes your look into a picture, and Import look reads it back, even resized.
 - Dialog list rows keep one height (a search result keeps its match line): search results, a chat's forks, overdue reminders, tidy history, your dictionary and the Features list stand on the app's row heights.
+- Mind map and boards: the text format bar closes when the text box does, instead of staying over the board.
+- Mind map on a narrow phone: every control of the topic bar stays inside its pill or can be swiped to.
+- Mind map: "Export the map" now offers a picture (PNG, SVG or PDF), not only text formats.
+- Mind maps on a phone: a new map says to tap + instead of naming keys, and the notice no longer covers the tools.
+- Mind maps on a phone open with the centre and every main branch across the screen (two-sided maps were cut off at both edges at 75%).
+- Mind map: renaming the centre topic names an untitled map, whenever it happens, not only in the first editor.
+- Mind map: a link between the two main branches arcs over the centre topic instead of running behind it.
+- Mind map: the style bar stays off the selected topic's own +, link and fold buttons, and off the topics around it.
+- Mind map on a phone: the resize grip of a selected topic hangs under its corner, not over its words, and when zoomed out the + takes a full 44 px touch.
+- Connector tools (C) also link by tapping or clicking one topic or card, then the other; the first end is outlined until you do.
+- Mind maps on a phone or tablet: a finger can link two topics and drag a topic onto another again (it failed with "non-finite" and did nothing), and turning an object by finger works.
 - Compact mind maps: a topic's + and link buttons step back to one + before they reach the next topic, and a mirrored topic's touch area grows away from its words.
 - Settings, Appearance, Colour: Change colours lets the palette follow the time of day (four parts) or the season, from the first paint; choosing a palette by hand keeps that one.
 - Mind maps: after naming a topic its bar comes back, and Alt+Shift+L opens the Branch line menu beside it instead of in the window's top left corner.

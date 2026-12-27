@@ -607,24 +607,6 @@ async function copyAnswer() {
   if (await copyToClipboard($("ai-answer").textContent, $("copy-btn"))) toast("Answer copied.");
 }
 
-async function loadSuggestions() {
-  const box = document.getElementById("suggested-questions");
-  // Only meaningful before the first answer of a conversation.
-  if (!box || !document.getElementById("chat-results").classList.contains("hidden")) return;
-  const picks = await apiJson("/chat/suggestions").catch(() => []);
-  box.replaceChildren();
-  box.classList.toggle("hidden", picks.length === 0);
-  if (picks.length === 0) return;
-  const label = document.createElement("span");
-  label.className = "muted";
-  label.textContent = "Try asking:";
-  box.appendChild(label);
-  for (const question of picks) {
-    const chipEl = chip(question, "", () => askQuestion(question));
-    box.appendChild(chipEl);
-  }
-}
-
 async function loadAskHistoryBadge(cacheMs = 0) {
   const badge = document.getElementById("ask-history-badge");
   if (!badge) return;

@@ -67,6 +67,11 @@ def _note(session, content, tags=None, days_ago=0, parent_id=None):
         #: Q24 (the owner): "last week" is the week before this one, Monday to Sunday; "the past week" and "the last 7 days" roll.
         ("what notes have I saved in the last week", date(2026, 7, 20), date(2026, 7, 26)),
         ("what notes have I saved in the past week", date(2026, 7, 26), TODAY),
+        #: And so "last month" and "last year": Chat counts the calendar's, and a tester read the last 30 days as a fault.
+        ("jokes last month", date(2026, 7, 1), date(2026, 7, 31)),
+        ("jokes from the last year", date(2025, 1, 1), date(2025, 12, 31)),
+        ("jokes in the past month", date(2026, 7, 3), TODAY),
+        ("jokes over the past year", date(2025, 8, 2), TODAY),
         ("what did I write yesterday", date(2026, 8, 1), date(2026, 8, 1)),
         ("anything from this month", date(2026, 8, 1), TODAY),
         ("notes from the last 3 days", date(2026, 7, 30), TODAY),

@@ -51,7 +51,7 @@ _WHOLE_VERBS = frozenset({"moved", "cancelled", "canceled", "closed", "changed"}
 
 
 #: "so are you an AI": the verb before its subject asks.
-_TURNED = re.compile(r"\s*(?:you|i|we|they|he|she|it|there)\b", re.I)
+_TURNED = re.compile(r"^\s*(?:you|i|we|they|he|she|it|there)\b", re.I)
 #: A question with its question word left to the end: "today's date is what exactly".
 _ASKED_LAST = re.compile(r"\b(?:what|who|whom|where|when|why|how|which(?: one)?|how (?:much|many|long|far|old))(?: (?:exactly|again|now|then|though|please))*[.!\s]*$", re.I)
 
@@ -70,11 +70,11 @@ def _is_fact(text: str) -> bool:
 def _names_what_is_held(rest: str) -> bool:
     """"The longest run of days" and "my work notes" name a thing with the word that looked like a verb; "is it on" asks."""
     held = bool(rest) and set(rest.lower().rstrip(".!").split()) <= _OWN_THINGS
-    return held or bool(_TURNED.match(rest) or re.match(r"of\b", rest, re.I))
+    return held or bool(_TURNED.match(rest) or re.match(r"^of\b", rest, re.I))
 
 
 def _names_a_thing(subject: str) -> bool:
-    words = [re.sub(r"['’].*$", "", w.lower()) for w in re.findall(r"[\w'’]+", subject)]
+    words = [re.split("['’]", w.lower(), maxsplit=1)[0] for w in re.findall(r"[\w'’]+", subject)]
     if words[0] in _NOT_A_THING or set(words[:3]) & _SPEAKERS or set(words) & _OWN_THINGS or "about" in words:
         return False
     named = [w for w in words if w not in _ARTICLES]
@@ -139,7 +139,7 @@ def _values(text: str) -> list[_Value]:
 _CHANGES = re.compile(r"\b(?:now|moved|moving|instead|changed|switched|cancell?ed|called off|no longer|any ?more|postponed|closed|sold|finished|gone|broken|fixed)\b|\bis off\b", re.I)
 #: "from 14 to 21 January", "York instead of Leeds": the value it leaves is not the new one.
 _LEAVES = re.compile(r"\bfrom (?:the )?[^,;]+? (?=to )|,? (?:instead of|rather than|and not|not) [^,;]+", re.I)
-_TAIL = re.compile(r"[\s,]+(?:now|instead|already|these days|from now on|after all|too|as well)$", re.I)
+_TAIL = re.compile(r"[\s,](?:now|instead|already|these days|from now on|after all|too|as well)$", re.I)
 #: A day told as it went ("Went to the class on 3 December"): what happened, which no later fact rewrites.
 _HAPPENED = re.compile(r"\b(?:went|met|saw|felt|did|came|loved|enjoyed|had a|was lovely|was great|was good)\b", re.I)
 _COMMON = frozenset("the a an my our his her their your of for to on at in and is now got new s".split())
@@ -185,10 +185,21 @@ class _Said:
     values: tuple[_Value, ...]
 
 
+def _untailed(rest: str) -> str:
+    """`rest` less a closing "now" or "as well", with the blanks and commas before it."""
+    found = _TAIL.search(rest)
+    if not found:
+        return rest
+    end = found.start()
+    while end and (rest[end - 1] == "," or rest[end - 1].isspace()):
+        end -= 1
+    return rest[:end]
+
+
 def _read(fact: str) -> _Said:
     found = _FACT.match(fact)
     subject, verb, rest = (found["subject"], found["verb"] or "is", found["rest"] or "") if found else ("", "", fact)
-    rest = _TAIL.sub("", _LEAVES.sub("", rest))
+    rest = _untailed(_LEAVES.sub("", rest))
     return _Said(fact, frozenset(_words(subject)), verb.lower(), rest, tuple(_values(rest)))
 
 
@@ -289,7 +300,12 @@ def _new_place(said: _Said, sentence: str) -> tuple[str, str, str] | None:
     return None
 
 
-_STATED = re.compile(r"^\W*(?P<subject>[^:=.,]{2,60}?)\s*(?::|=|\bis\b|\bare\b)\s*(?:now |called |named )*(?P<value>\S.*?)[.!]*$", re.I)
+_STATED = re.compile(r"^\W*(?P<subject>[^:=.,]{2,60}?)\s*(?::|=|\bis\b|\bare\b)\s*(?:now |called |named )*(?P<value>\S.*)", re.I | re.S)
+
+
+def _unstopped(value: str) -> str:
+    """A stated value less the full stops after it: "4417!!" is "4417"."""
+    return value.rstrip(".!") or value[:1]
 
 
 def _new_name(said: _Said, sentence: str) -> tuple[str, str, str] | None:
@@ -299,12 +315,12 @@ def _new_name(said: _Said, sentence: str) -> tuple[str, str, str] | None:
     value = _CALLED.match(said.rest)
     if not old or not value or not _LINK_VERB.match(said.verb) or _words(old["subject"]) != said.subject:
         return None
-    new = value["value"].strip()
-    if not all(re.match(r"[A-Z\d]", v) and len(v.split()) <= 6 for v in (old["value"], new)):
+    was, new = _unstopped(old["value"]), value["value"].strip()
+    if not all(re.match(r"[A-Z\d]", v) and len(v.split()) <= 6 for v in (was, new)):
         return None
-    if old["value"].lower() == new.lower():
-        return old["value"], old["value"], sentence
-    return old["value"], new, sentence[: old.start("value")] + new + sentence[old.end("value"):]
+    if was.lower() == new.lower():
+        return was, was, sentence
+    return was, new, sentence[: old.start("value")] + new + sentence[old.start("value") + len(was):]
 
 
 def _against(said: _Said, note, now: datetime) -> tuple[int, Change] | None:  # noqa: ANN001
@@ -315,7 +331,7 @@ def _against(said: _Said, note, now: datetime) -> tuple[int, Change] | None:  # 
     for start, sentence in _sentences(content):
         here = _words(sentence)
         #: "She works at the museum" in a note that names Priya.
-        named = said.subject <= here or (said.subject <= everywhere and (said.subject & _words(title) or re.match(r"\W*(?:s?he|they)\b", sentence, re.I)))
+        named = said.subject <= here or (said.subject <= everywhere and (said.subject & _words(title) or re.match(r"^\W*(?:s?he|they)\b", sentence, re.I)))
         if not named or _HAPPENED.search(sentence):
             continue
         found = _new_name(said, sentence) or _new_values(said, sentence, note.created_at, now) or _new_place(said, sentence)

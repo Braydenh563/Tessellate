@@ -11,7 +11,7 @@ const checks={"Ask the agent":()=>{const i=document.querySelector('#command-pale
 "Reminders":()=>({tab:document.querySelector('#tab-bar button.active')?.dataset.tab}),
 "Chat":()=>({tab:document.querySelector('#tab-bar button.active')?.dataset.tab}),
 "Graph":()=>({tab:document.querySelector('#tab-bar button.active')?.dataset.tab}),
-"Commands":()=>{const i=document.querySelector('#palette-input');const r=i?.getBoundingClientRect();return {r:r&&[r.x|0,r.y|0,r.width|0,r.height|0],top:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===i}},
+"Commands":()=>{const i=document.querySelector('#finder-input');const r=i?.getBoundingClientRect();return {r:r&&[r.x|0,r.y|0,r.width|0,r.height|0],top:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===i}},
 "Settings":()=>({open:!!document.querySelector('#settings-modal')?.getClientRects().length})};
 for(const name of rows){await page.tap('#phone-more-btn');await page.waitForTimeout(1200);
 const row=page.locator('.sheet-list > *',{hasText:name}).first();await row.tap().catch(e=>console.log('tapfail',name,e.message.slice(0,80)));await page.waitForTimeout(1800);

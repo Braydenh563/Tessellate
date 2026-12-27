@@ -71,6 +71,7 @@ const syncTimelineWhenChip = () => {};
 const renderTimeline = async () => did.push("range");
 const timelineReadAll = async () => did.push("all");
 const paintTimeline = () => did.push("paint");
+const surfaceRecovered = () => {}, timelineBodyEmpty = () => {};
 const timelineScrollToToday = () => did.push("today");
 const timelineViewMode = () => "feed";
 const timelineVisibleRows = () => Array(found).fill(0);

@@ -4,6 +4,14 @@
 // to win back the boot gzip budget (2026-10-27, INBOX 1412's Done verdict).
 
 (() => {
+  //: "45 s", "3 min 05 s", "1 h 12 min".
+  function taskElapsed(seconds) {
+    const s = Math.max(0, Math.round(seconds));
+    if (s < 60) return `${s} s`;
+    if (s < 3600) return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
+    return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
+  }
+
   //: One line per package of a bulk action: waiting, in hand, done or not.
   const TASK_STEP_ICONS = {
     queued: "ph:hourglass-medium",
@@ -103,5 +111,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { taskSteps, taskTotalBar, taskRunFold, paintTaskRunLines });
+  Object.assign(window, { taskElapsed, taskSteps, taskTotalBar, taskRunFold, paintTaskRunLines });
 })();

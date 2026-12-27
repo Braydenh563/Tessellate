@@ -49,6 +49,27 @@ def _end_myself(pid: int, _signal: int) -> None:
 _kill = os.kill
 
 
+def _keep_replies(name: str) -> list[str]:
+    """What the app answered the step's writes, so a step that did nothing says why."""
+    replies: list[str] = []
+    step = kill_points.SCENARIOS[name]
+
+    def heard(client, box: Path) -> None:  # noqa: ANN001
+        send = client.request
+
+        def request(method: str, url, **more):  # noqa: ANN001, ANN003, ANN202
+            reply = send(method, url, **more)
+            if method != "GET":
+                replies.append(f"{method} {url} {reply.status_code} {reply.text[:300]}")
+            return reply
+
+        client.request = request
+        step(client, box)
+
+    kill_points.SCENARIOS[name] = heard
+    return replies
+
+
 def child(spec: dict) -> None:
     """One job in this process; its answer as the file `spec["out"]`."""
     job, folder, answer = spec["job"], Path(spec["folder"]), {}
@@ -81,7 +102,9 @@ def child(spec: dict) -> None:
         _mark_path = spec["out"] + _MARK
         signal.SIGKILL = getattr(signal, "SIGKILL", 9)
         os.kill = _end_myself
+        replies = _keep_replies(spec["name"])
         answer = kill_points.run_step(spec["name"], folder, Path(spec["box"]), spec["at"], "kill")[1]
+        answer["replies"] = replies
     Path(spec["out"]).write_text(json.dumps(answer), encoding="utf-8")
     sys.stdout.flush()
     os._exit(0)  # the app's late threads are not waited for
@@ -123,7 +146,7 @@ def run(name: str, base: Path, points: int) -> int:
         shutil.copytree(start, dry)
         said = must("step", dry, name=name, box=str(box), at=0)
         after = must("look", dry)
-        assert name in kill_points.SAME_WORDS or after != before, f"{name} did nothing"
+        assert name in kill_points.SAME_WORDS or after != before, f"{name} did nothing: {said.get('replies')}"
         steps, log = said["count"], said["log"]
         tried = min(points, steps)
         chosen = sorted({1 + round(n * (steps - 1) / max(tried - 1, 1)) for n in range(tried)})

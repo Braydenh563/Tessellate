@@ -70,7 +70,6 @@
       const shut = folds().some((d) => !d.open);
       button.dataset.foldAll = shut ? "expand" : "collapse";
       setLabel(button, shut ? "ph:arrows-out-line-vertical Expand all" : "ph:arrows-in-line-vertical Collapse all");
-      button.title = shut ? "Expand all" : "Collapse all";
       button.title = shut ? "Open every section on this page" : "Close every section on this page";
     };
     if (!button) {
