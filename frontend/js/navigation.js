@@ -1246,17 +1246,16 @@ async function openHistoryEntry(entry, { from = null } = {}) {
   pageArrives.over($(`tab-${entry.tab}`))?.wait(section);
   await section;
 }
+openHistoryEntry.notes = (section) => {
+  const [kind, rest] = section.split(/:(.*)/s);
+  //: A note: the list, scrolled to it and lit (`flashEntry`, which every way to a note already goes through).
+  if (kind === "note") flashEntry(Number(rest));
+  else if (kind === "tag") filterNotesByTag(rest);
+  else if (section) showNotesSection(section);
+};
 openHistoryEntry.section = async (entry) => {
   // After the tab: both restore paths below act on elements the tab switch has just revealed.
-  if (entry.tab === "notes" && entry.section?.startsWith("note:")) {
-    //: A note: the list, scrolled to it and lit (`flashEntry`, which every
-    //: way to a note already goes through).
-    flashEntry(Number(entry.section.slice("note:".length)));
-  } else if (entry.tab === "notes" && entry.section?.startsWith("tag:")) {
-    filterNotesByTag(entry.section.slice("tag:".length));
-  } else if (entry.tab === "notes" && entry.section) {
-    showNotesSection(entry.section);
-  } else if (entry.tab === "library") {
+  if (entry.tab === "library") {
     // Reuses the real click handler (whiteboard.js) rather than
     // duplicating its section-show/whiteboard-landing/gallery-render
     // logic here: a second copy is exactly the shape this codebase keeps
