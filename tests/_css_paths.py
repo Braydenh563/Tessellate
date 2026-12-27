@@ -148,6 +148,7 @@ CSS_FILES = [
     CSS_DIR / "questions-lazy.css",
     #: The Notes tab's Goals view (goals-view.js loads it, Brief 98).
     CSS_DIR / "goals-lazy.css",
+    CSS_DIR / "still-open-lazy.css",
     #: The Notes tab's Promises view (promises-view.js loads it).
     CSS_DIR / "promises-lazy.css",
     CSS_DIR / "screen-driver-lazy.css",
