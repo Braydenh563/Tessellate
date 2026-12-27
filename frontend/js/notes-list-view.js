@@ -163,6 +163,7 @@ function captureBar(bar) {
       //: **The mouse press focuses a button before its click** (the owner, 2026-12-22: Attach "just expands" the
       //: editor): a card opened on that focus covered the button, so the click was lost. A button acts on its click only.
       if (type === "focusin" && event.target.closest?.("button")) return;
+      if (type === "focusin" && typeof captureCard !== "undefined" && captureCard.returning) return; // the card's own hand-back
       if (type === "click" && event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar);
       ensureModule("captureCard").then((loaded) => {
         if (loaded) openCaptureCard(event.target, event.type);
@@ -270,6 +271,7 @@ function resetNoteList(list) {
   for (const id of [noteEngine.jumpId, appState.get("note")]) if (id != null) keep.add(id);
   clearTimeout(rowEnterTimer);
   rowEnterTimer = setTimeout(() => { rowEnterIds = null; }, 1000);
+  noteWindow.screenful();
   list.replaceChildren();
   return keep;
 }

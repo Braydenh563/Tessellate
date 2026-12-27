@@ -1058,6 +1058,9 @@
     sidebarFoldsWire();
     sidebarTags.nest();
     sidebarEmptyRows();
+    //: The bin closes the list, under whatever the folds appended.
+    const bin = $("category-list").querySelector(".category-bin-row");
+    if (bin) $("category-list").append(bin);
     //: Where the ways of looking (All, Drafts, Tags) end and the notebook's own categories begin.
     $("category-list").querySelector("li:has(.category-row-dot)")?.classList.add("category-first");
   }

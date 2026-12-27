@@ -40,6 +40,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from tessellate.core import text_memo
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -426,10 +427,11 @@ def specific_reason(a: PairNote, b: PairNote, counts: Counts) -> str | None:
 _PLAIN_WORD = re.compile(r"[^\W_]+")
 
 
-def fit_words(content: str) -> set[str]:
+@text_memo.by_text(8192)
+def fit_words(content: str) -> frozenset[str]:
     """A note's words as `tidy.tag_fit` reads them: the linking words, and every
     word as written, for a tag made of short ones ("flu-jab", "vet")."""
-    return set(tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
+    return frozenset(tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
 
 
 def tag_words(spoken: str) -> list[str]:

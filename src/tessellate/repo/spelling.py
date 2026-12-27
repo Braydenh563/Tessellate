@@ -12,7 +12,9 @@ from collections import Counter
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Document, Entry, _private_space_ids
+from tessellate.core import text_memo
+from tessellate.core.database import Document, Entry, _private_space_ids, writes
+from tessellate.core.read_scope import scope
 
 #: A word as a person writes it: letters, with an inner apostrophe.
 _WORD = re.compile(r"[A-Za-z][A-Za-z']*[A-Za-z]|[A-Za-z]")
@@ -43,12 +45,24 @@ def _a_slip(word: str, english: frozenset) -> bool:
     return False
 
 
+_KEPT = text_memo.Rows(4)
+
+
 def own_words(session: Session) -> list[str]:
     """Words at least two non-private notes or documents use (two uses in one, the document
-    being checked among them, vouch for nothing), less the usual slips of English words."""
+    being checked among them, vouch for nothing), less the usual slips of English words.
+    Read again only when a note, a document or a space was written (0.14 s at 3,250 rows)."""
+    private_spaces = _private_space_ids(session)
+    key = (scope(session), tuple(sorted(private_spaces)), writes(Entry), writes(Document))
+    if session.new or session.dirty or session.deleted:
+        return _own_words(session, private_spaces)
+    kept = _KEPT.get(key)
+    return list(kept if kept is not None else _KEPT.put(key, tuple(_own_words(session, private_spaces))))
+
+
+def _own_words(session: Session, private_spaces) -> list[str]:  # noqa: ANN001
     from tessellate.ai import variants
 
-    private_spaces = _private_space_ids(session)
     counts: Counter[str] = Counter()
 
     def feed(*texts: str | None) -> None:

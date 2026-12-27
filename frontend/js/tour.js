@@ -81,6 +81,9 @@
     //: menu's own summary is on screen.
     const shut = el.parentElement?.closest("details:not([open])");
     if (shut && !shut.querySelector(":scope > summary")?.contains(el)) return false;
+    //: **A control the browser is not drawing yet is judged once it is scrolled to**: off screen, a fold with
+    //: `content-visibility: auto` keeps a finished entrance fade reading 0 (Settings on a phone lost its companion step).
+    if (el.checkVisibility?.() && !el.checkVisibility({ contentVisibilityAuto: true })) return true;
     //: **Opacity multiplies down the tree and is not inherited**, so the
     //: control's own value is not what the eye gets. Measured at 1440 on the
     //: graph section: `#graph-card` stands at 0 for about 800ms after the tab

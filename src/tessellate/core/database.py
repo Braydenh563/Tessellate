@@ -51,7 +51,7 @@ from tessellate.core.actor import ACTOR_AGENT_PREFIX, current_actor
 from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
-from tessellate.core.write_counts import UNCOUNTED, WRITTEN_MODELS, writes, writes_total
+from tessellate.core.write_counts import NOTES_WRITTEN, UNCOUNTED, WRITTEN_MODELS, note_commit, notes_written_since, writes, writes_total
 from tessellate.core.database_base import (  # callers and tests read them here
     Base,
     DateTime,
@@ -1911,8 +1911,8 @@ from tessellate.core.database_contacts import Contact, ContactInteraction, Conta
 __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "ContactRelation", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
            "PageRead", "PromiseMark", "UserPreference", "WhiteboardNode", "plain_reason",
            # Imported by other modules (some inside functions), so listed here as exports.
-           "DocumentVector", "ENTITY_KINDS", "GoalLink", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS", "CitationStyle", "ReviewCard",
-           "UNCATEGORISED", "UNCOUNTED", "WRITTEN_MODELS", "logged_thread", "writes", "writes_total"]  # fmt: skip
+           "DocumentVector", "ENTITY_KINDS", "GoalLink", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTES_WRITTEN", "NOTE_FIELD_KINDS", "CitationStyle", "ReviewCard",
+           "UNCATEGORISED", "UNCOUNTED", "WRITTEN_MODELS", "logged_thread", "note_commit", "notes_written_since", "writes", "writes_total"]  # fmt: skip
 
 
 _SEALED_COLUMNS.update(

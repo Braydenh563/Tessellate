@@ -13,7 +13,8 @@ from collections.abc import Iterable
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
+from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
+from tessellate.core.read_scope import once
 
 
 def _visible():  # noqa: ANN202
@@ -62,8 +63,10 @@ def all_rows(session: Session, *, boards: bool | None = None) -> list[Entry]:
 
 def texts(session: Session) -> list:
     """(id, content, tags, created_at) of every visible note, boards left out: what a question reads the whole notebook
-    for. Columns, not entries: a turn reads this several times, and 2,000 entries took 60 ms to build each time."""
-    return list(session.execute(select(Entry.id, Entry.content, Entry.tags, Entry.created_at).where(*_visible(), Entry.is_board == False)))  # noqa: E712
+    for. Columns, not entries: a turn reads this several times, and 2,000 entries took 60 ms to build each time.
+    Read from the database once a turn (15 ms at 5,000 notes, four to seven times)."""
+    asked = select(Entry.id, Entry.content, Entry.tags, Entry.created_at).where(*_visible(), Entry.is_board == False)  # noqa: E712
+    return list(once(session, "visible_texts", writes(Entry), lambda: tuple(session.execute(asked))))
 
 
 def content_of(session: Session, note_id: int) -> str | None:
