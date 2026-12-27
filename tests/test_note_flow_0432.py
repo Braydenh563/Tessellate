@@ -198,13 +198,43 @@ def test_a_selection_is_of_what_is_on_screen():
 
 
 def test_batch_tag_splits_on_commas_and_can_be_undone():
-    # INBOX 447 (4): the bar's Tags button opens the bulk dialog (tag-manager.js,
-    # lazy), whose one action is one `POST /tags/bulk` with one Undo.
-    assert "openBulkTags(ids)" in _function(_read("skills.js"), "batchTag")
-    bulk = _function(_read("tag-manager.js"), "openBulkTags")
-    assert '.split(",")' in _function(_read("tag-manager.js"), "tagChangeSheet") and '"/tags/bulk"' in bulk
-    edit = _function(_read("tag-manager.js"), "runTagEdit")
-    assert "pushUndo(" in edit and "settleUndoFromToast" in edit and '"/tags/restore"' in edit
+    #: INBOX 447 (4): the bar's Tags button opens the bulk dialog, whose one action is one `POST /tags/bulk` with one
+    #: Undo. The bar's action, the dialog's submit and both ways back run in node; the route is test_tag_manager_routes.
+    source = "\n".join(
+        [function("skills.js", "batchTag")] + [function("tag-manager.js", name) for name in ("openBulkTags", "tagChangeSheet", "runTagEdit")]
+    )
+    stands = r"""
+    const made = [], posted = [], undos = [], settled = [];
+    let toastUndo, closed = 0;
+    const node = (tag) => ({ tag, value: "", checked: false, dataset: {}, on: {}, append() {}, appendChild() {}, addEventListener(type, fn) { this.on[type] = fn; } });
+    const document = { createElement: (tag) => (made.push(node(tag)), made.at(-1)) };
+    const openSheet = ({ build }) => build(node("card"), () => closed++);
+    const smallButton = () => node("button"), setBusy = () => {}, setTimeout = () => 0, selectMode = false, exitSelectMode = () => {};
+    const batchSelection = () => [4, 7], allEntries = [{ id: 4, tags: ["old"] }, { id: 7, tags: [] }];
+    const compareCategoryNames = (a, b) => a.localeCompare(b), tagNotesWord = (n) => `${n} notes`, nounCount = tagNotesWord;
+    const tagNamesWords = (tags) => tags.join(" and ");
+    const apiJson = async (path, options) => (posted.push([path, JSON.parse(options.body)]), { changed: 2, before: ["as it was"], library: ["files"] });
+    const lazyScript = async () => {}, savedWords = { line: () => "", read: async () => {} }, refreshAfterTagEdit = async () => {}, retargetTagFilter = () => {};
+    const pushUndo = (label, undo, redo) => { undos.push({ label, undo, redo }); return label; };
+    const toast = () => {}, toastAction = (words, label, press) => (toastUndo = { words, label, press }), settleUndoFromToast = (a) => settled.push(a);
+    """
+    seen = run(source, stands, """
+    batchTag();
+    made.find((el) => el.type === "text").value = " work, #home ,work, ";
+    made.find((el) => el.type === "checkbox").checked = true;
+    await made.find((el) => el.tag === "form").on.submit({ preventDefault() {} });
+    const sent = posted.splice(0);
+    await undos[0].undo();
+    const fromKeys = posted.splice(0);
+    await toastUndo.press();
+    return { sent, undos: undos.map((u) => u.label), toast: [toastUndo.words, toastUndo.label], fromKeys, fromToast: posted, settled, closed };
+    """)
+    restore = [["/tags/restore", {"notes": ["as it was"], "library": ["files"]}]]
+    said = "Added work and home; removed old"
+    assert seen == {
+        "sent": [["/tags/bulk", {"ids": [4, 7], "add": ["work", "home"], "remove": ["old"]}]],
+        "undos": [said], "toast": [f"{said} (2 notes).", "Undo"], "fromKeys": restore, "fromToast": restore, "settled": [said], "closed": 1,
+    }
 
 
 def test_a_to_z_sorts_by_the_name_a_card_shows():
