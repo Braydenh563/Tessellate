@@ -7,6 +7,25 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Asking which key opens the command palette answers with the one key.
+- Starting without a password no longer waits for the tidy-up's warm-up: ready in about 0.55 s on an empty notebook, from 0.98.
+- Settings and Appearance on a phone: a row's reset button no longer sits over the line of help under it.
+- Settings, Privacy on a phone: Export and Clear and forget no longer overlap (8 px).
+- Mind map: zooming out over a big map stays smooth. What lies past the window is drawn on the zoom's own frames and starts earlier, so no step stops for it (500 topics: worst step 112 to 209 ms before, 28 to 35 after).
+- Mind maps: a topic's + and link buttons no longer lie over the neighbouring topic when zoomed out; below half zoom, a topic with no children shows its + on its open side.
+- Lists in dialogs and sheets share one row height by line count (42, 56 or 72px; categories, tags, Tidy, suggestions, note and link types, quick switcher, shortcuts, statistics, note pickers); on a phone a suggested link is 72px instead of 143.
+- Settings, Appearance on a phone: Peek, Pop out, Expand all and Reset stay on one row (checked by a test).
+- The status bar's Undo and Redo (and Ctrl+Z) take an older "Linked" or other Undo notice down with them, so it no longer stands beside "Undone".
+- A preview opened over the page (a citation's, an earlier note's) closes on Back before anything else moves, and its "Matched on" words wrap instead of being cut off on a phone.
+- Earlier notes like this one: Back after "Open note" returns to the note you were writing, a count beside Save takes you to a list below the fold (phones, touch laptops), and words such as "came" no longer match two notes.
+- Every "Linked" notice has its own Undo, which works with a sheet open over the header.
+- A server that comes back is noticed within 5 seconds, not up to half a minute, and the status follows at once.
+- A notice that ends in a name with its own full stop shows one, the Notes tabs fit beside Connections at 1280, the back-to-top arrow stands clear of new Link buttons on a phone, and ten links that name no note no longer slow each pause in writing on a large notebook.
+- **New: while you write a note, up to three earlier notes like it show under Save** ("Earlier notes like this one"), each with its day and the sentence the two share. Press one to read it without leaving the note; Link writes its name at the end. It goes by the words, so it needs no model, and nothing you press or type in moves.
+- **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
+- Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.
+- Capture a thought: the note box has the whole width again on a wide window (1,052 px at 1366, where it had 574 and shared its row with the formatting buttons).
+- Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.
 - Settings: while it loads, the window is never taller than the screen, and the account facts keep their room as they are read again.
 - On a phone the tour of Settings shows all its cards again; the companion's was passed over.
 - Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
@@ -49,17 +68,6 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: a note card offered Show more when nothing was hidden.** A tick box makes its line a little taller than plain words, and that was counted as a line out of sight.
 - **Graph: the Web can say what your notes are about at a glance**. Each category wears its name and how many notes it has; a big notebook also shows each one's most linked note, ringed, and one band between two categories, wider for more links, where hundreds of crossing lines were. A phone opens on the whole map. Press a name to select its notes, twice to go there.
 - Graph: a note's name is never drawn twice while the map settles; it leaves its old place before it shows at the new one (L-general-9600).
-- Mind maps: a topic's + and link buttons no longer lie over the neighbouring topic when zoomed out; below half zoom, a topic with no children shows its + on its open side.
-- The status bar's Undo and Redo (and Ctrl+Z) take an older "Linked" or other Undo notice down with them, so it no longer stands beside "Undone".
-- A preview opened over the page (a citation's, an earlier note's) closes on Back before anything else moves, and its "Matched on" words wrap instead of being cut off on a phone.
-- Earlier notes like this one: Back after "Open note" returns to the note you were writing, a count beside Save takes you to a list below the fold (phones, touch laptops), and words such as "came" no longer match two notes.
-- Every "Linked" notice has its own Undo, which works with a sheet open over the header.
-- A server that comes back is noticed within 5 seconds, not up to half a minute, and the status follows at once.
-- A notice that ends in a name with its own full stop shows one, the Notes tabs fit beside Connections at 1280, the back-to-top arrow stands clear of new Link buttons on a phone, and ten links that name no note no longer slow each pause in writing on a large notebook.
-- **New: while you write a note, up to three earlier notes like it show under Save** ("Earlier notes like this one"), each with its day and the sentence the two share. Press one to read it without leaving the note; Link writes its name at the end. It goes by the words, so it needs no model, and nothing you press or type in moves.
-- **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
-- Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.
-- Capture a thought: the note box has the whole width again on a wide window (1,052 px at 1366, where it had 574 and shared its row with the formatting buttons).
 - Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
 - Speed: turning the wheel over notes no longer lights up every card that slides under the pointer, which was two thirds of the work (3,000 notes, 20 notches at 4x CPU: 640 ms from 2,300); the Library's lists too.
 - Speed: with a background moving and glass on, a press reaches the screen sooner: the background holds its picture while a press is answered and is drawn on one sheet instead of two, and the logo breathes in steps too small to see, so a still page is no longer put together 120 times a second (at 2560x1504: a tab 176 ms from 456, a kind of glass 152 from 1,000, Settings 480 from 792).
@@ -370,7 +378,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: Enter on a map in the Library opens it and no longer also adds a topic to it.
 - Mind map: the centre topic's words change with the theme at once; after a switch to dark they stayed white on pale blue.
 - Mind map: a menu of a topic's bar is shorter on a phone, and the Branch line menu keeps its size when a line is changed.
-- A map made from a note leaves the note's hashtags out of its title.
 - A map made from a note leaves the note's hashtags out of its title.
 - **Plan a day.** The calendar's Day view has "To fit in" beside its hours: reminders that went by and open tasks from your notes, late ones first. Press + to put one at the next free half hour, or drag it onto an hour; both can be undone. On a phone it is a fold under the month. "Plan the day" in Reminders and "Plan today" in the command list open it.
 - Calendar: a line marks the time now in the week and the day, and the hours open there rather than at eight. A reminder moved by dragging has an Undo in its notice.

@@ -1049,7 +1049,7 @@ input[type="range"] {
 /* What it does, then its keys at the row's end: the words are what you look
    down for, and the keys line up under each other whatever their length. */
 .shortcut-list li {
-  min-height: var(--control-h-lg);
+  min-height: var(--row-h);
   padding-block: var(--space-1);
   border-bottom: 1px solid var(--divider);
 }
@@ -6503,6 +6503,10 @@ select {
 #settings-modal .setting-reset {
   margin-block: calc(-1 * var(--space-2));
   align-self: center;
+}
+/* With a line of help under the name, no lower than the gap between them: a thumb-sized one sat 2px into it. */
+#settings-modal .setting-hint-row > .setting-reset {
+  margin-block-end: 0;
 }
 /* A small screen after the name. The words "On this device" stood here on every second row, and in a narrow pane they
    pushed the name, its "?" and the reset onto three lines (the owner, 2026-12-23). */

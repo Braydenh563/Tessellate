@@ -1157,14 +1157,18 @@ def _warm_extras_footprints() -> None:
 
 def _warm_tidy_at_launch() -> None:
     """The Notes badge's first `GET /tidy`, paid after the boot reads settle
-    rather than queued behind them (L-general-1112)."""
+    rather than queued behind them (L-general-1112). On a thread: with no password this is called inside the
+    launch, where waiting for a turn was 450 of the 980 ms before the first page."""
     from tessellate.core import power
 
-    if power.allowed("warmup"):
+    def warm() -> None:
         from tessellate.api import routes_tidy
 
         with afterunlock.turn():
             routes_tidy.warm_summary()
+
+    if power.allowed("warmup"):
+        jobs.thread("tidy-warmup", warm)
 
 
 def _warm_reads() -> None:
