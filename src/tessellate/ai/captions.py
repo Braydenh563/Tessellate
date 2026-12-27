@@ -46,7 +46,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from tessellate.ai import captions_process
+from tessellate.ai import captions_process, vad
 from tessellate.core import activity, jobs, sealed_files
 
 logger = logging.getLogger("tessellate.captions")
@@ -67,7 +67,7 @@ AUDIO_CTX_FLOOR = 512
 KEEP_MS = 200
 #: A pause this long commits the running line.
 PAUSE_MS = 800
-#: RMS of a 16-bit sample below which a stretch is silence.
+#: RMS of a 16-bit sample below which a stretch is silence, with no speech detector (`ai/vad.py`).
 SILENCE_RMS = 450.0
 #: One chunk from the page is about 250 ms; this is the ceiling, not the norm.
 MAX_CHUNK_BYTES = 64 * 1024
@@ -211,6 +211,8 @@ class Session:
     #: Why the last words could not be read at Stop, a sentence for the person; "" when nothing was lost.
     unread: str = ""
     job: activity.Job | None = None
+    #: Tells a voice from a fan (`vad.stream()`); None and loudness decides.
+    speech: "vad.Stream | None" = None
     lock: threading.Lock = field(default_factory=threading.Lock)
     #: **Keeping the audio** (ledger libr-1011 row 1226), only when the page
     #: asked: every chunk is appended to `spool` (a raw 16 kHz mono file beside
@@ -308,7 +310,7 @@ class Session:
                 self.discard_audio()
                 self.spool = None
                 self.keep_audio = False
-        if _rms(chunk) >= SILENCE_RMS:
+        if self.speech.hear(chunk) if self.speech else _rms(chunk) >= SILENCE_RMS:
             if not self.voiced:
                 self.line_start = before
             self.silent_ms = 0
@@ -511,7 +513,7 @@ def begin(keep_audio: bool = False, sealed: bool = False) -> Session:
     info = status()
     if not info["available"]:
         raise CaptionsError(info["hint"] or NO_HELPER_HINT)
-    session = Session(keep_audio=keep_audio, sealed=sealed)
+    session = Session(keep_audio=keep_audio, sealed=sealed, speech=vad.stream())
     _warm(session)  # the first use starts the app's own helper, off the request
     if keep_audio:
         from tessellate.core import recordings

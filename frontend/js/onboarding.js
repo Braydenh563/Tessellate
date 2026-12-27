@@ -205,8 +205,14 @@
     //: offer used to draw over it (scan 2026-10-11), on top of the very page the
     //: person had just been sent to. It takes its turn when Settings closes.
     //: The lock screen too: a surface queued at setup waits for the notebook.
-    return shown("lock-overlay") || shown("onboarding-overlay") || shown("tour-card") || shown("settings-modal") ||
-      Boolean(document.querySelector("dialog[open], .confirm-overlay"));
+    if (shown("lock-overlay") || shown("onboarding-overlay") || shown("tour-card") || shown("settings-modal")) return true;
+    if (document.querySelector("dialog[open], .confirm-overlay")) return true;
+    //: And whatever the person opened or is writing: the backup question drew over Find anything mid-search in the
+    //: Windows app and took the keyboard, so the next Enter or Escape answered it unread.
+    const over = activeOverlay();
+    if (over && !over.matches("[data-panel-min]")) return true;
+    const typing = inEditable(document.activeElement);
+    return Boolean((typing?.value ?? typing?.textContent)?.trim());
   }
 
   function whenFirstRunClear() {

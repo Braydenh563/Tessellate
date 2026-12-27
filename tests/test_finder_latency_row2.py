@@ -35,7 +35,7 @@ def five_thousand(session):
 
 
 def test_the_wait_before_asking_leaves_room_under_150_ms():
-    wait = re.search(r"finderState\.timer = setTimeout\(finderSearch, (\d+)\)", SEARCH_JS)
+    wait = re.search(r"finderState\.timer = setTimeout\(finderSearch, [^;]*\? 0 : (\d+)\)", SEARCH_JS)
     assert wait and int(wait.group(1)) <= 90
 
 

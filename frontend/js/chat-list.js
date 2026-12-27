@@ -270,6 +270,11 @@ loadConversationList.row = function (conversation) {
   return li;
 };
 
+//: "Elsewhere in your notebook" under an answer opened again (L-chat-8506); reply-kit.js loads only for one that had it.
+function drawSavedRelated(holder, items) {
+  if (items?.length) ensureModule("replyKit").then(() => renderRelatedElsewhere(holder, items)).catch(() => {});
+}
+
 //: One saved assistant turn drawn back into the pane: its run, badge, sources, chips and actions (`openConversation`).
 function replaySavedAssistantMessage(message, lastQuestionText) {
   const handles = addAssistantBubble(message.persona || null);
@@ -358,6 +363,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
       message.picture_alts || null
     );
   }
+  drawSavedRelated(handles.groundingHolder, message.related);
   placeAnswerFigures(handles.bubble?.querySelectorAll(".bubble-answer"), message, lastQuestionText);
   renderToolConfirm.saved(handles, message);
   //: The chart the answer drew, again (L-chat-380); the live path's own recipe.
@@ -596,7 +602,17 @@ onSurface("chat", () => {
   });
   const held = globalThis.keepWords?.read?.(key); // back before Chat was opened
   if (held && !box.value) put(held);
+  //: **The chat that was open comes back after a reload**, from wherever the reload was pressed; a new chat forgets it.
+  const open = "chat-open";
+  try {
+    const id = Number(sessionStorage.getItem(open));
+    if (id && !chatConv.id && !chatConv.turns.length && !/^#\/chat\/\d/.test(location.hash)) openConversation(id);
+  } catch {}
   addEventListener("pagehide", () => {
+    try {
+      if (chatConv.id && !chatConv.private) sessionStorage.setItem(open, chatConv.id);
+      else sessionStorage.removeItem(open);
+    } catch {}
     if (shut) return seal();
     try {
       if (words() && !chatConv.private) sessionStorage.setItem(key, words());

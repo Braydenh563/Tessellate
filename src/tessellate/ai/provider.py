@@ -1792,3 +1792,15 @@ __all__ = [
     "offered_tool_names",
     "split_thinking",
 ]
+
+
+def voice_now() -> str:
+    """The voice the person picked for the composer (Settings, Chat); the
+    default voice when no preference can be read."""
+    try:
+        from tessellate.core import deps
+
+        return str(deps.get_config().get_preference("composer_voice", "natural"))
+    except Exception:  # noqa: BLE001  # no config in a bare test or a fresh process
+        logging.getLogger(__name__).debug("voice_now: no config in a bare test or a fresh process", exc_info=True)
+        return "natural"

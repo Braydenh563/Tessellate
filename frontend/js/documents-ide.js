@@ -431,7 +431,7 @@
       docIdeChordEnd();
       event.preventDefault();
       event.stopImmediatePropagation();
-      window.closePalette?.();
+      window.closeFinder?.();
       docIdeOpenKeys();
       return;
     }
@@ -444,7 +444,7 @@
   //: not a second one.
   async function docIdeOpenPalette() {
     await openPalette();
-    const input = $("palette-input");
+    const input = $("finder-input");
     if (!input) return false;
     input.value = "> ";
     input.dispatchEvent(new Event("input", { bubbles: true }));

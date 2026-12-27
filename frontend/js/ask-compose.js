@@ -1506,7 +1506,7 @@
   function announceAskFoot() {
     const shown = (selector) => [...document.querySelectorAll(selector)].filter((el) => !el.closest(".hidden")).length;
     const parts = [
-      ["related note", shown("#ask-answer-related .answer-related-chip")],
+      ["related note", shown("#ask-answer-related .answer-related") && $("ask-answer-related").querySelector(".answer-related").items.length],
       ["source", shown("#ask-answer-sources .chat-source-card")],
       ["suggested question", shown("#ask-followups .chip-interactive")],
     ].filter(([, count]) => count);

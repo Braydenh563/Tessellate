@@ -21,8 +21,8 @@ import pytest
 
 from tessellate.ai import ask_chips, composer_chips
 from tessellate.entry import manager
-from tests._clock import pin_clock
 from tests._browsers import browser_run
+from tests._clock import pin_clock
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 12, 13, 9, 0)

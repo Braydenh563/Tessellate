@@ -27,6 +27,7 @@ from pathlib import Path
 import pytest
 from tests._browsers import browser_run
 
+
 ROOT = Path(__file__).resolve().parents[1]
 #: Width, height and the root font share (150% is the browser's own text size).
 SIZES = {"desktop": (1440, 900, ""), "narrow": (320, 640, ""), "large text": (390, 844, "150")}

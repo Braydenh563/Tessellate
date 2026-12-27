@@ -60,7 +60,7 @@ def test_the_chips_count_these_words_and_a_borrowed_kind_goes_back():
     )
     assert ran.returncode == 0, ran.stderr
     out = json.loads(ran.stdout)
-    assert out["counts"] == {"note": 1, "board": 1, "map": 0, "action": 1}
+    assert out["counts"] == {"note": 1, "board": 1, "map": 0}
     assert out["again"] is None and out["kept"], "the same words are not counted twice"
     assert out["unfiltered"] is None, "with no kind on, the search itself is the count"
     assert out["emptied"] and out["asked"] == 2, "a box emptied and typed in again counts again"
@@ -74,9 +74,7 @@ def test_the_search_counts_beside_a_filtered_page():
     search = frontend_text("search.js")
     assert "finderState.kinds.wholeFor(query, kindParam," in search
     assert "finderState.kinds.tally(query, whole || (kindParam ? null : body));" in search
-    assert "if (whole || !kindParam) await ensureModule" in search, (
-        "the actions are counted with the palette loaded"
-    )
+    assert 'await ensureModule("appPalette");' in search, "the rows wait for the commands' file"
     assert "finderKind = finderState.kinds.openKind(opts.kind);" in search
 
 

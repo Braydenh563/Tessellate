@@ -275,7 +275,8 @@
       const label = clock
         ? `${dayLabel}, ${clock}`
         : when.precision === "month"
-          ? day.toLocaleDateString(undefined, { month: "short" })
+          //: With its year when that is another one: "Dec" for December 2027 read as this December.
+          ? clockOptions.day(day, { month: "short" })
           : when.precision === "year"
             ? String(day.getFullYear())
             : when.precision === "week"
@@ -1181,7 +1182,7 @@
         // every other chip stayed reachable (Web Interface Guidelines pass).
         const goToLinkedNote = (e) => {
           if (e.target.classList.contains("unlink")) return;
-          flashEntry(link.entry_id);
+          flashEntry(link.entry_id, { from: entry.id });
         };
         const linkChip = chip("", "link", goToLinkedNote);
         // **Which way the link points.** Every link used to draw the same

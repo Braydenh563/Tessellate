@@ -105,10 +105,10 @@ MORE_TOPICS: list[dict] = [
             "- Open exports folder and Save exports to set where files land.\n"
             "## Import notes\n- Import notes takes markdown files, a .zip or folder, or PDF, Word or slide files (once installed).\n"
             "- A PDF, Word file or deck gives one note per chapter or slide.\n"
-            "- A .zip the app wrote reads back and Obsidian frontmatter is understood; a preview lets you untick.\n"
+            "- A .zip the app wrote reads back and Obsidian frontmatter is understood; a preview unticks.\n"
             "- Stop keeps what is in.\n- The same group brings notes in from another app.\n"
-            "- To keep a file whole, use Library, Documents, more menu, Import a file as a document.\n"
-            "- A document's zip imports there too.\n"
+            "- Whole file: Library, Documents, more menu, Import a file as a document; repeats say so.\n"
+            "- A document's zip does too.\n"
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day while the app is in use.\n"
             "- Each holds notes and documents with their pictures, files and recordings (each stored once).\n"
@@ -174,11 +174,11 @@ MORE_TOPICS: list[dict] = [
             "jump to a note", "saved searches", "find a chat",
         ),
         "body": (
-            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions.\n"
+            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions. {keys:palette} opens this same box.\n"
             "## What it finds\n- Notes, boards, mind maps, diagrams, documents, code, files, links, reminders, goals and chats.\n"
             "- Pictures by caption or text, and recordings by what was said.\n"
             "- It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates.\n"
-            "- The palette's actions come last, so \"dark\" shows Toggle light/dark.\n"
+            "- Commands come after your things, under Do, so \"dark\" shows Toggle light/dark.\n"
             "- A place named in full (graph, reminders) comes first, under Go to.\n"
             "- Plain words (note: buy clay, new meeting with Sam) add a matching Do it row.\n"
             "- The Notes sidebar's \"Search everything\" field opens this box on Enter, with your words.\n"
@@ -191,7 +191,7 @@ MORE_TOPICS: list[dict] = [
             "- When a date is what found nothing, it says so and offers the same words at any date.\n"
             "## Suggestions\n- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
             "- Settings, Search and index, Search boxes turns that off.\n"
-            "## Ask instead\n- The command palette ({keys:palette}) is for commands and places. Its Search everything for row opens this box.\n"
+            "## Ask instead\n- {keys:palette} opens this same box. Start with > to see commands only.\n"
             "- Chat and Ask find the same from a sentence, such as find the Signup flow diagram or find my saved graph view Weekly.\n"
             "- So does how many images do I have. Each find has an Open button, and a picture or file shows as a card.\n"
             "- They list notes holding a table, checklist, picture, code or link, and say when something was edited (how many times did I edit it)."
@@ -661,7 +661,7 @@ MORE_TOPICS: list[dict] = [
             "- The setting is Lock private spaces when idle, ten minutes by default.\n"
             "## While locked\n- A locked space shows only its name with a lock.\n"
             "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas. Goals and lists still show: they belong to no space.\n"
-            "- A reminder from it says A private reminder, as a private note's does.\n"
+            "- A reminder from it says A private reminder, as a private note's does. A private document's reminder is sealed with it.\n"
             "- A link from an ordinary note into it shows as A private note.\n"
             "- A picture shared with one shows Locked picture, unlock to see it.\n"
             "- It cannot be deleted or brought back with Undo.\n"
@@ -796,6 +796,7 @@ MORE_TOPICS: list[dict] = [
             "- It is also in Tools and features, Audio, and the command palette ({keys:palette}, captions).\n"
             "- Edit quick access can add it to the Dashboard as a tile.\n"
             "- A bar appears over what you are looking at.\n"
+            "- With Speech detection, a pause ends a line even in a noisy room.\n"
             "- The bottom line is still being written; the three above it are done.\n"
             "- Copy takes everything said so far, and Stop (or the palette row again) saves it as a note tagged captions.\n"
             "## Extras\n- Once the offline translator is installed (Settings, Packages), Translate writes finished lines in Spanish.\n"
@@ -1094,7 +1095,7 @@ TOPIC_META: dict[str, dict] = {
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
     "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or {keys:undo} right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
-    "guide": {"title": "Atlas, the guide", "path": "The status bar's ⋯, Guide ({keys:askAtlas})"},
+    "guide": {"title": "Atlas, the guide", "path": "The status bar, Guide ({keys:askAtlas})"},
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
@@ -1426,7 +1427,7 @@ MORE_TOPICS.append({
     "id": "tasks",
     "title": "Tasks in Chat",
     "keywords": (
-        "add a task", "tick off", "complete a task", "cancel a task", "delete a task", "remove a task",
+        "add a task", "say it is done", "tick off", "complete a task", "cancel a task", "delete a task", "remove a task",
         "snooze a task", "push back a task", "postpone a task", "undo a task", "untick", "tasks in chat", "plan my week form", "done or snooze", "form in an answer",
     ),
     "badge": {"label": "Chat", "tab": "chat"},
@@ -1434,6 +1435,7 @@ MORE_TOPICS.append({
         "A task is a reminder or an open checklist line (- [ ]) in a note. Chat handles both from one sentence, with no model.\n"
         "## What to say\n- Add: \"add a task to read chapter 5 tomorrow\" sets a reminder and asks once for a missing time.\n"
         "- Complete: \"tick off buy milk\" or \"mark the dentist task as done\".\n"
+        "- Or just say \"I called the vet\": Chat asks \"Mark it done?\", and yes ticks it in its note, your promises and your reminders.\n"
         "- Untick: \"untick buy milk\" or \"mark buy milk not done\"; \"undo that\" right after a tick works too.\n"
         "- Cancel: \"cancel the dentist task\" or \"remove buy milk from my tasks\".\n"
         "- A reminder goes in the bin, and a checklist line leaves its note.\n"

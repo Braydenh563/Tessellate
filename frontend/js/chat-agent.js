@@ -416,16 +416,6 @@ const showWaiting = (holder, render, ...args) => render(holder, ...args);
 //: chat bar's own send settles it, and how a second answer cannot be sent.
 let pendingAgentQuestion = null;
 
-//: Which tools produce a *source* rather than a change, and what kind each
-//: one yields. Read off the tool name because that is the only thing the
-//: event carries that says what was consulted, the label is prose and the
-//: result is bounded (§R5 item 4), so neither can be parsed for this.
-const SOURCE_TOOLS = {
-  search_files: "file",
-  read_file: "file",
-  read_url: "web",
-  web_search: "web",
-};
 
 //: The address a card shows under its title, the host, not the whole URL.
 //: "arxiv.org" is what tells a reader whether to trust a source; the path is

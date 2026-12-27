@@ -72,7 +72,7 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "What is joined to the note you are reading, in a column or a sheet.\n"
             "## What it lists\n- The note is the one you clicked, or the one in view as you scroll, marked at its left edge.\n"
-            "- It lists notes it links to, and notes linking to it with the sentence that says so.\n"
+            "- It lists notes it links to, each with why when the link says one, and notes linking to it with the sentence that says so.\n"
             "- \"Mentioned, not linked\" shows notes and documents naming it, with a Link button.\n"
             "- Link is greyed out when the name has a square bracket, which a [[link]] cannot hold.\n"
             "- On a wide window a note the list cuts short stands whole at the top.\n"
@@ -429,7 +429,7 @@ PAGE_TOPICS: list[dict] = [
             "- Its search reads every word, Read shows one whole, and Undo takes back what you bring.\n"
             "- Notes an older version saved after an update are kept as a backup of their own; Look inside brings them in.\n"
             "## Safety\n- A backup made before a note was made private still has its text; Make private offers a fresh one.\n"
-            "- After an update, unlock once: until then the words of older reminders on private notes stay readable in the notebook file, and in backups until you replace them.\n"
+            "- After an update, unlock once: until then the words of older reminders on private notes and documents stay readable in the notebook file, and in backups until you replace them.\n"
             "- Each start the app quick-checks the notebook file; on failure, restore the newest backup.\n"
             "- Backups stay in your data folder and never leave this computer."
         ),
@@ -721,13 +721,16 @@ PAGE_TOPICS: list[dict] = [
             "## Late and done\n- Overdue has Sort out: keep, bin or reschedule each or all, and Undo restores.\n"
             "- Ticking off a reminder from a note asks how it went and adds that line. Skip adds nothing.\n"
             "- A reminder naming a person or topic your notes know says how many notes name them: press it to read up. When it is due, Brief adds what is promised.\n"
-            "## Dates in your notes\n- Dates your notes name (\"passport expires 3 March\") are listed under your reminders until one is set.\n"
-            "- Remind me sets it: a month ahead for what runs out, yearly for a birthday. Not this one is on its ⋯ menu.\n"
+            "## Dates in your notes\n- Dates your notes name (\"passport expires 3 March\") are listed under your reminders, and ringed on the calendar, until one is set.\n"
+            "- What a note says comes round (\"bins go out every Tuesday\") is listed with its next turn, and Remind me repeats it.\n"
+            "- Remind me sets a day: a month ahead for what runs out, yearly for a birthday. Not this one is on its ⋯ menu.\n"
+            "- Change the day in a note and its reminder moves too. Keep the old time puts it back.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
             "- Their page cannot take every repeat. The menu says so, and the .ics file has it all.\n"
             "- Import a calendar (.ics) reads a file as reminders or events, and names any it left out.\n"
-            "- Repeats keep their skipped and moved days. One that came in only once is named."
+            "- Repeats keep their skipped and moved days. One that came in only once is named.\n"
+            "- One set in another time zone keeps that zone's time and says so (\"New York time\"). A new repeat is on your clock."
         ),
     },
     {

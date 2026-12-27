@@ -25,7 +25,7 @@ const W = Number(process.env.W || 1440);
   const rail = await page.evaluate(() => { const b = document.getElementById('sidebar').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
   const cover = () => page.evaluate(() => {
     const b = document.getElementById('sidebar').getBoundingClientRect();
-    return [[b.x + b.width / 2, b.y + b.height / 2], [b.x + b.width / 2, b.y + 40]].map(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('#sidebar') ? 'peek' : (e.closest('#settings-modal, #palette-overlay')?.id || 'other')) : 'none'; });
+    return [[b.x + b.width / 2, b.y + b.height / 2], [b.x + b.width / 2, b.y + 40]].map(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('#sidebar') ? 'peek' : (e.closest('#settings-modal, #finder-overlay')?.id || 'other')) : 'none'; });
   });
   await page.mouse.move(rail[0], rail[1]); await page.waitForFunction(() => document.getElementById('sidebar').getBoundingClientRect().width > 48); await page.waitForTimeout(500);
   out.peekAlone = await cover();

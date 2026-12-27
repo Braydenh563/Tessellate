@@ -67,7 +67,7 @@ renderPrefs.localeReads = () => {
   const words = [
     ["pref-week-start", day],
     ["pref-date-order", reads.month_first ? "month first" : "day first"],
-    ["pref-time-format", clockOptions.regionHour12() ? "12 hour" : "24 hour"],
+    ["pref-time-format", new Intl.DateTimeFormat([], { hour: "numeric" }).resolvedOptions().hour12 ? "12 hour" : "24 hour"],
     ["pref-season-hemisphere", reads.south ? "southern hemisphere" : "northern hemisphere"],
   ];
   for (const [id, value] of words) SURFACES.fill(id, (el) => (el.querySelector('option[value="auto"]').textContent = `Automatic: ${value}`));

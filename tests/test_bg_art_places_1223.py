@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 from tests._browsers import browser_run
 
+
 ROOT = Path(__file__).resolve().parents[1]
 QUIET = ("turning", "moon", "faces", "leaf", "windows", "year")
 PLACES = ("home", "sky", "meadow", "pond")
