@@ -11,7 +11,6 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_feeds, backend_hint, learning, librarian, links, model_errors, ollama_client, relations
@@ -22,6 +21,8 @@ from tessellate.entry.schemas import (
     EntryOut,
 )
 from tessellate.core import deps, jobruns
+from tessellate.core.database import writes_total
+from tessellate.core.database_models_jobs import BOOKKEEPING
 from tessellate.core.deps import get_session
 from tessellate.core.read_scope import scope
 from tessellate.entry import duplicates, link_facts, manager
@@ -74,29 +75,16 @@ class _LazyNoteFacts:
 
 #: **The suggestions are kept until the notebook changes** (audit 1028 K30:
 #: every request read every note, link and mention, and the Inbox asks on
-#: every open, from every tab). Any session write moves `_writes`: a flush,
-#: or a bulk statement run through `session.execute`. A write past both (a
-#: raw connection) is caught by the age bound.
-_writes = [0]
+#: every open, from every tab). `core/write_counts` moves at every flush and
+#: bulk statement; a write past both (a raw connection) is caught by the age bound.
 _LINK_CACHE_SECONDS = 300.0
 _link_cache: dict = {"key": None, "at": 0.0, "value": None}
-
-
-@event.listens_for(Session, "after_flush")
-def _count_flush(_session: Session, _context) -> None:  # noqa: ANN001
-    _writes[0] += 1
-
-
-@event.listens_for(Session, "do_orm_execute")
-def _count_statement(state) -> None:  # noqa: ANN001
-    if not state.is_select:
-        _writes[0] += 1
 
 
 @router.get("/link-suggestions")
 def link_suggestions(session: Session = Depends(get_session)) -> list[dict]:
     """The pairs `_link_suggestions` finds, kept until something is written."""
-    key = (scope(session), id(deps.get_db()), _writes[0], deps.get_embeddings().is_ready())
+    key = (scope(session), id(deps.get_db()), writes_total(BOOKKEEPING), deps.get_embeddings().is_ready())
     now = time.monotonic()
     if _link_cache["key"] != key or now - _link_cache["at"] >= _LINK_CACHE_SECONDS:
         _link_cache.update(key=key, at=now, value=_link_suggestions(session))

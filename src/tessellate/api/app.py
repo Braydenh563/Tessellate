@@ -66,7 +66,7 @@ from tessellate.core import (
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
-from tessellate.entry import manager_purge
+from tessellate.entry import manager_purge, session_hooks  # noqa: F401  # its listeners
 from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
 from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
     RequestPulse,

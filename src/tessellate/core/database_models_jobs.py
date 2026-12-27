@@ -137,3 +137,7 @@ class DurableJob(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     schema_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     workspace_id: Mapped[str | None] = mapped_column(String(40), default=None, index=True)
+
+
+#: Rows the app writes about its own work: a cache keyed on writes leaves them out.
+BOOKKEEPING = (ActivityRun, JobRun, JobRunLog)
