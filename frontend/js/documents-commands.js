@@ -133,6 +133,8 @@
       run: () => applyMarkdown("renumber") },
     { id: "insert-source", icon: "ph:quotes", label: "Cite a source", keys: "none", prose: true, words: "citation reference bibliography footnote quote harvard apa mla",
       run: () => applyMarkdown("cite") },
+    { id: "styles", icon: "ph:paint-brush", label: "Styles: title, headings, body, quote, caption, code", keys: "none", prose: true, words: "style gallery sets report academic font heading word",
+      run: () => docStyles.open() },
     { id: "insert-citation", icon: "ph:quotes", label: "Insert a citation by key", keys: "none", prose: true,
       run: () => applyMarkdown("citekey") },
     { id: "insert-references", icon: "ph:books", label: "Insert or refresh the References list", keys: "none", prose: true,

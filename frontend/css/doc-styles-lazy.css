@@ -1,0 +1,80 @@
+/* doc-styles-lazy.css: the Styles gallery (documents-styles.js). Loaded with the documents surface, never at boot.
+   Each row's own look is written on the button by the script; here is only the layout. */
+
+.doc-styles-card {
+  inline-size: min(34rem, calc(100vw - var(--space-8)));
+  max-block-size: calc(100dvh - var(--space-8));
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-styles-body {
+  overflow-y: auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1);
+}
+
+.doc-styles-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.doc-styles-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.doc-styles-line .doc-styles-pick {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: var(--target-min);
+  justify-content: flex-start;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.doc-styles-editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--border);
+}
+
+.doc-styles-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.doc-styles-sample {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.doc-styles-heading {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.doc-styles-sets {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.doc-styles-set {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

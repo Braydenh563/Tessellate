@@ -262,7 +262,8 @@
       styles: {
         default: docColumnsField.headings.word(text, docWordStyle(D, setup?.style)),
         paragraphStyles: [
-          { id: DOC_WORD_CODE_STYLE, name: DOC_WORD_CODE_STYLE, basedOn: "Normal", run: { font: "Consolas" }, paragraph: { spacing: { before: 0, after: 0 } } },
+          //: Quote, Caption and the code style, with the document's own looks (documents-styles.js).
+          ...docStyles.word.styles(text, { id: DOC_WORD_CODE_STYLE, name: DOC_WORD_CODE_STYLE, basedOn: "Normal", run: { font: "Consolas" }, paragraph: { spacing: { before: 0, after: 0 } } }),
           ...[...ctx.langs].map((lang) => ({ id: `${DOC_WORD_CODE_STYLE}-${lang}`, name: `${DOC_WORD_CODE_STYLE} ${lang}`, basedOn: DOC_WORD_CODE_STYLE })),
         ],
       },
@@ -568,7 +569,10 @@
           out.push(new D.Paragraph({ style, children: [new D.TextRun({ text: line })] }));
         }
       } else if (tag === "blockquote") {
-        for (const p of docWordBlocks(D, el, depth, ctx, instance)) out.push(p);
+        //: Word's Quote style. A one-line quote is inline runs with no paragraph of its own (renderMarkdown), and was lost.
+        const quote = (node) => new D.Paragraph({ style: "Quote", keepNext: docWordKeepNext(node, ctx), children: docWordRuns(D, node, {}, ctx) });
+        if (!el.querySelector(":scope > :is(p, ul, ol, pre, table, div, blockquote)")) out.push(quote(el));
+        else for (const kid of el.children) out.push(...(kid.tagName === "P" ? [quote(kid)] : docWordBlocks(D, { children: [kid] }, depth, ctx, instance)));
       } else if (tag === "ul" || tag === "ol") {
         //: Word's own lists (bullets, and numbering that restarts per list), so a nested item is a level in Word and
         //: comes back nested: its level is how deep its list stands in the page's own.

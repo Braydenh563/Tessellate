@@ -138,6 +138,7 @@ const LAZY_MODULES = {
     "/js/documents-prose-suggest.js",
     "/js/documents-prose-fill.js",
     "/js/cite-engine.js", "/js/documents-cite.js",
+    "/css/doc-styles-lazy.css", "/js/documents-styles.js",
     "/js/documents-spell.js",
     "/js/documents-languagetool.js",
     "/css/print-lazy.css", "/js/print-pages.js", "/js/documents-print.js",

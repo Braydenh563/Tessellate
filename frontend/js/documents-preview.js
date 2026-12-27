@@ -329,7 +329,7 @@
       if (head) preview.prepend(head);
     }
     //: After the title, which is the document's name rather than part of its text, and before the first thing its author wrote.
-    if (fm && (fm.entries.length !== 1 || fm.entries[0].key !== docCite.KEY)) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
+    if (fm && !(fm.entries.length && fm.entries.every(docPropsReadNode.unsaid))) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
     if (!body.trim() && currentDoc && docView === "rendered" && preview.id) docEmbedFill.readEmpty(preview);
     layerDocWikiLinks(preview);
     imageLayoutRoot(preview);
@@ -489,11 +489,13 @@
   //: The properties as they read rather than as they are edited: the same rows,
   //: without the fields. Read view has no editing surface at all, so a panel of
   //: inputs there would be a form that saves into a document you are not in.
+  //: How the citations and the styles are set is seen in the page itself.
+  docPropsReadNode.unsaid = (entry) => entry.key === docCite.KEY || entry.key.startsWith("style-");
   function docPropsReadNode(fm) {
     const box = document.createElement("div");
     box.className = "doc-props doc-props-read";
     for (const entry of fm.entries) {
-      if (entry.key === docCite.KEY) continue; //: How the citations are set is seen in the citations.
+      if (docPropsReadNode.unsaid(entry)) continue;
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
