@@ -32,13 +32,18 @@
     },
     plain() {},
   };
-  function wall(ctx, roll, w, name) {
+  //: Painted a part to a turn, like the sky's clouds: a wall's 504 ms at 4x stood in one frame (L-general-10150).
+  function* wall(ctx, roll, w, name) {
     const colour = tone(roll.pick(PAPERS), roll.of(0.92, 1.06));
     ctx.fillStyle = css(colour);
     ctx.fillRect(0, 0, w, FLOOR);
     //: Plaster: soft patches, and a fine print a shade off the wall.
-    for (let i = 0; i < w / 10; i += 1) P.glow(ctx, roll() * w, roll() * FLOOR, roll.of(40, 190), tone(colour, roll() < 0.5 ? 1.09 : 0.88), 0.2);
+    for (let i = 0; i < w / 10; i += 1) {
+      P.glow(ctx, roll() * w, roll() * FLOOR, roll.of(40, 190), tone(colour, roll() < 0.5 ? 1.09 : 0.88), 0.2);
+      if (i % 40 === 39) yield P.raster(ctx);
+    }
     PRINTS[name === "kitchen" || name === "sunroom" ? "plain" : roll.pick(["sprig", "stripe", "trellis", "plain"])](ctx, colour, w);
+    yield P.raster(ctx);
     const wood = tone([134, 108, 84], roll.of(0.85, 1.15));
     P.boards(ctx, 0, 540, w, FLOOR - 540, { colour: wood, roll, wide: roll.pick([30, 44, 60]) });
     for (const [y, tall, shade] of [[532, 13, 1.2], [545, 4, 0.6], [FLOOR - 22, 22, 0.95]]) { ctx.fillStyle = css(tone(wood, shade)); ctx.fillRect(0, y, w, tall); }
@@ -48,7 +53,9 @@
       ctx.fillStyle = css([50, 38, 30], 0.35);
       ctx.fillRect(x + 40, 34, 14, 40);
     }
+    yield P.raster(ctx);
     FITTED[name](ctx, roll, w);
+    yield P.raster(ctx);
     for (const glass of ROOMS[name].glass) windowFrame(ctx, roll, glass, ROOMS[name]);
   }
   function windowFrame(ctx, roll, [x, y, w, h], { seat, bare }) {
@@ -611,13 +618,16 @@
     void w;
   };
   //: The garden behind the house, in pieces that run on; its fence keeps its step from one to the next, turned over or not.
-  const garden = (kind) => (ctx, roll, w, h) => {
+  const garden = (kind) => function* (ctx, roll, w, h) {
     const line = P.wave(roll, 0.002, 4);
     const top = (x) => h - 152 + P.inner(x, w) * line(x) * 24;
     P.wood(ctx, w, (x) => top(x) + 2, { colour: [84, 106, 84], roll, tall: 46, gap: 7 });
+    yield P.raster(ctx);
     P.land(ctx, w, h, top, { colour: [104, 126, 78], roll, strokes: 2 });
+    yield P.raster(ctx);
     for (let x = 7.5; x < w; x += 34) P.boards(ctx, x, h - 92, 9, 60, { colour: [150, 130, 104], roll, wide: 9 });
     for (const y of [h - 80, h - 56]) P.boards(ctx, 0, y, w, 7, { colour: [142, 122, 98], roll, wide: 7, across: true });
+    yield P.raster(ctx);
     if (kind === 0) P.broadleaf(ctx, w * roll.of(0.4, 0.65), h - 40, 360, { roll, colour: [98, 124, 62] });
     if (kind === 1) for (const x of [0.3, 0.42, 0.74]) P.pine(ctx, w * x, h - 60, roll.of(190, 320), { roll });
     if (kind === 2) { P.boards(ctx, w * 0.5, h - 170, 150, 110, { colour: [150, 116, 86], roll, wide: 18 }); P.shape(ctx, css([112, 72, 60]), () => { ctx.moveTo(w * 0.5 - 16, h - 166); ctx.lineTo(w * 0.5 + 75, h - 232); ctx.lineTo(w * 0.5 + 166, h - 166); }); P.broadleaf(ctx, w * 0.28, h - 40, 250, { roll, colour: [112, 130, 66] }); }
