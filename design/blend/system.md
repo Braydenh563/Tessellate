@@ -161,6 +161,13 @@ words, with where it came from.
   is in hand. No glow, no gradient, no outline round a subject.
 - **Words about a picture have one place a width:** the side from 1100, a strip under the picture below that.
 
+## 12b. A document
+
+- The words stand at the left of the page at their own width, never centred between two empty sides; what is said about them stands at their right where there is room, and folds to one line at the foot where there is none.
+- Above the words there are two views and one sentence (how much, when kept). Every tool is in one "…", in groups of a few, each group under a plain name.
+- A callout is a tint, code one quiet ground, a table ruled lines. None has a border as well.
+- Nothing floats over the words. What a selection needs comes with the selection.
+
 ## 12a. How it is made
 
 - One layer: `blend.css` and `blend.js`, loaded only when the look is chosen. Every control in it is the app's own, moved,

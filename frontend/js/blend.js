@@ -814,9 +814,10 @@ blend.one.dress = () => {
     if (!text) chosen = blend.one.starts || "";
     card.classList.toggle("is-empty", !text && !["remind", "ask"].includes(chosen));
     light(guess(text));
-    const [word, act] = blend.one.here[document.body.dataset.tab] || [];
-    here.hidden = !act || !text || kind !== "find" || text.startsWith(">");
-    if (act) here.replaceChildren(blend.el("i", "ph ph-funnel-simple"), word), (here.act = act);
+    const [word, act, icon = "funnel-simple"] = blend.one.here[document.body.dataset.tab] || [];
+    //: A filter is for a word or two; what only adds (it has its own icon) takes a sentence as well.
+    here.hidden = !act || !text || !(kind === "find" || (icon === "plus" && kind === "note")) || text.startsWith(">");
+    if (act) here.replaceChildren(blend.el("i", `ph ph-${icon}`), word), (here.act = act);
     kind === "note" ? prefs.set("boxDraft", field.value) : prefs.remove("boxDraft");
     clearTimeout(read);
     read = text.includes(" ") && !text.startsWith(">") && setTimeout(dated, 200);
@@ -852,6 +853,7 @@ blend.one.dress = () => {
   here.addEventListener("click", () => {
     const text = field.value.trim();
     closeFinder(true);
+    prefs.remove("boxDraft");
     here.act(text);
   });
   card.querySelector(".finder-head").after(acts, here);

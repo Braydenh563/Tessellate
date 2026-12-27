@@ -32,27 +32,21 @@ Branch `claude/w-design-blend-1226`, the only push target, no pull request. Ques
 | Ask | built (`blend-ask.js`) | 820, 1024, 1920, with a model on, 844x390 |
 | Chat | built (`blend-chat.js`) | attachments, folders, web panel, Select; an eye icon on the offline line since the last hub merge |
 | Settings | built (`blend-settings.js`) | contrast and target numbers, keyboard walk |
-| **Document** | **half built** (`blend-doc.js`, the block at the end of `blend.css`) | below |
+| Document | built (`blend-doc.js`, source of its styles `src/check/css/doc.css`) | split view and an open base at 820; resolved remarks by touch |
 | Motion, perches, skeletons, splash | not begun | drawings `spec/pages/loading-*`, `start-desktop` |
 | Glass, animated backgrounds | not begun, last | |
 
-## Document: what works and what does not
+## Document: how it is made
 
-Works, seen at 1366x768, light, a prose page, no page errors: the grey column with "‹ Documents", the white row and the outline; Write and Read; words and saved time on the line; the name rides with the text; the "…" button is drawn.
-**Never opened or tested:** the "…" menu and its submenus, code, CSV, diagram, split, Focus, the formatting strip, an empty document, dark, every other width.
-**Broken or wrong now:**
-1. **390 (and probably all under 820): the page is empty and "‹" with "…" sits mid screen.** `up` and the line are placed in `lay()`; the old phone rules were removed and none replace them yet. Wanted: `spec/pages/document-phone.webp`: "‹ Documents" with "…" at the right, name, then Write, Read and "Four parts ⌄" riding with the text; box says "Add, or ask about it".
-2. A second "‹ Documents" chip (`#doc-back`) stands over the name at 820 and up: hide it there, keep only the parents trail (`.doc-crumbs`).
-3. The words Write and Read sit 4px higher than the count; the first word starts at 431, not 424.
-4. The outline is the old one: hide its head and count, drop the row that repeats the name, serif headings 36px apart, the current one bold, no blue row.
-5. "Saved 06:03 AM" should read as part of the sentence ("225 words, saved 06:03").
-6. Read, against Write: lines are 25px apart where Write has 29 (the drawing has 28; the line height lint allows only 1.3, 1.4 and 1.5, so set it with a length or a token), and the fold arrows beside headings stand on grey blocks.
-7. Not written: "Also open" list styling (`#doc-tabs-row` was moved under the outline), list state, comments and margin notes at the right (needs `marginRoom` in `margin-reader.js` to measure from the text's right edge, and the drag in `doc-view.js:135` to allow a left aligned column), box words (`blend.says.documents`, `blend.one.here.documents`), prose panel and find bar places.
-The menu's groups are in `blend-doc.js` (`rows`); `rest()` gives any row nobody named a place. The hidden `.doc-dock` must stay in the page: menus and help press it. `documents-view.js:65` hides `#doc-view-seg`'s parent, so move `.doc-view-cluster` whole. If Document must wait, the call is one line in `blend.js` (`name === "documents"`).
+- The column holds the outline, remarks and what else is open; its first word is the way back, its "…" the list's own tools. Under 820 it is a sheet, opened from the document's "…".
+- The line says Write, Read, how much there is and when it was kept, and rides with the text under 600. Everything else is in one "…" (`rows` in `blend-doc.js`; `rest()` gives a row nobody named a place). The hidden `.doc-dock` stays in the page: menus and help press it.
+- Remarks and the notes you once wrote stand beside the words from 1100, in one line over the foot below that. `window.blendPage()` tells older files where the words stand; `blend` itself is a `const` and is not on `window`.
+- The one box offers "Add to the end of this page" (`blend.one.here.documents`).
+- Measured with `src/check/measure.js` at 390, 700, 820, 1024, 1366, 1920 and 844x390, light and dark: contrast at least 5.8, no sideways scroll, targets 44 by touch and 32 else; the edge drags the width and a double press puts it back; 26 stops by Tab all wear the ring.
 
 ## Order of what is left
 
-1. Finish Document. 2. Merge `claude/hub-1219-ledger` (at every step boundary, then `scripts/merge_lost.py`) and look at every page: the last merge changed 151 frontend files; since then each page has only had a glance at 1366 in light, which showed no damage. 3. The table's right hand column, Notes at 700 first. 4. Phone frame leftovers, toasts over the phone box and Settings' foot. 5. Homes and blend styling for the hubs' new things: References menu, Styles, Sources, Word in and out, movable panels and the minimised pill, Meetings page, locked spaces, companion studio, new screensavers. 6. Motion, perches, skeletons per layout, splash and lock as one family. 7. Glass, then backgrounds. 8. Fresh pictures in `pics` and `blend.json`, a reader who has never seen it, the 30 second test. 9. `system.md` into `docs/DESIGN.md` with its tests when it lands.
+1. Done: Document. 2. Merge `claude/hub-1219-ledger` (at every step boundary, then `scripts/merge_lost.py`) and look at every page: the last merge changed 151 frontend files; since then each page has only had a glance at 1366 in light, which showed no damage. 3. The table's right hand column, Notes at 700 first. 4. Phone frame leftovers, toasts over the phone box and Settings' foot. 5. Homes and blend styling for the hubs' new things: References menu, Styles, Sources, Word in and out, movable panels and the minimised pill, Meetings page, locked spaces, companion studio, new screensavers. 6. Motion, perches, skeletons per layout, splash and lock as one family. 7. Glass, then backgrounds. 8. Fresh pictures in `pics` and `blend.json`, a reader who has never seen it, the 30 second test. 9. `system.md` into `docs/DESIGN.md` with its tests when it lands.
 Write into `system.md` as you go: Ask's, Chat's, Settings' and Document's rules, and "one kind of menu everywhere".
 
 ## Parity

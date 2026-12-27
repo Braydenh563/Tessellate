@@ -399,6 +399,16 @@
     count();
     seat();
   };
+  //: **The one box adds to the page you have open**, at its end, so a thought needs no scroll to the foot first.
+  const offer = () => void (blend.one.here.documents = docIsCodeFile() ? null : ["Add to the end of this page", (text) => {
+    if (docView === "rendered") setDocView("live", { persist: false });
+    const surface = docSurface();
+    const end = surface.value.trimEnd().length;
+    docReplaceRange(surface, end, surface.value.length, `${end ? "\n\n" : ""}${text}\n`);
+    markDocDirty();
+    surface.setSelectionRange(surface.value.length - 1, surface.value.length - 1);
+    surface.focus();
+  }, "plus"]);
   //: Asked by the older files too, where the words stand on this page (doc-view.js, margin-reader.js).
   window.blendPage = measured;
   blend.doc = {
@@ -412,7 +422,7 @@
         blend.watch(page, { attributes: true, attributeFilter: ["class"] }, seat);
         blend.watch($("doc-outline"), { childList: true }, count);
         blend.watch($("doc-editor"), { childList: true }, seat);
-        document.addEventListener("doc-shown", () => (mirror(), deep(), afterFrames(seat, 2)));
+        document.addEventListener("doc-shown", () => (mirror(), offer(), deep(), afterFrames(seat, 2)));
         for (const type of ["doc-saved", "doc-made"]) document.addEventListener(type, mirror);
         blend.watch(remarks, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }, placed);
         tall.observe(head);
@@ -421,6 +431,7 @@
         lay();
       }
       mirror();
+      offer();
       seat();
     },
   };
