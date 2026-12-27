@@ -21,11 +21,12 @@ from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import study
+from tessellate.ai.reminder_private import PRIVATE_REMINDER, reminder_texts
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.core import cjk, clock, filetypes, task_line
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
-    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED, private_step_reminders,
+    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED,
 )
 from tessellate.core.database_models_review import ReviewCard
 
@@ -361,22 +362,18 @@ def _status(row: dict, now: datetime) -> str:
 
 
 def _reminders(book: Book) -> list[dict]:
-    #: Off the table itself: a session that reads for the AI is shown no private document, so it cannot say which are.
-    papers = Document.__table__.c
-    private_docs = set(book.session.scalars(select(papers.id).where(papers.is_private.is_(True))))
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
-    docs = dict(book.session.execute(select(Reminder.id, Reminder.document_id).where(Reminder.document_id.is_not(None))).all())
-    out = []
     rows = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
-    stepped = private_step_reminders(book.session, [row["id"] for row in rows])  # a private goal's steps
+    kept = {row["id"] for row in rows}
+    texts = reminder_texts(book.session, [r for r in book.session.execute(select(Reminder.id, Reminder.text, Reminder.entry_id, Reminder.document_id)) if r.id in kept])
     for row in rows:
-        if row["id"] in stepped or row["entry_id"] in _hidden(book) or docs.get(row["id"]) in private_docs:
-            continue
+        #: One on a private thing is counted, as the Reminders page counts it, and none of its words are said.
+        if texts[row["id"]] == PRIVATE_REMINDER:
+            row.update(text=PRIVATE_REMINDER, location=None, entry_id=None)
         row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=titles.get(row["entry_id"], ""), space=_spaces(book).get(row["workspace_id"], ""))
         row["recurring"] = "" if (row["recurring"] or "none") == "none" else row["recurring"]
         row["status"] = _status(row, book.now.replace(tzinfo=None))
-        out.append(row)
-    return out
+    return rows
 
 
 def _documents(book: Book) -> list[dict]:
@@ -410,6 +407,7 @@ def _boards(book: Book) -> list[dict]:
         #: A board is changed by its cards, drawings and objects, and not only by its own row (L-chat-636).
         row.update(things=len(row["cards"]) + row["drawn"], type="mind map" if row["map"] else "whiteboard",
                    updated_at=max(filter(None, (row["updated_at"], book.local(touched.get(row["id"])))), default=None))
+        row["edited_at"] = row["updated_at"]
     return rows
 
 
@@ -459,6 +457,11 @@ def _contacts(book: Book) -> list[dict]:
     return rows
 
 
+def _so_far(steps: list[tuple[str, bool]]) -> str:
+    done = sum(d for _, d in steps)
+    return f"{done} of {len(steps)}, {round(100 * done / len(steps))}%" if steps else ""
+
+
 def _goals(book: Book) -> list[dict]:
     steps: dict[int, list[tuple[str, bool]]] = defaultdict(list)
     for goal, said, done in book.session.execute(select(GoalItem.goal_id, GoalItem.text, GoalItem.done_at).order_by(GoalItem.id)):
@@ -466,7 +469,7 @@ def _goals(book: Book) -> list[dict]:
     rows = book.select(Goal, Goal.deleted_at.is_(None))
     for row in rows:
         held = steps.get(row["id"], [])
-        row.update(_title=row["title"] or "Untitled goal", _open=f"#/notes/goals/{row['id']}", steps=[s for s, _ in held], left=[s for s, d in held if not d], steps_done=sum(d for _, d in held), done=row["done_at"] is not None)
+        row.update(_title=row["title"] or "Untitled goal", _open=f"#/notes/goals/{row['id']}", steps=[s for s, _ in held], left=[s for s, d in held if not d], steps_done=sum(d for _, d in held), progress=_so_far(held), done=row["done_at"] is not None)
         row["target_date"] = datetime.fromisoformat(row["target_date"]) if row["target_date"] else None
     return rows
 
@@ -619,7 +622,7 @@ _KINDS = [
          worked=(_of("phone", "phone number", "phone", "phone numbers", "number", "mobile", "mobile number", "cell"), _of("email", "email", "email address", "emails", "e-mail", "mail", "email addresses"),
                  _of("address", "address", "addresses", "home address"), _of("link", "link", "links", "website"), _SPACE)),
     Kind("goal", Goal, "goal", "goals", ("goals", "goal", "targets"), _goals, when="created_at", size="steps", holds="steps", shows=("steps", "target_date"),
-         worked=(_of("steps", "steps", "step", "tasks", "checklist"), _of("steps_done:number", "steps done", "progress"), _of("left", "steps left", "steps to go"))),
+         worked=(_of("steps", "steps", "step", "tasks", "checklist", "items"), _of("steps_done:number", "steps done"), _of("progress:text", "progress"), _of("left", "steps left", "steps to go", "left"))),
     Kind("bookmark", Bookmark, "bookmark", "bookmarks", ("bookmarks", "bookmark", "saved links", "saved link", "saved pages"), _bookmarks, shows=("group_name", "created_at"), worked=(_TAGS, _SPACE)),
     Kind("chat", Conversation, "chat", "chats", ("chats", "chat", "conversations", "conversation"), _chats, size="messages", holds="messages", shows=("messages", "folder", "created_at"),
          worked=(_of("messages:number", "messages", "message", "length", "long", "turns"), _SPACE)),

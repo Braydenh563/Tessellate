@@ -1108,7 +1108,8 @@ def _nobody_asked(plan: Plan, text: str) -> bool:
 def _settled(one: _Reading, text: str) -> Plan:
     """The plan as asked, with what goes unsaid: a list of reminders or goals is of the open ones."""
     plan = one.plan
-    if any(c.key == "done" for c in plan.conds) or not _still_to_do(one.kind.key, plan, text):
+    #: How far each has come is asked of the finished ones too.
+    if any(c.key == "done" for c in plan.conds) or {"progress", "status"} & {*plan.table, *plan.beside} or not _still_to_do(one.kind.key, plan, text):
         return plan
     return replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
 

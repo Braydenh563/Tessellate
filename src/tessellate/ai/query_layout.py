@@ -70,7 +70,7 @@ def read(one: _Reading) -> None:
     elif re.search(r"\bwith (?:their|its)\b", one.words.text):
         one.plan = replace(one.plan, beside=_columns(one))
     _run_of_them(one)
-    if not _by_a_measure(one):
+    if not (_by_a_measure(one) or _by_a_field(one)):
         _by_a_day(one)
 
 
@@ -88,6 +88,8 @@ def _by_what_was_done(one: _Reading) -> None:
         words.text = re.sub(rf"\b(?:did|have|do) i (?P<last>last )?(?:{_FINISH})\b", lambda m: f"{m['last'] or ''}i finished", words.text)
         words.text = re.sub(r"\b(?:comes?|coming|is) (?:up )?next\b", "next", words.text)
     nouns = "|".join(sorted(map(re.escape, one.kind.called), key=len, reverse=True))
+    if _done_last(one):
+        return
     verbs = "|".join(verb for key, verb in (("updated_at", _EDITS), ("done_at", _FINISHED)) if key in one.fields)
     if not verbs:
         return
@@ -97,6 +99,14 @@ def _by_what_was_done(one: _Reading) -> None:
     elif one._due() and (ahead := words.take(rf"(?:the |my )?next (?P<n>{_NUM})(?= (?:{nouns})\b)")):  # noqa: SLF001
         one.add(one._due(), "ahead", None, "still to come")  # noqa: SLF001
         one.plan = replace(one.plan, sort=one._due(), down=False, limit=_count(ahead["n"]))  # noqa: SLF001
+
+
+def _done_last(one: _Reading) -> bool:
+    """ "Which document did I edit last", "which goal did I finish first": one, by the day of that."""
+    for key, verb in (("updated_at", _EDITS), ("done_at", _FINISHED)):
+        if key in one.fields and (found := one.words.take(rf"i (?:{verb}) (?P<end>last|first|most recently|latest)(?=\W*$)")):
+            return one._sorted(key, found["end"] != "first")  # noqa: SLF001
+    return False
 
 
 def _the_last_done(one: _Reading, found: re.Match[str]) -> None:
@@ -110,7 +120,7 @@ def _the_last_done(one: _Reading, found: re.Match[str]) -> None:
 
 
 def _columns(one: _Reading) -> tuple[str, ...]:
-    called = {"name": "title", "title": "title", **{name: field.key for name, field in one._called().items()}}  # noqa: SLF001
+    called = {"name": "title", "title": "title", one.kind.one: "title", **{name: field.key for name, field in one._called().items()}}  # noqa: SLF001
     name = "|".join(sorted((*_WHEN, *map(re.escape, called)), key=len, reverse=True))
     found = one.words.take(re.compile(rf"{_LEAD}(?P<what>(?:{name})(?:(?: ,|,)?(?: and)?(?: with)?(?: the| their)? (?:{name}))*)(?: columns?)?(?=\W*$|\W+(?:{_NEW}|{_OLD}|sorted|ordered)\b)"))
     if not found:
@@ -124,7 +134,8 @@ def _key(one: _Reading, word: str, called: dict[str, str]) -> str:
     if worked in one.fields:
         return worked
     #: "With the date" of a thing that is done is the day it was done, and of a reminder the day it is due.
-    return called.get(word, "")
+    key = called.get(word, "")
+    return "updated_at" if key == "edited_at" and "updated_at" in one.fields else key
 
 
 def _run_of_them(one: _Reading) -> None:
@@ -155,6 +166,38 @@ def _by_a_measure(one: _Reading) -> bool:
     if plain and (sorted_by := one.words.take(re.compile(rf"\b{by.format('b')}(?=\W*$)"))):
         return one._sorted(measures[sorted_by["b"]].key, True, None)  # noqa: SLF001
     return False
+
+
+#: "Date edited", "last edited", "edited date", "when I edited them": each is the day it was edited.
+_A_DATE = "(?:(?:the )?(?:last |date |day |when i (?:last )?)?(?P<{}>{})(?: date| them| it)?)"
+#: Words a date answers to that say too little after "by": "by date" is the day it was made (`query_read._in_order`).
+_LOOSE = {"date", "when", "time", "age", "due", "long", "end", "read"}
+
+
+def _sorts(one: _Reading) -> dict[str, str]:
+    """Every word this kind can be put in order by, and the field it names."""
+    dates = {name: "updated_at" if f.key == "edited_at" and "updated_at" in one.fields else f.key for name, f in one._called("date").items()}  # noqa: SLF001
+    dates.update({"set": "created_at", "due": one._due()} if one._due() else {})  # noqa: SLF001
+    sizes = {name: f.key for name, f in one._called("number", "bytes", "ms").items()}  # noqa: SLF001
+    if one.kind.size:
+        sizes.update({name: one.kind.size for name in ("size", "length", *one.fields[one.kind.size].called) if name not in sizes})
+    return {name: key for name, key in {**sizes, **dates}.items() if name not in _LOOSE or name == "due" and key == one._due()}  # noqa: SLF001
+
+
+def _by_a_field(one: _Reading) -> bool:
+    """ "List my goals by target date", "documents sorted by last edited", "boards by items": any verb or none."""
+    if re.search(r"\b(?:how many|number of|count|total|average|top)\b", one.words.text):
+        return False
+    known = _sorts(one)
+    names = "|".join(sorted(map(re.escape, known), key=len, reverse=True)) or "(?!)"
+    turn = rf"(?: ,)? ?(?:(?P<up>(?:{_OLD}|soonest|earliest|{_LITTLE}) first|ascending)|(?P<down>(?:{_NEW}|{_MUCH}) first|descending))?"
+    found = one.words.take(re.compile(rf"\b{_VERB}by {_A_DATE.format('what', names)}{turn}(?=\W*$)"))
+    if not found:
+        return False
+    one.words.take(_PUT)
+    key = known[found["what"]]
+    #: What is still to come is read soonest first, and anything else newest or most first.
+    return one._sorted(key, not found["up"] if found["up"] or found["down"] else key != one._due(), None)  # noqa: SLF001
 
 
 def _by_a_day(one: _Reading) -> None:

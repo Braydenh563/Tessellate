@@ -27,6 +27,8 @@ class Found:
     """(name, figure, rows) of each group."""
     level: int = 0
     """How many more are level with the one that leads."""
+    after: dict | None = None
+    """The mind map changed after the whiteboard that is named."""
 
 
 def size_of(value: object) -> float | None:
@@ -279,9 +281,18 @@ def _ranked(rows: list[dict], plan: Plan, book: Book) -> Found:
     rows = ordered(rows, plan.sort, plan.down)
     if plan.limit == 1:
         rows = [r for r in rows if r.get(plan.sort) not in (None, "")] or rows
+    rows, after = _a_map_after(rows, plan)
     shown = rows[plan.skip : plan.skip + plan.limit] if plan.limit else rows
     level = sum(_key(r.get(plan.sort)) == _key(shown[0].get(plan.sort)) for r in rows) - 1 if shown and plan.limit == 1 else 0
-    return Found(plan, shown, len(rows), level=level)
+    return Found(plan, shown, len(rows), level=level, after=after)
+
+
+def _a_map_after(rows: list[dict], plan: Plan) -> tuple[list[dict], dict | None]:
+    """ "The last board I edited" is a whiteboard where there is one, and a map changed since is named after it."""
+    if (plan.kind, plan.sort, plan.down, plan.limit, plan.skip, plan.part) != ("board", "updated_at", True, 1, 0, None):
+        return rows, None
+    whiteboards = [r for r in rows if not r["map"]]
+    return (whiteboards, rows[0]) if whiteboards and rows[0]["map"] else (rows, None)
 
 
 def _comes_round(stored: str, today: date) -> date:

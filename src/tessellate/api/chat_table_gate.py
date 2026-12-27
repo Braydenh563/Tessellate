@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_links, query_answer, query_say, question_noise, recognise, set_summary
+from tessellate.ai import composer_links, query_answer, query_layout, query_say, question_noise, recognise, set_summary
 
 _RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
@@ -256,10 +256,17 @@ _BETTER_TOLD = (_a_library_kind_by_its_own_reader, _drawn_with_its_shares, _none
                 _notes_with_a_link_or_a_list, _newest_on_a_subject, _links_of_a_note, _what_they_are_about)
 
 
-def handed_to_the_model(said: query_say.Said) -> bool:
+_A_NUMBER = re.compile(rf"\b{query_layout._NUM}\b", re.I)  # noqa: SLF001
+
+
+def handed_to_the_model(said: query_say.Said, question: str) -> bool:
     """One reminder's day, or whether there is any: the model writes that from the reminder it is handed
     (`chat_extra.facts_events`), and a list or a figure is said word for word."""
-    return said.plan.kind == "reminder" and (said.plan.agg == "tell" or said.plan.asks_any)
+    plan = said.plan
+    #: "My newest notes" gives no number to keep to: the model writes of them from the notes it is handed.
+    if plan.kind == "note" and (plan.limit or 0) > 1 and not plan.conds and not plan.table and not _A_NUMBER.search(question):
+        return True
+    return plan.kind == "reminder" and (plan.agg == "tell" or plan.asks_any)
 
 
 def of_the_open_note(said: query_say.Said, question: str) -> bool:

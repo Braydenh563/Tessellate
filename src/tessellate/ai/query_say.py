@@ -335,12 +335,16 @@ class _Teller:
             scope = f"{nth}{_ENDS[one.key][0 if down else 1]} {self.scope(1)}"
         else:
             scope = f"{self.scope(1)} with the {nth}{'most' if down else 'fewest'} {one.called[0]}"
-        ties = f" It is level with {self.level_with()}." if self.found.level else ""
         since = self.ago(row.get(one.key)) if one.key in ("created_at", "updated_at", "last_opened_at") else ""
         first, *rest = self.cells(row) or [""]
         if since and "ago" in self.plan.tells:
             return f"It has been {since.strip(' ()').removesuffix(' ago')}. Your {scope} is {_listed(self.name(row), first, *rest)}."
-        return f"Your {scope} is {_listed(self.name(row), first + since, *rest)}.{ties}"
+        return f"Your {scope} is {_listed(self.name(row), first + since, *rest)}.{self.beside()}"
+
+    def beside(self) -> str:
+        """What is as far along as the one named, and the mind map changed after it."""
+        level = f" It is level with {self.level_with()}." if self.found.level else ""
+        return level + (f" You changed the mind map {self.name(self.found.after)} after it." if self.found.after else "")
 
     def level_with(self) -> str:
         """The others as far along as the one named: by name where they are few."""
@@ -413,7 +417,7 @@ class _Teller:
     def order(self) -> str:
         plan = self.plan
         if plan.sort:
-            pair = {"words": ("longest first", "shortest first"), "things": ("biggest first", "smallest first"), "updated_at": ("last changed first", "longest unchanged first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first"), "notes": (("most used first", "least used first") if plan.kind == "tag" else ("most first", "fewest first"))}.get(plan.sort) or tuple(f"{end} first" for end in _ENDS.get(plan.sort, ("most", "fewest")))
+            pair = {"words": ("longest first", "shortest first"), "things": ("biggest first", "smallest first"), "updated_at": ("last changed first", "longest unchanged first"), "created_at": ("newest first", "oldest first"), "due_at": ("latest first", "soonest first"), "target_date": ("latest first", "soonest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first"), "notes": (("most used first", "least used first") if plan.kind == "tag" else ("most first", "fewest first"))}.get(plan.sort) or tuple(f"{end} first" for end in _ENDS.get(plan.sort, ("most", "fewest")))
             return f", {pair[0 if plan.down else 1]}"
         if any(c.key == "done" and c.op == "true" for c in plan.conds):
             return ", latest first"

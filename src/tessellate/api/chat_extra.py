@@ -181,7 +181,7 @@ _A_TABLE = re.compile(r"\b(?:table|spreadsheet)\b", re.I)
 def _another_answers(said: query_say.Said, book: query_answer.query_kinds.Book, question: str, *, model_up: bool, note_open: bool, ask: bool) -> bool:
     if chat_table_gate.left_to_the_composer(said, question, ask=ask) or chat_table_gate.the_notes_say_more(said, book):
         return True
-    if model_up and chat_table_gate.handed_to_the_model(said) or note_open and chat_table_gate.of_the_open_note(said, question):
+    if model_up and chat_table_gate.handed_to_the_model(said, question) or note_open and chat_table_gate.of_the_open_note(said, question):
         return True
     #: "Which notes have a table", "what does the table say": a table in the notes, and not the answer's shape.
     return bool(_A_TABLE.search(question)) and not said.plan.table
