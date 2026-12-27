@@ -150,7 +150,7 @@
     //: Somebody moving from another computer has a way in from the first card (L-general-4675).
     const bring = smallButton("ph:tray-arrow-down Bring a notebook or backup in", "Settings, Import & export", () => {
       if (!$("onboarding-overlay").classList.contains("hidden")) closeOnboarding();
-      openSettingsModal("data");
+      openSettingsModal("data", "import-memorymap");
     });
     bring.className = "linklike";
     sayFolder(kept[1]);

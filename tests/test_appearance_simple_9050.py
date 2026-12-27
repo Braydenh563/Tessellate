@@ -131,9 +131,9 @@ def test_a_preview_wears_the_card_and_null_puts_yours_back():
         });
         """,
     )
-    # Every card wears one palette in both modes: the reader's own for dark mode is lifted while it is tried on.
+    # Every card wears one palette in both modes and all day: the reader's dark mode and clock palettes are lifted while it is tried on.
     for step in said[:-1]:
-        assert step[1].pop("palette-dark") == "", step
+        assert step[1].pop("palette-dark") == "" and step[1].pop("palette-follow") == "", step
     assert said == [
         ["fjord", {}, "yours"], ["", {"palette": "sage"}, None], ["", {"palette": "own"}, None],
         ["", {"palette": "moss", "accent-custom": "#336699"}, "#336699"], ["", {}, "yours"],

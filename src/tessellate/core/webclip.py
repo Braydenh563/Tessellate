@@ -82,7 +82,7 @@ def clean_url(url: str) -> str:
     return strip_tracking((url or "").strip())
 
 
-def _clip_hop(session, url: str, timeout: float = CLIP_SOCKET_TIMEOUT):  # noqa: ANN001
+def _clip_hop(session, url: str, timeout: float = CLIP_SOCKET_TIMEOUT, accept: str = ""):  # noqa: ANN001
     """One request of the walk: the address checked, the connection pinned to it."""
     try:
         addresses = public_addresses(url)
@@ -99,7 +99,7 @@ def _clip_hop(session, url: str, timeout: float = CLIP_SOCKET_TIMEOUT):  # noqa:
     try:
         return session.get(
             pinned,
-            headers={"Host": host_header},
+            headers={"Host": host_header, **({"Accept": accept} if accept else {})},
             timeout=timeout,
             stream=True,
             allow_redirects=False,
@@ -128,11 +128,11 @@ def check_status(response, url: str) -> None:  # noqa: ANN001
         ) from exc
 
 
-def _check_clippable(response, url: str) -> None:  # noqa: ANN001
+def _check_clippable(response, url: str, kinds: tuple[str, ...] = ("html", "text/plain")) -> None:  # noqa: ANN001
     """Refuse an error status, a non-page or a page declared too large."""
     check_status(response, url)
     content_type = response.headers.get("content-type", "").lower()
-    if "html" not in content_type and "text/plain" not in content_type:
+    if not any(kind in content_type for kind in kinds):
         response.close()
         raise ClipRefused("That link isn't a web page, so it can't be clipped as text.")
     declared = response.headers.get("content-length", "")
@@ -156,16 +156,26 @@ def _read_clip_body(response, limit: fetch_deadline.Limit) -> bytes:  # noqa: AN
 def fetch_page(url: str) -> dict:
     """GET one public page, checking every hop. Returns
     `{"url": final_url, "html": text}` or raises `ClipRefused`."""
+    return _walk(url)
+
+
+@egress.labelled(lambda url, *a, **k: f"Looking up a source: {egress.short(url, 80)}")
+def fetch_record(url: str, accept: str) -> str:
+    """The text of one record a public address keeps in the media type `accept` (a DOI's, `core/source_lookup.py`)."""
+    return _walk(url, accept, ("json",))["html"]
+
+
+def _walk(url: str, accept: str = "", kinds: tuple[str, ...] = ("html", "text/plain")) -> dict:
     url = clean_url(url)
     session = _new_session()
     try:
         with fetch_deadline.within(CLIP_DEADLINE_SECONDS) as limit:
             for _ in range(CLIP_MAX_REDIRECTS + 1):
-                response = _clip_hop(session, url)
+                response = _clip_hop(session, url, accept=accept)
                 if response.is_redirect or getattr(response, "is_permanent_redirect", False):
                     url = _redirect_url(response, url)
                     continue
-                _check_clippable(response, url)
+                _check_clippable(response, url, kinds)
                 body = _read_clip_body(response, limit)
                 encoding = response.encoding or "utf-8"
                 return {"url": url, "html": body.decode(encoding, errors="replace")}
@@ -302,8 +312,27 @@ _META_FACTS = {
     "datepublished": "published",
     "date": "published",
     "pubdate": "published",
+    #: What a journal's page says of its article (Highwire tags, which the scholarly indexes read; Dublin Core).
+    "citation_author": "author",
+    "dc.creator": "author",
+    "citation_publication_date": "published",
+    "citation_date": "published",
+    "dc.date": "published",
+    "citation_journal_title": "journal",
+    "citation_volume": "volume",
+    "citation_issue": "issue",
+    "citation_firstpage": "first",
+    "citation_lastpage": "last",
 }
-_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+#: The longest list of authors kept.
+_FACT_LONGEST = 600
+_DAY = re.compile(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
+
+
+def _day(said: str) -> str:
+    """The day a page names, as 2015-05-27, or nothing."""
+    found = _DAY.match(said)
+    return f"{found[1]}-{int(found[2]):02d}-{int(found[3]):02d}" if found else ""
 
 
 class _Tree(HTMLParser):
@@ -325,6 +354,7 @@ class _Tree(HTMLParser):
         self.og_title = ""
         #: What the page says about itself, for the note's properties.
         self.facts: dict[str, str] = {}
+        self.author_key = ""
 
     def handle_starttag(self, tag, attrs):
         tag = tag.lower()
@@ -361,15 +391,29 @@ class _Tree(HTMLParser):
         key = (attrs.get("property") or attrs.get("name") or attrs.get("itemprop") or "").lower()
         field = _META_FACTS.get(key)
         value = " ".join(attrs.get("content", "").split())
-        if not field or not value or field in self.facts:
+        if not field or not value:
+            return
+        if field in self.facts:
+            if field == "author" and key == self.author_key:
+                self._one_more_author(value)
             return
         if field == "published":
-            found = _ISO_DAY.match(value)
-            value = found.group(0) if found else ""
+            value = _day(value)
         elif field == "author" and value.lower().startswith(("http://", "https://")):
             value = ""  # article:author is often a profile address, not a name
         if value:
-            self.facts[field] = value[:120]
+            self._keep_fact(field, key, value)
+
+    def _keep_fact(self, field: str, key: str, value: str) -> None:
+        """The first of its kind; an author's kind of tag is remembered, for the ones after it."""
+        if field == "author":
+            self.author_key = key
+        self.facts[field] = value[:_FACT_LONGEST if field == "author" else 120]
+
+    def _one_more_author(self, name: str) -> None:
+        """A page with one tag an author names them all; a second kind of author tag only says them again."""
+        if name not in self.facts["author"].split("; "):
+            self.facts["author"] = f"{self.facts['author']}; {name}"[:_FACT_LONGEST]
 
     def handle_endtag(self, tag):
         tag = tag.lower()
@@ -475,9 +519,26 @@ def _read(page: str, url: str, junk: bool) -> tuple[_Tree, html_markdown.Node, s
     return tree, main, _writer(url).write(main)
 
 
+#: What a page can say of itself, which is what a clipped note's properties, a saved link and a citation are filled from.
+FACTS = ("site", "author", "published", "journal", "volume")
+
+
+def place_in(volume: str, issue: str, first: str, last: str = "") -> str:
+    """Where in a journal: `12(3), 44-59`, with whatever of it is known."""
+    number = f"{volume}({issue})" if volume and issue else volume or issue
+    pages = f"{first}-{last}" if first and last and last != first else first
+    return ", ".join(part for part in (number, pages) if part)
+
+
+def _told(facts: dict[str, str]) -> dict[str, str]:
+    """`FACTS` from the page's tags: an article's volume, issue and pages are one place."""
+    place = place_in(*(facts.get(k, "") for k in ("volume", "issue", "first", "last"))) if facts.get("journal") else ""
+    return {k: v for k in FACTS if (v := place if k == "volume" else facts.get(k, ""))}
+
+
 def extract(page: str, url: str) -> dict:
     """`{"title", "markdown", "words", "facts"}` for a page's main content;
-    `facts` holds the `site`, `author` and `published` day the page names."""
+    `facts` holds what the page names of `FACTS`."""
     tree, main, markdown = _read(page, url, junk=True)
     #: A theme can hang a "junk" word on the one wrapper everything sits in
     #: (a `div.site-header-wrapper` around the whole page is common), and the
@@ -499,11 +560,11 @@ def extract(page: str, url: str) -> dict:
     names = {title.lower(), tree.og_title.lower()} - {""}
     if blocks and blocks[0].startswith("# ") and blocks[0][2:].strip().lower() in names:
         markdown = "\n\n".join(blocks[1:])
-    return {"title": title[:300], "markdown": markdown, "words": len(markdown.split()), "facts": dict(tree.facts)}
+    return {"title": title[:300], "markdown": markdown, "words": len(markdown.split()), "facts": _told(tree.facts)}
 
 
 def page_facts(page: str) -> dict[str, str]:
-    """Only the `site`, `author` and `published` a page names, for a clip
+    """Only the `FACTS` a page names, for a clip
     whose text was selected by hand (the selection is the body, the page
     still says who wrote it)."""
     tree = _Tree()
@@ -512,7 +573,7 @@ def page_facts(page: str) -> dict[str, str]:
         tree.close()
     except Exception:  # noqa: BLE001  # a malformed page is still a page
         logger.debug("page facts: the page did not parse to the end; keeping what it named so far", exc_info=True)
-    return dict(tree.facts)
+    return _told(tree.facts)
 
 
 def note_properties(extracted: dict, url: str, clipped: str) -> dict[str, str]:
@@ -522,9 +583,7 @@ def note_properties(extracted: dict, url: str, clipped: str) -> dict[str, str]:
     facts = extracted.get("facts") or {}
     props = {
         "source": url,
-        "site": facts.get("site") or "",
-        "author": facts.get("author") or "",
-        "published": facts.get("published") or "",
+        **{k: facts.get(k) or "" for k in FACTS},
         "clipped": clipped,
     }
     return {k: v for k, v in props.items() if v}

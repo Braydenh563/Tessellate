@@ -1335,9 +1335,6 @@ toast.words = (el, message, isError) => {
   setLabel(el, `ph:warning-circle ${message}`);
 };
 
-// A toast with one action button, used for Undo (Wave J). The button
-// stays until clicked or the toast times out (a bit longer than usual,
-// since the user has to react to it).
 //: **A notification's actions are their own row** (INBOX 847: "notification
 //: buttons are still in line with the x close button ... it looks weird"): the
 //: message and the close button are the first row, the actions sit under the
@@ -1369,6 +1366,7 @@ function toastActionButton(note, label, run, title = "", category = "") {
   return button;
 }
 
+//: A toast with one action button, used for Undo (Wave J). It stays until pressed or timed out, a bit longer than usual.
 //: `opts`: `go`, where the action leads as plain data, so its row in the
 //: bell still works after a reload; `record: false` for a notice that is
 //: already in the bell (`keepToastAction`); `also: {label, run}`, a second

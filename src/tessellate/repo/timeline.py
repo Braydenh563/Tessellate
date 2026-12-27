@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import NamedTuple
 
-from sqlalchemy import Select, String, func, or_, select
+from sqlalchemy import Select, String, and_, func, or_, select, union_all
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.core.database import LIKE_ESCAPE, Attachment, Entry, EntryDate, MediaUpload, Space, like_escape
@@ -81,7 +81,7 @@ def dates_from(session: Session, since_wall: datetime) -> list[tuple[NamedDay, N
 def days_named(session: Session, entry_ids: list[int]) -> set[tuple[int, date]]:
     """(note, day) for every single day these notes name, past ones too."""
     query = select(EntryDate.entry_id, EntryDate.at).where(
-        EntryDate.entry_id.in_(entry_ids), EntryDate.precision.not_in(("week", "month", "year"))
+        EntryDate.entry_id.in_(entry_ids), EntryDate.precision.not_in(LOOSE)
     )
     return {(row[0], row[1].date()) for row in session.execute(query)}
 
@@ -107,24 +107,55 @@ def with_first_mention(query: Select):  # noqa: ANN201
     return joined, mention
 
 
+#: A phrase as loose as these is not a day: "next month" is no reason to stand on its first.
+LOOSE = ("week", "month", "year")
+
+
+def _day(column):  # noqa: ANN001, ANN202
+    """A stored moment's day: dates are kept as naive text, so it is the first ten characters."""
+    return func.substr(column, 1, 10, type_=String)
+
+
+def with_later_days(query: Select, stands):  # noqa: ANN001, ANN201
+    """`query` (one row a note) with a row for each day the note names besides `stands`, the moment it is placed at.
+
+    A day named twice is its first mention's. Returns (query, the date's alias).
+    """
+    pick = (
+        select(EntryDate.entry_id.label("entry_id"), func.min(EntryDate.id).label("pick"))
+        .where(EntryDate.precision.not_in(LOOSE))
+        .group_by(EntryDate.entry_id, _day(EntryDate.at))
+        .subquery("later_day")
+    )
+    later = aliased(EntryDate)
+    joined = query.join(pick, pick.c.entry_id == Entry.id).join(later, later.id == pick.c.pick)
+    return joined.where(_day(later.at) != _day(stands)), later
+
+
+def later_days_page(session: Session, query: Select, later, mark: tuple | None, limit: int) -> list[tuple]:  # noqa: ANN001
+    """The next `limit + 1` (note, date) rows of `with_later_days`, latest day first, past `mark` (at, date id)."""
+    if mark is not None:
+        query = query.where(or_(later.at < mark[0], and_(later.at == mark[0], later.id < mark[1])))
+    found = session.execute(query.add_columns(later).order_by(later.at.desc(), later.id.desc()).limit(limit + 1))
+    return [(row[0], row[1]) for row in found]
+
+
 def names_a_date_between(since_wall: datetime | None, until_wall: datetime | None):  # noqa: ANN201
     """An EXISTS clause: the note names some date overlapping the window (decision 13).
 
     A span overlaps the window when it starts before the window ends and ends
     after it starts; a day's end is its own start.
     """
-    named = [EntryDate.entry_id == Entry.id]
+    named = [EntryDate.entry_id == Entry.id, EntryDate.precision.not_in(LOOSE)]
     named += [func.coalesce(EntryDate.until, EntryDate.at) >= since_wall] if since_wall is not None else []
     named += [EntryDate.at <= until_wall] if until_wall is not None else []
     return select(EntryDate.id).where(*named).correlate(Entry).exists()
 
 
-def day_counts(session: Session, ranged: Select, mention_at) -> dict[str, int]:  # noqa: ANN001
-    """Notes per day, counted in SQL (ARCH-11). Dates are stored as naive UTC text, so the day is its first ten characters."""
-    day = func.substr(func.coalesce(mention_at, Entry.created_at), 1, 10, type_=String)
-    rows = session.execute(
-        ranged.with_only_columns(day.label("day"), func.count()).select_from(Entry).order_by(None).group_by("day")
-    ).all()
+def day_counts(session: Session, sources: list[tuple]) -> dict[str, int]:
+    """Rows per day over every (statement, the moment its rows stand at), counted in SQL (ARCH-11) in one statement."""
+    days = union_all(*(ranged.with_only_columns(_day(stands).label("day")).order_by(None) for ranged, stands in sources)).subquery()
+    rows = session.execute(select(days.c.day, func.count()).group_by(days.c.day)).all()
     return {str(when): int(count) for when, count in rows if when}
 
 

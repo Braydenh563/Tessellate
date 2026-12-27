@@ -1,0 +1,6 @@
+ieee.csl and nature.csl are unchanged copies from the Citation Style Language style repository
+(https://github.com/citation-style-language/styles), by the authors each file names, under
+Creative Commons Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
+Used by tests/test_cite_added.py only; the app ships no style.
+
+footnote.csl is written for those tests and copies nothing.

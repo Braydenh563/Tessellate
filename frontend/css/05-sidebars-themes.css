@@ -632,6 +632,7 @@ select.ai-unavailable,
   color: var(--muted);
   font-size: var(--text-sm);
 }
+mark,
 .entry-content mark,
 .finder-row mark {
   background: var(--accent-soft);
