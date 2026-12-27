@@ -1848,6 +1848,8 @@ blend.arrive = () => {
   const name = document.body.dataset.tab;
   blend.shell();
   blend.shell.place?.();
+  //: Nothing is asked for behind the lock: an answer refused there was kept as "no notes".
+  if (!authToken()) return void window.addEventListener("app-started", blend.arrive, { once: true });
   blend.wait.later();
   if (name === "dashboard") blend.dashboard();
   if (name === "notes") blend.notes();

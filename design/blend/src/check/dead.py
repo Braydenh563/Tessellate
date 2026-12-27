@@ -1,8 +1,8 @@
-import glob
 import re
 
-css = open("frontend/css/blend.css").read()
+import glob
 
+css = open("frontend/css/blend.css").read()
 js = "".join(
     open(p).read()
     for p in glob.glob("frontend/js/*.js")

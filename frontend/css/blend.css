@@ -4267,10 +4267,6 @@
   order: 3;
 }
 @media (hover: hover) {
-  :root[data-design="blend"] .finder-card:not(:has(> .finder-head:hover, > .finder-head > :not(.finder-bar):focus-within, .panel-place [aria-expanded="true"])) .panel-place,
-  :root[data-design="blend"] .finder-card:not(:has(> .finder-head:hover, > .finder-head > :not(.finder-bar):focus-within, .panel-place [aria-expanded="true"])) .panel-min {
-    opacity: 0;
-  }
   :root[data-design="blend"] .finder-card:not(:hover) > .panel-grip {
     opacity: 0;
   }
