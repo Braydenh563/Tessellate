@@ -101,7 +101,7 @@ _JOB_LINE = re.compile(r"^- (?:\*\*[^*\n]{1,60}\*\*: )?\[?(?P<job>[^\n(\[\]]{3,6
 
 
 #: A note linked by its name, not by a sentence of it.
-_NOTE_NAMED = re.compile(r"\[\**(?!your note\])(?P<name>[^\]\[*“”…]{2,32}?)\**\]\(#/notes/\d+\)")
+_NOTE_NAMED = re.compile(r"\[\**(?!your note\b)(?P<name>[^\]\[*“”…]{2,32}?)\**\]\(#/notes/\d+\)")
 
 
 def _kind_of_answer(answer: str) -> Prev | None:

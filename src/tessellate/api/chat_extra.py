@@ -15,7 +15,7 @@ from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
-from tessellate.api import chat_layout, chat_table_gate
+from tessellate.api import chat_layout, chat_ranking, chat_table_gate
 from tessellate.api import chat_moved
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _open_said, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
@@ -195,11 +195,15 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
 
 
 def _drawn_bar(session: Session, said: query_say.Said, now: datetime) -> list[dict]:
-    """Every category or tag listed comes with its bar, as `/categories` and `/tags` draw it."""
+    """Every category or tag listed comes with its bar, as `/categories` and `/tags` draw it; "the most used"
+    ones come as ranked cards (L-chat-717), and as nothing when too few to rank."""
     plan = said.plan
-    if plan.kind not in ("tag", "category") or plan.agg or plan.group or plan.conds or plan.limit:
+    if plan.kind not in ("tag", "category") or plan.agg or plan.group or plan.conds or plan.skip:
         return []
-    drawn = composer_talk.drawing(session, plan.kind, now.date())
+    if not plan.limit:
+        drawn = composer_talk.drawing(session, plan.kind, now.date())
+    else:
+        drawn = chat_ranking.listed_cards(session, plan.kind, plan.limit) if plan.sort == "notes" and plan.down else None
     return [drawn] if drawn else []
 
 

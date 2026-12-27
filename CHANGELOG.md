@@ -26,7 +26,13 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: a binned note left its reminders ringing.** They go to the bin with it, the notice says how many, and restoring the note brings them back. Merging notes moves them to the one kept.
 - **Fixed: ticking a repeating reminder showed nothing as done.** The list now names it under Repeats ticked, with its next time; Undo takes it off.
 - Reminders: the chat's Make this a reminder and the note editor offer what repeats ("bins go out every Tuesday", "standup every weekday at 9am") and jobs with a last day ("plant garlic by the end of the month"). "By month end", "at year end" and "by EOM" are days now. The chat chip and its receipt say when it repeats.
+- Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
+- Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
+- Speed: a mind map makes a topic's add buttons when it is pointed at, focused or selected; a 500-topic map opens in about 860 ms of CPU, from 970.
+- Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
+- Tests: the Windows read-only day asks the disk itself to be read-only, and says so when it will not turn; that day has not passed on Windows yet.
+- Windows: a maximised window that was minimised no longer reopens flagged maximised at its small size.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.

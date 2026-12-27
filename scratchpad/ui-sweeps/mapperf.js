@@ -67,7 +67,7 @@ async function profiled(page, label, fn) {
     await b.stopTracing();
     return;
   }
-  const cdp = process.env.DROP_PROFILE || process.env.PICK_PROFILE || process.env.PAN_PROFILE || process.env.ZOOM_PROFILE ? await page.context().newCDPSession(page) : null;
+  const cdp = process.env.DROP_PROFILE || process.env.PICK_PROFILE || process.env.PAN_PROFILE || process.env.ZOOM_PROFILE || process.env.OPEN_PROFILE ? await page.context().newCDPSession(page) : null;
   if (cdp) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 100 }); await cdp.send("Profiler.start"); }
   await fn();
   if (!cdp) return;
@@ -211,7 +211,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
 
     // 2. Open it, and time to the painted frame.
     const cpuOpen0 = await cpuNow();
-    const open = await page.evaluate(async ([id, want]) => {
+    let open; await profiled(page, `open ${n}`, async () => { open = await page.evaluate(async ([id, want]) => {
       const t0 = performance.now();
       await openWhiteboardBoard(id);
       // Poll for the nodes rather than trusting the promise: the open path
@@ -229,7 +229,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
         drawn: document.querySelectorAll("#wb-html-layer .wb-map-node").length,
         objects: (wbState.objects || []).length,
       };
-    }, [board.id, n]);
+    }, [board.id, n]); });
     // The open is its CPU, not its wall clock: the wall clock includes the
     // state fetch and the machine's other work; the main thread's own time
     // is what the app's code costs.
