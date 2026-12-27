@@ -256,7 +256,8 @@ def test_a_panel_heads_buttons_never_come_and_go():
     """Source text: one declaration; measured in the app. The owner, 2026-12-27: "those buttons disappear so it looks
     wierd", so where a panel goes and minimise stand beside Close always, not only under the pointer."""
     css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "panel-movable-lazy.css").read_text()
-    assert not re.search(r"[^{}]*:not\([^{}]*:hover[^{}]*\.panel-min[^{}]*\{[^}]*opacity: 0", css)
+    hidden = [line for line in css.splitlines() if ":hover" in line and ".panel-min" in line]
+    assert not hidden, hidden
 
 
 def test_a_glyph_only_settings_button_keeps_no_gap_for_its_hidden_words():
