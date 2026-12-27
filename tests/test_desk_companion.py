@@ -14,6 +14,7 @@ from __future__ import annotations
 from tests._app_js import with_pieces
 
 import re
+import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -861,3 +862,31 @@ def test_a_cancelled_drag_lets_go_of_the_window() -> None:
     script = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
     for event in ("pointercancel", "lostpointercapture"):
         assert f'pet.addEventListener("{event}", abandon)' in script
+
+
+def test_frames_drawn_while_a_slow_start_holds_the_lock_still_restart_the_figure(made, monkeypatch):
+    """Windows companion-late (L-general-11650): the frames landed while the overlay's start held the lock for more
+    than `LOCK_WAIT`, the restart was skipped for good, and Atlas stood in for your own companion."""
+    monkeypatch.setattr(dc, "LOCK_WAIT", 0.05)
+    monkeypatch.setattr(dc.capture, "fetch_frames", lambda ask, spent: {})
+    monkeypatch.setattr(dc.capture, "write_set", lambda key, frames: None)
+    restarts: list[str] = []
+    made.runner = SimpleNamespace(show=lambda: None)
+    monkeypatch.setattr(made, "_start_overlay", lambda: restarts.append("start") or True)
+    held, let_go = threading.Event(), threading.Event()
+
+    def slow_start() -> None:
+        with dc._lock:  # noqa: SLF001
+            held.set()
+            let_go.wait(5)
+
+    starter = threading.Thread(target=slow_start)
+    starter.start()
+    held.wait(5)
+    drawer = threading.Thread(target=made._render_frames, args=("c-0123456789ab",))  # noqa: SLF001
+    drawer.start()
+    time.sleep(0.3)  # six times LOCK_WAIT
+    let_go.set()
+    starter.join(5)
+    drawer.join(5)
+    assert restarts == ["start"]

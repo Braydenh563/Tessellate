@@ -1620,12 +1620,21 @@ def check_companion_late() -> str:
     with driven(data, port, "late") as (window, _, ask):
         user32().ShowWindow(window[0], 6)
         wait_for(figure_up, 90, "the late figure")
+
+        def ready() -> list:
+            """The "overlay: ready" lines so far, each with the look it drew."""
+            return re.findall(r"overlay: ready, look=[^,\"]*", json.dumps(ask("/logs?limit=500")))
+
+        # Frames drawn during the late start restart the figure, and that start is late too: waited for, not read at once.
+        try:
+            wait_for(lambda: any("look=c-" in line for line in ready()), 60, "the late figure in your own companion's look")
+        except AssertionError as error:
+            raise AssertionError(f"{error}; ready lines: {ready()}") from None
         time.sleep(5)
         card_away()
         said = json.dumps(ask("/logs?limit=500"))
         need("still waiting for it" in said, "the start was not late, so this proves nothing")
         need("setup failed" not in said, "the late window failed to set up")
-        need(re.search(r"overlay: ready, look=c-", said), "the late figure is not your own companion")
         shot("companion-late")
     return "a start 12 s late: the figure came in your own companion's look, one window, no card left"
 
