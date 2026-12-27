@@ -10,11 +10,13 @@ from typing import NamedTuple
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
-from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, EntryDate, EntryRevision, PromiseMark, writes
+from tessellate.core import clock, read_scope, text_memo
+from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, EntryDate, EntryRevision, PromiseMark, Space, writes
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import contact_people, manager, people_names
 
+#: The names and the marks `seen` was last made from.
+_KNOWN = text_memo.Rows(4)
 
 #: Every word a mark can hold (`PromiseMark.state`).
 STATES = frozenset({"done", "dropped", "open", "right", "wrong", "partly", "asked", "guess", "not"})
@@ -80,7 +82,13 @@ def seen(session: Session, space: str | None = None) -> tuple | None:
     held = notes_state(session, space)
     if held is None:
         return None
-    return (*held, tuple(sorted(people(session))), (*sorted(marks(session).items()), *sorted(same_people(session).items())))
+    #: Four statements, read again only once a name, a mark or a space is written or the session reads other rows:
+    #: the reminder list asks for the ledger on every load.
+    wrote = (read_scope.scope(session), *(writes(model) for model in (Contact, Entity, PromiseMark, Space)))
+    known = _KNOWN.get(wrote) or _KNOWN.put(
+        wrote, (tuple(sorted(people(session))), (*sorted(marks(session).items()), *sorted(same_people(session).items())))
+    )
+    return (*held, *known)
 
 
 def _of(column, only: list[int] | None) -> list:  # noqa: ANN001

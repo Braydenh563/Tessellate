@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
+- Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
 - Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.

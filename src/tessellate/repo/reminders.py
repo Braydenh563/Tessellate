@@ -121,9 +121,11 @@ def page(
     if q and q.strip():
         found = [r for r in session.scalars(select(Reminder).where(*filters).order_by(*order)) if matches(r, q)]
         return found[offset : offset + limit], len(found)
-    total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
-    rows = session.scalars(select(Reminder).where(*filters).order_by(*order).limit(limit).offset(offset))
-    return list(rows), total
+    #: The total rides on the rows, in one statement; a page past the end has no row to carry it.
+    asked = select(Reminder, func.count(Reminder.id).over()).where(*filters).order_by(*order).limit(limit).offset(offset)
+    found = session.execute(asked).all()
+    total = found[0][1] if found else session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
+    return [row for row, _ in found], total
 
 
 def matches(reminder: Reminder, q: str) -> bool:
