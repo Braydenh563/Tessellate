@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 0 | 21 | 24 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 69 | 8 | 0 | 18 | 77 |
-| all | 0 | 128 | 15 | 1 | 98 | 143 |
+| general | 0 | 68 | 8 | 0 | 18 | 76 |
+| all | 0 | 127 | 15 | 1 | 98 | 142 |
 
 ## Dispatch
 
@@ -163,7 +163,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12251** `general` open, S: Meeting page: the Finish panel (remind me, next meeting date) is gone after a reload; only the ... menu offers Next meeting. From w-meet blind test 2026-12-27.
 - [ ] **L-general-12252** `general` open, M: Next meeting: carried jobs sit in the agenda as raw text with @names and are listed again under Before you meet. From w-meet blind test 2026-12-27.
 - [ ] **L-general-12253** `general` open, S: New meeting: Start the meeting only makes the page, which offers Start meeting again. From w-meet blind test 2026-12-27.
-- [ ] **L-general-14250** `general` open, M: Library list bundle is over its boot byte limit: move what the first draw does not need into a bundle fetched on use (do not raise the limit or strip comments), then check each moved action by mouse and keyboard. From hub B 2026-12-27, red test. Evidence: tests/test_library_ocr_defer_2053.py::test_library_list_boot_bytes_dropped: libraryList bundle 577,514 bytes raw, limit 566,024; candidates library-create-skills.js, library-skills-docs.js, library-link-groups.js, library-contents-more.js, pattern in frontend/js/lazy-entries.js
 - [ ] **L-general-12800** `general` open, S: Ctrl+Z does nothing while a contact's or an entity's page is open as a sheet, though its toast offers Undo. From free roam Opus 11, 2026-12-27. Evidence: read: `behindModal` in settings-wiring.js, pinned by test_ocr_ctrl_z_543.py and test_diagram_dgmlive2_1108.py
 - [ ] **L-general-12801** `general` open, S: A meeting note's Undo puts the whole text back without asking whether the note changed since; the note's other writers go through the guarded put. From free roam Opus 11, 2026-12-27. Evidence: read: meetings.js near line 384
 - [ ] **L-general-12802** `general` open, S: Undo of restoring an older version of a note, and of merging two skills, writes over a change made since. From free roam Opus 11, 2026-12-27. Evidence: read: note-history.js:98 and skills.js:813
