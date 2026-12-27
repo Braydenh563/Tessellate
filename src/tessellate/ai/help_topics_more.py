@@ -712,11 +712,12 @@ MORE_TOPICS: list[dict] = [
             "hide get started", "mark all as done", "show get started", "hide first steps", "show first steps", "three steps to a working notebook", "fold the first steps",
         ),
         "body": (
-            "A new notebook opens on one welcome card, with what Tessellate is and Get started to close it.\n"
-            "## The welcome card\n- It offers your name (optional), Where are my notes kept? and, on a fresh setup, Make a recovery key.\n"
-            "- After it closes, a note offers the tour. The tour never starts by itself.\n"
+            "A new notebook opens on its Dashboard, with the welcome in the First steps card and nothing over the page.\n"
+            "## The welcome\n- The card holds Where are my notes kept?, Bring a notebook or backup in and, until there is one, Make a recovery key.\n"
+            "- Take the tour is in the card's head. The tour never starts by itself.\n"
+            "- Settings, Help, Replay the welcome shows it as a card of its own.\n"
             "- Settings holds regional choices such as week start and date order.\n"
-            "## The three steps\n- A new notebook's Dashboard shows First steps once the welcome closes, a card titled Three steps to a working notebook.\n"
+            "## The three steps\n- A new notebook's Dashboard shows First steps, a card titled Three steps to a working notebook.\n"
             "- The steps are Add your name, "
             "Write a note and Ask your notes. A bar shows how many are done.\n"
             "- The name is typed in its row and saved by Enter or by leaving the field.\n"
@@ -728,7 +729,6 @@ MORE_TOPICS: list[dict] = [
             "- Undo removes them. It is offered until you write your own first note.\n"
             "- Try asking \"where is the spare key?\" and see them linked in the Graph, whose empty page offers them too.\n"
             "- Remove the sample notes moves them all to the bin, and takes away the categories they made. Restore brings one back.\n"
-            "- Take the tour is in the card's head.\n"
             "## Hide it or bring it back\n- The steps leave once all three are done and the sample notes are gone.\n"
             "- Mark all as done ticks every step and puts the card away; Hide first steps hides the card.\n"
             "- Show first steps brings them back, from Settings, Help, or Customise, the palette ({keys:palette}) or the hide notice's Show again.\n"

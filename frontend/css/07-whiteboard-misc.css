@@ -16094,9 +16094,29 @@ header#top-bar[data-scrolled="1"],
     max-width: calc(100% - 7rem);
     min-width: 0;
   }
+  /* The time fits beside "+1" and Add tags: by 3px it had a line of its own. */
+  #entry-list .entry-meta.note-meta {
+    column-gap: var(--space-4);
+  }
+  /* The rows' own gap already keeps two presses 44px apart; its margins put 20px more over and under the offer. */
+  #entry-list:not(.is-rows) .note-meta > .chip.suggested-tag {
+    margin-block: 0;
+  }
   #entry-list .note-meta > .chip.filing-offer {
     flex: 1 1 7rem;
     min-width: 0;
+    max-width: max-content;
+  }
+  /* One line, a long name ending in an ellipsis: "New: Vehicle Maintenance" stood on two lines, out of its chip. */
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .ph,
+  #entry-list .note-meta > .chip.filing-offer > .suggested-tag-take > .category-mark {
+    margin-inline-end: var(--space-1);
   }
 }
 /* Capture: the shut format strip ends the tools row. */

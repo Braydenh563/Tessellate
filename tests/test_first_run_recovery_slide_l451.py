@@ -19,7 +19,9 @@ def test_the_button_is_present_only_while_a_setup_has_no_key():
 
 def test_the_button_makes_the_key_with_the_waiting_password_and_drops_it():
     body = onboarding.split("function recoveryButton() {", 1)[1].split("\n  }\n", 1)[0]
-    assert "pending.visited = true" in body
+    #: Drawn is offered: the sheet says so as it is drawn, the first-steps card when its turn ends (2026-12-26).
+    for name in ("function renderOnboardingSlide() {", "async function welcomedInPlace() {"):
+        assert "window.offerRecoveryKey.pending.visited = true" in onboarding.split(name, 1)[1].split("\n  }\n", 1)[0]
     assert 'pending.password = ""' in body and "await recoveryKey(pending)" in body and "showRecoveryKey(key)" in body
     made = onboarding.split("async function recoveryKey(", 1)[1].split("\n  }\n", 1)[0]
     assert '"/auth/recovery-key"' in made and "current_password: password" in made

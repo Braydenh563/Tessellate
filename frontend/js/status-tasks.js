@@ -75,7 +75,6 @@ function noticeTaskTransitions(running, history) {
     run.progress = fraction(task);
     renderAgentRunSummary(run);
     backgroundRunRows.set(key, run);
-    if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);
   };
   const now = new Map(running.map((task) => [taskKey(task), task]));
   const firstPoll = !noticeTaskTransitions.polled;

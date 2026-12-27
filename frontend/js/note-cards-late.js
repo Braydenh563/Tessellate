@@ -256,6 +256,14 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
 Object.assign(filingChoiceChips, {
   waiting: new Map(),
   due: 0,
+  //: One note's offers, for a menu: the card's own when the list has asked, else asked here. A read that fails is asked again.
+  async of(entry) {
+    if (entry.filing_choices === undefined) {
+      const got = await apiJson(`/entries/filing-offer/choices?ids=${entry.id}`, { silent: true }).catch(() => null);
+      if (got) entry.filing_choices = got[entry.id] || null;
+    }
+    return entry.filing_choices;
+  },
   //: The cards of one draw are one read. A read that fails is asked again by the next draw.
   async read() {
     filingChoiceChips.due = 0;

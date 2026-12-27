@@ -254,6 +254,7 @@ A row is the rule as it stands. If the app differs, the app is wrong or the row 
 | A Settings form that makes something (add persona, skill, guide, template) | A visible `label.stacked-label[for]` over every field, button last. Placeholder is an example, never the field's name; optional fields say "(optional)". One filled `.small` making button per page, a second form's is a ghost. One or two short values with a hint are value rows (`.setting-row`, `.setting-control`). | `tests/test_settings_design_1222.py`, `tests/test_ui_recipes.py` |
 | Two or three Settings choices that each need a sentence | Choice cards: `.provider-picker[role=radiogroup]` of `label.provider-option`, each a radio, bold name and one muted line. A choice that explains itself is a `.small-select` row. What belongs to one choice (model, token) is a value row under the cards. | `tests/test_settings_design_1222.py` |
 | A first-run card (setting the password, the welcome card) | Centred mark, title and paragraph; a start-aligned form with visible `label.stacked-label[for]` over every field, notes at the start, the error between last field and button. A second action is an `.onboarding-row` with `ghost small`, never a second filled button. No two cards in a row share a title. | |
+| What a note is joined to, on the phone's note page | `drawNotesRail.page(host, entry, leave, open)`: the Notes column's own groups under the note, nothing drawn when nothing is joined; a row turns the page and Back returns. | `tests/test_phone_note_joins_1226.py` |
 
 ### States and notices
 
