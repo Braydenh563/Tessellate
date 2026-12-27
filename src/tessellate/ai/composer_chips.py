@@ -24,7 +24,8 @@ GENERIC = frozenset({"what did i write this week?", "notebook statistics", "what
 #: Under a hello or thanks that has no answer before it to resume (L48).
 STARTERS = ["What is due soon?", "What did I write yesterday?", "What are my open tasks?"]
 TIME_CHIPS = ["Tomorrow at 9", "Friday afternoon", "In an hour"]
-_ASKS_TIME = re.compile(r"\b(?:when|what time|at what time)\b[^?\n]*\b(?:remind|reminder|reminded)\b[^?\n]*\?\s*$", re.I)
+#: Every line of `composer_replies.ASK_WHEN`: one goes on to list the times, and one asks with no question mark.
+_ASKS_TIME = re.compile(r"(?:\b(?:when|what time|at what time)\b[^?\n]*\b(?:remind|reminder|reminded)\b[^?\n]*\?(?:[^?\n]*\?)?|\bgive a time for the reminder\b[^?\n]*\.)\s*$", re.I)
 _ABOUT = re.compile(r"^(?P<head>.*?\b(?:about|on|for|of)) (?P<subject>(?:the )?[^?]+?)\?$", re.I)
 _NAMED = re.compile(r"^(?:When did I (?:last )?write about|What(?:'s| is) the latest on|What else have I saved about|What do I know about|What else do my notes say about|Tell me more about) ", re.I)
 _ARTICLE = {"the", "a", "an", "my", "our"}

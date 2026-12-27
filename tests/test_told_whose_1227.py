@@ -92,3 +92,11 @@ def test_the_thing_itself_is_still_offered(chat, said, job):
 
 def test_news_of_a_thing_is_not_added_to_the_list_it_is_on(chat):
     assert "Add it" not in chat("the bus was cancelled")
+
+
+def test_every_way_of_asking_when_gets_the_times_as_chips():
+    from tessellate.ai import composer_chips, composer_replies
+
+    for lines in composer_replies.ASK_WHEN.values():
+        for line in lines:
+            assert composer_chips.asks_time(line.format(said="call the plumber")), line
