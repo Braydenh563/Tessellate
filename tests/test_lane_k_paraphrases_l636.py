@@ -100,7 +100,8 @@ def test_mind_maps_leave_the_boards_out(ask, client, question):
 def test_one_board_is_named_by_what_was_asked(ask, client, question, named):
     _boards(client)
     said = ask(question)
-    assert named in said and "items" in said and "note" not in said.lower().replace("notes", "x").split("roadmap")[0], said
+    asked = "cards" if "cards" in question else "items"  # counted in the unit asked for
+    assert named in said and asked in said and "note" not in said.lower().replace("notes", "x").split("roadmap")[0], said
 
 
 @pytest.mark.parametrize("question", [
