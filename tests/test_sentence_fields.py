@@ -1,4 +1,7 @@
-"""Fields people write a sentence in show the whole sentence.
+"""Source text: a field's size and its keys are the browser's (`field-sizing`), measured in the running app at 1280 and 390
+in both looks; here is what a later edit would lose without a sound.
+
+Fields people write a sentence in show the whole sentence.
 
 The owner, 2026-12-27: "in these text boxes, what if they need to be multiline or larger amounts of text are entered?"
 They were one-line `<input>`s: a 600 character question was 255px of itself. `textarea.sentence` is one line at rest and

@@ -308,12 +308,13 @@ textarea.sentence[rows="1"] {
   overflow-y: auto;
   resize: none;
 }
-/* What acts on the words stays at the foot of a box that has grown, under the last line, not half way up it. */
-:is(.row, .contact-quick, .doc-comment-reply-form, .atlas-composer) > textarea.sentence ~ :is(button, .ask-controls):not(.field-clear, .graph-help-toggle) {
-  align-self: flex-end;
+/* What acts on the words stays at the foot of a box that has grown, under the last line, not half way up it; what marks
+   or clears it stays by the first line. */
+.row:has(> textarea.sentence) {
+  align-items: flex-end;
 }
-/* And what marks or clears it stays by the first line. */
-.ask-composer:has(> #question:not(:placeholder-shown)) > :is(#ask-clear, .ask-composer-icon) {
+.ask-composer-icon,
+#ask-clear {
   align-self: flex-start;
   line-height: var(--control-h);
 }
@@ -1034,7 +1035,8 @@ input[type="range"] {
    and five placeholders were cut off, one at 1440 too ("Optional, 8 or more
    character"; qa1005-polish.js `placeholders`). 15rem or the whole row is
    the floor, so a narrow row wraps the field onto a line of its own. */
-#settings-modal .settings-section .row > :is(input:is([type="text"], [type="search"], [type="password"], [type="url"]), .sentence) {
+#settings-modal .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"]),
+#settings-modal .settings-section .row > .sentence {
   min-width: min(100%, 15rem);
 }
 #settings-modal .settings-section textarea.sentence {

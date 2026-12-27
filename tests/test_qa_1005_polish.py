@@ -101,7 +101,7 @@ def test_a_settings_text_field_wraps_rather_than_shrinks():
     server address was 62px wide at 390 and six placeholders were cut off
     (qa1005-polish.js `placeholders`: 1 at 1440 and 5 at 390, then 0)."""
     css = (CSS / "01-forms-settings.css").read_text(encoding="utf-8")
-    rule = _rule(css, '#settings-modal .settings-section .row > :is(input:is([type="text"], [type="search"], [type="password"], [type="url"]), .sentence)')
+    rule = _rule(css, '#settings-modal .settings-section .row > .sentence')
     assert "min-width: min(100%, 15rem)" in rule
     #: The template's description says so in a label above it, which nothing cuts off.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

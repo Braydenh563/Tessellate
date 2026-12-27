@@ -159,7 +159,8 @@ def test_the_page_between_shows_the_picture_whole():
         assert f".edge{{fill:none;stroke:{opening.PAPER[mode]['line']}}}" in rules
     bridge = (REPO / "frontend" / "origin-bridge.html").read_text(encoding="utf-8")
     assert 'src="/open-tiles.svg"' in bridge and "Your notes, pieced together" in bridge
-    rule = SHELL_CSS[SHELL_CSS.index(".boot-splash.is-bridge {"):][:700]
+    bridge = (REPO / "frontend" / "css" / "origin-bridge-lazy.css").read_text(encoding="utf-8")
+    rule = bridge[bridge.index(".boot-splash.is-bridge {"):][:700]
     assert f"light-dark({opening.PAPER['light']['ground']}, {opening.PAPER['dark']['ground']})" in rule
     for line in ("flex-basis: calc(50% - 17.5rem);", "width: min(16rem, 34dvh);", "height: calc(min(16rem, 34dvh) * 204 / 261 + 1.75rem);"):
         assert line in rule, line

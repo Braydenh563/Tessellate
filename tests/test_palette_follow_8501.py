@@ -24,7 +24,9 @@ SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
 def _run(body: str) -> object:
     if shutil.which("node") is None:
         pytest.skip("node is not installed")
-    pure = BOOT[BOOT.index("// FOLLOW BEGIN") : BOOT.index("// FOLLOW END")]
+    late = (ROOT / "frontend/js/settings-appearance.js").read_text(encoding="utf-8")  # what comes next, which only that page says
+    late = late[late.index("  function followNext(") :].split("\n  }\n", 1)[0] + "\n  }\n"
+    pure = BOOT[BOOT.index("// FOLLOW BEGIN") : BOOT.index("// FOLLOW END")] + late
     done = subprocess.run(["node", "-e", pure + body], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)

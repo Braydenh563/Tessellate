@@ -587,6 +587,17 @@
     };
   }
 
+  //: The next change: its palette and when, "17:00" or "1 March".
+  function followNext(kind, now, south) {
+    const slots = FOLLOWS[kind];
+    if (!slots) return null;
+    const shift = kind === "season" && south ? 6 : 0;
+    const at = kind === "day" ? now.getHours() : (now.getMonth() + shift) % 12;
+    const [from, id] = slots.find(([start]) => start > at) || slots[0];
+    if (kind === "day") return { id, at: `${String(from).padStart(2, "0")}:00` };
+    return { id, at: `1 ${new Date(2001, (from + 12 - shift) % 12, 1).toLocaleDateString("en-GB", { month: "long" })}` };
+  }
+
   //: The clock or the season choosing the palette, and said: what is worn now and what comes next.
   function renderFollow() {
     const select = $("palette-follow");

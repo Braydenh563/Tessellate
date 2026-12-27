@@ -80,16 +80,6 @@ function followPalette(kind, now, south) {
   const at = kind === "day" ? now.getHours() : (now.getMonth() + (south ? 6 : 0)) % 12;
   return (slots.findLast(([from]) => from <= at) || slots[slots.length - 1])[1];
 }
-//: The next change: its palette and when, "17:00" or "1 March".
-function followNext(kind, now, south) {
-  const slots = FOLLOWS[kind];
-  if (!slots) return null;
-  const shift = kind === "season" && south ? 6 : 0;
-  const at = kind === "day" ? now.getHours() : (now.getMonth() + shift) % 12;
-  const [from, id] = slots.find(([start]) => start > at) || slots[0];
-  if (kind === "day") return { id, at: `${String(from).padStart(2, "0")}:00` };
-  return { id, at: `1 ${new Date(2001, (from + 12 - shift) % 12, 1).toLocaleDateString("en-GB", { month: "long" })}` };
-}
 // FOLLOW END
 
 //: A flat palette wears `[data-flat]` (solid panes, the flat looks' chrome). The rules of the six in
@@ -294,7 +284,7 @@ const LOOK = {
 (function () {
   //: Its files are listed on this script's own tag, where the server gives each its own stamp. The small windows (capture,
   //: clip, the companion, offline) list none.
-  if (!document.currentScript.dataset.blend) return;
+  if (!document.currentScript?.dataset.blend) return;
   const asked = /[?&]design=(blend|now)(?:&|$)/.exec(location.search)?.[1];
   //: Kept through `prefs`, which loads at the end of the body; this boot reads the address itself.
   if (asked) document.addEventListener("DOMContentLoaded", () => prefs.set("design", asked), { once: true });
@@ -312,7 +302,7 @@ const LOOK = {
       at.insertAdjacentHTML("afterbegin", '<svg class="open-tiles" aria-hidden="true"><use href="#open-tiles"></use></svg>');
   };
   document.addEventListener("readystatechange", tiles, { once: true });
-  for (const src of document.currentScript.dataset.blend.split(" ")) {
+  for (const src of document.currentScript?.dataset.blend.split(" ")) {
     const sheet = /css/.test(src);
     //: The scripts run in this order, and neither they nor the fonts hold the page up.
     document.head.append(Object.assign(document.createElement(sheet ? "link" : "script"), sheet ? { rel: "stylesheet", blocking: "render", href: src, onload: tiles } : { src, async: false }));
