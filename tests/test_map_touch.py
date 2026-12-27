@@ -164,3 +164,12 @@ console.log(JSON.stringify([at(400), at(560), at(2000)]));
 """
     run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert run.stdout.strip() == "[0.75,0.65,0.6]", run.stderr
+
+
+def test_a_new_map_on_a_phone_is_not_told_about_keys() -> None:
+    """Source text: the notice is words only a finger's media query picks. On a phone it told
+    of Tab and Enter and covered a third of the map."""
+    boards = (JS / "whiteboard-boards.js").read_text(encoding="utf-8")
+    touch = re.search(r'if \(window\.matchMedia\?\.\("\(pointer: coarse\)"\)\.matches\) \{\s*toast\(`([^`]*)`', boards)
+    assert touch and "Tap +" in touch.group(1)
+    assert not re.search(r"\b(Tab|Enter)\b", touch.group(1))

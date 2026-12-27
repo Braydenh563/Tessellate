@@ -25,7 +25,8 @@ const wbBoardPutStep = {{}};"""
 
 def test_the_created_notices_are_the_ones_renamed():
     boards = frontend_text("whiteboard-boards.js")
-    assert boards.count('about: "board-made"') == 2
+    #: Three: a map (by finger and by keyboard) and a board.
+    assert boards.count('about: "board-made"') == 3
     step = frontend_text("whiteboard-textedit.js")
     step = step[step.index("function wbBoardPutStep(") :].split("return wbPushCall", 1)[0]
     assert "if (after.title) wbBoardPutStep.renamed(after.title);" in step
