@@ -288,7 +288,7 @@
     white-space: nowrap;
   }
   /* What runs is told in More's Activity and to a screen reader; the rail has room for how many. */
-  :root[data-design="blend"] .blend-busy > .status-item > :first-child {
+  :root[data-design="blend"] .blend-busy > .status-item > .ph {
     display: block;
     margin: 0 auto 0.25rem;
   }
@@ -9946,7 +9946,7 @@
   display: none;
 }
 /* What this day held in other years: a line of words over the days, there only when there is something to say. */
-:root[data-design="blend"] #timeline-recall:not(.hidden, #glide) {
+:root[data-design="blend"] #tab-timeline:not(.is-calendar) #timeline-recall:not(.hidden, #glide) {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.5rem;
@@ -9971,7 +9971,7 @@
 :root[data-design="blend"] #timeline-recall > .library-chip:not(#glide):is(:hover, .active) {
   color: var(--ink);
 }
-@media (max-width: 600px) {
+@media (max-width: 599.98px) {
   :root[data-design="blend"] #timeline-recall > .library-chip:not(#glide):nth-child(n + 2) {
     display: none;
   }
@@ -15834,7 +15834,7 @@
   stroke: var(--line);
 }
 :root[data-design="blend"] .blend-wait-tiles {
-  animation: ui-fade 600ms var(--ease-out) backwards;
+  animation: ui-fade var(--ui-slow) var(--ease-out) backwards;
 }
 :root[data-design="blend"] .tab-placeholder > .tab-ph-status.tab-ph-status {
   inset: auto 1.5rem 1.5rem auto !important;
@@ -15843,7 +15843,7 @@
   color: var(--muted);
   animation: ui-fade var(--motion-slow) var(--ease-out) 1.2s backwards;
 }
-@media (max-width: 600px) {
+@media (max-width: 599.98px) {
   :root[data-design="blend"] .tab-placeholder > .tab-ph-status.tab-ph-status {
     inset: auto 0 calc(var(--bar) + 4.5rem) !important;
     width: fit-content;
@@ -15977,4 +15977,113 @@
   border-color: var(--ink);
   outline: 1px solid var(--ink);
   outline-offset: -1px;
+}
+/* A phone: the month, its steps and how much of it, on one line. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .timeline-cal-head:not(#glide) {
+    gap: 0;
+  }
+  :root[data-design="blend"] .timeline-cal-head:not(#glide) > .timeline-cal-title {
+    margin-right: 0;
+    font-size: var(--text-h3);
+  }
+}
+/* What Find has beyond this page: words, not one more box beside the search. */
+:root[data-design="blend"] .things-in-find.things-in-find:not(#glide) {
+  padding-inline: 0;
+  color: var(--muted);
+  background: none;
+  border-color: transparent;
+}
+:root[data-design="blend"] .things-in-find.things-in-find:not(#glide):hover {
+  color: var(--ink);
+}
+
+/* === a background, and glass ========================================================================================= */
+/* The picture lies under the whole window and the page is a sheet over it: thin enough to be seen through, thick enough
+   that the smallest words keep 4.5 to 1 on the strongest of them. The rail and a page's column are the same paper. */
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) {
+  --sheet: 76%;
+}
+:root[data-design="blend"][data-bg-art="on"][data-mode="dark"]:not([data-contrast="on"]) {
+  --sheet: 80%;
+}
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) body {
+  background: color-mix(in srgb, var(--ground) var(--sheet), transparent) !important;
+}
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) .blend-side:not(#glide),
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) #chat-sidebar:not(#glide) {
+  background: color-mix(in srgb, var(--rail-ground) 50%, transparent);
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) #top-bar:not(#glide) {
+    background: color-mix(in srgb, var(--rail-ground) 50%, transparent);
+  }
+}
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) .blend-ground:not(#glide) {
+  background: none;
+}
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) .blend-ground:not(#glide)::before,
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) .blend-ground:not(#glide)::after {
+  content: none;
+}
+/* The land no longer covers the web behind it, so the web is put away. */
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) #graph-card[data-way="land"] #graph-box canvas {
+  visibility: hidden;
+}
+/* The older look's glass draws a pane behind each part of a page; here the page is one sheet. */
+:root[data-design="blend"]:not([data-glass="off"]) .glass:not(#glide):not(#glide):not(#glide)::before,
+:root[data-design="blend"]:not([data-glass="off"]) .card:not(#glide):not(#glide):not(#glide)::before {
+  content: none;
+}
+:root[data-design="blend"]:not([data-glass="off"]) #chat-new.is-here:not(#glide, .none) {
+  color: var(--ground);
+}
+:root[data-design="blend"]:not([data-glass="off"]) .chat-dock:not(#glide):not(#glide):not(#glide),
+:root[data-design="blend"]:not([data-glass="off"]) .dock:not(#glide):not(#glide):not(#glide),
+:root[data-design="blend"]:not([data-glass="off"]) .dash-head:not(#glide):not(#glide):not(#glide),
+:root[data-design="blend"]:not([data-glass="off"]) #top-bar:not(#glide):not(#glide):not(#glide) {
+  backdrop-filter: none;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"]:not([data-glass="off"]) body:not([data-tab="notes"]) #top-bar:not(#glide):not(#glide) {
+    background: linear-gradient(var(--ground) calc(100% - 0.75rem), transparent);
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+/* What a page scrolls under fades out below, so the picture has no edge drawn across it. The graph scrolls under nothing. */
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) body:is([data-tab="library"], [data-tab="reminders"], [data-tab="timeline"]) > .blend-line:not(#glide):not(#glide) {
+  background: linear-gradient(var(--ground) calc(100% - 1rem), transparent);
+}
+:root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) .dash-head:not(#glide) {
+  background: none;
+}
+@media (min-width: 600px) {
+  /* Drawn past its own sides, to the page's. */
+  :root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) .dash-head:not(#glide) {
+    border-image: linear-gradient(var(--ground) calc(100% - 1rem), transparent) fill 0 / 1 / 0 4rem;
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"][data-bg-art="on"]:not([data-contrast="on"]) body[data-tab="graph"] > .blend-line:not(#glide):not(#glide) {
+    background: none;
+  }
+}
+/* Glass is for what floats: a menu, a window, the box, a phone's foot. What lies on the page is the page. The person's own
+   dials say how clear and how soft; words need at least 78 parts of ground behind them. */
+:root[data-design="blend"][data-glass="on"]:not([data-contrast="on"]) .blend-more-menu:not(#glide),
+:root[data-design="blend"][data-glass="on"]:not([data-contrast="on"]) .action-menu:not(#glide),
+:root[data-design="blend"][data-glass="on"]:not([data-contrast="on"]) .doc-dock-menu-list:not(#glide),
+:root[data-design="blend"][data-glass="on"]:not([data-contrast="on"]) .select-menu:not(#glide),
+:root[data-design="blend"][data-glass="on"]:not([data-contrast="on"]) .nav-history-menu:not(#glide),
+:root[data-design="blend"][data-glass="on"]:not([data-contrast="on"]) .chat-dock-more-panel:not(#glide),
+:root[data-design="blend"][data-glass="on"]:not([data-contrast="on"]) .finder-card:not(#glide),
+:root[data-design="blend"][data-glass="on"]:not([data-contrast="on"]) .modal-card:not(#glide) {
+  background: color-mix(in srgb, var(--ground) max(78%, calc(var(--glass-opacity) * 100%)), transparent);
+  backdrop-filter: var(--glass-filter-float);
+}
+/* === a column's words start where its heading does ==================================================================== */
+:root[data-design="blend"] #dash-grid .digest-day-lines:not(#glide) {
+  margin-inline-start: -1.2rem;
 }

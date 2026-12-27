@@ -123,7 +123,7 @@ def test_a_head_has_a_plain_face_when_the_bundle_cannot_be_fetched():
     empty for good: `afterCharacters` waited for a bundle that never came. The
     idle load now says so (`charactersLost`) and each head's fallback runs: the
     app's emblem for its own voice, the name's initial for a persona or you."""
-    assert re.search(r"ensureModule\(\"characters\"\)\.then\(\(ok\) => ok \|\| charactersLost\(\)\)", ENTRIES)
+    assert re.search(r"ensureModule\(\"characters\"\)\.then\(\(ok\) => ok \|\| charactersLost\(\)\)", with_pieces("page-ahead.js"))
     assert "function afterCharacters(fn, fallback)" in ENTRIES
     chat_agent = with_pieces("chat-agent.js")
     assert "() => emblemHead(holder, size)" in chat_agent

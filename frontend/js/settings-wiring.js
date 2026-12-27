@@ -1452,7 +1452,7 @@ function noteBoxPrivate(button, kept) {
   return prefs.has(kept) ? prefs.get(kept) === "true" : Boolean(prefsCache?.new_notes_private);
 }
 
-noteBoxPrivate.keep = function keepCaptureWords(...ids) {
+noteBoxPrivate.keep = function (...ids) {
   const shut = noteBoxPrivate($("entry-private"), "captureDraftPrivate");
   for (const [id, key] of noteBoxPrivate.draft) if (!ids.length || ids.includes(id)) prefs.words(key, $(id).value, shut);
 };

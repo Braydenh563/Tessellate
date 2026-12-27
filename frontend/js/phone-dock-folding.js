@@ -290,7 +290,6 @@
     //: unfold; a shallower one, or a width the record cannot answer, is the full `fitDock`.
     plan(dock, width) {
       const was = dockFits.records.get(dock);
-      if (dock.dataset?.bar) return "none"; // blend.js `blend.bar` holds its controls
       if (!was || !dock.offsetParent) return "full";
       //: The fit depends on the width alone, so the width a full fit just settled is answered, not fitted again
       //: (L-general-535: the Graph dock was fitted twice at 684px, 67 and 71ms at 4x, an echo of its own fold).
@@ -343,7 +342,7 @@
   //: Everything shown first, then the least that makes the row fit, so the
   //: answer depends on the width alone and not on what was folded before.
   function fitDock(dock) {
-    if (dock.dataset?.bar || !dock.offsetParent) return; // not on screen: nothing to measure; the observer fires when it shows
+    if (dock.dataset?.bar || !dock.offsetParent) return; // held by blend.js, or not on screen: nothing to measure; the observer fires when it shows
     const width = dock.clientWidth;
     //: Nothing folded and the row fits: no write, so the read after it settles
     //: nothing (36ms of style on a Notes press at 4x, INBOX 1534). This runs in
@@ -365,12 +364,7 @@
     record.at = width;
   }
 
-  //: All of it out again and forgotten, for a design that holds these controls itself (blend.js).
-  fitDock.out = (dock) => {
-    foldDockArrange(dock, false);
-    foldDockActions(dock, false);
-    dockFits.records.delete(dock);
-  };
+  fitDock.parts = [foldDockArrange, foldDockActions, dockFits]; // for blend.js `unfold`
 
   function initDockFolding() {
     //: The dock and its title, search and action zones: a count that arrives

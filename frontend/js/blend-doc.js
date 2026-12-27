@@ -421,7 +421,7 @@
     arrive() {
       if (!this.on) {
         this.on = true;
-        fitDock.out(dock);
+        blend.unfold(dock);
         for (const query of [blend.wide, blend.two, column]) query.addEventListener("change", () => afterFrames(lay, 2));
         blend.watch(panes, { attributes: true, attributeFilter: ["class"] }, seat);
         blend.watch(tab, { attributes: true, attributeFilter: ["class"] }, seat);

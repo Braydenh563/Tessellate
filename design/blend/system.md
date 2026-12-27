@@ -209,3 +209,12 @@ in five seconds, and is there anything on it they would not miss?
 3. Used by keys alone and by thumb alone.
 4. Nothing on it is said twice, and nothing would go unmissed if it were taken off.
 5. Anything moved or hidden has its row in `homes.json`; anything new has its row in section 10.
+
+## A background, and glass
+
+- The picture lies under the whole window; the page is one sheet over it (`--sheet`: 76% ground in light, 80% in dark). Measured at the strongest pixel: muted words 5.7 to 1 in light, 5.1 to 1 in dark.
+- The rail and a page's column are the same sheet, a little thicker. A phone's foot stays solid.
+- What a page scrolls under fades out over its last rem. It has no blur and no lower edge, so no line is drawn across the picture.
+- Glass is only for what floats: menus, windows and the box. It is the app's own `--glass-filter-float`, over at least 78% ground, with one hairline.
+- No pane is drawn behind a part of a page: words never stand flush at the edge of a coloured slab.
+- Each file of the design is listed on theme-boot.js's own tag in `index.html`, where the server gives it its own stamp.

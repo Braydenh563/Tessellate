@@ -1,4 +1,6 @@
-"""Nothing is lost in the new design (L-ui-modernisation-8511).
+"""Source text: whether a hidden control has a written home is a fact of two lists and a style sheet, not of a running page.
+
+Nothing is lost in the new design (L-ui-modernisation-8511).
 
 The new design (`frontend/css/blend.css`) hides controls the ordinary look shows and gives each a new home. Two lists say where:
 `design/blend/homes.json` (a line per feature) and `design/blend/moved.json` (a path of presses per control). These hold the

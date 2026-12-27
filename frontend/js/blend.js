@@ -315,10 +315,16 @@ blend.bar = (line) => {
   const show = (key) => {
     for (const slot of [here, tools]) for (const group of slot.children) group.classList.toggle("is-here", group.dataset.of === key);
   };
+  //: Whatever a narrow bar folded away comes out again and is forgotten: these controls are held here.
+  blend.unfold = (dock) => {
+    const [arrange, actions, fits] = fitDock.parts;
+    arrange(dock, false);
+    actions(dock, false);
+    fits.records.delete(dock);
+  };
   const take = (dock, tab) => {
     const key = dock.dataset.dockName;
-    //: Whatever a narrow bar had folded away comes out first, so the same things are always in the same places.
-    fitDock.out(dock);
+    blend.unfold(dock); // first, so the same things are always in the same places
     dock.dataset.bar = key;
     const part = (name) => dock.querySelector(`:scope > .${name}`);
     const help = dock.querySelector(".graph-help-toggle");

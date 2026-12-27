@@ -296,18 +296,10 @@ const LOOK = {
   if (asked) document.addEventListener("DOMContentLoaded", () => prefs.set("design", asked), { once: true });
   if ((asked || localStorage.getItem("design")) !== "blend") return;
   document.documentElement.dataset.design = "blend";
-  const version = document.currentScript?.src.split("?")[1] || "";
-  for (const href of ["/css/fonts-lazy.css", "/css/blend.css"]) {
-    const sheet = document.createElement("link");
-    sheet.rel = "stylesheet";
-    sheet.setAttribute("blocking", "render");
-    sheet.href = `${href}?${version}`;
-    document.head.appendChild(sheet);
-  }
-  for (const src of ["/js/blend.js", "/js/blend-land.js", "/js/blend-wall.js", "/js/blend-library.js", "/js/blend-days.js", "/js/blend-wait.js"]) {
-    const script = document.createElement("script");
-    script.src = `${src}?${version}`;
-    script.async = false; // in this order, and neither holds the page up
-    document.head.appendChild(script);
+  //: Listed on this script's own tag, where the server gives each file its own stamp.
+  for (const src of document.currentScript.dataset.blend.split(" ")) {
+    const sheet = /css/.test(src);
+    //: The scripts run in this order, and neither they nor the fonts hold the page up.
+    document.head.append(Object.assign(document.createElement(sheet ? "link" : "script"), sheet ? { rel: "stylesheet", blocking: "render", href: src } : { src, async: false }));
   }
 })();
