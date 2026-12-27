@@ -150,6 +150,8 @@
     );
     prioritySelect.title = "Priority";
     const recurringSelect = repeatSelect(reminder.recurring, reminder.repeat_words);
+    //: A repeat counted in another zone says so where it is chosen; picking another is on the person's clock.
+    if (reminder.repeat_zone) recurringSelect.selectedOptions[0].textContent = reminder.repeat_words.replace(/^./, (c) => c.toUpperCase());
     const alertNow = Number(reminder.alert_minutes) || 0;
     const alertSelect = alertChoice(alertNow, reminder.alert_words);
     //: Details, place, people and importance (L-general-1565): sent whole on Save, an empty one clears.
@@ -353,7 +355,7 @@
     const was = new Date(reminder.due_at).getTime();
     const due = !reminder.done && was > now ? was : Math.ceil((now + 60000) / 3600000) * 3600000;
     const end = reminder.end_at ? new Date(new Date(reminder.end_at).getTime() + (due - was)).toISOString() : null;
-    const keep = ["entry_id", "document_id", "priority", "recurring", "alert_minutes", "description", "location", "people", "importance", "kind"];
+    const keep = ["entry_id", "document_id", "priority", "recurring", "repeat_zone", "alert_minutes", "description", "location", "people", "importance", "kind"];
     //: `like`: the days a repeat leaves out and the day of the month it means are the server's to copy.
     const body = { text: reminder.text, due_at: new Date(due).toISOString(), end_at: end, like: reminder.id };
     for (const key of keep) if (reminder[key] != null) body[key] = reminder[key];
@@ -389,6 +391,7 @@
   function reminderComposeOpen() {
     const form = $("reminder-compose");
     if (!form) return;
+    loadReminders.view("list");
     // The sentence box (its times need no model, UX-01), or the Reminder field while More options is open.
     const field = () => ($("reminder-more").open ? $("reminder-text") : $("reminder-magic"));
     if (!window.matchMedia(REMINDER_SHEET).matches) {
@@ -601,7 +604,32 @@
     void readout.offsetWidth;
     readout.classList.add("stepper-fresh");
   }
+  //: **The page's two views** (L-general-8507): "list", the reminders and their add form, or "open", every loose end in
+  //: the notebook (still-open.js). The tab itself always opens on the reminders; the other view has its own address, so
+  //: Back from a note opened there returns to it.
+  loadReminders.view = (name) => {
+    const open = name === "open";
+    const was = !$("still-open").classList.contains("hidden");
+    for (const tab of $("reminders-views").children) {
+      const on = tab.dataset.view === (open ? "open" : "list");
+      tab.setAttribute("aria-selected", on);
+      tab.tabIndex = on ? 0 : -1;
+    }
+    $("tab-reminders").classList.toggle("is-still-open", open);
+    $("still-open").classList.toggle("hidden", !open);
+    $("reminder-list-card").classList.toggle("hidden", open);
+    if (open !== was) recordTabVisit("reminders", open ? "still-open" : "list"); // two sections, so one is never taken for a closer look at the other
+    if (open) return ensureModule("stillOpen").then((ok) => (ok && window.stillOpen ? stillOpen.show() : lazyLoadFailed("Still open")));
+    setTimeout(() => ensureModule("stillOpen").then((ok) => ok && stillOpen.count()).catch(() => {}), 600);
+    return undefined;
+  };
+  openHistoryEntry.reminders = (section) => loadReminders.view(section === "still-open" ? "open" : "list");
+
   onSurface("reminders", () => {
+    $("reminders-views").addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-view]");
+      if (tab) loadReminders.view(tab.dataset.view);
+    });
     dueNudgeReset.addEventListener("click", () => {
       if (dueNudgeNet) nudgeDue(-dueNudgeNet);
       dueNudgeNet = 0;

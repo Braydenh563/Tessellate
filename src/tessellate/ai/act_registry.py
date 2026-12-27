@@ -139,7 +139,7 @@ _ACTS = (
         "remind me to call mum on Friday at 9", ("text", "due_at"), "delete_reminder"),
     Act("event", "add", "add a calendar event", "Say what and when; it is added to the calendar after you confirm, and Undo bins it.",
         "add an event gym Friday 3pm", ("text", "due_at"), "delete_reminder"),
-    Act("complete", "complete", "tick off a task", "Names a reminder or a checklist line; it is ticked after you confirm, and asked about if more than one fits. After a list, tick the first one counts from that list.",
+    Act("complete", "complete", "tick off a task", "Names a reminder, a checklist line, a promise or a plan; it is ticked everywhere it shows after you confirm, and asked about if more than one fits. Say I called the vet and the open job is offered. After a list, tick the first one counts from that list.",
         "tick off buy milk", (), "complete_reminder", stem="Tick off "),
     Act("uncomplete", "complete", "untick a task", "Names a ticked reminder or checklist line; it is reopened after you confirm.",
         "untick buy milk", (), "complete_reminder", stem="Untick "),

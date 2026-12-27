@@ -223,7 +223,7 @@
   // --- the camera ---------------------------------------------------------------
   const FOCAL = 1.25; // of the shorter side: a gentle perspective
   const NEAR = 0.05;
-  const START = { galaxy: { yaw: 0.5, pitch: 0.62 }, brain: { yaw: -0.95, pitch: 0.24 } };
+  const START = { galaxy: { yaw: 0.5, pitch: 0.62 }, brain: { yaw: -0.95, pitch: 0.24 }, islands: { yaw: 0.5, pitch: 0.55 }, city: { yaw: 0.62, pitch: 0.6 }, spiral: { yaw: 0.3, pitch: 0.3 }, ocean: { yaw: 0.4, pitch: 0.34 } };
   const camera = (kind) => ({ ...START[kind], dist: 3, x: 0, y: 0, z: 0 });
 
   //: What a camera makes of a point, on a view `w` by `h` whose middle is `cx`, `cy`: left, top and how far off.
@@ -281,8 +281,8 @@
   // --- the names ----------------------------------------------------------------
   //: Which names have room, in the order given: `{x, y, r, w, must, hold}` in view pixels. A name goes beside its dot, or under
   //: or over it, never over another name nor a dot marked `hold`; `must` (the note pointed at) is kept inside the view. The answer is
-  //: `{of, x, y, w, h}` for each that has a place, at most `most` of them.
-  function seat(list, view, most, high = 18) {
+  //: `{of, x, y, w, h}` for each that has a place, at most `most` of them. None but a `must` goes under one of the `panels` over the map.
+  function seat(list, view, most, high = 18, panels = []) {
     const cell = 64;
     const taken = new Map();
     const cells = function* (b) {
@@ -291,12 +291,16 @@
     };
     const free = (b) => {
       for (const key of cells(b))
-        for (const o of taken.get(key) || []) if (!(o.dot && (b.of.must || o.dot === b.of)) && b.x < o.x + o.w + 4 && o.x < b.x + b.w + 4 && b.y < o.y + o.h + 3 && o.y < b.y + b.h + 3) return false;
+        for (const o of taken.get(key) || []) {
+          if ((o.dot || o.panel) && (b.of.must || o.dot === b.of)) continue;
+          if (b.x < o.x + o.w + 4 && o.x < b.x + b.w + 4 && b.y < o.y + o.h + 3 && o.y < b.y + b.h + 3) return false;
+        }
       return true;
     };
     const hold = (box) => {
       for (const key of cells(box)) taken.set(key, [...(taken.get(key) || []), box]);
     };
+    for (const { left, top, right, bottom } of panels) hold({ panel: true, x: left, y: top, w: right - left, h: bottom - top });
     for (const one of list) if (one.hold) hold({ dot: one, x: one.x - one.r, y: one.y - one.r, w: one.r * 2, h: one.r * 2 });
     const out = [];
     for (const one of list) {
@@ -304,6 +308,8 @@
       const gap = one.r + 5;
       const [mid, half] = [one.y - high / 2, one.x - one.w / 2];
       const tries = [[one.x + gap, mid], [one.x - gap - one.w, mid], [half, one.y + gap], [half, one.y - gap - high]];
+      //: The name of a part of the scene looks further round for room: an island nobody named is a riddle.
+      if (one.part) for (const k of [1, 2, 3]) for (const [x, y] of tries.slice(0, 4)) tries.push([x, y - k * (high + 4)], [x, y + k * (high + 4)]);
       for (let [x, y] of tries) {
         if (one.must) [x, y] = [clamp(x, 4, Math.max(4, view.w - one.w - 4)), clamp(y, 4, Math.max(4, view.h - high - 4))];
         const box = { of: one, x, y, w: one.w, h: high };
@@ -318,5 +324,5 @@
   //: How many names a view this big carries before they are a crowd.
   const nameRoom = (view) => clamp(Math.round((view.w * view.h) / 40000), 6, 26);
 
-  window.Graph3d = { TAU, clamp, dice, galaxy, dust, stars, brain, brainCloud, camera, lens, fit, facing, nearTurn, seat, nameRoom };
+  window.Graph3d = { TAU, clamp, dice, idSeed, catOrder, galaxy, dust, stars, brain, brainCloud, camera, lens, fit, facing, nearTurn, seat, nameRoom };
 })();

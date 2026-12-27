@@ -21,6 +21,8 @@ questions (CodeQL; `tests/test_composer_regex_linear_1029.py`).
 from __future__ import annotations
 
 import re
+
+from tessellate.core.lazyre import lazy_compile
 from typing import Any
 
 from tessellate.core.sentence_end import SENTENCE_END
@@ -176,3 +178,19 @@ def found_lead(query: str, total: int, by_meaning: bool) -> str:
     if query and by_meaning:
         return f"No note says “{query}”. {'These are' if total > 1 else 'This is'} the nearest in meaning."
     return f"I found {count_noun(total, 'note')}" + (f" about “{query}”." if query else ".")
+
+
+#: The person asks past what they attached.
+WIDER = lazy_compile(
+    r"\b(?:other|else|elsewhere|anywhere|everywhere|across|related|similar|compared?|versus|vs|connect(?:s|ed|ion|ions)?|"
+    r"(?:all|rest) (?:of )?(?:my|the)|my (?:whole |entire )?(?:notes|notebook)|every note)\b",
+    re.I,
+)
+#: "What does it cost", "when is she coming": the thing or person meant is in the note in hand.
+IT = lazy_compile(r"\b(?:it|its|this|that|these|those|they|them|he|she|him|her|his|hers|their|here|attached)\b", re.I)
+
+
+def points(question: str) -> bool:
+    """"When is it due": the question is about the thing in hand, not the notebook's calendar or its counts."""
+    text = " ".join((question or "").split())
+    return bool(IT.search(text)) and not WIDER.search(text)

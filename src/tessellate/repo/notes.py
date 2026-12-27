@@ -32,6 +32,10 @@ def by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:
     return list(session.scalars(select(Entry).where(Entry.id.in_(list(ids)))).all())
 
 
+def archived_among(session: Session, ids: Iterable[int]) -> set[int]:
+    return set(session.scalars(select(Entry.id).where(Entry.id.in_(list(ids)), Entry.archived_at.is_not(None))))
+
+
 def live_by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:
     """The notes with these ids that are not binned."""
     return list(session.scalars(select(Entry).where(Entry.id.in_(list(ids)), Entry.is_deleted.is_(False))).all())

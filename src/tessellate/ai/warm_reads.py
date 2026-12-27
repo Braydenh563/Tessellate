@@ -4,7 +4,7 @@ At 200 notes `/insights/patterns`, `/insights/day` and `/read` answer in 10 to
 40 ms warm, but the first call of each took 0.8 s, 1.6 s and 0.1 to 1.5 s
 (L-general-169): `inflect` built its engine on first use (1.1 s of
 import until `realise._unchecked`), and the recogniser compiles its date and window patterns on first
-use. Neither is per note, so `words` spends them behind the lock screen
+use. Neither is per note, so `warm_code` spends them behind the lock screen
 (`api/app.py` `_warm_routes`), once per process, and `warm` fills the existing
 caches of the notes with the unlock (`_warm_reads`); nothing
 new is cached per notebook. A lock
@@ -17,6 +17,7 @@ from __future__ import annotations
 import importlib
 import logging
 import pkgutil
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
 
 from tessellate.core import afterunlock, lazyre, text_memo
@@ -40,7 +41,11 @@ def emptied() -> bool:
     return _DONE["at"] is not None and _DONE["at"] != text_memo.times_forgotten()
 
 
-def words() -> None:
+#: The routes' own first readings, `(session, turns)` each: this module is below them, so they put themselves here.
+READERS: list[Callable] = []
+
+
+def warm_code() -> None:
     """What every answer needs and no note is read for, behind the lock screen (a second run costs 40 ms): the answer's own
     modules and patterns, the plural engine, the recogniser. The first question after a start paid for them, and it
     took 4.3 s at 2,000 notes (L-chat-8503)."""
@@ -49,8 +54,9 @@ def words() -> None:
 
     turns = afterunlock.Turns()
     for module in pkgutil.iter_modules(ai.__path__):
+        #: An engine loads when it is the one chosen, and an extra may not be installed.
         if module.name.endswith("_provider"):
-            continue  # an engine loads when it is the one chosen, and an extra may not be installed
+            continue
         importlib.import_module(f"{ai.__name__}.{module.name}")
         turns.rest()
     lazyre.compile_ahead(turns.rest)
@@ -61,29 +67,32 @@ def words() -> None:
 
 
 def warm(session_factory=None) -> None:  # noqa: ANN001
-    """`words`, then what is kept of the notes: every note's promises first, which any answer asks for, and the newest
+    """`warm_code`, then what is kept of the notes: every note's promises first, which any answer asks for, and the newest
     notes' facts in `factgraph`'s cache (built once per note revision, about 3 ms a note, so a cold
     `/insights/patterns` at 200 notes took 0.7 s). A failure leaves the first request to pay as before."""
     if _DONE["ran"] and not emptied():
         return
-    _DONE.update(ran=True, at=text_memo.times_forgotten())
-    try:
-        words()
-        if session_factory is not None:
-            from tessellate.ai import factgraph, insights, kept_numbers_store, promises
-            from tessellate.core import read_scope
+    with afterunlock.turn():
+        _DONE.update(ran=True, at=text_memo.times_forgotten())
+        try:
+            warm_code()
+            if session_factory is not None:
+                from tessellate.ai import factgraph, insights, kept_numbers_store, promises
+                from tessellate.core import read_scope
 
-            turns = afterunlock.Turns()
-            with session_factory() as session:
-                promises.read_ahead(session, turns)
-                for note in insights.recent_notes(session):
-                    factgraph.facts(note)
-                    turns.rest()
-                #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
-                read_scope.rescope(session, read_scope.every_open_space(session))
-                kept_numbers_store.read_ahead(session, turns)
-    except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
-        logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
+                turns = afterunlock.Turns()
+                with session_factory() as session:
+                    promises.read_ahead(session, turns)
+                    for note in insights.recent_notes(session):
+                        factgraph.facts(note)
+                        turns.rest()
+                    #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
+                    read_scope.rescope(session, read_scope.every_open_space(session))
+                    kept_numbers_store.read_ahead(session, turns)
+                    for reader in READERS:
+                        reader(session, turns)
+        except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
+            logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
 
 
 def warm_in_background(session_factory) -> None:  # noqa: ANN001

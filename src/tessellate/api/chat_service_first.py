@@ -159,7 +159,8 @@ def _two_acts_events(req: _StreamRequest, prepared: dict) -> Iterator[dict] | No
 
     two = None if req.offer_yes else two_acts.split(req.question)
     now = user_now(deps.get_config())
-    if not (two and acts.parse(two[0], now, req.history) and acts.parse(two[1], now, req.history)):
+    #: "... and pin it" reads alone as nothing: what it points at is the first act's note.
+    if not (two and acts.parse(two[0], now, req.history) and (two_acts.points_back(two[1]) or acts.parse(two[1], now, req.history))):
         return None
 
     def run() -> Iterator[dict]:
@@ -495,7 +496,14 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     quiz = _quiz_events(req, follow, ollama_running)
     if quiz is not None or req.skill:
         return quiz
-    return chat_extra.topic_events(req.session, req.question or "")
+    return chat_extra.topic_events(req.session, req.question or "") or _still_open_events(req)
+
+
+def _still_open_events(req: _StreamRequest) -> list[dict] | None:
+    """What is still open for a name, unless the question is about a note in hand or another day."""
+    if req.body.note_ids or req.body.open_note_id or req.body.as_of:
+        return None
+    return chat_extra.open_item_events(req.session, req.question or "", now=user_now(deps.get_config()).replace(tzinfo=None))
 
 
 def _kept_or_walked(req: _StreamRequest, ollama_running: bool) -> list[dict] | None:
@@ -531,7 +539,7 @@ def _unopened_link_events(req: _StreamRequest, link: str | None) -> list[dict] |
 
 def _held_or_told_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
     """What stands in what is held, else what is said to a message that only tells something."""
-    found = _held_or_open_events(req, follow)
+    found = chat_service_told.unlisted_events(req) or _held_or_open_events(req, follow)
     return chat_service_told.events(req, _composer_voice(), _reply_seed(req)[1]) if found is None else found
 
 
@@ -544,6 +552,15 @@ def _open_ended_events(req: _StreamRequest, question: str) -> list[dict]:
     return _suggest_events(composer_suggest.reply(req.question, _newest_titles(req.session), seed=_reply_seed(req)[1]))
 
 
+def _app_owned_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
+    """What is the app's to answer with a model or none: a step of a walk, a quiz, a job told as done."""
+    for found in (lambda: _kept_or_walked(req, ollama_running), lambda: _quiz_or_topic_events(req, follow, ollama_running),
+                  lambda: None if req.skill else chat_service_told.done_events(req)):
+        if (events := found()) is not None:
+            return events
+    return None
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -551,9 +568,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if req.images_raw or req.offer_act:
         return None  # the act a yes took up needs no reader of its words
     question = req.question or ""
-    if (walked := _kept_or_walked(req, ollama_running)) is not None:
-        return walked
-    if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
+    if (exact := _app_owned_events(req, follow, ollama_running)) is not None:
         return exact
     link = composer_web.url_in(question)
     if not _app_answers(req, ollama_running):

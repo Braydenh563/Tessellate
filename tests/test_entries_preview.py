@@ -70,7 +70,8 @@ def test_a_preview_row_carries_the_numbers_of_the_whole_text(client):
     made = client.post("/entries", json={"content": text, "defer_filing": True}).json()
     row = next(r for r in client.get("/entries?preview=60").json() if r["id"] == made["id"])
     assert row["content_truncated"] is True and len(row["content"]) <= 60
-    assert (row["word_count"], row["tasks_open"], row["tasks_done"]) == (len(text.split()), 2, 1)
+    #: The one word count (L-chat-7403): three task words and the body, not the title line or the marks.
+    assert (row["word_count"], row["tasks_open"], row["tasks_done"]) == (303, 2, 1)
     whole = next(r for r in client.get("/entries").json() if r["id"] == made["id"])
     assert whole["word_count"] is None  # a whole row is counted by whoever holds it
 

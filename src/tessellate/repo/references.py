@@ -115,14 +115,16 @@ def entries_holding(session: Session, like: str) -> list[Entry]:
     )
 
 
-def notes_saying(session: Session, likes: Iterable[str]) -> list[tuple[int, str]]:
-    """(id, text) of the live, finished, non-private notes matching any of the LIKE patterns."""
+def notes_saying(session: Session, likes: Iterable[str], within: set[int] | None = None) -> list[tuple[int, str]]:
+    """(id, text) of the live, finished, non-private notes matching any of the LIKE patterns; only of `within` when given."""
     said = [Entry.content.ilike(like, escape=LIKE_ESCAPE) for like in likes]
     if not said:
         return []
     query = select(Entry.id, Entry.content).where(
         Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_draft.is_(False), Entry.is_board.is_(False), or_(*said)
     )
+    if within is not None:
+        query = query.where(Entry.id.in_(within))
     return [(i, text or "") for i, text in session.execute(query)]
 
 

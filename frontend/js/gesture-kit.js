@@ -546,6 +546,8 @@
     //: gives a menu 200ms of grace from such a scroll.
     window._menuOpenedAt = performance.now();
     const home = menu.parentElement;
+    //: A canvas may stand as the opener (a topic's sheet): it only takes the focus back.
+    const kebab = opener.hasAttribute("aria-haspopup");
     let closeSheet = null;
     let sheetCard = null;
     // A group's row and a level's back row move inside the sheet (`buildMenuGroupButton`), so they leave it open.
@@ -569,7 +571,7 @@
       },
       onClose: () => {
         closeSheet = null;
-        opener.setAttribute("aria-expanded", "false");
+        if (kebab) opener.setAttribute("aria-expanded", "false");
       },
       //: After the sheet's exit (`openSheet`'s `onGone`), so the card is not an
       //: empty rectangle while it leaves. Skipped when the menu has already
@@ -586,7 +588,7 @@
         });
       },
     });
-    opener.setAttribute("aria-expanded", "true");
+    if (kebab) opener.setAttribute("aria-expanded", "true");
   }
 
   //: Clear all, undoable (L-ui-modernisation-355); the click handler is in phone-shell.js, and a

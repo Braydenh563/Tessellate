@@ -39,7 +39,7 @@ const ctx = {
   attachDocumentToChat: (id, name) => { log.push(["doc", id, name]); return true; },
   attachBoardToChat: (id, name) => { log.push(["board", id, name]); return true; },
   attachLibraryFile: (id, name) => { log.push(["file", id, name]); return true; },
-  onSurface: () => {}, $: () => null, lazyScript: (file) => log.push(["lazy", file]),
+  onViewportResize: () => () => {}, onSurface: () => {}, $: () => null, lazyScript: (file) => log.push(["lazy", file]),
 };
 ctx.window = ctx;
 vm.createContext(ctx);

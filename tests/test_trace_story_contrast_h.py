@@ -21,7 +21,8 @@ import re
 from pathlib import Path
 
 CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
-DOCK = (CSS / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+#: The trace card's rules load with the graph, out of the boot CSS.
+DOCK = (CSS / "graph-lazy.css").read_text(encoding="utf-8")
 MISC = (CSS / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 

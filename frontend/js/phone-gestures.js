@@ -51,7 +51,7 @@
       if (event.pointerType !== "touch" || !window.matchMedia(PHONE_TABS).matches) return;
       const li = event.target.closest("li[data-id]");
       if (!li || li.querySelector("textarea")) return; // the edit form is not a row
-      if (event.target.closest("button, a, input, select, [contenteditable]")) return;
+      if (event.target.closest("button:not(.open-what), a, input, select, [contenteditable]")) return;
       row = li;
       startX = event.clientX;
       startY = event.clientY;
@@ -116,6 +116,14 @@
       right: (li) => li.querySelector('input[type="checkbox"]')?.click(),
     });
   });
+
+  //: It covers the window, so it goes with the tab it stands over: "Show in graph" from its menu opened the graph under it.
+  //: `revealTab` calls this as it changes tab, before it keeps the new one's name (navigation.js).
+  const more = syncPhoneMoreButton;
+  syncPhoneMoreButton = (tab) => {
+    if (tab !== prefs.get("activeTab", null)) notePageClose?.();
+    more(tab);
+  };
 
   function openNotePage(entry, returnFocus = null) {
     if (!entry || notePageOpenId === entry.id) return;
@@ -198,5 +206,5 @@
   }
 
   onSurface("notes", initNotePage);
-  Object.assign(window, { refreshNotePageNow });
+  Object.assign(window, { initRowSwipe, refreshNotePageNow });
 })();

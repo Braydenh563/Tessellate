@@ -942,7 +942,7 @@ const POPUP_TOOLS = [
   {
     id: "calculator", name: "Calculator and equations", icon: "ph:calculator", group: "Ask & chat", widget: "calculator",
     keywords: "calculator calc sum maths math work out percent convert units currency keypad equation formula symbol fraction greek matrix integral latex alt word",
-    about: "Sums, conversions and equations in one dialog, with no model; Alt+= opens the equation tab in a text box, /calc the calculator in Chat.",
+    about: "Sums, conversions and equations, with no model; Alt+= opens equations in a text box, /calc in Chat.",
     keys: "Alt+= or /calc", where: "Equation in text boxes, Calculator in Chat",
     //: `t`: the box a slash row was typed in, which outranks the palette's last box (a stale one sent "/calc" in a note to the Ask box).
     guide: "calculator", open: (t) => ensureModule("appPalette").then(() => popupToolMaths({ target: t || null })),
@@ -980,7 +980,7 @@ const POPUP_TOOLS = [
   {
     id: "diagram", name: "Diagram builder", icon: "ph:flow-arrow", group: "Documents", widgetExempt: "It needs a full dialog or a document, too big for a card.",
     keywords: "flowchart mind map timeline sequence mermaid mmd draw process boxes arrows",
-    about: "Build a flowchart, mind map, timeline or sequence diagram from blocks, into what you write, a board or a new .mmd file.",
+    about: "Build a flowchart, mind map, timeline or sequence diagram in blocks, into your writing, a board or a .mmd file.",
     keys: "/diagram", where: "Diagram builder, from Insert or the command palette",
     guide: "diagram-builder", open: (t) => (t ? ensureModule("library") : lazyScript("/js/documents-mermaid.js")).then(() => diagramModel.door({ target: t || null })),
   },

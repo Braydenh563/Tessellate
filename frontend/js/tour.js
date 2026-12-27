@@ -860,7 +860,6 @@
     if (!keepSettings && settingsModalOpen()) {
       call("closeSettingsModal");
     }
-    if (shown("palette-overlay")) call("closePalette");
     if (shown("features-overlay")) call("closeFeatures");
     if (shown("shortcuts-overlay")) call("closeShortcuts");
     if (shown("notif-panel")) call("closeNotifications");

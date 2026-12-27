@@ -610,10 +610,13 @@ def warm_footprints() -> None:
     (L-general-566: the first `GET /extras` walked every installed package's
     files, 5,058 ms on the owner's machine, the first open of Settings). Run
     at launch on a thread; an extra that fails to read is left for the request."""
+    from tessellate.core import afterunlock
+
     for extra in EXTRAS:
         try:
             if is_installed(extra):
-                footprint(extra)
+                with afterunlock.turn():
+                    footprint(extra)
         except Exception:  # noqa: BLE001  # a warm-up must never stop the launch
             _logger.debug("couldn't warm the footprint of %s", extra.id, exc_info=True)
 
@@ -967,7 +970,7 @@ def _requirements_path() -> Path:
 #: an install used to take whatever PyPI's newest release was that day.
 #: The floor is the release current on 2026-11-21 (read from PyPI), the cap
 #: the next major, or the next minor for a 0.x project, as requirements.txt
-#: caps its own (llama-cpp-python is one lower: see LLAMA_WHEEL_HASHES);
+#: caps its own (llama-cpp-python is one lower: see LLAMA_PINS);
 #: fastembed's bound is requirements.txt's. A constraint, not
 #: a requirement, so it bounds the package wherever it is pulled in and the
 #: extra's `packages` stay names. The hashed locks (L-world-class-691,

@@ -60,38 +60,23 @@
 
   // --- elsewhere in your notebook ----------------------------------------------
 
-  // The related row: notes linked to the cited ones (`_linked_notes`), or on the
-  // empty path documents, chats and reminders holding the question's words
-  // (`_related_elsewhere`), instead of a dead-end "I couldn't find any notes".
-  // Chips, as every "here is something to open" row, landing on the thing itself.
-  function mutedSpan(cls, text) {
-    const span = document.createElement("span");
-    span.className = `muted ${cls}`;
-    span.textContent = text;
-    return span;
-  }
-
+  // Notes linked to the cited ones (`api/chat_related.py`), or on the empty path the documents, chats and reminders that
+  // hold the question's words (`_related_elsewhere`): the app's one connection row, the thing first and why it is worth
+  // opening whole under it (L-chat-8506). The box is there at once, its rows when connections.js is in.
   function renderRelatedElsewhere(target, items) {
     if (!target || !items || !items.length) return;
-    const row = Object.assign(document.createElement("div"), { className: "answer-related", items });
-    row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
-    const groups = new Map(); //: L-chat-1656: notes sharing a reason sit under it, said once.
-    for (const item of items) groups.set(item.reason || "", [...(groups.get(item.reason || "") || []), item]);
-    for (const [reason, group] of groups) {
-      const block = Object.assign(document.createElement("div"), { className: "answer-related-group" });
-      block.setAttribute("role", "group");
-      if (reason) block.appendChild(mutedSpan("answer-related-why", reason));
-      const chips = Object.assign(document.createElement("div"), { className: "answer-related-chips" });
-      for (const item of group) {
-        const button = Object.assign(document.createElement("button"), { type: "button", className: "chip chip-interactive answer-related-chip" });
-        setNoteLabel(button, thingKind(item.kind) ? thingIcon(item.kind) : "ph:link", item.label || item.kind, 120);
-        button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
-        button.addEventListener("click", () => openThing(item.kind, item.id));
-        chips.appendChild(button);
+    const box = Object.assign(document.createElement("div"), { className: "answer-related", items });
+    const head = Object.assign(document.createElement("span"), { className: "muted answer-grounding-label", textContent: "Elsewhere in your notebook" });
+    const rows = Object.assign(document.createElement("div"), { className: "connection-rows" });
+    rows.setAttribute("role", "group");
+    rows.setAttribute("aria-label", head.textContent);
+    box.append(head, rows);
+    target.appendChild(box);
+    return ensureModule("connections").then(() => {
+      for (const { kind, id, label, reason } of items) {
+        rows.appendChild(connectionRowEl(thingIcon(thingKind(kind) ? kind : "note"), label || kind, `Open this ${kind}`, { why: reason }, () => openThing(kind, id)));
       }
-      row.appendChild(block).appendChild(chips);
-    }
-    target.appendChild(row);
+    }).catch(() => box.remove());
   }
 
   // --- the notebook in cards ---------------------------------------------------
@@ -1253,7 +1238,7 @@
     const [head, ...rest] = content.trim().split("\n");
     const title = content ? noteLabel({ content: head }, 60) : name || "A note";
     //: The server's count is over the whole note; a clipped list row holds its first 300 characters.
-    const words = entry?.word_count ?? (content ? wordCount(plainText(content)) : 0);
+    const words = entry?.word_count ?? wordCount(content, true);
     //: A one-line note cut short in the title is read in full under it.
     const opening = (rest.length ? plainText(rest.join("\n")) : title.endsWith("…") ? plainText(content) : "").trim();
     return replyCard({
