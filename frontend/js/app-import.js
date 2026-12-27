@@ -312,7 +312,7 @@
     if (body.attachments) parts.push(`${nounCount(body.attachments, "file")} came in.`);
     if (body.library) parts.push(`${nounCount(body.library, "file")} no note shows ${body.library === 1 ? "is" : "are"} in the Library.`);
     if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
-    if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
+    if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).map((line) => line.replace(/\.+$/, "")).join("; ")}.`);
     if (unused) parts.push(`${nounCount(unused, "file")} no note points at stayed in the folder.`);
     if (!body.found && !body.library && !body.boards?.length && !body.already) parts.splice(0, parts.length, nothing);
     if (body.stopped) parts.unshift("Stopped part way.");
@@ -488,7 +488,7 @@
     const status = $("import-app-status");
     const last = await apiJson("/import/latest", { silent: true }).catch(() => null);
     if (!last?.id || !status || status.textContent.trim()) return;
-    status.textContent = `Last import: ${last.label}, ${whenText(last.finished_at)}. `;
+    status.textContent = `Last import: from ${last.label}, ${whenText(last.finished_at)}. `;
     status.append(importReportButton(last.id));
   }
   sayLastImport();
