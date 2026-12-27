@@ -589,7 +589,7 @@ function renderLibraryContextBars() {
     // one thing it said that this bar did not. It is the difference between a
     // bin you can trust to clear itself and one you assume you have to empty.
     $("library-bin-note").textContent =
-      `Each is kept for ${nounCount(renderLibrary.binDays(), "day")}, then cleared. Open one to read it, or restore it from its ⋯ menu.`;
+      `Each is kept for ${nounCount(renderLibrary.binDays(), "day")}, then cleared. Open one to read it, or tick several to restore them.`;
   }
   // The audit trail's one action, on its own screen (BACKLOG 115 row 11).
   $("library-activitybar").classList.toggle("hidden", libraryKind !== "activity");
@@ -608,6 +608,7 @@ function renderLibraryContextBars() {
   // is offering a button that cannot work.
   const allBinned = chosen.every((key) => key.startsWith("archived:"));
   $("library-bulk-restore").classList.toggle("hidden", !allBinned);
+  bar.classList.toggle("is-bin", allBinned);
   //: Tags, category and a property for the notes ticked (WORLD_CLASS_PLAN
   //: decision 65, L-world-class-392): the dialogs the Notes bar opens, given
   //: the notes' ids. Documents, chats and files carry none of the three.

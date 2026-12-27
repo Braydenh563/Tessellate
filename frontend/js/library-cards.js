@@ -649,8 +649,14 @@ onSurface("library", () => {
     });
   }
 });
-// The bin's own control, on the bin's own screen.
+//: Every binned thing, of any kind, as the Library lists them.
+const binnedItems = async () => (await apiJson("/library").catch(() => null))?.items?.filter((item) => item.kind === "archived") || [];
+
+// The bin's own controls, on the bin's own screen.
 onSurface("library", () => {
+  $("library-bin-restore").addEventListener("click", async () => {
+    await bringBack(await binnedItems());
+  });
   $("library-bin-empty").addEventListener("click", async () => {
     const count = libraryCounts.archived || 0;
     const ok = await confirmDialog(
@@ -660,7 +666,7 @@ onSurface("library", () => {
     if (!ok) return;
     //: The binned ids, asked for before they are gone, so what this device kept of
     //: each goes with it (`undoStoreClear.purged`).
-    const binned = (await apiJson("/library").catch(() => null))?.items?.filter((item) => item.kind === "archived") || [];
+    const binned = await binnedItems();
     try {
       await apiJson("/recycle-bin/empty", { method: "POST" });
       for (const item of binned) undoStoreClear.purged(binRoutes(item).noun, item.id);

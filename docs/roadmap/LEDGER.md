@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 0 | 0 | 21 | 15 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 46 | 9 | 0 | 17 | 55 |
-| all | 0 | 98 | 16 | 1 | 97 | 114 |
+| general | 0 | 51 | 9 | 0 | 17 | 60 |
+| all | 0 | 103 | 16 | 1 | 97 | 119 |
 
 ## Dispatch
 
@@ -153,6 +153,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10851** `general` open, S: A screensaver start's leftover nodes are over the limit when the computer is busy. From w-graphtime, L-general-10151. Evidence: test_a_start_leaves_nothing_behind: 103 nodes a start in one whole run at load average 14 (limit 40), 16 when PART=rest ran alone; the figure may not have dozed off in its 2 s
 - [ ] **L-general-10950** `general` open, M: Notes scrolls at 40 to 55 ms a frame at 4x CPU, glass or not. From hub A brief, w-speedsix-1227, 2026-12-27. Evidence: 4x CPU, 3,000 notes, 1440x900, headless: 50 ms a frame against 34 is not reproduced as a cost of glass on the page's own thread. Default glass 42 to 46 ms a frame, off 42 to 44; clear dark glass with sheen and background art 51 to 57 against 44, and the main thread does the same work: the extra is the graphics process drawing in software (2,550 ms against 670 over 200 frames), which a graphics card does. Sheen, shadow, chip clips and blur were each switched off alone, one at a time: all inside the noise. Fixed on the way: the arrow's search for form buttons and the look for open menus walked the whole page on every frame (script of 80 notches 1,710 to 1,410 ms). What a notch costs now, both looks: script 17, paint 11 to 18, layers 10, style 11, layout 9 ms. Left: each icon's nudge is a transform of its own (204 in view; without them the layer pass read 7.9 from 11.1 in one run, not repeated); a trace from the owner's PC with glass on
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report. w-loose 2026-12-27: blind tester started and stopped at the context limit before reporting; nothing checked.
+- [ ] **L-general-12400** `general` open, S: Import files with a vault zip: the preview names each note by its file, the saved note is named by its first words. From w-importback-1227. Evidence: blind test; dir_import.note_from_vault_file keeps text unchanged on purpose. Recommend: a zip holding [[links]] goes through the vault reader, which titles it
+- [ ] **L-general-12401** `general` open, S: A note card drops its file's name from the first words: 'Loose thought.' from Loose.md reads 'thought.'. From w-importback-1227. Evidence: blind test, Bin card at 1440; open note shows full text
+- [ ] **L-general-12402** `general` open, S: Import preview cuts a very long title mid-letter with no ellipsis. From w-importback-1227. Evidence: blind test, 1440 and 390
+- [ ] **L-general-12403** `general` open, S: A zip-imported note card says 'Linked by 1 note' while Connections says 'Mentioned, not linked'. From w-importback-1227. Evidence: blind test, Loose thought note
+- [ ] **L-general-12404** `general` open, S: Import Obsidian takes a folder only: a zipped vault has to go through Import files. From w-importback-1227. Evidence: blind test; see the zip title row
 - [ ] **L-general-12201** `general` open, S: Binning from the Library or in bulk, and Delete for good, say nothing about the note's reminders. From roam-sonnet14. Evidence: note-cards-late.js says it on a single bin only
 - [ ] **L-general-12203** `general` open, S: Remind me on a low note opens its form below the fold. From roam-sonnet14. Evidence: blind test 2026-12-27: note menu Add, Remind me on a low note opens the form at y 893 to 925 of 900
 - [ ] **L-general-12204** `general` open, S: Six red tests on the hub base 8707b7dd. From roam-sonnet14. Evidence: fail at 8707b7dd too: test_notes_audit_ui_1031 (5, navigation.js previewBlocks), test_daily_strip::test_walking_the_strip_never_asks_the_streak_again

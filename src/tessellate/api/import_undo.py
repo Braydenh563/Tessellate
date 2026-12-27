@@ -44,8 +44,20 @@ def _report(report_id: str) -> dict:
     return report
 
 
+def standing(session: Session, report: dict) -> dict:
+    """The report as things stand: an Undo whose notes were all restored from the Bin is no longer one."""
+    done = report.get("undone")
+    if not done or not done["notes"] or done["media"] or done["reminders"]:
+        return report
+    if not all(entry.is_deleted is False for entry in _entries(session, done["notes"])):
+        return report
+    del report["undone"]
+    import_report.keep(deps.get_config().data_dir, report)
+    return report
+
+
 def undo(session: Session, report_id: str) -> dict:
-    report = _report(report_id)
+    report = standing(session, _report(report_id))
     if report.get("undone"):
         return report["undone"] | {"already": True}
     wanted = report["made"]
@@ -109,8 +121,8 @@ def _drop_categories(session: Session, ids: list[int]) -> list[dict]:
             continue
         with including_binned(session):
             held = list(session.scalars(select(Entry.id).where(Entry.category_id == category_id)))
-        out.append({"was": category_id, "name": category.name, "space": category.workspace_id, "notes": held})
-        manager_categories.delete_category(session, category_id)
+        out.append({"was": category_id, "name": category.name, "space": category.workspace_id, "place": category.colour_place, "notes": held})
+        manager_categories.delete_category(session, category_id, remember_binned=True)
     return out
 
 
@@ -122,9 +134,10 @@ def redo(session: Session, report_id: str) -> dict:
     again: dict[int, int] = {}
     for kept in done["categories"]:
         category = manager.get_or_create_category(session, kept["name"], workspace_id=kept["space"])
+        manager.take_place(session, category, kept.get("place"))
         again[kept["was"]] = category.id
         for entry in _entries(session, kept["notes"]):
-            entry.category_id = category.id
+            entry.category_id, entry.binned_category, entry.binned_place = category.id, None, None
     session.commit()
     media = []
     for token, under in done["media"]:

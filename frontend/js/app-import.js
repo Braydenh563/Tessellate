@@ -22,8 +22,11 @@
   //: The words of an import, and what each says of the rows ticked. A backup looked inside brings its own (`asks`).
   const importWords = (label, rows, more, moreHere = 0) => ({
     title: "Import preview",
-    sub: `${notesAndBoards(rows.filter((row) => !row.board).length + more, rows.filter((row) => row.board).length)} from ${label}. Untick any you do not want.`,
+    sub: `${notesAndBoards(rows.filter((row) => !row.board).length + more, rows.filter((row) => row.board).length)} from ${label}.`
+      + (rows.length && rows.every((row) => row.already && !row.missing && !row.edited) ? "" : " Untick any you do not want."),
     verb: "Import", what: "note", stop: "Import nothing", off: false,
+    //: Importing one already here would make nothing (the same files are one note, never a twin), so it cannot be ticked.
+    locked: (row) => Boolean(row.already && !row.missing && !row.edited),
     count(ticked, query = "") {
       const changed = query.includes(UPDATE_OFF) ? 0 : rows.filter((row, at) => ticked[at] && row.edited).length;
       const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
@@ -32,6 +35,7 @@
       const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
       const over = changed ? ` ${nounCount(changed, "note")} here will be updated.` : "";
       const made = changed && n === mend + changed && !boards ? "" : `${notesAndBoards(n - mend - changed, boards)} will be imported.`;
+      if (!n && rows.length && rows.every((row) => this.locked(row))) return "Everything here is already in your notes.";
       return `${made}${over}${back}`.trim() + (more > moreHere ? ` The ${more - moreHere} past the first ${rows.length} come too.` : "")
         + (moreHere ? ` ${moreHere} past the first ${rows.length} ${moreHere === 1 ? "is" : "are"} already here.` : "");
     },
@@ -94,6 +98,7 @@
       //: Each row's tick, read by Import and set by Select all; the boxes write it.
       const ticked = rows.map((row) => !row.already || row.missing > 0);
       if (asks.off) ticked.fill(false);
+      const locked = (at) => Boolean(asks.locked?.(rows[at]));
       const boxes = [];
       //: What the search holds, and the rows it leaves: a tick stays while its row is out of sight.
       let needle = "";
@@ -119,12 +124,11 @@
             const n = ticked.filter(Boolean).length + more - moreHere;
             const files = loose && !(choices.query || "").includes(LOOSE_OFF) ? loose : 0;
             summary.textContent = asks.count(ticked, choices.query);
-            setLabel(run, `ph:check ${asks.verb} ${n || nounCount(files, "file")}`);
+            setLabel(run, [`ph:check ${asks.verb}`, n || (files ? nounCount(files, "file") : "")].filter(Boolean).join(" "));
             run.disabled = n + files === 0;
           };
           const all = (on) => () => {
-            if (!needle) ticked.fill(on);
-            else for (let at = 0; at < rows.length; at += 1) if (shows(at)) ticked[at] = on;
+            for (let at = 0; at < rows.length; at += 1) if ((!needle || shows(at)) && !locked(at)) ticked[at] = on;
             boxes.forEach((box, at) => { box.checked = ticked[at]; });
             refresh();
           };
@@ -163,6 +167,7 @@
             const box = document.createElement("input");
             box.type = "checkbox";
             box.checked = ticked[at];
+            box.disabled = locked(at);
             box.addEventListener("change", () => {
               ticked[at] = box.checked;
               refresh();
@@ -337,11 +342,13 @@
     if (body.imported >= 50) window.atlasOn?.("haul");
     if (body.report) status.append(" ", importReportButton(body.report));
     if ((ids.length || body.media?.length || body.updated) && (await ensureModule("settingsData"))) undoImport(body, status);
+    else toast(status.textContent); // nothing to take back, and no Undo toast to say it
     refreshEntries([...ids, ...(body.mended || [])]).catch(() => {});
     refreshJobRuns();
   }
 
   async function importFromApp(spec) {
+    $("import-app-status").classList.remove("error"); //: a file chosen before this loaded skipped the button's own
     const input = $(spec.input);
     const status = $("import-app-status");
     const picked = [...input.files];
@@ -400,7 +407,7 @@
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
       await importedWithUndo(await response.json().catch(() => ({})), status, (body) => importedLine({ ...body, already: (body.already || 0) + here }, spec.label, nothing, unused));
     } catch (error) {
-      status.textContent = error.message || `Couldn't import from ${spec.label}.`;
+      status.textContent = `Couldn't import from ${spec.label}. ${error.message || ""}`.trim();
       status.classList.add("error");
     }
   }
@@ -474,7 +481,9 @@
     said.setAttribute("role", "status");
     const kept = undoKept(report.id, said);
     let undone = !!report.undone;
-    const button = smallButton("", "", async () => {
+    //: Made with its words: `smallButton` squares a button that has none, and it stayed square once worded.
+    const words = () => (undone ? "ph:arrow-clockwise Bring this import back" : "ph:arrow-counter-clockwise Undo this import");
+    const button = smallButton(words(), "", async () => {
       button.disabled = true;
       try {
         await (undone ? kept.again() : kept.back());
@@ -486,7 +495,7 @@
       say();
     });
     const say = () => {
-      setLabel(button, undone ? "ph:arrow-clockwise Bring this import back" : "ph:arrow-counter-clockwise Undo this import");
+      setLabel(button, words());
       button.title = undone ? "Restore what this import made" : "Bin the notes and files it brought in";
     };
     say();
