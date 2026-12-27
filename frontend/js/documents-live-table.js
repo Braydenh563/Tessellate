@@ -81,7 +81,7 @@
     if (!docCmView || !CM || !docCmParts.live) return;
     if (docCmPartIs(docCmParts.live, on)) return;
     docCmView.dispatch({
-      effects: docCmParts.live.reconfigure(on ? docLiveExtensions(CM) : []),
+      effects: docCmParts.live.reconfigure(on ? [docLiveExtensions.properties(CM), docLiveExtensions(CM)] : []),
     });
   }
 
@@ -145,7 +145,7 @@
     return [docLivePlugin(CM), docMeasureNextFrame.hidden.field(CM),
       docTablePipeInput(CM), docTableGripsPlugin(CM), docColumnsField(CM), docColumnsArrowKeymap(CM), docColumnsField.pageBreak(CM),
       docMermaidField(CM), docMathRender.graphField(CM), docMathRender.chartField(CM), docMathRender.baseField(CM),
-      docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM)];
+      docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM), docStyles.plugin(CM)];
   }
 
   //: The stretch that differs between two texts: common head length, common tail length.
@@ -157,6 +157,26 @@
     while (tail < room - from && old.charCodeAt(old.length - 1 - tail) === next.charCodeAt(next.length - 1 - tail)) tail += 1;
     return { from, tail, old, next };
   }
+
+  //: **Live's caret stops at the body** (L-documents-10900). The panel is where properties are edited and the
+  //: block is hidden, so Up from the first line, Ctrl+A or a Backspace there must not reach it: it came back as raw
+  //: front matter. A find jump still may, so a match in the block can be seen. A document's only: a note has no panel.
+  docLiveExtensions.properties = (CM) => CM.state.EditorState.transactionFilter.of((tr) => {
+    if (!tr.selection && !tr.docChanged) return tr;
+    const doc = tr.startState.doc;
+    if (doc.sliceString(0, 4) !== "---\n") return tr;
+    const start = docFrontmatterParse.bodyStart(docStr(doc));
+    if (!start) return tr;
+    if (tr.docChanged) {
+      let joins = false;
+      if (tr.isUserEvent("delete") && tr.startState.selection.main.from >= start) tr.changes.iterChangedRanges((from) => { joins ||= from < start; });
+      return joins ? [] : tr;
+    }
+    if (tr.isUserEvent("select.search") || !tr.selection.ranges.some((r) => r.from < start)) return tr;
+    const { EditorSelection } = CM.state;
+    const past = (at) => Math.max(at, start);
+    return [tr, { selection: EditorSelection.create(tr.selection.ranges.map((r) => EditorSelection.range(past(r.anchor), past(r.head))), tr.selection.mainIndex), sequential: true }];
+  });
 
   //: **A drag handle for a Live block** (audit 1102 DX29; Notion's grip). Beside
   //: the block under the pointer a grip appears in the page margin; dragging it

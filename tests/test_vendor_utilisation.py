@@ -94,6 +94,8 @@ CALLED_FLOOR = {
     #: paths, getValue, setValue, insert, executeCommand, the keyboard policy, menuItems.
     "mathlive": 10,
     "docx": 12,
+    #: The engine, its items, every citation at once, the list and the output format.
+    "citeproc": 5,
     #: The whiteboard pen and marker: getStroke (whiteboard-ink-more.js).
     "perfectfreehand": 1,
     #: L-general-7650: the bundle's entry offers AES-GCM's two calls and nothing else.

@@ -13,13 +13,13 @@ from __future__ import annotations
 import hashlib
 import re
 from datetime import datetime, timedelta
-from functools import lru_cache
 
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise, reminder_parser, reminder_suggest
 from tessellate.ai.recognise_repeats import says_repeat
 from tessellate.ai.recognise_rules import next_occurrence
+from tessellate.core import text_memo
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_END
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
@@ -55,7 +55,7 @@ def _turn(spans: list) -> bool | None:
     return clock if clock or dated else None
 
 
-@lru_cache(maxsize=2048)
+@text_memo.lru(2048)
 def _read(sentence: str, morning: datetime) -> dict | None:
     """The repeating reminder a sentence states, from the start of the day `morning`, or None. Kept by the day: a line
     says the same thing each time the page is opened, and reading one takes about a millisecond."""

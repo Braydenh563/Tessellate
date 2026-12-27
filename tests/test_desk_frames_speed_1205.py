@@ -36,17 +36,25 @@ def _node(script: str) -> dict:
 SOURCE = (JS_DIR / "desk-frames.js").read_text(encoding="utf-8")
 
 
+def _page(frames: int) -> str:
+    """The queue's own functions with a picture that loads when the script says, and the next task run at once."""
+    limits = [re.search(rf"^const {name} = .*$", SOURCE, re.M).group(0) for name in ("DESK_FRAMES_PER_POLL", "DESK_FRAMES_IN_FLIGHT")]
+    return (
+        "const DESK_FRAME_BOX = {width: 1, height: 1}; const DESK_FRAME_SCALE = 2; const deskFrames = {job: null};\n"
+        + "\n".join(limits) + "\n"
+        "function deskFramesPose() {} function deskFramesEnd(job) { job.done = true; } const deskFramesLater = (run) => run();\n"
+        "let pending = []; function deskFramesShot() { return {then(ok) { pending.push(() => ok('png')); }}; }\n"
+        + "\n".join(_fn(SOURCE, name) for name in ("deskFramesFill", "deskFramesDraw", "deskFramesNext")) + "\n"
+        f"deskFrames.job = {{queue: Array.from({{length: {frames}}}, (_, i) => ({{name: 'f' + i}})), done: false, results: [],"
+        " error: '', drawing: 0, filling: false};\n"
+    )
+
+
 def test_the_page_draws_on_and_a_poll_takes_every_frame_ready() -> None:
     """The page draws without waiting for a poll and a poll takes up to eight ready frames: 12 frames in 4 polls (a
     wait, 8, 4, the done), where a frame begun only by a poll took two polls (a wait, then the frame)."""
-    draw = _fn(SOURCE, "deskFramesDraw") if "function deskFramesDraw(" in SOURCE else ""
     script = (
-        "const DESK_FRAME_BOX = {width: 1, height: 1}; const DESK_FRAME_SCALE = 2; const deskFrames = {job: null};\n"
-        + re.search(r"^const DESK_FRAMES_PER_POLL = .*$", SOURCE, re.M).group(0) + "\n"
-        "function deskFramesPose() {} function deskFramesEnd(job) { job.done = true; }\n"
-        "let pending = []; function deskFramesShot() { return {then(ok) { pending.push(() => ok('png')); }}; }\n"
-        + draw + "\n" + _fn(SOURCE, "deskFramesNext") + "\n"
-        "deskFrames.job = {queue: Array.from({length: 12}, (_, i) => ({name: 'f' + i})), done: false, results: [], error: '', busy: false};\n"
+        _page(12) +
         "let polls = 0, frames = 0;\n"
         "for (;;) {\n"
         "  const answer = deskFramesNext(); polls += 1;\n"
@@ -59,6 +67,34 @@ def test_the_page_draws_on_and_a_poll_takes_every_frame_ready() -> None:
     assert _node(script) == {"polls": 4, "frames": 12}  # measured before the fix: 25 polls
 
 
+def test_a_frame_does_not_wait_for_the_one_before_to_load() -> None:
+    """A picture's load is what waits in a minimised window (Windows runner: 48 frames in 30 to 35 s, one after
+    another): eight are under way before any has loaded."""
+    script = _page(12) + "deskFramesNext();\nprocess.stdout.write(JSON.stringify({under_way: pending.length, left: deskFrames.job.queue.length}));"
+    assert _node(script) == {"under_way": 8, "left": 4}
+
+
+def test_overlapping_waits_are_counted_once() -> None:
+    """Eight pictures waiting at once are one wait on the clock, not eight."""
+    script = (
+        _fn(SOURCE, "deskFramesWaited")
+        + "\nconst job = {}; process.stdout.write(JSON.stringify([[0, 100], [1, 101], [2, 50], [200, 230]]"
+        + ".map(([a, c]) => deskFramesWaited(job, a, c))));"
+    )
+    assert _node(script) == [100, 1, 0, 30]
+
+
+def test_custom_animation_and_transition_names_are_not_read_for_a_still_picture() -> None:
+    """Windows, 2026-12-27: 48 frames in 27 s (limit 15), most of it reading 672 names an element a frame."""
+    script = (
+        "const deskFrames = {}; const document = {documentElement: {}};\n"
+        "function getComputedStyle() { return ['--accent', 'animation-name', 'transition-delay', 'transform', 'fill']; }\n"
+        + _fn(SOURCE, "deskFramesProps") + "\n"
+        "process.stdout.write(JSON.stringify({names: deskFramesProps()}));"
+    )
+    assert _node(script) == {"names": ["transform", "fill"]}
+
+
 def test_a_baked_copy_leaves_out_what_it_would_compute_anyway() -> None:
     """A value is written only when it differs from the bare default or from the parent's; the root keeps all."""
     script = (
@@ -67,7 +103,8 @@ def test_a_baked_copy_leaves_out_what_it_would_compute_anyway() -> None:
         "  values, childNodes: kids, cloneNode() { const c = {written: {}, kids: [], style: {setProperty(k, v) { c.written[k] = v; }},\n"
         "  removeAttribute() {}, appendChild(k) { c.kids.push(k); return k; }}; return c; }}; }\n"
         "function getComputedStyle(e) { const v = e.values; return Object.assign(Object.keys(v), {getPropertyValue: (k) => v[k]}); }\n"
-        "function deskFramesBare() { return new Map([['fill', 'black'], ['opacity', '1'], ['box-sizing', 'content-box']]); }\n"
+        "function deskFramesProps() { return ['fill', 'opacity', 'box-sizing']; }\n"
+        "function deskFramesBare() { return ['black', '1', 'content-box']; }\n"
         + _fn(SOURCE, "deskFramesBake") + "\n"
         "const child = el('path', {fill: 'black', opacity: '0.5', 'box-sizing': 'content-box'});\n"
         "const root = el('g', {fill: 'red', opacity: '1', 'box-sizing': 'content-box'}, [child]);\n"
@@ -110,6 +147,7 @@ def test_a_frame_is_valid_xml_with_one_namespace() -> None:
         "const deskFramesBake = el; const document = {createElementNS: el, createElement: el};\n"
         "class XMLSerializer { serializeToString() { return '<div xmlns=\"http://www.w3.org/1999/xhtml\"></div>'; } }\n"
         "class Image { set src(v) { svg = decodeURIComponent(v); setTimeout(() => this.onload()); } }\n"
+        + _fn(SOURCE, "deskFramesWaited") + "\n"
         + _fn(SOURCE, "deskFramesShot")
         + "\ndeskFramesShot({}).catch(() => {}).then(() => console.log(JSON.stringify({times: svg.split('http://www.w3.org/1999/xhtml').length - 1})));"
     )

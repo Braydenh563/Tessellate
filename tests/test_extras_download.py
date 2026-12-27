@@ -616,3 +616,47 @@ def test_a_full_disk_is_said_and_nothing_is_kept(client, monkeypatch, server):
     assert "disk space" in extras.current().step and "connection" not in extras.current().step
     assert not extra_downloads.folder(extras.EXTRAS_BY_ID["pyodide"]).exists()
     assert not list(extra_downloads.root_dir().glob(".pyodide.*"))
+
+
+# --- files Setup carried (L-general-740) ----------------------------------------
+
+
+def _carry(tmp_path, monkeypatch, extra, payloads: dict[str, bytes]) -> Path:
+    """What Setup lays beside the app: each file under its pinned sha256."""
+    folder = tmp_path / "setup-extras"
+    folder.mkdir()
+    for download, data in zip(extra_downloads.downloads_for(extra), payloads.values(), strict=True):
+        (folder / download.sha256).write_bytes(data)
+    monkeypatch.setenv("TESSELLATE_SETUP_EXTRAS", str(folder))
+    return folder
+
+
+def _no_network(monkeypatch):
+    def refuse(*_a, **_k):
+        raise AssertionError("the network was touched for a file Setup carried")
+
+    monkeypatch.setattr(extra_downloads, "_open_url", refuse)
+
+
+def test_needle_installs_from_the_files_setup_carried_with_no_network(client, monkeypatch, server, tmp_path):
+    monkeypatch.setattr(extra_downloads, "platform_key", lambda: "linux-x86_64")
+    wheel = _zip({"cactus/libcactus.so": elf64(["malloc", "free"], ["libc.so.6"])})
+    payloads = {"engine.whl": wheel, "needle3.cact": b"weights", "LICENSE": b"Apache License"}
+    patched = _point_at(monkeypatch, "needle", server, payloads)
+    _carry(tmp_path, monkeypatch, patched, payloads)
+    _no_network(monkeypatch)
+    extras.start("needle")
+    _wait()
+    assert extras.current().outcome == "completed", extras.current().step
+    assert (extra_downloads.folder(patched) / "needle3.cact").read_bytes() == b"weights"
+    assert server.hits == []
+
+
+def test_a_carried_file_that_is_not_the_pinned_one_is_refused(client, monkeypatch, server, tmp_path):
+    patched = _point_at(monkeypatch, "pyodide", server, {"core.tar.bz2": _tar_bz2(PYODIDE_FILES)})
+    _carry(tmp_path, monkeypatch, patched, {"core.tar.bz2": b"not it"})
+    _no_network(monkeypatch)
+    extras.start("pyodide")
+    _wait()
+    assert extras.current().outcome == "failed"
+    assert not extra_downloads.folder(patched).exists()

@@ -344,6 +344,8 @@
     if (tint) node.dataset.tint = tint;
     else delete node.dataset.tint;
     node.classList.toggle("wb-frame-panel", Boolean(tint));
+    //: A canvas group's colour (L-whiteboard-10200); a panel's edge is its tint's.
+    node.style.borderColor = tint ? "" : d.data?.border_color || "";
     const hint = node.querySelector(".wb-frame-hint");
     if (hint) {
       hint.textContent = tint ? d.data?.hint || "" : "";

@@ -648,7 +648,7 @@
     }
 
     //: **`[TOC]` as the contents it stands for** (INBOX 421 b). The headings
-    //: come from the document's own text (`mdTocEntries`, app.js), the same
+    //: come from the document's own text (`mdTocEntries`, notes-list-late.js), the same
     //: list the Read view draws, and an entry moves the caret to its heading
     //: and scrolls it to the top, which is what "contents" means in an editor.
     //: `eq` compares the serialised list, so typing in a paragraph does not

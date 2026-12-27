@@ -67,6 +67,31 @@ MOTION.query.addEventListener?.("change", () => {
   document.dispatchEvent(new Event("motionchange"));
 });
 
+// FOLLOW BEGIN
+//: **Colours by the clock or the calendar** (L-ui-modernisation-8501): for each kind, the hour or the month (from 0, in
+//: the north) each palette starts at, and what that part is called. Before the first one it is still the last.
+const FOLLOWS = {
+  day: [[5, "sage", "morning"], [10, "default", "day"], [17, "ember", "evening"], [21, "dusk", "night"]],
+  season: [[2, "blossom", "spring"], [5, "ocean", "summer"], [8, "clay", "autumn"], [11, "fjord", "winter"]],
+};
+function followPalette(kind, now, south) {
+  const slots = FOLLOWS[kind];
+  if (!slots) return "";
+  const at = kind === "day" ? now.getHours() : (now.getMonth() + (south ? 6 : 0)) % 12;
+  return (slots.findLast(([from]) => from <= at) || slots[slots.length - 1])[1];
+}
+//: The next change: its palette and when, "17:00" or "1 March".
+function followNext(kind, now, south) {
+  const slots = FOLLOWS[kind];
+  if (!slots) return null;
+  const shift = kind === "season" && south ? 6 : 0;
+  const at = kind === "day" ? now.getHours() : (now.getMonth() + shift) % 12;
+  const [from, id] = slots.find(([start]) => start > at) || slots[0];
+  if (kind === "day") return { id, at: `${String(from).padStart(2, "0")}:00` };
+  return { id, at: `1 ${new Date(2001, (from + 12 - shift) % 12, 1).toLocaleDateString("en-GB", { month: "long" })}` };
+}
+// FOLLOW END
+
 //: A flat palette wears `[data-flat]` (solid panes, the flat looks' chrome). The rules of the six in
 //: palettes-lazy.css and of your own palette are not boot CSS: they are kept in `lookCss` and adopted here,
 //: before first paint; `applyPalette` (ai-tools.js) keeps that copy current.
@@ -78,6 +103,24 @@ const LOOK = {
     if (!css) return;
     (LOOK.cloth = new CSSStyleSheet()).replaceSync(css);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, LOOK.cloth];
+  },
+  //: The southern half: what the Calendar setting says, else the language and region, kept for the next first paint.
+  south() {
+    const known = typeof prefsCache === "object" && prefsCache?.locale_reads;
+    if (known) {
+      const chosen = prefsCache.season_hemisphere;
+      const south = chosen === "south" || (chosen !== "north" && known.south);
+      prefs.set("follow-south", south ? "1" : "");
+    }
+    return prefs.get("follow-south", null) === "1";
+  },
+  //: Not for the first paint, which is before prefs.js: it reads the kept answer itself.
+  follow: (kind) => followPalette(kind, new Date(), kind === "season" && LOOK.south()),
+  //: Every part starts on a whole hour, so the next look is taken at the next one.
+  wait(turn) {
+    clearTimeout(LOOK.clock);
+    const now = new Date();
+    LOOK.clock = setTimeout(turn, (3600 - now.getMinutes() * 60 - now.getSeconds()) * 1000 + 500);
   },
   //: The flat looks' themes, spread into the table below.
   themes: {
@@ -205,7 +248,8 @@ const LOOK = {
       : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
   _r.dataset.pageWash = pref("page-wash", "on");
-  const palette = () => (_r.dataset.mode === "dark" && pref("palette-dark", "")) || pref("palette", "default");
+  const followed = () => followPalette(pref("palette-follow", ""), new Date(), pref("follow-south", "") === "1");
+  const palette = () => followed() || (_r.dataset.mode === "dark" && pref("palette-dark", "")) || pref("palette", "default");
   LOOK.wear(palette(), pref("lookCss", ""));
   LOOK.lay(pref("materialCss", ""));
   const accent = pref("accent", "indigo");

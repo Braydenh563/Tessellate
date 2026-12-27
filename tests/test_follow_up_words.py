@@ -22,7 +22,7 @@ def _follow_up(entry: dict) -> str:
     lifted = [
         _const("notes-list.js", "const INLINE_MD =", ";\n"),
         _const("shell-reminders.js", "const wikiLinks = {", "\n};\n"),
-        *(function("shell-reminders.js", n) for n in ("clipText", "stripFrontmatter", "previewBlocks", "notePreviewText")),
+        *(function("shell-reminders.js", n) for n in ("clipText", "stripFrontmatter", "stripBlockIds", "previewBlocks", "notePreviewText")),
         function("markdown.js", "footnoteMarks"),
         *(function("chat-attach.js", n) for n in ("flattenNoteMarkdown", "noteNamePlain")),
         _const("note-cards-late.js", "noteNamePlain.followUp = ", "\n};\n"),
