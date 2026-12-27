@@ -22,15 +22,15 @@ from tessellate.core.database import Entry
 from tessellate.repo import reminders as reminder_repo
 
 _WHEN = re.compile(
-    r"^(?:(?:so|and|ok|hey) )?(?:when(?:'s| is| are| does| do| will)\b|(?:what|which) (?:day|date|time)\b)(?P<about>.+)$|"
+    r"^(?:(?:so|and|ok|hey) )?(?:when(?:'?s| is| are| does| do| will)\b|(?:what|which) (?:day|date|time)\b)(?P<about>.+)$|"
     r"^is (?P<still>.+) still (?:on|happening|going ahead)\b|"
     r"^(?:is there|do (?:i|we) have|have (?:i|we) (?:got|set)) (?:a|an|any) (?P<what>(?:[\w'-]+ ){0,3})(?:date|day|time)(?: (?:set|yet|agreed))? for (?P<whose>.+)$", re.I)
-_MUCH = re.compile(r"^(?:(?:so|and|ok|hey) )?(?:how much\b(?P<about>.+)|what(?:'s| is| does| are)\b(?P<worth>.*\b(?:price|cost|costs|quote|budget|fee|rent|deposit)\b.*))$", re.I)
+_MUCH = re.compile(r"^(?:(?:so|and|ok|hey) )?(?:how much\b(?P<about>.+)|what(?:'?s| is| does| are)\b(?P<worth>.*\b(?:price|cost|costs|quote|budget|fee|rent|deposit)\b.*))$", re.I)
 _CHOSE = re.compile(
     r"^(?:(?:so|and|ok|hey) )?(?:what|which|who)\b(?P<about>.*\b(?:decided?|choose|chose|chosen|pick(?:ed)?|us(?:e|ed|ing)|go(?:ing)? with|went with|settled? on)\b.*)$", re.I)
 #: "What's the latest on the fence?": whatever kind of change it was.
 _LATEST = re.compile(
-    r"^(?:(?:so|and|ok|hey) )?(?:(?:what(?:'s| is)|any) (?:the )?(?:latest|news|updates?|status|state|new)\b(?: (?:news|update|word))?(?: (?:on|with|about|for|of|from))?|"
+    r"^(?:(?:so|and|ok|hey) )?(?:(?:what(?:'?s| is)|any) (?:the )?(?:latest|news|updates?|status|state|new)\b(?: (?:news|update|word))?(?: (?:on|with|about|for|of|from))?|"
     r"(?:what (?:happened|changed|has changed)|has anything changed) (?:to|with|about|on|for))\b(?P<about> .+)$", re.I)
 #: The day out and the day back stand in one sentence; this asks for the second.
 _COMING_BACK = re.compile(r"\b(?:back|return(?:ing)?|home|leave|leaving|end(?:s|ing)?|finish(?:es)?)\b", re.I)

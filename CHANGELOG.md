@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a question that only reads ("which note did I link to…") is no longer offered Agent mode as if it would change something, and "whats the latest on…" without the apostrophe reads the latest note.
 - Chat: a tag named in a reply or a table opens the notes with that tag; the link led nowhere.
 - Chat: the line under an answer's sources counts the notes the sentences came from, not every note listed, and a one-line note's card is kept unless the answer says the line as whole words.
 - Chat: "who leads the other one" after a list names the other, or asks which; "what did beta testers complain about" finds "Complaints from beta".

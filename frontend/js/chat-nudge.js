@@ -36,8 +36,13 @@ const AGENT_OBJECT_RE = /\b(?:not(?:e|es)|entr(?:y|ies)|tag(?:s|ged)?|document|d
 const chatNudgeDismissed = new Set();
 
 function looksLikeAnAgentRequest(text) {
+  //: A question or a request to be shown only reads, whatever verbs are in it ("which note did I link to the gym one"),
+  //: unless it goes on to ask for a change ("find the duplicates and delete them").
+  const AGENT_READ_RE = /^\W*(?:(?:so|and|ok|hey)\W+)?(?:what(?:'?s)?|which|when|where|who|why|how|did|does|have|has|is|are|was|were|am|do (?:i|we|you|my)|show|list|find|tell|count)\b/i;
+  const AGENT_THEN_RE = /\b(?:and|then)\s+(?:please\s+)?(?:delete|remove|archive|rename|merge|tag|untag|link|unlink|add|create|make|move|sort|tidy|save|update|edit|change)\b/i;
   if (text.trim().length < 8) return false;
   if (AGENT_WEB_RE.test(text)) return true;
+  if (AGENT_READ_RE.test(text) && !AGENT_THEN_RE.test(text)) return false;
   return AGENT_INTENT_RE.test(text) && AGENT_OBJECT_RE.test(text);
 }
 
