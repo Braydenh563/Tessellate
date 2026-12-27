@@ -22,7 +22,7 @@
 //   ask         no model: the graceful answer and the way to connect one
 //   notifications  the bell, remove one, mark one read, close
 //   settings    press every switch (by its row), reload, read back, put back
-//   palette     open, find a note, run a command, open a note, Escape
+//   palette     Ctrl+K opens the search box, a command runs from it
 //   tabs        every tab by its button (the phone bar and its More sheet)
 //   dashboard   every widget draws, no properties block printed as words
 //   picker      the [[ picker in Capture lists the note being named first
