@@ -577,7 +577,7 @@ function syncModelGatedControls(status = modelStatus) {
   renderAiOfflineNotice(
     document.getElementById("ask-offline"),
     "No model needed: Ask answers from your notes and help. Connect one to ask anything.",
-    { dismissible: true, detail: "Until then an answer quotes your notes or the help. A model adds general questions and its own words." }
+    { dismissible: true, detail: "A model adds its own words." }
   );
   //: The Ask box is on the Notes tab: its switch is drawn right when Notes is shown (`revealTab` asks too).
   if (document.body.dataset.tab === "notes") ensureModule("askCompose");
@@ -587,7 +587,7 @@ function syncModelGatedControls(status = modelStatus) {
   renderAiOfflineNotice(
     document.getElementById("command-palette-offline"),
     "No model needed: the agent runs acts and reads your notes. Connect one to draft.",
-    { dismissible: true, detail: "Reminders, notes, tags, links and the day's changes work now. Open questions and drafting need a model." }
+    { dismissible: true, detail: "Reminders, notes, tags, links and the day's changes work now. Open questions need a model." }
   );
   //: The Chat tab (INBOX 266 part 1, then 725): with no model a message is
   //: answered from the notes by the composer, so the box stays open and the
@@ -595,7 +595,7 @@ function syncModelGatedControls(status = modelStatus) {
   renderAiOfflineNotice(
     document.getElementById("chat-offline"),
     "No model needed: Chat answers from your notes and help. Connect one to ask anything.",
-    { dismissible: true, detail: "Until then an answer quotes your notes or the help. A model adds general questions, Plan and Agent mode." }
+    { dismissible: true, detail: "A model adds general questions, Plan and Agent mode." }
   );
   //: And the writing desk, which is the third surface that is nothing but
   //: Atlas: with no model it cannot draft at all, and before this the only

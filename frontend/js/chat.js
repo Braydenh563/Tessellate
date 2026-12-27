@@ -289,7 +289,7 @@ function chatEmptySettle(empty) {
 //: person is Atlas's voice; a persona keeps the plain form. `appTools` is
 //: Agent with no model, which runs the app's own tools (CHAT_PLAN 22a).
 const CHAT_MODE_LINES = {
-  chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything. An answer from your notes names the ones it used."],
+  chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything. Answers name the notes they used."],
   quoted: ["Ask me about your notes or this app.", "Ask about your notes or this app."],
   agent: ["Tell me what to do; I ask before I change a note.", "Agent mode acts on your notes and asks before a change."],
   appTools: ["Agent only has the app’s own tools until a model is connected.", "Agent only has the app’s own tools until a model is connected."],
