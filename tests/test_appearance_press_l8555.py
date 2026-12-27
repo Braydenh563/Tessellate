@@ -1,4 +1,6 @@
-"""L-general-8555: a text size, font or density press is painted before the page is restyled.
+"""Source text: the handlers are wired on a settings body only a browser builds; the helper itself is run in node.
+
+L-general-8555: a text size, font or density press is painted before the page is restyled.
 
 Every size is in rem, so a new root size restyles the whole page (about a second at 4x CPU on
 2,000 notes). The press shows its choice first; the page changes once that frame is painted.
