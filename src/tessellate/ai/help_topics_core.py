@@ -37,6 +37,7 @@ HELP_TOPICS: list[dict] = [
             "generate title",
             "generate a title",
             "title from its words",
+            "earlier notes", "notes like this one",
             "draft",
             "tag",
             "category",
@@ -51,6 +52,7 @@ HELP_TOPICS: list[dict] = [
             "- Or type into \"Capture a thought\" and Save.\n"
             "- Save as draft keeps it unfiled under Drafts. After saving, Write another takes you back to the box.\n"
             "- A local AI files it into a category and suggests tags; you can re-file or edit anytime.\n"
+            "- Earlier notes like this one, under Save: up to three as you write (or a count by Save).\n- Press one to read it; Link writes its name at the end.\n"
             "## Add more to a note\n- Add pictures and files (any the chat takes) by paperclip, paste or drop. They wait as removable chips until you save.\n"
             "- There is also Draw for a sketch, a colour, tags and a reminder bell.\n"
             "- Use a template, dictate with the microphone icon or sketch with the palette icon.\n"
@@ -337,6 +339,7 @@ HELP_TOPICS: list[dict] = [
             "- Right-click a selection for Export selection, Copy as image and Copy as SVG.\n"
             "- Paste text from another app onto a board: a link becomes a link box, one line a text box, a list a grid of stickies.\n"
             "## Work with items\n- Drag an item to move it, or type its X and Y in the Format panel.\n"
+            "- A note's menu, Add to a board or map, has Undo.\n"
             "- The bar over a selection starts with Open, Crop, Add row or Rename, then colour, line and words. Order is in More.\n"
             "- In the command palette, say what to do with the selection or board: \"arrange as a grid of 3\" or \"align left\".\n"
             "- \"put them in a row\", \"stack them\", \"space them evenly\" and \"same width\" work too; Undo takes it back.\n"
@@ -475,8 +478,8 @@ HELP_TOPICS: list[dict] = [
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
             "- The sliders' numbers (Zoom, Corner rounding, Blur) type in too.\n"
             "## Glass and speed\n- Settings, Appearance, Glass has four kinds: Clear, Light, Frosted and Thick. Each sets opacity and blur.\n"
-            "- Change either for a kind of your own. Lower Opacity shows more of the background.\n"
-            "- Shine is the light along a panel's top edge. Turn Glass panels off for solid ones. Glass controls puts icon buttons in the same glass.\n"
+            "- New looks Ice, Smoke, Dew and Opal each wear one. Change either; less Opacity shows more.\n"
+            "- Shine lights a panel's top edge. Glass panels off makes them solid. Glass controls puts buttons, switches and tabs in glass.\n"
             "- Performance mode turns off blur, large animations and background, and slows graph physics.\n"
             "- Auto switches it on at 2 cores or 4 GB or fewer, and On or Off overrides that.\n"
             "## Open it beside the app\n- The Appearance panel holds the same settings: Pop out, {keys:palette}, Appearance, or right-click the theme button.\n"
@@ -766,7 +769,7 @@ HELP_TOPICS: list[dict] = [
             "- But a board, a mind map and a document keep their last hundred steps.\n"
             "- Four things have no Undo: Delete for good, Empty bin, sending a chat message, and asking the model.\n"
             "- Sign-in, lock and background work are not undone either.\n"
-            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n- {keys:toast} goes to the newest notice's button from anywhere, and back again."
+            "- In a text box, Ctrl+Z undoes typing. Escape puts an Undo notice away, and Ctrl+Z still undoes.\n- {keys:toast} goes to the newest notice's button from anywhere and back; in a window, so does Tab past its end."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },

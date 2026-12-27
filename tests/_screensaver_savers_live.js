@@ -10,6 +10,14 @@ async function measure(ids) {
   const from = new RealDate(2026, 9, 14, 21, 30).getTime();
   window.Date = class extends RealDate { constructor(...given) { super(...(given.length ? given : [from + ahead])); } static now() { return from + ahead; } };
   const usual = await screensaverDo('read');
+  //: The most ice under the words' own box, as a share of white.
+  const under = (view) => {
+    const [el, box] = [view.querySelector('canvas'), view.querySelector('.screensaver-saver')];
+    const [, x, y] = box.style.transform.match(/translate\((-?\d+)px, (-?\d+)px\)/).map(Number);
+    const by = el.width / el.offsetWidth;
+    const { data } = el.getContext('2d').getImageData(x * by, y * by, box.offsetWidth * by, box.offsetHeight * by);
+    return data.reduce((most, v, i) => (i % 4 === 3 ? Math.max(most, v / 255) : most), 0);
+  };
   for (const id of ids) {
     await screensaverDo('fetch', id);
     const starts = [];
@@ -32,6 +40,13 @@ async function measure(ids) {
         if (when > end) break;
         due.delete(name); ahead = when; fn();
         for (const box of view.querySelectorAll('.screensaver-saver')) at.add(box.style.transform);
+        //: How much of the bright flake's way down meets the time.
+        if (id === 'leaf') for (const el of view.querySelectorAll('canvas')) if (el.style.opacity === '1' && el.getAnimations().length) {
+          const box = view.querySelector('.screensaver-saver'); const [x, y] = box.style.transform.match(/-?\d+/g).map(Number); const size = el.offsetWidth;
+          const on = el.getAnimations()[0].effect.getKeyframes().filter((one) => { const [a, b] = (one.transform || '').match(/-?\d+/g)?.map(Number) || [-9999, 0]; return a < x + box.offsetWidth && a + size > x && b < y + box.offsetHeight && b + size > y; });
+          found.met = Math.max(found.met || 0, on.length);
+        }
+        if (['frost', 'windows'].includes(id) && name === 'clock') found.iced = Math.max(found.iced || 0, under(view));
       }
       const lit = [...view.querySelectorAll('canvas')].reduce((sum, el) => { const { data } = el.getContext('2d').getImageData(0, 0, el.width, el.height); let s = 0; for (let i = 0; i < data.length; i += 4) s += (data[i] + data[i + 1] + data[i + 2]) / 765 * data[i + 3] / 255; return sum + s * (el.offsetWidth * el.offsetHeight) / (el.width * el.height); }, 0);
       window.requestAnimationFrame = real;
@@ -64,8 +79,26 @@ async function measure(ids) {
 
 (async () => {
   const { browser, page } = await boot({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
-  const ids = await page.evaluate(async () => { await screensaverDo('fetch', 'clock'); return screensaverScenes.filter((one) => one.files.includes('quiet')).map((one) => one.id); });
+  const ids = await page.evaluate(async () => { await screensaverDo('fetch', 'clock'); return screensaverScenes.filter((one) => one.files.includes('quiet') || one.id === 'frost').map((one) => one.id); });
   const out = await page.evaluate(measure, ids);
+  //: Turned while it runs: a saver is made again for the size the window has now, and its time stays in it.
+  out.turned = {};
+  for (const id of ['frost', 'line', 'windows', 'moon', 'still']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(async (scene) => { await screensaverDo('fetch', scene); await screensaverDo('set', { scene, time: true }); await screensaverDo('start'); while (!document.querySelector('body > .screensaver[data-ready]')) await new Promise((r) => setTimeout(r, 50)); }, id);
+    const before = await page.evaluate(() => document.querySelectorAll('body > .screensaver .screensaver-saver').length);
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(1500);
+    out.turned[id] = await page.evaluate(() => {
+      const view = document.querySelector('body > .screensaver .screensaver-view');
+      const inside = (el) => { const box = el.getBoundingClientRect(); return box.left >= -1 && box.right <= innerWidth + 1 && box.top >= -1 && box.bottom <= innerHeight + 1; };
+      return {
+        times: view.querySelectorAll('.screensaver-saver').length, inside: [...view.querySelectorAll('.screensaver-saver')].every(inside),
+        shapes: [...view.querySelectorAll('canvas')].map((el) => +((el.width / el.height) / (el.offsetWidth / el.offsetHeight)).toFixed(2)),
+      };
+    });
+    out.turned[id].before = before;
+    await page.evaluate(async () => { screensaverDo('end'); await new Promise((r) => setTimeout(r, 900)); });
+  }
   await browser.close();
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });

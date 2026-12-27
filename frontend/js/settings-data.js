@@ -957,7 +957,18 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-  const SETTING_NAMES = { custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "bg-hour": "background time of day", "bg-pace": "background pace", "bg-colours": "background colours", "bg-sky": "background weather", "bg-year": "background season", "bg-face": "background clock face", "bg-turn": "when the background changes", "bg-mix": "backgrounds to change between", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
+  const SETTING_NAMES = {
+    fontsize: "text size", contrast: "high-contrast mode", perf: "performance mode", "ui-motion": "interface animations",
+    "reply-motion": "reveal replies", "panel-pos": "panels open where you left them", "panel-push": "move the app aside for a docked panel",
+    "progress-motion": "progress indicators", "avatar-motion": "avatar animation", "avatar-follow": "faces follow the pointer",
+    "avatar-buddy": "corner companion", "avatar-buddy-size": "companion size", "avatar-buddy-motion": "companion movement",
+    "avatar-buddy-rest": "motion at rest", "avatar-buddy-actions": "companion behaviour", "face-look": "face looks", "dash-mark": "dashboard mark",
+    custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style",
+    "bg-motion": "background motion", "bg-lean": "background leaning with the mouse", "bg-intensity": "background intensity", "bg-hour": "background time of day",
+    "bg-pace": "background pace", "bg-colours": "background colours", "bg-sky": "background weather", "bg-year": "background season",
+    "bg-face": "background clock face", "bg-turn": "when the background changes", "bg-mix": "backgrounds to change between",
+    "wb-bg-color": "whiteboard background colour", "page-bg": "page background"
+  }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
   function settingName(key) {
     const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
@@ -1063,9 +1074,23 @@
     const [was, now] = sent && !sent.has("ui_state") ? [{}, {}] : [before.ui_state || {}, data.ui_state || {}];
     const looks = [...new Set([...Object.keys(was), ...Object.keys(now)])]
       .filter((key) => (LOOK_KEYS.includes(key) || key === "themePreset") && was[key] !== now[key])
+      .filter((key) => {
+        const { [key]: said } = settingsPrefsSeen.said;
+        delete settingsPrefsSeen.said[key];
+        return said === undefined || said !== now[key];
+      })
       .map((key) => ({ key, old: was[key] ?? null, new: now[key] ?? null }));
     if (looks.length) noteSettingChange({ kind: "look", changes: looks });
   }
+
+  //: A look kept on this device, or not part of a theme (text size, zoom, motion), is in no `/preferences` diff above:
+  //: the pane reports it, for the same toast and Undo.
+  settingsPrefsSeen.onDevice = (changes) => {
+    for (const c of changes) if (LOOK_KEYS.includes(c.key)) settingsPrefsSeen.said[c.key] = c.new;
+    noteSettingChange({ kind: "look", changes });
+  };
+  //: Theme looks already said by the line above, so the `/preferences` answer that follows does not say them again.
+  settingsPrefsSeen.said = {};
 
   //: The change a coalescing tick continues, and the toast that will offer its Undo.
   const settingFresh = { last: null };
@@ -1272,6 +1297,7 @@
         //: The path a fresh load applies the look by (the saved themes' own Apply).
         applyThemeChoice(prefs.get("theme", "system"), false);
         applyAppearance();
+        await settingsRedrawOwn(kept.changes);
         settingsLookDrawn();
         //: The Undo's own copy to the notebook, sent now and marked, so the debounced mirror has nothing left to send. A
         //: 2.5 s busy window used to cover it and swallowed the next real change too (L-world-class-49).
@@ -1326,6 +1352,19 @@
     if (bgArtOn()) startBgArt();
     else stopBgArt();
     if (currentSettingsSection === "appearance") renderAppearance();
+  }
+
+  //: What a control of its own draws besides `applyAppearance`, for an Undo of the look it set.
+  async function settingsRedrawOwn(changes) {
+    if (changes.some((c) => c.key === "contrast")) document.documentElement.dataset.contrast = prefs.get("contrast", "off");
+    if (!changes.some((c) => /^(atlas|face|assistant|dash|avatar)-/.test(c.key))) return;
+    await ensureModule("characters");
+    await ensureModule("companionSettings");
+    atlasRepaint();
+    nameMarkRepaintAll();
+    repaintAssistantAvatars();
+    paintDashEmblem();
+    nameMarkBuddyMotionApply();
   }
 
   async function settingsHistoryUndo(change) {

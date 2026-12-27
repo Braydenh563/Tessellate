@@ -81,10 +81,17 @@ NOTE_COLOURS = (
 )
 
 
+#: Exactly `#rrggbb`: the one shape a colour of a person's own is stored in, so nothing else can reach a stylesheet.
+HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
+
+
 def known_note_colour(value: str | None) -> str | None:
-    if value is not None and value not in NOTE_COLOURS:
-        raise ValueError("Pick one of the colour swatches")
-    return value
+    """A swatch key as sent, or a `#rrggbb` in lower case. The same rule for a note's, a category's and a tile's colour."""
+    if value is None or value in NOTE_COLOURS:
+        return value
+    if HEX_COLOUR.fullmatch(value):
+        return value.lower()
+    raise ValueError("Pick one of the swatches, or a #rrggbb colour")
 
 
 class FromDesk(BaseModel):

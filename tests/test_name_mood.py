@@ -30,15 +30,11 @@ from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = frontend_text("avatars.js")  # with its pieces: nameMood moved to avatars-mood.js (L-world-class-1029)
-OWN = APP  # the own-face helpers and kind lists nameMood reads now sit in the file before it
+HARNESS = ROOT / "tests" / "_figure_harness.js"  # loads every character file, since a pick reads the parts' own lists
 
 
-def _mood_source() -> str:
-    own_start = OWN.index("let nameMarkOwn = null;")
-    own_end = OWN.index("\n}\n", OWN.index("function nameMarkLookLean(")) + 3
-    start = APP.index("const NAME_MOOD_LEXICON")
-    end = APP.index("\n}\n", APP.index("function nameMood(")) + 3
-    return OWN[own_start:own_end] + "\n" + APP[start:end]
+def _node(node: str, script: Path) -> list[str]:
+    return [node, str(HARNESS), str(ROOT / "frontend"), "-", str(script)]
 
 
 def _moods(names: list[str], tmp_path: Path) -> list[dict]:
@@ -47,10 +43,10 @@ def _moods(names: list[str], tmp_path: Path) -> list[dict]:
         pytest.skip("node is not available")
     script = tmp_path / "mood.js"
     script.write_text(
-        _mood_source() + f"\nconsole.log(JSON.stringify({json.dumps(names)}.map(nameMood)));\n",
+        f"console.log(JSON.stringify({json.dumps(names)}.map(nameMood)));\n",
         encoding="utf-8",
     )
-    out = subprocess.run([node, str(script)], capture_output=True, text=True, check=True)
+    out = subprocess.run(_node(node, script), capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
 
@@ -419,12 +415,11 @@ def _own(style: dict, names: list[str], tmp_path: Path) -> list[dict]:
     script = tmp_path / "own.js"
     script.write_text(
         'function userMarkSeed() { return "Brayden"; }\n'
-        + _mood_source()
         + f"\nsetOwnNameMarkStyle({json.dumps(style)});\n"
         + f"console.log(JSON.stringify({json.dumps(names)}.map(nameMood)));\n",
         encoding="utf-8",
     )
-    out = subprocess.run([node, str(script)], capture_output=True, text=True, check=True)
+    out = subprocess.run(_node(node, script), capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
 
@@ -557,12 +552,11 @@ def _leaning(lean: str, style: dict, names: list[str], tmp_path: Path) -> list[d
     script.write_text(
         f'function appearancePref(key, fallback) {{ return key === "face-look" ? {json.dumps(lean)} : fallback; }}\n'
         'function userMarkSeed() { return "Brayden"; }\n'
-        + _mood_source()
         + f"\nsetOwnNameMarkStyle({json.dumps(style)});\n"
         + f"console.log(JSON.stringify({json.dumps(names)}.map(nameMood)));\n",
         encoding="utf-8",
     )
-    out = subprocess.run([node, str(script)], capture_output=True, text=True, check=True)
+    out = subprocess.run(_node(node, script), capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
 
@@ -793,3 +787,13 @@ def test_each_character_wears_a_mood_its_own_way(tmp_path: Path) -> None:
         assert out[mood]["same"]
     # A mood with no leanings is drawn as the table has it.
     assert out["untouched"]
+
+
+def test_a_robot_word_and_a_costume_word_both_count(tmp_path: Path) -> None:
+    chef, pirate, alone, nerd, cat = _moods(["Robot chef", "Robot pirate", "Robot", "Robot nerd", "Robot cat chef"], tmp_path)
+    assert chef["animal"] == "robot" and chef["props"] == ["chefhat"], "a person with an antenna was neither"
+    assert pirate["animal"] == "robot"
+    # Named alone, or with something worn elsewhere, nothing was dropped: it draws as it did.
+    assert alone["animal"] is None and alone["props"] == ["antenna"]
+    assert nerd["animal"] is None and nerd["props"] == ["antenna", "squareglasses"]
+    assert cat["animal"] == "cat"

@@ -262,7 +262,8 @@
     const record = smallButton("ph:microphone Record", "Record and transcribe into the notes", () => on.leave(() => kit.meetingRecordInto(s.id)));
     ui.main = smallButton("Start meeting", "Start the clock on the first point", () => (clockRead(s.id) ? on.finish() : on.start()), false);
     ui.main.classList.add("mp-main-button");
-    const properties = () => refreshEntries([s.id]).then(() => openNotePropertiesSheet(allEntries.find((e) => e.id === s.id)));
+    //: By its id: the page's list may not hold it (a meeting opened from the Dashboard, a list still loading).
+    const properties = () => refreshEntries([s.id]).then(() => openNotePropertiesSheet({ id: s.id }));
     const print = () => flush(s).then(() => ensureModule("skills")).then(() => downloadBlob.print([s.id]));
     const more = kebabMenu([
       { label: "ph:users Date and people", title: "Change when it was and who was there", run: () => on.leave(properties) },

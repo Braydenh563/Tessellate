@@ -240,7 +240,7 @@
     const angle = item.angle || 0;
     const lead = item.lead;
     return {
-      key: `${item.align}|${Math.abs(dy) < 1e-6 ? 0 : Math.sign(dy)}|${angle}|${item.text}`,
+      key: `${item.align}|${Math.abs(dy) < 1e-6 ? 0 : Math.sign(dy)}|${angle}`,
       dx: item.x - node.x,
       dy,
       align: item.align,

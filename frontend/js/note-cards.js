@@ -271,9 +271,6 @@ const noteClampFit = new ResizeObserver((seen) => {
   for (const [target, whole] of fits) whole === null ? target.unclip() : whole ? target.fillWhole() : noteClampFit.unobserve(target);
 });
 
-
-
-
 //: The page size each of those lists is asked for, matching the server's own
 //: default (routes_documents.DOCUMENTS_PAGE_SIZE and routes_files
 //: .MEDIA_PAGE_SIZE): one request for any realistic notebook, more only when

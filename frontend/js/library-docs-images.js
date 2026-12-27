@@ -439,9 +439,8 @@ applyLibraryMediaView.pane = (grid, files) => {
   const coming = grid?.parentElement.querySelector(":scope > .file-pane-coming");
   if (!files || applyLibraryMediaView.pane.drawn) return void coming?.remove();
   if (!grid || coming) return;
-  const outline = document.createElement("div");
-  outline.className = "skeleton file-pane-coming";
-  outline.setAttribute("aria-hidden", "true");
+  const outline = skeletonBox("div");
+  outline.classList.add("file-pane-coming");
   grid.after(outline);
 };
 function applyLibraryMediaView() {

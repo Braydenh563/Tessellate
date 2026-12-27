@@ -98,7 +98,7 @@ def test_the_ring_has_one_turn_and_one_pulse_keyframe() -> None:
 #: Companion characters (`nm-*`, `nmb-*`, `atl-*`) are poses and plays, not
 #: progress, and the owner's brief leaves them alone. `emblem-spin` turns the
 #: dashboard's emblem canvas, a decoration with its own pause switch.
-COMPANION_PREFIXES = ("nm-", "nmb-", "atl-")
+COMPANION_PREFIXES = ("nm-", "nmb-", "nmd-", "atl-")
 DECORATIVE_TURNS = {"emblem-spin"}
 
 

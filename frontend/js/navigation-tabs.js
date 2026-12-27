@@ -57,11 +57,17 @@ pageArrives.fade = (to) => {
   to.pageIn = setTimeout(() => to.classList.remove("page-in"), 400);
 };
 pageArrives.ahead = { end() {} }; //: page-ahead.js brings the rule
-//: The page being left is held where it stands (a section: cut to what its page was showing of it).
+//: The page being left is held where it stands (a section: cut to what its page was showing of it). `ahead`: only read, by a
+//: press that writes before it leaves. Read after its writes, the box laid the page out again (157 of 207 ms in the owner's log).
 pageArrives.box = (page, box) => { for (const side of ["top", "left", "width", "height"]) page.style.setProperty(`--stay-${side}`, `${box[side]}px`); };
-pageArrives.stay = (from) => {
+pageArrives.stay = (from, ahead = false) => {
   if (from.classList.contains("page-staying")) return;
-  const box = from.getBoundingClientRect(), page = from.closest(".tab-page, .modal-content")?.getBoundingClientRect() || box;
+  const [box, page = box] = from.stands || [from.getBoundingClientRect(), from.closest(".tab-page, .modal-content")?.getBoundingClientRect()];
+  if (ahead) {
+    from.stands = [box, page];
+    queueMicrotask(() => delete from.stands);
+    return;
+  }
   pageArrives.box(from, box);
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
@@ -207,6 +213,7 @@ async function switchTab(name) {
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
   if (from === "documents" && name !== "documents") window.docViewSize?.release(); //: the full screen the editor took is given back on leaving it (L-documents-258)
   recordTabVisit(name, switchTab.sectionOnScreen(name));
+  setTimeout(switchTab.nameNotesStep);
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
@@ -347,11 +354,29 @@ switchTab.sectionOnScreen = (name) => {
   return name === "library" && window.currentBoardId && shown("wb-canvas-view") && shown("library-view-whiteboard") ? `board:${window.currentBoardId}` : null;
 };
 
-//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
-function tabSkeletonPiece(style, bars = true) {
-  const el = document.createElement("div");
+//: A Notes arrival is recorded with no sub-tab, so that `switchTab(..); showNotesSection(..)` is one step. Left so, a
+//: note opened from the form replaced it (`refine`), and Back went past the draft to the Dashboard. Once both have run,
+//: the step is named for the sub-tab on screen.
+switchTab.nameNotesStep = () => {
+  const step = tabHistory.stack[tabHistory.index];
+  if (tabHistory.navigating || step?.tab !== "notes" || step.section != null) return;
+  step.section = activeNotesSection();
+  paintTabHistory();
+  routerOnVisit(step, false);
+};
+
+//: Every skeleton box, with the sheen that crosses it (`.skeleton-sheen`, 02-chat-graph.css).
+function skeletonBox(tag) {
+  const el = document.createElement(tag);
   el.className = "skeleton";
   el.setAttribute("aria-hidden", "true");
+  el.appendChild(document.createElement("span")).className = "skeleton-sheen";
+  return el;
+}
+
+//: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.
+function tabSkeletonPiece(style, bars = true) {
+  const el = skeletonBox("div");
   Object.assign(el.style, { margin: "0", height: "auto", minHeight: "0" }, style);
   //: The title and text bars `.skeleton` draws are right on a tile or a row
   //: and wrong on a canvas, a dock or a wrapper: there they are the "line".
@@ -376,7 +401,7 @@ function tabSkeletonPiece(style, bars = true) {
 // outright rather than matching opening/closing pairs, which handles a
 // truncated run the same way as a complete one.
 function stripMarkdownPreview(text) {
-  return previewBlocks(text)
+  return previewBlocks(wikiLinks.said(text))
     //: A task's priority mark is its chip on the list, not words to read back (L-general-4703).
     .replace(/(?<=^|[ \t])!(high|low)\b[ \t]*/gi, "")
     .replace(/^#{1,6}\s+/gm, "")

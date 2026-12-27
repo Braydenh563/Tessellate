@@ -14,6 +14,9 @@
   const rowHandlers = new WeakMap(), rowHosts = new WeakSet();
   const ROW_EVENTS = ["click", "keydown", "change", "dragstart", "contextmenu", "remove-inline-image"];
   const rowOn = (el, type, fn) => { const kinds = rowHandlers.get(el) || {}; rowHandlers.set(el, kinds); (kinds[type] ||= []).push(fn); };
+  //: A note's colour: a swatch key, or one of the person's own as the shade of it that shows in this mode.
+  const noteSwatch = (colour) => CATEGORY_PALETTE[colour] || (hexRgb.six(colour) && readableTone.both(colour));
+
   function rowRun(event, host, type = event.type, ...rest) {
     for (let el = event.target; el; el = el === host ? null : el.parentNode) {
       for (const fn of rowHandlers.get(el)?.[type] || []) fn(event, ...rest);
@@ -401,6 +404,19 @@
     renderNoteInline.files = null;
   }
 
+  //: Everything a note holds, drawn in `host` under a `title` said already, for a preview outside the list: false when
+  //: it holds nothing else (L-ui-modernisation-8504: a preview of its own said "Only a title" of a note with a sketch).
+  function noteCardBody(host, entry, title) {
+    const lines = stripFrontmatter(entry.content).trimStart().split("\n");
+    if (plainText(lines[0]) === title) lines.shift();
+    const text = lines.join("\n").trim();
+    host.classList.add("entry-content");
+    noteCardText(host, text, entry.attachments);
+    const files = entry.attachments?.length > 0;
+    if (files) host.append(renderAttachmentCards(entry, false));
+    return Boolean(text || files);
+  }
+
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -416,9 +432,10 @@
     // The phone's swipe underlays read their words from the row (`initRowSwipe`,
     // 10-responsive.css): what a swipe right and a swipe left will do to it.
     if (entry.pinned) li.classList.add("is-favourite-row");
-    if (CATEGORY_PALETTE[entry.colour]) {
+    const swatch = noteSwatch(entry.colour);
+    if (swatch) {
       li.dataset.colour = entry.colour;
-      li.style.setProperty("--swatch", CATEGORY_PALETTE[entry.colour]);
+      li.style.setProperty("--swatch", swatch);
     }
     if (!entry.is_board && !entry.is_draft && options.actions) {
       li.dataset.swipeRight = entry.pinned ? "Unfavourite" : "Favourite";
@@ -1556,5 +1573,5 @@
     noteClampFit.observe(content);
   }
 
-  Object.assign(window, { entryItem });
+  Object.assign(window, { entryItem, noteCardBody });
 })();

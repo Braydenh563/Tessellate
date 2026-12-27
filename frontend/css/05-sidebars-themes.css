@@ -20,6 +20,40 @@
   }
 }
 
+/* **Light glass over a background** (the owner, 2026-12-26: "I dont like the look of the ... glass aesthetic on the light
+   theme"). A thin white veil over a picture took the picture's own shade, so a pane was a grey patch, and every field and
+   button on it a darker one. Bright glass instead: more light in it, the colour behind it kept and lifted, a lit edge all
+   round and a shadow that lifts it off the picture. What is pressed or typed in is a brighter place in the pane. */
+:root[data-bg-art="on"]:not([data-glass="off"]):not([data-contrast="on"]):not([data-mode="dark"]) {
+  --glass-filter: blur(var(--glass-blur)) saturate(135%) brightness(1.06);
+  /* The accent as words, a step deeper: on thin glass over a dark place it was 3.99 to 1. */
+  --accent-text: oklch(from var(--accent) min(l, 0.37) min(c, 0.15) h);
+}
+:root[data-bg-art="on"]:not([data-glass="off"]):not([data-contrast="on"]):not([data-mode="dark"], [data-flat]) {
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-shadow:
+    0 1px 2px rgba(24, 32, 56, calc(0.1 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 10px 30px rgba(24, 32, 56, calc(0.14 * var(--shadow-low) + 0.36 * var(--shadow-t)));
+  --card: color-mix(in srgb, rgba(255, 255, 255, 0.5) calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, rgba(255, 255, 255, 0.46) calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: rgba(255, 255, 255, 0.62);
+  --field-inset: rgba(255, 255, 255, 0.55);
+  --btn-fill: rgba(255, 255, 255, 0.55);
+}
+/* A flat palette (`data-flat`, theme-boot.js) keeps its own panes, borders and shadows. It is solid until the Opacity
+   dial thins it; by seven tenths its fields are as bright as these. */
+:root[data-bg-art="on"]:not([data-glass="off"]):not([data-contrast="on"])[data-flat]:not([data-mode="dark"]) {
+  --field-inset:
+    color-mix(
+      in srgb, color-mix(in srgb, var(--ink) 10%, transparent)
+      clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%), rgba(255, 255, 255, 0.55));
+  --btn-fill:
+    color-mix(
+      in srgb, color-mix(in srgb, var(--ink) 8%, transparent)
+      clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%), rgba(255, 255, 255, 0.55));
+}
+
 /* --- Wave J: accent presets + appearance picker --------------------------------- */
 /* Each preset overrides just the accent + its soft tint + the primary
    background blob; --page and text stay theme-driven, so every accent
@@ -868,7 +902,7 @@ button.map-chip:focus-visible {
   border-radius: var(--radius);
   background: var(--modal-bg, var(--card));
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
   overflow: hidden;
   /* A fade only, each time `.hidden` lifts: it sits at the caret and moves with it. */
   animation: ui-fade var(--ui-fast) var(--ease-out);
@@ -4040,6 +4074,12 @@ button.is-on {
    gap stays between every pair. */
 :is(.notes-subtabs, .library-subtabs) > button {
   min-width: var(--target-min);
+}
+/* Beside the Connections column at 1280 the eight Notes tabs ran 15px past their room and "Promises" was cut. */
+@media (min-width: 600px) and (pointer: coarse) {
+  #notes-subtabs > button {
+    padding-inline: var(--space-2);
+  }
 }
 /* A sub-menu bar's hover is a grey underline, no box (Phase 12 decision 2,
    the owner's Teams reference); the chosen tab's line is the accent. */

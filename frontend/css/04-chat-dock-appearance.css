@@ -73,6 +73,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   #tab-notes #ask > .dock {
     margin-right: calc(-1px - var(--scroll-top-clearance) - var(--space-3));
   }
+  /* AI Skills' arrow stands left of its history column, over the cards: the same gutter (L-ui-modernisation-9650). */
+  #library-view-skills #skills-dashboard-list {
+    padding-inline-end: var(--scroll-top-clearance);
+  }
 }
 
 /* --- the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) ----------
@@ -930,8 +934,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
-  -webkit-backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
 }
 
 .chat-skills-panel.hidden {
@@ -1052,7 +1056,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 .chat-dock-more-panel.hidden {
@@ -1472,8 +1476,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
 }
 
 /* The kebab opener only, scoped through `.menu-wrap` on purpose.
@@ -1514,7 +1518,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 /* A long note makes this tall; it scrolls itself rather than overflowing the
@@ -2296,13 +2300,11 @@ span > .chip {
      has one corner family for controls. */
   border-radius: var(--radius-md);
   border: 1px solid var(--glass-border);
-  background: var(--card);
+  background: var(--modal-bg);
   color: var(--ink);
   font-size: var(--text-h3);
   line-height: 1;
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
   cursor: pointer;
   /* Kept out of the layout and off the a11y tree until it's actually offered. */
   opacity: 0;
@@ -2321,8 +2323,9 @@ span > .chip {
   display: contents;
 }
 
-/* A status bar panel opens over this corner: half a button stuck out from under it. */
-#status-bar:has([aria-expanded="true"]) ~ .scroll-home > .scroll-top {
+/* A status bar panel opens over this corner: half a button stuck out from under it. A class (status-bar.js), not a
+   `:has() ~`: one such rule anywhere makes a change inside any row that has a `:has()` restyle every row after it. */
+#status-bar.has-panel ~ .scroll-home > .scroll-top {
   visibility: hidden;
 }
 
@@ -2565,7 +2568,7 @@ i.category-mark:not([data-emoji=""])::before {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 .note-picker-panel.hidden {
@@ -6145,4 +6148,18 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 .ask-again-tail > .chip {
   min-width: 0;
+}
+
+/* A theme's preview notice on a phone is one row, the words then Apply and Cancel: stacked it stood 110px tall
+   over the themes being tried (L-ui-modernisation-9650). */
+@media (max-width: 599.98px) {
+  .toast.theme-preview-notice {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .toast.theme-preview-notice > .toast-actions {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
 }

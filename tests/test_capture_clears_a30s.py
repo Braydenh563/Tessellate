@@ -60,3 +60,6 @@ def test_the_x_sits_on_the_field_top_right_and_the_text_keeps_clear_of_it():
     inline = _rule(COMPOSER_CSS, ".field-clear-anchor > .field-clear-inline")
     assert "position: absolute" in inline and "z-index" in inline
     assert "padding-right: calc(var(--target-min) + var(--space-3))" in _rule(COMPOSER_CSS, ".note-composer > #entry-title")
+    # At 1100px and up the composer is two columns: every row spans them, the x's and the writing box's wrapper too, or the x
+    # stood 266px short of the field's end with a long title running under it.
+    assert re.search(r"\.note-composer > \*[^{]*\{\s*grid-column: 1 / -1;", COMPOSER_CSS)

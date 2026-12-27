@@ -45,8 +45,8 @@
           toast(error.message, true);
           return;
         }
-        pushRoutePairUndo("Linked a note to a document", [`/documents/${doc.id}/notes/${other.id}`, "DELETE"], [`/documents/${doc.id}/notes`, "POST", { entry_id: other.id }]);
-        toast(voiceLine("done", "Linked"));
+        const path = `/documents/${doc.id}/notes`;
+        offerUndo.shown(await pushRoutePairUndo("Linked a note to a document", [`${path}/${other.id}`, "DELETE"], [path, "POST", { entry_id: other.id }]), voiceLine("done", "Linked"));
       }),
       makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", attempt(() => archiveDocumentWithUndo(doc))),
       makeMenuItem("ph:trash Move to bin", "Move this document to the bin", attempt(() => deleteDocumentWithUndo(doc))),
