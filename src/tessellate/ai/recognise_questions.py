@@ -162,11 +162,13 @@ _QUESTION_RANGES: list[tuple[str, object]] = [
     #: The first or last seven days of a month ("the start of the month", "the end of last month").
     (r"\b(?:at\s+)?the\s+(?:start|beginning)\s+of\s+(?:the|this)\s+month\b", "month_start"),
     (r"\b(?:at\s+)?the\s+end\s+of\s+last\s+month\b", "last_month_end"),
-    #: "last week" is the week before this one, Monday to Sunday, as everywhere else (the owner's Q24); "past week" rolls.
+    #: "last week" is the week before this one, Monday to Sunday, as everywhere else (the owner's Q24), and "last month"
+    #: and "last year" the calendar's, as Chat counts them; "the past week", "month" and "year" roll.
     (r"(?:in|over|during)?\s*(?:the\s+)?last\s+week\b(?!\s+of\b)", "last_week"),
     (r"(?:in|over|during)?\s*(?:the\s+)?past\s+(week)\b", "back"),
-    (r"(?:in|over|during)?\s*(?:the\s+)?(?:last|past)\s+(month)\b", "back"),
-    (r"(?:in|over|during)?\s*(?:the\s+)?(?:last|past)\s+(year)\b", "back"),
+    (r"(?:in|over|during)?\s*(?:the\s+)?last\s+month\b", "last_month"),
+    (r"(?:in|over|during)?\s*(?:the\s+)?last\s+year\b", "last_year"),
+    (r"(?:in|over|during)?\s*(?:the\s+)?past\s+(month|year)\b", "back"),
     (r"\btoday\b", "today"),
     (r"(?<!before )\byesterday\b", "yesterday"),
     (r"\bthis\s+week\b", "this_week"),
@@ -213,6 +215,11 @@ def _range_for(kind: str, match: re.Match, today: date) -> tuple[date, date]:
     if kind == "last_week":
         monday = today - timedelta(days=today.weekday() + 7)
         return monday, monday + timedelta(days=6)
+    if kind == "last_month":
+        last = today.replace(day=1) - timedelta(days=1)
+        return last.replace(day=1), last
+    if kind == "last_year":
+        return date(today.year - 1, 1, 1), date(today.year - 1, 12, 31)
     if kind == "this_month":
         return today.replace(day=1), today
     if kind == "month_start":
