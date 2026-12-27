@@ -11,6 +11,13 @@ const { boot, fillLock } = require('./lib.js');
 (async () => {
   const { browser, ctx, page } = await boot();
   await page.setViewportSize({ width: +process.env.W || 1600, height: +process.env.H || 820 });
+  //: A notebook with no notes shows Capture alone (`bare`, dashboard-widgets.js), and CI's starts with none.
+  await page.evaluate(async () => {
+    if (allEntries.length) return;
+    for (const content of ['Repot the basil', 'Library books are due', 'Soup: leeks, potato, thyme']) await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content, category: 'General' }) });
+    await loadEntries();
+  });
+  await page.waitForFunction(() => allEntries.length > 0, null, { timeout: 15000 });
   await page.evaluate(() => {
     window.__realFetch = window.fetch;
     window.fetch = (u, o) => /[/]insights[/]stats|[/]statistics[/]widgets/.test(String(u))
