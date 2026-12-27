@@ -47,10 +47,17 @@ def _lazy() -> set[str]:
     return listed | loaded
 
 
+def _chosen_at_boot() -> set[str]:
+    """The sheets of a design the person chose, which theme-boot.js puts in the head before the first paint."""
+    boot = (FRONTEND / "js" / "theme-boot.js").read_text(encoding="utf-8")
+    rows = re.search(r"for \(const href of \[([^\]]*)\]\) \{.*?sheet\.href = `\$\{href\}", boot, re.S)
+    return set(re.findall(r'"/css/([A-Za-z0-9_.-]+\.css)"', rows[1])) if rows else set()
+
+
 def test_every_stylesheet_is_linked_or_loaded_by_a_bundle():
     on_disk = {p.name for p in (FRONTEND / "css").glob("*.css")}
     #: The desktop companion (INBOX 1464) is a page of its own with its own sheet.
-    orphans = on_disk - _linked(("index.html", "desktop-companion.html")) - _lazy()
+    orphans = on_disk - _linked(("index.html", "desktop-companion.html")) - _lazy() - _chosen_at_boot()
     assert not orphans, f"stylesheets nothing loads: {sorted(orphans)}"
 
 

@@ -135,7 +135,7 @@
     return all[at].closest(".timeline-bucket");
   };
   const app = timelineScrollToToday;
-  window.timelineScrollToToday = () => (timelineViewMode() === "feed" ? toNow() : app());
+  timelineScrollToToday = () => (timelineViewMode() === "feed" ? toNow() : app());
 
   const show = (view) => {
     state.year = view === "year";

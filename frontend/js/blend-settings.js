@@ -85,8 +85,8 @@
     const first = at.querySelector(".settings-group summary h3");
     first?.closest("details").classList.toggle("is-page", last(first.textContent) === last(title?.textContent || ""));
   };
-  window.echoSettingsPaneTitle = seat;
-  window.watchPaneHead = () => {};
+  echoSettingsPaneTitle = seat;
+  watchPaneHead = () => {};
   document.addEventListener("settings-section-shown", () => {
     if (modal.classList.contains("hidden")) return;
     //: Typing in the field turns the page behind the list; the list stays until something in it is pressed.

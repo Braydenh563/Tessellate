@@ -1252,7 +1252,7 @@
     canvas.width = size;
     canvas.height = size;
     const c = canvas.getContext("2d");
-    if (hexRgb(colour) && !GC.look) {
+    if (hexRgb(colour)) {
       const bloom = c.createRadialGradient(half, half, r * 0.9, half, half, half);
       const rgb = hexRgb(colour).join(", ");
       bloom.addColorStop(0, `rgba(${rgb}, ${skin === "sky" ? (hub ? 0.45 : 0.3) : hub ? 0.15 : 0.09})`);
@@ -1262,6 +1262,7 @@
       c.arc(half, half, half, 0, Math.PI * 2);
       c.fill();
     }
+    if (GC.look) c.clearRect(0, 0, size, size); // a design's flat mark has no light round it
     c.fillStyle = GC.s.gcTokens.card || "#ffffff";
     c.beginPath();
     gcDot(c, half, half, r + ring);

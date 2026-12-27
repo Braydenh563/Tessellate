@@ -555,19 +555,14 @@
 
   // --- the app's own, told about the land -------------------------------------------------------------------------------
   /* eslint-disable no-func-assign */
-  const filled = window.graphFill;
-  window.graphFill = (data) => {
-    const whole = filled(data);
-    keep(whole || data);
-    return whole;
-  };
+  graphLate.filled = keep;
   const zoomed = graphZoomBy;
   graphZoomBy = (factor) => (isLand() ? graphGlide(view, zoom, "scaleBy", [factor], 200) : zoomed(factor));
   //: What the map's own drawing has out of view is not what is on screen here.
   const said = GraphCanvasKit.gcSayPart;
   GraphCanvasKit.gcSayPart = (part) => said(part && !isLand());
-  const fitted = window.graphFitWhole;
-  window.graphFitWhole = (...rest) => (isLand() ? graphGlide(view, zoom, "transform", [d3.zoomIdentity], 300) : fitted(...rest));
+  const fitted = graphFitWhole;
+  graphFitWhole = (...rest) => (isLand() ? graphGlide(view, zoom, "transform", [d3.zoomIdentity], 300) : fitted(...rest));
   const panned = graphPanToNode;
   graphPanToNode = (node) => {
     const t = isLand() && state.at.get(node.id);
@@ -608,8 +603,8 @@
   const acts = graphPopupActionList;
   graphPopupActionList = (entry) => acts(entry).map((a) => (a.key === "trace" && a.word === "Trace from here" ? { ...a, short: "Trace a path" } : a));
   renderGraphPopupActions.shown = ["open", "trace"];
-  const went = window.focusGraphNode;
-  window.focusGraphNode = (node, ...rest) => {
+  const went = focusGraphNode;
+  focusGraphNode = (node, ...rest) => {
     const t = isLand() && state.at.get(node.id);
     if (!t) return went(node, ...rest);
     into(t, 120);

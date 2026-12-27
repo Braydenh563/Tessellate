@@ -252,6 +252,7 @@
       e.link_type ??= null;
       e.two_way ??= false;
     }
+    if (data) graphLate.filled?.(data); // a design that draws the map its own way too
     return data;
   }
 
@@ -476,7 +477,7 @@
       // every keystroke, being read as "open the currently keyboard-selected
       // node" instead of being typed. Any real text field wins outright.
       const typingTarget =
-        event.target.closest("input, textarea, select, .blend-ground") || //: the blend's own ground answers the same keys
+        ["INPUT", "TEXTAREA", "SELECT"].includes(event.target?.tagName) || event.target?.closest?.(".blend-ground") || //: the blend's own ground answers the same keys
         event.target?.isContentEditable;
       if (typingTarget) return;
       //: A button inside a popup (Private, Add to map) keeps its own Space and Enter (INBOX 1736: the map ate them to open a note).

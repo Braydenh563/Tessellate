@@ -165,7 +165,7 @@
     },
     //: Where the key stands on the map, while it is up.
     box() {
-      if (el.classList.contains("hidden") || !el.closest(".graph-overlay")) return null; // beside the map, or under it
+      if (el.classList.contains("hidden") || el.closest?.(".graph-overlay") === null) return null; // beside the map, or under it
       const [box, map] = [el.getBoundingClientRect(), s.canvas.getBoundingClientRect()];
       return { right: box.right - map.left, bottom: box.bottom - map.top, across: box.width > map.width * 0.6 };
     },
