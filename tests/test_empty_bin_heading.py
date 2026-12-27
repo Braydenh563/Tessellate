@@ -25,7 +25,8 @@ def test_an_empty_bin_is_headed_bin():
 let libraryKind = "archived";
 const LIBRARY_KINDS = [{{ key: "archived", label: "Bin", one: "item in the bin", many: "items in the bin" }}];
 const titles = [];
-const nounCount = {{ dock: (dock, n, one, many, of) => titles.push(n < of ? `${{n}} of ${{of}} ${{many}}` : n ? `${{n}} ${{n === 1 ? one : many}}` : many[0].toUpperCase() + many.slice(1)) }};
+const nounCount = {{ dock: (dock, n, one, many, of) =>
+  titles.push(n < of ? `${{n}} of ${{of}} ${{many}}` : n ? `${{n}} ${{n === 1 ? one : many}}` : many[0].toUpperCase() + many.slice(1)) }};
 {count}
 libraryDockCount.of = (key) => counts;
 let counts = 0;

@@ -274,7 +274,8 @@ const noteClampFit = new ResizeObserver((seen) => {
   const fits = [];
   for (const { target } of seen) {
     if (!target.isConnected) noteClampFit.unobserve(target);
-    else if (target.clientHeight && target.classList.contains("entry-clamped") && nothingWorthHiding(target)) fits.push([target, target.wholeWords ? noteWholeMayFit(target) : null]);
+    else if (target.clientHeight && target.classList.contains("entry-clamped") && nothingWorthHiding(target))
+      fits.push([target, target.wholeWords ? noteWholeMayFit(target) : null]);
   }
   //: A trimmed preview that fits says nothing about the whole note (L-chat-710): the whole is read and measured
   //: when it may fit, and a really long note keeps its toggle without a read.
