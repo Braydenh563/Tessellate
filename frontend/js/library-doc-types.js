@@ -20,7 +20,7 @@ nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   //: **The search box beside it stays where it is** (L-ui-modernisation-10650: 46px to the right on the first letter typed).
   //: The title keeps room for the longest it can say, and a narrowed one shows its two numbers alone; the noun is for a reader.
   const [now, whole] = [n, of].map((count) => count.toLocaleString());
-  title.classList.add("dock-counted");
+  title.classList.add("dock-tally");
   title.style.setProperty("--dock-count-w", `${2 * whole.length + 3}ch`);
   if (n >= of) return;
   title.textContent = `${now} of ${whole}`;
