@@ -55,12 +55,6 @@ def _note_text(extracted: dict, url: str) -> str:
     return note_properties.write(webclip.note_content(extracted, url), props)
 
 
-SOURCE_WEB_OFF = (
-    "Filling in a source needs the web, and the web is turned off. Allow it in "
-    "Settings, Web search, then look it up again."
-)
-
-
 class ClipIn(BaseModel):
     url: str = Field(min_length=1, max_length=2000)
 
@@ -69,7 +63,10 @@ class ClipIn(BaseModel):
 def source(url: Annotated[str, Query(min_length=1, max_length=2000)]) -> dict:
     """Who wrote a page or a DOI's work, when and where, to fill in a citation. Nothing is kept here."""
     if not deps.get_config().get_preference("web_search_enabled", False):
-        raise HTTPException(status_code=403, detail=SOURCE_WEB_OFF)
+        raise HTTPException(
+            status_code=403,
+            detail="Filling in a source needs the web, and the web is turned off. Allow it in Settings, Web search, then look it up again.",
+        )
     try:
         return source_lookup.look_up(url)
     except webclip.ClipRefused as exc:

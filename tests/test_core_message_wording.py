@@ -76,7 +76,6 @@ SOURCES: tuple[Source, ...] = (
     Source("entry/private_space.py", consts=("MOVE_OUT_TO_SHARE",)),
     Source("api/routes_reminders.py", consts=("UNREAD_TIME",)),
     Source("api/routes_recordings.py", consts=("SEALED_OUTSIDE_PRIVATE",)),
-    Source("api/routes_webclip.py", consts=("SOURCE_WEB_OFF",)),
     Source("api/routes_voice.py", consts=("MODEL_NOT_HERE",)),
     Source("core/sealed_files.py", consts=("LOCKED_DETAIL", "DAMAGED_DETAIL", "LOOKS_SEALED_DETAIL", "CHANGED_DETAIL", "BACKGROUND_LOCKED_DETAIL")),
     Source("core/backup.py", raises=("FileNotFoundError", "ValueError"), functions=("restore_backup",)),
