@@ -134,7 +134,7 @@ blend.borrow = (node) => {
   return node;
 };
 blend.giveBack = () => {
-  for (const [node, home] of blend.homes) if (node.closest(".blend-line, .blend-here, .blend-tools, .blend-parts, .blend-side, .blend-foot, .blend-busy, .blend-seek, .dock-menu-list, #timeline-daystrip, #graph-card .dock-find")) home.replaceWith(node); else home.remove();
+  for (const [node, home] of blend.homes) if (node.closest(".blend-line, .blend-main, .blend-here, .blend-tools, .blend-parts, .blend-side, .blend-foot, .blend-busy, .blend-seek, .dock-menu-list, #timeline-daystrip, #graph-card .dock-find")) home.replaceWith(node); else home.remove();
   blend.homes.clear();
 };
 blend.button = (icon, word, act, cls = "") => {
@@ -375,15 +375,17 @@ blend.shell = () => {
     //: The chosen kind is on screen in the row that scrolls, however it was reached.
     if (!blend.two.matches) blend.shell.show(document.querySelector(".blend-side.has-kind .library-chip.active") || document.querySelector("#library-subtabs > .active"));
     if (!blend.wide.matches) bar.place(tab), blend.shell.named();
-    if (!blend.wide.matches) return void (tab === "notes" && blend.shell.show(document.querySelector("#notes-subtabs > .active"), $("notes-subtabs")));
     foot.querySelector(".is-settings").ariaCurrent = document.body.classList.contains("settings-open") ? "page" : null;
     const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     main.classList.toggle("is-quiet", blend.own.includes(part));
     const here = BLEND_MAIN[part] ? part : tab;
     const at = document.querySelector(BLEND_MAIN[here] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
-    if (node && node.parentElement !== main) main.append(blend.borrow(node)), (node.dataset.main = here);
+    if (node && node.parentElement !== main) main.append(blend.borrow(node)), node.classList.remove("dock-fab"), (node.dataset.main = here);
+    //: What writes at the foot of its own page is that page's box; on a phone the two never stand on each other.
+    document.documentElement.toggleAttribute("data-boxless", blend.own.includes(part) || tab === "chat" || (tab === "library" && document.documentElement.hasAttribute("data-board")));
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
+    if (!blend.wide.matches) return void (tab === "notes" && blend.shell.show(document.querySelector("#notes-subtabs > .active"), $("notes-subtabs")));
     bar.place(tab);
     document.documentElement.style.setProperty("--line-end", `${one.offsetWidth + everyPart.offsetWidth + 32}px`);
     if (tab === "notes") blend.shell.show(document.querySelector("#notes-subtabs > .active"), parts);
@@ -418,8 +420,6 @@ blend.shell = () => {
       document.querySelector("#top-bar .header-controls").prepend(bar.slots[1]);
       document.body.append(one);
       $("notes-subtabs").after(everyPart);
-      //: The app floated the page's main button before this gave it back: asked again, it takes its place at the head.
-      floatPrimaryActions(matchMedia(PHONE_FAB).matches);
     }
     //: Library's choices are a column with room for one, a row that scrolls without.
     side.append(blend.borrow($("library-subtabs")), blend.borrow($("library-filters")));
@@ -484,10 +484,6 @@ blend.phoneHead = () => {
   };
   const ask = () => [...document.querySelectorAll(".tab-page:not(.hidden) .graph-help-toggle, .blend-tools > .is-here .graph-help-toggle")].find((b) => b.offsetWidth && b.closest(".dock, .blend-page-bar, .dash-dock"));
   const help = word("blend-help", () => setTimeout(() => ask()?.click()));
-  //: The head's + is on every screen, in one place: the page's own when it floats one, else this one, which presses the
-  //: page's or offers everything that can be new.
-  const make = blend.button("plus", "New", () => (make.dataset.presses ? $(make.dataset.presses).click() : blend.menu(make, blend.quick)), "blend-make");
-  $("top-bar").append(make);
   //: A list is for reading until you say you are choosing: its tick boxes come with this, and with the first tick.
   const pick = word("blend-select", () => {
     if (!document.body.classList.toggle("blend-picking")) for (const box of document.querySelectorAll(".tab-page:not(.hidden) :is(.library-card-tick, .doc-list-tick, .library-tile-tick):checked")) box.click();
@@ -498,11 +494,6 @@ blend.phoneHead = () => {
     help.classList.toggle("hidden", !ask());
     pick.classList.toggle("hidden", document.body.dataset.tab !== "library");
     pick.dataset.menuLabel = document.body.classList.contains("blend-picking") ? "ph:x Stop choosing" : "ph:check-square Select";
-    const part = document.body.dataset.tab === "notes" ? document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls") : "";
-    const at = ["tasks", "goals"].includes(part) && document.querySelector(BLEND_MAIN[part]);
-    make.dataset.presses = at ? at.id : "";
-    make.ariaLabel = make.title = at ? at.textContent.trim() : "New";
-    make.classList.toggle("hidden", [...document.querySelectorAll(".dock-fab")].some((b) => b.offsetWidth && getComputedStyle(b).visibility !== "hidden"));
   };
 };
 //: On a phone every menu is the same sheet from the bottom edge, with its name and a way out at the top, whichever of the
