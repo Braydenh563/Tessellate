@@ -13,6 +13,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat and Ask with no model: the lines on what needs a model or web search link to the setting that turns it on.
 - Chat: "what's the Orchard budget" is answered from "Budget is 4,500 pounds" and leads with the sum; it quoted an agenda that only names the budget. A deadline leads with its day alone, not the whole line twice.
 - Chat: Try again on an answer read from one line of a note says it in another order; every press said the same words.
+- Search and Chat: "how have I been sleeping" finds the notes that say "slept", as "eating" finds "ate" and "paying" finds "paid". With a model it was told that no note mentions sleep.
+- Chat with no model: "how have I been sleeping" counts every note that says how it went, with their lines; it quoted one of them.
+- Chat: "which twelve notes did I add last" lists the twelve newest, with a model or none; only "the twelve notes I added last" was read.
 - Ask with no model: "what do I know about courses & study" (a category or tag of eight notes or more) is its story in a few paragraphs again, not the short piece a person's name gets.
 - Chat: a price or a day a later note changed ("what is my rent") lists the two notes it quotes as its evidence; it listed none.
 - Chat: "write code to reverse a list" no longer offers a note called "Reverse a list" with "Code" on it, and "cv" is not respelled "csv".

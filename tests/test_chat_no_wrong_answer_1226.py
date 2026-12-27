@@ -71,6 +71,22 @@ def test_how_it_went_is_what_the_note_says(text, starts):
     assert _said("did I sleep well this week", text).startswith(starts)
 
 
+@pytest.mark.parametrize("asked", ["how have I been sleeping", "how did I sleep this week", "how am I sleeping lately?"])
+def test_how_it_has_been_going_counts_every_note_that_says(asked):
+    """It was "You slept badly and skipped the run", one note of three, with "Slept well" beside it unsaid."""
+    said = _said(asked, "Slept badly, skipped the run", "Slept badly again, woke at 4", "Slept well after the long walk", "Oat milk")
+    assert said.startswith("Mostly badly: two notes say so and one says well."), said
+    assert all(line in said for line in ("skipped the run", "woke at 4", "after the long walk")) and "Oat milk" not in said, said
+
+
+@pytest.mark.parametrize(("texts", "starts"), [
+    (("Slept well", "Slept really well in the tent"), "Well, in both notes"),
+    (("Slept badly", "Slept great"), "Mixed: one note says well and one badly."),
+])
+def test_the_count_says_which_way_it_went(texts, starts):
+    assert _said("how have I been sleeping", *texts).startswith(starts), _said("how have I been sleeping", *texts)
+
+
 def test_a_hope_is_not_how_it_went():
     assert not _said("did I sleep well", "I hope I sleep well tonight").startswith("Yes")
 

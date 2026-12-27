@@ -277,13 +277,25 @@ IRREGULAR_PAST = {
 }
 
 
+#: Verbs whose "-ing" form is mostly a thing or a helper ("the meeting", "a building", "I'm going to"): it stays itself.
+_ING_IS_A_NOUN = frozenset({"meet", "build", "hear", "go", "come"})
+_DOUBLED = frozenset({"run", "swim", "win", "sit", "begin", "forget"})
+
+
+def _still_going(lemma: str) -> str:
+    """The "-ing" form of an irregular verb: "write" is "writing", "swim" is "swimming"."""
+    if lemma in _DOUBLED:
+        return f"{lemma}{lemma[-1]}ing"
+    return f"{lemma.removesuffix('e')}ing"
+
+
 @lru_cache(maxsize=1)
 def _irregular_siblings() -> dict[str, tuple[str, ...]]:
-    """Each irregular verb's other written forms: "run" is "ran", "ran" is "run"."""
+    """Each irregular verb's other written forms: "run" is "ran", "ran" is "run", "running" is both."""
     grouped: dict[str, set[str]] = {}
     for form, lemma in IRREGULAR_PAST.items():
         grouped.setdefault(lemma, {lemma}).add(form)
-    out: dict[str, tuple[str, ...]] = {}
+    out = {_still_going(lemma): tuple(sorted(group)) for lemma, group in grouped.items() if lemma not in _ING_IS_A_NOUN}
     for group in grouped.values():
         for word in group:
             out[word] = tuple(sorted(group - {word}))
