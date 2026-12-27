@@ -6777,6 +6777,11 @@ select {
   align-self: center;
 }
 
+/* The height a row keeps while its contents are skipped (`windowRows.lead`, notes-list-view-late.js). */
+#entry-list > li {
+  contain-intrinsic-height: auto 90px;
+}
+
 #entry-list > li:not(.list-window-sentinel) > .entry-meta.entry-meta {
   margin-top: var(--space-4);
   order: 1;
