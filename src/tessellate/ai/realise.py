@@ -31,6 +31,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from contextlib import contextmanager
+from urllib.parse import quote
 
 from tessellate.core import clock
 from tessellate.core.listing import listed, numbered
@@ -647,8 +648,9 @@ def named_lead(rows: list[dict], noun: str, name: str = "name", notes: str = "no
     """"You have three categories: Uni (3), Hobbies (2) and Personal (2)."
     Every one named when they are few (INBOX 1357, class I: "list my
     categories" named only the biggest); past `NAMED_IN_LEAD`, the most used."""
-    mark = "#" if noun == "tag" else ""
-    said = [f"{mark}{r.get(name)} ({r.get(notes)})" for r in rows]
+    #: A tag opens its own notes.
+    shown = (lambda named: f"[#{named}](#/notes?tag={quote(named)})") if noun == "tag" else str
+    said = [f"{shown(str(r.get(name)))} ({r.get(notes)})" for r in rows]
     if len(rows) <= NAMED_IN_LEAD:
         return f"You have {count_noun(len(rows), noun)}: {join_items(said)}."
     return f"You have {count_noun(len(rows), noun)}; the most used are {join_items(said[:3])}."

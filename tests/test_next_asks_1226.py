@@ -40,3 +40,14 @@ def test_the_app_shows_them(client):
         events = [json.loads(line) for line in response.iter_lines() if line.strip()]
     chips = [a for e in events if e["type"] == "offer" for a in e["offer"].get("asks", [])]
     assert any("dogs" in c for c in chips) and "Notebook statistics" not in chips, chips
+
+
+@pytest.mark.parametrize(("question", "used"), [
+    ("can dogs eat grapes", "neither"), ("how do i fix a dripping tap", "neither"), ("what does rex like", "notes"),
+])
+def test_the_badge_says_where_the_answer_came_from(client, question, used):
+    client.post("/entries", json={"content": "Rex\n\nRex the dog likes the park."})
+    with client.stream("POST", "/chat/stream", json={"question": question, "use_tools": False}) as response:
+        events = [json.loads(line) for line in response.iter_lines() if line.strip()]
+    assert [e["used"] for e in events if e["type"] == "source"] == [used]
+    assert not any("from" in e or "read_by" in e for e in events)

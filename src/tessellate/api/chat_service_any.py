@@ -128,7 +128,7 @@ def _about_the_app(req, at_once: bool) -> list[dict] | None:  # noqa: ANN001
     if _own_notes(req.session, composer_general.General("", "app", subject))[0] or parity_reads.answer(req.session, question) is not None:
         return None
     reply = app_howto.shown([found["content"]], found["badges"])
-    return [{"type": "answer", "delta": reply["text"], "read_by": APP_STEP}, *([{"type": "offer", "offer": reply["offer"]}] if reply["offer"] else [])]
+    return [{"type": "answer", "delta": reply["text"], "read_by": APP_STEP, "from": question_source.APP}, *([{"type": "offer", "offer": reply["offer"]}] if reply["offer"] else [])]
 
 
 def _with_its_day(session, question: str, today) -> tuple[str, str]:  # noqa: ANN001
@@ -388,7 +388,7 @@ def carry_on(body, today, by_model: bool) -> None:  # noqa: ANN001
 
 
 def _said(text: str, asks) -> list[dict]:  # noqa: ANN001
-    return [{"type": "answer", "delta": text, "read_by": STEP}, *([{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else [])]
+    return [{"type": "answer", "delta": text, "read_by": STEP, "from": question_source.NEITHER}, *([{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else [])]
 
 
 def with_act(question: str, now) -> tuple[str, str]:  # noqa: ANN001
