@@ -131,7 +131,7 @@ def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
     return {"text": PRIVATE_REMINDER, "target_title": None} if reminder.workspace_id in private else None
 
 
-def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) -> dict:
+def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None, stepped: set[int] | None = None) -> dict:
     entry_preview = None
     #: About a private note or document: the lock screen's list (INBOX 1553), the pickers and "Ask Atlas" leave
     #: such a reminder out (L-chat-7406).
@@ -156,7 +156,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) ->
         "done": reminder.done,
         "entry_id": reminder.entry_id,
         "entry_preview": entry_preview,
-        "private": private or bool(private_step_reminders(session, [reminder.id])),
+        "private": private or reminder.id in (private_step_reminders(session, [reminder.id]) if stepped is None else stepped),
         #: Laid over the row where it is announced (a notification, the toast,
         #: the centre): a private space's reminder without its words or what
         #: it is about (INBOX 1727); null for any other.
@@ -527,7 +527,8 @@ def list_reminders(
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     moved = moved_out.for_reminders(session, rows)
-    return [_to_out(session, r, moved) for r in rows]
+    stepped = private_step_reminders(session, [r.id for r in rows])  # read once for the page, not once a row
+    return [_to_out(session, r, moved, stepped) for r in rows]
 
 
 @router.post("", status_code=201)
