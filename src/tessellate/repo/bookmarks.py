@@ -15,11 +15,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import webclip
 from tessellate.entry.schemas import HEX_COLOUR
-from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, stamp, utcnow
+from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, like_escape, stamp, utcnow
 from tessellate.core.jsontext import json_dict
 from tessellate.entry import manager_purge
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, Invalid, NotFound, content, map_refs
+from tessellate.repo.bookmarks_named import address_key
 
 MISSING = "That bookmark could not be found."
 
@@ -176,7 +177,12 @@ def create(session: Session, **fields) -> tuple[Bookmark, int | None]:
     caller learns which earlier bookmark shares its URL, for a toast.
     """
     fields = clean_fields(fields)
-    twin = session.scalar(select(Bookmark.id).where(Bookmark.url == fields["url"]).limit(1))
+    wanted = address_key(fields["url"])
+    host = wanted.split("/")[0].split("?")[0]
+    near = session.execute(select(Bookmark.id, Bookmark.url).where(Bookmark.url.ilike(f"%{like_escape(host)}%", escape="\\"))).all() if wanted else []
+    twin = next((i for i, url in near if address_key(url) == wanted), None) if wanted else None
+    if not wanted:
+        twin = session.scalar(select(Bookmark.id).where(Bookmark.url == fields["url"]).limit(1))
     bookmark = Bookmark(**fields)
     session.add(bookmark)
     session.flush()
@@ -209,15 +215,15 @@ def import_rows(session: Session, rows: list[dict]) -> tuple[list[Bookmark], int
     date, so a long export does not all land on today. Returns the new rows and the number skipped as
     twins, of the shelf or of an earlier row in the same file.
     """
-    have = set(session.scalars(select(Bookmark.url)))
+    have = {address_key(url) or url for url in session.scalars(select(Bookmark.url))}
     made: list[Bookmark] = []
     twins = 0
     for row in rows:
         url = row["url"]
-        if url in have:
+        if (address_key(url) or url) in have:
             twins += 1
             continue
-        have.add(url)
+        have.add(address_key(url) or url)
         bookmark = Bookmark(
             url=url, title=row.get("title", ""), group_name=row.get("group_name", ""), tags=clean_tags(row.get("tags", ""))
         )
