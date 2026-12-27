@@ -77,3 +77,12 @@ def test_a_new_kind_is_counted_and_listed(kept, question, said, unsaid):
         assert one in text, text
     for one in unsaid:
         assert one not in text, text
+
+
+def test_the_times_a_note_was_edited_are_its_own_edits(client):
+    """Edited in the app, not by rows put in the table: "2" was read out of the year in "since 27 December 2026"."""
+    note = client.post("/entries", json={"content": "# Marathon plan\nRun."}).json()
+    for far in ("ten", "twenty"):
+        assert client.put(f"/entries/{note['id']}", json={"content": f"# Marathon plan\nRun {far} kilometres."}).status_code == 200
+    text = _chat(client, "how many times has Marathon plan been edited")["text"]
+    assert "twice" in text or "2 times" in text, text

@@ -177,8 +177,8 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None, st
         "google_once": google_once(reminder),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
         **reminder_events.fields(reminder),
-        #: A later note moved or called off the day it was set for; null for most.
-        "moved": (moved_out.for_reminders(session, [reminder]) if moved is None else moved).get(reminder.id),
+        #: A later note moved or called off its day, or says it is done; null for most.
+        "moved": (moved_out.for_rows(session, [reminder]) if moved is None else moved).get(reminder.id),
     }
 
 
@@ -532,7 +532,7 @@ def list_reminders(
     )
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
-    moved = moved_out.for_reminders(session, rows)
+    moved = moved_out.for_rows(session, rows)
     stepped = private_step_reminders(session, [r.id for r in rows])  # read once for the page, not once a row
     return [_to_out(session, r, moved, stepped) for r in rows]
 

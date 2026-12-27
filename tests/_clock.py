@@ -154,6 +154,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tests.test_timeline_query_count", "utcnow"),
     ("tests.test_undo_bin", "utcnow"),
     ("tests.test_web_store_1111", "utcnow"),
+    ("tests.test_table_kinds_cards_entities", "utcnow"),
 )
 
 _REAL_USER_NOW = config.user_now

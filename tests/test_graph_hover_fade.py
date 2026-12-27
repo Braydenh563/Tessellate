@@ -94,7 +94,8 @@ def test_a_label_fades_in_and_out_over_frames_rather_than_appearing():
 
 
 @needs_node
-def test_a_label_that_changes_words_cross_fades_through_a_ghost():
+def test_a_label_that_changes_words_changes_them_in_place():
+    """It cross-faded through a ghost of its old words until L-general-9600: two texts at one place read as a doubled name."""
     out = _run(
         """
         const node = { id: 1, x: 0, y: 0 };
@@ -106,9 +107,8 @@ def test_a_label_that_changes_words_cross_fades_through_a_ghost():
         process.stdout.write(JSON.stringify({ drawn }));
         """
     )
-    texts = dict(out["drawn"])
-    assert texts["Quarterly…"] > 0.8  # the old words, fading out
-    assert texts["Quarterly planning"] < 0.1  # the new, fading in
+    assert [text for text, _ in out["drawn"]] == ["Quarterly planning"]  # one name, and it does not blink
+    assert out["drawn"][0][1] > 0.8
 
 
 @needs_node

@@ -14,7 +14,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import backup, backup_records, filecheck, txguard
+from tessellate.core import afterunlock, backup, backup_records, filecheck, txguard
 from tessellate.core.backup_read import open_file
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
@@ -30,6 +30,28 @@ RETRY_AFTER = 7 * 24 * 3600
 #: How often the rewrite starts over when somebody writes while it works, and the seconds between.
 TRIES = 4
 PAUSE = 5.0
+
+
+#: How much of SQLite's work goes by between two looks for a request that waits: about a millisecond of it.
+LOOK_EVERY = 20_000
+
+
+def _giving_way(*connections: sqlite3.Connection) -> None:
+    """The copy's work stops while a request waits for its answer (the owner's lag log, 2026-12-26: the first page's
+    `/insights/day` 2,999 ms and `/statistics` 3,059 beside it, one disk between them). `LONGEST_HOLD` seconds of
+    standing aside in all, so a busy page only puts the end off. Not for the swap: that holds the write lock."""
+    left = afterunlock.LONGEST_HOLD
+
+    def look() -> int:
+        nonlocal left
+        while afterunlock.pulse["waiting"] > 0 and left > 0:
+            began = time.monotonic()
+            time.sleep(afterunlock.Turns.REST)
+            left -= time.monotonic() - began
+        return 0
+
+    for connection in connections:
+        connection.set_progress_handler(look, LOOK_EVERY)
 
 
 #: One rewrite at a time: a start's and a seal's would share the copy's name.
@@ -159,8 +181,10 @@ def _swap_in_a_clean_copy(database: Path, fresh: Path, refill: bool = True) -> N
         #: Moves when any other connection commits; read before the copy, so no save falls between.
         version = "PRAGMA data_version"
         taken = watch.execute(version).fetchone()
+        _giving_way(live)
         live.execute("VACUUM INTO ?", (str(fresh),))
         with closing(_open(fresh)) as copy:
+            _giving_way(copy)
             copy.execute("PRAGMA journal_mode=OFF")  # a copy that fails is thrown away
             copy.execute("PRAGMA synchronous=OFF")
             copy.execute("PRAGMA temp_store=FILE")
@@ -184,6 +208,8 @@ def _swap_in_a_clean_copy(database: Path, fresh: Path, refill: bool = True) -> N
                 if left and watch.execute(version).fetchone() != taken:
                     raise _WrittenMeanwhile
 
+            for connection in (live, copy):
+                connection.set_progress_handler(None, 0)
             #: The first step takes the write lock and the last one commits, so there are always two:
             #: `unchanged` then looks while nobody else can write, and raising rolls it all back.
             pages = copy.execute("PRAGMA page_count").fetchone()[0]

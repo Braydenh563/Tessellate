@@ -99,14 +99,14 @@ document.createElement = (t) => {
   el.getContext = (...a) => Object.assign(get.call(el, ...a), { fillText: (w) => (el.said = w) }); return el;
 };
 const star = (x, y, drawSize, title) => ({ x, y, drawSize, size: drawSize, vis: 1, lit: 1, hue: 10, note: title ? { title } : { title: "x" } });
-const camera = { sx: (x) => x, sy: (y) => y, zoom: () => 1, focused: null };
+const camera = { sx: (x) => x, sy: (y) => y, zoom: () => 1, focused: null, open: [400, 400] };
 const named = (size, over) => {
   const lead = star(200, 200, 6, "Newest"); const crowd = [];
   for (let x = 100; x <= 300; x += 9) for (let y = 160; y <= 240; y += 9) if (Math.hypot(x - 200, y - 200) > 12) crowd.push(star(x, y, size));
   words.length = 0;
   const ctx = new Proxy({}, { get: (o, k) => (k === "drawImage" ? (im) => words.push(im.said) : o[k] ?? (() => {})), set: (o, k, v) => ((o[k] = v), true) });
   const ink = { rim: "#fff", dark: false, font: "x", scale: 1 };
-  artNames(ctx, { stars: [lead, ...crowd], clusters: [], camera, held: null, width: 400, height: 400, strength: 1, ink }, [{ star: lead, part: 1, over }]);
+  artNames(ctx, { stars: [lead, ...crowd], clusters: [], camera, held: null, strength: 1, ink }, [{ star: lead, part: 1, over }]);
   return words.length;
 };
 out.plain = named(3, false); out.over = named(3, true); out.big = named(8, true);

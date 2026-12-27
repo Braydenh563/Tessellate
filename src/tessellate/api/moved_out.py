@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import moved_on, study
+from tessellate.ai import moved_on, promises, study
 from tessellate.api import library_offers
 from tessellate.core import config
 from tessellate.entry.manager_text import plain_label
@@ -73,6 +73,33 @@ def _with_reminders(session: Session, lines: dict[int, list[dict]]) -> None:
 def of_note(session: Session, note_id: int, read: list[dict] | None) -> list[dict]:
     """One note's lines; `read` when a list already has them."""
     return for_notes(session, [note_id]).get(note_id, []) if read is None else read
+
+
+def for_rows(session: Session, reminders: list) -> dict[int, dict]:
+    """What a reminder's row is told by a later note: a day moved or called off, or the thing done (that one first)."""
+    return {**for_reminders(session, reminders), **_done_since(session, reminders)}
+
+
+def _done_since(session: Session, reminders: list) -> dict[int, dict]:
+    """`{reminder id: the later note that says what it asks for is done}`, from the promises those notes keep."""
+    asked = [r for r in reminders if not r.done and (r.recurring or "none") == "none" and r.document_id is None]
+    if not asked:
+        return {}
+    book, no, found = promises.ledger(session), set(library_offers.kept_back()), {}
+    for reminder in asked:
+        made = reminder.created_at.replace(tzinfo=timezone.utc)
+        promise = promises.done_by_a_note(book, reminder.text, reminder.entry_id, made)
+        key = promise and f"done:{promise.id}"
+        if not key or key in no:
+            continue
+        said = promise.evidence
+        words, title = plain_label(said.line.quote, _SAID_MOST), book.title(said.entry_id)
+        found[reminder.id] = {
+            "key": key, "way": "since", "done": True, "entry_id": said.entry_id, "said": words,
+            "title": "" if title.rstrip(".…") in words or words.rstrip(".…") in title else title,
+            "on": said.at.date().isoformat(),
+        }
+    return found
 
 
 def for_reminders(session: Session, reminders: list) -> dict[int, dict]:

@@ -12,27 +12,47 @@
   //: Rebuilt when the document changes rather than on every keystroke: a
   //: 50,000-word document is a real thing to have here, and splitting it on each
   //: character typed is the shape that makes an editor feel heavy.
-  function docBuildVocabulary() {
+  //: In parts, each a few milliseconds at most: whole, a long document's split and 400 notes were one task of 102 ms.
+  function* docVocabularyParts() {
     const counts = new Map();
-    const add = (word, weight) => {
-      if (word.length < DOC_COMPLETE_MIN + 1) return;
-      counts.set(word, (counts.get(word) || 0) + weight);
+    const add = (text, weight) => {
+      for (const word of text.match(/[A-Za-z][A-Za-z'-]{2,}/g) || []) if (word.length > DOC_COMPLETE_MIN) counts.set(word, (counts.get(word) || 0) + weight);
     };
-    for (const word of docText().match(/[A-Za-z][A-Za-z'-]{2,}/g) || []) {
-      //: Weighted above the notebook's words: while writing *this* document, the
-      //: word you used two paragraphs ago is far likelier than one from a note
-      //: last March.
-      add(word, 3);
+    const text = docText();
+    //: Weighted above the notebook's words: while writing *this* document, the
+    //: word you used two paragraphs ago is far likelier than one from a note
+    //: last March.
+    for (let from = 0, to; from < text.length; from = to) {
+      to = from + 8000;
+      while (to < text.length && /[A-Za-z'-]/.test(text[to])) to += 1; // never inside a word
+      add(text.slice(from, to), 3);
+      yield;
     }
     const entries = typeof allEntries !== "undefined" ? allEntries : [];
     //: Never a private note's words: a completion is shown in, and saved to, a document that is not.
-    for (const entry of entries.filter((e) => !e.is_private).slice(0, 400)) {
-      for (const word of String(entry.content || "").slice(0, 400).match(/[A-Za-z][A-Za-z'-]{2,}/g) || []) {
-        add(word, 1);
-      }
+    const read = entries.filter((e) => !e.is_private).slice(0, 400);
+    for (let n = 0; n < read.length; n += 1) {
+      add(String(read[n].content || "").slice(0, 400), 1);
+      if (n % 40 === 39) yield;
     }
-    docCompleteWords = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    const words = (docCompleteWords = [...counts.entries()].sort((a, b) => b[1] - a[1]));
+    yield;
+    docCompleteIndexOf(words);
   }
+  function docBuildVocabulary() {
+    docBuildVocabulary.parts = null; // a key typed before the idle's own is done has it now
+    for (const _ of docVocabularyParts());
+  }
+  //: The same in the page's idle time, as many parts a turn as the turn has room for. The next pause starts it over.
+  docBuildVocabulary.idle = () => {
+    const parts = (docBuildVocabulary.parts = docVocabularyParts());
+    const turn = (deadline) => {
+      if (docBuildVocabulary.parts !== parts) return;
+      do if (parts.next().done) return; while (deadline.timeRemaining() > 4);
+      requestIdleCallback(turn);
+    };
+    requestIdleCallback(turn);
+  };
   //: The half-typed word immediately before the caret, or null. Deliberately not
   //: offered mid-word: a caret inside "compl|etion" is someone fixing a letter,
   //: and a popup there is in the way.
@@ -474,5 +494,5 @@
     }
     return false;
   }
-  Object.assign(window, { docBuildVocabulary, hideDocComplete, docCompleteKeydown, docCompleteGhostAt, renderDocComplete, docCompleteIndexOf });
+  Object.assign(window, { docBuildVocabulary, hideDocComplete, docCompleteKeydown, docCompleteGhostAt, renderDocComplete });
 })();

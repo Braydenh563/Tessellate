@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from tessellate.core import text_memo
+
 #: Two to six capitals, digits allowed after the first ("CC", "HCI", "COMP2", "UX").
 ABBR = r"[A-Z][A-Z0-9&]{1,5}"
 #: Up to six words, each capitalised or a small joining word, opening capitalised.
@@ -85,6 +87,18 @@ def _runs_in(text: str, runs: dict[str, set[str]]) -> None:
                     runs.setdefault(key, set()).add(piece)
 
 
+@text_memo.by_text(8192)
+def of_text(text: str) -> tuple[tuple[tuple[str, str], ...], frozenset[str], tuple[tuple[str, str], ...]]:
+    """What one note gives `learn`: its definitions, the abbreviations it uses, and its capitalised phrases by the
+    abbreviations they could spell. Kept, so a question after a save reads the note that changed and not all of them."""
+    said: dict[str, str] = {}
+    runs: dict[str, set[str]] = {}
+    _said_in(text, said)
+    _runs_in(text, runs)
+    used = frozenset(a for a in _ABBR_WORD.findall(text) if a not in _NOT)
+    return tuple(said.items()), used, tuple((key, piece) for key, pieces in runs.items() for piece in sorted(pieces))
+
+
 def learn(texts: Iterable[str]) -> dict[str, str]:
     """{abbreviation: phrase} from `texts`. Said outright wins; otherwise a
     capitalised phrase whose initials spell an abbreviation the notes use,
@@ -93,10 +107,12 @@ def learn(texts: Iterable[str]) -> dict[str, str]:
     used: set[str] = set()
     runs: dict[str, set[str]] = {}
     for text in texts:
-        text = text or ""
-        _said_in(text, said)
-        used.update(a for a in _ABBR_WORD.findall(text) if a not in _NOT)
-        _runs_in(text, runs)
+        says, uses, pieces = of_text(text or "")
+        for abbr, long in says:
+            said.setdefault(abbr, long)
+        used.update(uses)
+        for key, piece in pieces:
+            runs.setdefault(key, set()).add(piece)
     out = dict(said)
     for abbr in used - said.keys():
         found = runs.get(re.sub(r"[^A-Z]", "", abbr), set())
@@ -150,7 +166,8 @@ _KNOWN_CODE = re.compile(rf"\b({'|'.join(sorted(_SUBJECTS, key=len, reverse=True
 _ALSO_WORDS = frozenset({"LAW", "LAWS", "MATH", "DATA", "INFO", "FIN", "COMP", "HIST", "CHEM", "ECON"})
 
 
-def _codes_in(text: str) -> list[tuple[str, str]]:
+@text_memo.by_text(8192)
+def _codes_in(text: str) -> tuple[tuple[str, str], ...]:
     """(code, as written) for each known unit code in `text`: ("ACC2100", "ACC-2100")."""
     found = []
     for letters, sep, digits in _KNOWN_CODE.findall(text or ""):
@@ -158,7 +175,7 @@ def _codes_in(text: str) -> list[tuple[str, str]]:
         if upper in _ALSO_WORDS and (letters != upper or (sep and digits[:2] in ("19", "20"))):
             continue
         found.append((upper + digits, upper + sep + digits))
-    return found
+    return tuple(found)
 
 
 def _bare(code: str) -> str:

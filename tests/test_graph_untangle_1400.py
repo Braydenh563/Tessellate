@@ -190,6 +190,7 @@ def test_a_phone_cuts_names_shorter_so_more_of_them_fit() -> None:
         + _fn(REMINDERS, "clipText")
         + _fn(CANVAS, "gcLabelCut")
         + _fn(CANVAS, "gcLabelTail")
+        + _fn(CANVAS, "gcTreeReach")
         + _fn(CANVAS, "gcLabelText")
         + "const gcKeyboardId = () => null;"
         + "const adj = new Map([[1, { size: 1 }], [2, { size: 6 }]]);"

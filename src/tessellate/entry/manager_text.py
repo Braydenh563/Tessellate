@@ -369,19 +369,21 @@ def _picture_words(alt: str) -> str:
     return " ".join(caption) or name.strip()
 
 
-#: `![[Title]]`: a diagram written into a document (documents-mermaid.js). Not a block embed (`#^id`) and not a file (`.png`).
+#: `![[Title]]`: another note, document, board or diagram shown in place. Not a block embed (`#^id`) and not a file (`.png`).
 _EMBED = re.compile(r"!\[\[([^\]\n|#]{1,300})\]\]")
 
 
 def readable_embeds(text: str) -> str:
-    """A diagram embed as words for a preview: `Diagram: Trip map`, or the title alone when it starts with Diagram
-    (dgbt-1109 12: the Library printed "!Diagram 2026-11-09 19:11"). An image embed is left alone."""
+    """An embed as words for a preview: `Embedded: Shopping list` (dgbt-1109 12: the Library printed "!Diagram 2026-11-09
+    19:11"). A preview is made from the words alone and cannot know a diagram from a note, so it names neither
+    (L-general-10300: a note was called a diagram); a title that starts with Diagram says it itself. A file embed is
+    left alone."""
 
     def label(m: re.Match) -> str:
         title = m.group(1).strip(" \t")
         if not title or re.search(r"\.\w{2,5}$", title):
             return m.group(0)
-        return title if title.lower().startswith("diagram") else f"Diagram: {title}"
+        return title if title.lower().startswith("diagram") else f"Embedded: {title}"
 
     return _EMBED.sub(label, text)
 
@@ -452,10 +454,33 @@ def strip_bidi(text: str) -> str:
     return _BIDI_CONTROLS.sub("", text or "")
 
 
+#: A note, board, map or section shown in place (`unpictured` has taken the pictures and files).
+_SHOWN_IN_PLACE = re.compile(r"!\[\[([^\]\n|]{1,300})(?:\|([^\]\n]{0,200}))?\]\]")
+
+
+def _embed_name(match: re.Match) -> str:
+    """What an embed is called (L-ui-modernisation-9200): the words after its bar unless they are a width, else its
+    target without a block's id (shell-reminders.js `wikiLinks.unpictured`)."""
+    alias = (match.group(2) or "").strip()
+    return alias if alias and not alias.isdigit() else match.group(1).split("#^")[0].strip()
+
+
+def embeds_named(text: str) -> str:
+    """`text` with each `![[embed]]` as the name of what it shows, never the raw mark."""
+    return _SHOWN_IN_PLACE.sub(_embed_name, text)
+
+
+def embed_only(line: str) -> str | None:
+    """What a line that is only an embed of a note, board or section is called; None for any other line, pictures and files included."""
+    line = line.strip()
+    return embeds_named(line) if _SHOWN_IN_PLACE.fullmatch(line) and not FILE_SHOWN.fullmatch(line) else None
+
+
 def wiki_plain(text: str) -> str:
-    """Some text with each `[[link]]` replaced by the words it draws, bidi
-    controls dropped (it builds previews)."""
-    return WIKI_LINK.sub(lambda match: wiki_shown(match.group(1)), unpictured(strip_bidi(text)))
+    """Some text with each `[[link]]` and `![[embed]]` replaced by the words it
+    draws, bidi controls dropped (it builds previews)."""
+    text = embeds_named(unpictured(strip_bidi(text)))
+    return WIKI_LINK.sub(lambda match: wiki_shown(match.group(1)), text)
 
 
 def preview(text: str, length: int = 60) -> str:

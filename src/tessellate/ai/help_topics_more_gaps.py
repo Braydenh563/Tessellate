@@ -380,13 +380,13 @@ GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "pat
 #: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
 GAPS_TOPICS.append({
     "id": "document-notes",
-    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "reference list"),
+    "keywords": ("footnote", "footnotes", "cite a source", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "reference list"),
     "body": (
         "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation, Citation by key, References and Signature block, and the command palette has the same.\n"
         "## Footnotes\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
         "- It renumbers numbered footnotes in reading order. Named ones such as [^note] and anything in code are left alone.\n"
         "- Renumber footnotes does that on demand.\n"
-        "## Citations\n- Citation asks what to cite: a source used here before, anything in the app, or a new one.\n"
+        "## Citations\n- Press Cite in the bar over the page, or type /cite. Pick a source used here, anything kept here, or a new one.\n"
         "- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
         "- In Edit, press a citation or its source to change it. A clipped page fills in its author, day and site.\n"
         "- Citation by key lists keys already used and takes a new one.\n"
@@ -470,6 +470,7 @@ GAPS_TOPICS.append({
         "Draft with Atlas makes a persona from a few words, such as a blunt editor who hates adverbs.\n"
         "- Type them in Settings, Personas, Add your own.\n"
         "- The button fills in a name and a prompt for you to edit; nothing is saved until you press Add persona.\n"
+        "- The dice beside Name picks a random one.\n"
         "- Stop ends a draft part way and Undo puts back what the form held.\n"
         "- With no model connected the draft is put together from your words alone and the form says so."
     ),
@@ -671,11 +672,14 @@ GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "
 
 
 def _scenes_said(**named: str) -> str:
-    """The scenes of these groups, a line each, from the page's one list of them."""
-    return "".join(
-        f"- {said}: {', '.join(scene['name'] for scene in screensaver_asks.SCENES.values() if scene['group'] == group)}.\n"
-        for group, said in named.items()
-    )
+    """The scenes of these groups, from the page's one list of them, a dozen to a line."""
+    lines = []
+    for group, said in named.items():
+        names = [scene["name"] for scene in screensaver_asks.SCENES.values() if scene["group"] == group]
+        lines.extend(
+            f"- {'And' if start else said}: {', '.join(names[start : start + 12])}.\n" for start in range(0, len(names), 12)
+        )
+    return "".join(lines)
 
 
 GAPS_TOPICS.append(
@@ -686,24 +690,25 @@ GAPS_TOPICS.append(
             "start the screensaver", "turn off the screensaver", "idle scene", "shuffle the screensavers", "logo on the screensaver", "screensaver settings", "screensaver minutes",
         ),
         "body": (
-            "A quiet scene over the whole window after the lock screen has stood for a while, three minutes unless you change it.\n"
+            "A quiet scene over the whole window after the lock screen has stood a while, three minutes unless you change it.\n"
             "## Start and stop\n"
             "- Press {keys:screensaver}, or Start screensaver in the command palette or Find anything.\n"
             "- Right-click Lock in the top bar, use the App menu on a phone, or the lock screen's own button.\n"
-            "- In Chat, say start the lake screensaver, turn the screensaver off, make the screensaver wait ten minutes, change the screensaver every 10 minutes, or reset the screensaver.\n"
-            "- Any key, press, touch or move of the mouse ends it. The first one does nothing else, and you are back where you were.\n"
+            "- In Chat, say start the lake screensaver, make the screensaver wait ten minutes, or reset the screensaver.\n"
+            "- Any key, press or move of the mouse ends it, and does nothing else.\n"
             "## Choose the scene\n"
             "- Settings, Appearance, Screensaver has a card for each scene, with a live preview.\n"
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
-            "- The companion you chose lives in the full scenes and has a day of its own there.\n"
-            "- A wood, road or sea floor scene is new ground each time it starts, and the same ground when it turns back.\n"
+            "- The companion you chose lives in the full scenes and has its own day there.\n"
+            "- Each start is another place: a wood, a sea floor, what a train passes, a quarter of Atlantis, a cave of another colour.\n"
+            "- In Above the Earth it is day and night where it is now, and the moon has its real shape.\n"
             "## Make it yours\n- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
-            "- Show or hide the time and the app's logo, or shuffle through the scenes you tick.\n- Shuffle goes to another scene every 5 minutes until it dims. Change scene sets how often, or only at each start.\n"
-            "- Battery savers are a group of their own. With reduced motion every scene is still, and once it dims nothing moves.\n"
+            "- Show or hide the time and the app's logo.\n- Shuffle shows the scenes you tick, another every 5 minutes until it dims. Change scene sets how often.\n"
+            "- With reduced motion every scene is still, and once it dims nothing moves.\n"
             "## When it starts\n"
             "- Set how long it waits (1 to 60 minutes) and when it dims. Reset to default can be undone.\n"
             "- It may also start while the app is open and idle, and lock the app as it starts.\n"
-            "- In the open app it never starts by itself over words you have not saved, a recording or sound, a running timer, a presentation or an open dialog.\n"
+            "- In the open app it never starts by itself over unsaved words, a recording or sound, a running timer, a presentation or an open dialog.\n"
             "- It shows no note, name or reminder."
         ),
         "badge": {"label": "Screensaver", "section": "appearance", "target": "screensaver-preview"},

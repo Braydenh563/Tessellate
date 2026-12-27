@@ -21,9 +21,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import drafter
-from tessellate.core import deps, jobruns, text_memo
-from tessellate.core.database import Entry, writes
-from tessellate.core.read_scope import scope
+from tessellate.core import deps, jobruns
+from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import duplicates, manager
 from tessellate.repo import notes as notes_repo
@@ -79,20 +78,6 @@ DUPLICATE_PAGE_SIZE = 500
 DUPLICATE_PAGE_SIZE_MAX = 500
 
 
-_GROUPS_MEMO: dict = {}
-text_memo.register(_GROUPS_MEMO.clear)
-
-
-def _groups(session: Session, threshold: float) -> list:
-    """The scan, kept until a note changes (the scan's own job-run row does not count): each next page re-ran it (L-general-158: 0.16 s at 2,000 notes)."""
-    key = (scope(session), writes(Entry), threshold)
-    groups = _GROUPS_MEMO.get("groups")
-    if _GROUPS_MEMO.get("key") != key or groups is None:
-        groups = duplicates.find_duplicates(session, threshold)
-        _GROUPS_MEMO.update(key=key, groups=groups)
-    return groups
-
-
 @router.get("")
 def list_duplicates(
     response: Response,
@@ -115,14 +100,14 @@ def list_duplicates(
     # "last time someone clicked next".
     if offset == 0:
         with jobruns.job_run("duplicate-scan", origin="you") as run:
-            groups = _groups(session, threshold)
+            groups = duplicates.kept_duplicates(session, threshold, opened=True)
             run.result = (
                 f"{len(groups)} possible duplicate group{'' if len(groups) == 1 else 's'}"
                 if groups
                 else "no duplicates found"
             )
     else:
-        groups = _groups(session, threshold)
+        groups = duplicates.kept_duplicates(session, threshold, opened=True)
     paging.finish(response, offset, limit, len(groups))
     return {
         "threshold": threshold,

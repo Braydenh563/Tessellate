@@ -129,9 +129,9 @@ const { boot, openBoardsTab } = require('./lib.js');
     ['core idea', 'core', ['Shape', 'Mark this topic as a core idea']],
     ['fill', 'fill', ['Shape', 'Fill this topic']],
     ['edge bar', 'spine', ['Shape', 'Dashed bar']],
-    ['line thickness', 'edge_width', ['Branch line', 'Thick line']],
-    ['line shape', 'edge_style', ['Branch line', 'Straight line']],
-    ['dashed', 'edge_dashed', ['Branch line', 'Dash the line into this topic']],
+    ['line thickness', 'branch_line', ['Branch line', 'Thick']],
+    ['line shape', 'branch_line', ['Branch line', 'Straight']],
+    ['dashed', 'branch_line', ['Branch line', 'Dashed']],
   ];
   let worst = 0;
   for (const [name, f, steps] of tasks) {
