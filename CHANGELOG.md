@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A code editor file that cannot load no longer makes the app say the server is down and refuse to save; the plain text box works as intended.
 - Find anything and the other full-screen search panels stop the bars under them drawing glass, so they no longer blur behind the panel.
 - The timeline no longer cuts an entry at "Dr." or another abbreviation, and a very long run of punctuation in a plan no longer stalls a reply.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
