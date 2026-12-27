@@ -173,6 +173,13 @@ def test_a_binned_private_or_edited_note_says_so_instead_of_a_line():
     assert quoted(row, "Nothing alike.", {"content": "Nothing alike."}) == {"why": "No single line of this note says it."}
 
 
+def test_a_note_never_edited_is_not_called_edited():
+    """The server's line can be a title or a figure the note does not hold word for word (L-chat-9654)."""
+    row = {"note_id": 1, "source": "Envelopes, the list"}
+    assert quoted(row, NOTE, {"content": NOTE}) == {"line": "Envelopes, the list"}
+    assert quoted(row, None, {"content": NOTE}) == {"why": "No single line of this note says it."}
+
+
 def test_one_renderer_and_the_old_forms_are_gone():
     code = app_js_text()
     assert "Kit.answerSources(target" in code

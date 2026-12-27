@@ -366,7 +366,11 @@
     const line = g.source ? { text: g.source } : citedLine(before, said, g.start, g.end);
     if (!line) return { why: "No single line of this note says it." };
     const fold = (text) => String(text).replace(/\s+/g, " ").toLowerCase();
-    if (now && !fold(now.content).includes(fold(line.text))) return { why: "Edited since this answer. Open the note to check." };
+    //: "Edited" only of a note that is not the one answered from: the server's line can be a title or a figure
+    //: the note does not hold word for word (L-chat-9654).
+    if (now && now.content !== was && !fold(now.content).includes(fold(line.text))) {
+      return { why: was == null ? "No single line of this note says it." : "Edited since this answer. Open the note to check." };
+    }
     return { line: plainText(line.text) };
   }
 

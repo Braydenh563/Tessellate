@@ -440,7 +440,7 @@ def _states(note: Note, place: int, sentence: str) -> list[Fact]:
 def _calls_off(note: Note, place: int, sentence: str) -> list[Fact]:
     out = []
     for clause, before in _clauses(sentence):
-        if _OFF.search(clause) and not _HEDGED.search(sentence) and not sentence.startswith(">"):
+        if _OFF.search(clause) and not _HEDGED.search(sentence) and not note.content[place:].lstrip().startswith(">"):
             named = [(p.strip(" .,;"), at) for p, at, _ in note.dates if p.strip(" .,;") in clause]
             about, words = _named(clause, before, *(p for p, _ in named))
             out.append(Fact(note, OFF, about, words, sentence, place, named[0][1] if named else None, "", True))
