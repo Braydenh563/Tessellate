@@ -212,8 +212,7 @@ def pack(notes: list[dict], views: dict, by_note: dict, whole: float) -> tuple[l
     """`composer.brief`'s notes as the model reads them, each chosen sentence
     after its `[Sn]` id (CHAT_PLAN handoff step 3), with the ids, how many
     notes were shortened, and the characters before and after. A note the cut
-    would barely shorten (`whole` of its length) goes whole, its chosen sentences after their ids where they stand:
-    without one the model had no id for the very note that answers."""
+    would barely shorten (`whole` of its length) goes whole."""
     out: list[dict] = []
     shortened = before = after = 0
     marks: dict[str, dict] = {}
@@ -223,9 +222,8 @@ def pack(notes: list[dict], views: dict, by_note: dict, whole: float) -> tuple[l
         view = views.get(i)
         text = _brief_text(view, content, by_note) if view else None
         if text is None or len(text) >= whole * len(content.strip()):
-            text = _marked_in_place(view, content, by_note, marks) if view else content
-            out.append({**note, "content": text, "marked": True} if text != content else note)
-            after += len(text)
+            out.append(note)
+            after += len(content)
             continue
         had = len(marks)
         text = _brief_text(view, content, by_note, marks)
@@ -256,18 +254,6 @@ def _unmarked(out: list[dict], notes: list[dict], views: dict, by_note: dict) ->
             note["content"] = _brief_text(views[i], content, by_note) if note.get("briefed") else content
         plain.append(note)
     return plain
-
-
-def _marked_in_place(view: NoteView, content: str, by_note: dict[int, list[Sentence]], marks: dict) -> str:
-    """The whole note, each sentence the composer chose after its `[Sn]` id, which is added to `marks`."""
-    parts: list[str] = []
-    last = 0
-    for s in sorted(by_note.get(view.id, ()), key=lambda s: s.start):
-        mark = f"S{len(marks) + 1}"
-        marks[mark] = {"note_id": view.id, "start": s.start, "end": s.end}
-        parts += (content[last : s.start], f"[{mark}] ")
-        last = s.start
-    return "".join((*parts, content[last:]))
 
 
 def _brief_text(view: NoteView, content: str, by_note: dict[int, list[Sentence]], marks: dict | None = None) -> str:

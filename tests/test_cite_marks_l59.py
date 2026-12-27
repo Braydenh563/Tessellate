@@ -98,18 +98,6 @@ def test_the_brief_marks_sentences_from_two_notes_and_the_prompt_asks_for_them()
     assert content.count(librarian.CITE_HEADER) == 1
 
 
-def test_a_note_that_goes_whole_has_its_chosen_sentences_marked_where_they_stand():
-    """The note that answers is often short, so it goes whole: with no id the model could not cite it."""
-    short = {"id": 43, "content": "# Boiler booking\n\nThe boiler service is booked with Sam."}
-    packed = composer.brief("when is the boiler service?", [short, BOILER])
-    whole = packed["notes"][0]
-    assert not whole.get("briefed") and whole["marked"] is True
-    ids = [m for m, at in packed["marks"].items() if at["note_id"] == 43]
-    assert ids and all(f"[{m}] {short['content'][packed['marks'][m]['start'] :]}" in whole["content"] for m in ids)
-    alone = composer.brief("when is the boiler service?", [short])
-    assert alone is None or alone["notes"][0]["content"] == short["content"]
-
-
 def test_a_mark_that_opens_a_line_cites_what_comes_after_it():
     """A small model copies the notes' own way of writing them: `1. [S1] ...`."""
     marks = {"S1": {"note_id": 41}, "S2": {"note_id": 42}, "S3": {"note_id": 43}}

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 19 | 3 | 2 | 21 | 22 |
+| chat | 0 | 20 | 3 | 1 | 21 | 23 |
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 50 | 8 | 0 | 17 | 58 |
-| all | 0 | 104 | 14 | 2 | 97 | 118 |
+| all | 0 | 105 | 14 | 1 | 97 | 119 |
 
 ## Dispatch
 
@@ -75,6 +75,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
 - [ ] **L-chat-13150** `chat` open, S: Told jobs: 'got the photos from Tom' should offer Tom's promise. From w-chat6 sweep 2026-12-27. Evidence: told_done.py _their_deed/_alike; 'I got the photos from Tom' says no open job while 'Tom promised to send me the photos from the trip' is open
 - [ ] **L-chat-13151** `chat` open, S: Told jobs: thing-then-verb forms ('lawn mowed') with verbs outside the fixed list are not heard. From w-chat6 sweep 2026-12-27. Evidence: told_done.py:_ENDS_VERB; 'lawn mowed' searches instead of offering 'mow the lawn'
+- [ ] **L-chat-13153** `chat` open, M: Citing: a short note sent whole has no [Sn] id; give it one inside the brief's token budget (tests/test_composer_brief.py). From w-chat6, hub B 2026-12-27. Evidence: cite_marks.pack; marks on 12 of the showcase prompts without ids on whole notes, 20 with; in place they cost saving .150 to .137 and notes .216 to .197 (floors .15/.2); 14 of 20 grounded on qwen2.5 1.5B with them
 
 ## whiteboard
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored
@@ -160,7 +161,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3820** `general` partly, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release. Built 2026-12-26 on agent/updsign-1226 (`tests/test_update_signed_version_l3820.py`; the real 0.7.0 installer offered as 9.9.9 passed before and is refused now). Open until the trial pre-release has run the new release step with the real key, and until the old form is deleted at `OLD_FORM_ENDS` (0.10.0). That deletion takes no way back with it: 0.8.0 and before cannot open a newer notebook, so they are refused before the download (L-general-7051). Independent review 2026-12-26 (w-start): no way found to run an unsigned file or an older installer signed as another version than the one asked for; the real 0.7.0 and 0.8.0 `.sig` files verify and are refused under any later number. Its one gap, a stable press not held to the version shown, is fixed (`apply_tag` always; `tests/test_update.py`). Left: the trial pre-release with the real key (no published release has a `.manifest` yet, and no Windows run of the step), then delete the old form at 0.10.0. 2026-12-27: updater-old-installer passed on Windows (run 52044090657): the published 0.8.0 is accepted as itself and refused as 0.8.1. A local server cannot stand in for the listing (the app downloads only from GitHub hosts); the apply path is covered by test_update_signed_version_l3820.py. Reopened 2026-12-27 (w-win13): proven on Windows is only that the published 0.8.0 is accepted and refused as 0.8.1 (run 52044090657); no trial pre-release has used the new signing step with the real key. Publishing one is the owner's.
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
-- [ ] **L-chat-13152** `chat` owner-call, S: Brief: ids on short whole notes (9ff5bc4264) cost the saving floor; test_composer_brief red until the hub picks. From w-chat6 2026-12-27. Evidence: cite_marks.pack; test_composer_brief saving 0.137 < 0.15, notes 0.197 < 0.2; without in-place ids 0.150/0.216, marks on 12 of 20 prompts
 
 ## Needs hardware
 

@@ -32,7 +32,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat, with a model: "look at my last dozen notes and tell me what they share" or "then pick the one to finish first" is answered from those notes, with their cards under it. The model is given what each note says and not its title alone, and the app passes on your own words.
 - Chat, with a model: a small model that writes prose where a tool was needed is stopped after a line and asked again, about three seconds instead of over two minutes.
 - Chat: "which twelve notes did I add last?" and "my freshest dozen notes" list the newest notes, with or without a model. They were searched for the word "last", or for a category called "add".
-- Chat, with a model: sentences in its answer are linked to the note they came from when the note was short enough to be sent whole, and when the model puts the mark before the sentence, as in a list.
+- Chat, with a model: sentences in its answer are linked to the note they came from when the model puts the mark before the sentence, as in a list.
 - Tabs: the first press on Chat answers a third sooner (188 to 126 ms on a slow computer). It restyled 384 elements of the whole app for a page of 83; the first press on any tab no longer restyles the page being left.
 - Chat: "what's still to book?", "what do I still need to pack?" and "what haven't I paid yet?" list what is open of that one thing, from your reminders, tick boxes, promises and notes together, and say so when nothing is. "I need to book the vet" is no longer kept as a promise to the vet.
 - Chat: a subject with a board, map or document among its notes is told as a short piece too, with the board or document named and linked after it; one board made the whole answer a run of "You wrote" lines.
