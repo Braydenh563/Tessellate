@@ -36,18 +36,19 @@ def _runs(text: str) -> set[tuple[str, ...]]:
     return {tuple(words[i : i + _RUN]) for i in range(len(words) - _RUN + 1)}
 
 
+_BRIEFS: list[str] = []
+
+
+def brief(*said: str) -> None:
+    """The module that writes the prompt (`ai/librarian.py`) hands in what the app tells a model and no person wrote."""
+    _BRIEFS.extend(said)
+    _briefs.cache_clear()
+
+
 @lru_cache(maxsize=1)
 def _briefs() -> frozenset[tuple[str, ...]]:
-    """Every run of seven words in what the app tells a model and no person wrote."""
-    from tessellate.ai import drafting, librarian, presets
-
-    said = [
-        librarian.GROUNDING, librarian.ASK_OVERVIEW, librarian.CONVERSATIONAL, librarian.ABOUT_APP_BRIEF,
-        librarian.GENERAL_BRIEF, librarian.MAYBE_OWN_BRIEF, librarian.FACTS_BRIEF, librarian.FACTS_WORKED_BRIEF,
-        librarian.FACTS_DRAFT_BRIEF, librarian.BRIEF_HEADER, librarian.CITE_HEADER, drafting.DRAFTING,
-        *librarian.STYLE_HINTS.values(), *librarian.STYLE_HINTS_NO_NOTES.values(), *(librarian.length_hint(m) for m in presets.MODES),
-    ]
-    return frozenset(run for text in said for run in _runs(text))
+    """Every run of seven words in the briefs."""
+    return frozenset(run for text in _BRIEFS for run in _runs(text))
 
 
 def without(text: str, question: str = "") -> str:

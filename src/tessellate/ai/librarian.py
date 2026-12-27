@@ -11,7 +11,7 @@ import logging
 import re
 
 from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, presets, tone
-from tessellate.ai import added_up, general_ask, quoted_words, whole_answer
+from tessellate.ai import added_up, general_ask, prompt_echo, quoted_words, whole_answer
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core import deadline
@@ -590,6 +590,13 @@ FACTS_DRAFT_BRIEF = (
     "it, and leave out any draft line a note contradicts or does not support. "
     "Answer in a few plain sentences. Any list in the draft is shown under "
     "your reply, so do not repeat it row by row."
+)
+
+#: What a small model reads out as its answer, kept where it can be told apart from one (`prompt_echo`).
+prompt_echo.brief(
+    GROUNDING, ASK_OVERVIEW, CONVERSATIONAL, ABOUT_APP_BRIEF, GENERAL_BRIEF, MAYBE_OWN_BRIEF, FACTS_BRIEF, FACTS_WORKED_BRIEF,
+    FACTS_DRAFT_BRIEF, BRIEF_HEADER, CITE_HEADER, drafting.DRAFTING, *STYLE_HINTS.values(), *STYLE_HINTS_NO_NOTES.values(),
+    *(length_hint(m) for m in presets.MODES),
 )
 #: The notes' share of a draft's prompt, and each note's.
 NOTES_MAX_CHARS, NOTE_MAX_CHARS = 3_000, 800
