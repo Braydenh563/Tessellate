@@ -2367,6 +2367,24 @@ def peak_memory(act) -> tuple[object, int]:  # noqa: ANN001
         watcher.join()
 
 
+@contextlib.contextmanager
+def no_tesseract():  # noqa: ANN201
+    """The runner's own Tesseract moved aside while this holds, so only the app's reader can read."""
+    found = shutil.which("tesseract")
+    folders = {Path(found).parent} if found else set()
+    folders |= {Path(os.environ[root]) / "Tesseract-OCR" for root in ("ProgramFiles", "ProgramFiles(x86)") if root in os.environ}
+    moved = []
+    try:
+        for folder in (f for f in folders if (f / "tesseract.exe").exists()):
+            aside = folder.with_name(folder.name + ".aside")
+            folder.rename(aside)
+            moved.append((aside, folder))
+        yield
+    finally:
+        for aside, folder in moved:
+            aside.rename(folder)
+
+
 def check_installed_ocr() -> str:
     """The installed app reads a photo with the reader it came with, cut off from the network, upright and on its side;
     turns it off and on; then takes the Greek pack, cancelled once, and reads Greek (L-general-4668)."""
@@ -2375,7 +2393,7 @@ def check_installed_ocr() -> str:
     need(rule in powershell(f"Get-NetFirewallRule -DisplayName {rule} | Format-List DisplayName"), "the firewall rule was not made")
     setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
     try:
-        with driven(fresh(), port, app=exe) as (_, page, ask):
+        with no_tesseract(), driven(fresh(), port, app=exe) as (_, page, ask):
             row = lambda extra: next(e for e in ask("/extras?sizes=false")["extras"] if e["id"] == extra)  # noqa: E731
             need(row("rapidocr")["installed"] and row("rapidocr").get("bundled"), f"RapidOCR does not come with the app: {row('rapidocr')}")
             need(not ask("/ocr-readers?settled=true")["tesseract"], "Tesseract is here, so this proves nothing about RapidOCR")
