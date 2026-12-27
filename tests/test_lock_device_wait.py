@@ -6,14 +6,16 @@ The server half is `routes_auth._hold_new_device`: a 403 whose body carries
 `device_pending: true`. The client half (settings-wiring.js `lockRequest`)
 asks again while that flag comes back, for up to three minutes, and stops the
 moment the password field is edited. Driven in Chromium by
-`scratchpad/ui-sweeps/iphone1011.js` (the lock section); held here from the
-source, since the suite has no browser.
+`scratchpad/ui-sweeps/iphone1011.js` (the lock section); the error it reads is
+run here in node, the rest held from the source, since the suite has no browser.
 """
 
 from __future__ import annotations
 
 import re
 from pathlib import Path
+
+from tests._js_run import function, run
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -28,10 +30,14 @@ def _function(file: str, name: str) -> str:
 def test_the_api_error_carries_the_whole_refusal_body():
     """`device_pending` sits beside `detail`, so the error has to carry the
     body, not only its `detail` string."""
-    source = (JS / "app.js").read_text(encoding="utf-8")
-    thrown = re.findall(r"throw Object\.assign\(new Error\(errMsg\), \{([^}]*)\}\)", source)
-    assert len(thrown) == 1
-    assert "body: detail" in [part.strip() for part in thrown[0].split(",")]
+    seen = run(function("app.js", "api.refuse"), """
+    const api = {}, toast = { refused: new Set() }, plainHttpError = (status, detail) => detail;
+    const recordBrowserLog = () => {}, setActiveSpace = () => {}, SPACE_ALL = "all";
+    """, """
+    const response = { status: 403, json: async () => ({ detail: "Waiting for Allow.", device_pending: true }) };
+    try { await api.refuse(response, "/auth/unlock", {}, false, false); } catch (e) { return [e.status, e.message, e.body]; }
+    """)
+    assert seen == [403, "Waiting for Allow.", {"detail": "Waiting for Allow.", "device_pending": True}]
 
 
 def test_the_lock_form_waits_while_the_device_is_pending():
