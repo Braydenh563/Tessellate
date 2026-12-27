@@ -126,7 +126,8 @@ def fence_result(value, kind: str = "tool result"):
 
 #: A marker as a model echoes it back: either fence line, with the spaces and
 #: the one line break around it, so taking it out leaves no blank line.
-_ECHOED_MARKER = re.compile(r"[ \t]*<<<(?:end data|data[^<>\n]{0,40})>>>[ \t]*\n?")
+#: One bracket short too, as a 0.5B wrote it (L-chat-8440), once the next character shows no third is coming.
+_ECHOED_MARKER = re.compile(r"(?<!\d\.)[ \t]*<<<(?:end data|data[^<>\n]{0,40})>>(?:>|(?=[^>]))[ \t]*\n?")
 
 
 def _could_become_marker(tail: str) -> bool:
@@ -170,7 +171,7 @@ class AnswerScrubber:
 
     def flush(self) -> str:
         held, self._held = self._held, ""
-        return held
+        return _ECHOED_MARKER.sub("", f"{held}\n") if held.endswith(">>") else held
 
 
 def pinned_block(texts: list[str]) -> str:

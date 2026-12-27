@@ -96,7 +96,7 @@ _ASKS = re.compile(
     r"|(?:list|name|give) (?:the )?(?:\d+|two|three|four|five|ten|some|a few)"
     #: Work on words, sums and code.
     r"|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|(?:fix|improve|check) (?:the|this|my) (?:\w+ )?(?:grammar|spelling|punctuation|code|sentence|paragraph|essay|email|letter)"
-    r"|simplify|factori[sz]e|integrate|differentiate|calculate|evaluate|debug|refactor|implement|brainstorm|act as|pretend|role ?-?play|imagine"
+    r"|say (?=\S.* in (?:\w+ ){1,2}(?:words?|sentences?|lines?)\b)|simplify|factori[sz]e|integrate|differentiate|calculate|evaluate|debug|refactor|implement|brainstorm|act as|pretend|role ?-?play|imagine"
     r"|(?:make|create|build|plan|design) (?:me |us )?(?:an?|some)|(?:quiz|test) (?:me|us) on|summari[sz]e the (?:\w+ ){0,2}(?:plot|story|book|novel|play|film|movie|theory|history|causes?|arguments?)"
     #: A thing asked for by its name alone.
     r"|(?:the )?(?:main |key )?(?:difference|differences|similarities) between|pros and cons|(?:dis)?advantages|(?:the )?(?:meaning|definition|history|causes|origin|formula|recipe|symptoms|benefits|rules|etymology) (?:of|for)"
@@ -193,9 +193,16 @@ def _asked_of(text: str) -> str:
     return text
 
 
+#: "Recommend a film for tonight": when it is wanted for, not what happened then.
+_WANTED_FOR = re.compile(
+    r"^((?:recommend|suggest|(?:give|tell) me (?:an?|some)|(?:what is|what's|whats) an? (?:good|nice|quick|easy|fun)) .+?) (?:for |to \w+ |on )?(?:tonight|today|tomorrow|this (?:week|weekend|evening|afternoon))\W*$",
+    re.IGNORECASE,
+)
+
+
 def is_personal(question: str) -> bool:
     """Whether the question is about the person, their days or their notes."""
-    text = _asked_of(_tidy(question))
+    text = _WANTED_FOR.sub(r"\1", _asked_of(_tidy(question)))
     if _NOTEBOOK.search(_WHO_MADE.sub(" ", text, count=1)) or _NEAR_NOW.search(text) or _WHO_IS.match(text) or _WHAT_NEXT.search(text):
         return True
     text = _FRAME.sub(" ", text, count=1)
@@ -394,7 +401,7 @@ def is_made(question: str) -> bool:
 
 
 _MADE = re.compile(
-    r"^(?:write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick))\b",
+    r"^(?:say (?=\S.* in (?:\w+ ){1,2}(?:words?|sentences?|lines?)\b)|write|compose|draft|invent|translate|proofread|rewrite|rephrase|reword|paraphrase|correct|fix|improve|make|create|plan|brainstorm|act as|pretend|suggest|tell (?:me|us) an? (?:\w+ )?(?:joke|story|riddle|poem)|give (?:me|us) an? (?:\w+ )?(?:haiku|poem|joke|story|riddle|limerick))\b",
     re.IGNORECASE,
 )
 

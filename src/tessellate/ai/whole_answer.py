@@ -6,7 +6,7 @@ written stays."""
 
 from __future__ import annotations
 
-from tessellate.ai import answer_trim, think_limit
+from tessellate.ai import answer_trim, prompt_echo, think_limit
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.core import deadline
 
@@ -29,6 +29,7 @@ def written(ollama, model: str, messages: list[dict], mode: str | None = None) -
     text = "".join(said).strip()
     if not text:
         raise OllamaError("The model stopped before it wrote any of its answer.")
+    text = prompt_echo.without(text, str(messages[-1].get("content") or "").rpartition("My question: ")[2]) or prompt_echo.ONLY_ECHO
     cut = clock is not None and bool(clock.ran_out)
     if cut:
         text = f"{answer_trim.to_last_sentence(text)}\n\n{CUT}"

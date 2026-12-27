@@ -18,7 +18,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise, think_limit
-from tessellate.ai import composer_digest_sentences
+from tessellate.ai import agent_policy, composer_digest_sentences, prompt_echo
 from tessellate.ai import acts, composer_dialogue, task_acts
 from tessellate.ai import composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
@@ -504,6 +504,8 @@ def _held_reply(req: _StreamRequest, messages: list) -> dict:
     that fails leaves no words."""
     held: dict = {"prose": "", "thinking": [], "stats": None}
     model = req.model_manager.chat_model()
+    if not agent_policy.size_tier(model).rewords:
+        return held  # the app's own words stand, at once
     try:
         for piece in think_limit.enough(lambda how: req.ollama.chat_stream(model, messages, how), req.mode, model):
             if "thinking_delta" in piece:
@@ -515,6 +517,7 @@ def _held_reply(req: _StreamRequest, messages: list) -> dict:
     except OllamaError as exc:
         logging.getLogger("tessellate.chat").warning("chat: the model could not say the app's answer: %s", safe_value(exc))
         held["prose"] = ""
+    held["prose"] = prompt_echo.without(held["prose"], req.question or "")
     return held
 
 

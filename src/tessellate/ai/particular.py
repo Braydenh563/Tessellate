@@ -15,7 +15,7 @@ from tessellate.core.lazyre import lazy_compile
 
 #: Things everyone shares. One of these in a question makes it a question about the world.
 _WORLD = lazy_compile(
-    r"\b(?:world|wars?|revolution|empire|dynasty|centur(?:y|ies)|ancient|medieval|prehistoric|romans?|greeks?|egyptians?|vikings?|aztecs?|incas?|mayans?"
+    r"\b(?:world|wars?|ww(?:1|2|i|ii)|rome|soviet|ussr|revolution|empire|dynasty|centur(?:y|ies)|ancient|medieval|prehistoric|romans?|greeks?|egyptians?|vikings?|aztecs?|incas?|mayans?"
     r"|saxons?|normans?|tudors?|victorians?|pharaohs?|dinosaurs?|humans?|people|humanity|scientists?|animals?|presidents?|prime minister|parliament"
     r"|nobel|olympics?|world cup|planets?|moon|sun|sky|stars?|earth|mars|venus|jupiter|saturn|universe|galax(?:y|ies)|big bang|oceans?|atlantic|pacific"
     r"|equator|continents?|countr(?:y|ies)|capital (?:city )?of|enlightenment|renaissance|reformation|plague|black death|great depression|berlin wall|titanic|internet"

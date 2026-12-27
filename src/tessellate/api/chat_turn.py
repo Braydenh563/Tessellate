@@ -18,7 +18,7 @@ from collections.abc import Iterator
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai import own_facts, validate
+from tessellate.ai import general_ask, own_facts, prompt_echo, validate
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences, drafting, fact_check
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
@@ -299,6 +299,18 @@ def _notes_prompt(req: _StreamRequest, prepared: dict) -> list:
     )
 
 
+def _echo_cut(said: list[str], req: _StreamRequest, prepared: dict) -> tuple[list[str], list[dict]]:
+    """The reply without what it read out of its own instructions (`ai/prompt_echo.py`), and the `answer_final` that says
+    so. With nothing left the composed answer follows (`chat_degrade.falls_back`), or one line that says what happened."""
+    text = "".join(said)
+    kept = prompt_echo.without(text, req.question or "")
+    if kept == text:
+        return said, []
+    if not kept and not prepared.get("fallback_text"):
+        kept = prompt_echo.ONLY_ECHO
+    return [kept], [{"type": "answer_final", "text": kept}] if kept else []
+
+
 def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) -> Iterator[dict]:
     # §88.4 item 4: the same per-stage token estimate agent.py's tool
     # path now attaches to its own stats event (chars/4, no tool
@@ -332,6 +344,8 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
                 said.append(piece["content_delta"])
                 yield {"type": "answer", "delta": piece["content_delta"]}
         said, cut = _cap_cut(stats, said, req.body.continue_from)
+        yield from cut
+        said, cut = _echo_cut(said, req, prepared)
         yield from cut
         if chat_degrade.falls_back("".join(said), prepared, req, messages):
             yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any, "".join(said))
@@ -749,7 +763,9 @@ def _trim_answer(req: _StreamRequest, t: _Turn, prepared: dict) -> Iterator[str]
     of_the_model = not t.composing and not t.written_by_app
     trimmed = chat_general.without_made_up_links(req, prepared, t) if of_the_model else t.answer_text
     if not t.composing and prepared["intent"] != intent.SMALLTALK:
-        trimmed = fix_weekdays(trim_assistant_padding(trimmed))
+        #: "Say hello in three words": the greeting is the answer, so it stays when nothing else was said.
+        unpadded = trim_assistant_padding(trimmed)
+        trimmed = fix_weekdays(unpadded if general_ask.without_marks(unpadded) else trimmed)
     if of_the_model:
         prepared["numbered_cites"] = why.numbered_cites(trimmed, prepared.get("notes") or [])
         trimmed = cite_marks.without_numbers(trimmed, chat_general.noted(prepared, t))

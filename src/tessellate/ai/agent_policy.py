@@ -59,6 +59,9 @@ class SizeTier(NamedTuple):
     reply_chars: int | None
     #: Offered tools in a chat turn at all.
     tools: bool = True
+    #: Asked to put an answer the app has already worked out in its own words. A 0.5B told "nothing is dated today, a clear
+    #: stretch" said "as indicated by the app's facts", two seconds later than the app's own line (L-chat-8440).
+    rewords: bool = True
 
 
 #: **The one place a size decision lives** (H3; before, one boolean under 8B).
@@ -69,7 +72,7 @@ class SizeTier(NamedTuple):
 #: 3B to 8B tier gets twice the room. A name that gives no size is treated as
 #: large: narrowing a capable model on a guess is the worse mistake.
 SIZE_TIERS = {
-    "smallest": SizeTier("smallest", True, True, SMALL_MODEL_MAX_ROUNDS, True, 2_400, tools=False),
+    "smallest": SizeTier("smallest", True, True, SMALL_MODEL_MAX_ROUNDS, True, 2_400, tools=False, rewords=False),
     "tiny": SizeTier("tiny", True, True, SMALL_MODEL_MAX_ROUNDS, True, 2_400),
     "small": SizeTier("small", True, True, SMALL_MODEL_MAX_ROUNDS, True, 4_800),
     "large": SizeTier("large", False, False, None, False, None),

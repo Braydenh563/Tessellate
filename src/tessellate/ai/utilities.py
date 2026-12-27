@@ -102,7 +102,10 @@ _SHARES = {"half": (1, 2), "a third": (1, 3), "a quarter": (1, 4), "two thirds":
 #: "how many days between 1 March and 2 April" (INBOX 1550): two days the
 #: device can count between, so never the web or the notes.
 _BETWEEN = lazy_compile(r"^(?:how many\s+)?(days|weeks)\s+(?:are there\s+)?(?:between|from)\s+(\S.*?)\s+(?:and|to|until|till)\s+(\S.*)$", re.I)
-_WEEKDAY_OF = lazy_compile(r"^what day(?: of the week)? (?P<verb>is|was|will be|falls on) (?P<what>\S.*)$", re.I)
+_WEEKDAY_OF = lazy_compile(
+    #: "What's the date on Friday" too: it was looked for in the notes.
+    r"^(?:what day(?: of the week)? (?:is|was|will be|falls on)|what date (?:is|was|will be)|what(?:'s| is| was| will be) the date)(?: on| of)? (?P<what>\S.*)$", re.I
+)
 _DIE = lazy_compile(r"^(?:roll|throw)\s+(?:a\s+|one\s+|the\s+)?(?:die|dice|d6)$|^roll\s+(?:an?\s+)?(\d{1,2})?d(\d{1,3})$", re.I)
 _COIN = lazy_compile(r"^(?:flip|toss)\s+a\s+coin$|^heads or tails$", re.I)
 _PICK = lazy_compile(r"^(?:(?:pick|choose|give me)\s+a\s+(?:random\s+)?|(?:a\s+)?random\s+)number\s+(?:between|from)\s+(-?\d{1,6})\s+(?:and|to)\s+(-?\d{1,6})$", re.I)
@@ -254,7 +257,7 @@ def _offset_day(offset: tuple, today: date) -> list[tuple] | None:
 def _weekday_of(match: re.Match, today: date) -> list[tuple] | None:
     """"What day of the week is 3 March" as its weekday."""
     #: "What day was 25 December", asked on the 26th, is yesterday's, not next year's (L-chat-3666).
-    gone = match.group("verb").lower() == "was"
+    gone = " was " in match.group(0)[: match.start("what")].lower()
     found = when_words.span(match.group("what"), today, "past" if gone else "future")
     if found is None or found[2] != "day":
         return None

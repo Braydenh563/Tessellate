@@ -627,7 +627,7 @@ def build_facts_messages(
         body = text.strip()[: min(NOTE_MAX_CHARS, left)]
         left -= len(body)
         block += "\n\n" + fence("note", f"{title}\n\n{body}" if not body.startswith(title) else body)
-    messages = [{"role": "system", "content": f"{persona} {brief} {style_hint}{profile_hint}{'' if worked else length_hint(mode)}{clock_hint()}"}]
+    messages = [{"role": "system", "content": f"{persona} {brief} {style_hint}{profile_hint}{'' if worked else length_hint(mode)}{clock_hint(bool(notes) or bool(_NAMES_DAYS.search(question)))}"}]
     messages.extend(history_messages(history))
     messages.append({"role": "user", "content": f"{block}\n\nMy question: {question}"})
     return messages
@@ -779,8 +779,9 @@ def system_content(
     mode: str | None = None,
     ask_overview: bool = False,
     draft: bool = False,
+    week_ahead: bool = True,
 ) -> str:
-    """The system message, on its own.
+    """The system message, on its own. `week_ahead`: whether a note or the question has a day to place (`clock_hint`).
 
     Pulled out of `build_messages` so `plan_budget` below can *measure* it
     rather than estimate it. `context.plan` takes `system_chars` precisely
@@ -797,7 +798,7 @@ def system_content(
     # say "use only these notes", and a prompt that says it twice in different
     # words is two chances for a small model to weigh them against each other.
     brief = ASK_OVERVIEW if ask_overview else drafting.DRAFTING if draft else GROUNDING
-    return f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}"
+    return f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint(week_ahead)}"
 
 
 #: A small-talk or general turn that names a day to come, so the week ahead is worth its words. Not "today": that is always said.
@@ -966,7 +967,7 @@ def build_messages(
     messages = [
         {
             "role": "system",
-            "content": system_content(style, profile, persona_prompt, mode, ask_overview, draft=drafting.asks_draft(question)),
+            "content": system_content(style, profile, persona_prompt, mode, ask_overview, draft=drafting.asks_draft(question), week_ahead=bool(notes) or bool(_NAMES_DAYS.search(question))),
         }
     ]
     past = history_messages(history)
