@@ -91,7 +91,6 @@ def _serve(path: str) -> None:
 
 def soon(engine) -> None:  # noqa: ANN001  # SQLAlchemy Engine
     """The log emptied now, or as soon as nobody is in the way."""
-    global _working
     path = _file(engine)
     if path is None:
         return
@@ -99,8 +98,9 @@ def soon(engine) -> None:  # noqa: ANN001  # SQLAlchemy Engine
         _owed[path] = _owed.get(path, 0) + 1
     _serve(path)
     with _lock:
-        start = bool(_owed) and not _working
-        _working = _working or start
+        start = bool(_owed) and not _working.is_set()
+        if start:
+            _working.set()
     if start:
         jobs.thread("empty-log", _work, stop=stop)
     else:
@@ -108,14 +108,13 @@ def soon(engine) -> None:  # noqa: ANN001  # SQLAlchemy Engine
 
 
 def _work() -> None:
-    global _working
     pause, often_until, said = PAUSES[0], time.monotonic() + OFTEN_FOR, False
     while True:
         for path in owed():
             _serve(path)
         with _lock:
             if not _owed:
-                _working = False
+                _working.clear()
                 return
         if _wake.wait(pause):  # another seal: often again
             _wake.clear()
