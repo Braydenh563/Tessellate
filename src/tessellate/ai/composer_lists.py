@@ -681,7 +681,7 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
     if window:
         said, days = window
         return today + timedelta(days=7) if said == "next week" else today, _until_day(said, days, today), said
-    bound = _BEFORE.search(asked)
+    bound = None if recognise_windows.counted_from(asked) else _BEFORE.search(asked)
     span = when_words.span(bound.group("when").strip(), today, "future") if bound else None
     if bound and span:
         last = span[0] - timedelta(days=1) if bound.group(1).lower() == "before" else span[1]

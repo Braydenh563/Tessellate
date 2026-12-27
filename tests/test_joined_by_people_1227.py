@@ -73,3 +73,13 @@ def test_a_thing_done_that_day_still_says_the_day():
     notes = [{"id": 1, "content": "Lisbon trip: we moved the dinner to 12 January", "created_at": "2026-12-26T10:00:00"}]
     said = composer_digest.answer("What's the latest on Lisbon?", notes, today=today)["text"]
     assert said.startswith("Yesterday, you moved the dinner to 12 January"), said
+
+
+@pytest.mark.parametrize("question", ["how old am I?", "where do I live?", "what is my name?"])
+def test_a_question_about_the_person_is_not_asked_of_the_last_answers_note(question):
+    """In a running chat "how old am I?" was read as "how old am I about the library membership" and quoted "router is old"."""
+    from tessellate.ai import composer_dialogue
+
+    frame = {"note_ids": [8], "subject": "renew the library membership", "person": "", "ask": "did I renew the library membership?", "dates": [], "window": [], "items": []}
+    history = [{"question": frame["ask"], "answer": "Yes.", "frame": frame, "used": "notes"}]
+    assert composer_dialogue.follow_on(question, history) is None

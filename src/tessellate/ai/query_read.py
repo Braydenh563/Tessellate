@@ -176,7 +176,10 @@ def _shapes_compared(called: tuple[str, ...]) -> tuple[tuple[re.Pattern[str], st
     of = _any_of(called)
     unit = rf"(?! (?:of )?(?:{_MONTHS})\b)(?: ?(?P<unit>{_any_of(_UNITS)}))?(?: (?:of |in )?(?P<field>{of}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
     lead = rf"(?:(?:with|that have|have|has|having|which have)(?: got)? |(?:that |which )?(?:are|is) )?(?:an? |the )?(?:(?P<before>{of}) (?:of |is |are )?)?"
+    #: "After 20 words" is no size on its own ("after 2020"): with what is counted named, it is one (L-chat-7409).
+    counted = rf"(?: ?(?P<unit>{_any_of(_UNITS)})| (?P<field>{of}))(?: (?:long|in length))?"
     shapes = (
+        (rf"{lead}(?:after|past|beyond) (?P<n>{_NUM}){counted}", "over"), (rf"{lead}(?:before) (?P<n>{_NUM}){counted}", "under"),
         (rf"{lead}between (?P<n>{_NUM}) and (?P<m>{_NUM}){unit}", "between"), (rf"{lead}(?P<n>{_NUM}) (?:or more|or over|or longer|or bigger|\+|plus){unit}", "least"), (rf"{lead}(?P<n>{_NUM}) (?:or fewer|or less|or under|or shorter){unit}", "most"),
         (rf"{lead}(?:at least|no (?:less|fewer) than|a minimum of) (?P<n>{_NUM}){unit}", "least"), (rf"{lead}(?:at most|no more than|up to|a maximum of) (?P<n>{_NUM}){unit}", "most"),
         (rf"{lead}(?:{_OVER}) (?P<n>{_NUM}){unit}", "over"), (rf"{lead}(?:{_UNDER}) (?P<n>{_NUM}){unit}", "under"),

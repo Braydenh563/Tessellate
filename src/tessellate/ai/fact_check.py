@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from tessellate.ai import fact_dates, recognise
+from tessellate.ai import fact_dates, fact_windows, recognise
 from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.entry.timewords import TENS
 
@@ -556,7 +556,8 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
     figure it was asked for."""
     if not prose.strip():
         return False
-    said = _figures(prose, _known(facts, question, now))
+    known = _known(facts, question, now)
+    said = _figures(prose, known)
     stated = {v for v, _n in _figures(facts)} | {v for v, _n in _figures(question)}
     every = set().union(*counts.values()) if counts else set()
     spans = _spans(facts) + _spans(question) + fact_dates.dated_spans(facts, now)
@@ -566,7 +567,9 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
         return False
     if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts):
         return False
-    if not all(_kept(value, noun, counts, every, stated, spans) for value, noun in said):
+    #: "None today, but 3 overdue" is read off the rows' own days, never the list's total (L-chat-7408).
+    pooled = fact_windows.checked(prose, facts, now, lambda text: _figures(text, known))
+    if pooled is None or not all(_kept(value, noun, counts, every, stated, spans) for value, noun in _figures(pooled, known)):
         return False
     return not needs_figure or _says_asked(said, facts, question, every)
 

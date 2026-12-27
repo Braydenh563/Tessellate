@@ -61,7 +61,7 @@ def test_a_how_to_about_the_app_is_answered_from_help_on_the_route(client, sessi
 
 #: What the no-model answer says of `_seed`'s note: "the 14th of next month" of a note written on 5 October is
 #: said as its date (32d0d6cecb made the answer kept when a model fails this one, not the composer's bare quote).
-SHIPS = "Ship Harbor to the public on 14 November, from your Harbor launch plan note"
+SHIPS = "Ship Harbor to the public on 14 November, from your [Harbor launch plan](#/notes/1) note"
 
 
 def _seed(session, monkeypatch=None):

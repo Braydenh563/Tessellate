@@ -210,7 +210,10 @@ def _bounded(low: str, today: date) -> tuple[date, date, str] | None:
     """"Before December" ends the day before it starts; "by 15 November" and
     "until Friday" end on that day. A bound that names no day ("before the
     exam") is no window."""
+    counted = recognise_windows.counted_from(low)
     for found in list(_BOUND.finditer(low))[:3]:
+        if any(start < found.start() < end for start, end in counted):
+            continue  # "2 days before christmas" is one day
         rest = re.sub(r"^(?:the |end of |the end of )+", "", low[found.end():].lstrip()[:40])
         words = re.findall(r"[a-z0-9]+", rest)[:3]
         said = next((" ".join(words[:k]) for k in (3, 2, 1) if words[:k] and when_words.span(" ".join(words[:k]), today, "future")), "")
@@ -618,7 +621,8 @@ def _nothing_due(ctx: Ctx, end: date, span: str, head: str = "") -> Reply:
     lines = [head or compose.sentence_case(compose.frame("due_none", ctx.mood, span=span))]
     later, _o = events(ctx, end + timedelta(days=1), end + timedelta(days=3650))
     if later:
-        said_day = f"{_long(later[0].day)} {later[0].day.year}"
+        #: `say_day` names a year that is not this one itself ("Friday 10 December 2027 2027").
+        said_day = _long(later[0].day).removesuffix(f" {later[0].day.year}") + f" {later[0].day.year}"
         line = compose.sentence_case(compose.frame("next_due", ctx.mood, what=later[0].text.rstrip(". "), when=said_day))
         #: "Deadline: Monday 16 November 2026 for the launch (Monday 16 November 2026)" says the day twice; so does its date alone (L-chat-467).
         lines += ["", line.replace(f" ({said_day})", "") if said_day.split(" ", 1)[1].lower() in later[0].text.lower() else line]

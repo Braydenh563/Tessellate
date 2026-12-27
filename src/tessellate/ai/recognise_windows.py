@@ -294,7 +294,13 @@ _EDGES = (
 #: A unit of days around a named day ("the week of 11 November") or a named month: the whole phrase
 #: is the window, never one day and a subject "during the week" (L-chat-315, `recognise_around`).
 _AROUND_DAY_INNER = (*_DAY_FORMS, r"(?:the )?" + _ORD, r"\d{4}-\d{2}-\d{2}", r"(?:last |this |next )?" + _WEEKDAY_RE, r"today|yesterday")
+#: "2 days before Christmas", "a week after 14 December", "the day before Christmas Eve": one day, counted from a day
+#: that is named. Read ahead of "before Christmas", which it is not (L-chat-7410); "the week before Christmas" is a week.
+_COUNTED_FROM = (
+    r"(?:(?:the )?day|" + _AMOUNT_RE + r" " + _UNIT_RE + r") (?P<%s>before|after) (?P<%s>(?:the )?(?:" + "|".join(_AROUND_DAY_INNER) + r"|(?:(?:last|next|this) )?(?:" + HOLIDAY_NAMES + r"))\b)"
+)
 _AROUND_DAY = (
+    _COUNTED_FROM % ("counted", "named"),
     _LEAD_IN + r"(?:the )?(?:week|weekend|week-end|fortnight|month) (?:of|before|after|following|around|leading up to) (?:" + "|".join(_AROUND_DAY_INNER) + r")",
     _LEAD_IN + r"the month of " + _MONTH_RE + _YEAR_NAMED,
 )
@@ -1167,9 +1173,29 @@ def _span_around_day(text: str, a: date, tense: str | None) -> Any:
     return unit_around(unit, word, first)
 
 
+_COUNTED_RX = lazy_compile(r"\b" + _COUNTED_FROM % ("counted", "named"), re.I)
+
+
+def counted_from(text: str) -> list[tuple[int, int]]:
+    """Where `text` counts from a named day: the "before" in "2 days before Christmas" bounds nothing."""
+    return [found.span() for found in _COUNTED_RX.finditer(text)]
+
+
+def _span_counted_from(text: str, a: date, tense: str | None) -> Any:
+    """"2 days before Christmas", "a week after 14 December"."""
+    found = _COUNTED_RX.fullmatch(text)
+    if not found:
+        return _MISS
+    inner = span(found["named"], a, tense)
+    amount = 1 if found.group(1) is None else _amount(found.group(1))
+    if inner is None or amount is None or inner[0] != inner[1]:
+        return _MISS
+    return _one_day(_back(inner[0], amount if found["counted"] == "before" else -amount, found.group(2) or "day"))
+
+
 #: Tried in this order: an earlier reader's pattern can be a prefix of a later one's.
 _SPAN_READERS = (
-    _span_around_day, _span_edge, _span_fixed, _span_day_run, _span_between, _span_week_before_last, _span_calendar_unit, _span_weekend, _span_ahead, _span_recent, _span_lately, _span_to_date,
+    _span_counted_from, _span_around_day, _span_edge, _span_fixed, _span_day_run, _span_between, _span_week_before_last, _span_calendar_unit, _span_weekend, _span_ahead, _span_recent, _span_lately, _span_to_date,
     _span_other_day, _span_same_day, _span_ago, _span_in,
     _span_nth, _span_day_in_week, _span_weekday, _span_year, _span_iso, _span_month_day, _span_day_and_month, _span_ordinal,
     _span_part_of_period, _span_season, _span_part_of_month, _span_end_of, _span_month, _span_holiday,

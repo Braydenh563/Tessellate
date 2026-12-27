@@ -77,6 +77,27 @@ def test_a_windowed_list_is_checked_against_the_window(ai_client, fake_ollama, s
 
 
 @SURFACES
+@pytest.mark.parametrize("question", ["do I have any reminders today", "is anything due today"])
+@pytest.mark.parametrize(
+    ("prose", "ok"),
+    [
+        ("You have 3 reminders today.", False),
+        ("You have 3 reminders due today.", False),
+        ("You have 3 reminders, all due today.", False),
+        ("You have no reminders today, but 2 are overdue.", False),
+        ("You have no reminders today, but 3 reminders are overdue.", True),
+        ("Nothing is due today. You have 3 overdue.", True),
+    ],
+)
+def test_the_overdue_are_not_counted_as_todays(ai_client, fake_ollama, session, question, prose, ok, use_tools):
+    """Three overdue and none due today: the overdue rows ride along with today's, and their 3 stood as today's (L-chat-7408)."""
+    for text, day in (("call mum", 20), ("pay rent", 21), ("book dentist", 22)):
+        session.add(Reminder(text=text, due_at=datetime(2026, 10, day, 9)))
+    session.commit()
+    assert _kept(ai_client, fake_ollama, question, prose, use_tools) is ok
+
+
+@SURFACES
 def test_what_is_on_today_is_read_off_the_rows_and_no_model_miscounts_it(ai_client, fake_ollama, session, use_tools):
     """The third review's case, asked as it was: the rows answer it now, whatever a model would say (L-chat-3660)."""
     _seed(session)

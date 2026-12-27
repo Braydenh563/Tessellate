@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.ai import composer_subject
+from tessellate.ai import cite_marks, composer_subject
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE
 from tessellate.entry import manager
 from tests._clock import pin_clock
@@ -45,7 +45,8 @@ def test_every_failure_leaves_the_composed_answer(ai_client, fake_ollama, sessio
         #: L-chat-482 says a subjectless note line back with its "you" ("Ran 5 km" is "You ran 5 km"); either is the composed answer.
         #: Without the full stop: the answer kept is the no-model one (32d0d6cecb), which may go on ", written today.".
         said_as = (row["composed"], composer_subject.give_subject(row["composed"]))
-        assert any(said.rstrip(".") in final for said in said_as), (failure, final)
+        #: Read without its links: the note it is from is named by a link that opens it (L-chat-8504).
+        assert any(said.rstrip(".") in cite_marks.plain(final) for said in said_as), (failure, final)
         assert (MODEL_UNBACKED_NOTE if failure == "unsupported" else MODEL_STOPPED_NOTE) in final, (failure, final)
         assert "Lisbon" not in final and "2019" not in final, (failure, final)
         assert final.strip() not in (MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE), (failure, final)
