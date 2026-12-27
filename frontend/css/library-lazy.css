@@ -5458,6 +5458,11 @@ textarea.has-gutter {
 @media (max-width: 599.98px) {
   .wb-map-strip {
     flex-wrap: nowrap;
+    /* No gap and less margin, or its 44px controls ran past the pill: 2px at 390, 18px at 360. */
+    gap: 0;
+    max-width: calc(100% - var(--space-2));
+    justify-content: safe center;
+    overflow-x: auto;
   }
   .wb-map-strip :where(.wb-topbar-divider):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),
   .wb-map-strip :where(.wb-menu-caret):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),

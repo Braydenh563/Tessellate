@@ -173,3 +173,11 @@ def test_a_new_map_on_a_phone_is_not_told_about_keys() -> None:
     touch = re.search(r'if \(window\.matchMedia\?\.\("\(pointer: coarse\)"\)\.matches\) \{\s*toast\(`([^`]*)`', boards)
     assert touch and "Tap +" in touch.group(1)
     assert not re.search(r"\b(Tab|Enter)\b", touch.group(1))
+
+
+def test_a_narrow_phone_can_reach_the_whole_topic_bar() -> None:
+    """Source text: a centred row wider than its pill loses its first button off the left, and at
+    360 the topic bar is wider than the screen."""
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    block = css[css.index("ran past the pill: 2px at 390") :][:200]
+    assert "justify-content: safe center;" in block and "overflow-x: auto;" in block
