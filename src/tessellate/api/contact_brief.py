@@ -24,7 +24,7 @@ from tessellate.core.database import Entry
 from tessellate.entry import editing, meeting_people, meetings, people, people_names, points_kept, properties
 from tessellate.entry.manager_text import bare_line, join_blocks
 from tessellate.entry.schemas import EntryCreate, EntryUpdate
-from tessellate.repo import contacts, content
+from tessellate.repo import contacts, content, notes as note_repo
 
 #: Rows of each on the page: a glance on the way in, not a report.
 MOST_OWED = 12
@@ -315,7 +315,7 @@ def brief(session: Session, page: dict) -> dict:
 
 def _put_back(session: Session, contact: contacts.Contact, entry_id: int | None, line: str) -> dict | None:
     """The note that went to the bin with its last point, as it was: its own number, title and properties."""
-    row = session.get(Entry, entry_id) if entry_id is not None else None
+    row = note_repo.find(session, entry_id) if entry_id is not None else None
     if row is None or not row.is_deleted or row.is_private:
         return None
     content.restore(session, "note", row.id)

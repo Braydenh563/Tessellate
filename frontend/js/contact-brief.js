@@ -36,7 +36,7 @@
     if (/^(Yesterday|Today|Tomorrow)$/.test(near)) return near;
     return date.toLocaleDateString(undefined, { day: "numeric", month: "short", ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
   }
-  const clock = (date) => date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const clock = (date) => date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
   /** The same inside a sentence: "today at 18:00", "on Thursday", "on 19 December". */
   function said(row) {
     const when = day(moment(row));

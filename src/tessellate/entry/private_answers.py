@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core.session_events import on_session
-from tessellate.core import crypto, vault
+from tessellate.core import crypto, task_line, vault
 from tessellate.core.database import (
     AskTurn,
     Contact,
@@ -109,7 +109,7 @@ _NAME_CHARS = 6
 
 #: Where an answer names something as an item: bold, in quotes, a link's words, or the head of a list line.
 _ITEM = re.compile(r'\*\*([^*\n]+)\*\*|__([^_\n]+)__|“([^”\n]+)”|"([^"\n]+)"|\[([^\]\n]+)\]\('
-                   r"|^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+(?:\[[ xX]?\][ \t]*)?([^\n]+)", re.M)
+                   rf"|^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+(?:(?:{task_line.BOX}|\[\])[ \t]*)?([^\n]+)", re.M)
 #: Where a list line's item ends and what is said about it begins.
 _AFTER_ITEM = re.compile(r"\s*(?:[(:,;]|\.\s|\s[-\u2013\u2014]\s)")
 

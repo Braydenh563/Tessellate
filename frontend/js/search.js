@@ -448,7 +448,7 @@ function wireFinder() {
     });
     document.getElementById("finder-sort")?.addEventListener("change", finderRender);
     document.getElementById("finder-save")?.addEventListener("click", saveFinderSearch);
-    document.getElementById("finder-close")?.addEventListener("click", closeFinder);
+    document.getElementById("finder-close")?.addEventListener("click", () => closeFinder());
   });
   wireBackdropClose(overlay, () => closeFinder());
   document.addEventListener("keydown", (event) => {
