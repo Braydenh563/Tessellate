@@ -13,7 +13,7 @@ import re
 
 import pytest
 
-from tessellate.ai import general_ask, help_chat, question_source, setting_asks
+from tessellate.ai import commands, general_ask, help_chat, question_source, setting_asks
 from tessellate.api import onebox, onebox_guide
 from tessellate.entry import manager
 from tests import _onebox as box
@@ -368,3 +368,20 @@ def test_with_no_model_a_general_question_is_told_what_would_answer_it(notebook,
 def test_a_question_back_names_no_source(notebook):
     got = box.chat(notebook, "yeet")
     assert "yeet" in got["text"] and not got["used"], got
+
+
+@pytest.mark.parametrize("asked", ["write code to reverse a list", "write a function to sort a list", "add a macro to number a list"])
+def test_what_code_is_for_is_not_the_name_of_a_list(client, session, asked):
+    """ "Write code to reverse a list" offered a note called "Reverse a list" with "Code" on it."""
+    assert commands.parse(asked, SUITE_NOW) is None
+    assert commands.parse("write milk on my shopping list", SUITE_NOW).args["intent"] == "append"
+
+
+def test_reversing_a_list_is_no_reversed_decision(notebook):
+    for asked in ("write code to reverse a list", "how do I reverse a list in python"):
+        assert "decision" not in box.chat(notebook, asked)["text"]
+    assert "reversed decision" in box.chat(notebook, "which decisions did I reverse")["text"]
+
+
+def test_a_cv_is_not_a_csv(notebook):
+    assert "csv" not in box.chat(notebook, "improve my cv")["text"]
