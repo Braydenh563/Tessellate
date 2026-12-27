@@ -3,7 +3,10 @@ by its file, the top of the vault stays unfiled, and a preview reads a link to a
 
 from __future__ import annotations
 
-from tessellate.core.database import Category, Entry, MediaUpload
+import io
+import zipfile
+
+from tessellate.core.database import Category, Entry, EntryRevision, MediaUpload
 from tessellate.entry import manager_text
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"a beach" * 40
@@ -80,7 +83,7 @@ def test_undo_takes_back_all_the_import_made_and_nothing_else_and_redo_brings_it
     assert [e.id for e in session.query(Entry).filter(Entry.is_deleted.is_(False))] == [mine["id"]]
     assert client.post(f"/import/reports/{report}/undo").json()["already"] is True
 
-    assert client.post(f"/import/reports/{report}/redo").json() == {"notes": 4, "media": 1}
+    assert client.post(f"/import/reports/{report}/redo").json() == {"notes": 4, "media": 1, "updated": 0}
     session.expire_all()
     beach = _notes(session)["Trips/Beach day.md"]
     assert not beach.is_deleted and session.get(Category, beach.category_id).name == "Trips"
@@ -94,3 +97,57 @@ def test_a_report_that_is_not_there_cannot_be_undone(client):
 def test_the_preview_names_the_loose_files_and_the_ones_that_will_be_refused(client):
     seen = _send(client, VAULT | {"v/a.csv": b"a\n", "v/raw.heic": b"heic"}, dry_run=1).json()
     assert seen["loose"] == 1 and seen["loose_names"] == ["a.csv"] and seen["refused"] == ["raw.heic"]
+
+
+def _exported(client) -> dict[str, bytes]:
+    answer = client.get("/export/folder")
+    assert answer.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(answer.content)) as archive:
+        return {f"out/{name}": archive.read(name) for name in archive.namelist()}
+
+
+def test_an_exported_folder_picked_as_a_vault_is_known_and_an_added_page_comes_in(client, session):
+    client.post("/entries", json={"content": "# Garden\n\nPlant the beans.", "category": "Home"})
+    folder = _exported(client) | {"out/Added later.md": b"Water on Friday.\n"}
+    rows = _send(client, folder, dry_run=1).json()["notes"]
+    assert [row["already"] for row in rows if row["title"] == "Garden"] == [True]
+    assert _send(client, folder).json()["imported"] == 1
+    assert session.query(Entry).count() == 2
+    assert _send(client, folder).json()["imported"] == 0  # the added page is known the second time
+
+
+def test_a_page_edited_outside_updates_its_note_keeps_the_old_words_and_undoes(client, session):
+    note = client.post("/entries", json={"content": "# Garden\n\nPlant the beans.", "category": "Home"}).json()
+    folder = _exported(client)
+    page = next(name for name in folder if name.endswith("/Garden.md"))
+    folder[page] = folder[page].replace(b"the beans", b"the peas")
+    done = _send(client, folder, source="memorymap").json()
+    assert done["imported"] == 0 and done["updated"] == 1
+    session.expire_all()
+    assert session.query(Entry).count() == 1 and "peas" in session.get(Entry, note["id"]).content
+    assert any("beans" in r.content for r in session.query(EntryRevision))
+
+    client.post(f"/import/reports/{done['report']}/undo")
+    session.expire_all()
+    assert "beans" in session.get(Entry, note["id"]).content
+    client.post(f"/import/reports/{done['report']}/redo")
+    session.expire_all()
+    assert "peas" in session.get(Entry, note["id"]).content
+
+
+def test_with_the_switch_off_an_edited_page_comes_in_beside(client, session):
+    client.post("/entries", json={"content": "# Garden\n\nPlant the beans.", "category": "Home"})
+    folder = _exported(client)
+    page = next(name for name in folder if name.endswith("/Garden.md"))
+    folder[page] = folder[page].replace(b"the beans", b"the peas")
+    assert _send(client, folder, source="memorymap", update=0).json()["imported"] == 1
+
+
+def test_the_folder_is_known_when_it_was_sent_in_parts(client, session):
+    """The page sends a folder to a staged batch, where its files wait on disk."""
+    client.post("/entries", json={"content": "# Garden\n\nPlant the beans.", "category": "Home"})
+    folder = _exported(client)
+    batch = client.post("/import/app/batches").json()["batch"]
+    client.post(f"/import/app/batches/{batch}?source=obsidian", files=[("files", (name, data)) for name, data in folder.items()])
+    seen = client.post(f"/import/app?source=obsidian&dry_run=1&batch={batch}").json()
+    assert seen["source"] == "memorymap" and [row["already"] for row in seen["notes"]] == [True]

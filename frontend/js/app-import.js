@@ -24,14 +24,17 @@
     title: "Import preview",
     sub: `${notesAndBoards(rows.filter((row) => !row.board).length + more, rows.filter((row) => row.board).length)} from ${label}. Untick any you do not want.`,
     verb: "Import", what: "note", stop: "Import nothing", off: false,
-    count(ticked) {
+    count(ticked, query = "") {
+      const changed = query.includes(UPDATE_OFF) ? 0 : rows.filter((row, at) => ticked[at] && row.edited).length;
       const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
       const boards = rows.filter((row, at) => ticked[at] && row.board).length;
       const n = ticked.filter(Boolean).length + more - boards;
       const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
-      return `${notesAndBoards(n - mend, boards)} will be imported.${back}` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
+      const over = changed ? ` ${nounCount(changed, "note")} here will be updated.` : "";
+      const made = changed && n === mend + changed && !boards ? "" : `${notesAndBoards(n - mend - changed, boards)} will be imported.`;
+      return `${made}${over}${back}`.trim() + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
     },
-    state: (row) => (row.edited ? "Changed in the files, so it comes in beside the one here. " : row.board ? `${row.already ? "Already here. " : ""}A canvas, which becomes a board: ${nounCount(row.items, "thing")} on it. ` : !row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
+    state: (row, query = "") => (row.edited ? (query.includes(UPDATE_OFF) ? "Changed in the files, so it comes in beside the one here. " : "Changed in the files: updates the note here, and its old words stay in History. ") : row.board ? `${row.already ? "Already here. " : ""}A canvas, which becomes a board: ${nounCount(row.items, "thing")} on it. ` : !row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
   });
 
   //: Read on a row that carries all its words (`asks.find`): they open under it, drawn at the first press.
@@ -76,6 +79,7 @@
   }
 
   const LOOSE_OFF = "&loose=0";
+  const UPDATE_OFF = "&update=0";
 
   //: Resolves to the keys left unticked, or null when it was closed.
   function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more), choices = {}, loose = 0, looseNames = [], refused = [] }) {
@@ -113,7 +117,7 @@
           const refresh = () => {
             const n = ticked.filter(Boolean).length + more;
             const files = loose && !(choices.query || "").includes(LOOSE_OFF) ? loose : 0;
-            summary.textContent = asks.count(ticked);
+            summary.textContent = asks.count(ticked, choices.query);
             setLabel(run, `ph:check ${asks.verb} ${n || nounCount(files, "file")}`);
             run.disabled = n + files === 0;
           };
@@ -138,6 +142,7 @@
             box.checked = true;
             box.addEventListener("change", () => {
               choices.query = (choices.query || "").replace(off, "") + (box.checked ? "" : off);
+              for (const say of drawn) say();
               refresh();
             });
             line.append(box, words);
@@ -146,6 +151,7 @@
           //: The folders the notes were kept in are their categories unless this is off (L-general-4632).
           if (rows.some((row) => row.folder)) choice("Use folder names as categories", "&folders=0");
           if (loose) choice(`Add ${loose === 1 ? "the file" : `the ${loose} files`} no note shows to the Library`, LOOSE_OFF);
+          if (rows.some((row) => row.edited)) choice("Update the notes here from the changed pages", UPDATE_OFF);
           const list = document.createElement("ul");
           list.className = "entry-list import-report-list";
           const item = (row, at) => {
@@ -168,7 +174,7 @@
             detail.className = "muted task-detail";
             const say = () => {
               li.hidden = !shows(at);
-              detail.textContent = asks.state(row) + [row.folder, around(row, needle)].filter(Boolean).join(": ");
+              detail.textContent = asks.state(row, choices.query) + [row.folder, around(row, needle)].filter(Boolean).join(": ");
             };
             say();
             drawn.push(say);
@@ -308,13 +314,16 @@
   //: What an import did, for its status line. `nothing`: the words for none found; `unused`: files of the folder no note points at.
   function importedLine(body, label, nothing, unused) {
     const parts = [`Imported ${notesAndBoards(body.imported, body.boards?.length || 0)} from ${label}.`];
+    //: Only changed pages: "Imported 0 notes" says nothing, so their line leads.
+    if (body.updated && !body.imported && !body.boards?.length) parts.length = 0;
+    if (body.updated) parts.push(`${nounCount(body.updated, "note")} updated from the changed pages.`);
     if (body.reminders?.length) parts.push(`${nounCount(body.reminders.length, "reminder")} set.`);
     if (body.attachments) parts.push(`${nounCount(body.attachments, "file")} came in.`);
     if (body.library) parts.push(`${nounCount(body.library, "file")} no note shows ${body.library === 1 ? "is" : "are"} in the Library.`);
     if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
     if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).map((line) => line.replace(/\.+$/, "")).join("; ")}.`);
     if (unused) parts.push(`${nounCount(unused, "file")} no note points at stayed in the folder.`);
-    if (!body.found && !body.library && !body.boards?.length && !body.already) parts.splice(0, parts.length, nothing);
+    if (!body.found && !body.library && !body.boards?.length && !body.already && !body.updated) parts.splice(0, parts.length, nothing);
     if (body.stopped) parts.unshift("Stopped part way.");
     return parts.join(" ");
   }
@@ -325,7 +334,7 @@
     if (body.source === "memorymap") body.imported -= body.boards?.length || 0; // counted with its notes; said apart, as a vault's are
     status.textContent = line(body);
     if (body.report) status.append(" ", importReportButton(body.report));
-    if ((ids.length || body.media?.length) && (await ensureModule("settingsData"))) undoImport(body, status);
+    if ((ids.length || body.media?.length || body.updated) && (await ensureModule("settingsData"))) undoImport(body, status);
     refreshEntries([...ids, ...(body.mended || [])]).catch(() => {});
     refreshJobRuns();
   }

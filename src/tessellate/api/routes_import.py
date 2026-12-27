@@ -239,6 +239,7 @@ def import_app(
     dropped: bool = Query(False),
     folders: bool = Query(True),
     loose: bool = Query(True),
+    update: bool = Query(True),
     exclude: str = Form(""),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -249,19 +250,24 @@ def import_app(
     `batch` the files are the ones its parts staged; the import (not the
     preview) clears them. `folders=0` leaves the folders the notes were kept in
     out of it: they are filed by their words instead (L-general-4632).
-    `loose=0` leaves a vault's files no note points at where they are."""
+    `loose=0` leaves a vault's files no note points at where they are;
+    `update=0` brings an edited page of this notebook's own folder in beside its note."""
     left_out = _excluded(exclude)
     label = DROPPED_LABEL if dropped else None
     if not batch:
+        source = app_import.own_source(source, ((upload.filename or "", upload.file) for upload in files))
         received = _received(files, source)
-        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped)
+        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped, update=update)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
     names = [name for name, _ in _batch_list(folder)]
+    peek = _staged_files(folder, names)
+    source = app_import.own_source(source, peek)
+    peek.close()
     staged = _staged_files(folder, names)
     try:
-        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped)
+        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped, update=update)
     finally:
         staged.close()  # closes the one file still open if the read stopped part way
         if not dry_run:
@@ -292,7 +298,7 @@ def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryI
 
 
 def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
-            session: Session, count: int, label: str | None = None, folders: bool = True, loose: bool = True) -> dict:
+            session: Session, count: int, label: str | None = None, folders: bool = True, loose: bool = True, update: bool = False) -> dict:
     label = label or provenance.APP_LABELS[source]
     t0 = time.perf_counter()
     try:
@@ -314,7 +320,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         progress = _progress(run, job)
         categories_before = import_undo.category_ids(session)
         if source == "memorymap":
-            written = export_folder.write(session, read, deps.get_config().uploads_dir, progress)
+            written = export_folder.write(session, read, deps.get_config().uploads_dir, progress, update=update)
         else:
             written = app_import.write(
                 session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else ""
@@ -343,6 +349,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         deps.mark_index_stale(written["imported"])
     written.pop("idmap", None)
     written.pop("said", None)
+    written.pop("rewritten", None)
     return {**written, "skipped": read.skipped[:50], "source": source, "found": len(read.notes),
             "report": job.report, "counts": report["counts"] | report["beside"]}
 

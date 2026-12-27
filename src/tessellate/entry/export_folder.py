@@ -554,12 +554,20 @@ def _place(rel: str, data: bytes, bases: set[str], groups: dict) -> bool:
     elif rel.startswith("notes/") and posixpath.dirname(rel) in bases:
         #: Before the note test: an attached `.json` or `.md` is a file.
         groups["notes"].setdefault(posixpath.dirname(rel), _Parts()).files[posixpath.basename(rel)] = data
+    elif (ext == ".md" and "/." not in f"/{rel}") and not rel.startswith(("documents/", "chats/", "reminders")):
+        #: A page written there by another app is a note too.
+        groups["notes"].setdefault(base, _Parts()).md = data
     elif rel.startswith(("notes/", "documents/")) and ext in (".md", ".json"):
         parts = groups["notes" if rel.startswith("notes/") else "documents"].setdefault(base, _Parts())
         setattr(parts, "md" if ext == ".md" else "sidecar", data)
     else:
         return folder_rest.place(rel, base, ext, data, groups)
     return True
+
+
+def ours(files: list[tuple[str, bytes]]) -> bool:
+    """Whether these are a folder this notebook exported: it holds our manifest."""
+    return any(posixpath.basename(name) == MANIFEST and vault_import.said(data, "format") == FORMAT for name, data in files)
 
 
 def _group(files: list[tuple[str, bytes]], prefix: str, skipped: list[str]) -> tuple[dict, dict | None]:
@@ -730,13 +738,18 @@ def _existing_notes(session, notes: list) -> dict:  # noqa: ANN001
         for entry in session.scalars(select(Entry).where(Entry.created_at.in_(days[at:at + 500]))):
             found[_fingerprint(entry.created_at, entry.content)] = entry.id
             found.setdefault(_fingerprint(entry.created_at, _readable(entry)[0]), entry.id)
+    #: A page another app wrote into the folder has no day of its own: the same words are the same note.
+    bare = sorted({n.body for n in notes if n.created is None})
+    for at in range(0, len(bare), 500):
+        for entry in session.scalars(select(Entry).where(Entry.content.in_(bare[at:at + 500]), Entry.is_deleted.is_(False))):
+            found.setdefault(_fingerprint(None, entry.content), entry.id)
     return found
 
 
-def here(session, notes: list) -> tuple[dict[str, int], set[str]]:  # noqa: ANN001
-    """For the preview: the notes already here by their keys, and the keys of those whose copy was edited since."""
+def here(session, notes: list) -> tuple[dict[str, int], dict[str, int]]:  # noqa: ANN001
+    """For the preview: the notes already here by their keys, and those whose copy was edited since (key to note id)."""
     found = _existing_notes(session, notes)
-    edited = {n.key for n in notes if "was" in (n.record or {}) and _fingerprint(n.created, n.record["was"]) in found}
+    edited = {n.key: found[mark] for n in notes if "was" in (n.record or {}) and (mark := _fingerprint(n.created, n.record["was"])) in found}
     return {n.key: found[mark] for n in notes if (mark := _fingerprint(n.created, n.body)) in found}, edited
 
 
@@ -748,6 +761,8 @@ def _make_entry(session, record: dict, said: list[str], spaces: dict | None = No
     from tessellate.core import vault
     from tessellate.entry import frontmatter_keys, manager, manager_private
 
+    #: A page with no front matter names no day: the column's own default, never a null.
+    record = {k: v for k, v in record.items() if v or k not in ("created_at", "updated_at")}
     entry = manager.create_entry(session, record["content"], category_name=record.get("category") or manager.UNCATEGORISED,
                                  tags=record.get("tags") or [], ai_confidence=int(record.get("ai_confidence") or 0), commit=False,
                                  dates=not record.get("created_at"))
@@ -967,6 +982,33 @@ class Progress:
     every: int = 100
 
 
+def _edited_here(existing: dict, notes: list) -> set[str]:
+    """The keys of the pages edited since they went out whose note is still as it was. Each is filed in `existing`
+    under its new words too, so its missing files are put back and it is not made again."""
+    keys = set()
+    for note in notes:
+        if "was" not in (note.record or {}):
+            continue
+        found = existing.get(_fingerprint(note.created, note.record["was"]))
+        if found is not None and _fingerprint(note.created, note.body) not in existing:
+            existing[_fingerprint(note.created, note.body)] = found
+            keys.add(note.key)
+    return keys
+
+
+def _update(session, entry_id: int, content: str) -> int | None:  # noqa: ANN001
+    """Write the edited words into the note; the version that holds the old ones, or None when it is binned or sealed."""
+    from tessellate.core.database import Entry
+    from tessellate.entry import manager
+
+    entry = session.get(Entry, entry_id)
+    if entry is None or entry.is_deleted or entry.is_private:
+        return None
+    revision = manager.record_revision(session, entry)
+    manager.update_entry(session, entry, content=content, by_person=True)
+    return revision.id
+
+
 def _write_first(landing: folder_files.Landing, result, existing: dict, uploads_dir: Path) -> dict[int, int]:  # noqa: ANN001
     """What comes before the notes: the pictures they show, and the files a note already here is missing."""
     folder_files.room_for(result.extra, result.notes)
@@ -989,10 +1031,12 @@ def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tup
     return documents
 
 
-def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None) -> dict:  # noqa: ANN001
+def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None,
+          update: bool = False) -> dict:  # noqa: ANN001
     """Make the notes, boards and documents not already here. Returns the
     counts, the ids made, the old-to-new id map, and lines worth saying.
-    `known`: old ids whose notes are here and not in `result` (one thing out of a backup)."""
+    `known`: old ids whose notes are here and not in `result` (one thing out of a backup).
+    `update`: a page edited in the folder writes its words into the note it came from (its history keeps the old ones)."""
     progress = progress or Progress()
     _categories_in(session, result.extra.get("categories") or [])
     existing = _existing_notes(session, result.notes)
@@ -1003,6 +1047,8 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     stopped = False
     spaces: dict = {}
     landing = folder_files.Landing(session, spaces, said)
+    edited = _edited_here(existing, result.notes) if update else {}
+    updated: list[tuple[int, int]] = []
     mended = _write_first(landing, result, existing, uploads_dir)
     for done, note in enumerate(result.notes, 1):
         if progress.stopped is not None and progress.stopped():
@@ -1012,7 +1058,10 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
         found = existing.get(_fingerprint(note.created, note.body))
         if found is not None:
             idmap[old] = found
-            merged += 1
+            if note.key in edited and (revision := _update(session, found, note.body)):
+                updated.append((found, revision))
+            else:
+                merged += 1
         else:
             entry = _make_entry(session, note.record, said, spaces)
             idmap[old] = entry.id
@@ -1027,6 +1076,6 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     folder_refs.point(landing, made, result.notes, idmap, same=known is not None)
     session.commit()
     return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
-            "idmap": idmap, "said": said, "stopped": stopped, "documents": documents[0], "documents_already": documents[1],
+            "idmap": idmap, "said": said, "stopped": stopped, "updated": len(updated), "rewritten": updated, "documents": documents[0], "documents_already": documents[1],
             "attachments": landing.files, "mended": list(mended),
             "people": [], "places": []}

@@ -11,9 +11,9 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_files, routes_reminders
+from tessellate.api import routes_entries_history, routes_files, routes_reminders
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry, MediaUpload
+from tessellate.core.database import Category, Entry, EntryRevision, MediaUpload
 from tessellate.entry import import_report, manager, manager_categories
 from tessellate.entry.bin import including_binned
 
@@ -22,7 +22,7 @@ _AT_ONCE = 500
 
 def made(written: dict, categories_before: set[int], session: Session) -> dict:
     """What this import made, for its report: asked once it is all written."""
-    return {"notes": written.get("ids") or [], "media": written.get("media") or [], "reminders": written.get("reminders") or [],
+    return {"notes": written.get("ids") or [], "media": written.get("media") or [], "reminders": written.get("reminders") or [], "updated": written.get("rewritten") or [],
             "categories": sorted(category_ids(session) - categories_before)}
 
 
@@ -64,10 +64,22 @@ def undo(session: Session, report_id: str) -> dict:
             rung.append(reminder_id)
         except HTTPException:
             continue
-    done = {"notes": [e.id for e in binned], "media": tokens, "reminders": rung, "categories": _drop_categories(session, wanted["categories"])}
+    done = {"notes": [e.id for e in binned], "media": tokens, "reminders": rung, "updated": _put_back(session, wanted.get("updated") or []), "categories": _drop_categories(session, wanted["categories"])}
     report["undone"] = done
     import_report.keep(deps.get_config().data_dir, report)
     return done
+
+
+def _put_back(session: Session, rewritten: list) -> list:
+    """Each note an edited page wrote over, given its old words again; answers the versions that hold the new ones."""
+    out = []
+    for entry_id, revision_id in rewritten:
+        try:
+            routes_entries_history.restore_revision(entry_id, revision_id, session=session)
+        except HTTPException:
+            continue
+        out.append([entry_id, session.scalar(select(func.max(EntryRevision.id)).where(EntryRevision.entry_id == entry_id))])
+    return out
 
 
 def _drop_categories(session: Session, ids: list[int]) -> list[dict]:
@@ -115,7 +127,7 @@ def redo(session: Session, report_id: str) -> dict:
             routes_reminders.restore_reminder(reminder_id, session=session)
         except HTTPException:
             continue
-    report["made"] |= {"media": media, "categories": sorted(again.values()) or report["made"]["categories"]}
+    report["made"] |= {"updated": _put_back(session, done.get("updated") or []), "media": media, "categories": sorted(again.values()) or report["made"]["categories"]}
     del report["undone"]
     import_report.keep(deps.get_config().data_dir, report)
-    return {"notes": len(notes), "media": len(media)}
+    return {"notes": len(notes), "media": len(media), "updated": len(report["made"]["updated"])}

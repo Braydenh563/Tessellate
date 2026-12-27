@@ -528,12 +528,14 @@
       const done = await send("undo");
       drawn();
       const files = done.media.length ? ` ${nounCount(done.media.length, "file")} left the Library.` : "";
-      if (status) status.textContent = `Undone: ${done.notes.length} imported ${done.notes.length === 1 ? "item" : "items"} moved to the bin.${files}`;
+      const binned = done.notes.length ? ` ${done.notes.length} imported ${done.notes.length === 1 ? "item" : "items"} moved to the bin.` : "";
+      const words = done.updated?.length ? ` ${nounCount(done.updated.length, "note")} ${done.updated.length === 1 ? "has its" : "have their"} old words again.` : "";
+      if (status) status.textContent = `Undone:${binned}${words}${files}`;
     };
     const again = async () => {
       const done = await send("redo");
       drawn();
-      if (status) status.textContent = `Brought back ${nounCount(done.notes, "item")}.`;
+      if (status) status.textContent = done.notes || !done.updated ? `Brought back ${nounCount(done.notes, "item")}.` : `${nounCount(done.updated, "note")} updated again.`;
     };
     return { back, again, label };
   }
@@ -541,7 +543,9 @@
   function undoImport(result, status) {
     if (result.report) {
       const kept = undoKept(result.report, "", status);
-      offerUndo(`Imported ${notesAndBoards((result.ids || []).length - (result.boards?.length || 0), result.boards?.length || 0)}`, importSummary(result), kept.back, kept.again);
+      const made = (result.ids || []).length;
+      const what = !made && result.updated ? `Updated ${nounCount(result.updated, "note")}` : `Imported ${notesAndBoards(made - (result.boards?.length || 0), result.boards?.length || 0)}`;
+      offerUndo(what, !made && result.updated ? what : importSummary(result), kept.back, kept.again);
       return;
     }
     const ids = result.ids || [];

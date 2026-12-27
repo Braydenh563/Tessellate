@@ -42,11 +42,11 @@ def without_sidecars(files: list[tuple[str, bytes]], manifest: str, made: str) -
     page, board and picture, and the manifest) is left, or fifteen of them were filed in the Library. With it, what each
     file of its `media` folder is called: there it has the name it is stored by."""
     names = {name for name, _ in files}
-    roots = {posixpath.dirname(name) for name, data in files if posixpath.basename(name) == manifest and _said(data, "format") == made}
+    roots = {posixpath.dirname(name) for name, data in files if posixpath.basename(name) == manifest and said(data, "format") == made}
     if not roots:
         return files, {}
-    called = {name[:-5]: said for name, data in files if posixpath.dirname(name) in {posixpath.join(root, "media") for root in roots}
-              and name.endswith(".json") and isinstance(said := _said(data, "original_name"), str) and said}
+    called = {name[:-5]: was for name, data in files if posixpath.dirname(name) in {posixpath.join(root, "media") for root in roots}
+              and name.endswith(".json") and isinstance(was := said(data, "original_name"), str) and was}
 
     def kept(name: str) -> bool:
         stem, ext = posixpath.splitext(name)
@@ -56,7 +56,7 @@ def without_sidecars(files: list[tuple[str, bytes]], manifest: str, made: str) -
     return [(name, data) for name, data in files if kept(name)], called
 
 
-def _said(data: bytes, field: str) -> object:
+def said(data: bytes, field: str) -> object:
     """One field of a small `.json`; one still on disk or in a zip is read here."""
     try:
         read = json.loads(data if isinstance(data, bytes) else b"".join(zipread.steps(data)))

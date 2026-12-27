@@ -49,7 +49,7 @@ import re
 import shutil
 import zipfile
 from datetime import datetime, time
-from typing import BinaryIO, Callable
+from typing import Iterable, BinaryIO, Callable
 from urllib.parse import unquote
 from tessellate.core import deps, zipread
 from tessellate.entry.import_types import Imported, ReadResult, _attach, _text, _title_from_body, _with_title  # noqa: F401  (named here too)
@@ -497,6 +497,36 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
         result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), hint=folder or None, path=name))
     _attach_referenced(result.notes, files)
     return result
+
+
+def own_source(source: str, files: "Iterable[tuple[str, bytes | BinaryIO]]") -> str:
+    """The reader for what was picked: the folder this notebook exports is a vault to another app and still itself
+    under From Obsidian (L-general-10203). Asked before the files are read, because which of them wait on disk, and
+    how large they may be, follow the answer. Reads the manifest only, and leaves it where it found it."""
+    return "memorymap" if source == "obsidian" and _ours(files) else source
+
+
+def _ours(files: "Iterable[tuple[str, bytes | BinaryIO]]") -> bool:
+    """Whether what was picked, loose or zipped, holds this notebook's own manifest."""
+    from tessellate.entry import export_folder
+
+    for name, data in files:
+        lower = name.lower()
+        if posixpath.basename(lower) != export_folder.MANIFEST and not lower.endswith(".zip"):
+            continue
+        held = data if isinstance(data, bytes) else data.read()
+        if not isinstance(data, bytes):
+            data.seek(0)
+        if lower.endswith(".zip"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(held)) as archive:
+                    if any(export_folder.ours([(m, archive.read(m))]) for m in archive.namelist() if posixpath.basename(m) == export_folder.MANIFEST):
+                        return True
+            except (zipfile.BadZipFile, OSError, RuntimeError):
+                continue
+        elif export_folder.ours([(name, held)]):
+            return True
+    return False
 
 
 def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontmatter=None) -> ReadResult:  # noqa: ANN001
