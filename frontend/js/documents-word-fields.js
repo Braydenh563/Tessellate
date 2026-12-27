@@ -114,7 +114,7 @@
 
   //: A line's words with no marks in them.
   const bare = (line) =>
-    line.replace(/%%[^%\n]*%%/g, "").replace(/\uE008\d+\uE009/g, "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`=~]{1,3}/g, "").trim();
+    line.replace(/%%[^%\n]*%%/g, "").replace(/\uE008\d+\uE009/g, "").replace(/!?\[([^[\]\n]{0,300})\]\([^)\n]{0,999}\)/g, "$1").replace(/[*_`=~]{1,3}/g, "").trim();
 
   function dressed(line, mask, at, tools) {
     const { put, field, over, planned, found, source } = tools;
