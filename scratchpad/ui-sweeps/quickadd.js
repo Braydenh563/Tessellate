@@ -183,6 +183,7 @@ async function score(page) {
   console.log(`LATENCY ms median ${pct(0.5)} p90 ${pct(0.9)} max ${lat.length ? Math.round(lat[lat.length - 1]) : null} over ${lat.length}; over 150: ${lat.filter((x) => x > 150).length}`);
   console.log(`NO READING ${rows.filter((r) => !r.reading).length}`);
   fs.writeFileSync(path.join(process.env.SCRATCH || '.', 'quickadd-score.json'), JSON.stringify(rows, null, 1));
+  if (rows.some((r) => !r.ok || !r.chipOk)) process.exitCode = 1;
 }
 
 async function layout(page) {

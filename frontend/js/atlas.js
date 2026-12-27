@@ -1250,7 +1250,8 @@ document.addEventListener("animationiteration", (e) => {
     setTimeout(() => head?.classList.remove("atl-winking"), 360);
   };
   blink();
-  if (Math.round(e.elapsedTime / 9.6) % 2 === 0) setTimeout(blink, 420);
+  //: The sway's length is the stylesheet's (first of the two animations on the holder).
+  if (Math.round(e.elapsedTime / parseFloat(getComputedStyle(e.target).animationDuration)) % 2 === 0) setTimeout(blink, 420);
 });
 
 //: `easeMs` turns a mood change into a slow cross-fade (`.atl-easing`, whose fade the CSS gives a fixed

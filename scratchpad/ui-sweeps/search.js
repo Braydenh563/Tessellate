@@ -131,7 +131,7 @@ const CHIP = { note: 'Note', document: 'Document', board: 'Board', map: 'Mind ma
   // A saved search is a row in the Notes sidebar, and the row opens the box with it.
   await page.keyboard.press('Control+p');
   await page.waitForSelector('#finder-input', { state: 'visible' });
-  await page.fill('#finder-input', 'quill');
+  await page.fill('#finder-input', 'tag:ink quill');
   await page.click('#finder-save');
   await page.waitForSelector('.prompt-card input', { timeout: 5000 });
   await page.fill('.prompt-card input', `Ink ${WIDTH}`);
