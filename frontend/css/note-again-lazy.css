@@ -15,7 +15,7 @@
   flex: 1;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--space-3);
+  gap: var(--space-1) var(--space-3);
   min-width: 0;
 }
 .note-again-name {
@@ -33,6 +33,7 @@
   overflow-wrap: anywhere;
 }
 .note-again-since {
+  margin-block-start: var(--space-2);
   display: block;
   width: 100%;
   height: auto;

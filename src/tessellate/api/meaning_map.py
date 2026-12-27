@@ -33,6 +33,8 @@ DIMS = 1024
 TIE_FLOOR = {"words": 0.12, "model": 0.55}
 #: Neighbours that pull a note, rounds of pulling, and how hard each round.
 PULL_K, PULL_ROUNDS, PULL_BY = 5, 8, 0.6
+#: Rows compared at once.
+BLOCK = 256
 #: A cluster smaller than this is not named: a label over two dots is noise.
 MIN_CLUSTER = 3
 MAX_CLUSTERS = 12
@@ -104,18 +106,23 @@ def neighbours(matrix: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
         return np.zeros((n, 0), dtype=np.int64), np.zeros((n, 0), dtype=np.float32)
     norms = np.linalg.norm(matrix, axis=1, keepdims=True)
     unit = matrix / np.where(norms == 0, 1, norms)
+    across = np.ascontiguousarray(unit.T)
     idx = np.zeros((n, k), dtype=np.int64)
     sim = np.zeros((n, k), dtype=np.float32)
-    for start in range(0, n, 512):
-        block = unit[start : start + 512] @ unit.T
-        rows = np.arange(block.shape[0])
+    for start in range(0, n, BLOCK):
+        block = unit[start : start + BLOCK]
+        #: A few hundred notes' words leave many of the 1,024 places empty (`word_vectors`): those are not multiplied.
+        said = np.flatnonzero(block.any(axis=0))
+        block = block @ across if len(said) * 2 > len(across) else block[:, said] @ across[said]
+        rows = np.arange(len(block))
         block[rows, rows + start] = -2.0
-        top = np.argpartition(-block, k - 1, axis=1)[:, :k]
-        scores = np.take_along_axis(block, top, axis=1)
-        # Ties by index, so the same notes always give the same picture.
-        order = np.argsort(-scores, axis=1, kind="stable")
-        idx[start : start + 512] = np.take_along_axis(top, order, axis=1)
-        sim[start : start + 512] = np.take_along_axis(scores, order, axis=1)
+        #: The best one, `k` times over: cheaper than parting the whole row, and of two as alike the lower index comes
+        #: first, so the same notes always give the same picture.
+        for place in range(k):
+            best = block.argmax(axis=1)
+            idx[start : start + BLOCK, place] = best
+            sim[start : start + BLOCK, place] = block[rows, best]
+            block[rows, best] = -2.0
     return idx, sim
 
 

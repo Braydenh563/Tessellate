@@ -152,6 +152,7 @@
           // after it never ran.
           t.stoppedAtStep = typeof event.stopped_at === "number" ? event.stopped_at : null;
           t.pausedForManual = Boolean(event.paused);
+          t.waiting = Boolean(event.waiting);
           t.cleanSig = event.clean_sig || null;
           // A skill that changed notes has just made the list on screen stale.
           if ((event.changes || []).length) loadEntries();

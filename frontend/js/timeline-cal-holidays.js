@@ -28,9 +28,9 @@
   }
 
   //: A phone's holidays and birthdays from the picked day to its month's end: one line a day under the month, or none.
-  function list(from) {
+  function list(from, to = `${from.slice(0, 7)}-31`) {
     const born = timelineCal.birthdays || {};
-    const keys = [...new Set([...Object.keys(timelineCal.holidays), ...Object.keys(born)])].filter((key) => key >= from && key.slice(0, 7) === from.slice(0, 7)).sort();
+    const keys = [...new Set([...Object.keys(timelineCal.holidays), ...Object.keys(born)])].filter((key) => key >= from && key <= to).sort();
     if (!keys.length) return null;
     const list = document.createElement("ul");
     list.className = "timeline-cal-holidays";

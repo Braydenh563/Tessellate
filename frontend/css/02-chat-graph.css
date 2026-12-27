@@ -949,10 +949,12 @@ details.tool-chip[open] > .tool-chip-body {
 /* Ran out of rounds part-way. Deliberately NOT the same mark as done or as
    failed: the step did real work and stopped in the middle of it, and showing
    that as a tick is what let a half-finished run report success. */
-.plan-step-stalled {
+.plan-step-stalled,
+.plan-step-waiting {
   color: var(--warn);
 }
-.plan-step-stalled::after {
+.plan-step-stalled::after,
+.plan-step-waiting::after {
   content: "\e39e"; content: "\e39e" / ""; /* ph-pause */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;

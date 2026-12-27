@@ -42,8 +42,10 @@ def _doings(sentence: str, verbs: str) -> list[tuple[str, str]]:
 
 def _says(sentence: str, verbs: str, thing: list[str], title: set[str], words: ask_claim.Words, now: datetime) -> bool:
     """The line finishes the whole of the thing asked: the last word of what it finishes is the thing's own."""
-    #: Most lines name no finishing, so the days are read out of the few that do.
-    for lead, done in _doings(ask_claim.untimed(sentence, now), verbs) if re.search(verbs, sentence, re.I) else ():
+    #: Most lines name no finishing, or not of this, so the days are read out of the few that do: 0.6 ms a line.
+    if not re.search(verbs, sentence, re.I) or not all(ask_claim.same(t, title.union(words(sentence))) for t in thing):
+        return False
+    for lead, done in _doings(ask_claim.untimed(sentence, now), verbs):
         stems = list(words(done))
         if (stems and any(ask_claim.same(t, {stems[-1]}) for t in thing) and all(ask_claim.same(t, set(stems) | title) for t in thing)
                 and not ask_claim._NOT.search(f"{lead} {done}") and not ask_claim._PLANNED.search(f"{lead} {done}")):  # noqa: SLF001
@@ -57,11 +59,13 @@ def _written(session: Session) -> dict[int, datetime]:
     return {row.id: row.created_at for row in visible_notes.texts(session)}
 
 
-def _found(session: Session, verbs: str, thing: list[str], words: ask_claim.Words, now: datetime) -> list[tuple[datetime, int, str, str]]:
-    """(when written, note id, content, line) of each line that says the finishing, the newest first."""
+def _newest(session: Session, verbs: str, thing: list[str], words: ask_claim.Words, now: datetime) -> tuple[datetime, int, str, str] | None:
+    """(when written, note id, content, line) of the newest line that says the finishing: read from the newest back, so
+    the days are taken out of the lines up to it and no further (0.6 ms each, 1.3 s over 5,000 notes)."""
     written = _written(session)
-    return sorted(((written[i], i, content, s) for i, content, title, sentences in ask_claim.notes(session, words) for s in sentences
-                   if _says(s, verbs, thing, set(title), words, now)), key=lambda f: (f[0], f[1]), reverse=True)
+    held = sorted(ask_claim.notes(session, words, thing), key=lambda note: (written[note[0]], note[0]), reverse=True)
+    lines = ((written[i], i, content, s) for i, content, title, sentences in held for s in sentences if _says(s, verbs, thing, set(title), words, now))
+    return next(lines, None)
 
 
 def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
@@ -70,11 +74,11 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
     thing = list(words(asked["thing"])) if asked and not ask_claim._OTHERS.search(asked["thing"]) else []  # noqa: SLF001
     if not thing:
         return None
-    found = _found(session, _SHIPS if _IS_SHIPPING.match(asked["state"]) else _FINISHES, thing, words, now)
+    found = _newest(session, _SHIPS if _IS_SHIPPING.match(asked["state"]) else _FINISHES, thing, words, now)
     #: "Did I finish it" over "Finished it" is the record reader's own.
-    if not found or (asked.groupdict().get("me") and set(words(asked["state"])) & set(words(found[0][3]))):
+    if not found or (asked.groupdict().get("me") and set(words(asked["state"])) & set(words(found[3]))):
         return None
-    when, note_id, content, sentence = found[0]
+    when, note_id, content, sentence = found
     other = ask_claim.said(session, question, now, words)
     if other and other[1] != note_id and _written(session)[other[1]] >= when:
         return other

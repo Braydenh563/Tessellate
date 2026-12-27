@@ -191,6 +191,9 @@ def test_a_sentence_that_only_looks_like_one_says_nothing(text: str) -> None:
         ("Priya will send the services list on Monday.", date(2026, 12, 14)),
         ("I told Tom I'd call him tomorrow.", date(2026, 12, 9)),
         ("I'll send Lena the deck.", None),
+        ("I'll send Lena the deck by 18/12/2026.", date(2026, 12, 18)),
+        ("I'll send Lena the deck by 18/12.", date(2026, 12, 18)),
+        ("I'll send Lena the deck by 2026-12-18.", date(2026, 12, 18)),
         ("Tom will send last week's numbers.", None),  # a day gone by is what it is about, not when it is due
     ],
 )

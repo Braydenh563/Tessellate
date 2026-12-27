@@ -71,7 +71,7 @@ def test_what_is_open_is_grouped_by_how_many_days_off_it_is():
 
 
 def test_every_group_is_drawn_in_order():
-    shell = script_file_text("shell-reminders.js")
+    shell = script_file_text("reminder-edit.js")  # with the page's own file since a start draws no list (L-general-8553)
     drawn = json.loads(re.search(r"for \(const label of (\[[^\]]+\])\)", shell[shell.index("function drawReminderGroups") :])[1])
     assert drawn == ["Overdue", "Today", "Tomorrow", "Next 7 days", "Later", "Done", "Done recently"]
 
@@ -142,7 +142,7 @@ def test_a_row_is_two_tab_stops_and_its_buttons_say_which_reminder():
 
 def test_escape_keeps_what_was_typed_in_the_edit_form():
     edit = script_file_text("reminder-edit.js")
-    assert "close(written() !== asOpened)" in edit
+    assert "close(changed(wrap))" in edit
     assert re.search(r'smallButton\("Cancel", "", \(\) => close\(false\)\)', edit)
 
 

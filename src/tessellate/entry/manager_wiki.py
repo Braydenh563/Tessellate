@@ -229,27 +229,51 @@ def name_to_link(session: Session, entry_id: int, content: str) -> str | None:
     return name if found is not None and found.id == entry_id else None
 
 
+def _already_reads(session: Session, holder: Entry, wanted: str) -> bool:
+    """Whether a link `holder`'s text made already goes to a note `wanted` (lower case) is the start of."""
+    targets = session.scalars(
+        select(Entry)
+        .join(EntryLink, EntryLink.target_entry_id == Entry.id)
+        .where(EntryLink.source_entry_id == holder.id, EntryLink.origin == "wiki")
+    )
+    return any(wiki_opening(target.content).startswith(wanted) for target in targets)
+
+
 def resolve_links_to(session: Session, entry: Entry) -> int:
     """Link the notes that already wrote `[[this note's name]]` (INBOX 517).
 
     A link is often written before the note it names; `sync_wiki_links` runs
     only on the note that holds the link, so without this such a link stayed
-    unresolved until that other note happened to be saved again.
+    unresolved until that other note happened to be saved again. The text is
+    read as `sync_wiki_links` reads it: `[[Name|shown]]`, `[[Name#part]]` and
+    the first words of a longer name are this note too. A shortened name that
+    already goes to another note stays there until its own note is saved.
     """
-    name = wiki_opening(entry.content)
-    if not name or len(name) > 120:
+    opening = wiki_opening(entry.content)
+    if not opening:
         return 0
+    #: The database narrows by the first two letters after `[[`; the names read out of the text decide.
     holders = session.scalars(
         select(Entry).where(
             Entry.is_deleted == False,  # noqa: E712
             Entry.id != entry.id,
-            Entry.content.ilike(f"%[[{like_part(name)}]]%", escape=LIKE_ESCAPE),
+            Entry.content.ilike(f"%[[{like_part(opening[:2])}%", escape=LIKE_ESCAPE),
         )
     ).all()
+    goes_here: dict[str, bool] = {}
     made = 0
     for holder in holders:
-        if f"[[{name}]]" in (holder.content or "").lower() and find_by_wiki_name(session, name) is entry and create_link(session, holder, entry, origin="wiki"):
-            made += 1
+        for name in (n.lower() for n in wiki_link_targets(holder.content)):
+            words = name if opening.startswith(name) else name.partition("#")[0].rstrip()
+            if not words or not opening.startswith(words):
+                continue
+            if name not in goes_here:
+                goes_here[name] = find_by_wiki_name(session, name) is entry
+            if not goes_here[name] or (words != opening and _already_reads(session, holder, words)):
+                continue
+            if create_link(session, holder, entry, origin="wiki"):
+                made += 1
+            break
     return made
 
 

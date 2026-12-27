@@ -13,7 +13,7 @@
 //
 //   BASE=http://127.0.0.1:8994 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules node scratchpad/ui-sweeps/wbtopbar820.js
-const { boot, fillLock } = require('./lib.js');
+const { boot, fillLock, openBoardsTab, waitForBoardOpen } = require('./lib.js');
 
 const WIDTH = Number(process.env.WIDTH || 820);
 const HEIGHT = Number(process.env.HEIGHT || 1180);
@@ -48,17 +48,11 @@ const FLOOR = Number(process.env.FLOOR || (WIDTH < 820 ? 44 : 28));
     await page.waitForFunction(() => typeof switchTab === 'function', null, { timeout: 20000 });
     await page.waitForTimeout(1800);
   }
-  const opened = await page.evaluate(async () => {
-    switchTab('library');
-    await new Promise((r) => setTimeout(r, 900));
-    document.querySelector('#library-subtabs button[data-target="library-view-whiteboard"]')?.click();
-    await new Promise((r) => setTimeout(r, 1200));
-    const card = document.querySelector('.library-board-card');
-    if (!card) return 'no board in this notebook';
-    card.click();
-    await new Promise((r) => setTimeout(r, 2500));
-    return document.getElementById('wb-topbar')?.offsetParent ? 'open' : 'it would not open';
-  });
+  //: Each step waited for, not slept: a busy machine had no card drawn after 1.2 s, and that read as "no board".
+  await openBoardsTab(page);
+  const card = await page.waitForSelector('.library-board-card', { timeout: 20000 }).catch(() => null);
+  if (card) await card.click();
+  const opened = card ? await waitForBoardOpen(page).then(() => 'open', () => 'it would not open') : 'no board in this notebook';
   console.log('board:', opened);
   if (opened !== 'open') {
     console.log('FAIL: nothing to measure');

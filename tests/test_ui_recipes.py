@@ -8999,6 +8999,7 @@ def test_a_row_added_or_removed_after_first_paint_fades_and_the_first_paint_neve
     # Never on the first render: the class is added only once something was painted and the list is on screen.
     assert re.search(r"live = painted &&", keyed) and re.search(r"if \(live && !old\)[^\n]*row-enter", keyed), "row-enter waits for the first paint"
     reminders = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    reminders += (ROOT / "frontend" / "js" / "reminder-edit.js").read_text(encoding="utf-8")
     assert "windowRows.keyed" in reminders and "reminderRows.row(" in reminders, "Reminders keys its rows by id"
     #: The chat list moved to chat-list.js on the other branch.
     chats = (ROOT / "frontend" / "js" / "chat-list.js").read_text(encoding="utf-8")

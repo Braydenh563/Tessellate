@@ -67,7 +67,7 @@ from tessellate.core import (
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
-from tessellate.entry import manager_purge, session_hooks  # noqa: F401  # its listeners
+from tessellate.entry import manager_purge, session_hooks
 from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
 from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
     RequestPulse,
@@ -91,6 +91,8 @@ wiring.register()
 #: used to bring in at import; with routes loaded lazily (L-world-class-230) the app
 #: loads them itself, about 5 ms, so the first question reads the app's own words.
 importlib.import_module("tessellate.ai.help_topics_core")
+
+session_hooks.keep()
 
 BUNDLE_ROOT = paths.bundle_root()
 FRONTEND_DIR = BUNDLE_ROOT / "frontend"
@@ -730,7 +732,8 @@ def _startup_maintenance() -> None:
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
-            #: These two last: their length is the notebook's, and Stop ends either between two chunks.
+            #: These three last: their length is the notebook's, and Stop ends any between two notes.
+            ("_join_waiting_links", "Join links written before their notes"),
             ("_read_notes_for_filing", "Read your notes for filing"),
             ("_join_contacts_to_notes", "Join contacts to the notes that name them"),
         )
@@ -761,6 +764,13 @@ def _read_notes_for_filing() -> None:
 
     with deps.get_db().session() as session:
         lexical_filing.warm(session, _maintenance_stopped)
+
+
+def _join_waiting_links() -> None:
+    """Links an older version left off the graph, once (`entry/relink.py`)."""
+    from tessellate.entry import relink
+
+    relink.run(_maintenance_stopped)
 
 
 def _join_contacts_to_notes() -> None:
