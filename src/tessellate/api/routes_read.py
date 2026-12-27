@@ -69,6 +69,8 @@ class OffersBody(BaseModel):
     #: The Capture title: a save files the title with the words (`withTitle`),
     #: so the filing offer reads it too (INBOX 1583). Never offered on.
     title: str = Field("", max_length=300)
+    #: Reminder offers already taken from this draft, as "said:label:line".
+    taken: list[str] = Field(default_factory=list, max_length=200)
 
 
 @router.post("/read/offers")
@@ -79,7 +81,7 @@ def note_offers(body: OffersBody, session: Session = Depends(get_session)) -> di
     is longer than a query string should carry."""
     clock = _clock(body.tz_offset_minutes, body.now)
     found = offers.offers(session, body.content, now=clock, entry_id=body.entry_id,
-                          category=body.category, locale=body.locale or None, title=body.title)
+                          category=body.category, locale=body.locale or None, title=body.title, skip=tuple(body.taken))
     return {"offers": found}
 
 

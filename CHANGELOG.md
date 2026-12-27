@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Taking a note's reminder offer brings up the next one, and repeats worded alike are offered apart.
 - Undo on a deleted note says why when it cannot restore it.
 - Asking the contacts of a reminder that is gone answers an empty list, not an error.
 - Saying a reminder in chat no longer gets "I am not sure I can do that" beside its chip.

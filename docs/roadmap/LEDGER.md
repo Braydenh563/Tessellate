@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 0 | 0 | 21 | 15 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 44 | 9 | 0 | 17 | 53 |
-| all | 0 | 95 | 16 | 1 | 97 | 111 |
+| general | 0 | 43 | 9 | 0 | 17 | 52 |
+| all | 0 | 94 | 16 | 1 | 97 | 110 |
 
 ## Dispatch
 
@@ -146,7 +146,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10304** `general` open, S: Phone: the editor's two toolbar rows overlap after Save. From w-notefix2 blind test 2026-12-27. Evidence: blind tester, 390x844 dark: rows at y 124-168 and 152-196 (16px overlap), seen twice; not rechecked Not reproduced 2026-12-27 (w-notefix3, 390x844 dark, button rects after Save): note edit, capture, writing room (Save disabled, nothing drafted), a Markdown document in Live with its bar, a code file: no two rows overlap (nearest: dock 125-169 over tabs 183-227). Needs the tester's surface.
 - [ ] **L-general-11600** `general` open, M: The dashboard's Atlas head costs a sixth of a core while idle: move its motion to composited layers. From w-slop10 2026-12-27. Evidence: Idle 600 s after 30 s settle, 1440x900 headless, 40 and 2,000 notes alike: Dashboard main thread 9,877 and 10,155 ms/min (style+layout 5,200+); other tabs 115 to 446. Cause: the hero Atlas head (.nm-live, 62px) animates SVG groups (atl-rig breathe, atl-sway, lid and liner blink), restyled every frame; pausing atl- animations: 9,368 to 2,008 ms/min, recalcs 60 to 17 a second. The buddy avoids this with HTML layers (.atl-layer). Measure: CDP TaskDuration over 600 s per tab
 - [ ] **L-general-11601** `general` open, S: Split view of a large document can throw: renderMarkdown.tasks missing. From w-slop10 2026-12-27. Evidence: scratchpad/ui-sweeps/doctype.js at 2,000 notes, twice: setDocView('split') throws TypeError reading 'keep' (renderDocPreview, renderMarkdown.tasks undefined, though read-tasks.js is listed before documents-preview.js). A small document through the same calls did not throw. Cause not found
-- [ ] **L-general-10805** `general` open, S: A note's offers stop at two reminders: four repeating lines offer two, and taking one reveals no third. From w-remind blind test 2026-12-27.
 - [ ] **L-general-10806** `general` open, S: A reminder chip tapped offline says Retrying, then the chip is gone and nothing was made. From w-remind blind test 2026-12-27.
 - [ ] **L-general-10808** `general` open, S: Reminder leftovers: restoring one from the bin while its note is binned leaves it on a binned note; the restore notice does not say reminders came back; 'what have I done' omits ticked repeats. From w-remind blind test 2026-12-27.
 

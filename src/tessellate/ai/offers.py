@@ -404,7 +404,7 @@ def _filing(session: Session, text: str, entry_id: int | None, category: str | N
 
 
 def offers(session: Session, text: str, *, now: datetime, entry_id: int | None = None,
-           category: str | None = None, locale: str | None = None, title: str = "") -> list[dict]:
+           category: str | None = None, locale: str | None = None, title: str = "", skip: tuple = ()) -> list[dict]:
     """The editor's offers for `text`, in the order the row shows them. A
     `title` is filed with the text, as a save files it, and offered on never."""
     text = str(text or "")
@@ -414,7 +414,9 @@ def offers(session: Session, text: str, *, now: datetime, entry_id: int | None =
     spans = recognise.recognise(text, now=now, locale=locale or "en-GB")
     #: Only as many of a kind as the row can show are worked out: a log of 3,000 dates is not 3,000 reminders.
     found = [
-        *islice(_not_set(session, _reminders(text, spans, now, quoted), entry_id), PER_KIND["reminder"]),
+        #: One already taken gives up its place to the next (L-general-10805): a note not yet saved holds none to weigh.
+        *islice((o for o in _not_set(session, _reminders(text, spans, now, quoted), entry_id)
+                 if f'{o["said"]}:{o["label"]}:{o["line"]}' not in skip), PER_KIND["reminder"]),
         *islice(_sums(text, quoted), PER_KIND["sum"]),
         *islice(_totals(text, quoted), PER_KIND["sum"]),
         *islice(_links(session, text, spans, quoted, entry_id), PER_KIND["link"]),

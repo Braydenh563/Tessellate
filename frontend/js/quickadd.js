@@ -750,7 +750,7 @@
   const noteOfferFields = new WeakMap();
 
   function noteOfferKey(offer) {
-    return `${offer.kind}:${offer.said}:${offer.label}`;
+    return `${offer.kind}:${offer.said}:${offer.label}:${offer.line || ""}`;
   }
 
   //: `opts.after`: the element the row goes after (the box a live editor wraps); `opts.category`: the select a
@@ -831,6 +831,7 @@
         category: select && select.value && select.value !== "__new__" ? select.value : null,
         title: state.opts.title?.value || "",
         tz_offset_minutes: -new Date().getTimezoneOffset(),
+        taken: [...state.done].filter((key) => key.startsWith("reminder:")).map((key) => key.slice(9)),
       });
       offers = result.offers || [];
     } catch {
@@ -924,6 +925,8 @@
         });
         if (!state.opts.entryId) noteRings.made.push({ making, line: offer.line });
         const reminder = await making;
+        state.text = null;
+        noteOffersSchedule(state);
         loadReminders();
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));
         pushBinPairUndo("Reminder set", `/reminders/${reminder.id}`, `/reminders/${reminder.id}/restore`, true, loadReminders);

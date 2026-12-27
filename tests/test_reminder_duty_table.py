@@ -412,3 +412,14 @@ def test_a_reminder_said_in_chat_is_not_answered_with_not_sure(said):
 
 def test_a_gone_reminder_has_no_contacts_and_no_404(client):
     assert client.get("/reminders/9999/brief/contacts").json() == {"contacts": []}
+
+
+def test_a_taken_offer_gives_its_place_to_the_next(client):
+    """L-general-10805: four repeating lines offered two, and taking one revealed no third."""
+    content = "\n".join(f"{job} every Monday" for job in ("Water the plants", "Take the bins out", "Call the bank", "Back up the laptop"))
+    first = client.post("/read/offers", json={"content": content}).json()["offers"]
+    taken = [f'{o["said"]}:{o["label"]}:{o["line"]}' for o in first if o["kind"] == "reminder"][:1]
+    again = client.post("/read/offers", json={"content": content, "taken": taken}).json()["offers"]
+    before, after = ([o["line"] for o in found if o["kind"] == "reminder"] for found in (first, again))
+    assert (len(before), len(after)) == (2, 2), (first, again)
+    assert after[0] == before[1] and after[1] not in before
