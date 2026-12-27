@@ -90,9 +90,9 @@ const LOOK = {
   },
   //: Looks whose rules are not boot CSS: the lazy sheet's, and your own.
   lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,
-  //: Palettes, themes and graph scenes added since the last release that were not yet chosen to stay: each is listed once
+  //: Palettes, themes, graph scenes and the Web's named clouds, added since the last release that were not yet chosen to stay: each is listed once
   //: "Show new looks" is on in Settings, and always while it is the one in use.
-  fresh: { palette: (id) => LOOK.lazy.test(id) && id !== "own", scene: (id) => ["islands", "city", "spiral", "ocean"].includes(id) },
+  fresh: { palette: (id) => LOOK.lazy.test(id) && id !== "own", scene: (id) => ["islands", "city", "spiral", "ocean"].includes(id), graph: () => true },
   offered: (kind, id, worn) => id === worn || !LOOK.fresh[kind](id) || prefs.get("looks-new", null) === "on",
   wear(palette, css) {
     const flat = LOOK.lazy.test(palette) || /^(utilitarian|paper|mono)$/.test(palette);

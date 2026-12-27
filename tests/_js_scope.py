@@ -378,6 +378,7 @@ GRAPH_CANVAS_FILES = (
     "graph-canvas-render.js",
     "graph-canvas-pane.js",
     "graph-canvas-bubbles.js",
+    "graph-canvas-groups.js",
 )
 
 

@@ -708,7 +708,7 @@
     function at(x, y, s = gcTab) {
       if (s.tree?.bandAt) return s.tree.bandAt(s, x, y);
       const rects = s.size === "full" && s.tree && s.tree.treemap;
-      if (!rects) return null;
+      if (!rects) return GC.gcGroupAt(s, x, y);
       return rects.find((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y0 + (r.head || 18) + 1) || null;
     }
 

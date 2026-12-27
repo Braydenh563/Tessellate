@@ -251,7 +251,7 @@
   function gcAddMapLabels(s, labelled, drawn) {
     const already = new Set(labelled.map((node) => node.id));
     const byId = new Map(drawn.map((node) => [node.id, node]));
-    for (const group of s.tree.clusters || []) {
+    for (const group of s.tree?.clusters || []) {
       const held = group.ids.map((id) => byId.get(id)).filter((node) => node && !node._dim);
       if (!held.length) continue;
       const cx = held.reduce((a, node) => a + node.x, 0) / held.length;
