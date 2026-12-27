@@ -1,4 +1,6 @@
-"""The in-app companion reads the catalogue once and keeps its built-in tables when it cannot (atlascat-1108 A2)."""
+"""Source text: the count of entries is read from the catalogue, since every new act adds one; the rest runs the reader.
+
+The in-app companion reads the catalogue once and keeps its built-in tables when it cannot (atlascat-1108 A2)."""
 
 from __future__ import annotations
 
