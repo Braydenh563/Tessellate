@@ -8,7 +8,7 @@ from tests._app_js import frontend_text
 def test_a_notes_line_names_what_folded_however_it_folded():
     late = frontend_text("note-cards-late.js")
     said = late[late.index("noteMetaFit.say = "):][:700]
-    assert 'setAttribute("aria-label", nounCount(fold.length' in said and "more.title" in said
+    assert 'setAttribute("aria-label", ' in said and 'nounCount(fold.length, "more tag", "more tags")' in said and "more.title" in said
     #: The phone's line is born folded, before any fit: it had the number alone until the first resize.
     born = late[late.index("noteMetaFit.observe = "):][:700]
     assert "noteMetaFit.say(more, " in born
