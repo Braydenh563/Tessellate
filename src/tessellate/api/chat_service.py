@@ -484,6 +484,11 @@ def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[
         yield _event({"type": "answer", "delta": t.answer_text})
 
 
+def _by_the_app(t) -> bool:  # noqa: ANN001
+    """Whether the app wrote the words itself, which a reopened answer has to remember."""
+    return bool(t.written_by_app or t.composing or not t.ollama_running)
+
+
 def _has_evidence(req: _StreamRequest, prepared: dict, t: _Turn, grounding: list) -> bool:
     """Whether the turn ends with its Evidence line: never under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)."""
     if not t.answer_text:
@@ -492,11 +497,6 @@ def _has_evidence(req: _StreamRequest, prepared: dict, t: _Turn, grounding: list
     if not t.conversational or grounding or (t.will_answer and _asks_capability(req, prepared)):
         return True
     return prepared["intent"] not in (intent.SMALLTALK, intent.ABOUT_APP, intent.GENERAL) and not chat_extra.only_chat(req.question)
-
-
-def _by_the_app(t) -> bool:  # noqa: ANN001
-    """Whether the app wrote the words itself, which a reopened answer has to remember."""
-    return bool(t.written_by_app or t.composing or not t.ollama_running)
 
 
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:

@@ -194,6 +194,8 @@ PIECE_CAP = 32_000
 #: chat-agent.js to the lazy chat-agent-late.js and `notePickerEmpty` from chat-attach.js to pick-row.js, each beside
 #: its callers. After the hub's next merge `promptTitle` followed, to chat-attach-late.js. The cap did not move.
 #: 2026-12-26, a lock made in another tab: 250,475, 25 over. `saveShortcutOverrides` moved from settings-wiring.js to the lazy shortcut-sheet.js, its one caller. The cap did not move.
+#: 2026-12-26, a meeting's page has an address: 250,501, 51 over. `notePickerUsedIn` moved from chat-attach.js to the lazy picture-name.js, which both of its callers load. The cap did not move.
+#: 2026-12-26, a lock and a switch read the Notes sub-tab again: 250,471, 21 over. `toggleSpaceHidden` moved from spaces-find.js to the lazy batch-space.js, as only a press in the space menu calls it. The cap did not move.
 TOTAL_CAP = 250_450
 
 

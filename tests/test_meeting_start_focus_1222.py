@@ -19,11 +19,14 @@ def test_a_jump_leaves_focus_in_an_open_editor():
     assert re.search(r'if \(!card\.classList\.contains\("is-editing"\)\) card\.focus\(', body)
 
 
-def test_a_started_meeting_opens_after_the_jump_with_the_caret_under_notes():
+def test_a_started_meeting_opens_its_page_after_the_jump():
+    """The page, not the raw note (L-general-8509), and after the list's jump so the jump cannot take the caret back."""
     source = (JS_DIR / "meetings.js").read_text(encoding="utf-8")
     make = source.split("const make = async", 1)[1].split("const recordButton", 1)[0]
-    assert make.index("await flashEntry(made.id)") < make.index("await openNoteEditor(made.id)")
-    assert "meetingCaretUnderNotes(made.id)" in make
+    assert make.index("await flashEntry(made.id)") < make.index("await openMeetingSheet(made.id, { fresh: true })")
+    assert "openNoteEditor" not in make
+    page = (JS_DIR / "meetings-page.js").read_text(encoding="utf-8")
+    assert "if (fresh) setTimeout(() => (s.model.agenda.length ? ui.notes : ui.adder).focus()" in page, "the caret is where the writing starts"
 
 
 def test_a_redraw_keeps_the_caret_in_the_open_note():

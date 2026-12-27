@@ -164,11 +164,11 @@ def test_a_late_tag_list_does_not_open_after_the_tag_was_entered():
     # GET /tags; a tag typed and entered meanwhile left the field empty, and
     # the late list then opened with every tag over the form's Save button.
     source = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "tag-suggest.js").read_text(encoding="utf-8")
-    start = source.index("async function openTagSuggest(input) {")
+    start = source.index("async function openTagSuggest(input, source = TAGS) {")
     body = source[start : source.index("\n  }\n", start)]
     waiting = body.index("if (tagSuggestOpening?.input === input) {")
     assert "if (input.value !== tagSuggestOpening.value) tagSuggestOpening.typed = true;" in body[waiting : waiting + 260]
-    after = body[body.index('await apiJson("/tags"') :]
+    after = body[body.index("await source.load()") :]
     assert "if (!tagSuggestToken(input).token && (opening.typed || input.dataset.tagged)) return;" in after
     # A tag entered before this file arrived: the note form marks the field,
     # a key or press in it clears the mark, and the list stays shut till then.

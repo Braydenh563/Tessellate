@@ -1,6 +1,7 @@
 // Ask answers, part 3: grounding marks, figures and the answer object. Shares the AnswerKit object with answer-kit.js.
 (() => {
   const Kit = window.AnswerKit;
+  const PICTURE_ASK = /\b(picture|photo|image|screenshot|sketch|drawing|diagram|whiteboard|scan|show me|look(s|ed)? like)/i;
 
   function renderAnswerGrounding(
     target, sentences, rawResults, answerEl = null, question = "", orderedSources = null,

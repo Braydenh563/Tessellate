@@ -12,6 +12,14 @@ _ACT_AND_ACT = re.compile(rf"^(?P<a>{_VERB}\b.+?)[,;]?\s+and\s+(?:then\s+)?(?P<b
 _SAME_VERB = re.compile(r"^(?P<verb>pin|unpin|delete|remove|archive|unarchive|open)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?:the|my)\s+.+)$", re.I)
 
 
+_POINTS_BACK = re.compile(r"^(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive|unarchive|open)\s+(?:it|that|this|them)$", re.I)
+
+
+def points_back(second: str) -> bool:
+    """A second act on whatever the first one named ("pin it")."""
+    return bool(_POINTS_BACK.match(second))
+
+
 #: "Find the note about the invoice and pin it": the look-up only says which note the act is for.
 _FIND = r"(?:find|look for|search for|look up|locate|get|open)"
 _ON_IT = (
@@ -52,14 +60,6 @@ def as_one(text: str) -> str:
 def asks_more(text: str) -> bool:
     """Whether a look-up goes on to ask something: "open the rent note and tell me how much it is"."""
     return bool(_AND_MORE.search(" ".join((text or "").split())))
-
-
-_POINTS_BACK = re.compile(r"^(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive|unarchive|open)\s+(?:it|that|this|them)$", re.I)
-
-
-def points_back(second: str) -> bool:
-    """A second act on whatever the first one named ("pin it")."""
-    return bool(_POINTS_BACK.match(second))
 
 
 def split(text: str) -> tuple[str, str] | None:

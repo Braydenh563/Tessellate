@@ -8,6 +8,7 @@ currency rates stay in `utilities` with their date.
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
 
@@ -403,6 +404,28 @@ def sum_of(symbol: str, figure: str, times: str | None) -> float:
     elif figure.count(".") > 1 or symbol == "€" and re.fullmatch(r"\d{1,3}\.\d{3}", figure):
         figure = figure.replace(".", "")
     return float(figure.replace(",", "")) * _TIMES.get((times or "").strip().lower(), 1)
+
+
+#: What a sum is for each of: "£1,200 a month", "$40/hour".
+_FOR_EACH = lazy_compile(r"\s*(?:\b(?:an?|per)|/)\s*(month|week|year|day|hour)\b", re.I)
+
+
+class RatedSum(NamedTuple):
+    """A sum of money where it stands in the text, with what it is for each of ("" when it is one sum)."""
+
+    start: int
+    end: int
+    said: str
+    value: tuple[str, float, str]
+
+
+def rated_sums(text: str) -> list[RatedSum]:
+    out = []
+    for found in SUM_OF_MONEY.finditer(text):
+        each = _FOR_EACH.match(text, found.end())
+        end = each.end() if each else found.end() - (found.group().endswith(","))
+        out.append(RatedSum(found.start(), end, text[found.start():end], (found.group(1), sum_of(*found.groups()), each.group(1).lower() if each else "")))
+    return out
 
 
 #: An address, a number to ring (8 to 15 digits in groups, no date) and a formula ("A = P(1 + r/n)"): each is the

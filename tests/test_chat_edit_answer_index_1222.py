@@ -86,6 +86,30 @@ const bubble = Object.assign(answers[2], { versions: [{ text: "first" }, { text:
     assert got == ["second", ["first", "mended"]]
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_undo_of_an_edit_brings_back_a_private_answers_own_words_and_the_ai_is_still_not_told_them():
+    """Runs the page's own code in node with stubs. The turn holds what the AI is told in a private answer's place, and
+    Undo wrote that line over the saved answer (L-general-8440)."""
+    kit = (JS_DIR / "gesture-kit.js").read_text(encoding="utf-8")
+    fn = re.search(r"^  function editChatAnswer\(.*?^  \}", kit, re.S | re.M).group(0)
+    script = (
+        HARNESS
+        + fn
+        + """
+const bubble = Object.assign(answers[2], { answerText: "the key is under the ivy", dataset: { private: "1" } });
+chatConv.turns[1].answer = "stand-in";
+(async () => {
+  editChatAnswer({ bubble, timeline: { answerElement: () => new El(), replaceAnswer() {} } });
+  opened.children[0].value = "the key is under the fern";
+  await opened.children[1].children[0].on.click();
+  console.log(JSON.stringify({ undo: calls.at(-1), told: chatConv.turns[1].answer }));
+})();
+"""
+    )
+    got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert got == {"undo": ["undo", "/conversations/7/turns/1/answer", "the key is under the ivy"], "told": "stand-in"}
+
+
 def test_an_answer_just_given_can_be_edited_as_a_reopened_one_can():
     """Source text: the two callers of the one actions row; the live one gave no Edit until the chat was opened again."""
     calls = re.findall(r"assistantMessageActions\(\{ bubble, text: answerRaw.*", (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8"))

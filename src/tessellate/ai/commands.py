@@ -1359,7 +1359,7 @@ def _search_subject(session: Session, tools, about: str) -> dict:  # noqa: ANN00
 def _plan_read(session: Session, parsed: dict) -> dict:
     """Find or open: run the agent's own search and hand back its tool event."""
     from tessellate.ai import cards, tool_say, tools
-    from tessellate.ai import agent_policy
+    from tessellate.ai import agent_events, agent_policy
 
     if parsed["intent"] == "similar":
         return _plan_similar(session, parsed)
@@ -1394,6 +1394,7 @@ def _plan_read(session: Session, parsed: dict) -> dict:
         "label": result.get("label") or name,
         "ok": True,
         "touched": agent_policy._touched_items(result),
+        "read": agent_events.rows_read(name, result),
         "cards": cards.result_cards(name, result),
     }
     return {"line": line, "tool": event, "missed": result.get("search_mode") == "recent"}

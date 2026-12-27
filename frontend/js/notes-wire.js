@@ -253,6 +253,7 @@ function wikiRenameWords(offer) {
 async function offerWikiRename(entryId, saved, base = `/entries/${entryId}`) {
   //: A task line of the note took its reminder along (`entry/task_follow.py`).
   if (saved?.reminders_moved) loadReminders().catch(() => {});
+  if (saved?.reminder_times) lazyScript("/js/dates-ahead.js").then((ok) => ok && saved.reminder_times.forEach(datesAhead.followed));
   const offer = saved?.renamed_from
     ? await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: saved.renamed_from, preview: true }) }).catch((error) => toast(error.message, true))
     : saved?.wiki_rename;

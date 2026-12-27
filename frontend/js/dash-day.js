@@ -23,7 +23,7 @@
     const opens = {
       //: The reminder a line quotes, or the first of the ones a number counts (`opens`), in its list.
       due: (line, at = 0) => openThing("reminder", line.source?.reminder_id ?? line.opens?.[at]),
-      meetings: (line) => openThing("note", line.source.entry_id),
+      meetings: (line) => openThing("meeting", line.source.entry_id),
       questions: async () => {
         await switchTab("notes");
         showNotesSection("questions");
@@ -53,7 +53,7 @@
       li.dataset.kind = line.kind;
       li.dataset.part = line.part;
       const source = line.source || {};
-      const open = source.entry_id ? () => flashEntry(source.entry_id) : () => opens[line.part](line);
+      const open = source.entry_id && line.part !== "meetings" ? () => flashEntry(source.entry_id) : () => opens[line.part](line);
       //: The link is inside the item: an `li` given `role="link"` stops being a
       //: list item, and axe's `list` rule (serious) fails the `ul` for it. The
       //: whole row still takes the click; the words take the keys.

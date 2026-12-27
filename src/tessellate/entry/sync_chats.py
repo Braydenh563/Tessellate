@@ -15,9 +15,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core.database import Conversation
-from tessellate.entry import sync_named
+from tessellate.entry import private_answers, sync_keys, sync_named
 from tessellate.entry.sync_facts import iso, when
 from tessellate.entry.sync_rows import Kind
+from tessellate.entry.sync_segments import _find
 from tessellate.repo import conversations
 
 _LISTS = {"note_ids": "note", "board_ids": "board", "connected_ids": "note", "document_ids": "document", "file_ids": "file",
@@ -25,7 +26,7 @@ _LISTS = {"note_ids": "note", "board_ids": "board", "connected_ids": "note", "do
 #: Lists of rows, the key that names the note, and nothing else in them does.
 _ROWS = {"raw_results": "id", "sources": "id", "sentence_grounding": "note_id"}
 _REFS = {"note": "note", "document": "document", "board": "board", "file": "file", "media": "media", "chat": "conversation"}
-_STAYS = ("acts", "resume")
+_STAYS = ("acts", "resume", "read")
 _LINKS = {"#/notes/": "note", "#/docs/": "document", "#/library/file/": "file", "#/library/board/": "board"}
 _LINK = re.compile("(" + "|".join(map(re.escape, _LINKS)) + r")([0-9A-Za-z_-]+:[0-9A-Za-z_:-]+|\d+)")
 Turn = Callable[[str, Any], Any]
@@ -70,8 +71,14 @@ def _turns(value: object) -> list[dict]:
     return value
 
 
-def _words(messages: list) -> set[tuple[str, str]]:
-    return {(str(m.get("role")), str(m.get("content") or "").strip()) for m in messages if isinstance(m, dict)}
+def _words(messages: list) -> set[tuple[str, str, str]]:
+    """What each turn says, a held one by what is inside it: two held answers read alike."""
+    return {(str(m.get("role")), str(m.get("content") or "").strip(), private_answers.said_in(str(m.get("sealed") or "")))
+            for m in messages if isinstance(m, dict)}
+
+
+class _Shut(Exception):
+    """A sealed value cannot be taken in while this notebook is shut."""
 
 
 class Chats(Kind):
@@ -88,7 +95,7 @@ class Chats(Kind):
 
     def record(self, row: Conversation) -> dict[str, Any]:
         return {"title": row.title, "pinned": bool(row.pinned), "folder": row.folder or "", "archived_at": iso(row.archived_at),
-                "forked_at": row.forked_at_turn}
+                "forked_at": row.forked_at_turn, **({"sealed_title": row.sealed_title} if row.sealed_title else {})}
 
     def whole(self, session: Session, names: Any, row: Conversation) -> dict[str, Any]:
         def turn(kind: str, number: Any) -> str | None:
@@ -105,10 +112,50 @@ class Chats(Kind):
         _turns(line.get("messages"))
         return {"title": str(line.get("title") or "Chat").strip()[:120] or "Chat", "pinned": line.get("pinned") is True,
                 "folder": str(line.get("folder") or "").strip()[:60], "archived_at": clock.naive_utc(when(line.get("archived_at"))),
-                "forked_at_turn": at if type(at) is int and at >= 0 else None}
+                "forked_at_turn": at if type(at) is int and at >= 0 else None, "sealed_title": str(line.get("sealed_title") or "")}
 
     def owned_by(self, session: Session, names: Any, line: dict) -> dict[str, int]:
         return {"forked_from_id": sync_named.local(session, names, "conversation", line.get("forked_from"))}
+
+    def incoming(self, session: Session, names: Any, line: dict, peer: str, both: sync_keys.Keys | None) -> dict | None:
+        """Held answers and a held title come sealed under the other computer's key: sealed again with this one's.
+        None while that cannot be done, so nothing here is written over by what nobody here could read."""
+        try:
+            messages = _turns(line.get("messages"))
+        except ValueError:
+            return line  # a damaged one: `values` leaves it out whole
+        if not (line.get("sealed_title") or any(m.get("sealed") for m in messages)):
+            return line
+        if both is None:
+            return None
+
+        def there(kind: str, number: Any) -> int | None:
+            """This computer's number for their row `number`, private here or not."""
+            if kind == "note":
+                row = _find(session, names.device, f"{peer}:{number}")
+                return row.id if row is not None else None
+            return names.local("conversation" if kind == "chat" else kind, f"{peer}:{number}")
+
+        def translate(ref: tuple[str, int]) -> tuple[str, int]:
+            mine = there(*ref)
+            #: One with no number here stays named as theirs: nothing here releases it, and it reads as ever.
+            return (ref[0], mine) if mine is not None else (f"there-{ref[0]}", ref[1])
+
+        def words(was: dict) -> dict:
+            return _carried(was, there, lambda text: text)
+
+        def again(value: str) -> str:
+            done = private_answers.brought(value, both[0], translate, words)
+            if done is None:
+                raise _Shut
+            return done
+
+        try:
+            turned = [{**m, "sealed": again(m["sealed"])} if m.get("sealed") else m for m in messages]
+            title = again(line["sealed_title"]) if line.get("sealed_title") else ""
+        except _Shut:
+            return None
+        return {**line, "messages": turned, **({"sealed_title": title} if title else {})}
 
     def arrive(self, session: Session, names: Any, row: Conversation, line: dict) -> None:
         def turn(kind: str, sid: Any) -> int | None:
