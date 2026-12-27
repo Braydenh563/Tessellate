@@ -452,20 +452,7 @@
     }
     const root = wbMapIndex().roots[0];
     if (!root) return;
-    wbMapEditNode(root.id);
-    requestAnimationFrame(() => {
-      const label = wbInstances.query(`.wb-object[data-id="${root.id}"] .wb-map-text`);
-      label?.addEventListener("blur", () => setTimeout(async () => {
-        const typed = (label.textContent || "").trim();
-        if (!typed || typed === name || window.currentBoardId !== boardId) return;
-        try {
-          const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });
-          await refreshBoardList(board);
-          wbBoardPutStep(`Named the map “${board.title}”`, boardId, { title: name }, { title: board.title });
-          offerWikiRename(boardId, { renamed_from: name });
-        } catch (err) { /* the map keeps its number; the topic kept its words */ }
-      }), { once: true });
-    });
+    wbMapEditNode(root.id); // what is typed names the map (`wbBuildMapNode.nameMap`)
   }
 
   function wbRememberedBoardKind() {
@@ -620,7 +607,11 @@
         //: header, and Tab there walks the header, not the map the toast says Tab grows.
         wbInstances.container()?.focus({ preventScroll: true });
         //: One line and an action (U41, the owner 2026-11-03): the typing keys are in the Guide's map keys topic.
-        toast(`Mind map “${board.title}” created. Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { about: "board-made", action: ["All keys", () => askAtlas("Mind map keys and controls")] });
+        //: A finger has no Tab or Enter, and four lines of keys stood over a third of a phone's map and its tools.
+        if (window.matchMedia?.("(pointer: coarse)").matches) {
+          toast(`Mind map “${board.title}” created. Tap + to add a branch.`, false, { about: "board-made" });
+        } else toast(`Mind map “${board.title}” created. ` +
+          `Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { about: "board-made", action: ["All keys", () => askAtlas("Mind map keys and controls")] });
       } else {
         toast(`Board “${board.title}” created.`, false, { about: "board-made" });
       }

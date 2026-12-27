@@ -661,7 +661,7 @@ def _already_here(session, keys: list[str]) -> dict[str, int]:  # noqa: ANN001
     existing: dict[str, int] = {}
     live = select(Entry.source_path, Entry.id).where(Entry.is_deleted.is_(False))
     for at in range(0, len(keys), 500):
-        existing.update(session.execute(live.where(Entry.source_path.in_(keys[at : at + 500]))).tuples().all())
+        existing.update(session.execute(live.where(Entry.source_path.in_(keys[at : at + 500]))).all())
     #: A sealed note remembers a digest of its key, not the key (`provenance.sealed_path`).
     hidden = {provenance.hidden_path(key): key for key in keys}
     for stored, entry_id in session.execute(live.where(Entry.source_path.contains(provenance.SEALED_PATH, autoescape=True))):

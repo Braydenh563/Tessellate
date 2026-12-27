@@ -8,8 +8,12 @@ part as its own turn (`api/chat_service_parts.py`)."""
 
 from __future__ import annotations
 
+import re
+from datetime import date
+
 import pytest
 
+from tessellate.ai import composer_talk
 from tessellate.ai.composer_long import MAX_PARTS, asked_parts
 from tests import _seed_composer_1212 as base
 from tests._clock import pin_clock
@@ -156,6 +160,8 @@ def test_a_multi_part_reply_stays_in_chat_and_cites_every_part(ask):
     said = ask("what did I write about Jonas and what is my rent")
     assert "navigate" not in said
     cited = {row["note_id"] for e in said.get("grounding", []) for row in e["sentences"]}
+    #: A latest value (the rent) cites by a link in its own words; either way each part names its notes.
+    cited |= {int(n) for n in re.findall(r"\]\(#/notes/(\d+)\)", said["text"])}
     assert len(said.get("grounding", [])) == 1 and len(cited) >= 2, cited
     assert said["why"][0]["lines"][0]["text"] == "Read the message as 2 asks, answered one by one."
 
@@ -163,3 +169,9 @@ def test_a_multi_part_reply_stays_in_chat_and_cites_every_part(ask):
 @pytest.mark.parametrize("message", ["what did Raj and Dana say", "compare the October and November budgets", "salt and pepper"])
 def test_one_ask_is_one_answer(ask, message):
     assert "**" + message[:1].upper() + message[1:] + "?**" not in ask(message)["text"]
+
+
+def test_a_note_linked_by_its_date_is_no_note_to_open_by_name():
+    """The chip read "Open the your note of 2 December note"."""
+    prev = composer_talk.previous("what is my rent", "$1,950, from [your note of 2 December](#/notes/21).", date(2026, 12, 27))
+    assert prev.note == ""

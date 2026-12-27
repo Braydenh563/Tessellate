@@ -5,6 +5,7 @@
   const ran = new WeakSet();
   const lost = new Set(); // `lazyScript` keys, in the order they have to run
   const tries = new Map();
+  let asking = false;
   const src = (el) => el.getAttribute(el.tagName === "LINK" ? "href" : "src") || "";
   const keep = (el) => lost.add(src(el).startsWith("/bundle.js") ? src(el) : src(el).split("?")[0]);
   document.addEventListener("load", (e) => ran.add(e.target), true);
@@ -16,7 +17,7 @@
     if (src(el).startsWith("/vendor/codemirror/")) return;
     keep(el);
     lazyLoadFailed.at = Date.now(); // one message: the banner's, not a toast as well
-    window.noteServerDown?.();
+    if (!asking) ask();
     //: Scripts run in insertion order, so a later one would run against what is missing, and could not be run twice to
     //: put that right. Moved out of the page a pending script never runs (checked in Chromium); it is then failed here.
     const inert = document.createElement("template").content;
@@ -27,7 +28,16 @@
       other.onerror?.();
     }
   }, true);
-  document.addEventListener("server-back", async () => {
+  //: One missing file is no proof the server is gone: calling it down refused every save for as long as that was believed.
+  //: It is asked first; down, the banner's retry brings `server-back`.
+  async function ask() {
+    asking = true;
+    const up = await window.serverAnswers?.();
+    asking = false;
+    up ? await again() : window.noteServerDown?.();
+  }
+  document.addEventListener("server-back", again);
+  async function again() {
     const files = [...lost];
     lost.clear();
     if (!files.length) return;
@@ -40,5 +50,5 @@
     const loaded = await Promise.all(files.map((file) => lazyScript(file, file.startsWith("/bundle.js"))));
     //: The open page was drawn without its code: draw it again.
     if (loaded.every(Boolean)) switchTab(prefs.get("activeTab", null));
-  });
+  }
 })();
