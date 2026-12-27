@@ -112,6 +112,9 @@ def test_the_calendar_still_reads_the_note_once_with_its_other_days(client):
     rows, _ = _pages(client, "kind=note&start=2027-02-01T00:00:00&end=2027-02-28T23:59:59&also=true")
     mine = [row for row in rows if row["id"] == note]
     assert len(mine) == 1 and sorted(mine[0]["also_on"]) == ["2027-01-15", "2027-02-12"]
+    #: And why each is there, for the chip on that day.
+    assert set(mine[0]["also_names"]) == {"2027-01-15", "2027-02-12"}
+    assert all(line and line in TRIP for line in mine[0]["also_names"].values())
 
 
 def test_a_week_a_month_or_a_year_is_not_a_day_a_note_stands_on_again(client):

@@ -82,3 +82,18 @@ console.log(JSON.stringify(out));"""
     )
     assert got == [["hidden"], [], ["has-ticks"], ["hidden"]]
     assert 'prefs.set("timeline-strip", show ? (timelineTicksWanted() ? "ticks" : "plain") : "")' in (JS / "timeline-ticks.js").read_text(encoding="utf-8")
+
+
+def test_a_week_across_months_names_every_month_and_year_it_touches():
+    months = _cut("timeline.js", "const timelineMonthsText = (", "\n};\n")
+    got = _run(months + """
+console.log(JSON.stringify([timelineMonthsText(new Date(2026, 11, 28), new Date(2027, 0, 3)), timelineMonthsText(new Date(2026, 10, 30), new Date(2026, 11, 6))]));""")
+    assert got == ["Dec 2026 to Jan 2027", "Nov to Dec 2026"]
+    assert "timelineMonthsText(from, to)" in (JS / "timeline-calendar.js").read_text(encoding="utf-8")
+
+
+def test_a_write_makes_the_year_menu_count_again():
+    #: The year menu kept "2027 (5)" after the note was deleted, until the next session.
+    text = (JS / "timeline.js").read_text(encoding="utf-8")
+    heard = text[text.index('document.addEventListener("notebook-written"') :][:400]
+    assert 'timelineRecall.day = "";' in heard[: heard.index("});")]

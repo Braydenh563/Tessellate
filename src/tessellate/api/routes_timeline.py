@@ -242,7 +242,9 @@ def _place_notes(
                 "placed_by": "meeting" if meeting else "mentioned" if mention else "written",
                 #: The other days the note names (the row sits on one): the
                 #: calendar draws an "also on" chip there (decision 23).
-                "also_on": _also_on(every, entry.id, when),
+                "also_on": (also_on := _also_on(every, entry.id, when)),
+                #: And the line that names each, where the title is not it: the chip says why it is there.
+                "also_names": _also_names(text, (every or {}).get(entry.id, {}), also_on),
                 "phrase": mention.phrase if mention else "",
                 #: The line that names the day, for a row to say why it is here.
                 "names": _clip(timeline_days.naming_line(text, mention.phrase)) if mention else "",
@@ -281,11 +283,16 @@ def _holds_field(entry, text: str, held: tuple[dict, set] | None) -> dict:  # no
     return {"holds": said} if said else {}
 
 
+def _also_names(text: str, phrases: dict[str, str], days: list[str]) -> dict[str, str]:
+    lines = {day: _clip(timeline_days.naming_line(text, phrases[day])) for day in days}
+    return {day: line for day, line in lines.items() if line}
+
+
 def _also_on(every: dict | None, entry_id: int, when: dict) -> list[str]:
     """The days a note names besides the one it is placed on, in text order."""
     placed = when.get("date") or str(when.get("at", ""))[:10]
     seen: list[str] = []
-    for day in (every or {}).get(entry_id, []):
+    for day in (every or {}).get(entry_id, {}):
         if day != placed and day not in seen:
             seen.append(day)
     return seen
@@ -717,16 +724,16 @@ def _add_source_density(session: Session, kinds, in_range, density: dict[str, in
             density[day] = density.get(day, 0) + 1
 
 
-def _dates_of(session: Session, entries: list) -> tuple[dict[int, EntryDate], dict[int, list[str]]]:
+def _dates_of(session: Session, entries: list) -> tuple[dict[int, EntryDate], dict[int, dict[str, str]]]:
     """What each note is *about*, where it said so. One query rather than one
     per note: a timeline over a year of notes would otherwise be hundreds."""
     resolved: dict[int, EntryDate] = {}
-    every: dict[int, list[str]] = {}
+    every: dict[int, dict[str, str]] = {}
     if entries:
         for row in timeline_repo.dates_of(session, [entry.id for entry in entries]):
             resolved.setdefault(row.entry_id, row)
             if row.precision not in timeline_repo.LOOSE:
-                every.setdefault(row.entry_id, []).append(row.at.date().isoformat())
+                every.setdefault(row.entry_id, {}).setdefault(row.at.date().isoformat(), row.phrase)
     return resolved, every
 
 
