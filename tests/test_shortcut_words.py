@@ -37,7 +37,7 @@ NO_SETTING = {
         "palette search find help settings whiteboard findAnything navigateBack navigateForward toast askAgent askAtlas quickSketch viewBackground"
     ),
     "makes something": "newNote quickNote pasteNote newDocument todaysNote recordMeeting newChat attachNote",
-    "acts on what is in hand, and is kept nowhere": "undo redo selectionActions editorMenu save stopAI inlineAi renameRow forceReload",
+    "acts on what is in hand, and is kept nowhere": "undo redo selectionActions editorMenu save stopAI inlineAi renameRow forceReload marginNote",
     "Chat's own switch, on Chat's bar; no row in Settings": "agentMode",
 }
 
@@ -214,6 +214,7 @@ OWN_KEYS = {
         "the editor's command table",
     ),
     "js/documents-comments.js": ("Ctrl+Z", "CodeMirror's history"),
+    "js/find-box.js": ("Alt+Enter", "the Find box's own key, like its Ctrl+Enter: neither is in Settings"),
     "js/editor-inline-ai.js": ("Alt+Enter", "the documents editor's own quick-fix key"),
     "js/documents-ide.js": ("Ctrl+Shift+P Ctrl+Shift+K Ctrl+K Ctrl+S", "the handler itself"),
     "js/documents-prose-check.js": ("Ctrl+Z", "CodeMirror's history"),

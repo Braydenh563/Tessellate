@@ -21,6 +21,8 @@ _log = logging.getLogger(__name__)
 MARK = ("backfilled", "private_sealed_4")
 #: The names sealed contacts left in the plain tables, the ones in the bin too.
 NAMES_MARK = ("names_sealed", "contact_names")
+#: The reminders left readable on private documents (L-chat-7406).
+PAPERS_MARK = ("papers_sealed", "document_reminders")
 _SAME_MOMENT = timedelta(seconds=1)
 
 
@@ -39,7 +41,7 @@ def run(session) -> None:  # noqa: ANN001
 
     if vault.key() is None:
         return
-    for mark, part in ((MARK, _seal_rows), (NAMES_MARK, _seal_names)):
+    for mark, part in ((MARK, _seal_rows), (NAMES_MARK, _seal_names), (PAPERS_MARK, _seal_papers)):
         with database.impersonate_workspace(session, ""):
             if _done(session, mark):
                 continue
@@ -49,6 +51,20 @@ def run(session) -> None:  # noqa: ANN001
         importlib.import_module("tessellate.entry.manager_private").scrub_private_leftovers(session)  # commits
 
 
+def _seal_papers(session) -> None:  # noqa: ANN001
+    import importlib
+
+    from tessellate.core import database
+    from tessellate.entry.bin import including_binned
+
+    with including_binned(session):
+        on = list(session.scalars(select(database.Reminder.document_id).where(database.Reminder.document_id.is_not(None)).distinct()))
+    follow = importlib.import_module("tessellate.entry.manager_private").reminders_follow
+    for document_id in on:
+        if database.paper_private(session, document_id):
+            follow(session, document_id, True, "document_id")
+
+
 def _seal_rows(session) -> None:  # noqa: ANN001
     import importlib
 
@@ -56,7 +72,7 @@ def _seal_rows(session) -> None:  # noqa: ANN001
 
     noted = select(database.Reminder.entry_id).where(database.Reminder.entry_id.is_not(None))
     private = select(database.Entry).where(database.Entry.is_private.is_(True), database.Entry.id.in_(noted))
-    reindex = importlib.import_module("tessellate.entry.manager_private")._reindex_reminders
+    reindex = importlib.import_module("tessellate.entry.manager_private").reminders_follow
     for entry in session.scalars(private).all():
         reindex(session, entry.id, True)
     _seal_left_readable(session)

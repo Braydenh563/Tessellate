@@ -36,21 +36,19 @@ MOST_LOOKED = 400
 
 
 def reader(session: Session, entity: Entity) -> tuple[people.Holds, Reads]:
-    """How this name is looked for: what a database can search by, and whether a text says it. A person's is the
-    `@` reader's (one word is any Sam); one kept back as private is never looked for."""
-    if entity.kind == "person":
-        return people.reader_of(session, entity.id)
-    return _by_words(entity)
-
-
-def _by_words(entity: Entity) -> tuple[people.Holds, Reads]:
-    names = people_names.Names(people_names.names_of(entity), person=False)
-    return people.Holds(tuple(names.names), marked=False), lambda text: names.first(text) is not None
+    """How this name is looked for: what a database can search by, and whether a text says it (`people.readers`)."""
+    return people.readers(session)(entity)
 
 
 def saying(session: Session, holds: people.Holds, says: Reads) -> set[int]:
     """The notes that say the name, whether or not anything has read them for names."""
     return {i for i, text in references_repo.notes_saying(session, holds.patterns()) if says(text)}
+
+
+def note_ids(session: Session, entity: Entity, holds: people.Holds, says: Reads, visible: set[int]) -> list[int]:
+    """The notes of a room: linked to the name or saying it. A name with no page yet has only the ones saying it."""
+    linked = set(entities_repo.note_ids_naming(session, entity.id)) if entity.id else set()
+    return sorted((linked | saying(session, holds, says)) & visible)
 
 
 def _recordings(session: Session, holds: people.Holds, says: Reads, note_ids: set[int]) -> list[dict]:
@@ -66,15 +64,24 @@ def _recordings(session: Session, holds: people.Holds, says: Reads, note_ids: se
     ]
 
 
-def _promises(session: Session, says: Reads, person: str | None) -> list[dict]:
+def _promises(session: Session, says: Reads, person: str | None, states: tuple[str, ...] = ("open", "quiet")) -> list[dict]:
     """The open and the quiet ones made to or by this person, or whose own sentence says the name."""
     book = promises.ledger(session)
     key = book.people.key(person) if person else None
     return [
         {**book.as_json(p), "state": state}
-        for state in ("open", "quiet")
+        for state in states
         for p in book.of(state)
         if (key and key in p.owing) or any(says(said.line.quote) for said in p.said)
+    ]
+
+
+def promises_kept(session: Session, says: Reads, person: str | None, since: datetime) -> list[dict]:
+    """The promises the person ticked off themselves since then, as rows of "Done lately"; one a note settled has its note."""
+    return [
+        {"kind": "promise", "id": p["id"], "entry_id": p["said"][-1]["entry_id"], "text": p["what"], "at": p["settled"]["at"]}
+        for p in _promises(session, says, person, ("settled",))
+        if (p["settled"] or {}).get("by") == "you" and clock.aware_utc(datetime.fromisoformat(p["settled"]["at"])) >= since
     ]
 
 
@@ -108,8 +115,7 @@ def for_name(session: Session, name: str, kind: str | None) -> tuple[Entity | No
     made = entity is None
     if made:
         entity = entities_repo.make(session, name, kind)
-    #: A person typed by hand is every note that says the word now; from then on "Sam" is any Sam again.
-    holds, says = _by_words(entity) if made else reader(session, entity)
+    holds, says = reader(session, entity)
     note_ids = saying(session, holds, says)
     if not note_ids and not any(part["total"] for part in gather(session, entity, set(), holds, says).values()):
         session.rollback()

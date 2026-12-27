@@ -373,6 +373,7 @@ class DatabaseManager(IndexesMixin):
         self._session_factory = sessionmaker(
             bind=self.engine, expire_on_commit=False
         )
+        self._crashed = crashed
         self._ensure_search_index()
         self._ensure_default_spaces()
         if crashed:
@@ -412,23 +413,27 @@ class DatabaseManager(IndexesMixin):
         the cycle rather than break it.
         """
         search_index = importlib.import_module("tessellate.search.index")
-
         index_store = importlib.import_module("tessellate.search.index_store")
 
         #: Made and filled in one transaction. The empty table was saved first, so a start that ended in
         #: between left the next one a table it took for a filled one, and no old note was ever found.
         with self.session() as session:
             connection = session.connection()
-            txguard.begin_write(connection)
-            empty = search_index.ensure_table(connection) or index_store.left_empty(connection)
+            empty = index_store.left_empty(connection)
+            if empty:  # any other start only reads here, so a busy or read-only notebook opens
+                txguard.begin_write(connection)
+            empty = search_index.ensure_table(connection) or empty
             #: Every start: a notebook from before has it off.
             for table in ("search_index", "entries_fts"):
                 index_store.secure_delete(connection, table)
             if empty:
                 #: Only then: every write after this keeps itself in step (the module's `after_flush` hook).
                 search_index.rebuild(session)
+                search_index.stamp_reconciled(session)
+            #: The repairs for older rows run once per release, and again after a crash (`index.reconciled`).
+            done = empty or (search_index.reconciled(connection) and not self._crashed)
             session.commit()
-        if empty:
+        if done:
             return
         #: One catch-up read holds the start: a private note's file must not be findable even for a moment.
         #: The rest wait for `catch_up_search_index` (L-general-7503).
@@ -444,18 +449,14 @@ class DatabaseManager(IndexesMixin):
         if not self.search_behind:
             return
         search_index = importlib.import_module("tessellate.search.index")
-        split_kinds = importlib.import_module("tessellate.search.index_kinds").reconcile_split_kinds
-        for reconcile in (
-            search_index.reconcile_boards,
-            split_kinds,  # before the sources: it empties the slots they fill
-            search_index.reconcile_sources,
-            search_index.reconcile_note_files,
-            search_index.reconcile_filed,
-        ):
+        for repair in search_index.late_repairs():
             #: A session each, so a writer never waits behind all of them.
             with self.session() as session:
-                if reconcile(session):
+                if repair(session):
                     session.commit()
+        with self.session() as session:
+            search_index.stamp_reconciled(session)
+            session.commit()
         self.search_behind = False
 
     def _ensure_default_spaces(self) -> None:

@@ -142,3 +142,14 @@ def test_a_reminders_time_is_not_the_busiest_hour():
 def test_a_reminder_is_asked_about_by_name(page, asked, says):
     text = _chat(page, asked)["text"]
     assert all(part in text for part in says), text
+
+
+def test_a_day_back_keeps_the_clock_time_however_the_now_is_read(monkeypatch):
+    """A real "now" carries microseconds, and 9am was moved to 8:59am the next day (audit 1222)."""
+    from tessellate.ai import task_times
+
+    monkeypatch.setattr(task_times, "own_wall", lambda due: due)
+    now = NOW.replace(microsecond=1274)
+    read = datetime(2026, 12, 23, 8, 0)  # "in a day", read to the second
+    assert task_times.own_time(datetime(2026, 12, 28, 9), read, {"by": 1}, now) == datetime(2026, 12, 29, 9)
+    assert task_times.own_time(datetime(2026, 12, 28, 9), read, {"by": -1}, now) == datetime(2026, 12, 27, 9)

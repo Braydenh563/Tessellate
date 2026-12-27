@@ -1,9 +1,13 @@
-"""Gifts and shopping: what a note is for, read before the vote (owner, 2026-12-22).
+"""Gifts, shopping and people: what a note is for, read before the vote (owner, 2026-12-22).
 
 "I still need to buy Nell and Rowan a christmas present" shares no word with most notebooks, and the
 topic list read "christmas" and proposed "Festivals Holidays & Celebrations". A present to get, or a
 thing to buy, is filed in the category the notebook keeps for it; where it keeps none, "Gifts" or
 "Shopping" is proposed, never made (`lexical_filing.decide`).
+
+A shopping list and a note about a person are read the same way (L-general-8514, 6701): their items and
+what the person likes are not their subject, so a topic word in them proposed "Relationships" for a list
+of groceries and "Art & Cooking" for a friend's birthday. They take "Shopping" or "People".
 """
 
 from __future__ import annotations
@@ -11,6 +15,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai.filing_decision import Decision, Proposal
+from tessellate.entry import people_names
 
 #: A present to get. "Present the findings" and "at present" are neither.
 _GIFT = re.compile(
@@ -31,30 +36,76 @@ _FETCH = re.compile(
     r"(?:(?:get|grab|pick up) (?!(?:back|up|in|on|to|out|off|over|ready|rid|better)\b)|return .{0,40}to the shop\b)",
     re.I,
 )
+#: A note headed as a list to shop from: its first line says so, then a colon or nothing.
+_LIST = re.compile(
+    r"^\W*(?:#{1,6}[ \t]*)?(?:(?:(?:weekly|big|food)[ \t]+)?(?:shopping|grocery|groceries)(?:[ \t]+(?:list|run))?|to buy|buy)[ \t]*(?::|\n|$)",
+    re.I,
+)
+#: A name, then something that is true of a person: theirs, or what they like.
+_ABOUT = re.compile(
+    r"^\W*(?:#{1,6}[ \t]*[A-Z][a-z]+\s+)?(?P<name>[A-Z][a-z]+)(?: [A-Z][a-z]+)?"
+    #: "Boiler's number" is a thing's; only a birthday or a new address says a person, or family ("Mum's phone").
+    r"(?:['’]s (?P<theirs>birthday|new address|phone|number|email|address)\b"
+    r"| (?P<does>likes|loves|hates|prefers|is allergic|is vegetarian|is vegan)\b)",
+)
 #: Which category names keep each, best first (`filing_first.HOMES`).
-HOMES = {"gift": ("gifts", "presents", "gift ideas", "present ideas"), "errand": ("shopping", "shopping list", "errands")}
-_NEW = {"gift": "Gifts", "errand": "Shopping"}
+HOMES = {
+    "gift": ("gifts", "presents", "gift ideas", "present ideas"),
+    "errand": ("shopping", "shopping list", "errands"),
+    "person": ("people", "contacts", "friends", "family", "relationships"),
+}
+_NEW = {"gift": "Gifts", "errand": "Shopping", "person": "People"}
+
+
+def is_list(text: str) -> bool:
+    return _LIST.match(text) is not None
+
+
+def _about(text: str) -> re.Match | None:
+    """The words that make `text` a note about one person, or None. An ordinary word ("Boiler") is no name."""
+    found = _ABOUT.match(text)
+    if found is None or people_names.kind_of(found["name"]) == "word" or found["name"].lower() in _NOBODY:
+        return None
+    if found["theirs"] in ("phone", "number", "email", "address") and people_names.kind_of(found["name"]) != "family":
+        return None
+    return found
+
+
+_NOBODY = frozenset("everyone everybody someone somebody nobody anyone anybody she he they it this that".split())
 
 
 def kind_of(text: str) -> str | None:
-    """"gift", "errand" or None."""
+    """"errand", "gift", "person" or None. A list is a list whatever is on it."""
+    if is_list(text):
+        return "errand"
     if _GIFT.search(text):
         return "gift"
-    return "errand" if _BUY.search(text) else None
+    if _BUY.search(text):
+        return "errand"
+    return "person" if _about(text) else None
+
+
+def _said(kind: str, text: str) -> str:
+    """The words that made it that kind, for the offer's line."""
+    if kind == "gift":
+        return _GIFT.search(text).group(0).split()[-1].lower()
+    if kind == "person":
+        found = _about(text)
+        return f"{found['name']} {found['theirs'] or found['does']}" if found["does"] else f"{found['name']}'s {found['theirs']}"
+    return "shopping" if is_list(text) else "buy"
 
 
 def propose(decision: Decision, content: str, names) -> Decision:  # noqa: ANN001
-    """"Gifts" or "Shopping" as the new category where nothing filed it and the notebook keeps none,
-    ahead of the topic list's own guess."""
+    """"Gifts", "Shopping" or "People" as the new category where nothing filed it and the notebook keeps none,
+    ahead of the topic list's own guess; where it keeps one, the topic list proposes nothing."""
     text = content.strip()
     kind = kind_of(text) or ("errand" if decision.proposal is None and not decision.ranked and _FETCH.search(text) else None)
     if kind is None or decision.filed is not None or decision.held:
         return decision
-    kept = {name.casefold() for name in names}
     #: A shopping category holds a thing to buy; a present still has no home of its own there.
-    if kept & set(HOMES[kind]):
+    if {name.casefold() for name in names} & set(HOMES[kind]):
+        if kind != "gift":
+            decision.proposal = None
         return decision
-    found = (_GIFT.search(text) if kind == "gift" else _BUY.search(text) or _FETCH.search(text))
-    phrase = found.group(0).split()[-1].lower() if kind == "gift" else "buy"
-    decision.proposal = Proposal(name=_NEW[kind], phrases=[phrase], sensitive=False)
+    decision.proposal = Proposal(name=_NEW[kind], phrases=[_said(kind, text)], sensitive=False)
     return decision

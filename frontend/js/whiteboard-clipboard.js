@@ -36,7 +36,7 @@
     for (const e of entries) {
       if (e.kind === "node") { cards++; continue; }
       if (e.kind === "sketch" && wbIsLinkSketch(e.item)) picked.push(e);
-      else items.push({ kind: e.kind, key: `${e.kind}:${e.id}`, payload: WB_KIND_INFO[e.kind].payload(e.item) });
+      else items.push({ kind: e.kind, key: `${e.kind}:${e.id}`, parent: e.item.parent_id ? `${e.kind}:${e.item.parent_id}` : "", payload: WB_KIND_INFO[e.kind].payload(e.item) });
       box.minX = Math.min(box.minX, e.bbox.minX);
       box.minY = Math.min(box.minY, e.bbox.minY);
       box.maxX = Math.max(box.maxX, e.bbox.maxX);
@@ -202,6 +202,8 @@
   async function wbPasteClipboard({ at = null, inPlace = false, noComments = false } = {}) {
     const clip = wbClipboard;
     if (!clip) return;
+    const under = !at && !inPlace && wbIsMap() && wbSelectedMapNode();
+    if (under && clip.items.every((item) => WB_MAP_KINDS.has(item.payload.kind))) return wbMapCopyBranch.paste(clip.items, under.id);
     const here = window.currentBoardId ?? 0;
     const seen = clip.pasted?.board === here ? clip.pasted.n : (clip.board === here ? 0 : -1);
     const n = inPlace ? 0 : seen + 1;

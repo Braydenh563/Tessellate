@@ -76,6 +76,10 @@ async function renderGraphPopupAgain(entry, body) {
 async function renderGraphPopupMentions(entry) {
   const body = document.querySelector("#graph-popup .graph-popup-body");
   renderGraphPopupAgain(entry, body);
+  //: What a later note changed in this one (moved-lines.js), under its words.
+  body.querySelector(".moved-lines")?.remove();
+  const still = () => graphPopupId === entry.id;
+  if (entry.moved) ensureModule("movedLines").then((ok) => ok && still() && movedLines.under($("graph-popup-content"), entry, still, placeGraphPopup));
   body.querySelector(".graph-popup-mentions")?.remove();
   const data = await apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null);
   if (graphPopupId !== entry.id) return;

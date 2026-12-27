@@ -14,7 +14,7 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import composer_ahead, composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
@@ -262,8 +262,10 @@ class _Answer:
             self.parts.append(("title", view.title if view.titled else self._first_line(view), view.id))
             return self.t("close_paren")
         if not view.titled:
-            #: Its first words are the quote itself; only a when-ask's day is new.
-            return self.dated(view) if view.written and self.day_in_cite else self
+            #: Its first words are the quote itself; only a when-ask's day is new, and not beside a day the words
+            #: already give ("coming on 14 March (today)").
+            said = str(view.note.get("content") or "")
+            return self.dated(view) if view.written and self.day_in_cite and composer_ahead.date_in(said, self.today) is None else self
         if self._said_before(view.title) or self._opener_names_the_note():
             return self
         bold = view.title

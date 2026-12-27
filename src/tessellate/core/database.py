@@ -61,7 +61,7 @@ from tessellate.core.database_base import (  # callers and tests read them here
     PermanentIds, EventFields,
     WorkspaceMixin,
     _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, unopenable,
-    logged_thread, note_private,
+    logged_thread, note_private, paper_private,
     seal_mark,
     plain_reason,
     stamp,
@@ -288,7 +288,8 @@ def _sealed_by_space(session: Session, obj: object, private_spaces: set | None) 
         return private or bool(getattr(obj, flag))
     #: A reminder can be set on a private note while locked (it rings either way): the unlock seals it.
     keyed = isinstance(obj, Attachment) or (isinstance(obj, Reminder) and LinkReason.key_source() is not None)
-    return private or (keyed and note_private(session, obj.entry_id))  # L-general-643
+    paper = obj.document_id if keyed and isinstance(obj, Reminder) else None  # L-chat-7406: its words follow a document too
+    return private or (keyed and (note_private(session, obj.entry_id) or paper_private(session, paper)))  # L-general-643
 
 
 def _sealed_owner_private(session: Session, obj: object, private_spaces: set | None = None, boards: dict | None = None) -> bool:
@@ -1503,6 +1504,8 @@ class Reminder(Base, WorkspaceMixin, PermanentIds, EventFields):
     alert_minutes: Mapped[int | None] = mapped_column(Integer, default=None)
     #: The day a monthly or yearly repeat means (29 to 31), kept when a short month clamps `due_at`; null: the due day. Cleared on a move (Brief 101b).
     repeat_day: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: The zone a repeat is counted in when it is not the person's (`ics_zones.zone_key`): `repeat_day`, `skip_dates` and the rule's days are that zone's. Null: theirs.
+    repeat_zone: Mapped[str | None] = mapped_column(String(120), default=None)
     #: A repeat's left-out days, a JSON list (`ai/event_times.skipped`): a calendar's excluded and moved times; null: none.
     skip_dates: Mapped[str | None] = mapped_column(Text, default=None)
     #: L-general-750, 751: detail beyond the words (sealed in a private space); `people` is a JSON list; importance normal|important|critical, apart from `priority`.
@@ -1515,6 +1518,13 @@ class Reminder(Base, WorkspaceMixin, PermanentIds, EventFields):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     #: When it was ticked off, for the weekly review's "reminders done"; stamped by `_stamp_done_at` below, not by each of the four places that tick one.
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+
+
+@event.listens_for(Reminder.recurring, "set", active_history=True)
+def _a_new_repeat_is_the_persons(target, value, oldvalue, initiator):  # noqa: ANN001
+    """A repeat changed here is counted on the person's own clock; an import sets its zone after."""
+    if isinstance(oldvalue, str) and value != oldvalue:
+        target.repeat_zone = None
 
 
 @event.listens_for(Reminder.done, "set")

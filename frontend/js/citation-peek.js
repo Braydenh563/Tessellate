@@ -29,18 +29,24 @@
     return at > 0 && first && named && (first === named || named.startsWith(first) || first.startsWith(named)) ? at + 1 : 0;
   }
 
+  //: A cut the page chooses itself, moved back off the middle of an emoji.
+  function wholeCut(text, at) {
+    return at > 0 && at < text.length && text.codePointAt(at - 1) > 0xffff ? at - 1 : at;
+  }
+
   function citationPeekText(content, start, end, title = "") {
     const text = String(content || "");
     const lead = citationTitleEnd(text, title);
+    if (Number.isInteger(start) && Number.isInteger(end)) [start, end] = [textPlace(text, start), textPlace(text, end)];
     const hasPassage = Number.isInteger(start) && Number.isInteger(end) && end > start && end <= text.length;
     if (!hasPassage) {
       const opening = plainText(text.slice(lead));
-      return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, 279)}…` : opening };
+      return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, wholeCut(opening, 279))}…` : opening };
     }
     //: A passage that opens with the title line starts under it (L-ui-modernisation-3106): the card has said the title.
     if (start < lead && end > lead) start = lead;
-    const from = Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT);
-    const to = Math.min(text.length, end + CITATION_PEEK_CONTEXT);
+    const from = wholeCut(text, Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT));
+    const to = wholeCut(text, Math.min(text.length, end + CITATION_PEEK_CONTEXT));
     //: `plainText` trims, so the spacing at each join is put back from the
     //: note itself: a space where the note had one, none where the passage
     //: ends against its own full stop.
@@ -83,6 +89,24 @@
       Object.assign(document.createElement("i"), { className: `ph ${item.done ? "ph-check-square" : "ph-square"}`, role: "img", ariaLabel: item.done ? "Done:" : "To do:" }),
       ` ${plainText(item.text)}`,
     ]);
+
+  //: Whether the thing cited is a note, whose row says what it holds.
+  function citationPeekNote(source, entry) {
+    return (source.what ?? "note") === "note" ? entry : null;
+  }
+
+  //: A note with no words of its own (a sketch, a recording) says what it holds, under its first picture.
+  function citationPeekHeld(source, entry, content, title) {
+    const held = citationPeekNote(source, entry)?.holds;
+    return held && !noteSays(content, title) ? { before: "", passage: "", after: held } : null;
+  }
+
+  function citationPeekPicture(source, entry) {
+    if (source.thumb) return [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })];
+    const note = citationPeekNote(source, entry);
+    const picture = note && noteThumb(note);
+    return picture ? [Object.assign(picture, { className: "citation-peek-thumb" })] : [];
+  }
 
   function openCitationPeek(link, source, { pinned }) {
     clearTimeout(citationPeekState.openTimer);
@@ -132,11 +156,11 @@
     head.append(number, title);
     const body = document.createElement("span");
     body.className = "citation-peek-body";
-    const { before, passage, after } = citationPeekText(content, source.start, source.end, title.textContent);
+    const { before, passage, after } = citationPeekHeld(source, entry, content, title.textContent) || citationPeekText(content, source.start, source.end, title.textContent);
     const mark = document.createElement("mark");
     mark.textContent = passage;
     body.append(before, ...(passage ? [mark] : []), after, ...checkLines(source.checks));
-    preview.append(head, ...(source.thumb ? [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })] : []), body);
+    preview.append(head, ...citationPeekPicture(source, entry), body);
     //: The words the mark matched on (INBOX 76), so a number on the wrong
     //: note reads as the wrong words rather than looking as right as any other.
     if (Array.isArray(source.terms) && source.terms.length) {

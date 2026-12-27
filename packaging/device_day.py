@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -48,6 +49,23 @@ def write(page, ask, words: str = NOTE) -> dict:  # noqa: ANN001
     page.fill("[data-cc=body]", words)
     page.click("[data-cc=save]")
     return until(lambda: next((e for e in ask("/entries") if words in e["content"]), None), 30, "the note in the notebook")
+
+
+def first_questions(page) -> list[str]:  # noqa: ANN001
+    """What a first start asks, each answered with its quiet button (User view, Not now, Don't check), until 12 s pass without another."""
+    asked: list[str] = []
+    box = page.locator(".confirm-overlay")
+    while len(asked) < 6:
+        try:
+            box.first.wait_for(state="visible", timeout=30_000 if not asked else 12_000)
+        except Exception as wrong:  # noqa: BLE001  Playwright's own TimeoutError, not imported here
+            if "Timeout" not in str(wrong):
+                raise
+            break
+        asked.append(box.first.inner_text().strip().split("\n")[0])
+        box.first.get_by_role("button", name=re.compile("^(User view|Not now|Don.t check)$")).click()
+        box.first.wait_for(state="hidden", timeout=10_000)
+    return asked
 
 
 def search(page, typed: str, found: str) -> None:  # noqa: ANN001
@@ -223,6 +241,9 @@ def speech(to: Path) -> bytes:
     with wave.open(str(wav)) as w:
         need(w.getsampwidth() == 2 and w.getnchannels() == 1, f"the voice spoke in {w.getparams()}")
         sound, rate = np.frombuffer(w.readframes(w.getnframes()), np.int16), w.getframerate()
+    loud = int(np.abs(sound.astype(np.int32)).max(initial=0))
+    print(f"the voice said {len(sound) / rate:.1f} s, its loudest sample {loud} of 32767", flush=True)
+    need(len(sound) > rate and loud > 1000, "the voice here spoke silence, so the captions have nothing to hear")
     at = np.arange(0, len(sound), rate / 16000)  # espeak speaks at 22 kHz
     return np.interp(at, np.arange(len(sound)), sound).astype(np.int16).tobytes()
 
@@ -237,7 +258,7 @@ def caption(ask, sound: bytes) -> str:  # noqa: ANN001
     ended = ask(f"/voice/captions/{run['id']}/stop", {"save": True})
     took, long = time.time() - began, len(sound) / 2 / run["sample_rate"]
     lost = [word for word in HEARD if word not in ended["text"].lower()]
-    need(not lost, f"{lost} not heard; the captions say {ended['text']!r}")
+    need(not lost, f"{lost} not heard; the captions say {ended['text']!r} ({ended.get('error') or 'no reason given'})")
     need(ended["entry_id"], "Stop kept no note")
     return f"{run['model']} wrote {ended['text']!r} for {long:.1f} s of speech in {took:.1f} s"
 

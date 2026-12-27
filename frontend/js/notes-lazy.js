@@ -47,6 +47,52 @@ fullEntry.send = async () => {
   }));
 };
 
+//: The saved filters' chips, and the one write both they and "Save search" make (settings-wiring.js keeps the reader).
+function renderSavedSearches() {
+  const box = document.getElementById("saved-searches");
+  if (!box) return;
+  const saved = savedSearches();
+  box.replaceChildren();
+  box.classList.toggle("hidden", !saved.length);
+  for (const item of saved) {
+    const chipEl = document.createElement("span");
+    chipEl.className = "chip saved-search";
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "saved-search-apply";
+    setLabel(apply, `ph:star ${item.name}`);
+    apply.title = `Filter: ${item.query}`;
+    apply.addEventListener("click", () => {
+      $("note-search").value = item.query;
+      noteSearch = item.query;
+      renderEntries();
+      refreshNoteSearchWhy();
+      announce(`Applied the saved filter "${item.name}".`);
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "saved-search-remove";
+    setLabel(remove, "ph:x");
+    remove.title = `Forget “${item.name}”`;
+    remove.setAttribute("aria-label", remove.title);
+    remove.addEventListener("click", async () => {
+      const next = savedSearches().filter((s) => s.name !== item.name);
+      await persistSavedSearches(next);
+      toast(`Forgot “${item.name}”.`);
+    });
+    chipEl.append(apply, remove);
+    box.appendChild(chipEl);
+  }
+}
+
+async function persistSavedSearches(next) {
+  prefsCache = await apiJson("/preferences", {
+    method: "PUT",
+    body: JSON.stringify({ saved_searches: next }),
+  });
+  renderSavedSearches();
+}
+
 //: "Save filter" in the search bar's menu (`saved_searches`, settings-wiring.js draws them).
 async function saveCurrentSearch() {
   const query = $("note-search").value.trim();

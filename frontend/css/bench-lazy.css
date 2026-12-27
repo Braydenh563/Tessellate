@@ -19,9 +19,9 @@
   width: 100%;
   min-width: 0;
 }
-.blind-columns ~ p,
 .blind-columns ~ div,
-.blind-columns ~ ul {
+.blind-columns ~ ul,
+.blind-columns ~ p {
   overflow-wrap: anywhere;
 }
 .blind-reply {
