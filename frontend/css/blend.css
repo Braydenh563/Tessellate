@@ -12469,7 +12469,9 @@
   box-shadow: none;
 }
 /* A note's sign is its subject's tile, so the subject under its name needs no sign of its own. */
-:root[data-design="blend"] #note-picker-panel .note-picker-row:has(.note-picker-category) > .rich-picker-tile > i,
+:root[data-design="blend"] #note-picker-panel .note-picker-row:has(.note-picker-category) > .rich-picker-tile {
+  font-size: 0;
+}
 :root[data-design="blend"] #note-picker-panel .note-picker-category > i {
   display: none;
 }
@@ -12729,6 +12731,15 @@
     width: min(100%, 43.25rem + var(--line-end));
   }
 }
+/* What a package would add is said in one place's words, with no sign of its own. */
+:root[data-design="blend"] .extra-notice:not(#glide) {
+  padding: 0.625rem 0.375rem 0.625rem 0.75rem;
+  background: var(--rail-ground);
+  border: 0;
+}
+:root[data-design="blend"] .extra-notice > .ph {
+  display: none;
+}
 /* The web, beside a chat: one column of what others wrote, a title first and where it is from under its words. */
 :root[data-design="blend"] #web-panel:not(#glide) {
   padding: var(--bar) 1.25rem 0;
@@ -12748,21 +12759,18 @@
   order: 1;
   flex: none;
   margin: 0.75rem 0 0;
-  padding: 0.625rem 0.375rem 0.625rem 0.75rem;
-  background: var(--rail-ground);
-  border: 0;
 }
-:root[data-design="blend"] #web-panel > .extra-notice > .ph {
-  display: none;
-}
-:root[data-design="blend"] #web-panel > :is(.web-search-history, .web-results, .web-reader) {
+:root[data-design="blend"] #web-panel > .web-search-history,
+:root[data-design="blend"] #web-panel > .web-results,
+:root[data-design="blend"] #web-panel > .web-reader {
   order: 2;
 }
 :root[data-design="blend"] #web-panel #web-status .link-button:not(#glide),
 :root[data-design="blend"] #web-panel .web-reader-back:not(#glide) {
   color: var(--ink);
 }
-:root[data-design="blend"] #web-panel :is(.web-results, .web-reader) {
+:root[data-design="blend"] #web-panel .web-results,
+:root[data-design="blend"] #web-panel .web-reader {
   margin: 0.75rem -0.375rem 0;
   padding: 0 0.375rem 1rem;
 }
@@ -13165,10 +13173,62 @@
   gap: 0 0.75rem;
   margin: 0;
 }
+:root[data-design="blend"] #settings-modal .settings-section .settings-group > summary > .help-head {
+  flex-wrap: nowrap;
+}
+:root[data-design="blend"] #settings-modal .settings-section .stacked-label:not(#glide) {
+  color: var(--ink);
+  font-weight: 400;
+}
+:root[data-design="blend"] #settings-modal .settings-section :is(p, span, label, li, dd) > a:not(#glide),
+:root[data-design="blend"] #settings-modal .settings-section .linklike:not(#glide),
+:root[data-design="blend"] #settings-modal .settings-section .link-button:not(#glide) {
+  color: var(--ink);
+}
+/* A press inside a sentence is part of it: it wraps with the words and takes no line of its own. */
+:root[data-design="blend"] #settings-modal .settings-section p > .linklike:not(#glide) {
+  position: relative;
+  display: inline;
+  min-height: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #settings-modal .settings-section p > .linklike:not(#glide)::after {
+  position: absolute;
+  inset: -0.25rem 0;
+  content: "";
+}
+:root[data-design="blend"] #settings-modal .settings-section p#privacy-your-data {
+  line-height: 1.5;
+}
+:root[data-design="blend"] #settings-modal .entry-meta > .item-fact {
+  padding-inline: 0;
+}
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] #settings-modal .skill-row {
+    display: grid;
+    grid-template-columns: repeat(4, auto) 1fr;
+    column-gap: 0.75rem;
+  }
+  :root[data-design="blend"] #settings-modal .skill-row::before {
+    content: none;
+  }
+  :root[data-design="blend"] #settings-modal .skill-row > .item-fact {
+    white-space: nowrap;
+  }
+  :root[data-design="blend"] #settings-modal .skill-row > .item-title,
+  :root[data-design="blend"] #settings-modal .skill-row > .skill-blurb {
+    grid-column: 1 / -1;
+  }
+  :root[data-design="blend"] #settings-modal .skill-row > .item-fact:not(#glide)::after {
+    content: none;
+  }
+}
 :root[data-design="blend"] #settings-modal .settings-section .settings-group > summary h3,
 :root[data-design="blend"] #settings-modal .settings-section > .settings-group > h3,
 :root[data-design="blend"] #settings-modal .settings-section > .settings-group > .help-head > h3:not(#glide) {
   margin: 0;
+  padding: 0;
+  border: 0;
   color: var(--ink);
   font-size: 1.375rem;
   font-weight: 600;
@@ -13618,6 +13678,29 @@
 :root[data-design="blend"] #settings-modal > .modal-card.card #settings-logs > .dock > .dock-actions {
   order: 3;
 }
+/* What was found fills the list to its edge, so the ring stands inside it. */
+:root[data-design="blend"] #settings-modal .settings-result:focus-visible {
+  outline-offset: -2px;
+}
+/* Reading is what a log is for: gathering it up to send is one of the quiet acts. */
+:root[data-design="blend"] #settings-modal #settings-logs #logs-bundle {
+  background: var(--rail-ground);
+  color: var(--ink);
+}
+/* Beside the list the page is a phone's width, so a record's words take the line under its time there as well. */
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] #settings-modal .log-list li:not(#glide) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  :root[data-design="blend"] #settings-modal .log-list .log-line {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  :root[data-design="blend"] #settings-modal .log-list .log-copy {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
 /* --- a wide enough window: the list beside the page ------------------------------------------------------------------ */
 @media (min-width: 820px) {
   :root[data-design="blend"] #settings-modal > .modal-card.card > .modal-body {
@@ -13631,60 +13714,18 @@
     border-radius: var(--radius-lg);
   }
 }
-/* Where the window has room past the column, the field stands where every other page has its box, and what it finds hangs
-   from it. Anywhere narrower it heads the list, and what it finds takes the list's place. */
-:root[data-design="blend"] #settings-modal[data-aside] > .modal-card:not(.panel-sized-w) #settings-nav > .settings-search-field {
-  height: calc(var(--control-h-row) + 0.25rem);
-  margin: 0;
-  padding: 0 0.75rem 0 1rem;
-  background: var(--rail-ground);
-  border-radius: var(--radius-lg);
-  position: absolute;
-  z-index: 2;
-  top: 1.25rem;
-  right: 2rem;
-  width: 17.5rem;
-}
-:root[data-design="blend"] #settings-modal[data-aside][data-find] #settings-nav > .settings-search-count {
-  position: absolute;
-  z-index: 2;
-  top: 4.75rem;
-  right: 2rem;
-  box-sizing: border-box;
-  width: 21rem;
-  margin: 0;
-  padding: 0.75rem 1.25rem 0.25rem;
-  background: var(--ground);
-  border-radius: var(--radius-choice) var(--radius-choice) 0 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-:root[data-design="blend"] #settings-modal[data-aside][data-find] #settings-nav > .settings-results {
-  position: absolute;
-  z-index: 2;
-  top: 6.875rem;
-  right: 2rem;
-  box-sizing: border-box;
-  width: 21rem;
-  max-height: calc(100% - 8.5rem);
-  margin: 0;
-  padding: 0.25rem 0.5rem 0.5rem;
-  overflow-y: auto;
-  background: var(--ground);
-  border: 0;
-  border-radius: 0 0 var(--radius-choice) var(--radius-choice);
-}
-:root[data-design="blend"] #settings-modal:not([data-aside])[data-find] #settings-nav > .nav-group-label:not(#glide),
-:root[data-design="blend"] #settings-modal:not([data-aside])[data-find] #settings-nav > [role="group"]:not(#glide) {
+/* The field heads the list it looks through, and what it finds takes the list's place. */
+:root[data-design="blend"] #settings-modal[data-find] #settings-nav > .nav-group-label:not(#glide),
+:root[data-design="blend"] #settings-modal[data-find] #settings-nav > [role="group"]:not(#glide) {
   display: none;
 }
-:root[data-design="blend"] #settings-modal:not([data-aside]) #settings-nav > .settings-search-count {
+:root[data-design="blend"] #settings-modal #settings-nav > .settings-search-count {
   margin: 0.5rem 0 0.25rem;
   padding: 0 0.75rem;
   color: var(--muted);
   font-size: var(--text-sm);
 }
-:root[data-design="blend"] #settings-modal:not([data-aside]) #settings-nav > .settings-results {
+:root[data-design="blend"] #settings-modal #settings-nav > .settings-results {
   max-height: none;
   margin: 0;
   padding: 0;
@@ -13759,7 +13800,7 @@
     background: none;
     font-weight: 400;
   }
-  :root[data-design="blend"] #settings-modal:not([data-aside]) #settings-nav > .settings-search-count {
+  :root[data-design="blend"] #settings-modal #settings-nav > .settings-search-count {
     padding: 0;
   }
   :root[data-design="blend"] #settings-modal .settings-result {
@@ -13784,7 +13825,7 @@
     flex: none;
   }
 }
-@media (max-width: 599.98px) {
+@media (max-width: 1099.98px) {
   :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .setting-row:not(.setting-row-stack) > .setting-label {
     flex-basis: 9.25rem;
   }

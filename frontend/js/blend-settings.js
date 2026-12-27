@@ -95,13 +95,6 @@
   });
   nav.addEventListener("click", (e) => e.target.closest("[data-section]") && list(false));
 
-  //: Past the column there is room for the field where every other page has its box, or there is not.
-  const roomy = window.matchMedia("(min-width: 1300px)");
-  const aside = () => modal.toggleAttribute("data-aside", roomy.matches && !card.classList.contains("panel-sized-w"));
-  roomy.addEventListener("change", aside);
-  blend.watch(card, { attributes: true, attributeFilter: ["class"] }, aside);
-  aside();
-
   // --- finding one ------------------------------------------------------------------------------------------------------------
   field.placeholder = "Find a setting";
   field.addEventListener("input", () => modal.toggleAttribute("data-find", Boolean(field.value.trim())));
@@ -117,7 +110,6 @@
     list(false);
     setTimeout(done, 60);
   });
-  document.addEventListener("pointerdown", (e) => modal.hasAttribute("data-aside") && modal.hasAttribute("data-find") && !nav.contains(e.target) && done());
 
   // --- opening and leaving ----------------------------------------------------------------------------------------------------
   //: The gear opens the list where that is a page of its own; a link to one setting opens the setting.
