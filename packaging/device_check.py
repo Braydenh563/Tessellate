@@ -1879,6 +1879,67 @@ def check_served_day() -> str:
     return f"{this_computer()}, {engine}: {kept}; {file}"
 
 
+def check_board_right_drag() -> str:
+    """On a board, a right-drag moves the view and opens no menu; a right-click that stays put opens it (L-world-class-1012)."""
+    from playwright.sync_api import sync_playwright
+
+    engine = "webkit" if sys.platform == "darwin" else "chromium"
+    place = "() => document.getElementById('wb-svg-layer').style.transform"
+    menus = "() => [...document.querySelectorAll('.action-menu')].filter((m) => !m.classList.contains('hidden') && m.getBoundingClientRect().width > 0).length"
+    with served(fresh(), 8789, "board-right-drag") as _, sync_playwright() as play:
+        page = returning_page(getattr(play, engine).launch())
+        page.goto("http://127.0.0.1:8789", wait_until="domcontentloaded")
+        sign_in(page, PASSWORD)
+        page.evaluate("() => switchTab('library')")
+        page.click('#library-subtabs [data-target="library-view-whiteboard"]')
+        page.evaluate(
+            "async () => { await ensureModule('boards'); wbShowCanvasView(); await createNewBoard.sweep.wbCreateBlankBoard('Right drag', 'board'); }"
+        )
+        page.wait_for_function("() => window.currentBoardId && document.getElementById('whiteboard-container').offsetParent")
+        page.wait_for_timeout(1500)
+        box = page.locator("#whiteboard-container").bounding_box()
+        x, y = box["x"] + box["width"] * 0.4, box["y"] + box["height"] * 0.6
+        before = page.evaluate(place)
+        page.mouse.move(x, y)
+        page.mouse.down(button="right")
+        page.mouse.move(x + 180, y - 90, steps=12)
+        page.mouse.up(button="right")
+        page.wait_for_timeout(800)
+        after, opened = page.evaluate(place), page.evaluate(menus)
+        need(after != before, f"the right-drag did not move the board: {before!r}")
+        need(not opened, f"the right-drag opened {opened} menu")
+        page.mouse.click(x, y, button="right")
+        page.wait_for_timeout(800)
+        need(page.evaluate(menus) == 1, "a right-click that stays put opens no menu")
+        page.screenshot(path=str(OUT / "board-right-drag.png"))
+    return f"{this_computer()}, {engine}: a right-drag moved the board ({before!r} to {after!r}) and opened no menu; a still right-click opened it"
+
+
+def check_mac_notification() -> str:
+    """The app in the background on a Mac posts a due reminder's system notification (L-world-class-1011)."""
+    need(sys.platform == "darwin", "a Mac check")
+    port, data, words = 8790, fresh(), "Water the plants on the balcony"
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
+    python = str(ROOT / ".venv" / "bin" / "python")
+    with (OUT / "mac-notification.log").open("w") as log:
+        app = subprocess.Popen([python, "-m", "tessellate", "--in-background"], cwd=ROOT, env=env, stdout=log, stderr=log)
+        try:
+            wait_for(lambda: health(port), 90, "the app answering /health")
+            ask = signed_in(port)
+            due = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=45)
+            made = ask("/reminders", {"text": words, "due_at": due.isoformat()})
+            fired = data / "notified-reminders.json"
+            wait_for(lambda: fired.exists() and str(made["id"]) in fired.read_text(encoding="utf-8"), 150, "the reminder being posted")
+            time.sleep(2)
+            subprocess.run(["screencapture", "-x", str(OUT / "mac-notification.png")], check=False, timeout=30)
+            time.sleep(8)
+            said = logs_of(data) + (OUT / "mac-notification.log").read_text(encoding="utf-8", errors="replace")
+            need("notification went wrong" not in said and "no system notifier" not in said, "the log says the notification was not shown")
+        finally:
+            kill_tree(app)
+    return f"{this_computer()}: a reminder came due with no window and was posted through osascript; screenshot mac-notification.png"
+
+
 def this_computer() -> str:
     import platform
 
@@ -2097,6 +2158,154 @@ def check_overlay_bubble() -> str:
         runner.stop()
 
 
+def check_ollama_warm() -> str:
+    """With a real Ollama, the filing model is loaded before the first note, and files it (L-general-757)."""
+    home = Path(tempfile.mkdtemp())
+    packed = home / "ollama.zip"
+    urllib.request.urlretrieve("https://github.com/ollama/ollama/releases/latest/download/ollama-windows-amd64.zip", packed)
+    shutil.unpack_archive(packed, home)
+    packed.unlink()
+    exe_path = next(home.rglob("ollama.exe"))
+    env = dict(os.environ, OLLAMA_MODELS=str(home / "models"))
+    model, port = "smollm2:135m", 8781
+
+    def loaded() -> list[str]:
+        with contextlib.suppress(OSError), urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=5) as r:
+            return [m["name"] for m in json.load(r)["models"]]
+        return []
+
+    def ollama_up() -> bool:
+        with contextlib.suppress(OSError), urllib.request.urlopen("http://127.0.0.1:11434/api/version", timeout=5):
+            return True
+        return False
+
+    with (OUT / "ollama.log").open("w") as log:
+        server = subprocess.Popen([str(exe_path), "serve"], env=env, stdout=log, stderr=log)
+        try:
+            wait_for(ollama_up, 60, "Ollama answering")
+            subprocess.run([str(exe_path), "pull", model], env=env, check=True, capture_output=True, timeout=600)
+            need(not loaded(), f"a model was loaded before the app started: {loaded()}")
+            data = data_folder(console_view_intro_seen=True, update_choice_made=True, close_to_tray=False)
+            began = time.time()
+            with driven(data, port) as (_, page, ask):
+                warmed = wait_for(loaded, 120, "the filing model loaded with no note written")
+                ready = time.time() - began
+                began = time.time()
+                note = device_day.write(page, ask)
+                filed = time.time() - began
+                wait_for(lambda: "filing model warmed up" in logs_of(data), 60, "the log saying the filing model was warmed up")
+        finally:
+            kill_tree(server)
+    return f"real Ollama, {model}: loaded {warmed} {ready:.0f} s after the app started, before any note; the first note ({note['id']}) saved in {filed:.1f} s"
+
+
+def check_overlay_click() -> str:
+    """A click on a clear part of the companion's box reaches the window behind; one on the figure is the figure's (L-general-687)."""
+    from tessellate.core.overlay import host, win32
+    from tessellate.core.overlay.runner import OverlayRunner
+
+    w = win32.load()
+    u = user32()
+    u.FindWindowW.restype = u.WindowFromPoint.restype = u.GetForegroundWindow.restype = u.GetAncestor.restype = ctypes.c_void_p
+    u.WindowFromPoint.argtypes = [ctypes.wintypes.POINT]
+    u.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+    u.IsZoomed.argtypes = [ctypes.c_void_p]
+    behind = subprocess.Popen(["notepad.exe"])
+    other = None
+    runner = OverlayRunner(w=w, on_died=lambda: None, reduced=True)
+    try:
+        wait_for(lambda: windows_of(title="Untitled - Notepad"), 30, "a window to lie behind")
+        pad = windows_of(title="Untitled - Notepad")[0][0]
+        u.ShowWindow(pad, 3)
+        need(runner.start(30), "the overlay did not start")
+        runner.show()
+        time.sleep(5)
+        mine = u.FindWindowW(host.CLASS_NAME, None)
+        need(mine, "no overlay window")
+        box = rect_of(mine)
+        up = grab(box)
+        runner.hide()
+        time.sleep(1)
+        bare = grab(box)
+        runner.show()
+        time.sleep(2)
+        wide, tall = up.size
+
+        def drawn(x: int, y: int) -> bool:
+            return max(abs(a - b) for a, b in zip(up.getpixel((x, y)), bare.getpixel((x, y)), strict=True)) > 40
+
+        def all_of(x: int, y: int, want: bool) -> bool:
+            return all(drawn(x + dx, y + dy) == want for dx in (-4, 0, 4) for dy in (-4, 0, 4))
+
+        spots = [(x, y) for y in range(4, tall - 4, 3) for x in range(4, wide - 4, 3)]
+        clear = next(((box[0] + x, box[1] + y) for x, y in spots if all_of(x, y, False)), None)
+        solid = next(((box[0] + x, box[1] + y) for x, y in sorted(spots, key=lambda p: abs(p[0] - wide // 2) + abs(p[1] - tall // 2)) if all_of(x, y, True)), None)
+        need(clear and solid, f"no clear and solid spot in {wide}x{tall}: {clear}, {solid}")
+
+        def under(spot: tuple[int, int]) -> int | None:
+            return u.GetAncestor(u.WindowFromPoint(ctypes.wintypes.POINT(*spot)), 2)
+
+        need(under(solid) == mine, f"a click on the figure at {solid} would go past it")
+        need(under(clear) == pad, f"a click at the clear {clear} would not reach the window behind")
+        # A second window in a corner takes the keyboard, then the clear spot is clicked for real.
+        other = subprocess.Popen(["notepad.exe"])
+        small = wait_for(lambda: [x for x in windows_of(title="Untitled - Notepad") if x[0] != pad], 30, "a second window")[0][0]
+        u.MoveWindow(small, 0, 0, 240, 180, True)
+        time.sleep(1)
+        need(u.GetForegroundWindow() != pad, "the window behind already had the keyboard")
+        click(*clear)
+        time.sleep(1)
+        need(u.GetForegroundWindow() == pad, "the window behind did not take the real click")
+        shot("overlay-click")
+        return f"box {wide}x{tall}: a real click at the clear {clear} went to the window behind; {solid} on the figure is the figure's"
+    finally:
+        runner.stop()
+        for p in (behind, other):
+            if p:
+                kill_tree(p)
+
+
+def rects_while(hwnd: int, act, seconds: float = 2.0) -> list[tuple[int, int, int, int]]:  # noqa: ANN001
+    """Every different place the window was in while `act` ran and for `seconds` after, in order."""
+    seen = [rect_of(hwnd)]
+    over = threading.Event()
+
+    def watch() -> None:
+        while not over.is_set():
+            here = rect_of(hwnd)
+            if here != seen[-1]:
+                seen.append(here)
+            time.sleep(0.002)
+
+    watcher = threading.Thread(target=watch)
+    watcher.start()
+    try:
+        act()
+        time.sleep(seconds)
+    finally:
+        over.set()
+        watcher.join()
+    return seen
+
+
+def check_rates() -> str:
+    """Update rates reads the European Central Bank's real file: its day, and each rate as the file gives it (L-general-3780)."""
+    with served(fresh(), 8791, "rates") as ask:
+        said = ask("/utilities/rates/update", {})
+        held = ask("/utilities/rates")
+    with urllib.request.urlopen("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", timeout=30) as r:
+        page = r.read().decode()
+    day = re.search(r"time=['\"]([0-9-]+)", page)[1]
+    euro = {code: float(rate) for code, rate in re.findall(r"currency=['\"]([A-Z]{3})['\"] rate=['\"]([0-9.]+)", page)}
+    bank = held["bank"]
+    need(bank and bank["date"] == day, f"the app holds {bank}, the bank's file is from {day}; it said {said}")
+    codes = [c for c in bank["codes"] if c != "USD"]
+    want = {c: (1.0 if c == "EUR" else euro[c]) / euro["USD"] for c in codes}
+    off = {c: (held["rates"][c], round(want[c], 6)) for c in codes if abs(held["rates"][c] / want[c] - 1) > 0.005}
+    need(not off, f"rates that differ from the bank's file: {off}")
+    return f"{len(codes)} rates from the bank's file of {day}, each within 0.5% of it; the app said {said.get('message', said)!r}"
+
+
 def check_fullscreen() -> str:
     """Full screen and back on a real WinForms window: a maximised window stays maximised, a small one keeps its place."""
     import webview
@@ -2119,9 +2328,8 @@ def check_fullscreen() -> str:
                 toggle()
                 time.sleep(2)
                 full = rect_of(hwnd)
-                toggle()
-                time.sleep(2)
-                result[name] = (before, full, rect_of(hwnd), bool(u.IsZoomed(hwnd)))
+                way_back = rects_while(hwnd, toggle)
+                result[name] = (before, full, rect_of(hwnd), bool(u.IsZoomed(hwnd)), way_back)
                 shot(f"fullscreen-{name}-{system_dpi()}")
         except Exception as exc:  # noqa: BLE001 - reported below
             result["error"] = repr(exc)
@@ -2130,11 +2338,35 @@ def check_fullscreen() -> str:
 
     webview.start(run)
     need("error" not in result and len(result) == 2, f"{result}")
-    for name, (before, full, after, zoomed) in result.items():
+    for name, (before, full, after, zoomed, way_back) in result.items():
         need(full != before, f"{name}: full screen did not change the window")
         need(after == before, f"{name}: {before} came back as {after}")
         need(zoomed == (name == "maximised"), f"{name}: maximised reads {zoomed}")
-    return f"at {system_dpi()} dpi: {result}"
+        need(way_back == [full, before], f"{name}: leaving full screen went through {way_back}, a second jump")
+    return f"at {system_dpi()} dpi, one move back: {({k: v[:4] for k, v in result.items()})}"
+
+
+def check_tray_maximised() -> str:
+    """A maximised window closed to the tray, or minimised, comes back maximised when the app is opened again (L-general-3530)."""
+    port = 8780
+    data = data_folder(close_to_tray=True, console_view_intro_seen=True, update_choice_made=True)
+    u = user32()
+    with driven(data, port) as (window, _, _ask):
+        hwnd = window[0]
+        u.ShowWindow(hwnd, 3)
+        time.sleep(2)
+        full = rect_of(hwnd)
+        python = str(ROOT / ".venv" / "Scripts" / "python.exe")
+        env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
+        for how, put_away in (("closed to the tray", lambda: u.PostMessageW(hwnd, 0x0010, 0, 0)), ("minimised", lambda: u.ShowWindow(hwnd, 6))):
+            put_away()
+            wait_for(lambda: not u.IsWindowVisible(hwnd) or u.IsIconic(hwnd), 15, f"the window {how}")
+            time.sleep(2)
+            subprocess.run([python, "-m", "tessellate", "--desktop"], cwd=ROOT, env=env, capture_output=True, timeout=90)
+            wait_for(lambda: u.IsWindowVisible(hwnd) and not u.IsIconic(hwnd), 30, f"opening again after it was {how}")
+            time.sleep(2)
+            need(u.IsZoomed(hwnd) and rect_of(hwnd) == full, f"{how}, then opened: {rect_of(hwnd)}, maximised {bool(u.IsZoomed(hwnd))}, was {full}")
+    return f"closed to the tray and minimised, each opened again maximised at {full}"
 
 
 # ---- launchers, Windows and macOS --------------------------------------------
