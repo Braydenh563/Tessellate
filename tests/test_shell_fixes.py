@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import app_js_text, frontend_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -44,9 +45,9 @@ def _node(script: str) -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    #: The plural helper the shipped code calls (prefs.js, loaded before everything).
+    #: The plural helpers the shipped code calls (prefs.js, loaded before everything).
     prefs = (ROOT / "frontend" / "js" / "prefs.js").read_text(encoding="utf-8")
-    helper = prefs[prefs.index("function nounCount(") :].split("\n}\n", 1)[0] + "\n}\n"
+    helper = "".join(prefs[prefs.index(f"function {name}(") :].split("\n}\n", 1)[0] + "\n}\n" for name in ("nounCount", "notesAndBoards"))
     done = subprocess.run([node, "-e", helper + script], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr
     return done.stdout.strip()
@@ -158,9 +159,24 @@ def test_unlock_focuses_the_open_tab_and_the_more_button_names_its_sheet():
 
 
 def test_completing_a_reminder_gives_an_undo_toast():
-    """L-general-659: the checkbox's complete says so with Undo, like snooze and delete."""
-    edit = (ROOT / "frontend" / "js" / "reminder-edit.js").read_text(encoding="utf-8")
-    assert "L-general-659" in edit and 'voiceLine("done", "Reminder done")' in edit
+    """L-general-659: the checkbox's complete says so with Undo, like snooze and delete. The box is ticked here and Undo pressed."""
+    source = "\n".join([function("reminder-edit.js", "reminderPutUndoably"), function("reminder-edit.js", "loadReminders.ticked"),
+                        function("status.js", "offerUndo")])
+    seen = run(source, """
+    const puts = [], toasts = [];
+    const apiJson = async (url, init) => puts.push([url, JSON.parse(init.body)]);
+    const loadReminders = async () => {};
+    const pushUndo = (label, undo, redo) => ({ label, undo, redo }), settleUndoFromToast = () => {};
+    const toast = (text) => toasts.push([text]), toastAction = (text, label, press) => toasts.push([text, label, press]);
+    const voiceLine = (kind, words) => words, atlasOn = () => {};
+    """, """
+    await loadReminders.ticked({ id: 4, done: false, recurring: "none" }, { checked: true });
+    const said = toasts.map(([text, label]) => [text, label]);
+    await toasts[0][2]();
+    return [said, puts];
+    """)
+    assert seen[0] == [["Reminder done", "Undo"]]
+    assert seen[1] == [["/reminders/4", {"done": True}], ["/reminders/4", {"done": False, "restore": True}]]
 
 
 def test_the_calendar_add_sheet_returns_focus_to_its_day_cell():

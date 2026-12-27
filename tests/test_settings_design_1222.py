@@ -24,15 +24,14 @@ def _pane(name: str) -> str:
 
 def test_account_opened_first_reads_the_saved_values():
     """Auto-lock said "5 minutes" and the private idle field was blank, whatever was saved, until General had been open."""
-    body = _js("settings-sections.js").split("function fillSettingsSection(name)", 1)[1]
-    panes = re.search(r"const read = \[([^\]]*)\]\.includes\(name\) && renderPrefs\(\)", body).group(1)
+    panes = re.search(r"const SECTIONS_OF_PREFS = \[([^\]]*)\]", _js("settings-sections.js")).group(1)
     assert '"account"' in panes
     assert 'id="account-idle-ttl"' in _pane("account")
 
 
 def test_long_hints_collapse_as_each_pane_is_shown():
     """The one pass ran on the window's open, before the first pane was built: About's long hints stood open."""
-    body = _js("settings-sections.js").split("function fillSettingsSection(name)", 1)[1].split("\n  }\n", 1)[0]
+    body = _js("settings-sections.js").split("function fillSettingsSection(name, filling = null)", 1)[1].split("\n  }\n", 1)[0]
     assert "const pane = $(`settings-${name}`);" in body and "collapseLongSettingHints(pane);" in body
     assert "collapseLongSettingHints" not in _js("settings.js")
 

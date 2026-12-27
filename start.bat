@@ -703,6 +703,7 @@ set "MM_NEEDS="
 set "MM_NEEDS_FILE=%TEMP%\mm_needs_%RANDOM%.txt"
 set "MM_READY_ARGS="
 if defined MM_DESKTOP set "MM_READY_ARGS=--window"
+del /q ".venv\.mm_requirements.txt" >nul 2>nul
 "%VENV_PY%" "scripts\ready.py" !MM_READY_ARGS! >"!MM_NEEDS_FILE!" 2>nul
 set "MM_READY=!errorlevel!"
 set /p MM_NEEDS=<"!MM_NEEDS_FILE!"
@@ -756,7 +757,12 @@ if not "!MM_NEED_PARTS!"=="0" (
   REM  logging failed - but the traceback reads as a real crash.
   set "MM_PIP_LOG=%TEMP%\mm_pip_install_%RANDOM%.log"
   set "PIP_FAILED=0"
-  "%VENV_PY%" -m pip install -r requirements.txt --prefer-binary --disable-pip-version-check --timeout 5 --retries 0 2>"!MM_PIP_LOG!"
+  REM  The app's own lines, as ready.py left them: the test tools are not a
+  REM  start's to install. `--no-compile`: Python compiles what it imports, a
+  REM  third of the files, so a first install is about half the time.
+  set "MM_REQUIREMENTS=requirements.txt"
+  if exist ".venv\.mm_requirements.txt" set "MM_REQUIREMENTS=.venv\.mm_requirements.txt"
+  "%VENV_PY%" -m pip install -r "!MM_REQUIREMENTS!" --no-compile --prefer-binary --disable-pip-version-check --timeout 5 --retries 0 2>"!MM_PIP_LOG!"
   if errorlevel 1 set "PIP_FAILED=1"
 
   REM  A repair, or an install that failed, is proved by loading the whole

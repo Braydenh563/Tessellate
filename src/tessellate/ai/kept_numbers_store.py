@@ -9,18 +9,14 @@ from __future__ import annotations
 import hashlib
 import threading
 from datetime import date, datetime, timedelta, timezone
-from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
 from tessellate.ai import kept_numbers, kept_numbers_ask, recognise_figure_days
 from tessellate.ai.kept_numbers import Series
-from tessellate.core import deps, jobs, read_scope, text_memo
+from tessellate.core import afterunlock, deps, jobs, read_scope, text_memo
 from tessellate.core.config import on_users_clock
 from tessellate.repo import visible_notes
-
-if TYPE_CHECKING:
-    from tessellate.core.afterunlock import Turns
 
 #: The series put away ("Not this number"), a plain preference that goes with a backup. Each is kept as a mark of its
 #: key: the name itself would stay readable there after its notes were made private.
@@ -43,7 +39,7 @@ def everything(session: Session) -> list[Series]:
     return _series_of(session, _rows(session))
 
 
-def read_ahead(session: Session, turns: Turns) -> None:
+def read_ahead(session: Session, turns: afterunlock.Turns) -> None:
     """`everything`, read a few notes at a time so a page asked for meanwhile is not kept waiting."""
     rows = _rows(session)
     for start in range(0, len(rows), 10):
@@ -186,7 +182,7 @@ def _read_before(session: Session, rows: list) -> bool:
 def _read_behind(scoped: tuple) -> None:
     with deps.get_db().session() as session:
         read_scope.rescope(session, scoped)
-        everything(session)
+        read_ahead(session, afterunlock.Turns())
 
 
 def brief(kept: Series, today: date) -> dict:

@@ -733,8 +733,8 @@ def _refuse_unusable(tmp_path: Path, name: str) -> None:
     if not names:
         raise ValueError(
             "That backup is empty, so restoring it would replace your "
-            "notebook with nothing. It was most likely written when this "
-            "computer was out of disk space."
+            "notebook with nothing. A full disk, or an export from version 0.3, "
+            "can leave one like this. Choose another backup."
         )
 
 

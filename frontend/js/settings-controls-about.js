@@ -254,12 +254,20 @@
     return [
       ["Version", health?.version ? String(health.version) : "Not available right now"],
       ["Address", `${location.host}${location.port ? "" : " (the default port)"}`],
-      ["Build", health?.source_commit ? health.source_commit.slice(0, 7) : "Not available right now"],
+      ["Build", health?.source_commit ? aboutBuild(health) : "Not available right now"],
       ["Running since", startedText],
       ["Data folder", health ? `${health.data_dir_writable === false ? "Read-only, so nothing new can be saved" : "Writable"}${health.data_dir_id ? `, notebook ${health.data_dir_id.slice(0, 12)}` : ""}` : "Not available right now"],
       ...(health?.update_failed ? [["Notebook update", "Did not finish at start. Restart Tessellate. The log has the detail (Settings, Logs)."]] : []),
       ["Companion motion", motion],
     ];
+  }
+
+  //: "26 Dec 2026, bdedd11": the day in words beside the commit, the commit alone where no day is known. Read as a
+  //: local date (the parts), so no zone moves it.
+  function aboutBuild({ source_commit: commit, source_date: day }) {
+    const [y, m, d] = String(day || "").split("-").map(Number);
+    const said = y ? clockOptions.day(new Date(y, m - 1, d), { day: "numeric", month: "short", year: "numeric" }) : "";
+    return [said, commit.slice(0, 7)].filter(Boolean).join(", ");
   }
 
   function aboutMotionText() {

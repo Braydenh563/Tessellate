@@ -202,17 +202,17 @@ MORE_TOPICS: list[dict] = [
         "id": "background-art",
         "keywords": (
             "animated background", "background animation", "moving background", "wallpaper", "background style", "fireflies",
-            "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
+            "rain background", "lightest background", "background cost", "wander", "drift", "contour lines", "raked sand", "marbled paper", "marbling", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
         ),
         "body": (
             "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
             "## Choose\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Contour lines is a map whose hills move, Raked sand a stone garden being raked, Marbled paper inks on water.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
             "- Shuffle backgrounds shows another each time the app opens, every 15 minutes, each hour or each day, from the ones you tick. Next background moves on now.\n"
             "- View background, or {keys:viewBackground}, hides all but the bottom bar. Exit, any key or a press brings the app back.\n"
             "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"
             "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
-            "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
+            "- Lean with the mouse moves near things more than far ones.\n- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
             "- Paused for 20 seconds (hidden window, idle, covered), it becomes a picture of itself until you come back.\n"
             "- Performance mode, Battery-efficient mode and Motion off all stop it."
         ),
@@ -232,13 +232,18 @@ MORE_TOPICS: list[dict] = [
             "- Point at a star for its name (12 or fewer are all named), press to open the note, press a category to look closer.\n"
             "- The line under the sky says how many notes are new this week and names the newest.\n"
             "- It appears once three notes are written and one is filed in a category.\n"
-            "## Larger view\n- In Larger view a press reads the note over the sky, with its linked notes, Previous and Next.\n"
-            "- Press again, or Open note, to open it. Larger view comes back at that note.\n"
-            "- Find a note lights the stars with that name, and Enter reads the next one.\n"
-            "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
+            "## Larger view\n- In Larger view a press reads the note beside the sky, sketches, pictures and files too.\n"
+            "- Its linked notes are listed under it. Follow one, and Back returns to where you were.\n"
+            "- The arrows step through its category, or what you searched for.\n"
+            "- Press the star again, or Open note, to open it. The app's Back returns to the sky at that note.\n"
+            "## Move in the larger view\n- Drag to move the sky. Scroll, pinch or the buttons zoom, and Fit (0) shows all of it.\n"
+            "- Press a category to look closer: Whole sky goes back, Show in Notes lists its notes.\n"
+            "- Key says what the stars and lines mean.\n"
+            "- Find a note (or your search key) lights the stars with that name, and Enter reads the next one. Its x or Fit ends the search.\n"
+            "- The slider shows any past day, and Watch it grow fills the sky from its first star, those to come shown faintly. Each category says its count that day.\n"
             "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
             "- The menu beside its title and the card's have {name:rearrange} and Save PNG.\n"
-            "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
+            "- Arrows walk the stars, with Shift they move the sky, Enter opens (here, reads), Space looks closer and Escape goes back a step."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -251,21 +256,23 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "A theme sets the whole look in one go, and what you change by hand afterwards wins.\n"
-            "## Themes\n- Settings, Appearance.\n"
-            "- Each theme tile shows four dots. Press the eye in its corner to try it, then Apply or Cancel.\n"
-            "- Leaving Appearance or Settings cancels a preview.\n"
-            "- Random theme picks one for you, or save and switch your own. Show new looks lists twelve more, still being tried.\n"
-            "- Export look and Import look move one between devices as a JSON file. Import says what it skipped, with Undo.\n"
-            "## Colour\n- It has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
-            "- Also Page background and Build a scheme from one colour (or a picture): your own palette, Yours.\n"
+            "## Themes\n- Settings, Appearance shows your look, Mode and six suggestions. One press changes the app; Undo puts it back.\n"
+            "- All looks lists every theme; chips list Calm, Warm, Cool, Vivid or High contrast ones.\n"
+            "- To try a look first, press the eye on its card, then Apply or Cancel.\n"
+            "- Random theme picks one; you can save your own.\n"
+            "- Export look and Import look move one as JSON.\n"
+            "## Colour\n- It has Palette, Accent colour or a custom one, Accent per tab and Page background.\n"
+            "- Dark mode palette gives dark mode its own.\n"
+            "- Build a scheme makes your own palette, Yours, from a colour, a picture or words (rainy library).\n"
+            "- Hint, Tinted or Deep is how much of it the page carries.\n"
+            "- Page material adds a faint texture.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
-            "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"
             "## Type and layout\n- The app's text size: Settings, Appearance, Text & layout, Text size. A document has its own.\n- Font: System, Serif, Literata, Mono, Arial, Readable, Lexend or OpenDyslexic.\n"
             "- Also Density, Line spacing, Line width, Corner rounding, Zoom, Border style and Shadow intensity.\n"
             "- Note text has a face of its own, and so has Code (Courier New).\n"
-            "- Text size, Density and Zoom carry a small screen: On this device only. Colours and fonts follow you.\n"
-            "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass has the kinds of glass, Opacity, Blur and Shine.\n"
+            "- Text size, Density and Zoom carry a small screen: On this device only. Colours and fonts follow you. A change to a look offers Undo.\n"
+            "## Effects\n- Effects & accessibility has Performance mode and Progress indicators; Glass picks a kind first; Fine tune has Opacity, Blur and Shine.\n"
             "- It also has Motion (Follow the system, Always on or Off) and Interface animations with Reveal replies.\n"
             "- Interface animations are on by default, and Reveal replies covers replies no model wrote.\n"
             "- Motion off stills Atlas, the background art, the Graph and the whiteboard.\n"
@@ -414,7 +421,7 @@ MORE_TOPICS: list[dict] = [
             "- With no room, as on a phone, the best one is one line at the foot.\n"
             "- The text and the cursor never move. With nothing to say, nothing is there.\n"
             "- Press a note to read it beside the page. Cite it here puts a link to it at the cursor.\n"
-            "- Not this hides it for good beside that document or note, with Undo.\n"
+            "- Not this hides it beside that document or note, with Undo. To bring one back: Settings, What it knows about you, Learned from your notes.\n"
             "- Alt+M goes to it from the text, and Escape goes back.\n"
             "## What the labels mean\n"
             "- Differs means the same thing with a different number or a not, or what the model judges a disagreement.\n"
@@ -454,20 +461,20 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "import-apps",
         "keywords": (
-            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "google keep", "google takeout", "import from keep", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
+            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "google keep", "google takeout", "import from keep", "obsidian vault", "obsidian canvas", "canvas file", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
             "import report", "what was skipped", "memorymap folder", "stop the import", "undo an import", "import was cut off", "from another app",
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
-            "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the whole folder, with the pictures and files its notes point at), From Evernote (.enex).\n"
+            "## Sources\n- From Notion (its Markdown & CSV zip), From Evernote (.enex).\n- From Obsidian: the whole vault. Notes keep their file names, a canvas becomes a board, other files go to the Library.\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n- From Google Keep (the zip from takeout.google.com with only Keep ticked): labels become tags and lists become tasks; pinned, archived and coloured notes stay so.\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
-            "- From a task list brings tasks in: see Bring in a task list.\n"
+            "- From a task list: see Bring in a task list.\n"
             "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, pictures, recordings, bookmarks.\n"
-            "- A re-import adds only new notes and files a note is missing, and keeps your edits.\n"
+            "- A re-import adds only what is new and keeps your edits.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
-            "- After the import, the toast's Undo moves exactly those notes to the bin. Undo this import in its report does the same later, after a restart too.\n"
+            "- After the import, the toast's Undo bins exactly those notes and boards and takes the files out of the Library. Undo this import in its report does the same later, after a restart too.\n"
             "- Each import keeps a report: See the report when it ends, or Report in the Activity panel.\n"
             "- If the app closes part way, what came in stays and the rest comes in at the next start, which says so.\n"
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
@@ -997,7 +1004,7 @@ MORE_TOPICS: list[dict] = [
             "- Once a day it says a line from your notes beside it (never a private one); clicks pass through it.\n"
             "- It keeps still when Fades only is on or Windows animation effects are off.\n"
             "## Click and right-click\n- Press it for a remark from your notes, Quick note (files wait as chips until Save) and Quick search.\n"
-            "- Also New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window, Hide for 10 minutes.\n"
+            "- Also New reminder, Open today, Open Tessellate, Come here, Go for a ride, its own trick, Take a nap, Sit on a window, Hide for 10 minutes.\n"
             "- Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once).\n"
             "- Also Stay here or Roam, Activity (Calm, Lively or Still; only Lively takes trips).\n"
             "- Settings or Turn off are there too; settings keep it open.\n"
@@ -1618,7 +1625,7 @@ MORE_TOPICS.append({
         "- Drag or use the arrows on the square (Shift for bigger steps). Escape puts the old colour back.\n"
         "- On a phone, Done keeps the colour and Cancel puts it back. Back or a tap outside closes only the picker.\n"
         "## In lists of swatches\n"
-        "- More colours, last in the row, keeps any colour for a category, a note type, a cover or a diagram."
+        "- More colours, last in the row, keeps any colour for a category, a note, a note type, a Quick access tile, a bookmark, a cover or a diagram."
     ),
     "badge": {"label": "Appearance", "section": "appearance"},
 })

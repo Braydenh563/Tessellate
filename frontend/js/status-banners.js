@@ -77,7 +77,8 @@ let serverUnreachable = false;
 let serverDownNote = null; // the persistent toast's own node, or null
 let serverDownRetryTimer = null;
 const SERVER_DOWN_RETRY_MIN_MS = 3000;
-const SERVER_DOWN_RETRY_MAX_MS = 30000;
+//: The server is on this computer and `/health` costs nothing: a longer wait only keeps the banner up after it is back.
+const SERVER_DOWN_RETRY_MAX_MS = 5000;
 let serverDownRetryDelay = SERVER_DOWN_RETRY_MIN_MS;
 
 //: Answers the banner's words, which `api()` also gives a write it refuses while this is up (L-world-class-99).
@@ -123,6 +124,8 @@ function noteServerUp() {
   }
   flushNoteOutbox(); // notes kept on this device while it was gone
   window.wbInstances?.outbox.flush(); // board writes kept on this tab (L-whiteboard-109)
+  //: The pill read "Can't reach Tessellate" until its own next poll, half a minute or more.
+  refreshModelStatus();
   //: A surface that failed while the server was gone reads again on screen now, as "Try again" would (L-ui-modernisation-420).
   const formError = $("reminder-form-error");
   if (formError?.textContent.includes("Retrying")) formError.classList.add("hidden");
@@ -170,6 +173,9 @@ function retryServerNow() {
   pollServerHealth();
 }
 
+//: Coming back to the window, or the network returning, is asked about at once rather than at the next turn.
+for (const name of ["online", "focus"]) window.addEventListener(name, () => serverUnreachable && retryServerNow());
+
 //: **A banner can be closed for the session** (INBOX 732: "a way to
 //: temporarily hide these no ai popups, they can appear again when the user
 //: starts a new app session"). Kept in `sessionStorage`, which a new app
@@ -209,7 +215,7 @@ function dismissAiOffline(id) {
 function renderAiOfflineNotice(container, what, { dismissible = false, detail = "" } = {}) {
   if (!container) return;
   const show = aiIsOff() && !aiOfflineNoticeHidden() && !(dismissible && aiOfflineDismissed(container.id));
-  //: Left alone when nothing changed: the poll must not close the caret's open menu.
+  //: Left alone when nothing changed, so the poll keeps the focus where it is.
   if (show && container._k === what + detail) return;
   container._k = show ? what + detail : "";
   container.replaceChildren();
@@ -221,29 +227,29 @@ function renderAiOfflineNotice(container, what, { dismissible = false, detail = 
   const text = document.createElement("span");
   text.className = "ai-offline-text";
   text.textContent = what;
-  const link = document.createElement("button");
-  link.type = "button";
-  link.className = "ghost small ai-offline-connect";
-  link.textContent = AI_OFFLINE_HINT;
-  link.title = "Open Settings, Models";
+  const link = smallButton(AI_OFFLINE_HINT, "Open Settings, Models", () => openSettingsModal("models"));
+  link.classList.add("ai-offline-connect");
   if (detail) link.setAttribute("aria-description", detail);
-  link.addEventListener("click", () => openSettingsModal("models"));
-  //: **Connect a model is a split button** (INBOX 904 B05): offline-split.js wraps
-  //: it and adds the caret that hides these notices.
-  lazyScript("/js/offline-split.js").then((ok) => ok && aiOfflineSplit(link));
-  container.append(text, link);
-  if (!dismissible) return;
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "ghost small icon-only";
-  close.dataset.dismiss = "notice";
-  setLabel(close, "ph:x");
-  close.title = "Hide this until you reopen the app";
-  close.setAttribute("aria-label", "Hide this notice until you reopen the app");
-  close.addEventListener("click", () => {
-    dismissAiOffline(container.id);
-    container.replaceChildren();
-    container.classList.add("hidden");
-  });
-  container.append(close);
+  //: At the notice's end, together: stop showing these (Settings, Models' own switch) and, where it can be, close this one.
+  const end = document.createElement("span");
+  end.className = "notice-end";
+  end.append(smallButton("ph:eye-slash", "Hide these notices", () => hideAiOfflineNotices("on")));
+  if (dismissible) {
+    const close = smallButton("ph:x", "Hide this notice until you reopen the app", () => {
+      dismissAiOffline(container.id);
+      container.replaceChildren();
+      container.classList.add("hidden");
+    });
+    close.dataset.dismiss = "notice";
+    end.append(close);
+  }
+  container.append(text, link, end);
+}
+
+//: The notices off (or back on), with the way back offered.
+function hideAiOfflineNotices(value) {
+  prefs.set("hideOfflineNotice", value);
+  $("pref-hide-offline-notice").checked = value === "on";
+  syncModelGatedControls();
+  if (value === "on") toastAction("Hid the No model connected notices.", "Show them again", () => hideAiOfflineNotices("off"));
 }

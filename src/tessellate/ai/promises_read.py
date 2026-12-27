@@ -20,13 +20,14 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from tessellate.ai import common_words, promises_dated, promises_deeds, promises_doubt, promises_guess, recognise, tag_stem
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
+from tessellate.core.lazyre import LazyPattern, lazy_compile
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
 from tessellate.entry import properties, task_lines
@@ -127,8 +128,22 @@ _GAVE = (
 )
 
 
-def _rx(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern)
+#: Every pattern here that is compiled on its first use, for `make_ready`.
+_LAZY: list[LazyPattern] = []
+
+
+def _rx(pattern: str) -> LazyPattern:
+    """Compiled on first use, or by `make_ready`: these fifty were 240 ms of the import the first page waits behind."""
+    made = lazy_compile(pattern)
+    _LAZY.append(made)
+    return made
+
+
+def make_ready(rest: Callable[[], None]) -> None:
+    """Compile every pattern now, with a pause between them for a page that asks (`api/app.py` `_warm_code`)."""
+    for pattern in _LAZY:
+        pattern.compiled()
+        rest()
 
 
 #: The sentences that make a promise: (side, pattern, how the thing reads). The first that fits is the reading, so

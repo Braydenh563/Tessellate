@@ -458,6 +458,9 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
     assert asked and cut and 0.6 in fired and not waited
     assert bool(asked) == bool(cut)
     assert hanging.held >= 1 and _seen(hanging.client_closed)
+    #: L-chat-7739: it was up and too slow, and the words say that.
+    said = response.json().get("ai_response", "")
+    assert "isn't running" not in said and "is not running" not in said and "Ollama" not in said, said
 
 
 def test_a_probe_already_out_is_not_waited_on_again(monkeypatch):

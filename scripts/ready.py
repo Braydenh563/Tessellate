@@ -3,6 +3,9 @@
     .venv/bin/python scripts/ready.py [--window]     the exit code is the answer, see below
     .venv/bin/python scripts/ready.py --installed    pip has just finished: remember the list it worked from
 
+With PARTS it also leaves `.venv/.mm_requirements.txt`, the lines pip is to be given: the app's own, without the
+test tools below them (1.8 s of a first install, from a warm cache).
+
 - 0: nothing to do.
 - PARTS (1): something requirements.txt names is missing or too old: run pip.
 - BROKEN (4), with PARTS: it was all there for this same list, or the last start could not load the app.
@@ -41,6 +44,7 @@ TESTS = "# Tests"
 #: Written by the app when it could not be loaded (`__main__._app_broken`); the next start looks again.
 FAILED = ".mm_failed"
 INSTALLED = ".mm_installed"
+LIST = ".mm_requirements.txt"
 
 
 def needed(text: str) -> list[str]:
@@ -133,6 +137,7 @@ def main(argv: list[str]) -> int:
         if dist is not None and not _whole(dist) and (folder := getattr(dist, "_path", None)):
             shutil.rmtree(folder, ignore_errors=True)
     if code & PARTS:
+        (venv / LIST).write_text("\n".join(needed(text)) + "\n", encoding="utf-8")
         print(said(gone))
     if "--window" in argv and missing(window_parts((ROOT / "pyproject.toml").read_text(encoding="utf-8")), installed):
         code |= WINDOW

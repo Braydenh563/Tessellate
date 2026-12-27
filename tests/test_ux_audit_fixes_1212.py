@@ -70,7 +70,7 @@ def test_443_reminder_removal_says_bin_like_the_toast():
 
 
 def test_445_partial_map_toast_only_on_the_graph_tab():
-    src = read("frontend/js/graph-render.js")
+    src = read("frontend/js/graph-canvas-pane.js")
     assert 'if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part' in src
 
 

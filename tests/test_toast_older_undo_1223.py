@@ -19,6 +19,7 @@ const box = { children: [], appendChild(n) { this.children.push(n); } };
 const gone = [];
 const document = { createElement: card };
 const toastHost = () => box, toastMerge = () => false, keepToastAction = (m, l, run) => run;
+const toast = { oneStop: (message) => message };
 const toastActionButton = () => ({}), toastActions = () => ({}), toastCloseButton = () => ({});
 const toastMark = (note, key) => { note.key = key; };
 const toastStack = (b, change) => change();

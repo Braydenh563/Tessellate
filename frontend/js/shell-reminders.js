@@ -71,16 +71,10 @@ function startClockTicker() {
   if (clockTimer === null) clockTimer = startMinuteTicker(tickClocks);
 }
 
-function stopClockTicker() {
-  if (clockTimer !== null) {
-    clockTimer();
-    clockTimer = null;
-  }
-}
-
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    stopClockTicker();
+    clockTimer?.();
+    clockTimer = null;
   } else {
     tickClocks();
     startClockTicker();
@@ -657,6 +651,7 @@ for (const kind of ["touchmove", "wheel"]) {
 //: The frame queued and the regions that scrolled in it (one object: shared-scope ratchet).
 const scrollEdgeQueue = { frame: 0, pending: new Set() };
 function onScrollEdge(event) {
+  scrollEdgeQueue.at = event.timeStamp;
   const region = event.target === document ? document.scrollingElement : event.target;
   if (!region || region.nodeType !== 1 || (scrollEdgeLastState.get(region) === true && performance.now() - (Number(region.dataset?.appScrollAt) || -1e9) < 250)) return;
   //: The same guard the edge effect uses: a menu, a dialog or a sheet scrolls *over* the page, and nothing
@@ -695,32 +690,14 @@ document.addEventListener("scroll", onScrollEdge, { capture: true, passive: true
 //: card's border or shadow repaints and re-rasterises the whole card every
 //: frame. A/B with the rows' transitions off: raster 940ms to 280ms, paint
 //: 250ms to 100ms. Hover still shows (the row under the pointer still changes
-//: its look); it only stops being animated during the scroll, and the
-//: transitions are back 150ms after the last scroll event. One attribute on
-//: <html>, set on the first event of a gesture and cleared once, so a scroll
-//: costs two style invalidations, not one per frame.
-let pageScrollingTimer = 0;
-document.addEventListener(
-  "scroll",
-  (event) => {
-    //: Settings holds none of those rows, and the attribute restyles every `li` in the page (`#entry-list > li`
-    //: names the tag): a pane switch scrolls its pane to the top, a 38 to 73 ms frame at 4x CPU (2026-11-21).
-    if (event.target.closest?.("#settings-modal")) return;
-    //: Nor does the Timeline's feed: its 2,000 row shells are `li`s, so the flag cost 300 ms of style recalc over 15
-    //: wheel ticks at 4x CPU (1,375 to 1,060), and its rows' hover fade is two properties on one row (L-general-160).
-    if (event.target.id === "timeline-scroll") return;
-    //: Nor does the chat pane: it scrolls on every streamed block (the pin), and the flag restyled every `li` in the page
-    //: each time and woke the companion's picture redraw (L-chat-534; the transcript has no list rows to calm).
-    if (event.target.id === "chat-messages") return;
-    if (pageScrollingTimer) clearTimeout(pageScrollingTimer);
-    else document.documentElement.setAttribute("data-scrolling", "");
-    pageScrollingTimer = setTimeout(() => {
-      pageScrollingTimer = 0;
-      document.documentElement.removeAttribute("data-scrolling");
-    }, 150);
-  },
-  { capture: true, passive: true }
-);
+//: its look); it only stops being animated during the scroll, and for 150ms after its last event.
+//: The one row that began an ease is told to finish it. A flag on <html> asked it of the rows in CSS before, and its rule
+//: named the `li` tag: each gesture restyled every `li` in the page twice, a third of a Notes scroll's style time.
+//: `scrollEdgeQueue.at` is the last scroll (`onScrollEdge`).
+document.addEventListener("transitionrun", (event) => {
+  if (!(event.timeStamp - scrollEdgeQueue.at < 150) || !event.target.matches?.("#entry-list > li, .library-card, .doc-list-item, .bookmark-row, .library-image-tile, .skill-card")) return;
+  for (const ease of event.target.getAnimations()) if (ease instanceof CSSTransition) ease.finish();
+});
 
 function syncScrollEdges() {
   const page = document.querySelector(".tab-page:not(.hidden)");
@@ -828,21 +805,13 @@ const wikiLinks = {
   //: A name says no picture: `![[harbour.png|360|left]] Harbour walk` is "Harbour walk", a picture alone its file (`manager_text.unpictured`).
   unpictured: (text) => {
     const put = (word) => text.replace(/!\[\[([^\]\n|#]{1,300}\.\w{2,5})(?:[|#][^\]\n]{0,200})?\]\]/g, word);
-    return /[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1");
+    return wikiLinks.said(/[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1"));
   },
+  //: `![[board:12|House jobs]]` is "House jobs".
+  said: (text) => text.replace(/!\[\[([^\]\n|]{1,300})(?:\|([^\]\n]{0,200}))?\]\]/g,
+    (_, to, as = "") => (/[^\s\d]/.test(as) ? as : to.split("#^")[0]).trim()),
   name: (value) => String(value).replace(/^\[\[|\]\]$/g, ""),
   embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
-};
-
-//: A `[[Note#Heading]]`'s heading, brought into view once open. Set here: notes-list.js loads before `wikiLinks`.
-wikiLinks.showHeading = ({ kind, entry, heading }) => {
-  const same = (text) => text.trim().toLowerCase() === heading.toLowerCase();
-  if (kind === "note") return [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => same(h.textContent))?.scrollIntoView({ block: "center" });
-  const lines = window.docText().split("\n");
-  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && same(line.replace(/^#+\s+/, "")));
-  if (at < 0) return;
-  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
-  window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
 };
 
 function wikiLinkTarget(name) {
@@ -858,7 +827,7 @@ function wikiLinkShown(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
   const bar = text.indexOf("|");
-  if (bar === -1) return text;
+  if (bar === -1) return text.replace(/(.)#\^[A-Za-z0-9-]+$/, "$1"); // a block's address is not words
   return text.slice(bar + 1).trim() || text.slice(0, bar).trim();
 }
 
@@ -889,13 +858,26 @@ function stripFrontmatter(text) {
   return source;
 }
 
+//: A ` ^drain` at the end of a line is an address (`[[Site visit#^drain]]` points at it), never words. A bare number is left
+//: ("x ^2"), and so is a fence, where it is code. The server's twin is `plain_line._MD_BLOCK_ID`.
+function stripBlockIds(text) {
+  const source = String(text ?? "");
+  if (!source.includes("^")) return source;
+  let fenced = false;
+  return source.split("\n").map((line) => {
+    if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
+    return fenced ? line : line.replace(/(^|[ \t])\^(?=[A-Za-z0-9-]{2,32}[ \t]*$)(?=\d*[A-Za-z])[A-Za-z0-9-]+[ \t]*$/, "");
+  }).join("\n");
+}
+
 //: What a one-line preview cannot draw (audit 1031 N38): a fence's own line,
 //: a block formula, a table's divider row and its pipes, a task's box. One pass for both
 //: preview helpers (`notePreviewText` here, `stripMarkdownPreview` in
 //: navigation.js), so a table reads "a · b" in the timeline, the rail, the
 //: dashboard and chat alike, and never as "| a | b | |---|---|".
 function previewBlocks(text) {
-  return String(text || "")
+  return stripBlockIds(text || "")
+    .replace(/!?(\[\[[^\]\n|#]+)#\^[A-Za-z0-9-]+(?=[|\]])/g, "$1")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
     .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")
@@ -1261,7 +1243,7 @@ function reminderItem(reminder, label) {
     //: private note's words are never in it. What a provider's page has no place for is said here, before the press;
     //: the calendar file above carries all of it.
     {
-      label: `ph:google-logo Add to Google Calendar${/;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
+      label: `ph:google-logo Add to Google Calendar${reminder.google_once ? " (once, no repeat)" : /;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
       run: late(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },

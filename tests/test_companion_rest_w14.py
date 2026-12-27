@@ -118,6 +118,7 @@ def test_motion_at_rest_is_a_setting_still_when_idle_by_default() -> None:
     # Decision 55: "always" never rests, "mains" rests on battery only, "still" always rests. Intent moved
     # (the owner, 2026-11-29, L-ui-modernisation-217): the default is "still", since idle Atlas on mains cost
     # about 135 ms/s against the 120 cap; a machine with no battery reading is on mains for "mains".
+    # Asked in use: thirty seconds after the last press all of them rest, lightly (L-general-3500, test_atlas_light_3500.py).
     # Also L-general-47, 2026-11-21: the default was "mains" and Atlas then cost +340 to +563 ms/s of main thread idle; resting, +24.
     code = (
         "const atlasTailCalm = () => {};\n"
@@ -133,7 +134,7 @@ const at = async (mode, onBattery, hasApi = true) => {
   stored = mode; charging = !onBattery; api = hasApi; clock += 5000; atlasTailCalm.rest.asked = false; atlasTailCalm.rest.battery = false;
   atlasTailCalm.rest.holds();
   await Promise.resolve(); await Promise.resolve();
-  clock += 5000; return atlasTailCalm.rest.holds();
+  clock += 5000; atlasTailCalm.rest.pressAt = clock; return atlasTailCalm.rest.holds();
 };
 (async () => {
   process.stdout.write(JSON.stringify({

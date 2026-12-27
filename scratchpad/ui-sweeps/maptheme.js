@@ -183,7 +183,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
 
   //: The other drawing: a dashed line is a stroke, and a stroke is where a
   //: thickness is a number anybody can read off the screen.
-  await page.evaluate(async () => { await wbMapSetTheme({ edge_dashed: true }); });
+  await page.evaluate(async () => { await wbMapSetTheme({ edge_line: "dashed" }); });
   await page.waitForTimeout(600);
   const stroked = await read();
   show({ stroked: stroked.leafEdge });
@@ -191,7 +191,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
     !stroked.leafEdge.ribbon && stroked.leafEdge.dashed && stroked.leafEdge.thick
       && stroked.leafEdge.strokeWidth > before.leafEdge.strokeWidth,
     `${before.leafEdge.strokeWidth}px to ${stroked.leafEdge.strokeWidth}px, dashed ${stroked.leafEdge.dashed}`);
-  await page.evaluate(async () => { await wbMapSetTheme({ edge_dashed: null }); });
+  await page.evaluate(async () => { await wbMapSetTheme({ edge_line: null }); });
   await page.waitForTimeout(500);
 
   // --- the strip reads the effective look, not the stored one ---
@@ -299,6 +299,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
       cardClasses: card.className,
       selects: body.querySelectorAll("select").length,
       labels: [...body.querySelectorAll("select")].map((x) => x.getAttribute("aria-label") || x.id),
+      checkNames: [...body.querySelectorAll("label.wb-snap-label")].map((l) => l.textContent.trim()),
       checks: body.querySelectorAll("label.wb-snap-label").length,
       heads: [...body.querySelectorAll("h4.wb-fmt-head")].map((h) => h.textContent.trim()),
       inlineStyles: body.querySelectorAll("[style]").length,
@@ -312,12 +313,12 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   show(dialog);
   check("the look is in the Format panel, beside the map and never over it",
     dialog.card && /wb-format/.test(dialog.cardClasses || "") && dialog.side && !dialog.modal, dialog.cardClasses);
-  //: Twelve selects (listed in `labels`): the scope, then hierarchy, branch colours, font, spacing, the topic's five
-  //: and the line's two; the saved looks list is a select only once a look is saved. Five switches: Colour every
-  //: level, Legend, Bold, Italic and Dashed.
+  //: Thirteen selects besides the saved looks (a select only once a look is saved): the scope, then hierarchy, branch
+  //: colours, font, spacing, the topic's five and the line's three: its style (where Dashed is now), thickness, arrowhead.
+  //: Four switches: Colour every level, Legend, Bold and Italic.
   check("seventeen fields in three named groups, in the panel's own rows",
-    dialog.labels.filter((l) => !/saved look/.test(l)).length === 12 && dialog.checks === 5 && dialog.heads.join() === "Map,Topics,Lines",
-    `${dialog.selects} selects, ${dialog.checks} switches, ${(dialog.heads || []).join(" | ")}`);
+    dialog.labels.filter((l) => !/saved look/.test(l)).length === 13 && dialog.checks === 4 && dialog.heads.join() === "Map,Topics,Lines",
+    `${dialog.selects} selects (${dialog.labels.join(", ")}), ${dialog.checks} switches (${dialog.checkNames.join(", ")}), ${(dialog.heads || []).join(" | ")}`);
   check("and the menu that opened it has closed",
     dialog.viewMenuClosed,
     `${dialog.width}x${dialog.height}, the menu behind it closed ${dialog.viewMenuClosed}`);

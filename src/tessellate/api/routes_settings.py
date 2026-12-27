@@ -65,15 +65,37 @@ class AvatarStyle(BaseModel):
     eyewear: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     hand: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
     # The skin tone and the hair colour, by name ("fair", "chestnut").
-    skin: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
-    hairtone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    # Either may be a colour of the person's own instead, `#rrggbb` and nothing looser.
+    skin: str = Field(default="", max_length=20, pattern=r"^([a-z]*|#[0-9a-f]{6})$")
+    hairtone: str = Field(default="", max_length=20, pattern=r"^([a-z]*|#[0-9a-f]{6})$")
     # "feminine" or "masculine" chooses the look your face is drawn with;
     # empty leaves it to the name and to Appearance, Face looks.
     look: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    # The wider wardrobe (L-general-8500): what it is, a whole costume, and a
+    # part or a colour each; "set" is "fresh" once Shuffle dresses the rest.
+    kind: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    coat: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    costume: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    build: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    eyes: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    eyetone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    beard: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    marks: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    ears: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    neck: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    back: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    sleeves: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    bottoms: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    shoes: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    outfittone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    bottomtone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    hattone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    extratone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    set: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
 
-    @field_validator("hand", "mood", "hair", "outfit", "hat", "eyewear", "skin", "hairtone", "look")
+    @field_validator("*", mode="after")
     @classmethod
-    def _not_retired(cls, value: str, info) -> str:
+    def _not_retired(cls, value: str | int, info) -> str | int:
         """A part taken out of the drawing is left to the name, not kept."""
         return "" if value in RETIRED_AVATAR_PARTS.get(info.field_name, ()) else value
 
@@ -86,6 +108,10 @@ class AvatarStyle(BaseModel):
 #: what has been retired, and drops it both ways: on save (the validator
 #: above) and on read (`_clean_avatar_style`), for a style saved before.
 RETIRED_AVATAR_PARTS: dict[str, frozenset[str]] = {"hand": frozenset({"middlefinger"})}
+
+
+#: The parts of the wider wardrobe. A style names some twenty of them, nearly always one or two, so an empty one is not sent.
+_NEW_AVATAR_PARTS = frozenset(list(AvatarStyle.model_fields)[list(AvatarStyle.model_fields).index("kind") :])
 
 
 def _clean_avatar_style(raw: object) -> dict:
@@ -102,7 +128,7 @@ def _clean_avatar_style(raw: object) -> dict:
             value = getattr(AvatarStyle(**{name: raw[name]}), name)
         except ValueError:
             continue
-        if value == "" and raw[name] != "":
+        if value == "" and (raw[name] != "" or name in _NEW_AVATAR_PARTS):
             continue
         clean[name] = value
     return clean
@@ -313,6 +339,10 @@ class SkillItem(BaseModel):
 #: Names a browser still reports (Chromium says "Asia/Calcutta" for Kolkata),
 #: stored as their current name; a tz database without the legacy links refuses them. Without this the
 #: whole startup PUT, week start and season included, was refused in India (L914).
+#: The longest one interface setting may be: a screen of custom CSS, or a character's every part. The browser's own
+#: `UI_VALUE_MAX` (ai-tools.js) leaves a longer one out of its copy.
+UI_VALUE_MAX = 4000
+
 _LEGACY_ZONES = {
     "Asia/Calcutta": "Asia/Kolkata", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Saigon": "Asia/Ho_Chi_Minh",
     "Asia/Rangoon": "Asia/Yangon", "Asia/Dacca": "Asia/Dhaka", "Asia/Thimbu": "Asia/Thimphu",
@@ -727,7 +757,7 @@ class PreferencesBody(BaseModel):
         if len(value) > 80:
             raise ValueError("Too many interface settings")
         for key, item in value.items():
-            if len(str(key)) > 40 or len(str(item)) > 400:
+            if len(str(key)) > 40 or len(str(item)) > UI_VALUE_MAX:
                 raise ValueError(f"Interface setting {key!r} is too long")
         return value
 

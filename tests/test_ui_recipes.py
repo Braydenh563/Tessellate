@@ -4367,7 +4367,8 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
-    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
+    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-parts.js",
+               "avatars-costumes.js", "avatars-wear.js", "avatars-kinds.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
     strays = [
         name
         for name, text in js.items()
@@ -4866,20 +4867,15 @@ def test_the_top_bar_well_never_grows_to_fill_the_gap() -> None:
 # ---------------------------------------------------------------------------
 # One see-through recipe (UI_MODERNISATION_PLAN 102, DESIGN "Glass & materials"
 # rule 1: "two variants, never a third"). The regular variant is
-# `--glass-filter`; the clear one (blur only) is `--glass-filter-clear`. A
+# `--glass-filter` (panes); menus and windows that float take `--glass-filter-float`. A
 # surface takes one of the two by token. The literals below are the ones that
 # existed when the ratchet was written, with their counts; the counts may only
 # shrink, and a value not in this table fails.
 # ---------------------------------------------------------------------------
 #: `--bar-blur` (2026-12-24): the same dials with a floor, for a bar whose words have page words passing right behind them
 #: (DESIGN.md, Glass; glass-bars-lazy.css, the one file that may use it: tests/test_glass_bars.py).
-GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-clear)", "var(--bar-blur)", "none", "none !important"}
+GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-float)", "var(--bar-blur)", "none", "none !important"}
 LITERAL_BACKDROPS = {
-    "blur(var(--glass-blur)) saturate(160%) brightness(1.04)": 21,
-    "blur(4px)": 5,  # modal scrims, not panels
-    "blur(var(--glass-blur)) saturate(150%)": 4,
-    "blur(8px)": 3,
-    "blur(var(--glass-blur)) saturate(140%)": 1,
     "blur(6px) saturate(150%) !important": 1,
     "blur(16px)": 1,
 }
@@ -4896,11 +4892,11 @@ def _backdrop_values() -> list[str]:
     return values
 
 
-def test_the_clear_glass_variant_is_one_token() -> None:
+def test_the_float_tier_is_one_token() -> None:
     tokens = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
-    assert re.search(r"--glass-filter-clear:\s*blur\(var\(--glass-blur\)\);", tokens)
-    # Blur only, written out, is the token's job now.
-    assert "blur(var(--glass-blur))" not in _backdrop_values()
+    assert re.search(r"--glass-filter-float:\s*blur\(var\(--glass-blur\)\) saturate", tokens)
+    # Written out, it is the token's job now.
+    assert not [v for v in _backdrop_values() if v.startswith("blur(var(--glass-blur))")]
 
 
 def test_no_third_glass_variant_and_the_literals_only_shrink() -> None:
@@ -4911,7 +4907,7 @@ def test_no_third_glass_variant_and_the_literals_only_shrink() -> None:
     unknown = {v: n for v, n in counts.items() if v not in LITERAL_BACKDROPS}
     grown = {v: n for v, n in counts.items() if n > LITERAL_BACKDROPS.get(v, 0)}
     assert not unknown and not grown, (
-        "a backdrop-filter that is neither --glass-filter nor --glass-filter-clear "
+        "a backdrop-filter that is none of the tier tokens "
         f"(DESIGN.md, Glass & materials, rule 1): {unknown or grown}"
     )
 
@@ -5220,7 +5216,7 @@ JS_YET_LINES_OFF_RECIPE = {
     # library.js split (this branch): the same two lines, moved.
     "library-ocr-tools.js:ocr": "the reading panel's own block (`ocr-empty-title`)",
     "library-readings.js:ocr": "the reading panel's own block (`library-image-ocr-empty`)",
-    "markdown.js": "an embed's body, inside the note",
+    "notes-list-late.js": "an embed's body, inside the note (moved from markdown.js with the embed)",
     "note-edit-panels.js": "the related panel's whole text",
     "settings-data.js": "a row of the recent-changes list (`li`)",
     "timeline.js": "a day's bucket on the timeline",
@@ -5709,14 +5705,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     status = app_js_text()
     start = status.index("function renderAiOfflineNotice(")
     body = status[start : status.index("\n}\n", start)]
-    order = [
-        body.index('setLabel(container, "ph:plugs")'),
-        body.index("container.append(text, link)"),
-        body.index("container.append(close)"),
-    ]
-    assert order == sorted(order), "the row's order is icon, sentence, button, close"
+    assert 'setLabel(container, "ph:plugs")' in body  # the row's order is run in tests/test_ui_1017b.py
     assert 'text.className = "ai-offline-text"' in body
-    assert "detail" in body and "link.title" in body, "the long half lives in the button's title"
 
     #: Every container draws the recipe's box, so none keeps a private one.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -5748,8 +5738,8 @@ def test_the_no_model_notice_is_one_row_on_the_notice_recipe() -> None:
     phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.ai-offline-note\.notice \{(.*?)\n  \}(.*?)\n\}\n", css, re.S)
     assert phone and "display: grid" in phone.group(1), "under 600px (599.98px) the row is a grid"
     assert re.search(r"\.icon-only\) \{[^}]*grid-area: 2 / 2", phone.group(2)), "the button sits under the sentence"
-    assert re.search(r"\.ai-offline-note > \.icon-only \{[^}]*grid-area: 1 / 3", phone.group(2)), (
-        "the close stays at the end of the first row on a phone"
+    assert re.search(r"\.ai-offline-note > \.notice-end \{[^}]*grid-area: 2 / 3", phone.group(2)), (
+        "the eye and the close sit beside the button, so the sentence has the whole first row"
     )
 
 
@@ -6433,7 +6423,7 @@ def test_a_long_list_is_typed_to_through_the_one_recipe() -> None:
     assert "listFilter(menu," in spaces.split("function renderSpaceMenu", 1)[1][:3000]
     found = set()
     for path in [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "js").glob("*.js"))]:
-        found |= set(re.findall(r'placeholder\s*=\s*"(Filter[^"]*)"', path.read_text(encoding="utf-8")))
+        found |= set(re.findall(r'(?:placeholder\s*=\s*|manageSearchField\()"(Filter[^"]*)"', path.read_text(encoding="utf-8")))
     assert found <= HAND_BUILT_FILTERS, f"a hand-built filter field: {sorted(found - HAND_BUILT_FILTERS)}; call listFilter"
     assert found == HAND_BUILT_FILTERS, "a hand-built filter moved to listFilter: shrink HAND_BUILT_FILTERS"
 
@@ -7009,21 +6999,26 @@ def test_a_live_view_mark_reveals_per_span() -> None:
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
     Guide has a topic for it. The browser half is scratchpad/ui-sweeps/cm-reveal.js.
+    Source text: for the recipe index row and the one definition; the reveal itself is run.
     """
     index_rows = [line for line in design_text().splitlines() if line.startswith("|") and "`docLiveSpanTouched(" in line]
     assert index_rows, "the span rule is not in the recipe index"
     js = ROOT / "frontend" / "js"
     defined = [p.name for p in js.glob("*.js") if "function docLiveSpanTouched(" in p.read_text(encoding="utf-8")]
     assert defined == ["documents-live-table.js"], f"the span rule is defined in {defined}; one recipe, one place"
-    #: The build's own two rules, run on "alpha **one** beta" with the caret in "beta": a span stays rendered, a block reveals.
+    #: The build's own two rules, run on "alpha **one** beta" (the span is 6 to 13) as the caret moves.
     build = (js / "documents-cm.js").read_text(encoding="utf-8")
     rules = "\n".join(re.search(rf"^ *const {name} = \([^)]*\) =>[^;]*;", build, re.M)[0] for name in ("rangeRevealed", "blockRevealed"))
     stands = """
-    const probe = (from, to) => docLiveSpanTouched([{ from: 16, to: 16 }], from, to);
+    let caret;
+    const probe = (from, to) => docLiveSpanTouched([{ from: caret, to: caret }], from, to);
     const touched = probe, doc = { lineAt: () => ({ from: 0, to: 18 }) };
     """
-    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + " return [rangeRevealed(6, 13), blockRevealed(6, 13)];")
-    assert seen == [False, True]
+    seen = run(js_function("documents-live-table.js", "docLiveSpanTouched"), stands, rules + """
+    return [16, 14, 13, 9, 6, 5].map((at) => ((caret = at), [rangeRevealed(6, 13), blockRevealed(6, 13)]));
+    """)
+    #: In "beta" or one past the closing marks the span stays rendered and only the block reveals; in or beside it, both.
+    assert seen == [[False, True], [False, True], [True, True], [True, True], [True, True], [False, True]]
     assert any(t["id"] == "live-view-marks" for t in help_chat.HELP_TOPICS)
 
 
@@ -7153,16 +7148,12 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert "const centre = paneTabsStrip(nav);" in wire
 
 
-def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
-    settings = with_pieces("settings.js")
-    start = settings.index("function themeSwatch(preset)")  # in settings-late.js now, a lazy piece; read to its closing brace
-    swatch = settings[start : settings.index("\n}\n", start)]
-    assert swatch.count(",") >= 3 and "set.page, set.card, set.accent" in swatch
-    tiles = settings[settings.index("function renderThemePresets()") : settings.index("// Say plainly which manual settings")]
-    assert 'dot.className = "theme-dot"' in tiles and "for (const colour of themeSwatch(preset))" in tiles
-    assert "borderBottom" not in tiles, "the two-band swatch is gone"
-    lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    assert ".theme-dot + .theme-dot" in lazy and "margin-inline-start: -" in lazy
+def test_the_theme_tile_is_the_app_drawn_over_the_name() -> None:
+    """The owner's brief (magic-1226): cards show the app, not dots. Was: four overlapping dots over the name."""
+    appearance = (ROOT / "frontend" / "js" / "settings-appearance.js").read_text(encoding="utf-8")
+    tiles = appearance[appearance.index("function renderThemePresets()") :].split("\n  }\n", 1)[0]
+    assert "miniPage(preset.values.palette, name), caption" in tiles
+    assert "theme-dot" not in tiles and "borderBottom" not in tiles
 
 
 def test_a_popup_title_names_its_glyph_in_node() -> None:
@@ -7758,8 +7749,18 @@ def test_a_worded_button_stands_on_a_fill_or_is_a_blue_link() -> None:
     tier = next(body for selector, body in _rules(forms) if selector.startswith(":where(.card) button.ghost:where(:not(:is(dialog") and "button.ghost.quiet" in selector)
     assert "background: var(--btn-fill)" in tier and "color: var(--ink)" in tier, "the quiet tier lost its fill"
     fills = re.findall(r"--btn-fill:\s*([^;]+);", "\n".join(css_all.values()))
-    shares = [re.fullmatch(r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)", fill) for fill in fills]
-    assert fills and all(shares) and all(int(share[1]) >= 8 for share in shares), f"a fill too faint to see: {fills}"
+    #: On a light page's glass over a background the ink's share was a grey patch (the owner, 2026-12-26), so there the fill
+    #: is a brighter place in the pane: white, by half or more. A mix of the two is held to both.
+    ink = r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)"
+    white = r"rgba\(255, 255, 255, (0\.\d+)\)"
+    #: How far the ink's share comes back as the Opacity dial closes on a flat look.
+    dial = re.escape("clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)")
+    for fill in fills:
+        inks, whites = re.findall(ink, fill), re.findall(white, fill)
+        rest = re.sub(rf"{ink}|{white}|{dial}|color-mix\(\s*in srgb, |[\s,)]", "", fill)
+        assert not rest and (inks or whites), f"a fill of something else: {fill}"
+        assert all(int(share) >= 8 for share in inks) and all(float(share) >= 0.5 for share in whites), f"a fill too faint to see: {fill}"
+    assert re.fullmatch(ink, fills[0]), "at rest the fill is the look's own ink"
     offenders = []
     for name, css in css_all.items():
         for selector, body in _rules(css):
@@ -7959,6 +7960,7 @@ def test_a_status_bar_popover_has_the_one_close_head() -> None:
     assert 'kinds.delete("native")' in press[:400]
     html = frontend_text("index.html")
     assert 'id="finder-close"' in html
+    # Wrapped: a bare closeFinder would take the click event for its `now` and skip the closing motion.
     assert 'getElementById("finder-close")?.addEventListener("click", () => closeFinder())' in frontend_text("js/search.js")
 
 
@@ -8557,6 +8559,13 @@ def test_every_canvas_has_one_zoom_order():
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
     assert 'strip.setAttribute("aria-orientation", "horizontal")' in graph_js
+    #: The larger constellation, a map of the same notebook (L-ui-modernisation-8505): it had no zoom, fit or way back.
+    sky = (ROOT / "frontend" / "js" / "dash-art-move.js").read_text(encoding="utf-8")
+    assert re.findall(r'button\("ph:([\w-]+)", "[^"]*\((Ctrl\+[^)]*)\)"', sky) == [
+        ("minus", "Ctrl+-"), ("plus", "Ctrl+Plus or Ctrl+="), ("frame-corners", "Ctrl+0"),
+    ]
+    assert "bar.append(out, nearer, fit);" in sky and 'className: "graph-zoom art-zoom"' in sky
+    assert all(code in sky for code in ("Equal:", "Minus:", "Digit0:"))
 
 
 # --- the Help accordion is one named family (LEDGER L-world-class-114) ---------------
@@ -9346,14 +9355,6 @@ def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
     assert not early, early
 
 
-def test_the_no_model_banner_action_is_one_control_pushed_to_the_banner_end() -> None:
-    """L-ui-modernisation-472: the Connect split took the notice's grow rule (measured 480px wide at 1440, label
-    mid-pill, 6px short of the close only by luck of the text); it is `flex: none` at the end of the row."""
-    css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    rule = css.split(".ai-offline-note.notice > .ai-offline-split {", 1)[1].split("}", 1)[0]
-    assert "flex: none;" in rule and "margin-inline-start: auto;" in rule
-
-
 def test_the_no_model_banners_say_no_model_is_needed() -> None:
     """L-ui-modernisation-473: Ask, Chat, the agent and the writing desk open with what works without a model."""
     js = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
@@ -9765,7 +9766,7 @@ def test_a_wait_is_the_loading_family_and_arrives_after_a_beat():
 
 def test_no_surface_keeps_its_own_loading_motion():
     """DESIGN.md, "Loading, one family": a wait moves with the family's own keyframes (`spinner-turn`,
-    `spinner-pulse`, `progress-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
+    `spinner-pulse`, `progress-sweep`, `skeleton-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
     the OCR engine dot had their own sweep and pulse; a picture placeholder's words arrive after the same beat."""
     css = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "frontend/css").glob("*.css")}
     every = "\n".join(css.values())

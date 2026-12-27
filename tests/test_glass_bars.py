@@ -2,7 +2,10 @@
 bars are glass, the floors that keep their words readable, and that glass off or high contrast leaves them opaque. The
 owner, 2026-12-24: "loses glass on scroll", "the formatting toolbar doesn't get any glass look either"."""
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -11,6 +14,9 @@ from tests._app_js import frontend_text
 
 CSS = Path("frontend/css/glass-bars-lazy.css").read_text(encoding="utf-8")
 RULES = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+#: Its colours are in the themes' sheet, with the page's others.
+COLOURS = re.sub(r"/\*.*?\*/", "", Path("frontend/css/05-sidebars-themes.css").read_text(encoding="utf-8"), flags=re.S)
+OVER_ART = ':root[data-bg-art="on"]:not([data-glass="off"]):not([data-contrast="on"])'
 
 
 def test_every_rule_waits_for_glass_and_steps_back_for_high_contrast():
@@ -111,6 +117,12 @@ def test_glass_on_loads_the_sheet():
     assert 'ensureModule("glassBars")' in frontend_text("settings.js")
 
 
+def test_nothing_that_holds_a_stuck_dock_is_clipped():
+    """A `clip-path` ancestor is the backdrop's root in Chromium: the Library dock's blur saw no rows, and card titles
+    read straight through it (L-ui-modernisation-6554)."""
+    assert ".library-view-section" not in "".join(part for part in RULES.split("}") if "clip-path" in part)
+
+
 def test_frosted_is_paler_than_thick_in_the_dark():
     """The owner, 2026-12-26: "Frosted and thick glass look nearly the same in the dark". Measured on the Notes card in
     every glass look's palette: a step darker by 3 before, paler by 10 to 13 now, its quiet words at 5.8:1 or more."""
@@ -118,3 +130,62 @@ def test_frosted_is_paler_than_thick_in_the_dark():
     assert f"background-color: {veil}" in _rule(':where(&[data-mode="dark"][data-glass-frost="on"]) .card:not(:where(.modal-card, .space-dialog))')
     assert f"background: {veil}" in _rule('&[data-mode="dark"][data-glass-frost="on"] #tab-notes #browse::before')
     assert "root.dataset.glassFrost =" in frontend_text("settings.js")
+
+
+def test_light_glass_over_a_background_is_bright_glass():
+    """The owner, 2026-12-26: "I dont like the look of the baclgrounds and glass aesthetic on the light theme"."""
+    light = COLOURS.split(OVER_ART + ':not([data-mode="dark"]) {')[1]
+    assert "--glass-filter: blur(var(--glass-blur)) saturate(135%) brightness(1.06)" in light
+    fields = re.search(re.escape(OVER_ART) + r':not\(\[data-mode="dark"\], (.*?)\) \{(.*?)\}', COLOURS, re.S)
+    assert fields[1] == "[data-flat]", "every flat palette keeps its own panes, not only the first three"
+    assert "--glass-border:" in fields[2] and "--glass-border:" not in light.split("}")[0], "and its own borders"
+    assert "--field-inset: rgba(255, 255, 255" in fields[2] and "--btn-fill: rgba(255, 255, 255" in fields[2]
+    assert COLOURS.count("clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)") == 2, "solid at full Opacity"
+    assert re.search(r'&\[data-bg-art="on"\] \.dash-head \{\s*backdrop-filter: var\(--glass-filter\)', RULES)
+
+
+def test_on_a_light_page_a_picture_keeps_its_colours_and_the_words_their_contrast():
+    """The curve lifted each channel to one grey, a fog over every place. The shader's own sum, on every sort of colour:
+    never darker than the grey the words were promised, inside what a screen shows, and still coloured."""
+    if not shutil.which("node"):  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    stage = Path("frontend/js/screensaver-stage.js").read_text(encoding="utf-8")
+    branch = re.search(r"if \(curve\[32\] > 0\.999\) \{(.*?)return; \}", stage, re.S)[1]
+    for a, b in (
+        ("float y = dot(v, vec3(0.2126, 0.7152, 0.0722));", "const y = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];"),
+        ("float up = to(y);", "const up = 0.55 + 0.45 * y;"),
+        ("vec3 d = v - y;", "const [r, g, b] = v.map((one) => one - y);"),
+        ("float room", "const room"),
+        ("float rich", "let rich"),
+        ("o = vec4((up + d * min(room, rich)) * a, a);", "return { up, y, out: [r, g, b].map((one) => up + one * min(room, rich)) };"),
+    ):
+        assert a in branch, a
+        branch = branch.replace(a, b)
+    summed = re.sub(r"\bd\.([rgb])", r"\1", branch)
+    script = f"""
+const {{ min, max, abs }} = Math; const clamp = (v, a, b) => min(b, max(a, v));
+const sum = (v) => {{ {summed} }};
+const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const light = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+let [darker, outside] = [0, 0];
+const steps = Array.from({{ length: 21 }}, (_, i) => i / 20);
+for (const r of steps) for (const g of steps) for (const b of steps) {{
+  const {{ up, out }} = sum([r, g, b]);
+  if (light(out) < light([up, up, up]) - 1e-4) darker += 1;
+  if (max(...out) > 1.002 || min(...out) < -0.002) outside += 1;
+}}
+const spread = (c) => max(...c) - min(...c);
+const wood = sum([0.35, 0.2, 0.1]).out;
+console.log(JSON.stringify({{ darker, outside, wood: spread(wood) }}));
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=60, check=False)
+    assert run.returncode == 0, run.stderr
+    found = json.loads(run.stdout)
+    assert found["darker"] == found["outside"] == 0 and found["wood"] > 0.25, found  # channel by channel the wood kept 0.11
+
+
+def test_a_place_covers_more_of_a_light_page_by_one_sum_in_both_files():
+    sheet = Path("frontend/css/screensaver-lazy.css").read_text(encoding="utf-8")
+    scenes = Path("frontend/js/bg-art-scenes.js").read_text(encoding="utf-8")
+    assert ":root:not([data-mode=\"dark\"]) .bg-art-layer { opacity: calc(1 - (1 - var(--bg-art-opacity, 0.9)) * (1 - var(--bg-art-opacity, 0.9))); }" in sheet
+    assert '=== "dark" ? strength() : 1 - (1 - strength()) ** 2' in scenes and "const most = covers();" in scenes

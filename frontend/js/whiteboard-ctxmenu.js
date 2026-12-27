@@ -667,14 +667,12 @@
     //: keyboard carries and what a zero-sized ring reads once hidden; it is not
     //: a place anyone pointed at. With no box and no point left, the menu does
     //: not open at all rather than open in the corner, and says why.
-    if (!(clientX > 0 || clientY > 0)) {
-      clientX = 0;
-      clientY = 0;
-      if (!anchor) anchor = wbMapNodeScreenBox(node);
-      if (!anchor) {
-        console.warn("[whiteboard] refused to open a topic's menu at (0,0): no anchor to place it by", { node: node.id });
-        return;
-      }
+    //: **Beside the topic, never on it** (tester, 2026-12-26): a right-click's point
+    //: is inside the box, so a menu opened at it covered the topic it was about.
+    anchor ||= wbMapNodeScreenBox(node);
+    if (!anchor && !(clientX > 0 || clientY > 0)) {
+      console.warn("[whiteboard] refused to open a topic's menu at (0,0): no anchor to place it by", { node: node.id });
+      return;
     }
     const menu = wbBuildContextMenu("object");
     if (window.matchMedia(PHONE_ACTION_SHEET).matches) return wbOpenTopicSheet(menu, node);
