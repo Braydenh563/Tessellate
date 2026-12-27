@@ -43,7 +43,7 @@ jobs:
     if: ${{ inputs.windows || !(inputs.packaged || inputs.macos) }}
     name: Windows, from source (${{ matrix.part }})
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.windows && 75 || 30 }}  # a picked list is one machine for all of it
     strategy:
       fail-fast: false
       matrix:

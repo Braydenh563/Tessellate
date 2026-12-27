@@ -54,7 +54,7 @@ CARD_LIFT = (0, -5)
 #: figure gives the same text across reloads and any change to a name, persona, part or size changes it.
 FIGURE_JS = (
     "(function(){var f=document.querySelector('#nm-buddy .nm-figure');if(!f)return {atlas:false,sig:''};"
-    "var t=f.outerHTML.replace(/(--nm-delay|--nm-l[xy]|--nm-[a-z]*-?delay|transform|translate|rotate|scale|opacity)\\s*:[^;\"]*;?/g,'');"
+    "var t=f.outerHTML.replace(/(--nm-delay|--nm-l[xy]|--nm-[a-z]*-?delay|--nmb-(?:e[xy]|h[xy]|lean|tilt|sink|burst-[a-z]+)|transform|translate|rotate|scale|opacity)\\s*:[^;\"]*;?/g,'');"
     "var h=2166136261,g=5381;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);h=Math.imul(h^c,16777619)>>>0;g=(Math.imul(g,33)+c)>>>0}"
     "var r=(window.nmb&&window.nmb.reading)||{},o=window.AvatarKit&&AvatarKit.nameMarkBuddyActOff;"
     "return {atlas:!!(f.classList.contains('atl-figure-box')||f.querySelector('.atl-lw')),sig:h.toString(16)+g.toString(16),"
