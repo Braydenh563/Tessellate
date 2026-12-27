@@ -41,6 +41,7 @@ BOUNDED_BY_THE_APP = {
     "list_file_types": "the file types this app knows how to read",
     "list_embedding_models": "the embedding models this app offers",
     "list_extras": "the optional installs this app knows about",
+    "list_styles": "the .csl files the person added by hand, one at a time, names only; not notebook data",
     "list_skills": "the skill folders shipped with the app plus a handful the person adds",
     "list_releases": "the last few releases, already capped by the GitHub call",
     "list_backups": "one row per backup file the person made on purpose, and they are large and few",

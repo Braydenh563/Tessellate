@@ -115,6 +115,25 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
     await new Promise((r) => setTimeout(r, 1500));
     return { first, later: meta().offsetHeight, offers: meta().querySelectorAll('[data-offer]').length };
   });
-  console.log(JSON.stringify(out));
   await browser.close();
+
+  //: A phone tap leaves the button `:active` through its own click and nothing fires when that ends: the draw
+  //: it asked for waited for the next press, so Back after a note link drew the jump then (L-general-10301).
+  const touch = await boot({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  await touch.page.evaluate(async () => {
+    const make = (content) => apiJson('/entries', { method: 'POST', body: JSON.stringify({ content, defer_filing: true }) });
+    await make('Far target note\n\nThe far one.');
+    for (let i = 0; i < 20; i += 1) await make(`Between ${i}\n\nSome words for a row, enough to wrap once on a phone screen, row ${i}.`);
+    await make('Near source note\n\nSee [[Far target note]] for more.');
+    switchTab('notes'); showNotesSection('browse'); await loadEntries();
+  });
+  await touch.page.locator('#entry-list .wiki-link', { hasText: 'Far target' }).first().tap();
+  await touch.page.waitForTimeout(2500);
+  out.tap = await touch.page.evaluate(() => {
+    const card = [...document.querySelectorAll('#entry-list > li[data-id]')].find((li) => li.querySelector('.entry-content')?.textContent.startsWith('Far target'));
+    const box = card?.getBoundingClientRect();
+    return { shown: !!box && box.top >= 0 && box.top < window.innerHeight, peek: !!document.querySelector('.citation-peek:not(.hidden)')?.offsetParent };
+  });
+  console.log(JSON.stringify(out));
+  await touch.browser.close();
 })().catch((e) => { console.error(e.stack || e); process.exit(1); });

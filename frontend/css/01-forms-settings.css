@@ -3152,6 +3152,7 @@ li.link-source {
 }
 #most-used .count {
   color: var(--muted);
+  white-space: nowrap;
 }
 
 @media (max-width: 599.98px) {

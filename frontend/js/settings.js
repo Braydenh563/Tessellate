@@ -735,6 +735,7 @@ const APPEARANCE_DEFAULTS = {
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
   "palette-dark": "", // another palette in dark mode; "" is the same one
+  "palette-follow": "", // "day" or "season": the palette changes by itself (theme-boot.js `FOLLOWS`)
   "palette-own": "", // "#rrggbb/kind[/depth]": the colour your own palette is made from (own-palette.js)
   "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
@@ -1465,6 +1466,7 @@ function applyAppearance() {
   // A theme may set the page colour; your own pick overrides it.
   applyPageBackground(currentPageBackground());
   applyCustomCss(prefs.get("custom-css", null));
+  followTurn();
 }
 
 function effectiveTheme() {
@@ -1505,9 +1507,18 @@ function renderThemeToggle() {
   button.setAttribute("aria-label", swap);
 }
 
+//: The hour or the season turning while the app is open: the new palette is worn, and the next one waited for.
+function followTurn() {
+  if (!appearancePref("palette-follow")) return clearTimeout(LOOK.clock);
+  if (activePalette() !== (document.documentElement.dataset.palette || "default")) repaintThemeAtOnce(applyResolvedMode), scheduleThemeArt();
+  LOOK.wait(followTurn);
+}
+//: A sleeping machine misses timers.
+document.addEventListener("visibilitychange", () => document.hidden || followTurn());
+
 function applyResolvedMode() {
   document.documentElement.dataset.mode = resolvedTheme();
-  if (appearancePref("palette-dark")) applyPalette(activePalette(), false);
+  if (appearancePref("palette-dark") || appearancePref("palette-follow")) applyPalette(activePalette(), false);
   renderThemeToggle();
   //: A picked accent is toned per mode (`accentTone`), so it is re-toned here.
   applyEffectiveAccent();
@@ -1749,7 +1760,8 @@ const PALETTES = [
 function activePalette() {
   // Through appearancePref, so a theme supplies the palette until you pick one
   // yourself: at which point yours wins and stays won.
-  const saved = (resolvedTheme() === "dark" && appearancePref("palette-dark")) || appearancePref("palette");
+  const followed = LOOK.follow(appearancePref("palette-follow"));
+  const saved = followed || (resolvedTheme() === "dark" && appearancePref("palette-dark")) || appearancePref("palette");
   //: "own" is the palette made from one colour or a picture (own-palette.js): there once a seed is kept.
   return PALETTES.some((p) => p.id === saved) || (saved === "own" && prefs.get("palette-own", null)) ? saved : "default";
 }

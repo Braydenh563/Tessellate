@@ -622,7 +622,7 @@
       //: again: the underline is what says "there is something to read about
       //: these words". The lookahead is the model's own rule (at most one
       //: space, one line) rather than a second opinion about it.
-      if (/^ ?%%[^\n]*?[^%\n]%%/.test(text.slice(match.index + match[0].length))) {
+      if (/^ ?%%(?!index:)[^\n]*?[^%\n]%%/.test(text.slice(match.index + match[0].length))) {
         ranges.push(Decoration.mark({ class: "cm-md-commented" }).range(from, to));
       }
       if (rangeRevealed(from, to)) return;
@@ -647,7 +647,7 @@
     }
     scan(/%%([^\n]*?)%%/g, (match, from, to) => {
       const note = match[1].trim();
-      if (!note) return;
+      if (!note || match[1].startsWith("index:")) return;
       if (widgetRevealed(from, to)) return;
       ranges.push(
         Decoration.replace({ widget: new DocCommentWidget(note, from) }).range(from, to)
@@ -775,6 +775,9 @@
       //: A link is its whole text; an embed's is `name|300|center|caption`,
       //: and only the part before the first pipe names the thing.
       const name = spec;
+      //: `[[#^id]]` with no words of its own reads what it points at (`docRefs.live`).
+      if (name.startsWith("#^") && !name.includes("|") && doc.sliceString(from - 1, from) !== "!" &&
+        docRefs.planOf(doc)?.found.ids.get(name.slice(2))?.reads !== null) return;
       //: `![[name]]` is the embed form, and the `!` is one character to the
       //: left of what this pattern matched.
       const embed = from > 0 && doc.sliceString(from - 1, from) === "!";
@@ -1194,6 +1197,7 @@
     docLiveTreePass(c, d, visible);
     docLiveScanPass(c, d, visible);
     docCite.live(c, d, visible);
+    docRefs.live(c, d, visible);
   }
   docLiveTablesPass(c, d);
   docLiveRhythmPass(c, d);
@@ -1284,7 +1288,8 @@
     if (!inside(startState.selection, old) || !inside(state.selection, region)) return null;
     for (let n = first; n <= last; n += 1) if (docTableRowLike(doc.line(n).text)) return null;
     //: Drawn from more than their own lines: display maths, and a citation, whose words come from every source (`docCite`).
-    if (/\$\$|\[-?@/.test(doc.sliceString(region.from, region.to) + startState.doc.sliceString(old.from, old.to))) return null;
+    const around = doc.sliceString(region.from, region.to) + startState.doc.sliceString(old.from, old.to);
+    if (docRefs.redraws(around, heading, view)) return null;
     if (doc.length > 3 && doc.sliceString(0, 4) === "---\n") {
       const fm = docFrontmatterParse(doc.sliceString(0, region.from));
       if (!fm || fm.to >= region.from) return null;
@@ -1374,7 +1379,7 @@
     const { Decoration, ViewPlugin, EditorView, WidgetType } = CM.view;
     const { syntaxTree } = CM.language;
     const hidden = Decoration.replace({});
-    const W = { ...Kit.docLiveWidgets(CM), ...docCite.widgets(CM), DocRunWidget: docRunWidget(CM.view) };
+    const W = { ...Kit.docLiveWidgets(CM), ...docCite.widgets(CM), ...docRefs.widgets(CM), DocRunWidget: docRunWidget(CM.view) };
     const d = { Decoration, EditorView, syntaxTree, hidden, ...W };
 
 

@@ -223,9 +223,11 @@
   //: scroll back to the section"). Its height on screen is read before the change lands and the page is scrolled by what
   //: it moved: on the next frame, and once more when a new font has come in, unless the person has scrolled by then.
   function holdPlace(event) {
-    if (!event.isTrusted) return; // a control moved by another: the press itself is already held
     const el = event.target.closest?.(":is(.setting-row, .setting-check, .theme-grid)");
     if (!el) return;
+    //: What the page under the window holds off screen is not styled again for it (`windowRows.lead`).
+    windowRows.lead?.rest();
+    if (!event.isTrusted) return; // a control moved by another: the press itself is already held
     const pane = nearestScrollParent(el);
     const was = el.getBoundingClientRect().top;
     let left = pane.scrollTop;
@@ -243,7 +245,8 @@
   //: press on a row, for the same toast and Undo every other look has.
   function noteOwnLooks(event) {
     if (!event.target.closest?.(":is(.setting-row, .setting-check)")) return;
-    const rows = paintSettingRow.looks.map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
+    //: The rows' file is fetched after the window shows: a press before it is in is compared on the names below alone.
+    const rows = (globalThis.paintSettingRow?.looks || []).map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
     const keys = [...new Set([...rows, "zoom", "avatar-buddy-size", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-actions"])];
     const before = keys.map((key) => prefs.get(key, null));
     const look = Object.fromEntries(LOOK_KEYS.map((key) => [key, prefs.get(key, null)]));

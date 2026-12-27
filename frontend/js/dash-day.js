@@ -92,11 +92,13 @@
     //: days) and this says it under the day's lines with a way in and a way out.
     //: The pick is kept on the box so a re-render shows it again, never a second ask.
     async function offerUnused() {
+      //: Asked first whether one is due: most days none is, and the few hundred names are then neither read nor sent.
+      if (box.dataset.offer === "" || (box.dataset.offer === undefined && !(await apiJson("/usage/offer", { silent: true })).due)) return void (box.dataset.offer = "");
       await ensureModule("usageLedger");
       const labels = await usageLabels();
       if (box.dataset.offer === undefined) {
-        const query = Object.keys(labels).map((n) => `known=${encodeURIComponent(n)}`).join("&");
-        box.dataset.offer = (await apiJson(`/usage/offer?${query}`, { silent: true })).name || "";
+        const body = JSON.stringify({ known: Object.keys(labels) });
+        box.dataset.offer = (await apiJson("/usage/offer", { method: "POST", body, silent: true, readOnly: true })).name || "";
       }
       const name = box.dataset.offer;
       if (!name || !labels[name] || box.querySelector(".digest-offer")) return;

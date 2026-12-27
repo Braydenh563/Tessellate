@@ -119,7 +119,7 @@ def test_a_map_nodes_saved_title_never_outlives_the_notes_privacy(client, sessio
     body = {"kind": "note", "ref_id": note["id"], "text": "Zebrasecret plan"}
     early = client.post(f"/whiteboard/boards/{board}/nodes", json=body)
     assert early.status_code == 201, early.text
-    fp = wb_preview._thumb_fp(session, (*wb_preview._preview_fingerprint(session, board), "calm", False))
+    fp = wb_preview._current_thumb_fp(session, board)
     sealed = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
     assert sealed.status_code == 200
     late = client.post(f"/whiteboard/boards/{board}/nodes", json=body)
@@ -129,7 +129,7 @@ def test_a_map_nodes_saved_title_never_outlives_the_notes_privacy(client, sessio
         assert "Zebrasecret" not in obj.data
     for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "whiteboard_object")):
         assert "Zebrasecret" not in json.dumps(row.payload)
-    assert wb_preview._thumb_fp(session, (*wb_preview._preview_fingerprint(session, board), "calm", False)) != fp
+    assert wb_preview._current_thumb_fp(session, board) != fp
 
 
 def test_an_open_map_forgets_a_title_when_its_note_turns_private():
