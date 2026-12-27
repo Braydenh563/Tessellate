@@ -18,7 +18,7 @@ def test_bar_shortcut_yields_to_a_kept_spot() -> None:
     from tests._app_js import raw_with_pieces
 
     js = raw_with_pieces("avatars.js")  # avatars.js split into avatars-*.js
-    start = js.index('if ((nmb.perch === "bar" || nmb.perch === "hang") && !nmb.away) {')
+    start = js.index('if (["bar", "hang", "corner"].includes(nmb.perch) && !nmb.away) {')
     body = js[start : start + 900]
     kept = body.index("nameMarkBuddySpots()[tab]")
     assert kept < body.index("nameMarkBuddyFollow()"), "the kept spot is checked before following the bar"
