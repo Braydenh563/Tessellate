@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "Then and now" on the oldest version scrolls the comparison into view instead of opening it off screen.
 - A note's Earlier versions no longer repeat the newest change as an empty row; the "Now" card says when it was made and by whom.
 - A reminder typed as "Dinner 7pm sat" is called Dinner, and "report due end of month" keeps its small letters.
 - The "Tessellate is not running" page opens your notebook again by itself once Tessellate starts; no need to press Retry.

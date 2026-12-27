@@ -13,6 +13,22 @@ openEntryHistory.says = (then, now) => {
   return words === notePreviewText(now) ? "The same words, with other properties." : words;
 };
 
+//: The newest change that made the words on screen is said on the "Now" card, not as a row that only repeats it.
+//: Returns how many events it took.
+openEntryHistory.foldNewest = (head, made, content) => {
+  if (!made || made.compacted || made.action === "filed" || made.content !== content) return 0;
+  head.textContent = `Now \u00b7 ${(HISTORY_ACTION_WORDS[made.action] || made.action).toLowerCase()} ${relativeTime(made.created_at)}`;
+  head.title = whenText(made.created_at);
+  const by = historyActorLabel(made.actor);
+  if (by) {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chipWords(chip, by);
+    head.append(" ", chip);
+  }
+  return 1;
+};
+
 //: The focus goes back to the note's button when the dialog shuts (Escape and Back press Close too).
 openEntryHistory.giveBack = (id) => {
   const opener = document.activeElement;
@@ -246,21 +262,9 @@ async function openEntryHistory(entry) {
   };
 
   list.appendChild(more);
-  //: The newest change that made the words on screen is said on the "Now" card, not as a row that only repeats it.
-  const made = events[0];
-  if (made && !made.compacted && made.action !== "filed" && made.content === entry.content) {
-    currentHead.textContent = `Now \u00b7 ${(HISTORY_ACTION_WORDS[made.action] || made.action).toLowerCase()} ${relativeTime(made.created_at)}`;
-    currentHead.title = whenText(made.created_at);
-    const by = historyActorLabel(made.actor);
-    if (by) {
-      const chip = document.createElement("span");
-      chip.className = "chip";
-      chipWords(chip, by);
-      currentHead.append(" ", chip);
-    }
-    shown += 1;
-    addEvents(events.slice(1));
-  } else addEvents(events);
+  const folded = openEntryHistory.foldNewest(currentHead, events[0], entry.content);
+  shown += folded;
+  addEvents(events.slice(folded));
   renderMore();
 
   // The snapshots are the same versions the events already show, one row
@@ -361,6 +365,8 @@ async function toggleThenAndNow(entry, thenText, row, button) {
     note.textContent = "Older edits to this note are no longer kept, so the version then may be later than that day.";
     block.append(note);
   }
+  //: The oldest row's comparison opened under the fold: bring it into the sheet's view.
+  block.scrollIntoView({ block: "nearest" });
 }
 
 //: **A skill run's own Undo** (AGENT_SKILLS_REFORM, placed 2026-10-05 from

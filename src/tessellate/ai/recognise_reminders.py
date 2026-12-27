@@ -294,10 +294,14 @@ _DAY_BEFORE = lazy_compile(r"\b(?:on\s+)?(?:sat|sun|wed)\s+\Z", re.I)
 _DAY_AFTER = lazy_compile(r"\s+(?:on\s+)?(?:sat|sun|wed)\b(?=\s*(?:[.,!?]|\Z))", re.I)
 
 
-def _short_day_beside(text: str, start: int, end: int) -> list[tuple[int, int]]:
+def _short_days_beside(text: str, spans: list) -> list[tuple[int, int]]:
     """The spans of a short weekday touching a clock, to cut with it."""
-    before, after = _DAY_BEFORE.search(text[:start]), _DAY_AFTER.match(text, end)
-    return [(before.start(), before.end())] if before else [(after.start(), after.end())] if after else []
+    cuts = []
+    for clock in (s for s in spans if s.kind == "time"):
+        found = _DAY_BEFORE.search(text[: clock.start]) or _DAY_AFTER.match(text, clock.end)
+        if found:
+            cuts.append(found.span())
+    return cuts
 
 
 def _reminder_words(text: str, spans: list) -> tuple[str, str]:
@@ -308,7 +312,7 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     #: "what I did before at 5pm": the clock's own "at" went, so the "before" ahead of it is the reminder's.
     cuts = [(start if _CLOCK_LEAD.match(text[start:end]) else _deadline_start(text, start), end) for start, end in cuts]
     #: "sat", "sun" and "wed" are words too, so the reader of spans leaves them; beside a clock they are the day.
-    cuts += [(start, end) for s in spans if s.kind == "time" for start, end in _short_day_beside(text, s.start, s.end)]
+    cuts += _short_days_beside(text, spans)
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
