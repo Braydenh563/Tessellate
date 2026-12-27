@@ -117,10 +117,11 @@ def _milestone_fact(facts) -> Fact | None:  # noqa: ANN001
 
 def pick(session, now: datetime, facts) -> Fact | None:  # noqa: ANN001  # a Session, NotebookFacts
     """The first fact that is true right now, or None."""
+    from tessellate.ai.reminder_private import spoken
     from tessellate.repo import reminders as reminder_repo
 
     try:
-        found = _reminder_fact(reminder_repo.every(session, include_done=False, limit=300), now)
+        found = _reminder_fact(spoken(session, reminder_repo.every(session, include_done=False, limit=300)), now)
     except Exception:  # noqa: BLE001  # the greeting never fails over a reminder
         found = None
     return found or _thread_fact(session, now) or _milestone_fact(facts)

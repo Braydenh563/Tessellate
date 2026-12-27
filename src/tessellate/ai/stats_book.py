@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import notebook_tasks
 from tessellate.ai.notebook_filters import _tags_of
 from tessellate.ai.query_kinds import note_words
+from tessellate.ai.reminder_private import spoken
 from tessellate.ai.stats_period import Period
 from tessellate.core import first_line
 from tessellate.core import filetypes, text_memo
@@ -232,13 +233,8 @@ def _revisions(book: Book, session: Session) -> None:
 
 
 def _reminders(book: Book, session: Session) -> None:
-    #: Off the table itself: a session that reads for the AI is shown no private document (`core/ai_reads.py`).
-    private_docs = set(session.scalars(select(Document.__table__.c.id).where(Document.__table__.c.is_private.is_(True))))
-    hidden = set(session.scalars(select(Entry.id).where(Entry.is_private.is_(True))))
     made, done, late, on_time, still, overdue = [], [], [], [], [], []
-    for r in session.scalars(select(Reminder).order_by(Reminder.due_at, Reminder.id)):
-        if r.entry_id in hidden or r.document_id in private_docs:
-            continue
+    for r in spoken(session, session.scalars(select(Reminder).order_by(Reminder.due_at, Reminder.id))):
         due, note = book.local(r.due_at), r.entry_id or 0
         one = Item("reminder", r.id, book.local(r.created_at), note, title=r.text or "", due=due)
         made.append(one)

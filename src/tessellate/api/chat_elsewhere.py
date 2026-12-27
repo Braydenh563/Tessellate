@@ -13,7 +13,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from tessellate.ai import clock_words, note_rank, realise
-from tessellate.ai.reminder_private import reminder_texts
+from tessellate.ai.reminder_private import spoken
 from tessellate.api import chat_cited, chat_related
 from tessellate.api.chat_related import MOST
 from tessellate.core import deps
@@ -106,11 +106,9 @@ def _chats(session: Session, words: list[str], question: str, chat_id: int | Non
 
 def _reminders(session: Session, words: list[str]) -> _Found:
     due = reminder_repo.matching(session, partial(_any_word, words), _READ)
-    said = reminder_texts(session, due)
-    for row in due:
-        #: One on a private note or document says nothing of its words, so it is not found by them either.
-        if said[row.id] == (row.text or ""):
-            yield "reminder", row.id, row.text, "", _when(row.due_at, row.done)
+    #: One kept private is not found by its words either.
+    for row in spoken(session, due):
+        yield "reminder", row.id, row.text, "", _when(row.due_at, row.done)
 
 
 def _asked_words(question: str) -> list[str]:

@@ -127,14 +127,10 @@ def _goals(session: Session) -> list[dict]:
 
 def _reminders(session: Session) -> list[dict]:
     #: Their times on the person's clock, as the chat's `now` is: read as stored (UTC), an evening's reminder was "tomorrow at 2am".
-    from tessellate.ai.reminder_private import reminder_texts
+    from tessellate.ai.reminder_private import spoken
 
-    rows = reminder_repo.every(session, include_done=True, limit=300)
-    #: One kept on a private note or document is neither counted nor said, but inside its own open private space (L-chat-7400).
-    words, own = reminder_texts(session, rows), ai_reads.own_space(session)
-    words.update({r.id: r.text or "" for r in rows if own and r.workspace_id == own})
-    rows = [r for r in rows if words[r.id] == (r.text or "")]
-    return [{"id": r.id, "text": words[r.id], "due_at": _wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
+    rows = spoken(session, reminder_repo.every(session, include_done=True, limit=300))
+    return [{"id": r.id, "text": r.text or "", "due_at": _wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
              "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": reminder_events.said_kind(r), "end_at": _wall(r.end_at), "location": r.location or "",
              "recurring": r.recurring, "repeat_day": r.repeat_day, "skip_dates": r.skip_dates,
              "repeat_zone": r.repeat_zone} for r in rows]

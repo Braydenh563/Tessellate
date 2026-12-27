@@ -23,7 +23,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import select
 
 from tessellate.ai.realise import say_day
-from tessellate.ai.reminder_private import reminder_texts
+from tessellate.ai.reminder_private import spoken
 from tessellate.core import deps
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Conversation, Entry, Reminder, utcnow
@@ -111,16 +111,15 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
     every = meeting_people.every(session)
     meetings = meetings_today.among(every, slot.date())
     #: Stored as UTC, said on the user's clock. A meeting's own reminder is the meeting, today's row or a day gone by.
-    open_ones = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at))
+    open_ones = spoken(session, session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at)))
     due = [(r, loaded_users_clock(r.due_at).replace(tzinfo=None)) for r in open_ones if not meetings_today.is_its_own(session, r, every)]
-    texts = reminder_texts(session, [r for r, _ in due])
     today = [(r, at) for r, at in due if day_start <= at < day_start + timedelta(days=1)]
     overdue = [(r, at) for r, at in due if at < day_start]
     out = meetings_today.briefing(session, meetings, every)
     if today:
-        out += ["**Due today**"] + [f"- {texts[r.id]} ({at:%H:%M})" for r, at in today]
+        out += ["**Due today**"] + [f"- {r.text} ({at:%H:%M})" for r, at in today]
     if overdue:
-        out += ["**Overdue**"] + [f"- {texts[r.id]} ({say_day(at, slot.date(), weekday=False)})" for r, at in overdue[:10]]
+        out += ["**Overdue**"] + [f"- {r.text} ({say_day(at, slot.date(), weekday=False)})" for r, at in overdue[:10]]
     out += _changed(session, since, changed_label)
     return out or ["Nothing is due and no notes changed."]
 

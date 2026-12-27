@@ -24,7 +24,7 @@ from tessellate.core import task_line
 from tessellate.ai import arithmetic, realise
 from tessellate.core import cjk
 from tessellate.ai.composer_frame import note_title
-from tessellate.ai.reminder_private import reminder_texts
+from tessellate.ai.reminder_private import spoken
 
 #: How many rows a command shows; the sentence says how many there are.
 SHOWN = 8
@@ -263,12 +263,11 @@ def _due(session: Session, arg: str, now: datetime) -> str:
 
     week = arg.strip().lower() in ("week", "this week", "7")
     end = datetime.combine(now.date() + timedelta(days=7 if week else 0), time.max)
-    rows = list(session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at <= end).order_by(Reminder.due_at).limit(40)))
+    rows = spoken(session, session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at <= end).order_by(Reminder.due_at)))[:40]
     span = "this week" if week else "today"
     if not rows:
         return f"No reminder is due {span} or overdue."
-    texts = reminder_texts(session, rows)
-    lines = "\n".join(f"- {texts[r.id]} ({_when(r, now.date())})" for r in rows[: SHOWN])
+    lines = "\n".join(f"- {r.text} ({_when(r, now.date())})" for r in rows[: SHOWN])
     lead = f"One reminder is due {span} or overdue:" if len(rows) == 1 else f"{realise.count_noun(len(rows), 'reminder').capitalize()} are due {span} or overdue:"
     return f"{lead}\n\n{lines}{_more(len(rows))}"
 

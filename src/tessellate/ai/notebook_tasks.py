@@ -11,9 +11,10 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.reminder_private import spoken
 from tessellate.ai.study import BOX
 from tessellate.core.database import Entry, Reminder
 
@@ -71,12 +72,12 @@ def _noun(count: int, word: str) -> str:
 
 def _reminders_answer(session: Session, now: datetime, ahead: tuple[str, int] | None, text: str = "") -> tuple[str, str, list[dict]]:
     moment = now.replace(tzinfo=None)
-    due = [at.replace(tzinfo=None) for at in session.scalars(select(Reminder.due_at).where(Reminder.done.is_(False)))]
+    due = [r.due_at.replace(tzinfo=None) for r in spoken(session, session.scalars(select(Reminder).where(Reminder.done.is_(False))))]
     late = sum(1 for at in due if at < moment)
     if _OVERDUE.search(text) and not _OPEN_TOO.search(text):
         return "reminder-count", f"You have {_noun(late, 'overdue reminder')}.", [{"label": "overdue reminders", "count": late}]
     if _FINISHED.search(text):
-        done = session.scalar(select(func.count(Reminder.id)).where(Reminder.done.is_(True))) or 0
+        done = len(spoken(session, session.scalars(select(Reminder).where(Reminder.done.is_(True)))))
         return "reminder-count", f"You have {_noun(done, 'reminder')} marked done.", [{"label": "reminders done", "count": done}]
     if ahead is not None:
         said, days = ahead

@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.reminder_private import PRIVATE_REMINDER, reminder_texts
+from tessellate.ai.reminder_private import spoken
 from tessellate.ai.tools._common import ToolError, ToolSpec, outside_reminder_clauses
 from tessellate.ai.tools.tool_read import _named
 from tessellate.core import config as core_config
@@ -77,14 +77,13 @@ def _month_figures(session: Session, args: dict) -> dict:
     start, end, said = _month_window(str(args.get("month") or ""), today)
     lo, hi = datetime.combine(start, datetime.min.time()), datetime.combine(end, datetime.min.time())
     written = list(session.scalars(select(Entry).where(*_visible(), Entry.created_at >= lo, Entry.created_at < hi)))
-    done = list(session.scalars(select(Reminder).where(Reminder.done.is_(True), Reminder.done_at >= lo, Reminder.done_at < hi, Reminder.deleted_at.is_(None))))
-    texts = reminder_texts(session, done)
-    open_due = session.scalar(select(func.count(Reminder.id)).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), Reminder.due_at >= lo, Reminder.due_at < hi)) or 0
+    done = spoken(session, session.scalars(select(Reminder).where(Reminder.done.is_(True), Reminder.done_at >= lo, Reminder.done_at < hi, Reminder.deleted_at.is_(None))))
+    open_due = len(spoken(session, session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), Reminder.due_at >= lo, Reminder.due_at < hi))))
     spent = _spent(session, f"in {said}" if not said.startswith(("this", "last", "the")) else said, today)
     return {
         "period": said, "from": start.isoformat(), "to": (end - timedelta(days=1)).isoformat(),
         "notes_written": len(written), "written_ids": [e.id for e in written[:MAX_ROWS]],
-        "reminders_finished": len(done), "finished": [{"id": r.id, "text": texts[r.id]} for r in done[:MAX_ROWS]],
+        "reminders_finished": len(done), "finished": [{"id": r.id, "text": r.text or ""} for r in done[:MAX_ROWS]],
         "reminders_still_open_from_then": open_due,
         "spent": spent,
         "note_to_model": "Cite each number as it is here, with the note ids. Say plainly when spent is empty: no spending was recorded.",
@@ -115,8 +114,7 @@ def _naming(session: Session, entity: Entity, note_ids: set[int]) -> list[Remind
     """Open reminders attached to one of the notes or naming the person in their own words."""
     names = people_names.Names(people_names.names_of(entity), person=entity.kind in (None, "person"))
     open_ones = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), *outside_reminder_clauses(session)).order_by(Reminder.due_at)).all()
-    texts = reminder_texts(session, open_ones)
-    return [r for r in open_ones if texts[r.id] != PRIVATE_REMINDER and (r.entry_id in note_ids or names.first(texts[r.id]))]
+    return [r for r in spoken(session, open_ones) if r.entry_id in note_ids or names.first(r.text or "")]
 
 
 def _person_page(session: Session, args: dict) -> dict:

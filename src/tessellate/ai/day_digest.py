@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import due_summary, kept_numbers_store, meetings_today, questions, realise
-from tessellate.ai.reminder_private import reminder_texts
+from tessellate.ai.reminder_private import spoken
 from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry.manager_text import PICTURE, unpictured
 
@@ -97,11 +97,8 @@ def _notes():
 
 def _due(session: Session, now: datetime) -> list[dict]:
     end = clock.naive_utc(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
-    rows = session.scalars(
-        select(Reminder)
-        .where(Reminder.done == False, Reminder.deleted_at.is_(None), Reminder.due_at <= end)  # noqa: E712
-        .order_by(Reminder.due_at)
-    ).all()
+    wanted = select(Reminder).where(Reminder.done == False, Reminder.deleted_at.is_(None), Reminder.due_at <= end)  # noqa: E712
+    rows = spoken(session, session.scalars(wanted.order_by(Reminder.due_at)))
     if not rows:
         return []
     #: The count is `due_summary`'s, the rule every surface shares (audit 2 G3).
@@ -117,9 +114,8 @@ def _due(session: Session, now: datetime) -> list[dict]:
               #: What each counted part opens: the first of them, in its list (L-general-3326).
               "opens": [first[0].id for first in (
                   [r for r in rows if due_summary.day_of(r, now) == now.date()], [r for r in rows if (due_summary.day_of(r, now) or now.date()) < now.date()]) if first]}]
-    texts = reminder_texts(session, rows)
-    lines.extend({"part": "due", "kind": "quote", "quote": _cut(texts[row.id]), "source": {"reminder_id": row.id},
-                  "text": f"“{_cut(texts[row.id])}”"} for row in rows[:QUOTES])
+    lines.extend({"part": "due", "kind": "quote", "quote": _cut(row.text), "source": {"reminder_id": row.id},
+                  "text": f"“{_cut(row.text)}”"} for row in rows[:QUOTES])
     return lines
 
 
@@ -256,10 +252,9 @@ def refine(lines: list[dict], say: Callable[[str], str]) -> list[dict]:
 def _empty(session: Session, now: datetime) -> str:
     """The quiet day's line, with the next thing coming when there is one."""
     end = clock.naive_utc(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
-    row = session.scalars(
-        select(Reminder).where(Reminder.done == False, Reminder.deleted_at.is_(None), Reminder.due_at > end).order_by(Reminder.due_at).limit(1)  # noqa: E712
-    ).first()
+    wanted = select(Reminder).where(Reminder.done == False, Reminder.deleted_at.is_(None), Reminder.due_at > end)  # noqa: E712
+    row = next(iter(spoken(session, session.scalars(wanted.order_by(Reminder.due_at)))), None)
     if row is None:
         return "Nothing is due and nothing changed since yesterday."
     day = due_summary.wall(row.due_at, now)
-    return f"Nothing is due today. Next up: {_cut(reminder_texts(session, [row])[row.id])}, {day:%A} {realise.day_and_month(day)}."
+    return f"Nothing is due today. Next up: {_cut(row.text)}, {day:%A} {realise.day_and_month(day)}."

@@ -26,7 +26,7 @@ from tessellate.core import first_line
 from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
 from tessellate.ai.study import note_title
-from tessellate.ai.reminder_private import reminder_texts
+from tessellate.ai.reminder_private import spoken
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -150,16 +150,11 @@ def _due(session: Session, *, now: datetime, **_: object) -> tuple[str, None]:
     lines = _digest_lines(session, now, ("due",))
     if lines:
         return _list_answer(lines[0], lines[1:]), None
-    upcoming = session.scalars(
-        select(Reminder)
-        .where(Reminder.done == False, Reminder.deleted_at.is_(None))  # noqa: E712
-        .order_by(Reminder.due_at)
-        .limit(3)
-    ).all()
+    wanted = select(Reminder).where(Reminder.done == False, Reminder.deleted_at.is_(None))  # noqa: E712
+    upcoming = spoken(session, session.scalars(wanted.order_by(Reminder.due_at)))[:3]
     if not upcoming:
         return "Nothing is due, and no reminder is waiting.", None
-    texts = reminder_texts(session, upcoming)
-    rows = [f"“{realise.cut_title(texts[r.id], 90)}”, {commands.reminder_when(r.due_at, now.replace(tzinfo=None))}" for r in upcoming]
+    rows = [f"“{realise.cut_title(r.text, 90)}”, {commands.reminder_when(r.due_at, now.replace(tzinfo=None))}" for r in upcoming]
     return _list_answer("Nothing is due today. Next:", rows), None
 
 

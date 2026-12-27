@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 from collections.abc import Callable, Iterable
+from types import SimpleNamespace
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import PurePath
@@ -25,7 +26,7 @@ from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.core import cjk, clock, filetypes, task_line, vault
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryProperty, EntryRevision, Goal, GoalItem,
-    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED, private_step_reminders,
+    NoteGroup, NoteGroupMember, Reminder, Space, UNCATEGORISED,
 )
 from tessellate.core.database_models_review import ReviewCard
 
@@ -403,14 +404,16 @@ def _status(row: dict, now: datetime) -> str:
 
 
 def _reminders(book: Book) -> list[dict]:
+    from tessellate.ai.reminder_private import spoken
+
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
-    notes, papers, own = _hidden(book), _unseen(book, Document), own_space(book.session)
-    rows = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
+    #: `spoken` reads the rows' `.entry_id` and the rest, and `select` gives dicts.
+    found = book.select(Reminder, Reminder.deleted_at.is_(None), order=Reminder.due_at)
     titled = select(Document.id, Document.title).where(Document.id.in_(select(Reminder.document_id)), Document.deleted_at.is_(None), *_visible(book, Document))
     documents = {i: title or "Untitled" for i, title in book.session.execute(titled)}
-    #: A private goal's step, note or document holds it: it is left out whole, not counted (L-general-639).
-    stepped = private_step_reminders(book.session, [row["id"] for row in rows])
-    rows = [row for row in rows if row["entry_id"] not in notes and row["document_id"] not in papers and (row["id"] not in stepped or (own and row["workspace_id"] == own))]
+    #: A private one is left out whole, not counted (`reminder_private.spoken`, which reads attributes).
+    kept = {row.id for row in spoken(book.session, [SimpleNamespace(**row) for row in found])}
+    rows = [row for row in found if row["id"] in kept]
     for row in rows:
         held = titles.get(row["entry_id"], "")
         row["document"] = documents.get(row["document_id"], "")

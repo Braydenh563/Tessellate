@@ -18,7 +18,7 @@ from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
 from tessellate.ai import reminder_detail
-from tessellate.ai.reminder_private import reminder_texts
+from tessellate.ai.reminder_private import spoken
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named
@@ -474,15 +474,13 @@ def _list_reminders(session: Session, args: dict) -> dict:
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
     offset = max(0, int(args.get("offset") or 0))
     filters = [*([] if args.get("include_done") else [Reminder.done.is_(False)]), *outside_reminder_clauses(session)]
-    total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
-    rows = session.scalars(
-        select(Reminder).where(*filters).order_by(Reminder.due_at).limit(limit).offset(offset)
-    ).all()
-    texts = reminder_texts(session, rows)
+    #: The page and the total are cut from what may be said (`reminder_private.spoken`), so a private one is in neither.
+    every = spoken(session, session.scalars(select(Reminder).where(*filters).order_by(Reminder.due_at)))
+    total, rows = len(every), every[offset : offset + limit]
     reminders = [
         {
             "id": r.id,
-            "text": texts[r.id],
+            "text": r.text,
             "due_at": r.due_at.isoformat(),
             "done": r.done,
             "note_id": r.entry_id,

@@ -21,6 +21,7 @@ from tessellate.entry import meeting_people, people, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.manager_text import wiki_plain
 from tessellate.entry.meeting_people import Meeting
+from tessellate.ai.reminder_private import spoken
 from tessellate.repo import reminders as reminder_repo
 
 #: How many decisions, and how many open items, the last meeting is said with.
@@ -178,14 +179,12 @@ def _reminded(session: Session, directory: people.Directory, asked: str, until: 
     """An open reminder to meet them before `until`: a meeting with no note of its own."""
     zone = config.user_now(deps.get_config()).tzinfo
     now = meeting_people.now()
-    for reminder in sorted(reminder_repo.every(session), key=lambda r: clock.naive_utc(r.due_at)):
+    for reminder in sorted(spoken(session, reminder_repo.every(session)), key=lambda r: clock.naive_utc(r.due_at)):
         due = clock.aware_utc(reminder.due_at).astimezone(zone).replace(tzinfo=None)
         text = wiki_plain(reminder.text or "")
         if due < now or (until is not None and due >= until) or not _MEET.search(text):
             continue
         note = reminder_repo.its_note(session, reminder)
-        if note is not None and note.is_private:
-            continue
         if asked and not _says(directory, asked, text):
             continue
         return f"You have a reminder first: “{text}”, {_when(due, True)}.\n\n"

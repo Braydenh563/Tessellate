@@ -73,7 +73,7 @@ def _reminder(session: Session, parsed: dict, c: dict) -> dict:
     from tessellate.core.database import Reminder
 
     kept = session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None))).all()
-    rows = [(r.id, " ".join((r.text or "").split())) for r in reminder_private.nameable(session, kept)]
+    rows = [(r.id, " ".join((r.text or "").split())) for r in reminder_private.spoken(session, kept)]
     by_text = {t: i for i, t in rows}
     name, why = _one(list(by_text), parsed["old"])
     if name is None:

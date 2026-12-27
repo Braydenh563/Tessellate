@@ -82,12 +82,11 @@ def _named(rows: list, today: date, zone) -> str:  # noqa: ANN001
 
 
 def _reminders(session: Session) -> list:
-    """Every reminder with the words a lister may show, never those of one on a private note (`reminder_texts`)."""
+    """Every reminder the chat may count or say (`reminder_private.spoken`)."""
     from tessellate.core.database import Reminder
 
-    rows = session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None)).order_by(Reminder.due_at)).all()
-    texts = reminder_private.reminder_texts(session, rows)
-    return [SimpleNamespace(text=texts[r.id], due_at=r.due_at, created_at=r.created_at, done=r.done, done_at=r.done_at) for r in rows]
+    rows = reminder_private.spoken(session, session.scalars(select(Reminder).where(Reminder.deleted_at.is_(None)).order_by(Reminder.due_at)))
+    return [SimpleNamespace(text=r.text or "", due_at=r.due_at, created_at=r.created_at, done=r.done, done_at=r.done_at) for r in rows]
 
 
 def _unlinked(session: Session) -> set[int]:
@@ -164,7 +163,7 @@ def _ticked_off(rows: list, start: date, today: date, zone) -> list[str]:
 
 def _finished(rows: list, kept: list[str], start: date, today: date, zone) -> list[str]:
     """What was ticked off from `start` to `today`: reminders, then promises kept that no reminder says already."""
-    done = [_reminder_words(text) for text in reminder_private.sayable(_ticked_off(rows, start, today, zone))]
+    done = [_reminder_words(text) for text in _ticked_off(rows, start, today, zone)]
     said = {text.casefold() for text in done}
     return done + [what for what in kept if what.strip("“”").casefold() not in said]
 
@@ -179,9 +178,7 @@ def week(session: Session, now: datetime, *, headed: bool = False) -> str:
     paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session), since=start if said == "this week" else None, told=told)["text"].strip()] if notes else []
     #: What the week held comes before its counts (L-chat-485).
     paras[:0] = [lead] if (lead := composer_extra.composer_happened.happened(notes, done, "" if headed else said)) else []
-    #: One on a private note is counted and never named, so the count is still said.
-    kept_back = reminder_private.PRIVATE_REMINDER in _ticked_off(rows, start, today, zone)
-    tail = _reminder_lines(rows, start, today, zone, ahead=7, ticked=0 < len(done) <= _NAMED and not kept_back)
+    tail = _reminder_lines(rows, start, today, zone, ahead=7, ticked=0 < len(done) <= _NAMED)
     if not paras and not tail:
         return f"Nothing was written or finished {said}."
     if not paras:

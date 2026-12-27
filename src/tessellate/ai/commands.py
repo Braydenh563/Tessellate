@@ -843,12 +843,13 @@ def _has_note_saying(session: Session, content: str) -> bool:
 
 def _open_reminder_at(session: Session, text: str, due) -> bool:  # noqa: ANN001
     """Whether a waiting reminder says `text` at the same minute as `due`."""
+    from tessellate.ai.reminder_private import spoken
     from tessellate.core.database import Reminder
 
     wanted = " ".join(text.split()).casefold()
-    rows = session.execute(select(Reminder.text, Reminder.due_at).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None)).limit(500)).all()
+    rows = spoken(session, session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None)).limit(500)))
     minute = due.replace(second=0, microsecond=0, tzinfo=None)
-    return any(" ".join((t or "").split()).casefold() == wanted and d is not None and task_times.own_wall(d).replace(second=0, microsecond=0) == minute for t, d in rows)
+    return any(" ".join((t or "").split()).casefold() == wanted and d is not None and task_times.own_wall(d).replace(second=0, microsecond=0) == minute for t, d in ((r.text, r.due_at) for r in rows))
 
 
 def _duplicate_of(session: Session, parsed: dict) -> str:
@@ -859,11 +860,12 @@ def _duplicate_of(session: Session, parsed: dict) -> str:
 
 
 def _has_open_reminder(session: Session, text: str) -> bool:
+    from tessellate.ai.reminder_private import spoken
     from tessellate.core.database import Reminder
 
     wanted = " ".join(text.split()).casefold()
-    rows = session.scalars(select(Reminder.text).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None)).limit(500)).all()
-    return any(" ".join((t or "").split()).casefold() == wanted for t in rows)
+    rows = spoken(session, session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None)).limit(500)))
+    return any(" ".join((r.text or "").split()).casefold() == wanted for r in rows)
 
 
 _WHICH_NOTE = "Which note do you mean? Attach it with the paperclip, or name it, like: "

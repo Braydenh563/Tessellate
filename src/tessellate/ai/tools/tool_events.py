@@ -68,11 +68,11 @@ def _add_event(session: Session, args: dict) -> dict:
     }
 
 
-def _event_out(r: Reminder, text: str, shut: bool) -> dict:
-    """An event as the model reads it; one on a private thing says when it is and nothing else."""
+def _event_out(r: Reminder) -> dict:
+    """An event as the model reads it."""
     return {
-        "id": r.id, "text": text, "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
-        "location": None if shut else r.location or None, "people": [] if shut else reminder_detail.people_out(r.people),
+        "id": r.id, "text": r.text, "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
+        "location": r.location or None, "people": reminder_detail.people_out(r.people),
     }
 
 
@@ -82,16 +82,14 @@ def _list_events(session: Session, args: dict) -> dict:
     filters = [Reminder.kind == "event"]
     if not args.get("include_past"):
         filters.append(Reminder.done.is_(False))
-    rows = session.scalars(select(Reminder).where(*filters).order_by(Reminder.due_at, Reminder.id)).all()
+    rows = reminder_private.spoken(session, session.scalars(select(Reminder).where(*filters).order_by(Reminder.due_at, Reminder.id)))
     #: People are a JSON list (sealed in a private space), so the name is matched on the read value, not in SQL.
-    texts = reminder_private.reminder_texts(session, rows)
-    shut = {i for i, said in texts.items() if said == reminder_private.PRIVATE_REMINDER}
     person = str(args.get("person") or "").strip().casefold()
     if person:
-        rows = [r for r in rows if r.id not in shut and any(person in name.casefold() for name in reminder_detail.people_out(r.people))]
+        rows = [r for r in rows if any(person in name.casefold() for name in reminder_detail.people_out(r.people))]
     total = len(rows)
     rows = rows[offset:offset + limit]
-    events = [_event_out(r, texts[r.id], r.id in shut) for r in rows]
+    events = [_event_out(r) for r in rows]
     return {"events": events, "total": total, "offset": offset, "label": f"📅 Listed {len(events)} of {total} events"}
 
 

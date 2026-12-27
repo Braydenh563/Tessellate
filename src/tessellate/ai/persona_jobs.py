@@ -18,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.realise import say_day
-from tessellate.ai.reminder_private import PRIVATE_REMINDER, reminder_texts
+from tessellate.ai.reminder_private import spoken
 from tessellate.core.database import Reminder
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -36,13 +36,10 @@ def next_step(session: Session, text: str, titles: Iterable[str], now: datetime)
     """"Next step: ..." from the nearest open reminder sharing a word with the
     answer or the notes it cites; None when none does."""
     mine = _words(text) | _words(" ".join(titles))
-    rows = session.scalars(
-        select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), Reminder.due_at >= now.replace(tzinfo=None)).order_by(Reminder.due_at).limit(60)
-    ).all()
-    texts = reminder_texts(session, rows)
-    for row in rows:
-        said = texts[row.id]
-        if said != PRIVATE_REMINDER and _words(said) & mine:
+    wanted = select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), Reminder.due_at >= now.replace(tzinfo=None))
+    for row in spoken(session, session.scalars(wanted.order_by(Reminder.due_at)))[:60]:
+        said = row.text or ""
+        if _words(said) & mine:
             return f"Next step: {said.strip().rstrip('.')}, due {say_day(row.due_at, now.date(), short=True)}."
     return None
 

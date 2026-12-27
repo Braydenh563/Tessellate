@@ -472,7 +472,7 @@ def _reminders(session: Session, done: bool) -> list[dict]:
     return [
         {"kind": "reminder", "id": row.id, "text": row.text, "due": row.due_at, "entry_id": row.entry_id, "repeats": row.recurring not in (None, "", "none"),
          "where": f"reminder due {say_day(due, short=True)}"}
-        for row in reminder_private.nameable(session, rows) for due in (task_times.own_wall(row.due_at),)
+        for row in reminder_private.spoken(session, rows) for due in (task_times.own_wall(row.due_at),)
     ]
 
 

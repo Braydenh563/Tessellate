@@ -32,10 +32,11 @@ def _thing(question: str, unplaced) -> str:  # noqa: ANN001
 
 
 def _reminders(session: Session, ids: list[int], now) -> list[str]:  # noqa: ANN001
+    from tessellate.ai.reminder_private import spoken
     from tessellate.repo import reminders
 
     out = []
-    for row in sorted(reminders.by_ids(session, ids).values(), key=lambda r: r.due_at):
+    for row in sorted(spoken(session, reminders.by_ids(session, ids).values()), key=lambda r: r.due_at):
         due = f"{realise.localised_days(day_said(row.due_at, now))} at {clock_words.clock_time(row.due_at)}"
         out.append(f"{realise.in_quotes(row.text)}, {'done, was due' if row.done else 'due'} {due}")
     return out

@@ -346,20 +346,13 @@ def _upload_events(session: Session, lo: datetime, hi: datetime, inside) -> list
 
 
 def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
-    from tessellate.ai.reminder_private import reminder_texts
+    from tessellate.ai.reminder_private import spoken
     from tessellate.core.database import Reminder
 
     out: list[_Event] = []
-    reminders = session.scalars(
-        select(Reminder).where(
-            ((Reminder.done_at >= lo) & (Reminder.done_at < hi)) | ((Reminder.created_at >= lo) & (Reminder.created_at < hi))
-        )
-    ).all()
-    #: The answer is a statistic, so with a model up it goes to the model as
-    #: facts: a reminder made from a private note says none of its words.
-    texts = reminder_texts(session, reminders)
-    for reminder in reminders:
-        text = realise.cut_title(texts[reminder.id].strip(), 80)
+    window = ((Reminder.done_at >= lo) & (Reminder.done_at < hi)) | ((Reminder.created_at >= lo) & (Reminder.created_at < hi))
+    for reminder in spoken(session, session.scalars(select(Reminder).where(window))):
+        text = realise.cut_title((reminder.text or "").strip(), 80)
         done, made = inside(reminder.done_at), inside(reminder.created_at)
         if reminder.done and done:
             out.append((done, "done", "reminder", text))
@@ -743,13 +736,6 @@ def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | N
     return themed
 
 
-def _news(rows: list) -> list:
-    """The rows whose words may be said: a reminder on a private note is counted and is not news."""
-    from tessellate.ai.reminder_private import PRIVATE_REMINDER
-
-    return [r for r in rows if r[3] != PRIVATE_REMINDER]
-
-
 def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """The activity recap, or None when `question` is not an own-activity question with a window."""
     from tessellate.ai import question_noise
@@ -770,7 +756,7 @@ def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     themed = _themed(session, rows, asked)
     from tessellate.ai import composer_extra  # the composer's front door (tests/test_composer_boundary.py)
 
-    lines = [*composer_extra.composer_happened.recap_lead(session, _news(rows), _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
+    lines = [*composer_extra.composer_happened.recap_lead(session, rows, _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
     if len(rows) > _LIMIT and not themed:

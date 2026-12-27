@@ -36,7 +36,7 @@ def like_recurring(session, text: str, recurring: str) -> str:  # noqa: ANN001
     if not wanted or recurring in ("", "none"):
         return ""
     rows = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), Reminder.recurring == recurring).limit(200)).all()
-    return next((r.text for r in reminder_private.nameable(session, rows) if wanted <= set(study.content_stems(r.text or ""))), "")
+    return next((r.text for r in reminder_private.spoken(session, rows) if wanted <= set(study.content_stems(r.text or ""))), "")
 
 
 def asked_which(parsed: dict, entries: list, resolve) -> tuple[list, str]:  # noqa: ANN001
