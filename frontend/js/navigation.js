@@ -405,6 +405,7 @@ function mdAppLinkRow(container, para) {
 
 function renderMarkdown(container, text, depth = 0, base = 0) {
   container.replaceChildren();
+  text = stripBlockIds(text);
   let lines = unlatex(text).replace(/\r\n/g, "\n").split("\n");
   const footnotes = depth === 0 ? mdFootnotePrepare(lines) : null;
   //: A render of its own (a note card, a chat answer) indexes its own equation labels (a document indexes its whole text first, documents.js).
@@ -1231,7 +1232,7 @@ async function openHistoryEntry(entry, { from = null } = {}) {
   if (settingsModalOpen()) closeSettingsModal();
   //: Settings, the manual or Statistics closed onto the tab it was under: that page never left, so no switchTab (580ms at 4x; `renderDashboard` about 69 ms at 5,000 notes). `typeof`: router-overlays.js is lazy.
   const overOverlay = from?.tab === "settings" || (typeof OVERLAY_TABS !== "undefined" && OVERLAY_TABS[from?.tab]);
-  if (overOverlay && entry.tab === prefs.get("activeTab", null)) return;
+  if (overOverlay && entry.tab === prefs.get("activeTab")) return;
   //: Awaited: every branch below reaches straight into the tab's own file
   //: (`openWhiteboardBoard`, `openDocument`, `graphFocusModeId`), and two of
   //: those are lazily loaded now (A1). `graphFocusModeId` in particular is a
@@ -1840,8 +1841,7 @@ const lazyTabsReady = new Set();
 // there to lose, the same reasoning `switchTab`'s own `graphSimulation`
 // check below already uses for a lazy tab that was never visited.
 function hasUnsavedWork() {
-  if (typeof docDirty !== "undefined" && docDirty) return true;
-  if (noteFormDirty && appState.get("note") !== null) return true;
+  if ((typeof docDirty !== "undefined" && docDirty) || (noteFormDirty && appState.get("note") !== null)) return true;
   //: Not the capture box: its text survives a tab switch (the box stays in
   //: the page) and a reload (the draft in localStorage), so leaving loses
   //: nothing, and asking "Leave without saving?" on every tab switch while a
@@ -1868,14 +1868,15 @@ function chatMidStream() {
 //: audio is only kept as far as it was sent). Not in `hasUnsavedWork`: a tab
 //: switch leaves it running in the dock. `typeof`: meetings.js loads lazily.
 function recordingLive() {
-  return window.meetingRecordingLive?.() === true;
+  //: And unsent board changes.
+  return window.wbInstances?.outbox.size || window.meetingRecordingLive?.();
 }
 
 window.addEventListener("beforeunload", (event) => {
   //: A private chat is gone with its tab (chat-private.js), and words in a Settings row's editor (row-edit.js) with a reload.
-  const privateChat = chatConv.private && chatConv.turns.length;
+  const gone = chatConv.private && chatConv.turns.length;
   if (lockedByHand && !recordingLive()) return; //: Lock sealed the words, then loads the page afresh (`lockNow`)
-  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat && !document.querySelector(".row-editor.is-dirty")) return;
+  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !gone && !document.querySelector(".row-editor.is-dirty")) return;
   event.preventDefault();
   event.returnValue = "";
 });
@@ -1893,7 +1894,7 @@ window.addEventListener("beforeunload", (event) => {
 let tabSwitchDeclined = false;
 async function confirmLeavingUnsavedWork(name) {
   tabSwitchDeclined = false;
-  if (prefs.get("activeTab", null) === name) return true;
+  if (prefs.get("activeTab") === name) return true;
   //: **Only a document can lose words on a tab switch, and it saves first**
   //: (INBOX 711, the owner: asked again and again after Leave, on a
   //: document that read Saved, and "doesnt the document auto save??"). An

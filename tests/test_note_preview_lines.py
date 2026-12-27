@@ -26,7 +26,7 @@ def test_a_clamped_card_collapses_its_blank_lines_and_an_open_one_does_not():
     stands = """let clamped = true; const drawn = [];
       const body = "a\\n\\n \\t\\n\\nb\\nc", entry = { id: 1 }, li = {}, content = { classList: { contains: () => clamped } };
       const renderNoteInline = {}, renderNoteText = (box, text) => drawn.push(text),
-        searchHighlightTerms = () => [], footnoteMarks = (t) => t, noteRowGlance = () => {};"""
+        searchHighlightTerms = () => [], footnoteMarks = (t) => t, stripBlockIds = (t) => t, noteRowGlance = () => {};"""
     assert run(f"{fold}\n{words}\n{draw}", stands, "fillContent(); clamped = false; fillContent(); return drawn;") == ["a\nb\nc", "a\n\n \t\n\nb\nc"]
 
 

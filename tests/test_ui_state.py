@@ -20,6 +20,8 @@ from __future__ import annotations
 import pytest
 from tests._app_js import JS_DIR, app_js_text
 
+from tessellate.api.routes_settings import UI_VALUE_MAX
+
 
 def test_ui_state_round_trips(client):
     state = {"theme": "dark", "palette": "ocean", "onboardingDone": "1"}
@@ -56,7 +58,7 @@ def test_ui_state_does_not_disturb_other_preferences(client):
     "bad",
     [
         {f"key{n}": "x" for n in range(81)},        # too many keys
-        {"theme": "x" * 401},                        # one value too long
+        {"theme": "x" * (UI_VALUE_MAX + 1)},                        # one value too long
         {"k" * 41: "dark"},                          # one key too long
     ],
 )
@@ -65,6 +67,23 @@ def test_an_unbounded_ui_state_is_refused(client, bad):
     a way to fill a disk. Nothing the interface stores here is ever large."""
     refused = client.put("/preferences", json={"ui_state": bad})
     assert refused.status_code == 422
+
+
+def test_a_long_value_goes_whole_or_not_at_all(client):
+    """Your own character and a sheet of custom CSS reach the next browser whole (L-general-8500, L-general-9800): the
+    copy used to cut every value at 400 characters, half a stylesheet on the second browser."""
+    import re
+
+    js = app_js_text()
+    assert int(re.search(r"const UI_VALUE_MAX = (\d+);", js).group(1)) == UI_VALUE_MAX
+    body = js.split("function uiStatePayload()", 1)[1].split("\n}", 1)[0]
+    assert ".slice(" not in body and "UI_VALUE_MAX" in body
+    css = ".card { color: red; }" * 60
+    client.put("/preferences", json={"ui_state": {"custom-css": css}})
+    assert client.get("/preferences").json()["ui_state"]["custom-css"] == css
+    extras = js.split("const MIRRORED_UI_EXTRAS = [", 1)[1].split("];", 1)[0]
+    assert '"avatar-buddy-custom"' in extras
+    assert "nameMarkBuddyCustomReset" in js.split("function applyRestoredLook()", 1)[1].split("\n}", 1)[0]
 
 
 def test_the_frontend_watches_the_keys_it_promises_to(client):

@@ -156,7 +156,10 @@ def test_i8_a_greeting_made_for_an_empty_notebook_is_not_kept_once_notes_exist()
 
 
 def test_i9_the_tidy_button_says_what_its_number_counts_and_most_used_says_what_x4_is():
+    """Source text: the words are what the person reads."""
     tidy = (JS / "tidy.js").read_text(encoding="utf-8")
     assert '${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at' in tidy
     status = (JS / "status-quick.js").read_text(encoding="utf-8")
     assert "Opened or asked about" in status and "count.title" in status
+    #: L-general-9650: the number shown names what it counts, not only its tooltip.
+    assert 'count.textContent = nounCount(entry.access_count, "view")' in status

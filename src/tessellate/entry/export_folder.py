@@ -8,15 +8,21 @@ back whole: attachments were left behind and dates, pins, links and
 reminders were lost on the way in again. This writes, inside one zip:
 
     index.json                         the manifest: format, counts, every file
-    notes/<category>/<id>-<title>.md   the note, front matter for what
+    notes/<category>/<title>.md        the note, front matter for what
                                        markdown cannot say
-    notes/<category>/<id>-<title>.json the sidecar: every field of the note
-    notes/<category>/<id>-<title>/...  its attachments, linked from the .md
+    notes/<category>/<title>.json      the sidecar: every field of the note
+    notes/<category>/<title>/...       its attachments, linked from the .md
     notes/_recycle-bin/...             binned notes, never silently dropped
-    documents/<id>-<title>.md, .json   each document and its sidecar
+    documents/<title>.md, .json        each document and its sidecar
     documents/_recycle-bin/...         binned documents, like binned notes
-    boards/<id>-<title>.json           each board: its note and its canvas
+    boards/<title>.json, .canvas       each board: its note and its canvas,
+                                       and the same as an open JSON Canvas
     media/, recordings/, bookmarks.json  what the Library keeps (`folder_files`)
+
+**The names are for other apps** (`vault_export`): a title once in the whole
+folder, so a `[[link]]` in the reading copy finds its file in Obsidian. An
+export from before 2026-12-27 has the id in front; both read back, since the
+id is the sidecar's.
 
 **The sidecar wins.** On the way in (`read`, the "memorymap" source of
 `app_import.read`) a note with a readable sidecar is restored from it field
@@ -42,17 +48,19 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from tessellate.core import clock, paths, sealed_files
+from tessellate.core import clock, sealed_files
 from tessellate.core.jsontext import json_dict
-from tessellate.entry import folder_files, folder_refs, folder_rest, import_files
+from tessellate.entry import folder_files, folder_refs, folder_rest, import_files, manager, manager_wiki, vault_export, vault_import
 from tessellate.entry.import_spaces import space_for
 from tessellate.entry.rows import _decoded, _json, _keep_updated, _parsed, _restore, _row
 
 FORMAT = "memorymap-folder"
 VERSION = 1
 MANIFEST = "index.json"
+#: What the reading copy was when written, in its sidecar: one that differs was edited since, in another app.
+COPY = "copy"
 ATTACHMENTS_MARK = "<!-- memorymap:attachments -->"
-BIN_FOLDER = "_recycle-bin"
+BIN_FOLDER = vault_export.BIN_FOLDER
 
 #: Entry columns the sidecar does not carry, with the reason. Everything else
 #: is written under its own name.
@@ -355,8 +363,15 @@ def _front_matter(record: dict) -> tuple[list[str], str]:
     return front, text
 
 
-def note_markdown(record: dict, folder_name: str) -> str:
+def _own_file(record: dict, folder_name: str, named):  # noqa: ANN001, ANN202
+    """`named`, with a file on the note itself by the path that is its alone: `[[plan.png]]` may be in ten notes' folders."""
+    own = {a["file"].lower(): a["file"] for a in record["attachments"]}
+    return lambda target, whole=False: f"{folder_name}/{own[target.lower()]}" if target.lower() in own else named(target, whole=whole)
+
+
+def note_markdown(record: dict, folder_name: str, named=lambda target, whole=False: None) -> str:  # noqa: ANN001
     front, text = _front_matter(record)
+    text = text if record["sealed"] else vault_export.linked(text, _own_file(record, folder_name, named))
     body = "\n".join(front) + f"\n\n{text}\n"
     if record["attachments"]:
         lines = [f"- [{a['file']}]({quote(folder_name)}/{quote(a['file'])})" for a in record["attachments"]]
@@ -364,37 +379,54 @@ def note_markdown(record: dict, folder_name: str) -> str:
     return body
 
 
-def _note_base(record: dict) -> str:
-    folder = BIN_FOLDER if record.get("is_deleted") else paths.slug(record["category"])
-    title = "private" if record.get("is_private") else _front_matter(record)[1]  # the words, not a properties block
-    return f"notes/{folder}/{record['id']}-{paths.slug(title)}"
+def _named_files(session, related: _Related, entries: list, documents: list) -> vault_export.Files:  # noqa: ANN001
+    """Every path before the first is written: a link names a file further on."""
+    rows = []
+    for adapter, entry in entries:
+        kept = vault_export.folder_path(related.category.get(entry.category_id, manager.UNCATEGORISED))
+        folder = "boards" if adapter.kind == "board" else f"notes/{BIN_FOLDER if entry.is_deleted else kept}"
+        rows.append(vault_export.note_row(entry, folder, board=adapter.kind == "board"))
+    for document in documents:
+        folder = f"documents/{BIN_FOLDER}" if document.deleted_at else "documents"
+        rows.append(vault_export.Row("document", document.id, folder, document.title or "", linkable=False, binned=bool(document.deleted_at)))
+    return vault_export.Files(session, rows, related.media)
 
 
-def _write_note(archive: zipfile.ZipFile, record: dict, uploads_dir: Path, stored: dict, media: set) -> tuple[dict, list[str]]:
+def _write_note(archive: zipfile.ZipFile, record: dict, uploads_dir: Path, stored: dict, files: vault_export.Files) -> tuple[dict, list[str]]:
     """The note's three parts. Returns its manifest row and the attachments
     whose file was missing from the uploads folder."""
-    base = _note_base(record)
+    base = files.base["note", record["id"]]
     folder_name = posixpath.basename(base)
-    archive.writestr(f"{base}.md", folder_files.pointed(note_markdown(record, folder_name), base, media))
+    copy = folder_files.pointed(note_markdown(record, folder_name, files.named), base, files.media)
+    record = record if record["sealed"] else {**record, COPY: vault_export.stamp(copy)}
+    archive.writestr(f"{base}.md", copy)
     archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
-    files, missing = [], []
+    written, missing = [], []
     for attachment in record["attachments"]:
         path = uploads_dir / stored[(record["id"], attachment["file"])]
         member = f"{base}/{attachment['file']}"
         if path.is_file() and not sealed_files.is_sealed(path):
             archive.write(path, member)
-            files.append(member)
+            written.append(member)
         elif path.is_file():
             # An open private space the person chose to export: its notes
             # go out readable, so its files do too (L-world-class-52).
             try:
                 archive.writestr(member, sealed_files.read(path))
-                files.append(member)
+                written.append(member)
             except sealed_files.SealedError:
                 missing.append(member)
         else:
             missing.append(member)
-    return {"id": record["id"], "md": f"{base}.md", "sidecar": f"{base}.json", "attachments": files}, missing
+    return {"id": record["id"], "md": f"{base}.md", "sidecar": f"{base}.json", "attachments": written}, missing
+
+
+def _write_board(archive: zipfile.ZipFile, record: dict, files: vault_export.Files) -> dict:
+    base = files.base["note", record["id"]]
+    archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
+    if not record.get("is_private"):
+        archive.writestr(f"{base}{vault_import.CANVAS}", vault_export.canvas(record["canvas"], files.path_of))
+    return {"id": record["id"], "file": f"{base}.json"}
 
 
 def _stored_names(related: _Related) -> dict:
@@ -422,15 +454,14 @@ def _categories(session) -> list[dict]:  # noqa: ANN001
             for c in session.scalars(select(Category).order_by(Category.id))]
 
 
-def _write_documents(archive: zipfile.ZipFile, session, related: _Related) -> list[dict]:  # noqa: ANN001
-    from tessellate.repo.content import walk
-
+def _write_documents(archive: zipfile.ZipFile, documents: list, related: _Related, files: vault_export.Files) -> list[dict]:
     rows = []
-    for _adapter, document in walk(session, ("document",)):
+    for document in documents:
         record = document_record(document, related)
-        folder = f"documents/{BIN_FOLDER}" if document.deleted_at else "documents"
-        base = f"{folder}/{document.id}-{paths.slug(document.title)}"
-        archive.writestr(f"{base}.md", folder_files.pointed(document.content or "", base, related.media))
+        base = files.base["document", document.id]
+        copy = folder_files.pointed(vault_export.linked(document.content or "", files.named), base, related.media)
+        record[COPY] = vault_export.stamp(copy)
+        archive.writestr(f"{base}.md", copy)
         archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
         rows.append({"id": document.id, "md": f"{base}.md", "sidecar": f"{base}.json"})
     return rows
@@ -451,21 +482,21 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None, 
     related.links.update({at: [ln for ln in found if ln.target_entry_id not in gone] for at, found in related.links.items()})
     kept = folder_files.kept(session, related.spaces, gone, leave_private)
     related.media = kept.names
+    papers = [document for _adapter, document in walk(session, ("document",))]
+    files = _named_files(session, related, entries, papers)
     notes, boards, missing = [], [], []
     for done, (adapter, entry) in enumerate(entries, 1):
         record = note_record(entry, related, uploads_dir)
         if adapter.kind == "board":
             record["canvas"] = board_canvas(session, entry.id, gone)
-            path = f"boards/{entry.id}-{paths.slug('private' if entry.is_private else record['content'])}.json"
-            archive.writestr(path, json.dumps(record, ensure_ascii=False, indent=1))
-            boards.append({"id": entry.id, "file": path})
+            boards.append(_write_board(archive, record, files))
         else:
-            row, lost = _write_note(archive, record, uploads_dir, stored, related.media)
+            row, lost = _write_note(archive, record, uploads_dir, stored, files)
             notes.append(row)
             missing.extend(lost)
         if progress is not None:
             progress(done, len(entries))
-    documents = _write_documents(archive, session, related)
+    documents = _write_documents(archive, papers, related, files)
     rest = folder_rest.export(session, archive, related.spaces, kept, missing)
     manifest = {
         "format": FORMAT, "version": VERSION, "app_version": __version__,
@@ -499,7 +530,7 @@ def _prefix(names: list[str]) -> str:
     return ""
 
 
-def _strip_attachments(body: str) -> str:
+def strip_attachments(body: str) -> str:
     at = body.find(ATTACHMENTS_MARK)
     return body[:at].rstrip() if at >= 0 else body
 
@@ -517,8 +548,9 @@ def _place(rel: str, data: bytes, bases: set[str], groups: dict) -> bool:
     """File one member under its note, document or board. False when it is
     none of them."""
     base, ext = posixpath.splitext(rel)
-    if rel.startswith("boards/") and ext == ".json":
-        groups["boards"][base] = data
+    if rel.startswith("boards/") and ext in (".json", vault_import.CANVAS):
+        if ext == ".json":  # the canvas beside it is the same board for another app
+            groups["boards"][base] = data
     elif rel.startswith("notes/") and posixpath.dirname(rel) in bases:
         #: Before the note test: an attached `.json` or `.md` is a file.
         groups["notes"].setdefault(posixpath.dirname(rel), _Parts()).files[posixpath.basename(rel)] = data
@@ -555,7 +587,7 @@ def _from_markdown(text: str, parse_frontmatter) -> dict:  # noqa: ANN001
     matter says, the rest at the defaults."""
     meta, body = parse_frontmatter(text) if parse_frontmatter else ({}, text)
     created = meta.get("created")
-    return {"content": folder_files.addressed(_strip_attachments(body)).strip(), "sealed": False, "category": meta.get("category"),
+    return {"content": folder_files.addressed(strip_attachments(body)).strip(), "sealed": False, "category": meta.get("category"),
             "tags": list(meta.get("tags") or []), "pinned": bool(meta.get("pinned")),
             "created_at": created.isoformat() if isinstance(created, datetime) else None,
             "attachments": [], "links": [], "reminders": []}
@@ -584,6 +616,39 @@ def _note_record(base: str, parts: _Parts, parse_frontmatter, skipped: list[str]
     return record
 
 
+def _titles(groups: dict) -> dict[str, str]:
+    """Each note's and board's file name to what the note is called, for the links of a copy that was edited."""
+    out = {}
+    for base, parts in groups["notes"].items():
+        record = _json(parts.sidecar) if parts.sidecar is not None else None
+        if record and not record.get("sealed"):
+            out[posixpath.basename(base).lower()] = manager_wiki.opening_name(record.get("content"))
+    for base, data in groups["boards"].items():
+        out[f"{posixpath.basename(base)}{vault_import.CANVAS}".lower()] = manager_wiki.opening_name((_json(data) or {}).get("content"))
+    return {name: title for name, title in out.items() if title}
+
+
+def _edited(base: str, parts: _Parts, record: dict | None, groups: dict) -> str | None:
+    """The reading copy, when it was changed after the export, with its links as the app writes them."""
+    copy = _decoded(parts.md) if record and record.get(COPY) and parts.md is not None else None
+    if copy is None or vault_export.stamp(copy) == record[COPY]:
+        return None
+    if "titles" not in groups:
+        groups["titles"] = _titles(groups)
+    return vault_export.unlinked(copy, posixpath.basename(base), groups["titles"])
+
+
+def _with_edits(record: dict, copy: str, parts: _Parts, parse_frontmatter) -> dict:  # noqa: ANN001
+    """The note as it was, with the words, properties and new files of a copy edited in another app. What the front
+    matter says of the app's own fields (category, tags, pin) stays the sidecar's, which knows them whole."""
+    now = _from_markdown(copy, parse_frontmatter)
+    if not now["content"]:
+        return record
+    known = {attachment.get("file") for attachment in record.get("attachments") or []}
+    added = [{"file": name, "filename": name} for name in sorted(set(parts.files) - known)]
+    return {**record, "content": now["content"], "was": record.get("content"), "attachments": [*(record.get("attachments") or []), *added]}
+
+
 def _imported(base: str, record: dict, parts: _Parts, skipped: list[str]) -> dict:
     """One note as `app_import.Imported`'s fields (built there: this module
     is imported by that one, never the other way)."""
@@ -604,7 +669,7 @@ def _imported(base: str, record: dict, parts: _Parts, skipped: list[str]) -> dic
             "path": base, "record": record, "files": files}
 
 
-def _documents_in(documents: dict, skipped: list[str]) -> list[dict]:
+def _documents_in(documents: dict, groups: dict, skipped: list[str]) -> list[dict]:
     out = []
     for base in sorted(documents):
         record = _json(documents[base].sidecar) if documents[base].sidecar else None
@@ -612,6 +677,8 @@ def _documents_in(documents: dict, skipped: list[str]) -> list[dict]:
         if record is None and text is None:
             skipped.append(f"{base}: the document could not be read")
             continue
+        if (copy := _edited(base, documents[base], record, groups)) is not None:
+            record["content"] = folder_files.addressed(copy)
         out.append(record or {"title": posixpath.basename(base), "content": folder_files.addressed(text or ""), "file_type": "md"})
     return out
 
@@ -624,16 +691,19 @@ def read(files: list[tuple[str, bytes]], parse_frontmatter=None) -> tuple[list[d
     notes: list[dict] = []
     groups, manifest = _group(files, _prefix([name for name, _ in files]), skipped)
     for base in sorted(groups["notes"]):
-        record = _note_record(base, groups["notes"][base], parse_frontmatter, skipped)
+        parts = groups["notes"][base]
+        record = _note_record(base, parts, parse_frontmatter, skipped)
+        if (copy := _edited(base, parts, record, groups)) is not None:
+            record = _with_edits(record, copy, parts, parse_frontmatter)
         if record is not None:
-            notes.append(_imported(base, record, groups["notes"][base], skipped))
+            notes.append(_imported(base, record, parts, skipped))
     for base in sorted(groups["boards"]):
         record = _json(groups["boards"][base])
         if record is None or not isinstance(record.get("content"), str):
             skipped.append(f"{base}.json: the board could not be read")
             continue
         notes.append(_imported(base, record, _Parts(), skipped))
-    extra = {"documents": _documents_in(groups["documents"], skipped),
+    extra = {"documents": _documents_in(groups["documents"], groups, skipped),
              "categories": (manifest or {}).get("categories") or [],
              **folder_rest.read(groups["reminders"], groups["chats"], skipped), **folder_files.read(groups["kept"], skipped)}
     return notes, skipped, extra
@@ -661,6 +731,13 @@ def _existing_notes(session, notes: list) -> dict:  # noqa: ANN001
             found[_fingerprint(entry.created_at, entry.content)] = entry.id
             found.setdefault(_fingerprint(entry.created_at, _readable(entry)[0]), entry.id)
     return found
+
+
+def here(session, notes: list) -> tuple[dict[str, int], set[str]]:  # noqa: ANN001
+    """For the preview: the notes already here by their keys, and the keys of those whose copy was edited since."""
+    found = _existing_notes(session, notes)
+    edited = {n.key for n in notes if "was" in (n.record or {}) and _fingerprint(n.created, n.record["was"]) in found}
+    return {n.key: found[mark] for n in notes if (mark := _fingerprint(n.created, n.body)) in found}, edited
 
 
 #: Columns `_make_entry` sets itself, or the second pass does.

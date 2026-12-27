@@ -82,7 +82,11 @@ def test_a_moved_scrim_drops_the_blur_and_the_presses() -> None:
     lazy = (CSS / "panel-movable-lazy.css").read_text(encoding="utf-8")
     overlay = lazy[lazy.index('[data-panel-moved]:is(.modal-overlay, [id$="-overlay"]) {') :]
     assert "pointer-events: none" in overlay[: overlay.index("}")]
-    assert "backdrop-filter: none" in _rule("07-whiteboard-misc.css", "dialog[data-panel-moved]::backdrop")
+    # A dialog's scrim is a flat dim everywhere now (blur is spent once per place), so a moved one has none to drop.
+    for sheet in CSS.glob("*.css"):
+        for rule in re.findall(r"::backdrop[^{}]*\{([^}]*)\}", sheet.read_text(encoding="utf-8")):
+            assert "blur" not in rule and "--glass-filter" not in rule, sheet.name
+    assert "background: transparent" in _rule("panel-movable-lazy.css", "dialog[data-panel-moved]::backdrop")
     assert "backdrop-filter: none" in _rule("01-forms-settings.css", ".modal-overlay[data-panel-moved]")
 
 

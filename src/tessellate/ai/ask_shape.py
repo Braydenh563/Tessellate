@@ -114,10 +114,11 @@ def _section(notes: list[Row], question: str, words: ask_claim.Words) -> Said | 
         return None
     found = []
     for note_id, content in notes:
-        named = _heading_words(study.note_title(content, size=60))
         for head, body in _sections(content):
             held = _heading_words(head)
-            if body and len(held) >= 2 and held <= asked and ("not" in held) == ("not" in asked) and asked - held <= named:
+            #: The note's own name last: it is read for the few notes that have such a section.
+            if (body and len(held) >= 2 and held <= asked and ("not" in held) == ("not" in asked)
+                    and asked - held <= _heading_words(study.note_title(content, size=60))):
                 found.append((note_id, content, head, body))
     if not found:
         return None

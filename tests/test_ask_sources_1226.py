@@ -170,6 +170,22 @@ def test_a_binned_private_or_edited_note_says_so_instead_of_a_line():
     assert quoted(row, "Nothing alike.", {"content": "Nothing alike."}) == {"why": "No single line of this note says it."}
 
 
+def test_marks_the_servers_line_lost_are_not_an_edit():
+    note = "# Rota\n\n- [ ] Water the **greenhouse** on [Mondays](https://example.org), ask [[Priya|her]]"
+    row = {"note_id": 1, "source": "Water the greenhouse on [Mondays](https://example.org), ask her"}
+    assert "line" in quoted(row, note, {"content": note})
+    assert quoted(row, note, {"content": note.replace("Mondays", "Fridays")})["why"].startswith("Edited")
+
+
+def test_a_boards_line_is_looked_for_in_its_words_not_its_entry():
+    tree = {"title": "Garden plan", "roots": [{"kind": "text", "text": "Raised beds go by the south wall", "children": [{"kind": "link", "text": "", "children": []}]}]}
+    outline = run(f"P.boardOutline({json.dumps(tree)})")
+    assert outline == "# Garden plan\n\n- Raised beds go by the south wall\n  - (untitled) [link]"
+    row = {"note_id": 5, "kind": "board", "source": "Raised beds go by the south wall"}
+    assert quoted(row, None, {"content": outline}) == {"line": "Raised beds go by the south wall"}
+    assert "/tree" in SOURCE.read_text()
+
+
 def test_one_renderer_and_the_old_forms_are_gone():
     code = app_js_text()
     assert "Kit.answerSources(target" in code

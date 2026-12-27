@@ -536,8 +536,27 @@ def claim_span(content: str, sentence: str, start: int = 0) -> tuple[int, int] |
     words = sentence.split()
     if not words:
         return None
-    match = re.compile(r"\s+".join(map(re.escape, words))).search(content, start)
-    return match.span() if match else None
+    #: Read by hand: a pattern compiled for each sentence was a third of a name's page (668 of them, L-general-6366).
+    at = content.find(words[0], start)
+    while at >= 0:
+        end = _words_end(content, words, at)
+        if end:
+            return at, end
+        at = content.find(words[0], at + 1)
+    return None
+
+
+def _words_end(content: str, words: list[str], at: int) -> int:
+    """Where `words` end when they stand at `at`, with any run of space between them; 0 when they do not."""
+    end = at + len(words[0])
+    for word in words[1:]:
+        begin = end
+        while begin < len(content) and content[begin].isspace():
+            begin += 1
+        if begin == end or not content.startswith(word, begin):
+            return 0
+        end = begin + len(word)
+    return end
 
 
 #: How many dated changes an entity page lists: the newest say what is true now.

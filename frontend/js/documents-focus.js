@@ -674,6 +674,7 @@
       setDocToolbarCollapsed(!docToolbarCollapsed())
     );
     $("doc-format-show")?.addEventListener("click", () => toggleDocToolbar());
+    $("doc-cite")?.addEventListener("click", () => docCite.atCursor());
     // The capture box gets its gutter here, once, with the strip that toggles it.
     //: The Notes strips are wired when that page is built, not before: a bare `$` here built it (1,092 elements) in a Documents open.
     onSurface("notes", () => {

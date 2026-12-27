@@ -4,14 +4,18 @@
 checkout, or a notebook folder that went read-only, is answered from the build
 line instead of guessed at. The commit is a stamp, not a measurement: the
 environment variable (set by the Docker build or the packaging step), then a
-`SOURCE_COMMIT` file beside the package, then the checkout's own `.git`, read
-without running `git`. None of those is the person's data.
+`SOURCE_COMMIT` file beside the package (`<commit> [YYYY-MM-DD]`), then the
+checkout's own `.git`, read without running `git`. Its day comes from the same
+stamp, else from `git` when it is installed (a commit's date is compressed, often
+packed). None of those is the person's data.
 """
 
 from __future__ import annotations
 
 import os
 import re
+import shutil
+import subprocess
 from functools import cache
 from pathlib import Path
 
@@ -25,6 +29,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 _STAMP_FILES = (_PACKAGE / "SOURCE_COMMIT", _PACKAGE.parent.parent / "SOURCE_COMMIT")
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 _HEX = re.compile(r"^[0-9a-f]+$")
+_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _git_dir(root: Path) -> Path | None:
@@ -81,18 +86,43 @@ def _clean(value: str) -> str:
     return value[:12] if _HEX.match(value) else ""
 
 
+def _stamped() -> tuple[str, str]:
+    """`(commit, day)` the build was stamped with: the environment, then a stamp file; "" for what neither says."""
+    found = _clean(os.getenv("TESSELLATE_SOURCE_COMMIT", ""))
+    if found:
+        return found, os.getenv("TESSELLATE_SOURCE_DATE", "").strip()[:10]
+    for stamp in _STAMP_FILES:
+        try:
+            words = stamp.read_text(encoding="utf-8").split()
+        except OSError:
+            continue
+        if words and _clean(words[0]):
+            return _clean(words[0]), words[1][:10] if len(words) > 1 else ""
+    return "", ""
+
+
 @cache
 def source_commit(root: Path = _ROOT) -> str:
     """The commit this code came from, or "" (an installed build that carries no history)."""
-    found = _clean(os.getenv("TESSELLATE_SOURCE_COMMIT", ""))
-    for stamp in () if found else _STAMP_FILES:
+    return _stamped()[0] or (_git_head() if root == _ROOT else _read_git(root))
+
+
+@cache
+def source_date(root: Path = _ROOT) -> str:
+    """The day that commit was made, `YYYY-MM-DD`, or "" when neither the stamp nor `git` can say."""
+    commit, day = _stamped()
+    git = shutil.which("git")
+    if not commit and git and (commit := source_commit(root)):
         try:
-            found = _clean(stamp.read_text(encoding="utf-8"))
-        except OSError:
-            continue
-        if found:
-            break
-    return found or (_git_head() if root == _ROOT else _read_git(root))
+            #: A fixed argument list and a commit `_read_git` matched as 40 hex digits.
+            done = subprocess.run(
+                [git, "-C", str(root), "show", "-s", "--format=%cd", "--date=short", commit],
+                capture_output=True, text=True, timeout=5, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            day = done.stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    return day if _DAY.match(day) else ""
 
 
 def data_dir_writable(path: str | os.PathLike[str]) -> bool:
