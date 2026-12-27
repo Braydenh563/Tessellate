@@ -1208,7 +1208,7 @@ def check_companion_card() -> str:
         said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", json.dumps(signed_in(port)("/logs?limit=500")))
         need(said, "the Logs screen does not say why the card is used")
     end_app(port)
-    return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; the log says {said[1]!r}"
+    return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; this check forces the card, so the log says {said[1]!r}"
 
 
 def signed_in(port: int):  # noqa: ANN201
