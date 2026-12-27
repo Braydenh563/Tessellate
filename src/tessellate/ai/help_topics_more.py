@@ -474,7 +474,7 @@ MORE_TOPICS: list[dict] = [
             "- A re-import adds only what is new and keeps your edits.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
-            "- After the import, the toast's Undo bins exactly those notes and boards and takes the files out of the Library. Undo this import in its report does the same later, after a restart too.\n"
+            "- After the import, the toast's Undo bins exactly those notes and boards and takes the files out of the Library.\n- Undo this import, in its report, does the same later, after a restart too.\n"
             "- Each import keeps a report: See the report when it ends, or Report in the Activity panel.\n"
             "- If the app closes part way, what came in stays and the rest comes in at the next start, which says so.\n"
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
