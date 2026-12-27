@@ -12,7 +12,10 @@ the aboutkit branch, hold that half).
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
+
+from tessellate.core import extras
 
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHERS = ("start", "start-desktop", "tools", "doctor", "reinstall", "uninstall")
@@ -47,3 +50,21 @@ def test_the_packaged_repair_is_the_exe_flag_not_a_script():
     iss = (ROOT / "packaging" / "windows" / "installer.iss").read_text(encoding="utf-8")
     assert 'Parameters: "--desktop --reinstall"' in iss
     assert "reinstall.bat" not in iss and "tools.bat" not in iss and "doctor.bat" not in iss
+
+
+def test_the_build_fetches_what_needle_downloads_on_windows_and_names_each_by_its_hash(tmp_path, monkeypatch):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packaging"))
+    import fetch_bundled
+
+    wanted = [d for d in extras.EXTRAS_BY_ID["needle"].downloads if d.platform in ("", "windows-x86_64")]
+    asked = []
+    monkeypatch.setattr(fetch_bundled, "_fetch", lambda url, target, item, open_url: asked.append((url, target.name, item["sha256"])))
+    fetch_bundled.fetch_setup_extras(tmp_path)
+    assert asked == [(d.url, d.sha256, d.sha256) for d in wanted]
+    assert len(wanted) == 3, "the engine, the weights and their licence"
+
+
+def test_setup_installs_the_needle_files_the_build_fetched():
+    """L-general-740; only CI's Windows runner can compile the installer."""
+    installer = (ROOT / "packaging/windows/installer.iss").read_text(encoding="utf-8")
+    assert r'Source: "..\..\setup-extras\*"; DestDir: "{app}\setup-extras"' in installer

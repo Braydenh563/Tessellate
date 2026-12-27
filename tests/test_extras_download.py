@@ -20,7 +20,6 @@ import hashlib
 import http.server
 import io
 import re
-import sys
 import tarfile
 import threading
 import time
@@ -661,17 +660,3 @@ def test_a_carried_file_that_is_not_the_pinned_one_is_refused(client, monkeypatc
     _wait()
     assert extras.current().outcome == "failed"
     assert not extra_downloads.folder(patched).exists()
-
-
-def test_the_build_fetches_what_needle_downloads_on_windows_and_names_each_by_its_hash(tmp_path, monkeypatch):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packaging"))
-    import fetch_bundled
-
-    wanted = [d for d in extras.EXTRAS_BY_ID["needle"].downloads if d.platform in ("", "windows-x86_64")]
-    asked = []
-    monkeypatch.setattr(fetch_bundled, "_fetch", lambda url, target, item, open_url: asked.append((url, target.name, item["sha256"])))
-    fetch_bundled.fetch_setup_extras(tmp_path)
-    assert asked == [(d.url, d.sha256, d.sha256) for d in wanted]
-    assert len(wanted) == 3, "the engine, the weights and their licence"
-    installer = (Path(__file__).resolve().parents[1] / "packaging/windows/installer.iss").read_text(encoding="utf-8")
-    assert r'Source: "..\..\setup-extras\*"; DestDir: "{app}\setup-extras"' in installer  # Source text: CI compiles it

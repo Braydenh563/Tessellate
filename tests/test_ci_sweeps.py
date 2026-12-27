@@ -48,7 +48,6 @@ def test_the_ci_job_runs_the_script_and_the_script_runs_the_list() -> None:
 
 
 def _plan(*args: str, env: dict | None = None) -> list[list[str]]:
-    import os
     import subprocess
 
     done = subprocess.run(
@@ -132,6 +131,12 @@ def test_the_runs_that_time_nothing_share_the_box_and_the_rest_run_alone(tmp_pat
     assert seen["animcost", "start"][1] not in (*walkers, seen["docks", "start"][1])
     # A 500 or a traceback is in the server's log, so it goes up with the sweeps' logs.
     assert len(list((tmp_path / ".sweeps").glob("server-*.log"))) == 4
+    # A server that does not start (its port is taken): nothing runs against that port, and the run is named.
+    (tmp_path / "seen").unlink()
+    (sweeps / "serve.sh").write_text('mkdir -p "$2"; [ "$1" != 59100 ]\n', encoding="utf-8")
+    done = subprocess.run(["bash", "scripts/ci_sweeps.sh"], cwd=tmp_path, capture_output=True, text=True, timeout=60, env={**os.environ, "PORT": "59100"})
+    assert done.returncode == 1 and "no server" in done.stdout, done.stdout + done.stderr
+    assert "127.0.0.1:59100" not in (tmp_path / "seen").read_text(encoding="utf-8")
 
 
 def test_the_slices_split_the_runs_and_each_fits_the_job() -> None:

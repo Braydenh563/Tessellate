@@ -24,7 +24,7 @@ cd "$ROOT"
 # animation, heap, scrolling) stays out of both lists and runs after, alone, on a
 # server of its own. A new sweep runs alone until it is listed.
 WALKERS=" errors fontmatrix deepflows contrast "
-SHARED=" errors fontmatrix deepflows contrast gaps spacing keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders wbphone draftreadonly hoveronly wbtopbar820 docdaily docfallback doctabs mindmapcurve tagoffer imagecardfoot maptwokinds mapdoors canvasconventions wbshapetext calheadalign maplayouts maptheme mapviewmenu maplinkcue wbexportimage ctrlwheelzoom graphphone wbtopbar noteobject docks libreadingfoot libreader doccodecopy dockeyboard doctoolbarstate slashicons uitrio spinners asktab touch phonesidebar phonecapture tourdim toursteps profilelook iconfloor noteeditrerender wbpresentcursor "
+SHARED=" errors fontmatrix deepflows contrast gaps spacing keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders wbphone draftreadonly hoveronly wbtopbar820 docdaily docfallback doctabs mindmapcurve tagoffer imagecardfoot maptwokinds mapdoors canvasconventions wbshapetext calheadalign maplayouts maptheme mapviewmenu maplinkcue wbexportimage ctrlwheelzoom graphphone wbtopbar noteobject docks libreadingfoot libreader doccodecopy dockeyboard doctoolbarstate slashicons uitrio spinners touch phonesidebar phonecapture tourdim toursteps profilelook iconfloor noteeditrerender wbpresentcursor "
 LANES="${LANES:-3}"
 
 runs() {
@@ -78,7 +78,9 @@ sweep() {
   # The seeded sweeps (libreader, libreadingfoot) write their readings into the
   # served notebook's database, so they are told where it is.
   export DATA="$DATA_ROOT/srv$srv" BASE="http://127.0.0.1:$((PORT + srv))"
-  [ -d "$DATA" ] || bash scratchpad/ui-sweeps/serve.sh $((PORT + srv)) "$DATA" || { echo "$label" >> "$LOGS/failed"; return; }
+  # A server that does not start leaves no dir: nothing runs against, or kills,
+  # whatever else holds the port.
+  [ -d "$DATA" ] || bash scratchpad/ui-sweeps/serve.sh $((PORT + srv)) "$DATA" || { rm -rf "$DATA"; echo "FAIL  $label  no server"; echo "$label" >> "$LOGS/failed"; return; }
   # shellcheck disable=SC2086  # env is VAR=value words by design
   if env $env \
       timeout 300 node "scratchpad/ui-sweeps/$name.js" < /dev/null > "$log" 2>&1; then
