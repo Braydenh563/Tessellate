@@ -244,7 +244,7 @@ def _verdict(how: str, yes_no: bool, first: str, big: str, small: str, size: str
 # --- code that will not run ------------------------------------------------------------------
 
 _FIX_CODE = re.compile(r"^(?:please |can you |help me )*(?:debug|fix|check|what'?s wrong with|whats wrong with|why (?:doesn'?t|won'?t|wont|doesnt) (?:this|it) (?:work|run))\b[^:\n]{0,40}(?::|\n)\s*(?P<code>.+)$", re.I | re.S)
-_PYTHON = re.compile(r"^\s*(?:for|while|if|def|class|import|from|print|return|try|with|elif|else)\b|\bprint\s*\(|\w+\s*=\s*\[|\brange\(", re.M)
+_PYTHON = re.compile(r"^[^\S\n]*(?:for|while|if|def|class|import|from|print|return|try|with|elif|else)\b|\bprint\s*\(|\w+\s*=\s*\[|\brange\(", re.M)
 _HEAD = re.compile(r"^(?P<head>\s*(?:for .+? in .+?\)|(?:if|while|elif) .+?|def \w+\(.*?\)|else|try|class \w+))\s+(?P<body>(?:print|return|\w+\s*=|\w+\().*)$")
 
 

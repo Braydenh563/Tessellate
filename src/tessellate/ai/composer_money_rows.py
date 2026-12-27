@@ -21,7 +21,6 @@ from datetime import date, datetime
 
 from tessellate.core.calendar_words import month_said
 from tessellate.ai import composer_money_records as money_records, realise, recognise
-from tessellate.core.lazyre import kept_rx
 
 _MONEY = re.compile(r"\b(?:expenses?|spen[dt]|spending|amounts?|costs?|cost|budgets?|money|paid|payments?|bills?|figures)\b|\bwent on\b|\bexpensive\b", re.I)
 _CHANGE = re.compile(r"\b(?:chang\w*|gone (?:up|down)|go(?:ne)? (?:up|down)|went (?:up|down)|ris(?:e|en)|rose|increase\w*|decrease\w*|over time|history)\b|^what has my .+ been\b", re.I)
@@ -80,7 +79,7 @@ def _named(text: str, cats: list[str]) -> list[str]:
     words = " ".join(_stem(w) for w in re.findall(r"[a-z']+", text.lower()))
     found = []
     for cat in cats:
-        hit = kept_rx(rf"\b{re.escape(' '.join(_stem(w) for w in cat.split()))}\b").search(words)
+        hit = re.search(rf"\b{re.escape(' '.join(_stem(w) for w in cat.split()))}\b", words)
         if hit:
             found.append((hit.start(), cat))
     return [cat for _at, cat in sorted(found)]

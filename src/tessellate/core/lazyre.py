@@ -17,8 +17,6 @@ import re
 import threading
 from collections.abc import Callable
 
-from tessellate.core import text_memo
-
 _lock = threading.Lock()
 #: Every pattern made and not compiled yet, for `compile_ahead`.
 _waiting: list[LazyPattern] = []
@@ -59,12 +57,18 @@ def lazy_compile(pattern: str, flags: int = 0) -> LazyPattern:
     return LazyPattern(pattern, flags)
 
 
-@text_memo.lru(4096)
+#: What `kept_rx` has made, one per row of the app's tables.
+_kept: dict[tuple[str, int], re.Pattern] = {}
+
+
 def kept_rx(pattern: str, flags: int = 0) -> re.Pattern:
-    """A pattern out of a table, or built from a word, compiled once. `re.search(row, text)` leans on Python's own cache,
-    which holds 512 for the whole app: past that every question compiled hundreds of them again.
-    Forgotten with the other memos: a category's name may be the word."""
-    return re.compile(pattern, flags)
+    """A pattern out of one of the app's own tables, compiled once. `re.search(row, text)` leans on Python's cache, which
+    holds 512 for the whole app: past that every question compiled hundreds of them again. Never for a pattern built from
+    a person's words, which nothing here would forget when a note is sealed."""
+    made = _kept.get((pattern, flags))
+    if made is None:
+        made = _kept[pattern, flags] = re.compile(pattern, flags)
+    return made
 
 
 def outside(pattern, said, text: str) -> str:

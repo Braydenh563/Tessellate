@@ -188,8 +188,6 @@ def test_a_card_is_looked_up_by_what_was_said_not_by_going_through_them_all(monk
 
 def test_a_question_asked_again_compiles_no_table_of_patterns(client):
     """Python keeps 512 inline patterns for the whole app; past that each question compiled 400 again, 40 ms of every answer."""
-    import re
-
     asks = ["who's doing the payments bug", "what's the guest wifi called", "how much is my rent", "how many nights is japan altogether"]
     for ask in asks * 2:
         _talk(client, ["The payments bug is with Priya."], ask)
