@@ -112,6 +112,9 @@ below). Versioning is `0.x` while the app stabilises.
 - The constellation says each category's count on a past day too, under its name.
 - Editors: a line written right to left (Arabic, Hebrew) is laid out from the right in documents, code files and note boxes, with its bullet, quote bar and indent guides on that side (L-documents-7840).
 - Fixed: Ctrl+F with a writing check's menu open over a note's edit box searches that note, not the page, and closing the menu puts the cursor back in the box (L-documents-9300).
+- Back to top no longer stands on the AI Skills cards, and a theme's preview notice on a phone is one row.
+- Mind map: a press on a line selects its topic, so a bend grip left behind another topic can be pressed again.
+- With a window open, Tab past its last control reaches a notice's Undo, then returns to the window.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.

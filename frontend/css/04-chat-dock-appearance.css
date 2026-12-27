@@ -73,6 +73,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   #tab-notes #ask > .dock {
     margin-right: calc(-1px - var(--scroll-top-clearance) - var(--space-3));
   }
+  /* AI Skills' arrow stands left of its history column, over the cards: the same gutter (L-ui-modernisation-9650). */
+  #library-view-skills #skills-dashboard-list {
+    padding-inline-end: var(--scroll-top-clearance);
+  }
 }
 
 /* --- the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) ----------
@@ -6135,4 +6139,18 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 .ask-again-tail > .chip {
   min-width: 0;
+}
+
+/* A theme's preview notice on a phone is one row, the words then Apply and Cancel: stacked it stood 110px tall
+   over the themes being tried (L-ui-modernisation-9650). */
+@media (max-width: 599.98px) {
+  .toast.theme-preview-notice {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .toast.theme-preview-notice > .toast-actions {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
 }
