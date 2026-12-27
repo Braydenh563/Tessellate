@@ -21,7 +21,10 @@ def _ran(*command: str) -> bool:
 def _diskpart(*lines: str) -> bool:
     script = Path(os.environ.get("TEMP", ".")) / "small-disk.txt"
     script.write_text("\n".join(lines) + "\n", encoding="ascii")
-    return _ran("diskpart", "/s", str(script))
+    done = subprocess.run(["diskpart", "/s", str(script)], capture_output=True, text=True, check=False)
+    if done.returncode:
+        print(f"diskpart {lines}: {done.returncode} {done.stdout[-400:]}", flush=True)
+    return done.returncode == 0
 
 
 def _image(place: Path) -> Path:
@@ -51,15 +54,10 @@ def umount(place: Path) -> None:
 
 
 def writable(place: Path, on: bool) -> bool:
-    """Turn the disk read-only, or back. Windows attaches the image again read-only: a deny rule let a write through."""
+    """Turn the disk read-only, or back. On Windows the disk itself refuses: a deny rule on the folder let a write through."""
     if os.name != "nt":
         return _ran("mount", "-o", f"remount,{'rw' if on else 'ro'}", str(place))
-    pick = f'select vdisk file="{_image(place)}"'
-    _diskpart(pick, "detach vdisk")
-    attached = _diskpart(pick, "attach vdisk" if on else "attach vdisk readonly")
-    #: The mount point is remembered with the volume; if it did not come back, this puts it there.
-    _diskpart(pick, "select partition 1", f'assign mount="{place}"')
-    return attached
+    return _diskpart(f'select vdisk file="{_image(place)}"', f"attributes disk {'clear' if on else 'set'} readonly")
 
 
 if __name__ == "__main__":

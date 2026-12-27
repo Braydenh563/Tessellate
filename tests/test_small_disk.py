@@ -21,13 +21,8 @@ def disk(monkeypatch):
     return module, ran
 
 
-def test_read_only_reattaches_the_disk_read_only(disk, tmp_path):
-    """A deny rule on the folder did not stop a write on the Windows runner (run 52079798341): the disk itself must refuse."""
+def test_read_only_is_the_disks_own(disk, tmp_path):
+    """A deny rule did not stop a write on the Windows runner (run 52079798341), nor could the image be attached again."""
     module, ran = disk
-    assert module.writable(tmp_path, False)
-    said = [line for lines in ran for line in lines]
-    assert said.index("detach vdisk") < said.index("attach vdisk readonly")
-    ran.clear()
-    assert module.writable(tmp_path, True)
-    said = [line for lines in ran for line in lines]
-    assert said.index("detach vdisk") < said.index("attach vdisk")
+    assert module.writable(tmp_path, False) and ran[-1][-1] == "attributes disk set readonly"
+    assert module.writable(tmp_path, True) and ran[-1][-1] == "attributes disk clear readonly"
