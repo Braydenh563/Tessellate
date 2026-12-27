@@ -116,7 +116,8 @@ def test_a_phone_sheets_undo_covers_neither_the_head_nor_the_row_just_ticked(row
 def _over_a_dialog(width: int) -> dict:
     """place() run once with a plain notice (no Undo row) over an open dialog, whose Close is at 68 to 125."""
     script = f"""
-    const el = (top, bottom, more = {{}}) => ({{ getClientRects: () => [1], getBoundingClientRect: () => ({{ left: 10, right: 380, top, bottom, width: 370, height: bottom - top }}), ...more }});
+    const rect = (top, bottom) => ({{ left: 10, right: 380, top, bottom, width: 370, height: bottom - top }});
+    const el = (top, bottom, more = {{}}) => ({{ getClientRects: () => [1], getBoundingClientRect: () => rect(top, bottom), ...more }});
     const shut = el(68, 125);
     const modal = {{ querySelector: (q) => (q === ".sheet-close" ? shut : null), querySelectorAll: () => [] }};
     let held = 0;
