@@ -1315,7 +1315,7 @@ function relativeWhen(iso) {
   if (!when) return "";
   const diff = when.getTime() - Date.now();
   const mins = Math.abs(diff) / 60000;
-  if (mins < 0.75) return diff >= 0 ? "now" : "just now";
+  if (mins < 0.75) return diff >= 0 ? "in under a minute" : "just now";
   if (mins < 60) return relativeSpan(diff / 60000, "minute");
   if (mins < 1440) return relativeSpan(diff / 3600000, "hour");
   return relativeDays(Math.round((new Date(when).setHours(0, 0, 0, 0) - new Date(Date.now()).setHours(0, 0, 0, 0)) / 86400000));

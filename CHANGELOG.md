@@ -20,6 +20,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
 - The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
+- Graph: names alike at both ends show the part that differs.
+- The notebook constellation has a Today button beside its day slider.
+- Reminders: typing clears the add error; a chip's time follows the 12/24-hour setting and a chip switched off is dashed, not struck through; Done in the bell names the reminder, marks the row read and adds no second "Done." row.
+- Graph: a Tree now names some notes of every category (413 notes: the last three had none) and a Treemap gives small categories a box with a heading; names cut alike keep the end that differs ("...12: layout..."); Matrix column names are no longer cut with room above.
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.

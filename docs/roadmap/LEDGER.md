@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
-| ui-modernisation | 0 | 18 | 0 | 0 | 21 | 18 |
+| ui-modernisation | 0 | 25 | 0 | 0 | 21 | 25 |
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 46 | 9 | 0 | 18 | 55 |
-| all | 0 | 101 | 16 | 1 | 98 | 117 |
+| all | 0 | 108 | 16 | 1 | 98 | 124 |
 
 ## Dispatch
 
@@ -101,6 +101,13 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8510** `ui-modernisation` open, M: Library and every wide list: short eye travel at 1366 to 2560, the view switch in plain sight, and better views than List and Cards where they earn it (a preview beside the list, a gallery by kind). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'when notes like that stretch all the way across th epage it is a lot of eye movement'; 'with the library layout if there are better view options or methods feel free please'. Blend at 1366: title x 370, time x 1300; the List and Cards switch is only behind the more menu
 - [ ] **L-ui-modernisation-8511** `ui-modernisation` open, M: Nothing lost in the new design: a test that every control, menu row, tab and panel of today's look is reachable in the blend, run after every merge. From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'all the new features and things that all the other sessions and free roam agents do will need to be incorporated into the new designs. I want no features lost'
 - [ ] **L-ui-modernisation-519** `ui-modernisation` open, S: Windows laptop: narrow the window below 600 px, tap each bottom bar tab, then scroll a long sidebar: its top rows fade with the scroll. From BACKLOG audit 2026-12-19, BL-device-and-owner-52, area mobile, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: bar taps work. Runner: check_webview_touch with the window narrowed below 600 px asserts a finger tap on each bottom bar tab opens it (the row fade exists only from 820 px up, frontend/css/glass-bars-lazy.css:208, so that half of the row is stale).
+- [ ] **L-ui-modernisation-12450** `ui-modernisation` open, M: Graph Tree at 2,000 notes: spread the named rows over every column. From w-plainviews 2026-12-27. Evidence: frontend/js/graph-canvas-frame-more.js gcTakeTurns, 1997 notes 1440x900: only the first 2 to 4 of 7 columns are named
+- [ ] **L-ui-modernisation-12451** `ui-modernisation` open, M: Phone Graph Tree: name the category branches. From w-plainviews 2026-12-27. Evidence: 390x844 Tree fitted: the 9 category dots have no names, the key shows 3 and '6 more'
+- [ ] **L-ui-modernisation-12452** `ui-modernisation` open, M: Phone search: an Undo notice stands on Sort and the first results. From w-plainviews 2026-12-27. Evidence: 390x844 search open, Undo toast at y 210 to 320 over Sort and the first 2 results (#finder-overlay is not .modal-overlay, toast-place.js dialog())
+- [ ] **L-ui-modernisation-12453** `ui-modernisation` open, M: Reminders: the Still open count goes stale after Done. From w-plainviews blind test 2026-12-27. Evidence: 1440 and 390: Still open reads 2 with 1 overdue after Done from the bell; 1 beside All clear
+- [ ] **L-ui-modernisation-12454** `ui-modernisation` open, M: Phone: the due notice covers search fields and results. From w-plainviews blind test 2026-12-27. Evidence: 390 overdue: due notice at y 180 to 290 over Find results and over the constellation's search
+- [ ] **L-ui-modernisation-12455** `ui-modernisation` open, M: Graph: a hover names every dot, cell and cut label. From w-plainviews blind test 2026-12-27. Evidence: 1440 Treemap, Matrix: hovering an unnamed dot or a cut name only rings it; a Matrix column name's tooltip starts with no name
+- [ ] **L-ui-modernisation-12456** `ui-modernisation` open, M: Graph Matrix: say what the dots are when there are no links. From w-plainviews blind test 2026-12-27. Evidence: 1440 Matrix, 0 links: heading explains numbers and none show
 - [ ] **L-ui-modernisation-12051** `ui-modernisation` open, M: The new design has a switch in Settings, Appearance (New design, preview; off by default), and is in the main pull request. From owner, 2026-12-27. Evidence: owner: 'how do I see the new look?? are the new designs implemented yet?'; only ?design=blend in the address turns it on, which the desktop window has no place for, and the code is on claude/w-design-blend2-1227 alone
 - [ ] **L-ui-modernisation-12052** `ui-modernisation` open, M: New design: the way back button touches the title under it, a document's fold chevron touches its text, the open category fades at its foot, and a full reminder form is one press away. From owner, 2026-12-27. Evidence: INBOX 1999, 07:36Z; the fade is .blend-field[data-scrolls] in blend.css; opened straight after a load, blend-days.js throws revealReminderMore is not defined (shell-reminders-late.js is lazy), so Remind me to is not wired
 - [ ] **L-ui-modernisation-12053** `ui-modernisation` open, L: New design approved: finish every page, land it, then make it the app's look with the old one a press away. From owner, 2026-12-27. Evidence: INBOX 1999, 07:40Z: please go ahead with the new design
