@@ -111,3 +111,34 @@ def test_a_thing_to_be_got_back_is_got(session, returned):
         session.add(Entry(content=content, created_at=SUITE_NOW))
         session.commit()
     assert [p.what for p in promises.Ledger(session).of("open")] == []
+
+
+@pytest.mark.parametrize(
+    ("older", "newer"),
+    [
+        ("Lunch with Rosalind on 30 December at 12:30", "Lunch with Rosalind on Wednesday is called off, she has the flu"),
+        ("Paint the hallway blue", "Changed my mind: the hallway will be grey, not blue"),
+        ("Hallway colour: blue", "The hallway colour is now grey"),
+        ("The hallway is going to be painted blue.", "Hallway is going to be grey instead of blue."),
+    ],
+)
+def test_a_call_off_and_a_new_colour_are_found(older, newer):
+    held = _notes((3, older), (0, newer))
+    assert [(c.was.note.id, c.now.note.id) for c in moved_on.changes(held)] == [(1, 2)]
+
+
+@pytest.mark.parametrize(
+    ("older", "newer"),
+    [
+        ("Lunch with Rosalind on 30 December at 12:30", "Lunch with Oona on Wednesday is called off"),
+        ("Lunch with Rosalind on 30 December at 12:30", "Is lunch with Rosalind on Wednesday called off?"),
+        ("Lunch with Rosalind on 30 December at 12:30", "Lunch with Rosalind on Friday is called off"),
+        ("Lunch with Rosalind on 30 December at 12:30", "> Lunch with Rosalind on Wednesday is called off"),
+        ("Paint the hallway blue", "The kitchen is now grey"),
+        ("Paint the hallway blue", "The hallway carpet is now grey"),
+        ("Paint the hallway blue", "The hallway might be grey, not blue"),
+        ("Paint the hallway blue", "Should the hallway be grey instead of blue?"),
+    ],
+)
+def test_near_misses_change_nothing(older, newer):
+    assert moved_on.changes(_notes((3, older), (0, newer))) == []

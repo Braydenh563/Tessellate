@@ -410,6 +410,26 @@ def _picks(note: Note, place: int, sentence: str) -> list[Fact]:
     return [Fact(note, PICK, about, sentence, sentence, place, m.group("v").lower(), m.group("v"))] if m else []
 
 
+_COLOUR = r"(?:blue|grey|gray|green|red|yellow|white|black|pink|purple|orange|brown|cream|beige|teal|navy)"
+_COLOURS = re.compile(rf"\b{_COLOUR}\b", re.I)
+_COLOUR_AWAY = re.compile(rf"\b(?:not|instead of|rather than)\s+({_COLOUR})\b", re.I)
+#: A colour is something's: without one of these words "Lena Grey is coming" is a colour.
+_PAINTED = re.compile(r"\b(?:paint(?:ed|ing|s)?|colou?r(?:ed|s)?|going to be|will be|is|be)\b", re.I)
+#: What is said of a colour that is no part of the thing's name.
+_OF_COLOUR = re.compile(r"\b(?:paint(?:ed|ing|s)?|colou?r(?:ed|s)?|going|mind|decided|want(?:ed|s)?)\b", re.I)
+
+
+def _colours(note: Note, place: int, sentence: str) -> list[Fact]:
+    """"Paint the hallway blue", then "the hallway will be grey, not blue": one colour that stands, and what it was."""
+    away = frozenset(c.lower() for c in _COLOUR_AWAY.findall(sentence))
+    stays = [c.lower() for c in _COLOURS.findall(sentence) if c.lower() not in away]
+    if len(set(stays)) != 1 or not _PAINTED.search(sentence) or _HEDGED.search(sentence):
+        return []
+    about = _about(_OF_COLOUR.sub(" ", _COLOURS.sub(" ", sentence)))
+    changes = bool(away or _RESTATED.search(sentence))
+    return [Fact(note, STATE, about, sentence, sentence, place, stays[0], stays[0], changes, away)]
+
+
 def _states(note: Note, place: int, sentence: str) -> list[Fact]:
     state = supersede._state(sentence.rstrip(".!?"))
     if state is None or rated_sums(sentence) or not _SINGLE.search(sentence[: sentence.find(state[1])]):
@@ -420,7 +440,7 @@ def _states(note: Note, place: int, sentence: str) -> list[Fact]:
 def _calls_off(note: Note, place: int, sentence: str) -> list[Fact]:
     out = []
     for clause, before in _clauses(sentence):
-        if _OFF.search(clause):
+        if _OFF.search(clause) and not _HEDGED.search(sentence) and not sentence.startswith(">"):
             named = [(p.strip(" .,;"), at) for p, at, _ in note.dates if p.strip(" .,;") in clause]
             about, words = _named(clause, before, *(p for p, _ in named))
             out.append(Fact(note, OFF, about, words, sentence, place, named[0][1] if named else None, "", True))
@@ -433,7 +453,7 @@ def read(note: Note) -> tuple[Fact, ...]:
     out: list[Fact] = []
     for place, sentence in _sentences(note.content):
         off = _calls_off(note, place, sentence)
-        out += off or [*_dates(note, place, sentence), *_amounts(note, place, sentence), *_picks(note, place, sentence), *_states(note, place, sentence)]
+        out += off or [*_dates(note, place, sentence), *_amounts(note, place, sentence), *_picks(note, place, sentence), *(_states(note, place, sentence) or _colours(note, place, sentence))]
     return tuple(out)
 
 
@@ -509,12 +529,15 @@ def _moved_day(was: Fact, now: Fact, book: _Book) -> bool:
 
 
 def _restated(was: Fact, now: Fact, book: _Book) -> bool:
+    if _COLOURS.fullmatch(str(now.value)):
+        return _COLOURS.fullmatch(str(was.value)) is not None and (not now.away or was.value in now.away) and _one_thing(was, now, book)
     alike = supersede._same(was.about, now.about) and supersede._kind(was.phrase) == supersede._kind(now.phrase)
     return alike and _one_thing(was, now, book)
 
 
 def _called_off(was: Fact, now: Fact, book: _Book) -> bool:
-    return was.value.date() >= now.at.date() and now.value in (None, was.value) and _one_thing(was, now, book)
+    #: A call-off that names the day says no clock time, and is still of the 12:30.
+    return was.value.date() >= now.at.date() and (now.value is None or now.value.date() == was.value.date()) and _one_thing(was, now, book)
 
 
 def _takes_back(was: Fact, now: Fact, book: _Book) -> bool:
