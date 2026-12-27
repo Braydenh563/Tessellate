@@ -732,7 +732,7 @@ const PHONE_STATUS_ROWS = [
   { id: "status-nav-history", label: "ph:clock-counter-clockwise Recent places" },
   { id: "status-redo", label: "ph:arrow-clockwise Redo" },
   { id: "status-task", label: "ph:gear Background tasks" },
-  //: Drawn in the header from 360 up, and a row only below that, where the bar has no room.
+  //: In the header from 360 up.
   { id: "status-find", label: "ph:magnifying-glass Find" },
   //: INBOX 896: the bar's button opens a sheet itself when it has no box.
   { id: "status-lan", label: "ph:wifi-high Other devices" },
@@ -794,7 +794,7 @@ function initPhoneHeaderMore() {
           !source ||
           source.classList.contains("hidden") ||
           source.classList.contains("status-slot-off") ||
-          Boolean(source.closest("#top-bar") && source.checkVisibility());
+          source.offsetParent?.closest("#top-bar");
         if (spec.live && source?.dataset.menuLabel) setLabel(row, source.dataset.menuLabel);
         const unavailable = Boolean(source?.disabled);
         row.classList.toggle("menu-item-unavailable", unavailable);
@@ -842,9 +842,9 @@ function dockPhoneStatus(phone) {
     switcher.after(nav);
   }
   const moves = [
-    { el: $("status-back"), into: nav, first: false },
-    { el: $("status-undo"), into: nav, first: false },
-    { el: $("status-find"), into: nav, first: false },
+    { el: $("status-back"), into: nav },
+    { el: $("status-undo"), into: nav },
+    { el: $("status-find"), into: nav },
     { el: $("ai-status")?.closest(".ai-status-wrap"), into: bellCluster, first: true },
   ];
   for (const { el, into, first } of moves) {

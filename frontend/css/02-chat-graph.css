@@ -423,8 +423,20 @@ textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body
 }
 
 @media (max-height: 499.98px) {
+  /* Out of the flow, so it costs no height and is still there (INBOX 426 h). */
+  .chat-empty.is-short {
+    position: relative;
+  }
+
   .chat-empty.is-short #chat-empty-emblem {
-    display: none;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 2rem;
+  }
+
+  .chat-empty.is-short .empty-title {
+    padding-inline: var(--space-8);
   }
 
   .chat-empty.is-short .empty-title {
