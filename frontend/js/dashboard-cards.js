@@ -198,10 +198,14 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     const file = !image && !entry.is_private && noteRowImage.file(entry);
     const textEl = document.createElement("span");
     textEl.className = "dash-list-text";
-    if (whenOf) {
+    //: A meeting says its own day, so it and the next one (same name, same people) are not one row twice.
+    const held = !whenOf && !entry.is_private && String(entry.properties?.date?.[0] || "").trim();
+    const meeting = entry.tags?.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
+    const day = held && meeting ? new Date(held.replace(" ", "T").padEnd(16, "T00:00")) : null;
+    if (whenOf || (day && !Number.isNaN(day.getTime()))) {
       const when = document.createElement("span");
       when.className = "dash-list-when";
-      when.textContent = whenOf(entry);
+      when.textContent = whenOf ? whenOf(entry) : clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" });
       textEl.appendChild(when);
     }
     // Block syntax first. renderInlineMarkdown is exactly that, INLINE, so a

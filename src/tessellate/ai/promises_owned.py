@@ -65,10 +65,17 @@ def read(content: str, written: datetime) -> list[Line]:
     return lines
 
 
+def _agenda(content: str, lines: list[Line]) -> set[int]:
+    """The lines of a meeting's agenda: what is to be talked about, not what anyone said they would do. The next
+    meeting's agenda carries the last one's open jobs, and each read again as "Came up again" (L-general-12003)."""
+    if not lines or not meetings.is_meeting(content):
+        return set()
+    span = meetings._sections(content).get(meetings.AGENDA)
+    return set(range(*span)) if span else set()
+
+
 def over(lines: list[Line], content: str, written: datetime) -> list[Line]:
     """A note's reading with its owned action items in place of what their lines were read as."""
     owned = read(content, written)
-    if not owned:
-        return lines
-    taken = {line.at for line in owned}
+    taken = {line.at for line in owned} | _agenda(content, lines)
     return sorted([*(line for line in lines if line.at not in taken), *owned], key=lambda line: line.at)

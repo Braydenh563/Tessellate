@@ -61,7 +61,7 @@ def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
     parts = meeting_page.read_page(content)
     held = _held_at(content) or routes_reminders._their_clock(0).replace(tzinfo=None)
     lines = content.split("\n")
-    kept = [person.name for person in people.known(session).people if person.contact]
+    kept = [*shape.attendees(content), *(person.name for person in people.known(session).people if person.contact)]
     actions = [
         {
             **row,
