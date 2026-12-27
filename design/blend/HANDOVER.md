@@ -54,13 +54,15 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 The hub branch has 40 and more commits this one lacks; merging it conflicts in `status-late.js` and `timeline-calendar.js`. It was not begun, so that nothing is left half merged. Do it first, `scripts/merge_lost.py`, restart the server, then look at every page, "the same words in Find, the Library and the Timeline" and the calendar's head above all. Then `blend-parity.js` at 1366, 820 and 390.
 
 Seen on the way and still to look at:
-- Dashboard: at 820 by 1180 its left half is empty and the dots stand tight against the one box; the Reminders part's "Due:" rows start 6px left.
-- Notes: the "+ Title" line starts 7px in; compact rows, cards and gallery (only list and cards are offered: check nothing is lost); a note open at 390 after crossing shows a stray focus ring on its subject and a dash at the right of its head.
-- Library: hub 25 saw "Nothing written yet" on the card of a one-line note (`page()` in `blend-library.js`; suggested: `said || (item.preview ? name : "Nothing written yet")`). Not fixed: do it first after the merge, and look at the card.
-- Chat: the context meter at 820 and Ask with a model on; the picker's pictures, files and documents; the answer's "…" (13 rows, cut at the foot at 768 high); starters in two columns when empty; the toast at 820.
-- Phone: Timeline's "…" mixes choices and actions; the list as a sheet; several reminders at once; Edit layout; the graph's saved views and scene tour; the "1 running" strip.
-- Windows unseen: a note's colour picker, print, import sheet, quick access, contact editor, clock at 390, New category's "+" and "Automatic", Meeting notes' Record band.
-- Motion between pages; the graph's loading as tiles; reduced motion; the launcher shows the old mark, then the tiles; `perchall.js` in the ordinary look; the edge on glass panels (L-general-12851); menus by keyboard.
+- Notes: the "+ Title" line starts 7px in; a note open at 390 after crossing shows a stray focus ring on its subject and a dash at the right of its head.
+- Chat: Ask with a model on, and its context meter at 820 (needs a model).
+- Phone: several reminders at once; Edit layout; the graph's saved views and scene tour; the "1 running" strip. The "..." menus at 390 were not measured (`dots.js` way: press each, compare its box with the window); at 1366x768 and 820x1180 all fit.
+- Colour picker: its content stands 6px from the window's edge, where every other window has 1.5rem.
+- Windows unseen: a minimised panel's pill, Word in and out, the import's Undo, Meeting notes' Record band.
+- A row marker that slides in Library, Chat and Documents as it does in Settings: their lists are drawn afresh or stand in two boxes, so they fade.
+- Before and after pictures (1440 and 390, both themes), then a blind reader; the new look stays off until the owner has seen them.
+
+Done 2026-12-27 (second half): side lists have whole rounded rows (Settings' slides); arrows on strips cut off at an edge, on touch too; Styles with one pencil a row; Styles and Print as sheets on a phone; a meeting as a page; portrait tablet's Dashboard; the screensaver's scenes; the companion's builder; the clock, New space and Quick note; Reminders' box, time and title on one line. Parity: 1366 and 820, 0 wrong; 390 named one (`manage-categories-foot`), which is there when pressed by hand (Notes, "...", Manage subjects): run it again on the final head. The copies in `src/check/css` are older than `blend.css`: `blend.css` is the source now, do not run `sb.py` or `db.py`.
 
 ## Order of what is left
 
@@ -75,7 +77,6 @@ Write into `system.md` as you go: Ask's, Chat's, Settings' and Document's rules,
 
 - `export SCRATCH=<empty folder>; . design/blend/src/check/env.sh`, then `bash scratchpad/ui-sweeps/serve.sh 8871 $SCRATCH/data`. Password `testpassword123`. Invented notes only: `seed4.js`, `seedmore.js`. The old server and its notes were in a scratch folder that ends with that session.
 - `sh1 blend light 1366 dash|note|lib|rem|time|graph|chat|set|find|doc` makes one picture; `doc.js w h tag "Title" edit|read|-` a document; `e.js '<json {vp,phone,tab,steps}>'` drives anything; `audit.js` contrast and targets; `mn.js w h` menus. `cat.py` joins pictures. `pics` was shot fresh at this head, dark and light, 1366 and 390; `blend.json` words were not rewritten, and the `answer` picture has Find open over it (`shoot.js answer` needs mending).
-- Settings and Document styles are written in `src/check/css/set.css` and `doc.css` and put into `blend.css` by `sb.py` and `db.py` (first copy both css files to `$SCRATCH`; they replace their own block): edit the source, not the block.
 - `lint.sh` before each push; the full list is `scripts/gate.sh --list-lints`, 25 minutes, in the background.
 
 ## Traps

@@ -9645,10 +9645,15 @@
 }
 /* The box to tick wears its note's subject. */
 :root[data-design="blend"] #reminder-groups .entry-meta > input[type="checkbox"]:not(#glide) {
-  margin: calc((1.5rem - var(--target-min)) / 2) calc((1.5rem - var(--target-min)) / 2);
+  margin: calc((1.5rem - var(--target-min)) / 2 + 0.125rem) calc((1.5rem - var(--target-min)) / 2);
 }
 :root[data-design="blend"] #reminder-groups :is([data-group="Overdue"], [data-group="Today"], [data-group="Tomorrow"]) .entry-meta > input[type="checkbox"]:not(#glide) {
-  margin-top: calc((1.75rem - var(--target-min)) / 2);
+  margin-top: calc((1.75rem - var(--target-min)) / 2 + 0.125rem);
+}
+/* When, and what, on one line of writing: the box stands on the middle of its words, not of their line. */
+:root[data-design="blend"] #reminder-groups .entry-meta > .blend-at:not(#glide),
+:root[data-design="blend"] #reminder-groups .entry-list .entry-meta > .reminder-main:not(#glide) {
+  align-self: baseline;
 }
 :root[data-design="blend"] #reminder-groups .entry-meta > input[type="checkbox"]:not(#glide)::before {
   border: 1.5px solid var(--subject, var(--muted));
@@ -9661,7 +9666,7 @@
   background: var(--subject, var(--muted));
 }
 :root[data-design="blend"] #reminder-groups .entry-actions.entry-actions:not(#glide) {
-  margin: calc((1.5rem - var(--target-min)) / 2) 0 0;
+  margin: calc((1.5rem - var(--target-min)) / 2 + 0.125rem) 0 0;
 }
 /* The months: words for days, one black square for today, a small hexagon for each thing due. */
 :root[data-design="blend"] #reminder-month:not(.hidden):not(#glide) {
@@ -13238,8 +13243,10 @@
   background: var(--rail-ground);
   scrollbar-width: none;
 }
+/* The open section's ground slides from row to row: the app's own marker, in this list's colour. */
 :root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav::before {
-  display: none;
+  background: var(--ground);
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav > [role="group"] {
   gap: 0;
@@ -13273,6 +13280,9 @@
 :root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav button[data-section].active {
   background: var(--ground);
   font-weight: 600;
+}
+:root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav.has-glide button[data-section].active {
+  background: none;
 }
 /* --- finding one ---------------------------------------------------------------------------------------------------- */
 :root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav > .settings-search-field {
@@ -13726,11 +13736,13 @@
   color: var(--ink);
   font-weight: 600;
 }
-:root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section input[type="checkbox"][role="switch"]:checked {
+:root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section input[type="checkbox"][role="switch"]:checked,
+:root[data-design="blend"] .modal-card:not(#glide) input[type="checkbox"][role="switch"]:checked {
   background: var(--ink);
   border-color: var(--ink);
 }
-:root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section input[type="checkbox"][role="switch"]:checked::after {
+:root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section input[type="checkbox"][role="switch"]:checked::after,
+:root[data-design="blend"] .modal-card:not(#glide) input[type="checkbox"][role="switch"]:checked::after {
   background: var(--ground);
 }
 :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section.settings-section button.ghost:not([role], .icon-only, .fold-help, .select-opener, .linklike, .setting-keys, .shortcut-key, .settings-pane-new, .menu-item, .theme-card) {
@@ -14071,6 +14083,9 @@
   :root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav button[data-section].active {
     background: none;
     font-weight: 400;
+  }
+  :root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav::before {
+    display: none;
   }
   :root[data-design="blend"] #settings-modal #settings-nav > .settings-search-count {
     padding: 0;
@@ -16222,4 +16237,87 @@
 /* The ring keeps to the row it marks, so the row under it is no taller than its neighbours. */
 :root[data-design="blend"] #settings-modal > .modal-card.card #settings-nav button[data-section]:focus-visible {
   outline-offset: -2px;
+}
+/* --- the screensaver's scenes ------------------------------------------------------------------------------------------
+   A scene is its picture with its name beneath, no frame round the two; the chosen one is ringed on the picture. */
+:root[data-design="blend"] #settings-modal .screensaver-kinds {
+  gap: 1.75rem;
+  margin-top: 1.25rem;
+}
+:root[data-design="blend"] #settings-modal .screensaver-kind {
+  gap: 0.75rem;
+}
+:root[data-design="blend"] #settings-modal .screensaver-kind > p > strong {
+  display: block;
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+:root[data-design="blend"] #settings-modal .screensaver-grid {
+  gap: 1.25rem 0.875rem;
+}
+:root[data-design="blend"] #settings-modal .screensaver-pick-card:not(#glide) {
+  gap: 0.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #settings-modal .screensaver-pick-card > canvas {
+  border-radius: var(--radius-md);
+  transition: box-shadow var(--ui-base) var(--ease-out);
+}
+:root[data-design="blend"] #settings-modal .screensaver-pick-card:hover > canvas {
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--line);
+}
+:root[data-design="blend"] #settings-modal .screensaver-pick-card[aria-checked="true"] > canvas {
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--ink);
+}
+:root[data-design="blend"] #settings-modal .screensaver-pick-card > span {
+  padding: 0;
+  font-weight: 400;
+}
+:root[data-design="blend"] #settings-modal .screensaver-pick-card[aria-checked="true"] > span {
+  font-weight: 600;
+}
+:root[data-design="blend"] #settings-modal #screensaver-preview {
+  margin-top: 0.75rem;
+}
+/* --- the companion's builder -------------------------------------------------------------------------------------------
+   The figure that follows you down the costumes is as wide as itself, and stands clear of what passes beneath it. */
+:root[data-design="blend"] #settings-modal .look-top {
+  column-gap: 1.5rem;
+}
+:root[data-design="blend"] #settings-modal .look-follow:not(#glide) {
+  width: fit-content;
+  padding: 0.25rem 0.5rem;
+  background: var(--ground);
+  box-shadow: var(--shadow-md);
+}
+:root[data-design="blend"] #settings-modal .look-costume-tile:not(#glide) {
+  border: 0;
+  font-weight: 400;
+}
+:root[data-design="blend"] #settings-modal .look-costume-tile[aria-pressed="true"]:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  font-weight: 600;
+}
+/* --- small windows: the clock, a quick note, a new space ---------------------------------------------------------------
+   A switch stands on the window's own edge, a length is a plain pill, and on a phone Save is the width of the sheet. */
+:root[data-design="blend"] .space-dialog > .space-private-row:not(#glide),
+:root[data-design="blend"] .clock-card .clock-sound:not(#glide) {
+  padding-inline: 0;
+}
+:root[data-design="blend"] .clock-card .clock-pane {
+  padding-inline: 0;
+}
+:root[data-design="blend"] .clock-card .clock-presets > button {
+  border-color: transparent;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #quick-note-save {
+    flex: 1 0 100%;
+  }
+  :root[data-design="blend"] .space-dialog-actions > .lock-toggle {
+    margin-inline-end: auto;
+  }
 }
