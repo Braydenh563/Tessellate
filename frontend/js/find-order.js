@@ -38,7 +38,8 @@ const findOrder = (() => {
     if (!q || q.startsWith(">") || opts.kind === "action") return rows;
     const book = findBook(q, hits, { ...opts, made: rows.some((row) => row.told) });
     if (opts.kind) return book;
-    const first = (row) => row.picked || row.place || row.told;
+    //: `named`: two words or more that begin a command's name are its name ("review due"), so Enter runs it.
+    const first = (row) => row.picked || row.place || row.told || row.named;
     const top = rows.filter(first).sort((a, b) => (b.picked || 0) - (a.picked || 0) || Number(Boolean(b.place)) - Number(Boolean(a.place)));
     //: Beside notes that hold the words, only a command whose name or other words hold them too.
     let rest = rows.filter((row) => !first(row) && (!hits.length || row.held || row.ask));
