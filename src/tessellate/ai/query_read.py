@@ -939,12 +939,16 @@ def _language(word: str) -> str:
 # --- which kind, and is it one of these at all
 _PEOPLE = re.compile(r"\b(?:who|whose|whom|anyone|people|person|somebody|someone)\b")
 
+_NAMED_IN_NOTES = re.compile(r"\b(?:my|the) notes\b|\bmention")
+
 
 def _kinds_said(text: str) -> list[tuple[int, str]]:
     """The kinds whose noun is said, in the order they are."""
     found = []
     for at, kind in enumerate(KINDS.values()):
-        words = [*kind.called, *(w for p in kind.parts for w in p.called)]
+        #: "People" are a contact's unless the notes are what is asked of: "how many people are in my notes".
+        parts = kind.parts if kind.key != "entity" or _NAMED_IN_NOTES.search(text) else ()
+        words = [*kind.called, *(w for p in parts for w in p.called)]
         if hit := _word(_any_of(words)).search(text):
             found.append((hit.start() * 100 + at, kind.key))
     if re.search(r"\bfiles?\b", text):

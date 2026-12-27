@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Flashcards, entities, note groups and earlier versions can be counted and listed like notes ("flashcards due today", "how many people are in my notes").
 - A chat turn that runs out of time says the model did not answer in time, not that it is off; no message names Ollama when you use another server.
 - "Which tags do I use most" and "most common tags" are listed row by row with their cards, model or none, and a list of categories keeps its bars.
 - A model that lists your newest notes now shows them as the same note cards the app draws itself, not as prose alone.
