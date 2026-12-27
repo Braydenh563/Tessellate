@@ -6,12 +6,13 @@
 function editReading(image, shown, kind, label, show) {
   if (shown.querySelector("textarea")) return; // already editing
   const field = kind === "ocr" ? "ocr" : "vision_ocr";
-  const [was, model] = [image[`${field}_text`], image[`${field}_model`]];
+  //: Read when used, not when the box opened: a re-read can land while it is open.
+  const held = () => [image[`${field}_text`], image[`${field}_model`]];
   // A <textarea> squashed into the 2-line clamped box reads as "collapsed" while editing.
   shown.classList.remove(`library-image-${kind}-clamped`);
   const box = document.createElement("textarea");
   box.className = "library-image-ocr-input";
-  box.value = was || "";
+  box.value = held()[0] || "";
   box.setAttribute("aria-label", label);
   box.maxLength = 10000;
   shown.replaceChildren(box);
@@ -26,9 +27,10 @@ function editReading(image, shown, kind, label, show) {
     settled = true;
     show(text, by);
   };
-  const cancel = () => finish(was, model);
+  const cancel = () => finish(...held());
   const save = async () => {
     const next = box.value.trim();
+    const [was, model] = held();
     if (next === (was || "")) return cancel();
     // Emptying drops the model badge too: "read by <model>" is a claim about text that no longer exists.
     finish(next, next ? model : "");
