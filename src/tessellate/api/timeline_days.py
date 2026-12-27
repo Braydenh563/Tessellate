@@ -14,11 +14,11 @@ from functools import partial
 from sqlalchemy import Select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.repo import timeline as timeline_repo
 
 SOURCE = "mention"
 
-_BOX = re.compile(r"([-*+]\s+\[[ xX]\]\s+)?(.*)")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -29,7 +29,8 @@ def naming_line(text: str, phrase: str) -> str:
     at = next((i for i, line in enumerate(lines) if said and said in line.casefold()), 0)
     if not at:
         return ""
-    box, words = _BOX.match(lines[at]).groups(default="")
+    _, marker, mark, words = task_line.read(lines[at]) or ("", "", "", lines[at])
+    box = f"{marker}[{mark}] " if mark else ""
     return box + next((part for part in _SENTENCE.split(words) if said in part.casefold()), words)
 
 
