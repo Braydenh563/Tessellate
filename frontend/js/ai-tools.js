@@ -757,7 +757,7 @@ function applyRestoredLook() {
   tabBarOrder.apply();
   applyAppearance();
   applyThemeChoice(appearancePref("theme"), false);
-  applyPalette(appearancePref("palette"), false);
+  applyPalette(activePalette(), false);
   renderBrandLogo();
   if (bgArtOn()) startBgArt();
   //: The companion too, your own character's parts with it (L-general-8500).
@@ -809,8 +809,8 @@ window.addEventListener("storage", lookFromOtherWindow);
 // Which manual overrides are currently sitting on top of the theme. Shown in
 // the UI so "why isn't the theme's colour showing?" has a visible answer.
 const OVERRIDABLE_KEYS = [
-  "theme", "palette", "palette-own", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
-  "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
+  "theme", "palette", "palette-dark", "palette-own", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
+  "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash", "page-material",
   "glass-sheen-strength", "bg-style", "bg-motion", "bg-lean", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
   "read-leading", "read-measure", "note-font", "code-font",
 ];
@@ -827,8 +827,10 @@ const LOOK_KEYS = [...OVERRIDABLE_KEYS, "bgArt"].filter((key) => !DEVICE_ONLY_KE
 
 function applyPalette(id, remember = true) {
   // "default" means "no palette overrides": the attribute is left off (`LOOK.put`).
-  if (remember) prefs.set("palette", id || "default");
+  //: A palette chosen is worn in both modes, until dark mode is given its own again.
+  if (remember) prefs.set("palette", id || "default"), prefs.remove("palette-dark");
   LOOK.show(id || "default");
+  if (!/^(utilitarian|paper|mono)$/.test(id)) ensureModule("lookReach");
   // The generative background paints from the accent, so it has to be rebuilt, 
   // and so does the dashboard constellation, for the same reason.
   if (bgArtOn()) startBgArt();

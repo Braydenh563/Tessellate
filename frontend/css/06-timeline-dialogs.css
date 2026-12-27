@@ -3275,36 +3275,12 @@ aside[data-resizable="1"] {
   all: unset;
   box-sizing: border-box;
   display: block;
-  height: 3.25rem;
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-inner);
   cursor: pointer;
 }
 .saved-look-preview:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-/* A miniature of how the app is actually composed: a card on the page colour,
-   a line of ink on it, and the accent as the one saturated element. */
-.saved-look-mini {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 100%;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-}
-.saved-look-line {
-  flex: 1 1 auto;
-  height: 0.25rem;
-  border-radius: var(--radius-pill);
-  opacity: 0.55;
-}
-.saved-look-dot {
-  flex: 0 0 auto;
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: var(--radius-pill);
 }
 .saved-look-foot {
   display: flex;
@@ -3318,6 +3294,7 @@ aside[data-resizable="1"] {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--text-sm);
+  cursor: pointer;
 }
 /* Revealed on hover/focus, like the Library's own image-tile actions: a grid
    of saved looks should not be a grid of delete buttons. Sized down to sit
@@ -3688,18 +3665,7 @@ aside[data-resizable="1"] {
     font-size: var(--text-sm);
   }
 }
-/* Below 380, Peek keeps its eye and gives up its word (the word stays the
-   button's name), so Appearance's head is one row at 360 and 320 too. */
 @media (max-width: 379.98px) {
-  #settings-peek {
-    width: var(--target-min);
-    padding: 0;
-    font-size: 0;
-  }
-  #settings-peek > .ph {
-    margin: 0;
-    font-size: var(--text-body);
-  }
   /* The Timeline's title row has 306px here, and the word Calendar put the switch under it. */
   .dock .timeline-view-seg > #timeline-view-calendar::after {
     content: none;

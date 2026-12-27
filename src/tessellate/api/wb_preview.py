@@ -12,8 +12,8 @@ import re
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from tessellate.core.branch_scheme import scheme_from
 from pydantic import BaseModel, Field
+from tessellate.core.branch_scheme import scheme_from
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch

@@ -215,7 +215,7 @@ function wbMapSetLevelField(level, field, value) {
 }
 
 //: The row's "More colours": one colour chosen, written once when the picker shuts (so one Undo step).
-function wbMapOwnScheme(own) {
+wbMapThemeDialog.ownScheme = function (own) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "ghost small wb-map-own-scheme";
@@ -234,7 +234,7 @@ function wbMapOwnScheme(own) {
     });
   });
   return button;
-}
+};
 
 //: One field of the whole map's look: a list of values, or its switches side by side.
 function wbMapThemeRow(field) {
@@ -252,7 +252,7 @@ function wbMapThemeRow(field) {
     if (own) options = [...options, [own, "Your own"]];
     const select = wbMapThemeDialog.select(`${field.label}, for every topic on this map`, options, value,
       (raw) => wbMapSetTheme({ [field.key]: raw === "" ? null : field.number ? Number(raw) : raw }));
-    return wbMapThemeDialog.row(field.label, select, ...(field.key === "palette" ? [wbMapOwnScheme(own)] : []));
+    return wbMapThemeDialog.row(field.label, select, ...(field.key === "palette" ? [wbMapThemeDialog.ownScheme(own)] : []));
   }
   const checks = document.createElement("span");
   checks.className = "wb-fmt-buttons";

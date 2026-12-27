@@ -167,6 +167,10 @@
     applyAppearance();
     renderAppearance();
   });
+  wire("page-material").addEventListener("change", (e) => {
+    prefs.set("page-material", e.target.value);
+    applyAppearance();
+  });
   wire("page-wash-toggle").addEventListener("change", (e) => {
     prefs.set("page-wash", e.target.checked ? "on" : "off");
     applyAppearance();

@@ -229,7 +229,7 @@ def test_the_laser_takes_any_colour_and_the_slides_leave_an_open_picker_its_keys
 
 def test_a_map_offers_a_scheme_made_from_one_colour():
     dialogs = (JS_DIR / "whiteboard-map-dialogs.js").read_text(encoding="utf-8")
-    assert 'field.key === "palette" ? [wbMapOwnScheme(own)]' in dialogs and '"Your own"' in dialogs
+    assert 'field.key === "palette" ? [wbMapThemeDialog.ownScheme(own)]' in dialogs and '"Your own"' in dialogs
     assert "wbMapSetTheme({ palette: picked })" in dialogs
 
 

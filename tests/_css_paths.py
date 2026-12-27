@@ -235,6 +235,8 @@ CSS_FILES = [
     CSS_DIR / "writing-desk-lazy.css",
     #: Settings, Appearance, Glass controls: icon buttons in glass (lazy-entries.js `glassControls`, INBOX 1409).
     CSS_DIR / "glass-controls-lazy.css",
+    #: The selection, caret, scrollbar and code colour in a look's own accent (lazy-entries.js `lookReach`).
+    CSS_DIR / "look-reach-lazy.css",
     #: The Appearance quick panel (lazy-entries.js `appearancePanel`, INBOX 1435): the Settings
     #: rules copied under #appearance-panel (scripts/appearance_panel_css.py), then its own.
     CSS_DIR / "appearance-panel-lazy.css",

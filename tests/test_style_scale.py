@@ -837,7 +837,8 @@ def test_a_field_is_deeper_than_a_track_in_both_themes():
 #: Surfaces measured nested inside a rounded container closer than its radius
 #: (DESIGN.md rule 3's rollout, op4-1005), and the stylesheet that draws each.
 NESTED_SURFACES = {
-    ".theme-swatch": "01-forms-settings.css",
+    #: The theme card's surface is the drawn page since magic-1226 (it was the dot swatch).
+    ".look-mini": "settings-controls-lazy.css",
     ".theme-preview": "05-sidebars-themes.css",
     ".setup-snippet": "04-chat-dock-appearance.css",
 }
