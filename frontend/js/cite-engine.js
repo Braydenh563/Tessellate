@@ -371,6 +371,28 @@
     for (const group of same.values()) if (group.length > 1) group.forEach((one, i) => (one.letter = String.fromCharCode(97 + (i % 26))));
   }
 
+  //: The citations side by side as one place each. A space typed between two is still one place in the sentence, so one
+  //: pair of brackets.
+  function together(body, marks) {
+    const groups = [];
+    for (const mark of marks) {
+      const last = groups[groups.length - 1];
+      if (last && /^[ \t]*$/.test(body.slice(last.to, mark.from))) Object.assign(last, { to: mark.to, marks: [...last.marks, mark] });
+      else groups.push({ from: mark.from, to: mark.to, marks: [mark] });
+    }
+    return groups;
+  }
+
+  //: What shares a pair of brackets: APA in the order of the reference list (`list`), Harvard (Cite Them Right) the
+  //: earliest first, one with no date last. Chicago and MLA leave the order to the writer, so it stays as typed.
+  function inBrackets(said, id, list) {
+    if (!APA(id) && id !== "harvard") return said;
+    const at = (one) => list.findIndex((source) => source.key === one.key);
+    const dated = (one) => (id === "harvard" && Number(year(list[at(one)].facts))) || Infinity;
+    const earlier = (a, b) => (dated(a) === dated(b) ? 0 : dated(a) - dated(b));
+    return said.sort((a, b) => earlier(a, b) || at(a) - at(b));
+  }
+
   //: **The whole answer for a text**: `marks` with the words each one becomes (neighbours share one pair of brackets),
   //: `entries` in the order the style lists them, and where the list belongs. Null when nothing is defined.
   function plan(text, wanted) {
@@ -398,12 +420,7 @@
     }
     const inList = listed.map((key) => sources.get(key));
     if (id !== "numbers" && STYLES.some((one) => one.id === id)) inList.sort((a, b) => before(a.sort[0], b.sort[0]) || before(a.sort[1], b.sort[1]) || before(a.sort[2], b.sort[2]) || before(a.key, b.key));
-    const groups = [];
-    for (const mark of marks) {
-      const last = groups[groups.length - 1];
-      if (last && last.to === mark.from) Object.assign(last, { to: mark.to, marks: [...last.marks, mark] });
-      else groups.push({ from: mark.from, to: mark.to, marks: [mark] });
-    }
+    const groups = together(body, marks);
     const uncited = [...defs.keys()].filter((key) => cited.length && !cited.includes(key));
     //: Words in brackets stand a space from the word before, however close the mark was typed.
     const padOf = (group) => (group.said.length && /[^\s([{"'“‘\u2014–-]/.test(body[group.from - 1] || " ") ? " " : "");
@@ -419,16 +436,13 @@
     }
     lettered(inList, id);
     const cited_ = new Set();
-    const order = inList.map((one) => one.key);
     for (const group of groups) {
       const said = group.marks.map((mark) => {
         const first = !cited_.has(mark.key);
         cited_.add(mark.key);
         return { key: mark.key, text: mention(sources.get(mark.key), mark, id, first) };
       }).filter((one) => one.text);
-      //: APA lists what shares a pair of brackets in the order of the reference list.
-      if (APA(id)) said.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
-      group.said = said;
+      group.said = inBrackets(said, id, inList);
       group.pad = padOf(group);
       group.words = said.length ? `(${said.map((one) => one.text).join("; ")})` : "";
     }

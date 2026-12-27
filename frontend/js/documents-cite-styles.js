@@ -126,26 +126,75 @@
     const note = engine.opt.xclass === "note";
     //: The last few answers by what was asked: a document, and each list of chosen sources in it, are asked in turn.
     const answers = new Map();
+    //: The citations the processor holds, in the text's order: its id, how it was asked, its words. One key pressed
+    //: changes one of them, and a whole rebuild of 240 took over a second in a footnote style (L-documents-10102).
+    let held = null;
+    let made = 0;
+    //: The list last written, and the sources it was written for in the order they are first cited: nothing else is in it.
+    let bibliography = { asked: "", entries: [] };
+
+    //: Every citation's words. Where one run of a few changed, only those are asked again, and what they change with them.
+    function clustered(clusters) {
+      //: Let go until the work is done, so a style that fails half way starts whole the next time.
+      const kept = held;
+      held = null;
+      const asked = clusters.map((one) => JSON.stringify(one.citationItems));
+      const facts = (key) => JSON.stringify(items.get(key));
+      const same = kept && [...kept.facts].every(([key, said]) => !items.has(key) || facts(key) === said);
+      let first = 0;
+      let last = 0;
+      if (same) {
+        while (first < asked.length && first < kept.list.length && kept.list[first].asked === asked[first]) first += 1;
+        while (last < asked.length - first && last < kept.list.length - first && kept.list[kept.list.length - 1 - last].asked === asked[asked.length - 1 - last]) last += 1;
+      }
+      const list = clusters.map((one, index) => {
+        const was = kept && (index < first ? kept.list[index] : index >= asked.length - last ? kept.list[kept.list.length - asked.length + index] : null);
+        return { id: was ? was.id : `c${(made += 1)}`, asked: asked[index], words: was ? was.words : "" };
+      });
+      const changed = asked.length - first - last;
+      clusters.forEach((one, index) => (one.citationID = list[index].id));
+      const at = (index) => [list[index].id, clusters[index].properties.noteIndex];
+      if (!same || !changed || changed > 8) {
+        //: An item is remembered by the processor until it is let go. (With nothing changed, a citation went away.)
+        engine.updateItems([]);
+        engine.rebuildProcessorState(clusters, "html").forEach(([, , words], index) => (list[index].words = markdown(words)));
+      } else {
+        const by = new Map(list.map((one) => [one.id, one]));
+        //: Only the citations it already holds may stand after the one being written.
+        const after = clusters.slice(asked.length - last).map((_one, index) => at(asked.length - last + index));
+        for (let index = first; index < first + changed; index += 1) {
+          const before = clusters.slice(0, index).map((_one, i) => at(i));
+          for (const [, words, id] of engine.processCitationCluster(clusters[index], before, after)[1]) if (by.has(id)) by.get(id).words = markdown(words);
+        }
+      }
+      held = { list, facts: new Map([...items.keys()].map((key) => [key, facts(key)])) };
+      return list.map((one) => one.words);
+    }
 
     function run(groups, sources, listed) {
       items = new Map(listed.map((key) => [key, item(key, sources.get(key).facts)]));
       for (const group of groups) for (const mark of group.marks) if (!items.has(mark.key)) items.set(mark.key, item(mark.key, sources.get(mark.key).facts));
       const clusters = groups.map((group, index) => ({
-        citationID: `c${index}`,
         citationItems: group.marks.map((mark) => ({ id: mark.key, ...located(mark.locator), "suppress-author": mark.quiet || undefined })),
         properties: { noteIndex: note ? index + 1 : 0 },
       }));
       const signature = JSON.stringify([[...items.values()], clusters]);
       if (answers.has(signature)) return answers.get(signature);
-      //: An item is remembered by the processor until it is let go.
-      engine.updateItems([]);
-      const said = clusters.length ? engine.rebuildProcessorState(clusters, "html").map((one) => markdown(one[2])) : [];
-      if (!clusters.length) engine.updateItems(listed);
-      const made = engine.makeBibliography();
-      const entries = made ? made[1].map((html, index) => {
-        const key = made[0].entry_ids[index][0];
-        return { key, text: addressed(markdown(html)), kept: sources.get(key)?.facts.kept || "" };
-      }) : [];
+      if (!clusters.length) held = null;
+      const said = clusters.length ? clustered(clusters) : [];
+      const listing = JSON.stringify([[...items.values()], [...new Set(groups.flatMap((group) => group.marks.map((mark) => mark.key)))]]);
+      if (listing !== bibliography.asked) {
+        if (!clusters.length) {
+          engine.updateItems([]);
+          engine.updateItems(listed);
+        }
+        const list = engine.makeBibliography();
+        bibliography = {
+          asked: listing,
+          entries: (list ? list[1] : []).map((html, index) => ({ key: list[0].entry_ids[index][0], text: addressed(markdown(html)) })),
+        };
+      }
+      const { entries } = bibliography;
       if (answers.size >= 8) answers.delete(answers.keys().next().value);
       answers.set(signature, { said, entries });
       return answers.get(signature);
@@ -156,7 +205,8 @@
       heading: engine.bibliography.tokens.length ? heading : "",
       note,
       write({ groups, sources, listed }) {
-        const { said, entries } = run(groups, sources, listed);
+        const { said, entries: list } = run(groups, sources, listed);
+        const entries = list.map((one) => ({ ...one, kept: sources.get(one.key)?.facts.kept || "" }));
         groups.forEach((group, index) => {
           const words = said[index] || "";
           group.said = words ? [{ key: group.marks[0].key, text: note ? `<sup>${index + 1}</sup>` : words }] : [];
@@ -188,8 +238,7 @@
   async function processor() {
     if (!(await lazyScript(PROCESSOR))) throw new Error("The citation processor could not be loaded.");
     locales ||= Promise.all(["en-US", "en-GB"].map(async (lang) => {
-      const response = await fetch(`/vendor/citeproc/locales-${lang}.xml`);
-      if (!response.ok) throw new Error("The citation words could not be loaded.");
+      const response = await api(`/vendor/citeproc/locales-${lang}.xml`, { silent: true });
       return [lang, await response.text()];
     })).then(Object.fromEntries, (error) => {
       locales = null;
@@ -260,7 +309,8 @@
   }
 
   //: A file chosen in the picker: kept, run once to see that it can be, and taken back out when it cannot.
-  async function add(file) {
+  //: `pages` puts the document it was picked for back to its own style, and on to this one again.
+  async function add(file, pages) {
     if (file.size > 1024 * 1024) return void toast("That file is larger than 1 MB. A citation style is far smaller.", "info");
     const csl = await file.text();
     let made;
@@ -284,7 +334,11 @@
       return void toast("That style could not be run, so it was not added.", "info");
     }
     if (made.already) toast(`${made.title} is already in your styles.`);
-    else offerUndo("Add a citation style", `Added ${made.title}.`, () => dropStyle(made.slug), () => putStyle(csl, made.slug));
+    else {
+      offerUndo("Add a citation style", `Added ${made.title}.`,
+        () => (pages?.back(made.slug), dropStyle(made.slug)),
+        () => putStyle(csl, made.slug).then(() => pages?.again(made.slug)));
+    }
     return made.slug;
   }
 

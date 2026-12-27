@@ -44,7 +44,7 @@
    },
    "harvard": {
     "marks": [
-     "(Smith and Lee, 2020b, p. 12; Ada *et al.*, 2019)",
+     "(Ada *et al.*, 2019; Smith and Lee, 2020b, p. 12)",
      "(2020a, pp. 4–6)",
      "(World Health Organization, 2021, ch. 2)"
     ],
@@ -91,8 +91,7 @@
     "marks": [
      "(\"The Long and winding\", n.d.)",
      "(Müller, 2018, p. 7)",
-     "(*example.org*, n.d.)",
-     "(*Tiling notes*, n.d.)"
+     "(*example.org*, n.d.; *Tiling notes*, n.d.)"
     ],
     "entries": [
      "*The Long and winding road to here*. (n.d.). Some Site. Retrieved December 1, 2026, from <https://example.com/>",
@@ -105,8 +104,7 @@
     "marks": [
      "(*The Long and winding*, n.d.)",
      "(Müller, 2018, p. 7)",
-     "(*example.org*, n.d.)",
-     "(*Tiling notes*, n.d.)"
+     "(*example.org*, n.d.; *Tiling notes*, n.d.)"
     ],
     "entries": [
      "<https://www.example.org/p>",
@@ -119,8 +117,7 @@
     "marks": [
      "(*The Long and winding*, n.d.)",
      "(Müller, 2018, p. 7)",
-     "(*example.org*, n.d.)",
-     "(*Tiling notes*, n.d.)"
+     "(*example.org*, n.d.; *Tiling notes*, n.d.)"
     ],
     "entries": [
      "<https://www.example.org/p>",
@@ -133,8 +130,7 @@
     "marks": [
      "(*The Long and winding*, no date)",
      "(Müller, 2018, p. 7)",
-     "(*example.org*, no date)",
-     "(*Tiling notes*, no date)"
+     "(*example.org*, no date; *Tiling notes*, no date)"
     ],
     "entries": [
      "<https://www.example.org/p>",
@@ -147,8 +143,7 @@
     "marks": [
      "(\"The Long and winding\")",
      "(Müller 7)",
-     "(*example.org*)",
-     "(*Tiling notes*)"
+     "(*example.org*; *Tiling notes*)"
     ],
     "entries": [
      "<https://www.example.org/p>",
@@ -161,8 +156,7 @@
     "marks": [
      "(\"The Long and winding\" n.d.)",
      "(Müller 2018, 7)",
-     "(*example.org* n.d.)",
-     "(*Tiling notes* n.d.)"
+     "(*example.org* n.d.; *Tiling notes* n.d.)"
     ],
     "entries": [
      "<https://www.example.org/p>",
@@ -344,6 +338,85 @@
     "entries": [
      "Mack, A., Behler, B., Roberts, C., & Rimland, D. (2007). Students. *Journal of Testing*, *2*, 1–3.",
      "Uno, A., Duo, B., Tre, C., Qua, D., Cin, E., & Sei, F. (2001). *Six of us*. Press."
+    ]
+   }
+  }
+ },
+ {
+  "name": "the order inside one bracket, and a space between two",
+  "source": "",
+  "text": "Set [@walker] [@lee][@anon, 3] and [@lee], [@walker].\n\n[@walker]: Walker, Matthew (2017). \"Why we sleep\". Scribner.\n[@lee]: Lee, Kim (2020). \"On tiling\". In Nature, 12(3), 4-9.\n[@anon]: Adams, Ann (n.d.). \"Undated\". Some Site.",
+  "styles": {
+   "numbers": {
+    "marks": [
+     "(Walker, 2017; Lee, 2020; Adams, n.d., p. 3)",
+     "(Lee, 2020)",
+     "(Walker, 2017)"
+    ],
+    "entries": [
+     "Walker, M. (2017). *Why we sleep*. Scribner.",
+     "Lee, K. (2020). On tiling. *Nature*, *12*(3), 4–9.",
+     "Adams, A. (n.d.). *Undated*. Some Site."
+    ]
+   },
+   "apa": {
+    "marks": [
+     "(Adams, n.d., p. 3; Lee, 2020; Walker, 2017)",
+     "(Lee, 2020)",
+     "(Walker, 2017)"
+    ],
+    "entries": [
+     "Adams, A. (n.d.). *Undated*. Some Site.",
+     "Lee, K. (2020). On tiling. *Nature*, *12*(3), 4–9.",
+     "Walker, M. (2017). *Why we sleep*. Scribner."
+    ]
+   },
+   "apa6": {
+    "marks": [
+     "(Adams, n.d., p. 3; Lee, 2020; Walker, 2017)",
+     "(Lee, 2020)",
+     "(Walker, 2017)"
+    ],
+    "entries": [
+     "Adams, A. (n.d.). *Undated*. Some Site.",
+     "Lee, K. (2020). On tiling. *Nature*, *12*(3), 4–9.",
+     "Walker, M. (2017). *Why we sleep*. Scribner."
+    ]
+   },
+   "harvard": {
+    "marks": [
+     "(Walker, 2017; Lee, 2020; Adams, no date, p. 3)",
+     "(Lee, 2020)",
+     "(Walker, 2017)"
+    ],
+    "entries": [
+     "Adams, A. (no date) *Undated*. Some Site.",
+     "Lee, K. (2020) 'On tiling', *Nature*, 12(3), pp. 4–9.",
+     "Walker, M. (2017) *Why we sleep*. Scribner."
+    ]
+   },
+   "mla": {
+    "marks": [
+     "(Walker; Lee; Adams 3)",
+     "(Lee)",
+     "(Walker)"
+    ],
+    "entries": [
+     "Adams, Ann. *Undated*. Some Site.",
+     "Lee, Kim. \"On tiling.\" *Nature*, vol. 12, no. 3, 2020, pp. 4–9.",
+     "Walker, Matthew. *Why we sleep*. Scribner, 2017."
+    ]
+   },
+   "chicago": {
+    "marks": [
+     "(Walker 2017; Lee 2020; Adams n.d., 3)",
+     "(Lee 2020)",
+     "(Walker 2017)"
+    ],
+    "entries": [
+     "Adams, Ann. n.d. *Undated*. Some Site.",
+     "Lee, Kim. 2020. \"On tiling.\" *Nature* 12 (3): 4–9.",
+     "Walker, Matthew. 2017. *Why we sleep*. Scribner."
     ]
    }
   }

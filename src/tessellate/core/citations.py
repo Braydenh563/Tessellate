@@ -447,16 +447,20 @@ def _defined(body: str, masked: str) -> tuple[dict[str, _Source], list[tuple[int
 
 
 def _grouped(
-    found: list[re.Match[str]], sources: dict[str, _Source], style: str, order: list[str]
+    text: str, found: list[re.Match[str]], sources: dict[str, _Source], style: str, order: list[str]
 ) -> list[tuple[int, int, str, list[str]]]:
-    """The citations in the text, those that touch as one: `(Lee, 2020; Walker, 2017)`, in APA in the list's order."""
+    """The citations in the text, those side by side as one: `(Lee, 2020; Walker, 2017)`.
+
+    APA has them in the list's order and Harvard the earliest first; Chicago and MLA leave the order to the writer.
+    """
     groups: list[tuple[int, int, list[tuple[str, str]], list[str]]] = []
     cited: set[str] = set()
     for m in found:
         key = m.group(2)
         said = (key, _mention(sources[key], bool(m.group(1)), m.group(3) or "", style, key not in cited))
         cited.add(key)
-        if groups and groups[-1][1] == m.start():
+        #: A space typed between two is still one place in the sentence.
+        if groups and not text[groups[-1][1] : m.start()].strip(" \t"):
             start, _, before, keys = groups[-1]
             groups[-1] = (start, m.end(), [*before, said], [*keys, key])
         else:
@@ -465,6 +469,8 @@ def _grouped(
     for start, end, said, keys in groups:
         if style in _APA:
             said = sorted(said, key=lambda one: order.index(one[0]))
+        elif style == "harvard":
+            said = sorted(said, key=lambda one: (sources[one[0]].facts.year or "9999", order.index(one[0])))
         words = "; ".join(text for _, text in said if text)
         marks.append((start, end, f"({words})" if words else "", keys))
     return marks
@@ -497,7 +503,7 @@ def plan(text: str, style: str | None = None) -> Plan | None:
     return Plan(
         style=style,
         heading=STYLES[style],
-        marks=_grouped(found, sources, style, [one.key for one in listed]),
+        marks=_grouped(body, found, sources, style, [one.key for one in listed]),
         entries=[(one.key, one.facts.typed or " ".join(_some(*_ENTRY[style](one.facts, one.people, one.letter)))) for one in listed],
         lines=lines,
     )

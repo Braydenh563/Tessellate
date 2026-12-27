@@ -118,3 +118,43 @@ def test_a_footnote_style_with_no_list_asks_for_no_heading():
     script = """const w = ctx.writerOf(ctx.CSL, read(style), locales, "Bibliography"); console.log(JSON.stringify([w.heading, w.note]));"""
     assert node(script, "footnote") == ["", True]
     assert node(script) == ["Bibliography", False]
+
+
+EDITS = """
+const make = () => ctx.writerOf(ctx.CSL, read(style), locales, "References");
+const kept = make();
+let rebuilt = 0;
+const keys = Array.from({ length: 12 }, (_, i) => `k${i}`);
+const lines = keys.map((key, i) => `[@${key}]: Name${i %% 5}, A. (${2001 + (i %% 4)}). "Work ${i}". In Paper, ${i + 1}(2), 4-9.`);
+let body = keys.concat(keys.slice(0, 5)).map((key, i) => `Said ${i} [@${key}].`);
+const steps = [
+  (b) => b, (b) => b.with(3, "Said 3 [@k3, p. 8]."), (b) => b.toSpliced(6, 0, "New [@k0][@k9, 4]."), (b) => b.toSpliced(2, 1),
+  (b) => b.with(0, "Said 0 [@k11]."), (b) => b.toSpliced(0, 0, "First [@k7]."), (b) => [...b, "Last [-@k7]."], (b) => b.slice(0, -1), (b) => b.toReversed(),
+];
+const out = steps.map((step) => {
+  body = step(body);
+  const text = body.join("\\n\\n") + "\\n\\n" + lines.join("\\n");
+  const say = (writer) => {
+    ctx.CiteEngine.custom = () => writer;
+    const plan = ctx.CiteEngine.plan(text, "mine");
+    return { marks: plan.marks.map((m) => m.words), entries: plan.entries, notes: plan.notes };
+  };
+  const at = ctx.CSL.Engine.prototype.rebuildProcessorState;
+  let whole = 0;
+  ctx.CSL.Engine.prototype.rebuildProcessorState = function (...given) { whole += 1; return at.apply(this, given); };
+  const now = say(kept);
+  ctx.CSL.Engine.prototype.rebuildProcessorState = at;
+  return { now, fresh: say(make()), whole };
+});
+console.log(JSON.stringify(out));
+"""
+
+
+@pytest.mark.parametrize("style", ["ieee", "footnote", "nature"])
+def test_a_changed_citation_is_written_alone_and_reads_as_a_whole_rebuild_does(style: str):
+    out = node(EDITS.replace("%%", "%"), style)
+    for index, step in enumerate(out):
+        assert step["now"] == step["fresh"], (style, index)
+    #: Only the first writing, a citation gone and the whole text turned round build every citation again; going back to
+    #: a text just written (the step before the last) is the answer kept.
+    assert [step["whole"] for step in out] == [1, 0, 0, 1, 0, 0, 0, 0, 1]

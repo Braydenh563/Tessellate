@@ -406,9 +406,12 @@
     input.type = "file";
     input.accept = ".csl,application/xml,text/xml";
     input.className = "hidden doc-cite-file";
+    //: Undo of the adding takes the style out of this document's properties too: left there it names nothing.
+    const [id, before] = [currentDoc?.id, Engine.styleOf(docText()).id];
+    const swap = (from, to) => currentDoc?.id === id && Engine.styleOf(docText()).id === from && setStyle(to);
     input.addEventListener("change", async () => {
       input.remove();
-      const slug = input.files[0] && (await own.add(input.files[0]));
+      const slug = input.files[0] && (await own.add(input.files[0], { back: (made) => swap(made, before), again: (made) => swap(before, made) }));
       if (slug) setStyle(slug);
     });
     input.addEventListener("cancel", () => input.remove());
