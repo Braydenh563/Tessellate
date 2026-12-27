@@ -9,6 +9,7 @@ about anything else is left to the ordinary answer."""
 from __future__ import annotations
 
 import re
+from tessellate.ai import act_registry
 from tessellate.core.lazyre import lazy_compile
 
 _DIGITS = lazy_compile(r"\+?\d[\d ()./-]{6,}\d")
@@ -111,6 +112,9 @@ def asked(question: str) -> str:
         if word.search(text) and not (key == "phone" and _NOT_PHONE.search(text)):
             return key
     return ""
+
+
+act_registry.numbered_ask = lambda question: asked(question) in NUMBERED  # for the source choice
 
 
 def held(key: str, text: str) -> bool:

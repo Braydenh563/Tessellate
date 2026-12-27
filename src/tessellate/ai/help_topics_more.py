@@ -174,7 +174,7 @@ MORE_TOPICS: list[dict] = [
             "jump to a note", "saved searches", "find a chat",
         ),
         "body": (
-            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions. {keys:palette} opens this same box.\n"
+            "Find anything ({keys:findAnything}, or the magnifying glass in the status bar, at the top on a phone) finds notes, everything else you keep, and actions. {keys:palette} opens this same box.\n"
             "## What it finds\n- Notes, boards, mind maps, diagrams, documents, code, files, links, reminders, goals and chats.\n"
             "- Pictures by caption or text, and recordings by what was said.\n"
             "- It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates.\n"
@@ -1095,7 +1095,7 @@ TOPIC_META: dict[str, dict] = {
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
     "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or {keys:undo} right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
-    "guide": {"title": "Atlas, the guide", "path": "The status bar, Guide ({keys:askAtlas})"},
+    "guide": {"title": "Atlas, the guide", "path": "The status bar's ⋯ menu, Guide ({keys:askAtlas})"},
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (

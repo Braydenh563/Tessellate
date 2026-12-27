@@ -57,6 +57,11 @@ SETTING_NAMES = (
 )
 #: `app_howto.standalone` ("how do I make a mind map" names its own process), set when app_howto is imported (Chat's
 #: route does), for the composer's lists, which then leave the question to the Guide (L-chat-1907).
+def numbered_ask(question):  # noqa: ANN001, ARG001
+    """Whether a numbered thing's number is asked ("the table number"); `composer_property` answers it."""
+    return False
+
+
 def standalone_howto(question):  # noqa: ANN001, ARG001
     """Replaced by `app_howto.standalone` when that module is imported."""
     return False

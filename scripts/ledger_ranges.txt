@@ -130,3 +130,4 @@ claude/w-roam-sonnet16-1227 14050
 claude/w-roam-sonnet15-1227 12650
 claude/w-sweeps3-1227 13150
 claude/hub-a-1226 14150
+claude/w-reds7-1226 14150

@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 8 | 0 | 0 | 7 | 8 |
-| ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
+| ui-modernisation | 0 | 24 | 0 | 0 | 21 | 24 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 53 | 8 | 0 | 18 | 61 |
-| all | 0 | 108 | 15 | 1 | 98 | 123 |
+| all | 0 | 109 | 15 | 1 | 98 | 124 |
 
 ## Dispatch
 
@@ -112,6 +112,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-12051** `ui-modernisation` open, M: The new design has a switch in Settings, Appearance (New design, preview; off by default), and is in the main pull request. From owner, 2026-12-27. Evidence: owner: 'how do I see the new look?? are the new designs implemented yet?'; only ?design=blend in the address turns it on, which the desktop window has no place for, and the code is on claude/w-design-blend2-1227 alone
 - [ ] **L-ui-modernisation-12052** `ui-modernisation` open, M: New design: the way back button touches the title under it, a document's fold chevron touches its text, the open category fades at its foot, and a full reminder form is one press away. From owner, 2026-12-27. Evidence: INBOX 1999, 07:36Z; the fade is .blend-field[data-scrolls] in blend.css; opened straight after a load, blend-days.js throws revealReminderMore is not defined (shell-reminders-late.js is lazy), so Remind me to is not wired
 - [ ] **L-ui-modernisation-12053** `ui-modernisation` open, L: New design approved: finish every page, land it, then make it the app's look with the old one a press away. From owner, 2026-12-27. Evidence: INBOX 1999, 07:40Z: please go ahead with the new design
+- [ ] **L-ui-modernisation-14150** `ui-modernisation` open, S: At 320x460 the new chat's first starter does not fit whole under the two-line title. From w-reds7 sweep 2026-12-27. Evidence: frontend/css/02-chat-graph.css:430; 320x460 new chat: pane 98px, content 121px, first starter cut 13px (y194-238, pane ends 225)
 
 ## timeline
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).

@@ -12,6 +12,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: twelve checks that no longer matched the app follow it (the clock on a quick-add chip, which does take the 12 or 24 hour setting, the timeline's search by its new name, a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
 - Tests: the Windows read-only day now turns the small disk's volume read-only, detaches it afterwards and closes its log files.
 - Desk companion: the log says how long the card took to draw its first frame, so a slow start can be told from a blank window.
+- Fixed: on a short screen the new chat's mark no longer touches the title, and a wide short window keeps the no-model notice.
+- Find anything and the agent palette stop the panes behind them blurring and scrolling, as other dialogs do.
+- The Guide says where its button is now: in the status bar's ⋯ menu.
+- Checks: `scripts/ci_red.py` passes over runs with no suite leg read and names each leg that was cancelled or is still running.
+- The status bar at rest is back to three doorways: the Guide is a row of its ⋯ again, so Find stays one press.
+- Chat with no model: "tick the first one" ticks the first line listed, a promise by what was promised; "what is the table number" is asked of the notes, not the help; a date asked of one thing ("Jo's passport") is no longer read off another's line; the category and tag lists keep their chart.
+- Checks: `scripts/ci_red.py` reads the newest finished test job, names the commit it tested, and says how many jobs are still going.
 - Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
 - Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
 - Fixed: typing "companion" in the search box lists Hide companion again.
@@ -68,6 +75,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: the Windows read-only day asks the disk itself to be read-only, and says so when it will not turn; that day has not passed on Windows yet.
 - Windows: a maximised window that was minimised no longer reopens flagged maximised at its small size.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
+- Phone: Find is one press in the header from 360 px wide, and a short screen keeps the empty chat's starter questions in sight.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
 - Tests: the Windows kill and companion-card checks read the notebook under test and find Python in a picked run; a `map-zoom` device check times the mind map there.

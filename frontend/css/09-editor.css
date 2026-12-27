@@ -1100,6 +1100,13 @@ sheet-host[hidden] {
     display: none;
   }
 }
+/* A phone under 500px tall: the empty chat needs the room too, and the header's AI dot still says there is no model.
+   A wide window keeps the notice: 1280x480 has it and all four starters. */
+@media (max-width: 599.98px) and (max-height: 499.98px) {
+  #tab-chat:has(#chat-messages > .chat-empty) #chat-offline {
+    display: none;
+  }
+}
 /* Skills stays in the composer on a phone (L-ui-modernisation-3105); its list takes the composer's width, as at
    its own button's left edge it ran 49px off a 390 screen. */
 /* By the box's own width, not the window's: beside an open panel it is as narrow as a phone's, and Plan and the gear

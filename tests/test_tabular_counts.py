@@ -14,7 +14,7 @@ CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "07-whitebo
 
 
 def test_the_count_and_total_family_has_one_tabular_rule():
-    rule = re.search(r":where\(([^)]*-count[^)]*)\)\s*\{([^}]*)\}", CSS)
+    rule = re.search(r":where\((\[class[^)]*-count[^)]*)\)\s*\{([^}]*)\}", CSS)
     assert rule, "the :where rule for -count and -total classes is gone"
     assert "tabular-nums" in rule.group(2)
     for suffix in ("-count", "-total"):
