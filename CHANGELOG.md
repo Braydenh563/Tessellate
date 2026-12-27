@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: typing "companion" in the search box lists Hide companion again.
 - Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
 - Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
 - Speed: an idle Dashboard with Atlas on it no longer keeps a sixth of a core busy (9.9 to about 1.2 s of work a minute); the head looks and moves as before.
