@@ -486,14 +486,22 @@ def test_a_cold_matrix_means_no_similarity_not_a_scan(session, monkeypatch):
     assert not calls
 
 
+def _held(session):
+    """The note ids the matrix holds."""
+    from tessellate.search import engine
+
+    matrix = engine.current_matrix(session, engine._backend_id())
+    return set(matrix.position) if matrix else set()
+
+
 def test_the_matrix_takes_a_new_vector_without_reloading(session, fake_embeddings):
     from tessellate.search import engine
 
     entry = _note(session, "a note about bread")
     assert engine.warm_vectors(session) >= 0
-    before = len(engine.vectors_by_id(session))
+    before = len(_held(session))
     fake_embeddings.store_for_entry(session, entry)
-    assert len(engine.vectors_by_id(session)) == before + 1
+    assert len(_held(session)) == before + 1
 
 
 def test_the_search_endpoint_answers_with_scores(client):
@@ -527,12 +535,12 @@ def test_making_a_note_private_takes_its_vector_out_of_the_matrix(
     entry = _note(session, "the private thing about bread")
     fake_embeddings.store_for_entry(session, entry)
     engine.warm_vectors(session)
-    assert entry.id in engine.vectors_by_id(session)
+    assert entry.id in _held(session)
 
     monkeypatch.setattr("tessellate.core.vault.key", lambda: b"k" * 32)
     assert manager_private.set_private(session, entry, True)
     session.commit()
-    assert entry.id not in engine.vectors_by_id(session)
+    assert entry.id not in _held(session)
 
 
 def test_forget_vector_is_reachable_on_its_own(session, fake_embeddings):
@@ -541,9 +549,9 @@ def test_forget_vector_is_reachable_on_its_own(session, fake_embeddings):
     entry = _note(session, "a note to forget")
     fake_embeddings.store_for_entry(session, entry)
     engine.warm_vectors(session)
-    assert entry.id in engine.vectors_by_id(session)
+    assert entry.id in _held(session)
     engine.forget_vector(entry.id)
-    assert entry.id not in engine.vectors_by_id(session)
+    assert entry.id not in _held(session)
 
 
 def _toy_matrix(count: int, width: int = 4):

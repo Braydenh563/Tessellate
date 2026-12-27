@@ -351,7 +351,7 @@ def test_the_heads_read_from_the_script_headers_are_alembics_own():
     second head, must read the same as Alembic reads it."""
     from tessellate.core import database_manager
 
-    versions = database_manager._migrations_root() / "migrations" / "versions"
+    versions = database_manager.bundle_root() / "migrations" / "versions"
     assert database_manager._script_heads(versions) == set(_script().get_heads())
 
 

@@ -365,6 +365,7 @@ function noMatchHint(box) {
   const place = meetings ? "Meetings" : !noteSearch.trim() && (activeCategory || (favouritesOnly && "Favourites"));
   const title = box.querySelector(".empty-title");
   title.dataset.was ??= title.textContent;
+  line.dataset.was ??= line.textContent;
   const parsed = noteSearch ? parseNoteQuery(noteSearch) : null;
   //: A search the server did not answer is not a search that found nothing.
   const failed = parsed && [noteEngine.body, parsed.engine.length ? noteEngine : null].some((slot) => slot?.failed && slot.q);
@@ -372,7 +373,6 @@ function noMatchHint(box) {
   emptyButtons(box, meetings, place);
   if (meetings) return emptyMeetings(box);
   const bad = parsed?.flags.find((flag) => !NOTE_FLAGS.includes(flag));
-  line.dataset.was ??= line.textContent;
   //: Private notes are not searched by their words, so a words filter that finds nothing says how many were left out (L-general-473).
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
   const odd = parsed?.words.find((w) => /^[a-z][a-z-]{1,24}:[a-z0-9"]/.test(w) && !/^(https?|mailto|ftp|file|www|tel|sms|re|fwd):/.test(w));
