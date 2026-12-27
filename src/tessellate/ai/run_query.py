@@ -72,6 +72,7 @@ _COLUMNS = (
     ("place", re.compile(r"\b(?:places?|where|locations?|route)\b", re.I)),
     ("note", re.compile(r"\b(?:notes?|comments?|how it went|how i felt)\b", re.I)),
 )
+_BESIDE = re.compile(r"\bwith (?:their|its|the) (?:notes?|comments?|places?|paces?)\b", re.I)
 _HEADINGS = {"date": "Date", "distance": "Distance", "time": "Time", "pace": "Pace", "place": "Place", "note": "Note"}
 #: (kind, pattern), first match wins: what of the runs is asked for.
 _KINDS = (
@@ -173,7 +174,9 @@ def _read_columns(query: Query, question: str) -> None:
     text = re.sub(r"\b(?:date|time|chronological)\s+order\b|\bwhen did i\b|\bwhere did i\b", " ", question, flags=re.I)
     named = [name for name, pattern in _COLUMNS if pattern.search(text)]
     if named:
-        query.columns = ["date"] + [n for n in named if n != "date"]
+        #: "My runs with their notes": beside what a run is told by, and not in place of it.
+        shown = ["date", "distance", "time"] if _BESIDE.search(text) else ["date"]
+        query.columns = shown + [n for n in named if n not in shown]
 
 
 def _read_kind(query: Query, question: str) -> None:
@@ -251,7 +254,8 @@ def _rows(runs: list[Run], query: Query, today: date) -> str:
         head = "| " + " | ".join(_HEADINGS[c] for c in query.columns) + " |"
         rule = "| " + " | ".join("---" for _c in query.columns) + " |"
         return "\n".join([lead, "", head, rule] + ["| " + " | ".join(row) + " |" for row in cells])
-    return "\n".join([lead] + ["- " + ", ".join(row) for row in cells])
+    #: A line names what there is: "no note" is for a table's empty cell.
+    return "\n".join([lead] + ["- " + ", ".join(cell for cell in row if cell != "no note" or len(query.columns) == 2) for row in cells])
 
 
 def _count(runs: list[Run], query: Query) -> str:

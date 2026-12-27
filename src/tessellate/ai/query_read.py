@@ -237,7 +237,8 @@ def _days_written(text: str) -> str:
 
 def plain(question: str) -> str:
     """The question in the words the reader knows: lower case, contractions written out, no closing marks."""
-    text = " ".join((question or "").lower().split())
+    #: "1917: what was ...", a line of a numbered list pasted with its number.
+    text = re.sub(r"^\d+: (?=[a-z])", "", " ".join((question or "").lower().split()))
     for pattern, said in _SAME:
         text = re.sub(pattern, said, text)
     text = re.sub(r"[?!;]+", " ", text)
@@ -309,6 +310,8 @@ def _days_said(phrase: str, first: date, today: date) -> str:
         return f"in {first:%B %Y}"
     if pointed := re.fullmatch(rf"(last|next|this) ({recognise_holidays.HOLIDAY_NAMES})", phrase):
         return recognise_holidays.with_holiday_year(f"{pointed[1]} {pointed[2].title()}", first)
+    #: "Made in June", "made last week", and never "made from June".
+    phrase = re.sub(rf"^from (?=(?:{_MONTHS})(?: \d{{4}})?$)", "in ", re.sub(r"^from (?=(?:last|this|yesterday|today)\b(?!.* (?:to|until|till)\b))", "", phrase))
     return recognise_windows.proper_days(recognise_windows.adverbial(phrase))
 
 
@@ -490,7 +493,7 @@ class _Reading:
             self.add(one.key, "most", m, f"with at most {found['m']} {of}".strip())
             return True
         said = {"least": "with at least", "most": "with at most", "over": "over", "under": "under", "exactly": "with exactly"}[op]
-        if one.type == "names":
+        if one.type == "names" or not found["unit"] and one.type == "number" and one.called[0] != "words":
             said = {"over": "with more than", "under": "with fewer than"}.get(op, said)
         self.add(one.key, op, n, f"{said} {shown}")
         return True

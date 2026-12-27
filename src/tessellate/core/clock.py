@@ -53,6 +53,13 @@ def aware_utc(at: datetime | None) -> datetime | None:
     return at.replace(tzinfo=timezone.utc) if at is not None and at.tzinfo is None else at
 
 
+def on_users_day(at: datetime) -> date:
+    """The day a stored moment fell on where the person is: a run at 8 in the morning in Sydney is stored on the day before."""
+    config = sys.modules.get("tessellate.core.config")
+    zone = config.loaded_user_now().tzinfo if config is not None else None
+    return aware_utc(at).astimezone(zone).date()
+
+
 def on_users_zone(now: datetime) -> datetime:
     """`now` is a wall clock in the person's zone with none attached (`user_now`): `astimezone` would read it in
     the server's zone and put every other city out by the difference (audit 2026-12-21, AI-1)."""

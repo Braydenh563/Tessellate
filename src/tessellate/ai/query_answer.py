@@ -64,9 +64,16 @@ def _ordered() -> re.Pattern[str]:
                       r"(?:(?:them|it|these|those|everything|(?:my|the) \w+ (?:as|with))\b|(?:this|that)(?: (?:down|as|with|one|note|too|for me|please)\b.*)?$)")
 
 
+@cache
+def _what_it_is() -> re.Pattern[str]:
+    """ "What is a board", the word explained, and "where is the map", the open one: neither is a list of them all."""
+    named = "|".join(sorted({re.escape(name) for kind in query_kinds.KINDS.values() for name in (kind.one, *(called for part in kind.parts for called in part.called))}, key=len, reverse=True))
+    return re.compile(rf"what(?: is|'s|s| are) an? (?:{named})|(?:what|where)(?: is|'s|s)(?: on)? the (?:mind ?map|map|board|whiteboard)")
+
+
 def _another_readers(text: str, before: Plan | None) -> bool:
     """How to do a thing, a run of days, an order, and what "it" or "that" is with nothing here before it."""
-    if _NOT_ROWS.search(text) or _ordered().match(text) or intent.asks_the_kind(text):
+    if _NOT_ROWS.search(text) or _ordered().match(text) or intent.asks_the_kind(text) or _what_it_is().fullmatch(text.strip(" ?.")):
         return True
     if _HOW_MANY_THAT.match(text):
         return before is None or before.agg == "tell"

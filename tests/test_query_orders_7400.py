@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from zoneinfo import ZoneInfo
 
 import pytest
 from sqlalchemy import text
@@ -103,3 +104,41 @@ def test_a_finished_goal_has_its_progress_in_the_table(ask, session):
 @pytest.mark.parametrize("question", ["make a table of my reminders", "list my reminders by due date", "anything about zanzibar", "list everything I made in December", "what do I know about zanzibar", "list my notes"])
 def test_a_private_note_and_its_reminder_are_never_told(ask, question):
     assert "zanzibar" not in ask(question).lower().replace("about zanzibar", "").replace("“zanzibar”", "")
+
+
+# --- found by asking 2,993 questions of the code before and after -------------------
+
+
+@pytest.mark.parametrize(("question", "has", "never"), [
+    ("What is a board?", "A board is a pannable canvas", "You have"),
+    ("What is on the map?", "No board or map is open", "You have"),
+    ("1917: order my documents by words from highest to lowest", "longest first", "1917"),
+    ("boards from June", "made in June", "from June"),
+    ("boards with more than 1 item", "one board with more than 1 item", "over"),
+])
+def test_an_answer_the_older_readers_gave_is_still_given(ask, question, has, never):
+    said = ask(question)
+    assert has in said and never not in said, said
+
+
+def test_a_reminder_on_a_private_note_is_not_said_to_have_none(ask):
+    assert "private note" not in ask("reminders with no note").lower()
+
+
+def test_what_is_finished_is_oldest_first_and_not_soonest(ask, session):
+    session.execute(text("update reminders set done = 1, done_at = '2026-12-10 09:00:00.000000'"))
+    session.commit()
+    assert "oldest first" in ask("which reminders did I finish, oldest first")
+
+
+def test_a_run_is_on_the_day_it_was_where_the_person_is(client, session, monkeypatch):
+    """Eight in the morning in Sydney is still the day before in UTC, the day a note is stored on."""
+    zone = ZoneInfo("Australia/Sydney")
+    pin_clock(monkeypatch, dt.datetime(2026, 12, 13, 10, 0, tzinfo=zone))
+    client.headers["X-Auth-Token"] = client.post("/auth/setup", json={"password": "testpassword123"}).json()["token"]
+    for content, day in (("# Morning run\n\nRan 5 km in 27:30.", "2026-12-09"), ("# Long run\n\nRan 12 km in 70 minutes. Felt strong.", "2026-12-11")):
+        _on(session, "entries", client.post("/entries", json={"content": content}).json()["id"], created_at=day)
+    session.execute(text("update entries set created_at = replace(created_at, '09:00:00', '22:00:00')"))
+    session.commit()
+    said = stream(client, "list my runs with their notes", use_tools=True)["text"]
+    assert "10 December, 5 km, 27:30" in said and "12 December, 12 km" in said and "Felt strong" in said and "no note" not in said, said

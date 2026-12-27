@@ -371,8 +371,12 @@ def _reminders(book: Book) -> list[dict]:
     for row in rows:
         #: One on a private note or document is counted, as the Reminders page counts it, and none of its words are said.
         if texts[row["id"]] == PRIVATE_REMINDER:
+            #: Not "no note": it has one, which is private.
+            held = "Private note" if row["entry_id"] else ""
             row.update(text=PRIVATE_REMINDER, location=None, entry_id=None)
-        row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=titles.get(row["entry_id"], ""), space=_spaces(book).get(row["workspace_id"], ""))
+        else:
+            held = titles.get(row["entry_id"], "")
+        row.update(_title=row["text"] or "Untitled reminder", _open=f"#/reminders/{row['id']}", note=held, space=_spaces(book).get(row["workspace_id"], ""))
         row["recurring"] = "" if (row["recurring"] or "none") == "none" else row["recurring"]
         row["status"] = _status(row, book.now.replace(tzinfo=None))
     return rows

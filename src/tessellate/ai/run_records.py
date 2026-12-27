@@ -175,7 +175,7 @@ def runs_of(entry) -> list[Run]:  # noqa: ANN001
     """Every run `entry` records, in the order written. A note of one run
     keeps its other sentences as that run's note ("Knee hurt a bit.")."""
     content = entry.content or ""
-    made = (entry.created_at or clock.wall()).date()
+    made = clock.on_users_day(entry.created_at) if entry.created_at else clock.wall().date()
     running = _running_note(entry) or bool(_RUN_WORD.search(content))
     pieces = [p.strip() for p in _SPLIT.split(content) if p.strip()]
     found = [(at, run) for at, piece in enumerate(pieces) if (run := _run_in(piece.lstrip("#").strip(), made, entry.id, running))]
