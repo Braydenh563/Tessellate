@@ -250,10 +250,23 @@
   //: Only these categories left on the map (a Matrix's square, pressed); the key leads with the way back. False for none.
   function gcShowOnly(kept) {
     if (!kept) return false;
+    gcTab.shownOnly = { pair: kept.pair, was: [...graphHiddenCategories] };
     for (const { category } of gcTab.nodes) if (!kept.has(category)) graphHiddenCategories.add(category);
     gcTab.tree?.unpoint?.();
     renderGraph();
-    announce(`Showing only ${[...kept].map((name) => name || "Unfiled").join(" and ")}. Show all, in the key, brings the rest back.`);
+    announce(`Showing only ${[...kept].map((name) => name || "Unfiled").join(" and ")}. Escape, or Show all in the key, brings the rest back.`);
+    return true;
+  }
+
+  //: Out of that square again (Escape, the browser's Back): the categories shown before it. False when nothing was opened.
+  function gcShowBack() {
+    const from = gcTab.shownOnly;
+    gcTab.shownOnly = null;
+    if (!from || !graphHiddenCategories.size) return false;
+    graphHiddenCategories.clear();
+    from.was.forEach((name) => graphHiddenCategories.add(name));
+    renderGraph();
+    announce("Every category that was shown is back.");
     return true;
   }
 
@@ -264,6 +277,7 @@
       const button = Object.assign(document.createElement("button"), { className: "legend-item legend-toggle legend-back", title, textContent: text });
       button.addEventListener("click", () => {
         held.clear();
+        if (held === graphHiddenCategories) gcTab.shownOnly = null;
         renderGraph();
       });
       legend.appendChild(button);
@@ -583,5 +597,5 @@
     });
   })();
 
-  Object.assign(GC, { gcShowOnly, gcSitsTogether, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  Object.assign(GC, { gcShowBack, gcShowOnly, gcSitsTogether, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

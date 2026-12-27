@@ -58,13 +58,15 @@
   }
 
   const textWidth = (text, px) => window.GraphCanvasKit?.gcLabelWidth?.(text, px) ?? text.length * px * 0.55;
-  //: A name cut at the last letter that fits `room` px.
+  //: A name cut to `room` px. A short last word stays ("Budget and da… 314"): it is what tells a run of like names apart.
   function fitText(text, room, px) {
     const whole = cutName(text, 200);
     if (textWidth(whole, px) <= room) return whole;
+    const last = /\s\S{1,6}$/.exec(whole)?.[0] || "";
+    const tail = textWidth(last, px) < room / 2 ? last : "";
     let n = Math.max(3, Math.floor((whole.length * room) / textWidth(whole, px)));
-    while (n > 3 && textWidth(`${whole.slice(0, n - 1).trimEnd()}…`, px) > room) n -= 1;
-    return `${whole.slice(0, n - 1).trimEnd()}…`;
+    while (n > 3 && textWidth(`${whole.slice(0, n - 1).trimEnd()}…${tail}`, px) > room) n -= 1;
+    return `${whole.slice(0, n - 1).trimEnd()}…${tail}`;
   }
 
   //: **The names' room is measured, then the grid takes the rest** (the owner, 2026-12-26: "the matrix is a little hard to
@@ -214,6 +216,9 @@
     tree.crowded = (s) => grouped(tree) && STEP * (s.transform?.k || 1) < 12;
     tree.noteAt = noteAt;
     tree.step = step;
+    tree.walk = walk;
+    //: A dot scrolled under the names is not drawn: the hover layer paints over them.
+    tree.under = (node) => Boolean(tree.matrix.edge) && (node.x < tree.matrix.edge.x || node.y < tree.matrix.edge.y);
     //: The keys on a square: the map says the pair, so the note's card stays out of its way (`gcHoverCardFrame`).
     tree.pairing = () => Boolean(tree.matrix.at?.keys) && (grouped(tree) || tree.matrix.at.row !== tree.matrix.at.col);
     tree.unpoint = () => (tree.matrix.at = null);
@@ -410,7 +415,8 @@
     if (!box) {
       const k = s.fitWhole ? whole : read;
       const { x, y } = travel(s, m, k);
-      return { k, whole, x: x[1], y: y[1] };
+      const [row, col] = (s.shownOnly?.pair || []).map((category) => (m.bands?.find((b) => b.category === category)?.from || 0) * m.cell * k);
+      return { k, whole, x: Math.max(x[0], x[1] - (col || 0)), y: Math.max(y[0], y[1] - (row || 0)) };
     }
     const { L, T } = headsAt(s, m, read);
     const k = Math.max(read, Math.min(1, (s.dims.w - L - ins.right) / (box[1].x - box[0].x), (s.dims.h - T - ins.bottom) / (box[1].y - box[0].y)));
@@ -722,7 +728,9 @@
     const m = s.tree.matrix;
     if (m.mode !== "groups" || !at) return null;
     const blocks = [...new Set([at.row, at.col])].map((i) => m.blocks[i]);
-    return blocks.reduce((sum, b) => sum + b.count, 0) > MATRIX_CAP ? null : new Set(blocks.flatMap((b) => b.holds));
+    if (blocks.reduce((sum, b) => sum + b.count, 0) > MATRIX_CAP) return null;
+    //: The square pressed, so its notes' own squares are what the grid opens on (`camera`).
+    return Object.assign(new Set(blocks.flatMap((b) => b.holds)), { pair: [m.blocks[at.row].holds[0], m.blocks[at.col].holds[0]] });
   }
 
   //: An arrow key: up and down go to another row, left and right along it, a square at a time (`by` of them for the page keys).
@@ -741,6 +749,21 @@
     const own = at.row === at.col;
     const words = m.mode === "groups" ? `${row}${own ? "" : ` and ${col}`}: ${state}.${opens(s, at) ? " Press Enter for its notes, a row each." : ""}` : own ? `${row}, row ${at.row + 1} of ${m.n}.` : `${row} and ${col}: ${state}.`;
     return { node: m.notes[at.row], spot: { x: middle(at.col), y: middle(at.row) }, words };
+  }
+
+  //: N: the next link along the row the keys are on, round to its first after its last; null where the row has none.
+  function walk(s, from) {
+    const m = s.tree.matrix;
+    const row = m.index?.get(from?.id);
+    if (row === undefined) return null;
+    const cols = Array.from({ length: m.n }, (_, col) => col).filter((col) => col !== row && (m.mode === "groups" ? m.counts[row][col] : pairEdge(s, m, { row, col })));
+    if (!cols.length) return null;
+    const seen = m.at?.keys && m.at.row === row && m.at.col !== row ? m.at.col : -1;
+    const col = cols.find((c) => c > seen) ?? cols[0];
+    m.at = { row, col, keys: true };
+    const middle = (i) => (span(m, i)[0] + span(m, i)[1]) / 2;
+    const [a, b, state] = pairWords(s, m, m.at);
+    return { node: from, spot: { x: middle(col), y: middle(row) }, words: `${a} and ${b}: ${state}. ${cols.indexOf(col) + 1} of ${cols.length}.` };
   }
 
   //: What the map says about itself, on its face when grouped and in the stats line's tooltip always.

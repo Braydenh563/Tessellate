@@ -283,16 +283,35 @@
   }
 
   //: Where the keys start: a Matrix's first row, any other map's first note.
-  const graphFirstNode = () => gcTab.tree?.matrix?.notes[0] || graphNodesRef[0];
+  function graphFirstNode() {
+    return gcTab.tree?.matrix?.notes?.[0] || graphNodesRef[0];
+  }
 
   //: An arrow key in a Matrix: to the next square of it, the pair said. False in every other layout.
   function graphStepSquare(current, direction, by) {
-    const to = gcTab.tree?.step?.(gcTab, current, direction, by);
+    return graphOnSquare(gcTab.tree?.step?.(gcTab, current, direction, by), current);
+  }
+
+  function graphOnSquare(to, current) {
     if (!to) return false;
     if (to.node !== current) focusGraphNode(to.node, { announceIt: false, spot: to.spot });
     else gcRequestDraw(), graphKeepInView(to.spot);
     announce(to.words);
     return true;
+  }
+
+  //: N: a note's links one after another. The note they are of is kept while N alone moves the keys, or the second press
+  //: would walk the first link's own links and the rest would never be reached. A Matrix goes along the row.
+  function graphStepLink(current) {
+    if (gcTab.tree?.walk && graphOnSquare(gcTab.tree.walk(gcTab, current), current)) return;
+    const going = graphStepLink.at?.on === current.id && graphNodeById(graphStepLink.at.of);
+    const of = going || current;
+    const linked = [...(graphAdjacency?.get(of.id) || [])].map(graphNodeById).filter(Boolean);
+    if (!linked.length) return void announce(gcTab.tree?.matrix?.mode === "groups" ? "This category has no links to another." : "This note has no connections.");
+    const i = going ? (graphStepLink.at.i + 1) % linked.length : 0;
+    graphStepLink.at = { of: of.id, on: linked[i].id, i };
+    focusGraphNode(linked[i], { announceIt: false });
+    announce(`${linked[i].preview}. Link ${i + 1} of ${linked.length} of ${of.preview}. Press Enter to open.`);
   }
 
   //: Enter, as a click: while Trace is on, pick the note or take it back; a Matrix's linked square opens its link; else
@@ -333,7 +352,8 @@
     graphKeyboardId = node.id;
     // Reuse the hover spotlight: keyboard focus and pointer hover mean the same
     // thing here, and two highlight systems would fight each other.
-    graphHoveredId = node.id;
+    //: A grouped Matrix's rows are categories, lit by the grid: no one note of them is.
+    graphHoveredId = gcTab.tree?.matrix?.mode === "groups" ? null : node.id;
     applyGraphHighlight();
     // The canvas renderer rings `graphKeyboardId` in the same pass as the hover
     // ring, so moving the keyboard focus is one more frame.
@@ -525,15 +545,7 @@
       // actually for, which "nearest in a direction" doesn't follow.
       if (event.key === "n" || event.key === "N") {
         event.preventDefault();
-        const linked = [...(graphAdjacency?.get(current.id) || [])];
-        if (!linked.length) {
-          announce("This note has no connections.");
-          return;
-        }
-        const seen = graphNodeById(graphKeyboardId);
-        const position = linked.indexOf(seen?.id);
-        const nextId = linked[(position + 1) % linked.length];
-        focusGraphNode(graphNodeById(nextId));
+        graphStepLink(current);
         return;
       }
       if (event.key === "Escape") {
@@ -546,7 +558,8 @@
         if (graphFocusModeId) {
           event.preventDefault();
           graphExitFocus();
-        } else box.blur();
+        } else if (GraphCanvasKit.gcShowBack()) event.preventDefault();
+        else box.blur();
       }
     });
   }

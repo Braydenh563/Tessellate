@@ -93,6 +93,8 @@ function routerCloseTopOverlay() {
     call("closeGraphPopup");
     return true;
   }
+  //: A Matrix's square opened for its notes is a step in: Back is the way out of it, not off the Graph.
+  if (!place && document.body.dataset.tab === "graph" && window.GraphCanvasKit?.gcShowBack?.()) return true;
   const closers = [
     ["sketch-overlay", "closeSketch"],
     ["finder-overlay", "closeFinder"],

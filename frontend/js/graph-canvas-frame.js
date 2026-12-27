@@ -248,7 +248,7 @@
     const tess = Boolean(s.tree && s.tree.tess);
     const inView = tess
       ? (n) => gcTess.inView(n, view)
-      : (n) => n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
+      : (n) => !(over && s.tree?.under?.(n)) && n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
@@ -609,6 +609,8 @@
     s.dotZoomed = k > labelZoom;
     let dotArea = 0;
     const screen = { left: -f.t.x / k, top: -f.t.y / k, right: (s.dims.w - f.t.x) / k, bottom: (s.dims.h - f.t.y) / k };
+    //: A grouped Matrix is walked by its squares, which it lights itself: the note standing in for a category is not ringed.
+    const keyed = s.tree?.matrix?.mode === "groups" ? null : gcKeyboardId(s);
     const ringed = (s.ringed = []);
     const hubs = { path: new Path2D(), any: false };
     const labelled = [];
@@ -666,13 +668,13 @@
       //: `marked` is the keyboard's note, the open card's and the search's current
       //: hit, which take the offset focus ring; a note only pointed at is told by
       //: its own colour.
-      const marked = node.id === gcKeyboardId(s) || node.id === openId || node.id === focusId || node.id === hl.current;
+      const marked = node.id === keyed || node.id === openId || node.id === focusId || node.id === hl.current;
       const focused = marked || node.id === s.hoveredId;
       node._marked = marked;
       //: The note the keyboard just left keeps its ring while it shrinks back,
       //: fading with it, and the one it arrived on fades its ring in (a pointer
       //: hover has no ring to keep: its hairline eases in `gcHoverMark.draw`).
-      const leaving = !marked && gcKeyboardId(s) != null && node.id === s.hoverFrom && heat > 0;
+      const leaving = !marked && keyed != null && node.id === s.hoverFrom && heat > 0;
       const ringFade = leaving || (marked && node.id === s.hoverTo) ? heat : 1;
       const matched = hl.active && hl.searchOk(node);
       const onPath = hl.onPath ? hl.onPath.has(node.id) : false;

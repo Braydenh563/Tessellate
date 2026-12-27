@@ -682,7 +682,7 @@ PAGE_TOPICS: list[dict] = [
             "## Layouts\n- Web lets links pull notes together. Tree, Radial and Arc lay them out from one note.\n"
             "- Treemap boxes notes by category, each box a list with the most linked first. Tessellation gives each note its own tile.\n"
             "- Matrix lists every note down and across, a square where two link; point at one to read both names. Scroll moves the rows under the names.\n"
-            "- Past 300 notes Matrix counts the links between categories. Press a square to see its notes, a row each.\n"
+            "- Past 300 notes Matrix counts the links between categories. Press a square to see its notes, a row each; Escape goes back.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
             "- Subway draws each category as a line and each note as a station. The Scenes are in 3D.\n"
             "## Shape, colour and size\n- Organic follows the links, Clusters gathers each category and Galaxy puts the best-connected in the middle.\n"
