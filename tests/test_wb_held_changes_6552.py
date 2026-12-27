@@ -215,6 +215,24 @@ say([await one.outbox.settled(), one.toasts.at(-1).text, one.outbox.size])""")
     assert got[0] is False and "in this window only" in got[1] and got[2] == 1, got
 
 
+@pytest.mark.parametrize(("fails", "tries", "left"), [(2, 3, 0), (99, 4, 1)])
+def test_the_app_back_in_the_middle_of_the_second_try_is_heard_too(fails, tries, left) -> None:
+    """2026-12-27: one more try followed the one it came back in, and none followed that: a drag waited out the timer.
+    Where each failure brings another sign (its probe answers, its save does not) the tries still end."""
+    got = _page("""
+const one = page({ away: true }); await rest();
+one.move(7, "dragged", 10);
+let tries = 0;
+server.fail = (c) => {
+  if (!c.path.endsWith("/7") || ++tries > FAILS) return null;
+  one.fire("online");
+  return new TypeError("Failed to fetch");
+};
+one.away = false; await one.outbox.flush(); await rest();
+say([tries, one.outbox.size])""".replace("FAILS", str(fails)))
+    assert got == [tries, left]
+
+
 def test_a_locked_private_space_or_a_failing_item_does_not_hold_up_the_rest() -> None:
     """Low: a repeating 500 blocked the queue, and a 423 answer was not kept at all."""
     got = _page("""

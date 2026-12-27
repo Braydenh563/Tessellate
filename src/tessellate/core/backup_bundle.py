@@ -171,6 +171,7 @@ _RESTORED = frozenset(
         "kept_numbers_hidden",
         #: The people and pages the Library was told "not now" about: they are in the notes that come back.
         "library_not_now",
+        "links_joined_version",
         "max_context_tokens",
         "night_shift_budget_tokens",
         "note_types_high_id",

@@ -401,6 +401,7 @@
   const jobs = [];
   const sent = { pending: null, landed: 0, again: 0, wait: 0 }; // the send under way, how many have landed in it, the next try
   const AGAIN_MS = 15000, AGAIN_MOST_MS = 300000; // the next try by time alone, twice as long after each that got nowhere
+  const PASSES_MOST = 4; // one after another: where each failure brings a sign of its own, time takes over
   const FAULTS_MOST = 8; // how often one change may meet a fault of the server's before it is said and left alone
   //: A picture kept here: its object URL to `{ file, id, space, row }`, `row` once its bytes are stored.
   const files = new Map();
@@ -847,17 +848,23 @@
     if (asks.length) askAbout(asks);
   }
   function again() {
+    clearTimeout(sent.again); // each pass that left something asks
     sent.again = setTimeout(() => flush("timed"), sent.wait || AGAIN_MS);
     sent.wait = Math.min((sent.wait || AGAIN_MS) * 2, AGAIN_MOST_MS);
+  }
+  //: Asked for during a pass that may have failed already (the network came back in the middle of it): one more follows.
+  async function passes(left) {
+    sent.more = false;
+    await sendAll();
+    if (sent.more && left > 1) await passes(left - 1);
   }
   function flush(why) {
     clearTimeout(sent.again);
     sent.again = 0;
     if (why !== "timed") sent.wait = 0;
     if (!jobs.length) return Promise.resolve();
-    //: Asked for during a pass that may have failed already (the network came back in the middle of it): one more follows.
     if (sent.pending) sent.more = true;
-    else sent.pending = sendAll().then(() => sent.more && sendAll()).finally(() => { sent.pending = null; sent.more = false; });
+    else sent.pending = passes(PASSES_MOST).finally(() => { sent.pending = null; sent.more = false; });
     return sent.pending;
   }
   window.addEventListener("online", flush);
