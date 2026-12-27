@@ -161,7 +161,7 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     const accept = () => {
       const text = input.value.trim();
       //: A blank required name, or the sentence `check(text)` returns, keeps the dialog open and is said on the page (L-world-class-948, menus.js).
-      if (required && !text) input.setCustomValidity(type === "text" ? "Type a name first" : "Pick a day first");
+      if (required && !text) input.setCustomValidity(`Type a ${type === "text" ? "name" : "day"} first`);
       else if (check) input.setCustomValidity(check(text) || "");
       if (input.checkValidity()) close(text);
       else promptDialog.says(input);

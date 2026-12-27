@@ -1,4 +1,6 @@
-"""Cancel on a dialog that asks for words changes nothing.
+"""Source text: only a browser can press Cancel, and every caller of the dialog is checked, not the one a drive opens.
+
+Cancel on a dialog that asks for words changes nothing.
 
 `promptDialog` answers "" for Cancel and Escape unless it is told otherwise (`leave: null`). A caller that takes "" as
 "cleared" and only null as "cancelled" wiped what was there on Cancel: a mark's comment, a goal's target day, a kind of
@@ -47,4 +49,4 @@ def test_a_recordings_mark_and_a_pictures_description_are_kept_on_cancel():
 
 
 def test_a_day_asked_for_and_left_empty_is_not_called_a_name():
-    assert 'type === "text" ? "Type a name first" : "Pick a day first"' in (JS / "dialogs.js").read_text(encoding="utf-8")
+    assert 'type === "text" ? "name" : "day"' in (JS / "dialogs.js").read_text(encoding="utf-8")

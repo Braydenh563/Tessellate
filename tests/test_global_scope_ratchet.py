@@ -139,7 +139,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: w-graph5-1220: the merge of the graph layouts took it to 5,837 (`gcLayouts` set in three files); graph-matrix.js alone makes it now, and status-settings.js wrapped whole, two exports. Measured 5,828.
 #: kept-numbers.js wrapped whole, one export; `wheelScrollsHorizontally`, an export no other file calls, dropped for it. Measured 5,828.
 #: cite-engine.js and documents-cite.js came wrapped, one export each; popup-glyph.js wrapped whole, none. Measured 5,827.
-GLOBAL_NAMES_CAP = 5827
+#: navigation-late.js wrapped whole, three exports. Measured 5,821.
+GLOBAL_NAMES_CAP = 5821
 
 
 @functools.lru_cache(maxsize=None)

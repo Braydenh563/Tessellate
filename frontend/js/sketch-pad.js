@@ -1573,7 +1573,7 @@
     if (S.el.caption && !S.el.caption.value) S.el.caption.value = caption;
     growCaption();
     fit();
-    toast("Your unsaved sketch is back. Undo gives a clean page.", "info");
+    say("Your unsaved sketch is back. Undo clears it.");
   }
 
   // --- Output ------------------------------------------------------------------------------------------------------

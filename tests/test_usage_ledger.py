@@ -145,7 +145,7 @@ def _labels(commands: list[dict]) -> list[str]:
         " paletteCommands: () => commands }; ctx.window = ctx; vm.createContext(ctx);"
         "const nav = fs.readFileSync('frontend/js/navigation-late.js', 'utf8');"
         "const from = nav.indexOf('function usageFeatureName');"
-        "vm.runInContext(nav.slice(from, nav.indexOf('\\n}\\n', from) + 3), ctx);"
+        "vm.runInContext(nav.slice(from, nav.indexOf('\\n  }\\n', from) + 5), ctx);"
         "vm.runInContext(fs.readFileSync('frontend/js/usage-ledger.js', 'utf8'), ctx);"
         "ctx.usageLabels().then((labels) => console.log(JSON.stringify(Object.keys(labels))));"
     )
