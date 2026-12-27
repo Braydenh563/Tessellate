@@ -30,8 +30,11 @@ from sqlalchemy.orm import Session
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
-from tessellate.ai import recognise_questions
+from tessellate.ai import composer_offers, recognise_questions
 from tessellate.ai.realise import numbered
+
+#: What an answer offered: the chat reads it through this door (tests/test_composer_boundary.py).
+offers = composer_offers
 
 #: The charts the app can already draw from the notes, in the order offered.
 CHARTS = ("time", "tag", "category", "weekday")

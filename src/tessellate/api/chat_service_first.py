@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_chat, composer_dialogue, composer_offers, composer_study, composer_talk, said_where, setting_asks
+from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
 from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
     acts,
@@ -751,7 +751,7 @@ def _follow_up(req: _StreamRequest):
     if _cuts_last_reply(req, more):
         return None
     #: "go on" after an offer takes the offer (L-chat-301), not more of the answer above it.
-    if more is not None and more.kind == "more" and not composer_offers.read(req.question, req.history):
+    if more is not None and more.kind == "more" and not composer_talk.offers.read(req.question, req.history):
         #: A composed "tell me more" is the turn before again at more length,
         #: not a search for the note it cited: since every answer's links
         #: name its objects (audit 1030 Z53), "more" after a summary was
