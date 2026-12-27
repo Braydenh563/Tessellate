@@ -12,7 +12,8 @@ import logging
 import sqlite3
 import threading
 import time
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 from tessellate.core import jobs
@@ -32,6 +33,8 @@ _lock = threading.Lock()
 _owed: dict[str, int] = {}
 _working = False
 _wake = threading.Event()
+#: Taken by a try while it has the file open, and by whatever needs it closed.
+_file_free = threading.Lock()
 
 
 def empty_log(connection) -> bool:  # noqa: ANN001  # a DB-API connection, pooled or not
@@ -56,6 +59,8 @@ def _try(path: str) -> bool:
     """One try, on a connection of its own: the pool's may all be out. A notebook that has gone has no log."""
     if not Path(path).exists():
         return True
+    if not _file_free.acquire(blocking=False):
+        return False
     try:
         with closing(open_file(Path(path), "rw", isolation_level=None, timeout=0)) as connection:
             connection.execute("PRAGMA journal_mode").fetchone()  # opens the file, so the log is known to it
@@ -63,6 +68,15 @@ def _try(path: str) -> bool:
     except (sqlite3.Error, OSError):
         logger.debug("the write-ahead log could not be emptied yet", exc_info=True)
         return False
+    finally:
+        _file_free.release()
+
+
+@contextmanager
+def held() -> Iterator[None]:
+    """Nothing here opens the notebook's file meanwhile: a restore is replacing it, which Windows refuses while it is open."""
+    with _file_free:
+        yield
 
 
 def _serve(path: str) -> None:

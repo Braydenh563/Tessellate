@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A small Atlas mark breathes and blinks too when Avatar animation is Always, and a face holds quite still behind the lock, in a hidden window and while it is dragged.
 - The desktop companion moves smoothly while the app is busy: a picture of it that took 72 thousandths of a second beside other work takes 9.
 - A resting face on the dashboard no longer keeps the page at work: its breathing and blinking take about a quarter of the time they did, so presses are not queued behind them.
 - Light and dark, high contrast, a first look at Appearance and the first document you open answer sooner: a press does its own work first, and the art, the list of recent changes and the rest follow it.

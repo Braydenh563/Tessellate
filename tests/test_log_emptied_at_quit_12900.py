@@ -189,6 +189,32 @@ def test_a_quit_ends_its_wait(held, monkeypatch):
     assert _until(lambda: not any(row["name"] == "empty-log" for row in jobs.threads()))
 
 
+def test_a_restore_has_the_file_to_itself(held):
+    """Windows refuses to replace a file somebody has open; the emptying is no pool job, so a restore asks it by name."""
+    log, reader = held
+    reader.close()
+    with log_emptier.held():
+        log_emptier.soon(deps.get_db().engine)
+        assert WORDS in log.read_bytes() and log_emptier.owed()
+    assert _until(lambda: WORDS not in log.read_bytes())
+
+
+def test_the_restore_route_asks(client, monkeypatch):
+    from contextlib import contextmanager
+
+    asked = []
+
+    @contextmanager
+    def held():
+        asked.append("held")
+        yield
+
+    monkeypatch.setattr(log_emptier, "held", held)
+    name = client.post("/backups").json()["name"]
+    assert client.post("/backups/restore", json={"name": name}).status_code == 200
+    assert asked == ["held"]
+
+
 def test_a_notebook_that_is_gone_is_forgotten(tmp_path):
     from types import SimpleNamespace
 

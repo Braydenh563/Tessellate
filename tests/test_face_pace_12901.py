@@ -55,5 +55,15 @@ def test_nothing_runs_for_a_face_that_is_not_there_or_out_of_sight(seen):
     assert seen["plain"]["scrolledAway"] > 30, "without the pace a face out of sight still costs"
 
 
+@pytest.mark.parametrize("how", ["atl-off", "nm-buddy-dragging", "nm-board-held", "locked"])
+def test_what_holds_a_face_still_holds_these_loops_too(seen, how):
+    """A paused loop no longer hears the sheet's own hold, and the step went on moving it behind the lock."""
+    for page in ("plain", "paced"):
+        held = seen[page]["held"][how]
+        assert held["moved"] == 0, (page, held)
+        assert held["jumped"] < 400, f"it goes on from where it was: {page} {held}"
+        assert held["after"] > 300, f"it did not start again: {page} {held}"
+
+
 def test_reduced_motion_still_stops_every_loop(seen):
     assert seen["paced"]["reduced"] == 0

@@ -20,6 +20,13 @@
   const held = new Map();
   let timer = 0;
   const outOfSight = new WeakSet();
+  //: What the sheet holds a face still with (05-sidebars-themes.css, 07-whiteboard-misc.css): out of view, a hidden window or
+  //: the lock, a board gesture, a drag. A loop paused here no longer hears `animation-play-state`, so the clock asks itself.
+  const HOLDERS = ".atl-off, [data-atlas-hidden], .nm-board-held, .nm-buddy-dragging";
+  const lifted = new MutationObserver(() => {
+    lifted.disconnect(); // `tick` watches again whatever still holds
+    timer ||= setTimeout(tick, 0);
+  });
   const sight = new IntersectionObserver((seen) => {
     for (const { target, isIntersecting } of seen) outOfSight[isIntersecting ? "delete" : "add"](target);
     if (held.size) timer ||= setTimeout(tick, 0);
@@ -56,8 +63,20 @@
     //: page's styles, in the middle of whatever is being opened.
     for (const [anim, loop] of [...held]) if (!loop.face.isConnected) held.delete(anim);
     let next = Infinity;
-    for (const [anim, loop] of held) if (!outOfSight.has(loop.face)) next = Math.min(next, step(anim, loop, now));
-    //: Never two wakes for two loops a few milliseconds apart. Nothing in sight: `sight` starts it again.
+    for (const [anim, loop] of held) {
+      if (outOfSight.has(loop.face)) continue;
+      const holder = loop.face.closest(HOLDERS);
+      if (holder) {
+        loop.heldAt ??= now;
+        lifted.observe(holder, { attributes: true, attributeFilter: ["class", "data-atlas-hidden"] });
+        continue;
+      }
+      //: It goes on from where it stood, as the sheet's own hold does.
+      if (loop.heldAt !== null) loop.began += now - loop.heldAt;
+      loop.heldAt = null;
+      next = Math.min(next, step(anim, loop, now));
+    }
+    //: Never two wakes for two loops a few milliseconds apart. Nothing in sight or all of it held: `sight` and `lifted` start it again.
     if (next < Infinity) timer = setTimeout(tick, Math.max(QUICK_MS, next));
   }
 
@@ -67,7 +86,7 @@
     const now = document.timeline.currentTime;
     const face = anim.effect.target.ownerSVGElement;
     sight.observe(face);
-    held.set(anim, { face, rest: parseFloat(face.getAttribute("width")) <= SMALL_PX ? 2 * REST_MS : REST_MS, began: now - (anim.currentTime ?? 0), delay, lasts: duration, spans: spansOf(anim.effect, duration), last: null });
+    held.set(anim, { face, rest: parseFloat(face.getAttribute("width")) <= SMALL_PX ? 2 * REST_MS : REST_MS, began: now - (anim.currentTime ?? 0), delay, lasts: duration, spans: spansOf(anim.effect, duration), last: null, heldAt: null });
     anim.pause();
     timer ||= setTimeout(tick, QUICK_MS);
   }
@@ -77,7 +96,10 @@
     for (const anim of event.target.getAnimations()) if (anim.animationName === event.animationName) hold(anim);
   });
   document.addEventListener("animationcancel", (event) => {
-    if (SLOW.has(event.animationName)) for (const [anim] of [...held]) if (anim.effect?.target === event.target && anim.animationName === event.animationName) held.delete(anim);
+    if (SLOW.has(event.animationName)) for (const [anim] of [...held]) if (anim.effect?.target === event.target && anim.animationName === event.animationName) {
+      held.delete(anim);
+      anim.cancel(); // this comes a frame after the sheet ended it: a step set in between had brought it back, for good
+    }
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && held.size) timer ||= setTimeout(tick, 0);
