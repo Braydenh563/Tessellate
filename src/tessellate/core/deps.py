@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps, text_memo
 from tessellate.core.config import ConfigManager
-from tessellate.core import board_thumbs, sealed_files, vault
+from tessellate.core import board_thumbs, save_lock, sealed_files, vault
 from tessellate.core.database import Entry
 from tessellate.core.database_manager import DatabaseManager, from_newer_version
 
@@ -325,6 +325,7 @@ def get_config() -> ConfigManager:
 spacelock.config_source = get_config
 board_thumbs.data_dir_source = lambda: get_config().data_dir
 sealed_files.data_dir_source = lambda: get_config().data_dir
+save_lock.data_dir_source = lambda: get_config().data_dir
 #: T28: a lock or a sign-out waits for background steps holding a plain copy;
 #: the idle timeout (found inside any request) only marks and removes.
 spacelock.lock_hooks.append(sealed_files.end_readers)
