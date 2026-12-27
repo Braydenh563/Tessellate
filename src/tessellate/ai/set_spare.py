@@ -68,6 +68,27 @@ def meanings(name: str, book: query_kinds.Book) -> list[set[int]]:
     return [ids for ids in found if ids]
 
 
+_KIND = lazy_compile(r"\b(?:my|the|our)\s+(?P<name>(?:[\w'-]+\s+){1,3}?)(?:notes|ones|entries)\b", re.IGNORECASE)
+_KIND_OF = lazy_compile(r"\bof\s+(?:all\s+)?(?:my|the|our)\s+(?P<name>(?:[\w'-]+\s+){1,3}?)(?:notes|ones|entries)\b", re.IGNORECASE)
+
+
+def outside(phrase: str, planned: set[int], book: query_kinds.Book) -> str:
+    """The kind the words name ("work") where a planned note is not of it, or "". It looks at the notes and never at how
+    the sentence was read, so a misreading cannot reach past the kind it names (L-chat-7401)."""
+    left = set_limits.first(phrase)
+    before = phrase[: phrase.find(left)] if left and left in phrase else phrase
+    said = [m["name"].strip() for m in _KIND_OF.finditer(phrase)] + ([] if _AND.search(before) else [m["name"].strip() for m in _KIND.finditer(before)])
+    return next((name for name in said if (kind := _of_kind(name, book)) and not planned <= kind), "")
+
+
+def _of_kind(name: str, book: query_kinds.Book) -> set[int]:
+    """The notes a tag, a category or a space of that name has, with those that say it; none when nothing is called so."""
+    wanted, rows = stems(name), book.rows("note")
+    if not wanted - _EMPTY or not any(wanted <= stems(str(n)) for row in rows for names in _NAMES[:2] for n in names(row)):
+        return set()
+    return {row["id"] for row in rows if wanted <= stems(f"{row.get('content') or ''} {' '.join(map(str, row.get('tags') or ()))} {row.get('category') or ''} {row.get('space') or ''}")}
+
+
 def _bare(part: str) -> str:
     return _NOUN.sub("", _LEADS.sub("", _NOUN.sub("", part.strip()) + " ").strip()).strip(" '\"“”")
 

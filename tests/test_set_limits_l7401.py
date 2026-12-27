@@ -11,7 +11,7 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select
 
-from tessellate.ai import set_limits
+from tessellate.ai import set_limits, table_sets
 from tessellate.core.database import Category, Entry
 from tests._chat_acts import ask, note, remind, run
 from tests._clock import pin_clock
@@ -127,3 +127,12 @@ def test_the_words_nobody_read_are_said_back() -> None:
     assert set_limits.first("Never say never", ["Never say never"]) == ""
     assert set_limits.dropped("delete my notes except bread", "delete my notes") == "except bread"
     assert set_limits.in_sentence("please snooze it for just an hour if you can", ()) == ""
+
+
+@pytest.mark.parametrize("misread", [("my home notes", "", False), ("all", "my work notes", False), ("my travel notes", "", False)])
+@pytest.mark.parametrize("sentence", ["delete my work notes", "delete all but the newest of my work notes", "tag the work notes except the hiring plan as old"])
+def test_a_misreading_never_reaches_past_the_kind_named(client, session, book, monkeypatch, sentence, misread) -> None:
+    """The notes themselves are looked at, whatever the reader made of the words: here it is made to read them wrong."""
+    monkeypatch.setattr(table_sets, "_cut", lambda phrase: misread)
+    line, card = ask(client, sentence)
+    assert card is None and "more than your work notes" in line, line

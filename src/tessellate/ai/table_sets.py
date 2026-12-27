@@ -380,6 +380,8 @@ def _over(session: Session, parsed: dict, asked: Plan, book: query_kinds.Book, h
     todo, state = _still_to_do(parsed, rows)
     if not todo:
         return {"line": _none(parsed, described, state)}
+    if kind := set_spare.outside(parsed["phrase"], {r["id"] for r in todo}, book):
+        return {"line": f"I read that as more than your {kind} notes, so nothing is planned. Say which notes by title, tag, category or date."}
     described.rows = todo
     return _drawn(session, parsed, described, state, helpers)
 
