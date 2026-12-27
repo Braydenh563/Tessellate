@@ -966,17 +966,26 @@ def _language(word: str) -> str:
 # --- which kind, and is it one of these at all
 _PEOPLE = re.compile(r"\b(?:who|whose|whom|anyone|people|person|somebody|someone)\b")
 
+#: "Make flashcards", "show me how to make flashcards": a set to be made or studied, and none to be counted.
+_TO_BE_MADE = re.compile(r"^\W*(?:(?:can you|could you|please) )?(?:make|create|generate|write|build|study|start)\b|\bhow (?:do i|to|can i)\b")
 _NAMED_IN_NOTES = re.compile(r"\b(?:my|the) notes\b|\bmention")
+
+
+def _words_of(kind: Kind, text: str) -> list[str]:
+    """The words that name this kind in this question, none where it cannot be the one asked of."""
+    if kind.key == "flashcard" and _TO_BE_MADE.search(text):
+        return []
+    #: "People" are a contact's unless the notes are what is asked of: "how many people are in my notes".
+    parts = kind.parts if kind.key != "entity" or _NAMED_IN_NOTES.search(text) else ()
+    return [*kind.called, *(w for p in parts for w in p.called)]
 
 
 def _kinds_said(text: str) -> list[tuple[int, str]]:
     """The kinds whose noun is said, in the order they are."""
     found = []
     for at, kind in enumerate(KINDS.values()):
-        #: "People" are a contact's unless the notes are what is asked of: "how many people are in my notes".
-        parts = kind.parts if kind.key != "entity" or _NAMED_IN_NOTES.search(text) else ()
-        words = [*kind.called, *(w for p in parts for w in p.called)]
-        if hit := _word(_any_of(words)).search(text):
+        words = _words_of(kind, text)
+        if words and (hit := _word(_any_of(words)).search(text)):
             found.append((hit.start() * 100 + at, kind.key))
     if re.search(r"\bfiles?\b", text):
         found.append((99_999, "document"))
