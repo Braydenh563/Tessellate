@@ -133,6 +133,8 @@ def test_a_busy_app_does_not_hold_up_a_picture(usual_turns) -> None:
 
     worker = threading.Thread(target=busy, daemon=True)
     worker.start()
+    #: Turns of 20 ms here, ten of the app's: the two are told apart on a loaded machine too. The fixture puts them back.
+    sys.setswitchinterval(0.02)
     try:
         usual = middle(20.0)
         with gcpace.prompt():
