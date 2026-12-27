@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
+- The Dashboard no longer raises an error when it is resized while it is still loading.
+- A person's page: the Contact button shows its whole word instead of running under the menu beside it.
+- On a phone, an Undo notice goes above an open menu instead of over its last rows (Move to bin, Quit).
+- The mind map's bar for a topic fits a phone's width; Reset is in the topic's menu.
 - A chat window left behind another one deletes, edits and regenerates the message you pressed, never the one that moved into its place.
 - Two windows with unsaved words in the same document each keep their own copy, and both are offered back.
 - A half-typed change to a reminder is still there after a reload or a restart.
