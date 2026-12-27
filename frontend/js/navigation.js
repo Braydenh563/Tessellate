@@ -1251,7 +1251,7 @@ openHistoryEntry.section = async (entry) => {
   if (entry.tab === "notes" && entry.section?.startsWith("note:")) {
     //: A note: the list, scrolled to it and lit (`flashEntry`, which every
     //: way to a note already goes through).
-    flashEntry(Number(entry.section.slice("note:".length)));
+    flashEntry(Number(entry.section.slice("note:".length)), { search: entry.search });
   } else if (entry.tab === "notes" && entry.section) {
     showNotesSection(entry.section);
   } else if (entry.tab === "library") {
