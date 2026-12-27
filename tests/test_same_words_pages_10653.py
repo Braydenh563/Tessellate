@@ -116,3 +116,29 @@ def test_the_calendar_says_what_other_days_hold_and_keeps_its_own_count():
     assert "head.prepend(back, on, title, ...(feed ? [feed] : []), ...(timelineCal.beside?.(past) || []));" in js
     draw = js.split("function timelineCalDraw(", 1)[1]
     assert draw.index("timelineBlocks.agenda(") < draw.index("timelineCountLine.write("), "the list under a phone's month counts itself"
+
+
+@node
+def test_the_library_keeps_what_the_answer_said_of_the_words():
+    """It picked three of the answer's fields by name, so "Add a word to look for" was sent and never shown."""
+    got = _run(
+        "let libraryServerQuery = '', libraryItems = [], libraryBaseItems = []; const libraryKeyOf = (i) => i.id;\n"
+        "const $ = () => ({ value: '-boiler' });\n"
+        "const apiJson = async () => ({ items: [], found: {}, elsewhere: {}, corrected: null, notices: ['Add a word'] });\n"
+        + _piece(frontend_text("library-cards.js"), "async function refreshLibraryServerSearch() {", "\n}\n")
+        + "refreshLibraryServerSearch().then(() => console.log(JSON.stringify(refreshLibraryServerSearch.said)));"
+    )
+    assert got["notices"] == ["Add a word"] and "items" not in got
+
+
+@node
+def test_a_search_that_found_nothing_gives_its_reason_once_where_the_advice_goes():
+    """On a phone the chips' row slides, and "Add a word to look for" was cut there above "Try fewer words"."""
+    page = frontend_text("library-render.js")
+    assert "renderLibrary.reason(query) || " in page
+    assert "notices: renderLibrary.reason(query) ? [] : " in frontend_text("library-doc-types.js")
+    reason = _piece(page, "renderLibrary.reason =")
+    head = "const renderLibrary = {}, refreshLibraryServerSearch = { said: %s };\nlet libraryServerQuery = '-boiler';\n" + reason
+    ask = "console.log(JSON.stringify([renderLibrary.reason('-boiler'), renderLibrary.reason('tea')]));"
+    assert _run(head % "{ found: { note: 0 }, notices: ['A.', 'B.'] }" + ask) == ["A. B.", ""]
+    assert _run(head % "{ found: { note: 2 }, notices: ['A.'] }" + ask) == ["", ""]

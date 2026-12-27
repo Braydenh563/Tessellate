@@ -173,6 +173,13 @@ renderLibrary.found = (query) => {
 //: The server did not answer this search: that is not a search that found nothing.
 renderLibrary.failed = (query) => Boolean(query) && refreshLibraryServerSearch.failed === $("library-search").value.trim();
 
+//: Why the words found nothing, when the answer said why ("a minus sign only leaves things out"): it stands in the empty
+//: page for "Try fewer words", and not a second time in the chips' row, which a phone cuts.
+renderLibrary.reason = (query) => {
+  const said = libraryServerQuery.toLowerCase() === query.toLowerCase() ? refreshLibraryServerSearch.said : null;
+  return said?.notices?.length && !Object.values(said.found || {}).some(Boolean) ? said.notices.join(" ") : "";
+};
+
 renderLibrary.nothing = (query, bin, madeAnything) => {
   if (renderLibrary.failed(query)) return "The search did not finish";
   //: Named when Find holds some: "Nothing matches" beside "5 reminders in Find" were two answers.
@@ -220,7 +227,7 @@ renderLibrary.empty = (items, query) => {
   const fresh = !items.length && !query && !madeAnything && !bin;
   const freshText = $("library-empty-text");
   setLabel(empty.querySelector(".empty-icon"), query ? "ph:magnifying-glass" : bin ? "ph:trash" : "ph:books");
-  freshText.textContent = renderLibrary.failed(query) ? "The app could not read everything just now. Change the words to try again." : query ? "Try fewer words, or clear the search." : bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+  freshText.textContent = renderLibrary.failed(query) ? "The app could not read everything just now. Change the words to try again." : renderLibrary.reason(query) || (query ? "Try fewer words, or clear the search." : bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "");
   freshText.classList.toggle("hidden", !freshText.textContent);
   empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
   if (!items.length) $("library-empty-title").textContent = renderLibrary.nothing(query, bin, madeAnything);

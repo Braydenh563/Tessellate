@@ -602,7 +602,7 @@ function renderLibraryFilters() {
     box.appendChild(button);
   }
   const beside = thingKind.beside(query, renderLibrary.failed(query) ? { retry: runLibrarySearch }
-    : libraryServerQuery === query ? refreshLibraryServerSearch.said : null);
+    : libraryServerQuery === query ? { ...refreshLibraryServerSearch.said, notices: renderLibrary.reason(query) ? [] : refreshLibraryServerSearch.said?.notices } : null);
   box.append(...beside);
   //: One chip is no choice: an empty notebook showed "Everything 0" alone over the empty state.
   box.classList.toggle("hidden", !beside.length && !box.querySelector(".library-chip:not(.is-empty):not(.active)"));

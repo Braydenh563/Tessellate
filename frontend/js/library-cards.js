@@ -543,7 +543,7 @@ onSurface("library", () => $("skills-add-new")?.addEventListener("click", async 
 //: **What the words find is the server's answer**, for every kind: Find's own reading of them, so the same words find
 //: the same things here and there (L-general-10653). Each match is flagged for `renderLibrary.matching`; the rest stay
 //: behind them, for a phrase ("pinned") or the meaning search, which keep notes that do not hold the words.
-//: `said`: the counts that came with it.
+//: `said`: the rest of the answer, its counts and what it has to say of the words.
 async function refreshLibraryServerSearch() {
   const query = ($("library-search")?.value || "").trim();
   if (!query) {
@@ -557,11 +557,12 @@ async function refreshLibraryServerSearch() {
   refreshLibraryServerSearch.failed = body ? "" : query;
   // A later keystroke has already moved on; its own call will land.
   if (!body || ($("library-search")?.value || "").trim() !== query) return;
-  const matches = body.items.map((i) => ({ ...i, serverMatch: query.toLowerCase() }));
+  const { items, ...said } = body;
+  const matches = items.map((i) => ({ ...i, serverMatch: query.toLowerCase() }));
   const found = new Set(matches.map(libraryKeyOf));
   libraryItems = matches.concat(libraryBaseItems.filter((i) => !found.has(libraryKeyOf(i))));
   libraryServerQuery = query;
-  refreshLibraryServerSearch.said = { found: body.found, elsewhere: body.elsewhere, corrected: body.corrected };
+  refreshLibraryServerSearch.said = said;
 }
 
 //: **A phrase in the search is a filter** (CHAT_PLAN section 2, the

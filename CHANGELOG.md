@@ -15,7 +15,6 @@ below). Versioning is `0.x` while the app stabilises.
 - The Library's Documents tab reads a search as the rest of the app does; it looked for the words as one piece of text, so "boiler lit" missed "how the boiler is lit".
 - The Library and the Timeline say what a search found that they do not show ("5 reminders in Find"), and one press opens it there. A Timeline search reads whole notes, not their titles and first words, and answers in one step.
 - The Library and the Timeline say when they read a slip ("Showing results for boiler"), as Find does, and "5 reminders in Find" opens on the reminders. A Library search that got no answer says so with Try again; offline it gave 156 of 4,325 as the answer.
-- The Timeline's year menu names the range it shows ("Last year"); it said "Any year" over a year's rows.
 - Search: "last week" finds a document edited then as well as made then, on every page. `created:2026-09`, `on:2026` and `until:2026-09` mean the whole month or year; each read its first day alone.
 - The Library's and the Timeline's search boxes stay still while you type; the count beside them grew and pushed them up to 75px.
 - A person's or place's page lists what is coming first, then the latest past dates, and "last week" and its like after them; it was the oldest twenty. Each date opens its note at those words.
@@ -58,7 +57,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A half-typed change to a reminder is still there after a reload or a restart.
 - Removing an optional package on Windows no longer asks for a restart because the Settings page happened to be reading it.
 - Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
-- The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Graph: names alike at both ends show the part that differs.
 - The notebook constellation has a Today button beside its day slider.

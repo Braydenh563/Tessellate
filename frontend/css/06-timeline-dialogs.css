@@ -3439,6 +3439,14 @@ aside[data-resizable="1"] {
   flex-shrink: 0;
   gap: var(--space-2);
 }
+/* What the search has to say stands level with the chips beside it. */
+.library-filters > .search-says {
+  align-self: center;
+}
+/* The calendar's own bar follows the chips there: they touched (0px at 1440). */
+#tab-timeline.is-calendar .timeline-shown {
+  margin-bottom: var(--space-2);
+}
 /* A line longer than a phone ends in an ellipsis, not at the card's edge. */
 /* No chip shown, no row (and no gap for one). */
 .timeline-shown:not(:has(> button:not(.hidden))) {

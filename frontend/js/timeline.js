@@ -983,14 +983,14 @@ function timelineCountLine(shown, loaded, tail) {
   const range = known && shown !== loaded ? ` (${whole} in the range)` : "";
   //: The days drawn so far say nothing of the range's: left off until the whole is in, or each page moved the search along.
   //: And under a search when the whole line had none.
-  const said = (known || (timelineCountLine.bare && timelineQuery.words())) && /^\d/.test(tail) ? "" : ` · ${tail}`;
+  const said = (known || (timelineCountLine.bare && timelineRenders.asked)) && /^\d/.test(tail) ? "" : ` · ${tail}`;
   return `${count} item${(shown === loaded ? shown : loaded) === 1 && !more && !known ? "" : "s"}${range}${said}`;
 }
 //: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover; nothing counted, the page's name.
 //: The dock keeps the whole line's width while something is searched for, so the box does not move under the typing.
 timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .*)?$/)) => {
   const { style, offsetWidth } = $("timeline-count").parentElement;
-  if (!timelineQuery.words()) [style.minWidth, timelineCountLine.bare] = ["", !rest];
+  if (!timelineRenders.asked) [style.minWidth, timelineCountLine.bare] = ["", !rest];
   else if (!style.minWidth) style.minWidth = `${offsetWidth}px`;
   $("timeline-count").replaceChildren(...[["strong", count || "Timeline"], ["span", rest]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })));
 };
