@@ -16,6 +16,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: a topic no longer stands apart from its siblings once named (left of the centre a new width moved nothing, and the gap stayed after a reload); names typed in the outline make room the same way.
 - Mind map: an arrow key goes to the topic drawn that way, on every layout (from the centre Left, Up and Down did nothing, and on a left-hand branch Left and Right were swapped).
 - Mind map: Alt+Shift+L opens the selected topic's Branch line menu; arrows walk its drawings, Enter picks. Arrow keys inside any board menu no longer move the map or what is selected under it.
+- Settings: a section opens higher up: its intro line is one line beside the pane's buttons, the first group no longer repeats its tab's name, and Privacy's choice is as tall as the button beside it (at 1440 the first setting of General is 197px down, of Personas 234 from 300, of Memory 238 from 307).
 - A meeting sheet opened from the Dashboard is headed by the meeting's title, and Date and people opens from there too.
 - Changing text size, density, zoom, motion, border style and the other one-press looks in Settings now shows a notice with Undo.
 - Margin notes hidden with Not this are listed in Settings, What it knows about you, under Learned from your notes, each with Show again.
