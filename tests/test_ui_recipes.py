@@ -1539,7 +1539,8 @@ def test_a_suggested_link_is_two_names_a_facts_line_and_one_action_cell() -> Non
     assert "kebabMenu([suggestReasons, backfill]" in pane
     assert pane.count("smallButton(") == 1, "the Links bar has one button; the rest are its menu's rows"
     row = inbox.split("function inboxLinkRow(", 1)[1].split("\nfunction ", 1)[0]
-    assert "chip(" not in row and "link-suggestion-actions" in row
+    #: The cell is one builder (inboxActions, L-ui-modernisation-6974).
+    assert "chip(" not in row and "inboxActions(" in row and 'classList.add("link-suggestion-actions")' in inbox
     rules = dict(_rules(css))
     assert "text-overflow: ellipsis" in rules[".link-suggestion-name,\n.link-suggestion-facts > .link-suggestion-why"]
     assert "display: grid" in css.split(".link-suggestion {", 1)[1].split("}", 1)[0]
@@ -2195,7 +2196,7 @@ def test_the_tour_closes_what_is_open_and_will_not_point_under_it() -> None:
     in front was not."""
     js = TOUR_JS.read_text(encoding="utf-8")
     clear = _function_body(js, "tourClearTheWay")
-    for closer in ("closeSettingsModal", "closePalette", "closeFeatures", "closeShortcuts", ".sheet-close"):
+    for closer in ("closeSettingsModal", "closeFinder", "closeFeatures", "closeShortcuts", ".sheet-close"):
         assert closer in clear, f"tourClearTheWay must close what {closer} closes"
     assert "tourClearTheWay(step)" in _function_body(js, "tourNavigate"), "every step clears the way first (keeping Settings only for a Settings step)"
     assert "tourClearTheWay()" in _function_body(js, "openTour"), "and so does opening the tour"
@@ -3376,7 +3377,6 @@ PILL_CONTROLS = {
     ".minimised-pill": "a minimised panel's pill (INBOX 1475, the owner's reference: a rounded pill with the glyph, the name and an x)",
     ".minimised-pill-x": "the round x inside that pill",
     ".entry-meta>.chip.suggested-tag>.suggested-tag-dismiss": "the round x inside a suggested tag, as in a minimised pill",
-    ".link-suggestion-bar": "a strength meter's track, not a control (the name matched the suggest rule, L407)",
     ".doc-suggest-list-inline>.doc-suggest-item": "inline spelling candidates are quiet pills, the owner's decision (INBOX 549)",
     "#notif-btn.has-unread::after": "an unread dot",
     ".notif-unread-chip": "a count badge",
@@ -3631,7 +3631,6 @@ RICH_PICKER_PARTS = ("row", "tile", "keys", "group", "label", "about", "text", "
 #: The pickers that draw through the recipe: (file, function).
 RICH_PICKERS = [
     ("editor.js", "editorRenderMenu"),
-    ("app-palette.js", "paletteDrawRows"),
     ("library.js", "openLibraryCreatePicker"),
     ("chord-guide.js", "chordGuideGroup"),
     ("selection.js", "pickerListbox"),
@@ -3718,7 +3717,7 @@ def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
 #: 25; DESIGN.md, "A grid of things you place"). The icon and emoji picker is
 #: the third grid of glyphs (MINDMAP_PLAN decision 43; DESIGN.md, "An icon or
 #: an emoji, picked or dragged"): its tiles are dragged as well as picked.
-HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "search.js": 1, "whiteboard-library.js": 1}
+HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "find-box.js": 1, "whiteboard-library.js": 1}
 
 
 def test_only_the_rich_picker_stamps_its_anatomy() -> None:
@@ -4277,22 +4276,18 @@ def test_a_settings_section_has_at_most_one_filled_button() -> None:
     assert not over, f"more than one filled button on a Settings page: {over}"
 
 
-def test_a_facts_row_opens_its_lists_below_itself() -> None:
-    """DESIGN.md, "A row of facts about a card where some facts open a list"
-    (INBOX 450). The skill card's steps and tools are toggles in the facts row
-    whose panels sit after the row, so opening one never reflows the row; no
-    `<details>` is built into it; every fact is one height; and the cards are
-    dealt into columns rather than laid in a grid whose rows stretch."""
+def test_a_card_opens_from_its_name() -> None:
+    """DESIGN_RECIPES, "A card with more behind it". Source text: a skill card carries one fact and its name opens the steps and
+    tools below it; the cards are dealt into columns rather than laid in a grid whose rows stretch."""
     code = frontend_text("library.js")
     start = code.index("function skillCard(")
     card = code[start:code.index("\n}\n", start)]
-    assert 'createElement("details")' not in card, "a facts row toggle is a button, not a <details>"
-    assert '"ghost small skill-fact skill-fact-toggle"' in card
+    assert 'createElement("details")' not in card
+    assert '"skill-card-open card-open"' in card
     assert 'setAttribute("aria-controls"' in card and 'setAttribute("aria-expanded"' in card
-    assert "card.append(facts, ...panels)" in card, "the panels follow the row, never sit inside it"
-    assert "--skill-fact-h" in _css_block(".skill-card")
-    facts = _css_block(".skill-card .skill-card-facts > :is(.chip, button).skill-fact")
-    assert "height: var(--skill-fact-h)" in facts and "white-space: nowrap" in facts
+    assert "card.append(detail)" in card
+    assert "Reads only" not in card and "skill-card-gate" not in code, "one fact a card, and the missing model is said once"
+    assert 'offline.dataset.offlineLine = "Needs a model' in code
     render = code[code.index("function renderSkillCards("):]
     assert "skillColumnCount(grid)" in render[:4000], "skill cards are dealt into columns"
     assert "display: flex" in _css_block(".skills-grid")
@@ -6549,7 +6544,7 @@ def test_ghost_topics_are_one_lazy_layer_with_four_keys():
     body = js[js.index("function wbMapBranchPicker(") :]
     body = body[: body.index("\n}\n")]
     assert "pickerDialog(" not in body
-    for needle in ('"Tab"', '"Enter"', '"Escape"', "is-taken", "wb-ghosts"):
+    for needle in ('"Tab"', '"Enter"', '"Escape"', "is-taken", "wb-ghosts", "wb-ghost-acts", 'smallButton("Add all"', 'smallButton("Drop"'):
         assert needle in body, needle
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-ghosts {" in lazy and ".wb-ghost.is-taken {" in lazy
@@ -6832,16 +6827,15 @@ PANEL_FIXED_HTML = {
     "lan-popover": "an anchored readout, no head",
     "obj-tray": "an anchored list held by a status bar control (INBOX 1467), with its own head row",
     "chat-model-panel": "an anchored picker, no head",
-    "palette-overlay": "a legacy wrapper whose card is the command palette",
     "sketch-overlay": "the full-window drawing surface",
     "onboarding-overlay": "the first-run tour, full window",
 }
 PANEL_FIXED_JS = {
+    "colour-picker.js": "a popover anchored to the colour it sets (a foot sheet on a phone), never a movable panel",
     "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
-    "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
-    "settings-rows.js": "a settings pane's reset picker: the same confirm with tick boxes",
+    "reset-ask.js": "the question every reset asks: a confirm with tick boxes, small, centred, answered at once",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
@@ -7172,16 +7166,18 @@ def test_a_popup_title_names_its_glyph_in_node() -> None:
     import shutil
     import subprocess
 
+    from tests._js_scope import unwrapped_copy
+
     if shutil.which("node") is None:
         return
     script = (
         'const vm=require("node:vm"),fs=require("node:fs");'
         'const ctx={document:{addEventListener(){}},Element:class{}};vm.createContext(ctx);'
         'vm.runInContext(fs.readFileSync(process.argv[1],"utf8")+"\\n;globalThis.f=popupGlyphFor;",ctx);'
-        "console.log(JSON.stringify([\"Colour for 3 categories\",\"Manage tags\",\"Kind of link\",\"Add to 31 October\",\"Review the map before it is made\",\"Find notes worth combining\",\"Unlabelled thing\"].map(ctx.f)));"
+        "console.log(JSON.stringify([\"Colour for 3 categories\",\"Manage tags\",\"Kind of link\",\"Add to 31 October\",\"Review the map before it is made\",\"Find notes worth combining\",\"Unlabelled thing\",\"Cite a source\"].map(ctx.f)));"
     )
-    out = subprocess.run(["node", "-e", script, str(ROOT / "frontend" / "js" / "popup-glyph.js")], capture_output=True, text=True, check=True)
-    assert json.loads(out.stdout) == ["palette", "tag", "link", "calendar-plus", "eye", "app-window", "app-window"]
+    out = subprocess.run(["node", "-e", script, str(unwrapped_copy(ROOT / "frontend" / "js" / "popup-glyph.js"))], capture_output=True, text=True, check=True)
+    assert json.loads(out.stdout) == ["palette", "tag", "link", "calendar-plus", "eye", "app-window", "app-window", "quotes"]
 
 
 def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
@@ -7305,8 +7301,10 @@ def test_the_motion_vocabulary_is_one_set() -> None:
     assert "ui-grow var(--ui-slow) var(--ease-out) 1ms" in responsive
     # No `:not(.hidden)` on the menu (2026-11-21): it made every `hidden` toggle restyle a
     # whole subtree (test_css_invalidation), and a shown menu starts its rows' animations anyway.
-    assert ".action-menu > :nth-child(-n + 8)" in responsive
-    delays = re.findall(r"\.action-menu > :nth-child\((\d+)\)\{animation-delay:([^}]*)\}", responsive)
+    # The rows are named (2026-12-26, test_css_invalidation): a bare `:nth-child` restyled the page at any insert.
+    rows = r"\.action-menu > :is\(\.menu-item, [^)]*\)"
+    assert re.search(rows + r":nth-child\(-n \+ 8\)", responsive)
+    delays = re.findall(rows + r":nth-child\((\d+)\)\{animation-delay:([^}]*)\}", responsive)
     assert [int(n) for n, _ in delays] == list(range(2, 9)), "rows 2 to 8 each have a step of delay, and nothing past 8"
     assert all("var(--ui-step)" in d for _, d in delays)
     for frames in ("ui-grow", "ui-row"):
@@ -7956,8 +7954,8 @@ def test_a_status_bar_popover_has_the_one_close_head() -> None:
     press = flag[flag.index('addEventListener("pointerdown"'):]
     assert 'kinds.delete("native")' in press[:400]
     html = frontend_text("index.html")
-    assert 'id="palette-close"' in html
-    assert '"#palette-close, #palette-close *"' in frontend_text("js/app-palette.js")
+    assert 'id="finder-close"' in html
+    assert 'getElementById("finder-close")?.addEventListener("click", closeFinder)' in frontend_text("js/search.js")
 
 
 def test_no_settings_field_height_reaches_a_search_fields_input() -> None:
@@ -8199,7 +8197,8 @@ def test_every_slider_with_a_readout_is_a_value_field():
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
     # dash-art-view.js reads a date ("5 November 2026"), as graph-time-slider does: no number there to type.
-    assert built == ["dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
+    # colour-picker.js's hue slider has no readout: its number is the hex box beside it.
+    assert built == ["colour-picker.js", "dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():
@@ -9173,10 +9172,9 @@ def test_the_ocr_region_bar_keeps_its_buttons_one_size_on_one_line() -> None:
 
 
 def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
-    """L-ui-modernisation-414: Notes' Cards and the Library are galleries dealt left to right by script, both
-    counting columns by `CARD_MIN_REM`; CSS columns read down a column first and `dense` reorders the cards.
-    L-world-class-958 extends it to the Library's grids: where the script deals one column the grid is one
-    column, never a CSS-columns fallback."""
+    """L-ui-modernisation-414: Notes' Cards is dealt left to right by script, counting columns by `CARD_MIN_REM`;
+    CSS columns read down a column first and `dense` reorders the cards. The Library's grids are plain CSS grids
+    of the same track, one height a row (L-ui-modernisation-6963), and never CSS columns either."""
     design = design_text()
     index = design[design.index("## The recipe index") :]
     assert "**Dealt row-major by script**" in index and "`CARD_MIN_REM`" in index
@@ -9185,10 +9183,8 @@ def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
             if re.search(r"#entry-list|library-grid|#library-boards-grid", selector):
                 assert not re.search(r"(^|[;\s])(columns|column-count|column-width)\s*:|dense", body), (path.name, selector)
     notes = frontend_text("notes-list-view-late.js")
-    library = frontend_text("library-doc-types.js")
     assert "group % cols" in notes
-    for text in (notes, library):
-        assert "CARD_MIN_REM * " in text
+    assert "CARD_MIN_REM * " in notes
 
 
 def test_an_answer_layout_is_the_recipe() -> None:
@@ -10165,6 +10161,23 @@ def test_every_dialog_head_has_room_under_it() -> None:
     for card in (name.strip() for name in listed.split(",")):
         own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
         assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"
+
+
+def test_a_choice_among_pictures_is_the_selects_own_rows_in_a_grid() -> None:
+    """Every `data-menu-group` a surface names has a drawer, which dresses the select's option rows and makes none of
+    its own; its picture boxes keep their shape before there is a picture and hide from a screen reader."""
+    pages = [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))]
+    named = {name for page in pages for name in re.findall(r'data-menu-group="([\w-]+)"', page.read_text(encoding="utf-8"))}
+    assert named, "the recipe has a caller"
+    scripts = {path: path.read_text(encoding="utf-8") for path in JS}
+    css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
+    for name in named:
+        path, text = next((p, t) for p, t in scripts.items() if f"enhanceSelect.groups ||= {{}}).{name} =" in t)
+        assert 'createElement("button")' not in text, f"{path.name} draws rows of its own"
+        assert 'setAttribute("aria-hidden", "true")' in text
+        assert 'setAttribute("data-holds-notebook", "")' in text
+    shape = re.search(r"(?m)^\.scene-picture \{([^}]*)\}", css).group(1)
+    assert "aspect-ratio" in shape and "background: var(--surface-2)" in shape
 
 
 def test_an_offer_about_typed_words_keeps_the_box() -> None:

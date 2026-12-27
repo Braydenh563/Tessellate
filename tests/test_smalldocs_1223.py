@@ -129,6 +129,8 @@ def test_4200_a_chat_answer_prints_and_shares_the_notes_loader():
 def test_3106_an_evidence_passage_starts_under_its_title():
     src = (ROOT / "frontend/js/citation-peek.js").read_text(encoding="utf-8")
     cut = src[src.index("  function citationTitleEnd"):src.index("  //: When, said as which date")]
+    places = (ROOT / "frontend/js/chat-attach.js").read_text(encoding="utf-8")
+    cut += places[places.index("function textPlace("):places.index("//: A toggle that is on says so")]
     out = run_node(
         "const CITATION_PEEK_CONTEXT = 90; const plainText = (s) => s.replace(/^#+ /gm, '').replace(/\\s+/g, ' ').trim();\n"
         + cut

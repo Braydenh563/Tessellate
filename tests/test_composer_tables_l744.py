@@ -52,4 +52,5 @@ def test_document_title_outranks_a_note_that_mentions_the_words(client, session,
     documents_repo.create(session, title="Report", content="# Report\n\n" + "word " * 99, file_type="md")
     session.commit()
     said = _chat(client, "how many words in Report")["text"]
-    assert "#/docs/" in said and "101 words" in said, said
+    #: The title line is the document's name, not one of its words (L-chat-7403): 99, not the note that names it.
+    assert "#/docs/" in said and "100 words" in said, said

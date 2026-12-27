@@ -22,7 +22,18 @@ renderWhiteboard.parts.wbSyncEmptyHint = function wbSyncEmptyHint() {
     document.getElementById("wb-empty-cue")?.classList.toggle("hidden", !(wbHintHidden && !wbIsMap() && wbBoardHolds === 0));
     //: Nothing to present yet, so the empty card's own button is the one filled action.
     for (const id of ["wb-present-btn", "wb-present-more"]) document.getElementById(id)?.classList.toggle("ghost", wbBoardHolds === 0);
+    renderWhiteboard.parts.wbSyncFloats(wbBoardHolds, !wbHintHidden);
   }
+};
+
+//: Something floats over what is on the board (the start card asked for on a full board, a map's templates or its
+//: loose cards): board-floats.js finds it free space. Not fetched until one of them is there.
+renderWhiteboard.parts.wbSyncFloats = function wbSyncFloats(holds, hint) {
+  const topics = wbIsMap() ? (wbState.objects || []).filter((o) => WB_MAP_KINDS.has(o.kind)) : [];
+  const wants = holds > 0 && (hint || (wbIsMap() && (wbState.nodes?.length > 0 || topics.length < 2
+    || topics.filter((o) => o.parent_id == null).length > 1)));
+  if (window.wbFloats) window.wbFloats.soon();
+  else if (wants) ensureModule("boardFloats").then(() => window.wbFloats?.soon()).catch(() => {});
 };
 
 // Move: reported directly: "can't move objects made or drawn on

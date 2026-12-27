@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from tests._app_js import frontend_text
-from tests.test_palette_command_leads_l3233 import _tail
+from tests.test_palette_command_leads_l3233 import _order
 from tests.test_palette_guide_after_action_1449 import _ranked
 
 TOGGLE = {"group": "Features", "label": "ph:circle-half Toggle light/dark", "keywords": "theme night", "names": ["dark", "dark mode", "light", "light mode"]}
@@ -40,13 +40,12 @@ def test_the_real_toggle_row_claims_its_names() -> None:
 
 def test_the_palette_chips_stand_under_its_head_row() -> None:
     """Source text: they were put after the input, inside `.search-field`, and drew over the typed words."""
-    for name in ("quickadd.js", "app-palette.js"):
-        assert 'closest(".palette-head")' in frontend_text(name), name
+    assert 'quickAddAttach($("finder-input"), "palette", { after: $("finder-input").closest(".finder-head")' in frontend_text("quickadd.js")
 
 
 def test_words_that_made_an_act_get_no_nearest_guess() -> None:
     """"remind me to call mum friday 3pm" listed "Call the companion back" as the nearest command."""
-    nearest = [{"label": "Call the companion back", "group": "Nearest"}]
-    assert "Call the companion back" in _tail("remind me to call mum friday", nearest), "with no act the guess stays"
-    assert "Call the companion back" not in _tail("remind me to call mum friday", nearest, act={"label": "Remind you"})
-    assert "Call the companion back" not in _tail("12*44+7 please", nearest, worked=[{"label": "12*44+7 is 535"}])
+    nearest = [{"label": "Call the companion back", "group": "Nearest", "held": True}]
+    assert "Call the companion back" in _order("remind me to call mum friday", nearest), "with no act the guess stays"
+    assert "Call the companion back" not in _order("remind me to call mum friday", nearest, act={"label": "Remind you"})
+    assert "Call the companion back" not in _order("12*44+7 please", nearest, worked=[{"label": "12*44+7 is 535"}])

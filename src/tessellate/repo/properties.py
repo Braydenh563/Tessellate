@@ -62,28 +62,18 @@ def types(session: Session) -> list[tuple[int, str]]:
 
 def meeting_dates(session: Session, entry_ids: list[int]) -> dict[int, tuple[datetime, str]]:
     """Each meeting's own date among `entry_ids` as (date, the value as
-    written): a note typed Meeting whose `date:` reads as one. Two queries for
+    written): a note typed Meeting whose `date:` reads as one. One query for
     the page; the first date row per note wins."""
     if not entry_ids:
         return {}
-    typed = set(
-        session.scalars(
-            select(EntryProperty.entry_id).where(
-                EntryProperty.entry_id.in_(entry_ids),
-                EntryProperty.key == "type",
-                func.lower(EntryProperty.value) == "meeting",
-            )
-        )
+    typed = select(EntryProperty.entry_id).where(
+        EntryProperty.entry_id.in_(entry_ids),
+        EntryProperty.key == "type",
+        func.lower(EntryProperty.value) == "meeting",
     )
-    if not typed:
-        return {}
     found: dict[int, tuple[datetime, str]] = {}
     for row in session.scalars(
-        select(EntryProperty).where(
-            EntryProperty.entry_id.in_(typed),
-            EntryProperty.key == "date",
-            EntryProperty.date.is_not(None),
-        )
+        select(EntryProperty).where(EntryProperty.entry_id.in_(typed), EntryProperty.key == "date", EntryProperty.date.is_not(None))
     ):
         found.setdefault(row.entry_id, (row.date, row.value))
     return found

@@ -36,7 +36,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, told_facts, topic_acts, when
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
 from tessellate.ai import intent as intents, capture_said, composer_calendar, query_answer, reminder_detail
 from tessellate.ai.composer_frame import note_title
@@ -83,7 +83,7 @@ def __getattr__(name: str) -> str:
 #: others are this module's own, for what no registry tool does.
 RUNNABLE = frozenset(
     {"set_reminder", "add_event", "tag_note", "edit_note", "create_note", "delete_note", "restore_note", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "move_notes",
-     "pin_note", "archive_note", "link_notes", "unlink_notes", "start_meeting", "delete_reminder", "complete_reminder", "restore_reminder", "snooze_reminder", "set_display_name",
+     "pin_note", "archive_note", "link_notes", "unlink_notes", "start_meeting", "delete_reminder", "complete_reminder", "restore_reminder", "snooze_reminder", "mark_job", "set_display_name",
      "delete_document", "restore_document", "create_document", "edit_document", "edit_chats", "edit_contacts", "edit_goals", "delete_skill", "save_skill", "add_whiteboard_card", "delete_board_item", "restore_board_item", "map_from_note", "create_mindmap", "set_theme", "save_user_preference", "drop_preference",
      "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "update_rates", "restore_rates", "restore_link_reasons", "save_template", "drop_template", "rename_topic", "set_topic_edits", "rename_reminder", "rename_document"}
 )
@@ -1011,7 +1011,7 @@ def _plan_intent(session: Session, parsed: dict, note_ids: list[int] | None) -> 
     raise ValueError(intent)
 
 
-_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | act_registry.SENTENCE_INTENTS | surface_acts.INTENTS | goal_acts.INTENTS | rename_acts.INTENTS | doc_acts.INTENTS | fact_acts.INTENTS | library_acts.INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | template_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS | told_facts.INTENTS
+_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | act_registry.SENTENCE_INTENTS | surface_acts.INTENTS | goal_acts.INTENTS | rename_acts.INTENTS | doc_acts.INTENTS | fact_acts.INTENTS | library_acts.INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | template_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS | told_facts.INTENTS | told_done.INTENTS
 
 
 def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
@@ -1020,7 +1020,7 @@ def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> 
         return open_acts.plan(session, parsed)
     if parsed["intent"] in act_registry.BOARD_INTENTS | app_acts.INTENTS:
         return (app_acts if parsed["intent"] in app_acts.INTENTS else board_acts).plan(session, parsed, _parity_helpers())
-    if owner := next((m for m in (chat_acts, contact_acts, goal_acts, topic_acts, rename_acts, fact_acts, told_facts) if parsed["intent"] in m.INTENTS), None):
+    if owner := next((m for m in (chat_acts, contact_acts, goal_acts, topic_acts, rename_acts, fact_acts, told_facts, told_done) if parsed["intent"] in m.INTENTS), None):
         return owner.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in template_acts.INTENTS:
         return template_acts.plan(parsed, _parity_helpers())

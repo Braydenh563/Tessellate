@@ -50,8 +50,9 @@ def test_there_is_one_way_to_add_a_colour_and_it_says_so() -> None:
     build = COLOUR[COLOUR.index("function buildPalette()") : COLOUR.index("function paintYours()")]
     assert build.count('icon("plus")') == 1 and '"data-sp": "add"' in build and '"aria-label": "Add a colour of your own"' in build and 'title: "Add a colour of your own"' in build
     assert "eyedropper" not in build, "the dropper is inside the picker"
-    picker = _fn("buildPicker")
-    assert 'icon("eyedropper")' in picker and "Pick from the page" in picker and "sp-hex" in picker
+    #: The + opens the app's one picker, with the dropper and "Add to yours" as its extras.
+    picker = _fn("openPicker")
+    assert 'icon("eyedropper")' in picker and "Pick from the page" in picker and "ColourPicker.open(" in picker
     paint = _fn("paintAdd")
     assert '"Add to yours"' in paint and "aria-disabled" in paint and "is in the palette" in paint
 

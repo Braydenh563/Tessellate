@@ -149,7 +149,7 @@
   opacity: 0;
   animation: nmb-gust 560ms linear infinite;
 }
-.nmb-gust i:nth-child(even) { width: 11px; margin-left: -5px; aspect-ratio: 11 / 2; }
+.nmb-gust .is-short { width: 11px; margin-left: -5px; aspect-ratio: 11 / 2; }
 @keyframes nmb-gust {
   0% { opacity: 0; transform: translateX(8px); }
   25% { opacity: 0.85; }

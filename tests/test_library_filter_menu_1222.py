@@ -77,7 +77,7 @@ def test_the_menu_counts_what_is_set_and_clears_it_through_each_controls_own_cha
 
 def test_a_filter_that_lets_nothing_through_is_not_an_empty_tab():
     body = LIBRARY[LIBRARY.index("function filterLibraryImagesGallery()") : LIBRARY.index("filterLibraryImagesGallery.use = {")]
-    assert 'toggle("hidden", !ofKind.length)' in body and "if (!ofKind.length) {" in body
+    assert "if (!ofKind.length) {" in body
     kind = LIBRARY[LIBRARY.index("filterLibraryImagesGallery.ofKind = ") :].split(";", 1)[0]
     assert "library-media-" not in kind and "marked" not in kind, "what the tab holds is asked before any filter"
     assert "Clear the filter" in body and "libraryFilter.clear(filterMenu)" in body

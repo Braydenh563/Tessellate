@@ -195,8 +195,13 @@ def _not_replaced(base: Plan, plan: Plan, text: str) -> Iterator[Cond]:
     return (c for c in base.conds if c.key not in keys and not (dated and c.op == "within"))
 
 
+def _days_tells(plan: Plan) -> tuple[str, ...]:
+    """Which days were asked for (listed, missed, all, a share), which only a count of days carries on."""
+    return plan.tells if plan.agg == "days" else ()
+
+
 def _over(base: Plan, plan: Plan, text: str) -> Plan:
-    out = replace(base, conds=_conds(base, plan, text), part=plan.part or base.part, tells=(), name="", sides=())
+    out = replace(base, conds=_conds(base, plan, text), part=plan.part or base.part, tells=_days_tells(base), name="", sides=())
     if base.agg == "tell":
         out = replace(out, agg="", conds=plan.conds)
     if plan.group:
@@ -206,7 +211,7 @@ def _over(base: Plan, plan: Plan, text: str) -> Plan:
         return out if base.group else replace(out, agg="", measure=plan.measure if plan.measure != "notes" else "")
     if plan.agg:
         same = plan.agg == "average" and base.agg in ("sum", "average", "median") and base.measure
-        return replace(out, agg=plan.agg, measure=same or plan.measure, group="", sort="", limit=None, skip=0)
+        return replace(out, agg=plan.agg, tells=_days_tells(plan), measure=same or plan.measure, group="", sort="", limit=None, skip=0)
     if _SHOW.search(text) or not _INSTEAD.search(text) and _THOSE.search(text):
         out = replace(out, agg="", group="", measure="")
         return replace(out, sort="", limit=None) if base.limit == 1 else out

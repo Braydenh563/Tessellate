@@ -256,7 +256,8 @@ HELP_TOPICS: list[dict] = [
             "- Other sub-tabs are Documents, Boards & maps (whiteboards and mind maps), Images and Files.\n"
             "- Documents show as rows or cards, by the Rows and Cards buttons beside Sort, with first lines or picture.\n"
             "- Each sub-tab's top bar ends with a ? that says what it holds.\n"
-            "## Chips and search\n- Filter chips narrow All to one kind. Filter can also {name:matchMeaning|low} or include the bin.\n"
+            "## Chips and search\n- Cards are one height a row; a run of the same time is said once, and hovering shows it; a picture's date and note are in its ⋯.\n- An empty page keeps its create button at the top; search, sort and filter wake once there is something.\n"
+            "- Filter chips narrow All to one kind. Filter can also {name:matchMeaning|low} or include the bin.\n"
             "- The Highlights chip lists every passage you marked in a note, each with its note.\n"
             "- The Activity chip lists everything you and Atlas did, by day. Export activity saves a spreadsheet: when, who, what, which item.\n"
             "- Events about private notes are left out of it.\n"
@@ -375,6 +376,7 @@ HELP_TOPICS: list[dict] = [
             "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has an Add.\n"
             "- It shows as a feed, a sortable table, or a calendar of a month, a week or a day.\n"
             "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off until you pick them).\n"
+            "- A plain note has no icon; every other kind, and a note placed by a date it names or a meeting, does.\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
             "- Time range has On this day. On this day shows today's date in earlier months and years.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
@@ -500,7 +502,7 @@ HELP_TOPICS: list[dict] = [
             "- The notebook works with no model.\n"
             "- At rest it shows open reminders. A job, timer or something needing you (reminders due, offline, battery saver) replaces them.\n"
             "## Buttons\n- Find anything, back, forward, undo and redo are always there. Right-click back or forward for where you have been.\n"
-            "- The ⋯ holds Commands ({keys:palette}), the agent, the Guide, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
+            "- The bar shows the Guide by name. The ⋯ holds Commands ({keys:palette}), the agent, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
             "- One with news comes out beside the ⋯: the agent working or asking you something, cards in the tray, a device using the app.\n"
             "- In Recent places, X or Delete removes a row and Clear this list keeps where you are.\n"
             "## Badges and choosing\n- The offline and power-saver badges and the running-job slot appear only when there is something to say.\n"
@@ -533,7 +535,7 @@ HELP_TOPICS: list[dict] = [
             "## AI\n- {keys:askAgent} popup agent ({keys:editorMenu} away from writing adds the command list; its menu has Open in chat).\n"
             "- {keys:askAtlas} Ask Atlas, {keys:newChat} new chat, {keys:agentMode} Agent mode.\n"
             "- {keys:stopAI} stop the answer, {keys:attachNote} clip a note to your next question.\n"
-            "- {keys:inlineAi} write at the cursor, {keys:selectionActions} act on selected text.\n"
+            "- {keys:inlineAi} write at the cursor, {keys:selectionActions} act on selected text, {keys:marginNote} the earlier note beside your writing.\n"
             "## Fixed keys\n- Escape and the other keys every app shares cannot be rebound, so you can always close the dialog you rebind in."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
@@ -650,6 +652,8 @@ HELP_TOPICS: list[dict] = [
             "- \"What are the key terms in lecture 5\" lists definitions; \"summarise lecture 5\" shortens by section.\n"
             "- Say \"more\" or \"shorter\" to adjust the summary.\n"
             "- \"What's due this week\", \"what's left to do\", \"plan my week\" read reminders, dates and checklists.\n"
+            "- \"Which days did I write in May\", \"did I write every day\": days written on.\n"
+            "- \"The oldest tasks\", \"newest checklist items\", then \"and the newest one\": open items by the day written.\n"
             "- So do \"when is my exam\" and \"how long until the exam\".\n"
             "## Sums and text\n- It does percentages, marks needed, dates (\"what day is 3 weeks from friday\", \"how many days since 1 october\") and word counts.\n"
             "- It defines common study terms your notes do not cover.\n"
@@ -833,7 +837,7 @@ HELP_TOPICS: list[dict] = [
             "- Tick it in the sheet or the note, or reword it, and its reminder follows; a new day in its words moves it.\n"
             "- Before a meeting to come, the sheet shows how the last one ended, what is open with each person and a birthday near.\n"
             "- Remind me there rings ten minutes before, and moves with the meeting.\n"
-            "- Ask \"prepare me for my next meeting\" or \"when did I last meet Ana\" in Ask or Chat.\n"
+            "- Ask \"prepare me for my next meeting\" or \"when did I last meet Ana\" in Ask or Chat.\n- \"How many meetings this month\" counts each by its own date.\n"
             "- Record into it transcribes on this computer, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
             "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
             "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
@@ -919,19 +923,18 @@ HELP_TOPICS: list[dict] = [
         "id": "command-palette",
         "keywords": ("command palette", "jump anywhere", "quick actions", "jump to", "answer in the palette"),
         "body": (
-            "{keys:palette} opens the command palette, to jump to any tab or setting or run a quick action.\n"
-            "## Run something\n- Quick actions include new note, new chat, back up now and toggle the theme.\n"
-            "- Typed words find features in Tools and features, matching settings and every act Chat does (it opens Chat with the words).\n"
-            "- Words match by meaning too (\"trash\" finds the bin, \"keybord\" the shortcuts), and a word a letter out offers the nearest.\n"
-            "- What you ran for the same words comes first next time. Hover a row to see why it is there.\n"
+            "{keys:palette} opens the box that finds things and runs commands, the same one as Find anything ({keys:findAnything}).\n"
+            "## Run something\n- Your notebook comes first. Commands sit under Do, or start with > to see only them.\n"
+            "- A command or place typed by its full name is first.\n"
+            "- Words match by meaning too (\"trash\" finds the bin), and a word a letter out offers the nearest.\n"
+            "- What you ran for the same words comes first next time. Hover a command to see why it is there.\n"
             "- A typed act (\"merge these notes\") gets a row that shows what it would do before you run it.\n"
             "## Typed answers\n- Type a reminder (\"remind me friday 9 dentist\") and it is the first row, with its chips under the box.\n"
             "- Type a sum, a conversion or a clock (\"15% of 240\", \"3pm Tokyo in London\") and the answer is first. Enter copies it.\n"
             "- Small tools run here: timer 10 minutes (or 90s timer, countdown 2h), a stopwatch and Count words.\n"
-            "- A line that ends in a question mark, or starts like how do I, where is or can I, is offered to Atlas first.\n"
-            "## Notes and search\n- Type a note's name for the top three matches under the commands. Enter opens one.\n"
-            "- The last row, Search everything for, opens Find anything ({keys:findAnything}) with your words already searched.\n"
-            "- The popup agent ({keys:askAgent}) is a different box. The palette runs fixed commands, while the agent answers open requests.\n"
+            "## Notes and search\n- Every list ends with New note called your words and Ask Atlas about them.\n"
+            "- A short name also offers Everything about it, its own page.\n"
+            "- The popup agent ({keys:askAgent}) is a different box: it answers open requests.\n"
             "- In the Today digest, the counts in each sentence are links to the notes they count."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
@@ -1140,9 +1143,15 @@ HELP_TOPICS: list[dict] = [
             "inconsistent",
             "changed my mind",
             "out of date",
+            "since then",
+            "not the same thing",
         ),
         "body": (
             "Tessellate can find two of your notes that disagree and show them side by side with dates.\n"
+            "## A later note that changes an earlier one\n- A day, a price or a choice you changed (\"launch has to be 23 February now\") is quoted under the earlier note as Since then. No model is needed.\n"
+            "- A reminder still set for the old day moves with one press, or goes to the bin when the thing is off.\n"
+            "- Not the same thing, on its ⋯ menu, stops it for those two notes.\n"
+            "- Ask Chat when it is, how much it is, what you chose, or \"what's the latest on the fence\": it answers with the newer note and quotes the earlier one.\n"
             "## Run a review\n- Open Suggestions (the Tensions widget's Review disagreements, or the command palette).\n"
             "- Choose Tensions and press Start the review.\n"
             "- It runs when you ask, since it reads the whole notebook with the local model.\n"

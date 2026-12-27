@@ -53,7 +53,9 @@ def _utc(moment: datetime, zone) -> datetime:
 
 
 def _times(event, zone, count: int = 12) -> list[datetime]:
-    """The moments a kept reminder rings at, stepped the way the store steps it."""
+    """The moments a kept reminder rings at, stepped the way the store steps it: on the person's clock, or the
+    zone it keeps."""
+    zone = ics_zones.series_zone(event.repeat_zone, zone)
     out = [event.due_at]
     while len(out) < count and event.recurring != "none":
         out.append(reminder_repo.next_due(event.recurring, event.due_at, out[-1], zone, event.repeat_day))
@@ -149,10 +151,10 @@ def test_a_rule_a_zone_moves_to_the_next_day_is_never_a_day_off(start, rule, fir
     assert _times(event, LONDON) == real[: len(_times(event, LONDON))]
 
 
-def test_the_day_of_the_month_is_the_persons_day():
-    """31 January at 20:00 in New York is 1 February in London: the repeat means the 1st there."""
+def test_the_day_of_the_month_is_the_day_on_the_clock_it_is_counted_by():
+    """31 January at 20:00 in New York is 1 February in London: the day meant is the one on the repeat's own clock."""
     event = _one("DTSTART;TZID=America/New_York:20270131T200000", "RRULE:FREQ=MONTHLY;BYMONTHDAY=-1")
-    assert event.repeat_day is None or event.repeat_day == _local(event.due_at).day
+    assert event.repeat_day is None or event.repeat_day == _local(event.due_at, ics_zones.series_zone(event.repeat_zone, LONDON)).day
 
 
 # --- 6, 7, 10. leaving --------------------------------------------------------
@@ -256,18 +258,20 @@ def test_a_southern_series_in_its_own_zone_keeps_its_clock_time(source):
 
 
 def test_a_southern_series_read_in_london_is_not_kept_an_hour_out():
-    """Sydney's clocks move the other way: no London repeat holds it, so it comes in once at the real next time."""
+    """Sydney's clocks move the other way: no London repeat holds it, so it keeps Sydney's (L-general-8504)."""
     event = _one("DTSTART;TZID=Australia/Sydney:20260105T090000", "RRULE:FREQ=WEEKLY")
-    assert event.once and event.due_at == _utc(datetime(2026, 8, 3, 9), SYDNEY)
+    assert event.repeat_zone == "Australia/Sydney" and event.due_at == _utc(datetime(2026, 8, 3, 9), SYDNEY)
+    assert {_local(at, SYDNEY).strftime("%a %H:%M") for at in _times(event, LONDON, 60)} == {"Mon 09:00"}
 
 
 def test_a_utc_server_with_no_zone_chosen_still_gives_the_right_next_time(client):
-    """A fixed offset does not know when the person's clocks change, so a zoned series is not kept on a guess."""
+    """A fixed offset does not know when the person's clocks change, so a zoned series is not kept on a guess:
+    it keeps its own zone."""
     body = _cal(["SUMMARY:Zoned", "DTSTART;TZID=Australia/Sydney:20260105T090000", "RRULE:FREQ=WEEKLY"],
                 ["SUMMARY:Floating", "DTSTART:20260105T090000", "RRULE:FREQ=WEEKLY"])
     client.post("/reminders/import.ics", files={"file": ("c.ics", body.encode(), "text/calendar")}, data={"tz_offset_minutes": "600"})
     rows = {row["text"]: row for row in client.get("/reminders").json()}
-    assert rows["Zoned"]["due_at"].startswith("2026-08-02T23:00") and rows["Zoned"]["recurring"] == "none"
+    assert rows["Zoned"]["due_at"].startswith("2026-08-02T23:00") and rows["Zoned"]["repeat_zone"] == "Australia/Sydney"
     assert rows["Floating"]["due_at"].startswith("2026-08-02T23:00") and rows["Floating"]["recurring"] == "weekly"
 
 

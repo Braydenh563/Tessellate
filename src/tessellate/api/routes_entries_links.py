@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import librarian, model_errors
 from tessellate.ai.provider import ProviderError
+from tessellate.api import library_offers
 from tessellate.api.routes_entries import (
     LinkBody,
     LinkPatchBody,
@@ -70,15 +71,23 @@ def entry_connections(
     more = {k: max(0, len(found[k]) - limit) for k in ("outgoing", "incoming")}
     for k in more:
         found[k] = found[k][:limit]
+    names = names_in_note(session, entry)
     return {
         **found,
         #: B4: the names it says, each opening its person or project page.
-        "names": names_in_note(session, entry),
+        "names": names,
+        "same_person": entry_service.same_person_rows(session, entry, names, found),
         #: The numbers the person keeps that this note holds a reading of ("5k" 31:55), each opening its sheet.
         "numbers": kept_numbers_store.in_note(session, entry_id),
         "total": total,
         "more": more,
     }
+
+
+@router.post("/moved/not-now")
+def not_the_same_thing(body: library_offers.NotNow) -> dict:
+    """These two notes are about two things (`api/moved_out.py`), or are not with `undo`."""
+    return library_offers.keep_back(body)
 
 
 #: The newest notes holding the name's word that are read for it.
@@ -92,14 +101,18 @@ def written_again(entry_id: int, session: Session = Depends(get_session)) -> dic
     entry = _existing_entry(session, entry_id)
     content = "" if entry.is_private or entry.is_deleted or entry.is_draft else entry.content
     word = again.word_to_find(again.name_of(manager_text.display_title(content)))
-    found = again.gather(content, visible_notes.named_with(session, word, limit=AGAIN_LIMIT)) if word else None
+    found = again.gather(content, visible_notes.named_with(session, word, limit=AGAIN_LIMIT), least=2) if word else None
     at = next((i for i, row in enumerate(found.rows) if row[0] == entry_id), None) if found else None
     if at is None:
         return {"count": 0}
+    since = _since(session, found.rows, at, content)
+    if len(found.rows) < again.LEAST:
+        return {"count": 0, **since}
     settings = deps.get_config()
     days = [on_users_clock(settings, when.replace(tzinfo=timezone.utc)).date() for _, _, when in found.rows]
     first = max(0, min(at - again.SHOWN // 2, len(found.rows) - again.SHOWN))
     return {
+        **since,
         "label": found.label,
         "count": len(found.rows),
         "at": at + 1,
@@ -108,6 +121,15 @@ def written_again(entry_id: int, session: Session = Depends(get_session)) -> dic
         "items": [{"id": i, "title": title, "created_at": when} for i, title, when in found.rows[first : first + again.SHOWN]],
         "next": {"title": again.next_title(found, user_now(settings).date()), "body": again.headings(visible_notes.content_of(session, found.rows[-1][0]) or "")},
     }
+
+
+def _since(session: Session, rows: list[tuple], at: int, content: str) -> dict:
+    """What this note's readings say changed since the one before it (L-world-class-6700), else nothing."""
+    before = again.previous(rows, at)
+    if before is None:
+        return {}
+    changes = again.since(visible_notes.content_of(session, rows[before][0]) or "", content)
+    return {"since": {"id": rows[before][0], "title": rows[before][1], "changes": changes}} if changes else {}
 
 
 @router.post("/{entry_id}/links", response_model=EntryOut)

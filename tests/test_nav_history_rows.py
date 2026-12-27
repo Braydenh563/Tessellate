@@ -49,7 +49,7 @@ def _harness() -> str:
         _grab(r"^const INLINE_MD =\n?[^\n]*;\n", "INLINE_MD"),
         _grab(r"^const STAGED_URL_PREFIX = [^\n]*;\n", "STAGED_URL_PREFIX"),
         _grab(r"^function isRenderableUrl\(url\) \{.*?^\}\n", "isRenderableUrl"),
-        _grab(r"^const FIRST_MD_IMAGE = [^\n]*;\n", "FIRST_MD_IMAGE"),
+        _grab(r"^firstNoteImage\.mark = [^\n]*;\n", "firstNoteImage.mark"),
         _grab(r"^function firstNoteImage\(content\) \{.*?^\}\n", "firstNoteImage"),
         #: `notePreviewText` now strips footnote marks (`footnoteMarks`, L-general-485) and `noteRowImage` skips a web picture (`isRemoteImage`); both are the app's own, pulled in like the rest.
         _grab(r"^function footnoteMarks\(text, tasks = false\) \{.*?^\}\n", "footnoteMarks"),

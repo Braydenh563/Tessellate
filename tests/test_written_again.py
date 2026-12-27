@@ -141,3 +141,22 @@ def test_the_strip_is_worked_by_its_arrows_and_never_writes_over_a_draft():
 def test_a_reader_draws_a_notes_links(name: str):
     """`renderMarkdown` leaves `[[ ]]` as typed; a reader that forgets the pass after it shows the brackets."""
     assert re.search(r"wikiLinks\.layer(\?\.)?\(", frontend_text(name)), name
+
+
+#: L-world-class-6700: what changed since the last one of a numbered series, read with no model.
+def test_the_readings_that_changed_since_the_last_one():
+    old = "# Sourdough, attempt 3\nflour 500g, water 350g, salt 10g.\nProve 2 hours."
+    new = "# Sourdough, attempt 4\nflour 500g, 375g water, salt 10g, honey 20g.\nProve 2 hours."
+    assert again.since(old, new) == ["water 350g to 375g", "new: honey 20g"]
+    assert again.since(old, old) == []
+    assert again.since("# Run 1\nsaw 3 herons and 2 ducks", "# Run 2\nsaw 4 herons") == []  # two numbers a clause: no reading
+
+
+def test_a_numbered_pair_says_what_changed_and_draws_no_run(client):
+    first = _write(client, "Sourdough, attempt 3\n\nwater 350g")
+    second = _write(client, "Sourdough, attempt 4\n\nwater 375g")
+    said = client.get(f"/entries/{second}/again").json()
+    assert said["count"] == 0
+    assert said["since"] == {"id": first, "title": "Sourdough, attempt 3", "changes": ["water 350g to 375g"]}
+    earlier = client.get(f"/entries/{first}/again").json()
+    assert earlier == {"count": 0}

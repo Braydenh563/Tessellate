@@ -533,7 +533,7 @@
   opacity: 0;
 }
 
-.nm-buddy-z i:nth-child(2) { font-size: var(--text-sm); }
+.nm-buddy-z i:not(:first-child) { font-size: var(--text-sm); }
 
 /* Its emotes (avatars.js, `nameMarkBuddyEmote`): by its head, hidden until
    one is played. */
@@ -647,15 +647,15 @@
 
     &.nmb-think .nm-buddy-think i { animation: nmb-dot 1.2s ease-in-out infinite; }
 
-    &.nmb-think .nm-buddy-think i:nth-child(2) { animation-delay: 0.2s; }
+    &.nmb-think .nm-buddy-think i:not(:first-child) { animation-delay: 0.2s; }
 
-    &.nmb-think .nm-buddy-think i:nth-child(3) { animation-delay: 0.4s; }
+    &.nmb-think .nm-buddy-think i:last-child { animation-delay: 0.4s; }
 
     &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i { animation: nmb-z 2.6s ease-out infinite; }
 
-    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:nth-child(2) { animation-delay: 0.87s; }
+    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:not(:first-child) { animation-delay: 0.87s; }
 
-    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:nth-child(3) { animation-delay: 1.73s; }
+    &:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-buddy-z i:last-child { animation-delay: 1.73s; }
 
     &.nmb-act-dangle .nmb-leg-l { animation: nmb-dangle 1.5s ease-in-out 4 alternate; }
 

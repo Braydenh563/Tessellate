@@ -300,7 +300,7 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     assert first["title"] == "Agent: the app's own tools only" and first["off"] is False
     assert gated["off"] is True and package in gated["title"]
     #: The help panel says the buttons' own names (audit b1: it said "Librarian mode" and that Agent
-    #: works with no model, where the button is greyed unless the Needle extra is installed).
+    #: works with no model, where the button is greyed unless the tools package is installed).
     assert "Librarian mode" not in frontend_text("chat.js")
     #: The Guide (the cards went short, 2026-12-22) and the greyed button name the same way out.
     assert any("greyed" in line and package in names.fill(line) for line in guide("answers-from-notes").split("\n"))

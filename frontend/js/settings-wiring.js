@@ -14,53 +14,9 @@ function savedSearches() {
   return prefsCache?.saved_searches || [];
 }
 
-function renderSavedSearches() {
-  const box = document.getElementById("saved-searches");
-  if (!box) return;
-  const saved = savedSearches();
-  box.replaceChildren();
-  box.classList.toggle("hidden", !saved.length);
-  for (const item of saved) {
-    const chipEl = document.createElement("span");
-    chipEl.className = "chip saved-search";
-    const apply = document.createElement("button");
-    apply.type = "button";
-    apply.className = "saved-search-apply";
-    setLabel(apply, `ph:star ${item.name}`);
-    apply.title = `Filter: ${item.query}`;
-    apply.addEventListener("click", () => {
-      $("note-search").value = item.query;
-      noteSearch = item.query;
-      renderEntries();
-      refreshNoteSearchWhy();
-      announce(`Applied the saved filter "${item.name}".`);
-    });
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "saved-search-remove";
-    setLabel(remove, "ph:x");
-    remove.title = `Forget “${item.name}”`;
-    remove.setAttribute("aria-label", remove.title);
-    remove.addEventListener("click", async () => {
-      const next = savedSearches().filter((s) => s.name !== item.name);
-      await persistSavedSearches(next);
-      toast(`Forgot “${item.name}”.`);
-    });
-    chipEl.append(apply, remove);
-    box.appendChild(chipEl);
-  }
-}
-
-async function persistSavedSearches(next) {
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ saved_searches: next }),
-  });
-  renderSavedSearches();
-}
-
 onSurface("notes", () => {
   $("save-search").addEventListener("click", () => saveCurrentSearch());
+  if (savedSearches().length) renderSavedSearches(); //: the preferences are read before this page is built
 });
 
 $("history-close").addEventListener("click", () => {
@@ -247,9 +203,6 @@ async function refreshActiveTab() {
   //: is the boot-time call that loads its data: `renderGraph`, `loadDocuments`
   //: and `loadLibrary` below are all defined in a file that is fetched here.
   if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
-
-  // Relocate the back-to-top button so it aligns with the chat area bounds
-  document.querySelector(name === "chat" ? ".chat-dock" : "body")?.append(...document.querySelectorAll(".scroll-top"));
 
   if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
   if (name === "graph") return renderGraph();
@@ -671,10 +624,10 @@ document.addEventListener("keydown", (e) => {
       }
     }
   }
-  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
-    //: Asked first: it opens over every layer below. A '?' open on its foot
-    //: takes this press for itself (`menus.js` marks it spent).
-    if (!e.helpPopoverSpent) closePalette();
+  if (e.key === "Escape" && !$("finder-overlay").classList.contains("hidden")) {
+    //: Asked first: it opens over every layer below. Once search.js is in, its own capture handler answers. A '?' open
+    //: on the box takes this press for itself (`menus.js` marks it spent).
+    if (!e.helpPopoverSpent) closeFinder();
     return;
   }
   if (e.key === "Escape" && !$("notif-panel").classList.contains("hidden")) {
@@ -1025,6 +978,8 @@ const DEFAULT_SHORTCUTS = {
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
   //: Tab types a tab in an editor, so Undo on a notice could not be reached from one (L-general-3300).
   toast: { keys: "Alt+T", label: "Go to the newest notice's buttons, and back" },
+  //: The notes beside what is being written are pressed, or reached from the words by this (margin-reader.js).
+  marginNote: { keys: "Alt+M", label: "Go to the earlier note beside your writing, and back" },
   //: The offer under the words just typed. Alt+Enter is the app's "at the caret" key (the editor's quick fixes).
   takeOffer: { keys: "Alt+Enter", label: "Go to the offer under the caret, and back" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },
@@ -1183,8 +1138,7 @@ let tabJumpArmedAt = 0;
 //: because the tab switch that follows does not depend on the save landing.
 function closeOverlaysForChord() {
   if (settingsModalOpen()) closeSettingsModal();
-  const palette = $("palette-overlay");
-  if (palette && !palette.classList.contains("hidden")) closePalette();
+  if (!$("finder-overlay").classList.contains("hidden")) closeFinder();
   const sketch = $("sketch-overlay");
   if (sketch && !sketch.classList.contains("hidden")) closeSketch();
   //: Atlas's sheet, when it is open (settings.js owns the closer).
@@ -1476,8 +1430,11 @@ const TEXT_READING_WPM = 220;
 //: One word count for every surface (notes audit 1031 N15): a Han or kana character is a word of its own
 //: (`core/cjk.py` word_count is the server's twin), everything else is counted by its spaces.
 const WORD_PER_CHARACTER = /[\u2e80-\u2fdf\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]/g;
-function wordCount(text) {
-  const value = String(text || "").replace(/[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]/g, " ");
+//: `ofNote`: as `core/note_words.py`.
+function wordCount(text, ofNote) {
+  let value = String(text || "");
+  if (ofNote === true) value = value.replace(/^\s*#{1,6}\s.*/, "").replace(/^\s*\d+[.)](?=\s)|(?<!\S)(?:\[x\]|[^\p{L}\p{N}\s]+)(?!\S)/gimu, "");
+  value = value.replace(/[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]/g, " ");
   return (value.match(WORD_PER_CHARACTER) || []).length + (value.replace(WORD_PER_CHARACTER, " ").match(/\S+/g) || []).length;
 }
 
@@ -1815,41 +1772,41 @@ function singleKeysOn() {
   }
 }
 
-//: Ctrl+K types ahead while the lazy palette loads (CI, 2026-10-06): the overlay opens at once, inside the keydown
-//: (`{ toggle }` from the chord: lazy `runShortcut` lost the words, PR 333); app-palette.js keeps them and runs an Enter.
+//: One box, two doors (L-general-8506). Words typed while its files load are kept: the overlay opens at once, inside
+//: the keydown (CI, 2026-10-06; lazy `runShortcut` lost the words, PR 333), and search.js reads `findEarly`.
 {
-  const load = window.openPalette;
-  window.openPalette = (...args) => {
-    if (args[0]?.toggle && !$("palette-overlay").classList.contains("hidden")) return closePalette();
-    const input = $("palette-input");
-    if (!window.paletteEarly) {
-      //: What was selected, before the palette's box takes the focus (Count
-      //: words and Insert template act on it, app-palette.js `paletteCaught`).
+  const load = window.openFinder;
+  window.openPalette = (opts) => window.openFinder("", opts);
+  window.openFinder = (words = "", opts = {}) => {
+    surfaceBuild("finder");
+    const overlay = $("finder-overlay");
+    const input = $("finder-input");
+    let early = window.findEarly;
+    if (!overlay.classList.contains("hidden")) {
+      if (opts.toggle) return closeFinder();
+    } else {
+      //: What was selected, before the box takes the focus (app-palette.js `paletteCaught`).
       const held = window.getSelection();
       const range = held?.rangeCount ? held.getRangeAt(0).cloneRange() : null;
-      const early = (window.paletteEarly = { returnFocus: document.activeElement, selection: String(held || ""), range });
-      early.onKey = (e) => e.key === "Enter" && (e.preventDefault(), (early.enter = true));
-      input.value = "";
-      input.addEventListener("keydown", early.onKey);
-      $("palette-overlay").classList.remove("hidden");
+      early = window.findEarly = { returnFocus: document.activeElement, selection: String(held || ""), range };
+      input.onkeydown = (e) => e.key === "Enter" && (e.preventDefault(), (early.enter = true));
+      input.value = words;
+      overlay.classList.remove("hidden");
       input.focus();
     }
-    // Still set after the load: the file never came, so close it here.
-    //: Escape before the file arrives: close at once; `cancelled` stops the late open (app-palette.js).
-    window.closePalette ||= () => {
-      const early = window.paletteEarly;
-      if (early) early.cancelled = true;
-      input.removeEventListener("keydown", early?.onKey);
-      $("palette-overlay").classList.add("hidden");
-      early?.returnFocus?.focus?.();
+    const shut = () => {
+      overlay.classList.add("hidden");
+      early?.returnFocus?.focus();
     };
-    return load(...args).finally(() => {
-      const early = window.paletteEarly;
-      if (!early) return;
-      window.paletteEarly = null;
-      input.removeEventListener("keydown", early.onKey);
-      $("palette-overlay").classList.add("hidden");
-      early.returnFocus?.focus?.();
+    //: Escape before the file arrives: close at once; `cancelled` stops the late open (search.js).
+    window.closeFinder ||= () => {
+      if (window.findEarly) window.findEarly.cancelled = true;
+      shut();
+    };
+    //: Still set after the load: the file never came, so close it here.
+    return load(words, opts).finally(() => {
+      input.onkeydown = null;
+      if (window.findEarly) shut((window.findEarly = null));
     });
   };
 }

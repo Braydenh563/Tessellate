@@ -59,6 +59,9 @@ CSS_FILES = [
     CSS_DIR / "connections-lazy.css",
     #: Loaded with the boards bundle, after the Library's (`LAZY_MODULES.boards`).
     CSS_DIR / "board-lazy.css",
+    CSS_DIR / "colour-picker-lazy.css",
+    #: The six flat palettes, adopted when worn (`LAZY_MODULES.paletteSheet`), and so last in the cascade.
+    CSS_DIR / "palettes-lazy.css",
     #: The phone on its side: loaded by status-bar.js the first time a window is one.
     CSS_DIR / "phone-side-lazy.css",
     #: Loaded with the back/forward list's rows (`LAZY_MODULES.navHistory`).
@@ -117,6 +120,7 @@ CSS_FILES = [
     #: A note's steps, one at a time (follow-along.js).
     CSS_DIR / "follow-lazy.css",
     CSS_DIR / "note-again-lazy.css",
+    CSS_DIR / "moved-lines-lazy.css",
     CSS_DIR / "doc-written-lazy.css",
     #: The faces that are only fetched when chosen (L-general-4817).
     CSS_DIR / "fonts-lazy.css",
@@ -233,6 +237,8 @@ CSS_FILES = [
     CSS_DIR / "update-bar-lazy.css",
     #: Windows high contrast only (status.js loads it under forced-colors, audit 1028 S38).
     CSS_DIR / "forced-colors-lazy.css",
+    #: The dialog every reset asks through (lazy-entries.js `resetAsk`, reset-ask.js).
+    CSS_DIR / "reset-ask.css",
     #: The meaning-search notice (lazy-entries.js `LAZY_MODULES.semanticNotice`).
     CSS_DIR / "semantic-notice-lazy.css",
     CSS_DIR / "plain-head-lazy.css",
