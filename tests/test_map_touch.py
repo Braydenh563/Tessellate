@@ -94,3 +94,23 @@ console.log(x < 498 && x + 420 > 470 && y < 368 && y + 38 > 340 ? "covered" : "c
 """
     run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert run.stdout.strip() == "clear", run.stderr + run.stdout
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_link_between_two_main_branches_goes_over_the_centre() -> None:
+    """Level branches on both sides of the centre: the straight link ran behind its box, unseen."""
+    radial = (JS / "whiteboard-map-radial.js").read_text(encoding="utf-8")
+    notes = (JS / "whiteboard-map-notes.js").read_text(encoding="utf-8")
+    cubic = re.search(r"  function wbMapCubicAt\(.*?\n  \}\n", notes, re.S)
+    fns = [re.search(rf"^wbMapCrossLinkLook\.{name} = function.*?\n\}};\n", radial, re.S | re.M) for name in ("overCentre", "bow", "through")]
+    assert cubic and all(fns)
+    script = "const wbMapCrossLinkLook = {};\nconst wbMapNodeSize = (o) => ({ w: o.w, h: o.h });\n" + cubic.group(0)
+    script += "".join(f.group(0) for f in fns) + r"""
+const root = { x: 0, y: 0, w: 260, h: 60 }, a = { x: 320, y: 9, w: 120, h: 42 }, b = { x: -200, y: 9, w: 120, h: 42 };
+const line = "M320 30C130 30 130 30 -80 30";
+const got = wbMapCrossLinkLook.overCentre(a, b, { roots: [root] }, line);
+const boxes = [{ l: 0, r: 260, t: 0, b: 60 }];
+console.log(got && wbMapCrossLinkLook.through(got, boxes, false, 100), wbMapCrossLinkLook.overCentre(a, root, { roots: [root] }, line));
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert run.stdout.strip() == "0 null", run.stderr + run.stdout
