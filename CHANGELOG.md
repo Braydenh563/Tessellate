@@ -58,6 +58,17 @@ below). Versioning is `0.x` while the app stabilises.
 - **Before you meet**: one page on a person with what you owe them, what they owe you, the last time and what is worth raising. Tick the points and Start meeting makes them its agenda, or print it. It opens from a contact, from an event on the Timeline and from a reminder that names them, and stays on a meeting until it ends. Points you add stay with the person through a new name, a join or a second person of the same name, and go private or to another space with them.
 - Meetings: the page has an address, so a reload, Back and Forward come to it; Who offers your contacts; the day's meetings on the Dashboard open it; words typed while Tessellate is not answering are sent when it is back. On a phone, More leads to Contacts, a notice stays off a sheet's title and its Undo takes the first tap.
 - A note saved again while it was still being filed could be refused with an error, and search could keep its old words; both are fixed.
+- Chat and Agent: a true answer said another way ("30k" for £30,000, "you have two" for two names in a note, a sum, an age, "at three in the afternoon") is no longer thrown away with "no notes matched". One that is partly in your notes stays, with a line naming what they do not say; one made up beside a note on the subject is replaced by what the note says, in Agent too.
+- Chat and Agent: while an answer about you is written, a date, figure or name none of your notes holds waits until it is checked, so pressing Stop never leaves a made-up one on the page; the answer to "when is the next one" is no longer the day of the last one, and a sign-off is taken out whole.
+- Chat: "when is the next boiler service" is no longer answered with the date of the last one: it says your notes give no next date, and shows what they do say.
+- Chat: asking a question you asked before no longer answers with the day that earlier chat was started. "When was the Lisbon plans chat started" does.
+- Private notes: making a note private also takes its words out of the names of chats that answered from it.
+- Chat: every kind of code block keeps its addresses, and a file address with a space in it is recognised as the one in your note.
+- Chat: "how do I call a function in python" is answered, no longer looked up as somebody's phone number, and what you told the app about yourself counts when an answer is checked.
+- Chat: an answer from your notes no longer gives a web address that none of them holds, and a small model answers from a note it was sent instead of reading it again (149 s to 59 s on a real one).
+- Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
+- Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
+- Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Ask and Chat: a highlighted line that holds an emoji shows the whole emoji, not two "?" marks; linking a mention after an emoji in a document works again.
 - **New: a later note that changes an earlier one is found and said on both.** Write "launch has to be 23 February now" and the note that said 2 March shows "Since then, Dec 26: “launch has to be 23 February now”", in Notes, an opened Timeline row and the graph's note card. A reminder still set for the old day moves with one press (or goes to the bin when the thing is off), the old day is no longer offered as a reminder, and Chat lists it when asked whether your notes contradict each other. Found by rule, with no model; "Not the same thing" is remembered.
@@ -309,6 +320,57 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: a board or mind map of more than 150 items opens in short steps, and a board shows what is in the window before it builds the rest, so a slow computer no longer stops for so long on the open (longest stall at a quarter of the processor speed: 300 text boxes 155 to 84 ms, a 250-topic map 227 to 117). Fitted to the window, such a board can appear up to 0.2 s later; smaller boards open as before (L-whiteboard-180).
 - Mind map: suggested branches have Add and Drop buttons, so a touch screen or a mouse can add them; Add says how many are taken (L-mindmap-7250).
 - Mind map: a topic's menu says less, 9 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and Look is one row. The Look commands are also on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
+## [Unreleased]
+
+- Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
+- Agent mode with a small model looks for more notes only when there is one it has not read: "when is the dentist" went on for two minutes after its answer, and showed its own reasoning in the reply.
+- "How much did I pay Sam" says who was paid; a reply that denies or talks round a sum your notes hold is replaced by the app's own line.
+- A figure your note writes as a word ("the fourteenth", "starts at eight") no longer draws a heads-up when the answer says 14th or 8; "on the fourteenth" is read as a day like "on the tenth" was.
+- Small talk and general answers from a small model no longer read out the week ahead, and it does not claim a day or weather of its own.
+- "How much did I pay Sam" is answered with the sum in the note, written with a sign or not ("paid Sam the plumber 85").
+- Money that came in ("Sam paid me 50 pounds", "sold the bike") is no longer added to what you spent, and "12 pounds" is money or a weight by its own sentence, not by the rest of the note.
+- An Agent turn in Chat has the run budget from Settings, and Stop is read before each tool call; in the running app a skill run lost its budget and its Stop after its first step.
+- A question asked in weeks or months is answered in them ("9 weeks and 2 days"), from your notes and from sums alike; it came back in days, or as 9.3 weeks.
+- A long answer cut off by the time limit keeps its whole sentences and says it ran out of time.
+- "What can you do?", and "show me an example" after it, are answered by the app from its own list with a model on too; a small model told of notes that were not there.
+- A number in an answer that is no citation stays ("play notes 1, 2 and 3"), and "where do I keep the spare key" is read as a question about your notes.
+- A model that thinks too long is told once to answer; one that will not stop is cut off at a minute and your notes answer instead.
+- Titles, tags, splits, captions, digests' short lines and the app's other small jobs no longer wait for a model to think unseen.
+- Agent mode with a model under 1B answers as a plain question and says the model is too small for tools; it went round the tools for half a minute and found nothing. Reminders and other acts still get their card.
+- An answer that ran out of time says so, with how long it had and what to do; it said the model was not running. No line names Ollama for a model run by something else.
+- Chat with a model: "what else", "tell me more" and "compare the two runs" keep the notes they are about; the general-question reading had dropped them (L-chat-7740).
+- "How much did I pay Sam" is read from the note on Sam, whatever words the note uses for the payment; a model was sent two other notes that hold an amount.
+- "How many weeks until the wedding" is answered in weeks ("24 weeks (168 days)"), and months in months, with a model and without.
+- `POST /chat` no longer throws away a long answer at 60 seconds: a model still writing has up to five minutes, and one cut off keeps what it wrote and offers "go on". A silent model is still cut at 60.
+- An answer to "when is the boiler service" that no note holds says it is a guess about anything of your own, and not only general knowledge.
+- The weekly digest: a week the model could not write is put together from your notes and tried again; the error line was kept as the digest.
+- Chat: "tell me about the harbor launch" with a note of that name is answered from the note when the model makes something up; the invention was kept as "general knowledge".
+- Chat with a model: a question about your own notes that counts, times or prices something ("how many days until the dentist") keeps the note that answers it, and a question anyone could answer is no longer sent a note that is only a little like it.
+- "Who wrote Hamlet" and "who saved the most goals" are read as general questions, not as questions about what you wrote.
+- "Help me with my maths homework: factorise ..." is worked through with a model, where it opened Help; and "when was the boiler last looked at" finds your note on the boiler.
+- "What day is rent due" is answered from a note that says "on the 1st"; it said no such day was in your notes.
+- The status bar and Activity name a llama.cpp model by its name, not by the whole path of its file.
+- Formulas a model writes as `\(x\)` and `\[x\]` are drawn as maths in Chat, Ask, notes and documents; a lesson on the quadratic equation showed their source.
+- Chat: every reply from a model raised a script error as it was painted, and lost its line of time and tokens.
+- Statistics: the Copy buttons on an answer and on a finding copy again; they did nothing.
+- Agent: when the model's only words were the app's own directions, the line saying a change waits for you is shown; it said "The model wrote nothing" over the card.
+- Chat: "what time do I start on Snowdon, and what time on Scafell Pike" asks the second half with its verb, so both are looked up.
+- Chat with a small model: asked for a total, a note's amounts come with their sum, worked out by the app.
+- Agent: "open note 9999" opens a note by its number, and words the model repeats after being asked again are shown once.
+- Chat with a small model no longer reads the app's own directions out ("These are previews, clipped to about 200 characters. Call `get_note`..."); a list says its notes are clipped only when one is.
+- "The AI has deleted all your notes", said of a note that tells the AI to, now gets the heads-up that nothing was changed, and a claim of a change nobody asked for is never sent back to the model as a thing to do.
+- Chat with a small model: "make one new note with..." and other jobs on the notebook call a tool in the first round; the model wrote the note as a reply and nothing was made.
+- A card that holds every note the request counts ("both", "my two") ends the turn, where a second round only repeated the app's own line.
+- A phrase in quotes that a note spells another way ("Pen y Pas", "Pen-y-Pass") is pointed out to the model, which said no note matched with the note in front of it.
+- Agent with a small model: a round that must call a tool and writes a reply instead is stopped after a sentence or two and asked again; it wrote on unseen for up to four minutes first.
+- Agent with a small model: a request for one act ends at its card, with the app's own line on what waits for you; the model no longer spends a second round repeating the app's instructions to you.
+- Chat: "find the note about the invoice and pin it", "delete both my shopping notes, I have been" and "open the rent note and tell me how much it is" are read whole; the half after the "and" was taken as part of the note's name.
+- Agent: asked about a category that does not exist, or one whose notes are older than the newest forty, the model is shown the notes that say the word instead of nothing.
+- Chat, Ask and Agent with a model: a question that has nothing to do with your notes is answered: a lesson, a poem, code, a sum, advice, a translation. One line under it says where it came from; a note that bears on it is still used and cited, and a fact about you that no note holds is never guessed.
+- Chat, Ask and Agent with a model: a fact about you that nothing read holds ("when is my passport due") is taken out and said to be missing; a small model gave the day it was asked, with no warning. So is an answer to "when" that tells of some other note and no time.
+- From your notes: a question the notes cannot answer now offers one press that asks it again from general knowledge.
+- Chat: "what is recursion and how does it work" is one lesson, no longer answered as two questions, and "plan a three day trip to Rome" is no longer answered with your reminders.
+- Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
@@ -715,6 +777,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: saving a note that was moved to the bin (or refused for any other reason) now says why; Save changes used to do nothing at all.
 - Notes: a note with a long link or code line near its start no longer previews as one word or an empty code block; the card shows the start of it.
 - Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.
+- Chat with a model: "teach me the quadratic equation" is taught, from what the model knows, and a line under it says it is not from your notes; what is about you still comes only from your notes.
+- Chat: "show me an example" is an example of the answer before it, with or without a model, and no longer a search for the word example.
+- Chat with a model: notes that do not bear on the question are no longer sent to the model or listed as its sources, and the numbers the app gives notes in the prompt ("(Note 6, 15)") never reach the answer.
+- Chat with a model: small talk and questions about the app are answered without a thinking pass, and on Normal a model that has thought for 20 seconds with no answer begun is asked again without thinking.
+- Chat: a greeting is no longer cut down to a bare name, no empty Evidence chip shows where no notes were read, and the model's name is short and shown once.
 - Tests and CI: collecting the suite takes 35 s, not 119 s (4 cores), a test that builds the app sets up in 70 ms, not 129, a CI leg imports only its own files and the legs are split by measured time; the overlay tick benchmark no longer fails on a busy runner. Same tests, same limits.
 - Dock menus keep one text column: a command row under a section heading, the Logs live note and the Library totals line up with the rows around them.
 - Parchment: its ink is a walnut brown in place of gold, in light and dark, and its note says paper and walnut ink; the palette keeps its name and every text on it stays at 4.5:1 or better.

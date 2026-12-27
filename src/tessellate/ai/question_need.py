@@ -17,7 +17,13 @@ def ask_after_need(text: str) -> str:
     return found.group(1) if found else text
 
 
-_REACH = lazy_compile(r"^how (?:do|can|could|would) (?:i|we) (?:contact|reach|call|ring|get (?:in touch with|hold of)|phone) (?!me\b)([a-z][a-z' -]{1,30}?)\s*\??$", re.I)
+#: Someone, not a thing to call or reach: "how do I call a function in python" and "reach the summit" were looked up as a
+#: phone number, so a question anyone could answer was refused for want of one.
+_REACH = lazy_compile(
+    r"^how (?:do|can|could|would) (?:i|we) (?:contact|reach(?! the\b)|call|ring|get (?:in touch with|hold of)|phone) "
+    r"(?!(?:me|it|this|that|these|those|them|you|an?|some|any)\b)(?!.*\b(?:in|of|on|from|with|using|via|for|to|by|back)\b)([a-z][a-z' -]{1,30}?)\s*\??$",
+    re.I,
+)
 
 
 def reach_as_number(text: str) -> str:

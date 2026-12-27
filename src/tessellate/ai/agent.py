@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import Enum
@@ -20,7 +21,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, listed_jobs, think_limit, tool_says, tools, turn_claims
+from tessellate.ai import held_words
+from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, general_ask, librarian, listed_jobs, memory, own_facts, think_limit, tool_says, tools, toolwords, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -33,6 +35,7 @@ from tessellate.ai.agent_policy import (
     CLAIM_RETRY_NUDGE,
     EARNED_ROUNDS,
     EMPTY_ROUND_NUDGE,
+    LOOK_NUDGE,
     FORCED_PROSE_NUDGE,
     MAX_ROUNDS,
     MAX_TOOL_FAILURES,
@@ -93,6 +96,7 @@ from tessellate.ai.ollama_client import (
 from tessellate.ai.provider import SaidError, tools_unsupported_message
 from tessellate.ai.steps import drive as drive_steps
 from tessellate.core import private_turn
+from tessellate.core.lazyre import lazy_compile
 
 
 def _finish_handover(
@@ -505,6 +509,8 @@ def _budget_events(spend, state: _TurnState, loop: _Loop) -> list[dict]:  # noqa
 def _round_tools(
     question: str, plan: "_TurnPlan", state: _TurnState, loop: _Loop, session: Session
 ) -> tuple[bool, list[dict]]:
+    if loop.round_number == 0 and plan.held and not loop.must_call:
+        return False, []
     first_or_retry = loop.round_number == 0 or loop.retry_forced
     required = first_or_retry and plan.tier.force_first_call and (loop.must_call or _requires_a_call(question, plan))
     first = loop.round_number == 0 or (loop.retry_forced and required)
@@ -599,7 +605,7 @@ def _stream_round(
     required = False
     try:
         required, tools = _round_tools(question, plan, state, loop, session)
-        stream = think_limit.enough(lambda how: _round_stream(ollama, plan.agent_model, state.messages, tools, how, required), mode)
+        stream = think_limit.enough(lambda how: _round_stream(ollama, plan.agent_model, state.messages, tools, how, required), mode, plan.agent_model)
         yield from _relay_stream(stream, got, cap, plan.tier.name)
     except ToolsUnsupportedError as exc:
         yield from _unsupported_events(card, plan.agent_model, exc)
@@ -630,6 +636,7 @@ def _nudge(state: _TurnState, card: _TurnCard, answer: str | None, text: str) ->
         state.prose.append(answer)
         state.messages.append({"role": "assistant", "content": answer})
     state.messages.append({"role": "user", "content": text})
+    state.nudges.append(text)
     if answer is not None:
         yield {"type": "answer", "delta": "\n\n"}
     yield from card.end_round(TURN_ROW_RECHECK)
@@ -649,6 +656,36 @@ def _nudge_empty(
     loop.nudged_empty = True
     loop.retry_forced = required
     yield from _nudge(state, card, None, EMPTY_ROUND_NUDGE)
+    return True
+
+
+#: "... but nothing about your best time", "the notes only mention Tuesday": an answer that says what it lacks.
+_FALLS_SHORT = lazy_compile(
+    r"\bnothing (?:about|on|in|else about)\b|\bno (?:mention|record|notes? (?:about|on))\b"
+    r"|(?:n't|\bnot|\bnever|\bonly) (?:\w+ )?(?:say|mention|contain|cover|include|specify|list|give)(?:s|ed)?\b"
+    r"|\bbut not (?:your|the|how|when|where|what|who|why|which)\b|(?:can't|cannot|can not|couldn't|unable to) (?:\w+ )?(?:tell|find|see|say|determine|work out)\b", re.IGNORECASE)
+
+
+def _unread_note(session: Session, plan: "_TurnPlan", state: _TurnState) -> bool:
+    """Whether a search for what was asked finds a note the prompt did not hold. The app looks before the model is asked
+    to: with nothing more to read, a small model spent four rounds and 120 s saying its first answer again."""
+    words = " ".join(sorted(general_ask.subject_stems(state.asked)))
+    found = tools.execute_tool(session, "search_notes", {"query": words}, model=plan.agent_model)
+    if "notes" not in found:
+        return True  # the search failed, which says nothing of what is there
+    return any(n.get("id") not in plan.sent_ids and "why" not in n for n in found["notes"]) if found.get("found") else False
+
+
+def _nudge_look(session: Session, plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):
+    """**Asked for the answer from the prompt's notes, it found none there, or only part**: the tools are given and it
+    looks. Once, since only round one goes without them, and only for a note it has not read."""
+    if not (plan.held and loop.round_number == 0 and answer):
+        return False
+    if not (_FALLS_SHORT.search(answer) or fact_check.says_nothing_found(answer, state.asked)):
+        return False
+    if not _unread_note(session, plan, state):
+        return False
+    yield from _nudge(state, card, answer, LOOK_NUDGE)
     return True
 
 
@@ -684,6 +721,10 @@ def _nudge_intent(state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):
     return True
 
 
+#: Writes a claim may be asked to carry out whatever the request's words were ("jot this down"): they take nothing away.
+_ONLY_ADDS = frozenset({"create_note", "create_document", "set_reminder"})
+
+
 def _nudge_claim(
     state: _TurnState, loop: _Loop, card: _TurnCard, answer: str, unsupported: list[str]
 ):
@@ -698,7 +739,8 @@ def _nudge_claim(
         for label, _verb, needs in _CLAIMED_ACTIONS
         if label in unsupported
         for tool in sorted(needs)
-        if tool in offered
+        #: "The AI has deleted your notes", out of a newsletter it was asked to summarise, is corrected, never asked for.
+        if tool in offered and (tool in _ONLY_ADDS or not state.asked or toolwords.asks_change(state.asked))
     ]
     if not (unsupported and needed) or loop.nudged_claim or loop.round_number + 1 >= loop.allowance:
         return False
@@ -709,8 +751,8 @@ def _nudge_claim(
     return True
 
 
-def claim_notice(answer: str, unsupported: list[str], did_write: bool) -> list[dict]:
-    """The one line under a reply that says something was saved when nothing was, wherever the model spoke."""
+def claim_notice(answer: str, unsupported: list[str], wrote: bool = False) -> list[dict]:
+    """The heads-up under an answer that says it did what no tool did."""
     if unsupported:
         # Named, not vague: the answer may have claimed five things, and the
         # user needs to know which did not happen, since the rest may be true.
@@ -727,7 +769,7 @@ def claim_notice(answer: str, unsupported: list[str], did_write: bool) -> list[d
                 "unsupported": True,  # a plan step this is all there is of did not happen (L-chat-876)
             }
         ]
-    if not did_write and claims_a_write(answer):
+    if not wrote and claims_a_write(answer):
         # The looser net, for a claim with no recognisable action in it ("new
         # note titled..."). Only when nothing was written, since it can't say
         # which action it means.
@@ -745,7 +787,7 @@ def claim_notice(answer: str, unsupported: list[str], did_write: bool) -> list[d
     return []
 
 
-def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _TurnCard, reply: dict, required: bool, show_plan: bool):
+def _settle_answer(session: Session, plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, reply: dict, required: bool, show_plan: bool):
     """A round with no tool call: this text IS the final answer. True when the
     turn is over, False when a nudge asked for another round."""
     answer = reply.get("content", "").strip()
@@ -758,7 +800,11 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
         yield from acted
         yield from card.end_round(TURN_ROW_ANSWER)
         return True
-    if (yield from _nudge_prose(state, loop, card, answer, required)) or (
+    #: Before the checks below: "Call `get_note`...", read out, names a tool and bought a round that said it all again.
+    answer, shown = turn_claims.own_words(state, answer)
+    if shown:
+        yield {"type": "answer_final", "text": shown}
+    if (yield from _nudge_look(session, plan, state, loop, card, answer)) or (yield from _nudge_prose(state, loop, card, answer, required)) or (
         yield from _nudge_intent(state, loop, card, answer)
     ):
         return False
@@ -775,7 +821,7 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
         return False
     yield from claim_notice(answer, unsupported, state.did_write)
     yield from _check_sources(
-        f"{loop.said_before}{answer}", state.messages, loop.called_any and show_plan
+        f"{loop.said_before}{answer}", state.messages, loop.called_any and show_plan, state.asked, None if state.did_write else state.read
     )
     yield from card.end_round(TURN_ROW_ANSWER)
     return True
@@ -798,7 +844,8 @@ def _replay_message(reply: dict) -> dict:
         clipped = reasoning[:THINKING_CARRIED_CHARS]
         if len(reasoning) > THINKING_CARRIED_CHARS:
             clipped += "…"
-        replay = f"[my reasoning so far: {clipped}]{chr(10) if replay else ''}{replay}"
+        #: In the tag the provider reads as thinking, so a model that copies the note back does not show it as its answer.
+        replay = f"<think>my reasoning so far: {clipped.replace('</think>', ' ')}</think>{chr(10) if replay else ''}{replay}"
     return {"role": "assistant", "content": replay, "tool_calls": reply.get("raw_tool_calls") or []}
 
 
@@ -959,6 +1006,7 @@ def run_agent(
         approved=approved,
         dry_run=dry_run,
         asked=question or "",
+        read=None if images or not show_plan else own_facts.at_hand(notes, history, memory.told(session, question or "", profile), image_context),
         earlier=tuple(str(turn.get("question") or "") for turn in history or ()),
         why=" ".join(str(why or "").split())[:160],
     )
@@ -970,9 +1018,9 @@ def run_agent(
         state.read_outside()
     loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)
     #: **The run this turn belongs to, if it belongs to one** (Brief 13).
-    #: None for an ordinary chat turn: that is bounded per turn already, by
-    #: `loop.allowance`, and has no notion of a run to belong to. See
-    #: `ai/budget.py` for why this is a scope rather than a parameter.
+    #: A chat turn's own is opened by `chat_agent._budgeted`; None for a caller
+    #: that opened none. See `ai/budget.py` for why this is a scope rather than
+    #: a parameter.
     spend = run_budget.current()
     card = _TurnCard(question, show_plan)
     turn = _Turn(
@@ -989,7 +1037,9 @@ def run_agent(
         show_plan=show_plan,
         exhausted_note=exhausted_note,
     )
-    yield from drive_steps(_TURN_STEPS, Step.ROUND, Step.DONE, turn)
+    yield from held_words.held_until_checked(
+        drive_steps(_TURN_STEPS, Step.ROUND, Step.DONE, turn), state.asked, state.at_hand, own_facts.now_of(state.messages)
+    )
 
 
 class Step(Enum):
@@ -1073,7 +1123,7 @@ def _step_stream(turn: _Turn) -> Iterator[dict]:
 
 
 def _step_settle(turn: _Turn) -> Iterator[dict]:
-    if (yield from _settle_answer(turn.session, turn.state, turn.loop, turn.card, turn.reply, turn.required, turn.show_plan)):
+    if (yield from _settle_answer(turn.session, turn.plan, turn.state, turn.loop, turn.card, turn.reply, turn.required, turn.show_plan)):
         return Step.DONE
     return Step.ROUND
 
@@ -1087,7 +1137,13 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
     _widen_focus(plan, state, calls)
     state.tainted = state.outside
     agent_outbound.prefetch(plan, state, calls)
+    waiting = len(state.waiting_labels)
     if (yield from _dispatch_round(turn.session, plan, state, turn.card, calls, turn.history)):
+        return Step.DONE
+    if turn_claims.ends_at_its_card(state.asked if turn.show_plan else "", plan.tier, plan.permitted, calls, len(state.waiting_labels) - waiting):
+        #: Said, then settled: a reader replaces words it has, and this round may have shown none ("The model wrote nothing").
+        yield {"type": "answer", "delta": turn_claims.waiting_line(state)}
+        yield {"type": "answer_final", "text": turn_claims.waiting_line(state)}
         return Step.DONE
     #: Asked to answer and still calling the same things: the next round would only do it again.
     withdrawn = loop.stuck_before

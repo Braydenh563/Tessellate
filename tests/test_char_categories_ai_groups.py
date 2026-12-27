@@ -17,7 +17,7 @@ class _Ollama:
     def is_running(self):
         return self.running
 
-    def chat(self, model, messages):
+    def chat(self, model, messages, mode=None):
         self.sent.append(messages)
         if self.boom:
             raise RuntimeError("down")

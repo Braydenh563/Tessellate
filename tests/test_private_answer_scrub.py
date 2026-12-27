@@ -93,3 +93,21 @@ def test_ask_history_shows_the_redaction(client):
     vault.close()
     body = client.get(f"/ask-history/{cited}").json()
     assert body["answer"] == private_answers.HELD
+
+
+@pytest.mark.parametrize("title, held", [
+    ("Quokkatown Spare Key", True),  # the model named the chat from the answer
+    ("PIN 4417", True),
+    ("House keys", False),  # the person's, or nothing of the note
+    ("Where is my key", False),
+])
+def test_a_title_drawn_from_the_answer_is_held_with_it(client, title, held):
+    note, ids = _seed(client)
+    with deps.get_db().session() as s:
+        s.get(Conversation, ids[3]).title = title
+        s.commit()
+    client.post(f"/entries/{note}/privacy", json={"private": True})
+    with deps.get_db().session() as s:
+        assert s.get(Conversation, ids[3]).title == (private_answers.TITLE_HELD if held else title)
+        assert private_answers.title_of(s.get(Conversation, ids[3])) == title  # unlocked: nothing is lost
+        assert s.get(Conversation, ids[5]).title == "bread"

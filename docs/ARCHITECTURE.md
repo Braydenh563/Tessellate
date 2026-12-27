@@ -409,6 +409,9 @@ Tessellate/
 │   │   ├── answer_trim.py   # strips the padding a model puts round an answer
 │   │   ├── fence.py         # text from outside, fenced as quoted data
 │   │   ├── source_check.py  # verify an agent answer against its sources
+│   │   ├── held_words.py    # what nothing read holds waits for the check before it is on the page
+│   │   ├── own_facts.py     # an answer about the person stands, stays with a mark, or is replaced
+│   │   ├── figure_match.py  # the same figure said another way: 30k, a count, a sum, an age
 │   │   ├── when.py          # a time in your words, resolved by the app
 │   │   ├── timetravel.py    # time travel over meaning
 │   │   ├── questions.py     # open questions: the list and its states

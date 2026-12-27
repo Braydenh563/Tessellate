@@ -329,6 +329,61 @@ def bare_prices(text: str) -> list[tuple[float, int, int]]:
     return [(float(m.group(1).replace(",", "") + m.group(2)), m.start(), m.end()) for m in _BARE_PRICE.finditer(text or "")]
 
 
+#: Money said in words. "Pounds" is a weight as often, so it is money only where its clause pays, prices or owes something;
+#: the other names are never anything else. A currency with no sign of its own ("85 rand") is left as it was.
+_SIGN_OF = {"pound": "£", "pounds": "£", "quid": "£", "gbp": "£", "dollar": "$", "dollars": "$", "bucks": "$", "euro": "€", "euros": "€", "eur": "€"}
+_WORDED = lazy_compile(rf"(?<![\w.,$£€¥-])(\d{{1,3}}(?:,\d{{3}})+(?:\.\d{{1,2}})?|\d{{1,9}}(?:\.\d{{1,2}})?)(k)? ?({'|'.join(sorted(_SIGN_OF, key=len, reverse=True))})\b", re.I)
+_PAYS = lazy_compile(
+    r"\b(?:pa(?:y|ys|id|ying)|charg\w+|cost\w*|spen[dt]\w*|pric\w+|quot\w+|ow(?:e|es|ed|ing)|rent|bills?|invoic\w+|budget\w*|fees?|fares?|deposits?|refund\w*|worth|earn\w*"
+    r"|salary|wages?|b(?:uy|ought)|s(?:ell|old)|lent|lend|borrow\w*|sav(?:e|ed|ings)|tips?|donat\w+|money|cash|cheque|bank|tickets?|due|for (?:petrol|fuel|food))\b", re.I)
+_WEIGHS = lazy_compile(r"\b(?:weigh\w*|weights?|lift\w*|bench\w*|squat\w*|deadlift\w*|dumb-?bells?|kettlebells?|reps?|sets?|lighter|heavier|overweight|body"
+    r"|lost|gain\w*|put on|caught|bab(?:y|ies)|born)\b", re.I)
+#: "Lost 20 pounds on the horses": what is lost or gained there is money; "weighed 40 pounds at the market" is not.
+_STAKED = lazy_compile(r"\b(?:lost|los(?:e|es|ing)|gain\w*|won|win|made|bet|blew|staked|put)\b", re.I)
+_AT_STAKE = lazy_compile(
+    r"\s+(?:on|at|in|from) (?:the |a |my |some )?(?:horses?|dogs|bets?|betting|races|casino|poker|cards|slots|lottery|bingo|shares?|stocks?|sale|deal|market|crypto\w*|investments?)\b", re.I)
+#: "It was 12 pounds, paid in cash": how it was paid, said straight after.
+_PAID_HOW = lazy_compile(r"\s*[,(-]?\s*(?:paid )?(?:in cash|by card|on (?:my |the )?card|with cash|by cheque)\b", re.I)
+#: Where one statement ends and the next begins, for what is said of an amount.
+_CLAUSE_END = lazy_compile(r"[;!?\n]|[.,](?!\d)|\b(?:and|but|since|because|so|while|when|we|i)\b", re.I)
+#: "A 10 pound turkey" is its weight, "30 pounds cat sitting" and "20 pound joint fee" are paid; "of" after either is a weight.
+_HEADING = lazy_compile(r"\s*#[^\n]*")
+_OF = lazy_compile(r"\s+of\b", re.I)
+_A_BAG_OF = lazy_compile(r"(?:\s|-)(?:bags?|sacks?|boxe?s?|tubs?) of\b", re.I)
+_BY_WEIGHT = lazy_compile(r"(?:\s|-)(?:bag|sack|turkey|goose|fish|pike|carp|salmon|baby|dog|cat|hammer|ball|weight|plate|joint)s?\b(?! (?:sitting|fees?|hire|account|food|walk\w*)\b)", re.I)
+
+
+def _is_paid(raw: str, start: int, end: int, beside: str) -> bool:
+    """Whether "12 pounds" at `start` is money: what stands before it in its sentence pays, or its own clause does and
+    weighs nothing. A word of paying or of weighing elsewhere in the note says nothing about it."""
+    if _OF.match(raw, end) or _A_BAG_OF.match(raw, end) or (raw[end - 1] in "dD" and _BY_WEIGHT.match(raw, end)):
+        return False
+    #: The whole line: one long line is read from its last 400 characters.
+    sentence = re.split(r"[;!?\n]|\.(?!\d)", raw[max(0, start - 400):start])[-1]
+    before = _CLAUSE_END.split(sentence)[-1]
+    after = _CLAUSE_END.split(raw[end:end + 200])[0]
+    if _AT_STAKE.match(raw, end) and _STAKED.search(before):
+        return True
+    if _WEIGHS.search(before):
+        return False
+    if _PAID_HOW.match(raw, end):
+        return True
+    heading = _HEADING.match(raw)
+    return bool(_PAYS.search(sentence) or (not _WEIGHS.search(after) and _PAYS.search(f"{after} {heading[0] if heading else ''} {beside}")))
+
+
+def worded_money(text: str, beside: str = "") -> list[tuple[str, float, int, int]]:
+    """(sign, amount, start, end) of each sum said in words: "charged 85 pounds", "20 euros", never "5 pounds of flour".
+    `beside` is what else says money is meant (the question asked of the text)."""
+    found, raw = [], text or ""
+    for m in _WORDED.finditer(raw):
+        name = m.group(3).lower()
+        if name in ("pound", "pounds") and not _is_paid(raw, m.start(), m.end(), beside):
+            continue
+        found.append((_SIGN_OF[name], float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1), m.start(), m.end()))
+    return found
+
+
 #: A sum of money: the sign, the figure, "k" or "million".
 SUM_OF_MONEY = lazy_compile(
     #: "€1.200,50" and "1.200.000", then "12,50", then "1,200.50".
