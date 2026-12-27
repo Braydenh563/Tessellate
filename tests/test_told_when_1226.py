@@ -419,3 +419,47 @@ def test_a_dated_answer_reads_no_more_than_the_notes_it_cites(client, keep, monk
     assert searched and all(searched), searched
 
 
+
+
+@pytest.mark.parametrize("thing, text", [
+    ("guitar", "Tom gave me a lesson on the guitar."),
+    ("boat", "The harbour man gave us a tour of the boat."),
+    ("car", "Dad gave me a lift in the car."),
+    ("dog", "Sam gave me the dog's lead."),
+])
+def test_being_given_something_about_a_thing_is_not_getting_it(client, keep, thing, text):
+    keep(text, "2019-02-01")
+    answer = _chat(client, f"how long have I had the {thing}")
+    assert "You wrote that" not in answer, answer
+
+
+@pytest.mark.parametrize("other", [
+    "Sam's poor dog died today.", "My neighbour's little dog died today.", "The Smiths' dog died today.",
+    "The neighbours' dog died today.", "Sam’s old dog died today.",
+])
+def test_anothers_dog_by_any_owner_is_not_listed_as_mine(client, keep, other):
+    keep("We got a dog today.")
+    keep(other, "2026-07-01")
+    answer = _chat(client, "how long have I had the dog")
+    assert "got a dog" in answer and "died" not in answer, answer
+
+
+@pytest.mark.parametrize("thing, texts", [
+    ("dog", ["Picked up Nan's dog. He is ours now."]),
+    ("piano", ["We got Grandad's piano."]),
+    ("car", ["Bought Sam's car. Runs well."]),
+    ("dog", ["We adopted Nan's dog today.", "The dog died today."]),
+    ("piano", ["We got Grandad's piano today.", "Sold the piano today."]),
+    ("dog", ["We got a dog today.", "We lost Nan's dog today, the one we took in."]),
+])
+def test_what_was_somebodys_and_came_to_me_is_mine(client, keep, thing, texts):
+    for day, text in zip(("2026-03-01", "2026-07-01"), texts, strict=False):
+        keep(text, day)
+    answer = _chat(client, f"how long have I had the {thing}")
+    assert all(text.split(".")[0] in answer for text in texts) and "do not say" not in answer, answer
+
+
+@pytest.mark.parametrize("question", ["how long ago did my little brother move out", "how long is it since my little brother moved out"])
+def test_an_adjective_is_no_second_person(client, keep, question):
+    keep("My brother finally moved out today.")
+    assert "206 days ago" in _chat(client, question)

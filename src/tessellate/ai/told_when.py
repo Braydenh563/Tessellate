@@ -35,7 +35,7 @@ _LAST_TIME = lazy_compile(r"^(?P<told>.*?)(?:(?:when(?:'?s| is| was) )?(?:the )?
 _AS_VERB = tuple((lazy_compile(rf"\b(?:{said})\b", re.I), verb, tuple(search.split())) for said, verb, search in (
     ("pass(?:ed|es)? away|passing away", "died", "pass"), ("pick(?:ed|ing)? (?:up|out)", "got", "pick"),
     ("last (?:day|shift)|(?:handed in|gave) my notice", "left", "last notice"), ("first day", "started", "first"),
-    ("(?:broke|break|split) up", "separated", "broke break split"), ("(?:gave|given) (?:me|us)", "I got", "gave given")))
+    ("(?:broke|break|split) up", "separated", "broke break split")))
 #: Doings said by more than one word. A question of one is answered by a note of any.
 _SAME = (
     "move relocate", "get buy adopt collect receive bring", "die death dead", "leave quit resign", "start begin join", "finish complete", "sell",
@@ -124,6 +124,8 @@ def _family(words: str) -> frozenset[str]:
 #: A thing's own nouns ("the wedding", "Gran's death") are what is asked of, not a doing.
 _DOINGS = {_key(w) for group in _SAME for w in group.split()} - {_key(w) for w in "wedding anniversary death birth surgery operation graduation".split()}
 _STATES = frozenset("married engaged divorced separated born".split())
+#: Doings by which a thing comes to be one's own.
+_CHANGES_HANDS = _family("get") | _family("inherit take keep foster")
 #: Doings that say too little with nothing after them: "when did we meet", "when did I start".
 _VAGUE = _family("have do be make take put set see start finish leave go get come give")
 
@@ -181,9 +183,7 @@ _ARTICLES = (["the"], ["a"], ["an"])
 def _of_whom(ask: Ask, words: list[str]) -> Ask:
     """The question's words kept, and whose the thing is."""
     head = next((i for i, w in enumerate(words) if _key(w) in ask.thing), 0)
-    #: "How long have I had the dog" is my dog, article or none: Sam's is another.
-    whose = bool(ask.mine and ask.ends) or words[head - 1:head] not in _ARTICLES
-    return replace(ask, typed=tuple(words), whose=whose, who=_who(ask, words))
+    return replace(ask, typed=tuple(words), whose=words[head - 1:head] not in _ARTICLES, who=_who(ask, words))
 
 
 def alone(asked: str, widened: str) -> str:
@@ -211,7 +211,8 @@ def _who(ask: Ask, words: list[str]) -> tuple[str, ...]:
     """The people or owners the question names beside the thing: "my dad" before the verb, "my sister's" anywhere. "The
     kitchen tap" is one thing."""
     at = 0 if words[:1] in (["i"], ["we"], *_ARTICLES) else next((i for i, w in enumerate(words) if _key(w) in ask.acts or w in ("have", "had")), 0)
-    doer = words[:at]
+    #: The doer's own word, not what describes them: "my little brother" is a brother.
+    doer = [w for w in words[:at] if w not in _SMALL and not w.endswith("ly")][-1:]
     named = (_key(w) for w in (*doer, *(w for w in words if w.endswith("'s"))))
     return tuple(dict.fromkeys(k for k in named if k in ask.thing[:-1]))
 
@@ -279,9 +280,22 @@ def _past(word: str) -> bool:
 _TICKED = (frozenset(), _family("finish do"))
 
 
+#: What follows "gave me", up to the word that puts it somewhere else: "a lesson on the guitar" is a lesson.
+_GAVE = lazy_compile(r"\b(?:gave|given) (?:me|us) (?=(?P<what>(?:(?!(?:on|about|of|in|for|to|with|from|at|by|and)\b)[\w'’-]+ ?){1,5}))", re.I)
+
+
+def _as_got(ask: Ask, sentence: str) -> str:
+    """"Priya gave me an orchid" is how I got it; "gave me a lift in the car" gave me no car."""
+    given = _GAVE.search(sentence)
+    if not (given and ask.thing and any(_key(w) == ask.thing[-1] and not w.endswith(("'s", "’s")) for w in given["what"].split())):
+        return sentence
+    return f"{sentence[:given.start()]}I got {sentence[given.end():]}"
+
+
 def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
     """How surely one sentence tells of it (`TELLS` to `NAMED`) and its turn (`Told.turn`), or None when it does not name
     the thing. `box`: "x" for a to-do ticked, " " for one that is not."""
+    sentence = _as_got(ask, sentence)
     words = _words(sentence)
     held = {*map(_key, words)} | _TICKED[box.lower() == "x"]
     named = _names_it(ask, sentence, words, held)
@@ -298,7 +312,7 @@ def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
 
 def _names_it(ask: Ask, sentence: str, words: list[str], held: set[str]) -> bool:
     if ask.thing:
-        return ask.thing[-1] in held and not _is_anothers_own(ask, words)
+        return ask.thing[-1] in held and not _is_anothers_own(ask, sentence)
     #: "We moved the piano" is no move of ours.
     moved = _key("move") not in ask.acts or _HOME & {w.lower() for w in words} or _MOVED_THERE.search(sentence)
     return bool(ask.acts & held and moved)
@@ -361,12 +375,41 @@ def _anothers(ask: Ask, words: list[str], clause: list[str]) -> bool:
     return any(w[:1].isupper() and w.lower() not in _SMALL for w in named)
 
 
-def _is_anothers_own(ask: Ask, words: list[str]) -> bool:
-    """Whether a thing I have had is only spoken of as somebody else's: "Sam's dog died" is no end of my dog."""
-    if not (ask.mine and ask.ends and ask.thing):
+#: "The Smiths' dog": the owner's apostrophe stands after the s.
+_PLURAL_OWN = lazy_compile(r"(?<=s)['’](?!\w)")
+#: A word that ends the thing's own phrase: what stands before it owns something else, or nothing.
+_PHRASE_ENDS = frozenset("a an the and or but with to of for from in on at my our".split())
+
+
+def _owner_at(words: list[str], at: int) -> int | None:
+    """Where the thing's owner stands, past its describing words: "Sam's poor old dog"."""
+    for i in range(at - 1, max(at - 4, -1), -1):
+        low = words[i].lower()
+        if _WHOSE.search(words[i]) and low not in _NO_OWNER:
+            return i
+        if low in _PHRASE_ENDS:
+            break
+    return None
+
+
+def _came_to_me(ask: Ask, before: list[str]) -> bool:
+    """Whether what stands before an owner says it came to me or left me: "We got Nan's dog", "Sold Sam's car"."""
+    at = next((i for i, w in enumerate(before) if _key(w) in _CHANGES_HANDS | ask.ends), None)
+    if at is None:
         return False
-    before = [words[i - 1].lower() if i else "" for i, w in enumerate(words) if _key(w) == ask.thing[0]]
-    return bool(before) and all(_WHOSE.search(b) and b not in _NO_OWNER for b in before)
+    lead = {w.lower() for w in before[:at]}
+    return bool(lead & {"i", "we", "i've", "we've"}) or all(w in _BETWEEN or w.endswith("ly") for w in lead)
+
+
+def _is_anothers_own(ask: Ask, sentence: str) -> bool:
+    """Whether a thing I have had is only spoken of as somebody else's: "Sam's old dog died" is no end of my dog."""
+    if not (ask.mine and ask.ends):
+        return False
+    words = _words(_PLURAL_OWN.sub("'s", sentence))
+    if {"ours", "mine"} & {w.lower() for w in words}:
+        return False
+    owners = [_owner_at(words, i) for i, w in enumerate(words) if _key(w) == ask.thing[-1]]
+    return bool(owners) and all(at is not None and not _came_to_me(ask, words[:at]) for at in owners)
 
 
 def _is_owned(ask: Ask, words: list[str]) -> bool:
@@ -375,7 +418,7 @@ def _is_owned(ask: Ask, words: list[str]) -> bool:
     at = next((i for i, k in enumerate(keys) if k in ask.thing[:1]), None)
     if at is None:
         return False
-    if ask.whose and at and _WHOSE.search(words[at - 1]):
+    if ask.whose and at and _WHOSE.search(words[at - 1]) and not (ask.ends and _came_to_me(ask, words[:at - 1])):
         return True
     owned = words[at + 1:at + 3] if words[at].endswith("'s") else []
     if not owned or owned[0].lower() in _SMALL or _key(owned[0]) in ask.acts:
