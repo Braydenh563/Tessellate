@@ -147,12 +147,10 @@ function aboveDockFab() {
   return 0;
 }
 
-function positionScrollTopForNested(button, tab) {
-  // Chat reparents it into .chat-dock (the MutationObserver below), where that
-  // container's CSS positions it: inline right/bottom would fight that.
+function positionScrollTopForNested(button) {
   // Anchored to the scrolling panel, not the window, on every tab: a flat offset from the window's edge put the button
   // on the panel's own scrollbar and the line of text beside it (Notes' "Your notes" and "Ask", reported).
-  const panel = tab === "chat" || button.parentElement?.id === "doc-statusbar" ? null : scrollTopTargetEl();
+  const panel = button.parentElement?.id === "doc-statusbar" ? null : scrollTopTargetEl();
   const rect = panel?.getBoundingClientRect();
   if (!rect) {
     button.style.right = button.style.bottom = "";
@@ -339,7 +337,9 @@ function initScrollTopButton() {
     document.body.classList.toggle("scroll-top-visible", visible);
     //: A hidden button has nowhere to be: its box is only measured while it
     //: shows, and once more on the frame it goes, so it hides where it was.
-    if (visible || wasVisible) positionScrollTopForNested(button, tab);
+    //: On a tab that never has it there is nothing to stand on: it fades where it stood. It is never moved into that tab
+    //: either: leaving the body's children restyles every `span` and icon in the app (226 of the 384 elements of Chat's first frame, L-general-8150).
+    if ((visible || wasVisible) && !NO_SCROLL_TOP_TABS.has(tab)) positionScrollTopForNested(button);
     wasVisible = visible;
     if (visible) ensureModule("navLate").then(() => liftScrollTop());
   };
@@ -382,23 +382,8 @@ function initScrollTopButton() {
   return scheduleUpdate;
 }
 
-const chatTabNode = $("tab-chat");
-if (chatTabNode) {
-  new MutationObserver(() => {
-    const btn = document.querySelector(".scroll-top");
-    const dock = document.querySelector(".chat-dock");
-    if (!btn || !dock) return;
-
-    if (!chatTabNode.classList.contains("hidden")) {
-      dock.append(btn);
-    } else {
-      document.body.append(btn);
-    }
-  }).observe(chatTabNode, { attributes: true, attributeFilter: ["class"] });
-}
-
 // Library used to relocate the button into #tab-library's own DOM subtree
-// the same way Chat does, relying on CSS `position: absolute` there. Moved
+// relying on CSS `position: absolute` there. Moved
 // to a JS-computed `position: fixed` offset instead (positionScrollTopForNested,
 // called from initScrollTopButton's own `update()`), reparenting the button
 // is no longer needed, and not reparenting it also sidesteps a real CSS trap:

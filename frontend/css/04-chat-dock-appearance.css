@@ -1229,16 +1229,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   position: relative;
 }
 
-/* Override the global fixed position when inside the chat dock */
-.chat-dock .scroll-top {
-  position: absolute;
-  right: 1.5rem;
-
-  /* Float exactly 1rem above the dock's top edge, regardless of how tall the textarea grows */
-  bottom: calc(100% + 1rem);
-  z-index: calc(var(--layer-dock) + 1);
-}
-
 /* Library's own `right`/`bottom` are computed in JS instead
    (positionScrollTopForLibrary in app.js): a CSS constant here doesn't
    know the panel's real edge (behind a real scrollbar the offset has to

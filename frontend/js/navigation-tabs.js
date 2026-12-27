@@ -206,12 +206,14 @@ async function switchTab(name) {
   if (name === "library" || name === "documents") window.docParked = false;
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
   if (from === "documents" && name !== "documents") window.docViewSize?.release(); //: the full screen the editor took is given back on leaving it (L-documents-258)
-  recordTabVisit(name, switchTab.sectionOnScreen(name));
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
   window.uiSettlingUntil = performance.now() + 400;
+  //: Before the press writes anything: it reads where the page being left stands, and read after the Back button and the
+  //: history had changed, that settled their style inside the click (6 to 9 ms at 4x, L-general-8150).
   const arrival = pageArrives($(`tab-${name}`), from && from !== name ? $(`tab-${from}`) : null);
+  recordTabVisit(name, switchTab.sectionOnScreen(name));
   revealTab(name);
   //: A tab with its own accent (Settings, Appearance) recolours as it opens, and the one it leaves goes back (L-ui-modernisation-508).
   if (prefs.has("accent-tabs")) applyEffectiveAccent();

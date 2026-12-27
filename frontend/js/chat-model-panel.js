@@ -216,7 +216,11 @@ personaOptions.pill = function chatVoicePill() {
   const mark = document.createElement("span");
   mark.className = "persona-mark";
   mark.setAttribute("aria-hidden", "true");
-  fillPersonaMark(mark, persona.value, 18);
+  //: The face is 160 elements of Chat's first frame (L-general-8150): before the first visit it waits for the page to be up,
+  //: in a holder of its own size. A pill built again on a page seen before has it at once.
+  const face = () => mark.isConnected && fillPersonaMark(mark, persona.value, 18);
+  if (revealTab.firsts.get("chat") === true) fillPersonaMark(mark, persona.value, 18);
+  else revealTab.onFirst("chat", () => pageArrives.after(face));
   const words = document.createElement("span");
   words.className = "chat-voice-words";
   words.textContent = named;

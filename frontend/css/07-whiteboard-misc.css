@@ -14294,7 +14294,14 @@ input[type="file"]:active::file-selector-button {
    an empty state 103). It takes no press: the page held is over it. On the
    page alone, so nothing inside it is restyled. `:not(#_#_)` is there for its
    weight: a page placed by its own id stayed in the flow, and the one arriving
-   was laid out in the half that was left. */
+   was laid out in the half that was left. Its place is the page's alone:
+   inherited, the five values restyled everything on the page being left in
+   the press (213 elements of a dashboard, L-general-8150). */
+@property --stay-top { syntax: "*"; inherits: false; }
+@property --stay-left { syntax: "*"; inherits: false; }
+@property --stay-width { syntax: "*"; inherits: false; }
+@property --stay-height { syntax: "*"; inherits: false; }
+@property --stay-cut { syntax: "*"; inherits: false; }
 .page-staying:not(#_#_) {
   position: fixed;
   top: var(--stay-top);

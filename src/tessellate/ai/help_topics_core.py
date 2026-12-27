@@ -649,7 +649,7 @@ HELP_TOPICS: list[dict] = [
             "- \"study flashcards from\" shows one at a time: flip, then got it or again.\n"
             "- \"What are the key terms in lecture 5\" lists definitions; \"summarise lecture 5\" shortens by section.\n"
             "- Say \"more\" or \"shorter\" to adjust the summary.\n"
-            "- \"What's due this week\", \"what's left to do\", \"plan my week\" read reminders, dates and checklists.\n"
+            "- \"What's due this week\", \"what's left to do\", \"plan my week\" read reminders, dates and checklists; \"what's still to book\" lists one thing you do.\n"
             "- So do \"when is my exam\" and \"how long until the exam\".\n"
             "## Sums and text\n- It does percentages, marks needed, dates (\"what day is 3 weeks from friday\", \"how many days since 1 october\") and word counts.\n"
             "- It defines common study terms your notes do not cover.\n"

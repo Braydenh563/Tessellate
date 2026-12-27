@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tabs: the first press on Chat answers a third sooner (188 to 126 ms on a slow computer). It restyled 384 elements of the whole app for a page of 83; the first press on any tab no longer restyles the page being left.
 - Chat: "what's still to book?", "what do I still need to pack?" and "what haven't I paid yet?" list what is open of that one thing, from your reminders, tick boxes, promises and notes together, and say so when nothing is. "I need to book the vet" is no longer kept as a promise to the vet.
 - Chat: a subject with a board, map or document among its notes is told as a short piece too, with the board or document named and linked after it; one board made the whole answer a run of "You wrote" lines.
 - Chat: tell it a thing is done ("I called the vet", "bought stamps and paid the plumber", "Tom sent me the photos") and it finds the open job, whether a tick box, a promise, a plan or a reminder, and asks "Mark it done?". Yes marks it everywhere it shows, and Undo opens all of it again. "I haven't called the vet yet" offers a reminder.
