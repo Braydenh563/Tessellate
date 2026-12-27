@@ -93,6 +93,18 @@ def _open_call(model: str, tools: bool) -> tuple["Run", "Run | None", str]:
     return run, own, name
 
 
+def _unanswered(run, own, name: str, t0: float, exc: BaseException) -> None:  # noqa: ANN001
+    run.say(f"{name} did not answer ({_seconds(t0)}).")
+    if own is not None:
+        own.fail(failure_reason(exc))
+
+
+def _answered(run, own, name: str, t0: float) -> None:  # noqa: ANN001
+    run.say(f"{name} answered in {_seconds(t0)}.")
+    if own is not None:
+        own.result = f"answered in {_seconds(t0)}"
+
+
 def model_call(method):  # noqa: ANN001, ANN201
     """Wrap a provider's `chat` or `chat_tools`: every model call is in the
     ledger. Inside a run (a pool job, a chat answer) it adds two timed lines
@@ -109,14 +121,10 @@ def model_call(method):  # noqa: ANN001, ANN201
             with _calling(), bound(own or run):
                 reply = method(self, model, *args, **kwargs)
         except BaseException as exc:
-            run.say(f"{name} did not answer ({_seconds(t0)}).")
-            if own is not None:
-                own.fail(failure_reason(exc))
+            _unanswered(run, own, name, t0, exc)
             raise
         else:
-            run.say(f"{name} answered in {_seconds(t0)}.")
-            if own is not None:
-                own.result = f"answered in {_seconds(t0)}"
+            _answered(run, own, name, t0)
         finally:
             if own is not None:
                 own.finish()
@@ -159,14 +167,10 @@ def model_stream(method):  # noqa: ANN001, ANN201
                 own.cancel("closed before it finished")
             raise
         except BaseException as exc:
-            run.say(f"{name} did not answer ({_seconds(t0)}).")
-            if own is not None:
-                own.fail(failure_reason(exc))
+            _unanswered(run, own, name, t0, exc)
             raise
         else:
-            run.say(f"{name} answered in {_seconds(t0)}.")
-            if own is not None:
-                own.result = f"answered in {_seconds(t0)}"
+            _answered(run, own, name, t0)
         finally:
             close = getattr(source, "close", None)
             if close is not None:

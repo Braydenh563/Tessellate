@@ -38,7 +38,7 @@ from pathlib import Path
 import requests
 
 from tessellate.core import egress, extras, extras_model, jobs
-from tessellate.core.subproc import NO_WINDOW, last_words
+from tessellate.core.subproc import NO_WINDOW, last_words, stop_piped
 
 logger = logging.getLogger("tessellate.captions")
 
@@ -202,24 +202,7 @@ def _kill() -> None:
     proc, _proc, _port = _proc, None, 0
     if proc is None:
         return
-    for pipe in (proc.stdin,):
-        try:
-            if pipe:
-                pipe.close()
-        except OSError:
-            pass  # already closed by a dead child; nothing left to release
-    if proc.poll() is None:
-        proc.terminate()
-        try:
-            proc.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait(timeout=3)
-    try:
-        if proc.stdout:
-            proc.stdout.close()
-    except OSError:
-        pass  # already closed by a dead child; nothing left to release
+    stop_piped(proc)
 
 
 def ensure_started() -> str:
