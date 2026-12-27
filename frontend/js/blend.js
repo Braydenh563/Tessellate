@@ -498,25 +498,6 @@ blend.shell = () => {
   blend.two.addEventListener("change", () => afterFrames(blend.note.turn, 2));
 };
 //: **A phone has one head.** What this page makes is a + at its end, and its "?" is a row of the head's menu.
-//: A document's bar holds its name back while the page's own first heading says it.
-blend.docHead = () => {
-  const main = document.querySelector("#tab-documents .doc-main");
-  const page = $("doc-preview");
-  if (!main || !page || blend.docHead.on) return;
-  blend.docHead.on = true;
-  const read = () => {
-    const head = page.offsetWidth ? page.querySelector("h1, h2, h3") : $("doc-editor")?.querySelector(".cm-line");
-    const name = $("doc-title").value.trim();
-    const said = name && head?.offsetWidth && head.textContent.replace(/^#+ /, "").trim().startsWith(name);
-    main.classList.toggle("is-at-head", Boolean(said && head.getBoundingClientRect().bottom > $("doc-panes").getBoundingClientRect().top + 8));
-  };
-  main.addEventListener("scroll", () => resizeNextFrame(read), { capture: true, passive: true });
-  //: The name is set after the page is, and the first line of a page being written is the editor's.
-  let soon = 0;
-  const later = () => (clearTimeout(soon), (soon = setTimeout(() => resizeNextFrame(read), 90)));
-  for (const pane of [page, $("doc-editor")]) if (pane) blend.watch(pane, { childList: true, subtree: true }, later);
-  $("doc-panes") && blend.watch($("doc-panes"), { attributes: true, attributeFilter: ["class"] }, () => resizeNextFrame(read));
-};
 blend.phoneHead = () => {
   const word = (id, press) => {
     const b = blend.el("button", "blend-word hidden");
@@ -608,7 +589,7 @@ blend.menu = (opener, fill, foot = "", name = opener.title || opener.ariaLabel |
   if (was) return was.hidePopover();
   const items = [];
   let group = 1;
-  fill((icon, word, real) => real && items.push({ label: `${icon.replace(/^ph ph-([\w-]+).*$/, "ph:$1")} ${word}`.trim(), group, on: real.on, disabled: Boolean(real.disabled), run: () => real.disabled || (menu.hidePopover(), real.click()) }), () => group++);
+  fill((icon, word, real) => real && items.push({ label: `${icon.replace(/^ph ph-([\w-]+).*$/, "ph:$1")} ${word}`.trim(), group, on: real.on, more: real.more, key: real.key, danger: real.danger, disabled: Boolean(real.disabled), run: () => real.disabled || (menu.hidePopover(), real.click()) }), () => group++);
   //: The rows, their arrow keys and typing to one are the app's menu; the popover, its look and its place are the blend's.
   const menu = kebabMenu(items, opener.textContent.trim() || "More").querySelector(".action-menu");
   menu.className = "blend-more-menu";
@@ -617,6 +598,11 @@ blend.menu = (opener, fill, foot = "", name = opener.title || opener.ariaLabel |
   for (const row of menu.querySelectorAll(".menu-item")) row.classList.remove("menu-item", "menu-item-unavailable");
   //: A choice says whether it is the chosen one.
   menu.querySelectorAll("button").forEach((b, i) => items[i]?.on !== undefined && ((b.role = "menuitemcheckbox"), (b.ariaChecked = String(items[i].on))));
+  //: A row that opens another list ends in an arrow; one with a key or a count ends in that.
+  menu.querySelectorAll("button").forEach((b, i) => {
+    if (items[i]?.more) b.append(blend.el("i", "ph ph-caret-right is-end"));
+    if (items[i]?.key) b.append(blend.el("small", "is-end", items[i].key));
+  });
   for (const line of menu.querySelectorAll(".menu-sep")) line.replaceWith(document.createElement("hr"));
   //: The app's Escape closes its own menus, and keeps the popover from closing itself.
   menu.addEventListener("keydown", (e) => e.key === "Escape" && menu.hidePopover());
@@ -1791,7 +1777,7 @@ blend.arrive = () => {
   //: Its own file comes with the Timeline's (blend-time.js).
   if (name === "timeline") ensureModule("timeline").then(() => lazyScript("/js/blend-time.js")).then(() => blend.timeline?.arrive());
   if (name === "graph") ensureModule("graph").then(() => lazyScript("/js/blend-ways.js")).then(() => lazyScript("/js/blend-graph.js")).then(() => blend.graph?.arrive());
-  if (name === "documents") blend.docHead();
+  if (name === "documents") ensureModule("library").then(() => lazyScript("/js/blend-doc.js")).then(() => blend.doc?.arrive());
 };
 //: **A person, not a form.** The page opens on who they are to you, in the words you gave them; then what has passed
 //: between you, dated down the left; how to reach them stands at the side. The app's own sections, told apart by name.

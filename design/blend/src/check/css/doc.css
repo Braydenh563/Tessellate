@@ -1,0 +1,398 @@
+
+/* === A document: a page with its name at the head ===============================================================
+   The parts stand in the grey column beside the rail, the words in one measure from one edge, and what was said about
+   them in the margin. One line over the page says how you are looking at it; one "…" by its name holds everything else. */
+¶:not(.hidden):not(#glide) {
+  padding: 0;
+}
+¶ > .doc-layout:not(#glide) {
+  display: flex;
+  gap: 0;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+¶ .doc-main:not(#glide) {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  height: 100dvh;
+  padding: 0;
+  background: var(--ground);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+¶ #doc-panes:not(#glide) {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* The app's own bar is still what is pressed from the menu; it is not a bar any more, only where its help opens from. */
+¶ .doc-main > .doc-dock.dock:not(#glide) {
+  position: absolute;
+  top: 5rem;
+  right: 2rem;
+  width: var(--target-min);
+  height: var(--target-min);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+¶ .doc-main > .doc-dock .help-body:not(.hidden) {
+  visibility: visible;
+  pointer-events: auto;
+}
+¶ .doc-trail-row:not(#glide) {
+  display: none;
+}
+
+/* --- the line ------------------------------------------------------------------------------------------------------ */
+~~.blend-doc-line {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.5rem;
+  height: var(--bar);
+  padding: 0 calc(var(--line-end, 22rem) + 1.5rem) 0 4rem;
+}
+~~.blend-doc-line > .doc-view-cluster:not(#glide),
+~~.blend-doc-line .seg:not([hidden]):not(#glide) {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+~~.blend-doc-line > .doc-view-cluster.hidden:not(#glide),
+~~.blend-doc-line #doc-view-menu:not(#glide),
+~~.blend-doc-line .seg::before,
+~~.blend-doc-line .seg > button > i:not(#glide) {
+  display: none;
+}
+~~.blend-doc-line .seg > button:not(#glide):not(#glide) {
+  width: auto;
+  min-width: 0;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0 0.625rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+~~.blend-doc-line .seg > button:first-child:not(#glide):not(#glide) {
+  margin-left: -0.625rem;
+}
+~~.blend-doc-line .seg > button:not(#glide):not(#glide):is(:hover, .active) {
+  color: var(--ink);
+}
+~~.blend-doc-line .seg > button.active:not(#glide):not(#glide) {
+  font-weight: 600;
+}
+~~.blend-doc-line > #doc-statusbar:not(#glide) {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  white-space: nowrap;
+}
+~~#doc-statusbar .doc-statusbar-item:not(#glide):not(#glide),
+~~#doc-statusbar .doc-dock-status,
+~~#doc-statusbar #doc-saved:not(#glide) {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-base);
+}
+~~#doc-statusbar > :not(#doc-counts):not([hidden]):not(.hidden)::before,
+~~#doc-statusbar #doc-saved:not(:empty)::before {
+  content: ", ";
+  white-space: pre;
+}
+~~#doc-statusbar > .doc-dock-status::before,
+~~#doc-statusbar .doc-count-chars:not(#glide),
+~~#doc-statusbar .doc-count-more:not(#glide),
+~~#doc-statusbar .doc-statusbar-spacer:not(#glide),
+~~#doc-statusbar > #doc-prose:not(#glide):not(#glide),
+~~#doc-statusbar .doc-statusbar-item > i:not(#glide),
+¶:not(.doc-is-code) #doc-statusbar > #doc-caret:not(#glide):not(#glide),
+¶:not(.doc-is-code) #doc-statusbar > .doc-type-slot:not(#glide):not(#glide),
+¶ #doc-statusbar > #doc-word-goal[aria-pressed="false"]:not(#glide):not(#glide) {
+  display: none;
+}
+~~#doc-statusbar .doc-statusbar-item:is(button, [role="button"]):hover:not(#glide):not(#glide) {
+  color: var(--ink);
+}
+
+/* --- the name and the "…" ------------------------------------------------------------------------------------------- */
+~~.blend-doc-head {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: calc(100% - 8rem);
+  max-width: var(--doc-measure);
+  margin: 0 0 0 4rem;
+  padding: 0.5rem 0 0.75rem;
+}
+~~.blend-doc-head.is-riding {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+~~.blend-doc-name:not(#glide) {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  resize: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 0;
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+~~.blend-doc-name::placeholder {
+  color: var(--muted);
+}
+~~.blend-doc-more:not(#glide) {
+  flex: none;
+  width: var(--control-h-body);
+  height: var(--control-h-body);
+  margin: 0.375rem -0.5rem 0 0.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+}
+~~.blend-doc-line > .blend-doc-more:not(#glide) {
+  margin: 0 0 0 -0.75rem;
+}
+~~.blend-doc-more:hover:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+~~.blend-doc-more > i {
+  font-size: 1.25rem;
+}
+/* The page's first heading already says the name, so only the "…" stands here, level with it. */
+~~.blend-doc-head.is-said {
+  justify-content: flex-end;
+  padding-bottom: 0;
+}
+~~.blend-doc-head.is-said > .blend-doc-name {
+  display: none;
+}
+~~.blend-doc-head.is-said > .blend-doc-more:not(#glide) {
+  z-index: 1;
+  margin-bottom: calc(-0.375rem - var(--control-h-body));
+}
+~~.blend-doc-head > .doc-filed:not(.hidden):not(#glide) {
+  flex: 1 0 100%;
+  max-width: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+}
+~~.blend-doc-up {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+}
+~~.blend-doc-up .doc-crumbs:not(#glide) {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+
+/* --- the words ------------------------------------------------------------------------------------------------------ */
+¶ {
+  --doc-gutter: 0px;
+  --doc-measure: 36rem;
+}
+:root[data-design="blend"][data-read-measure="narrow"] #tab-documents {
+  --doc-measure: 31rem;
+}
+:root[data-design="blend"][data-read-measure="wide"] #tab-documents {
+  --doc-measure: 44rem;
+}
+¶.doc-wide {
+  --doc-measure: 100%;
+}
+¶ #doc-source-wrap:not(#glide),
+¶ .doc-editor:not(#glide) {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+¶ .doc-editor .cm-editor:not(.doc-content-code):not(#glide),
+¶ #doc-panes > #doc-preview:not(#glide) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+¶ .doc-editor .cm-editor:not(.doc-content-code) .cm-scroller:not(#glide),
+¶ #doc-panes > #doc-preview:not(#glide) {
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+¶ .doc-editor .cm-editor:not(.doc-content-code) .cm-content:not(#glide):not(#glide) {
+  box-sizing: border-box;
+  max-width: var(--doc-measure);
+  margin-left: 4rem;
+  margin-right: 4rem;
+  padding: 0 0 40vh;
+}
+¶ .doc-editor .cm-editor:not(.doc-content-code) .cm-line:not(#glide) {
+  padding-inline: 0;
+}
+¶ #doc-panes > #doc-preview:not(.hidden):not(#glide) {
+  position: relative;
+  box-sizing: border-box;
+  padding: 0 0 25vh;
+  overflow-y: auto;
+}
+¶ #doc-panes > #doc-preview > :not(.blend-doc-head):not(#glide) {
+  max-width: var(--doc-measure);
+  margin-left: 4rem;
+  margin-right: 4rem;
+}
+¶.doc-serif:not(.doc-is-code) #doc-editor .cm-content,
+¶.doc-serif:not(.doc-is-code) #doc-preview:not(#glide) {
+  font-family: var(--own-words);
+}
+¶.doc-is-code .blend-doc-name:not(#glide) {
+  font-family: var(--ui-font);
+  font-size: var(--text-h1);
+}
+
+/* --- the column at the side ------------------------------------------------------------------------------------------ */
+@media (min-width: 820px) {
+  §:not(#glide):not(#glide) {
+    position: relative;
+    box-sizing: border-box;
+    flex: none;
+    width: 16.5rem;
+    min-width: 0;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 0 1.5rem 0.5rem;
+    overflow: hidden auto;
+    background: var(--rail-ground);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  § > #doc-sidebar-tabs:not(#glide),
+  § > .sidebar-collapse-toggle:not(#glide):not(#glide),
+  § > .sidebar-resize:not(#glide),
+  §[data-at="list"] > .blend-doc-named:not(#glide),
+  §[data-at="list"] > #doc-tabs-row:not(#glide) {
+    display: none;
+  }
+}
+@media (max-width: 819.98px) {
+  § > .blend-doc-out:not(#glide),
+  § > .blend-doc-named:not(#glide) {
+    display: none;
+  }
+}
+~~.blend-doc-out:not(#glide):not(#glide) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  height: calc(var(--bar) - 0.75rem);
+  margin: 0;
+  padding: 0.75rem 0.5rem 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+~~.blend-doc-named:not(#glide):not(#glide) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: var(--control-h-row);
+  margin: 0 0 0.5rem;
+  padding: 0.625rem 1rem 0.625rem 0.5rem;
+  background: var(--ground);
+  border: 0;
+  border-radius: 10px 0 0 10px;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+}
+~~.blend-doc-named > i {
+  display: none;
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] body[data-tab="documents"] {
+    --bar: 7.75rem;
+  }
+}
