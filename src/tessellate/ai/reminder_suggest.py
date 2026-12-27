@@ -74,10 +74,15 @@ def _sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(SENTENCE_END + r"\s+|\n+", text) if s.strip()]
 
 
-def _reads_as_intention(sentence: str) -> bool:
+def over(sentence: str) -> bool:
+    """Whether it tells of something done."""
+    return bool(_PAST.search(sentence))
+
+
+def intends(sentence: str) -> bool:
     if sentence.endswith("?") or _QUESTION_FIRST.match(sentence):
         return False
-    if _PAST.search(sentence):
+    if over(sentence):
         return False
     if not (_INTENT.search(sentence) or _BARE_HEAD.match(sentence)):
         return False
@@ -138,9 +143,9 @@ def suggest(text: str, now: datetime) -> dict | None:
     for sentence in _sentences(said):
         if reminder_parser.reminder_head(sentence)[1] is not None:
             continue
-        if sentence.endswith("?") or _QUESTION_FIRST.match(sentence) or _PAST.search(sentence):
+        if sentence.endswith("?") or _QUESTION_FIRST.match(sentence) or over(sentence):
             continue
-        if not _reads_as_intention(sentence) and not (_IMPERATIVE.match(sentence) or _EVENT.search(sentence)):
+        if not intends(sentence) and not (_IMPERATIVE.match(sentence) or _EVENT.search(sentence)):
             continue
         #: The task is what follows the intention: "I should email Priya
         #: tomorrow" is "Email Priya", whatever the verb that carried it.

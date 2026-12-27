@@ -41,7 +41,7 @@ from typing import NamedTuple
 from tessellate.ai import arithmetic, recognise, recognise_questions, recognise_units, utilities_decline, writing_acts
 from tessellate.ai import when as when_words
 from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
-from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, WEEKDAYS, localised_days
+from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, ORDINALS, WEEKDAYS, localised_days
 
 # --- units -----------------------------------------------------------------------
 
@@ -224,30 +224,19 @@ def _salted(salt: str, text: str, low: int, high: int) -> int:
     return low + int.from_bytes(digest[:4], "big") % (high - low + 1)
 
 
-def _weeks_and_days(days: int) -> str:
-    """17 days as "2 weeks and 3 days": "how many weeks until" is answered in weeks (L-chat-22)."""
-    whole, left = divmod(days, 7)
-    if not whole:
-        return numbered(left, "day")
-    return numbered(whole, "week") + (f" and {numbered(left, 'day')}" if left else "")
-
-
-_IN_WEEKS = lazy_compile(r"^(?:how many|(?:the )?(?:number of |count of )?)\s*weeks\b", re.I)
-
-
-def _days_to_or_from(asked: tuple, today: date, weeks: bool = False) -> list[tuple] | None:
+def _days_to_or_from(asked: tuple, today: date, question: str) -> list[tuple] | None:
     """"How many days until X" (future) or "since X" (past), or None when X is no day."""
     found = when_words.span(asked[1], today, asked[0] if asked[0] == "future" else "past")
     if found is None:
         return None
+    gap = recognise_questions.asked_gap(question, found[0], today)
     if asked[0] != "future":
-        days = (today - found[0]).days
-        return [("computed", f"{_day_words(found[0])} was {numbered(days, 'day')} ago."), ("computed", f"\nRead as the days from {recognise.proper_days(asked[1])} to today.")]
+        return [("computed", f"{_day_words(found[0])} was {gap} ago."), ("computed", f"\nRead as the days from {recognise.proper_days(asked[1])} to today.")]
     days = (found[0] - today).days
     if days < 0:
-        return [("computed", f"{_day_words(found[0])} was {numbered(-days, 'day')} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
+        return [("computed", f"{_day_words(found[0])} was {gap} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
     return [
-        ("computed", f"{_day_words(found[0])} is {_weeks_and_days(days) if weeks else numbered(days, 'day')} away." if days else "That is today."),
+        ("computed", f"{_day_words(found[0])} is {gap} away." if days else "That is today."),
         ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}."),
     ]
 
@@ -301,7 +290,7 @@ def _dates(text: str, now: datetime) -> list[tuple] | None:
     today = now.date()
     asked = recognise_questions.days_question(text)
     if asked:
-        return _days_to_or_from(asked, today, bool(_IN_WEEKS.match(text)))
+        return _days_to_or_from(asked, today, text)
     offset = recognise_questions.offset_question(text)
     if offset:
         return _offset_day(offset, today)
@@ -338,12 +327,8 @@ def _between(text: str, today: date) -> tuple[str, tuple[date, date]] | None:
 def _between_answer(unit: str, days_: tuple[date, date]) -> list[tuple]:
     """"1 March to 2 April is 32 days", or in weeks and days when asked so."""
     a, b = days_
-    days = abs((b - a).days)
-    said = numbered(days, "day")
-    if unit == "weeks":
-        rest = f" and {numbered(days % 7, 'day')}" if days % 7 else ""
-        said = f"{numbered(days // 7, 'week')}{rest}"
-    return [("computed", f"{_day_words(a)} to {_day_words(b)} is {said}."), ("computed", "\nRead as the days from the first to the second.")]
+    gap = recognise_questions.gap_words(*sorted((a, b)), unit) if unit == "weeks" else numbered(abs((b - a).days), "day")
+    return [("computed", f"{_day_words(a)} to {_day_words(b)} is {gap}."), ("computed", "\nRead as the days from the first to the second.")]
 
 
 def now_day() -> date:
@@ -399,6 +384,51 @@ def _word_number(said: str) -> str:
         else:
             part += _WORD_VALUE[word]
     return str(total + part)
+
+
+#: The longer first, or "twenty-first" is read as "first".
+_ORDINAL_WORD = lazy_compile(
+    r"\b(?:" + "|".join(w.replace("-", "[ -]") for w in sorted(ORDINALS, key=len, reverse=True)) + r")\b", re.IGNORECASE)
+
+
+#: "First, buy milk", "give me a second", "the third floor": an order or a moment, a day only beside its month.
+_IN_ORDER = lazy_compile(r"first|second|third", re.IGNORECASE)
+_A_MONTH = "(?:" + "|".join([*MONTHS, *MONTHS_SHORT_LOWER]) + ")"
+_BEFORE_DAY = lazy_compile(rf"\b{_A_MONTH}\.? (?:the )?$", re.IGNORECASE)
+_AFTER_DAY = lazy_compile(rf" of (?:{_A_MONTH}|(?:the|this|next|last|every|each) month)\b", re.IGNORECASE)
+#: "Pay day is on the third", "due the second.": a day, with nothing it could be the third of after it.
+_ON_DAY = lazy_compile(r"\b(?:on|due|by|until|from|before|after) the $", re.IGNORECASE)
+_ENDS_THERE = lazy_compile(r"\s*(?:$|[.,;:!?)\n]|(?:at|and|or|for|with|is|was|every)\b)", re.IGNORECASE)
+#: "No one knows", "which one", "one of them": nobody and somebody, never a count.
+_NO_ONE = lazy_compile(
+    r"\b(?:no|any|every|some|each|this|that|which|the|another|last|next|first|new|old|good) one\b|\bone(?= (?:of|day|another|who|that|is|was|has|can|should)\b)",
+    re.IGNORECASE)
+
+
+def _dated(text: str, said) -> bool:  # noqa: ANN001
+    before = text[max(0, said.start() - 16):said.start()]
+    return bool(_BEFORE_DAY.search(before) or _AFTER_DAY.match(text, said.end()) or (_ON_DAY.search(before) and _ENDS_THERE.match(text, said.end())))
+
+
+def word_numbers(text: str) -> list[tuple[int, int, float]]:
+    """(start, end, value) of each number `text` says in words: "two and a half" is 2.5; "no one" and "the third" are none."""
+    def blank(m: re.Match) -> str:
+        return " " * len(m.group(0))
+
+    found = []
+    for m in _WORD_NUMBER.finditer(_ORDINAL_WORD.sub(blank, _NO_ONE.sub(blank, text))):
+        half = _AND_A_HALF.match(text, m.end())
+        found.append((m.start(), half.end() if half else m.end(), float(_word_number(m.group(0))) + (0.5 if half else 0)))
+    return found
+
+
+_AND_A_HALF = lazy_compile(r" and a half\b", re.IGNORECASE)
+
+
+def numbers_in_words(text: str) -> set[str]:
+    """The figures `text` says in words, as digits: "the fourteenth" is 14, "starts at eight" 8 (L-chat-7454)."""
+    places = {str(ORDINALS[m.group(0).lower().replace(" ", "-")]) for m in _ORDINAL_WORD.finditer(text) if not _IN_ORDER.fullmatch(m.group(0)) or _dated(text, m)}
+    return places | {str(int(value)) for _start, _end, value in word_numbers(text)}
 
 
 def _in_symbols(text: str) -> str:

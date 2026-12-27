@@ -15,7 +15,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from tessellate.ai import librarian, source_check, validate
+from tessellate.ai import librarian, own_facts, relevance, source_check, validate
+from tessellate.api import chat_general
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE
 
 _SENTENCE = re.compile(r"(?<=[.?!])\s+")
@@ -28,16 +29,23 @@ def _unbacked_throughout(text: str, prepared: dict, question: str, clock: list[s
     #: The time words the prompt worked out for each note ("in 5 days") back the model as they do in the
     #: final check (`chat_turn._note_with_hint`, Z69): without them a right answer was thrown away.
     #: Today's date from the prompt's clock backs "Saturday, 12 December" as it does in the final check (L-chat-409).
-    sources = [question, *clock, *(f"{note.get('content') or ''}{librarian._dates_hint(note)}" for note in prepared.get("notes") or [])]
+    sources = [question, *clock, *(librarian.told_of_note(note) for note in prepared.get("notes") or [])]
     return all(validate.source_check(sentence, sources, question) for sentence in sentences)
 
 
-def falls_back(text: str, prepared: dict, question: str, messages: list[dict]) -> bool:
+def falls_back(text: str, prepared: dict, req, messages: list[dict]) -> bool:  # noqa: ANN001
     """Whether a finished model answer is replaced by the composed draft: there is one, and the answer says nothing
-    the notes back. `messages` is the prompt the model read, for its clock."""
+    the notes back. One that is partly true is kept, and the check under it names the rest: cutting a true answer is worse
+    than leaving a doubtful one. `messages` is the prompt the model read, for its clock."""
+    question = req.question or ""
     if not prepared.get("fallback_text"):
         return False
-    return not text.strip() or _unbacked_throughout(text, prepared, question, source_check.prompt_clock(messages))
+    #: A question anyone could answer is not answered worse for going past the notes; `chat_general.own_mark` says it did.
+    if text.strip() and relevance.goes_past(question, prepared.get("notes") or []):
+        return False
+    if not text.strip() or chat_general.own_verdict(req, prepared, text).word == own_facts.MADE_UP:
+        return True
+    return _unbacked_throughout(text, prepared, question, source_check.prompt_clock(messages)) and not chat_general.says_something_read(req, prepared, text)
 
 
 def _stopped_note(why: str) -> str:
@@ -60,25 +68,34 @@ def fallback_events(prepared: dict, stats: dict | None, composition: dict, strea
 _NOT_A_HANDOVER = frozenset({"answer", "answer_final", "thinking", "tool", "plan", "step", "stats", "status"})
 
 
-def agent_or_notes(agent_events: Iterator[dict], notes_events) -> Iterator[dict]:  # noqa: ANN001
+def _says_words(event: dict) -> bool:
+    return event.get("type") in ("answer", "answer_final") and bool(str(event.get("delta") or event.get("text") or "").strip())
+
+
+def _composed_instead(event: dict, composed: str | None) -> dict:
+    """The composed answer in place of a made-up one, or the event's own line when nothing was composed."""
+    return {"type": event["type"], "text": f"{composed}\n\n{MODEL_UNBACKED_NOTE}" if composed else event["text"]}
+
+
+def agent_or_notes(agent_events: Iterator[dict], notes_events, composed: str | None = None) -> Iterator[dict]:  # noqa: ANN001
     """The agent's events, with the notes answer in place of a turn that gave the person nothing (L-chat-354).
 
     A model that died before it wrote a word (its one plain line is held back) or finished with no words
     and no card leaves the answer the engine composes from the notes, under MODEL_STOPPED_NOTE: the same
     exit the plain path takes. Words that already reached the person, a card or a question stay as they are.
-    `notes_events` is called only then."""
+    `notes_events` is called only then. An answer the agent's own check found made up gives way to the
+    `composed` one, as the plain path's does."""
     spoke = handed = died = False
     why = ""
     for event in agent_events:
-        kind = event.get("type")
-        if kind == "answer" and event.get("offline") and not spoke:
+        if event.get("type") == "answer" and event.get("offline") and not spoke:
             died = True  # the failure line; the notes answer follows the rest of the turn's own events
             why = event.get("why", "")
             continue
-        if kind in ("answer", "answer_final") and str(event.get("delta") or event.get("text") or "").strip():
-            spoke = True
-        elif kind not in _NOT_A_HANDOVER:
-            handed = True
+        if event.get("made_up"):
+            event = _composed_instead(event, composed)
+        spoke = spoke or _says_words(event)
+        handed = handed or event.get("type") not in _NOT_A_HANDOVER
         yield event
     if spoke or handed:
         return

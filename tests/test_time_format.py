@@ -61,6 +61,8 @@ def test_every_time_formatter_takes_the_setting():
                 continue
             if "Intl.DateTimeFormat(" in code and not re.search(r"hour|timeStyle", span):
                 continue  # a date-only formatter or the time zone name
+            if ".resolvedOptions().hour12" in code:
+                continue  # asks which clock the region keeps (what "automatic" comes to), writes no time
             if "timeZoneName" in span and "hour" not in span:
                 continue
             bare.append(f"{name}:{i + 1}: {line.strip()[:90]}")

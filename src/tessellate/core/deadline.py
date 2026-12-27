@@ -15,6 +15,8 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import logging
+import threading
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -48,23 +50,56 @@ DEADLINES: dict[tuple[str, str], float] = {
     ("GET", "/entries/tensions"): 10.0,
 }
 
+#: The longest an answer that is being written may take in all, and how lately it must have said something to be
+#: called so. The seconds above are for a model that says nothing; "teach me the quadratic equation" took a 7B model
+#: 100 s and was cut at 60 with every word lost.
+WRITING_SECONDS = 300.0
+WRITING_GAP = 10.0
+
 #: How often a waiting route looks for a browser that has gone.
 WATCH_SECONDS = 0.5
 
-_current: contextvars.ContextVar[StopEvent | None] = contextvars.ContextVar("model_deadline", default=None)
+
+class Deadline(StopEvent):
+    """The stop flag of one route, which also says whether it was the clock that set it."""
+
+    #: The seconds the route had, once they ran out; None while they have not, or when the browser left.
+    ran_out: float | None = None
+
+    #: When the model last sent a word (`time.monotonic`), or None before its first.
+    heard_at: float | None = None
+
+    def heard(self) -> None:
+        self.heard_at = time.monotonic()
+
+    def is_writing(self) -> bool:
+        return self.heard_at is not None and time.monotonic() - self.heard_at < WRITING_GAP
+
+    def run_out(self, seconds: float) -> None:
+        self.ran_out = seconds
+        self.set()
+
+
+_current: contextvars.ContextVar[Deadline | None] = contextvars.ContextVar("model_deadline", default=None)
 _log = logging.getLogger("tessellate.deadline")
 
 
-def current() -> StopEvent | None:
+def current() -> Deadline | None:
     """The flag for the route this thread is serving, or None outside one."""
     return _current.get()
+
+
+def ran_out() -> float | None:
+    """The seconds this route had, when they ran out; None otherwise."""
+    event = _current.get()
+    return event.ran_out if event is not None else None
 
 
 @contextmanager
 def background() -> Iterator[StopEvent]:
     """Run one background model call: alone, after any interactive one, and cut
     (its stop flag set, so `provider_http` closes the socket) when one begins."""
-    stop = current() or StopEvent()
+    stop = current() or Deadline()  # `ran_out` and `heard` are asked of whatever flag is bound
     job = activity.current_stop_event()
     with model_gate.alone(stop, () if job is None else (job,)):
         token = _current.set(stop)
@@ -91,20 +126,27 @@ async def guard(request: Request):  # noqa: ANN201
     if seconds is None:
         yield
         return
-    event = StopEvent()
+    event, timers, over = Deadline(), [], threading.Event()
 
-    def expire() -> None:
+    def expire(had: float = seconds) -> None:
+        if over.is_set() or event.is_set():
+            return
+        if event.is_writing() and had < WRITING_SECONDS:
+            timers.append(jobs.timer(WRITING_GAP, expire, had + WRITING_GAP))
+            return
         request.state.deadline_expired = True
-        _log.info("%s %s passed its %s s deadline", request.method, request.url.path, seconds)
-        event.set()
+        _log.info("%s %s passed its %s s deadline", request.method, request.url.path, had)
+        event.run_out(had)
 
     from tessellate.core import jobs  # the request path imports this before the pool exists
 
-    timer = jobs.timer(seconds, expire)
+    timers.append(jobs.timer(seconds, expire))
     watcher = asyncio.ensure_future(_watch(request, event))
     _current.set(event)
     try:
         yield
     finally:
-        timer.cancel()
+        over.set()  # a late `expire` starts no new timer
+        for timer in timers:
+            timer.cancel()
         watcher.cancel()

@@ -615,29 +615,6 @@
     if (!agentMonitorLogs.classList.contains("hidden")) nudgeAgentMonitorIdle();
   }
 
-  let agentLogStreamStarted = false;
-  async function streamAgentLogs() {
-    if (agentLogStreamStarted) return;
-    agentLogStreamStarted = true;
-    let cursor = 0;
-    while (true) {
-      try {
-        await ensureModule("ndjson");
-        // `api.stream` (F5), silent: a 401 or a refusal throws into the wait
-        // below without the lock screen, as the hand-rolled fetch did.
-        const response = await api.stream(`/logs/stream?after=${cursor}`, { silent: true });
-
-        await api.ndjson(response, (msg) => {
-          if (msg.cursor) cursor = msg.cursor;
-          if (msg.type === "open") cursor = msg.latest || cursor;
-          else if (msg.type === "record") appendAgentLog(msg.record);
-        }, { label: "Activity stream" });
-      } catch (e) {
-        await new Promise(r => setTimeout(r, 5000));
-      }
-    }
-  }
-
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
+  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, appendAgentLog });
 })();

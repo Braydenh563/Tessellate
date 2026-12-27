@@ -147,7 +147,7 @@ def test_a_ticked_promise_says_which_reminders_its_box_took(client, session, wri
     note = write(BOXED)
     row = _read(client)["groups"]["mine"][0]
     once = remind(row["box"]["what"], 3, note)
-    ticked = client.post(f"/promises/{row['id']}?tz_offset_minutes=60", json={"state": "done"}).json()
+    ticked = client.post(f"/promises/{row['id']}", json={"state": "done"}).json()
     assert [(moved["id"], moved["before"]) for moved in ticked["reminders"]] == [(once, {"done": False})]
     session.expire_all()
     assert session.get(Reminder, once).done is True

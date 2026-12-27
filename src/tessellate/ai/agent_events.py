@@ -25,6 +25,30 @@ def _web_why(name: str, result: dict) -> str:
     return said if len(said) <= 110 else ""
 
 
+#: The goals, reminders and contacts a result lists, by its key, and the one a tool's `id` is, by the tool.
+_LISTS_READ = {"goals": "goal", "reminders": "reminder", "events": "reminder", "open_reminders": "reminder", "contacts": "contact"}
+_ID_IS = {"edit_goals": "goal", "edit_contacts": "contact", "set_reminder": "reminder", "complete_reminder": "reminder",
+          "delete_reminder": "reminder", "add_event": "reminder"}
+_HELD_KINDS = frozenset(_LISTS_READ.values())
+
+
+def rows_read(name: str, result: dict) -> list[dict]:
+    """Which goals, reminders and contacts this call named, as {kind, id}: an answer that drew on one is held with it
+    when it is shut away (`entry/private_answers.py`), whatever words the answer used."""
+    if not isinstance(result, dict):
+        return []
+    found = [(_ID_IS.get(name), result.get("id")), ("goal", result.get("goal"))]
+    for key, value in result.items():
+        for row in value if isinstance(value, list) else ():
+            if isinstance(row, dict):
+                said = row.get("kind")
+                found.append((_LISTS_READ.get(key) or (said if said in _HELD_KINDS else None), row.get("id")))
+    #: An edit that sets a step's reminder answers with the reminder's id and the goal beside it.
+    if name == "edit_goals" and isinstance(result.get("goal"), int):
+        found[0] = ("reminder", result.get("id"))
+    return [{"kind": kind, "id": ref} for kind, ref in dict.fromkeys((k, i) for k, i in found if k and type(i) is int)]
+
+
 def _tool_event(name: str, arguments: dict, result: dict) -> dict:
     """The `tool` event for one finished call: what the chat's chip, the
     Sources panel, the live action line and `skill_runner` read. Lifted
@@ -73,6 +97,7 @@ def _tool_event(name: str, arguments: dict, result: dict) -> dict:
         # What this call actually touched, for the chat's live
         # action line: see `_touched_items`.
         "touched": _touched_items(result),
+        "read": rows_read(name, result),
         #: **The ids this read returned, and whether there are
         #: more pages of them** (Brief 13; CHAT_PLAN decision 10).
         #: A paging read already tells the *model* there is more

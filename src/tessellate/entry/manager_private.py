@@ -35,11 +35,21 @@ from tessellate.entry import (
     private_log,
     private_sets,
     private_tags,
+    properties,
     provenance,
 )
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
 from tessellate.entry.private_files import scrub_private_leftovers
+
+#: On a note made private because its person was (`entry/points_kept.py`): what makes it ordinary again with them. Gone
+#: once the note is ordinary, whoever made it so: hidden again by hand, it stays hidden.
+WITH_THEM = "private with them"
+
+
+def _forget_with_whom(content: str) -> str:
+    found, body = properties.split(content)
+    return properties.write(body, {k: v for k, v in found.items() if k != WITH_THEM}) if WITH_THEM in found else content
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -224,6 +234,7 @@ def rekey_private_extras(session: Session, old_key: bytes, new_key: bytes) -> No
             revision.content = swap(revision.content)
     _rekey_audit_payloads(session, swap)
     _rekey_link_columns(session, swap)
+    private_answers.rekey(session, swap)
     _rekey_sealed_columns(session, swap)
 
 
@@ -354,8 +365,8 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         private_files.owe_scrub(session)
         if not crypto.is_encrypted(entry.content):
             plain: str | None = entry.content
-            # Before the text is sealed: the redaction looks for its sentences.
-            private_answers.redact(session, private_answers.of_note(entry.id, entry.content))
+            # Before the text is sealed: it is found by its sentences.
+            private_answers.hold(session, private_answers.of_note(entry.id, entry.content))
             scrub_excerpts(session, entry.id)
             scrub_tool_details(session, entry.id)
             entry.content = crypto.encrypt(key, entry.content)
@@ -415,10 +426,11 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         private_board.seal_card_threads(session, entry, key, seal=True)  # L-whiteboard-204
     else:
         if crypto.is_encrypted(entry.content):
-            entry.content = crypto.decrypt(key, entry.content)
+            entry.content = _forget_with_whom(crypto.decrypt(key, entry.content))
         entry.is_private = False
         session.flush()
         private_sets.reopen(session, entry.id, entry.content, key)
+        private_answers.release(session, "note", entry.id)
         private_tags.unseal(session, entry)  # L-general-779
         entry.source_path = provenance.opened_path(entry.source_path, key)
         record_dates(session, entry)  # readable again, so it can be read again

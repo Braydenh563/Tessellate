@@ -318,7 +318,7 @@ FRONT_TOPICS: list[dict] = [
             "## Numbers and dates\n- Calculate does sums, percentages, conversions and day counts, and Read text reads dates.\n"
             "- So a small model computes nothing itself; Check answer finds numbers your notes do not hold.\n"
             "- Propose act shows a change as a card you confirm.\n"
-            "- In Agent mode a model below 8B (by name) gets a short toolbox and shorter steps."
+            "- In Agent mode a model below 8B (by name) gets a short toolbox and shorter steps; below 1B it gets none and answers plainly."
         ),
         "badge": {"label": "Tools it can use", "section": "tools"},
     },
@@ -429,12 +429,13 @@ FRONT_TOPICS: list[dict] = [
         ),
         "body": (
             "Notes, Goals and lists holds them.\n"
-            "## Make and tick\n- A goal has steps, a progress bar and an optional target day; a list holds things to cross off.\n"
-            "- New goal takes a name, term, target day and steps; New list takes a name.\n"
+            "## Make and tick\n- A goal has steps and a progress bar; a list holds things to cross off.\n"
+            "- New goal takes a name, term, day, space and steps; New list takes a name.\n"
             "- The add line adds a step, the box ticks it, the cross removes it.\n"
             "- A card's menu renames, dates, finishes or deletes it.\n"
             "## Across the app\n- The bar filters goals and lists.\n"
-            "- Goals and lists belong to no space: every space shows them, also while a private space is locked.\n"
+            "- One in no space shows everywhere; a card's menu has Move to space….\n"
+            "- A private space seals its own.\n"
             "- A step with a day, like remind me about Fix the graph friday, becomes a reminder.\n"
             "- Ticking the reminder ticks the step.\n"
             "- A date written in a goal or step shows as a chip that sets the target day or a reminder.\n"

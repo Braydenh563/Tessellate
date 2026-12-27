@@ -207,14 +207,20 @@ def make_contact(copy, row, spaces: dict, made: dict) -> int | None:  # noqa: AN
     return contact.id
 
 
-def make_goal(copy, row, _spaces: dict, _made: dict) -> int:  # noqa: ANN001
-    """A goal or list that is gone, with its steps and the notes linked to it, under its own id."""
+def make_goal(copy, row, spaces: dict, made: dict) -> int | None:  # noqa: ANN001
+    """A goal or list that is gone, with its steps and the notes linked to it, under its own id and in its own space."""
+    space: object = None
+    if row.workspace_id:  # decided before it is written, so a private space's goal is sealed by its first write
+        probe = Goal()
+        if not place_in(copy.now, probe, {"space": spaces.get(row.workspace_id)}, made, []):
+            return None
+        space = probe.__dict__.get("workspace_id", goals.HERE)
     whole = goals.whole(copy.then, row)
     alive = set(copy.now.scalars(select(Reminder.id).where(Reminder.id.in_([i["reminder_id"] for i in whole["items"] if i["reminder_id"]]))))
     steps = [{**item, "reminder_id": item["reminder_id"] if item["reminder_id"] in alive else None} for item in whole["items"]]
     links = [{**link, "entry_id": copy.idmap[link["entry_id"]]} for link in whole["links"] if link["entry_id"] in copy.idmap]
     return goals.create(copy.now, whole["title"], whole["kind"], whole["target_date"], steps, whole["term"], whole["repeat"],
-                        whole["period_start"], whole["history"], restore={**whole, "links": links}).id
+                        whole["period_start"], whole["history"], restore={**whole, "links": links}, space=space).id
 
 
 @dataclass(frozen=True)
