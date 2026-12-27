@@ -586,7 +586,8 @@ def _due_listing(ctx: Ctx, win: tuple[date, date, str], span: str, items: tuple[
         lines += _next_reminder(ctx, end, found)
     elif found and end > start:  #: "the next few days" is short: what waits just past it is said too (L-chat-10051).
         lines += _what_comes_after(ctx, end, after)
-    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found + after), form=("due", found + overdue))
+    asks = [*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])]
+    return Reply("\n".join(lines), asks=asks, cites=due_lines.cites(found + after), form=("due", found + overdue))
 
 
 #: What goes on from "Nothing is overdue." or an empty reminders count (F5).
