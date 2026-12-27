@@ -106,13 +106,26 @@ class Server:
 
     def stop(self, how: int = signal.SIGTERM) -> None:
         if self.process.poll() is None:
-            self.process.send_signal(how)
+            if os.name == "nt":  # its children too: one left behind holds the log and the small disk open
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.process.pid)], capture_output=True, check=False)
+            else:
+                self.process.send_signal(how)
             try:
                 self.process.wait(20)
             except subprocess.TimeoutExpired:
                 self.process.kill()
                 self.process.wait()
         self.out.close()
+
+    def drop_log(self) -> None:
+        """Windows lets go of an ended process's files a moment late: ask for a few seconds, then leave it in Temp."""
+        for _ in range(50):
+            try:
+                self.log.unlink(missing_ok=True)
+                return
+            except PermissionError:
+                time.sleep(0.2)
+        print(f"left behind, still held: {self.log}", flush=True)
 
 
 class Day:
@@ -132,7 +145,7 @@ class Day:
             yield server
         finally:
             server.stop()
-            server.log.unlink(missing_ok=True)
+            server.drop_log()
 
     def unopened(self, server: Server) -> None:
         """It did not start: fine when its last word is a sentence for the person."""

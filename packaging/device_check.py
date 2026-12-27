@@ -3282,7 +3282,7 @@ def reliability_tree() -> Path:
     tree = Path(tempfile.mkdtemp()) / "reliable"
     subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", ref], cwd=ROOT, check=True)
     subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tree), "FETCH_HEAD"], cwd=ROOT, check=True)
-    for name in ("kill_points_windows.py", "bad_days.py", "bad_days_browser.js", "small_disk.py"):
+    for name in ("kill_points_windows.py", "bad_days.py", "bad_days_browser.js", "small_disk.py", "no_message_box.py"):
         shutil.copy(ROOT / "scripts" / name, tree / "scripts")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pytest"], check=True)
     return tree
@@ -3295,7 +3295,7 @@ def script_check(command: list[str], name: str) -> str:
     #: Straight to the file: a run stopped by its limit still leaves what it said, the stuck test's stack included.
     with log.open("wb") as out:
         done = subprocess.run(command, cwd=tree, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
-                              env={**os.environ, "PYTHONPATH": str(tree / "src"), "PYTHON": sys.executable, "PYTHONUTF8": "1",
+                              env={**os.environ, "PYTHONPATH": os.pathsep.join([str(tree / "src"), str(tree / "scripts")]), "PYTHON": sys.executable, "PYTHONUTF8": "1",
                                    "PYTHONUNBUFFERED": "1", "NODE_PATH": str(tree / "node_modules")})
     said = log.read_text(encoding="utf-8", errors="replace").strip()
     say(said[-4000:])
@@ -3306,7 +3306,7 @@ def script_check(command: list[str], name: str) -> str:
 def check_reliable_lock() -> str:
     """Two copies' save lock, the start check and a backup from a newer version, on this system's own files."""
     tests = [f"tests/test_{n}.py" for n in ("save_lock_two_copies_1226", "start_check_1222", "newer_backup_1227")]
-    return script_check([sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider", "-o", "faulthandler_timeout=120", *tests], "reliable-lock")
+    return script_check([sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider", "-p", "no_message_box", "-o", "faulthandler_timeout=120", *tests], "reliable-lock")
 
 
 def check_reliable_days() -> str:

@@ -65,6 +65,8 @@ def child(spec: dict) -> None:
         kill_points.prepare(spec["name"], folder, Path(spec["box"]))
     elif job == "look":
         answer = kill_points.look(folder)
+        #: Files only: a folder is 0 bytes to Windows, so `backup-files` read as an empty backup after every kill.
+        answer["empty_backups"] = [n for n in answer["empty_backups"] if (folder / "backups" / n).is_file()]
     elif job == "reopen":
         answer = kill_points.reopen(folder)[1]
     else:
