@@ -31,6 +31,8 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+import small_disk  # beside this file, the folder a script is run from is on the path
+
 ROOT = Path(__file__).resolve().parents[1]
 PASSWORD = "bad-days-password"
 BARE = "Something went wrong inside"
@@ -52,9 +54,10 @@ class Server:
         self.folder, self.token = folder, ""
         self.log = Path(tempfile.mkstemp(prefix="bad-days-", suffix=".log")[1])
         plain = ["-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(self.port)]
+        self.out = self.log.open("w")
         self.process = subprocess.Popen(
             [sys.executable, *([str(ROOT / "scripts/soak_server.py"), "serve", str(folder), str(self.port)] if stepped else plain)],
-            cwd=root, stdout=self.log.open("w"), stderr=subprocess.STDOUT, start_new_session=True,
+            cwd=root, stdout=self.out, stderr=subprocess.STDOUT, start_new_session=True,
             env={**os.environ, "PYTHONPATH": str(root / "src"), "TESSELLATE_DATA_DIR": str(folder),
                  "TESSELLATE_NO_AUTO_INSTALL": "1", **env},
         )
@@ -103,12 +106,26 @@ class Server:
 
     def stop(self, how: int = signal.SIGTERM) -> None:
         if self.process.poll() is None:
-            self.process.send_signal(how)
+            if os.name == "nt":  # its children too: one left behind holds the log and the small disk open
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.process.pid)], capture_output=True, check=False)
+            else:
+                self.process.send_signal(how)
             try:
                 self.process.wait(20)
             except subprocess.TimeoutExpired:
                 self.process.kill()
                 self.process.wait()
+        self.out.close()
+
+    def drop_log(self) -> None:
+        """Windows lets go of an ended process's files a moment late: ask for a few seconds, then leave it in Temp."""
+        for _ in range(50):
+            try:
+                self.log.unlink(missing_ok=True)
+                return
+            except PermissionError:
+                time.sleep(0.2)
+        print(f"left behind, still held: {self.log}", flush=True)
 
 
 class Day:
@@ -128,7 +145,7 @@ class Day:
             yield server
         finally:
             server.stop()
-            server.log.unlink(missing_ok=True)
+            server.drop_log()
 
     def unopened(self, server: Server) -> None:
         """It did not start: fine when its last word is a sentence for the person."""
@@ -185,22 +202,21 @@ def _seed(server: Server, count: int = 12) -> dict[int, str]:
 
 
 @contextmanager
-def _small_disk(day: Day, size: str):  # noqa: ANN202
+def _small_disk(day: Day, megabytes: int):  # noqa: ANN202
     place = day.box / "disk"
     place.mkdir()
-    made = subprocess.run(["mount", "-t", "tmpfs", "-o", f"size={size}", "tmpfs", str(place)], capture_output=True, check=False)
-    if made.returncode:
-        day.said.append("skipped: needs root for a small disk")
+    if not small_disk.mount(place, megabytes):
+        day.said.append("skipped: needs root or an administrator for a small disk")
         yield None
         return
     try:
         yield place
     finally:
-        subprocess.run(["umount", "-l", str(place)], check=False)
+        small_disk.umount(place)
 
 
 def full_disk(day: Day) -> None:
-    with _small_disk(day, "40m") as place:
+    with _small_disk(day, 40) as place:
         if place is None:
             return
         with day.server(place / "n") as server:
@@ -224,25 +240,33 @@ def full_disk(day: Day) -> None:
             day.same(server, wanted, "with room again")
 
 
+def _takes_a_write(place: Path) -> bool:
+    try:
+        (place / "probe").write_bytes(b"x")
+    except OSError:
+        return False
+    return True
+
+
 def read_only(day: Day) -> None:
-    with _small_disk(day, "60m") as place:
+    with _small_disk(day, 60) as place:
         if place is None:
             return
-
-        def turn(how: str) -> bool:
-            return subprocess.run(["mount", "-o", f"remount,{how}", str(place)], capture_output=True, check=False).returncode == 0
 
         with day.server(place / "n") as server:
             wanted = _seed(server)
         # The folder is read-only from before the start: a file held open for writing stops a remount.
-        if not turn("ro"):
+        if not small_disk.writable(place, False):
             day.said.append("skipped: the disk would not turn read-only")
+            return
+        if _takes_a_write(place):
+            day.wrong.append("the disk said it is read-only and took a write: nothing was checked")
             return
         with day.server(place / "n") as server:
             if server.token:
                 _write_everything(day, server, wanted, "read only")
                 day.same(server, wanted, "read only")
-        turn("rw")
+        small_disk.writable(place, True)
         with day.server(place / "n") as server:
             _write_everything(day, server, wanted, "writable")
             day.same(server, wanted, "writable again")

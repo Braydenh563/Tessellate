@@ -19,7 +19,7 @@ import os
 import re
 import sys
 import threading
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
 from typing import Callable, NamedTuple
 from urllib.parse import parse_qs
@@ -711,6 +711,9 @@ def _startup_maintenance() -> None:
     #: when it last ran beside its Run now (`core/passes.py`).
     with jobruns.started_by("start-up"), jobruns.job_run("maintenance") as run:
         steps = (
+            #: First: each step can wait `LONGEST_HOLD` for a calm moment in an app in use, so
+            #: a pick started in its turn began minutes late. It only starts a background job.
+            ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_check_notebook_file", "Check the notebook file"),
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
@@ -725,7 +728,6 @@ def _startup_maintenance() -> None:
             ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_rewrite_old_pages", "Clear old copies of text from the database file"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
-            ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
             #: These two last: their length is the notebook's, and Stop ends either between two chunks.
@@ -736,7 +738,9 @@ def _startup_maintenance() -> None:
         for index, (step, words) in enumerate(steps):
             run.say(f"{words}.")
             try:
-                with afterunlock.turn():
+                #: The Setup pick takes no turn: it only starts a job of its own, and waiting for a calm
+                #: moment while the app is in use had it late or never (L-general-11804).
+                with nullcontext() if step == "_install_pending_extras" else afterunlock.turn():
                     getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
@@ -1728,6 +1732,8 @@ def _add_changelog_route(app: FastAPI, locked: list) -> None:
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
+                #: A window must not end on the loaded text's last line: the next month starts on it.
+                _changelog_reach(lines, older, end)
             nxt = end if end < len(lines) or older else None
             headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
             return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)

@@ -98,6 +98,8 @@
       build: (card) => {
         card.classList.add("inbox-card", "entity-card");
         const head = card.querySelector(".sheet-head");
+        //: The page's kind is its glyph: without one, the head guessed from the name (a generic window, or a graph for "Graph theory").
+        head.querySelector(".dialog-head-title")?.prepend(entityIcon(page.kind));
         const actions = document.createElement("span");
         actions.className = "dialog-head-actions";
         const menu = kebabMenu(entityMenuItems(page), `Actions for ${page.name}`);

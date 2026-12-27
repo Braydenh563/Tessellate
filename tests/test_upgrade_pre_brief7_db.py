@@ -17,7 +17,7 @@ from alembic.script import ScriptDirectory
 
 from tessellate.core.database import Entry
 from tessellate.core.database_manager import DatabaseManager, _ensure_alembic_baseline
-from tessellate.core.newer_notebook import migrations_root
+from tessellate.core.paths import bundle_root
 
 FIXTURE = Path(__file__).parent / "fixtures" / "pre_brief7_schema.sql"
 
@@ -64,7 +64,7 @@ def test_alembic_upgrades_it_to_head_without_a_duplicate_column_error(tmp_path):
     path = _old_db(tmp_path)
     DatabaseManager(path).engine.dispose()
     _ensure_alembic_baseline(path)  # the constructor skips it under pytest
-    root = migrations_root()
+    root = bundle_root()
     cfg = Config(str(root / "alembic.ini"))
     cfg.set_main_option("script_location", str(root / "migrations"))
     head = ScriptDirectory.from_config(cfg).get_current_head()

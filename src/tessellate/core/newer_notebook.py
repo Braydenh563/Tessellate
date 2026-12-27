@@ -6,24 +6,10 @@ Asked by a start, by a restore before the swap, and by a look inside a backup.
 from __future__ import annotations
 
 import sqlite3
-import sys
 from contextlib import closing
 from pathlib import Path
 
-
-def migrations_root() -> Path:
-    """Where `alembic.ini` and `migrations/` live, source or frozen.
-
-    Mirrors `api/app.py`'s own `FRONTEND_DIR` resolution exactly: same
-    directory depth from this file (`src/tessellate/core/`) to
-    the repo root, same `sys.frozen`/`_MEIPASS` split for a PyInstaller
-    build. Kept here rather than imported from `app.py` because `core/` is
-    the bottom layer (`deps.register_cache_reset`'s own docstring
-    already explains why that direction matters in this codebase).
-    """
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-    return Path(__file__).resolve().parents[3]
+from tessellate.core.paths import bundle_root
 
 
 def from_newer_version(db_path: Path) -> bool:
@@ -33,7 +19,7 @@ def from_newer_version(db_path: Path) -> bool:
             row = db.execute("SELECT version_num FROM alembic_version").fetchone()
     except sqlite3.DatabaseError:
         return False
-    ours = [path.read_text(encoding="utf-8") for path in (migrations_root() / "migrations" / "versions").glob("*.py")]
+    ours = [path.read_text(encoding="utf-8") for path in (bundle_root() / "migrations" / "versions").glob("*.py")]
     return bool(row and ours) and not any(row[0] in text for text in ours)
 
 

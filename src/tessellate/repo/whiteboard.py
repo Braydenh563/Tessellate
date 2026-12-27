@@ -235,11 +235,8 @@ def board_stats(db: Session) -> tuple[dict, dict, dict, dict, dict]:
 def counts_on(db: Session, board_id: int | None) -> tuple[int, int, int, int]:
     """(cards, sketches, objects, link sketches) on one board, or on the default board for None."""
 
-    def where(model):  # noqa: ANN001, ANN202
-        return model.board_id.is_(None) if board_id is None else model.board_id == board_id
-
     def count(model, *extra) -> int:  # noqa: ANN001
-        return db.scalar(select(func.count()).select_from(model).where(where(model), *extra)) or 0
+        return db.scalar(select(func.count()).select_from(model).where(_on(model, board_id), *extra)) or 0
 
     return (
         count(WhiteboardNode),
@@ -278,19 +275,15 @@ def objects_by_id(db: Session, board_id: int | None) -> list[WhiteboardObject]:
 
 def board_stamps(db: Session, board_id: int | None) -> list[tuple[int, str]]:
     """(count, latest update) of the cards, sketches and objects, then of the cards' notes, on one board."""
-
-    def on(model):  # noqa: ANN001, ANN202
-        return model.board_id.is_(None) if board_id is None else model.board_id == board_id
-
     stamps = []
     for model in (WhiteboardNode, WhiteboardSketch, WhiteboardObject):
-        row = db.execute(select(func.count(), func.max(model.updated_at)).where(on(model))).one()
+        row = db.execute(select(func.count(), func.max(model.updated_at)).where(_on(model, board_id))).one()
         stamps.append((row[0], str(row[1])))
     cards = db.execute(
         select(func.count(), func.max(Entry.updated_at))
         .select_from(WhiteboardNode)
         .join(Entry, Entry.id == WhiteboardNode.entry_id)
-        .where(on(WhiteboardNode))
+        .where(_on(WhiteboardNode, board_id))
     ).one()
     stamps.append((cards[0], str(cards[1])))
     return stamps

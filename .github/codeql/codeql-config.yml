@@ -47,7 +47,7 @@ paths-ignore:
   - src/tessellate/vendor/vaderSentiment.py
   - src/tessellate/ai/data/vader
 
-# One query is left out. "Mismatch between signature and use of an overridden method"
+# Two queries are left out. The first: "Mismatch between signature and use of an overridden method"
 # took 2m32s in the run of 2026-12-22 09:06 and never ended in the ten runs after it:
 # it started at 12:23:45 (run 51055738990) and 02:08:17 (run 51224311379), was the only
 # query still going when the 20-minute limit stopped the job, and held the memory the
@@ -57,3 +57,8 @@ paths-ignore:
 query-filters:
   - exclude:
       id: py/inheritance/incorrect-overridden-signature
+  # The second never ends on this code since 2026-12-26 21:00Z: one core for the whole job, which its 20 minutes then cut before
+  # the last fifty queries, security ones among them. tests/test_complexity.py holds import cycles at load at none
+  # and does not let the ones inside functions grow; CodeQL's py/unsafe-cyclic-import still runs.
+  - exclude:
+      id: py/cyclic-import

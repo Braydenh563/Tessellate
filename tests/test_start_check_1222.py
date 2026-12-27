@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import errno
 import sqlite3
+import sys
 import threading
 
 import pytest
@@ -102,10 +103,13 @@ def test_the_launcher_prints_the_sentence_and_no_traceback(notebook, monkeypatch
 
     monkeypatch.setenv("TESSELLATE_DATA_DIR", str(notebook))
     monkeypatch.setattr(start_check, "_probe", _refusing(errno.EROFS))
+    boxed = []
+    monkeypatch.setattr(launcher, "message_box", boxed.append)  # on Windows the real one waits for a press
     with pytest.raises(SystemExit) as stopped:
         launcher._run_server_holding_lock()
     assert stopped.value.code == 1
     assert "cannot write to its folder" in capsys.readouterr().err
+    assert all("cannot write to its folder" in words for words in boxed) and len(boxed) == (sys.platform == "win32")
     assert not (notebook / "instance.lock").exists()
 
 

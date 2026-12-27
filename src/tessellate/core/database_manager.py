@@ -23,6 +23,7 @@ from tessellate.core import concurrency, database_ids, database_url, newer_noteb
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 from tessellate.core.database_base import opened
+from tessellate.core.paths import bundle_root
 
 
 _logger = logging.getLogger("tessellate.database")
@@ -173,7 +174,7 @@ def _at_head(db_path: Path) -> bool:
             if db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (_SET_ASIDE,)).fetchone():
                 return False
             current = {row[0] for row in db.execute("SELECT version_num FROM alembic_version")}
-        return bool(current) and current == _script_heads(newer_notebook.migrations_root() / "migrations" / "versions")
+        return bool(current) and current == _script_heads(bundle_root() / "migrations" / "versions")
     except (sqlite3.Error, OSError, UnicodeDecodeError):
         return False
 
@@ -227,7 +228,7 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
         from alembic.runtime.migration import MigrationContext
         from sqlalchemy import create_engine as _create_engine
 
-        root = newer_notebook.migrations_root()
+        root = bundle_root()
         ini_path = root / "alembic.ini"
         if not ini_path.is_file():
             _logger.warning("Alembic config not found at %s, skipping", ini_path)

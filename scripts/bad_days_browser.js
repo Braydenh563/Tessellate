@@ -380,8 +380,9 @@ const DAYS = {
   let failed = 0;
   for (const name of names) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), `bad-days-${name}-`));
-    // Needs root: a disk of its own, small enough to fill.
-    if (name === "disk_full") execFileSync("mount", ["-t", "tmpfs", "-o", "size=96m", "tmpfs", dir]);
+    // A disk of its own, small enough to fill: root, or a Windows administrator.
+    const disk = (what, ...size) => execFileSync(PYTHON, [path.join(ROOT, "scripts", "small_disk.py"), what, dir, ...size]);
+    if (name === "disk_full") disk("mount", "96");
     const server = new Server(dir);
     const [said, gone, errors, started] = [[], [], [], Date.now()];
     let browser;
@@ -396,7 +397,7 @@ const DAYS = {
     } finally {
       await browser?.close();
       await server.kill();
-      if (name === "disk_full") execFileSync("umount", ["-l", dir]);
+      if (name === "disk_full") disk("umount");
       fs.rmSync(dir, { recursive: true, force: true });
     }
     failed += gone.length + errors.length ? 1 : 0;

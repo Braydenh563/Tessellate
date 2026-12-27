@@ -22,3 +22,26 @@ def test_a_media_link_ticket_never_reaches_the_log():
     line = '127.0.0.1:5000 - "GET /media/a.pdf?once=Zk3s9QxY HTTP/1.1" 200'
     scrubbed = logbuffer.scrub_query_strings(line)
     assert "Zk3s9QxY" not in scrubbed and "once=[redacted]" in scrubbed
+
+
+def test_words_looked_up_never_reach_the_log_through_an_address_object():
+    """httpx2 logs its URL object, and an error's trace names the address asked for: neither is a `str` argument."""
+    import logging
+
+    import httpx2
+
+    url = httpx2.URL("http://127.0.0.1:8888/search?q=my+diagnosis&limit=5")
+    log = logging.getLogger("tessellate.test_address_objects")
+    handler = logbuffer.BufferHandler()
+    log.addHandler(handler)
+    seen = logbuffer.latest_seq()
+    try:
+        log.warning("HTTP Request: %s %s", "GET", url)
+        try:
+            raise ValueError(f"no answer from {url}")
+        except ValueError as error:
+            log.exception("The search failed: %s", error)
+    finally:
+        log.removeHandler(handler)
+    kept = "\n".join(r["message"] + r["trace"] for r in logbuffer.since(seen) if r["logger"] == log.name)
+    assert "diagnosis" not in kept and kept.count("q=[redacted]&limit=5") >= 3, kept
