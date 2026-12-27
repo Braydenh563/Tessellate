@@ -612,14 +612,14 @@ _MEDIA_ADDRESS = re.compile(r"\]\(/media/[^)\s]*")
 def _picture_bytes(data_dir: Path, content: str) -> list[object]:
     """What each picture the words name holds: two uploads of one picture have two addresses. One that is not there is
     None; one sealed with no key at hand is like no other."""
-
-    def held(file: Path) -> object:
+    held: list[object] = []
+    for address in re.findall(r"\]\((/media/[^\s)]+)", content):
+        file = data_dir / "media" / Path(address).name
         try:
-            return hashlib.sha256(sealed_files.read(file)).digest() if file.is_file() else None
+            held.append(hashlib.sha256(sealed_files.read(file)).digest() if file.is_file() else None)
         except sealed_files.SealedLocked:
-            return object()
-
-    return [held(data_dir / "media" / Path(address).name) for address in re.findall(r"\]\((/media/[^\s)]+)", content)]
+            held.append(object())
+    return held
 
 
 def already_here(session: Session, data_dir: Path, title: str, content: str) -> Document | None:
