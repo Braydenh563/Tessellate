@@ -2,10 +2,18 @@
 // and brought back; and the Timeline, which puts notes and reminders on one
 // axis. No model: the plain-words reader is the app's own (no AI needed).
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, reloadApp, clickSettled } = require("../helpers");
+const { newDesign, watchErrors, openApp, openTab, api, reloadApp, clickSettled } = require("../helpers");
 
 function reminderRow(page, text) {
   return page.locator("#tab-reminders li", { hasText: text });
+}
+
+// New reminder opens the form in the new design; with the old one chosen it is always on the page.
+async function openForm(page) {
+  if (!(await newDesign(page))) return false;
+  await page.click("#reminders-new");
+  await expect(page.locator("#reminder-text")).toBeVisible();
+  return true;
 }
 
 test("a reminder typed in plain words gets a due time, survives a reload, and can be marked done", async ({ page }) => {
@@ -14,13 +22,16 @@ test("a reminder typed in plain words gets a due time, survives a reload, and ca
   await openTab(page, "reminders");
   // Five figures: four can be a clock time ("Sam 2109"), and the box then rightly asks whether it is one.
   const who = `Sam ${70000 + (Date.now() % 10000)}`;
-  await page.click("#reminder-magic");
+  // The new design has one form, whose first field reads the words (blend-days.js, `oneForm`).
+  const [box, add] = (await openForm(page)) ? ["#reminder-text", "#reminder-add"] : ["#reminder-magic", "#reminder-magic-add"];
+  await page.click(box);
   await page.keyboard.insertText(`call ${who} tomorrow evening`);
-  await page.click("#reminder-magic-add");
-  await expect(page.locator("#reminder-magic-status")).toContainText(`Call ${who}`);
+  await page.click(add);
+  const find = async () => (await api(page, "/reminders")).find((r) => r.text === `Call ${who}`);
+  await expect.poll(find, { message: "no reminder was saved" }).toBeTruthy();
+  if (box === "#reminder-magic") await expect(page.locator("#reminder-magic-status")).toContainText(`Call ${who}`);
 
-  const made = (await api(page, "/reminders")).find((r) => r.text === `Call ${who}`);
-  expect(made, "no reminder was saved").toBeTruthy();
+  const made = await find();
   const due = new Date(made.due_at);
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -44,7 +55,7 @@ test("a reminder moved to the bin comes back with Undo", async ({ page }) => {
   await openTab(page, "reminders");
   const text = `Return the drill ${Date.now() % 10000}`;
   // The pickers and their own text field are behind More options (L-ui-modernisation-603).
-  await page.click("#reminder-more > summary");
+  if (!(await openForm(page))) await page.click("#reminder-more > summary");
   await page.fill("#reminder-text", text);
   await page.click("#reminder-add");
   const row = reminderRow(page, text);

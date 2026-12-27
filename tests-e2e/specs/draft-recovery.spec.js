@@ -14,7 +14,7 @@ const fs = require("fs");
 const path = require("path");
 const config = require("../playwright.config.js");
 const { signIn } = require("../global-setup.js");
-const { openApp, reloadApp, api, noteRow, clickNoteBox } = require("../helpers");
+const { openPart, openApp, reloadApp, api, noteRow, editNote, clickNoteBox } = require("../helpers");
 
 const PORT = config.PORT + 7;
 const URL = `http://127.0.0.1:${PORT}`;
@@ -93,7 +93,7 @@ test("typed drafts in Capture, Quick note and the edit form survive a killed ser
 
     // Capture: title, body and tags, typed.
     await page.evaluate(() => switchTab("notes"));
-    await page.click('#notes-subtabs [data-section="capture"]');
+    await openPart(page, "capture");
     await page.fill("#entry-title", words.title);
     await clickNoteBox(page);
     await page.keyboard.insertText(words.capture);
@@ -108,7 +108,7 @@ test("typed drafts in Capture, Quick note and the edit form survive a killed ser
     // The edit form: opened on the note, a line added, not saved.
     await page.evaluate(() => loadEntries());
     const row = await noteRow(page, made.id);
-    await row.locator('button[aria-label^="Edit this note"]').click();
+    await editNote(page, row);
     const body = row.locator('.cm-content[aria-label="Note text"]');
     await body.click();
     await page.keyboard.press("Control+End");
@@ -130,11 +130,11 @@ test("typed drafts in Capture, Quick note and the edit form survive a killed ser
     const offer = page.locator(".toast", { hasText: "unsaved changes" });
     await expect(offer).toBeVisible({ timeout: 15_000 });
     await offer.getByRole("button", { name: "Open them" }).click();
-    const form = page.locator(`#entry-list > li[data-id="${made.id}"] textarea.note-edit-box`);
+    const form = page.locator(`:is(#entry-list, #blend-note) li[data-id="${made.id}"] textarea.note-edit-box`);
     await expect(form).toHaveValue(/The ferry leaves at nine and the last one back is at six/);
 
     await page.evaluate(() => switchTab("notes"));
-    await page.click('#notes-subtabs [data-section="capture"]');
+    await openPart(page, "capture");
     await expect(page.locator("#entry-content")).toHaveValue(words.capture);
     await expect(page.locator("#entry-title")).toHaveValue(words.title);
 

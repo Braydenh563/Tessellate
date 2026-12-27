@@ -5,7 +5,7 @@
 // runs here and not on the shared seeded one.
 const fs = require("fs");
 const { test, expect } = require("@playwright/test");
-const { openFoldOf, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp } = require("../helpers");
+const { openPart, openFoldOf, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp } = require("../helpers");
 
 test.describe.configure({ mode: "serial" });
 
@@ -98,7 +98,7 @@ test("the empty notebook says what to do, and a first note is saved and says why
   const errors = watchErrors(page);
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="browse"]');
+  await openPart(page, "browse");
   // An empty list is a sentence with a next step, not a blank.
   await expect(page.getByText("Your notebook is empty")).toBeVisible();
   await expect(page.getByText("Type a thought and Atlas files it for you.")).toBeVisible();

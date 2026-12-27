@@ -2,7 +2,7 @@
 // whole after a reload with the seeded documents untouched; download it as
 // Markdown; bring a Markdown file in as a document.
 const { test, expect } = require("@playwright/test");
-const { holdFirstNotes, watchErrors, openApp, openTab, api, reloadApp } = require("../helpers");
+const { docTitle, holdFirstNotes, watchErrors, openApp, openTab, api, reloadApp } = require("../helpers");
 
 async function documentList(page) {
   const body = await api(page, "/documents?limit=100");
@@ -24,8 +24,8 @@ test("Library, Create, New document makes a new document, not the last one opene
   const title = `Packing plan ${Date.now() % 100000}`;
   // The title box is focused and empty: a new document is only made on its
   // first edit (dogfood 1025 item 16), so a cancelled one leaves no row.
-  await expect(page.locator("#doc-title")).toBeFocused();
-  await expect(page.locator("#doc-title")).toHaveValue("");
+  await expect(await docTitle(page)).toBeFocused();
+  await expect(await docTitle(page)).toHaveValue("");
   await page.keyboard.insertText(title);
   await page.locator('#tab-documents .cm-content[aria-label="Document text"]').click();
   await page.keyboard.insertText("Passports, chargers, the rail pass.");
@@ -44,7 +44,7 @@ test("Library, Create, New document makes a new document, not the last one opene
   expect(untouched.content).toBe(seeded.content);
 
   await openApp(page, `/#/docs/${made.id}`);
-  await expect(page.locator("#doc-title")).toHaveValue(title);
+  await expect(await docTitle(page)).toHaveValue(title);
   await expect(page.locator("#tab-documents .cm-content")).toContainText("the rail pass");
   expect(errors).toEqual([]);
 });
@@ -55,10 +55,10 @@ test("a link to an older document opens that document, not the newest", async ({
   const older = docs[docs.length - 1];
   expect(older.id).not.toBe(docs[0].id);
   await openApp(page, `/#/docs/${older.id}`);
-  await expect(page.locator("#doc-title")).toHaveValue(older.title);
+  await expect(await docTitle(page)).toHaveValue(older.title);
   // And it stays: the tab's own first load does not replace it.
   await page.waitForTimeout(1500);
-  await expect(page.locator("#doc-title")).toHaveValue(older.title);
+  await expect(await docTitle(page)).toHaveValue(older.title);
 });
 
 test("a document downloads as Markdown with its text", async ({ page }) => {
@@ -67,7 +67,7 @@ test("a document downloads as Markdown with its text", async ({ page }) => {
   const content = "A line of its own to look for in the file.\n\nAnd a second one.";
   const doc = await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: "Download me", content }) });
   await openApp(page, `/#/docs/${doc.id}`);
-  await expect(page.locator("#doc-title")).toHaveValue(doc.title);
+  await expect(await docTitle(page)).toHaveValue(doc.title);
   await page.click("#doc-dock-menu > summary");
   // Download sits in its own submenu (Export ›).
   await page.locator(".menu-group:has(#doc-export-md) > button").first().click();
@@ -119,7 +119,7 @@ for (const late of [false, true]) test(`words typed just before a reload are kep
     body: JSON.stringify({ title: `Packing list ${Date.now() % 100000}`, content: "Passport and tickets." }),
   });
   await openApp(page, `/#/docs/${made.id}`);
-  await expect(page.locator("#doc-title")).toHaveValue(made.title);
+  await expect(await docTitle(page)).toHaveValue(made.title);
   // The save is held, never answered, so the reload lands inside the pause
   // whatever the load: under CI settings the 1.2 s autosave sometimes landed
   // first and there was nothing left to keep.

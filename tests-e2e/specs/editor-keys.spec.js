@@ -4,7 +4,7 @@
 // does and reads the text back, because the faults lived between the keymap
 // and the surface adapter, where a unit test cannot see them.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, clickNoteBox } = require("../helpers");
+const { docTitle, openNoteSearch, openPart, watchErrors, openApp, openTab, api, clickNoteBox } = require("../helpers");
 
 async function openNewDoc(page, content = "Start.") {
   await openApp(page);
@@ -63,7 +63,7 @@ test("Ctrl+B with nothing selected leaves the placeholder selected, so typing re
 async function openCaptureBox(page) {
   await openApp(page);
   await openTab(page, "notes");
-  await page.click('#notes-subtabs [data-section="capture"]');
+  await openPart(page, "capture");
   const live = page.locator('.cm-content[aria-label="New note"]');
   // A click upgrades the textarea to the live editor, as it does for a person; focus may have upgraded it already.
   await clickNoteBox(page);
@@ -171,6 +171,8 @@ test("toolbar menus close after an item is chosen", async ({ page }) => {
   const summary = page.locator('#doc-toolbar summary[aria-label^="Style"]:visible').first();
   const menu = summary.locator("xpath=..");
   const before = await docText(page);
+  // Beside the new design's column the strip is narrower and Style waits behind its fold; this puts every tool out.
+  if (!(await summary.isVisible())) await page.locator('#doc-toolbar [aria-label^="Expand the toolbar"]').click();
   await summary.click();
   await expect(menu).toHaveAttribute("open", "");
   await menu.locator('button[data-md="underline"]').click();
@@ -189,7 +191,7 @@ test("Read mode shows the title once and no live formatting toolbar", async ({ p
   await expect(page.locator("#doc-toolbar"), "the edit toolbar stayed live in Read").toBeHidden();
   const shown = await page.evaluate(() => [...document.querySelectorAll("#doc-preview h1")].filter((h) => h.offsetParent).length);
   expect(shown, "the title is drawn again above the text").toBe(0);
-  await expect(page.locator("#doc-title")).toBeVisible();
+  await expect(await docTitle(page)).toBeVisible();
   await page.evaluate(() => setDocView("live"));
   await expect(page.locator("#doc-toolbar")).toBeVisible();
   expect(errors).toEqual([]);
@@ -204,6 +206,7 @@ test("a note card shows heading words, not heading hashes", async ({ page }) => 
   // list: reload it, or the note shows only when boot's load lost the race.
   await page.evaluate(() => loadEntries());
   await openTab(page, "notes");
+  await openNoteSearch(page);
   await page.fill("#note-search", mark);
   const body = page.locator("#tab-notes .entry-content", { hasText: `Sub heading ${mark}` }).first();
   await expect(body).toBeVisible();
