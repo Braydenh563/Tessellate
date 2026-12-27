@@ -79,4 +79,6 @@ claude/w-notefix2-1226 10300
 claude/w-win8-1226 10350
 claude/w-slop8-1226 10400
 claude/w-small7-1226 10450
-claude/w-roam-opus8-1227 10200
+claude/w-import-1227 10550
+claude/w-roam-opus9-1227 10600
+claude/w-roam-sonnet12-1227 10650
