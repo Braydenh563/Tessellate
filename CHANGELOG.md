@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Guided tour: the companion step in Settings shows on a phone (it was dropped, because its setting is far down the page).
 - Connections and the map: "Mentioned, not linked" no longer lists a note or document that is already connected, linked or attached.
 - Chat and Ask: an answer about a board, or quoting a line with bold or a link in it, no longer says "Edited since this answer" on a note nobody touched.
 - Dashboard: asking for the week's unused feature no longer sends some 250 names on every visit. It asks whether one is due, and sends the names only when it is, in the request body.

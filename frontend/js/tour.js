@@ -814,6 +814,9 @@
       // Before the visibility test: a hover-only control is not visible until
       // its card is revealed, and would otherwise time out and be dropped.
       tourReveal(found.el);
+      //: A setting far down its page is scrolled to before it is judged: off screen, its group's fade is not
+      //: repainted and it read as opacity 0 for as long as it was waited for, so the step was dropped.
+      if (step.settings && found.el?.isConnected && !tourOnScreen(found.el)) tourBringIntoView(found.el);
       if (tourVisible(found.el)) {
         const box = found.el.getBoundingClientRect();
         const key = [box.left, box.top, box.width, box.height].map(Math.round).join(",");
@@ -1138,6 +1141,9 @@
   function tourReveal(el) {
     for (const card of document.querySelectorAll(".tour-reveal")) card.classList.remove("tour-reveal");
     el?.closest?.(".library-card")?.classList.add("tour-reveal");
+    //: A setting inside a folded group (A companion, shut on a phone) is drawn by opening its group, else the step
+    //: has nothing to point at and is dropped.
+    for (let fold; (fold = el?.closest?.("details.settings-fold:not([open])")); ) fold.open = true;
   }
 
   //: **A wait shows as a wait** (L-general-14). A walk that has to load a tab
