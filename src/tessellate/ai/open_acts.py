@@ -12,6 +12,7 @@ Ask and in Chat.
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -34,9 +35,9 @@ _ASK = re.compile(rf"{ACT_LEAD}{_VERB}\s+(?P<rest>.+?)\s*[.!]*$", re.I)
 _KIND_FIRST = re.compile(rf"^{_ARTICLE}(?P<kind>{_KIND_WORD})\s+(?:(?:called|named|titled)\s+)?(?P<name>.+)$", re.I)
 _KIND_LAST = re.compile(rf"^{_ARTICLE}(?P<name>.+?)\s+(?P<kind>{_KIND_WORD})$", re.I)
 _QUOTES = " '\"“”‘’"
-#: A note with no title, as an answer names it: "your note of 2 December" (`composer_slots`, `chat_moved`).
+#: A note with no title, as an answer names it: "your note of 2 December", or "December 2" (`day_said`, either order).
 _BY_DAY = re.compile(
-    r"^(?:your|my|the) note of (?P<day>today|yesterday|(?:\w+day )?\d{1,2} (?:" + MONTH_ALT + r")(?: \d{4})?)$",
+    r"^(?:your|my|the) note of (?P<day>today|yesterday|(?:\w+day,? )?(?:\d{1,2} (?:" + MONTH_ALT + r")|(?:" + MONTH_ALT + r") \d{1,2})(?:,? \d{4})?)$",
     re.I,
 )
 #: A topic or a question, not a title: these stay with the note search and the composer.
@@ -199,10 +200,18 @@ def _written_on(session: Session, said: str) -> list[dict]:
     from tessellate.core.config import loaded_users_clock, user_now
     from tessellate.core.database import Entry
 
-    today, wanted = user_now(deps.get_config()).date(), said.casefold()
+    def plain(words: str) -> str:
+        return re.sub(r"^\w+day,? ", "", words.casefold()).replace(",", "") if words.casefold() != "today" and words.casefold() != "yesterday" else words.casefold()
+
+    def names(day: date) -> set[str]:
+        ago = {0: "today", 1: "yesterday"}.get((today - day).days)
+        #: A year said, this year's too: a `today` of another year makes `day_said` add it.
+        return {plain(day_said(day, today)), plain(day_said(day, date(1, 1, 1))), ago}
+
+    today, wanted = user_now(deps.get_config()).date(), plain(said)
     rows = {r["id"]: r for r in _note_rows(session, {r["id"] for r in _board_rows(session)}) if r["title"]}
     made = session.execute(select(Entry.id, Entry.created_at).where(Entry.id.in_(rows))).all()
-    return [rows[i] for i, at in made if day_said(loaded_users_clock(at).date(), today).casefold() == wanted]
+    return [rows[i] for i, at in made if wanted in names(loaded_users_clock(at).date())]
 
 
 def _offered(found: list[dict], parsed: dict) -> dict:
