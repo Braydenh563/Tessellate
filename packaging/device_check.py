@@ -2437,7 +2437,7 @@ def check_installed_ocr() -> str:
             row = lambda extra: next(e for e in ask("/extras?sizes=false")["extras"] if e["id"] == extra)  # noqa: E731
             need(row("rapidocr")["installed"] and row("rapidocr").get("bundled"), f"RapidOCR does not come with the app: {row('rapidocr')}")
             readers = ask("/ocr-readers?settled=true")
-            need(not readers["tesseract"], f"Tesseract is here, so this proves nothing about RapidOCR: {readers['engine']}")
+            need(not readers["engine"]["tesseract"], f"Tesseract is here, so this proves nothing about RapidOCR: {readers['engine']}")
 
             def read(words: str, name: str, turn: int = 0, seconds: int = 120) -> tuple[str, dict]:
                 sent = page.evaluate(UPLOAD, [printed(words, turn), name])
