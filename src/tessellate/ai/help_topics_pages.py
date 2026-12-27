@@ -656,7 +656,7 @@ PAGE_TOPICS: list[dict] = [
             "- A topic's bar sets bold, core idea, size, colour, icon, shape and the line's own weight.\n"
             "- Right-click a topic, Topic colour (Branch colour past the first trunk).\n"
             "- Its corner square resizes it, and Shift scales the words. The chevron collapses or expands the branch.\n"
-            "## Lines and branches\n- Right-click a line to reverse, label or cut it. Double-click it to label it, and its grip straightens it.\n"
+            "## Lines and branches\n- Right-click a line to reverse, label or cut it. Press it to bring its grips to the front; double-click labels it.\n"
             "- More, Branch draws a boundary or summarises a topic; select several side by side to summarise them together.\n"
             "- On this topic, Comment… starts a thread. Present, in the top bar, shows one branch at a time, and Esc ends.\n"
             "## The canvas\n- Double-click the canvas for a new trunk, and right-click it for the map's menu.\n"

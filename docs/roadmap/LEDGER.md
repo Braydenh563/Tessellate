@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 32 | 4 | 1 | 21 | 36 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
-| mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
+| mindmap | 0 | 1 | 0 | 2 | 7 | 1 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 49 | 8 | 0 | 21 | 57 |
-| all | 0 | 126 | 19 | 4 | 107 | 145 |
+| all | 0 | 125 | 19 | 4 | 107 | 144 |
 
 ## Dispatch
 
@@ -96,7 +96,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-49** `mindmap` blocked-hardware, M: Mind map pick-up and first pan frame still 200 to 400 ms at 4x with Atlas on after the warm was moved out. From L-mindmap-48 remainder, worker visual 2026-12-21. Evidence: mapperf 200 topics 4x Atlas on: drag pick-up frame 217 to 394 ms and pan worst about 220 ms with and without the doc warm gated (3 runs each); unprofiled. Next: CDP profile the first drag frame. Worker visual2 2026-12-21: CDP profile of the first drag step (200 topics, 4x, Atlas on) found three avoidable costs, fixed: the app-wide toast peek read the toast box rect on every pointermove (a forced layout per drag move with no toast up), the trash target's rect was read right after showing it (now from an IntersectionObserver), and a carried branch regex-tested every inside line's path (20 ms). Sampled JS in the step 126 ms before, 67 and 76 after; ThreadTime pick-up drag 228/370/521 before, 379/344/259 after, branch 326/226/352 before, 247/287/211 after (3 runs each; ThreadTime swings by 150 ms run to run on this box). The remainder is the renderer's own work: a trace of the step has main thread 211 ms of which input JS 140 ms at 4x and the rest lifecycle (layerize, hit test, paint), on this container's software raster; reading it on real hardware needs the owner's machine. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
 - [ ] **L-mindmap-8500** `mindmap` owner-call, M: Branches taper from thick to thin again, plainly visible, on the new look too. From owner, 2026-12-26 ~16:44Z. Evidence: Owner: 'what happened to the thick to not so thick lines?? are they still there in the map? I liked them'. whiteboard-map-notes.js WB_MAP_RIBBON_CALM cut the taper from 6.5 to 2 (WIDE, THIN) down to 3.5 to 2 on main branches and 2 to 1.75 on the rest (decision 49) Built and held 2026-12-26: a revert of this repo's commit "Hold: the new mind map lines" brings it back; waits for the owner's look at the pictures.
 - [ ] **L-mindmap-8501** `mindmap` owner-call, M: Line styles for the whole map and one branch, picked from small drawings: tapered, even, dotted, dashed, double, hand-drawn, curved, elbow, straight. From owner, 2026-12-26 ~16:46Z. Evidence: Owner: 'can there be line styles??'. The Branch line menu has thickness, shape (curved, elbow, straight), dashed and arrowhead, for one topic, as word lists Built and held 2026-12-26: a revert of this repo's commit "Hold: the new mind map lines" brings it back; waits for the owner's look at the pictures.
-- [ ] **L-mindmap-8503** `mindmap` open, S: A map line's bend handle dragged behind a topic can no longer be pressed. From red sweeps agent, 2026-12-26. Evidence: maplinkcue run on ce1d6e960
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.

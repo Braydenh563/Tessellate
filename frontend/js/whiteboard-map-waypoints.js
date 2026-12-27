@@ -222,6 +222,16 @@
     //: for itself, plus the one thing the hand-rolled version could not do,
     //: swallowing the click the lift synthesises.
     wireLongPress(hit, (event, point) => wbOpenMapLinkOrMenu(childId, point.x, point.y));
+    //: **A press on a line selects the topic it leads to**, which lifts its grips over every topic
+    //: (L-mindmap-8503): a bend grip left behind a topic could not be pressed from the line itself.
+    //: On the release, not a `click`: the canvas takes the pointer on the press, so a click never reached the line.
+    hit.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || window.currentTool !== "select" || event.target.closest?.(".wb-map-edge-handle, .wb-map-edge-end, .wb-map-edge-label")) return;
+      const { clientX: x, clientY: y } = event;
+      document.addEventListener("pointerup", (up) => {
+        if (Math.hypot(up.clientX - x, up.clientY - y) < 5) setTimeout(() => selectWbItem("object", childId), 0);
+      }, { capture: true, once: true });
+    });
     //: **Double-click a line to say what it means** (the conventions pass:
     //: Miro, tldraw and XMind all label a connector this way). The label
     //: itself already answered a double-click; a line with no label yet had
