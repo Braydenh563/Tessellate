@@ -83,11 +83,6 @@
     return `n-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
 
-  //: The server is gone, rather than answering no: `fetch` itself threw.
-  function noteServerGone(error) {
-    return error instanceof TypeError;
-  }
-
   //: The bytes staged pictures and files are, sealed in IndexedDB: quick-note-files.js.
   //: A staged picture is `![name](staged:key)`; with its bytes gone it is only its name.
   const stripStagedUrls = (text) => String(text || "").replace(/!\[([^[\]\n]*)\]\(staged:[^()\n]*\)/g, "[$1]");
@@ -98,8 +93,12 @@
   const heldFor = (id) => (id === undefined ? {} : { "X-Workspace-ID": id });
   const noteIsPrivate = (body) => (body.private ?? Boolean(prefsCache?.new_notes_private)) || spaceIsPrivate(body.held_space ?? activeSpaceId());
 
-  //: Hold a note for later. Answers whether it is held; with `held` ({images, files}) a promise of that.
-  function noteOutboxAdd(body, held) {
+  let waitsFor = "the app answers"; // as the last failure had it, for the notice and the rows
+
+  //: Hold a note for later, `error` being why it did not land. Answers whether it is held; with `held` ({images,
+  //: files}) a promise of that.
+  function noteOutboxAdd(body, held, error) {
+    waitsFor = heldUntil(error) || waitsFor;
     const key = body.client_key || newNoteClientKey();
     //: `held_space`: it goes into the space it was written in, wherever the person is when the server answers.
     const push = async (extra) => {
@@ -120,7 +119,8 @@
   //: same retry, the same notice. One held edit per note: the newest words go
   //: out with the `base_hash` of the text the form first opened on, so a change
   //: made elsewhere meanwhile is still refused, not overwritten.
-  async function noteEditOutboxAdd(id, body, shut = false) {
+  async function noteEditOutboxAdd(id, body, shut, error) {
+    waitsFor = heldUntil(error) || waitsFor;
     const earlier = noteOutbox().find((item) => item.edit_id === id);
     //: The one that waits is sealed and not open here: its `base_hash` is not to be had, so the form keeps the words.
     if (earlier?.shut) return false;
@@ -133,8 +133,8 @@
     return written;
   }
 
-  //: Save a note, or hold it when the server is gone. Answers `{ saved }` or
-  //: `{ queued: true }`; a refusal (a 4xx, a 5xx) is thrown as it would be.
+  //: Save a note, or hold it when it cannot land yet (`heldUntil`). Answers `{ saved }` or
+  //: `{ queued }`, what it waits for; a refusal is thrown as it would be.
   //: `heldReminder` (L497): the quick note's reminder chip, kept with a held
   //: note and set once the note is in and has an id; never sent as the note.
   //: `held` ({images, files}): the pictures the words name by a staged address, sent first, and the files that wait
@@ -147,8 +147,8 @@
       return { saved: await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...payload, content: rewriteStagedUrls(payload.content, urls) }) }) };
     } catch (error) {
       //: `online`: the caller needs the new note's id (files to attach), so it is never held for later.
-      if (online || !noteServerGone(error) || !(await noteOutboxAdd(heldReminder ? { ...payload, held_reminder: heldReminder } : payload, held))) throw error;
-      return { queued: true };
+      if (online || !heldUntil(error) || !(await noteOutboxAdd(heldReminder ? { ...payload, held_reminder: heldReminder } : payload, held, error))) throw error;
+      return { queued: heldUntil(error) };
     }
   }
 
@@ -247,7 +247,10 @@
           await remindHeld(saved, heldReminder, headers);
           if (saved.filing_state === "pending") watchFiling(saved, { quiet: true });
         } catch (error) {
-          if (api.later(error)) break;
+          if (api.later(error)) {
+            waitsFor = heldUntil(error) || waitsFor;
+            break;
+          }
           if (error.status === 423) continue; // its private space is shut
           //: Answered and refused (a note over the size cap, say): resending
           //: would be refused forever, so the words go back where they can be
@@ -269,6 +272,7 @@
       return sent;
     })().finally(() => {
       noteOutboxFlushing = null;
+      renderNoteOutbox();
       scheduleNoteOutboxFlush();
     });
     return noteOutboxFlushing;
@@ -299,7 +303,7 @@
     const edits = held.filter((item) => item.edit_id).length;
     const turns = held.filter(isTurn).length;
     const parts = [[count - edits - turns, "note"], [edits, "edit"], [turns, "chat answer"]].filter(([n]) => n).map(([n, what]) => nounCount(n, what));
-    setLabel(text, `ph:cloud-slash ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")} ${count === 1 ? "is" : "are"} kept on this device until the app answers.`);
+    setLabel(text, `ph:cloud-slash ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")} ${count === 1 ? "is" : "are"} kept on this device until ${waitsFor}.`);
   }
 
   //: A held note is a pending row at the top of `#entry-list`, in the note
@@ -337,8 +341,8 @@
       const meta = document.createElement("div");
       meta.className = "entry-meta note-meta";
       const waiting = chip("ph:cloud-slash Waiting to save", "item-label");
-      waiting.title = "Kept here until the app answers";
-      waiting.setAttribute("aria-description", "Kept on this device until the app answers. It is sent on its own.");
+      waiting.title = `Kept here until ${waitsFor}`;
+      waiting.setAttribute("aria-description", `Kept on this device until ${waitsFor}. It is sent on its own.`);
       meta.appendChild(waiting);
       if (item.blobs) meta.appendChild(chip("ph:paperclip Files kept with it", "item-label"));
       for (const tag of item.tags || []) meta.appendChild(chip(tag, "tag hashtag"));
@@ -519,7 +523,7 @@
       if (result.queued) {
         //: The reminder chip needs the saved note's id, which a held note does
         //: not have yet: it is held with the note and set when the note goes in.
-        toast(`Saved on this device. It goes into your notebook as soon as the app answers.${heldReminder ? " Its reminder is set then too." : ""}`);
+        toast(`Saved on this device. It goes into your notebook as soon as ${result.queued}.${heldReminder ? " Its reminder is set then too." : ""}`);
         return;
       }
       const saved = result.saved;
@@ -740,7 +744,7 @@
       return null;
     });
     if (!result) return;
-    if (result.queued) return toast(voiceLine("done", "Saved here. It is sent when the app answers again"));
+    if (result.queued) return toast(voiceLine("done", `Saved on this device. It goes into your notebook as soon as ${result.queued}`));
     const id = result.saved.id;
     refreshEntries([id]);
     const bin = async () => {

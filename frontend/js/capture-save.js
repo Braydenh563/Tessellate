@@ -298,15 +298,15 @@ function filedByText(saved) {
 }
 
 
-//: **The server is gone, not the note** (INBOX 434): held in the outbox
+//: **The note cannot land yet, and is not lost** (INBOX 434, `heldUntil`): held in the outbox
 //: (quick-note.js) and the box cleared; staged pictures and files go with it
 //: (IndexedDB, L-world-class-115). When storage refuses, the words stay, saying
 //: why. Answers whether it said anything.
 async function heldOffline(error, body, contentBox, titleBox, sent) {
-  if (!(error instanceof TypeError)) return false;
+  if (!heldUntil(error)) return false;
   const status = $("save-status");
-  if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }))) {
-    status.textContent = "Tessellate is not answering. Your note is kept here. Save again when it is back.";
+  if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }, error))) {
+    status.textContent = `This could not be saved. Your note is kept here. Save again as soon as ${heldUntil(error)}.`;
     status.classList.add("error");
     return true;
   }

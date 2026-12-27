@@ -491,7 +491,7 @@
       };
       const copyAnswer = () => copyToClipboard(t.answerRaw);
       if (api.later(error) && createNoteSafely.turn) t.bubble.held = await createNoteSafely.turn(payload, { conv: t.convRef, replaces: replaces && !t.checkpointed, landed });
-      if (t.bubble.held) toast("This answer is kept on this device. It goes into the chat as soon as the app answers.", "info", { action: ["Copy the answer", copyAnswer] });
+      if (t.bubble.held) toast(`This answer is kept on this device. It goes into the chat as soon as ${heldUntil(error) || "the app answers"}.`, "info", { action: ["Copy the answer", copyAnswer] });
       else toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", copyAnswer] });
     },
     // The saved turn's part on screen: the chat's address and name when this made it, its usage, its place in the list.

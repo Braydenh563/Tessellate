@@ -99,7 +99,7 @@
       box.value = box.value.startsWith(sent) ? box.value.slice(sent.length).trimStart() : box.value;
       prefs.words(DRAFT, box.value, shut());
       if (made.queued) {
-        captureStatus("Saved on this device. It goes into your notebook as soon as the app answers.");
+        captureStatus(`Saved on this device. It goes into your notebook as soon as ${made.queued}.`);
         return closeSoon(2500);
       }
       captureStatus("Saved.");

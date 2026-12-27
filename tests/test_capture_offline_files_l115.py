@@ -12,6 +12,9 @@ posted, then the files attach to it. Driven with Playwright
 
 import re
 from pathlib import Path
+
+import pytest
+
 from tests._js_run import function, run
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
@@ -34,6 +37,7 @@ const renderCaptureFiles = () => said.push(["chips", captureStagedFiles]), focus
 
 def _held_offline(body):
     source = "\n".join(function("capture-save.js", name) for name in ("heldOffline", "heldOffline.form", "heldOffline.left", "nextCapture"))
+    source += "\n" + function("prefs.js", "heldUntil")
     return run(source, _HELD, body)
 
 
@@ -45,6 +49,21 @@ def test_the_staged_bytes_are_held_with_the_note_not_refused():
     got = _held_offline(_SAVE + " return { ok, said, staged: captureStagedFiles };")
     assert got["ok"] is True and got["staged"] == []
     assert got["said"] == [["held", "body", ["picture"], ["file"]], "images let go", "form reset", ["chips", []]]
+
+
+@pytest.mark.parametrize("status, waits", [(507, "there is room on this computer's disk"), (503, "the notebook can be written to again")])
+def test_a_full_disk_or_a_busy_notebook_holds_the_note_and_names_what_it_waits_for(status, waits):
+    """L-general-6552: such a note stayed in the form until Save was pressed again, though a board's change went in by itself."""
+    fault = _SAVE.replace('new TypeError("offline")', f'Object.assign(new Error("no"), {{ status: {status} }})')
+    assert _held_offline(fault + " return { ok, staged: captureStagedFiles };") == {"ok": True, "staged": []}
+    told = _held_offline("stored = false; " + fault + " return status.textContent;")
+    assert told == f"This could not be saved. Your note is kept here. Save again as soon as {waits}."
+
+
+@pytest.mark.parametrize("status", [400, 401, 413, 422, 500])
+def test_a_refusal_or_the_apps_own_error_is_never_held(status):
+    fault = _SAVE.replace('new TypeError("offline")', f'Object.assign(new Error("no"), {{ status: {status} }})')
+    assert _held_offline(fault + " return { ok, said, staged: captureStagedFiles };") == {"ok": False, "said": [], "staged": ["file"]}
 
 
 def test_a_hold_that_fails_keeps_the_words_and_the_files_and_says_so():
@@ -67,7 +86,7 @@ def test_the_outbox_stores_blobs_in_indexeddb_and_flushes_them_in_order():
     order = [flush.index(s) for s in ("quickNoteFiles.upload(", "rewriteStagedUrls(", 'apiJson("/entries", { method: "POST"', "quickNoteFiles.drop(", "uploadStagedFiles(")]
     assert order == sorted(order)
     # a network failure mid-way keeps both the item and the bytes for the next try
-    assert "if (api.later(error)) break;" in flush
+    assert re.search(r"if \(api\.later\(error\)\) \{\s+waitsFor = heldUntil\(error\) \|\| waitsFor;\s+break;", flush)
     # the pending row names the held pictures and files instead of a broken staged url
     assert "stripStagedUrls(body)" in text and "Files kept with it" in text
 

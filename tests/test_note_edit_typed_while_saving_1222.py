@@ -17,6 +17,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._js_run import function
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -51,7 +52,7 @@ def _node(script: str):
     fields = source.index("    const fields = () =>") if "    const fields = () =>" in source else None
     helpers = source[fields : source.index("\n", fields)] if fields else ""
     take = source.index("    const takeText = (current) => {")
-    helpers += "\n" + source[take : source.index("\n    };\n", take) + 8]
+    helpers += "\n" + function("prefs.js", "heldUntil") + "\n" + source[take : source.index("\n    };\n", take) + 8]
     close = source.index("  async function closeNoteForm() {")
     helpers += "\n" + source[close : source.index("\n  }\n", close) + 5]
     listed = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")

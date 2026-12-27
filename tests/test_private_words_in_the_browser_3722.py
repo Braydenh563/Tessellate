@@ -14,6 +14,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
+from tests._js_run import function
 from tests.test_held_files_page_3340 import HARNESS
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -39,9 +40,12 @@ const more = (ctx, state) => ({
   },
   fileKey: ctx.apiJson,
   api: { later: (error) => !error.status || Boolean(error.isLockout) || error.status >= 500 || error.status === 429 },
+  heldUntil,
 });
 const atRest = () => JSON.stringify([...stored]);
 """
+    + function("prefs.js", "heldUntil")
+    + "\n"
 )
 assert PAGE.count("state.fire = fire") == PAGE.count("more(ctx, state)); vm") == PAGE.count("dispatchEvent: (e) => (fire") == PAGE.count("init?.detail") == 1
 

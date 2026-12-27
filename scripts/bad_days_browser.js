@@ -1,17 +1,19 @@
 // Bad days with the page open, on a real server: the half of scripts/bad_days.py that needs a browser.
 //
-//   node scripts/bad_days_browser.js [server_gone|answer_cut|board|two_windows|asleep] ...
+//   node scripts/bad_days_browser.js [server_gone|answer_cut|board|two_windows|asleep|disk_full|held_database] ...
 //
 //   server_gone  the server is killed while words are typed into Capture, a note's edit form and a document,
 //                stays away for GONE seconds (default 60), and is started again on the same folder;
 //   answer_cut   the model, the connection and then the app itself go away in the middle of an answer;
 //   board        two windows write on one board, and the app goes away and comes back while one of them goes on;
 //   two_windows  two windows and a phone change one note and one document at the same moment;
-//   asleep       the computer sleeps for nine hours with a half-typed note open, and wakes on the next day.
+//   asleep       the computer sleeps for nine hours with a half-typed note open, and wakes on the next day;
+//   disk_full, held_database  a note, a new note and a document are saved while the disk is full (root) or another
+//                program holds the database; both end, and everything is in without a second press.
 //
 // Every word typed must be in the notebook, in the form, or offered back, and nothing may be overwritten without
 // being asked. One line for each, exit 1 when a word is lost.
-const { spawn } = require("child_process");
+const { execFileSync, spawn } = require("child_process");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -88,7 +90,68 @@ const openDoc = async (page, id) => {
 const save = (page) => page.keyboard.press("Control+s");
 const heard = (page) => page.evaluate(() => [...document.querySelectorAll(".toast, .confirm-title, #save-status, #doc-saved, #doc-conflict, .status-banner")].filter((e) => e.offsetParent).map((e) => e.textContent.trim().replace(/\s+/g, " ").slice(0, 110)).filter(Boolean));
 
+// The same three writes under a fault that ends by itself or is put right: a note's form, a document and a new note.
+async function writeThrough({ page, say, lost }, what, mend) {
+  const [form, fresh, more] = [`An edit during ${what}.`, `A new note during ${what}.`, `A line during ${what}.`];
+  const note = await api(page, "/entries", "POST", { content: "The plan as it was." });
+  const doc = await api(page, "/documents", "POST", { title: "Plan", content: "The document as it was." });
+  await openNote(page, note.id);
+  const end = await mend.begin();
+  step(what);
+  await type(page, EDIT, ` ${form}`);
+  await save(page);
+  await wait(mend.told);
+  say([`note: ${await heard(page)}`]);
+  await page.evaluate(() => document.querySelector('#notes-subtabs [data-section="capture"]').click());
+  await page.locator(".cm-content[aria-label='New note']").click();
+  await page.keyboard.type(fresh);
+  await page.click("#save-btn");
+  await wait(mend.told);
+  say([`new note: ${await heard(page)}`]);
+  await openDoc(page, doc.id).catch((e) => lost(`${what}: a document cannot be opened to read: ${e.message.split("\n")[0]}`));
+  await type(page, DOC, ` ${more}`);
+  await wait(mend.told + 2000);
+  say([`document: ${await heard(page)}`]);
+  await end();
+  step("over");
+  let seen = null;
+  const all = async () => {
+    const [entries, one, written] = [await api(page, "/entries?limit=20"), await api(page, `/entries/${note.id}`), await api(page, `/documents/${doc.id}`)];
+    seen = { note: one.content.includes(form), fresh: entries.filter((e) => e.content.includes(fresh)).length, document: written.content.includes(more) };
+    return seen.note && seen.fresh === 1 && seen.document;
+  };
+  if (!await until(all, 45000)) lost(`45 s after ${what}: ${JSON.stringify(seen)}; on screen: ${await heard(page)}`);
+}
+
 const DAYS = {
+  async disk_full(day) {
+    const filler = path.join(day.server.dir, "filler");
+    await writeThrough(day, "a full disk", {
+      told: 2500,
+      begin: async () => {
+        const file = fs.openSync(filler, "w");
+        for (let size = 1 << 20; size >= 1; size = size >> 1) {
+          try { for (;;) if (fs.writeSync(file, Buffer.alloc(size, 1)) < size) break; } catch { /* a smaller piece may fit */ }
+        }
+        fs.closeSync(file);
+        return async () => fs.rmSync(filler);
+      },
+    });
+  },
+
+  async held_database(day) {
+    await writeThrough(day, "a held database", {
+      told: 9000,
+      begin: async () => {
+        const db = fs.readdirSync(day.server.dir).find((f) => f.endsWith(".db"));
+        const hold = "import sqlite3,sys\nd=sqlite3.connect(sys.argv[1],timeout=20,isolation_level=None)\nd.execute('BEGIN IMMEDIATE')\nprint('held',flush=True)\nsys.stdin.read()";
+        const child = spawn(PYTHON, ["-c", hold, path.join(day.server.dir, db)], { stdio: ["pipe", "pipe", "ignore"] });
+        await new Promise((resolve) => child.stdout.once("data", resolve));
+        return async () => child.stdin.end();
+      },
+    });
+  },
+
   async server_gone({ server, page, say, lost }) {
     const note = await api(page, "/entries", "POST", { content: "The plan as it was." });
     const doc = await api(page, "/documents", "POST", { title: "Plan", content: "The document as it was." });
@@ -294,6 +357,8 @@ const DAYS = {
   let failed = 0;
   for (const name of names) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), `bad-days-${name}-`));
+    // Needs root: a disk of its own, small enough to fill.
+    if (name === "disk_full") execFileSync("mount", ["-t", "tmpfs", "-o", "size=96m", "tmpfs", dir]);
     const server = new Server(dir);
     const [said, gone, errors, started] = [[], [], [], Date.now()];
     let browser;
@@ -308,6 +373,7 @@ const DAYS = {
     } finally {
       await browser?.close();
       await server.kill();
+      if (name === "disk_full") execFileSync("umount", ["-l", dir]);
       fs.rmSync(dir, { recursive: true, force: true });
     }
     failed += gone.length + errors.length ? 1 : 0;

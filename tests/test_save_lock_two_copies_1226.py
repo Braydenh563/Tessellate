@@ -106,5 +106,6 @@ def test_a_folder_that_takes_no_lock_still_saves(monkeypatch, tmp_path):
 
 def test_the_app_locks_in_its_own_folder(client):
     made = client.post("/entries", json={"content": "a note"}).json()
-    assert client.put(f"/entries/{made['id']}", json={"content": "a note, changed"}).status_code == 200
+    changed = client.put(f"/entries/{made['id']}", json={"content": "a note, changed"})
+    assert changed.status_code == 200
     assert (Path(deps.get_config().data_dir) / save_lock.FILE).exists()

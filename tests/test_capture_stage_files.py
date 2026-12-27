@@ -122,7 +122,7 @@ def test_a_failed_save_keeps_everything_staged_and_offers_try_again():
     assert "Press Save to try again." in retry and "attach" in retry
     assert 'captureCardField("save").textContent = "Save"' in _body(CARD, "resetCaptureCard")
     note = _js("quick-note.js")
-    assert "online || !noteServerGone(error)" in note, "a note that needs its id is never held for later"
+    assert "online || !heldUntil(error)" in note, "a note that needs its id is never held for later"
 
 
 def test_a_finished_save_and_a_reset_revoke_every_object_url():

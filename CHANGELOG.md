@@ -11,6 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: a note made private in v0.3.2 or before** left its words readable in the notebook file's change log. They are sealed the next time you unlock.
 - **Fixed: an answer cut off when the app or the connection went away** was lost, and the chat kept the question alone. The words are kept on this device and go into the chat when the app answers, and the line says that instead of "network error".
 - **Fixed: a card, drawing or text box put on a board while the app was away** was lost if the app had been restarted, or if you reloaded the page. It now waits through the password, sealed, and a full disk no longer throws it away.
+- **Fixed: a note saved while the disk is full or the notebook is busy** went nowhere until Save was pressed again. It now waits on this device, says what it waits for, and goes in by itself, as it already did with the app away.
 - **Fixed: two copies of the app on one notebook folder** could both save the same note at the same moment, and one save covered the other. The later one is now told, as between two windows.
 - An empty backup's message says what can leave one like it, and to choose another.
 - A small file of the app's own that a crash or a disk left torn (its opening settings, an undo record, a saved key) no longer stops a setting from being saved or answers a bare error.

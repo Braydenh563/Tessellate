@@ -354,6 +354,14 @@ prefs.rootPx = () => {
 //: "after it has drawn" (tests/test_frontend_wake_sources.py counts them). **Here, with the first file both pages load**
 //: (ledger L744): the desk companion's page loads avatars.js and atlas.js, which call it after every mood change, but
 //: not dashboard.js, where it was declared ("afterFrames is not defined" on the desk, found measuring its CPU).
+//: What a write that could not land now waits for, or "" when it was refused and belongs with the person: the app is
+//: gone, or it answers that its folder takes no write yet (503: busy, unplugged; 507: full). Its words are then held on
+//: this device and sent again. "as soon as" and "until" both read on into it.
+function heldUntil(error) {
+  if (error instanceof TypeError) return "the app answers";
+  return { 503: "the notebook can be written to again", 507: "there is room on this computer's disk" }[error?.status] || "";
+}
+
 function afterFrames(fn, count = 2) {
   requestAnimationFrame(() => (count > 1 ? afterFrames(fn, count - 1) : fn()));
 }
