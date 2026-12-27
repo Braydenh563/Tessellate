@@ -17,8 +17,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Text, pictures and passages added to a note keep whatever was written to it in the same moment, and Undo of an added clip or a linked mention never removes later words.
 - A goal's step and its reminder are one thing: the step shows when it rings, its menu sets one, and ticking, renaming, removing or restoring the step does the same to the reminder. A deleted goal's reminders no longer keep ringing.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
-- Restoring a backup soon after a start works: the start-up work it waits for no longer waits for it in turn, which ended
-  in "A background job is still running".
 - Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
 - Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
 - Chat: "what are my most common tags" has its cards again, each with its share of the notes and its newest one, above the list of notes.
