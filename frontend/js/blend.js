@@ -433,6 +433,7 @@ blend.shell = () => {
     //: An open board is the whole page: its own bar is the line, and "Boards" on it is the way back.
     document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
     if (!blend.wide.matches) bar.place(tab), blend.shell.named();
+    if (document.body.classList.contains("settings-open") && !blend.settings.asked) (blend.settings.asked = true), blend.settings();
     foot.querySelector(".is-settings").ariaCurrent = document.body.classList.contains("settings-open") ? "page" : null;
     side.classList.toggle("is-all", $("library-subtab-all").classList.contains("active"));
     const section = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
@@ -1731,6 +1732,9 @@ blend.reached = (changes) => {
 blend.ask = () => lazyScript("/js/blend-ask.js").then(() => blend.ask());
 //: So is Chat (blend-chat.js): it dresses its answers as Ask does its own.
 blend.chat = () => lazyScript("/js/blend-ask.js").then(() => lazyScript("/js/blend-chat.js")).then(() => blend.chat());
+
+//: And Settings (blend-settings.js), the first time it opens.
+blend.settings = () => lazyScript("/js/blend-settings.js").then(() => blend.settings(true));
 
 blend.dark = () => document.documentElement.dataset.mode === "dark";
 
