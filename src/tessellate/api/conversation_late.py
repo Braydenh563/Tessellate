@@ -42,12 +42,13 @@ def _own_row(messages: list[dict], key: str | None) -> int | None:
 
 
 def placed(session: Session, messages: list[dict], pair: list[dict], turn: _Turn, *, last: bool = False) -> list[dict]:
-    """`messages` with this turn in it: over its own row, else over the last one (`last`: another try at it), else at
-    the end. A turn that waited writes over the last one only if that asks the same question: it may be another's."""
+    """`messages` with this turn in it: over its own row, else (`last`: another try at it) over the pair that asked
+    this, else at the end. Not simply over the last pair: another window may have asked more since this one was drawn,
+    and its turns are not this answer's to write over."""
     at = _own_row(messages, turn.turn_key)
-    if at is None and last and len(messages) >= 2:
-        same = messages[-2].get("content") == pair[0]["content"]
-        at = len(messages) - 2 if same or turn.waited_ms is None else None
+    if at is None and last:
+        asked = pair[0]["content"]
+        at = next((i for i in range(len(messages) - 2, -1, -2) if messages[i].get("content") == asked), None)
     replaced = [] if at is None else messages[at : at + 2]
     #: Shut since it was asked: the new answer is kept and the held one is not written over, so it goes after.
     if at is None or private_answers.unreadable(session, replaced):

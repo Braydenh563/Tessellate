@@ -83,12 +83,13 @@
     } else {
       await ensureModule("translate");
       const status = await apiJson("/translate/status", { silent: true }).catch(() => null);
-      if (!status?.installed || !status.pairs?.length) {
+      const pair = captionPair(status);
+      if (!pair) {
         toast(status?.hint || "Translate needs the offline translator, in Settings, Packages.", "info");
         return;
       }
       //: The two lines the dock shows are translated at once; older ones are not.
-      Object.assign(captionTranslate, { on: true, pair: status.pairs.find((p) => `${p.from}-${p.to}` === prefs.get("translate-pair")) || status.pairs[0], out: captionRun.lines.slice(0, -2).map(() => ""), busy: false });
+      Object.assign(captionTranslate, { on: true, pair, out: captionRun.lines.slice(0, -2).map(() => ""), busy: false });
     }
     button.setAttribute("aria-pressed", String(captionTranslate.on));
     $("captions-dock").classList.toggle("is-translating", captionTranslate.on);
@@ -281,11 +282,22 @@
     return true;
   }
 
+  //: The installed pair Translate uses: the one last picked in Translate, else the first.
+  function captionPair(status) {
+    if (!status?.installed) return null;
+    return status.pairs?.find((p) => `${p.from}-${p.to}` === prefs.get("translate-pair")) || status.pairs?.[0];
+  }
+
   //: The Translate button shows only when the offline translator is installed,
-  //: so a press never lands on "needs a package".
+  //: so a press never lands on "needs a package", and its title names the pair.
   function captionOfferTranslate() {
     apiJson("/translate/status", { silent: true })
-      .then((status) => $("captions-translate").classList.toggle("hidden", !(status?.installed && status.pairs?.length)))
+      .then((status) => {
+        const button = $("captions-translate");
+        const pair = captionPair(status);
+        button.classList.toggle("hidden", !pair);
+        if (pair) button.title = `Translate, ${pair.label}`;
+      })
       .catch(() => {});
   }
 

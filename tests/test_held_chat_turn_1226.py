@@ -53,7 +53,8 @@ def test_another_try_at_an_answer_that_waited_replaces_only_its_own_question(cli
     assert _said(client, chat) == ["One?", "Better."]
     client.post(f"/conversations/{chat}/turns", json=_turn("Two?", "Second.", "c"))
     client.put(f"/conversations/{chat}/turns/last", json=_turn("One?", "Best.", "d", waited_ms=5))
-    assert _said(client, chat) == ["One?", "Better.", "Two?", "Second.", "One?", "Best."], "nothing is written over"
+    #: In its own place, as `replace_last_turn` has it since another window's later turns are looked past, not only spared.
+    assert _said(client, chat) == ["One?", "Best.", "Two?", "Second."], "the turn asked since is not written over"
 
 
 def test_an_answer_that_waited_keeps_the_time_it_was_given(client):

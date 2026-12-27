@@ -228,22 +228,24 @@ def _attached_files(session: Session, file_ids: list[int]) -> list[dict]:
             body = ""
         if len(body) > ATTACHED_FILE_CHARS:
             body = body[:ATTACHED_FILE_CHARS] + "\n\n[…truncated]"
-        header = f"File: {attachment.filename}"
-        found.append(
-            {
-                "id": attachment.id,
-                "content": f"{header}\n\n{body}" if body else f"{header}\n\n(no readable text)",
-                "category": "File",
-                "kind": "file",
-                #: A file's words were written by somebody else (audit 1028
-                #: E4): the turn starts tainted, so a write asks first.
-                "from_outside": True,
-                "attached": True,
-                "connected": False,
-                "match_info": None,
-            }
-        )
+        found.append(_file_row(attachment.id, attachment.filename, body))
     return found
+
+
+def _file_row(row_id: int, name: str, body: str) -> dict:
+    """An attached file as a note-shaped context row; its name is a clue even when nothing could be read."""
+    header = f"File: {name}"
+    return {
+        "id": row_id,
+        "content": f"{header}\n\n{body}" if body else f"{header}\n\n(no readable text)",
+        "category": "File",
+        "kind": "file",
+        #: A file's words were written by somebody else (audit 1028 E4): the turn starts tainted, so a write asks first.
+        "from_outside": True,
+        "attached": True,
+        "connected": False,
+        "match_info": None,
+    }
 
 
 def _on_a_private_note(session: Session, attachment) -> bool:  # noqa: ANN001
@@ -275,19 +277,7 @@ def _attached_media_files(session: Session, media_ids: list[int]) -> list[dict]:
         except Exception:  # noqa: BLE001 - an unreadable file is still worth naming
             body = ""
         body = (body or (upload.ocr_text or "").strip())[:ATTACHED_FILE_CHARS]
-        header = f"File: {upload.original_name}"
-        found.append(
-            {
-                "id": upload.id,
-                "content": f"{header}\n\n{body}" if body else f"{header}\n\n(no readable text)",
-                "category": "File",
-                "kind": "file",
-                "from_outside": True,
-                "attached": True,
-                "connected": False,
-                "match_info": None,
-            }
-        )
+        found.append(_file_row(upload.id, upload.original_name, body))
     return found
 
 

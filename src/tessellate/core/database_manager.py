@@ -357,11 +357,11 @@ class DatabaseManager(IndexesMixin):
         if not stamped:
             self._add_missing_columns()
         database_ids.make_ids_permanent(self.engine, Base.metadata)
-        if not stamped:
-            self._stamp_schema()
         self._backfill_inherited_workspaces()
         self._drop_orphan_links()
         self._ensure_fts5(refill=not stamped)
+        if not stamped:  # last: a start cut off before the word index was mended does it again
+            self._stamp_schema()
         self._ensure_indexes()
         self._ensure_readings_view()
         # See _ensure_alembic_baseline's own docstring for why this is

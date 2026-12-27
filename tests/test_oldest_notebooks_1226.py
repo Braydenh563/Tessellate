@@ -205,6 +205,25 @@ def test_an_index_an_earlier_upgrade_filled_twice_is_mended_by_the_next_start(tm
     assert _word_index_is_sound(path)
 
 
+def test_a_start_cut_off_before_the_index_is_mended_mends_it_next_time(tmp_path, monkeypatch):
+    path = _written_by("0.3.2", tmp_path / "old.db")
+
+    def killed(self, refill=False):
+        raise SystemExit
+
+    with monkeypatch.context() as cut, pytest.raises(SystemExit):
+        cut.setattr(DatabaseManager, "_ensure_fts5", killed)
+        DatabaseManager(path)
+    with closing(sqlite3.connect(path)) as conn, conn:
+        assert conn.execute("SELECT count(*) FROM sqlite_master WHERE name = 'entries_fts_ai'").fetchone()[0] == 0
+        conn.execute("INSERT INTO entries_fts (rowid, content, tags) SELECT id, content, tags FROM entries")
+        conn.execute("CREATE TRIGGER entries_fts_ai AFTER INSERT ON entries BEGIN"
+                     " INSERT INTO entries_fts(rowid, content, tags) VALUES (new.id, new.content, new.tags); END")
+    assert not _word_index_is_sound(path)
+    DatabaseManager(path).engine.dispose()
+    assert _word_index_is_sound(path)
+
+
 @pytest.mark.parametrize("release", RELEASES)
 def test_an_old_release_s_backup_is_restored_into_this_one(client, release):
     """The notebook file is what those releases' backups are: a copy of it, under the older name."""

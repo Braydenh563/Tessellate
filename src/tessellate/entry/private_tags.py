@@ -31,6 +31,7 @@ from sqlalchemy.orm import Session
 from tessellate.entry import private_files, provenance
 from tessellate.ai import adapt_capture
 from tessellate.core import crypto, jobs, vault
+from tessellate.core.database_base import PackedText
 from tessellate.core.database import Entry, EntryRevision, seal_row, unseal_row
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry.manager import tags_from_json
@@ -162,6 +163,7 @@ def seal_legacy(session: Session | None = None) -> int:
 
 def _seal_columns(session: Session, key: bytes) -> int:
     sealed = 0
+    packed = PackedText()
     queries = (
         ("entries", ("tags", "suggested_tags", "discarded_tags"), "is_private = 1"),
         ("entry_revisions", ("tags", "content"), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
@@ -174,7 +176,11 @@ def _seal_columns(session: Session, key: bytes) -> int:
                 text(f"SELECT id, {column} FROM {table} WHERE {where} AND {column} IS NOT NULL AND {column} != '' AND {column} NOT LIKE :p"),  # noqa: S608 (names are literals above)
                 {"p": crypto.PREFIX + "%"},
             ).all()
-            for row_id, value in rows:
+            for row_id, held in rows:
+                # A past version is kept packed (`PackedText`): bytes, sealed or plain, which LIKE cannot tell apart.
+                value = packed.process_result_value(held, None)
+                if value.startswith(crypto.PREFIX):
+                    continue
                 conn.execute(text(f"UPDATE {table} SET {column} = :v WHERE id = :i"), {"v": crypto.encrypt(key, value), "i": row_id})  # noqa: S608
                 sealed += 1
     return sealed
