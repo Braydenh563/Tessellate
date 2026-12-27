@@ -8,6 +8,9 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Setting the first password could answer with an error just after installing on Windows, and a meeting note put in the bin kept its reminder until a meetings screen had been opened.
+- Duplicating a repeating reminder keeps the days it leaves out, and a calendar file with two series under one id gives each its own exceptions.
+- Undo: pressed after a note was edited again, an Undo (a tick, a tag, a wrap-up, a picture, a property, a transcript) leaves that edit and says so, rather than writing the older text over it.
+- Guide and Chat: "What can Atlas change in my notebook?" answers with a short line for each kind of change and the full list behind a press; a long reply no longer folds its opening away and leaves only its ending open.
 - Chat: "summarise everything tagged running" (or a category) covers every one of those notes, under the tag's own name, the note that defines the subject first.
 - Chat: "when are the swimming lessons?" keeps the hour ("Wednesdays at 5pm"); it said only the day. "What is X linked to" names every link when there are more than three.
 - Chat: "which board has the most cards", "list my files" and "my tags, most used first" are answered from the notebook's own rows; "got anything interesting for me?" is a question again, not a job said done.

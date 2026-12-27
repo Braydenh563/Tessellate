@@ -66,6 +66,8 @@ class ReminderCreate(DetailIn):
     #: rule below otherwise refuses.
     restore: bool = False
     done: bool = False
+    #: Duplicate's door: the reminder this one is a copy of, whose repeat it takes whole (`copy_series`).
+    like: int | None = None
 
     @field_validator("repeat_zone")
     @classmethod
@@ -559,6 +561,8 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
         **reminder_detail.stored(body.model_dump()),
         **reminder_events.stored(body.kind, body.end_at),
     )
+    if body.like is not None:
+        reminder_repo.copy_series(session, reminder, body.like)
     session.commit()
     return {**_to_out(session, reminder), "duplicate": twin is not None}
 
