@@ -1169,11 +1169,16 @@
     return allEntries.find((entry) => entry.id === id) || null;
   }
 
+  //: A tag's link in a reply or a table (`#/notes?tag=x`) is no route of the router's: it filters the Notes list here.
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.('a[href^="#/notes?tag="]');
+    if (!link) return;
+    event.preventDefault();
+    filterNotesByTag(decodeURIComponent(link.getAttribute("href").slice("#/notes?tag=".length)));
+  });
+
   //: Said as words of its own: a note "Milk" is not said by "Milkman".
-  function saysWhole(text, line) {
-    const literal = line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, "u").test(text);
-  }
+  const saysWhole = (text, line) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeForFind(line)}(?![\\p{L}\\p{N}])`, "u").test(text);
 
   function replyNotePreviews(answers) {
     const ids = [];

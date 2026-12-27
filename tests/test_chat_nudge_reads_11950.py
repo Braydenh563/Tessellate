@@ -1,4 +1,7 @@
-"""An ask that only reads is not offered Agent mode as if it would change something (L-chat-11950)."""
+"""Source text: the nudge and the reply kit are page JS that only a browser runs whole.
+
+An ask that only reads is not offered Agent mode as if it would change something (L-chat-11950), and a tag's link is
+a link the reply kit opens (`#/notes?tag=x` matched no route, so the link went nowhere)."""
 
 from __future__ import annotations
 
@@ -27,3 +30,8 @@ def test_only_a_request_for_change_is_offered_the_agent():
     script = f"{RULES}\nconsole.log(JSON.stringify({json.dumps(list(CASES))}.map(looksLikeAnAgentRequest)));"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     assert dict(zip(CASES, json.loads(out), strict=True)) == CASES
+
+
+def test_a_tags_link_opens_the_notes_with_that_tag():
+    kit = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8")
+    assert """'a[href^="#/notes?tag="]'""" in kit and "filterNotesByTag(decodeURIComponent(" in kit

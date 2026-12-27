@@ -167,3 +167,9 @@ def stands(session: Session, ids: list[int]) -> list[dict]:
         {"id": row.id, "gone": bool(row.is_deleted), "pinned": bool(row.pinned), "archived": row.archived_at is not None, "tags": tags_from_json(row.tags)}
         for row in rows.values() if not note_is_sealed(row.is_private)
     ] + [{"id": i, "gone": True, "pinned": False, "archived": False, "tags": []} for i in ids if i not in rows and i not in kept]
+
+
+def contents_newer_than(session: Session, entry_id: int, where: tuple, limit: int) -> list[str]:
+    """The words of the notes written after `entry_id`, newest first, under the reader's `where`."""
+    written = select(Entry.created_at).where(Entry.id == entry_id).scalar_subquery()
+    return [c or "" for c in session.scalars(select(Entry.content).where(Entry.created_at > written, *where).order_by(Entry.created_at.desc()).limit(limit))]

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 17 | 3 | 1 | 21 | 20 |
+| chat | 0 | 18 | 3 | 1 | 21 | 21 |
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 50 | 8 | 0 | 17 | 58 |
-| all | 0 | 102 | 14 | 1 | 97 | 116 |
+| all | 0 | 103 | 14 | 1 | 97 | 117 |
 
 ## Dispatch
 
@@ -73,6 +73,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-11200** `chat` open, M: Chat's spelling fix turns the right verb 'lend' into 'lent'. From w-composer6 60-question compare. Evidence: no model, 'how much did I lend Tom?' opens 'I took that to mean how much did I lent Tom'; same on claude/hub-1219-ledger
 - [ ] **L-chat-11953** `chat` open, S: 'latest on X' gives the old date after a later move (not reproduced here; recheck after w-moved2 merges). From hub B composer8 review 2026-12-27. Evidence: review item 9, gutter repair and sofa
 - [ ] **L-chat-13150** `chat` open, M: A later move of a yearless date is missed when the first date is read as past. From composer10. Evidence: src/tessellate/ai/moved_on.py:483; note written 17 Jul: named_days reads '2 February' as past, recognise reads next year
+- [ ] **L-chat-13151** `chat` open, M: Plain asks the composer still answers badly. From composer10. Evidence: 60 seeded questions, clock 2026-11-09, same on hub-b: 'where am i staying' (hotel note ignored), 'how was my last run' (answers from help), 'whats my passport number' (says none, note has it), 'anything about insurance' and 'do i have any reminders' (poor), 'how many books is that', 'what was it before' (says the current rent), 'has rent gone up' cites 'one-line note' twice
 
 ## whiteboard
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored

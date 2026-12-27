@@ -18,7 +18,7 @@ from tessellate.ai.tools._common import _visible
 from tessellate.api import library_offers, moved_out
 from tessellate.core import config
 from tessellate.core.calendar_words import day_said
-from tessellate.core.database import Entry
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import reminders as reminder_repo
 
 _WHEN = re.compile(
@@ -75,9 +75,8 @@ def _is_its_news(session: Session, change: moved_on.Change, asked: frozenset[str
     """"What's the latest on Harlow": the launch in the note headed Harlow moved, and no note about Harlow is newer."""
     if not asked <= _names(change):
         return False
-    written = session.query(Entry.created_at).filter(Entry.id == change.now.note.id).scalar_subquery()
-    since = session.query(Entry.content).filter(Entry.created_at > written, *_visible()).order_by(Entry.created_at.desc()).limit(_NEWER_READ)
-    return not any(asked <= frozenset(study.content_stems(content or "")) for (content,) in since)
+    since = notes_repo.contents_newer_than(session, change.now.note.id, _visible(), _NEWER_READ)
+    return not any(asked <= frozenset(study.content_stems(content or "")) for content in since)
 
 
 def _held(fact: moved_on.Fact) -> dict:

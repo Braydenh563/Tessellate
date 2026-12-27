@@ -79,10 +79,8 @@
     return best(near) || best(units);
   }
 
-  //: A greeting, a lead-in, a question, a bracketed aside and the app's own remark about the notes claim nothing, so
-  //: they are not counted or said to lack a source ("1 of 2 sentences" stood under an answer of one). A lead-in
-  //: ends on its colon (the answer's own marks may follow it) or, with the list right under it (`leads`), says only
-  //: that the list comes ("These are the notes I found.").
+  //: A greeting, lead-in, question, aside or app remark claims nothing. A lead-in ends on its colon or, with the
+  //: list right under it (`leads`), says only that the list comes.
   const POINTS_DOWN =
     /\b(?:following|below|as follows|(?:these|those) are|(?:this|that) is (?:what|how|where)|what i found|i found these|in (?:short|summary)|in order)\b/i;
 
@@ -107,7 +105,7 @@
     return `Every sentence came from ${sources === 1 ? `this ${noun}` : `these ${sources} ${noun}s`}.`;
   }
 
-  //: The notes the sentences came from, not every row listed: an answer of one note said "these 13 notes".
+  //: The notes the sentences came from, not every row listed.
   const cameFrom = (sentences) => new Map(sentences.flatMap((sentence) => sentence.rows).map((g) => [`${g.kind || ""}:${g.note_id}`, g]));
 
   // --- a sentence the server cited nothing for ---
@@ -429,7 +427,7 @@
     row.lines.replaceChildren(...row.said.map((quote) => {
       const line = sourceNode("span", quote.why ? "answer-source-line answer-source-why" : "answer-source-line", quote.why ? quote.why : `“${quote.text}”`);
       quote.el = line;
-      //: A one-line note's line is its name, already on this row.
+      //: A one-line note's line is already this row's name.
       line.hidden = !quote.why && quote.text.replace(/\.$/, "") === name.replace(/\.$/, "");
       return line;
     }));

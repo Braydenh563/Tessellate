@@ -142,9 +142,12 @@ def _in_all(found: list[Promise]) -> str:
 
 
 def _cash(ledger: Ledger) -> str:
-    found = [p for p in ledger.of("open", THEIRS) + ledger.of("quiet", THEIRS) if p.money]
+    #: A sum may be written with no currency ("Tom owes me 50").
+    found = [p for p in ledger.of("open", THEIRS) + ledger.of("quiet", THEIRS) if p.money or _SUM.match(p.what)]
     if not found:
         return "Your notes show no money that anyone owes you."
+    if len(found) == 1 and _SUM.match(found[0].what):
+        return _owes(ledger, found[0])
     total = _in_all(found)
     head = f"You are owed {total} in all:" if total else "You are owed:"
     return f"{head}\n\n{_rows(ledger, found)}"

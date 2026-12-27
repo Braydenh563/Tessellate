@@ -210,9 +210,3 @@ def test_two_calls_in_one_turn_are_two_answers_each_with_its_lead(app_state):
     assert said.startswith("I found two notes about “harbor launch”.")
     assert "\n\nSaved a new note in Shopping" in said and said.endswith("[Open it](#/notes/7)")
     _house_style(said, "two calls")
-
-
-def test_a_tags_link_is_an_address_the_app_opens():
-    """Source text: the router is browser code. `#/notes?tag=x` matched no route, so the link went nowhere."""
-    router = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
-    assert r"#\/notes\?tag=" in router and "filterNotesByTag(entry.tag)" in router
