@@ -46,6 +46,9 @@ def _holds(sentence, stems: list[str]) -> bool:  # noqa: ANN001
     return bool(stems) and all(s in have for s in stems)
 
 
+_PAST_FORMS = frozenset(variants.IRREGULAR_PAST) | {f for _, past, participle in factgraph._IRREGULAR for f in (participle, *past.split())}  # noqa: SLF001
+
+
 @functools.lru_cache(maxsize=256)
 def _verb_forms(word: str) -> frozenset[str]:
     """Every stem a verb is written as: "pay" is also "paid", "write" is
@@ -63,6 +66,18 @@ def _says_verb(sentence, forms: frozenset[str]) -> bool:  # noqa: ANN001
     return not forms or bool(forms & set(_words(sentence.text)))  # noqa: SLF001
 
 
+_SET_DOWN = lazy_compile(r"\b(?:done|finished|complete|completed|sorted|over)\b", re.I)
+
+
+def _says_done(sentence, forms: frozenset[str]) -> bool:  # noqa: ANN001
+    """The verb in a past form, or the thing called done. "Two-line launch email" on an ideas board and a note headed
+    "Launch email draft" name the thing "[ ] Launch email" is about; neither records doing it."""
+    if not forms or (_SET_DOWN.search(sentence.text) and _says_verb(sentence, forms)):
+        return True
+    told = {w for w in re.findall(r"[a-z']+", sentence.text.lower()) if w.endswith("ed") or w in _PAST_FORMS}
+    return any(forms & set(_stems(w)) for w in told)
+
+
 #: "Also more distilled water." after "need to buy a spray bottle" still plans (L-chat-324).
 _CONTINUES = lazy_compile(r"^\s*(?:[-*]\s*)?(?:also|and|plus|too|then|more)\b", re.I)
 
@@ -78,7 +93,7 @@ def _done_later(views: list, verb: frozenset[str], obj, task_view):  # noqa: ANN
         carried = False
         for s in view.sentences:
             carried = planned(s.text) or (carried and bool(_CONTINUES.match(s.text)))
-            if s.kind != "task" and _holds(s, obj) and _says_verb(s, verb) and not (carried or _UNDONE.search(s.text)):
+            if s.kind != "task" and _holds(s, obj) and _says_done(s, verb) and not (carried or _UNDONE.search(s.text)):
                 return view, s
     return None
 

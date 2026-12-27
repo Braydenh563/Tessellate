@@ -33,3 +33,16 @@ def test_an_item_done_later_is_not_still_to_do(client, session, question, task, 
     thing = task.split(" - ")[0]
     assert f"need to {thing}" not in said.lower() and f"{thing} is still open" not in said.lower(), said
     assert "buy stamps" in said.lower(), said
+
+
+@pytest.mark.parametrize(("task", "named"), [
+    ("launch email", "Two-line launch email"), ("launch email", "Launch email draft. Subject: we are out."),
+    ("order form", "The order form has nine fields."), ("design review", "Design review notes: too many colours."),
+])
+def test_a_note_that_only_names_the_thing_does_not_record_it_done(client, session, task, named):
+    plan = manager.create_entry(session, f"# Harbor plan\n\n- [ ] {task}\n- [ ] store listing", category_name="Work", tags=["harbor"])
+    plan.created_at = D(2026, 10, 1, 9)
+    manager.create_entry(session, named, category_name="Work", tags=["harbor"]).created_at = D(2026, 10, 10, 9)
+    session.commit()
+    said = _ask(client, "what is left in Harbor plan", use_tools=False, notes_only=True, answer_from="notes")["text"].lower()
+    assert task in said and "as done" not in said and "2 still to do" in said, said

@@ -183,7 +183,7 @@
     const numberFor = new Map();
     if (orderedSources?.length) {
       orderedSources.forEach((source, index) => {
-        if (source && ["note", "document", "diagram", "code"].includes(source.kind)) numberFor.set(citeKey(source.kind, source.id), index + 1);
+        if (source && !numberFor.has(citeKey(source.kind, source.id))) numberFor.set(citeKey(source.kind, source.id), index + 1);
       });
       let next = orderedSources.length + 1;
       for (const g of sentences || []) {

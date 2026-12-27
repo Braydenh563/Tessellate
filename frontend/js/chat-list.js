@@ -327,6 +327,8 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     meta: {
       raw_results: message.raw_results || [],
       search_mode: message.search_mode,
+      match_info: message.match_info || {},
+      connected_ids: message.connected_ids || [],
     },
     toolEvents: message.tools || [],
     touched: (message.tools || []).flatMap((t) => t.touched || []),
@@ -339,12 +341,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
   //: and a note that was 8 in the panel read 1 in the prose while its
   //: peek showed source 8 (the owner, INBOX 430).
   const savedOrder = chatSourcesFrom(savedInput);
-  const savedSources = chatSourcesPanel({ ...savedInput, sources: savedOrder });
-  if (savedSources) {
-    handles.recordsHolder.appendChild(savedSources);
-  } else if (message.raw_results) {
-    renderRecordsDetails(handles.recordsHolder, { ...message, match_info: message.match_info || {}, connected_ids: message.connected_ids || [] });
-  }
+  ChatTurnKit.sourcesFold(handles.recordsHolder, savedInput, savedOrder);
   // Same reload-reconstruction fix as raw_results just above, for the
   // "Grounded in" chips: reported directly as disappearing once the chat
   // tab was left or the session ended, since nothing rebuilt this on

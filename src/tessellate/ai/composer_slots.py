@@ -395,10 +395,13 @@ def open_doings(content: str) -> list[str]:
 #: the writing, whatever verb it uses (audit 1030 Z18).
 _WRITING = frozenset({"write", "written", "wrote", "mention", "mentioned", "note", "noted", "record", "recorded", "log", "logged", "jot", "jotted"})
 
+#: What a source is called in "your ... of 27 December", where its kind is not the word for it.
+_KIND_SAID = {"map": "mind map", "reminder": "note", "goal": "note"}
+
 
 def _note_of(view, today: date) -> str:  # noqa: ANN001
     day = view.written
-    return f"your note of {composer_lists._day(day, today)}" if day else "one note"  # noqa: SLF001
+    return f"your {_KIND_SAID.get(view.kind, view.kind)} of {composer_lists._day(day, today)}" if day else "one note"  # noqa: SLF001
 
 
 def _title_of(view, s) -> str:  # noqa: ANN001

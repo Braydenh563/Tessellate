@@ -14242,12 +14242,6 @@ input[type="file"]:active::file-selector-button {
   opacity: 0;
 }
 
-/* The held page's place does not inherit: as a plain custom property, holding a page restyled every element in it, in the press. */
-@property --stay-top { syntax: "*"; inherits: false; }
-@property --stay-left { syntax: "*"; inherits: false; }
-@property --stay-width { syntax: "*"; inherits: false; }
-@property --stay-height { syntax: "*"; inherits: false; }
-@property --stay-cut { syntax: "*"; inherits: false; }
 /* --- motion: a page arrives as one piece (`pageArrives`, navigation-tabs.js) ---
    The page being left stays painted where it was, out of the flow and still
    taking presses (`.hidden` comes when it leaves), while the one arriving is

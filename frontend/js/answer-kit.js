@@ -1112,7 +1112,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }
   }
 
-  //: Numbered by first mention (audit 1029 rank 49): the cited notes take the
+  //: Numbered by first mention (audit 1029 rank 49): the cited notes, boards and maps take the
   //: note places in the order the answer cites them, the rest follow; a web page
   //: or file keeps its place. One order here, so every marker and card agrees.
   function sourcesByFirstMention(sources, sentences) {
@@ -1122,7 +1122,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     const places = [];
     const notes = [];
     sources.forEach((source, at) => {
-      if (source.kind !== "note") return;
+      if (!["note", "board", "map"].includes(source.kind)) return;
       places.push(at);
       notes.push(source);
     });

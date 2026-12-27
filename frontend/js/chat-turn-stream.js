@@ -81,7 +81,7 @@
         },
         onGroundingLive: (event) => {
           t.groundingSentences = event.sentences || [];
-          t.liveSources = chatSourcesFrom({ meta: t.meta, toolEvents: [], touched: [], sentences: t.groundingSentences });
+          t.liveSources = Kit.chatSendTurn.stage.sources(t);
           placeLiveCitations();
         },
         onGrounding: (event) => {
@@ -99,7 +99,7 @@
             //: The turn's own question, so opening a source here teaches the
             //: search the same thing it learns from the Ask tab.
             question,
-            null,
+            Kit.chatSendTurn.stage.sources(t),
             event.support || null,
             t.meta?.picture_alts || null
           );

@@ -74,7 +74,7 @@
     t.groundingSentences = t.draftEvent.grounding || [];
     t.groundingSupport = t.draftEvent.support || null;
     t.composedNext = t.previewNext || [];
-    renderAnswerGrounding(t.groundingHolder, t.groundingSentences, t.meta.raw_results || [], t.bubble.querySelectorAll(".bubble-answer"), t.question, null, t.groundingSupport);
+    renderAnswerGrounding(t.groundingHolder, t.groundingSentences, t.meta.raw_results || [], t.bubble.querySelectorAll(".bubble-answer"), t.question, Kit.chatSendTurn.stage.sources(t), t.groundingSupport);
     t.keptDraft = { cutWords: false }; // a whole answer: nothing to continue
   }
 
@@ -195,9 +195,16 @@
         if (fromStop) input.focus({ preventScroll: true });
       }
     },
+    //: What the turn has read so far, in the words `chatSourcesFrom` and the sources fold take.
+    read: ({ meta, toolEvents, touchedItems, groundingSentences }) => ({
+      meta, toolEvents, touched: [...touchedItems.values()], sentences: groundingSentences, composed: Boolean(meta?.composed),
+    }),
+    //: The one order the answer's marks, its list of sources and its cards are numbered in, while it streams and after:
+    //: the list was numbered by first mention alone and read 2 under a mark that read 3.
+    sources: (t) => chatSourcesFrom(Kit.chatSendTurn.stage.read(t)),
     // The finished answer drawn: sources, citations, why trail, footer, resume controls.
     paint(t) {
-      const { opts, question, bubble, recordsHolder, timeline, startedAt, toolEvents, touchedItems, effectiveUseTools, clearPending } = t;
+      const { opts, question, bubble, recordsHolder, timeline, startedAt, toolEvents, effectiveUseTools, clearPending } = t;
       clearPending();
       timeline.finalise();
       //: **The citations go back in after the final render.** Same defect as the
@@ -209,15 +216,9 @@
       //: Built once, here, and handed to both the citation pass and the panel,
       //: so the digit in the prose and the digit on the row are the same number
       //: by construction rather than by two functions agreeing about order.
-      const turnSources = chatSourcesFrom({
-        meta: t.meta,
-        toolEvents,
-        touched: [...touchedItems.values()],
-        sentences: t.groundingSentences,
-        composed: Boolean(t.meta?.composed),
-      });
+      const turnSources = Kit.chatSendTurn.stage.sources(t);
       Kit.chatSendTurn.stage.pageRead(t, turnSources);
-      if (t.groundingSentences?.length) {
+      if (t.groundingSentences) {
         addInlineCitations(
           bubble.querySelectorAll(".bubble-answer"),
           t.groundingSentences,
@@ -241,16 +242,9 @@
       //: files and pages the turn read and the things it opened, which had no
       //: home at all. `renderRecordsDetails` stays for the Ask tab, which has one
       //: answer rather than a thread and no tool events to fold in.
-      const sourcesPanel = chatSourcesPanel({
-        meta: t.meta,
-        toolEvents,
-        touched: [...touchedItems.values()],
-        sources: turnSources,
-        sentences: t.groundingSentences,
-      });
       //: A stop before the first word cites nothing (L-chat-819).
       const citesNothing = t.stopped && !answerRaw && !toolEvents.length;
-      if (sourcesPanel && !citesNothing) recordsHolder.appendChild(sourcesPanel);
+      if (!citesNothing) Kit.sourcesFold(recordsHolder, Kit.chatSendTurn.stage.read(t), turnSources);
       if (t.chatTip) {
         const tip = document.createElement("p");
         tip.className = "muted answer-tip";

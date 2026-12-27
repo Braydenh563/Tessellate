@@ -27,7 +27,7 @@ def test_the_back_to_top_button_is_not_moved_into_a_page_that_never_shows_it():
 
 def test_what_holds_a_page_in_place_is_not_handed_down_to_everything_on_it():
     js, css = app_js_text(), css_text()
-    sides = re.search(r"for \(const side of \[([^\]]*)\]\) from\.style\.setProperty\(`--stay-", js).group(1)
+    sides = re.search(r"for \(const side of \[([^\]]*)\]\) page\.style\.setProperty\(`--stay-", js).group(1)
     names = {f"--stay-{side}" for side in re.findall(r'"(\w+)"', sides)} | set(re.findall(r'setProperty\("(--stay-[\w-]+)"', js))
     assert len(names) == 5
     for name in names:

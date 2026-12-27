@@ -1455,6 +1455,14 @@
     return (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(row);
   }
 
+  //: The fold under an answer, live and reopened alike: the sources its own list does not show, else everything the search
+  //: matched. The live answer drew nothing there while its trail said "the rest are listed with the sources".
+  Kit.sourcesFold = (holder, read, order) => {
+    const panel = chatSourcesPanel({ ...read, sources: order });
+    if (panel) holder.appendChild(panel);
+    else if (read.meta?.raw_results) renderRecordsDetails(holder, { match_info: {}, connected_ids: [], ...read.meta });
+  };
+
   function renderRecordsDetails(holder, meta) {
     if (!meta.raw_results.length) return;
     const details = document.createElement("details");

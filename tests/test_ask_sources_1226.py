@@ -159,6 +159,13 @@ def test_a_binned_private_or_edited_note_says_so_instead_of_a_line():
     assert quoted(row, "Nothing alike.", {"content": "Nothing alike."}) == {"why": "No single line of this note says it."}
 
 
+def test_a_boards_card_is_quoted_and_not_called_edited():
+    """A board's own text is its name; its words are on its cards, so "Edited since" was said of every one."""
+    row = {"note_id": 1, "kind": "board", "source": "Two-line launch email"}
+    assert quoted(row, "# Launch board", {"content": "# Launch board", "board_kind": "board"}) == {"line": "Two-line launch email"}
+    assert "why" in quoted(row, "# Launch board", {"content": "# Launch board"})
+
+
 def test_one_renderer_and_the_old_forms_are_gone():
     code = app_js_text()
     assert "Kit.answerSources(target" in code

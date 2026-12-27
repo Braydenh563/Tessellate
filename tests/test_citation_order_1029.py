@@ -99,6 +99,24 @@ def test_markers_read_one_two_three_whatever_the_relevance_rank():
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_cited_board_is_numbered_where_the_list_shows_it():
+    """A board had no number of its own: the mark after it read 3 beside a list of two."""
+    got = _run([{"sources": [{"kind": "note", "id": 5}, {"kind": "note", "id": 6}, {"kind": "board", "id": 9}],
+                 "sentences": [{"note_id": 5, "sentence": "the plan says it"}, {"kind": "board", "note_id": 9, "sentence": "the board says it"}]}])
+    assert got[0]["marks"] == [1, 2] and got[0]["order"] == [5, 9, 6]
+
+
+def test_the_live_answer_and_the_reopened_one_draw_from_one_order_and_one_fold():
+    stream, after = ((JS / f"chat-turn-{part}.js").read_text(encoding="utf-8") for part in ("stream", "after"))
+    assert "chatSourcesFrom(" not in stream and after.count("chatSourcesFrom(") == 1
+    drawn = stream[stream.index("renderAnswerGrounding(\n"):]
+    assert "stage.sources(t)," in drawn[: drawn.index(");\n")], "the list is numbered as the marks are"
+    #: What the search matched and the answer did not cite: the reopened answer listed it, the live one did not.
+    for text in (after, (JS / "chat-list.js").read_text(encoding="utf-8")):
+        assert "Kit.sourcesFold(" in text and "chatSourcesPanel(" not in text
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_note_7_and_document_7_in_one_answer_keep_their_own_numbers():
     """A document's id is another table's (INBOX 1357): keyed by bare id, the
     second of note 7 and document 7 overwrote the first's number."""

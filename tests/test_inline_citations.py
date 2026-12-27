@@ -237,7 +237,7 @@ def test_a_reopened_chat_numbers_its_marks_by_the_panel_it_shows():
     reopen = frontend_text("sheets-selects.js")
     start = reopen.index("const savedOrder = chatSourcesFrom(savedInput);")
     rest = reopen[start:]
-    assert "chatSourcesPanel({ ...savedInput, sources: savedOrder })" in rest
+    assert "ChatTurnKit.sourcesFold(handles.recordsHolder, savedInput, savedOrder)" in rest
     call = rest[rest.index("renderAnswerGrounding(") :]
     call = call[: call.index(");")]
     assert "savedOrder" in call, call

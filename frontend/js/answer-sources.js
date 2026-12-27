@@ -357,7 +357,8 @@
     const line = g.source ? { text: g.source } : citedLine(before, said, g.start, g.end);
     if (!line) return { why: "No single line of this note says it." };
     const fold = (text) => String(text).replace(/\s+/g, " ").toLowerCase();
-    if (now && !fold(now.content).includes(fold(line.text))) return { why: "Edited since this answer. Open the note to check." };
+    //: A board's words are on its cards, and its own text is its name: that a card's line is not there says nothing of an edit.
+    if (now && !now.board_kind && !fold(now.content).includes(fold(line.text))) return { why: "Edited since this answer. Open the note to check." };
     return { line: plainText(line.text) };
   }
 

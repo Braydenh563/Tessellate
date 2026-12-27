@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a thing on a list is called done only by a line that says it was done, so an idea on a board or a draft with its name no longer takes it off what is left.
+- Chat: a new answer numbers a cited board as its list does, lists what else the search matched, and no longer calls a board edited; opened again it reads the same.
 - Chat, with a model: "look at my last dozen notes and tell me what they share" or "then pick the one to finish first" is answered from those notes, with their cards under it. The model is given what each note says and not its title alone, and the app passes on your own words.
 - Chat, with a model: a small model that writes prose where a tool was needed is stopped after a line and asked again, about three seconds instead of over two minutes.
 - Chat: "which twelve notes did I add last?" and "my freshest dozen notes" list the newest notes, with or without a model. They were searched for the word "last", or for a category called "add".
