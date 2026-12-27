@@ -613,14 +613,18 @@ def _title_quotes(title: str, messages: list, shut: Shut, key: bytes, held: bool
         return set()
     own = {w for w in words if len(w) > 3 and w not in _ANY_TITLE and f" {w} " not in asked}
     quoted = shut.titled_in(title)
-    #: A figure nobody typed ("PIN 4417") is the note's, though the reply's own words leave it out.
-    figures = {w for w in own if w.isdigit()}
-    quoted |= _saying(figures, set().union(*(_open(key, m[SEALED])[0] for m in _held(messages))), shut) if figures else set()
+    quoted |= _figures_from(own, messages, shut, key)
     drawn = _drawn_on(own, messages, key)
     #: Its own refs only: of what those replies quote, what has one of the title's words itself, when any can be told.
     spoken = _saying(own, drawn, shut)
     #: `held`: it has refs already, and a later note with none of its words adds none.
     return quoted | (spoken or (set() if quoted or held else drawn))
+
+
+def _figures_from(words: set[str], messages: list, shut: Shut, key: bytes) -> set[Ref]:
+    """A figure nobody typed ("PIN 4417") is the note's, though the reply's own words leave it out."""
+    figures = {w for w in words if w.isdigit()}
+    return _saying(figures, set().union(*(_open(key, m[SEALED])[0] for m in _held(messages))), shut) if figures else set()
 
 
 def _drawn_on(words: set[str], messages: list, key: bytes) -> set[Ref]:

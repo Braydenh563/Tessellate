@@ -647,7 +647,6 @@ MORE_TOPICS: list[dict] = [
             "A private space seals everything in it with your password, as a private note is. That covers notes, documents, boards and goals, and the bytes on disk of recordings, pictures and note files.\n"
             "## Make one\n- Turn on Private in New space or Edit space, which asks once with the count of what gets sealed.\n"
             "- Edit space opens from {keys:palette}, Rename space, or the pencil beside a space in the picker.\n"
-            "- Turning it off asks the same.\n"
             "## Unlock and lock\n- Opening it asks for your password, or your PIN or Windows Hello on this computer.\n"
             "- One password opens every private space.\n- Words you were typing for a note stay there, sealed, when you leave.\n"
             "- They lock after the idle minutes in Settings, Account & security, and when the window closes.\n"

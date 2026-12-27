@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import open_jobs, promises, promises_deeds, promises_read
+from tessellate.ai import activity, open_jobs, promises, promises_deeds, promises_read
 from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
 
@@ -128,7 +128,8 @@ def _told(text: str) -> list[str]:
     if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
         return []
     kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", text or ""))
-    return [s for s in kept if s and not _ASKS.match(s) and len(s.split()) <= 40 and not _NOT_DONE.search(_GOES_ON.sub("", s))]
+    #: "Stuff done today" asks what was done, as `activity` reads it.
+    return [s for s in kept if s and not _ASKS.match(s) and not activity.GENERIC_DOING.match(s) and len(s.split()) <= 40 and not _NOT_DONE.search(_GOES_ON.sub("", s))]
 
 
 def deeds(text: str) -> list[Deed]:

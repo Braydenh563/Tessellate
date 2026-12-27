@@ -505,6 +505,11 @@ def _not_privately_noted(session: Session, rows: list) -> list:
 
     stepped = private_step_reminders(session, [row.id for row in rows if isinstance(row, Reminder)])
 
+    def private_alone(kind: type, key: int) -> bool:
+        with impersonate_workspace(session, ""):
+            holder = session.get(kind, key)
+        return holder is not None and bool(holder.is_private) and not holder.sealed_by_space
+
     def own(row) -> bool:  # noqa: ANN001
         if isinstance(row, Reminder) and row.id in stepped:
             return True
@@ -519,14 +524,8 @@ def _not_privately_noted(session: Session, rows: list) -> list:
         if isinstance(row, MediaUpload):
             return bool(row.in_private_note)  # a picture a private note still embeds (L-general-784)
         if isinstance(row, Reminder) and row.document_id is not None:  # its document's words, kept as its own (L-chat-7406)
-            with impersonate_workspace(session, ""):
-                paper = session.get(Document, row.document_id)
-            return paper is not None and bool(paper.is_private) and not paper.sealed_by_space
-        if not isinstance(row, (Attachment, Reminder)) or row.entry_id is None:
-            return False
-        with impersonate_workspace(session, ""):
-            note = session.get(Entry, row.entry_id)
-        return note is not None and bool(note.is_private) and not note.sealed_by_space
+            return private_alone(Document, row.document_id)
+        return isinstance(row, (Attachment, Reminder)) and row.entry_id is not None and private_alone(Entry, row.entry_id)
 
     return [row for row in rows if not own(row)]
 

@@ -80,7 +80,8 @@ def test_a_hidden_answer_of_the_ask_box_says_it_is_shut_too(client):
     turn = client.get("/ask-history").json()["turns"][0]["id"]
     plain = client.get(f"/ask-history/{turn}").json()
     assert (plain["private"], plain["shut"]) == (False, False)
-    assert client.post(f"/spaces/{space}/move-notes", json={"ids": [note]}).status_code == 200
+    moved = client.post(f"/spaces/{space}/move-notes", json={"ids": [note]})
+    assert moved.status_code == 200
     opened = client.get(f"/ask-history/{turn}").json()
     assert (opened["private"], opened["shut"]) == (True, False)
     client.post("/private-spaces/lock")
