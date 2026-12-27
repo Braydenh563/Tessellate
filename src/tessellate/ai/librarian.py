@@ -1169,7 +1169,7 @@ def converse(
     )
     text, thinking = _written(ollama, model, messages, mode)
     stop = deadline.current()
-    if stop is not None and stop.is_set() and stop.heard_at is None:  # cut before its first word (L-chat-7739)
+    if stop is not None and stop.is_set() and not stop.ran_out and stop.heard_at is None:  # cut, not timed out, before a word
         return _unanswered(intent, ollama), None
     #: An answer that never came is no general knowledge; one cut short is.
     came = text and text != failed_message()
