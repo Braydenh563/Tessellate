@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A note with no title read beside the page shows its first words once, not as the heading and again as the text.
 - An empty bin is headed Bin, not "Items in the bin".
 - A note one line longer than its card shows that line instead of a Show more button taller than it, so a list of four keeps its fourth item.
 - Following a link no longer loses your search: it stays when the note opened is one of its results, and Back brings it back when it is not.
@@ -388,6 +389,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: a topic's menu says less, 9 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and Look is one row. The Look commands are also on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
 ## [Unreleased]
 
+- A note with no title read beside the page shows its first words once, not as the heading and again as the text.
 - An empty bin is headed Bin, not "Items in the bin".
 - A note one line longer than its card shows that line instead of a Show more button taller than it, so a list of four keeps its fourth item.
 - Following a link no longer loses your search: it stays when the note opened is one of its results, and Back brings it back when it is not.
