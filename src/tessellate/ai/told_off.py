@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import open_jobs, plain_typing, promises_read, told_done, told_near, told_undone
+from tessellate.ai import open_jobs, plain_typing, promises_read, told_done, told_near, told_undone, told_whose
 
 INTENTS = frozenset({"told_off"})
 SKIP, OFF, GOOD, WHICH = "Skip this one?", "Take it off your list?", "Take it off for good?", "Which one is off?"
@@ -44,6 +44,8 @@ class CallOff:
     words: frozenset[str]
     for_good: bool
     order: bool = False
+    #: The thing as said, with whose it is.
+    thing: str = ""
 
 
 #: "Skip", "cancel" and "forget about" are said of a job by its thing alone.
@@ -69,8 +71,9 @@ def read(text: str) -> CallOff | None:
     if not found:
         return None
     thing = next(filter(None, found.groupdict().values()), "")
-    words = promises_read.words_of(told_near.without_kind(_WHOSE_DAY.sub("", re.sub(r"^(?:the|my|our) ", "", _ends(thing), flags=re.I))))
-    return CallOff(frozenset(words), for_good, bool(_ORDER.match(clause))) if words else None
+    name = told_near.without_kind(_WHOSE_DAY.sub("", re.sub(r"^(?:the|my|our) ", "", _ends(thing), flags=re.I)))
+    words = promises_read.words_of(name)
+    return CallOff(frozenset(words), for_good, bool(_ORDER.match(clause)), name) if words else None
 
 
 def _ends(said: str) -> str:
@@ -85,7 +88,7 @@ def jobs(session: Session, off: CallOff, title) -> list[dict]:  # noqa: ANN001
     from tessellate.ai import task_acts
 
     rows = [i for i in task_acts.open_items(session, title) if i["kind"] in ("reminder", "checklist") and open_jobs.verb_and_words(i["text"])[0] != "cancel"]
-    found = told_near.about(off.words, [i for i in rows if _is_it(off, i["text"])])
+    found = told_near.about(off.words, [i for i in rows if _is_it(off, i["text"]) and not (told_whose.someone_elses(off.thing, i) or told_whose.narrower(off.thing, i, occasion=True))])
     return found if len(found) < told_done.MOST else []
 
 

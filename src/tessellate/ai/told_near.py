@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import open_jobs, promises_deeds, promises_read
+from tessellate.ai import open_jobs, promises_deeds, promises_read, told_whose
 
 #: Words that say no more than "it".
 _EMPTY = frozenset("thing stuff bit bits people guy guys folk job role one ones lot whole other rest reminder task item checklist new old".split())
@@ -66,6 +66,8 @@ def jobs(deed, items: list[dict]) -> list[dict]:  # noqa: ANN001
 
 def _score(deed, job: dict) -> int:  # noqa: ANN001
     has, missing = shared(deed.words, job)
+    if told_whose.someone_elses(deed.thing, job) or has == 1 and (told_whose.narrower(deed.thing, job) or told_whose.wider(deed.thing, job)):
+        return 0
     verbs = job.get("deeds") or {open_jobs.verb_and_words(job["text"])[0]}
     same = any(promises_deeds.kind(deed.verb) == promises_deeds.kind(v) for v in verbs if v) or shared({deed.verb}, job)[0] > 0
     #: One word shared is enough only when it is the whole of what was said, of the same doing.

@@ -52,7 +52,7 @@ def promised(session: Session, question: str, now, title) -> str | None:  # noqa
 
 
 def _listed(session: Session, deed: told_done.Deed | None, title) -> str | None:  # noqa: ANN001
-    there = [i for i in task_acts.open_items(session, title) if deed and told_done.settled(deed, i)]
+    there = [i for i in task_acts.open_items(session, title) if deed and told_done.listed_already(deed, i)]
     return f"{told_done.named(there[0])} is on your list already." if there else None
 
 

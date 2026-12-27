@@ -307,6 +307,9 @@ def _new_name(said: _Said, sentence: str) -> tuple[str, str, str] | None:
     return old["value"], new, sentence[: old.start("value")] + new + sentence[old.end("value"):]
 
 
+_TICK_LINE = re.compile(r"[ \t]*[-*+] \[[ xX]\]")
+
+
 def _against(said: _Said, note, now: datetime) -> tuple[int, Change] | None:  # noqa: ANN001
     """What `said` changes in `note`, with how surely: 2 for a value in its place, 1 for a line to add."""
     content = note.content or ""
@@ -323,7 +326,8 @@ def _against(said: _Said, note, now: datetime) -> tuple[int, Change] | None:  # 
             was, new, after = found
             changed = "" if after == sentence else content[:start] + after + content[start + len(sentence):]
             return 2, Change(said.text, note.id, title, was, new, content, changed)
-        about = about or (said.subject <= here)
+        #: A line of a to-do list is a job, and news of a thing is not added to the list it is on.
+        about = about or (said.subject <= here and not _TICK_LINE.match(content, content.rfind("\n", 0, start) + 1))
     if not about or not _CHANGES.search(said.text):
         return None
     line = f"Update, {now.day} {now.strftime('%B')}: {_sentence(said.text)}."

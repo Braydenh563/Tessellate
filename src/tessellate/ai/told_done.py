@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, open_jobs, plain_typing, promises, promises_deeds, promises_read, told_near
+from tessellate.ai import activity, open_jobs, plain_typing, promises, promises_deeds, promises_read, told_near, told_whose
 from tessellate.ai.query_kinds import KINDS
 from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
@@ -73,6 +73,8 @@ class Deed:
     verb: str
     words: frozenset[str]
     said: str = field(default="", compare=False)
+    #: What it was done to, as said: "almond milk".
+    thing: str = field(default="", compare=False)
 
 
 _ASKS = re.compile(
@@ -85,6 +87,12 @@ _BARE_ONLY = re.compile(r"^(?:paid|sent|\w+ed) \w+(?: \w+)?$", re.I)
 
 #: "I finished everything on my list" is held against the list itself (`composer_checklist`).
 _WHOLE_LIST = re.compile(r"^(?:i(?:['’]ve| have)? )?(?:finished|completed|done|ticked off|crossed off) (?:everything|all|it all|the (?:whole )?list)\b(?:.*\b(?:lists?|items|tasks))?[\s.!]*$", re.I)
+
+
+#: "Did the plumber cancel" asks; "did the washing" tells.
+_DID_THEY = re.compile(
+    r"^did (?:the|my|our|a|an|that|this|another|both|some|all) (?:[\w'’-]+ ){1,4}?(?:cancel|call|ring|phone|reply|answer|respond|come|confirm|arrive|show|turn up|text|email|write|send|ship|deliver|get back|happen|start|finish|land|leave|go|agree)"
+    r"(?: (?:yet|today|tonight|tomorrow|yesterday|back|up|at all|in the end|after all|then|on time))*[\s.!]*$", re.I)
 
 
 def _asks_for_a_set(sentence: str) -> bool:
@@ -150,7 +158,7 @@ def _did(verb: str, found: re.Match, said: str) -> Deed | None:
 
 def made(verb: str, rest: str, said: str) -> Deed | None:
     words = promises_read.words_of(rest)
-    return Deed(verb, words, said) if words else None
+    return Deed(verb, words, said, rest) if words else None
 
 
 def _of_sentence(sentence: str) -> tuple[Deed | None, list[Deed]]:
@@ -201,7 +209,7 @@ def _told(text: str) -> list[str]:
         return []
     kept = (_LEAD.sub("", piece.strip()) for s in re.split(SENTENCE_END + r"\s+|(?<=[;\n])\s*", _INSTEAD.sub("", plain_typing.spelled(text or ""))) for piece in _pieces(s))
     #: "Stuff done today" asks what was done, as `activity` reads it.
-    return [s for s in kept if s and not _ASKS.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= _RUNS_ON and not _NOT_DONE.search(_GOES_ON.sub("", s))]
+    return [s for s in kept if s and not _ASKS.match(s) and not _DID_THEY.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= _RUNS_ON and not _NOT_DONE.search(_GOES_ON.sub("", s))]
 
 
 def deeds(text: str) -> list[Deed]:
@@ -210,7 +218,11 @@ def deeds(text: str) -> list[Deed]:
 
 
 def settled(deed: Deed, job: dict) -> bool:
-    """Whether the deed is the job: the same kind of doing, to the same thing."""
+    """Whether the deed is the job: the same kind of doing, to the same thing, whole (`ai/told_whose.py`)."""
+    return told_whose.same_thing(deed.thing, job) and _alike(deed, job)
+
+
+def _alike(deed: Deed, job: dict) -> bool:
     verb, words = open_jobs.verb_and_words(job["text"])
     named = promises_read.words_of(job.get("full") or job["text"])
     verbs = job.get("deeds") or {verb}
@@ -238,6 +250,20 @@ def _only_beside(deed: Deed, thing) -> bool:  # noqa: ANN001
 
 def _does(verb: str, verbs) -> bool:  # noqa: ANN001
     return any(not v or promises_deeds.settles(verb, v) or promises_deeds.kind(verb) == promises_deeds.kind(v) for v in verbs)
+
+
+def listed_already(deed: Deed, job: dict) -> bool:
+    """Whether a thing still to do is on the list: fewer words than the job's do ("book the ferry" of the tickets)."""
+    return _alike(deed, job) and not (told_whose.someone_elses(deed.thing, job) or told_whose.narrower(deed.thing, job))
+
+
+def left_out(session: Session, text: str, title) -> dict | None:  # noqa: ANN001
+    """The one open job said in fewer words than it has ("milk" of "buy oat milk"): named, and never taken as done."""
+    from tessellate.ai import task_acts
+
+    found = [j for d in deeds(text) for j in task_acts.open_items(session, title)
+             if _alike(d, j) and told_whose.wider(d.thing, j) and not (told_whose.someone_elses(d.thing, j) or told_whose.narrower(d.thing, j))]
+    return found[0] if found else None
 
 
 def same_doing(verb: str, job: dict) -> bool:

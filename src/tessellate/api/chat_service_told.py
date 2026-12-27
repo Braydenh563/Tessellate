@@ -52,6 +52,8 @@ def done_events(req) -> list[dict] | None:  # noqa: ANN001
         return offered
     if denial:
         return _denied_events(req, denial)
+    if told_done.ends_a_job(said) and (near := told_done.left_out(req.session, said, _title)):
+        return _offered(f"{told_done.named(near)} is still open, but that is more than you said, so nothing is ticked.", [f"Tick off {near['text'].strip().rstrip('.')}"])
     if told_done.ends_a_job(said) and (jobs := told_done.matches(req.session, said, _title, done=True)[0]):
         return _offered(told_done.already(jobs), [])
     return None
