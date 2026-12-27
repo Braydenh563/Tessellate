@@ -16,8 +16,15 @@ nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
   const idle = !of && dock !== "library" && !asked;
   for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
-  title.textContent = n < of ? `${n} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
-  if (n < of) announce(title.textContent, { settle: 600, once: true });
+  title.textContent = n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
+  //: **The search box beside it stays where it is** (L-ui-modernisation-10650: 46px to the right on the first letter typed).
+  //: The title keeps room for the longest it can say, and a narrowed one shows its two numbers alone; the noun is for a reader.
+  const [now, whole] = [n, of].map((count) => count.toLocaleString());
+  title.style.setProperty("--dock-count-w", `${2 * whole.length + 3}ch`);
+  if (n >= of) return;
+  title.textContent = `${now} of ${whole}`;
+  title.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: nounCount(of, one, many).slice(whole.length) }));
+  announce(title.textContent, { settle: 600, once: true });
 };
 
 //: [{ext, label, line_comment, block_comment, indent, previewable}], server

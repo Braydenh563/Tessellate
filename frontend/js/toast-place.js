@@ -114,8 +114,9 @@
     if (was === "foot" || box.style.bottom === "auto") box.style.removeProperty("bottom");
   }
 
-  //: **On a phone a sheet's Undo stands clear of its title, its close button and the row just changed** (m-04, m-21): at the
-  //: foot of the window, or above the row where the row is there.
+  //: **On a phone a sheet's Undo stands clear of its title, its close button and the row just changed** (m-04, m-21): above
+  //: the sheet where it fits (`toastYield`), as every other notice; else on a blank part of it, at the foot of the window,
+  //: or above the row where the row is there. At the foot of a short sheet it lay on Move to bin and Quit (L-ui-modernisation-12050).
   function overSheet(box) {
     const sheet = [...document.querySelectorAll("[data-sheet]:not(.hidden) > .sheet-card")].pop();
     const cards = [...box.children];
@@ -124,8 +125,10 @@
     const row = rect(sheet.querySelector(".is-just")) || focused();
     const { left, height } = box.getBoundingClientRect();
     const foot = innerHeight - GAP;
+    if (sheet.getBoundingClientRect().top >= height + 24) return false;
     const spot = [left, foot - height, innerWidth - left, foot];
-    const at = top(spot, [head, row].filter(Boolean), [head ? head[3] : GAP, foot]) ?? spot[1];
+    const keep = [head, row].filter(Boolean), band = [head ? head[3] : GAP, foot];
+    const at = top(spot, [...keep, ...all("button, a, input, select, textarea", sheet).filter(Boolean)], band) ?? top(spot, keep, band) ?? spot[1];
     const low = at + height / 2 > innerHeight / 2;
     //: The newest nearest the edge the box is held by.
     const newest = cards.reduce((a, b) => ((b.toastBorn || 0) > (a.toastBorn || 0) ? b : a));

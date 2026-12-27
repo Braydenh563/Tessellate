@@ -787,16 +787,34 @@ def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
         _state.step = f"{extra.label} removed: restart Tessellate to free it." if removed else f"{extra.label} was not installed, so there was nothing to remove."
 
 
+#: How long one removal waits, in all, for files something is only reading. Windows will not delete a file that is open,
+#: and the Settings card asks for `/extras` every second while a removal runs, which reads each package's METADATA: the
+#: removal met its own reader and said "restart" (the packaged-app check, 2026-12-27). A loaded library stays open and is
+#: still reported.
+_IN_USE_WAIT = 2.0
+
+
+def _unlink_when_free(path: Path, give_up: float) -> bool:
+    while True:
+        try:
+            path.unlink(missing_ok=True)
+            return True
+        except OSError:
+            if time.monotonic() >= give_up:
+                return False
+            time.sleep(0.05)
+
+
 def _delete_dist_files(dist, root: Path, stuck: list[str], touched_dirs: set[Path]) -> None:  # noqa: ANN001
     """Unlink what one wheel's RECORD lists (inside `root` only), then its `.dist-info` folder."""
+    give_up = time.monotonic() + _IN_USE_WAIT
     for entry in dist.files or []:
         path = Path(str(dist.locate_file(entry))).resolve()
         if root not in path.parents or not path.is_file():
             continue
-        try:
-            path.unlink()
+        if _unlink_when_free(path, give_up):
             touched_dirs.add(path.parent)
-        except OSError:
+        else:
             stuck.append(str(path.relative_to(root)))
     info_dir = getattr(dist, "_path", None)
     if info_dir is not None and root in Path(info_dir).resolve().parents:
