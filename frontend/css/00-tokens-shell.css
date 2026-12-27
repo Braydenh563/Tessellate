@@ -2521,6 +2521,10 @@ p.status {
     gap: var(--space-2);
   }
 }
+/* Out of room (`syncEdgeFade`): Guide keeps its icon and its name for a reader. */
+#status-bar.status-tight #status-guide > span {
+  display: none;
+}
 /* --- the status bar on a small phone --------------------------------------
    Measured at 320x844, after the header was made to fit: the page still
    scrolled sideways, 355 in 320, and the bar was the cause. Its six surviving

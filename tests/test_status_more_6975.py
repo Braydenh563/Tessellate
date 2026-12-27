@@ -112,3 +112,11 @@ def test_the_more_menu_is_read_after_the_frame_not_in_the_observers_turn():
     source = frontend_text("status-bar.js")
     assert "if (ours.length) syncSoon();" in source
     assert "if (!due) afterFrames(() => ((due = false), sync()));" in source
+
+
+def test_a_bar_still_over_after_shedding_drops_the_guide_label():
+    """Source text: 600px with an agent running cut Redo by 23px (statusmore.js)."""
+    js = frontend_text("js/shell-reminders.js")
+    assert 'bar.classList.add("status-tight")' in js
+    assert 'bar.classList.remove("status-tight")' in js
+    assert "#status-bar.status-tight #status-guide > span" in SHELL

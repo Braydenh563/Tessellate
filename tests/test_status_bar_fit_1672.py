@@ -39,7 +39,10 @@ def test_the_status_bar_sheds_optional_items_in_order() -> None:
     assert '!item.classList.contains("hidden")' in body
     # a bar that scrolls (under 400) sheds nothing
     # and one that started scrolling gets back what it shed at a wider size
-    assert re.search(r'item\.hidden = false;\s*if \(overflow === "visible"\)', body)
+    assert 'const over = () => overflow === "visible" && bar.scrollWidth > bar.clientWidth' in body
+    assert "if (over() && !item.classList.contains" in body
+    # Guide's label goes before any control does
+    assert body.index('classList.add("status-tight")') < body.index("item.hidden = true")
 
 
 def test_the_fit_is_told_by_an_observer_not_a_timer() -> None:

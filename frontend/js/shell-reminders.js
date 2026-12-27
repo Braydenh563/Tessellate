@@ -434,7 +434,11 @@ function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   if (seen.shed) {
     const shed = ["status-clock", "status-lan", "status-tray"].map($).filter(Boolean);
     for (const item of shed) item.hidden = false;
-    if (overflow === "visible") for (const item of shed) if (bar.scrollWidth > bar.clientWidth && !item.classList.contains("hidden")) item.hidden = true;
+    bar.classList.remove("status-tight");
+    //: Out of room, Guide drops to its compass first (no news is lost), then the bar sheds.
+    const over = () => overflow === "visible" && bar.scrollWidth > bar.clientWidth;
+    if (over()) bar.classList.add("status-tight");
+    for (const item of shed) if (over() && !item.classList.contains("hidden")) item.hidden = true;
     seen = edgeFadeRead(bar);
   }
   // 1px of slack at each end: sub-pixel layout makes scrollWidth exceed
