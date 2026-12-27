@@ -21,11 +21,6 @@ def _visible():  # noqa: ANN202
     return (Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
 
 
-def how_many(session: Session, floor: Iterable) -> int:
-    """How many notes pass the caller's own floor (the reading tools' leaves out boards and what a token may not see)."""
-    return session.scalar(select(func.count(Entry.id)).where(*floor)) or 0
-
-
 def holding(session: Session, words: str, *, limit: int, besides: Iterable[int] = ()) -> list:
     """(id, content) of visible notes whose text holds `words`, outside `besides`."""
     query = select(Entry.id, Entry.content).where(
