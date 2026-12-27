@@ -48,6 +48,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A resting face on the dashboard no longer keeps the page at work: its breathing and blinking take about a quarter of the time they did, so presses are not queued behind them.
 - Light and dark, high contrast, a first look at Appearance and the first document you open answer sooner: a press does its own work first, and the art, the list of recent changes and the rest follow it.
 - The first half minute after a start: files, pages and saves no longer wait on the app's own work. The housekeeping and the first readings of your notes finish in seconds instead of minutes, and clearing old copies of private text no longer holds up a save and stops at once when you write. What a private note said before is also cleared from the notebook's log file while the app runs, when you quit, or at the next start if something still had the notebook open.
+- Chat: the four suggestions on an empty page keep one size; their width followed their words, so they jumped sideways as they arrived.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
 - The first switch to Notes shows the finished page at once: it waits drawn and laid out from an idle moment after the start, where its outline used to come first, and nothing in it moves once it is up. The other tab pages wait laid out too.

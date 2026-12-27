@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 71 | 9 | 0 | 20 | 80 |
-| all | 0 | 129 | 16 | 1 | 100 | 145 |
+| general | 0 | 72 | 9 | 0 | 20 | 81 |
+| all | 0 | 130 | 16 | 1 | 100 | 146 |
 
 ## Dispatch
 
@@ -193,6 +193,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-14100** `general` open, S: test_reopening_the_sheet_never_starts_a_second_model_call is flaky in parallel. From w-reds5 1227. Evidence: tests/test_timeline_span_digest.py, failed once under -n 4, 18 passed alone
 - [ ] **L-general-14101** `general` open, S: Reset to default button crowds the top of the Mode row on a phone. From w-reds5 1227. Evidence: scratchpad/ui-sweeps/gaps.js SHARD=3/8 THEME=dark, settings/appearance at 390: button 3.2px from its row top (div.look-now-top .setting-modified)
 - [ ] **L-general-13201** `general` open, S: Notes waits laid out at an old row height on the first run after the server starts, so the press lays its rows out again. From w-notespeed. Evidence: all 5 first runs after a restart (1440x900, 4x CPU) logged a shift of 0.098, rows 118 to 148 px; none of 13 later runs. Not visible: the first frame shown already has 148 (2 runs read frame by frame), the browser compares with the waiting page. What makes the rows taller while they wait is not known
+- [ ] **L-general-14151** `general` open, S: Logs: an error leaves the Problems list once 500 newer records are in, so rows vanish between two visits and the placeholder check fails on one. From hub A. Evidence: tests-e2e/specs/skeletons.spec.js, every list: log-list held 46px, off 41, twice in 2 local runs; in the app three visits running showed 5, 4, 3 error rows with none cleared; /logs?limit=500 is filtered after it is cut. Placeholders do stand where the rows that remain are.
 - [ ] **L-general-14102** `general` open, M: skeletons.spec.js red: placeholders differ from rows, mostly on the shared notebook other specs write to. From w-reds5 1227, CI run 52082892218. Evidence: frontend/js/page-outline.js ROW_SHAPES; full suite --workers=3: reminder-groups head 18 vs 32/44, tasks-list 137 vs 119 and 153 vs 147, chat-suggest 284 vs 296, library-grid off 40-70; alone only tasks-list; 4 shell.spec tests red too
 - [ ] **L-general-8518** `general` open, M: Land w-boardkeep: a private reminder's edit stays unreadable on the device, and Delete everything drops another window's waiting board change; review the fixes first. From hub 25, 2026-12-27. Evidence: claude/w-boardkeep-1227 7761432364
 - [ ] **L-general-8519** `general` open, M: Land w-importundo: an import's Undo and Bring back; drive import, Undo, edit, Bring back, Undo again and Restore all before the merge. From hub 25, 2026-12-27. Evidence: claude/w-importundo-1227 ad2eb9d8b8
