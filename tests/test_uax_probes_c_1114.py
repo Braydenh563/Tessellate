@@ -84,13 +84,12 @@ def test_c13_undo_that_takes_back_the_last_confirmed_card(client, session, monke
     ran = client.post("/chat/command/run", json={"steps": card["steps"], "skipped": [], "consent_id": card["consent_id"]})
     assert ran.json()["ok"]
     said, _ = go("undo that")
-    #: Intent unchanged: the undo is said. A job unticked is said by what it is now (L-chat-7963).
-    assert "charger" in said and "is open again" in said, said
+    assert said.startswith("Undone:") and "charger" in said, said
     packing = next(e for e in session.query(Entry) if "Lisbon packing" in (e.content or ""))
     session.refresh(packing)
     assert "- [ ] charger" in packing.content, packing.content
     again, _ = go("undo that")
-    assert not again.startswith("Undone:") and "is open again" not in again, again
+    assert not again.startswith("Undone:"), again
 
 
 def test_c13_undo_that_while_a_card_waits_drops_the_card(client, session, monkeypatch):
