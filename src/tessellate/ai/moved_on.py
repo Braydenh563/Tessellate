@@ -21,7 +21,7 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import study, supersede
-from tessellate.ai.recognise_units import MONEY_WITH_RATE
+from tessellate.ai.recognise_units import rated_sums
 from tessellate.core import config, text_memo
 from tessellate.core.calendar_words import day_said
 from tessellate.core.sentence_end import LINE_MARK, SENTENCE_GAP
@@ -189,7 +189,9 @@ def capitals(content: str) -> tuple[frozenset[str], frozenset[str]]:
 def _about(clause: str, *without: str) -> frozenset[str]:
     for words in without:
         clause = clause.replace(words, " ")
-    return frozenset(w for w in study.content_stems(MONEY_WITH_RATE.sub(" ", clause)) if w not in _ASIDE and not (w.isdigit() and len(w) < 3))
+    for money in rated_sums(clause):
+        clause = clause.replace(money.said, " ")
+    return frozenset(w for w in study.content_stems(clause) if w not in _ASIDE and not (w.isdigit() and len(w) < 3))
 
 
 def _sentences(content: str, *, ticked: bool = False) -> list[tuple[int, str]]:
@@ -256,25 +258,20 @@ def _dates(note: Note, place: int, sentence: str) -> list[Fact]:
     return out
 
 
-def _money(found: re.Match) -> tuple[str, float, str]:
-    amount = float(found.group("n").replace(",", "")) * (1000 if found.group("k") else 1)
-    return found.group("c"), amount, (found.group("per") or "").lower()
-
-
 def _amounts(note: Note, place: int, sentence: str) -> list[Fact]:
     out = []
     #: Over the whole sentence: "now £4,650, not £4,200" is two clauses.
-    away = frozenset(_money(m) for m in MONEY_WITH_RATE.finditer(sentence) if _AWAY.search(sentence[: m.start()]))
+    away = frozenset(m.value for m in rated_sums(sentence) if _AWAY.search(sentence[: m.start]))
     for clause, before in _clauses(sentence):
-        held = list(MONEY_WITH_RATE.finditer(clause))
+        held = rated_sums(clause)
         if not held or _SPENT.search(clause):
             continue
-        stays = [m for m in held if _money(m) not in away]
+        stays = [m for m in held if m.value not in away]
         #: Two figures side by side are a breakdown ("setup £1,200, plus £300 for photos").
         if len(stays) != 1:
             continue
-        about, words = _named(clause, before, stays[0].group())
-        out.append(Fact(note, AMOUNT, about, words, sentence, place, _money(stays[0]), stays[0].group().strip(), bool(_REPRICED.search(clause)), away))
+        about, words = _named(clause, before, stays[0].said)
+        out.append(Fact(note, AMOUNT, about, words, sentence, place, stays[0].value, stays[0].said, bool(_REPRICED.search(clause)), away))
     return out
 
 
@@ -289,7 +286,7 @@ def _picks(note: Note, place: int, sentence: str) -> list[Fact]:
 
 def _states(note: Note, place: int, sentence: str) -> list[Fact]:
     state = supersede._state(sentence.rstrip(".!?"))
-    if state is None or MONEY_WITH_RATE.search(sentence) or not _SINGLE.search(sentence[: sentence.find(state[1])]):
+    if state is None or rated_sums(sentence) or not _SINGLE.search(sentence[: sentence.find(state[1])]):
         return []
     return [Fact(note, STATE, state[0], sentence, sentence, place, state[1].lower(), state[1], bool(_RESTATED.search(sentence)))]
 

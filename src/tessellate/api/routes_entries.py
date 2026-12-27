@@ -715,7 +715,7 @@ def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Re
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     out = entry_out.to_out(session, entry)
     out.wiki_rename = rename
-    out.reminders_moved = task_follow.follow(session, entry, before)
+    out.reminders_moved, out.reminder_times = task_follow.follow(session, entry, before)
     response.headers["ETag"] = entity_tag(out.content_hash)
     return out
 
