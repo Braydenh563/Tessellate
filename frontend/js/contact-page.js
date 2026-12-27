@@ -175,7 +175,8 @@
 
   //: "What happened?" is answered where it is asked: Enter keeps it under today; another day or a note opens the form.
   function whatHappened(page) {
-    const input = Object.assign(el("input", "prop-value"), { type: "text", id: "contact-happened", placeholder: "What happened?", maxLength: 2000 });
+    const input = Object.assign(el("textarea", "prop-value sentence"), { rows: 1, id: "contact-happened", placeholder: "What happened?", maxLength: 2000 });
+    input.dataset.lines = "";
     input.setAttribute("aria-label", `What happened with ${page.name}?`);
     const keep = smallButton("Log it", "Keep it under today (Enter)", () => {});
     keep.type = "submit";

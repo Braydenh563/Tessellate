@@ -39,7 +39,7 @@ def test_the_draft_is_not_set_in_mono():
 def test_the_selection_menu_leaves_the_ask_question_alone():
     """An answer selects its question so typing replaces it; the selection
     menu read that as writing and opened over the sources (1 of 1 before)."""
-    assert re.search(r'<input id="question"[^>]*\bdata-no-selection-popup\b', _read("frontend/index.html"))
+    assert re.search(r'<textarea rows="1" id="question"[^>]*\bdata-no-selection-popup\b', _read("frontend/index.html"))
     js = _read("frontend/js/selection.js")
     body = js[js.index("function fieldSelection()") :][:1400]
     assert "[data-no-selection-popup]" in body

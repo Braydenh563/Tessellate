@@ -131,10 +131,12 @@
 }
 
 /* No `min-height`: the touch floor (44) has to win over it, and an id would beat the floor. */
-#improve-ask-row > button,
-#improve-card input[type="text"] {
+#improve-ask-row > button {
   height: var(--control-h);
   padding-block: 0;
+}
+#improve-card textarea.sentence[rows="1"] {
+  --control-h: inherit;
 }
 
 /* The card scrolls on a phone once there is a suggestion; the way to use it stays in view, unless large text

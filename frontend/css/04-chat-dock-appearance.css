@@ -3259,7 +3259,6 @@ i.category-mark:not([data-emoji=""])::before {
 .draft-refine-row.ask-composer > #draft-instruction:focus,
 .draft-refine-row.ask-composer > #draft-instruction:focus-visible {
   flex: 1 1 6rem;
-  text-overflow: ellipsis;
 }
 
 /* The draft's actions end at the box's right edge, as the left column's Draft
@@ -4331,10 +4330,9 @@ i.category-mark:not([data-emoji=""])::before {
    app's `small` tier here as everywhere, and a head row is not the control
    column. `.doc-ai-result-actions` is in, so Cancel and Replace stand at the
    same height as the Suggest button that produced them. */
-.doc-ai-card > .doc-ai-ask input[type="text"] {
-  height: var(--control-h);
+.doc-ai-card > .doc-ai-ask > textarea.sentence[rows="1"] {
+  --control-h: inherit;
   margin-bottom: 0;
-  padding-block: 0;
 }
 
 .doc-ai-card > .doc-ai-ask button,
@@ -4375,8 +4373,7 @@ i.category-mark:not([data-emoji=""])::before {
 
 /* One action, one row: the field takes the room and the buttons keep their own
    size, the same division `.doc-outline-row` makes in the sidebar. */
-.doc-ai-ask > input[type="text"] {
-  flex: 1 1 auto;
+.doc-ai-ask > .sentence {
   min-width: 0;
 }
 

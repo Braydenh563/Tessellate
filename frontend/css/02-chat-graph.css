@@ -1027,7 +1027,7 @@ details.tool-chip[open] > .tool-chip-body {
    inside this flex row would otherwise fight the button and label for space
    the way an unconstrained flex item with `min-width: auto` always does
    (DESIGN.md's own control-strip trap). */
-.run-continue-manual input[type="text"] {
+.run-continue-manual > textarea.sentence[rows="1"] {
   flex: 1;
   min-width: 8rem;
   width: auto;

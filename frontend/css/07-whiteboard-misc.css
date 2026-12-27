@@ -1461,7 +1461,7 @@ html.is-farewell {
   margin-top: var(--space-6);
   margin-bottom: var(--space-5);
 }
-.memory-add input {
+.memory-add > textarea.sentence[rows="1"] {
   flex: 1;
   min-width: 0;
   margin-bottom: 0;
@@ -2311,7 +2311,7 @@ dialog::backdrop {
   }
 }
 .note-composer > #entry-title {
-  height: auto;
+  --control-h: 0px;
   padding: var(--space-4) var(--space-4) var(--space-2);
   padding-right: calc(var(--target-min) + var(--space-3));
   font-size: var(--text-body);
@@ -2472,6 +2472,10 @@ dialog::backdrop {
    wide window nothing changes. No width query: the wrap is the flex row's. */
 .ask-composer {
   flex-wrap: wrap;
+}
+.ask-composer > textarea.sentence[rows="1"] {
+  --control-h: inherit;
+  padding-block: calc((var(--control-h) - 1lh) / 2);
 }
 /* With its focus states: the shared interior rule above names them, so a
    bare selector here lost to it while typing, the field took its full width
@@ -11108,9 +11112,8 @@ summary {
 /* The edit form's title (INBOX 432): the capture title's shape, large
    borderless text on the surface (INBOX 616), full width over the
    properties line. */
-.entry-list input.note-edit-title {
+.entry-list textarea.note-edit-title.sentence[rows="1"] {
   width: 100%;
-  height: auto;
   min-height: var(--target-min);
   /* Top: the card's own gap, not a second band inside the frame (INBOX 1619). */
   padding: var(--space-2) var(--space-4) var(--space-1);
@@ -13000,7 +13003,10 @@ body.settings-open .sheet-overlay.sheet-modeless {
    button and text box are different heights and sizes"): both take the
    app's large control height and the field's radius, so the row reads as
    one instrument rather than a box next to a badge. */
-.atlas-composer > #help-chat-input,
+.atlas-composer > #help-chat-input {
+  --control-h: max(2.5rem, var(--target-min));
+  border-radius: var(--radius-md);
+}
 .atlas-composer > button {
   /* The touch floor under a finger (phone-1011: 40px at 390). */
   height: max(2.5rem, var(--target-min));

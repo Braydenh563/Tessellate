@@ -1081,7 +1081,7 @@
                  (persona_draft.py `from_words`), so it carries no `data-needs-model`. -->
             <label class="stacked-label" for="persona-words">In a few words</label>
             <div class="row draft-row">
-              <input id="persona-words" type="text" maxlength="200" placeholder="A blunt editor who hates adverbs">
+              <textarea rows="1" id="persona-words" maxlength="200" placeholder="A blunt editor who hates adverbs" class="sentence"></textarea>
               <button id="persona-draft" class="ghost small" type="button"
                 title="Draft a name and a voice" aria-description="Atlas writes the name and the prompt into the fields below; nothing is saved until you press Add persona"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
             </div>
@@ -1160,8 +1160,8 @@
             <label class="stacked-label" for="skill-name">Name</label>
             <input id="skill-name" type="text" maxlength="40" placeholder="Weekly review">
             <label class="stacked-label" for="skill-description">What it is for (optional)</label>
-            <input id="skill-description" data-autocorrect type="text" maxlength="200"
-              placeholder="A look back at the last seven days">
+            <textarea rows="1" id="skill-description" data-autocorrect maxlength="200"
+              placeholder="A look back at the last seven days" class="sentence"></textarea>
             <label class="stacked-label" for="skill-prompt">What it should do</label>
             <textarea id="skill-prompt" rows="2" maxlength="2000"
               placeholder="Summarise everything I saved this week."></textarea>
@@ -1328,7 +1328,7 @@
             <label class="stacked-label" for="template-name">Name</label>
             <input id="template-name" type="text" maxlength="40" placeholder="Book notes">
             <label class="stacked-label" for="template-description">What it is for (optional)</label>
-            <input id="template-description" data-autocorrect type="text" maxlength="200" placeholder="The big idea and what you will use">
+            <textarea rows="1" id="template-description" data-autocorrect maxlength="200" placeholder="The big idea and what you will use" class="sentence"></textarea>
             <label class="stacked-label" for="template-body">Text</label>
             <textarea id="template-body" rows="4" maxlength="2000"
               placeholder="Book: &#10;Author: &#10;Started: &#10;Thoughts:"></textarea>
@@ -1418,8 +1418,8 @@
               <label class="stacked-label" for="memory-new"
                 data-keys="memory remember standing instructions what it remembers always">Something to always do in answers</label>
               <div class="row memory-add">
-                <input id="memory-new" data-autocorrect type="text" maxlength="200"
-                  placeholder="Always answer in British English">
+                <textarea rows="1" id="memory-new" data-autocorrect maxlength="200"
+                  placeholder="Always answer in British English" class="sentence"></textarea>
                 <button id="memory-add" class="small">Remember this</button>
               </div>
               <p class="status hidden" id="memory-status" role="status"></p>

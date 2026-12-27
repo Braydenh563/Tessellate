@@ -4013,7 +4013,6 @@
   box-shadow: none;
 }
 :root[data-design="blend"] #capture #entry-title {
-  height: auto;
   padding: 0.25rem 0 0.5rem;
   background: none;
   border: 0;
@@ -4939,8 +4938,7 @@
   border-radius: 0;
   box-shadow: none;
 }
-:root[data-design="blend"] .note-edit-surface > .note-edit-title {
-  height: auto;
+:root[data-design="blend"] .note-edit-surface > .note-edit-title.sentence[rows="1"] {
   padding: 0 0 0.5rem;
   background: none;
   border: 0;
@@ -9159,9 +9157,9 @@
   display: none;
 }
 :root[data-design="blend"] #ask #question:not(#glide) {
-  min-height: var(--control-h-body);
+  --control-h: var(--control-h-body);
   margin: 0;
-  padding: 0 0.625rem;
+  padding-inline: 0.625rem;
   background: none;
   border: 0;
   box-shadow: none;
@@ -12565,6 +12563,7 @@
   font-size: 1.25rem;
 }
 :root[data-design="blend"] .chat-dock-bar > .blend-ask-add > span {
+  white-space: nowrap;
   position: absolute;
   width: 1px;
   overflow: hidden;
@@ -13179,6 +13178,12 @@
   :root[data-design="blend"] #chat-messages > .msg.user > .msg-actions:not(#glide) {
     position: absolute;
     visibility: hidden;
+  }
+  /* Hidden, it takes no room either: 90px of it under the box told the box there was none left to grow into. */
+  :root[data-design="blend"] #chat-main .chat-dock > #chat-offline:not(.hidden, #glide):not(#glide) {
+    top: 0;
+    max-height: 0;
+    overflow: hidden;
   }
 }
 

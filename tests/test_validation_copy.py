@@ -60,7 +60,7 @@ def test_the_input_is_never_read():
 
 def test_one_memory_cap_in_the_field_the_route_and_the_tool(client):
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    field = re.search(r'<input id="memory-new"[^>]*maxlength="(\d+)"', html)
+    field = re.search(r'<textarea rows="1" id="memory-new"[^>]*maxlength="(\d+)"', html)
     assert field and int(field.group(1)) == memory.MAX_PREFERENCE_CHARS
     assert tools.MAX_PREFERENCE_CHARS == memory.MAX_PREFERENCE_CHARS
     over = client.post("/memory", json={"content": "x" * (memory.MAX_PREFERENCE_CHARS + 1)})

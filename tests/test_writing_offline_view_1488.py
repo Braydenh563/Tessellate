@@ -47,7 +47,7 @@ def test_tone_and_length_offer_only_what_a_rule_can_honour_with_no_model():
 def test_one_line_under_the_controls_and_the_refine_field_say_what_works_with_no_model():
     line = re.search(r'<p id="draft-rule-line" class="muted draft-rule-line hidden">(.*?)</p>', HTML, re.S).group(1)
     assert "no model" in line.lower() and "by rule" in line and "!" not in line and chr(0x2014) not in line
-    refine = HTML[HTML.index('<input id="draft-instruction"') :][:500]
+    refine = HTML[HTML.index('<textarea rows="1" id="draft-instruction"') :][:500]
     assert 'data-offline-placeholder="Refine: “shorter”, “add a summary”, “as bullets”, “formal”, “tidy it up”"' in refine
     badge = HTML[HTML.index('id="draft-by"') :][:400]
     assert "without a model" in badge and ">From your words<" in badge

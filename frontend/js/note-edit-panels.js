@@ -244,10 +244,9 @@
     //: The property block is held aside and the heading looked for after it
     //: (`noteFormParts`, meetings-644 audit item 6).
     const parts = noteFormParts(entry.content);
-    const titleInput = document.createElement("input");
-    titleInput.type = "text";
+    const titleInput = Object.assign(document.createElement("textarea"), { rows: 1 });
     titleInput.maxLength = 200;
-    titleInput.className = "note-edit-title";
+    titleInput.className = "note-edit-title sentence";
     titleInput.dataset.autocorrect = ""; // autocorrect.js serves it
     titleInput.placeholder = "Title";
     titleInput.setAttribute("aria-label", "Title: becomes the note's first heading");

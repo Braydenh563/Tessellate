@@ -1,7 +1,7 @@
 # The blend: start here (2026-12-27, every page and window is built)
 
-One design for the whole app behind `data-design="blend"` (`?design=blend`, back with `?design=now`). The ordinary look is untouched and stays the default until the owner has seen before and after pictures.
-**The owner, 07:40Z today: "please go ahead with the new design. push to finish everything left open"** (L-ui-modernisation-12053): finish every page, land it, then make it the look, with the old one a press away.
+One design for the whole app behind `data-design="blend"`, and **the app's look since the owner said "Make it the default"** (2026-12-27). The old look is untouched and one press away: Settings, Appearance, "New design" (or `?design=now` for one window).
+**The owner, 07:40Z today: "please go ahead with the new design. push to finish everything left open"** (L-ui-modernisation-12053): done, and it is the look, with the old one a press away.
 Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Questions go to the hub, never to the owner. The owner's words outrank everything here.
 
 **Read in this order:** this file, `system.md` (the rules every page obeys), `spec/combined.md`, the approved drawings in `spec/pages/*.webp` (look at the page's drawing before touching the page), `homes.txt` (where every feature goes), `cuts.md`.
@@ -19,7 +19,7 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 - Rejected before, do not bring back: a ten icon foot strip, a Library bar with a row of pills, the composer's mixed row, stacked control rows on a phone, Ask's box at the top of a phone, rows that cross the whole page, gold rings, stars, navy.
 - Liked: Chat, Timeline, Reminders, Settings' direction, tiles, shelves.
 
-**The switch exists:** Settings, Appearance, "New design, preview", off by default (`prefs.design`, status-late.js; `blend.js` says the way back once). The wider lint set (`scripts/gate.sh --list-lints`) was run over the whole layer on 2026-12-27 and its 21 reds were fixed at the cause, no cap raised.
+**The switch exists:** Settings, Appearance, "New design", on unless a person turned it off (`prefs.design`, status-late.js; `blend.js` says the way back once, never on a new notebook). The wider lint set (`scripts/gate.sh --list-lints`) was run over the whole layer on 2026-12-27 and its 21 reds were fixed at the cause, no cap raised.
 
 ## Built, surface by surface
 

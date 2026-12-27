@@ -1646,8 +1646,8 @@
   function manualPauseControls({ onContinue }) {
     const row = document.createElement("div");
     row.className = "run-continue run-continue-manual";
-    const note = document.createElement("input");
-    note.type = "text";
+    const note = Object.assign(document.createElement("textarea"), { rows: 1, className: "sentence" });
+    note.dataset.lines = "";
     note.placeholder = "Add anything before the next step (optional)";
     note.maxLength = 500;
     const button = document.createElement("button");

@@ -496,9 +496,8 @@
     const mark = document.createElement("i");
     mark.className = "ph ph-note search-field-icon";
     mark.setAttribute("aria-hidden", "true");
-    const field = document.createElement("input");
-    field.type = "text";
-    field.className = "search-field-input";
+    const field = Object.assign(document.createElement("textarea"), { rows: 1, className: "search-field-input sentence" });
+    field.dataset.lines = "";
     field.placeholder = "Type a note and press Enter";
     field.setAttribute("aria-label", "Type a note");
     quick.append(mark, field);

@@ -35,7 +35,7 @@ def test_manage_panels_scroll_the_tidy_box_and_the_rows_together():
 
 def test_note_edit_form_head_uses_the_cards_gap_tokens():
     misc = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    title = misc[misc.index(".entry-list input.note-edit-title {") :].split("}", 1)[0]
+    title = misc[misc.index('.entry-list textarea.note-edit-title.sentence[rows="1"] {') :].split("}", 1)[0]
     assert "padding: var(--space-2) var(--space-4) var(--space-1);" in title
     side = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     meta = side[side.index(".note-edit-meta {") :].split("}", 1)[0]

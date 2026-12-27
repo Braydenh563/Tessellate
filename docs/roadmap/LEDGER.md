@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 8 | 0 | 0 | 7 | 8 |
-| ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
+| ui-modernisation | 0 | 21 | 0 | 0 | 21 | 21 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 71 | 9 | 0 | 20 | 80 |
-| all | 0 | 136 | 16 | 1 | 100 | 152 |
+| all | 0 | 134 | 16 | 1 | 100 | 150 |
 
 ## Dispatch
 
@@ -117,9 +117,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-12451** `ui-modernisation` open, M: Phone Graph Tree: name the category branches. From w-plainviews 2026-12-27. Evidence: 390x844 Tree fitted: the 9 category dots have no names, the key shows 3 and '6 more'
 - [ ] **L-ui-modernisation-12455** `ui-modernisation` open, M: Graph: a hover names every dot, cell and cut label. From w-plainviews blind test 2026-12-27. Evidence: 1440 Treemap, Matrix: hovering an unnamed dot or a cut name only rings it; a Matrix column name's tooltip starts with no name
 - [ ] **L-ui-modernisation-12456** `ui-modernisation` open, M: Graph Matrix: say what the dots are when there are no links. From w-plainviews blind test 2026-12-27. Evidence: 1440 Matrix, 0 links: heading explains numbers and none show
-- [ ] **L-ui-modernisation-12051** `ui-modernisation` open, M: The new design has a switch in Settings, Appearance (New design, preview; off by default), and is in the main pull request. From owner, 2026-12-27. Evidence: owner: 'how do I see the new look?? are the new designs implemented yet?'; only ?design=blend in the address turns it on, which the desktop window has no place for, and the code is on claude/w-design-blend2-1227 alone
 - [ ] **L-ui-modernisation-12052** `ui-modernisation` open, M: New design: the way back button touches the title under it, a document's fold chevron touches its text, the open category fades at its foot, and a full reminder form is one press away. From owner, 2026-12-27. Evidence: INBOX 1999, 07:36Z; the fade is .blend-field[data-scrolls] in blend.css; opened straight after a load, blend-days.js throws revealReminderMore is not defined (shell-reminders-late.js is lazy), so Remind me to is not wired
-- [ ] **L-ui-modernisation-12053** `ui-modernisation` open, L: New design approved: finish every page, land it, then make it the app's look with the old one a press away. From owner, 2026-12-27. Evidence: INBOX 1999, 07:40Z: please go ahead with the new design
 - [ ] **L-ui-modernisation-12300** `ui-modernisation` open, S: A notice covers Find's search box on a phone. From blind test of search 2026-12-27. Evidence: 390px: with Find open, the '3 reminders are due' notice stands over its search box, close button and kind tabs until it goes (01-forms-settings.css #toast-box.is-above); it stood there before this branch
 - [ ] **L-ui-modernisation-14250** `ui-modernisation` open, S: At 320x460 the new chat's first starter does not fit whole under the two-line title. From w-reds7 sweep 2026-12-27. Evidence: frontend/css/02-chat-graph.css:430; 320x460 new chat: pane 98px, content 121px, first starter cut 13px (y194-238, pane ends 225)
 
