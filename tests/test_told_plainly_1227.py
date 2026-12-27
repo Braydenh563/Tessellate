@@ -127,6 +127,21 @@ def test_a_tick_is_taken_back_in_quick_words(chat, session, said):
     assert not _reminder(session, "Book the Alfa").done and "open again" in answer, answer
 
 
+@pytest.mark.parametrize(("said", "offered"), [
+    ("actually no, I haven't called the vet yet, put it back", "remind you to call the vet tomorrow"),
+    ("I didn't pay the water bill after all", "remind you to pay the water bill tomorrow"),
+    ("the plumber hasn't been paid after all", "nothing to put back"),
+])
+def test_what_was_never_ticked_is_said_so_and_offered(chat, session, said, offered):
+    """It was searched for: "two notes about no called vet yet back"."""
+    answer, _ = chat(said)
+    assert "Nothing about that was marked done" in answer and offered in answer, answer
+    before = session.query(Reminder).count()
+    if "remind you" in answer:
+        chat("Remind me")
+        assert session.query(Reminder).count() == before + 1
+
+
 @pytest.mark.parametrize("said", ["undo the last change", "undo that", "undo the last one", "put the kettle back on the shelf", "untick the shopping"])
 def test_an_undo_of_something_else_opens_no_job(session, chat, said):
     chat("booked the alfa pendular tickets")

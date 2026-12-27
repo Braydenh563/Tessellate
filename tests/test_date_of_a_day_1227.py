@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import utilities
+from tessellate.ai import composer_calc, utilities
 
 NOW = datetime(2026, 12, 27, 9, 0)
 
@@ -28,3 +28,12 @@ def test_a_named_day_has_its_date(question, day, monkeypatch):
 @pytest.mark.parametrize("question", ["what's the date of the party", "what date is the dentist", "what was the date on the invoice"])
 def test_the_date_of_a_thing_stays_with_the_notes(question):
     assert utilities.kind_of(question) != "dates"
+
+
+@pytest.mark.parametrize(("question", "said"), [
+    ("what's the date on Friday", "Friday is 1 January 2027."), ("what's the date next tuesday", "Next Tuesday is 29 December."),
+    ("what was the date last monday", "Last Monday was 21 December."), ("what day is christmas", "Christmas is Saturday 25 December 2027."),
+])
+def test_a_day_is_said_once_and_not_read_back(question, said):
+    """"Friday is Friday January 1, 2027. Read as Friday as Friday January 1, 2027." said the day four times."""
+    assert composer_calc._day_question(question, NOW.date()).text == said

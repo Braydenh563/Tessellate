@@ -219,7 +219,9 @@ def _day_question(text: str, today: date) -> Reply | None:
         return _weekday_of(rest, target, today)
     if rest.lower() in ("tomorrow", "yesterday", "tonight"):
         return Reply(f"{rest.capitalize()} {'was' if target < today else 'is'} {_long(target)}.")
-    return _computed(f"{rest.capitalize()} {'was' if target < today else 'is'} {_long(target)}.", f"{rest} as {_long(target)}")
+    #: "Friday is Friday 1 January", read as itself: a day's own name is said once, with the date after it.
+    said = realise.say_day(target, today, weekday=False) if WEEKDAYS[target.weekday()].lower() in rest.lower() else _long(target)
+    return Reply(recognise.proper_days(f"{rest.capitalize()} {'was' if target < today else 'is'} {said}."))
 
 
 def _between(text: str, today: date) -> Reply | None:

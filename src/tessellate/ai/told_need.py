@@ -50,6 +50,18 @@ def _listed(session: Session, deed: told_done.Deed | None, title) -> str | None:
     return f"{told_done.named(there[0])} is on your list already." if there else None
 
 
+def nothing_ticked(deed: told_done.Deed | None, verb: str) -> str | None:
+    """What is said to "I haven't called the vet, put it back" when no job of that name was ever marked done."""
+    if deed is None or not open_jobs.is_errand(verb):
+        return None
+    nothing = "Nothing about that was marked done, so there is nothing to put back."
+    thing = promises_deeds.longest(deed.said.casefold())[1]
+    if not re.search(rf"\b{re.escape(thing)}$", deed.said, re.I) or re.search(r"n['\u2019]t\b|\bnot\b", deed.said, re.I):
+        return nothing
+    thing = personal_pairs.second_person("x " + deed.said[len(deed.said) - len(thing):].strip(" .!"))[2:]
+    return f"{nothing}\n\nShall I remind you to {verb} {thing} tomorrow at 9?"
+
+
 def reply(session: Session, question: str, now, title, errands: bool = False) -> str | None:  # noqa: ANN001
     """What Chat says to it; with `errands` only to a job of the kind a to-do list holds ("buy", "book", "call")."""
     need = read(question, now)

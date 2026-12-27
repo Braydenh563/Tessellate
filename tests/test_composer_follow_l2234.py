@@ -68,6 +68,8 @@ def test_ordinal_over_the_last_list_picks_that_note(ai_client, session):
     ("is Maya allergic to anything?", "how much have I spent?", "$165", "Maya"),
     ("can Maya eat the noodles?", "what do I still need to pack?", "torch", "Maya"),
     ("can Maya eat the noodles?", "what's left to pack?", "torch", "Maya"),
+    #: No note knows Lena, so the question is all there is to follow, and it asked after a person.
+    ("who is Lena?", "what do I still need to pack?", "torch", "Lena"),
     ("tell me about the ski trip", "how much did I spend?", "$90", "$120"),
 ])
 def test_what_the_last_note_has_nothing_of_is_asked_of_the_notebook(ai_client, session, first, second, wanted, never):

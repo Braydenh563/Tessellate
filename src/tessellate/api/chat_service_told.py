@@ -64,7 +64,8 @@ def _denied_events(req, denial: told_undone.Denial) -> list[dict] | None:  # noq
         return _offered(*told_undone.still_open(waits))
     jobs = told_undone.reopened(req.session, denial, req.history, _title)
     if not jobs:
-        return None
+        said = told_need.nothing_ticked(denial.deed, denial.verb) if denial.order else None
+        return _offered(said, ["Remind me"] if said.endswith("?") else []) if said else None
     if told_undone.asked_first(denial, jobs):
         return _offered(*told_undone.offer(jobs))
     from tessellate.api import chat_agent

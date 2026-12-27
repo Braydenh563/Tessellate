@@ -691,9 +691,13 @@ _DEMONSTRATIVE_THING = lazy_compile(
     r"\b(?:those|these|that|this)\s+(?:[a-z]+\s+)?(?:tags?|categor(?:y|ies)|documents?|docs|months?|weeks?|notes?|reminders?|tasks?|charts?|graphs?|diagrams?)\b", re.I)
 
 
+#: "Who is Lena": a person, whom nothing is packed or worn or priced for.
+_WHO_ALONE = lazy_compile(r"^(?:(?:and|so|ok|okay)[, ]+)?who(?:['\u2019]s| is| was) [a-z][\w'-]*\W*$", re.I)
+
+
 def _follow_pronoun(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     kind = _pronoun_kind(text)
-    if not kind:
+    if not kind or kind == "property" and _WHO_ALONE.match(previous):
         return _NOT_THIS
     if _DEMONSTRATIVE_THING.search(text) or composer_stands_alone.own_phrase(text):
         return None
