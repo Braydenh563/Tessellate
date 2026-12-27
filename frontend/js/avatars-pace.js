@@ -23,10 +23,7 @@
   //: What the sheet holds a face still with (05-sidebars-themes.css, 07-whiteboard-misc.css): out of view, a hidden window or
   //: the lock, a board gesture, a drag. A loop paused here no longer hears `animation-play-state`, so the clock asks itself.
   const HOLDERS = ".atl-off, [data-atlas-hidden], .nm-board-held, .nm-buddy-dragging";
-  const lifted = new MutationObserver(() => {
-    lifted.disconnect(); // `tick` watches again whatever still holds
-    timer ||= setTimeout(tick, 0);
-  });
+  const HELD_MS = 250;
   const sight = new IntersectionObserver((seen) => {
     for (const { target, isIntersecting } of seen) outOfSight[isIntersecting ? "delete" : "add"](target);
     if (held.size) timer ||= setTimeout(tick, 0);
@@ -65,10 +62,9 @@
     let next = Infinity;
     for (const [anim, loop] of held) {
       if (outOfSight.has(loop.face)) continue;
-      const holder = loop.face.closest(HOLDERS);
-      if (holder) {
+      if (loop.face.closest(HOLDERS)) {
         loop.heldAt ??= now;
-        lifted.observe(holder, { attributes: true, attributeFilter: ["class", "data-atlas-hidden"] });
+        next = Math.min(next, HELD_MS); // it may lift at any moment, and asking costs no style
         continue;
       }
       //: It goes on from where it stood, as the sheet's own hold does.
@@ -76,7 +72,7 @@
       loop.heldAt = null;
       next = Math.min(next, step(anim, loop, now));
     }
-    //: Never two wakes for two loops a few milliseconds apart. Nothing in sight or all of it held: `sight` and `lifted` start it again.
+    //: Never two wakes for two loops a few milliseconds apart. Nothing in sight: `sight` starts it again.
     if (next < Infinity) timer = setTimeout(tick, Math.max(QUICK_MS, next));
   }
 
@@ -104,5 +100,4 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && held.size) timer ||= setTimeout(tick, 0);
   });
-  window.facePace = { held };
 })();

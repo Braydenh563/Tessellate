@@ -211,7 +211,8 @@ def test_the_restore_route_asks(client, monkeypatch):
 
     monkeypatch.setattr(log_emptier, "held", held)
     name = client.post("/backups").json()["name"]
-    assert client.post("/backups/restore", json={"name": name}).status_code == 200
+    restored = client.post("/backups/restore", json={"name": name})
+    assert restored.status_code == 200
     assert asked == ["held"]
 
 

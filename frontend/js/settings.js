@@ -540,8 +540,7 @@ function renderLogErrorBadge() {
 //: frame after the new colours have painted. Both rebuilds are coalesced, so
 //: pressing the toggle five times rebuilds the art once rather than five
 //: times.
-let themeArtTimer = 0;
-let themeArtFrame = 0;
+const themeArtWait = { frame: 0, timer: 0 };
 
 function repaintThemeAtOnce(apply) {
   apply(), document.dispatchEvent(new Event("appearance-changed")); // boards re-render on it (whiteboard-clipboard.js)
@@ -565,11 +564,11 @@ function repaintThemeAtOnce(apply) {
 }
 
 function scheduleThemeArt() {
-  cancelAnimationFrame(themeArtFrame);
-  clearTimeout(themeArtTimer);
+  cancelAnimationFrame(themeArtWait.frame);
+  clearTimeout(themeArtWait.timer);
   //: The task after that frame: a frame's own callbacks run before it is painted, so the art held the new colours back.
-  themeArtFrame = requestAnimationFrame(() => {
-    themeArtTimer = setTimeout(() => {
+  themeArtWait.frame = requestAnimationFrame(() => {
+    themeArtWait.timer = setTimeout(() => {
       if (bgArtOn()) startBgArt();
       //: The dashboard constellation reads light-or-dark when it is built, so
       //: it is rebuilt too; it returns immediately when the dashboard is not on
