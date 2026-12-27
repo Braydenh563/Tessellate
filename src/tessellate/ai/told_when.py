@@ -12,10 +12,10 @@ import unicodedata
 from collections.abc import Container
 from dataclasses import dataclass, replace
 from datetime import datetime
-from functools import lru_cache
 
 from tessellate.ai import factgraph, promises_deeds, promises_read, realise, study, variants
 from tessellate.ai.told_days import HALF, NAMED, NEAR, ON_THE_DAY, TELLS, Told, as_told, chosen, say, sentences, still_open
+from tessellate.core import text_memo
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 from tessellate.core.lazyre import lazy_compile
 
@@ -109,7 +109,7 @@ def _plain(text: str) -> str:
     return text if text.isascii() else "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
 
 
-@lru_cache(maxsize=8192)  # a notebook says the same words over and over
+@text_memo.lru(8192)  # a notebook says the same words over and over
 def _key(word: str) -> str:
     """The one form a word is matched on: "retired", "retiring" and "retire" are one."""
     low = _plain(word).lower().removesuffix("'s")
