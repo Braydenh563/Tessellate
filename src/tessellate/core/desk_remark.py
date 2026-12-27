@@ -11,7 +11,7 @@ import threading
 from datetime import datetime
 from typing import Any, Callable
 
-from tessellate.core.database import Entry, Reminder, Space, private_step_reminders
+from tessellate.core.database import Entry, Reminder, Space
 
 logger = logging.getLogger(__name__)
 
@@ -45,10 +45,12 @@ def _open(session: Any, entry_id: Any) -> bool:
 
 
 def _sayable(session: Any, remark: dict) -> bool:
+    from tessellate.ai.reminder_private import spoken
+
     ids = [*(remark.get("sources") or []), remark.get("note_id")]
     if remark.get("reminder_id") is not None:
         reminder = session.get(Reminder, remark["reminder_id"])
-        if reminder is None:
+        if reminder is None or not spoken(session, [reminder]):
             return False
         ids.append(reminder.entry_id)
     return all(_open(session, i) for i in ids if isinstance(i, int))
@@ -58,6 +60,7 @@ def pick(session: Any, config: Any, now: datetime) -> str | None:
     """Today's line, or None: already said today, the "Lines written from your notes" switch off, or nothing sayable.
     In a quiet hour only a reminder due is said, as in the app."""
     from tessellate.ai import adapt_feeds
+    from tessellate.ai.reminder_private import spoken
 
     if config.get_preference("personal_wording", True) is False or config.get_preference(SAID_PREF, "") == now.date().isoformat():
         return None
@@ -65,8 +68,8 @@ def pick(session: Any, config: Any, now: datetime) -> str | None:
     #: An "overdue" line quotes several reminders and names only the first, so the words are checked too.
     hidden = [r.text.strip() for r in session.query(Reminder).filter(Reminder.done.is_(False), Reminder.entry_id.is_not(None)) if not _open(session, r.entry_id)]
     open_ones = session.query(Reminder).filter(Reminder.done.is_(False)).all()
-    stepped = private_step_reminders(session, [r.id for r in open_ones])  # a private goal's steps are not said aloud
-    hidden += [r.text.strip() for r in open_ones if r.id in stepped]
+    said = {r.id for r in spoken(session, open_ones)}  # the chat's one rule: nothing private is said aloud
+    hidden += [r.text.strip() for r in open_ones if r.id not in said]
     for remark in _remarks(session, now):
         if (not quiet or remark["kind"] == "due") and _sayable(session, remark) and not any(t and t in remark["text"] for t in hidden):
             return remark["text"].replace("**", "")

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The desktop's spoken line never says a reminder on a private document or in a private space.
 - Statistics leaves out an opened private space unless you are in it, as Chat does.
 - Listing your tags or categories in Chat draws the chart again.
 - A table of documents says Type and Edited again, and a finished reminder keeps its priority in its line.

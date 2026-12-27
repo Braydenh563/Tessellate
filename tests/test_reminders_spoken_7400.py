@@ -71,3 +71,14 @@ def test_inside_its_own_open_space_its_words_are_read(held, monkeypatch):
     for surface in ("tool", "events", "slash", "day"):
         assert f"{SECRET} in the space" in said[surface], (surface, said[surface])
         assert f"{SECRET} on the note" not in said[surface], (surface, said[surface])
+
+
+def test_the_desk_says_none_of_them_aloud(held, monkeypatch):
+    from types import SimpleNamespace
+
+    from tessellate.core import desk_remark
+
+    config = SimpleNamespace(get_preference=lambda _key, default=None: default)
+    for words in (f"{SECRET} on the paper", f"{SECRET} in the space"):
+        monkeypatch.setitem(desk_remark._hooks, "remarks", lambda _s, _n, words=words: [{"kind": "due", "text": f"Overdue: {words}."}])  # noqa: SLF001
+        assert desk_remark.pick(held, config, NOW) is None, words
