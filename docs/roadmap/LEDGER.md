@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 32 | 4 | 1 | 21 | 36 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
-| mindmap | 0 | 1 | 0 | 2 | 7 | 1 |
+| mindmap | 0 | 0 | 0 | 2 | 7 | 0 |
 | ui-modernisation | 0 | 17 | 4 | 1 | 23 | 21 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 49 | 8 | 0 | 21 | 57 |
-| all | 0 | 124 | 19 | 4 | 107 | 143 |
+| all | 0 | 123 | 19 | 4 | 107 | 142 |
 
 ## Dispatch
 
@@ -480,7 +480,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-ui-modernisation-9200** `ui-modernisation` open, S: A note that is only an embed is titled by its raw mark, ![[x]], in lists: name it by what it embeds. From worker skymap, 2026-12-26. Evidence: seen in the finder and rail
 - [ ] **L-chat-7409** `chat` open, S: Read a length bound with no kind of comparison word. From composer worker, 2026-12-26. Evidence: 'how many notes after 20 words' answers 37 in Chat; src/tessellate/ai/query_read.py
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them
-- [ ] **L-mindmap-9350** `mindmap` open, S: A map's Library picture is stale after changing only its theme font or text size. From w-maptwo agent, 2026-12-26. Evidence: _thumb_fp (api/wb_preview.py) covers the look name and rainbow only; read in code, not reproduced
 - [ ] **L-chat-7450** `chat` open, M: Web search on: a general question in Agent mode is not taught, it goes round the agent loop. From w-chatquality 2026-12-26. Evidence: chat_general.may_teach is off when web search is on and the turn has tools: 'teach me the quadratic equation' then runs the whole agent loop (1,755 prompt tokens and up) and carries no 'not from your notes' line. Tell a question that needs today's facts from one that does not, and teach the second
 - [ ] **L-chat-7452** `chat` open, M: Agent mode reads the notes again with tools when the right ones are already in the prompt. From w-chatquality 2026-12-26. Evidence: 2B model, 24 notes, 'what do my notes say about running', Agent mode: 3 model rounds, prompt 1,755 to 3,235 tokens, first word at 94.5 s. The two right notes were already in the prompt before the first round
 - [ ] **L-chat-7453** `chat` open, S: A small model can still invent notes when asked for an example of what it can do. From w-chatquality 2026-12-26. Evidence: 2B model, 'what can you do?' then 'show me an example': nothing is searched and the prompt gives it real asks (chat_general.example_facts), but the answer still described Work and Health notes that do not exist. Try a larger model first, then an app-written example
