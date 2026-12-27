@@ -86,5 +86,5 @@ claude/w-roam-opus9-1227 10600
 claude/w-roam-sonnet12-1227 10650
 claude/hub-b-1227 10700
 claude/w-flame-1227 10750
-claude/w-speedseven-1227 10900
-claude/w-design-blend2-1227 10950
+claude/w-speedseven-1227 11000
+claude/w-design-blend2-1227 11050
