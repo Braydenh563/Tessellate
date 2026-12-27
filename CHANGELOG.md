@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a job is ticked or called off only by words about that job. Another person's thing ("Beth's dentist appointment is off") and a narrower one ("I bought almond milk") leave your list alone, and "did the plumber cancel" is read as a question.
+
 - Chat, with a very small model: it no longer reads out its own instructions or the app's clock as the answer; the app's own answer stands in when nothing else was said. "What year did ww2 end" and "recommend a film for tonight" are answered as general questions, not looked for in your notes.
 - Chat: a job is called off only by its own name or doing, so "the bus was cancelled" no longer offers to remove "renew the bus pass"; a tick is taken back only after a yes, and "untick charger" waits for Confirm again.
 - Fixed: a yes to "Open it again?", "Skip this one?" or "Take it off your list?" of a reminder does it; the app links the name in its answer, and the yes then found no job of that name.
