@@ -30,7 +30,8 @@ function followReleased(element) {
 //: A nested scroller (code, table, fold) not at its top takes the wheel up itself.
 function nestedTakesWheelUp(target, pane) {
   for (let n = target; n && n !== pane && n.nodeType === 1; n = n.parentElement)
-    return n.scrollTop > 0 && nearestScrollParent.scrolls(n);
+    if (n.scrollTop > 0 && nearestScrollParent.scrolls(n)) return true;
+  return false;
 }
 
 function followBottom(element) {
