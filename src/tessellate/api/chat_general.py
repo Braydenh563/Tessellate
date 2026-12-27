@@ -11,7 +11,7 @@ from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent, capability, cite_marks, fact_check, general_ask, intent, librarian, meaning, memory, own_facts, presets, relevance
+from tessellate.ai import agent, capability, cite_marks, fact_check, general_ask, held_words, intent, librarian, meaning, memory, own_facts, presets, relevance
 from tessellate.api import chat_recent
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -267,6 +267,12 @@ def own_verdict(req, prepared: dict, answer: str) -> own_facts.Verdict:  # noqa:
     if req.images_raw or req.image_context:
         return own_facts.Verdict(own_facts.STANDS)
     return own_facts.judge(req.question or "", answer, _read_for(req, prepared), user_now(deps.get_config()))
+
+
+def held(req, prepared: dict, events: Iterator[dict]) -> Iterator[dict]:  # noqa: ANN001
+    """The model's words as they come, held at a fact about the person that nothing read holds until it is checked."""
+    read = None if req.images_raw or req.image_context else _read_for(req, prepared)
+    return held_words.held_until_checked(events, req.question or "", lambda: read, user_now(deps.get_config()))
 
 
 def says_something_read(req, prepared: dict, answer: str) -> bool:  # noqa: ANN001

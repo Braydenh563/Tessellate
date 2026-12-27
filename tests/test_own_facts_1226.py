@@ -8,7 +8,7 @@ from datetime import date, datetime
 
 import pytest
 
-from tessellate.ai import own_facts, question_need
+from tessellate.ai import held_words, own_facts, question_need
 from tessellate.ai.figure_match import Read
 from tests.test_chat_general_1226 import SURFACES, _events, _said, notebook  # noqa: F401  # the fixture
 
@@ -138,6 +138,12 @@ TABLE = [
     ("Rex: clinic on King Street", "how old is my dog", "Your dog is 7 years old.", "7 years"),
     ("Snowdon trip: carry the new boots", "what's my passport number", "It is 533401372.", "5334"),
     ("Snowdon trip: carry the new boots", "who is my dentist", "Your dentist is Dr Patel.", "Patel"),
+    #: When the last one was is not when the next one is.
+    (BOILER, "when is the next boiler service", "The next boiler service is scheduled for March.", "scheduled for March"),
+    (BOILER, "when was my last boiler service", "Your boiler was last serviced in March.", CLEAN),
+    ("Boiler service booked for 14 March", "when is the next boiler service", "The next one is on 14 March.", CLEAN),
+    ("Boiler serviced in March, next one due in September", "when is the next boiler service", "It is due in September.", CLEAN),
+    (BOILER, "when is the next boiler service", "Next service: September.", "September"),
     #: An honest no.
     (BOILER, "when is the next boiler service", "Your notes only say it was serviced in March, not when the next one is.", CLEAN),
     ("Snowdon trip: carry the new boots", "when does my passport expire", "Your notes don't say when it expires.", CLEAN),
@@ -228,6 +234,23 @@ def test_an_address_with_a_space_stays_in_the_app(ai_client, fake_ollama, answer
     assert "My%20Manual.pdf" in (_asked_with(ai_client, fake_ollama, SPACED, "where is my boiler manual", answer, surface) or "")
 
 
+@pytest.mark.parametrize("surface", ["chat", "agent"])
+def test_the_day_a_note_was_written_is_no_fact_of_it(ai_client, fake_ollama, surface):
+    """The prompt says it of each note, and a small model says it back (measured 2026-12-26)."""
+    written = datetime.fromisoformat(ai_client.post("/entries", json={"content": PAY}).json()["created_at"])
+    fake_ollama.librarian_reply = answer = f"According to the note written {written:%A} {written.day} {written:%B %Y}, your salary is £30,000 a year."
+    assert _final(ai_client, "what is my salary", surface).strip() == answer
+
+
+def test_all_the_prompt_says_of_a_note_was_read():
+    """Its title, its tags and what a picture of it shows, not its words alone."""
+    note = {"title": "Dentist 5 January", "content": "Bring the card", "tags": ["dr-patel"], "files": ["bill.png, shows a bill for £84"]}
+    read = [own_facts.from_notes([note])[0].text]
+    assert _word("when is my dentist appointment", "It is on 5 January.", *read) == "stands"
+    assert _word("how much is my dentist bill", "It is £84.", *read) == "stands"
+    assert _word("how much is my dentist bill", "It is £96.", *read) == "made up"
+
+
 def test_what_the_person_told_the_app_was_read():
     """The profile and the facts it remembers are in the prompt, so an answer from them is no invention."""
     read = own_facts.at_hand([], [{"question": "My cat is called Tibbs.", "answer": "Your cat is 4."}], ["I am 41 and work at Heatwise."])
@@ -289,15 +312,8 @@ def test_a_page_they_gave_or_asked_for_stays(notebook, fake_ollama, asked, histo
     assert "docs.example" in _final(notebook, asked, "chat", history=history)
 
 
-@pytest.mark.parametrize("surface", ["chat", "agent"])
-@pytest.mark.parametrize("size", [1, 7])
-@pytest.mark.parametrize("answer, left", [
-    ("The boiler was serviced in March by Heatwise.", "The boiler was serviced in March by Heatwise."),
-    ("Heatwise did it in March:\n\n```\ncurl https://api.example.com/v1\n```", "```\ncurl https://api.example.com/v1\n```"),
-    (f"Heatwise serviced the boiler in March. See <{PAGE}>", "Heatwise serviced the boiler in March."),
-])
-def test_the_pieces_an_answer_comes_in_change_nothing(ai_client, fake_ollama, monkeypatch, surface, size, answer, left):
-    """A stream may break a word, a figure, a fence or an address anywhere: the check reads the whole of it."""
+def _in_pieces(fake_ollama, monkeypatch, size):  # noqa: ANN001, ANN202
+    """The fake model's answers, sent `size` characters at a time."""
     split = lambda pieces: ({"content_delta": text[i : i + size]} for text in ["".join(p["content_delta"] for p in pieces)] for i in range(0, len(text), size))  # noqa: E731
     for name in ("chat_stream", "chat_tools_stream"):
         whole = getattr(type(fake_ollama), name)
@@ -308,8 +324,77 @@ def test_the_pieces_an_answer_comes_in_change_nothing(ai_client, fake_ollama, mo
             yield from (p for p in sent if "content_delta" not in p)
 
         monkeypatch.setattr(type(fake_ollama), name, in_pieces)
+
+
+@pytest.mark.parametrize("surface", ["chat", "agent"])
+@pytest.mark.parametrize("size", [1, 7])
+@pytest.mark.parametrize("answer, left", [
+    ("The boiler was serviced in March by Heatwise.", "The boiler was serviced in March by Heatwise."),
+    ("Heatwise did it in March:\n\n```\ncurl https://api.example.com/v1\n```", "```\ncurl https://api.example.com/v1\n```"),
+    (f"Heatwise serviced the boiler in March. See <{PAGE}>", "Heatwise serviced the boiler in March."),
+])
+def test_the_pieces_an_answer_comes_in_change_nothing(ai_client, fake_ollama, monkeypatch, surface, size, answer, left):
+    """A stream may break a word, a figure, a fence or an address anywhere: the check reads the whole of it."""
+    _in_pieces(fake_ollama, monkeypatch, size)
     said = _asked_with(ai_client, fake_ollama, BOILER, "who serviced my boiler", answer, surface)
     assert left in said and "plumber-payments" not in said
+
+
+@pytest.mark.parametrize("surface", ["chat", "agent"])
+@pytest.mark.parametrize("note, asked, answer, shown, never", [
+    (BOILER, "when is the next boiler service", "Your next boiler service is on 14 September. Heatwise will come at 9:15.", "Your next", "14"),
+    (BOILER, "who serviced my boiler", "Heatwise serviced it. They charged £145 for it.", "Heatwise serviced it.", "145"),
+    (PAY, "what is my salary", "Your salary is £42,000 a year.", "Your salary is", "42"),
+])
+def test_what_nothing_read_holds_is_never_on_the_page_unmarked(ai_client, fake_ollama, monkeypatch, surface, note, asked, answer, shown, never):
+    """Stop keeps the words on the page and saves them: "14 September" stood there until the whole answer was checked."""
+    _in_pieces(fake_ollama, monkeypatch, 3)
+    for content in ("Snowdon trip: carry the new boots", note):
+        ai_client.post("/entries", json={"content": content})
+    fake_ollama.librarian_reply = answer
+    on_page = [""]
+    for event in _events(ai_client, asked, **SURFACES[surface]):
+        if event.get("type") == "answer":
+            on_page.append(on_page[-1] + event["delta"])
+        elif event.get("type") == "answer_final":
+            on_page.append(event["text"])
+    assert any(shown in words for words in on_page), on_page
+    #: The words held come in one piece, their mark in the next.
+    assert not [words for words in on_page[:-2] if never in words], on_page
+
+
+@pytest.mark.parametrize("answer", [
+    "You earn £30,000 a year from April.", "The dentist is on 5 January at 3pm. Mia and Leo have school at 8.", "It is **£30,000**, from April.",
+])
+def test_what_was_read_streams_as_it_comes(answer):
+    """No word of a true answer waits for more than the one after it."""
+    read = own_facts.from_notes([{"content": text} for text in (PAY, SCHOOL, "Dentist on 5 January at 3pm")])
+    out, behind, taken = "", 0, 0
+
+    def words():  # noqa: ANN202
+        nonlocal taken
+        for word in answer.split(" "):
+            taken += 1
+            yield {"type": "answer", "delta": word + " "}
+
+    for event in held_words.held_until_checked(words(), "what is my salary", lambda: read, NOW):
+        out += event["delta"]
+        behind = max(behind, taken - len(out.split()))
+    assert out.strip() == answer and behind <= 2
+
+
+@pytest.mark.parametrize("note, asked, answer, want", [
+    (BOILER, "when is the next boiler service", "It is on 14 September.", CUT),
+    (PAY, "what is my salary", "Your salary is 30k.", CLEAN),
+    (SCHOOL, "how many children do I have", "You have two.", CLEAN),
+    (BOILER, "who serviced my boiler", "Heatwise serviced it in March, for £120.", MARKED),
+])
+def test_an_answer_sent_in_one_piece_is_held_to_the_same(ai_client, fake_ollama, note, asked, answer, want):
+    """`POST /chat` checked nothing: the invented date went out as it was written."""
+    ai_client.post("/entries", json={"content": note})
+    fake_ollama.librarian_reply = answer
+    said = ai_client.post("/chat", json={"question": asked}).json()["ai_response"]
+    assert said.startswith(answer) == (want != CUT) and (said == answer) == (want == CLEAN), said
 
 
 @pytest.mark.parametrize("asked, read_as", [

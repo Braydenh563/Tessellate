@@ -647,6 +647,12 @@ def category_hint(note: dict) -> str:
     return f" [{', '.join(names)}]" if names else ""
 
 
+def told_of_note(note: dict) -> str:
+    """All the prompt says of a note but the day it was written: a check on the answer that reads only the words of the
+    note calls a fact off its title, its tags or a picture's caption made up."""
+    return f"{note.get('title') or ''}\n{note.get('content') or ''}{category_hint(note)}{_tags_files_hint(note)}{_dates_hint(note)}".strip()
+
+
 def _written_hint(note: dict) -> str:
     """" (written Tuesday 22 September 2026)", or "" when the caller did not
     date the note. See the comment where `build_messages` uses it."""

@@ -33,6 +33,7 @@ _FACT = lazy_compile(
     re.IGNORECASE,
 )
 _WHEN = lazy_compile(r"\b(?:when|what (?:time|day|date))\b", re.IGNORECASE)
+_NEXT = lazy_compile(r"\b(?:next|upcoming|coming up|due (?:again|for))\b", re.IGNORECASE)
 _HOW_MUCH = lazy_compile(r"\bhow (?:much|many|tall|big|heavy|(?P<timed>old|long|far|often))\b", re.IGNORECASE)
 _WHO = lazy_compile(r"\bwh(?:o|ose)\b", re.IGNORECASE)
 _PAST = lazy_compile(r"\b(?:did|was|were|had|last|have (?:i|we))\b", re.IGNORECASE)
@@ -61,6 +62,10 @@ _SAYS_NOTHING = frozenset(meaning.stem(w) for w in (
 NOT_SAID = general_ask.NOT_SAID
 #: In place of an answer made up beside a note that is on the subject.
 NO_ANSWER_IN_THEM = "Your notes mention this, but they don't give the answer."
+
+
+#: "The note dated Saturday 26 December 2026, 23:48": when a note was written, which the prompt says of each, and no fact of it.
+_OF_THE_NOTE = lazy_compile(r"\b(?:dated|written|wrote (?:it|this|that)|added|saved|created|noted|(?:note|entry) (?:of|from|on))\b[\s\w,:'\"(]{0,30}$", re.IGNORECASE)
 
 
 #: Code inside a line, held out of it while its sentences are read; what stands for it is in no answer.
@@ -223,23 +228,44 @@ def _on_point(question: str, claims: list[Claim]) -> list[bool]:
     return [c.backed for c in claims if not kinds or c.kind in kinds]
 
 
-def _claims(answer: str, question: str, reads: list[figure_match.Read], now: datetime) -> list[Claim]:
-    """What the answer states: its days, times, figures and names, each held against what was read. What it only says
-    back from the question is no claim."""
-    text = source_check.plain(answer)
-    held, asked = figure_match.Held(reads, now), figure_match.Held([question], now)
-    words, asked_words = source_check.Sources([r.text for r in reads]), source_check.Sources([question])
-    found = []
-    stated = figure_match.figures(text, now)
-    #: "5/1/2027" is read twice, the day first and the month first: one of them held is enough.
-    held_at = {(f.kind, f.start, f.end) for f in stated if held.backs(f)}
-    for figure in stated:
-        backed = (figure.kind, figure.start, figure.end) in held_at
-        if backed or not (figure.value in (frozenset({0.0}), frozenset({1.0})) or asked.backs(figure)):
-            found.append(Claim(figure.kind, figure.said, backed))
-    unread, new = source_check.names(text, words), source_check.names(text, asked_words)
-    found += [Claim(_NAME, name, name not in unread) for name in new]
-    return [*found, *(Claim(_NAME, m[0], _holds_code(m, reads)) for m in _A_CODE.finditer(text))]
+class Against:
+    """What was read, ready to hold an answer to a question against: once for a turn, however many pieces it comes in."""
+
+    def __init__(self, question: str, reads: list[figure_match.Read], now: datetime):
+        self.reads, self.now = reads, now
+        self.held, self.asked = figure_match.Held(reads, now, bool(_NEXT.search(question))), figure_match.Held([question], now)
+        self.words, self.asked_words = source_check.Sources([r.text for r in reads]), source_check.Sources([question])
+
+    def claims(self, answer: str) -> list[Claim]:
+        """What the answer states: its days, times, figures and names, each held against what was read. What it only
+        says back from the question is no claim."""
+        text = source_check.plain(answer)
+        stated = figure_match.figures(text, self.now)
+        #: "5/1/2027" is read twice, the day first and the month first: one of them held is enough.
+        held_at = {(f.kind, f.start, f.end) for f in stated if self.held.backs(f)}
+        found = []
+        for figure in stated:
+            backed = (figure.kind, figure.start, figure.end) in held_at
+            if not backed and _OF_THE_NOTE.search(text[: figure.start]):
+                continue
+            if backed or not (figure.value in (frozenset({0.0}), frozenset({1.0})) or self.asked.backs(figure)):
+                found.append(Claim(figure.kind, figure.said, backed))
+        unread, new = source_check.names(text, self.words), source_check.names(text, self.asked_words)
+        found += [Claim(_NAME, name, name not in unread) for name in new]
+        return [*found, *(Claim(_NAME, m[0], _holds_code(m, self.reads)) for m in _A_CODE.finditer(text))]
+
+
+def against(question: str, reads: list[figure_match.Read], now: datetime) -> Against:
+    return Against(question, _dated_by_the_day_written(question, _asked_for(question), reads), now)
+
+
+def is_asked_for(question: str) -> bool:
+    """Whether the question asks for a fact about the person, which is what an answer is held to."""
+    return bool(_asked_for(question))
+
+
+def is_an_honest_no(answer: str) -> bool:
+    return _denies(next((s for s in SENTENCE_GAP.split(answer) if s.strip()), ""))
 
 
 def _mostly_read(sentence: str, about: set[str], held: set[str]) -> bool:
@@ -250,7 +276,7 @@ def _mostly_read(sentence: str, about: set[str], held: set[str]) -> bool:
 
 def says_something_read(question: str, answer: str, reads: list[figure_match.Read], now: datetime) -> bool:
     """Whether any figure or name of an answer is one that was read, however it is said there."""
-    return any(claim.backed for claim in _claims(answer, question, reads, now))
+    return any(claim.backed for claim in Against(question, reads, now).claims(answer))
 
 
 def _dated_by_the_day_written(question: str, about: set[str], reads: list[figure_match.Read]) -> list[figure_match.Read]:
@@ -268,7 +294,7 @@ def judge(question: str, answer: str, reads: list[figure_match.Read], now: datet
     if not about or not sentences or _denies(sentences[0]):
         return Verdict(STANDS)
     held = set().union(*(_stems(r.text) for r in reads))
-    claims = _claims(answer, question, _dated_by_the_day_written(question, about, reads), now)
+    claims = against(question, reads, now).claims(answer)
     on_point = _on_point(question, claims)
     unsaid = tuple(dict.fromkeys(c.said for c in claims if not c.backed))
     bears = bool(about & held)
@@ -300,21 +326,17 @@ def _beside_the_point(question: str, sentences: list[str], about: set[str], held
 
 def from_notes(notes: list[dict]) -> list[figure_match.Read]:
     """The notes sent with a question, each with the day it was written and the days its time words came to."""
-    return [_a_note(str(n.get("content") or ""), n.get("dates") or [], str(n.get("written") or "")) for n in notes]
-
-
-def _a_note(text: str, dates: list, written: str) -> figure_match.Read:
-    said = " ".join(d if isinstance(d, str) else str(d.get("at") or "") for d in dates)
-    return figure_match.Read(f"{text} {said}".strip(), _the_day(written))
+    return [figure_match.Read(librarian.told_of_note(n), _the_day(str(n.get("written") or ""))) for n in notes]
 
 
 def _the_day(written: str) -> date | None:
+    """The day of "2026-12-26T23:48" and of "Saturday 26 December 2026, 23:48"."""
     try:
         return date.fromisoformat(written[:10])
     except ValueError:
         pass
     try:
-        return datetime.strptime(written, "%A %d %B %Y").date()
+        return datetime.strptime(written.split(",")[0], "%A %d %B %Y").date()
     except ValueError:
         return None
 
@@ -371,7 +393,8 @@ def notice(verdict: Verdict, claims: list[str]) -> str:
     """The line under an answer that stays: what in it (`claims` too, from the check of its words) was not read, or that
     the notes do not say it; "" when there is nothing to say."""
     #: "Tuesday at 10:15" beside a note that has the Tuesday: only the 10:15 is named.
-    named = [*(said for said in verdict.unsaid if not any(c in said for c in claims)), *claims]
+    claims = [c.strip(" ,.;:") for c in claims]
+    named = list(dict.fromkeys([*(said for said in verdict.unsaid if not any(c in said for c in claims)), *claims]))
     if named:
         return source_check.heads_up(named)
     return f"\n\n{NOT_SAID}" if verdict.word == IN_DOUBT else ""

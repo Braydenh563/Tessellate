@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import time
+from types import SimpleNamespace
 from collections.abc import Iterator
 from dataclasses import replace as with_changes
 from datetime import date
@@ -29,7 +30,6 @@ from tessellate.ai import (
     question_noise,
     question_uncategorised,
     starter_acts,
-    validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
 from tessellate.api import chat_people, chat_attach, chat_degrade, chat_items, chat_extra, chat_general, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
@@ -45,7 +45,7 @@ from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE, _app_answers, _asks_capability, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
 from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, onebox, typed_line
-from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
+from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
 from tessellate.api.chat_service_assist import _answer_voice, _chat_voice, _composer_voice, _meaning_off, _composer_embed, _assist, WEB_PAGES_DEADLINE, _web_pages, _web_answer, _web_events, _notes_answer_due, _reminder_window_args, _tool_read_events  # noqa: F401
@@ -175,6 +175,9 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     ai_response, ai_thinking = _chat_reply(
         body, prepared, model_manager, ollama, mode, images, image_context, shared, conversational
     )
+    if answered and prepared["stats"] is None:
+        asked = SimpleNamespace(session=session, question=body.question, history=shared["history"], images_raw=images_raw, image_context=image_context)
+        ai_response = chat_turn.checked_whole(asked, prepared, ai_response)
     # Direct Q&A only: conversational replies aren't grounded in retrieved
     # notes at all (there may be none), and grounding one would attach a
     # note to a sentence that has nothing to do with it.
@@ -424,17 +427,7 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
         t.answer_text = own_facts.instead(verdict)
         yield _event({"type": "answer_final", "text": t.answer_text})
         return
-    t.model_checks = validate.check_model_answer(
-        t.answer_text,
-        [
-            req.question,
-            str(req.image_context or ""),
-            #: The date the prompt told the model, so "today is 10 October" is backed.
-            user_now(deps.get_config()).strftime("%A %d %B %Y %H:%M"),
-            *(_note_with_hint(n) for n in [*prepared["notes"], *(prepared.get("model_notes") or [])]),
-        ],
-        question=req.question or "",
-    )
+    t.model_checks = chat_turn.words_checked(req, prepared, t.answer_text)
     #: A question anyone could answer is answered past the notes too, which one line says; the warning stays for a claim
     #: about the notes themselves.
     mark = chat_general.own_mark(req, prepared, t)

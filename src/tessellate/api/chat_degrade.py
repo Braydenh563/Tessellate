@@ -29,7 +29,7 @@ def _unbacked_throughout(text: str, prepared: dict, question: str, clock: list[s
     #: The time words the prompt worked out for each note ("in 5 days") back the model as they do in the
     #: final check (`chat_turn._note_with_hint`, Z69): without them a right answer was thrown away.
     #: Today's date from the prompt's clock backs "Saturday, 12 December" as it does in the final check (L-chat-409).
-    sources = [question, *clock, *(f"{note.get('content') or ''}{librarian._dates_hint(note)}" for note in prepared.get("notes") or [])]
+    sources = [question, *clock, *(librarian.told_of_note(note) for note in prepared.get("notes") or [])]
     return all(validate.source_check(sentence, sources, question) for sentence in sentences)
 
 

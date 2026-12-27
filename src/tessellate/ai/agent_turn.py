@@ -10,13 +10,14 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
+from tessellate.ai import own_facts
 from tessellate.ai import context, fence, figure_match, followup_context, general_ask, librarian, memory, recognise, relevance, think_limit, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
@@ -774,6 +775,8 @@ class _TurnState:
     #: What the turn began with, to hold an answer about the person against (`own_facts`): the notes sent and what they
     #: have said of themselves. None for a turn whose answer is not judged: a skill's step, or one with a picture.
     read: list[figure_match.Read] | None = None
+    #: The tools' replies as read things, and how many messages they were read from.
+    _from_tools: tuple[int, Sequence[figure_match.Read]] = field(default=(0, ()))
     #: What the person typed in the chat's earlier turns: their own words too (`agent_outbound.carried`).
     earlier: tuple[str, ...] = ()
     #: The person's own typed message, trimmed: the confirm card's "Because you asked" quotes this and
@@ -783,6 +786,14 @@ class _TurnState:
     #: L-chat-274: the registry's card for the sentence when it reads it exactly (worked out at the
     #: first write call; {} when it does not), and whether it has been parked.
     act_card: dict | None = None
+
+    def at_hand(self) -> list[figure_match.Read] | None:
+        """All that was read so far, the tools' replies too; None for a turn that is not judged."""
+        if self.read is None or self.did_write:
+            return None
+        if self._from_tools[0] != len(self.messages):
+            self._from_tools = (len(self.messages), own_facts.from_tools(self.messages))
+        return [*self.read, *self._from_tools[1]]
 
     def read_outside(self) -> None:
         """Outside text is in the turn from here on, and in every later step of its run."""

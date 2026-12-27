@@ -125,7 +125,7 @@ def _plain_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
         yield from own
         return
     yield from _pre_answer_events(req, prepared)
-    yield from chat_general.taught(prepared["intent"], _model_stream_events(req, prepared, messages), req.question or "")
+    yield from chat_general.taught(prepared["intent"], chat_general.held(req, prepared, _model_stream_events(req, prepared, messages)), req.question or "")
 
 
 def _pre_answer_events(req: _StreamRequest, prepared: dict) -> list[dict]:

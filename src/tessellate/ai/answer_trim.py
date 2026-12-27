@@ -60,10 +60,11 @@ _OPENERS = re.compile(
     re.IGNORECASE | re.VERBOSE,
 )
 
-#: A trailing sentence that offers more rather than saying anything.
+#: A trailing sentence that offers more rather than saying anything, taken from its own first word: matched from the
+#: middle, "Please let me know what you want" left the answer ending on "Please".
 _CLOSERS = re.compile(
-    r"""(?:
-        (?:let\s+me\s+know|just\s+let\s+me\s+know)\b[^.!?]*
+    r"""(?:^|(?<=\n)|""" + SENTENCE_END + r"""[)\]"'\u201d\u2019*]*\s+)(?:(?:please|so|and|just)\s+)?(?:if\s+(?:you|there)\b[^.!?\n,]*,\s*(?:please\s+|just\s+)?)?(?:
+        (?:let\s+me\s+know)\b[^.!?]*
         | (?:feel\s+free\s+to)\b[^.!?]*
         | (?:i\s+hope\s+(?:this|that)\s+helps)\b[^.!?]*
         | (?:hope\s+(?:this|that)\s+helps)\b[^.!?]*

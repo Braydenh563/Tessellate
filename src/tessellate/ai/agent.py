@@ -21,6 +21,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import held_words
 from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, general_ask, librarian, listed_jobs, memory, own_facts, think_limit, tool_says, tools, toolwords, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
@@ -1036,7 +1037,9 @@ def run_agent(
         show_plan=show_plan,
         exhausted_note=exhausted_note,
     )
-    yield from drive_steps(_TURN_STEPS, Step.ROUND, Step.DONE, turn)
+    yield from held_words.held_until_checked(
+        drive_steps(_TURN_STEPS, Step.ROUND, Step.DONE, turn), state.asked, state.at_hand, own_facts.now_of(state.messages)
+    )
 
 
 class Step(Enum):

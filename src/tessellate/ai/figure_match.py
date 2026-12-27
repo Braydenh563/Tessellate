@@ -18,7 +18,7 @@ from typing import NamedTuple
 
 from tessellate.ai import recognise, utilities
 from tessellate.ai.recognise_around import same_day_months_on
-from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
+from tessellate.core.calendar_words import MONTH_ALT, WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 DAY, TIME, SPAN, NUMBER = "day", "time", "span", "number"
@@ -64,6 +64,13 @@ _SLACK = {"day": 0, "week": 3, "fortnight": 4, "month": 15, "year": 183}
 _RATE = lazy_compile(r"^(?:an?|per|each|every) (?P<unit>day|week|fortnight|month|year)$", re.IGNORECASE)
 _PER_YEAR = {"day": 365.0, "week": 52.0, "fortnight": 26.0, "month": 12.0, "year": 1.0}
 _A_RATE = lazy_compile(r"\b(?:an?|per|each|every) (day|week|fortnight|month|year)\b|\b(dai|week|month|year|annual)ly\b", re.IGNORECASE)
+#: By its capital, and "May" only after a word that a month follows: "May I", "Will May come".
+_A_MONTH = lazy_compile(rf"\b(?!May\b)(?:{MONTH_ALT})\b|(?<=\bfor )May\b|(?<=\bis )May\b|(?<=\bof )May\b|(?<=\buntil )May\b|(?<=\bdue )May\b")
+_WAS_DONE = lazy_compile(r"\b(?:was|were|had|did|went|last|\w{3,}ed)\b", re.IGNORECASE)
+_GOES_ON = lazy_compile(
+    r"\b(?:next|due|until|till|again|will|every|each|yearly|annual(?:ly)?|monthly|weekly|daily|booked|scheduled|planned|moved|expires?|renew\w*|runs? out|ends?|is|are|in \d+|(?:every|once|twice) an?|an? year)\b",
+    re.IGNORECASE,
+)
 _OF_THE_DAY = lazy_compile(r" ?(?:o'?clock|in the (?:morning|(?P<late>afternoon|evening))|at night)\b", re.IGNORECASE)
 _LISTED = lazy_compile(r"\s*(?:,|&|\+|;|\band\b)\s*", re.IGNORECASE)
 _BULLET = lazy_compile(r"(?m)^\s*(?:[-*•]|\d+[.)])\s+\S")
@@ -125,13 +132,20 @@ def figures(text: str, now: datetime) -> list[Figure]:
     """Each figure in `text`, in order: its days, times and lengths of time, and the numbers that are part of none."""
     text = text[:_MOST]
     timed = [f for s in recognise.recognise(text, now=now) for f in _of_span(s, text[s.start : s.end], _near(text, s.start, s.end))]
-    covered = [(f.start, f.end) for f in timed]
-    for m in _A_YEAR.finditer(text):
-        if not any(a < m.end() and m.start() < b for a, b in covered):
-            timed.append(Figure(DAY, (date(int(m[0]), 1, 1), date(int(m[0]), 12, 31)), m[0], m.start(), m.end()))
-            covered.append((m.start(), m.end()))
-    numbers = [_as_hour(n, text) for n in _numbers(text) if not any(a < n.end and n.start < b for a, b in covered)]
+    timed += [Figure(DAY, (date(int(m[0]), 1, 1), date(int(m[0]), 12, 31)), m[0], m.start(), m.end()) for m in _outside(_A_YEAR, text, timed)]
+    timed += [f._replace(start=m.start(), end=m.end()) for m in _outside(_A_MONTH, text, timed) for f in _month(m[0], now)]
+    numbers = [_as_hour(n, text) for n in _numbers(text) if not any(f.start < n.end and n.start < f.end for f in timed)]
     return sorted([*timed, *numbers], key=lambda f: f.start)
+
+
+def _outside(pattern: re.Pattern, text: str, taken: list[Figure]) -> list[re.Match]:
+    """The matches that are part of no figure already read."""
+    return [m for m in pattern.finditer(text) if not any(f.start < m.end() and m.start() < f.end for f in taken)]
+
+
+def _month(name: str, now: datetime) -> list[Figure]:
+    """A month with no "in" before it ("scheduled for March", "it is September"), read as the one with it is."""
+    return [f for s in recognise.recognise(f"in {name}", now=now) for f in _of_span(s, name, False) if f.kind == DAY]
 
 
 def _as_hour(number: Figure, text: str) -> Figure:
@@ -141,6 +155,10 @@ def _as_hour(number: Figure, text: str) -> Figure:
         return number
     late = said["late"] and hour != 12
     return number._replace(kind=TIME, value=(int(hour) + (12 if late else 0)) * 60, said=text[number.start : said.end()], end=said.end())
+
+
+def _is_over(text: str) -> bool:
+    return bool(_WAS_DONE.search(text) and not _GOES_ON.search(text))
 
 
 def _values(numbers: Iterable[Figure]) -> set[float]:
@@ -172,8 +190,10 @@ def _same(said: float, held: float, near: bool) -> bool:
 class Held:
     """What the things read hold, as figures and as what follows from them."""
 
-    def __init__(self, reads: Iterable[Read | str], now: datetime):
+    def __init__(self, reads: Iterable[Read | str], now: datetime, to_come: bool = False):
         self.now = now
+        #: Asked when the next one is: "serviced in March" says when the last one was, and no day to come.
+        self.to_come = to_come
         self.days: list[tuple[date, date, bool]] = []  # first, last, its year was said
         self.times: set[int] = set()
         self.spans: set[float] = set()
@@ -200,7 +220,7 @@ class Held:
         self.hours |= _values(_numbers(text))
         self.years |= set(map(int, _WITH_YEAR.findall(text)))
         self.squeezed += re.sub(r"[\s\-().,]", "", text) + " "
-        self._take_times(days, found)
+        self._take_times([] if self.to_come and _is_over(text) else days, found)
         measured = recognise.measures(text)
         self.measures |= {(m[0], m[1]) for m in measured}
         return self._worked(text, [m[1] for m in measured if m[0] == "money"])

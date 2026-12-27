@@ -13,10 +13,12 @@ from __future__ import annotations
 import logging
 import re
 import time
+from types import SimpleNamespace
 from collections.abc import Iterator
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
+from tessellate.ai import own_facts, validate
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences, drafting, fact_check
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
@@ -763,7 +765,34 @@ def _trim_answer(req: _StreamRequest, t: _Turn, prepared: dict) -> Iterator[str]
 def _note_with_hint(note: dict) -> str:
     """A note's words plus the time words the prompt worked out for it ("in 5
     days"): the model is told those figures, so they are backed (Z69)."""
-    return f"{note.get('content') or ''}{librarian._dates_hint(note)}"
+    return f"{librarian.told_of_note(note)}{librarian._written_hint(note)}"
+
+
+def words_checked(req, prepared: dict, text: str) -> dict:  # noqa: ANN001
+    """What a model's answer says that is in nothing it was given."""
+    return validate.check_model_answer(
+        text,
+        [
+            req.question,
+            str(req.image_context or ""),
+            #: The date the prompt told the model, so "today is 10 October" is backed.
+            user_now(deps.get_config()).strftime("%A %d %B %Y %H:%M"),
+            *(_note_with_hint(n) for n in [*prepared["notes"], *(prepared.get("model_notes") or [])]),
+        ],
+        question=req.question or "",
+    )
+
+
+def checked_whole(asked: SimpleNamespace, prepared: dict, text: str) -> str:
+    """An answer sent in one piece (`POST /chat`), held to what the streamed one is: a fact about the person that nothing
+    read holds is replaced, one in doubt has its line, and a page the model made up is taken out."""
+    if not own_facts.is_asked_for(asked.question or ""):
+        return text
+    text = chat_general.without_made_up_links(asked, prepared, SimpleNamespace(answer_text=text, sent_kinds=()))
+    verdict = chat_general.own_verdict(asked, prepared, text)
+    if verdict.word == own_facts.MADE_UP:
+        return own_facts.instead(verdict)
+    return text + own_facts.notice(verdict, words_checked(asked, prepared, text)["unbacked"])
 
 
 def _read_by_the_model(prepared, tools_only) -> list[dict]:
