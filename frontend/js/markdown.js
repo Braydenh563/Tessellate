@@ -442,6 +442,16 @@ globalThis.mdList = {
     const m = /^[ \t]*(?:[-*+]|\d{1,9}[.)]|[a-z]{1,9}\.)[ \t]+(.*)$/.exec(line.trimEnd());
     return m ? mdList.box(m[1]) : null;
   },
+  ROMAN: [
+    ["m", 1000], ["cm", 900], ["d", 500], ["cd", 400], ["c", 100], ["xc", 90], ["l", 50], ["xl", 40], ["x", 10], ["ix", 9], ["v", 5], ["iv", 4], ["i", 1],
+  ],
+  //: The nth letter ("a", then "aa" after "z") or roman numeral, at any count (laglist-1108).
+  nth(kind, n) {
+    let said = "";
+    if (kind === "a") for (let left = n; left > 0; left = Math.floor((left - 1) / 26)) said = String.fromCharCode(97 + ((left - 1) % 26)) + said;
+    else for (const [sign, v] of mdList.ROMAN) for (; n >= v; n -= v) said += sign;
+    return said;
+  },
   item(line, cur = null) {
     const m = /^(\s*)(?:([-*+])(\s+)|(\d+)([.)])\s+|([a-z]{1,9})\.\s+)(.*)$/.exec(line);
     if (!m) return null;
@@ -450,13 +460,11 @@ globalThis.mdList = {
     if (num) return { key: "ol-1-" + (delim === "." ? "dot" : "paren"), number: +num, indent, text };
     if (cur === false) return null;
     const n = cur ? cur.count : 0;
-    //: Any count, not only to 59 (laglist-1108): the next numeral is built the way `docLists` builds it.
-    let roman = "";
-    let rest = n + 1;
-    for (const [r, v] of [["m", 1000], ["cm", 900], ["d", 500], ["cd", 400], ["c", 100], ["xc", 90], ["l", 50], ["xl", 40], ["x", 10], ["ix", 9], ["v", 5], ["iv", 4], ["i", 1]]) for (; rest >= v; rest -= v) roman += r;
-    const run = (cur?.key === "ol-a-dot" && token === String.fromCharCode(97 + n) && "a") || (cur?.key === "ol-i-dot" && token === roman && "i");
+    const run = ["a", "i"].find((kind) => cur?.key === `ol-${kind}-dot` && token === mdList.nth(kind, n + 1));
     const start = token === "a" || token === "i" ? token : "";
-    if (!run && (!start || (cur && indent.length > cur.indent.length))) return null;
+    //: Under an item it stands two columns in, as every list inside a list does; one column is a stray space.
+    const wide = (s) => s.replace(/\t/g, "    ").length;
+    if (!run && (!start || (cur && wide(indent) - wide(cur.indent) === 1))) return null;
     return { key: `ol-${run || start}-dot`, fresh: !run, indent, text };
   },
 };

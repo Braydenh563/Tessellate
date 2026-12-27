@@ -1334,57 +1334,6 @@ toast.words = (el, message, isError) => {
   setLabel(el, `ph:warning-circle ${message}`);
 };
 
-// A toast with one action button, used for Undo (Wave J). The button
-// stays until clicked or the toast times out (a bit longer than usual,
-// since the user has to react to it).
-//: **A toast that stays until the work it is announcing finishes.**
-//:
-//: Reported of OCR: *"if i close the lightbox as I am generating ocr, then it
-//: stops and I have to restart it again. also ocr generation is slow and i
-//: dont even know if it is working."* The second half is this function's job.
-//: Every other toast in the app is a six-second notice about something that
-//: already happened; a job that takes thirty seconds needs the opposite, a
-//: notice that persists *while* it happens and then reports what it found.
-//:
-//: Returns a handle rather than a node: the caller finishes the job, and
-//: finishing it is one call rather than a DOM edit at each of its exits.
-function toastProgress(message) {
-  const box = toastHost();
-  const note = document.createElement("div");
-  note.className = "toast";
-  const text = document.createElement("span");
-  text.className = "toast-msg";
-  setLabel(text, `ph:spin ${message}`);
-  note.append(text);
-  toastMark(note, null, { text: String(message) });
-  toastStack(box, () => box.appendChild(note));
-  return {
-    say(next) {
-      setLabel(text, `ph:spin ${next}`);
-    },
-    //: What it was waiting for is on the screen, and says so itself.
-    drop: () => dismissToast(note),
-    //: `done` swaps the spinner for the outcome and starts the ordinary
-    //: six-second life every other toast has, so a finished job does not
-    //: leave a permanent line on screen.
-    //: Its action is the toast recipe's button and is kept in the bell like
-    //: any other (INBOX 584: a bare link here read "this file.Show it").
-    done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      //: A new element for a failure: an alert is heard on arrival, not when added later.
-      const words = isError ? text.cloneNode() : text;
-      toast.words(words, finalMessage, isError);
-      text.replaceWith(words);
-      note.classList.toggle("error", Boolean(isError));
-      if (actionLabel && onAction) {
-        note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
-      }
-      note.toastLife = toast.life(isError, onAction);
-      note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife);
-      note.appendChild(toastCloseButton(note, note.toastTimer));
-    },
-  };
-}
-
 //: **A notification's actions are their own row** (INBOX 847: "notification
 //: buttons are still in line with the x close button ... it looks weird"): the
 //: message and the close button are the first row, the actions sit under the
@@ -1416,6 +1365,7 @@ function toastActionButton(note, label, run, title = "", category = "") {
   return button;
 }
 
+//: A toast with one action button, used for Undo (Wave J). It stays until pressed or timed out, a bit longer than usual.
 //: `opts`: `go`, where the action leads as plain data, so its row in the
 //: bell still works after a reload; `record: false` for a notice that is
 //: already in the bell (`keepToastAction`); `also: {label, run}`, a second

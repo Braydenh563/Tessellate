@@ -220,16 +220,21 @@
       const picture = await docWordBlob.diagram(code.textContent);
       if (picture) diagrams.set(code.closest("pre"), picture);
     }
-    const ctx = { mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0, pictures, diagrams, holder, footnotes: {}, lists: 0, langs: new Set(), leadIns: docColumnsField.headings.keepLeadIns(text), fields, atEnd: docWordFields.notesAtEnd(text) };
+    const ctx = {
+      mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0,
+      pictures, diagrams, holder, footnotes: {}, lists: [], langs: new Set(), leadIns: docColumnsField.headings.keepLeadIns(text), fields,
+      atEnd: docWordFields.notesAtEnd(text),
+    };
     const children = docWordBlocks(D, holder, 0, ctx);
     //: The file says its own name on the page, as the Markdown export does, unless its text opens with a title or with the
     //: very words the name was taken from (a note with no title of its own).
     const opens = (words) => words.replace(/…$/, "").replace(/\s+/g, " ").trim().toLowerCase();
     if (title && !/^untitled\b/i.test(title) && !holder.firstElementChild?.matches("h1, .md-h1") && !opens(holder.textContent).startsWith(opens(title))) children.unshift(new D.Paragraph({ heading: D.HeadingLevel.TITLE, children: [new D.TextRun(title)] }));
-    const levels = Array.from({ length: 9 }, (_, level) => ({
+    const levels = (kinds) => Array.from({ length: 9 }, (_, level) => ({
       level,
-      format: D.LevelFormat.DECIMAL,
-      text: `%${level + 1}.`,
+      format: { a: D.LevelFormat.LOWER_LETTER, i: D.LevelFormat.LOWER_ROMAN }[kinds[level]?.kind] || D.LevelFormat.DECIMAL,
+      text: `%${level + 1}${kinds[level]?.kind === "paren" ? ")" : "."}`,
+      start: kinds[level]?.start || 1,
       alignment: D.AlignmentType.START,
       style: { paragraph: { indent: { left: 720 * (level + 1), hanging: 360 } } },
     }));
@@ -247,7 +252,7 @@
           ...[...ctx.langs].map((lang) => ({ id: `${DOC_WORD_CODE_STYLE}-${lang}`, name: `${DOC_WORD_CODE_STYLE} ${lang}`, basedOn: DOC_WORD_CODE_STYLE })),
         ],
       },
-      numbering: { config: [{ reference: "mm-numbered", levels }] },
+      numbering: { config: ctx.lists.map((kinds, at) => ({ reference: `mm-numbered-${at}`, levels: levels(kinds) })) },
       [ctx.atEnd ? "endnotes" : "footnotes"]: ctx.footnotes,
       features: { updateFields: Boolean(ctx.toc) || /\[(?:List of|Index)/i.test(text) },
       sections: docWordSections(D, children, docColumnsField.apply.ofText(text)).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
@@ -531,7 +536,17 @@
     return new D.Paragraph({ ...hang, ...(ctx.style && { style: ctx.style }), keepNext: docWordKeepNext(el, ctx), children });
   }
 
-  function docWordBlocks(D, root, depth, ctx, instance = 0) {
+  //: The Word list an `ol` is part of: the one it stands in, unless that has another kind of number at this depth.
+  function docWordList(el, lvl, ctx, within) {
+    const kind = /md-ol-([ai])-/.exec(el.className)?.[1] || (el.classList.contains("md-ol-1-paren") ? "paren" : "1");
+    const mine = { kind, start: el.start || 1 };
+    const there = ctx.lists[within]?.[lvl];
+    if (!(within in ctx.lists) || (there && (there.kind !== mine.kind || there.start !== mine.start))) within = ctx.lists.push([]) - 1;
+    ctx.lists[within][lvl] = mine;
+    return within;
+  }
+
+  function docWordBlocks(D, root, depth, ctx, instance = -1) {
     const out = [];
     for (const el of root.children) {
       //: The renderer draws `#` as an h3 for the page's scale and says the
@@ -569,8 +584,8 @@
       } else if (tag === "ul" || tag === "ol") {
         //: Word's own lists (bullets, and numbering that restarts per list), so a nested item is a level in Word and
         //: comes back nested: its level is how deep its list stands in the page's own.
-        const own = tag === "ol" ? instance || (ctx.lists += 1) : instance;
         const lvl = Math.min(depth, 8);
+        const own = tag === "ol" ? docWordList(el, lvl, ctx, instance) : instance;
         [...el.children].filter((node) => node.tagName === "LI").forEach((li) => {
           const holder = document.createElement("div");
           const nested = [];
@@ -580,7 +595,7 @@
           }
           const runs = docWordRuns(D, holder, {}, ctx);
           out.push(tag === "ol"
-            ? new D.Paragraph({ numbering: { reference: "mm-numbered", level: lvl, instance: own }, children: runs })
+            ? new D.Paragraph({ numbering: { reference: `mm-numbered-${own}`, level: lvl }, children: runs })
             : new D.Paragraph({ bullet: { level: lvl }, children: runs }));
           for (const list of nested) {
             const wrap = document.createElement("div");

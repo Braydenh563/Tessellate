@@ -54,7 +54,22 @@ Table: What it costs ^tab-costs
 ### Steps
 
 1. First
+  a. Lay it out
+  b. Weigh it
+    i. Once
+    ii. Twice
 2. Second ^step-two
+  a. Again from a
+
+Counted on:
+
+4. Fourth
+5. Fifth
+
+Or so:
+
+1) One
+2) Two
 
 As in step [[#^step-two]]. `[[#^why]]` stays code.
 
@@ -151,6 +166,8 @@ def _node(script: str, *args: str) -> object:
         pytest.skip("needs node")
     files = [JS / name for name in ("cite-engine.js", "documents-word-fields.js", "documents-styles.js", "documents-word-read.js")]
     loaded = "global.window = global;" + "".join(f"(0, eval)(require('fs').readFileSync({json.dumps(str(one))}, 'utf8'));" for one in files)
+    page = (JS / "markdown.js").read_text(encoding="utf-8")
+    loaded += page[page.index("// MD-LISTS-BEGIN") : page.index("// MD-LISTS-END")]
     done = subprocess.run(["node", "-e", loaded + script, *args], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stderr[-1500:]
     return json.loads(done.stdout)

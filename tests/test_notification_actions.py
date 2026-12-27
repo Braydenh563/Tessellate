@@ -26,7 +26,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 #: The bell's panel is notifications.js (lazy) since Brief 101a; its store stays in status.js (the server-down banner is status-banners.js, L624).
-STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-banners.js", "status-embedding.js", "notifications.js"))
+STATUS = "\n".join(unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("status.js", "status-banners.js", "status-embedding.js", "status-late.js", "notifications.js"))
 APP = app_js_text()
 CSS = css_text()
 
@@ -194,7 +194,7 @@ def test_the_controls_are_the_rows_centred_right_column_and_always_drawn():
 
 
 # The corner's toast stack: identical notices merge with a count, three show and the rest fold into the bell (owner 2026-10-11).
-_STACK_JS = (ROOT / "frontend/js/status.js").read_text(encoding="utf-8")
+_STACK_JS = "".join((ROOT / "frontend/js" / name).read_text(encoding="utf-8") for name in ("status.js", "status-late.js"))
 _STACK_CSS = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
 _STACK_DESIGN = design_text()
 

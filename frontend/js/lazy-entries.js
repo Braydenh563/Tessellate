@@ -5,7 +5,7 @@
 //: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1): most sessions never open the boards, the documents or the graph.  Two bundles, not five: library.js draws the boards from whiteboard.js and the documents from documents.js, and both call back into it, so splitting that cycle would only load two thirds of it and wait for the rest. The graph pair has no edge into it.  `async = false` on an inserted script keeps them in document order.
 const LAZY_MODULES = {
   //: The image viewer (2026-09-27, the boot-script gzip budget): see lightbox-view.js's header.
-  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/picture-name.js", "/js/value-field.js", "/js/media-busy.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-info.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
+  lightbox: ["/js/status-late.js", "/css/lightbox-lazy.css", "/css/value-field.css", "/js/picture-name.js", "/js/value-field.js", "/js/media-busy.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-info.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
   run: ["/js/run-core.js", "/js/run-tests.js", "/js/run-debug.js"],
   editConflict: ["/js/edit-conflict.js"],
@@ -27,7 +27,7 @@ const LAZY_MODULES = {
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/row-select.js", "/js/list-kit.js", "/js/goals-view.js"],
-  settingsData: ["/js/settings-backups.js", "/js/settings-data.js", "/js/settings-exports.js"],
+  settingsData: ["/js/status-late.js", "/js/settings-backups.js", "/js/settings-data.js", "/js/settings-exports.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/help-page.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
@@ -113,7 +113,7 @@ const LAZY_MODULES = {
   notifications: ["/js/status-late.js", "/js/notifications.js"],
   //: Tidy, the reviews with no AI (INBOX 691): tidy.js's header.
   tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"],
-  selectionPopup: ["/js/selection-popup.js"],
+  selectionPopup: ["/js/status-late.js", "/js/selection-popup.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
     "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
@@ -202,7 +202,7 @@ Object.assign(LAZY_MODULES, {
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
-  quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/chat-keep.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js", "/js/toast-place.js"],
+  quickNote: ["/js/status-late.js", "/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/chat-keep.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js", "/js/toast-place.js"],
   //: The one way a file goes into the Library: its Upload, Create, the palette, a drop and a paste (library-add-files.js).
   libraryAdd: ["/js/library-add-files.js"],
   resetAsk: ["/css/reset-ask.css", "/js/reset-ask.js"],
@@ -358,7 +358,7 @@ Object.assign(LAZY_MODULES, {
   //: A non-image file chosen in the chat: imported as a document, or kept in the Library (chat-docs.js).
   chatDocs: ["/js/chat-docs.js"],
   //: What a keyboard shortcut does, and the shortcuts list's Reset and status line (shortcut-run.js, out of settings-wiring.js; L-world-class-914). Warmed after boot.
-  shortcutRun: ["/js/timeline-late.js", "/js/settings-wiring-late.js", "/js/selection-popup.js", "/js/shortcut-run.js"],
+  shortcutRun: ["/js/status-late.js", "/js/timeline-late.js", "/js/settings-wiring-late.js", "/js/selection-popup.js", "/js/shortcut-run.js"],
   //: Dropping, pasting and picking files into a note box, and uploading what the composer staged (capture-upload.js, out of settings-wiring.js; L-world-class-914).
   captureUpload: ["/js/attach-accept.js", "/js/capture-upload.js"],
   //: Files put into something not saved yet, kept through a reload (held-files.js's header; L-general-3340).
@@ -454,7 +454,7 @@ Object.assign(LAZY_MODULES, {
   //: What a later note changed, off the card: a reminder's row, the graph's note card, an open Timeline row.
   movedLines: ["/css/moved-lines-lazy.css", "/js/moved-lines.js"],
   //: The bar a table in a reply or a note wears (table-block.js): the table render (navigation.js) swaps it in when it arrives.
-  tableBlock: ["/js/selection-popup.js", "/js/table-block.js"],
+  tableBlock: ["/js/status-late.js", "/js/selection-popup.js", "/js/table-block.js"],
   //: A web link's card, dressed from its bookmark (link-cards.js): `linkCard` (markdown.js) waits for it.
   linkCards: ["/css/link-cards-lazy.css", "/js/link-cards.js"],
   //: Ticking a checkbox where a text is read (read-tasks.js): the document's Read has it in its bundle, a note's reading view asks for it.
@@ -464,7 +464,7 @@ Object.assign(LAZY_MODULES, {
   //: A row's expand chevron and the bell's untagged and review nudges (notes-lazy.js).
   notesLazy: ["/js/notes-list-late.js", "/js/chat-agent-late.js", "/js/notes-lazy.js"],
   //: The list's keyboard walk, a shift-click range, the connections rail's listeners and the wiki-rename offer (notes-wire.js; L-world-class-631).
-  notesWire: ["/js/note-cards-late.js", "/js/notes-wire.js"],
+  notesWire: ["/js/status-late.js", "/js/note-cards-late.js", "/js/notes-wire.js"],
   //: The category list's draw (notes-sidebar.js, out of notes-list.js; L-world-class-810). `renderSidebar` calls it once the tab is shown.
   notesSidebar: ["/js/phone-shell-late.js", "/js/notes-list-view-late.js", "/js/notes-sidebar.js"],
   //: The poll for a change made on another device (notes-sync.js, out of notes-list.js; L698). Started where notes-list.js loads.
@@ -931,10 +931,10 @@ LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });
 //: **The screensaver** (screensaver-control.js; L-documents-264, L-general-3386): fetched once the lock screen has stood a
 //: while, or at once when a start locked the app first (`screensaver-now`). The wait and every setting are that file's.
-LAZY_MODULES.screensaver = ["/css/screensaver-lazy.css", "/js/screensaver-list.js", "/js/screensaver-control.js"];
+LAZY_MODULES.screensaver = ["/js/status-late.js", "/css/screensaver-lazy.css", "/js/screensaver-list.js", "/js/screensaver-control.js"];
 //: What draws a scene, and each scene's own file, fetched for the one that is to be seen (`screensaverFetch`, screensaver-control.js).
 LAZY_MODULES.screensaverDraw = ["paint", "stage-2d", "stage", "world", "life", "travel", "land", "companion"].map((name) => `/js/screensaver-${name}.js`).concat("/js/screensaver.js");
-LAZY_MODULES.screensaverSettings = ["/js/screensaver-settings.js"];
+LAZY_MODULES.screensaverSettings = ["/js/status-late.js", "/js/screensaver-settings.js"];
 installStandIns({ screensaver: ["screensaverDo"] });
 //: The one shortcut a locked notebook answers (settings-wiring.js drops the rest): the scene shows nothing of it.
 document.addEventListener("keydown", (e) => {

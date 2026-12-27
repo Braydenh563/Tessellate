@@ -1122,7 +1122,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "The arrow beside the List and Numbered buttons picks the style: dots, circles, squares or dashes, and 1., 1), a. or i.\n"
-                "## Lists\n- The marker is kept in the text, so every view and the export read it.\n"
+                "## Lists\n- The marker is kept in the text, so every view, every export and a Word file, out and back, keeps it.\n"
                 "- Enter at the end of an a., i. or dash item starts the next one.\n"
                 "- Tab on a numbered item nests it (1., a., i.).\n"
                 "- A bullet pasted from elsewhere becomes a list item.\n"

@@ -506,9 +506,29 @@
     if (tracked && props.length) body.kids.unshift(paraOf(runOf(front(props))));
     const rels = tree(await part("word/_rels/document.xml.rels"));
     all(rels, "Relationships")[0]?.kids.push(...links);
+    if (!tracked) counted(root, await part("word/numbering.xml"));
     const changed = { "word/document.xml": print(root), "word/_rels/document.xml.rels": print(rels) };
     const made = zip(files.map((one) => (changed[one.name] ? stored(one.name, changed[one.name]) : one)));
     return { file: new File([made], file.name || "document.docx", { type: file.type || "" }), props, tracked };
+  }
+
+  //: How each numbered paragraph is counted, on its own first words until `tidied` writes the marker: the page reader
+  //: says only that a list is numbered, and Word's own lists are 1. a. i. as they go deeper.
+  function counted(root, numbering) {
+    if (!numbering) return;
+    const val = (node, tag) => (node && child(node, tag) ? attr(child(node, tag), "w:val") : "");
+    const parts = tree(numbering);
+    const kinds = new Map(all(parts, "w:abstractNum").map((one) => [attr(one, "w:abstractNumId"), new Map(all(one, "w:lvl").map((lvl) => {
+      const how = val(lvl, "w:numFmt");
+      const kind = /Letter$/.test(how) ? "a" : /Roman$/.test(how) ? "i" : how === "decimal" ? (/\)$/.test(val(lvl, "w:lvlText")) ? ")" : ".") : "";
+      return [attr(lvl, "w:ilvl"), [kind, Number(val(lvl, "w:start")) || 1]];
+    }))]));
+    const lists = new Map(all(parts, "w:num").map((one) => [attr(one, "w:numId"), kinds.get(val(one, "w:abstractNumId"))]));
+    for (const para of all(root, "w:p")) {
+      const num = child(child(para, "w:pPr") || { kids: [] }, "w:numPr");
+      const [kind, start] = lists.get(val(num, "w:numId"))?.get(val(num, "w:ilvl") || "0") || [];
+      if (kind && (kind !== "." || start > 1)) para.kids.splice(para.kids.indexOf(child(para, "w:pPr")) + 1, 0, runOf(`\ue010${kind}${start}\ue011`));
+    }
   }
 
   function unboxed(node) {
@@ -532,6 +552,9 @@
   //: The lines a reader gave back, with what it had to set as paragraphs of their own put together again.
   const tidied = (content, props) => {
     const text = content
+      .replace(/^([ \t]*)(\d+)\. \ue010([ai.)])(\d+)\ue011/gm, (_all, indent, at, kind, start) =>
+        `${indent}${/[ai]/.test(kind) ? `${mdList.nth(kind, Number(at))}.` : `${Number(at) + Number(start) - 1}${kind}`} `)
+      .replace(/\ue010[ai.)]\d+\ue011/g, "")
       //: A table's first row is bold in Word because it is the heads; here it is the heads already.
       .replace(/^\|.*\|$(?=\n\| ?:?---)/gm, (row) => row.replace(/\| \*\*([^*|]+)\*\* (?=\|)/g, "| $1 "))
       .replace(/^(\[@[^\]\s]+\]:.*)\n\n(?=\[@[^\]\s]+\]:)/gm, "$1\n").replace(/^(\[\^\d+\]:.*)\n\n(?=\[\^\d+\]:)/gm, "$1\n");

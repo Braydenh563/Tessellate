@@ -19,7 +19,15 @@
   const EVENT = /\uE008(\d+)\uE009/;
   const CAPTION = /^(Figure|Table): (.*?)(?:[ \t]+\^([A-Za-z0-9][A-Za-z0-9-]{0,31}))?[ \t]*$/;
   const NAMED = /^(.*\S)[ \t]+\^([A-Za-z0-9][A-Za-z0-9-]{0,31})[ \t]*$/;
-  const LEAD = /^(?:[ \t]*(?:#{1,6}|>|[-*+]|\d+[.)])[ \t]+)*(?:\[[ xX]\][ \t]+)?/;
+  //: What stands before a line's own words: heads, quotes, list markers and a box, as the page's own reader takes them.
+  function leadOf(line) {
+    let rest = line;
+    for (let next = line; next !== undefined; ) {
+      rest = next;
+      next = /^[ \t]*(?:#{1,6}|>)[ \t]+(.*)$/.exec(rest)?.[1] ?? (mdList.item(rest, false) || mdList.item(rest))?.text;
+    }
+    return line.slice(0, line.length - (mdList.box(rest) ? rest.slice(3).trimStart() : rest).length);
+  }
   //: The document's own properties are not words of it: they ride in the file's, under this name.
   const FRONT = /^---[ \t]*\n((?:\s*\n)*[\w-]+[ \t]*:(?:(?!^---)[\s\S])*?)^---[ \t]*(?:\n|$)/m;
   const PROPERTIES = "Tessellate properties";
@@ -89,7 +97,7 @@
         return;
       }
       const named = NAMED.exec(line);
-      const words = bare((named ? named[1] : line).replace(LEAD, ""));
+      const words = bare((named ? named[1] : line).slice(leadOf(line).length));
       //: Pointing at a numbered line says its number, which Word reads off the paragraph (`\r`).
       const numbered = named && /^[ \t]*(\d+)[.)][ \t]/.exec(line)?.[1];
       if (named) found.targets.set(named[2], numbered || words.slice(0, 80));
@@ -140,7 +148,7 @@
     const id = NAMED.exec(mask)?.[2];
     const head = tools.found.heads.get(at);
     if (!id && !head) return inline(line, tools);
-    const lead = LEAD.exec(line)[0];
+    const lead = leadOf(line);
     const words = inline(id ? line.slice(lead.length, line.lastIndexOf(`^${id}`)).trimEnd() : line.slice(lead.length), tools);
     const names = [id && bookmarkOf(id), head].filter(Boolean);
     return lead + names.map((name) => tools.put({ mark: name })).join("") + words + names.map(() => tools.put({ unmark: true })).join("");

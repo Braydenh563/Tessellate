@@ -81,9 +81,20 @@ def _words(line: str) -> str:
     return line.strip()
 
 
-def _roman(n: int) -> str:
+_ROMAN = (
+    ("m", 1000), ("cm", 900), ("d", 500), ("cd", 400), ("c", 100), ("xc", 90), ("l", 50), ("xl", 40), ("x", 10), ("ix", 9), ("v", 5), ("iv", 4), ("i", 1),
+)
+
+
+def nth(kind: str, n: int) -> str:
+    """The nth letter ("a", then "aa" after "z") or roman numeral, as `mdList.nth` writes it."""
     out = ""
-    for letters, value in (("x", 10), ("ix", 9), ("v", 5), ("iv", 4), ("i", 1)):
+    if kind == "a":
+        while n > 0:
+            n, left = divmod(n - 1, 26)
+            out = chr(97 + left) + out
+        return out
+    for letters, value in _ROMAN:
         while n >= value:
             out, n = out + letters, n - value
     return out
@@ -116,7 +127,7 @@ def _kind(found: re.Match[str], beside: str) -> str:
 
 
 def _label(stack: list[list]) -> str:
-    return ".".join(chr(96 + n) if k == "a" else _roman(n) if k == "i" else str(n) for _, k, n in stack if k not in "-*+")
+    return ".".join(nth(k, n) if k in "ai" else str(n) for _, k, n in stack if k not in "-*+")
 
 
 def _scan(lines: list[str], hidden: list[str]) -> _Found:

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Lists: a lettered or roman list inside a numbered one is drawn as a list, letters go on after z, and Word files keep a., i., 1) and a list that starts at 4, both ways.
 - Documents have Styles, as in Word: eight styles to apply or change, built-in and saved sets, drawn in Edit, Read, print, HTML and Word (from /, the palette or the ⋯ menu).
 - Word files: citations, sources, footnotes and endnotes, captions, cross-references, the contents, lists of figures and tables, and the index are Word's own fields, so its References tab updates them and changes the style.
 - A Word file added to the Library brings those fields in as citations, sources, captions, links and [TOC] lines you can edit, with its citation style and the look of its headings and other styles; one with tracked changes keeps them too.

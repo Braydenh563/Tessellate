@@ -48,7 +48,8 @@ def mark(number: int, name: str, inner: str) -> str:
 
 def _contents() -> str:
     def line(anchor: str, words: str, page: str) -> str:
-        return f'<w:hyperlink w:anchor="{anchor}">{run(words)}<w:r><w:tab/></w:r>{field(f"PAGEREF {anchor} \\h", run(page))}</w:hyperlink>'
+        number = field(f"PAGEREF {anchor} \\h", run(page))
+        return f'<w:hyperlink w:anchor="{anchor}">{run(words)}<w:r><w:tab/></w:r>{number}</w:hyperlink>'
 
     toc = para("TOCHeading", run("Contents"))
     toc += para("TOC1", _char("begin") + _code('TOC \\o "1-3" \\h \\z \\u') + _char("separate") + line("_Toc1", "Introduction", "1"))
