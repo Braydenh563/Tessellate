@@ -72,3 +72,4 @@ claude/w-roam-opus6-1226 9650
 claude/w-slop7-1226 10050
 claude/w-roam-sonnet11-1227 10100
 claude/w-realskills-1227 10150
+claude/w-slop8-1226 10400
