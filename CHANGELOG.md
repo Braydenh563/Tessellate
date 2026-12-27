@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Code cleanup, nothing on screen changed: unused reads and style rules removed, one board filter and one bundle-root lookup where there were several.
 - Speed: with more than 1,200 notes the dashboard appears about 0.6 s sooner after a start (1.8 to 1.2 s at 2,000 notes); the rest of the list is read once the page is up.
 - Speed: the app answers about a third sooner after a start (1.7 to 1.2 s here): the agent's tools and the slow launch look-ups load behind the lock screen, and a notebook already up to date no longer loads the migration tool.
 - Code cleanup, nothing on screen changed: the tag and category manager sheets share one head, search and keyboard code; the two editable picture readings, the three log and check streams and the two desktop companion windows are each one piece of code.
