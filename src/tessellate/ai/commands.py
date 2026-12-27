@@ -36,9 +36,9 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, table_sets, task_acts, task_times, template_acts, told_done, told_facts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
-from tessellate.ai import intent as intents, capture_said, composer_calendar, query_answer, reminder_detail, two_acts
+from tessellate.ai import intent as intents, capture_said, composer_calendar, reminder_detail, reminder_sets, two_acts
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
@@ -53,7 +53,7 @@ from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_categor
 VERBS = ("remind", "complete", "cancel", "snooze", "tag", "untag", "file", "rename", "restore", "pin", "unpin", "link", "unlink", "delete", "create", "add", "summarise", "find", "open")
 #: The intents `read` gives, each with its verb.
 _VERB_OF = {
-    "board_rename": "rename", "board_copy": "create", "note_export": "open", "notes_export": "open", "set_setting": "change", "study_open": "open", "seed_examples": "add", "update_rates": "change", "fact_edit": "change", "goal_progress": "find", "doc_append": "add", "doc_replace": "change", "topic_rename": "rename", "topic_merge": "rename", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link", "goal_set": "change", "reminder_rename": "rename", "goal_rename": "rename", "doc_rename": "rename",
+    "reminder_priority": "change", "board_rename": "rename", "board_copy": "create", "note_export": "open", "notes_export": "open", "set_setting": "change", "study_open": "open", "seed_examples": "add", "update_rates": "change", "fact_edit": "change", "goal_progress": "find", "doc_append": "add", "doc_replace": "change", "topic_rename": "rename", "topic_merge": "rename", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link", "goal_set": "change", "reminder_rename": "rename", "goal_rename": "rename", "doc_rename": "rename",
     "make_template": "create", "template_section": "change", "delete_template": "delete", "show_template": "open",
     "chat_sort": "change", "chat_group": "change", "chat_rename": "rename", "chat_pin": "pin", "chat_folder": "file", "contact_add": "add", "contact_log": "add",
     "reminder": "remind", "event": "add", "tag": "tag", "untag": "untag", "move": "file", "rename": "rename", "rename_tag": "rename", "rename_category": "rename", "create_category": "create", "delete_category": "delete", "merge_categories": "rename", "delete_tag": "delete", "edit_text": "rename", "to_reminders": "remind", "run_skill": "open", "delete_document": "delete", "delete_skill": "delete", "board_card": "add", "make_map": "create", "board_shape": "add", "board_library": "add", "board_link": "link", "board_move": "move", "board_words": "rename", "board_remove": "delete", "board_restore": "restore", "map_node": "add", "map_link": "link", "make_diagram": "create", "make_document": "create", "make_skill": "add", "check_learned": "open", "remember": "add", "restore": "restore", "pin": "pin",
@@ -61,7 +61,7 @@ _VERB_OF = {
     "meeting": "create", "append": "add", "complete": "complete", "uncomplete": "complete", "cancel": "cancel", "snooze": "snooze", "reschedule": "snooze", "archive": "file", "unarchive": "file", "tag_many": "tag", "make_board": "create", "set_name": "rename", "set_theme": "change", "summarise": "summarise", "find": "find", "similar": "find", "open": "open", "navigate": "open", "open_object": "open",
 }
 #: The intents that write: each is shown as a card.
-WRITE_INTENTS = frozenset({"reminder_rename", "goal_rename", "doc_rename", "doc_append", "doc_replace", "fact_edit", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "make_template", "template_section", "delete_template", "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "reminder", "tag", "untag", "move", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "pin", "unpin", "link", "unlink", "delete", "new_note", "meeting", "append", "complete", "uncomplete", "cancel", "snooze", "reschedule", "set_name"}) | surface_acts.INTENTS | library_acts.INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS
+WRITE_INTENTS = frozenset({"reminder_priority", "reminder_rename", "goal_rename", "doc_rename", "doc_append", "doc_replace", "fact_edit", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "make_template", "template_section", "delete_template", "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "reminder", "tag", "untag", "move", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "pin", "unpin", "link", "unlink", "delete", "new_note", "meeting", "append", "complete", "uncomplete", "cancel", "snooze", "reschedule", "set_name"}) | surface_acts.INTENTS | library_acts.INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS
 #: Read only: answered at once, nothing to confirm.
 READ_INTENTS = frozenset({"find", "similar", "open", "navigate", "summarise", "open_object", "goal_progress"})
 #: The writes that wait for Confirm: anything that removes, renames, moves or
@@ -85,7 +85,7 @@ RUNNABLE = frozenset(
     {"set_reminder", "add_event", "tag_note", "edit_note", "create_note", "delete_note", "restore_note", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "move_notes",
      "pin_note", "archive_note", "link_notes", "unlink_notes", "start_meeting", "delete_reminder", "complete_reminder", "restore_reminder", "snooze_reminder", "mark_job", "set_display_name",
      "delete_document", "restore_document", "create_document", "edit_document", "edit_chats", "edit_contacts", "edit_goals", "delete_skill", "save_skill", "add_whiteboard_card", "delete_board_item", "restore_board_item", "map_from_note", "create_mindmap", "set_theme", "save_user_preference", "drop_preference",
-     "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "update_rates", "restore_rates", "restore_link_reasons", "save_template", "drop_template", "rename_topic", "set_topic_edits", "rename_reminder", "rename_document"}
+     "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "update_rates", "restore_rates", "restore_link_reasons", "save_template", "drop_template", "rename_topic", "set_topic_edits", "rename_reminder", "rename_document", "set_priorities"}
 )
 
 #: Verbs that take a tag off a note; all but "untag" need the word tag or label said.
@@ -468,6 +468,8 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     lead = casual_lead(command)
     if found is None and lead:
         found = _read_folded(command[len(lead):].lstrip(" ,"), question, True, urgent, now, locale)
+    if not question or polite:
+        found = table_sets.read((act_synonyms.restate(command), command, command[len(lead or ""):].lstrip(" ,")), found)
     return None if found and _not_the_whole(found["intent"], text, command) else found
 
 
@@ -518,7 +520,7 @@ def _bare_event(text: str, now: datetime, locale: str | None) -> dict | None:
 
 
 def _read_folded(command: str, question: bool, polite: bool, urgent: bool, now: datetime, locale: str | None) -> dict | None:
-    for reader in (address.read_set, set_acts.read, place_acts.read, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, lambda t: app_acts.read(t, lambda r: _reminder(r, now, locale)), chat_acts.read, contact_acts.read, template_acts.read, rename_acts.read, goal_acts.read, topic_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _event_ask(t, now, locale), lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
+    for reader in (address.read_set, reminder_sets.read, set_acts.read, place_acts.read, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, lambda t: app_acts.read(t, lambda r: _reminder(r, now, locale)), chat_acts.read, contact_acts.read, template_acts.read, rename_acts.read, goal_acts.read, topic_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _event_ask(t, now, locale), lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
                    task_acts.read_uncomplete, task_acts.read_complete, task_acts.read_cancel, lambda t: task_acts.read_snooze(t, lambda w: _time_of(w, now, locale)), lambda t: _bare_call(t, now, locale), lambda t: _bare_event(t, now, locale), _new_note, _untag, _tag, lambda t: _move_or_reschedule(t, lambda w: _time_of(w, now, locale)), _delete, _pin, _link, object_acts.read_rename, lambda t: object_acts.read_restore(t, _one_target), _rename,
                    _append, _similar, _summarise, open_acts.read, _navigate, fact_acts.read, _find):
         found = reader(command)
@@ -654,9 +656,6 @@ def _which(parsed: dict, session: Session, note_ids: list[int] | None) -> tuple[
     if parsed.get("note_id") is not None:
         return _attached(session, [parsed["note_id"]]), f"numbered {parsed['note_id']}"
     about = parsed.get("about") or ""
-    if not parsed.get("single") and (of := query_answer.these(f"{about} notes", session, _now_for_plan())) is not None:
-        #: "All the untagged notes", "my notes from last week": the notes a question by the same words lists.
-        return _attached(session, of[0]), of[1]
     return _notes_about(session, about, bool(parsed.get("single"))), f"about “{about}”"
 
 
@@ -974,7 +973,7 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None = None) -> d
     said = _already_there(session, parsed, note_ids) if parsed["intent"] == "append" else ""
     if said:
         return {"line": said}
-    planned = set_acts.plan(session, parsed, _parity_helpers(), _now_for_plan()) if parsed.get("set") else _plan_intent(session, parsed, note_ids)
+    planned = _plan_set(session, parsed, note_ids) if parsed.get("set") else _plan_intent(session, parsed, note_ids)
     card = planned.get("card")
     if card and planned.get("line") in (card["label"], f"{card['label']}."):
         #: The owner's order (2026-11-10): no act runs at once. A plan that says only
@@ -983,6 +982,16 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None = None) -> d
     if parsed.get("leftover") and planned.get("card"):
         #: A second request on the end of a rename is said back, neither carried out nor dropped.
         planned = {**planned, "line": f"{planned['line']} Then say “{parsed['leftover']}” and I will plan that next."}
+    return planned
+
+
+def _plan_set(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
+    """An act on many things at once: the notes a phrase describes, else a set of its own (`set_acts`)."""
+    if parsed["set"] != "described":
+        return set_acts.plan(session, parsed, _parity_helpers(), _now_for_plan())
+    planned = table_sets.plan(session, parsed, _parity_helpers(), _now_for_plan())
+    if planned is None:
+        planned = table_sets.older_or_not(parsed, _plan_intent(session, parsed["older"], note_ids) if parsed["older"] else None)
     return planned
 
 
@@ -1017,7 +1026,7 @@ def _plan_intent(session: Session, parsed: dict, note_ids: list[int] | None) -> 
     raise ValueError(intent)
 
 
-_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | act_registry.SENTENCE_INTENTS | surface_acts.INTENTS | goal_acts.INTENTS | rename_acts.INTENTS | doc_acts.INTENTS | fact_acts.INTENTS | library_acts.INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | template_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS | told_facts.INTENTS | told_done.INTENTS
+_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | act_registry.SENTENCE_INTENTS | surface_acts.INTENTS | goal_acts.INTENTS | rename_acts.INTENTS | reminder_sets.INTENTS | doc_acts.INTENTS | fact_acts.INTENTS | library_acts.INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | template_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS | told_facts.INTENTS | told_done.INTENTS
 
 
 def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
@@ -1026,7 +1035,7 @@ def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> 
         return open_acts.plan(session, parsed)
     if parsed["intent"] in act_registry.BOARD_INTENTS | app_acts.INTENTS:
         return (app_acts if parsed["intent"] in app_acts.INTENTS else board_acts).plan(session, parsed, _parity_helpers())
-    if owner := next((m for m in (chat_acts, contact_acts, goal_acts, topic_acts, rename_acts, fact_acts, told_facts, told_done) if parsed["intent"] in m.INTENTS), None):
+    if owner := next((m for m in (chat_acts, contact_acts, goal_acts, topic_acts, rename_acts, reminder_sets, fact_acts, told_facts, told_done) if parsed["intent"] in m.INTENTS), None):
         return owner.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in template_acts.INTENTS:
         return template_acts.plan(parsed, _parity_helpers())
@@ -1051,7 +1060,7 @@ def _now_for_plan() -> datetime:
 def _parity_helpers() -> dict:
     """What `parity_acts` borrows: the card, the Confirm line, the note helpers and the time words."""
     return {"card": _card, "confirm": _confirm, "item": _item, "note_title": note_title, "summarise_done": summarise_done, "clip": _clip, "today": lambda: _now_for_plan().date(),
-            "plan": plan, "resolve_one": _resolve_one, "notes_about": _notes_about, "split_allowed": _split_allowed, "attached": _attached, "words": _content_words, "when_words": lambda due, now: reminder_when(due, now, False)}
+            "plan": plan, "resolve_one": _resolve_one, "notes_about": _notes_about, "split_allowed": _split_allowed, "attached": _attached, "words": _content_words, "existing_category": _existing_category, "now": _now_for_plan, "note_title_of": lambda note: note_title(note.content, size=48), "when_words": lambda due, now: reminder_when(due, now, False)}
 
 
 def _voice() -> str:
@@ -1452,6 +1461,8 @@ def _run_one(session: Session, name: str, args: dict, tools) -> dict:  # noqa: A
         return task_acts.run_step(session, name, args)
     if name in board_acts.OWN_STEPS | app_acts.OWN_STEPS | topic_acts.OWN_STEPS:
         return next(m for m in (app_acts, topic_acts, board_acts) if name in m.OWN_STEPS).run_step(session, name, args)
+    if name in reminder_sets.OWN_STEPS:
+        return reminder_sets.run_step(session, args)
     if name in rename_acts.OWN_STEPS:
         return rename_acts.run_step(session, name, args)
     if name in template_acts.OWN_STEPS:
@@ -1502,7 +1513,7 @@ def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, 
         done.append((name, args, result))
         undo.extend(_undo_steps(act_steps.lock_undo(session, name, args, _step_undo(name, args, result))))
         opened = result.get("open") or open_acts.open_target(name, result) or opened
-    summary = summarise_done([str(r.get("label") or n.replace("_", " ")) for n, _a, r in done], failed, say)
+    summary = summarise_done(table_sets.done_labels(done), failed, say)
     summary = library_acts.with_readbacks(session, summary, done)
     out = {
         "ok": bool(done),

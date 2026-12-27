@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: an act reaches every note a phrase describes: "archive notes from January", "delete all empty notes", "move all notes with no category to Home", "remove the travel tag from my notes from January", "pin my notes from this week". The card says how many and which, Confirm runs it, and one Undo puts them all back. Private notes are never touched or counted.
+- Chat: "are my notes getting longer?", "am I writing more or less each month?", "how do my goals compare?", "what are my notes missing?", "what have I left unfinished?", "who do I have the most details for?" and "longest title" are answered from your own rows with the figures behind them, and "3 random notes about travel" picks three.
+- Chat: "set all reminders due this week to high priority" and "make the dentist reminder low priority" change a reminder's priority, with Undo.
 - The oldest tasks, in Chat and in Statistics, both leave out a task a later note says is done, however old its note is and whatever its capitals; "what is left" had missed those typed in small letters.
 - Flashcards, entities, note groups and earlier versions can be counted and listed like notes ("flashcards due today", "how many people are in my notes").
 - A chat turn that runs out of time says the model did not answer in time, not that it is off; no message names Ollama when you use another server.

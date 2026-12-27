@@ -158,6 +158,8 @@ class Book:
 
     def __init__(self, session: Session, now: datetime) -> None:
         self.session, self.now = session, now
+        self.archived = False
+        """Whether its notes are the ones in the Archive (what "unarchive my notes from May" is over)."""
         self._held: dict[str, list[dict]] = {}
         self._made: dict[str, object] = {}
         self._values: dict[str, dict[str, str]] = {}
@@ -319,7 +321,7 @@ def _unticked(content: str) -> list[str]:
 
 
 def _notes(book: Book) -> list[dict]:
-    live = (Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_draft.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None))
+    live = (Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_draft.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_not(None) if book.archived else Entry.archived_at.is_(None))
     rows = [_placed(book, row) for row in book.select(Entry, *live, order=Entry.created_at) if (row["content"] or "").strip()]
     by_id = {row["id"]: row for row in rows}
     for row in rows:

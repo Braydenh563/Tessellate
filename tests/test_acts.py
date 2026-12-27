@@ -51,7 +51,7 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         if e.deleted_at is None
     )
     links = tuple(sorted((link.source_entry_id, link.target_entry_id) for link in session.scalars(select(EntryLink))))
-    reminders = tuple((r.id, r.done, r.due_at, r.text) for r in session.scalars(select(Reminder)) if r.deleted_at is None)
+    reminders = tuple((r.id, r.done, r.due_at, r.text, r.priority) for r in session.scalars(select(Reminder)) if r.deleted_at is None)
     #: The name is a preference, not a row: set_name changes it (G7).
     from tessellate.core import deps
 
@@ -218,7 +218,7 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
     if act.intent == "uncomplete":
         session.add(Reminder(text="Buy milk", due_at=datetime(2030, 1, 1, 9), done=True))
         session.commit()
-    if act.intent == "reminder_rename":
+    if act.intent in ("reminder_rename", "reminder_priority"):
         session.add(Reminder(text="Call Sam", due_at=datetime(2030, 1, 1, 9)))
         session.commit()
     if act.intent in ("complete", "cancel", "snooze", "reschedule"):

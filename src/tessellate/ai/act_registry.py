@@ -99,7 +99,7 @@ CONFIRM_INTENTS = frozenset({
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "contact_add", "contact_log",
     "board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates", "topic_rename", "topic_merge",
     "make_template", "template_section", "delete_template",
-    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit", "reminder_rename", "goal_rename", "doc_rename",
+    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit", "reminder_rename", "reminder_priority", "goal_rename", "doc_rename",
 })
 
 
@@ -151,7 +151,7 @@ _ACTS = (
         "move the dentist reminder to Friday at 9", ("due_at",), "snooze_reminder", stem="Move the reminder "),
     Act("tag", "tag", "tag notes", "Name the notes and the tags. The change waits for you to confirm.",
         "tag the knife note with kitchen", ("tags",), "edit_note", stem="Tag the note about "),
-    Act("tag_many", "tag", "tag every note from a month", "Names a month, a week or a category and the tags; the card says how many notes it reaches before anything changes, and one Undo takes the tags off them all.",
+    Act("tag_many", "tag", "tag every note from a month", "Names a month, a week, a tag, a category or notes with none; the card says how many notes it reaches before anything changes, and one Undo puts them all back. Archive, move, pin, untag and delete take a set the same way.",
         "tag everything from March with spring", ("tags",), "edit_note", stem="Tag everything from "),
     Act("archive", "archive", "archive notes", "Names the notes; they leave the lists after you confirm and stay in the Archive, and Undo brings them back. Several at once are counted on the card first.",
         "archive the old trip notes", (), "archive_note", stem="Archive the note about "),
@@ -286,6 +286,8 @@ _ACTS = (
         "rename the goal Learn Spanish to Learn Italian", ("old", "new"), "edit_goals"),
     Act("reminder_rename", "rename", "rename a reminder", "Names a reminder and its new words; they change after you confirm, and Undo puts the old words back. The time stays.",
         "rename the reminder Call Sam to Ring Sam", ("old", "new"), "rename_reminder"),
+    Act("reminder_priority", "change", "set a reminder's priority", "Names a reminder, or a set such as all reminders due this week, and high, normal or low; it changes after you confirm, and one Undo puts each back.",
+        "make the Call Sam reminder high priority", ("priority",), "set_priorities"),
     Act("doc_rename", "rename", "rename a document", "Names a document and its new title; it is renamed after you confirm, and Undo puts the old title back.",
         "rename the document Trip plan to Rome trip", ("old", "new"), "rename_document"),
     Act("goal_link", "link", "link a note to a goal", "Names a note (or a document, board or bookmark) and a goal, or one of its steps (unlink takes it off); it is linked after you confirm, and Undo reverses it.",
@@ -367,7 +369,7 @@ UNDOING = frozenset({"untag", "unpin", "unlink"})
 
 #: The changes by kind, the everyday ones first in each; an act under none is the last kind's.
 _CHANGE_HEADS = (
-    ("Reminders and events", ("reminder", "event", "complete", "snooze", "reschedule", "uncomplete", "cancel", "reminder_rename", "to_reminders")),
+    ("Reminders and events", ("reminder", "event", "complete", "snooze", "reschedule", "uncomplete", "cancel", "reminder_priority", "reminder_rename", "to_reminders")),
     ("Notes", ("new_note", "append", "rename", "edit_text", "pin", "link", "meeting", "fact_edit")),
     ("Filing", ("tag", "move", "archive", "delete", "restore", "tag_many", "unarchive")),
     ("Tags and categories", ("create_category", "rename_tag", "merge_categories", "rename_category", "delete_category", "delete_tag", "topic_rename", "topic_merge")),
@@ -496,7 +498,7 @@ BOARD_INTENTS = frozenset({
 
 #: The app acts (L-chat-389 to 391): their sentences ride the boards topic, and the settings one is named in Settings help too.
 _APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates", "fact_edit", "goal_progress"})
-_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "seed_examples", "update_rates", "fact_edit", "goal_progress", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit"})
+_OWN_TOPIC_INTENTS = frozenset({"reminder_priority", "doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "seed_examples", "update_rates", "fact_edit", "goal_progress", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit"})
 
 
 #: The acts pages' headings (docs/DESIGN.md, "Words"), the everyday ones first; an act under none goes to the last heading.
@@ -748,7 +750,7 @@ ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
     "untag": ("tags-categories", "tag-manager"), "move": ("tags-categories",), "delete": ("undo-bin",), "restore": ("undo-bin",),
     "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "fact_edit": ("undo-bin",), "to_reminders": ("reminders",),
     "make_template": ("templates",), "template_section": ("templates",), "delete_template": ("templates",), "show_template": ("templates",),
-    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",), "goal_set": ("goals-lists",), "goal_rename": ("goals-lists",), "reminder_rename": ("reminders", "tasks"), "doc_rename": ("documents",),
+    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",), "goal_set": ("goals-lists",), "goal_rename": ("goals-lists",), "reminder_priority": ("reminders-controls", "tasks"), "reminder_rename": ("reminders", "tasks"), "doc_rename": ("documents",),
     "delete_document": ("documents",), "doc_append": ("documents",), "doc_replace": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "board_restore": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),
     #: Not pin: Favourites says what a pinned note is, not how to pin one, so
     #: the act's line leads "how do I pin a note" and Favourites follows.

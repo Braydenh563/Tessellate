@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
+from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks, table_sets
 from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
     acts,
@@ -592,10 +592,7 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
     engine answers with no model, or the plain answer."""
     if _BULK_DELETE.match(" ".join((req.question or "").split())):
         #: A refusal in fixed words, model or none: the guard is the point.
-        return iter([{"type": "answer", "delta": (
-            "I will not delete everything in one go. Name one note instead, for example “delete the boiler note”: "
-            "it waits for your Confirm, and Undo brings it back."
-        )}])
+        return iter([{"type": "answer", "delta": table_sets.DELETE_ALL_LINE}])
     model = {"name": req.model_manager.chat_model(), "chosen": req.body.composer_only, "connected": req.body.composer_only and deps.get_ollama().is_running()}
     if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running, **model)) is not None:
         req.drew.add("app")

@@ -202,6 +202,7 @@
     "goal_delete": "delete the Learn Spanish goal",
     "goal_rename": "rename the goal Learn Spanish to Learn Italian",
     "reminder_rename": "rename the reminder Call Sam to Ring Sam",
+    "reminder_priority": "make the Call Sam reminder high priority",
     "doc_rename": "rename the document Trip plan to Rome trip",
     "goal_link": "link the Harbor report note to the Learn Spanish goal",
     "goal_set": "make the Chores list repeat weekly",

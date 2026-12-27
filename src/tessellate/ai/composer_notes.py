@@ -329,9 +329,17 @@ def _recent_head(ctx: Ctx, hits: list, wanted: list[str], span: str, shown: str,
     return head, made, changed
 
 
+def _is_a_change(ctx: Ctx) -> bool:
+    """"Archive my notes from January" has a stretch of days and asks for no list: it is the act layer's."""
+    from tessellate.ai import act_registry
+
+    act = act_registry.typed_reader(ctx.asked or ctx.question or "", ctx.now)
+    return bool(act) and act["intent"] in act_registry.CONFIRM_INTENTS
+
+
 def recent(ctx: Ctx) -> Reply | None:
     read = _read_recent(ctx)
-    if read is None:
+    if read is None or _is_a_change(ctx):
         return None
     wanted, start, end, span, shown = read
     span = compose.span_phrase(span)

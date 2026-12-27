@@ -12,7 +12,7 @@ import re
 from tessellate.core.lazyre import lazy_compile
 
 #: Words after "mark X as" that are a state, not a tag ("mark the bins reminder as done" is `complete`).
-_STATES = r"(?!(?:done|complete|completed|finished|read|unread|private|public|pinned|archived|a favou?rite)\b)"
+NOT_A_STATE = r"(?!(?:done|complete|completed|finished|read|unread|private|public|pinned|archived|a favou?rite)\b)"
 
 #: The app's own places (`commands_notes._SURFACES`): "jump to conclusions" is not a place to go.
 _PLACES = r"(?:the |my )?(?:settings|preferences|graph|dashboard|home|chat|library|documents|timeline|calendar|reminders|notes)(?:\s+(?:page|view|screen|tab))?"
@@ -40,7 +40,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     (r"see\s+(?P<x>(?:the |my )?.+?\b(?:note|entry|board|document|doc))", "open {x}"),
     (r"(?:display|view|load|let me see|let me look at|i want to see|i.d like to see)\s+(?P<x>.+)", "open {x}"),
     # tag
-    (rf"(?:mark|flag|label)\s+(?P<x>.+?\b(?:note|entry))\s+(?:as\s+)?{_STATES}(?P<t>[\w-]+)", "tag {x} with {t}"),
+    (rf"(?:mark|flag|label)\s+(?P<x>.+?\b(?:note|entry))\s+(?:as\s+)?{NOT_A_STATE}(?P<t>[\w-]+)", "tag {x} with {t}"),
     (r"(?:put|stick|add|slap)\s+(?:an?|the)\s+(?P<t>[\w-]+)\s+tag\s+(?:on|to|onto)\s+(?P<x>.+)", "tag {x} with {t}"),
     (r"(?:apply|add)\s+the\s+tag\s+(?P<t>[\w-]+)\s+to\s+(?P<x>.+)", "tag {x} with {t}"),
     (r"add\s+(?P<t>[\w-]+)\s+to\s+(?P<x>.+?)['’]s\s+tags", "tag {x} with {t}"),

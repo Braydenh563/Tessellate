@@ -26,9 +26,6 @@ _BRING_BACK = re.compile(rf"{ACT_LEAD}(?:bring|get|take|put)\s+(?P<t>.+?)\s+(?:b
 _TO_ARCHIVE = re.compile(rf"{ACT_LEAD}(?:move|put|file|send)\s+(?P<t>.+?)\s+(?:to|in|into)\s+(?:the |my )?archive$", re.I)
 _NEW_BOARD = re.compile(
     rf"{ACT_LEAD}(?:make|create|start|build|add)\s+(?:me\s+)?(?:a |the )?(?:new |blank |empty )?(?:white)?board\s+(?:called|named|titled|for|about)\s+(?P<t>.+)$", re.I)
-_EVERYTHING = r"(?:everything|all (?:of )?(?:my )?(?:the )?(?:notes|entries)|(?:the |my )?(?:notes|entries))"
-_TAG_MANY = re.compile(
-    rf"{ACT_LEAD}(?:tag|label)\s+{_EVERYTHING}\s+(?:(?:i |that i )?(?:wrote|made|saved|created|written)\s+)?(?:from|in|during|within|of|since)\s+(?P<scope>.+?)\s+(?:with|as)\s+(?P<tags>.+)$", re.I)
 _NO_NAME = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "all", "every"})
 _OLD = re.compile(r"^(?:(?:the|my|every|all(?: of)?) )*(?:old|older|oldest|stale|finished|done|past|former)\s+", re.I)
 _MONTH = re.compile(rf"^(?:the )?(?:month of )?(?:(?P<m>{MONTH_ALT_LOWER}|{'|'.join(m[:3] for m in MONTHS_LOWER if m != 'may')})\.?)(?:\s+(?P<y>\d{{4}}))?$", re.I)
@@ -46,12 +43,6 @@ def _target(text: str, one_target) -> dict | None:  # noqa: ANN001
     return found if found and (found.get("these") or found.get("note_id") is not None or (found.get("about") or "").strip()) else None
 
 
-def _read_tag_many(found: re.Match) -> dict | None:
-    scope = _name(found.group("scope"))
-    tags = [t.strip(" .'\"") for t in re.split(r",| and ", found.group("tags").replace("#", "")) if t.strip(" .'\"")]
-    return {"intent": "tag_many", "scope": scope, "tags": tags} if scope and tags else None
-
-
 def _read_archive(text: str, one_target) -> dict | None:  # noqa: ANN001
     for pattern, intent in ((_BRING_BACK, "unarchive"), (_TO_ARCHIVE, "archive")):
         if (found := pattern.match(text)) and (target := _target(found.group("t"), one_target)):
@@ -67,8 +58,6 @@ def read(text: str, one_target) -> dict | None:  # noqa: ANN001
     if found := _NEW_BOARD.match(text):
         name = re.sub(r"^(?:the|my|our)\s+", "", _name(found.group("t")), flags=re.I)
         return {"intent": "make_board", "title": name[:1].upper() + name[1:]} if name and name.lower() not in _NO_NAME else None
-    if found := _TAG_MANY.match(text):
-        return _read_tag_many(found)
     return _read_archive(text, one_target)
 
 
@@ -171,43 +160,12 @@ def span(scope: str, today: date) -> tuple[date, date, str] | None:
     return first, got[1] + timedelta(days=1), said.lower()
 
 
-def _plan_tag_many(session: Session, parsed: dict, c: dict) -> dict:
-    from datetime import datetime
-
-    from tessellate.core.database import Category, Entry
-
-    scope = parsed["scope"]
-    window = span(scope, c["today"]())
-    query = select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None)).order_by(Entry.id)
-    if window:
-        start, end, said = window
-        query = query.where(Entry.created_at >= datetime.combine(start, datetime.min.time()), Entry.created_at < datetime.combine(end, datetime.min.time()))
-        said = f"from {said}"
-    else:
-        category = next((x for x in session.scalars(select(Category)) if x.name.casefold() == re.sub(r"^(?:the |my )", "", scope, flags=re.I).casefold()), None)
-        if category is None:
-            return {"line": f"I could not read “{scope}” as a month, a week or one of your categories. Say it like: tag everything from March with spring."}
-        query = query.where(Entry.category_id == category.id)
-        said = f"in {category.name}"
-    rows = list(session.scalars(query))
-    if not rows:
-        return {"line": f"I found no notes {said}."}
-    shown = rows[:_MAX_NOTES]
-    tags = " ".join(f"#{t}" for t in parsed["tags"])
-    label = f"Tag {len(shown)} note{'' if len(shown) == 1 else 's'} {said} {tags}"
-    step = {"name": "tag_note", "arguments": {"note_ids": [e.id for e in shown], "add": parsed["tags"]}}
-    more = f" That is {_MAX_NOTES} of {len(rows)}; say it again for the rest." if len(rows) > _MAX_NOTES else ""
-    return {"line": c["confirm"](label) + more, "card": c["card"](label, [step], [], [_shown_name(e) for e in shown])}
-
-
 def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
     if intent == "make_board":
         label = f"Make a board called “{parsed['title']}”"
         return {"line": c["confirm"](label), "card": c["card"](label, [{"name": "create_mindmap", "arguments": {"title": parsed["title"], "kind": "board"}}])}
-    if intent == "tag_many":
-        return _plan_tag_many(session, parsed, c)
     return _plan_archive(session, parsed, note_ids, c)
 
 

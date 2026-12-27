@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from sqlalchemy.orm import Session
 
-from tessellate.ai import recognise, task_acts, task_times
+from tessellate.ai import recognise, reminder_sets, task_acts, task_times
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.limits import CHANGE_MAX
 
@@ -74,7 +74,8 @@ def _read_reminders(text: str) -> dict | None:
     #: "complete everything about the move" may be checklist lines or a goal: only what is due is a set of reminders.
     if loose and not (which["when"] or which.get("either")):
         return None
-    return {"intent": "complete" if ticked else "cancel", "set": "reminders", **which}
+    phrase = " ".join(filter(None, (said[k] for k in ("all", "lead", "thing", "how", "rest", "bare"))))
+    return {"intent": "complete" if ticked else "cancel", "set": "reminders", "phrase": phrase, **which}
 
 
 def _many(said: dict[str, str]) -> bool:
@@ -165,6 +166,9 @@ def _chosen(items: list[dict], parsed: dict, now) -> tuple[list[dict], str]:  # 
 
 def _plan_reminders(session: Session, parsed: dict, helpers: dict, now) -> dict:  # noqa: ANN001
     items, which = _chosen(task_acts._reminders(session, False), parsed, now)
+    if not items and (told := reminder_sets.described(session, parsed["phrase"], now)) and told[0]:
+        #: "My low priority reminders", "the reminders with no note": what the table holds of them, not their words.
+        items, which = told[0], told[1].replace("reminders", "", 1).strip()
     if not items:
         return {"line": f"You have no reminder {which}, so there is nothing to {'tick off' if parsed['intent'] == 'complete' else 'cancel'}."}
     if len(items) > CHANGE_MAX:
