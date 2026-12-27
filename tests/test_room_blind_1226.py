@@ -70,7 +70,7 @@ def test_a_dialog_opened_from_a_note_page_is_drawn_over_it():
     assert "window.liftOpenedDialogs?.();" in frontend_text("navigation-scroll.js")
     assert "document.body.append(overlay)" in frontend_text("status-late.js").split("function liftOpenedDialogs")[1]
     #: A shut dialog keeps the sheet class, so "the top sheet" must skip it or Escape is swallowed.
-    assert ".sheet-overlay:not(.sheet-leaving):not(.hidden)" in frontend_text("phone-shell.js")
+    assert ".sheet-overlay:not(.sheet-leaving, .hidden" in frontend_text("phone-shell.js")
 
 
 def test_what_the_note_page_menu_shows_elsewhere_closes_the_page_first():
