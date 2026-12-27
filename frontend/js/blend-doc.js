@@ -352,7 +352,7 @@
   };
   const follow = () => on && aside.isConnected && (remarks.style.transform = `translateY(${-on.scrollTop}px)`);
   const place = () => {
-    const room = on && !tab.classList.contains("doc-is-code") ? panes.getBoundingClientRect().right - measured().right - 40 : 0;
+    const room = on && !tab.classList.contains("doc-is-code") ? panes.getBoundingClientRect().right - measured().right - 72 : 0;
     const beside = column.matches && room >= least && !remarks.classList.contains("hidden");
     if (!beside) {
       if (aside.isConnected) below.before(remarks), aside.remove(), (remarks.style.transform = "");
@@ -360,7 +360,7 @@
       return;
     }
     if (!aside.isConnected) aside.append(remarks), panes.append(aside);
-    aside.style.left = `${Math.round(measured().right - panes.getBoundingClientRect().left + 24)}px`;
+    aside.style.left = `${Math.round(measured().right - panes.getBoundingClientRect().left + 56)}px`;
     aside.style.width = `${Math.round(Math.min(room, 304))}px`;
     const items = [...$("doc-comments").children];
     const wanted = heights(items);

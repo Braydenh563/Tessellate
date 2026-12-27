@@ -12658,6 +12658,14 @@
   align-self: center;
   margin: 0 0 0 -0.75rem;
 }
+:root[data-design="blend"] #doc-statusbar #doc-counts:not(#glide) {
+  position: relative;
+}
+:root[data-design="blend"] #doc-statusbar #doc-counts::after {
+  content: "";
+  position: absolute;
+  inset: -0.375rem -0.25rem;
+}
 :root[data-design="blend"] .blend-doc-more:hover:not(#glide) {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--ink);
@@ -12906,8 +12914,29 @@
 
 /* Focus: the words alone, in the middle of the screen, and the app's own way out over them. */
 :root[data-design="blend"] #tab-documents.doc-focus .doc-main > :is(.blend-doc-line, #doc-statusbar):not(#glide),
-:root[data-design="blend"] #tab-documents.doc-focus .blend-doc-head > :is(.blend-doc-line, #doc-statusbar):not(#glide) {
+:root[data-design="blend"] #tab-documents.doc-focus .blend-doc-head > :is(.blend-doc-line, .blend-doc-more, #doc-statusbar):not(#glide) {
   display: none;
+}
+:root[data-design="blend"] #tab-documents #doc-focus-bar:not(.hidden):not(#glide) {
+  width: min(100% - 2.5rem, max(var(--doc-measure), 56rem));
+  max-width: none;
+  gap: 0.75rem;
+  padding-inline: 0;
+}
+:root[data-design="blend"] #tab-documents #doc-focus-title:not(#glide) {
+  flex: 0 1 auto;
+}
+:root[data-design="blend"] #tab-documents #doc-focus-facts:not(#glide) {
+  margin-right: auto;
+}
+:root[data-design="blend"] #tab-documents #doc-focus-bar > button:not(#glide) {
+  padding-inline: 0.25rem;
+  background: none;
+  color: var(--muted);
+}
+:root[data-design="blend"] #tab-documents #doc-focus-bar > button:is(:hover, [aria-pressed="true"], [aria-expanded="true"]):not(#glide),
+:root[data-design="blend"] #tab-documents #doc-focus-exit:not(#glide):not(#glide) {
+  color: var(--ink);
 }
 :root[data-design="blend"] #tab-documents.doc-focus .doc-main:not(#glide) {
   padding-top: 5.5rem;
@@ -12920,6 +12949,61 @@
 }
 :root[data-design="blend"] #tab-documents.doc-focus #doc-panes > #doc-preview:not(.hidden):not(#glide) {
   padding-inline: max(1.25rem, calc((100% - var(--doc-measure)) / 2));
+}
+
+:root[data-design="blend"] #doc-sidebar > .blend-doc-named:not(#glide) {
+  flex: none;
+}
+/* --- what is set apart in a text, wherever it is read: a table is ruled lines, code one quiet ground, a callout a tint --- */
+:root[data-design="blend"] .md-table-block :is(th, td):not(#glide) {
+  background: none;
+  border-width: 0 0 1px;
+  border-color: var(--line);
+}
+:root[data-design="blend"] .md-table-block tr:not(#glide):not(#glide) {
+  background: none;
+}
+:root[data-design="blend"] .md-table-block th:not(#glide) {
+  color: var(--muted);
+  font-weight: 600;
+}
+:root[data-design="blend"] .md-table-block :is(th, td):first-child:not(#glide) {
+  padding-left: 0;
+}
+:root[data-design="blend"] .code-block:not(.md-table-block):not(#glide) {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border: 0;
+  border-radius: 10px;
+}
+:root[data-design="blend"] .code-block:not(.md-table-block) > .code-bar:not(#glide) {
+  border: 0;
+  font-family: var(--ui-font);
+}
+:root[data-design="blend"] .code-block .code-actions:not(#glide) {
+  font-family: var(--ui-font);
+}
+:root[data-design="blend"] .code-block:not(.md-table-block) .code-actions:not(#glide),
+:root[data-design="blend"] .code-block .code-actions > :is(button, .menu-wrap > button):not(#glide) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .callout:not(#glide) {
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 10px;
+}
+:root[data-design="blend"] .callout .callout-icon:not(#glide) {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  background: none;
+}
+@media (hover: none) {
+  :root[data-design="blend"] .md-table-block .code-actions:not(#glide) {
+    background: none;
+    box-shadow: none;
+  }
 }
 
 /* --- the column at the side ------------------------------------------------------------------------------------------ */
@@ -13118,6 +13202,144 @@
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
+/* The other documents: a name and when it was last written on, the open one joined to its page. */
+:root[data-design="blend"] #doc-sidebar #doc-sidebar-list > .sidebar-head:not(#glide) {
+  gap: 0.25rem;
+  min-height: var(--control-h-row);
+  margin: 0 0 0.25rem;
+  padding: 0 0.5rem;
+}
+:root[data-design="blend"] #doc-sidebar #doc-sidebar-list > .sidebar-head h2:not(#glide) {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+:root[data-design="blend"] #doc-sidebar .doc-head-tools :is(button, .split-button):not(#glide):not(#glide) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+}
+:root[data-design="blend"] #doc-sidebar #doc-list:not(#glide) {
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+:root[data-design="blend"] #doc-sidebar .doc-item:not(#glide):not(#glide) {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+}
+:root[data-design="blend"] #doc-sidebar .doc-item:hover:not(#glide):not(#glide) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+:root[data-design="blend"] #doc-sidebar .doc-item.active:not(#glide):not(#glide) {
+  background: var(--ground);
+}
+:root[data-design="blend"] #doc-sidebar .doc-item-button:not(#glide):not(#glide) {
+  padding: 0.5rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #doc-sidebar .doc-item-title:not(#glide):not(#glide) {
+  color: var(--ink);
+  font-family: var(--own-words);
+  font-weight: 400;
+}
+:root[data-design="blend"] #doc-sidebar .doc-item.active .doc-item-title:not(#glide):not(#glide) {
+  font-weight: 600;
+}
+:root[data-design="blend"] #doc-sidebar #doc-browse-all:not(#glide):not(#glide) {
+  justify-content: flex-start;
+  width: auto;
+  margin: 0.5rem 0 0;
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] #doc-sidebar #doc-browse-all > i:not(#glide) {
+  display: none;
+}
+@media (min-width: 820px) {
+  :root[data-design="blend"] #doc-sidebar .doc-item.active:not(#glide):not(#glide) {
+    border-radius: 10px 0 0 10px;
+  }
+  /* The way out at the head of the column goes there. */
+  :root[data-design="blend"] #doc-sidebar #doc-browse-all:not(#glide):not(#glide) {
+    display: none;
+  }
+}
+/* On less than that the column is a sheet over the page: two lists, the way out at its corner. */
+@media (max-width: 819.98px) {
+  :root[data-design="blend"] #doc-sidebar:not(#glide):not(#glide):not(#glide) {
+    width: min(100%, 24rem);
+    max-width: none;
+    padding: 0.75rem 1.25rem 1.25rem;
+    background: var(--rail-ground);
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+  }
+  :root[data-design="blend"] #doc-sidebar > .blend-doc-named:not(#glide):not(#glide):not(#glide) {
+    display: none;
+  }
+  :root[data-design="blend"] #doc-sidebar > #doc-sidebar-tabs:not(#glide) {
+    gap: 1.25rem;
+    margin: 0 2.75rem 0.75rem 0;
+    padding: 0;
+    border: 0;
+  }
+  :root[data-design="blend"] #doc-sidebar > #doc-sidebar-tabs > button:not(#glide):not(#glide) {
+    min-height: var(--control-h-row);
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: var(--text-h3);
+    font-weight: 600;
+  }
+  :root[data-design="blend"] #doc-sidebar > #doc-sidebar-tabs > button.active:not(#glide):not(#glide) {
+    color: var(--ink);
+  }
+  :root[data-design="blend"] #doc-sidebar > #doc-sidebar-tabs:not(#glide),
+  :root[data-design="blend"] #doc-sidebar > #doc-sidebar-tabs > button:not(#glide)::after {
+    background: none;
+    box-shadow: none;
+  }
+  :root[data-design="blend"] #doc-sidebar .doc-new-split:not(#glide) {
+    order: -1;
+    margin-right: auto;
+  }
+  :root[data-design="blend"] #doc-sidebar .doc-new-split .toolbar-word:not(#glide) {
+    display: inline;
+  }
+  :root[data-design="blend"] #doc-sidebar .doc-head-tools:not(#glide) {
+    flex: 1;
+  }
+  :root[data-design="blend"] #doc-sidebar #doc-new:not(#glide):not(#glide) {
+    width: auto;
+    padding-left: 0;
+  }
+  :root[data-design="blend"] #doc-sidebar .outline-row > .outline-link:not(#glide):not(#glide),
+  :root[data-design="blend"] #doc-sidebar .doc-item-button:not(#glide):not(#glide),
+  :root[data-design="blend"] #doc-sidebar .doc-outline-title:not(#glide),
+  :root[data-design="blend"] #doc-sidebar #doc-browse-all:not(#glide):not(#glide),
+  :root[data-design="blend"] #doc-sidebar #doc-sidebar-list > .sidebar-head:not(#glide) {
+    padding-left: 0;
+    margin-left: 0;
+  }
+  :root[data-design="blend"] #doc-sidebar .doc-item.active:not(#glide):not(#glide) {
+    background: none;
+  }
+}
+
 /* --- beside the words ------------------------------------------------------------------------------------------------ */
 :root[data-design="blend"] .blend-doc-aside {
   position: absolute;
@@ -13310,6 +13532,15 @@
 
 @media (max-width: 599.98px) {
   /* Over the keys while there are any. */
+  :root[data-design="blend"] #tab-documents #doc-focus-bar:not(.hidden):not(#glide) {
+    gap: 0;
+  }
+  :root[data-design="blend"] #tab-documents #doc-focus-title:not(#glide) {
+    margin-right: 0.5rem;
+  }
+  :root[data-design="blend"] #tab-documents #doc-focus-exit:not(#glide) > i {
+    display: none;
+  }
   :root[data-design="blend"] #tab-documents .doc-main:not(:has(> #doc-panes.reading)) > .doc-margin.is-line:not(.hidden):not(#glide) {
     bottom: var(--target-min);
   }
@@ -13325,7 +13556,7 @@
   :root[data-design="blend"] .blend-title ~ .blend-doc-more:not(#glide):not(#glide) {
     width: 44px;
     height: var(--control-h-row);
-    margin: 0 -0.75rem 0 auto;
+    margin: 0 0 0 auto;
   }
   :root[data-design="blend"] .blend-doc-head {
     width: calc(100% - 2.5rem);
