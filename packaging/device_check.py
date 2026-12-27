@@ -29,6 +29,7 @@ import threading
 import time
 import traceback
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from unittest import mock
@@ -1322,6 +1323,12 @@ def sign_in(page, secret: str = PASSWORD) -> None:  # noqa: ANN001
     time.sleep(4)
 
 
+def is_app_page(url: str, port: int) -> bool:
+    """The main window's address: quick capture and the companion are pages of the same server, and may be up first."""
+    at = urllib.parse.urlsplit(url)
+    return at.netloc.endswith(f":{port}") and at.path in ("", "/", "/index.html")
+
+
 def web_page(play, cdp: int, port: int):  # noqa: ANN001, ANN201
     """The window's page once it has left the loading page. Attached afresh each try: a page that moved to another
     process while attached is not told to the old connection. A failure says what each try saw."""
@@ -1332,7 +1339,7 @@ def web_page(play, cdp: int, port: int):  # noqa: ANN001, ANN201
             with urllib.request.urlopen(f"http://127.0.0.1:{cdp}/json", timeout=3) as r:
                 listed = [(row.get("type"), row.get("url", "")[:80]) for row in json.load(r)]
             seen[f"lists {listed}"] = None
-            if not any(kind == "page" and f":{port}" in url for kind, url in listed):
+            if not any(kind == "page" and is_app_page(url, port) for kind, url in listed):
                 return None
             browser = play.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp}", timeout=15_000)
         except Exception as error:  # noqa: BLE001 - not listening yet
@@ -1340,7 +1347,7 @@ def web_page(play, cdp: int, port: int):  # noqa: ANN001, ANN201
             return None
         pages = [p for c in browser.contexts for p in c.pages]
         seen[f"attached: {[p.url[:80] for p in pages]}"] = None
-        page = next((p for p in pages if f":{port}" in p.url), None)
+        page = next((p for p in pages if is_app_page(p.url, port)), None)
         if page is None:
             browser.close()
         return page

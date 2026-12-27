@@ -44,3 +44,12 @@ def test_the_trace_summary_counts_a_nested_events_time_once_for_the_main_thread(
     style = {"name": "recalcStyle", "ph": "X", "pid": 1, "tid": 2, "ts": 100, "dur": 4000}
     other = {"name": "Paint", "ph": "X", "pid": 1, "tid": 3, "ts": 100, "dur": 9000}
     assert device_check.trace_summary([main, task, style, other]) == "RunTask 6, recalcStyle 4"
+
+
+def test_a_drive_takes_the_main_window_not_a_small_one_beside_it():
+    """The quick capture window can reach the server first: the check then waited a minute for a lock screen there."""
+    ours = device_check.is_app_page
+    assert ours("http://127.0.0.1:8790/", 8790) and ours("http://127.0.0.1:8790/?design=now#notes", 8790)
+    assert not ours("http://127.0.0.1:8790/capture.html?window=1", 8790)
+    assert not ours("http://127.0.0.1:8790/desktop-companion.html", 8790)
+    assert not ours("http://127.0.0.1:8791/", 8790) and not ours("about:blank", 8790)
