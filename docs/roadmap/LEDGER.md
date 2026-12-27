@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
-| chat | 0 | 18 | 4 | 1 | 21 | 22 |
+| chat | 0 | 19 | 4 | 1 | 21 | 23 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 6 | 0 | 0 | 2 | 6 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 5 | 0 | 0 | 3 | 5 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 50 | 9 | 0 | 16 | 59 |
-| all | 0 | 103 | 18 | 1 | 96 | 121 |
+| all | 0 | 104 | 18 | 1 | 96 | 122 |
 
 ## Dispatch
 
@@ -70,6 +70,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8401** `chat` open, L: The agent harness: researched against current practice for small local models, measured on fixed tasks, and rebuilt where it loses. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "the ai also needs to be a lot better as a harness. research agentic harnesses too". Start: ai/agent.py, agent_turn.py, agent_policy.py, agent_guards.py, tool_fallback.py, toolrank.py, context.py. Reading: arXiv 2611.21407 and 2610.02001 (harnesses for small local models), the harness and context engineering posts at anthropic.com/engineering. State 2026-12-26 (w-harness-1226): readers, forced first call, card ending and tool results built, numbers in CHAT_PLAN Phase 7 (10 and 14 of 18 before, 17 and 16 after, a 1.5B, two runs a side). Left: five runs a side or a paired count per job, a plain general question and an own-notes question added to tests/test_agent_tasks_evals.py, and a click on Statistics' Copy. The browser sweep (scratchpad/ui-sweeps/chatgeneral1226.js) passes on the merged build, 4 of 4.
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
+- [ ] **L-chat-10100** `chat` open, M: Chat: a skill that asks you something waits for the answer before its next step. From w-realskills-1227 2026-12-27. Evidence: src/tessellate/ai/skill_runner.py: a handover (ask) marks the step done and _after_done goes to the next; a question asked in plain words does not pause either. Qwen2.5-3B, Interview me about an idea (podcast, career): all five steps ran and a note was saved with nobody answering. Recommendation, taken unless the owner says otherwise: a question step pauses the run (the paused/stopped_at machinery), and the typed answer goes into the resumed step's history; failing test with a fake model first.
 - [ ] **L-chat-10050** `chat` open, S: The chat's Make this a reminder chip misses 'Bins go out every Tuesday', 'Plant garlic by the end of the month' and 'Standup every weekday at 9am'. From free roam 2026-12-27. Evidence: ai/reminder_suggest.py suggest() returns None for all three
 - [ ] **L-chat-10051** `chat` open, M: 'What's coming up in the next few days?' covers three days and says 2 of 4 sentences have no source in your notes. From blind test 2026-12-27. Evidence: seen at 1440 on a fresh notebook of five dated notes
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them Not started 2026-12-26.
