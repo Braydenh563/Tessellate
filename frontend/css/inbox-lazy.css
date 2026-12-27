@@ -4,7 +4,7 @@
    better redesign and restructuring"). The two notes are the row's subject,
    one line each and cut with an ellipsis; under them one line of how sure
    and why; the actions one cell centred on the row (DESIGN.md "A row in a
-   list"), on its own line on a phone; the reason field, when asked for,
+   list"), the names stacked on a phone; the reason field, when asked for,
    under all of it. Measured before: 75 to 107px a row at 1440, 210 to 228px
    at 390 with one row in view and four pieces spilling past the row. */
 .link-suggestion {
@@ -13,8 +13,8 @@
   grid-template-areas: "pair actions" "facts actions" "reason reason";
   align-items: center;
   column-gap: var(--space-3);
-  row-gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  min-height: var(--row-h-2);
+  padding: var(--space-1) var(--space-3);
   margin-bottom: var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -85,13 +85,15 @@
   font-size: var(--text-sm);
 }
 @media (max-width: 599.98px) {
+  /* The reason takes the row's whole width under the names and the buttons. */
   .link-suggestion {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "pair" "facts" "actions" "reason";
+    grid-template-areas: "pair actions" "facts facts" "reason reason";
+    min-height: calc(var(--row-h-2) + 1rem);
+    padding-block: calc(var(--space-1) / 2);
   }
   .link-suggestion-pair {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
+    gap: 0;
   }
   .link-suggestion-join {
     display: none;

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Lists in dialogs and sheets share one row height by line count (42, 56 or 72px; categories, tags, Tidy, suggestions, note and link types, quick switcher, shortcuts, statistics, note pickers); on a phone a suggested link is 72px instead of 143.
 - Settings, Appearance on a phone: Peek, Pop out, Expand all and Reset stay on one row (checked by a test).
 - The status bar's Undo and Redo (and Ctrl+Z) take an older "Linked" or other Undo notice down with them, so it no longer stands beside "Undone".
 - A preview opened over the page (a citation's, an earlier note's) closes on Back before anything else moves, and its "Matched on" words wrap instead of being cut off on a phone.
