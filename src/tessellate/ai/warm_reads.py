@@ -66,6 +66,14 @@ def warm_code() -> None:
     reading.read("in 5 minutes", now=datetime(2026, 2, 20, 9, 0))
 
 
+def _read_with(reader: Callable, session, turns: afterunlock.Turns) -> None:  # noqa: ANN001
+    """One route's reading. One that fails is said in the log and costs its own first request, not every other's too."""
+    try:
+        reader(session, turns)
+    except Exception:  # noqa: BLE001  # the route itself still reads what it needs
+        logger.warning("The read-ahead of %s did not finish; its first request reads instead.", reader.__module__, exc_info=True)
+
+
 def warm(session_factory=None) -> None:  # noqa: ANN001
     """`warm_code`, then what is kept of the notes: every note's promises first, which any answer asks for, and the newest
     notes' facts in `factgraph`'s cache (built once per note revision, about 3 ms a note, so a cold
@@ -90,7 +98,7 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
                     read_scope.rescope(session, read_scope.every_open_space(session))
                     kept_numbers_store.read_ahead(session, turns)
                     for reader in READERS:
-                        reader(session, turns)
+                        _read_with(reader, session, turns)
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
 

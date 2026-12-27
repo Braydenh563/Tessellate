@@ -1173,6 +1173,10 @@ def _warm_reads() -> None:
     from tessellate.core import power
 
     if power.allowed("warmup"):
+        #: These put their own readings on `warm_reads.READERS` as they load. The routes load behind the lock screen, and a
+        #: quick unlock came before them: the first look at Still open and the first question then read every note.
+        from tessellate.api import chat_pool, routes_still_open  # noqa: F401
+
         warm_reads.warm_in_background(deps.get_db().session)
 
 

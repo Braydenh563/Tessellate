@@ -80,7 +80,7 @@ def _hold(match: re.Match[str]) -> str:
 
 def plain_line(text: str) -> str:
     """`text` with its markdown read rather than shown, on one line."""
-    text = _MD_CODE.sub(_hold, text)
+    text, held = _MD_CODE.subn(_hold, text)
     text = _MD_FENCE.sub("", _MD_TABLE_RULE.sub("", text))
     text = _MD_BLOCK_REF.sub(r"\1", _MD_BLOCK_ID.sub("", text))
     # Each line's own heading, quote or list marker goes as its kind is read,
@@ -95,4 +95,5 @@ def plain_line(text: str) -> str:
     text = strip_inline_markdown(text)
     text = _MD_TABLE_PIPE.sub(" ", _MD_MARKED.sub(r"\1", text))
     text = _MD_LOOSE_MARKER.sub("", text)
-    return " ".join(text.translate(_LET_GO).split())
+    #: Most lines hold no code, and looking every letter up was a quarter of reading one.
+    return " ".join((text.translate(_LET_GO) if held else text).split())

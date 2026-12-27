@@ -85,3 +85,4 @@ claude/w-roam-sonnet12-1227 10650
 claude/w-smallthree-1227 10600
 claude/w-graphtime-1227 10650
 claude/w-corners-1227 10700
+claude/w-flame-1227 10100
