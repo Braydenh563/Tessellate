@@ -58,6 +58,8 @@
       const colour = note?.subject ? categoryDotColour(note.subject) : "";
       if (colour) li.style.setProperty("--subject", colour);
       const said = li.querySelector(".answer-source-day");
+      const title = li.querySelector(".answer-source-title").textContent.trim();
+      for (const line of li.querySelectorAll(".answer-source-line")) line.classList.toggle("is-name", line.textContent.replace(/^“|”$/g, "").trim() === title);
       if (note && said.textContent) said.textContent = day(note.at);
       map.set(li.querySelector(".answer-source-number").textContent.trim(), { li, colour, day: said.textContent, words: cut(note?.text || li.querySelector(".answer-source-lines").textContent) });
     }
@@ -71,7 +73,7 @@
     for (const s of all) s.li.classList.toggle("is-rest", !keep.has(s)), s.li.classList.toggle("is-used", used.includes(s));
     list.parentElement.querySelector(".blend-rest")?.remove();
     if (keep.size === all.length || list.classList.contains("is-whole")) return;
-    const more = act(`${all.length - keep.size} more notes read`, () => (list.classList.add("is-whole"), more.remove(), list.querySelector(".is-rest button")?.focus()), "blend-act blend-rest");
+    const more = act(`${all.length - keep.size} more ${all.length - keep.size === 1 ? "note" : "notes"} read`, () => (list.classList.add("is-whole"), more.remove(), list.querySelector(".is-rest button")?.focus()), "blend-act blend-rest");
     list.after(more);
   };
   const BLOCKS = ":scope > :is(p, table, blockquote, h2, h3, h4), :scope > :is(ul, ol) > li";
@@ -109,9 +111,11 @@
       const own = [...new Set([...block.querySelectorAll(".answer-citation-link")].map((link) => map.get(link.textContent.trim())).filter(Boolean))];
       const days = new Set(own.map((s) => s.day));
       const said = days.size === 1 ? own[0].day : "";
-      if (said && said !== before) block.dataset.day = said;
+      //: A line of a list is dated by what it says (a day it is due), so the day it was written stays with its note.
+      const dated = block.matches("p") && said;
+      if (dated && said !== before) block.dataset.day = said;
       else delete block.dataset.day;
-      if (said) before = said, own.forEach((s) => (s.li.dataset.dated = ""));
+      if (dated) before = said, own.forEach((s) => (s.li.dataset.dated = ""));
       for (const text of own.length ? texts(block) : []) for (const s of own) if (text.data.length > 12) quote(text, s.words, s.colour || "var(--muted)");
       //: A part that is all yours needs the letters alone; the colour is for telling yours from the app's.
       const mine = [...block.querySelectorAll("span.blend-said")];
@@ -151,13 +155,19 @@
       rule();
       row("ph ph-calendar-blank", $("ask-as-of-row").classList.contains("hidden") ? "As your notes were on a past day" : "Back to your notes as they are now", $("ask-time-travel"));
       row("ph ph-sliders-horizontal", "How close a match must be", $("ask-search-tune"));
-    });
+    }, "", inBox.title);
     const inBox = blend.button("caret-down", "", () => open(inBox), "blend-ask-who");
+    //: A phone's box has room for the question alone, so there it is the first row of the page's own menu.
+    const inMenu = blend.button("chat-text", "", () => ((inMenu.closest("details").open = false), open(inMenu.closest("details").querySelector("summary"))), "doc-dock-menu-item blend-ask-who-row");
     inBox.setAttribute("aria-haspopup", "menu");
     inBox.title = "Who answers, and how";
-    const said = () => (inBox.querySelector("span").textContent = `${ai.checked ? "AI" : "Your words"}, ${length.selectedOptions[0]?.textContent.trim().toLowerCase() || "normal"}`);
+    const said = () => {
+      const now = `${ai.checked ? "AI" : "Your words"}, ${length.selectedOptions[0]?.textContent.trim().toLowerCase() || "normal"}`;
+      inBox.querySelector("span").textContent = now;
+      inMenu.querySelector("span").textContent = `Answers: ${now.toLowerCase().replace(/^ai\b/, "AI")}`;
+    };
     for (const el of [ai, length]) el.addEventListener("change", said);
-    return { inBox, said };
+    return { inBox, inMenu, said };
   };
   const act = (name, go, cls = "blend-act") => {
     const b = blend.el("button", cls, name);
@@ -189,8 +199,9 @@
     const field = $("question");
     const name = blend.el("h2", "blend-asked", OPEN);
     const all = act("Every question you have asked", () => $("ask-history-toggle").click(), "blend-act blend-ask-all");
-    const { inBox, said } = who();
+    const { inBox, inMenu, said } = who();
     box.querySelector(".ask-controls").prepend(inBox);
+    $("ask-history-toggle").before(inMenu);
     page.prepend(name);
     $("recent-questions").after(all);
     //: What the question will be asked of is said in the box it is asked in.
@@ -207,6 +218,13 @@
       soon = 0;
       if (!$("stop-btn").classList.contains("hidden") || results.classList.contains("hidden")) return;
       dress($("ai-answer"), results);
+      blend.read().then(({ notes }) => {
+        for (const row of results.querySelectorAll(".connection-row")) {
+          const note = notes.find((n) => n.name === row.querySelector(".connection-row-title")?.textContent.trim());
+          if (note?.subject) row.style.setProperty("--subject", categoryDotColour(note.subject));
+        }
+      });
+      fold.hidden = !results.querySelector(".record-card");
       for (const mark of results.querySelectorAll(".record-card [data-category-dot]")) mark.closest(".record-card").style.setProperty("--subject", categoryDotColour(mark.dataset.categoryDot));
       //: What matched is behind its own word while the answer names its notes; with none named, it is what there is to read.
       if (shown === lastQuestion) return;
@@ -217,7 +235,7 @@
       const done = !results.classList.contains("hidden");
       const past = !$("ask-history-panel").classList.contains("hidden");
       page.classList.toggle("is-answered", done && !past);
-      page.classList.toggle("is-past", past);
+      if (page.classList.contains("is-past") !== past) page.classList.toggle("is-past", past), blend.shell.place();
       page.classList.toggle("is-asking", !$("stop-btn").classList.contains("hidden"));
       name.textContent = past ? "Every question you have asked" : (done && lastQuestion) || OPEN;
       field.placeholder = done ? "Ask the next thing" : "Ask your notes anything";

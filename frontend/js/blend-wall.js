@@ -27,6 +27,7 @@
     //: Asking and writing are one step in from the notes, so there the name is the way back to them.
     const back = () => ["ask", "capture"].includes(chosen()?.dataset.section);
     b.addEventListener("click", () => {
+      if ($("ask").classList.contains("is-past") && back()) return $("ask-history-toggle").click();
       if (back()) return showNotesSection("browse");
       const all = groups();
       blend.menu(b, (put, rule) => all.forEach((tabs, n) => (n && rule(), tabs.forEach((tab) => put(icon(tab), said(tab), tab)))));
@@ -38,8 +39,8 @@
       const out = back();
       b.classList.toggle("is-back", out);
       out ? b.removeAttribute("aria-haspopup") : b.setAttribute("aria-haspopup", "menu");
-      word.textContent = !tab || out ? "Notes" : tab.id === "library-subtab-all" ? "Library" : said(tab);
-      b.title = out ? "Back to your notes" : document.body.dataset.tab === "library" ? "Every kind of thing" : "Every part of Notes";
+      word.textContent = out && $("ask").classList.contains("is-past") && chosen().dataset.section === "ask" ? "Ask" : !tab || out ? "Notes" : tab.id === "library-subtab-all" ? "Library" : said(tab);
+      b.title = out ? `Back to ${word.textContent}` : document.body.dataset.tab === "library" ? "Every kind of thing" : "Every part of Notes";
     };
     b.draw();
     return b;

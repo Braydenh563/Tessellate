@@ -597,7 +597,7 @@ blend.side = () => {
 };
 
 //: One menu, for whatever a button holds: each row an icon, a word and the button it presses.
-blend.menu = (opener, fill, foot = "") => {
+blend.menu = (opener, fill, foot = "", name = opener.title || opener.ariaLabel || opener.textContent.trim()) => {
   const was = $("blend-more-menu");
   if (was) return was.hidePopover();
   const items = [];
@@ -619,6 +619,7 @@ blend.menu = (opener, fill, foot = "") => {
   document.body.append(menu);
   menu.showPopover();
   opener.setAttribute("aria-expanded", "true");
+  if (!blend.wide.matches) return blend.sheetHead(menu, name);
   const r = opener.getBoundingClientRect();
   const low = innerHeight - r.bottom < 200 && !(blend.wide.matches && r.right < 100);
   const left = r.left < innerWidth / 2;
@@ -628,6 +629,11 @@ blend.menu = (opener, fill, foot = "") => {
   //: A window as short as a phone on its side, or zoomed twice: the menu scrolls and stays whole.
   menu.style.maxHeight = low ? `${r.top - 18}px` : blend.wide.matches && r.right < 100 ? `${innerHeight - 24}px` : `${innerHeight - r.bottom - 18}px`;
   menu.querySelector('button:not([aria-disabled="true"])')?.focus();
+};
+//: On a phone it is the sheet every other menu there is: what it is for at the top, and a way out beside it.
+blend.sheetHead = (menu, name) => {
+  menu.prepend(blend.el("div", "blend-menu-head", blend.el("strong", "", !name || name === "More" ? "More actions" : name), blend.button("x", "Close", () => menu.hidePopover(), "ghost small icon-only")));
+  menu.querySelector(':scope > button:not([aria-disabled="true"])')?.focus();
 };
 //: Everything the two bars held as a picture, by its name.
 blend.more = (opener) => blend.menu(opener, (put, rule) => {
