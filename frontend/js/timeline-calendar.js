@@ -276,8 +276,6 @@
     //: Writes, then reads, then the trim (INBOX 1446): cells have fixed
     //: heights, so the trim moves nothing the reads below measure.
     feed.classList.toggle("hidden", span !== "agenda");
-    timelineCountLine.write(`${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`);
-    $("timeline-count").dataset.kinds = timelineKindsText(rows);
     let trim = null;
     const drawn = `${span}:${first}`;
     //: Where the hours stood: a repaint of the same days keeps it (L-general-4717: adding threw the Day view to midnight).
@@ -292,6 +290,9 @@
       timelineCalMount(box, head, grid);
       trim = timelineCalFit(grid);
     }
+    //: After the drawing: a phone's month draws the feed's rows under it, and the feed's own count ("30 of 270") stood here.
+    timelineCountLine.write(`${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`);
+    $("timeline-count").dataset.kinds = timelineKindsText(rows);
     //: The hour rows open on the working day the first time a week is drawn,
     //: not at midnight; a repaint keeps where the reader scrolled to.
     const pane = box.querySelector(".timeline-cal-hours");

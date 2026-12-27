@@ -48,6 +48,14 @@
 .page-aside-item + .page-aside-item {
   border-top: 1px solid var(--divider);
 }
+/* An open item's buttons start on its words' edge and keep a gap over the next item's line; its name is said once, by
+   the item's own line (the run's strip said it a second time and the note's first line a third). */
+#timeline-aside .timeline-row-actions {
+  margin: var(--space-3) 0;
+}
+#timeline-aside :is(.note-again-name, .timeline-row-mark:empty) {
+  display: none;
+}
 .page-aside-item > summary {
   padding-block: var(--space-2);
   color: var(--ink);

@@ -46,7 +46,7 @@ function reducedMotionWanted() {
 //: **A script-run interface animation takes the CSS motion tokens** (DESIGN.md, Motion; the owner, 2026-12-21:
 //: "every animation done right ... consistent"): `uiTiming("base")` is `{ duration, easing }` for an arrival or a
 //: move (`--motion-base`, `--ease-out`), `uiTiming("exit")` for a leaving (`--motion-fast`, `--ease-in`). The
-//: duration is 0 with Interface animations off, as `--ui-*` is. The scale is read from the root once and kept (it
+//: duration is 0 with Interface animations off, as `--ui-*` is, and where less motion is asked for. The scale is read from the root once and kept (it
 //: never changes while a page is open), so a call never settles style mid-batch.
 function uiTiming(which = "base") {
   if (!uiTiming.scale) {
@@ -56,7 +56,7 @@ function uiTiming(which = "base") {
     if (!(scale.base > 0) || !scale.out) return { duration: 0, easing: "linear" };
     uiTiming.scale = { ...scale, exit: scale.fast };
   }
-  const off = document.documentElement.dataset.uiMotion === "off";
+  const off = document.documentElement.dataset.uiMotion === "off" || reducedMotionWanted();
   return { duration: off ? 0 : uiTiming.scale[which], easing: which === "exit" ? uiTiming.scale.in : uiTiming.scale.out };
 }
 uiTiming.scale = null;
