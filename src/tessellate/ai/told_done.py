@@ -239,6 +239,13 @@ def settled(deed: Deed, job: dict) -> bool:
     return not told_whose.someone_elses(said, job) and told_whose.same_thing(deed.thing, job) and _alike(deed, job)
 
 
+def _says_too_little(deed: Deed, job: dict, thing, verbs) -> bool:  # noqa: ANN001
+    """Less said than the job names ("I called mum", of the party) is it by the same kind of deed; "I bought a car" is not
+    "book the car service", and a promise's person alone is none of the thing promised."""
+    other = deed.words < thing and "do" not in (deed.verb, *verbs) and promises_deeds.kind(deed.verb) not in map(promises_deeds.kind, verbs)
+    return other or told_near.only_whom(deed.words, job)
+
+
 def _alike(deed: Deed, job: dict) -> bool:
     verb, words = open_jobs.verb_and_words(job["text"])
     named = promises_read.words_of(job.get("full") or job["text"])
@@ -251,9 +258,7 @@ def _alike(deed: Deed, job: dict) -> bool:
         return False
     #: Less said than the job names ("I called mum", of the party) is it by the same kind of deed; "I bought a car" is not
     #: "book the car service".
-    if told_near.only_whom(deed.words, job):
-        return False
-    if deed.words < thing and "do" not in (deed.verb, *verbs) and promises_deeds.kind(deed.verb) not in map(promises_deeds.kind, verbs):
+    if _says_too_little(deed, job, thing, verbs):
         return False
     #: Sending a parcel is not fetching one.
     if promises_deeds.kind(deed.verb) == "hand" and verbs & _FETCH:
