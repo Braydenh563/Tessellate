@@ -648,6 +648,10 @@ class Pool:
                 self._running[job.seq] = job
                 return True
 
+    def is_held(self) -> bool:
+        """Whether someone (a restore) is waiting for the running jobs to end."""
+        return not self._open.is_set()
+
     @contextlib.contextmanager
     def held(self, deadline: float = 20.0) -> Iterator[bool]:
         """No job starts inside this block, and it is entered once the running

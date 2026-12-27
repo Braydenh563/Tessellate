@@ -134,7 +134,10 @@ def _busy() -> int:
 
 def stirring() -> bool:
     """A request is being answered, or one arrived within the last `CALM_SECONDS` (`LOCKED_CALM_SECONDS` before the
-    first unlock)."""
+    first unlock). Never while a restore holds the pool: it is itself a request being answered, so the launch work it
+    waits for waited for it in turn, 12 s a step, and a backup put back soon after a start was refused."""
+    if jobs.pool().is_held():
+        return False
     if pulse["waiting"] > 0 or _busy():
         return True
     calm = LOCKED_CALM_SECONDS if armed() else CALM_SECONDS
