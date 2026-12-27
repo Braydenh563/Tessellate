@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import gc_frame, canvas_text, worker_text
-from tests._app_js import with_pieces
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 CANVAS = canvas_text()
@@ -386,5 +386,5 @@ def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
     arriving = _fn("gcArriving")
     assert 'box.classList.remove("graph-arriving"), 6000' in arriving
     assert "#graph-box.graph-arriving::after {\n  opacity: 1;" in CSS_LAZY
-    assert "@keyframes graph-arriving" in CSS_LAZY
+    assert "@keyframes graph-arriving" in frontend_text("css/07-whiteboard-misc.css")
     assert ':root[data-motion="reduced"] #graph-box::after {\n  transition: none;\n  animation: none;' in CSS_LAZY

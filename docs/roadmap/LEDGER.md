@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 14 | 0 | 0 | 21 | 14 |
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 44 | 9 | 0 | 17 | 53 |
-| all | 0 | 90 | 16 | 1 | 97 | 106 |
+| general | 0 | 45 | 9 | 0 | 17 | 54 |
+| all | 0 | 91 | 16 | 1 | 97 | 107 |
 
 ## Dispatch
 
@@ -150,6 +150,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10741** `general` open, S: gaps.js flags the .code-actions pill's intended 2px seg as touching, and only when the server's data holds a code block, so shards go red by what earlier sweeps left; seed the views it walks and decide the seg once. From w-ci4 2026-12-27.
 - [ ] **L-general-10742** `general` open, M: Sweeps red at c6352ecb on a 4-core box and after: toursteps (390 settings walks 2 of 3 cards), deepflows (palette not open in 4 s; 'Show new looks' does not stay put back), mapperf (zoom frame 104 ms of 50). From w-ci4 2026-12-27.
 - [ ] **L-general-10743** `general` open, S: Packages ticked in Setup install about 3 min late when the app is in use: each start-up maintenance step before them waits the 12 s hold ceiling (run 52064320739 log); start the install before the housekeeping steps. From w-ci4 2026-12-27.
+- [ ] **L-general-13200** `general` open, S: Eleven lazy stylesheets still bring keyframes in late, which restyles the whole page once each. From w-notespeed. Evidence: KEYFRAMES_LATER in tests/test_tabs_wait_drawn_13000.py; one such block costs 10 to 13 ms unthrottled on 6,035 elements (adoptedStyleSheets, 3,000 notes); ui-reveal, glass-bars and file-drop come with a press, the companion's at idle; boot CSS has little room, so one idle sheet for all is the likely home
 
 ## Owner calls
 

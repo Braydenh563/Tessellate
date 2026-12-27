@@ -283,14 +283,6 @@
   opacity: 1;
   animation: graph-arriving 1.6s var(--ease-in-out) infinite alternate;
 }
-@keyframes graph-arriving {
-  from {
-    scale: 0.9;
-  }
-  to {
-    scale: 1.05;
-  }
-}
 /* Less motion asked for: no breathing, and the glow goes with the map's cut. */
 :where(:root[data-motion="reduced"]) #graph-box::after,
 :where(:root[data-motion="reduced"]) #graph-box.graph-arriving::after {

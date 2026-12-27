@@ -158,6 +158,28 @@ def test_what_looks_for_a_control_on_screen_does_not_take_a_waiting_page_for_one
     assert "if (el?.checkVisibility()) return el;" in guide
 
 
+#: Sheets that come with the page's idle start or a door of their own, not with a tab's first press (L-general-13200).
+KEYFRAMES_LATER = {
+    "atlas-lazy.css",
+    "characters-lazy.css",
+    "companion-doings-lazy.css",
+    "companion-throw-lazy.css",
+    "companion-travel-lazy.css",
+    "diagram-lazy.css",
+    "file-drop-lazy.css",
+    "glass-bars-lazy.css",
+    "meetings-lazy.css",
+    "screensaver-lazy.css",
+    "ui-reveal-lazy.css",
+}
+
+
+def test_a_page_s_lazy_sheet_brings_no_keyframes():
+    """`@keyframes` arriving late restyles the whole document: 198 ms at 4x in the first press on the Library, 1,175 elements."""
+    held = {p.name for p in CSS.glob("*-lazy.css") if re.search(r"@keyframes\s", p.read_text(encoding="utf-8"))}
+    assert held <= KEYFRAMES_LATER, f"move the keyframes to 07-whiteboard-misc.css: {sorted(held - KEYFRAMES_LATER)}"
+
+
 def test_the_companion_following_the_pointer_restyles_its_eyes_not_its_whole_figure():
     """Two inherited numbers on the figure restyled all of it on each move, the press's own included: 262 elements, now about 40."""
     lazy = (CSS / "characters-lazy.css").read_text(encoding="utf-8")

@@ -107,4 +107,5 @@ def test_the_panels_contents_wait_for_the_pages_first_frame():
     css = (ROOT / "frontend" / "css" / "page-aside-lazy.css").read_text(encoding="utf-8")
     body = css[css.index(".page-aside > .notes-rail-body {") :].split("}")[0]
     assert "animation: page-aside-after" in body and "contain-intrinsic-block-size: auto" in body and "flex: none" in body
-    assert "content-visibility: hidden" in css[css.index("@keyframes page-aside-after") :]
+    boot = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "content-visibility: hidden" in boot[boot.index("@keyframes page-aside-after") :].split("\n")[0]
