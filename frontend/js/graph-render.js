@@ -423,6 +423,7 @@
       if (typingTarget) return;
       //: A button inside a popup (Private, Add to map) keeps its own Space and Enter (INBOX 1736: the map ate them to open a note).
       if (event.target?.closest?.(".graph-popup")) return;
+      if (event.target?.closest?.(".blend-ground")) return; // the blend's own ground answers the same keys
       if (!graphNodesRef?.length) return;
       const current = graphNodeById(graphKeyboardId) || graphNodesRef[0];
 

@@ -660,5 +660,5 @@
     else done();
   }
 
-  Object.assign(GC, { gcClearSelection, gcThemeGhost, gcDrawSelection, gcDrawLasso, gcDrawLassoOver, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock });
+  Object.assign(GC, { gcClearSelection, gcThemeGhost, gcDrawSelection, gcDrawLasso, gcDrawLassoOver, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock, gcShowNodeMenu, gcShowGroundMenu });
 })();

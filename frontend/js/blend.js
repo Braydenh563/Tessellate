@@ -260,7 +260,7 @@ blend.bar = (line) => {
   //: What stands on the line from a page's own bar: on a phone and in Notes its menu's way in alone.
   const lead = (own, part, views, help, more) => {
     if (own) return [part("dock-nav")];
-    const ways = !views ? [] : [...views.children].filter((n) => n !== more && n.id !== "graph-people-group" && !n.querySelector?.("#graph-people-group"));
+    const ways = !views ? [] : [...views.children].filter((n) => n !== more);
     return [...[...(part("dock-identity")?.children || [])].filter((n) => n !== help), ...ways];
   };
   const take = (dock, tab) => {
@@ -279,7 +279,7 @@ blend.bar = (line) => {
     //: The line names the part of Notes already, so its bar gives its menu alone, at every width.
     const part_of = phone || tab === "notes";
     //: Which of the lists is one line of words of the design's own (blend-days.js).
-    const views = ["reminders", "timeline"].includes(tab) || (phone && tab === "library") ? null : part("dock-arrange");
+    const views = ["reminders", "timeline", "graph"].includes(tab) || (phone && tab === "library") ? null : part("dock-arrange");
     const words = set(here, key, ...lead(part_of, part, views, help, more));
     const rest = [...(part("dock-actions")?.children || [])].filter((n) => n !== more && n !== help && n.id !== "graph-options-toggle" && !n.matches(".dock-fab-slot"));
     const group = set(tools, key, ...rest.filter((n) => n.tagName !== "BUTTON"), more);
@@ -292,7 +292,6 @@ blend.bar = (line) => {
     if (key === "library-skills") blend.tuck(more, document.querySelector("#skills-sidebar .sidebar-rail-name"), "scroll", "Skill logs");
     //: Looking through a page is a sign at the end of its words until it is wanted, so nothing moves as it opens.
     if (!phone && tab !== "graph" && part("dock-find")) words.append(blend.borrow(part("dock-find")));
-    if (tab === "graph") part("dock-find").append(blend.borrow($("graph-options-toggle")));
     said(list);
     dock.classList.toggle("is-on-bar", !phone && tab !== "graph");
   };
@@ -358,6 +357,7 @@ blend.bar = (line) => {
       show(dock?.dataset.bar || tab);
       if (tab === "reminders") blend.reminders.place(here);
       if (tab === "timeline") blend.timeline?.place(here);
+      if (tab === "graph") blend.graph?.place(here);
       //: One word for looking through a page, and the page's own name after it.
       looks(phone && dock?.querySelector(".dock-search input"), dock);
       line.dataset.of = dock?.dataset.bar || "";
@@ -414,7 +414,7 @@ blend.shell = () => {
   const part = blend.wall.parts();
   //: The one thing a page makes stands at the box's end; where it has none, that is a note.
   const makes = (here) => {
-    const at = document.querySelector(BLEND_MAIN[here] || "none");
+    const at = document.querySelector(blend.main[here] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
     if (node && node.parentElement !== main) main.append(blend.borrow(node)), node.classList.remove("dock-fab"), (node.dataset.main = here);
     const mine = [...main.children].some((k) => k.dataset.main === here);
@@ -433,14 +433,14 @@ blend.shell = () => {
     side.classList.toggle("is-all", $("library-subtab-all").classList.contains("active"));
     const section = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     main.classList.toggle("is-quiet", blend.own.includes(section));
-    const node = makes(BLEND_MAIN[section] ? section : tab);
+    const node = makes(blend.main[section] ? section : tab);
     //: What writes at the foot of its own page is that page's box; on a phone the two never stand on each other.
     document.documentElement.toggleAttribute("data-boxless", blend.own.includes(section) || tab === "chat" || (tab === "library" && document.documentElement.hasAttribute("data-board")));
     part.draw();
     //: The box and its button say what this page makes.
-    const says = BLEND_SAYS[tab] || BLEND_SAYS.any;
+    const says = blend.says[tab] || blend.says.any;
     find.querySelector("span").textContent = find.ariaLabel = says;
-    if (BLEND_SAYS[tab] && node) node.classList.add("is-adder");
+    if (blend.says[tab] && node) node.classList.add("is-adder");
     if (!blend.wide.matches) return;
     (tab === "library" ? line : parts).prepend(part);
     bar.place(tab);
@@ -569,8 +569,8 @@ blend.sheet = (list, close) => {
   put("lock", "Lock", "lock-btn", lockNow);
   put("power", "Quit Tessellate", "", quitApp);
 };
-const BLEND_SAYS = { any: "Write, find or ask", reminders: "Remind me to", timeline: "Find in time" };
-const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
+blend.says = { any: "Write, find or ask", reminders: "Remind me to", timeline: "Find in time", graph: "Find in the graph" };
+blend.main = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
 //: These have a main button of their own beside what they make, so the line's stands back.
 blend.own = ["capture", "writing-room", "ask"];
 //: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
@@ -799,7 +799,7 @@ blend.one.dress = () => {
   acts.append(more);
   const light = (name) => {
     card.dataset.lit = kind = name;
-    field.placeholder = name === "remind" ? BLEND_SAYS.reminders : BLEND_SAYS.any;
+    field.placeholder = name === "remind" ? blend.says.reminders : blend.says.any;
     for (const b of acts.querySelectorAll("[data-does]")) b.classList.toggle("is-lit", b.dataset.does === name), b.dataset.does === name ? b.setAttribute("aria-keyshortcuts", "Enter") : b.removeAttribute("aria-keyshortcuts");
   };
   const guess = (text, day) => {
@@ -967,16 +967,18 @@ blend.floor.says = (host) => {
   return says;
 };
 //: The pointer and the keys on the floor: `pick` lights a tile, `picked` says which is lit.
-blend.floor.hands = (svg, { tiles, r, pick, patch, picked }) => {
+//: `on` is read afresh, so the ground may be drawn again, or moved and enlarged (`from` says where a point lies on it).
+blend.floor.hands = (svg, on) => {
+  const { pick, patch, picked, from = (x, y) => [x, y], open = (t) => blend.open(t.note), first = () => null } = on;
   const under = (e) => {
+    const { tiles, r } = on;
     const box = svg.getBoundingClientRect();
-    const x = e.clientX - box.x;
-    const y = e.clientY - box.y;
+    const [x, y] = from(e.clientX - box.x, e.clientY - box.y);
     const t = tiles.reduce((a, b) => ((b.x - x) ** 2 + (b.y - y) ** 2 < (a.x - x) ** 2 + (a.y - y) ** 2 ? b : a), tiles[0]);
     return t && Math.hypot(t.x - x, t.y - y) < Math.max(r, 16) ? t : null;
   };
   svg.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch" || e.buttons) return;
     const name = e.target.closest(".blend-patch-name")?.dataset.subject;
     pick(name ? null : under(e));
     if (name) patch(name);
@@ -985,18 +987,18 @@ blend.floor.hands = (svg, { tiles, r, pick, patch, picked }) => {
   svg.addEventListener("click", (e) => {
     if (e.target.closest(".blend-patch-name")) return;
     const t = under(e);
-    if (t) blend.open(t.note);
+    if (t) open(t, e);
   });
-  svg.addEventListener("focus", () => svg.matches(":focus-visible") && !picked() && pick(tiles.reduce((a, b) => (b.note.at > a.note.at ? b : a), tiles[0])));
+  svg.addEventListener("focus", () => svg.matches(":focus-visible") && !picked() && pick(first() || on.tiles.reduce((a, b) => (b.note.at > a.note.at ? b : a), on.tiles[0]), true));
   svg.addEventListener("blur", () => pick(null));
   svg.addEventListener("keydown", (e) => {
     const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
-    const on = picked();
-    if (e.key === "Enter" && on) return e.preventDefault(), blend.open(on.note);
-    if (!way || !on) return;
+    const now = picked();
+    if (e.key === "Enter" && now) return e.preventDefault(), open(now);
+    if (!way || !now || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
-    const ahead = tiles.map((t) => ({ t, along: (t.x - on.x) * way[0] + (t.y - on.y) * way[1], off: Math.abs((t.x - on.x) * way[1]) + Math.abs((t.y - on.y) * way[0]) })).filter((o) => o.along > 2);
-    if (ahead.length) pick(ahead.reduce((a, b) => (b.along + b.off * 2 < a.along + a.off * 2 ? b : a)).t);
+    const ahead = on.tiles.map((t) => ({ t, along: (t.x - now.x) * way[0] + (t.y - now.y) * way[1], off: Math.abs((t.x - now.x) * way[1]) + Math.abs((t.y - now.y) * way[0]) })).filter((o) => o.along > 2);
+    if (ahead.length) pick(ahead.reduce((a, b) => (b.along + b.off * 2 < a.along + a.off * 2 ? b : a)).t, true);
   });
 };
 //: Two pictures of the same notes in one place: the floor, and the constellation, which is the app's own widget stood there.
@@ -1981,6 +1983,7 @@ blend.arrive = () => {
   if (name === "chat") blend.chat();
   //: Its own file comes with the Timeline's (blend-time.js).
   if (name === "timeline") ensureModule("timeline").then(() => lazyScript("/js/blend-time.js")).then(() => blend.timeline?.arrive());
+  if (name === "graph") ensureModule("graph").then(() => lazyScript("/js/blend-graph.js")).then(() => blend.graph?.arrive());
   if (name === "documents") blend.docHead();
 };
 //: **A person, not a form.** The page opens on who they are to you, in the words you gave them; then what has passed
@@ -2002,8 +2005,8 @@ blend.person = (host) => {
 };
 blend.people = () => blend.person($("library-view-contacts"));
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
-const blendStart = () => {
-  if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
+blend.start = () => {
+  if (typeof whenScriptsLoaded !== "function") return setTimeout(blend.start, 30);
   return whenScriptsLoaded().then(() => {
     blend.days();
     blend.arrive();
@@ -2018,4 +2021,4 @@ const blendStart = () => {
     blend.person($("library-view-contacts"));
   });
 };
-blendStart();
+blend.start();

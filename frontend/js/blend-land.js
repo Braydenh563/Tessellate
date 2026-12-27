@@ -3,8 +3,8 @@
 
 //: Where every tile stands, in cells: subjects set round the first of them, oldest first, so a new note adds a tile at
 //: the edge of its patch and nothing else has to move. The size comes last, from the room there is.
-blend.land = (notes, W, H, { hero = null } = {}) => {
-  const per = Math.max(1, Math.ceil(notes.length / blend.land.is.tiles));
+blend.land = (notes, W, H, { hero = null, most = blend.land.is.tiles, small = blend.land.is.small } = {}) => {
+  const per = Math.max(1, Math.ceil(notes.length / most));
   const groups = new Map();
   for (const n of notes) groups.has(n.subject) ? groups.get(n.subject).push(n) : groups.set(n.subject, [n]);
   const patches = [...groups].map(([name, all]) => ({ name, notes: all, need: Math.ceil(all.length / per), own: [], edge: new Set() }));
@@ -24,7 +24,7 @@ blend.land = (notes, W, H, { hero = null } = {}) => {
   const xs = tiles.map((c) => c.x);
   const ys = tiles.map((c) => c.y);
   const [x0, x1, y0, y1] = tiles.length ? [Math.min(...xs) - 0.87, Math.max(...xs) + 0.87, Math.min(...ys) - 1, Math.max(...ys) + 1] : [0, 1, 0, 1];
-  const r = Math.max(blend.land.is.small, Math.min(blend.land.is.large, W / (x1 - x0), H / (y1 - y0), Math.max(26, Math.min(W, H) / 13)));
+  const r = Math.max(small, Math.min(blend.land.is.large, W / (x1 - x0), H / (y1 - y0), Math.max(26, Math.min(W, H) / 13)));
   const left = (W - (x1 - x0) * r) / 2 - x0 * r;
   const top = (H - (y1 - y0) * r) / 2 - y0 * r;
   for (const c of tiles) (c.x = c.x * r + left), (c.y = c.y * r + top);

@@ -1,87 +1,91 @@
 # The blend: the rules
 
-One idea: **the app is grey, and colour belongs to your subjects.** A note is a tile, a subject is a patch of them, and
-wherever a subject appears it is that colour. Everything else is type on one ground. The rules below are what
-`frontend/css/blend.css` and `frontend/js/blend.js` do now; a new screen follows them or says why not.
+One idea: **the tiles are the notes, and colour belongs to your subjects.** A note is a six-sided tile, a subject is a
+patch of them, and wherever a subject appears it is that colour. Everything else is type on one ground. These are the rules
+`frontend/css/blend.css` and `frontend/js/blend*.js` follow now; a new screen follows them or says why not. The values the
+approved pictures were drawn with, and why each was picked over its rivals, are in `spec/combined.md`.
+
+**Building something new?** Read 2 (which part of the page it goes on), 3 (whose words they are), 7 (which control), 8 (what
+not to reach for), then 14 (the list to go down before you call it done).
 
 ## 1. What stays
 
 | Kept | How the blend uses it |
 | --- | --- |
 | The seven places, in their order | The rail, each with its word. Nothing renamed. |
-| The hexagon emblem | Top of the rail, over the name of the space you are in: it is the way to your spaces. |
-| The hexagon itself | The floor on Dashboard: one tile a note. |
-| The constellation, its glow and its colours | "Sky", beside "Tiles", on the same floor. Your choice is remembered. |
-| Category colours | The only colour besides the one accent: tiles, sky, graph, the dot before a subject. |
-| Atlas and the companions | In Chat by name, and wherever a companion sits today. Never as decoration on a page about notes. |
-| The living greeting | One line at the head with the date; its own menu opens from it. |
-| Graph and mind map scenes | Drawn as they are, to the edge of the window; their controls lose their boxes, not their function. |
+| The hexagon emblem | Top of the rail: the way to your spaces. |
+| The hexagon itself | A note, everywhere: the Dashboard's map, Graph, a row's mark, a source under an answer. |
+| Category colours | The only colour besides the one accent. |
+| Atlas and the companions | In Chat by name, and wherever a companion sits today. |
+| Every feature | It may move, never go. A control the blend hides has its new home written in `homes.json`. |
 | Themes, palettes, backgrounds | A theme still sets ink, accent and mode; the ground, rail and lines are worked out from it. |
 | Alt and a letter | The same letters. Hold Alt and every key shows itself where it works. |
 
 ## 2. The frame
 
-- **One rail, one line, one ground.** The rail (92 px) names every place. The line (56 px) holds, left to right: what this
-  is, its own controls, Find, and one main button. The main button is always in the same corner and is what this page makes:
-  New note, New document, New skill, Upload.
-- A place with kinds in it (Library) or sections (Settings) lists them in one column beside the rail, by name.
-  How many there are is said once, at the head of the kind you chose. Never a row of pills, never both.
-- Settings and an open document are pages in the same frame, not boxes over it. A dialog is for one short decision.
-- Two panes at most, three when the third is what you already know about the second.
+- **Grey is the frame, white is the page.** The rail (96) and the column beside it, where a page has one, share one grey
+  ground; what you read or work on is on the page's own ground. The row you are on turns to page ground and joins it.
+- **The line** (88 high) holds, left to right: the ways to see this page, its controls, "…", then the box. A page has no
+  title on a computer: the rail says where you are.
+- **One box, always top right, 328 wide**, on a phone in the slab at the foot. Its placeholder and its dark button name this
+  page's own act: Write, Find in the graph, Remind me to. Open, it does all four: write, find, ask, add. A page does not get
+  a second search where the box can do it.
+- **The side** (328, under the box) is about what is in hand: with nothing chosen, what the page is made of; with something
+  chosen, that thing; while finding or tracing, the answer. One thing at a time, never a panel over a panel.
 
 | Width | Frame |
 | --- | --- |
-| under 600 | One head and one line of tools. The head: emblem, the page's name, Find, "…", and + for what this page makes. Five places at the foot, with words. One pane. |
-| 600 to 819 | Rail and line, one pane. |
-| 820 to 1099 | Rail, line, two panes; a page's controls on a second row. A control that has a picture everyone knows drops its word before anything wraps. |
-| 1100 and up | Everything on one line. Where the page has a search of its own, Find is its glass and its key. |
-| 600 and up, 540 tall or less | A phone held sideways: no emblem, tighter rail, the opening sentence at reading size, the composer one line, the week strip folded into the month. |
+| under 600 | Large title at 20, a magnifier only if the page has its own search, "…". One line of words. The page. The box in its slab. Five places at the foot. |
+| 600 to 1099 | Rail; the box may take its own row above the words. The side is a panel over the page's right edge. |
+| 1100 and up | Rail, page, side. |
+| 600 and up, 540 tall or less | Tighter rail, everything on one line. |
 
-- **A phone is not a small window.** Its head carries what the bar's ends carry elsewhere: Alerts, Select and How this
-  page works are named rows in "…". Parts of a page are one sliding line of words with a chevron at its end that lists them
-  all. A row's whole width opens it. At 320 px a time control keeps to one line and the box's Send is its arrow.
-- **A bar says less before it wraps**, in this order: the help glyph, the second-rank words, the count. Never the name, never
-  the main button.
+- **A phone is not a small window.** Details come up from the foot; a press names a thing before it opens it; menus are
+  sheets of named rows. A row's whole width opens it.
 
 ## 3. Type
 
-- **Two voices.** The app speaks in Lexend. Your words are in Literata: the open note, a quoted line, the opening sentence.
-  If it came from you it is in the serif; that is the only use of it.
-- Sizes: 14 (facts), 15 (everything), 17 (reading, headings in a page), 20 to 24 (a page's name), 34 (the opening sentence).
-  **Nothing under 14.** Weights 400, 500, 600. Large type is tightened (-0.015em), small type is not.
+- **Two voices.** The app speaks in Lexend (`--ui-font`). Your words are in Literata (`--own-words`): a note's text and its
+  name, wherever the name appears. A subject's name is a label, so it is the app's.
+- Sizes: 14 (facts), 15 (everything), 16 to 17 (a note's name, reading), 22 (a name at the head of a panel), 28 to 34 (the
+  title on a phone, the sentence). **Nothing under 14**, but for names inside a drawing, 12.
+- Weights 400 and 600. Bold is what you are on, or the heading; never both beside each other.
 - A heading is 600 at its size, sentence case, no picture before it, no line of help after it.
 
 ## 4. Colour and surface
 
-- Ground, a darker rail, ink, a muted ink, and lines at 13% ink. In the shipped theme: `#181817` / `#ffffff`.
-- **The accent is for the main button and for links to act on.** Not for what is chosen, not for headings.
-- **Chosen, two ways only:** solid ink for the place you are in; a 13% ink fill for one of a few. Never an outline, a side
-  stripe, or a tint of the accent.
-- No boxes round content. A list is rows with a line between. A surface has an edge only if it floats (menus, sheets) or
-  you type in it.
-- A shadow only on what floats. Blur only where something passes beneath.
+- Tokens: `--ground` page, `--rail-ground` frame, `--field` quiet fill, `--ink`, `--muted`, `--line`. Light and dark are both
+  worked out from the theme; never write a hex.
+- A subject's colour is set in script as `--subject`; read it as `var(--subject, var(--muted))`. Three strengths of it:
+  `--tile-old` (at rest), `--tile-new` (lit), the colour itself (chosen, or as a small mark).
+- **The main button is ink**, one a page. The accent is for a link you can follow and for the focus ring.
+- No boxes round content, no stripes, no glow. A surface has an edge only if it floats or you type in it; a shadow only on
+  what floats.
 
 ## 5. Space
 
-- 4 px steps. 8 inside a group, 16 between things of a kind, 32 between kinds. Page edge 36 px wide, 16 on a phone.
-- Reading measure 46rem. Extra width becomes margin or a second pane, never longer lines.
-- Rows 32 px or more; 44 on touch. Corners 5 px for controls, 8 for what floats.
+- 8 inside a group, 24 to 32 between groups, 64 at the page edge (20 on a phone). Space first, a line only where space fails.
+- A name and its facts stand within 40rem of each other, whatever the window.
+- Rows 36 on a computer, 44 in the frame's column and on touch. Targets 32, 44 on touch. Corners `--radius`, 8 for a
+  quiet fill, 16 for a phone's sheet.
+- Three groups at most in the first view.
 
 ## 6. Motion
 
-- It answers on the press, not the release (scale 0.97, 100 ms). Menus grow from their button in 140 ms and leave faster.
-- One thing may move to explain itself: a new tile is laid on the floor. Nothing loops, nothing slides in on arrival.
-- Reduced motion: fades only. Reduced transparency: solid. More contrast: lines at full ink.
+- It answers on the press (scale 0.97, 100 ms). A thing comes from where it was asked for and goes back there.
+- **Things move, pages do not.** Changing how notes are seen moves the same tiles to their new places; nothing fades out to
+  be drawn again. 420 ms at most, and it can be turned round half way.
+- Nothing loops, nothing slides in on arrival. Reduced motion: the new state at once.
 
 ## 7. Controls and keys
 
 - A control is a word. A glyph alone only for the seven everyone knows: close, back, more, search, help, settings, bell.
 - One "…" a page, holding what is used less than weekly, every row by name. Nothing is reachable only by hovering.
 - Every action has a pointer way and a key way, and the menu row shows the key.
-- **One look per kind of control.** Selects, page searches and second-rank buttons are a quiet fill with no line. A box you
-  write in keeps its line. The main button is the only solid accent on a page.
-- **Three marks for "this one":** solid ink, the place you are in, today, and what you have selected; a 13% fill, one chosen
-  among few; an underline in ink, the part of a page you are on.
+- **One look per kind of control.** Ways to see a page: plain words in a row (`.blend-words`), the one you are on 600 in
+  ink, the rest muted, no pill and no underline. A choice from many: the word and a caret. A second-rank act: a word. The one
+  main act: dark, with its verb.
+- **A menu** (`blend.menu`) is named rows; a tick for what is on; a line between kinds. On a phone it is a sheet.
 - Tab goes rail, line, list, page, beside. Escape closes the nearest thing and puts you back on what opened it.
 - Enter does the obvious thing; the button beside the field says which.
 
@@ -139,7 +143,19 @@ words, with where it came from.
 - **Days are calendar days:** two reminders on the same Monday are both "in 2 days".
 - A name you wrote is never cut where a second line fits. A question you asked is shown whole.
 
-## 12. How it is made
+## 12. Pictures of the notebook
+
+- **One drawing, many arrangements.** Dashboard, Land and every other way of seeing the graph use one set of parts: a tile
+  for a note, its subject's colour, its name in the serif, a subject's name in the sans at 600. A new view is a new
+  arrangement of those tiles, not a new style.
+- **Lines are quiet.** Thin and muted at rest; ink from the note in hand to those it joins. Never coloured, never thicker
+  than 2.
+- **A name is whole or it is not there.** Names are written where they fit and shown on pointing where they do not. They
+  never lie over each other, a line or a tile of another subject.
+- The whole notebook is in view on arrival. Fit brings it back.
+- What a view shows is said in the side, once, in a sentence; not in a card over the picture.
+
+## 12a. How it is made
 
 - One layer: `blend.css` and `blend.js`, loaded only when the look is chosen. Every control in it is the app's own, moved,
   not copied, so a feature added to the app appears here without work.
@@ -151,3 +167,11 @@ words, with where it came from.
 Contrast 4.5 to 1 for all words. Targets 32 px, 44 on touch. No sideways scroll from 360 up. No new long task on a change
 of place. The look loads only when chosen, so the boot limit does not move. Then: could a stranger say what this page is for
 in five seconds, and is there anything on it they would not miss?
+
+## 14. Before a new page or part is done
+
+1. Every control on it is one from section 7, in the place section 2 gives it.
+2. Seen at 390, 820, 1366 and 1920, light and dark, at real size, with one thing, 80 things and none.
+3. Used by keys alone and by thumb alone.
+4. Nothing on it is said twice, and nothing would go unmissed if it were taken off.
+5. Anything moved or hidden has its row in `homes.json`; anything new has its row in section 10.
