@@ -258,7 +258,7 @@ GAPS_META["ask-decisions"] = {"title": "Asking for records and decisions", "path
 #: L-chat-633: reply-layout.js, answer layouts under a chat answer.
 GAPS_TOPICS.append({
     "id": "answer-layouts",
-    "keywords": ("answer layout", "notes as a timeline", "a note as a record", "show my notes as cards", "notes as a table", "last 12 notes", "longest notes", "cool layout"),
+    "keywords": ("answer layout", "notes as a timeline", "a note as a record", "show my notes as cards", "notes as a table", "last 12 notes", "longest notes", "cool layout", "are my notes getting longer", "how do my goals compare", "what are my notes missing", "what is unfinished", "longest title", "random notes"),
     "body": (
         "A chat answer that lists notes or figures draws them under its words, with a model or without.\n"
         "## The layouts\n- Show me the last 12 notes I wrote draws them as cards, and each card opens its note.\n"
@@ -266,6 +266,9 @@ GAPS_TOPICS.append({
         "- What did I write between 1 and 10 December draws a timeline of those notes by day.\n"
         "- Naming one note, as in Show me the Project sync note, draws its facts.\n"
         "- A list the cards already show comes down to a one-line lead.\n"
+        "## Trends and gaps\n- \"Are my notes getting longer\", \"am I writing more or less each month\" and \"how do my goals compare\" answer with the figures in a table.\n"
+        "- \"What are my notes missing\" and \"what is unfinished\" name what has a gap, and \"who do I have the most details for\" ranks contacts.\n"
+        "- \"Longest title\" ranks titles, and \"3 random notes about travel\" picks that many.\n"
         "## Coming back\n- The words are the same with or without a model.\n"
         "- Statistics tiles and layouts return when you reopen the chat; two asks in one message each get theirs.\n"
         "## Long blocks\n- With no model, a long block folds to its first sentence and length.\n"

@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, room_ask, run_query, set_summary, which_one
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, query_trends, realise, room_ask, run_query, set_summary, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -164,6 +164,9 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
+        #: "Are my notes getting longer", "what are my notes missing": no field is named, so no table question is read (L-chat-7402).
+        if (trend := query_trends.said(question, session, now)) is not None:
+            return [{"type": "answer", "delta": trend.text, "records": True, "tabled": True}, {**_cites_event([]), "next": trend.next}]
         #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
         if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
             return stands

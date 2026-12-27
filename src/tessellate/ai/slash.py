@@ -172,8 +172,10 @@ _ASKING = r"^(?:which|what|whats|show|list|give|any|do|are|find|pick|pull|surpri
 #: after it. Never one that names a subject ("a random note about cooking")
 #: or an act on it ("delete a random note").
 _PICK_ACTS = r"(?:delete|remove|archive|edit|rename|pin|unpin|move|merge|tag|add|write|create|make|append|share|export)"
+#: Several at once are `query_trends.said`'s, which picks as many as were asked for (L-chat-7402).
+_SEVERAL = r"(?:\d+|two|three|four|five|six|seven|eight|nine|ten|some|few|couple(?: of)?)"
 _VAGUE_PICK = re.compile(
-    rf"^(?!.*\b{_PICK_ACTS}\b)(?!(?:\S+\s+){{10}})(?!(?:what|who|when|why|how|where)\b.*\b(?:is|are|does|do|mean|means)\b)(?:"
+    rf"^(?!.*\b{_PICK_ACTS}\b)(?!.*\b{_SEVERAL}\s+(?:[\w']+\s+){{0,2}}notes\b)(?!(?:\S+\s+){{10}})(?!(?:what|who|when|why|how|where)\b.*\b(?:is|are|does|do|mean|means)\b)(?:"
     r".*(?<!the )(?<!my )(?<!about )(?<!on )(?<!this )(?<!that )\b(?:random|rando?m|randomly)\b(?:\s+(?!(?:about|on|of|from|with|in|for|the|my|and)\b)[a-z']{2,8}){0,2}?\s+notes?\b(?!\s+(?:about|on|from|with|tagged|in|for(?! me)|that|where|of(?! mine)|i)\b)"
     r"|.*\b(?:pick|choose|surprise|give|show|get|pull)\b(?:\s+\w+){0,2}\s+(?:a|an|any|one|some) notes?(?: for me| please| at random)?\W*$"
     r"|.*\bany notes?(?: will do| is fine| works)?\W*$"
