@@ -140,7 +140,7 @@ def _rx(pattern: str) -> LazyPattern:
 
 
 def make_ready(rest: Callable[[], None]) -> None:
-    """Compile every pattern now, with a pause between them for a page that asks (`api/app.py` `_warm_words`)."""
+    """Compile every pattern now, with a pause between them for a page that asks (`api/app.py` `_warm_code`)."""
     for pattern in _LAZY:
         pattern.compiled()
         rest()
