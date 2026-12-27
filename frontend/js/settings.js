@@ -241,6 +241,15 @@ function settingsLanding(section, scrollToId) {
   return scrollToId || (named?.matches("details") ? named.id : null);
 }
 
+//: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
+//: badge or the companion's menu landed on the window's "open in its own panel" note,
+//: not on the control. The panel holds the control, so the panel is where it lands.
+async function answerFromAppearancePanel(scrollToId) {
+  const found = scrollToId && $(scrollToId);
+  if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section: "appearance" });
+  else document.querySelector(".appearance-panel button[aria-current]")?.focus();
+}
+
 // `scrollToId`: a quick-access link into one setting buried in a long
 // section (e.g. "Search relevance" in Search and index, from the Dashboard, the Ask
 // sub-tab, or Chat) needs to land on that control, not just the top of
@@ -267,24 +276,13 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
   if (!SETTINGS_SECTIONS.includes(section)) section = "general"; // a name no pane has opened an empty window
-  //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
-  //: badge or the companion's menu landed on the window's "open in its own panel" note,
-  //: not on the control. The panel holds the control, so the panel is where it lands.
   const popped = document.body.classList.contains("appearance-open");
-  if (popped && section === "appearance") {
-    const found = scrollToId && $(scrollToId);
-    if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
-    else document.querySelector(".appearance-panel button[aria-current]")?.focus();
-    return;
-  }
+  if (popped && section === "appearance") return answerFromAppearancePanel(scrollToId);
   surfaceBuild("settings");
-  //: **The window's own listeners arrive before the window does** (the gzip
-  //: budget, settings-controls.js). Only the first open waits, and only for
-  //: that file: once its marker constant exists this stays synchronous, so a
-  //: caller that reads the window straight after the call still finds it open.
-  if (typeof SETTINGS_CONTROLS_READY === "undefined") {
-    await ensureModule("settingsControls");
-  }
+  //: **The window's own listeners arrive before the window does** (the gzip budget, settings-controls.js). Only the
+  //: first open waits, so a later caller still finds the window open straight after the call. The wait is for the whole
+  //: module: a constant from its first file let an open during the load call `.refresh`, which its last file sets.
+  if (!ensureModule.ready.has("settingsControls") && !(await ensureModule("settingsControls"))) return lazyLoadFailed("Settings");
   window.uiSettlingUntil = performance.now() + 400; // again: a first open's files outlast the first mark, and the companion's reaction read the window half built (60 to 90ms at 4x)
   const arrival = pageArrives($("settings-modal").querySelector(".modal-card, .card"));
   $("settings-modal").classList.remove("hidden");

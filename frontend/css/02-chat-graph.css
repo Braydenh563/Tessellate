@@ -2641,6 +2641,9 @@ html {
 .thumb-wrap {
   position: relative;
   display: inline-block;
+  /* A picture not yet drawn, or broken, still holds its remove button inside the box. */
+  min-width: var(--target-min);
+  min-height: var(--target-min);
 }
 .attachment-thumb {
   max-height: 110px;

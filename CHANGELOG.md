@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Remove-image button stays inside an undrawn picture; folded tags no longer pull phone note chips together; the sidebar tags rows and the document trail get their spacing.
+- Opening Settings while its code is still arriving waits for all of it; if it cannot load, you are told, where it failed silently.
+- On a phone, a note's facts stand far enough apart to press, and "Tag" no longer overlaps its neighbour.
+- The focus ring shows whole on a board shown inside a note, a document's trail and a Library card's note link.
 - A dropped connection while part of the app loads no longer leaves that screen dead until a reload: the next open loads what is missing.
 - A note shown inside another reads "Embedded: Shopping list" in the Library and list previews; every embed was called a diagram.
 - A category name over 40 characters is refused with its length said, where it was cut without a word.
