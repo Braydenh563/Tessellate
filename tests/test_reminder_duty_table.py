@@ -4,7 +4,7 @@ questions earn none. The same words are read by the chat's chip and, for a note'
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -378,8 +378,8 @@ def test_a_note_line_that_is_asked_or_refused_offers_nothing(session, line):
         ("Every second Friday submit the timesheet", "Submit the time sheet", "FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"),
         ("Bins go out every Tuesday and rent is due on the 1st of every month", "Bins go out", "weekly"),
         ("Gym every Monday and swim every Thursday", "Gym", "weekly"),
-        ("Mum's birthday is on 14 March", "Mum's birthday", "yearly"),
-        ("It's Sam's birthday on 3 May", "Sam's birthday", "yearly"),
+        ("Mum's birthday is on 14 March", "Mum's birthday", "FREQ=YEARLY"),
+        ("It's Sam's birthday on 3 May", "Sam's birthday", "FREQ=YEARLY"),
         ("My passport expires on 14/1", "My passport expires", None),
         ("I need to buy a birthday present for Sam by Friday", "Buy a birthday present for Sam", None),
     ],
@@ -396,7 +396,8 @@ def test_a_line_with_two_repeats_offers_each_in_the_editor(session):
 
 def test_a_birthday_in_a_note_is_offered_every_year(session):
     (found,) = _offered(session, "Mum's birthday is on 14 March")
-    assert (found["value"]["text"], found["value"]["recurring"]) == ("Mum's birthday", "yearly")
+    assert (found["value"]["text"], found["value"]["recurring"]) == ("Mum's birthday", "FREQ=YEARLY")
+    assert found["label"].endswith(", every year")
 
 
 def test_a_short_tail_of_days_is_listed_not_counted():
@@ -543,3 +544,83 @@ def test_a_repeat_with_no_stretch_has_no_end(said):
 
 def test_a_dated_fact_does_not_end_on_is():
     assert reminder_suggest.suggest("my exam is on 24 november at 9am", REVIEW_NOW)["text"] == "My exam"
+
+
+#: Fourth review: what is another person's, or already done, earns nothing in the chat or a note.
+THEIRS_OR_DONE = [
+    "Ana has to renew her passport on Friday", "Ana needs to call the bank on Friday", "My sister has to pay the fine on Friday",
+    "Tom is going to book the hall on Friday", "Called the bank on Monday", "Already booked the hotel for 12 April",
+    "Paid the rent on Monday", "I've already sent the form, due Friday",
+]
+
+
+@pytest.mark.parametrize("said", THEIRS_OR_DONE)
+def test_another_persons_or_done_is_not_offered(session, said):
+    assert reminder_suggest.suggest(said, NOW) is None
+    assert _offered(session, said) == []
+
+
+@pytest.mark.parametrize("said", ["The car needs to go in for its MOT on Friday", "Still need to call mum on Sunday"])
+def test_a_thing_that_needs_doing_is_still_offered(session, said):
+    assert _offered(session, said)
+
+
+def test_the_note_and_the_chat_read_one_time(session):
+    said = "Don't forget to ring Sam on Tuesday at half past three"
+    (found,) = _offered(session, said)
+    assert found["value"]["due_at"].startswith("2026-10-27T15:30") and "15:30" in found["label"]
+    assert reminder_suggest.suggest(said, NOW)["due_at"] == datetime(2026, 10, 27, 15, 30)
+
+
+def test_remember_to_every_other_week_is_offered_in_a_note(session):
+    (found,) = _offered(session, "Remember to water the plants every other Tuesday")
+    assert (found["value"]["text"], found["value"]["recurring"]) == ("Water the plants", "FREQ=WEEKLY;INTERVAL=2;BYDAY=TU")
+
+
+BIRTHDAYS = ["Mum's birthday is on 3 March", "Dad's birthday is on 29 February", "Our anniversary is on 12 June"]
+
+
+@pytest.mark.parametrize("said", DUTY + BIRTHDAYS)
+def test_every_offer_is_one_the_route_takes(client, session, monkeypatch, said):
+    #: 29 February is read in a year that has one.
+    now = datetime(2028, 1, 10, 9, 0) if "29 February" in said else NOW
+    pin_clock(monkeypatch, now)
+    offered = [o["value"] for o in offers.offers(session, said, now=now) if o["kind"] == "reminder"]
+    chip = client.post("/reminders/suggest", json={"text": said}).json()["suggestion"]
+    assert chip or offered
+    for value in [*offered, *([chip] if chip else [])]:
+        due = datetime.fromisoformat(value["due_at"])
+        due = due if due.tzinfo else due.replace(tzinfo=timezone.utc)
+        rule = value.get("recurring") or "none"
+        body = {"text": value["text"], "due_at": due.isoformat(), "recurring": rule}
+        made = client.post("/reminders", json=body)
+        assert made.status_code in (200, 201), (said, body, made.text)
+        if rule != "none":
+            ticked = client.post(f"/reminders/{made.json()['id']}/complete").json()
+            turn = datetime.fromisoformat(ticked["due_at"].replace("Z", "+00:00"))
+            assert turn.replace(tzinfo=None) == next_occurrence(rule, due, due.day).replace(tzinfo=None), (said, rule)
+
+
+def test_a_birthday_on_the_29th_of_february_comes_back_to_it():
+    turns = [reminder_suggest.suggest(BIRTHDAYS[1], datetime(2028, 1, 10, 9, 0))["due_at"]]
+    for _ in range(4):
+        turns.append(next_occurrence("FREQ=YEARLY", turns[-1], 29))
+    assert [t.date() for t in turns] == [date(2028, 2, 29), date(2029, 2, 28), date(2030, 2, 28), date(2031, 2, 28), date(2032, 2, 29)]
+
+
+def test_a_note_binned_before_the_upgrade_lets_its_reminder_rest(client, session):
+    from sqlalchemy import update
+
+    from tessellate.core.database import Entry
+    from tessellate.entry import reminder_events
+
+    note = client.post("/entries", json={"content": "Boiler"}).json()["id"]
+    client.post("/reminders", json={"text": "Zither", "due_at": "2030-01-01T09:00:00+00:00", "entry_id": note})
+    #: As an older version left it: the note marked binned, its reminder untouched.
+    session.execute(update(Entry).where(Entry.id == note).values(is_deleted=True, deleted_at=datetime(2026, 1, 1)))
+    session.commit()
+    assert "Zither" in client.get("/reminders").text
+    assert (reminder_events.rest_binned(session), reminder_events.rest_binned(session)) == (1, 0)
+    assert "Zither" not in client.get("/reminders").text
+    assert client.post(f"/entries/{note}/restore").status_code == 200
+    assert "Zither" in client.get("/reminders").text

@@ -12,12 +12,13 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import inspect
+from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core.config import loaded_users_clock
-from tessellate.core.database import Entry
+from tessellate.core.database import Entry, Reminder, impersonate_workspace
+from tessellate.entry.bin import including_binned
 from tessellate.ai import event_times, adapt_answers_use, reminder_detail
 from tessellate.entry.manager import log_action
 from tessellate.repo import reminders as reminder_repo
@@ -134,3 +135,18 @@ def rest_with_note(session: Session, entry: Entry) -> None:
             row.deleted_at = entry.deleted_at
         elif not entry.is_deleted and row.deleted_at == went:
             row.deleted_at = None
+
+
+def rest_binned(session: Session) -> int:
+    """A note binned before its reminders went with it keeps them due: put right at a start, at the note's own time
+    there, so restoring the note brings them back. How many went."""
+    went = 0
+    with impersonate_workspace(session, "all"), including_binned(session):
+        stale = (
+            select(Reminder, Entry.deleted_at).join(Entry, Entry.id == Reminder.entry_id)
+            .where(Entry.is_deleted, Entry.deleted_at.is_not(None), Reminder.deleted_at.is_(None), Reminder.done.is_(False) | (Reminder.kind == MEETING))
+        )
+        for row, at in session.execute(stale).all():
+            row.deleted_at, went = at, went + 1
+        session.commit()
+    return went

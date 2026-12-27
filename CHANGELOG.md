@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminder offers: a birthday or anniversary is made every year (the press was refused); a note offers the time the chat would and every other week after "remember to"; nothing is offered for another person's duty or a thing done; a note binned before the upgrade puts its reminder away with it.
 - Keyboard: taking or failing a reminder offer keeps your place, two offers on the same day say which job each is, and "my exam is on 24 November" is offered as "My exam".
 - **Fixed: reminders offered from plain words.** A repeat from the 31st (or a leap day) keeps its day after a short month; "every day this week" ends with the week; no offer for somebody's habit typed without a capital, hearsay, "I might", a shut door, something forgotten or "open tomorrow's note"; "tomorrow's meeting" keeps its words.
 - A reminder restored from the bin leaves a note that is still in it; restoring a note says its reminders came back; a ticked repeat is in what you have done.

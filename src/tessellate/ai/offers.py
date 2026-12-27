@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import arithmetic, done_jobs, lexical_filing, realise, recognise, reminder_suggest
+from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import clock, ring_times
 from tessellate.entry import people_names
 from tessellate.core.sentence_end import LINE_MARK
@@ -121,6 +122,11 @@ def _line(text: str, span: recognise.Span) -> str:
     return LINE_MARK.sub("", text[head:tail + (text[tail:tail + 1] == "?")].strip(), count=1)
 
 
+def _noted(line: str, span: recognise.Span, now: datetime) -> dict | None:
+    """The chat chip's reading of a note's line (of the part holding `span`), so both offer one time."""
+    return reminder_suggest.suggest(next((c for c in reminder_suggest.clauses(line) if span.text in c), line), now, noted=True)
+
+
 def _repeat_offer(text: str, span: recognise.Span, now: datetime) -> dict | None:
     """The repeating reminder the line holding `span` states, as the chat's chip reads it; a ticked line is done with."""
     head, tail = _sentence(text, span.start, span.end)
@@ -128,7 +134,7 @@ def _repeat_offer(text: str, span: recognise.Span, now: datetime) -> dict | None
     if (box or " ") != " ":
         return None
     line = _line(text, span)
-    said = reminder_suggest.suggest(next((c for c in reminder_suggest.clauses(line) if span.text in c), line), now)
+    said = _noted(line, span, now)
     if said is None or said.get("recurring", "none") == "none":
         return None
     due = said["due_at"] if said["due_at"].tzinfo else said["due_at"].replace(tzinfo=now.tzinfo)
@@ -170,11 +176,16 @@ def _day_offers(text: str, spans: list[recognise.Span], now: datetime) -> Iterat
         if due is None:
             continue
         words = _reminder_words(text, span) or "this note"
-        when = span.read_as + ("" if due[1] else f" at {ring_times.default_clock()}")
+        line, at, timed = _line(text, span), due[0], due[1]
+        said = None if timed else _noted(line, span, now)
+        if said and not said.get("clock_unsaid") and not said.get("guess") and said["due_at"].date() == at.date():
+            at, timed = at.replace(hour=said["due_at"].hour, minute=said["due_at"].minute), True
+        value = reminder_suggest.yearly(line, {"text": words, "due_at": at.isoformat(timespec="minutes")})
+        when = span.read_as + ("" if due[1] else f" at {at:%H:%M}" if timed else f" at {ring_times.default_clock()}")
+        if rule := value.get("recurring"):
+            when += f", {rule_words(rule)}"
         yield _reminder_offer(
-            text, span, f"Remind me {when}", f"“{span.text}” reads as {span.read_as}" + ("" if due[1] else "; no time was said"),
-            reminder_suggest.yearly(_line(text, span), {"text": words, "due_at": due[0].isoformat(timespec="minutes")}),
-        )
+            text, span, f"Remind me {when}", f"“{span.text}” reads as {span.read_as}" + ("" if timed else "; no time was said"), value)
 
 
 def _same_turn(rule: str, at: datetime, due: datetime) -> bool:

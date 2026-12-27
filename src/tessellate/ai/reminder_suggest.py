@@ -18,6 +18,7 @@ import re
 from datetime import datetime, timedelta
 
 from tessellate.ai import recognise, reminder_parser
+from tessellate.ai.recognise_reminders import ASKS_APP
 from tessellate.ai.recognise_repeats import says_repeat, second_question
 from tessellate.ai.recognise_rules import next_occurrence
 from tessellate.core import ring_times
@@ -85,14 +86,6 @@ _FORGET = re.compile(r"\bdon't forget\b", re.IGNORECASE)
 _QUOTED = re.compile(r'"[^"]*"|“[^”]*”')
 #: A first word that is a noun after all: "Book club isn't on", "Post is collected".
 _NOUN_HEAD = re.compile(r"^(?:[\w-]+ ){1,2}(?:is|are|was|were|isn't|aren't|wasn't|won't|doesn't|hasn't)\b", re.IGNORECASE)
-#: Asked of the app: aimed at "me", acting on the app's own notes and reminders, or a piece for it to draw up.
-_ASKS_APP = re.compile(
-    r"^(?:\w+ )?me\b|\bremind(?:ing)? me\b"
-    r"|^(?:show|find|search|open|list|summari[sz]e|sort|tidy|read|download|export|delete|remove|cancel|move|change|snooze|set|stop)\b"
-    r"[^,.]*\b(?:my|the|(?:today|tomorrow|yesterday|\w+day)'s) (?:[\w-]+ )?(?:notes?|reminders?)\b"
-    r"|^(?:draft|write|plan|make) (?:a |an |my |the )?(?:plan|list|summary|outline|poem|story|day|week|month)\b",
-    re.IGNORECASE,
-)
 #: A question by its shape: a question word, or an auxiliary before its subject. "May 3", "Will's", "Do the taxes" and
 #: "Have the car serviced" are a date, a name and two commands.
 _QUESTION_FIRST = re.compile(
@@ -133,7 +126,7 @@ def clauses(sentence: str) -> list[str]:
 def yearly(said: str, parsed: dict) -> dict:
     """A birthday or anniversary repeats every year, and is named without the verb that dated it."""
     if _YEARLY.search(said) and not (_imperative(said) or _INTENT.search(said)) and parsed.get("recurring", "none") == "none":
-        parsed["recurring"] = "yearly"
+        parsed["recurring"] = "FREQ=YEARLY"
         parsed["text"] = re.sub(r"^(?:it'?s |it is )|\s+(?:(?:is|falls)(?: on)?|on)$", "", parsed["text"], flags=re.IGNORECASE)
     return parsed
 
@@ -210,6 +203,23 @@ _NOT_THEIRS = re.compile(
 )
 
 
+#: Done already: a past verb at the head with nobody named is the person telling what they did.
+_DONE = re.compile(
+    r"^(?![^:;]*[:;] )(?:(?:i|we)(?:'ve| have)? )?(?:already\b|(?:called|rang|phoned|booked|paid|sent|emailed|texted|messaged|bought|renewed|submitted|filed"
+    r"|ordered|cancelled|canceled|posted|collected|picked up|dropped off|finished|cleaned|fixed|checked|visited|printed|packed|registered"
+    r"|signed|replied|charged|fed|cooked|washed|moved|returned|updated|reviewed|watered|mowed|sorted|scanned|uploaded|downloaded|asked|told"
+    r"|drafted|invoiced|thanked|wrote)\s)",
+    re.IGNORECASE,
+)
+#: Another person's duty: a name, a relative or "he" in front of "has to". A thing ("the car needs to") is not one.
+_OTHERS = re.compile(
+    r"^(?:(?:my|our) (?:mum|mom|dad|sister|brother|boss|partner|wife|husband|son|daughter|friend|flatmate|neighbou?r|colleague|landlord)"
+    r"|(?!(?:i|we|it|you|this|that|the|my|our|a|an|car|van|bike|boiler|dog|cat|house|rent|bins?|who|someone|somebody|still|also|then|and|just)\b)"
+    r"[\w'-]+) (?:(?:has|needs|wants|plans|hopes|is going|is planning) to (?!be\b)|'s going to )",
+    re.IGNORECASE,
+)
+
+
 def declined(sentence: str) -> bool:
     """A question, what is refused or over, or an ask of the app: not even a bare date in such a line is offered."""
     plain = _FORGET.sub("", _plain(sentence)).strip()
@@ -217,7 +227,7 @@ def declined(sentence: str) -> bool:
         return True
     if intends(_plain(sentence)):
         return False
-    return bool(over(plain) or _ASKS_APP.search(plain) or (not _imperative(plain) and _NOT_THEIRS.search(plain)))
+    return bool(over(plain) or _DONE.match(plain) or _OTHERS.match(plain) or ASKS_APP.search(plain) or (not _imperative(plain) and _NOT_THEIRS.search(plain)))
 
 
 def no_duty(sentence: str) -> bool:
@@ -387,12 +397,12 @@ def _offer(sentence: str, now: datetime) -> dict | None:
     return parsed if parsed["due_at"] > now.replace(tzinfo=parsed["due_at"].tzinfo) else None
 
 
-def suggest(text: str, now: datetime) -> dict | None:
+def suggest(text: str, now: datetime, noted: bool = False) -> dict | None:
     """`{"text", "due_at", "priority", ...}` for the first sentence of `text`
     that states a dated intention to come, or a thing that comes round, else None. `now` is the person's
-    clock, as everywhere a time is read."""
+    clock, as everywhere a time is read. `noted`: a note's line, where "remind me to" acts on nothing."""
     said = " ".join((text or "").replace("’", "'").split())[:_MAX]
     for sentence in (part for line in _sentences(said) for part in clauses(line)):
-        if reminder_parser.reminder_head(sentence)[1] is None and (parsed := _offer(sentence, now)) is not None:
+        if (noted or reminder_parser.reminder_head(sentence)[1] is None) and (parsed := _offer(sentence, now)) is not None:
             return parsed
     return None

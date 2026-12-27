@@ -973,3 +973,13 @@ def day_only(said: str) -> bool:
 
 #: Names other modules read through this one (a re-export is not an unused import).
 __all__ = ["past_end"]
+
+
+#: Asked of the app: aimed at "me", acting on the app's own notes and reminders, or a piece for it to draw up.
+ASKS_APP = re.compile(
+    r"^(?:\w+ )?me\b|\bremind(?:ing)? me\b"
+    r"|^(?:show|find|search|open|list|summari[sz]e|sort|tidy|read|download|export|delete|remove|cancel|move|change|snooze|set|stop)\b"
+    r"[^,.]*\b(?:my|the|(?:today|tomorrow|yesterday|\w+day)'s) (?:[\w-]+ )?(?:notes?|reminders?)\b"
+    r"|^(?:draft|write|plan|make) (?:a |an |my |the )?(?:plan|list|summary|outline|poem|story|day|week|month)\b",
+    re.IGNORECASE,
+)

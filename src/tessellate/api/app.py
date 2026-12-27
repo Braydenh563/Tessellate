@@ -720,6 +720,7 @@ def _startup_maintenance() -> None:
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
             ("_mend_category_names", "Mend category names saved with a broken bar"),
+            ("_rest_binned_reminders", "Put away the reminders of binned notes"),
             ("_keep_older_notebook", "Look for notes an older version wrote"),
             #: Before the bin is purged: a clock that jumped ahead makes the whole
             #: bin look expired, and this copy is then the way back to it.
@@ -806,6 +807,17 @@ def _mend_category_names() -> None:
     session = deps.get_db().session()
     try:
         mend_broken_bar_names(session)
+    finally:
+        session.close()
+
+
+def _rest_binned_reminders() -> None:
+    """A note binned by an older version left its reminder due (`reminder_events.rest_binned`)."""
+    from tessellate.entry import reminder_events
+
+    session = deps.get_db().session()
+    try:
+        reminder_events.rest_binned(session)
     finally:
         session.close()
 

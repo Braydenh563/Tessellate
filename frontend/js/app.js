@@ -204,8 +204,8 @@ async function api(path, options = {}) {
   }
   refuseStagedUrls(fetchOptions.body, path, fetchOptions.method);
   // Any write invalidates the read cache above, see clearApiCache().
-  const method = fetchOptions.method || "GET",
-    write = !readOnly && !/^(GET|HEAD)$/.test(method);
+  const method = fetchOptions.method || "GET";
+  const write = !readOnly && !/^(GET|HEAD)$/.test(fetchOptions.method || "GET");
   if (write) clearApiCache();
   //: Which space switch this request started under (`api.epoch`, bumped by space-swap.js).
   const sentAt = api.epoch;

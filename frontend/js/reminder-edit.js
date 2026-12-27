@@ -408,7 +408,7 @@
     const n = binned;
     if (!n || !/\bbin\b/.test(message)) return message;
     binned = 0;
-    return `${message} ${n === 1 ? "Its reminder" : `${n} reminders`} went too.`;
+    return `${message} ${n === 1 ? "Its reminder went with it" : `Its ${n} reminders went with it`}.`;
   };
 
   //: A repeat that was ticked is open again for its next time, so the Done rows never hold it (L-general-10052).
