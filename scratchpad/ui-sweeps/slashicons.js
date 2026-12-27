@@ -44,8 +44,7 @@ function ok(label, pass, detail) {
     await browser.close();
     process.exit(1);
   }
-  //: The editor may mount over the plain box while this waits: a press on either is the same press.
-  await box.click({ force: true, timeout: 5000 }).catch(() => {});
+  await clickNoteBox(page);
   //: The editor mounts on the first click and a cold bundle can take longer than
   //: a fixed wait; a "/" typed before it mounts lands in the hidden textarea and
   //: opens nothing (CI's fresh server hit this: 0 rows).
