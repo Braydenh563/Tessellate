@@ -17,11 +17,17 @@
   const STEP = 14;
   const BLOCK_MIN = 56;
   const BLOCK_GAP = 10;
-  //: The least a row may be on screen, in px, for its name to stand beside it.
-  const NAMED = 9;
-  const CAPTION_PX = 46;
+  //: **Names are read, never shrunk** (L-graph-10100: they were 9 px at 1366). The app's smallest text is 12 px, so a
+  //: row has its name from `NAMED` px up, and a grid that cannot give every row that opens at `READ` px a row on its
+  //: first rows, scrolled under names that stay. Fit to screen still shows it whole, by category.
+  const TEXT = 12;
+  const NAMED = 13;
+  const READ = 15;
+  const LINE = 17;
   const OTHER = "Other categories";
 
+  //: A note's whole title where the map has it; `preview` is cut at 40 letters.
+  const nameOf = (n) => n.title || n.preview;
   const idText = (n) => String(n.id);
   const cutName = (text, max) => {
     const t = String(text || "").replace(/\s+/g, " ").trim() || "Untitled";
@@ -62,23 +68,39 @@
   }
 
   //: **The names' room is measured, then the grid takes the rest** (the owner, 2026-12-26: "the matrix is a little hard to
-  //: read visually"). A margin of one size either way left a third of the map empty on the left and cut every column at
-  //: 14 letters. `L`, `T` and `R` are screen px: the row names, the column names, and the categories down the right.
-  //: The names have what they ask for as far as the grid stays as large as it can be.
-  function framePoints(extent, width, height, matrix, names = [], groups = names, foot = 0) {
-    const [w, h] = [width || 1200, height || 800];
-    const longest = (list, px) => Math.max(0, ...list.map((name) => textWidth(cutName(name, 60), px))) + 18;
-    const fit = (list, px, R) => {
-      const long = longest(list, px);
-      const [L, T] = [Math.max(96, Math.min(long, 210, w * 0.27)), Math.max(72, Math.min(long, 150, h * 0.18))];
-      const k = Math.max(0.02, Math.min(1, (w - 40 - L - R) / Math.max(extent, 1), (h - 40 - T - foot) / Math.max(extent, 1)));
-      return { k, R, long: [long, long], L: Math.max(L, Math.min(long, 260, w - 40 - R - extent * k)), T: Math.max(T, Math.min(long, 260, h - 40 - foot - extent * k)) };
+  //: read visually"). Screen px at zoom `k` in a room of `w` by `h`: `L` the row names, `T` the column names, `R` the
+  //: categories down the right. A name has what it asks for as far as the room allows; what the grid leaves is the names' too.
+  const isNamed = (m, k) => m.mode !== "groups" && m.cell * k >= NAMED;
+  function headRoom(m, w, h, k) {
+    const long = isNamed(m, k) ? m.wide.notes : m.wide.groups;
+    const R = m.mode === "groups" ? 10 : Math.max(48, Math.min(m.wide.groups + 6, w * 0.16));
+    const side = (least, share, most, spare) => Math.min(long, Math.max(least, share, Math.min(most, spare)));
+    return { L: side(96, w * 0.27, 300, w - R - m.extent * k), T: side(84, h * 0.3, 260, h - m.extent * k), R };
+  }
+
+  //: The zoom that shows the whole grid: with every name if its rows are tall enough for them, else by category.
+  function wholeZoom(m, w, h) {
+    const extent = Math.max(m.extent, 1);
+    const fit = (guess) => {
+      const { L, T, R } = headRoom(m, w, h, guess);
+      //: What a name may take past its share is what the grid leaves, so the share alone is counted here.
+      return Math.max(0.02, Math.min(1, (w - R - Math.min(L, Math.max(96, w * 0.27))) / extent, (h - Math.min(T, Math.max(84, h * 0.3))) / extent));
     };
-    let px = fit(names, 11, names === groups ? 10 : Math.max(48, Math.min(longest(groups, 12) + 6, w * 0.16)));
-    if (names !== groups && px.k * CELL < NAMED) px = fit(groups, 12, 10);
-    const { k, L, T, R } = px;
-    if (matrix) Object.assign(matrix, { margin: L / k, px });
-    return [{ x: -L / k, y: -T / k, corner: true }, { x: extent + R / k, y: extent + Math.max(foot, 4) / k, corner: true }];
+    const named = fit(1);
+    if (m.mode === "groups" || isNamed(m, named)) return named;
+    return Math.min(fit(0.01), (NAMED - 0.01) / m.cell);
+  }
+
+  //: A square tall enough to read its name beside.
+  const readZoom = (m) => Math.min(1, READ / (m.mode === "groups" ? BLOCK_MIN : m.cell));
+
+  function measure(m, names, groups, width, height) {
+    const longest = (list, px) => Math.max(0, ...list.map((name) => textWidth(cutName(name, 60), px))) + 18;
+    m.wide = { notes: longest(names, TEXT), groups: longest(groups, TEXT) * 1.06 };
+    const [w, h] = [(width || 1200) - 24, (height || 800) - 24 - 3 * LINE];
+    const k = wholeZoom(m, w, h);
+    const { L, T, R } = headRoom(m, w, h, k);
+    return [{ x: -L / k, y: -(T + 3 * LINE) / k, corner: true }, { x: m.extent + R / k, y: m.extent + 4 / k, corner: true }];
   }
 
   function seatCells(order, tree, width, height) {
@@ -99,20 +121,20 @@
     const index = new Map(tree.nodes.map((n) => [n.id, n._matrixIndex]));
     tree.matrix = { mode: "cells", cell: CELL, n: i, bands, notes: tree.nodes.slice(), index, extent: i * CELL };
     tree.useLinks = true;
-    tree.frame = framePoints(i * CELL, width, height, tree.matrix, tree.nodes.map((n) => n.preview), bands.map((b) => b.category || "Unfiled"));
+    tree.frame = measure(tree.matrix, tree.nodes.map(nameOf), bands.map((b) => b.category || "Unfiled"), width, height);
   }
 
   //: Over the cap: the groups, their blocks along the axis, the notes in a grid in their own block.
   function seatGroups(order, info, tree, width, height) {
     const groups = order.slice(0, MATRIX_GROUPS - 1).map((g) => ({ category: g.category, notes: g.notes.slice() }));
     const rest = order.slice(MATRIX_GROUPS - 1);
-    if (rest.length) groups.push({ category: OTHER, notes: rest.flatMap((g) => g.notes) });
+    if (rest.length) groups.push({ category: OTHER, notes: rest.flatMap((g) => g.notes), holds: rest.map((g) => g.category) });
     let at = 0;
     const of = new Map();
     const blocks = groups.map((g, gi) => {
       const side = Math.ceil(Math.sqrt(g.notes.length));
       const size = Math.max(BLOCK_MIN, side * STEP);
-      const block = { category: g.category, count: g.notes.length, from: at, to: at + size, side };
+      const block = { category: g.category, count: g.notes.length, from: at, to: at + size, holds: g.holds || [g.category] };
       g.notes.forEach((n, i) => {
         const pad = (size - side * STEP) / 2;
         n.x = n.fx = at + pad + ((i % side) + 0.5) * STEP;
@@ -138,14 +160,15 @@
     //: Each pair is told from both ends; on the diagonal that is twice the pair.
     blocks.forEach((_, i) => (counts[i][i] /= 2));
     const extent = Math.max(0, at - BLOCK_GAP);
-    tree.matrix = { mode: "groups", blocks, counts, extent, max: Math.max(1, ...counts.flat()), links: links / 2, cap: MATRIX_CAP };
+    //: `notes` and `index` as a grid of notes has them, so the keys walk the categories by the same rule: a row's own is its best-linked note.
+    tree.matrix = { mode: "groups", blocks, counts, extent, max: Math.max(1, ...counts.flat()), links: links / 2, cap: MATRIX_CAP, n: blocks.length, notes: groups.map((g) => g.notes[0]), index: of };
     tree.useLinks = false;
-    tree.frame = framePoints(extent, width, height, tree.matrix, blocks.map((b) => `${b.category || "Unfiled"} (${b.count})`), undefined, CAPTION_PX);
+    tree.frame = measure(tree.matrix, [], blocks.map((b) => `${b.category || "Unfiled"} (${b.count})`), width, height);
   }
 
   function layoutMatrix(nodes, width, height, info) {
     const tree = { nodes: [], links: [], matrixLayout: true, ownNames: true, useLinks: false };
-    if (!nodes.length) return Object.assign(tree, { matrix: { mode: "cells", cell: CELL, n: 0, bands: [], notes: [], index: new Map(), extent: 0 }, frame: framePoints(0, width, height) });
+    if (!nodes.length) return Object.assign(tree, { matrix: { mode: "cells", cell: CELL, n: 0, bands: [], notes: [], index: new Map(), extent: 0 }, frame: [{ x: 0, y: 0, corner: true }, { x: 1, y: 1, corner: true }] });
     const order = matrixOrder(nodes, info);
     if (nodes.length <= MATRIX_CAP) seatCells(order, tree, width, height);
     else seatGroups(order, info, tree, width, height);
@@ -185,13 +208,19 @@
     };
     //: The map says the pair itself (`paintPair`): a tooltip over it would say it twice.
     tree.edgeTitle = tree.titleAt = () => "";
-    tree.pointAt = (s, x, y) => pointAt(s, x, y);
-    tree.bandAt = (s, x, y) => bandAt(s, x, y);
-    tree.noteAt = (s, x, y) => noteAt(s, x, y);
-    tree.step = (s, from, direction) => step(s, from, direction);
+    tree.pointAt = pointAt;
+    tree.bandAt = bandAt;
+    //: The dots of a grouped grid too small to aim at: their square answers for them.
+    tree.crowded = (s) => grouped(tree) && STEP * (s.transform?.k || 1) < 12;
+    tree.noteAt = noteAt;
+    tree.step = step;
     //: The keys on a square: the map says the pair, so the note's card stays out of its way (`gcHoverCardFrame`).
-    tree.pairing = () => Boolean(tree.matrix.at?.keys) && tree.matrix.at.row !== tree.matrix.at.col;
+    tree.pairing = () => Boolean(tree.matrix.at?.keys) && (grouped(tree) || tree.matrix.at.row !== tree.matrix.at.col);
     tree.unpoint = () => (tree.matrix.at = null);
+    if (!tree.nodes.length) return tree;
+    tree.camera = camera;
+    tree.scroll = scroll;
+    tree.opens = (s, x, y) => opens(s, x === undefined ? tree.matrix.at?.keys && tree.matrix.at : squareAt(s, x, y));
     tree.pairEdge = (s, from) => pairEdge(s, tree.matrix, tree.matrix.at?.keys && tree.matrix.notes[tree.matrix.at.row] === from ? tree.matrix.at : null);
     tree.miniPath = (link, toMini) => {
       if (grouped(tree)) return "";
@@ -203,8 +232,8 @@
         })
         .join("");
     };
-    tree.paint = (ctx, s, k) => paintMatrix(ctx, s, k);
-    tree.front = (ctx, s, k) => frontMatrix(ctx, s, k);
+    tree.paint = paintMatrix;
+    tree.front = frontMatrix;
     return tree;
   };
 
@@ -287,7 +316,7 @@
     const log = Math.log(1 + m.max);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = fontOf(11, k, 600);
+    ctx.font = fontOf(TEXT, k, 600);
     m.blocks.forEach((row, i) => {
       m.blocks.forEach((col, j) => {
         const c = m.counts[i][j];
@@ -312,13 +341,10 @@
     if (!m || !m.extent) return;
     const view = viewOf(s, k);
     //: Measured a few times a second and not at every frame of a pan: it reads five boxes from the page.
-    if (!m.ins || performance.now() - m.insAt > 200) [m.ins, m.insAt] = [kit().gcFitInsets(s, false), performance.now()];
-    const ins = m.ins;
+    if (!m.face || m.face.w !== s.dims.w || m.face.h !== s.dims.h || performance.now() - m.face.at > 200) m.face = faceOf(s, m);
+    const ins = m.face.ins;
     const at = lookedAt(s, m);
-    //: Kept at the edge the names may take more room than the fit gave them, and share their empty corner with the minimap; the bar along the top is over the map.
-    const grown = Math.max(1, k / m.px.k);
-    const [L, T] = [Math.max(m.px.L, Math.min(m.px.long[0], 210, m.px.L * grown)), Math.max(m.px.T, Math.min(m.px.long[1], 150, m.px.T * grown))];
-    m.head = { L: Math.max(L, ins.left), T: T + ins.top };
+    m.head = headsAt(s, m, k);
     m.edge = { x: Math.max(0, view.left + m.head.L / k), y: Math.max(0, view.top + m.head.T / k) };
     ctx.save();
     ctx.textBaseline = "middle";
@@ -328,38 +354,115 @@
     ctx.globalAlpha = 1;
     if (stuck.x) ctx.fillRect(view.left, view.top, m.edge.x - view.left, view.bottom - view.top);
     if (stuck.y) ctx.fillRect(view.left, view.top, view.right - view.left, m.edge.y - view.top);
-    const wanted = named(m, k) ? noteHeads(s, m, k, at) : groupHeads(s, m, k, at);
+    const wanted = isNamed(m, k) ? noteHeads(s, m, k, at) : groupHeads(s, m, k, at);
     for (const head of wanted) paintHead(ctx, m, k, head, view, Boolean(at));
-    if (m.mode !== "groups" && named(m, k)) paintBands(ctx, s, m, k, view);
-    paintKey(ctx, s, m, k);
-    if (m.mode === "groups") paintWithin(ctx, m, k), paintSaid(ctx, s, m, k);
+    if (isNamed(m, k)) paintBands(ctx, s, m, k, view);
+    if (m.mode === "groups") paintWithin(ctx, m, k);
+    if (s.size === "full") paintFace(ctx, s, m, k, view);
     if (at) paintPair(ctx, s, m, k, at, view, ins);
     ctx.restore();
   }
 
-  //: Every row and column has its name once a row is as tall as the smallest text.
-  const named = (m, k) => m.mode !== "groups" && m.cell * k >= NAMED;
-  const headPx = (m, k) => Math.max(9, Math.min(12, m.cell * k - 0.5));
+  // --- where the grid stands ---------------------------------------------------
+
+  //: What stands round the grid, in screen px: the bars, the minimap's corner (it shows while part of the map is out of
+  //: view, so it is read whether or not it shows now), and the lines that say what the map is.
+  function faceOf(s, m) {
+    const ins = kit().gcFitInsets(s, false);
+    const mini = s.size === "full" && globalThis.document?.getElementById("graph-minimap");
+    const [box, map] = [mini?.getClientRects().length && mini.getBoundingClientRect(), s.canvas?.getBoundingClientRect?.()];
+    const corner = box && map && box.left - map.left < 40 && box.top - map.top < s.dims.h / 3 ? { right: box.right - map.left + 8, bottom: box.bottom - map.top + 4 } : null;
+    const free = s.dims.w - ins.left - ins.right;
+    const said = s.size === "full" ? faceLines(s, m, Math.min(760, corner && free > 480 ? s.dims.w - corner.right - ins.right : free)) : [];
+    return { at: performance.now(), w: s.dims.w, h: s.dims.h, ins, corner, said, tall: said.length ? said.length * LINE + 10 : 0 };
+  }
+
+  //: Where the grid may start, in screen px from the map's left and top: past the names, the face's lines and the minimap.
+  function headsAt(s, m, k) {
+    const { ins, corner, tall } = m.face;
+    const [w, h] = [s.dims.w - ins.left - ins.right - 12, s.dims.h - ins.top - ins.bottom - tall - 12];
+    const { L, T, R } = headRoom(m, w, h, k);
+    const head = { L: ins.left + L, T: ins.top + tall + T, names: { L, T }, R };
+    const over = corner && (m.extent * k > w - L - R || m.extent * k > h - T);
+    if (over) [head.L, head.T] = [Math.max(head.L, corner.right), Math.max(head.T, corner.bottom)];
+    return head;
+  }
+
+  //: Where the grid's top left corner may be at zoom `k`, [lowest, highest] on each axis; one place where it fits.
+  function travel(s, m, k) {
+    const { ins } = m.face;
+    const { L, T, R } = headsAt(s, m, k);
+    const size = m.extent * k;
+    const along = (from, to) => (size <= to - from ? null : [to - size, from]);
+    const [right, bottom] = [s.dims.w - ins.right - R, s.dims.h - ins.bottom - 8];
+    return { x: along(L, right) || [L + (right - L - size) / 2, L + (right - L - size) / 2], y: along(T, bottom) || [T, T] };
+  }
+
+  //: **The camera the grid opens with** (`frameTree`): whole when its names can be read, else its first rows at a size
+  //: they can. Fit to screen asks for all of it (`s.fitWhole`). `box`: a category's own squares, as large as they can be read.
+  function camera(s, box) {
+    const m = s.tree.matrix;
+    m.face = faceOf(s, m);
+    const { ins, tall } = m.face;
+    const [w, h] = [s.dims.w - ins.left - ins.right - 12, s.dims.h - ins.top - ins.bottom - tall - 12];
+    const whole = (m.whole = wholeZoom(m, w, h));
+    const read = Math.max(whole, readZoom(m));
+    if (!box) {
+      const k = s.fitWhole ? whole : read;
+      const { x, y } = travel(s, m, k);
+      return { k, whole, x: x[1], y: y[1] };
+    }
+    const { L, T } = headsAt(s, m, read);
+    const k = Math.max(read, Math.min(1, (s.dims.w - L - ins.right) / (box[1].x - box[0].x), (s.dims.h - T - ins.bottom) / (box[1].y - box[0].y)));
+    const at = headsAt(s, m, k);
+    return { k, whole, x: at.L - box[0].x * k, y: at.T - box[0].y * k };
+  }
+
+  //: The wheel moves the rows, as it does a table's; no further than the first and the last of them.
+  function scroll(s, dx, dy) {
+    const m = s.tree.matrix;
+    const t = s.transform;
+    if (!m.face) return;
+    const { x, y } = travel(s, m, t.k);
+    const move = (at, by, [lo, hi]) => (by ? Math.max(Math.min(lo, at), Math.min(Math.max(hi, at), at - by)) - at : 0);
+    const [mx, my] = [move(t.x, dx, x), move(t.y, dy, y)];
+    if (!mx && !my) return;
+    s.userZoomed = true;
+    s.fitCheck = 0;
+    s.svg.interrupt().call(s.zoom.translateBy, mx / t.k, my / t.k);
+  }
+
+  const headPx = (m, k) => Math.max(TEXT, Math.min(14, m.cell * k - 3));
 
   function noteHeads(s, m, k, at) {
     const px = headPx(m, k);
     const kin = kinOf(s, m, at);
-    return m.notes.map((n, i) => ({ kin: kin?.has(n.id), mid: (i + 0.5) * m.cell, text: n.preview, px, weight: 400, row: at?.row === i, col: at?.col === i }));
+    return m.notes.map((n, i) => ({ kin: kin?.has(n.id), mid: (i + 0.5) * m.cell, text: nameOf(n), px, weight: 400, row: at?.row === i, col: at?.col === i }));
+  }
+
+  //: A category too thin for a line of its own gives way to the one before it; the one looked at never does.
+  function spaced(heads, k) {
+    let last = -Infinity;
+    return heads.filter((h) => {
+      if (!h.row && !h.col && (h.mid - last) * k < NAMED) return false;
+      last = h.mid;
+      return true;
+    });
   }
 
   function groupHeads(s, m, k, at) {
-    if (m.mode === "groups") return m.blocks.map((b, i) => ({ mid: (b.from + b.to) / 2, text: b.category || "Unfiled", tail: ` (${b.count})`, px: 12, weight: 600, row: at?.row === i, col: at?.col === i }));
+    if (m.mode === "groups") return spaced(m.blocks.map((b, i) => ({ mid: (b.from + b.to) / 2, text: b.category || "Unfiled", tail: ` (${b.count})`, px: TEXT, weight: 600, row: at?.row === i, col: at?.col === i })), k);
     const heads = m.bands.map((b) => ({ mid: ((b.from + b.to) / 2) * m.cell, text: b.category || "Unfiled", px: 12, weight: 600, colour: s.colourOf({ isGroup: true, category: b.category }) }));
-    //: A category too thin for a line of its own gives way to the one before it.
-    const kept = heads.filter((h, i) => i === 0 || (h.mid - heads[i - 1].mid) * k >= 13);
+    const kept = spaced(heads, k);
     //: The two notes looked at are named over their categories, on a plate.
-    for (const [side, i] of [["row", at?.row], ["col", at?.col]]) if (i >= 0) kept.push({ mid: (i + 0.5) * m.cell, text: m.notes[i].preview, px: 12, weight: 600, plate: true, only: side, [side]: true });
+    for (const [side, i] of [["row", at?.row], ["col", at?.col]]) if (i >= 0) kept.push({ mid: (i + 0.5) * m.cell, text: nameOf(m.notes[i]), px: 12, weight: 600, plate: true, only: side, [side]: true });
     return kept;
   }
 
   function paintHead(ctx, m, k, head, view, looking) {
     //: What there really is between the grid and the edge of the map (or whatever stands along it).
-    const room = { x: Math.min(300, (m.edge.x - view.left) * k - (m.edge.x > 0 ? 0 : m.ins.left)) - 14, y: Math.min(300, (m.edge.y - view.top) * k - m.ins.top) - 14 };
+    const { ins, tall } = m.face;
+    const room = { x: Math.min(300, (m.edge.x - view.left) * k - ins.left) - 14, y: Math.min(300, (m.edge.y - view.top) * k - ins.top - tall) - 14 };
     const say = (lit, width, far) => {
       const text = `${fitText(head.text, width - (head.tail ? textWidth(head.tail, head.px) : 0), head.px)}${head.tail || ""}`;
       ctx.font = fontOf(head.px, k, lit ? 700 : head.kin ? 600 : head.weight);
@@ -404,7 +507,7 @@
       const mid = Math.max((lo + Math.min(hi, view.bottom)) / 2, last + 14 / k);
       last = mid;
       ctx.fillStyle = ink().ink;
-      ctx.fillText(fitText(band.category || "Unfiled", (m.px.R) - 18, 12), x + 9 / k, mid);
+      ctx.fillText(fitText(band.category || "Unfiled", m.head.R - 18, 12), x + 9 / k, mid);
     }
   }
 
@@ -420,36 +523,74 @@
     ctx.strokeRect(col[0], row[0], col[1] - col[0], row[1] - row[0]);
   }
 
-  //: What the marks are, in the empty corner where the names meet.
-  function paintKey(ctx, s, m, k) {
-    if (m.edge.x > 0 || m.edge.y > 0) return;
-    const { muted, ink: dark, accent } = ink();
-    const rows = m.mode === "groups" ? [["A few links", accent, 0.2], ["Many links", accent, 0.6]] : [["Same category", s.colourOf({ isGroup: true, category: m.bands[0].category }), 0.9], ["Two categories", muted, 0.9]];
-    if (m.mode !== "groups" && s.edges.some((e) => e.kind === "similar")) rows.push(["Alike, no link", muted, 0]);
-    const x = -Math.min(m.margin, 116 / k);
-    let y = -8 / k - (rows.length * 15) / k;
-    ctx.textAlign = "left";
-    ctx.font = fontOf(11, k, 600);
-    ctx.fillStyle = dark;
-    ctx.fillText(m.mode === "groups" ? "A square" : "A square is a link", x, y);
-    ctx.font = fontOf(11, k);
-    for (const [words, colour, alpha] of rows) {
-      y += 15 / k;
-      ctx.fillStyle = ctx.strokeStyle = colour;
-      ctx.globalAlpha = alpha || 0.9;
-      ctx.lineWidth = 1.5 / k;
-      if (alpha) ctx.fillRect(x, y - 5 / k, 10 / k, 10 / k);
-      else ctx.strokeRect(x + 1 / k, y - 4 / k, 8 / k, 8 / k);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = dark;
-      ctx.fillText(words, x + 15 / k, y);
+  //: **What the map shows and what to do, on its face** (L-graph-10100): a bold line, a quiet one, and what each mark is,
+  //: wrapped to `wide` px and kept over the names however far the rows are scrolled.
+  function faceLines(s, m, wide) {
+    const touch = globalThis.matchMedia?.("(pointer: coarse)")?.matches;
+    const [press, point] = touch ? ["Tap", "Tap"] : ["Click", "Point at"];
+    const narrow = wide < 540;
+    const k = s.transform?.k || 1;
+    const all = m.extent * k <= Math.min(s.dims.h, s.dims.w) && k <= (m.whole || 0) * 1.001;
+    const zoom = `${touch ? "Pinch" : "Ctrl and scroll"} to zoom`;
+    const more = !all ? ` ${touch ? "Drag" : "Scroll"} for more rows${touch ? "" : `, ${zoom}`}.` : isNamed(m, k) ? "" : ` ${zoom} in for every name.`;
+    const grouped = m.mode === "groups";
+    const what = grouped ? "A number is how many links join two categories." : "A filled square: the note on its row and the note above it are linked.";
+    const act = grouped
+      ? `${press} one to see its notes, a row each.${narrow ? "" : ` ${m.blocks.reduce((sum, b) => sum + b.count, 0)} notes are too many for that at once.`}`
+      : `${point} a square to read both names.${narrow ? "" : more}`;
+    const lines = [];
+    for (const [text, strong] of [[what, true], [act, false]]) {
+      let line = "";
+      for (const word of text.split(" ")) {
+        if (line && textWidth(`${line} ${word}`, TEXT) * (strong ? 1.08 : 1) > wide) lines.push({ text: line, strong }), (line = "");
+        line = line ? `${line} ${word}` : word;
+      }
+      lines.push({ text: line, strong });
     }
+    if (grouped) return lines;
+    const marks = [["Linked, one category", s.colourOf({ isGroup: true, category: m.bands[0].category }), true], ["Linked, two categories", null, true]];
+    if (s.edges.some((e) => e.kind === "similar")) marks.push(["Alike, not linked", null, false]);
+    let row = null;
+    for (const [words, colour, full] of marks) {
+      const size = textWidth(words, TEXT) + 32;
+      if (!row || row.at + size > wide + 16) lines.push((row = { marks: [], at: 0 }));
+      row.marks.push({ words, colour, full, x: row.at });
+      row.at += size;
+    }
+    return lines;
+  }
+
+  function paintFace(ctx, s, m, k, view) {
+    const { ins, corner, said } = m.face;
+    const wide = Math.max(...said.map((line) => line.at || textWidth(line.text, TEXT) * (line.strong ? 1.08 : 1)));
+    const from = corner && s.dims.w - ins.left - ins.right > 480 ? corner.right : ins.left;
+    //: Over the names where there is room for it, never past the map's right edge.
+    const left = Math.max(from, Math.min((m.edge.x - view.left) * k - m.head.names.L, s.dims.w - ins.right - wide));
+    ctx.save();
+    ctx.translate(view.left + left / k, view.top + (ins.top + LINE / 2) / k);
+    ctx.scale(1 / k, 1 / k);
+    ctx.textAlign = "left";
+    said.forEach((line, i) => {
+      const y = i * LINE;
+      ctx.font = fontOf(TEXT, 1, line.strong ? 600 : 400);
+      ctx.fillStyle = line.marks || line.strong ? ink().ink : ink().muted;
+      if (!line.marks) return ctx.fillText(line.text, 0, y);
+      for (const { words, colour, full, x } of line.marks) {
+        ctx.fillStyle = ctx.strokeStyle = colour || ink().muted;
+        ctx.lineWidth = 1.5;
+        if (full) ctx.fillRect(x, y - 5, 10, 10);
+        else ctx.strokeRect(x + 1, y - 4, 8, 8);
+        ctx.fillStyle = ink().ink;
+        ctx.fillText(words, x + 15, y);
+      }
+    });
+    ctx.restore();
   }
 
   //: A category's links among its own notes, on a plate over their dots.
   function paintWithin(ctx, m, k) {
     ctx.textAlign = "center";
-    ctx.font = fontOf(11, k, 600);
+    ctx.font = fontOf(TEXT, k, 600);
     m.blocks.forEach((b, i) => {
       const [text, mid] = [String(m.counts[i][i]), (b.from + b.to) / 2];
       const w = text.length * 7 + 10;
@@ -461,24 +602,6 @@
       ctx.fillStyle = ink().ink;
       ctx.fillText(text, mid, mid);
     });
-  }
-
-  //: Under a grouped grid, why it is grouped, on as many lines as it takes.
-  function paintSaid(ctx, s, m, k) {
-    ctx.textAlign = "left";
-    ctx.fillStyle = ink().muted;
-    ctx.font = fontOf(12, k);
-    const wide = ((m.margin + m.extent) * k) || 300;
-    let [line, y] = ["", m.extent + 20 / k];
-    for (const word of [...matrixLine(s.tree).split(" "), null]) {
-      if (word !== null && textWidth(`${line} ${word}`, 12) <= wide) {
-        line = line ? `${line} ${word}` : word;
-        continue;
-      }
-      ctx.fillText(line, -m.margin, y);
-      y += 16 / k;
-      line = word;
-    }
   }
 
   //: The two names and what is between them, on a plate beside the square.
@@ -538,14 +661,14 @@
     }
     const edge = pairEdge(s, m, at);
     const state = !edge ? "Not linked" : edge.kind === "similar" ? "Alike, not linked" : "Linked";
-    return [cutName(m.notes[at.row].preview, 44), cutName(m.notes[at.col].preview, 44), state];
+    return [cutName(nameOf(m.notes[at.row]), 60), cutName(nameOf(m.notes[at.col]), 60), state];
   }
 
   //: The place under a world point: a square is a row and a column, a name only its own; null off the grid and its names.
   function placeAt(s, m, x, y) {
     const k = s.transform?.k || 1;
     const { edge, head, extent } = m;
-    const near = head && x >= edge.x - head.L / k && y >= edge.y - head.T / k && x < extent && y < extent;
+    const near = head && x >= edge.x - head.names.L / k && y >= edge.y - head.names.T / k && x < extent && y < extent;
     if (!near || (x < edge.x && y < edge.y)) return null;
     const line = (v) => (m.mode === "groups" ? blockAt(s.tree, v) : Math.floor(v / m.cell));
     const at = { row: y >= edge.y ? line(y) : -1, col: x >= edge.x ? line(x) : -1 };
@@ -569,7 +692,7 @@
     if (!m.head) return null;
     const grouped = m.mode === "groups";
     const place = grouped ? placeAt(s, m, x, y) : null;
-    const beside = !grouped && x > m.extent && x < m.extent + m.px.R / k;
+    const beside = !grouped && x > m.extent && x < m.extent + m.head.R / k;
     const i = beside ? m.bands.findIndex((b) => y >= b.from * m.cell && y < b.to * m.cell) : place && (place.row < 0 || place.col < 0) ? Math.max(place.row, place.col) : -1;
     if (i < 0) return null;
     const [lo, hi] = grouped ? span(m, i) : [m.bands[i].from * m.cell, m.bands[i].to * m.cell];
@@ -579,28 +702,45 @@
   //: The note whose name is under a world point, so a name is hovered and pressed as its dot is.
   function noteAt(s, x, y) {
     const m = s.tree.matrix;
-    if (m.mode === "groups" || !named(m, s.transform?.k || 1)) return null;
+    if (m.mode === "groups" || !isNamed(m, s.transform?.k || 1)) return null;
     const edge = m.edge || { x: 0, y: 0 };
     if ((x < edge.x) === (y < edge.y)) return null;
     const [out, along] = x < edge.x ? [edge.x - x, y] : [edge.y - y, x];
-    if (along < 0 || along > m.extent || out * (s.transform?.k || 1) > (x < edge.x ? m.head.L : m.head.T)) return null;
+    if (along < 0 || along > m.extent || out * (s.transform?.k || 1) > (x < edge.x ? m.head.names.L : m.head.names.T)) return null;
     return m.notes[Math.min(m.n - 1, Math.floor(along / m.cell))] || null;
   }
 
-  //: An arrow key: up and down go to another note's row, left and right along it, a square at a time.
-  function step(s, from, direction) {
+  //: The square under a world point, or null.
+  function squareAt(s, x, y) {
+    const at = placeAt(s, s.tree.matrix, x, y);
+    return at && at.row >= 0 && at.col >= 0 ? at : null;
+  }
+
+  //: **A square of a grid too big for a row each opens its own notes**: the categories a press on it leaves on the map,
+  //: or null where there is nothing to open (a grid of notes, or two categories still past the cap).
+  function opens(s, at) {
+    const m = s.tree.matrix;
+    if (m.mode !== "groups" || !at) return null;
+    const blocks = [...new Set([at.row, at.col])].map((i) => m.blocks[i]);
+    return blocks.reduce((sum, b) => sum + b.count, 0) > MATRIX_CAP ? null : new Set(blocks.flatMap((b) => b.holds));
+  }
+
+  //: An arrow key: up and down go to another row, left and right along it, a square at a time (`by` of them for the page keys).
+  function step(s, from, direction, by = 1) {
     const m = s.tree.matrix;
     const start = m.index?.get(from?.id);
-    if (m.mode === "groups" || start === undefined) return null;
+    if (start === undefined) return null;
     const at = m.at?.keys && m.notes[m.at.row] === from ? { ...m.at } : { row: start, col: start };
-    const by = { up: ["row", -1], down: ["row", 1], left: ["col", -1], right: ["col", 1] }[direction];
-    const diagonal = at.row === at.col && by[0] === "row";
-    at[by[0]] = Math.max(0, Math.min(m.n - 1, at[by[0]] + by[1]));
+    const [axis, sign] = { up: ["row", -1], down: ["row", 1], left: ["col", -1], right: ["col", 1] }[direction];
+    const diagonal = at.row === at.col && axis === "row";
+    at[axis] = Math.max(0, Math.min(m.n - 1, at[axis] + sign * by));
     if (diagonal) at.col = at.row;
     m.at = { ...at, keys: true };
+    const middle = (i) => (span(m, i)[0] + span(m, i)[1]) / 2;
     const [row, col, state] = pairWords(s, m, at);
-    const spot = { x: (at.col + 0.5) * m.cell, y: (at.row + 0.5) * m.cell };
-    return { node: m.notes[at.row], spot, words: at.row === at.col ? `${row}, row ${at.row + 1} of ${m.n}.` : `${row} and ${col}: ${state}.` };
+    const own = at.row === at.col;
+    const words = m.mode === "groups" ? `${row}${own ? "" : ` and ${col}`}: ${state}.${opens(s, at) ? " Press Enter for its notes, a row each." : ""}` : own ? `${row}, row ${at.row + 1} of ${m.n}.` : `${row} and ${col}: ${state}.`;
+    return { node: m.notes[at.row], spot: { x: middle(at.col), y: middle(at.row) }, words };
   }
 
   //: What the map says about itself, on its face when grouped and in the stats line's tooltip always.
@@ -608,7 +748,7 @@
     const m = tree && tree.matrix;
     if (m && m.mode === "groups") {
       const notes = m.blocks.reduce((sum, b) => sum + b.count, 0);
-      return `${notes} notes are too many for a row each (${m.cap} at most), so this is grouped by category: a square says how many links join the two. Filter to fewer for one square per link.`;
+      return `${notes} notes are too many for a row each (${m.cap} at most), so this is grouped by category: a square says how many links join the two. Click one for its own notes, a row each.`;
     }
     return "each square is a link between the note on its row and the note on its column; point at one for both names. Notes are filed by category, best-linked first.";
   }

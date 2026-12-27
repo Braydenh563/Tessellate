@@ -705,7 +705,12 @@ function gcKeepStraight(s, nodes) {
     const shape = `${prefs.get("graph-spread", "50")}/${prefs.get("graph-gravity", "50")}`;
     const was = s.treeShape;
     s.treeShape = shape;
-    return reframe || !gcAutoFitDone(s) || (!s.userZoomed && was !== undefined && was !== shape);
+    //: A Matrix that turns from categories to notes, or back, is another drawing: the camera of the one is nowhere in the other.
+    const grid = s.tree.matrix?.mode;
+    const turned = grid !== s.gridMode;
+    s.gridMode = grid;
+    if (turned) s.userZoomed = s.fitWhole = false;
+    return turned || reframe || !gcAutoFitDone(s) || (!s.userZoomed && was !== undefined && was !== shape);
   }
 
   //: A folded or hidden box (no size) keeps the canvas it had, as `gcResize` does.

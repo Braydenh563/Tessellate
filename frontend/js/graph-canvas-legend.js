@@ -247,19 +247,29 @@
     }
   }
 
+  //: Only these categories left on the map (a Matrix's square, pressed); the key leads with the way back. False for none.
+  function gcShowOnly(kept) {
+    if (!kept) return false;
+    for (const { category } of gcTab.nodes) if (!kept.has(category)) graphHiddenCategories.add(category);
+    gcTab.tree?.unpoint?.();
+    renderGraph();
+    announce(`Showing only ${[...kept].map((name) => name || "Unfiled").join(" and ")}. Show all, in the key, brings the rest back.`);
+    return true;
+  }
+
   //: What leads the key whatever the rule: the way back for hidden notes, then the reader's own groups.
   function gcLegendLead(legend, groups, s) {
-    if (s.hiddenIds.size) {
-      const hidden = document.createElement("button");
-      hidden.className = "legend-item legend-toggle legend-off";
-      hidden.title = "Show the hidden notes again"; hidden.setAttribute("aria-description", "Show the notes hidden from this map again");
-      hidden.textContent = `${s.hiddenIds.size} hidden on this map. Show`;
-      hidden.addEventListener("click", () => {
-        s.hiddenIds.clear();
+    const back = (held, text, title) => {
+      if (!held.size) return;
+      const button = Object.assign(document.createElement("button"), { className: "legend-item legend-toggle legend-back", title, textContent: text });
+      button.addEventListener("click", () => {
+        held.clear();
         renderGraph();
       });
-      legend.appendChild(hidden);
-    }
+      legend.appendChild(button);
+    };
+    back(s.hiddenIds, `${s.hiddenIds.size} hidden on this map. Show`, "Show the notes hidden from this map again");
+    back(graphHiddenCategories, `${nounCount(graphHiddenCategories.size, "category", "categories")} hidden. Show all`, "Show every category on the map again");
     // Groups lead the legend whatever the rule: they paint over it.
     groups.forEach((group, index) => {
       const off = Boolean(group.hiddenOnMap);
@@ -354,19 +364,11 @@
           }
         );
       }
-      if (graphHiddenCategories.size) {
-        // The category filters still apply in this mode, they just have no
-        // controls. Saying so beats a map quietly missing notes.
-        const note = document.createElement("span");
-        note.className = "legend-item";
-        note.textContent = `${graphHiddenCategories.size} category filter${
-          graphHiddenCategories.size === 1 ? "" : "s"
-        } still on: switch to “By category” to change them`;
-        legend.appendChild(note);
-      }
       return;
     }
-    for (const category of data.categories) {
+    //: The categories on the map first: with ten hidden, the two that are not were past the fold.
+    const isOff = (category) => graphHiddenCategories.has(category);
+    for (const category of [...data.categories].sort((a, b) => isOff(a) - isOff(b))) {
       const off = graphHiddenCategories.has(category);
       entry(
         off ? `Show ${category} again` : `Hide ${category} from the map`,
@@ -581,5 +583,5 @@
     });
   })();
 
-  Object.assign(GC, { gcSitsTogether, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  Object.assign(GC, { gcShowOnly, gcSitsTogether, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

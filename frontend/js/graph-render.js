@@ -282,9 +282,12 @@
     return best;
   }
 
+  //: Where the keys start: a Matrix's first row, any other map's first note.
+  const graphFirstNode = () => gcTab.tree?.matrix?.notes[0] || graphNodesRef[0];
+
   //: An arrow key in a Matrix: to the next square of it, the pair said. False in every other layout.
-  function graphStepSquare(current, direction) {
-    const to = gcTab.tree?.step?.(gcTab, current, direction);
+  function graphStepSquare(current, direction, by) {
+    const to = gcTab.tree?.step?.(gcTab, current, direction, by);
     if (!to) return false;
     if (to.node !== current) focusGraphNode(to.node, { announceIt: false, spot: to.spot });
     else gcRequestDraw(), graphKeepInView(to.spot);
@@ -299,6 +302,7 @@
       pickTraceEnd(current);
       return;
     }
+    if (GraphCanvasKit.gcShowOnly(gcTab.tree?.opens?.(gcTab))) return;
     const link = gcTab.tree?.pairEdge?.(gcTab, current);
     if (link) {
       const { clientX, clientY } = graphNodeScreenPoint(current);
@@ -432,7 +436,7 @@
       const from = event.relatedTarget;
       const kept = graphNodeById(graphKeyboardId);
       if (!kept && (!from || from.closest(".graph-popup, .action-menu, .pointer-menu-host"))) return;
-      focusGraphNode(kept || graphNodesRef[0]);
+      focusGraphNode(kept || graphFirstNode());
     });
     box.addEventListener("blur", () => {
       graphHoveredId = null;
@@ -457,7 +461,7 @@
       //: A button inside a popup (Private, Add to map) keeps its own Space and Enter (INBOX 1736: the map ate them to open a note).
       if (event.target?.closest?.(".graph-popup")) return;
       if (!graphNodesRef?.length) return;
-      const current = graphNodeById(graphKeyboardId) || graphNodesRef[0];
+      const current = graphNodeById(graphKeyboardId) || graphFirstNode();
 
       if (graphKeyboardZoomPan(event)) return;
 
@@ -509,6 +513,9 @@
         else announce("No note in that direction.");
         return;
       }
+      //: A Matrix's rows can be hundreds: ten at a time, the first and the last.
+      const far = { PageUp: ["up", 10], PageDown: ["down", 10], Home: ["up", Infinity], End: ["down", Infinity] }[event.key];
+      if (far && !event.altKey && graphStepSquare(current, ...far)) return event.preventDefault();
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         graphEnterNode(current);

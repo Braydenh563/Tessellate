@@ -2630,6 +2630,9 @@ html {
 .legend-toggle:is(:focus-visible, :has(:focus-visible)) {
   background: var(--row-hover-bg);
 }
+.legend-toggle.legend-back {
+  font-weight: 600;
+}
 .legend-toggle.legend-off {
   opacity: 0.4;
   text-decoration: line-through;

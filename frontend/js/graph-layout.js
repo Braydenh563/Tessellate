@@ -642,6 +642,17 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   }
   if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
   if (own && gcTab.tree?.fill) return GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant); //: laid out for the room there is
+  const cam = own && gcTab.tree?.camera?.(gcTab, nodes === gcTab.tree.frame ? null : nodes);
+  if (cam) {
+    //: Its own words say there are more rows (graph-matrix.js), so no toast does.
+    GraphCanvasKit.gcSayPart(false);
+    graphZoomFloor(svg, zoomBehavior, cam.whole);
+    if (!graphMinimapFinite(cam.x, cam.y, cam.k)) return;
+    const to = d3.zoomIdentity.translate(cam.x, cam.y).scale(cam.k);
+    if (instant) svg.interrupt().call(zoomBehavior.transform, to);
+    else graphGlide(svg, zoomBehavior, "transform", [to], 700);
+    return;
+  }
   //: A map seen whole hides the minimap (`graph-minimap-redundant`), so its corner is free: the column kept for it put a
   //: Tree 80 px right of centre (the owner, 2026-12-26: "quite to the right").
   const whole = nodes.length > 0 && nodes.every((n) => n.corner);
