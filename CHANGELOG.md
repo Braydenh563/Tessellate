@@ -40,7 +40,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
 - A look other than Quiet, Paper or Mono no longer restyles the whole page a moment after start (95 ms on a slow computer).
-- Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
 - Compact mind maps: a topic's + and link buttons step back to one + before they reach the next topic, and a mirrored topic's touch area grows away from its words.
 - Settings, Appearance, Colour: Change colours lets the palette follow the time of day (four parts) or the season, from the first paint; choosing a palette by hand keeps that one.
 - Mind maps: after naming a topic its bar comes back, and Alt+Shift+L opens the Branch line menu beside it instead of in the window's top left corner.
