@@ -579,6 +579,21 @@ def test_a_window_restored_to_more_than_the_work_area_is_brought_back(caplog, bo
         assert form.Bounds.Width <= 2560 and form.Bounds.Height <= 1504
 
 
+def test_a_window_maximised_again_before_the_queued_size_runs_keeps_its_maximised_size(caplog):
+    """Restore then maximise (the second copy's handover): the size must not land on the maximised window (L-general-10703)."""
+    caplog.set_level(logging.INFO, logger=window_fit.logger.name)  # the watcher waits for the log to be live
+    clock, form = _Clock(), _StateForm(state=2)
+    watch = _watch(form, _User32Win(), clock)
+    form.run_queued()
+    form.RestoreBounds = _box(**dict(zip(("X", "Y", "Width", "Height"), MAXIMISED)))
+    form.WindowState = 0
+    _settle(watch, clock, _xywh(form.Bounds))
+    form.WindowState = 2
+    before = _xywh(form.Bounds)
+    form.run_queued()
+    assert _xywh(form.Bounds) == before
+
+
 def test_a_normal_window_the_owner_stretched_is_left_alone():
     clock, form = _Clock(), _StateForm()
     watch = _watch(form, _User32Win(), clock)

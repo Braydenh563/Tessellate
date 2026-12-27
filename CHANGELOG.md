@@ -25,7 +25,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Flashcards, entities, note groups and earlier versions can be counted and listed like notes ("flashcards due today", "how many people are in my notes").
 - A chat turn that runs out of time says the model did not answer in time, not that it is off; no message names Ollama when you use another server.
 - A model that lists your newest notes now shows them as the same note cards the app draws itself, not as prose alone.
+- Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
+- Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
+- Speed: a mind map makes a topic's add buttons when it is pointed at, focused or selected; a 500-topic map opens in about 860 ms of CPU, from 970.
+- Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
+- Tests: the Windows read-only day asks the disk itself to be read-only, and says so when it will not turn; that day has not passed on Windows yet.
+- Windows: a maximised window that was minimised no longer reopens flagged maximised at its small size.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.
