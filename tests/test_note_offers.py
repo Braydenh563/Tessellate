@@ -6,11 +6,13 @@ its reason; never on quoted words; at most five. `ai/offers.py`,
 
 from __future__ import annotations
 
+import json
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
 from tessellate.ai import offers
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import Category, Entry, Reminder
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 10, 10, 14, 0, tzinfo=timezone.utc)
@@ -161,9 +163,7 @@ def test_an_equals_with_no_answer_gets_it_on_the_same_line_not_after_the_blank_l
 
 def test_a_long_note_sends_a_window_under_the_route_cap_never_the_whole_note():
     """L-general-466: the editor posted the whole note per pause and /read/offers refused over 100,000."""
-    import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -181,3 +181,42 @@ console.log(JSON.stringify({ short: noteOfferWindow({ selectionStart: 3 }, "hi")
     assert out == {"short": "hi", "head": 20000, "caret": True, "tail": 20000, "mid": 20000}
     assert out["mid"] < 100_000  # OffersBody.content max_length
     assert "content: noteOfferWindow(state.field, text)" in js
+
+
+def test_a_reminder_the_note_has_is_not_offered_again(session):
+    """Opened to be edited, a note with its reminder set offered the same one once more, and a press made a twin."""
+    note = Entry(content="Optician on 14 October at 2pm")
+    session.add(note)
+    session.flush()
+    session.add(Reminder(text="Optician", due_at=datetime(2026, 10, 14, 14, 0, tzinfo=timezone.utc), entry_id=note.id))
+    session.flush()
+    assert offers.offers(session, note.content, now=NOW, entry_id=note.id) == []
+    moved = offers.offers(session, "Optician on 15 October at 2pm", now=NOW, entry_id=note.id)
+    assert [o["value"]["due_at"] for o in moved] == ["2026-10-15T14:00+00:00"]
+    assert _kinds(offers.offers(session, note.content, now=NOW)) == ["reminder"]
+
+
+def test_a_reminder_made_before_the_save_joins_the_note(client):
+    """Blind test, 2026-12-27: made from the chip and then saved, it named no note, so moving the note's day left it behind."""
+    source = (ROOT / "frontend/js/quickadd.js").read_text(encoding="utf-8")
+    rings = source[source.index("  const noteRings = {"):]
+    rings = rings[: rings.index("\n  };") + 5]
+    script = f"""
+      {rings}
+      noteRings.made.push(Promise.resolve({{ id: 4 }}), Promise.reject(new Error("no")));
+      noteRings.ids().then((ids) => console.log(JSON.stringify(ids)));
+    """
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=20)
+    assert json.loads(done.stdout) == [4], done.stderr
+    save = (ROOT / "frontend/js/capture-save.js").read_text(encoding="utf-8")
+    assert save.count("await captureCarries(payload, content)") == save.count('await apiJson("/entries", { method: "POST"') == 2
+
+    def ring(**more):
+        return client.post("/reminders", json={"text": "Dentist", "due_at": "2027-01-06T16:00:00", **more}).json()["id"]
+
+    other = client.post("/entries", json={"content": "Another note"}).json()["id"]
+    mine, theirs = ring(), ring(entry_id=other)
+    note = client.post("/entries", json={"content": "Dentist on 6 January 2027 at 4pm", "reminder_ids": [mine, theirs, 9999]}).json()["id"]
+    assert client.get(f"/reminders/{mine}").json()["entry_id"] == note
+    #: One that already has its note keeps it, and one that is gone is passed over.
+    assert client.get(f"/reminders/{theirs}").json()["entry_id"] == other

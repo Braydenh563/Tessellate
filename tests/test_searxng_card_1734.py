@@ -105,3 +105,12 @@ def test_the_disclosure_body_is_inset_from_its_summary():
 def test_the_live_label_is_in_the_design_recipe_index():
     design = design_text()
     assert "`is-live`" in design
+
+
+def test_the_buttons_wait_for_the_first_answer():
+    """Start read "Start SearXNG" on a computer without it until the status came, and a
+    press in that moment started an install with no word of it. A lost answer gives them back."""
+    for name in ("searxng-start", "searxng-stop"):
+        assert re.search(rf'<button id="{name}"[^>]* disabled', INDEX), name
+    lost = JS[JS.index("async function refreshSearxngHost"):JS.index("if (!info.backend)")]
+    assert "start.disabled = stop.disabled = false" in lost

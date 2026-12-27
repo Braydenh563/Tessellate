@@ -72,8 +72,8 @@ _TOPICS_CACHE_MAX = 8
 
 
 def _said_once(topic: dict) -> str:
-    """A topic's keywords with each word once, and none that names nothing ("the") or that its title or a longer keyword
-    already holds: "companion" stood 45 times in one entry, and "caption" is found inside "captions". The search looks
+    """A topic's keywords with each word once, and none its title or a longer keyword already holds, nor those that name
+    nothing ("the"): "companion" stood 45 times in one entry, and "caption" is found inside "captions". The search looks
     for the typed letters in the title and the keywords together, so none is lost."""
     titled = topic["title"].lower().split()
     words = [w for w in dict.fromkeys(word.strip("(),") for word in topic["find"].split()) if w and w not in meaning.FILLER]

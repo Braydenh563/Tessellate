@@ -435,15 +435,6 @@ function renderAttachments() {
 //: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
 
-//: "In Weekly review", or "In Weekly review and 2 more": where a file or a
-//: picture is used, which places it better than a generated filename does.
-function notePickerUsedIn(row) {
-  const used = Array.isArray(row.used_by) ? row.used_by : [];
-  const first = used[0]?.label;
-  if (!first) return "";
-  return used.length > 1 ? `In ${first} and ${used.length - 1} more` : `In ${first}`;
-}
-
 //: One line of facts, the parts that exist joined by a middle dot.
 function notePickerFacts(...parts) {
   return parts.filter(Boolean).join(" · ");
@@ -709,17 +700,6 @@ function chatDeleteUndo(gone, after = () => {}) {
 
 //: **Every chat write is on the undo bar** (CHAT_PLAN 8 row 5): the helpers
 //: are chat-undo.js, fetched on the first write, out of the boot scripts.
-async function promptTitle(message, initial) {
-  const asked = promptDialog(message, initial);
-  //: A blank title cannot be saved (the field is required, so Save says
-  //: so in place), which makes "" mean one thing: Esc or Cancel, and that
-  //: changes nothing, so nothing is said (AI19; it toasted "Title kept.").
-  const field = document.querySelector(".prompt-card input");
-  field.maxLength = 120;
-  field.required = true;
-  return (await asked)?.trim() || null;
-}
-
 function chatWriteRecord(name, ...args) {
   lazyScript("/js/chat-undo.js").then(() => window[name](...args));
 }

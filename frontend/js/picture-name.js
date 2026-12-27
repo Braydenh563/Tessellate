@@ -155,5 +155,14 @@
     }
   }
 
-  Object.assign(window, { pictureName, bookmarkKind });
+  //: "In Weekly review", or "In Weekly review and 2 more": where a file or a
+  //: picture is used, which places it better than a generated filename does.
+  function notePickerUsedIn(row) {
+    const used = Array.isArray(row.used_by) ? row.used_by : [];
+    const first = used[0]?.label;
+    if (!first) return "";
+    return used.length > 1 ? `In ${first} and ${used.length - 1} more` : `In ${first}`;
+  }
+
+  Object.assign(window, { pictureName, bookmarkKind, notePickerUsedIn });
 })();

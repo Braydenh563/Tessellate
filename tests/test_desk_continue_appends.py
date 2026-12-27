@@ -27,7 +27,7 @@ class _Client:
         self.messages = messages
         return {"content": self.reply}
 
-    def chat_stream(self, model, messages, **_):
+    def chat_stream(self, model, messages, mode=None, **_):
         self.messages = messages
         for i in range(0, len(self.reply), 7):
             yield {"content_delta": self.reply[i : i + 7]}

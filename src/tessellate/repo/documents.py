@@ -11,15 +11,19 @@ name and is passed in, so it is defined where it is read.
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import re
 from collections import Counter
 from collections.abc import Callable
 from datetime import datetime
+from pathlib import Path
 
 from sqlalchemy import func, or_, select
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
 
+from tessellate.core import sealed_files
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Document,
@@ -607,3 +611,40 @@ def any_title(session: Session, document_id: int) -> str | None:
     """A document's title whatever its state, for a stop on a graph route."""
     row = session.get(Document, document_id)
     return row.title if row is not None else None
+
+
+_MEDIA_ADDRESS = re.compile(r"\]\(/media/[^)\s]*")
+
+
+def _picture_bytes(data_dir: Path, content: str) -> list[object]:
+    """What each picture the words name holds: two uploads of one picture have two addresses. One that is not there is
+    None; one sealed with no key at hand is like no other."""
+    held: list[object] = []
+    for address in re.findall(r"\]\((/media/[^\s)]+)", content):
+        file = data_dir / "media" / Path(address).name
+        try:
+            held.append(hashlib.sha256(sealed_files.read(file)).digest() if file.is_file() else None)
+        except sealed_files.SealedLocked:
+            held.append(object())
+    return held
+
+
+def already_here(session: Session, data_dir: Path, title: str, content: str, shut: Callable[[Session, str], bool]) -> Document | None:
+    """The oldest document of this space with these words: an import answers with it, no second copy (L-general-8512).
+
+    Private documents, and those of a space `shut` says is private, are left out: their titles and words stay behind the lock."""
+    text = content.strip()
+    if not text:
+        return None
+    pictured = "](/media/" in text
+    query = select(Document).where(
+        Document.deleted_at.is_(None), Document.is_private.is_(False),
+        Document.title == title if pictured else func.trim(Document.content, " \t\r\n") == text,
+    ).order_by(Document.id)
+    for other in session.scalars(query):
+        if shut(session, other.workspace_id):
+            continue
+        if not pictured or (_MEDIA_ADDRESS.sub("](", other.content.strip()) == _MEDIA_ADDRESS.sub("](", text)
+                            and _picture_bytes(data_dir, other.content) == _picture_bytes(data_dir, text)):
+            return other
+    return None

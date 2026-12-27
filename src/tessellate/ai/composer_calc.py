@@ -235,33 +235,14 @@ def _between(text: str, today: date) -> Reply | None:
         return None
     low, high = sorted((a, b))
     unit = (found.group("unit") or "days").lower()
-    if _WORKED.match(unit):  # both days are worked, so the first counts too
-        low -= timedelta(1)
-    words = _gap_words(low, high, unit)
-    low = min(a, b)
+    words = _worked_days(low, high) if _WORKED.match(unit) else recognise_questions.gap_words(low, high, unit)
     return _computed(f"From {_long(low)} to {_long(high)} is {words}.", f"the days from {_long(low)} to {_long(high)}")
 
 
-def _gap_words(low: date, high: date, unit: str) -> str:
-    """The gap between two days in the unit asked: days with their weeks,
-    weeks to a decimal, or whole months and the days left over."""
-    days = (high - low).days
-    if _WORKED.match(unit):
-        worked = sum((low + timedelta(n)).weekday() < 5 for n in range(1, days + 1))
-        return f"{worked} working day{'s' if worked != 1 else ''} (Monday to Friday, public holidays not taken out)"
-    weeks, rest = divmod(days, 7)
-    if unit.startswith("week"):
-        return f"{days / 7:.1f} weeks ({days} days)"
-    if unit == "months":
-        months = (high.year - low.year) * 12 + high.month - low.month - (1 if high.day < low.day else 0)
-        return f"{months} month{'s' if months != 1 else ''} and {(high - recognise_questions.shift_day(low, months, 'month', 1)).days} days ({days} days)"
-    tail = f" ({weeks} week{'s' if weeks != 1 else ''}" + (f" and {rest} day{'s' if rest != 1 else ''}" if rest else "") + ")" if days >= 14 else ""
-    return f"{days} day{'s' if days != 1 else ''}{tail}"
-
-
-def _countdown_words(today: date, target: date, unit: str) -> str:
-    low, high = sorted((today, target))
-    return _gap_words(low, high, "days" if unit == "sleeps" else unit)
+def _worked_days(low: date, high: date) -> str:
+    """The weekdays of a span, its first day and its last among them."""
+    worked = sum((low + timedelta(n)).weekday() < 5 for n in range((high - low).days + 1))
+    return f"{worked} working day{'s' if worked != 1 else ''} (Monday to Friday, public holidays not taken out)"
 
 
 def _countdown(text: str, today: date, mood: compose.Mood) -> Reply | None:
@@ -276,7 +257,7 @@ def _countdown(text: str, today: date, mood: compose.Mood) -> Reply | None:
     if target is None:
         return None
     key = "today" if target == today else "until" if target > today else "until_past"
-    words = _countdown_words(today, target, unit)
+    words = recognise_questions.gap_words(*sorted((today, target)), unit)
     line = compose.frame(key, mood, when=_long(target), words=words)
     return _computed(line, f"the days from today to {found.group('d').strip()}")
 
@@ -290,7 +271,7 @@ def _since(text: str, today: date, mood: compose.Mood) -> Reply | None:
     if ago is None:
         return None
     target = date.fromordinal(today.toordinal() - ago)
-    words = _countdown_words(today, target, unit)
+    words = recognise_questions.gap_words(*sorted((today, target)), unit)
     line = compose.frame("since", mood, when=_long(target), words=words)
     return _computed(line, f"the days from {phrase} to today")
 

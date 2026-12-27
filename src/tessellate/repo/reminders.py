@@ -415,6 +415,18 @@ def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001
     reminder.due_at = clock.aware_utc(to)
 
 
+def copy_series(session: Session, copy: Reminder, of: int) -> None:
+    """A copy's repeat as that of the one it was made from: the days that one leaves out (a moved time left out plain,
+    its own reminder standing for the first series), and the day of the month it means while the copy starts where it
+    did."""
+    source = session.get(Reminder, of)
+    if source is None or copy.recurring == "none" or source.recurring != copy.recurring:
+        return
+    copy.skip_dates = event_times.kept_skips(dict.fromkeys(event_times.skipped(source.skip_dates), ""))
+    if clock.naive_utc(copy.due_at) == clock.naive_utc(source.due_at):
+        copy.repeat_day = source.repeat_day
+
+
 def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> None:
     """Done, or for a repeating reminder its next time: the rule is rolled on
     from the due time (`recognise.next_occurrence`) until it is ahead of now,
@@ -491,6 +503,14 @@ def set_already(session: Session, entry_ids: list[int], since: datetime) -> list
         Reminder.deleted_at.is_(None), or_(Reminder.entry_id.in_(entry_ids), Reminder.due_at >= since)
     )
     return [(row[0], row[1], row[2]) for row in session.execute(query)]
+
+
+def repeating(session: Session) -> set:
+    """What already repeats: the words of every open repeating reminder, and (note, rule) of each made from a note."""
+    rows = session.execute(select(Reminder.entry_id, Reminder.recurring, Reminder.text).where(
+        Reminder.deleted_at.is_(None), Reminder.done.is_(False), Reminder.recurring.is_not(None), Reminder.recurring.not_in(("", "none"))
+    )).all()
+    return {row[2].casefold() for row in rows} | {(row[0], row[1]) for row in rows if row[0] is not None}
 
 
 def open_on_notes(session: Session, entry_ids: list[int]) -> list[Reminder]:

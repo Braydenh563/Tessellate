@@ -15,7 +15,8 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick, chat_service_any, chat_service_walk, chat_web, onebox
+from tessellate.api import chat_by_name, chat_chips, chat_general, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick
+from tessellate.api import chat_service_any, chat_service_walk, chat_web, onebox
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -265,6 +266,15 @@ def _instead_of_a_miss(req: _StreamRequest, prepared: dict, result: dict, follow
     return nearest if nearest is not None or follow else chat_by_name.events(req, None if missed else result, composer._words, composer_unplaced.unplaced)
 
 
+def _on_a_miss(req: _StreamRequest, missed: bool) -> list:
+    return chat_general.offer(req) or _web_chip(req) if missed else []
+
+
+def _with_nothing_found(prepared: dict, events: list) -> list:
+    """A question back is no answer from the notes searched: no "Sources: 1 note" under it (lane DT)."""
+    return events if events[0].get("type") == "meta" else [*chat_web.nothing_found_meta(prepared), *events]
+
+
 def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list:
     """**A composed answer** (INBOX 688): the notes' own sentences, chosen
     by the question's shape and laid out as an answer, every clause a
@@ -287,10 +297,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     if plain := _beside_the_point(req, result, follow, missed):
         return [*chat_web.nothing_found_meta(prepared), *plain]
     if missed:
-        redirected = _missed_events(req, follow, ollama_running, result)
-        if redirected is not None:
-            #: A question back is no answer from the notes searched: no "Sources: 1 note" under it (lane DT).
-            return redirected if redirected[0].get("type") == "meta" else [*chat_web.nothing_found_meta(prepared), *redirected]
+        if (redirected := _missed_events(req, follow, ollama_running, result)) is not None:
+            return _with_nothing_found(prepared, redirected)
     text, asks = _composed_text(req, prepared, result, follow, missed=missed, said_none=said_none)
     text = chat_nearest.with_verdict(req, text, result, follow, composer._words)
     text = _with_older(text, _older_dates(req, current, result, older), result)
@@ -303,7 +311,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     #: The app's own place the words name ("code editor"), linked after the notes' answer (the owner, 2026-12-13).
     text, link = feature_link.with_link(req.question, text, follow)
     chat_service_walk.with_pickup(req, result)
-    events: list = [*_records_meta(req, prepared, result, missed), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
+    events: list = [*_records_meta(req, prepared, result, missed), {"type": "answer", "delta": text}, *_on_a_miss(req, missed), *req.tip_events(), *_frame_events(result)]
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
     suggested = [q for q in ask_chips.lift(f"{text}\n{req.tip}") if q not in (result.get("next") or []) and q not in asks]

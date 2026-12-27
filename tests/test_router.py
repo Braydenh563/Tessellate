@@ -156,7 +156,8 @@ def test_opening_a_note_gives_it_an_address():
     body = app_js_text()
     flash = body[body.index("function flashEntry(") :]
     flash = flash[: flash.index("\n}\n")]
-    assert 'recordTabVisit("notes", `note:${at}`' in flash
+    #: `path` ends at the note itself; a link followed from another note is a step of its own.
+    assert 'recordTabVisit("notes", `note:${at}`' in flash and "path" in flash
 
 
 # "Copy app link" (INBOX 483): one address table for entry-to-hash and

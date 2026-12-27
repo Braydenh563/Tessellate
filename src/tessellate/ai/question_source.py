@@ -25,7 +25,8 @@ from dataclasses import dataclass, replace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_new, app_howto, guide_lead, guide_outside, help_chat, intent, notebook_stats, personal, question_noise, setting_asks, utilities
+from tessellate.ai import activity_new, app_howto, general_ask, guide_lead, guide_outside, help_chat, intent, notebook_stats
+from tessellate.ai import personal, question_noise, setting_asks, utilities
 from tessellate.core.lazyre import lazy_compile
 
 NOTES, APP, BOTH, NEITHER = "notes", "app", "both", "neither"
@@ -182,7 +183,7 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
     if _HOW_I.match(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
-    if personal.asks_the_weather(text):
+    if _of_neither(text):
         return Choice(NEITHER)
     return _by_whose_it_is(text, lean)
 
@@ -197,6 +198,9 @@ def _by_whose_it_is(text: str, lean: str) -> Choice | None:
     return Choice(NOTES) if guide_lead.asks_notes(text) or personal.about_own_notes(text) else None
 
 
+def _of_neither(text: str) -> bool:
+    """The weather, or work the message carries: "help me with my maths homework: factorise ..." opened Settings, Help."""
+    return personal.asks_the_weather(text) or general_ask.brings_its_work(text)
 def _of_someones(text: str) -> bool:
     """A thing somebody owns is the person's own, whatever word of the help's it borrows: "when does Jo's passport
     expire", "where are my sister's keys", and not "a note's history"."""
