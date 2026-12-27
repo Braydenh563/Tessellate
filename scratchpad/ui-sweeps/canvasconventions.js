@@ -681,8 +681,9 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     // Double-click the bend grip straightens the line
     await page.evaluate(async (id) => {
       const n = wbState.objects.find((o) => o.id === id);
-      //: Bent upward, onto clear canvas: the calm look's sibling below is narrow and close, and +0.6 put the grip behind it.
-      await wbMapSetNodeStyle(n, { edge_bend: -0.6 });
+      //: Bent upward, onto clear canvas: the calm look's sibling below is narrow and close, so +0.6 put the grip behind it,
+      //: and at -0.6 it lay under the selected topic's + (which hides a grip it covers, L-mindmap-8501) in a 56px level gap.
+      await wbMapSetNodeStyle(n, { edge_bend: -1 });
       renderWhiteboardNow();
     }, branch1);
     await select("object", branch1);

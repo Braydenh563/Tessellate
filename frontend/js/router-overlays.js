@@ -36,6 +36,9 @@ function routerCloseTopOverlay() {
     ask.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     return true;
   }
+  //: A source preview floats over the page: Back takes a pinned one first (L-ui-modernisation-9804), a hovered one goes with the step.
+  const peek = typeof citationPeekState !== "undefined" && citationPeekState.panel && { pinned: citationPeekState.pinned };
+  if (peek && (closeCitationPeek({ restoreFocus: peek.pinned }), peek.pinned)) return true;
   const shown = (id) => {
     const el = document.getElementById(id);
     return Boolean(el) && !el.matches(".hidden, [data-panel-min]");
