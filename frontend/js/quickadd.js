@@ -777,6 +777,8 @@
     const why = document.createElement("span");
     why.className = "qa-ask muted hidden";
     row.appendChild(why);
+    //: The box keeps the focus: losing it folded the composer's bar, the row moved from under the press and nothing happened.
+    row.addEventListener("mousedown", (event) => event.preventDefault());
     (opts.after || field).after(row);
     state = { field, opts, row, why, seq: 0, timer: 0, done: new Set(), text: "" };
     noteOfferFields.set(field, state);
@@ -800,6 +802,7 @@
     state.seq++;
     state.text = "";
     state.done.clear();
+    noteRings.made.length = 0;
     noteOffersDraw(state, []);
   }
 
@@ -916,10 +919,12 @@
     }
     if (offer.kind === "reminder") {
       try {
-        const reminder = await apiJson("/reminders", {
+        const making = apiJson("/reminders", {
           method: "POST",
           body: JSON.stringify({ text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, priority: "normal", recurring: "none" }),
         });
+        if (!state.opts.entryId) noteRings.made.push(making);
+        const reminder = await making;
         loadReminders();
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));
         pushBinPairUndo("Reminder set", `/reminders/${reminder.id}`, `/reminders/${reminder.id}/restore`, true, loadReminders);
@@ -930,6 +935,18 @@
     }
   }
 
+  //: Reminders made from a note not yet saved. The save (capture-save.js) gives each the note it is about, so an edit, a
+  //: tick or the list of dates finds it there; a box emptied without a save lets them be.
+  const noteRings = {
+    made: [],
+    async join(entryId) {
+      const made = (await Promise.allSettled(noteRings.made.splice(0))).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
+      const body = JSON.stringify({ entry_id: entryId });
+      await Promise.allSettled(made.map((id) => apiJson(`/reminders/${id}`, { method: "PUT", silent: true, body })));
+      if (made.length) loadReminders();
+    },
+  };
+
   onSurface("notes", () => {
     const box = $("entry-content");
     const offers = noteOffersAttach(box, { after: box.closest(".note-composer") || box.parentElement, category: $("entry-category"), title: $("entry-title") });
@@ -939,5 +956,5 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The per-field state, read by the quickadd.js sweep (L532); a property, not a new global.
   quickAddAttach.fields = qaFields;
-  Object.assign(window, { magicAddReminder, noteOffersAttach, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
+  Object.assign(window, { magicAddReminder, noteOffersAttach, noteRings, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
 })();

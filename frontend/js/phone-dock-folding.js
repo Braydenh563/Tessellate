@@ -204,9 +204,7 @@
   //: rest, "Clear done" came back to a wide bar with nothing done, and pushed Open, All and Done into the ⋯.
   function dressAction(control, menuClass) {
     const hidden = control.classList.contains("hidden");
-    if (menuClass) control.dataset.rowClass = control.className;
-    control.className = menuClass || control.dataset.rowClass || "";
-    if (!menuClass) delete control.dataset.rowClass;
+    [control.className, control.dataset.rowClass] = [menuClass || control.dataset.rowClass, control.className];
     control.classList.toggle("hidden", hidden);
   }
 

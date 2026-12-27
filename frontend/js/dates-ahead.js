@@ -153,5 +153,13 @@
     dashActionRow(ul, { title: date.text, meta: `${day}, no reminder yet`, hint: "Open the note", onOpen: open, thumb: mark() });
   }
 
-  window.datesAhead = { when, widgetRow, rings, soon, onReminders };
+  /** A day written again moved the reminder made from it: said, with the way back. */
+  function followed({ id, text, was, due_at }) {
+    const back = () => apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify({ due_at: was, restore: true }) })
+      .then(() => loadReminders())
+      .catch((error) => toast(error.message, true));
+    toastAction(`Its reminder moved too: ${text}, ${reminderDueText(due_at)}.`, "Keep the old time", back);
+  }
+
+  window.datesAhead = { when, widgetRow, rings, soon, onReminders, followed };
 })();

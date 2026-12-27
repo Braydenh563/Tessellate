@@ -6,6 +6,8 @@ its reason; never on quoted words; at most five. `ai/offers.py`,
 
 from __future__ import annotations
 
+import json
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -194,3 +196,21 @@ def test_a_reminder_the_note_has_is_not_offered_again(session):
     moved = offers.offers(session, "Optician on 15 October at 2pm", now=NOW, entry_id=note.id)
     assert [o["value"]["due_at"] for o in moved] == ["2026-10-15T14:00+00:00"]
     assert _kinds(offers.offers(session, note.content, now=NOW)) == ["reminder"]
+
+
+def test_a_reminder_made_before_the_save_joins_the_note():
+    """Blind test, 2026-12-27: made from the chip and then saved, it named no note, so moving the note's day left it behind."""
+    source = (ROOT / "frontend/js/quickadd.js").read_text(encoding="utf-8")
+    rings = source[source.index("  const noteRings = {"):]
+    rings = rings[: rings.index("\n  };") + 5]
+    script = f"""
+      const calls = [], loadReminders = () => calls.push("read");
+      const apiJson = async (path, how) => calls.push([path, how.method, JSON.parse(how.body)]);
+      {rings}
+      noteRings.made.push(Promise.resolve({{ id: 4 }}), Promise.reject(new Error("no")));
+      noteRings.join(9).then(() => noteRings.join(10)).then(() => console.log(JSON.stringify(calls)));
+    """
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=20)
+    assert json.loads(done.stdout) == [["/reminders/4", "PUT", {"entry_id": 9}], "read"], done.stderr
+    save = (ROOT / "frontend/js/capture-save.js").read_text(encoding="utf-8")
+    assert save.count("window.noteRings?.join(saved.id)") == save.count('await apiJson("/entries", { method: "POST"') == 2

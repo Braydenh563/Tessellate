@@ -227,7 +227,6 @@ function holdPictureTokens(text) {
   return tail && "[picture 9.9]".startsWith(tail[0].toLowerCase().replace(/\d+/g, "9")) ? clean.slice(0, tail.index) : clean;
 }
 const FIGURES_MAX = 3;
-const PICTURE_ASK = /\b(picture|photo|image|screenshot|sketch|drawing|diagram|whiteboard|scan|show me|look(s|ed)? like)/i;
 
 //: **The answer, kept** (CHAT_PLAN B12): a note, a document, or a mind map of the notes it cites, from the ⋯ beside
 //: Copy; each goes on the undo stack. Built on first use in ask-compose.js (lazy).

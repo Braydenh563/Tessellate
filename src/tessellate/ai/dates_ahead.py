@@ -209,43 +209,51 @@ def _rings_for(day: date, phrase: str, due: date, words: str, due_is_named: bool
     return due == day or (ahead and (not due_is_named or phrase in words))
 
 
+def _is_set(day: date, phrase: str, notes: tuple[int, ...], reminded: dict, named: set) -> bool:
+    """Whether a reminder of one of these notes rings for this day."""
+    return any(_rings_for(day, phrase, due, words, (note, due) in named) for note in notes for due, words in reminded.get(note, ()))
+
+
+def _reminded(session: Session, notes: list[int], now: datetime) -> tuple[dict[int | None, list[tuple[date, str]]], set]:
+    """The day and words of each reminder by its note, and the marks of all of them."""
+    by_note: dict[int | None, list[tuple[date, str]]] = {}
+    seen: set = set()
+    for entry_id, due, words in reminder_repo.set_already(session, notes, clock.naive_utc(now)):
+        day = config.loaded_users_clock(due).date()
+        by_note.setdefault(entry_id, []).append((day, words))
+        seen.add((day, words.casefold()))
+    return by_note, seen
+
+
 def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> list[dict]:
     """Every such day, soonest first, one a note a day, and the next turn of what a note says comes round again."""
     now = config.loaded_user_now()
     rows = _standing(session, timeline_repo.dates_from(session, now.replace(tzinfo=None)), kept_back)
     repeats = repeats_noted.noted(session, now, kept_back)
-    if not rows and not repeats:
+    if not (rows or repeats):
         return []
     #: "Renew the insurance every year on 12 March" names a day as well: listed once, as the repeat.
-    turns = {(said["entry"].id, said["due"].date()) for said in repeats}
+    listed = {(said["entry"].id, said["due"].date()) for said in repeats} | _kept_promises(session)
     changed = moved_on.ledger(session)
     #: A reminder carried over from the note that first named the day is this day's.
-    before = {(entry.id, row.at.date()): changed.moved_here(entry.id, row.at.date(), kept_back) for row, entry in rows}
-    reminded: dict[int | None, list[tuple[date, str]]] = {}
-    seen: set = set()
-    notes = list({entry.id for _, entry in rows}.union(*before.values()))
-    for entry_id, due, words in reminder_repo.set_already(session, notes, clock.naive_utc(now)):
-        day = config.loaded_users_clock(due).date()
-        reminded.setdefault(entry_id, []).append((day, words))
-        seen.add((day, words.casefold()))
+    held_by = {(entry.id, row.at.date()): (entry.id, *changed.moved_here(entry.id, row.at.date(), kept_back)) for row, entry in rows}
+    notes = list(set().union(*held_by.values()))
+    reminded, seen = _reminded(session, notes, now)
     named = timeline_repo.days_named(session, notes)
-    kept = _kept_promises(session)
     out: list[dict] = []
     read_to: dict[tuple[int, str], int] = {}
     for row, entry in rows:
         day = row.at.date()
         place = (entry.id, row.phrase)
         item, read_to[place] = _one(row, entry, now, read_to.get(place, 0))
-        if item is None or item["key"] in kept_back or (entry.id, day) in kept or (entry.id, day) in turns:
+        if item is None or item["key"] in kept_back or (entry.id, day) in listed:
             continue
-        own = [(note_id, *one) for note_id in (entry.id, *before.get((entry.id, day), ())) for one in reminded.get(note_id, [])]
-        if any(_rings_for(day, row.phrase, due, words, (note_id, due) in named) for note_id, due, words in own):
+        if _is_set(day, row.phrase, held_by[entry.id, day], reminded, named):
             continue
         marks = {item["key"], (day, item["text"].casefold())}
         if marks & seen or _contacts_own(session, item):
             continue
         seen |= marks
         out.append(item)
-    if with_repeats:
-        out.extend(_repeat(said, now) for said in repeats)
+    out.extend(_repeat(said, now) for said in repeats if with_repeats and said["open"])
     return sorted(out, key=lambda item: (item["on"], item["at"] or ""))

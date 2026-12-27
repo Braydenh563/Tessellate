@@ -38,20 +38,32 @@ _SOMEBODY = re.compile(
 _NO_TURN = re.compile(r"\b(?:used to|no longer|stopped|cancelled|canceled|closed|shut|not|never|n['\u2019]t|except|nearly|almost)\b", re.IGNORECASE)
 
 
-@lru_cache(maxsize=2048)
-def _read(sentence: str, morning: datetime) -> dict | None:
-    """The repeating reminder a sentence states, from the start of the day `morning`, or None. Kept by the day: a line
-    says the same thing each time the page is opened, and reading one takes about a millisecond."""
+def _is_no_plan(sentence: str) -> bool:
+    """A question, what is over or called off, and what somebody else does are nothing to be reminded of."""
     if sentence.endswith("?") or _NO_TURN.search(sentence) or reminder_suggest.over(sentence):
-        return None
-    if _SOMEBODY.search(sentence) and not reminder_suggest.intends(sentence):
-        return None
-    spans = [span for span in recognise.recognise(sentence, now=morning, tense="future") if span.rank == 0]
+        return True
+    return bool(_SOMEBODY.search(sentence)) and not reminder_suggest.intends(sentence)
+
+
+def _turn(spans: list) -> bool | None:
+    """Whether the repeat these spans state says its time of day; None when they state none, or none with a day to start on."""
     turn = next((span for span in spans if span.kind == "recurrence"), None)
     if turn is None or not (says_repeat(turn.text) or "BYMONTHDAY=" in turn.value or "of" in turn.text.split()):
         return None
     clock = "BYHOUR=" in turn.value or any(span.kind in ("time", "datetime") for span in spans)
-    if not (clock or "BYDAY=" in turn.value or "BYMONTHDAY=" in turn.value or any(span.kind == "date" for span in spans)):
+    dated = "BYDAY=" in turn.value or "BYMONTHDAY=" in turn.value or any(span.kind == "date" for span in spans)
+    return clock if clock or dated else None
+
+
+@lru_cache(maxsize=2048)
+def _read(sentence: str, morning: datetime) -> dict | None:
+    """The repeating reminder a sentence states, from the start of the day `morning`, or None. Kept by the day: a line
+    says the same thing each time the page is opened, and reading one takes about a millisecond."""
+    if _is_no_plan(sentence):
+        return None
+    spans = [span for span in recognise.recognise(sentence, now=morning, tense="future") if span.rank == 0]
+    clock = _turn(spans)
+    if clock is None:
         return None
     said = reminder_parser.read_by_rule(sentence, morning)
     if said is None or said.get("due_at") is None or said.get("recurring", "none") == "none" or not said["text"].strip():
@@ -75,7 +87,8 @@ def _next(said: dict, wall: datetime) -> datetime:
 
 
 def noted(session: Session, now: datetime, kept_back: set[str]) -> list[dict]:
-    """Each with its note and its next turn (`dates_ahead` lists them); none that a reminder already repeats for."""
+    """Each with its note and its next turn (`dates_ahead` lists them). One a reminder already repeats for, or that was said
+    no to, is not `open`: its next turn is no day to offer on its own either."""
     wall = now.replace(tzinfo=None)
     entries = timeline_repo.plans_saying(session, WORDS, wall - timedelta(days=_FRESH_DAYS))
     if not entries:
@@ -92,8 +105,7 @@ def noted(session: Session, now: datetime, kept_back: set[str]) -> list[dict]:
             mark = said["text"].casefold()[:_MARK_MOST]
             #: Of the words and not the note, so "Not this one" holds for the same line in another; hashed, as a no keeps no words.
             key = f"repeat:{hashlib.sha256(mark.encode()).hexdigest()[:20]}"
-            if key in kept_back or mark in ringing or (entry.id, said["recurring"]) in ringing:
-                continue
+            is_open = not (key in kept_back or mark in ringing or (entry.id, said["recurring"]) in ringing)
             ringing.add(mark)
-            out.append({**said, "key": key, "entry": entry, "sentence": sentence, "due": _next(said, wall)})
+            out.append({**said, "open": is_open, "key": key, "entry": entry, "sentence": sentence, "due": _next(said, wall)})
     return out

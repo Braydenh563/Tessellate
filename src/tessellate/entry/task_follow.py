@@ -192,6 +192,11 @@ def _follow_days(session: Session, rows: list, before: str, after: str, but: set
     return moved
 
 
+def _retimed(rows: list, dues: dict[int, datetime]) -> list:
+    """Those of `rows` that no longer ring when `dues` says they did."""
+    return [r for r in rows if r.id in dues and clock.aware_utc(r.due_at) != dues[r.id]]
+
+
 def follow(session: Session, entry, before: str) -> tuple[int, list[dict]]:  # noqa: ANN001
     """How many of the note's reminders the edit from `before` took with it, and those it gave another time: the page
     says so, with the way back."""
@@ -202,10 +207,10 @@ def follow(session: Session, entry, before: str) -> tuple[int, list[dict]]:  # n
         return 0, []
     dues = {r.id: clock.aware_utc(r.due_at) for r in rows if not r.done}
     moved = _moved(session, rows, before, after) | meeting_reminder.follow(rows, before, after)
-    moved |= _follow_days(session, rows, before, after, {r.id for r in rows if r.id in dues and clock.aware_utc(r.due_at) != dues[r.id]})
+    moved |= _follow_days(session, rows, before, after, {r.id for r in _retimed(rows, dues)})
     if moved:
         session.commit()
     return len(moved), [
         {"id": r.id, "text": r.text, "was": dues[r.id].isoformat(), "due_at": clock.aware_utc(r.due_at).isoformat()}
-        for r in rows if r.id in dues and not r.done and clock.aware_utc(r.due_at) != dues[r.id] and (r.recurring or "none") == "none"
+        for r in _retimed(rows, dues) if not r.done and (r.recurring or "none") == "none"
     ]

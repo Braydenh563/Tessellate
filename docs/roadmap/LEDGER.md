@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 33 | 4 | 1 | 21 | 37 |
+| chat | 0 | 34 | 4 | 1 | 21 | 38 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 51 | 8 | 0 | 21 | 59 |
-| all | 0 | 130 | 19 | 4 | 107 | 149 |
+| general | 0 | 53 | 8 | 0 | 21 | 61 |
+| all | 0 | 133 | 19 | 4 | 107 | 152 |
 
 ## Dispatch
 
@@ -76,6 +76,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
 - [ ] **L-chat-8506** `chat` open, M: Elsewhere in your notebook is redrawn: the note first, its reason under it in full, only links worth a look. From owner, 2026-12-26. Evidence: INBOX 1999, picture: a reason line over each button, a reason cut at the edge, weak reasons (Both notes reference a student), four full-width bars
 - [ ] **L-chat-10050** `chat` open, S: The chat's Make this a reminder chip misses 'Bins go out every Tuesday', 'Plant garlic by the end of the month' and 'Standup every weekday at 9am'. From free roam 2026-12-27. Evidence: ai/reminder_suggest.py suggest() returns None for all three
+- [ ] **L-chat-10051** `chat` open, M: 'What's coming up in the next few days?' covers three days and says 2 of 4 sentences have no source in your notes. From blind test 2026-12-27. Evidence: seen at 1440 on a fresh notebook of five dated notes
 
 ## whiteboard
 
@@ -183,6 +184,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9650** `general` open, S: Most used shows a bare count with nothing that says it is times opened. From roam-1226-blind-tester. Evidence: Most used rows read x4, x5
 - [ ] **L-general-10050** `general` open, S: 'by month end' is read by neither date reader. From free roam 2026-12-27. Evidence: timewords.find and recognise both return nothing
 - [ ] **L-general-10051** `general` open, M: A binned note leaves its reminders open with nothing said. From free roam 2026-12-27. Evidence: bin a note with an open reminder: the reminder stays, naming no note
+- [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
+- [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 
 ## Owner calls
 

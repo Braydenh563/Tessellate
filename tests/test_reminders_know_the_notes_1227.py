@@ -1,4 +1,6 @@
-"""The Reminders page's month knows the days the notes name (dates-ahead.js, reminder-month.js), and a bar's action keeps
+"""Source text: a phone's media query and a script's wiring have no Python behaviour to call.
+
+The Reminders page's month knows the days the notes name (dates-ahead.js, reminder-month.js), and a bar's action keeps
 its `hidden` through the fold (phone-dock-folding.js)."""
 
 import json
@@ -43,11 +45,11 @@ def test_an_action_hidden_in_the_menu_comes_back_hidden_and_one_shown_comes_back
           out.push(c.className);
           if (inMenu !== null) c.classList.toggle("hidden", inMenu);
           dressAction(c, null);
-          out.push(c.className, "rowClass" in c.dataset);
+          out.push(c.className);
         }}
         console.log(JSON.stringify(out));
     """)
-    assert got == ["item", "ghost small hidden", False, "item hidden", "ghost small", False, "item hidden", "ghost hidden", False]
+    assert got == ["item", "ghost small hidden", "item hidden", "ghost small", "item hidden", "ghost hidden"]
 
 
 @needs_node

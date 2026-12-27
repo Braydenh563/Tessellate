@@ -83,3 +83,12 @@ def test_repeats_stand_among_the_days_soonest_first(client):
     _write(client, "Mum's birthday is 14 October")
     assert [(d["text"], d["on"], d["repeats"]) for d in _noted(client)] == [
         ("Dentist", "2026-08-03", ""), ("Bins go out", "2026-08-04", "every Tuesday"), ("Mum's birthday", "2026-10-14", "every year")]
+
+
+@pytest.mark.parametrize("line", ["Team standup every Monday at 9am", "Rent is due on the 1st of every month"])
+def test_one_ticked_and_gone_to_its_next_turn_is_not_offered_for_the_one_just_done(client, line):
+    """Blind test, 2026-12-27: its weekday was read as a day of its own once the reminder had rolled past it."""
+    _write(client, line)
+    made = client.post("/reminders", json=_noted(client)[0]["remind"]).json()
+    client.post(f"/reminders/{made['id']}/complete")
+    assert _noted(client) == []

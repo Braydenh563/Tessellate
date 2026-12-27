@@ -414,6 +414,7 @@ async function saveEntry() {
     const stagedUrls = await commitCaptureImages(content);
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
+    window.noteRings?.join(saved.id); //: before the box is emptied
     status.textContent = filedByText(saved);
     //: Which note this line is about: three notes saved in a row each poll
     //: for their own filing, and the first answer used to overwrite the
@@ -510,6 +511,7 @@ async function saveEntryAsDraft() {
     const stagedUrls = await commitCaptureImages(content);
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
+    window.noteRings?.join(saved.id); //: before the box is emptied
     status.textContent = "Saved as a draft, find it later under Drafts in the sidebar.";
     nextCapture(sent, contentBox, titleBox);
     // A draft is still a note with an id, so staged files attach to it the

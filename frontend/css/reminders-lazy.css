@@ -360,7 +360,7 @@ li.priority-low .reminder-text {
   margin-top: var(--space-6);
 }
 /* On a phone the button left the words 135px of 350: it sits beside the title, and the facts have the row under both. */
-@media (max-width: 600px) {
+@media (max-width: 599.98px) {
   #dates-ahead .reminder-main {
     display: contents;
   }

@@ -11,7 +11,7 @@ from datetime import date, datetime
 from sqlalchemy import Select, String, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
-from tessellate.core.database import Attachment, Entry, EntryDate, MediaUpload, Space
+from tessellate.core.database import LIKE_ESCAPE, Attachment, Entry, EntryDate, MediaUpload, Space, like_escape
 
 
 def page_of(session: Session, statement: Select, column, id_column, limit: int) -> list:  # noqa: ANN001
@@ -40,7 +40,7 @@ def _own_plans() -> tuple:
 
 def plans_saying(session: Session, words: tuple[str, ...], since: datetime) -> list[Entry]:
     """Your own notes touched since `since` that hold any of these words, newest first."""
-    held = or_(*(Entry.content.ilike(f"%{word}%") for word in words))
+    held = or_(*(Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE) for word in words))
     return list(session.scalars(select(Entry).where(*_own_plans(), held, func.coalesce(Entry.edited_at, Entry.created_at) >= since)
                                 .order_by(Entry.id.desc())))
 
