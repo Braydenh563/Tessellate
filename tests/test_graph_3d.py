@@ -224,7 +224,9 @@ def test_a_fit_by_hand_brings_back_the_height_a_scene_is_seen_from():
     whole = _source("graph-render.js").split("function graphFitWhole() {")[1].split("\n  }\n")[0]
     assert whole.index("solid?.upright()") < whole.index("fitGraphToView(")
     solid = _source("graph-3d.js")
-    assert solid.count("upright(") == 1 and "S.fit({ ...this.cam, pitch }" in solid
+    #: `angle` is where the camera lands, the turn with the tilt: fitted in passing, the Galaxy ran into the legend.
+    assert "const angle = { yaw: turned ?? this.cam.yaw, pitch };" in solid
+    assert solid.count("upright(") == 1 and "S.fit({ ...this.cam, ...angle }" in solid
 
 
 def _source(name: str) -> str:

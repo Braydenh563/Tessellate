@@ -25,7 +25,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-from tessellate.core import task_line
+from tessellate.core import task_line, text_memo
 from tessellate.ai import realise
 from tessellate.core.calendar_words import MONTH_ANY
 from tessellate.core.sentence_end import SENTENCE_END
@@ -86,6 +86,7 @@ def clean(text: str) -> str:
     return " ".join(_MARKUP.sub("", text).split())
 
 
+@text_memo.lru(16384)
 def stem(word: str) -> str:
     """A crude stem, enough to match "processes" to "process" and "running" to "run"."""
     w = re.sub(r"[^a-z0-9]", "", word.lower())
@@ -193,6 +194,7 @@ def note_title(content: object, *, size: int = 80) -> str:
     return title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
 
 
+@text_memo.by_text(8192)
 def title_of(content: str, *, size: int = 80) -> str:
     """**The one reader of a note's name from its text** (second eye F13: eight
     readers named one note eight ways; `composer_frame.note_title` is its

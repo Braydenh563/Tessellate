@@ -10,19 +10,25 @@ import pytest
 from tessellate.ai import cite_marks, composer_digest
 from tessellate.core import deps
 from tessellate.core.database import Entry
+from tests._clock import pin_clock
 from tests.test_note_named_8504 import answer_text
 
 HARLOW = (4, "Harlow\nPriya, Sam and Lena are on it. The clinic pays monthly.")
 MET = (2, "Met Priya and Sam. Launch is 26 January, slides by the 20th.")
 
 
+NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
+
+
 @pytest.fixture()
-def ask(client):
+def ask(client, monkeypatch):
+    pin_clock(monkeypatch, NOW)
+
     def say(question: str, *notes: tuple[int, str]) -> str:
         ids = [client.post("/entries", json={"content": text}).json()["id"] for _ago, text in notes]
         with deps.get_db().session() as session:
             for made, (ago, _text) in zip(ids, notes, strict=True):
-                session.get(Entry, made).created_at = datetime.now(timezone.utc) - timedelta(days=ago)
+                session.get(Entry, made).created_at = NOW - timedelta(days=ago)
             session.commit()
         return answer_text(client.post("/chat/stream", json={"question": question}))
 

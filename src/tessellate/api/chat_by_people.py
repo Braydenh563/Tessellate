@@ -31,13 +31,18 @@ def _headed(note: moved_on.Note) -> frozenset[str]:
     return _stems(first) - moved_on.SAYS_NO_MORE if len(first.split()) <= 4 and "\n" in note.content.strip() else frozenset()
 
 
-def _facts(book: moved_on._Book, note: moved_on.Note, kinds: tuple[str, ...], asked: frozenset[str]) -> list[moved_on.Fact]:
-    return [f for f in book.of(note) if f.kind in kinds and asked <= _stems(f.said)]
+def _facts(note: moved_on.Note, kinds: tuple[str, ...], asked: frozenset[str]) -> list[moved_on.Fact]:
+    #: The clause that holds the value, not the line: "launch is 26 January, slides by the 20th" has one launch day.
+    return [f for f in moved_on.read(note) if f.kind in kinds and asked <= _stems(f.clause)]
+
+
+def _all(book: moved_on._Book) -> list[moved_on.Note]:
+    return [row.note for row in book.rows.values() if row.note]
 
 
 def _others(book: moved_on._Book, home: moved_on.Note, people: frozenset[str], of_it: frozenset[str]) -> frozenset[str]:
     """What the notes headed something else are called, where the same people are on that too and it says what is asked."""
-    return frozenset(w for n in book.notes if n.id != home.id and of_it <= _stems(n.content) and len(people & book.names(n)) >= _SHARED for w in _headed(n))
+    return frozenset(w for n in _all(book) if n.id != home.id and of_it <= _stems(n.content) and len(people & book.names(n)) >= _SHARED for w in _headed(n))
 
 
 def _joined(book: moved_on._Book, home: moved_on.Note, kinds: tuple[str, ...], of_it: frozenset[str]) -> tuple[frozenset[str], list[moved_on.Fact]]:
@@ -46,9 +51,9 @@ def _joined(book: moved_on._Book, home: moved_on.Note, kinds: tuple[str, ...], o
     if len(people) < _SHARED or _others(book, home, people, of_it):
         return people, []
     found = [
-        f for n in book.notes if n.id != home.id and len(people & book.names(n)) >= _SHARED
+        f for n in _all(book) if n.id != home.id and len(people & book.names(n)) >= _SHARED
         #: "Orchid launch is 26 January" is Orchid's, whoever was in the room.
-        for f in _facts(book, n, kinds, of_it) if not {w for w in moved_on.capitals(f.said)[0]} & (book.names(n) - people)]
+        for f in _facts(n, kinds, of_it) if not {w for w in moved_on.capitals(f.said)[0]} & (book.names(n) - people)]
     return people, sorted(found, key=lambda f: f.at, reverse=True)
 
 
@@ -68,7 +73,7 @@ def _on_it(people: frozenset[str], fact: moved_on.Fact, book: moved_on._Book) ->
 def _found(session: Session, book: moved_on._Book, home, kinds, asked) -> tuple[frozenset[str], list[moved_on.Fact]]:  # noqa: ANN001
     """What the notes of its people say, each value once; nothing when a note that names the thing says it."""
     name = _headed(home)
-    if any(_facts(book, n, kinds, asked) for n in book.notes if name <= _stems(n.content)):
+    if any(_facts(n, kinds, asked) for n in _all(book) if name <= _stems(n.content)):
         return frozenset(), []
     people, facts = _joined(book, home, kinds, asked)
     stale = {(c.was.note.id, c.was.place) for c in moved_on.ledger(session).changes}
@@ -82,7 +87,7 @@ def told(session: Session, question: str, now: datetime) -> tuple[str, list[move
     if len(kinds) != 1 or len(asked) < 2:
         return "", []
     book = moved_on.book(session)
-    home = next((n for n in sorted(book.notes, key=lambda n: n.at, reverse=True) if (head := _headed(n)) and head < asked), None)
+    home = next((n for n in sorted(_all(book), key=lambda n: n.at, reverse=True) if (head := _headed(n)) and head < asked), None)
     if home is None:
         return "", []
     people, facts = _found(session, book, home, kinds, asked - _headed(home))

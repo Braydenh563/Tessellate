@@ -35,6 +35,7 @@ kind `tidy-link-reasons`), in chunks, stopped between chunks by
 
 from __future__ import annotations
 
+import functools
 import logging
 import re
 import threading
@@ -327,12 +328,12 @@ def _auto_added(session) -> dict[int, dict[str, str]]:  # noqa: ANN001
     """{entry id: {tag casefold: actor}} for tags another actor put on a note
     whose tags no person has changed since."""
     added: dict[int, dict[str, tuple[str, int]]] = {}
+    asked = (AuditLog.entity_type == "entry", AuditLog.action.in_(("created", "edited")), AuditLog.entity_id.is_not(None))
+    #: Only a note somebody else wrote to can hold such a tag: the rest of the history is not unpacked.
+    others = select(AuditLog.entity_id).where(*asked, AuditLog.actor.is_not(None), AuditLog.actor.not_in((ACTOR, "", *PERSON)))
     rows = session.execute(
-        select(AuditLog.id, AuditLog.entity_id, AuditLog.actor, AuditLog.payload, AuditLog.action).where(
-            AuditLog.entity_type == "entry",
-            AuditLog.action.in_(("created", "edited")),
-            AuditLog.entity_id.is_not(None),
-        ).order_by(AuditLog.id)
+        select(AuditLog.id, AuditLog.entity_id, AuditLog.actor, AuditLog.payload, AuditLog.action)
+        .where(*asked, AuditLog.entity_id.in_(others)).order_by(AuditLog.id)
     ).all()
     for row_id, entry_id, actor, payload, _action in rows:
         after, before = _tag_states(payload)
@@ -625,6 +626,7 @@ def _rows_own_titles(session, ids: dict[str, int], taken: set[str], offered: set
     from tessellate.ai import study
 
     rows = []
+    stems = functools.cache(study.content_stems)  # titles share their words: 28,000 asked for, a few hundred apart
     for name, (count, _profile, _own) in sorted(profiles.items(), key=lambda kv: kv[0].casefold()):
         if count < RENAME_MIN_NOTES or f"rename:{ids[name]}" in offered:
             continue
@@ -636,7 +638,7 @@ def _rows_own_titles(session, ids: dict[str, int], taken: set[str], offered: set
         for title in titles:
             seen = set()
             for word in re.findall(r"[A-Za-z][A-Za-z'’-]{2,}", title):
-                for stem in study.content_stems(word):
+                for stem in stems(word):
                     shown.setdefault(stem, Counter())[word.casefold()] += 1
                     seen.add(stem)
             held.update(seen)
@@ -673,7 +675,7 @@ def _rows_duplicates(session, _level: str) -> list[dict]:  # noqa: ANN001
     from tessellate.entry import duplicates
 
     rows = []
-    for group in duplicates.find_duplicates(session):
+    for group in duplicates.kept_duplicates(session):
         ids = [m["id"] for m in group["entries"]]
         others = len(ids) - 1
         titles = [link_wording.title(m["content"] or "", limit=40) or "Untitled note" for m in group["entries"]]

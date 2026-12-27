@@ -710,10 +710,10 @@
         return null;
       });
       if (!made) return false;
-      pushLinkCreateUndo(s.source_id, s.target_id, made, body, "Linked two suggested notes");
+      const step = await pushLinkCreateUndo(s.source_id, s.target_id, made, body, "Linked two suggested notes");
       inboxCorrection("accept_link", { a: s.source_id, b: s.target_id, signals });
       if (!quiet) {
-        toast(typed ? "Linked, with your reason." : "Linked.");
+        offerUndo.shown(step, typed ? "Linked, with your reason." : "Linked.");
         refreshEntries([s.source_id, s.target_id]).catch(() => {});
       }
       inboxDone("links", row);

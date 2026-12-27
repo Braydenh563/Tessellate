@@ -37,7 +37,7 @@ const noteEngine = {{}};
 const appState = {{ get: () => null }};
 const NOTE_WINDOW = {{ first: 12, run: 50 }};
 const listedNoteIds = () => [];
-const notesScroller = () => null;
+const notesScroller = () => null, noteSearch = "", scrollEdgeLastState = new Map();
 let rowEnterIds, rowEnterTimer, notesViewMode = "cards";
 {screenful}{reset}{draw}
 resetNoteList(list);

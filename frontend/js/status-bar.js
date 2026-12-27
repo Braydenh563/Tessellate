@@ -312,7 +312,8 @@ async function refreshBackgroundTasks() {
     return;
   }
   const body = await apiJson("/tasks", { silent: true }).catch(() => null);
-  backgroundTasks = body?.tasks || [];
+  //: The housekeeping of every start is Settings' to list: it held "1 running" on the bar for minutes after an unlock.
+  backgroundTasks = (body?.tasks || []).filter((task) => task.kind !== "job-pass" || task.origin !== "start-up");
   document.dispatchEvent(new Event("mm-tasks")); // the media chips (MediaBusy, lightbox.js) repaint
   //: While anything runs, the slot keeps its own beat (INBOX 805, B77): on
   //: the status loop alone it waited behind `/models/status`, which a busy
@@ -709,6 +710,7 @@ bodyNodesAdded.observer.observe(document.body, { childList: true, subtree: true,
       //: Gone back behind the ⋯ with the focus on it, or on nothing because its panel closed: the ⋯ takes it.
       if ((held === target || (opened && held === document.body)) && !target.checkVisibility()) opener.focus({ preventScroll: true });
     }
+    if (ours.some((r) => r.attributeName === "aria-expanded")) bar.classList.toggle("has-panel", Boolean(bar.querySelector('[aria-expanded="true"]')));
     if (ours.length) syncSoon();
   });
   bodyNodesAdded.observer.observe(bar, { subtree: true, attributeFilter: ["class", "hidden", "aria-expanded", "data-live"] });
