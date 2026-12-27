@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 26 | 4 | 1 | 21 | 30 |
+| chat | 0 | 28 | 4 | 1 | 21 | 32 |
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 8 | 0 | 0 | 7 | 8 |
 | ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 70 | 9 | 0 | 20 | 79 |
-| all | 0 | 134 | 16 | 1 | 100 | 150 |
+| general | 0 | 71 | 9 | 0 | 20 | 80 |
+| all | 0 | 137 | 16 | 1 | 100 | 153 |
 
 ## Dispatch
 
@@ -79,6 +79,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-14306** `chat` open, S: Land claude/w-reds6-1226 (b1dc02fce2: a subject is only the kind the question names; meeting, wedding and price answers): merged and its High faults fixed, the wide run left. From hub B's reviews, 2026-12-27. Evidence: the merge with its price fixes is hub B's next push on claude/hub-b-1226, after the landing of 27 December 11:30Z; what is left is the wide run (1,171 test files, 21% seen green, and the 94 money files, 53% seen green), then merge it onto the hub
 - [ ] **L-chat-14307** `chat` open, M: Land claude/w-moved4-1226 (68d57830: things that move, are called off or are in doubt): held by its review. From hub B's reviews, 2026-12-27. Evidence: High: "new date for the swim meet: 6 January", "swim meet moved: 6 January" and "rescheduled:" answer the old day (the hub is right); "is off" then "uncancelled", "will go ahead" or "on again" says nothing is planned. Medium: "choir's off, director has flu" still gives the day; "is not going ahead" and "we have had to postpone" are not read; with two plans "might be cancelled" loses the doubt. Low: a long word runs past Reminders at 390, and raw markdown shows. Merging: keep the branch's side in chat_moved.py and the _as_it_stands call in chat_extra.py, the hub's test_output_forms
 - [ ] **L-chat-14308** `chat` open, M: Land claude/w-composer9-1226 (d3f3bb5395: the composer): finished, not yet reviewed. From hub B's reviews, 2026-12-27. Evidence: memory is about 26 MB after 142 questions (aim 15); the first answer over 2,000 notes is not measured; the UI sweep was not run after the activity picker moved to notifications.js; check test_contacts_ui_4684 (welcome card) and test_shell_audit_1206 (library count)
+- [ ] **L-chat-14309** `chat` open, S: A birthday on 29 February offers no reminder in a year without that day. From hub B's closing, 2026-12-27. Evidence: seen by w-remind5 (claude/w-remind5-1226, 6b010e62)
+- [ ] **L-chat-14310** `chat` open, S: "Rent needs to be paid on Friday" offers no reminder: the passive is not read as something to do. From hub B's closing, 2026-12-27. Evidence: seen by w-remind5 (claude/w-remind5-1226, 6b010e62)
 
 ## whiteboard
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored
@@ -204,6 +206,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8519** `general` open, M: Land w-importundo: an import's Undo and Bring back; drive import, Undo, edit, Bring back, Undo again and Restore all before the merge. From hub 25, 2026-12-27. Evidence: claude/w-importundo-1227 ad2eb9d8b8
 - [ ] **L-general-8520** `general` open, S: Land w-companions2: size sentences for companions and avatars, and a redo that is no second deed; review the fix diff first. From hub 25, 2026-12-27. Evidence: claude/w-companions2-1227 747eab091a, reported finished
 - [ ] **L-general-8521** `general` open, S: Land w-findwords: searching c++, r or will shows only what holds it, not everything. From hub 25, 2026-12-27. Evidence: claude/w-findwords-1227 0e4d48ff55
+- [ ] **L-general-14300** `general` open, S: Windows screen check: fullscreen sometimes finds no window ("list index out of range") when WebView2 stops its start with E_ABORT. From hub B's closing, 2026-12-27. Evidence: run 52099595142 on 1bc8b1858, right after overlay-interval; run 52096266835 on ea1519463 passed the same check. packaging/device_check.py check_fullscreen: find why the window before it is still closing
 
 ## Owner calls
 - [ ] **L-general-3820** `general` partly, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release. Built 2026-12-26 on agent/updsign-1226 (`tests/test_update_signed_version_l3820.py`; the real 0.7.0 installer offered as 9.9.9 passed before and is refused now). Open until the trial pre-release has run the new release step with the real key, and until the old form is deleted at `OLD_FORM_ENDS` (0.10.0). That deletion takes no way back with it: 0.8.0 and before cannot open a newer notebook, so they are refused before the download (L-general-7051). Independent review 2026-12-26 (w-start): no way found to run an unsigned file or an older installer signed as another version than the one asked for; the real 0.7.0 and 0.8.0 `.sig` files verify and are refused under any later number. Its one gap, a stable press not held to the version shown, is fixed (`apply_tag` always; `tests/test_update.py`). Left: the trial pre-release with the real key (no published release has a `.manifest` yet, and no Windows run of the step), then delete the old form at 0.10.0. 2026-12-27: updater-old-installer passed on Windows (run 52044090657): the published 0.8.0 is accepted as itself and refused as 0.8.1. A local server cannot stand in for the listing (the app downloads only from GitHub hosts); the apply path is covered by test_update_signed_version_l3820.py. Reopened 2026-12-27 (w-win13): proven on Windows is only that the published 0.8.0 is accepted and refused as 0.8.1 (run 52044090657); no trial pre-release has used the new signing step with the real key. Publishing one is the owner's.
