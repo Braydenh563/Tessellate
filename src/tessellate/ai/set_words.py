@@ -99,8 +99,13 @@ def _conditions(text: str) -> str:
     return re.sub(r"\bthe ones (?=(?:mention|say|have|has|contain)s?\b)", "the ones that ", _ONLY_IF.sub(" but only the ones ", text))
 
 
+#: "To Home. Not curry." says what is left out in a sentence of its own, and it is never part of the place's name.
+_NEXT_SENTENCE = lazy_compile(r"[.;]\s+(?=(?:not|but|except|excluding|leave|keep|skip|don'?t|do not|never|minus|without)\b)", re.IGNORECASE)
+
+
 def _fold(text: str) -> str:
-    return _conditions(_THEN.sub(r"\1 than", _AND_SIDE.sub(" and ", " ".join(set_limits.without_manners(text).split()).strip(" .!?"))))
+    said = _NEXT_SENTENCE.sub(", ", " ".join(set_limits.without_manners(text).split()).strip(" .!?"))
+    return _conditions(_THEN.sub(r"\1 than", _AND_SIDE.sub(" and ", said)))
 
 
 def is_a_set(phrase: str) -> bool:

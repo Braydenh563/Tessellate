@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 27 | 4 | 1 | 21 | 31 |
+| chat | 0 | 30 | 4 | 1 | 21 | 34 |
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 14 | 0 | 0 | 3 | 14 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 45 | 9 | 0 | 17 | 54 |
-| all | 0 | 107 | 16 | 1 | 97 | 123 |
+| all | 0 | 110 | 16 | 1 | 97 | 126 |
 
 ## Dispatch
 
@@ -84,6 +84,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-10788** `chat` open, S: Read more of the short follow-ons on a list. From w-acts reviewer 2026-12-27. Evidence: after a list: 'delete the first two', 'bin all of them bar the wifi one' and 'all but wifi, bin' ask for a title; nothing is planned
 - [ ] **L-chat-10789** `chat` open, S: Read an exception said before the act. From w-acts reviewer 2026-12-27. Evidence: 'keep hiring and delete the rest of my work notes' and 'apart from hiring plan bin my work notes' are answered from the notes; no card, nothing taken
 - [ ] **L-chat-10790** `chat` open, S: Settle what until, by and 'and anything' take in a set act. From w-acts reviewer 2026-12-27. Evidence: 'delete notes until october' takes October too, 'garden notes and anything from november' takes only the notes that are both, 'by 11 november' is that one day; each card says so
+- [ ] **L-chat-13000** `chat` open, S: A confirmed card still bins a note retagged since the card was drawn: stamp the steps and skip a changed one as stale. From w-acts2 review 2026-12-27. Evidence: commands.py run(): a card's delete steps name ids only
+- [ ] **L-chat-13001** `chat` open, S: Long note names are cut at 48 characters on an act card, so two alike look the same. From w-acts2 review 2026-12-27. Evidence: commands.py _item: note_title size=48
+- [ ] **L-chat-13002** `chat` open, S: Three safe but unhelpful act readings: 'delete 2 recipes' not read, 'tag my work notes urgent except Plan' not read, 'pin my recipe notes and unpin my work notes' names only the first. From w-acts2 review 2026-12-27. Evidence: sample through /chat/stream 2026-12-27
 
 ## whiteboard
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored

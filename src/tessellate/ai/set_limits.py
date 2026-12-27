@@ -110,7 +110,7 @@ _COUNTED = lazy_compile(
     r"(?P<lead>\b(?:delete|remove|bin|trash|erase|chuck|move|put|file|pin|unpin|archive|unarchive|restore|tag|untag|label|complete|finish|cancel|off|from|to|on|rid of)\s+(?:(?:just|only|all)\s+)?(?:(?:the|my|these|those)\s+)?)"
     r"(?P<said>(?:any\s+)?(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,3}(?![\s-]*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))(?![\s:]*(?:newest|oldest|latest|longest|shortest|last|first|most|day|week|month|year|hour|minute))"
     r"|a couple|both|a few|some|half|most|either|another|an?)\b(?P<of>\s+of)?\s+"
-    r"(?=(?:(?:my|the|our|these|those)\s+)?(?:(?!(?:to|from|on|off|in|of|and|tags?|labels?|categor\w+)\b)[\w'-]+\s+){0,3}?(?P<noun>notes?|entry|entries|ones|reminders?|tasks?)\b)",
+    r"(?=(?:(?:my|the|our|these|those)\s+)?(?:(?!(?:to|from|on|off|in|of|and|tags?|labels?|categor\w+)\b)[\w'-]+\s+){0,3}?(?P<noun>notes?|entry|entries|ones|reminders?|tasks?|(?(of)(?!(?:folders|boards|maps|documents|lists)\b)[\w'-]+s|(?!)))\b)",
     re.IGNORECASE)
 _NUMBERS = {"one": 1, "a": 1, "an": 1, "another": 1, "either": 1, "two": 2, "a couple": 2, "both": 2, "three": 3, "four": 4, "five": 5,
             "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
@@ -132,6 +132,6 @@ def counted(text: str) -> tuple[str, str, int] | None:
 
 def wrong_count(said: str, number: int, items: list[str]) -> str:
     """The question back where a card would act on another number of things than was said."""
-    named = ", ".join(items[:5]) + (f" and {len(items) - 5} more" if len(items) > 5 else "")
+    named = ", ".join("“" + n.strip("“”") + "”" for n in items[:5]) + (f" and {len(items) - 5} more" if len(items) > 5 else "")
     return (f"You said “{said}”, and that could be {len(items)}: {named}. So nothing is planned. "
             "Say which by title, or leave the number off to mean all of them.")

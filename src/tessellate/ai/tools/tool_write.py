@@ -158,6 +158,19 @@ def _tagged_said(count: int, added: list, removed: set) -> str:
     return f"Tagged {noun} {tags}." if tags else f"Took {gone or 'the tags'} off {noun}."
 
 
+def _tags_back(note_id: int, held: list[str], tags: list[str]) -> dict:
+    """The Undo of one note's tag change: only what this call changed, so a tag added or taken off since stays so."""
+    was, now = {t.casefold() for t in held}, {t.casefold() for t in tags}
+    back = {"note_id": note_id, "add": [t for t in held if t.casefold() not in now], "remove": [t for t in tags if t.casefold() not in was]}
+    return {"tool": "tag_note", "arguments": back}
+
+
+def _one_or_batch(undos: list[dict]) -> dict | None:
+    if len(undos) == 1:
+        return undos[0]
+    return {"tool": "batch", "steps": undos} if undos else None
+
+
 def _tag_note(session: Session, args: dict) -> dict:
     note_ids = _requested_ids(args, "note_id", "note_ids")
     if not note_ids:
@@ -188,16 +201,12 @@ def _tag_note(session: Session, args: dict) -> dict:
 
         held = manager.entry_tags(entry)
         tags = tagnames.retagged(held, add_tags, remove_tags)
-        if tags != held:
-            #: Only what this call changed, so a tag added or taken off since stays so (L-chat-7401).
-            was, now = {t.casefold() for t in held}, {t.casefold() for t in tags}
-            back = {"note_id": entry.id, "add": [t for t in held if t.casefold() not in now], "remove": [t for t in tags if t.casefold() not in was]}
-            undos.append({"tool": "tag_note", "arguments": back})
         manager.update_entry(session, entry, tags=tags)
 
         tagged.append(entry.id)
         if tags != held:
             changed.append(entry.id)
+            undos.append(_tags_back(entry.id, held, tags))
 
     if not tagged:
         raise ToolError("No valid notes found to tag.")
@@ -208,7 +217,7 @@ def _tag_note(session: Session, args: dict) -> dict:
         # Every note's undo, not just the first. The batch version originally
         # kept `undos[0] if len(undos) == 1 else None`, which meant tagging
         # two notes at once could not be undone at all.
-        "undo": undos[0] if len(undos) == 1 else {"tool": "batch", "steps": undos} if undos else None,
+        "undo": _one_or_batch(undos),
     }
     if len(tagged) == 1:
         # A single-note call keeps the shape the one-note tool always had, so

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a number you say in an act ("delete one of my work notes", "2 recipe notes") is that many, or Chat asks which; a second act in the same sentence is done or named as not done; a sentence after the place ("to Home. Not curry.") is not part of its name; "clear the reminder" does nothing.
+- Fixed: Undo of a tag act takes back only what it changed, so a tag added since stays.
 - Chat: a limit in what you ask for ("but only if they are about Lisbon", "all but one of my work notes", "but don't move the insurance one") is followed, or Chat says which words it did not understand and plans nothing. Before, it could act on the wrong notes or make a category named after the sentence. Reminders and tasks too.
 - Chat: "undo that" and "put it back" also take back an act you agreed to by typing yes.
 - Chat: "delete the dentist one" after a list of reminders is the reminder, not a note of that name.
@@ -273,10 +275,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Duplicating a repeating reminder keeps the days it leaves out, and a calendar file with two series under one id gives each its own exceptions.
 - Undo: pressed after a note was edited again, an Undo (a tick, a tag, a wrap-up, a picture, a property, a transcript) leaves that edit and says so, rather than writing the older text over it.
 - Guide and Chat: "What can Atlas change in my notebook?" answers with a short line for each kind of change and the full list behind a press; a long reply no longer folds its opening away and leaves only its ending open.
-- The oldest tasks, in Chat and in Statistics, both leave out a task a later note says is done, however old its note is and whatever its capitals; "what is left" had missed those typed in small letters.
-- Flashcards, entities, note groups and earlier versions can be counted and listed like notes ("flashcards due today", "how many people are in my notes").
-- A chat turn that runs out of time says the model did not answer in time, not that it is off; no message names Ollama when you use another server.
-- A model that lists your newest notes now shows them as the same note cards the app draws itself, not as prose alone.
 - **The exported folder calls its files by their own names, each once.** Pictures in `media/` were named by a 32-character code, and one picture three notes hold was written four times. A note's files are in `attachments/`; names are numbered only when two differ. Folders exported before still import.
 - **New: your notebook goes out whole, as a vault other apps open.** In the notebook folder and the Markdown export, a note's file has the note's title and sits in its category's folders ("Projects/Kitchen/Site visit.md", where it was "ProjectsKitchen/6-Site-visit.md"); `[[links]]` in the copy open the file they name; and the folder has each board as a `.canvas` with its cards, words, pictures, frames and arrows. Import reads both this and older exports back, and the same folder brought back through From Obsidian keeps each file once.
 - **New: write in the exported folder with any app and bring it back.** From a Tessellate folder reads the words, properties and new files of a page you changed there. Before, the change was passed over without a word.

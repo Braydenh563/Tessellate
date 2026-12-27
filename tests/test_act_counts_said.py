@@ -49,6 +49,7 @@ def _cards(client, said):
     "delete a work note",
     "delete 3 recipe notes",
     "please bin two work notes",
+    "delete one of my recipes",
 ])
 def test_fewer_than_the_set_asks_which(seeded, said):
     cards, events = _cards(seeded, said)

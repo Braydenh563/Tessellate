@@ -37,11 +37,18 @@ def _said(client, question):
     ("move my garden notes to Travel and delete the blank one", "delete the blank one"),
     ("delete my work notes except the plan and delete wifi", "delete wifi"),
     ("delete my garden notes and water plants reminder", "water plants reminder"),
+    ("delete the soup note then pin the curry note", "pin the curry note"),
 ])
 def test_the_second_act_is_done_or_named(seeded, question, second):
     cards, text = _said(seeded, question)
     assert f"Not done yet: “{second}" in text or f"Not done yet: “delete {second}" in text, (cards, text)
     assert len(cards) <= 1
+
+
+def test_a_place_said_before_what_is_left_out_is_not_named_with_it(seeded):
+    cards, text = _said(seeded, "move my recipes to Home. Not curry.")
+    moves = [s["arguments"] for c in cards for s in c["steps"]]
+    assert [m["category"] for m in moves] == ["Home"] and len(moves[0]["ids"]) == 1, (cards, text)
 
 
 def test_two_kinds_after_one_verb_ask(seeded):
