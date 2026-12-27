@@ -11,19 +11,21 @@ from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
-#: An assignment of one of the desk's five parts outside `setDesk` may only add to it: it never replaces the whole or
+#: An assignment of one of the desk's six parts outside `setDesk` may only add to it: it never replaces the whole or
 #: forgets whose words are there.
 ADDS = {
     "draftSources = draftSources.filter((s) => s.id !== source.id);",
     "draftNoteId = entry.id;",
+    "draftNoteHash = entry.content_hash;",
+    "draftNoteHash = now.content_hash;",
     "draftNoteLabel = clipText(entry.title || notePreviewText(entry.content) || \"a note\", 40);",
     "if (entry.is_private) draftFromNote = entry.id;",
     "draftFromNote ||= point.from;",
     "else draftFromNote ||= desk.from;",
     'if (id.startsWith("draft-") && rest["@desk-from"]) draftFromNote ||= JSON.parse(rest["@desk-from"]).from;',
-    "if (deskFree) ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel } = desk);",
+    "if (deskFree) ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel, hash: draftNoteHash = null } = desk);",
 }
-_WRITE = re.compile(r"\b(?:draft(?:Versions|Sources|NoteId|NoteLabel|FromNote))\s*(?:\|\|=|=(?![=>]))|:\s*draft(?:FromNote|NoteId|NoteLabel)\b[^?]*\}\s*=")
+_WRITE = re.compile(r"\b(?:draft(?:Versions|Sources|NoteId|NoteLabel|NoteHash|FromNote))\s*(?:\|\|=|=(?![=>]))|:\s*draft(?:FromNote|NoteId|NoteLabel|NoteHash)\b[^?]*\}\s*=")
 
 
 def test_only_set_desk_replaces_the_desks_parts():

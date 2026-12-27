@@ -1362,16 +1362,8 @@
         if (typeof pickLibraryItemDialog !== "function") return;
         const chosen = await pickLibraryItemDialog("Add to which note?", { sources: ["note"] });
         if (!chosen) return;
-        const whole = await fullEntry(chosen.id);
-        const before = { content: whole.content };
-        const after = { content: `${whole.content.replace(/\s+$/, "")}\n\n${block}` };
-        await apiJson(`/entries/${chosen.id}`, { method: "PUT", body: JSON.stringify(after) });
-        const put = (body) => async () => {
-          await api(`/entries/${chosen.id}`, { method: "PUT", body: JSON.stringify(body) });
-          await refreshEntries([chosen.id]);
-        };
-        const action = pushUndo("Added a selection to a note", put(before), put(after));
-        await refreshEntries([chosen.id]);
+        await appendToNote(chosen.id, block, "Added a selection to a note");
+        const action = appendToNote.step;
         toastAction(`Added to \u201c${chosen.label}\u201d.`, "Undo", async () => {
           settleUndoFromToast(action);
           await action.undo();
