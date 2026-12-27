@@ -183,14 +183,20 @@ def _by_key(name: str) -> dict[str, tuple[tuple[frozenset, dict], ...]]:
     return {key: tuple(rows) for key, rows in table.items()}
 
 
-def _by_keys(name: str, words: frozenset, over: int = 1) -> dict | None:
-    """The card whose every key is in the request, the fullest match first, with at most `over` words of the subject left."""
-    index = _by_key(name)
-    met: dict[str, set[str]] = {}  # each key said, with the words that say it: a key is always a word's own beginning
+def _said_by(index: dict, words: frozenset) -> dict[str, set[str]]:
+    """Each key said, with the words that say it: a key is always a word's own beginning."""
+    met: dict[str, set[str]] = {}
     for word in words:
         for key in (word[:end] for end in range(1, len(word) + 1)):
             if key in index and _met(key, word):
                 met.setdefault(key, set()).add(word)
+    return met
+
+
+def _by_keys(name: str, words: frozenset, over: int = 1) -> dict | None:
+    """The card whose every key is in the request, the fullest match first, with at most `over` words of the subject left."""
+    index = _by_key(name)
+    met = _said_by(index, words)
     fits = []
     for keys, card in {id(row): row for key in met for row in index[key]}.values():
         if keys <= met.keys() and (left := len(words - ASKING - set().union(*(met[key] for key in keys)))) <= over - (len(keys) == 1):
