@@ -7,7 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Tests: seven checks that no longer matched the app follow it (the clock on a quick-add chip, which does take the 12 or 24 hour setting, the timeline's search by its new name, a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
+- Restoring a backup from before typed links joined the graph joins them at the next start, instead of leaving them off for good.
+- Two icons the first screen draws come from the small icon file again, so they no longer wait for the large one.
+- Tests: twelve checks that no longer matched the app follow it (the clock on a quick-add chip, which does take the 12 or 24 hour setting, the timeline's search by its new name, a chat turn cut by its question, a note file named by its title, an index row read back, a lead in one sentence, a counted title marked by a class).
 - Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
 - Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
 - Fixed: typing "companion" in the search box lists Hide companion again.
@@ -33,7 +35,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A code editor file that cannot load no longer makes the app say the server is down and refuse to save; the plain text box works as intended.
 - Find anything and the other full-screen search panels stop the bars under them drawing glass, so they no longer blur behind the panel.
 - The timeline no longer cuts an entry at "Dr." or another abbreviation, and a very long run of punctuation in a plan no longer stalls a reply.
-- Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
 - Settings: the arrow keys, Home and End walk the names in a page's row of sections, which is one Tab stop; the row no
   longer jumps back while you are moving along it, and the search's count is no longer half hidden.
 - Frosted glass has its grain over the whole card, not in one corner. Ask again gives one question one place, however it
@@ -60,8 +61,6 @@ below). Versioning is `0.x` while the app stabilises.
 - A note restored from the Bin after an import was undone comes back in its folder's category, not Uncategorised.
 
 - A very long run of blanks or marks in a note or a question no longer stalls the app: the twenty slow patterns CodeQL named, and their neighbours in the same files, now take time in step with the text.
-- Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
-- Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
 - Speed: a mind map makes a topic's add buttons when it is pointed at, focused or selected; a 500-topic map opens in about 860 ms of CPU, from 970.
 - Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
 - Tests: the Windows read-only day asks the disk itself to be read-only, and says so when it will not turn; that day has not passed on Windows yet.
