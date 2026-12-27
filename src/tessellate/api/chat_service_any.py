@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts
+from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, composer_general, day_pinned, find_it, intent, parity_reads, personal, query_kinds, question_source, recognise, said_where, task_acts, composer_study
 from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
 from tessellate.repo import chat_pool as chat_pool_repo, documents, references
@@ -386,7 +386,7 @@ def _of_their_notes(body, last: dict) -> bool:  # noqa: ANN001
 def _whole_ask(body, turns: list[dict], today) -> tuple[str, int]:  # noqa: ANN001
     if game := composer_general.game_goes_on(body.question or "", str(turns[-1].get("answer") or "")):
         return game, 0
-    if _of_their_notes(body, turns[-1]):
+    if _of_their_notes(body, turns[-1]) or composer_study.owns(body.question or "", turns):  # "1" picks an option of the quiz
         return "", 0
     return composer_general.stands_for(body.question or "", [str(t.get("question") or "") for t in turns], today)
 
