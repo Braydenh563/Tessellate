@@ -585,6 +585,7 @@ def _due_listing(ctx: Ctx, win: tuple[date, date, str], span: str, items: tuple[
     start, end, _said = win
     found, overdue, usually = items
     today = ctx.now.date()
+    after: list[Event] = []
     head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found else compose.frame("due_overdue", ctx.mood, span=span)
     lines = [compose.sentence_case(head), *_grouped(found, today, headed=start != end), *due_lines.usually_lines(usually)]
     lines += due_lines.later_lines(events(ctx, end + timedelta(days=1), end + timedelta(days=400))[0], found, _short) if due_only else []
@@ -592,7 +593,9 @@ def _due_listing(ctx: Ctx, win: tuple[date, date, str], span: str, items: tuple[
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found), form=("due", found + overdue))
+    elif found and end > start:  #: "the next few days" is short: what waits just past it is said too (L-chat-10051).
+        lines += _what_comes_after(ctx, end, after)
+    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found + after), form=("due", found + overdue))
 
 
 #: What goes on from "Nothing is overdue." or an empty reminders count (F5).
@@ -617,14 +620,24 @@ def _nothing_on(start: date, end: date, said: str, span: str) -> str:
 
 
 def _nothing_due(ctx: Ctx, end: date, span: str, head: str = "") -> Reply:
-    lines = [head or compose.sentence_case(compose.frame("due_none", ctx.mood, span=span))]
-    later, _o = events(ctx, end + timedelta(days=1), end + timedelta(days=3650))
-    if later:
-        said_day = f"{_long(later[0].day)} {later[0].day.year}"
-        line = compose.sentence_case(compose.frame("next_due", ctx.mood, what=later[0].text.rstrip(". "), when=said_day))
-        #: "Deadline: Monday 16 November 2026 for the launch (Monday 16 November 2026)" says the day twice; so does its date alone (L-chat-467).
-        lines += ["", line.replace(f" ({said_day})", "") if said_day.split(" ", 1)[1].lower() in later[0].text.lower() else line]
+    lines = [head or compose.sentence_case(compose.frame("due_none", ctx.mood, span=span)), *_what_comes_after(ctx, end)]
     return Reply("\n".join(lines))
+
+
+def _what_comes_after(ctx: Ctx, end: date, named: list[Event] | None = None) -> list[str]:
+    """The next dated thing past the window, as a line of its own; [] with none. `named` takes it, to be cited."""
+    later, _o = events(ctx, end + timedelta(days=1), end + timedelta(days=3650))
+    if named is not None:
+        named += later[:1]
+    if not later:
+        return []
+    said_day = f"{_long(later[0].day)} {later[0].day.year}"
+    line = compose.sentence_case(compose.frame("next_due", ctx.mood, what=later[0].text.rstrip(". "), when=said_day))
+    #: "Deadline: Monday 16 November 2026 for the launch (Monday 16 November 2026)" says the day twice; so does its date alone (L-chat-467).
+    #: Either order: a day is said "30 December" or "December 30" by the reader's locale, and the note may write the other.
+    number, month = str(later[0].day.day), later[0].day.strftime("%B")
+    twice = any(part.lower() in later[0].text.lower() for part in (f"{number} {month}", f"{month} {number}"))
+    return ["", line.replace(f" ({said_day})", "") if twice else line]
 
 
 def _next_reminder(ctx: Ctx, end: date, found: list[Event]) -> list[str]:

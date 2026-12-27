@@ -89,6 +89,14 @@
     return !(greeting.test(text) && text.split(/\s+/).length <= 9);
   }
 
+  //: A paragraph that is one bold run with no full stop is a heading ("**Tuesday 29 December**"): the day headings
+  //: of a dated list were counted, and three of six sentences "had no source" (L-chat-10051).
+  function labelLine(block) {
+    const bold = block.firstElementChild;
+    return block.matches("p") && block.children.length === 1 && bold.matches("strong, b")
+      && block.textContent.trim() === bold.textContent.trim() && !/[.!?…]$/.test(bold.textContent.trim());
+  }
+
   //: The line at the foot: how much of the answer came from the notes. "" where the answer used none (the app
   //: says that once, in its own notice) or nothing was counted.
   function sourcesFootLine({ total, missing, sources, noun = "note", linked = false }) {
@@ -195,7 +203,7 @@
     const unique = [...new Map(rows.map((g) => [Kit.citeKey(g.kind, g.note_id), g])).values()];
     if (unique.length) return { rows: unique, text };
     //: A heading claims nothing of its own, and one word in a table cell is a label.
-    if (block.matches("h1, h2, h3, h4, h5, h6, th") || !claimsSomething(text) || sourceTerms(text).size < (block.matches("td") ? 2 : 1)) return null;
+    if (block.matches("h1, h2, h3, h4, h5, h6, th") || labelLine(block) || !claimsSomething(text) || sourceTerms(text).size < (block.matches("td") ? 2 : 1)) return null;
     //: What a model wrote and the server judged unsupported is not argued with.
     if (state.support?.by_model !== false && state.unbacked.some((other) => sameSentence(key, other))) return { rows: [], text };
     return state.pool ? { rows: foundRows(state, text), text } : null;
