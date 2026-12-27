@@ -26,8 +26,11 @@
       small.drawImage(this.canvas, 0, 0, width, height);
       return small.getImageData(0, 0, width, height).data;
     }
-    begin(time, light, lamps = []) {
+    lit(time, light, lamps = []) {
       Object.assign(this, { time, light, lamps });
+    }
+    begin(time, light, lamps) {
+      this.lit(time, light, lamps);
       const { ctx, unit } = this;
       ctx.setTransform(unit, 0, 0, unit, 0, 0);
       ctx.globalAlpha = 1;

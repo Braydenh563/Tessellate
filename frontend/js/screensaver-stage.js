@@ -255,7 +255,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ);
       gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, 0);
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, (this.at || this.whole())?.frame || null); // the frame may not be done yet
       await this.drawn();
       if (this.lost || this.gone) return null;
       const data = new Uint8Array(size);
@@ -354,10 +354,12 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       gl.viewport(0, 0, target?.width || canvas.width, target?.height || canvas.height);
       this.at = target || null;
     }
-    begin(time, light, lamps = []) {
-      this.time = time;
-      this.light = light || DAYLIGHT;
-      this.lamps = lamps;
+    lit(time, light, lamps = []) {
+      this.flush();
+      Object.assign(this, { time, light: light || DAYLIGHT, lamps });
+    }
+    begin(time, light, lamps) {
+      this.lit(time, light, lamps);
       this.into(null);
       if (this.clear || this.curve) {
         this.gl.clearColor(0, 0, 0, 0);

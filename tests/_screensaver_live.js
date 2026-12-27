@@ -196,6 +196,7 @@ async function settings(out) {
   out.kept = await kept();
   out.seen = await seen();
   await page.click("#screensaver-reset");
+  await page.click(".confirm-overlay .confirm-actions button.danger"); // it asks what to keep first
   await page.waitForSelector("#screensaver-preview .screensaver[data-kind='home']");
   out.reset = [await kept(), await seen()];
   await page.getByRole("button", { name: "Undo" }).last().click();
@@ -307,6 +308,7 @@ async function seen(out) {
     out.waits.push([typed, await page.inputValue('#screensaver-wait'), await page.evaluate(() => [...document.querySelectorAll('.toast, #toast')].some((t) => t.textContent.includes('1 to 60 minutes')))]);
   }
   await page.focus('#screensaver-reset'); await page.keyboard.press('Enter'); await wait(page, 500);
+  await page.focus('.confirm-overlay .confirm-actions button.danger'); await page.keyboard.press('Enter'); await wait(page, 500);
   out.focus = await page.evaluate(() => document.activeElement?.id);
   await browser.close();
 }

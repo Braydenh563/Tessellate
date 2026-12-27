@@ -161,7 +161,7 @@ def test_a_page_held_while_it_is_left_stays_where_it_was():
 def test_a_settings_section_comes_with_what_it_reads():
     """Skills showed its form, then its list came in over it and put the form 1,738px down."""
     show = frontend_text("js/settings.js").split("function showSettingsSection(", 1)[1].split("\n}\n", 1)[0]
-    assert show.index("pageArrives.part(") < show.index("scroller.scrollTop = 0") and "arrival?.ready(fillSettingsSection(name));" in show
+    assert show.index("pageArrives.part(") < show.index("showSettingsSection.toTop(name)") and "arrival?.ready(fillSettingsSection(name));" in show
     fill = frontend_text("js/settings-sections.js").split("function fillSettingsSection(", 1)[1]
     for drawn in ("renderExtras", "renderHealthBlock", "renderAccount", "renderTasks"):
         assert f"comes({drawn}())" in fill, drawn

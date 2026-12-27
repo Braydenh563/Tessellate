@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: with a background moving and glass on, a press reaches the screen sooner: the background holds its picture while a press is answered and is drawn on one sheet instead of two, and the logo breathes in steps too small to see, so a still page is no longer put together 120 times a second (at 2560x1504: a tab 176 ms from 456, a kind of glass 152 from 1,000, Settings 480 from 792).
+- Speed: at a start after an update, clearing old copies of private notes stands aside while the first page is asking for its notes, so the dashboard no longer waits behind it.
+- Speed: a scroll with the companion on no longer stops the page to look up its moving parts before the scroll itself is drawn, nor settles the page 124 times when they start again.
+- Speed: opening Settings, going from one of its sections to another, coming back to the dashboard and changing the background no longer lay the whole page out in the middle of the press; and Settings no longer opens on the section it was closed on before showing the one asked for.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.

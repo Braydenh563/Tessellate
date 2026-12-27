@@ -1,5 +1,5 @@
 // screensaver-worker.js: a place behind the page, drawn in a thread of its own (L-general-5704, 5705). It runs the
-// screensaver's own files on two canvases the page has handed over (bg-art-scenes.js, `apart`), so neither the drawing of a
+// screensaver's own files on a canvas the page has handed over (bg-art-scenes.js, `apart`), so neither the drawing of a
 // scene, nor the wait for its shaders, nor the handing of each frame to the screen is time the page is waiting for. What
 // those files ask a page for is little, and stands here: a canvas to draw on, the accent, and what was kept under a key.
 // What the page says is an `act` with its `value`; what is said back is `set` (a mark for the layer), `seen` (the picture,

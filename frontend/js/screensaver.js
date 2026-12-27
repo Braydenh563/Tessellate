@@ -164,13 +164,16 @@
     const seed = screensaverScene.seed || Math.floor(Math.random() * 1e9);
     const kit = { layer, view, rec, run, seed, roll: dice(seed ^ 0x5bd1), pictures: {}, cam: { x: 0, y: 0 }, t: 0, speed: SPEEDS[rec.moves] || 1, cells, unit: 1, wide: 1600 };
     kit.back = screensaverPaint.stage(canvases[0], { flat });
-    kit.front = screensaverPaint.stage(canvases[1], { flat, clear: true });
-    if (run.behind) for (const stage of [kit.back, kit.front]) stage.toning?.();
+    //: **Behind the page nobody stands between the two, so they are one**: a second canvas the size of the window
+    //: was half of what the card did for a moving background, and every press waited for it.
+    kit.front = canvases[1] ? screensaverPaint.stage(canvases[1], { flat, clear: true }) : kit.back;
+    kit.stages = [...new Set([kit.back, kit.front])];
+    if (run.behind) for (const stage of kit.stages) stage.toning?.();
     kit.tint = tintFor(rec);
     kit.measure = () => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
       kit.unit = h / 1000;
-      for (const stage of [kit.back, kit.front]) stage.size(w, h, (kit.pace?.share || 1) * (kit.pace?.full || 1));
+      for (const stage of kit.stages) stage.size(w, h, (kit.pace?.share || 1) * (kit.pace?.full || 1));
       kit.size = kit.back.view;
     };
     kit.measure();
@@ -187,7 +190,7 @@
     const fine = clamp(kit.view.clientHeight * (kit.pace.full || 1) / 1000, 0.25, 1.35) * (run.behind ? 0.6 : 1);
     const small = { picture: kit.back.picture(sheet()), name: "small" };
     kit.sheet = small;
-    kit.frontSheet = { picture: kit.front.picture(sheet()), name: "small" };
+    kit.frontSheet = kit.front === kit.back ? small : { picture: kit.front.picture(sheet()), name: "small" };
     const jobs = place.paint(kit);
     //: A turn of the page's own between two. Behind the page, after the frame and never in one: somebody is at work in
     //: front of it; so the drawing and the handing over to the card are a turn each there.
@@ -233,14 +236,17 @@
       kit.dt = dt;
       place.camera(kit, dt);
       kit.guest?.frame(kit.t, dt);
-      kit.back.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
+      const lit = () => [kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []];
+      kit.back.begin(...lit());
       place.frame(kit, kit.t, dt * kit.speed);
-      kit.back.end();
+      if (kit.front !== kit.back) kit.back.end();
+      kit.back.flush();
       if (kit.read) {
         kit.read();
         kit.read = null;
       }
-      kit.front.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
+      if (kit.front === kit.back) kit.back.lit(...lit());
+      else kit.front.begin(...lit());
       place.fore?.(kit, kit.t, dt * kit.speed);
       kit.front.end();
       pace.frames += 1;
@@ -321,7 +327,7 @@
     const remake = async () => {
       const turn = (kit.repainting = (kit.repainting || 0) + 1);
       kit.pictures = {};
-      const drew = !kit.back.lost && !kit.front.lost && (await painted(kit));
+      const drew = kit.stages.every((stage) => !stage.lost) && (await painted(kit));
       if (turn !== kit.repainting) return; // lost again meanwhile: the later one finishes
       kit.repainting = 0;
       if (drew) kit.guest?.again();
@@ -329,10 +335,10 @@
     };
     kit.back.onback = kit.front.onback = remake;
     //: One pass asks the stages for all they draw with; the scene is ready when the driver has made it.
-    for (const stage of [kit.back, kit.front]) await stage.drawn?.();
+    for (const stage of kit.stages) await stage.drawn?.();
     if (!run.on) return;
     kit.once(0);
-    for (const stage of [kit.back, kit.front]) await stage.caughtUp?.(() => kit.once(0));
+    for (const stage of kit.stages) await stage.caughtUp?.(() => kit.once(0));
     if (!run.on) return;
     layer.dataset.ready = "1";
     clock(kit);
@@ -395,7 +401,7 @@
       const begun = Promise.resolve(saver(kit)).then(() => { layer.dataset.ready = "1"; });
       return handle(kit, begun, () => kit.gone?.());
     }
-    const canvases = how.canvases || ["back", "front"].map((name) => piece("canvas", name));
+    const canvases = how.canvases || (run.behind ? ["back"] : ["back", "front"]).map((name) => piece("canvas", name));
     if (!how.canvases) view.append(...canvases);
     const kit = kitFor(layer, view, rec, run, canvases);
     kit.kind = rec.scene;
@@ -416,8 +422,7 @@
     sized?.observe(view);
     const made = handle(kit, begun, () => {
       sized?.disconnect();
-      kit.back.stop();
-      kit.front.stop();
+      for (const stage of kit.stages) stage.stop();
     });
     return Object.assign(made, { resized });
   }
@@ -433,7 +438,7 @@
     const { run } = kit;
     let [curve, alone] = [null, Boolean(how.alone)];
     const tone = (to) => {
-      if (kit.back.toned) [kit.back, kit.front].forEach((stage) => stage.toned(to && new Float32Array(to)));
+      if (kit.back.toned) kit.stages.forEach((stage) => stage.toned(to && new Float32Array(to)));
       else flat(to);
     };
     const look = () => new Promise((done) => {

@@ -238,7 +238,7 @@ async function apart(page) {
     //: Only the background on the page, so that what differs between two pictures is it.
     await alone(true);
     const first = await shot(); await page.waitForTimeout(700);
-    out[id] = { seen, threads: threads(), load: +load.toFixed(3), moves: first !== await shot(), drawn: await page.evaluate(() => document.querySelector('.bg-art-layer').dataset.drawn) };
+    out[id] = { seen, canvases: await page.locator('.bg-art-layer canvas').count(), threads: threads(), load: +load.toFixed(3), moves: first !== await shot(), drawn: await page.evaluate(() => document.querySelector('.bg-art-layer').dataset.drawn) };
     if (id === 'pond') { // the window left for another: it rests, and goes on when it is back
       await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await page.waitForTimeout(6000);
       const still = await shot(); await page.waitForTimeout(700); const rests = still === await shot();
@@ -253,7 +253,7 @@ async function apart(page) {
   await page.evaluate(() => stopBgArt()); await page.waitForTimeout(800); out.stopped = threads();
   //: A browser that cannot hand a canvas to a thread has it drawn on the page, as before.
   await page.evaluate(() => { delete HTMLCanvasElement.prototype.transferControlToOffscreen; }); await show('meadow');
-  out.without = [await up('meadow'), threads()];
+  out.without = [await up('meadow'), threads(), await page.locator('.bg-art-layer canvas').count()];
   return out;
 }
 

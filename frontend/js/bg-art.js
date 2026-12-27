@@ -1253,6 +1253,20 @@
     }, "image/png");
   }
 
+  //: **A press goes first**: a frame of the background has every glass surface over it blurred again, and the press's own
+  //: frame stood in that line (150 to 230 ms at 1x with nothing to compute). The picture holds from the button going down
+  //: until just after what it did is on the screen; the scenes hear it as they hear a scroll (`screensaverHeld`).
+  const BG_ART_PRESS_MS = 160;
+  let bgArtPressTill = 0;
+  function bgArtPress() {
+    bgArtPressTill = performance.now() + BG_ART_PRESS_MS;
+    window.screensaverHeld?.forEach((hold) => hold());
+  }
+  const PRESSED = { capture: true, passive: true };
+  document.addEventListener("pointerdown", bgArtPress, PRESSED);
+  //: A key that presses a button is a click as well.
+  document.addEventListener("click", () => { bgArtPress(); afterFrames(bgArtPress, 1); }, PRESSED);
+
   // A timestamp gate: the browser offers every display frame, and a frame
   // is drawn only when a thirtieth (or twentieth) of a second has passed.
   // `last` advances by whole intervals, so the rate holds steady instead of
@@ -1266,7 +1280,7 @@
       if (!looping) return;
       //: The frames of a page that is arriving are the page's (`uiSettlingUntil`, set by `switchTab`), as with the companion: a
       //: draw among them waited on the page's own paint, up to 154ms at 4x CPU. It goes on from the picture it held.
-      const settling = (window.uiSettlingUntil || 0) - performance.now();
+      const settling = Math.max(window.uiSettlingUntil || 0, bgArtPressTill) - performance.now();
       if (settling > 0) return void (wait = setTimeout(again, settling));
       // A style may ask for fewer (the mesh moves too slowly to need more than fifteen), never more.
       const interval = 1000 / Math.min(style.fps || 30, bgArtFrameRate());
