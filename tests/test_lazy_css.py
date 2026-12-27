@@ -50,8 +50,11 @@ def _lazy() -> set[str]:
 def _chosen_at_boot() -> set[str]:
     """The sheets of a design the person chose, which theme-boot.js puts in the head before the first paint."""
     boot = (FRONTEND / "js" / "theme-boot.js").read_text(encoding="utf-8")
-    rows = re.search(r"for \(const href of \[([^\]]*)\]\) \{.*?sheet\.href = `\$\{href\}", boot, re.S)
-    return set(re.findall(r'"/css/([A-Za-z0-9_.-]+\.css)"', rows[1])) if rows else set()
+    assert "document.currentScript.dataset.blend.split" in boot, "theme-boot.js no longer reads its list from index.html"
+    page = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    rows = re.search(r'theme-boot\.js[^>]*data-blend="([^"]*)"', page)
+    assert rows, "index.html hands theme-boot.js no files for the new design"
+    return set(re.findall(r"/css/([A-Za-z0-9_.-]+\.css)", rows[1]))
 
 
 def test_every_stylesheet_is_linked_or_loaded_by_a_bundle():
