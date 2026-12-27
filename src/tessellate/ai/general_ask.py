@@ -92,6 +92,8 @@ _NEAR_NOW = re.compile(
     r"|" + WEEKDAY_ALT_LOWER + r")\b",
     re.IGNORECASE,
 )
+#: "Best way to learn guitar", with no asking word before it.
+_BEST_WAY = r"(?:the )?(?:best|easiest|quickest|fastest|cheapest|simplest|safest|right) (?:ways?|method|places?|time|exercises?|foods?) (?:to|for|of)"
 #: How a question or a request for a thing to be made opens. Anything else ("the boiler is broken") keeps the notes' path.
 _ASKS = re.compile(
     r"^(?:teach|explain|define|describe|compare|contrast|write|compose|draft|invent|suggest|recommend|solve|prove|derive|convert|outline|translate|(?:the )?differences? between|(?:the )?(?:definition|meaning) of|(?:some )?(?:tips|ideas|advice) (?:for|on)"
@@ -104,7 +106,8 @@ _ASKS = re.compile(
     r"|(?:make|create|build|plan|design) (?:me |us )?(?:an?|some)|(?:quiz|test) (?:me|us) on|summari[sz]e the (?:\w+ ){0,2}(?:plot|story|book|novel|play|film|movie|theory|history|causes?|arguments?)"
     #: A thing asked for by its name alone.
     r"|(?:the )?(?:main |key )?(?:difference|differences|similarities) between|pros and cons|(?:dis)?advantages|(?:the )?(?:meaning|definition|history|causes|origin|formula|recipe|symptoms|benefits|rules|etymology) (?:of|for)"
-    r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways|alternatives) (?:for|of|on|to|about|with))\b",
+    r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways|alternatives) (?:for|of|on|to|about|with)"
+    rf"|{_BEST_WAY})\b",
     re.IGNORECASE,
 )
 #: A sum or an equation on its own.
@@ -270,6 +273,12 @@ def brings_its_work(question: str) -> bool:
     return bool(_HANDS_OVER.match(_LEAD.sub("", _tidy(question)))) and is_general(question)
 
 
+def asks_help_with_work(question: str) -> bool:
+    """"Can you help me with my homework", the work itself not in the message yet: help with that, not the app's help page."""
+    text = _LEAD.sub("", _tidy(question))
+    return bool(re.match(r"help (?:me|us)\b", text, re.IGNORECASE) and _MY_WORK.search(text)) and is_general(question)
+
+
 def is_kept(question: str) -> bool:
     """Whether what is made is to be put somewhere ("... and save it"), which is a tool's work."""
     return bool(_KEPT.search(_tidy(question)))
@@ -334,7 +343,8 @@ _LESSON = re.compile(
     r"|why\b|how (?:do|does|did|can|could|should|would) (?:(?:i|we|you|people|an?|\w+s) )?(?!.*\bthe \w+[?.! ]*$)|(?:what|who)(?:'s| is| are) (?:an? )"
     r"|(?:tell|show|walk|talk) (?:me|us) (?:how|why|through|about)|i (?:want|need|like|don't|dont|do not|can't|cannot)"
     r"|(?:the )?(?:main |key )?(?:difference|differences|similarities) between|pros and cons|(?:dis)?advantages|(?:the )?(?:meaning|definition|history|causes|origin|formula|symptoms|benefits|rules|etymology) (?:of|for)"
-    r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways) (?:for|of|on|to|about|with)|what does \w+ mean)\b",
+    r"|(?:synonyms|antonyms|rhymes|tips|ideas|advice|steps|examples|ways) (?:for|of|on|to|about|with)|what does \w+ mean"
+    rf"|{_BEST_WAY})\b",
     re.IGNORECASE,
 )
 #: "Whose birthday is next", "who has the next birthday": a turn among the person's own people, never "whose theory is relativity".
@@ -414,7 +424,7 @@ def asks_what_a_thing_is(question: str) -> bool:
 def is_work(question: str) -> bool:
     """Whether the turn is work to do on the spot (words to make, a sum, something handed over), which no search answers."""
     text = _LEAD.sub("", _tidy(question))
-    return is_made(question) or is_general(question) and bool(_SUM.match(text) or _HANDS_OVER.match(text))
+    return is_made(question) or asks_help_with_work(question) or is_general(question) and bool(_SUM.match(text) or _HANDS_OVER.match(text))
 
 
 _MADE = re.compile(

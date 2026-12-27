@@ -89,7 +89,8 @@ _PLANNED_STEMS = frozenset(study.stem(w) for w in (
     "planner note notes study studying revision exam exams test tests assignment assignments homework load workload hour hours evening morning "
     "afternoon night year term please monday tuesday wednesday thursday friday saturday sunday january february march april june july august "
     "september october november december jan feb mar apr jun jul aug sep sept oct nov dec mon tue tues wed thu thur thurs fri sat sun".split()))
-_OWN_THING = lazy_compile(r"^my (?P<x>[a-z][a-z' -]*?)(?: (?:for|over|on|in|this|next|during|around|across|by|before|until|tomorrow|today|tonight)\b.*)?\W*$", re.I)
+_OWN_THING = lazy_compile(
+    rf"^my (?P<x>[a-z][a-z' -]*?)(?: (?:for|over|on|in|this|next|during|around|across|by|before|until|{recognise_windows.AHEAD_DAY_WORDS}|today)\b.*)?\W*$", re.I)
 
 
 def _names_own_thing(target: str) -> bool:

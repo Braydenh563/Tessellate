@@ -83,7 +83,11 @@ def _not_a_miss(req: _StreamRequest) -> list | None:
 def _beside_it(req: _StreamRequest, prepared: dict) -> bool:
     """Whether it asks what a thing is and the notes found only share a word with it: "what is a linked list" was
     answered with a shopping list. Any other shape is the composer's to try: "how far in total" names no note's words."""
-    if req.images_raw or not onebox.of_neither(req) or not general_ask.asks_what_a_thing_is(req.question or ""):
+    if req.images_raw or not onebox.of_neither(req):
+        return False
+    if general_ask.asks_help_with_work(req.question or ""):
+        return True  # the choice looked for the work itself, so what was found only says "help"
+    if not general_ask.asks_what_a_thing_is(req.question or ""):
         return False
     return not any(relevance.names_it(req.question or "", note) for note in prepared["notes"])
 

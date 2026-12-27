@@ -281,6 +281,22 @@ def stopwatch_times(text: str) -> list[tuple[int, int, int]]:
     return out
 
 
+#: How far or how long a run was: under a note's name for it, a run done ("Running: 5k in 27:40").
+_HOW_FAR = lazy_compile(r"\b\d+(?:\.\d+)? ?(?:k|km|kms|mi|miles?|laps?|lengths?|min|mins|minutes?|hours?)\b|\b\d{1,2}:\d\d\b", re.I)
+#: "Bake at 220 for 25 minutes": an oven's figure with no degree sign, never a weight or a time.
+_OVEN_AT = lazy_compile(r"\b(?:bak\w+|roast\w*|cook\w*|oven|preheat\w*|grill\w*)\b[^.;\n]{0,24}?\b(?:at|to|on)\s+([1-4]\d0)\b(?!\s?(?:g|ml|kg|grams?|minutes?|mins?)\b)", re.I)
+
+
+def says_how_far(text: str) -> bool:
+    """Whether a line gives a distance, a length of time or a stopwatch time."""
+    return bool(_HOW_FAR.search(text))
+
+
+def oven_figure(text: str) -> str:
+    """The heat an oven is set to where no degree sign is written; "" for none."""
+    return found[1] if (found := _OVEN_AT.search(text)) else ""
+
+
 #: A bill is an amount said as money beside "due"; a recipe is two or more kitchen measures (filing_first reads both through here).
 _BILL = lazy_compile(r"\b(?:over)?due\b[^.\n]{0,60}?(?:[$£€]\s?\d|\b\d+(?:\.\d{2})?\s?(?:dollars|bucks|pounds|euros)\b)", re.I)
 _KITCHEN = lazy_compile(r"\b\d+(?:[./]\d+)?\s?(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|g|kg|ml|grams?|cloves?|eggs?)\b|\bpinch of\b", re.I)

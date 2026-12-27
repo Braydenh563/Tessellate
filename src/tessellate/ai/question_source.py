@@ -250,6 +250,8 @@ _A_LEADER = re.compile(r"\b(?:which|what) (?:tag|category|space)\b.*\b(?:biggest
 
 def _by_words(session: Session, text: str, lean: str) -> Choice:
     """The choice from the question alone; `lean` is the box's own source, taken where the words fit either."""
+    if general_ask.asks_help_with_work(text) and not _held(session, [word for word in _thing_words(text) if word != "help"])[0]:
+        return Choice(NEITHER)  # "can you help me with my homework" opened the app's help on its Help
     if (settled := _by_its_shape(text, lean)) is not None:
         return settled
     words = _thing_words(text)

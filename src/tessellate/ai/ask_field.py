@@ -19,7 +19,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import ask_claim, ask_focus
+from tessellate.ai import ask_claim, ask_focus, recognise
 from tessellate.core.request_words import ASK_LEAD
 
 _WHO_ON = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?:working\s+|involved\s+)?(?:on|in)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
@@ -27,10 +27,15 @@ _WHO_IS = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?P<rest>
 _WHO_DOES = re.compile(rf"{ASK_LEAD}who\s+(?P<verb>(?!is\b|was\b|does\b|has\b)[a-z]{{3,}}s)\s+(?P<rest>(?!to\b|me\b).+?)[?.!\s]*$", re.I)
 #: "When is the Orion deadline", "what's the deadline for Orion": a "Deadline:" line in the note about Orion says.
 _WHEN = re.compile(rf"{ASK_LEAD}(?:when|what)(?:['’]s| is| was)\s+(?P<rest>(?:(?:the|my|our)\s+)?(?:\S.*?\s)?(?:deadline|due date)(?:\s+(?:for|of|on)\s+.+?)?)[?.!\s]*$", re.I)
+#: "What's the Orchard budget": a "Budget:" line, or "Budget is 4,500 pounds".
+_WHAT_SUM = re.compile(rf"{ASK_LEAD}what(?:['’]s| is| was)\s+(?P<rest>(?:(?:the|my|our)\s+)?(?:\S.*?\s)?budget(?:\s+(?:for|of|on)\s+.+?)?)[?.!\s]*$", re.I)
 _HOW_MANY = re.compile(rf"{ASK_LEAD}how many\s+(?:(?:people|guests)\s+)?(?:does|do|did|can|will)\s+(?P<rest>.+?)\s+(?P<verb>[a-z]{{3,}})[?.!\s]*$", re.I)
 #: The labels a group's people sit under, for "who is on the panel" and "who is working on Harbor".
 _GROUP = frozenset("team panel crew staff people member members attendee attendees present committee cast".split())
 _LABEL = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?:\*\*)?(?P<label>[A-Z][\w &/'’-]{0,40}?)(?:\*\*)?:(?:\*\*)?\s+(?P<value>\S.*?)(?=(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bProf)(?<!\bSt)[.!?](?:\s|$)|$)", re.M)
+#: The same said as a sentence ("Budget is 4,500 pounds"), read only for a day or a sum, which the value has to hold.
+_IS = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?P<label>(?:(?:The|Our|My)\s)?[A-Z\w][\w &/'’-]{0,40}?)\s(?:is|was)\s(?P<value>\S.*?)(?=[.!?](?:\s|$)|$)", re.M)
+_KINDS = {"when": ("date", "datetime"), "sum": ("money", "number")}
 _ROLE = re.compile(r"(?P<name>[A-Z][\w'’-]+(?:\s[A-Z][\w'’-]+){0,2})\s\((?P<role>[^()\n]{2,40})\)")
 #: Who a value opens with: a person or a firm ("Delgado & Sons", "Dr. Imani Hughes").
 _NAMED = re.compile(r"^(?:(?:Dr|Mr|Mrs|Ms|Prof)\.?\s)?[A-Z][\w'’-]*(?:\s(?:(?:&|and|de|van|von)\s)?[A-Z][\w'’-]*)*")
@@ -38,7 +43,7 @@ _NAMED = re.compile(r"^(?:(?:Dr|Mr|Mrs|Ms|Prof)\.?\s)?[A-Z][\w'’-]*(?:\s(?:(?:
 
 @dataclass(frozen=True)
 class Asked:
-    """What a question asks a label for: its shape ("who", "does", "on", "many"), the word asked by, and the stems it holds."""
+    """What a question asks a label for: its shape ("who", "does", "on", "many", "when", "sum"), the word asked by, and the stems it holds."""
 
     shape: str
     verb: str
@@ -59,7 +64,7 @@ class Fact:
 def read(question: str, words: ask_claim.Words) -> Asked | None:
     """The label a question asks for; None for any other sentence."""
     said = " ".join((question or "").split())
-    for shape, pattern in (("on", _WHO_ON), ("who", _WHO_IS), ("does", _WHO_DOES), ("many", _HOW_MANY), ("when", _WHEN)):
+    for shape, pattern in (("on", _WHO_ON), ("who", _WHO_IS), ("does", _WHO_DOES), ("many", _HOW_MANY), ("when", _WHEN), ("sum", _WHAT_SUM)):
         if m := pattern.match(said):
             held = tuple(words(m["rest"]))
             return Asked(shape, m.groupdict().get("verb", "").lower(), held) if held else None
@@ -92,6 +97,23 @@ def _fields(words: ask_claim.Words, asked: Asked, content: str, about: set[str])
             yield m["value"], quote
 
 
+def _stated(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) -> Iterator[tuple[str, str]]:
+    """"Budget is 4,500 pounds" for "what's the Orchard budget"; "Budget is approved" gives no sum, so it says nothing."""
+    if asked.shape not in _KINDS:
+        return
+    for m in _IS.finditer(content):
+        stems = set(words(m["label"]))
+        if stems and stems <= set(asked.held) and _all_held(asked.held, about | stems) and _typed(asked, m["value"]):
+            yield m["value"], m.group().strip(" -*\n")
+
+
+def _typed(asked: Asked, value: str) -> str:
+    """The one day or sum in a value: "16 November" of "16 November for the launch"; "" for none, or for two."""
+    #: Read from a fixed morning: only the words are kept, never the day they come to.
+    spans = [s for s in recognise.recognise(value, now=datetime(2000, 1, 1, 9)) if s.rank == 0 and s.kind in _KINDS[asked.shape]]
+    return spans[0].text if len(spans) == 1 else ""
+
+
 def _roles(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) -> Iterator[tuple[str, str]]:
     """"Priya (PM)" for "who is the PM"."""
     if asked.shape != "who":
@@ -120,7 +142,9 @@ def _counts(words: ask_claim.Words, asked: Asked, content: str, about: set[str])
 
 def _shown(asked: Asked, value: str) -> str:
     """The value the answer leads with; "" when a who question's label names nobody."""
-    if asked.shape in ("many", "when"):
+    if asked.shape in _KINDS:
+        return _typed(asked, value) or value
+    if asked.shape == "many":
         return value
     if asked.shape == "on":
         return value if re.search(r"\b[A-Z][a-z]", value) else ""
@@ -136,7 +160,7 @@ def _facts(session: Session, words: ask_claim.Words, asked: Asked) -> Iterator[F
         heading = first_line.of(content)
         title = set(words(heading)) | set(words(row.tags or ""))
         about = title | set(words(content))
-        for reader in (_fields, _roles, _counts):
+        for reader in (_fields, _stated, _roles, _counts):
             for value, quote in reader(words, asked, content, about):
                 if shown := _shown(asked, value):
                     yield Fact(shown, quote, sum(ask_claim.same(w, title) for w in asked.held), row.id, content)

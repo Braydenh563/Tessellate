@@ -20,7 +20,7 @@ from typing import NamedTuple
 from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
-from tessellate.ai import composer_ask, composer_how_often, composer_how_well, composer_table_rows, recognise_reminders
+from tessellate.ai import composer_ask, composer_how_often, composer_how_well, composer_table_rows, recognise_reminders, recognise_units, recognise_windows
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
@@ -574,14 +574,13 @@ def _say_taste(out, view, said: list, today: date) -> None:  # noqa: ANN001
 _GONE_FOR = lazy_compile(r"^(?:go|gone|been) (?:for|on) (?:a |an |my )?((?:run|walk|swim|ride|cycle|hike|jog)\b.*)$", re.I)
 
 
-#: How far or how long a run was: under a note's name for it, a run done ("Running: 5k in 27:40").
-_HOW_FAR = lazy_compile(r"\b\d+(?:\.\d+)? ?(?:k|km|kms|mi|miles?|laps?|lengths?|min|mins|minutes?|hours?)\b|\b\d{1,2}:\d\d\b", re.I)
-_TO_COME = lazy_compile(r"\b(?:plan\w*|need\w*|want\w*|will|going to|next|should|hope\w*|before i|target\w*|goal\w*|aim\w*|meet\w*|every|cost\w*|tomorrow|race|sign(?:ed)? up)\b", re.I)
+_TO_COME = lazy_compile(
+    rf"\b(?:plan\w*|need\w*|want\w*|will|going to|next|should|hope\w*|before i|target\w*|goal\w*|aim\w*|meet\w*|every|cost\w*|{recognise_windows.AHEAD_DAY_WORDS}|race|sign(?:ed)? up)\b", re.I)
 
 
 def _is_a_time(sentence) -> bool:  # noqa: ANN001
     text = sentence.text
-    return bool(sentence.kind != "task" and _HOW_FAR.search(text)) and not (_TO_COME.search(text) or _UNDONE.search(text) or planned(text))
+    return bool(sentence.kind != "task" and recognise_units.says_how_far(text)) and not (_TO_COME.search(text) or _UNDONE.search(text) or planned(text))
 
 
 def _did_bare(out, verb: str, views: list, today: date) -> bool:  # noqa: ANN001
@@ -941,14 +940,11 @@ def _quantity_pattern(unit: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![\w.,])\d+(?:[.,]\d+)?\s?(?i:{aliases})\b")
 
 
-_OVEN_AT = lazy_compile(r"\b(?:bak\w+|roast\w*|cook\w*|oven|preheat\w*|grill\w*)\b[^.;\n]{0,24}?\b(?:at|to|on)\s+([1-4]\d0)\b(?!\s?(?:g|ml|kg|grams?|minutes?|mins?)\b)", re.I)
-
-
 def _read_temperature(text: str, unit: str | None) -> str | None:
     if found := _temperature_pattern().search(text):
         return found.group(0).strip()
     #: "Bake at 220 for 25 minutes": an oven's figure with no degree sign.
-    return bare[1] if (bare := _OVEN_AT.search(text)) else None
+    return recognise_units.oven_figure(text) or None
 
 
 def _read_quantity(text: str, unit: str | None) -> str | None:

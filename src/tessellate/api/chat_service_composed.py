@@ -500,10 +500,13 @@ def _leans_on_a_frame(question: str, history: list) -> bool:
 def _of_the_world(req: _StreamRequest) -> str:
     """What the notes lack, when the thing asked of is one's own ("when is the dentist"); else that it is general knowledge."""
     allowed, pref, off = _web_allowed(req), _web_pref_on(), not req.ollama.is_running()
+    if not general_ask.is_work(req.question or "") and (unsaid := personal.unsaid_reply(req.question or "", allowed, web_pref=pref)):
+        return unsaid
+    #: "How many calories in a banana" asks a figure, as one of the notebook does, and its answer is from neither.
+    req.drew.add(question_source.NEITHER)
     if general_ask.is_work(req.question or ""):
         return personal.MADE_REPLY if off else composer_choice.say(personal.MADE_REPLY)
-    said = personal.unsaid_reply(req.question or "", allowed, web_pref=pref) or personal.general_reply(
-        allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and not off, no_model=off)
+    said = personal.general_reply(allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and not off, no_model=off)
     #: "How do I learn python" is told what was looked for by its name.
     thing = question_source.how_to(req.question or "")
     return said.replace("That's general knowledge", f"{thing} is general knowledge", 1) if thing else said

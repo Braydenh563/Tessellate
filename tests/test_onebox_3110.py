@@ -357,6 +357,9 @@ def test_a_line_asked_again_as_typed_keeps_its_spelling_in_the_guide(modelled):
         ("how do I boil an egg", "How to boil an egg is general knowledge"),
         ("give me ideas for a birthday party", "write or work out"),
         ("help me with my homework: factorise x^2 + 7x + 12", "write or work out"),
+        ("can you help me with my homework", "write or work out"),
+        ("best way to learn guitar", "general knowledge"),
+        ("how many calories in a banana", "general knowledge"),
     ],
 )
 def test_with_no_model_a_general_question_is_told_what_would_answer_it(notebook, asked, says):

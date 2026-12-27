@@ -9,6 +9,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Chat, Ask and the Guide: something anyone could teach ("explain recursion", "teach me the quadratic equation", "what is an import tax") is no longer read as a question about your notes or the app's help: 25 of 40 were in Chat, 3 now. A note you have on it is still looked in first, and "explain agent mode" gets the help.
 - Chat and Ask with no model: a lesson or a sum is told what would answer it (a model, or web search); they said "Not sure what you mean", or read out a list of shopping for "what is a linked list".
+- Chat and Ask with no model: "best way to learn guitar", "how many calories in a banana" and "can you help me with my homework" are told what would answer them; they were not understood, marked as from your notes, or given the app's own help.
+- Chat and Ask with no model: the lines on what needs a model or web search link to the setting that turns it on.
+- Chat: "what's the Orchard budget" is answered from "Budget is 4,500 pounds" and leads with the sum; it quoted an agenda that only names the budget. A deadline leads with its day alone, not the whole line twice.
 - Ask with no model: "what do I know about courses & study" (a category or tag of eight notes or more) is its story in a few paragraphs again, not the short piece a person's name gets.
 - Chat: a price or a day a later note changed ("what is my rent") lists the two notes it quotes as its evidence; it listed none.
 - Chat: "write code to reverse a list" no longer offers a note called "Reverse a list" with "Code" on it, and "cv" is not respelled "csv".
