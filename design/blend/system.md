@@ -175,6 +175,22 @@ words, with where it came from.
 - One watcher (`blend.watch`) for everything the layer reacts to. Do not add another observer.
 - Widths are the app's three (600, 820, 1100), and a panel asks its own container.
 
+## 12c. Forms, windows, and what speaks from the edge
+
+- **A window** is one ground, a large corner, a soft shadow and no edge. Its name is the largest word on it (`--text-h2`),
+  1.5rem in from every side; its sign is left out. A question is named by its own first words (`--text-h3`), and the
+  answer that does it is the last button.
+- **A field** is a tint of ink with no edge. The one being written in wears a single 2px ring of ink, a search field
+  around its whole box, sign included. Its name stands at the left on the same line, so a form is read down one edge;
+  there is one full column of answers, and Save is ink at its foot.
+- **Chosen** is a tint of ink with ink words, in windows as on pages. The blue is for a link and for the keyboard's ring.
+- **A corner** follows the person's own Corner radius: `--radius-sm`, `--radius`, `--radius-md`, `--radius-lg`,
+  `--radius-choice` all grow from it. No corner is typed as a number, except where it draws a picture.
+- **A message** is one dark line at the bottom right, its action underlined, its close at the end; two actions stand under
+  the words. On a phone it stands just above the one box and never on it.
+- **A count** on a tab is a small ink circle on the sign's corner.
+- **Choosing several**: a press anywhere on a row picks it, Escape ends it, and the picked row is a round tick and a tint.
+
 ## 13. What a picture must pass
 
 Contrast 4.5 to 1 for all words. Targets 32 px, 44 on touch. No sideways scroll from 360 up. No new long task on a change

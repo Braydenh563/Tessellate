@@ -90,8 +90,10 @@ blend.days = () => {
 
   onSurface("reminders", () => {
     //: The form is the sheet New reminder opens, at every width: what fills it in opens it.
-    const reveal = revealReminderMore;
-    revealReminderMore = () => (reveal(), openReminderCompose()); // eslint-disable-line no-func-assign
+    lazyScript("/js/shell-reminders-late.js").then(() => {
+      const reveal = revealReminderMore;
+      revealReminderMore = () => (reveal(), openReminderCompose()); // eslint-disable-line no-func-assign
+    });
     for (const id of ["reminders-views", "reminder-filter"]) blend.watch($(id), { attributes: true, attributeFilter: ["class", "aria-selected"], childList: true, subtree: true }, read);
     blend.watch($("still-open"), { attributes: true, attributeFilter: ["class"] }, () => blend.shell.place());
     blend.watch($("still-open-groups"), { childList: true }, () => blend.read().then(({ notes }) => {
@@ -109,6 +111,14 @@ blend.days = () => {
       if (!box || box.querySelector(".blend-at")) return;
       [...box.querySelectorAll("li")].forEach((li, i) => dressNoted(li, appState.get("datesNoted")[i]));
     });
+    //: Once one row is chosen, a press on any other chooses it too, its box included: nothing is ticked off by mistake.
+    $("reminder-groups").addEventListener("click", (event) => {
+      const li = event.target.closest("li[data-id]");
+      if (!li || !document.querySelector("#reminder-list-card .row-selectbar:not(.hidden)")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      document.dispatchEvent(new CustomEvent("rows:select", { detail: li }));
+    }, true);
     read();
     loadReminders();
   });
@@ -126,7 +136,7 @@ blend.days = () => {
         $("still-open").after(aside);
       }
       else $("tab-reminders").prepend(words);
-      blend.tuck($("reminders-more-menu"), $("reminder-filter").querySelector('[data-filter="all"]'), "list-bullets", "All, with what is done");
+      blend.tuck($("reminders-more-menu"), $("reminder-filter").querySelector('[data-filter="all"]'), "list-bullets", "All, with what is done", true);
       read();
     },
   };

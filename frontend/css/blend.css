@@ -19,7 +19,11 @@
   --text-h3: 1.0625rem;
   --text-h2: 1.25rem;
   --text-h1: 1.5rem;
-  --radius: 5px;
+  /* Corners follow the person's own Corner radius (8 here unless they moved it), each part its share of it. */
+  --radius-sm: min(calc(var(--radius) * 0.6), 8px);
+  --radius-md: min(calc(var(--radius) * 1.25), 14px);
+  --radius-lg: min(calc(var(--radius) * 1.75), 20px);
+  --radius-choice: min(calc(var(--radius) * 2), 24px);
   --target-min: 2rem;
   --control-h-dense: 2rem;
   --control-h-hit: 2rem;
@@ -125,7 +129,7 @@
     padding: 0 0.15rem 0.1rem;
     background: none;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     box-shadow: none;
     color: var(--muted);
     font-size: var(--text-sm);
@@ -190,7 +194,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: none;
     box-shadow: none;
     color: var(--muted);
@@ -275,7 +279,7 @@
     overflow: hidden;
     background: none;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     color: var(--ink);
     font-size: var(--text-sm);
     line-height: 1.3;
@@ -383,7 +387,7 @@
   :root[data-design="blend"] .chat-dock-more-panel:not(#glide) {
     padding: 0.375rem;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.16);
   }
   :root[data-design="blend"] .blend-more-menu {
@@ -543,7 +547,7 @@
 @media (max-width: 599.98px) {
   :root[data-design="blend"] .action-menu-card:not(#glide) {
     padding-inline: 1.25rem;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-choice) var(--radius-choice) 0 0;
   }
   :root[data-design="blend"] .blend-more-menu > button:not(#glide),
   :root[data-design="blend"] .action-menu-card .menu-item:not(#glide) {
@@ -577,7 +581,7 @@
   min-width: 1.4rem;
   padding: 0 0.3rem;
   background: var(--ink);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--ground);
   font: 600 0.875rem / 1.4rem var(--ui-font);
   text-align: center;
@@ -607,6 +611,270 @@
   backdrop-filter: none;
 }
 /* The chosen thing is solid. */
+/* --- every form and every window: one recipe, which a page only departs from for a reason --- */
+:root[data-design="blend"]:not(#glide) {
+  --accent-surface: var(--ink);
+  --accent-soft: color-mix(in srgb, var(--ink) 9%, transparent);
+  --accent-surface-hover: color-mix(in srgb, var(--ink) 84%, var(--ground));
+  --on-accent: var(--ground);
+  --shadow-accent-glow: none;
+  --input-bg: color-mix(in srgb, var(--ink) 6%, transparent);
+  --field-inset: transparent;
+}
+:root[data-design="blend"]:not([data-contrast="on"], #glide) {
+  --btn-quiet-bg: var(--btn-fill);
+  --ghost-btn-border: transparent;
+  --ghost-btn-border-hover: transparent;
+}
+/* A field is a quiet fill with its name over it: no edge until it is the one you are in. */
+:root[data-design="blend"] :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [aria-invalid="true"]), textarea:not([aria-invalid="true"]), select, .select-opener, .search-field) {
+  border-color: transparent;
+  border-radius: var(--radius-md);
+}
+:root[data-design="blend"]:not([data-contrast="on"]) :is(input, textarea, .select-opener):hover:not(:focus, :focus-visible, [aria-invalid="true"], #glide) {
+  border-color: transparent;
+}
+:root[data-design="blend"] :where(.modal-card, .reminder-edit, .date-pop) :is(input:not(.search-field-input), textarea, .select-opener):is(:focus-visible, [aria-expanded="true"]) {
+  border-color: transparent;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+:root[data-design="blend"] .search-field:focus-within:not(#glide) {
+  border-color: transparent;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+:root[data-design="blend"] .search-field > .search-field-input.search-field-input:not(#glide) {
+  outline: none;
+}
+:root[data-design="blend"] .field > span:first-child {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+/* A window: the page's own ground, its name first, nothing drawn round it but its shadow. */
+:root[data-design="blend"] .modal-card:not(.sheet-card-page, .panel-sized-w, .finder, #settings-modal > *) {
+  padding: 1.5rem;
+  background: var(--modal-bg-opaque);
+  border: 0;
+  border-radius: var(--radius-choice);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 22%);
+}
+:root[data-design="blend"] .dialog-head > .dialog-head-title,
+:root[data-design="blend"] .dialog-head .dialog-head-title {
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 1.3;
+}
+:root[data-design="blend"] .dialog-head .dialog-head-title > .pop-glyph {
+  display: none;
+}
+/* A question's first words are its name. */
+:root[data-design="blend"] .confirm-card > .confirm-text {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+:root[data-design="blend"] .confirm-card > .confirm-text > :first-child {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.4;
+}
+:root[data-design="blend"] .history-entry:not(#glide) {
+  border-color: transparent;
+}
+:root[data-design="blend"] .reminder-edit .reminder-about {
+  min-height: var(--target-min);
+}
+/* A sign beside a name needs no box of its own. */
+:root[data-design="blend"] .modal-card .rich-picker-tile {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .modal-card .rich-picker-row:focus-visible {
+  outline-offset: -2px;
+}
+:root[data-design="blend"] .features-nav > button.active.active {
+  color: var(--ink);
+}
+/* A reminder's settings read as lines: what it is called at the left, what it is set to beside it. The name is the
+   name, in the same letters as on the list, so it needs no label over it (its own word is there for a reader). */
+:root[data-design="blend"] :is(.reminder-form, .reminder-edit).reminder-form.reminder-form,
+:root[data-design="blend"] .reminder-edit.reminder-edit.reminder-edit {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+}
+:root[data-design="blend"] :is(.reminder-form, .reminder-edit) > .field.field {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 24rem);
+  align-items: center;
+  gap: 0 0.75rem;
+}
+:root[data-design="blend"] :is(.reminder-form, .reminder-edit) > .field > span:first-child {
+  margin: 0;
+}
+:root[data-design="blend"] :is(.reminder-form, .reminder-edit) > .field.field.field:has(> textarea) {
+  align-items: start;
+}
+:root[data-design="blend"] :is(.reminder-form, .reminder-edit) > .field > textarea {
+  min-height: calc(var(--control-h-touch) * 1.75);
+}
+:root[data-design="blend"] :is(.reminder-form, .reminder-edit) > .field:has(> textarea) > span:first-child {
+  padding-top: 0.5rem;
+}
+/* In the list the words stand under the times and the settings under the names. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] .reminder-edit > .field.field {
+    grid-template-columns: 7rem minmax(0, 24rem);
+    gap: 0 3rem;
+  }
+  :root[data-design="blend"] .reminder-edit > .row.row {
+    margin-top: 0.5rem;
+    padding-left: 10rem;
+  }
+}
+/* The act that ends the form is in sight from its first line. */
+:root[data-design="blend"] .reminder-form > #reminder-add.ghost:not(#glide) {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-stuck);
+  justify-self: end;
+  margin-top: 0.5rem;
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: 0 0 0 0.375rem var(--modal-bg-opaque);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] :is(.reminder-form, .reminder-edit) > .field.field {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0 0.5rem;
+  }
+}
+/* When, in one block: the day and the time, what nudges them, and what they come to. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] .reminder-form > .reminder-when {
+    grid-template-columns: 6.5rem repeat(2, minmax(0, 1fr));
+    gap: 0.375rem 0.75rem;
+  }
+  :root[data-design="blend"] .reminder-form > .reminder-when > .stepper-pair {
+    grid-column: 2 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-design="blend"] .reminder-form > .reminder-when > :is(.stepper-reset, #reminder-due-readout) {
+    grid-column: 2 / -1;
+    grid-row: 3;
+  }
+  :root[data-design="blend"] .reminder-form > .reminder-when > .stepper-reset {
+    grid-row: 4;
+  }
+  :root[data-design="blend"] .reminder-form > .reminder-when > #reminder-presets-menu {
+    grid-column: 2 / -1;
+    grid-row: 3;
+  }
+}
+/* What the app says in passing is one line of ink: the words, what can be done about them, and the way to put it away. */
+:root[data-design="blend"] .toast.toast {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 0.25rem;
+  padding: 0.375rem 0.375rem 0.375rem 1rem;
+  background: var(--ink);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  color: var(--ground);
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] .toast.toast > .toast-actions {
+  grid-area: 1 / 2;
+  margin: 0;
+}
+:root[data-design="blend"] .toast.toast:has(> .toast-actions > button + button) > .toast-actions {
+  grid-area: 2 / 1 / auto / -1;
+  margin-left: calc(-1 * var(--space-2));
+}
+:root[data-design="blend"] .toast.toast > .toast-close {
+  grid-column: 3;
+}
+:root[data-design="blend"] .toast.toast button {
+  color: var(--ground);
+}
+:root[data-design="blend"] .toast.toast > .toast-actions > button {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] .toast.toast button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ground) 18%, transparent);
+  outline-color: var(--ground);
+}
+:root[data-design="blend"] .toast.error > .toast-msg.toast-msg {
+  color: var(--ground);
+}
+:root[data-design="blend"] .toast.error > .toast-msg > .ph-lead {
+  color: inherit;
+}
+/* How many are due stands in the corner of the sign, as the bell's does. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] #top-bar #tab-bar .tab-badge {
+    position: absolute;
+    top: 0.125rem;
+    left: calc(50% + 0.25rem);
+    margin: 0;
+  }
+}
+:root[data-design="blend"] :is(#tab-bar, #phone-tab-dock) .tab-badge.tab-badge:not(#glide):not(#glide) {
+  background: var(--ink);
+  color: var(--ground);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] body:not(#glide) #toast-box:not(.is-yielding) {
+    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + var(--space-2) + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Rows chosen from a list: the same ink as anywhere else, and the box to tick becomes the box to choose. */
+:root[data-design="blend"] :is(#reminder-groups li, .task-row).is-picked.is-picked:not(#glide) {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+:root[data-design="blend"] :is(#reminder-groups li, .task-row).is-picked > .task-line {
+  background: none;
+}
+:root[data-design="blend"] :is(#reminder-groups li, .task-row).is-picked::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -0.75rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+:root[data-design="blend"] .row-selectbar:not(.hidden) ~ #reminder-groups .entry-meta > input[type="checkbox"]:not(#glide)::before {
+  border-color: var(--muted);
+  border-radius: 50%;
+  background: var(--ground);
+}
+:root[data-design="blend"] .row-selectbar:not(.hidden) ~ #reminder-groups .is-picked .entry-meta > input[type="checkbox"]:not(#glide)::before {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+:root[data-design="blend"] .row-selectbar:not(.hidden) ~ #reminder-groups .is-picked .entry-meta > input[type="checkbox"]:not(#glide)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 0.3rem;
+  height: var(--space-3);
+  margin: auto;
+  border: solid var(--ground);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -0.075rem;
+}
+:root[data-design="blend"] .is-picked .reminder-facts > * {
+  color: var(--ink);
+}
+/* --- end of forms and windows --- */
 :root[data-design="blend"] :focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
@@ -622,7 +890,7 @@
   height: 3rem;
   padding: 0 0.375rem 0 0;
   background: var(--rail-ground);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   transition: background-color var(--ui-fast) var(--ease-out);
 }
 :root[data-design="blend"] .blend-one:has(> .blend-find:hover) {
@@ -637,7 +905,7 @@
   padding: 0 1rem;
   background: none;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
   color: var(--muted);
   font-size: var(--text-sm);
@@ -668,7 +936,7 @@
   padding: 0 1rem;
   background: var(--ink);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ground);
   font-size: var(--text-sm);
@@ -689,13 +957,13 @@
   height: auto;
 }
 :root[data-design="blend"] .blend-main .split-button-main:not([role], #glide) {
-  border-radius: 10px 0 0 10px;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
 }
 :root[data-design="blend"] .blend-main .split-button-caret:not([role], #glide) {
   min-width: 0;
   padding: 0 0.6rem;
   border-left: 1px solid color-mix(in srgb, var(--ground) 30%, transparent);
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 :root[data-design="blend"] .blend-main .split-button-caret:not([role], #glide) > i {
   display: block;
@@ -742,12 +1010,12 @@
     inset: 0.75rem 0.75rem 0.25rem;
     z-index: -1;
     background: var(--ground);
-    border-radius: 16px;
+    border-radius: var(--radius-choice);
   }
   :root[data-design="blend"] .blend-one > .blend-find {
     padding: 0 0.5rem 0 1.125rem;
     background: none;
-    border-radius: 16px;
+    border-radius: var(--radius-choice);
     font-size: var(--text-md);
   }
   :root[data-design="blend"] .blend-one > .blend-main {
@@ -920,7 +1188,7 @@
   padding: 0 1.25rem;
   background: var(--ink);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
   color: var(--ground);
   font-size: var(--text-sm);
@@ -938,7 +1206,7 @@
   padding: 0 0.75rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-sm);
@@ -958,7 +1226,7 @@
   padding: 0 0.75rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-sm);
@@ -990,7 +1258,7 @@
 }
 :root[data-design="blend"] .blend-floor > svg {
   display: block;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   font-family: var(--ui-font);
   touch-action: manipulation;
 }
@@ -1297,7 +1565,7 @@
 :root[data-design="blend"] #dash-editbar > button.small:not(#glide) {
   background: var(--btn-fill);
   border-color: transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font-weight: 600;
@@ -1309,7 +1577,7 @@
 :root[data-design="blend"] #dash-grid.is-editing > .dash-widget:not(#glide) {
   padding: 1rem;
   background: var(--rail-ground);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] #dash-grid .dash-widget h2 {
   font-size: var(--text-h2);
@@ -1508,7 +1776,7 @@
   margin-top: 0.25rem;
   padding-top: 0.5rem;
   background: var(--field);
-  border-radius: 18px 0 0;
+  border-radius: var(--radius-choice) 0 0;
   font-size: 1.375rem;
   font-weight: 600;
 }
@@ -1563,7 +1831,7 @@
   padding: 0 0 0.75rem;
   box-sizing: border-box;
   background: var(--field);
-  border-radius: 0 0 0 18px;
+  border-radius: 0 0 0 var(--radius-choice);
 }
 :root[data-design="blend"] .blend-field[data-scrolls] {
   max-height: max(18rem, calc(100dvh - 6.75rem - var(--slats, 8) * 2.5rem));
@@ -1641,7 +1909,7 @@
   margin-left: 0.5rem;
   padding: 0.75rem 1.25rem 0.75rem 0.75rem;
   background: var(--ground);
-  border-radius: 14px 0 0 14px;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 }
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing).is-open-note:first-child {
   margin-top: 14px;
@@ -1823,7 +2091,7 @@
   max-height: none;
   margin: 0;
   padding: var(--bar) 2rem 2rem 1.5rem;
-  border-radius: 18px 0 0 18px;
+  border-radius: var(--radius-choice) 0 0 var(--radius-choice);
   mask: none;
 }
 :root[data-design="blend"] #browse.blend-wall.is-cards > .blend-field > .blend-field-head {
@@ -1849,7 +2117,7 @@
   overflow: hidden;
   background: var(--ground);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
   cursor: pointer;
 }
@@ -1938,7 +2206,7 @@
     display: none;
   }
   :root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open {
-    border-radius: 22px 22px 0 0;
+    border-radius: var(--radius-choice) var(--radius-choice) 0 0;
   }
   :root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.is-way {
     min-height: var(--control-h-touch);
@@ -2107,7 +2375,7 @@
   padding: 0 0.5rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-h3);
@@ -2357,7 +2625,7 @@
   aspect-ratio: 1;
   margin: 0.1rem 0 0 -1px;
   border: 2px solid var(--mark, var(--subject, var(--ink)));
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
 }
 :root[data-design="blend"] :is(.blend-gloss, .blend-due) b,
 :root[data-design="blend"] :is(.blend-gloss, .blend-due) q,
@@ -2405,7 +2673,7 @@
   padding: 0 0.8rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-base);
@@ -2502,7 +2770,7 @@
   background: var(--ground);
   margin: 0;
   padding: 1.25rem 0.25rem 1rem;
-  border-radius: 22px 22px 0 0;
+  border-radius: var(--radius-choice) var(--radius-choice) 0 0;
 }
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] :where(h2):is(h2, h3, .sheet-title),
 :root[data-design="blend"] .sheet-overlay[data-sheet="note"] :where(h3):is(h2, h3, .sheet-title),
@@ -2644,7 +2912,7 @@
 :root[data-design="blend"] .seg > button {
   background: none;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
 }
@@ -2708,7 +2976,7 @@
 :root[data-design="blend"] .library-card-thumb {
   width: 100%;
   margin: 0 0 0.35rem;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] .library-card-meta {
   justify-content: flex-start;
@@ -2852,7 +3120,7 @@
 /* What is chosen in a row of choices is filled, everywhere, and never outlined. */
 :root[data-design="blend"] .seg > button {
   border: 0 !important;
-  border-radius: var(--radius) !important;
+  border-radius: var(--radius-md) !important;
   box-shadow: none !important;
 }
 /* A field in use has one line round it, not two. */
@@ -2904,7 +3172,7 @@
     padding: 0 1.25rem 0 0.75rem;
     background: none;
     border: 0;
-    border-radius: 12px 0 0 12px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
     box-shadow: none;
     color: var(--ink);
     font-size: var(--text-base);
@@ -3108,7 +3376,7 @@
   :root[data-design="blend"] #phone-tab-dock :where(#tab-bar > button.active):is(#tab-bar > button.active, .phone-tab-more.active),
   :root[data-design="blend"] #phone-tab-dock :where(.phone-tab-more.active):is(#tab-bar > button.active, .phone-tab-more.active),
   :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(i),
-  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(span),
+  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(span:not(.tab-badge)),
   :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(b),
   :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(small),
   :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(svg),
@@ -3537,7 +3805,7 @@
   overflow: hidden;
   background: var(--ground);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--radius-choice);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 48px rgb(0 0 0 / 0.16);
   transform-origin: calc(100% - 10rem) 1.5rem;
 }
@@ -3652,7 +3920,7 @@
   padding: 0 0.75rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-base);
@@ -3677,7 +3945,7 @@
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--muted);
   font-size: 1.125rem;
@@ -3706,7 +3974,7 @@
   padding: 0 0.625rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--muted);
   font-size: var(--text-sm);
@@ -3766,7 +4034,7 @@
   gap: 0;
   padding: 0.5rem 0.75rem;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] .finder-results > .finder-row:is(.is-active, :focus-visible) {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -4178,7 +4446,7 @@
 :root[data-design="blend"] .whiteboard-floating-panel {
   background: var(--modal-bg-opaque);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: none;
   backdrop-filter: none;
 }
@@ -4266,7 +4534,7 @@
 :root[data-design="blend"] .note-edit-foot .note-edit-actions > button:last-child:not(#glide) {
   padding-inline: 1rem;
   background: var(--ink);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--ground);
 }
 :root[data-design="blend"] .entry-related-live > .note-edit-related-toggle:not(#glide) {
@@ -4589,7 +4857,7 @@
   border: 0;
 }
 :root[data-design="blend"] .contacts-row.contacts-row > .contacts-row-open {
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] .contacts-row.contacts-row.is-shown > .contacts-row-open {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -5013,7 +5281,7 @@
   flex: none;
   width: calc(1.75rem + 2px);
   padding-right: 2px;
-  border-radius: var(--radius-sm, 4px);
+  border-radius: var(--radius-sm, var(--radius-sm));
 }
 :root[data-design="blend"] .blend-room-strip a > i {
   aspect-ratio: 0.866;
@@ -5127,7 +5395,7 @@
   overflow: hidden;
   background: none;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   aspect-ratio: 4 / 3;
 }
 :root[data-design="blend"] .blend-room-pictures img {
@@ -5652,7 +5920,7 @@
 }
 :root[data-design="blend"] #tab-library .bookmark-row.bookmark-row {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] #tab-library .bookmark-row.is-shown.is-shown {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -5941,7 +6209,7 @@
   padding: 0.4rem 0.4rem 0.4rem 1rem;
   background: var(--ink);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
   color: var(--ground);
 }
@@ -6401,7 +6669,7 @@
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
   color: var(--ink);
   font-weight: 400;
@@ -6433,7 +6701,7 @@
   aspect-ratio: 1.4;
   overflow: hidden;
   background: var(--field);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   transition: filter var(--ui-fast) var(--ease-out);
 }
 .blend-face:hover > .blend-face-ground {
@@ -6449,7 +6717,7 @@
   padding: 0.9rem 1rem 0;
   overflow: hidden;
   background: var(--ground);
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
   color: var(--muted);
   font: 400 var(--text-sm) / 1.5 var(--own-words);
 }
@@ -6486,7 +6754,7 @@
   max-width: 78%;
   max-height: 60%;
   padding: 0.6rem 0.9rem;
-  border-radius: 14px 14px 14px 4px;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
   color: var(--ink);
   font-family: var(--ui-font);
 }
@@ -6515,7 +6783,7 @@
   padding: 0.2rem min(0.6rem, 3.5cqi);
   overflow: hidden;
   background: var(--ground);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
   font: 400 clamp(0.6875rem, 6.2cqi, 0.8125rem) / 1.5 var(--ui-font);
   text-overflow: ellipsis;
@@ -6788,7 +7056,7 @@
   margin: 0;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 /* A line of the record has no menu, so its time stands at the edge. */
 :root[data-design="blend"] :is(#library-grid, #library-boards-grid).library-list .library-activity .library-card-when:not(#glide) {
@@ -6990,10 +7258,10 @@
 :root[data-design="blend"] .library-image-grid:not(.library-file-rows) .library-image-frame:not(#glide) {
   aspect-ratio: 1.4;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 :root[data-design="blend"] .library-image-grid:not(.library-file-rows) .library-image-frame > img:not(#glide) {
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 :root[data-design="blend"] .library-image-grid:not(.library-file-rows) .library-image-tile > figcaption:not(#glide) {
   margin-top: 0.6rem;
@@ -7251,7 +7519,7 @@
     overflow: hidden;
     background: none;
     border-color: transparent;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     box-shadow: none;
     transition: width var(--ui-base) var(--ease-out);
   }
@@ -7534,7 +7802,7 @@
     overscroll-behavior: contain;
     background: var(--ground);
     border: 0;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-choice) var(--radius-choice) 0 0;
     box-shadow: 0 0 0 100vmax var(--scrim);
     transform: none;
     animation: blend-rise var(--ui-slow) var(--ease-out);
@@ -7548,7 +7816,7 @@
     padding: 0 1.25rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
     background: var(--ground);
     border: 0;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-choice) var(--radius-choice) 0 0;
     box-shadow: none;
     animation: blend-rise var(--ui-slow) var(--ease-out);
   }
@@ -7751,7 +8019,7 @@
     max-width: none;
     background: color-mix(in srgb, var(--ink) 7%, transparent);
     border-color: transparent;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
   :root[data-design="blend"] .tab-page .dock[data-bar] .dock-find summary > .ph-caret-down {
     display: none;
@@ -7895,7 +8163,7 @@
   padding: 0.375rem 0.625rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font: 400 1.0625rem / 1.4 var(--own-words);
@@ -8143,7 +8411,7 @@
   padding: 0 0 0 2rem;
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
   font: 400 var(--text-base) / 1.4 var(--own-words);
   text-align: left;
@@ -8306,7 +8574,7 @@
   padding: 0.375rem;
   background: var(--rail-ground);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow:
     0 1.75rem 0 0 var(--ground),
     calc(0px - var(--day)) 0 0 0 var(--ground),
@@ -8378,7 +8646,7 @@
   padding: 0 1rem;
   background: var(--ink);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--ground);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -8449,7 +8717,7 @@
     inset: 0.375rem 0.75rem 0.25rem;
     z-index: -1;
     background: var(--ground);
-    border-radius: 16px;
+    border-radius: var(--radius-choice);
     content: "";
   }
   :root[data-design="blend"] #ask > .ask-composer:has(> #question:focus) {
@@ -8564,7 +8832,7 @@
   padding: 0 0 0 2rem;
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font: 400 var(--text-base) / 1.4 var(--own-words);
 }
 :root[data-design="blend"] #ask .connection-row > .connection-row-icon {
@@ -8609,7 +8877,7 @@
   min-height: var(--control-h-body);
   background: var(--rail-ground);
   border-color: transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] #ask .ask-history-toolbar > label {
   color: var(--muted);
@@ -8714,6 +8982,10 @@
   border: 0;
   box-shadow: none;
 }
+/* The form with the clock in it is a sheet at every width here, so the menu has the Clock at every width. */
+:root[data-design="blend"] #reminders-more-menu #reminders-open-clock {
+  display: flex;
+}
 /* Notifications off: one quiet line, its way out beside it. */
 :root[data-design="blend"] #tab-reminders .notif-blocked:not(.hidden):not(#glide) {
   display: flex;
@@ -8791,12 +9063,9 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-/* The name in its own hand, larger the nearer it is; what it hangs on beside it, or under it where there is no room. */
+/* The name in its own hand, larger the nearer it is; what it hangs on is always the line under it. */
 :root[data-design="blend"] #reminder-groups .reminder-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.75rem;
+  display: block;
 }
 :root[data-design="blend"] #reminder-groups .reminder-text {
   font-family: var(--own-words);
@@ -8812,7 +9081,6 @@
   line-height: 1.5rem;
 }
 :root[data-design="blend"] #reminder-groups :is([data-group="Overdue"], [data-group="Today"], [data-group="Tomorrow"]) .reminder-text {
-  flex: 1 0 100%;
   font-size: 1.375rem;
   line-height: 1.75rem;
 }
@@ -8875,7 +9143,7 @@
   min-height: var(--control-h-rail);
   padding: 0 0 0.25rem;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   font-size: var(--text-sm);
   font-weight: 500;
 }
@@ -8894,7 +9162,7 @@
   position: absolute;
   z-index: -1;
   inset: 0.25rem 0.25rem 0.5rem;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--ink);
 }
 :root[data-design="blend"] #reminder-month .timeline-monthday[aria-pressed="true"]:not(#glide) {
@@ -9014,7 +9282,6 @@
     justify-self: center;
   }
   :root[data-design="blend"] #reminder-groups .entry-list .reminder-main:not(#glide) {
-    display: flex;
     grid-area: 1 / 2 / 3;
   }
   :root[data-design="blend"] #reminder-groups .entry-meta > .blend-at {
@@ -9937,7 +10204,7 @@
   max-width: 17rem;
   padding: 0.5rem 0.75rem;
   background: var(--ink);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   color: var(--ground);
   font-size: var(--text-sm);
   pointer-events: none;
@@ -10084,7 +10351,7 @@
   padding: 0;
   background: var(--ground);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: none;
   backdrop-filter: none;
 }
@@ -10364,7 +10631,7 @@
   padding-inline: 0.875rem;
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-base);
@@ -10423,7 +10690,7 @@
   inset: 0 auto auto 8.5rem;
   width: 21rem;
   max-height: calc(100dvh - var(--bar) - 2rem);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   overflow: hidden auto;
 }
 :root[data-design="blend"] #graph-legend-toggle {
@@ -10445,7 +10712,7 @@
   padding: 0.75rem 1rem 1rem;
   background: var(--ground);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: none;
   backdrop-filter: none;
   font-size: var(--text-base);
@@ -10653,7 +10920,7 @@
     width: auto;
     max-height: calc(100% + 3.5rem);
     padding: 1rem var(--page-gutter) 1.5rem;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-choice) var(--radius-choice) 0 0;
     box-shadow: 0 -1px 0 var(--line), 0 -12px 32px rgb(0 0 0 / 0.12);
     animation: blend-up var(--ui-base) var(--ease-out);
   }
@@ -10809,7 +11076,7 @@
   margin-left: 0.5rem;
   padding-left: 0.5rem;
   background: var(--ground);
-  border-radius: 14px 0 0 14px;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 }
 :root[data-design="blend"] #conversation-list > li[data-at] > .conv-title:not(#glide) {
   display: flex;
@@ -11010,7 +11277,7 @@
   padding: 0.75rem 1.125rem;
   background: var(--rail-ground);
   border: 0;
-  border-radius: 16px 16px 3px;
+  border-radius: var(--radius-choice) var(--radius-choice) 3px;
   color: var(--ink);
   font: 400 1.0625rem / 1.5 var(--own-words);
 }
@@ -11258,7 +11525,7 @@
   padding: 1rem 1.25rem;
   background: var(--rail-ground);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
 }
 :root[data-design="blend"] #chat-messages .tool-confirm > p:not(#glide) {
@@ -11274,13 +11541,13 @@
 :root[data-design="blend"] #chat-messages .tool-confirm > .row > button:not(.ghost, #glide) {
   background: var(--ink);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--ground);
   font-weight: 600;
 }
 :root[data-design="blend"] #chat-messages .tool-confirm > .row > button.ghost:not(#glide) {
   background: var(--btn-fill);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 0;
   color: var(--ink);
 }
@@ -11310,7 +11577,7 @@
   padding: 0.375rem 0.625rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font: 400 1.0625rem / 1.4 var(--own-words);
@@ -11393,7 +11660,7 @@
   padding: 0.375rem;
   background: var(--rail-ground);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
 }
 :root[data-design="blend"] #chat-main > .chat-dock::before {
@@ -11491,7 +11758,7 @@
   padding: 0 1rem;
   background: var(--ink);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--ground);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -11539,7 +11806,7 @@
   padding: 0 0.625rem;
   background: var(--ground);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   color: var(--ink);
   font-size: var(--text-sm);
 }
@@ -11775,7 +12042,7 @@
     inset: 0.375rem 0.75rem 0.25rem;
     z-index: -1;
     background: var(--ground);
-    border-radius: 16px;
+    border-radius: var(--radius-choice);
     content: "";
   }
   :root[data-design="blend"] .chat-dock:has(#chat-input:focus) {
@@ -11857,7 +12124,7 @@
   visibility: visible;
   background: var(--ink);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   color: var(--ground);
   font-size: var(--text-base);
   font-weight: 600;
@@ -11900,7 +12167,7 @@
   min-height: var(--control-h-body);
   padding: 0 0.75rem;
   background: none;
-  border-radius: 12px 0 0 12px;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   color: var(--ink);
   font-size: var(--text-base);
   font-weight: 400;
@@ -11921,7 +12188,7 @@
   padding: 0 0.75rem 0 1rem;
   background: var(--rail-ground);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
 }
 :root[data-design="blend"] #settings-modal > .modal-card.card .settings-search-field > .ph {
@@ -11942,7 +12209,7 @@
 :root[data-design="blend"] #settings-modal .settings-result {
   gap: 0.125rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: none;
   border: 0;
   color: var(--ink);
@@ -12324,7 +12591,7 @@
   padding: 0 0.875rem;
   background: var(--btn-fill);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -12366,7 +12633,7 @@
 }
 :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section button:is(.small, :not([class])):not(.ghost, .icon-only, .select-opener, .menu-item, .linklike) {
   background: var(--ink);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
   color: var(--ground);
 }
@@ -12483,7 +12750,7 @@
   padding: 0 0.625rem;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -12495,7 +12762,7 @@
   padding: 0.75rem 1rem;
   background: var(--rail-ground);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
 }
 /* A warning and a failure are known by the word before them. */
@@ -12507,7 +12774,7 @@
 :root[data-design="blend"] :is(#settings-modal, #appearance-panel) .settings-section .search-field {
   background: var(--rail-ground);
   border-color: transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
 }
 /* The log is read across, with a field and acts of its own: they stand on a line under its name. */
@@ -12547,7 +12814,7 @@
     margin: 0 0.75rem 1.25rem 0;
     padding: 0 0.75rem;
     background: var(--ground);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
 }
 /* Where the window has room past the column, the field stands where every other page has its box, and what it finds hangs
@@ -12557,7 +12824,7 @@
   margin: 0;
   padding: 0 0.75rem 0 1rem;
   background: var(--rail-ground);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   position: absolute;
   z-index: 2;
   top: 1.25rem;
@@ -12574,7 +12841,7 @@
   margin: 0;
   padding: 0.75rem 1.25rem 0.25rem;
   background: var(--ground);
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-choice) var(--radius-choice) 0 0;
   color: var(--muted);
   font-size: var(--text-sm);
 }
@@ -12591,7 +12858,7 @@
   overflow-y: auto;
   background: var(--ground);
   border: 0;
-  border-radius: 0 0 16px 16px;
+  border-radius: 0 0 var(--radius-choice) var(--radius-choice);
 }
 :root[data-design="blend"] #settings-modal:not([data-aside])[data-find] #settings-nav > .nav-group-label:not(#glide),
 :root[data-design="blend"] #settings-modal:not([data-aside])[data-find] #settings-nav > [role="group"]:not(#glide) {
@@ -12742,7 +13009,7 @@
     min-height: var(--target-min);
     padding: 0 1rem;
     background: var(--ground);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     font-size: 1rem;
   }
 }
@@ -12763,7 +13030,7 @@
   overflow: hidden;
   background: var(--ground);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 :root[data-design="blend"] #settings-modal > .modal-card.panel-sized-w > .dialog-head {
   margin: 0;
@@ -12785,7 +13052,7 @@
 }
 :root[data-design="blend"] #settings-modal > .modal-card.panel-sized-w #settings-nav {
   padding-top: 1rem;
-  border-radius: 0 12px 0 0;
+  border-radius: 0 var(--radius-lg) 0 0;
 }
 :root[data-design="blend"] #settings-modal > .panel-sized-w .pop-glyph,
 :root[data-design="blend"] #appearance-panel .pop-glyph,
@@ -12797,7 +13064,7 @@
 :root[data-design="blend"] #appearance-panel:not(.peeking) {
   background: var(--ground);
   border-color: var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 :root[data-design="blend"] #appearance-panel > .dialog-head {
   padding: 0.75rem 0.75rem 0.5rem 1.25rem;
@@ -13230,7 +13497,7 @@
   margin: 0;
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: none;
 }
 :root[data-design="blend"] .blend-doc-line > #doc-run-split :is(.split-button-main, .split-button-caret):not(#glide):not(#glide) {
@@ -13398,7 +13665,7 @@
 :root[data-design="blend"] .code-block:not(.md-table-block):not(#glide) {
   background: color-mix(in srgb, var(--ink) 5%, transparent);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] .code-block:not(.md-table-block) > .code-bar:not(#glide) {
   border: 0;
@@ -13416,7 +13683,7 @@
 :root[data-design="blend"] .callout:not(#glide) {
   padding: 0.75rem 1rem;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 :root[data-design="blend"] .callout .callout-icon:not(#glide) {
   width: auto;
@@ -13492,7 +13759,7 @@
   padding: 0.625rem 1rem 0.625rem 0.5rem;
   background: var(--ground);
   border: 0;
-  border-radius: 10px 0 0 10px;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
   box-shadow: none;
   color: var(--ink);
   font-family: var(--own-words);
@@ -13534,7 +13801,7 @@
   padding: 0.375rem 0.5rem;
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: none;
   color: var(--ink);
   font-family: var(--own-words);
@@ -13616,7 +13883,7 @@
   padding: 0 0.5rem;
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: none;
   color: var(--ink);
   font-size: var(--text-base);
@@ -13656,7 +13923,7 @@
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: none;
 }
 :root[data-design="blend"] #doc-sidebar .doc-item:hover:not(#glide):not(#glide) {
@@ -13693,7 +13960,7 @@
 }
 @media (min-width: 820px) {
   :root[data-design="blend"] #doc-sidebar .doc-item.active:not(#glide):not(#glide) {
-    border-radius: 10px 0 0 10px;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
   }
   /* The way out at the head of the column goes there. */
   :root[data-design="blend"] #doc-sidebar #doc-browse-all:not(#glide):not(#glide) {
@@ -13802,7 +14069,7 @@
 :root[data-design="blend"] #tab-documents .doc-comment-item:not(#glide) {
   padding: 0.25rem 0.5rem 0.5rem 0.75rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 :root[data-design="blend"] #tab-documents .doc-comment-open:not(#glide):not(#glide) {
   padding: 0;
