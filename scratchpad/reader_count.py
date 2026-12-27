@@ -34,6 +34,8 @@ ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_window
 # in the scan with no verdict prints "unjudged": judge it, then add it here.
 VERDICT = {
     "src/tessellate/ai/composer_overview.py": "not a reader: `_A_TIME` is a mask that keeps 'my week' from being the subject of a summary; no word becomes a value, recognise reads the window",
+    "src/tessellate/ai/ask_meals.py": "not a reader: `tonight`, `today`, `tomorrow` in `_END` are a mask that lets a meal question end in a day word; no word becomes a value",
+    "src/tessellate/ai/told_done.py": "not a reader: its day words are masks that cut `today`, `yesterday` off what the person says they did; no word becomes a value",
     "src/tessellate/ai/general_ask.py": "not a reader: `_NEAR_NOW` is a mask that hands a question about a day near now to the notes; no word becomes a value",
     "src/tessellate/ai/composer_offers.py": "not a reader: `today`, `tonight` are masks that cut a day word off a name or an offered question; no word becomes a value, recognise reads the day of a changed reminder",
     "src/tessellate/ai/composer_stands_alone.py": "not a reader: `_ALL_TO_DO` is a mask that tells a question about everything to do (\"what's due today\") from one on the last answer; no word becomes a value, recognise reads the day",

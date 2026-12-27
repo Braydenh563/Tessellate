@@ -487,6 +487,20 @@ def _line_of(text: str, start: int, end: int) -> str:
     return before + text[start:end] + _SENTENCE_ENDS.split(text[end:end + 150])[0]
 
 
+def _resolved(resolve, match, today: date) -> Mention | None:  # noqa: ANN001
+    """What a matched phrase means, or None for one we thought we understood and didn't."""
+    try:
+        answer = resolve(match, today)
+    except (ValueError, KeyError, TypeError):
+        return None
+    if answer is None:
+        return None
+    at, precision, *last = answer
+    if precision == DAY and not last:
+        at = _gone_by(match, at, today)
+    return Mention(match.group(0), at, precision, until=last[0] if last else None)
+
+
 def find(text: str, now: datetime | date) -> list[Mention]:
     """Every temporal phrase in `text`, resolved against `now`.
 
@@ -516,16 +530,8 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             span = match.span()
             if claimed.find(1, *span) >= 0:
                 continue
-            try:
-                answer = resolve(match, today)
-            except (ValueError, KeyError, TypeError):
-                continue  # a phrase we thought we understood and didn't
-            if answer is None:
-                continue
-            at, precision, *last = answer
-            if precision == DAY and not last:
-                at = _gone_by(match, at, today)
-            take(span, Mention(match.group(0), at, precision, until=last[0] if last else None))
+            if (mention := _resolved(resolve, match, today)) is not None:
+                take(span, mention)
     found.sort(key=lambda pair: pair[0])
     return _said_once([mention for _, mention in found])[:MAX_MENTIONS]
 
