@@ -239,4 +239,4 @@ def test_the_meetings_list_keeps_a_way_to_start_one() -> None:
     assert 'id="capture-bar-meeting" data-empty-action="meeting"' in (root / "surfaces/notes.html").read_text(encoding="utf-8")
     view = (root / "js/notes-list-view.js").read_text(encoding="utf-8")
     assert 'closest?.("[data-empty-action]")) return;' in view
-    assert '"capture-bar-meeting")?.classList.toggle("hidden", noteSearch !== "tag:meeting")' in view
+    assert '"capture-bar-meeting").classList.toggle("hidden", noteSearch !== "tag:meeting")' in view

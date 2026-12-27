@@ -361,8 +361,6 @@ function noteListScope() {
 
 function renderEntries(appendOnly = false) {
   if (!$("tab-notes").classList.contains("hidden") && ($("entry-list").dataset.stale || window.notesSidebarOwed)) renderSidebar();
-  //: In the Meetings list the add row also starts one; the empty state's button left once there was a meeting.
-  $("capture-bar-meeting")?.classList.toggle("hidden", noteSearch !== "tag:meeting");
   //: A card is drawn by `entryItem` (entry-card.js: lazy, for the boot gzip ratchet), fetched
   //: when the app goes idle. A draw asked before it is in waits for it and happens once, whole,
   //: and the promise this returns settles after it (false when the file never came): a caller that
@@ -388,6 +386,8 @@ function renderEntries(appendOnly = false) {
   if (underHand()) return renderEntries.afterHeld(appendOnly, underHand);
   const list = $("entry-list");
   rememberNoteFilter(noteSearch);
+  //: In the Meetings list the add row also starts one; the empty state's button left once there was a meeting.
+  $("capture-bar-meeting").classList.toggle("hidden", noteSearch !== "tag:meeting");
   // Drafts stay out of All/category views entirely, user-reported: they
   // should only show up in the Drafts filter until saved as a real note.
   const visible = libraryVisibleRows();
