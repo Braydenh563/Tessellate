@@ -27,6 +27,7 @@ SEALED_CALL = re.compile(r"\bsealed_files\.|\bunsealed\(|\bsealed_aware\(")
 #: helper `downloads.unsealed`, 423 locked and 409 damaged), or skips a
 #: sealed file because it has no key (a background pass).
 THROUGH = {
+    "api/document_files.py::stored",
     "repo/documents.py::_picture_bytes",
     "api/app.py::_sweep_sealed_leftovers",
     "api/chat_attach.py::_attached_files",
@@ -72,6 +73,7 @@ THROUGH = {
 #: Hands the folder or a path in it to a function above (or to one that
 #: refuses a sealed file with a 409), and reads nothing itself.
 HANDS_ON = {
+    "api/document_files.py::_stored": "makes the folder; its `stored` writes each picture through sealed_files",
     "entry/folder_files.py::take_note_files": "copy_plain reads each file through sealed_files",
     "entry/import_files.py::beside": "write_files seals a private space's file",
     "api/chat_attach.py::_picture_sizes": "core/imagesize reads the header through sealed_files",
