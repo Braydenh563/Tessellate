@@ -32,4 +32,4 @@ def test_a_second_start_does_not_stack_a_second_question():
     js = app_js_text()
     body = js[js.index("async function updateChoiceNotice()") :]
     body = body[: body.index("return new Promise(")]
-    assert body.index('$("update-ask")') > body.index("await lazyScript(")
+    assert body.index("updateChoiceNotice.up?.isConnected") > body.index("await lazyScript(")

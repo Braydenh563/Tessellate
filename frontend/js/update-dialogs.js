@@ -86,10 +86,11 @@ async function updateChoiceNotice() {
   } catch {}
   await lazyScript("/css/update-bar-lazy.css");
   //: Locked and unlocked with it unanswered: the one already up is the question.
-  if ($("update-ask")) return undefined;
+  if (updateChoiceNotice.up?.isConnected) return undefined;
   return new Promise((resolve) => {
     const bar = document.createElement("div");
     bar.id = "update-ask";
+    updateChoiceNotice.up = bar;
     bar.className = "notice update-bar";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Check for updates automatically?");
