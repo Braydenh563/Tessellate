@@ -31,7 +31,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
 - Settings: a link to one setting goes to it as soon as its section is drawn; it waited for the list of models, so the page could move under your press.
 - Speed: a text size, font or density press in Settings shows your choice at once (about 70 ms at 4x CPU, 2,000 notes, from 1,000), and the page changes straight after (L-general-8555).
-- Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.
 - Mind map: on a short line the + and link buttons step up or down so the line's bend grip is never hidden under them (L-mindmap-8503).
 - The running bar no longer sits over the foot of the page for the housekeeping each start does by itself; the Activity panel still lists it (L-general-8517).
 - Chat on a short phone keeps its first starter whole: the line above gives way before it does.
@@ -355,7 +354,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: Enter on a map in the Library opens it and no longer also adds a topic to it.
 - Mind map: the centre topic's words change with the theme at once; after a switch to dark they stayed white on pale blue.
 - Mind map: a menu of a topic's bar is shorter on a phone, and the Branch line menu keeps its size when a line is changed.
-- A map made from a note leaves the note's hashtags out of its title.
 - A map made from a note leaves the note's hashtags out of its title.
 - **Plan a day.** The calendar's Day view has "To fit in" beside its hours: reminders that went by and open tasks from your notes, late ones first. Press + to put one at the next free half hour, or drag it onto an hour; both can be undone. On a phone it is a fold under the month. "Plan the day" in Reminders and "Plan today" in the command list open it.
 - Calendar: a line marks the time now in the week and the day, and the hours open there rather than at eight. A reminder moved by dragging has an Undo in its notice.
