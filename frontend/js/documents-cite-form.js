@@ -251,6 +251,11 @@
     return { preview, shown, picked };
   }
 
+  const refuse = (one, words) => {
+    one.input.setCustomValidity(words);
+    promptDialog.says(one.input);
+  };
+
   //: **Look it up**: the page or the DOI is asked who wrote it, when and where. The one press here that goes online, so
   //: the server asks the web switch, and a private document says first who will be told.
   function lookUp(it, fill) {
@@ -264,10 +269,10 @@
         const props = await apiJson(`/links/source?url=${encodeURIComponent(url)}`);
         const facts = factsOf("", props);
         fill(facts);
-        if (!facts.authors.length && !facts.date) toast("That page names no author or day. Type them if you know them.");
+        if (!facts.authors.length && !facts.date) refuse(it.url, "That page names no author or day. Type them if you know them.");
       } catch (error) {
-        if (error.status === 403) toastAction(error.message, "Open Settings", () => openSettingsModal("websearch"));
-        else toast(error.message, true);
+        //: Under the address, in the form: a toast stood behind it.
+        refuse(it.url, error.message);
       } finally {
         setBusy(button, false);
         //: A busy button lets go of the caret: on to what is still missing.
@@ -319,10 +324,6 @@
         look.classList.toggle("hidden", !/^https?:\/\/\S/i.test(it.url.input.value.trim()) && !doiAt(it.url.input.value));
         const asked = picked.value;
         if (!drawPreview(shown, read(), cited(), asked)) void window.docCiteStyles?.want(asked).then((writer) => writer && picked.value === asked && paint());
-      };
-      const refuse = (one, words) => {
-        one.input.setCustomValidity(words);
-        promptDialog.says(one.input);
       };
       const accept = () => {
         const facts = read();
@@ -394,6 +395,7 @@
 
   //: The style chosen in the form, kept in the document's properties, with all it asks of the text.
   const restyle = (style) => {
+    docCite.lastStyle.keep(style);
     if (style !== Engine.styleOf(docText()).id) docCite.setStyle(style);
     else docCite.write(Engine.styleEdits(docText(), style));
   };
@@ -423,7 +425,9 @@
     const again = chosen.kind === "cited" ? lines.get(chosen.key) : null;
     const source = again ? again.said : chosen.kind === "typed" ? chosen.text : pickLibraryItemDialog.markdown(chosen);
     const facts = (!source && open.left) || factsOf(source, chosen.row?.content ? propsOf(chosen.row.content) : chosen.row?.facts || {});
-    const answer = await open(facts, { title: "Cite a source", confirm: "Cite", style: Engine.styleOf(text).id });
+    //: A document's first source starts in the style chosen last, APA until one is, as in Word; the form shows it and changes it.
+    const style = lines.size ? Engine.styleOf(text).id : docCite.lastStyle(Engine.styleOf(text).id);
+    const answer = await open(facts, { title: "Cite a source", confirm: "Cite", style });
     if (!answer) return;
     let next;
     const spot = placed(text, at, answer.style);

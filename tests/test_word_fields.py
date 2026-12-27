@@ -143,6 +143,16 @@ def test_word_finds_its_own_fields_in_the_file(trip: dict) -> None:
     assert "CITATION walker-2017 \\p 12" in _instructions(trip, "numbers", "word/endnotes.xml")
 
 
+def test_the_file_looks_like_an_essay_where_nothing_updates_its_fields(trip: dict) -> None:
+    """Two testers' LibreOffice pages: sources flush left beside a contents list, dots leading to no number, no room anywhere."""
+    archive = zipfile.ZipFile(io.BytesIO(base64.b64decode(trip["files"]["apa"])))
+    body = archive.read("word/document.xml").decode("utf-8")
+    assert body.count('w:hanging="720"') >= 3 and 'w:val="TOCHeading"' in body
+    assert not re.search(r"<w:tab/><w:t[^>]*></w:t>", body)
+    looks = archive.read("word/styles.xml").decode("utf-8")
+    assert 'w:after="160"' in looks and "Calibri" in looks and '<w:color w:val="2E74B5"/>' in looks
+
+
 def test_every_field_opened_is_closed_and_every_part_is_xml(trip: dict) -> None:
     for data in trip["files"].values():
         archive = zipfile.ZipFile(io.BytesIO(base64.b64decode(data)))

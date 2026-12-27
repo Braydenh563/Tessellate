@@ -204,6 +204,14 @@
         context.cell.row, context.cell.col),
     },
     {
+      id: "table-caption",
+      group: "table",
+      label: "Caption",
+      title: "Number and name this table",
+      //: After the command gives the page its focus back, which would take it out of the dialog.
+      run: () => void setTimeout(() => docRefs.run("caption")),
+    },
+    {
       id: "table-delete",
       group: "table",
       label: "Delete table",

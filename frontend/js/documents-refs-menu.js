@@ -14,8 +14,8 @@
     done();
   }
 
-  const insertBlock = (line, pos = docSurface().selectionEnd) => {
-    const put = Refs.blockAt(docSurface().value, pos, line);
+  const insertBlock = (line, pos = docSurface().selectionEnd, above = false) => {
+    const put = Refs.blockAt(docSurface().value, pos, line, above);
     write(put.value, put.caret);
   };
 
@@ -25,7 +25,7 @@
   function oneList(kind, line) {
     const box = docSurface();
     const there = Refs.scan(box.value).lists.find((one) => one.kind === kind);
-    if (!there) return insertBlock(line);
+    if (!there) return insertBlock(line, undefined, true);
     const from = lineStart(box.value, there.line);
     box.focus();
     const end = box.value.indexOf("\n", from);

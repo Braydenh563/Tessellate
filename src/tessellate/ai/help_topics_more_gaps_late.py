@@ -186,7 +186,7 @@ GAPS_LATE_TOPICS.append(
         "body": (
             "A document numbers its figures and tables. All of this is under References, beside Formatting, and in the / menu, with Styles for how headings and text look.\n"
             "## Captions\n- A line reading Figure: Words or Table: Words shows as Figure 2: Words, counted down the page.\n"
-            "- End it with ^a-name to point at it. The name is hidden until you are on the line.\n"
+            "- It is under References and in a table's own menu. End it with ^a-name to point at it. The name is hidden until you are on the line.\n"
             "## Cross-references\n- [[#^a-name]] reads Figure 2, the heading's words or the number of a list line, and jumps there.\n"
             "- [[#^a-name|your words]] keeps your words. Reference not found means the line it named is gone.\n"
             "## Endnotes\n- The property notes: end heads the footnotes Endnotes, at the end of the document.\n"

@@ -298,7 +298,18 @@
 
   const edit = (key, from = -1) => form((it) => it.edit(key, from));
   const write = (edits) => docInsertProperties.apply(edits);
-  const setStyle = (style) => docInsertProperties.write(KEY, style === "numbers" ? "" : style, Engine.styleEdits(docText(), style));
+  const LAST = "doc-cite-style";
+  const setStyle = (style) => {
+    lastStyle.keep(style);
+    return docInsertProperties.write(KEY, style === "numbers" ? "" : style, Engine.styleEdits(docText(), style));
+  };
+  //: `now` when the document says one; else the last one chosen, when it is still here.
+  function lastStyle(now) {
+    const last = localStorage.getItem(LAST);
+    const here = [...Engine.STYLES.map((one) => one.id), ...(window.docCiteStyles?.list() || []).map((one) => one.slug)];
+    return now !== "numbers" ? now : here.includes(last) ? last : "apa";
+  }
+  lastStyle.keep = (style) => localStorage.setItem(LAST, style);
 
   //: The style in the document's properties, a choice like its columns.
   function propsRow(host, fm, props) {
@@ -419,5 +430,8 @@
     input.click();
   }
 
-  window.docCite = { KEY, added: addedOptions, atCursor, choose, edit, forPage, form, fullAddresses, live, planOf, propsRow, redraw, setStyle, widgets, wording, write };
+  window.docCite = {
+    KEY, added: addedOptions, atCursor, choose, edit, forPage, form, fullAddresses, lastStyle, live,
+    planOf, propsRow, redraw, setStyle, widgets, wording, write
+  };
 })();

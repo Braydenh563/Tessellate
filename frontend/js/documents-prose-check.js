@@ -136,6 +136,11 @@
     //: masked, the unit is; a unit with no number before it is prose.
     /(?<=\d)[ \u00a0]?(?:min|mins|h|hr|hrs|sec|secs|s|ms|ns|kg|g|mg|km|m|cm|mm|ml|l|kb|mb|gb|tb|khz|mhz|ghz|hz|kw|w|v|mv|ma|px|pt|dpi|fps|rpm|mph|lb|lbs|oz|ft|kcal|cal|kj|mol|db|x|am|pm|st|nd|rd|th)\b/gi,
     /(?<=\d)[ \u00a0]?(?:%|°[CFKcfk]?|℃|℉)/g,
+    //: **A source is a record, not prose** (a tester's citation became `[@stick gold-2005]` at one press of the tick): its line
+    //: at the foot, a citation's key and place, and the name a caption or a line is pointed at by.
+    /^\[@[^\]\s]{1,40}\]:.*$/gm,
+    /\[-?@[^\]\n]{1,101}\]/g,
+    /(?<=[ \t])\^[A-Za-z0-9][A-Za-z0-9-]{0,31}(?=[ \t]*$)/gm,
   ];
   //: **The words of a link** are the writer's label for an address, a name or a
   //: phrase pasted from somewhere ("something" in the owner's capture, K11), not

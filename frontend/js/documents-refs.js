@@ -228,12 +228,17 @@
 
   //: `line` as a block of its own at `pos`: on that line when it is blank, else under the block it stands in, with a
   //: blank line either side (a line written straight under a table would be read as one of its rows).
-  function blockAt(value, pos, line) {
+  //: `above` puts it over the block instead when the caret is at that block's very start, with text before it: a contents list
+  //: asked for from the first heading's start stood after that section (the document's first line, its title, keeps it under).
+  function blockAt(value, pos, line, above = false) {
     const lines = String(value).split("\n");
     let at = String(value).slice(0, pos).split("\n").length - 1;
     const blank = (index) => !(lines[index] || "").trim();
     let gone = 1;
-    if (!blank(at)) {
+    const start = pos === 0 || value[pos - 1] === "\n";
+    const said = String(value).slice(0, pos).replace(/^---\n[\s\S]*?\n---(?:\n|$)/, "").trim();
+    if (above && !blank(at) && start && blank(at - 1) && said) gone = 0;
+    else if (!blank(at)) {
       while (at + 1 < lines.length && !blank(at + 1)) at += 1;
       at += 1;
       gone = 0;

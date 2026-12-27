@@ -15,6 +15,12 @@ below). Versioning is `0.x` while the app stabilises.
 - References menu: Styles, beside the contents that the headings feed.
 - References menu: its groups stand in two columns, so all fifteen commands fit a laptop screen and the button stays in view.
 - Documents: a heading or style colour chosen for white paper is drawn lighter on a dark page, in the same hue, so a Word file's dark brown headings can be read. Paper and Word keep the colour as chosen.
+- Citing: a document's first source starts in the style you chose last, APA 7 until then, where it always began as numbered notes.
+- Citing: what Look it up says stands under the address in the form; it was behind the form, dimmed.
+- Fixed: the spelling and grammar check leaves citations, the lines that name sources, and caption names alone; one press could break a citation's key.
+- Table of contents, asked for from the start of a heading, goes over that heading, not after its text.
+- Tables: Caption is in a table's own menu.
+- Word files look like an essay before Word updates them: Calibri, room between paragraphs, sources with a hanging indent beside a contents list, and a Contents heading with no dots leading nowhere.
 - Fixed: Undo after adding a citation style also puts the document back to the style it had, and Redo brings the new one back.
 - Documents have Styles, as in Word: eight styles to apply or change, built-in and saved sets, drawn in Edit, Read, print, HTML and Word (from /, the palette or the ⋯ menu).
 - Word files: citations, sources, footnotes and endnotes, captions, cross-references, the contents, lists of figures and tables, and the index are Word's own fields, so its References tab updates them and changes the style.

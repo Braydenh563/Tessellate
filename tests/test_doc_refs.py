@@ -141,6 +141,16 @@ def test_a_new_name_is_readable_and_free() -> None:
 
 
 @node
+def test_a_list_asked_for_from_the_start_of_a_heading_goes_over_it() -> None:
+    text = "---\ncitations: apa\n---\n\n# Title\n\n## One\nWords.\n"
+    one, title = text.index("## One"), text.index("# Title")
+    got = _js("given.at.map((p) => R.blockAt(given.text, p, '[TOC]', true).value)", text=text, at=[one, title, one + 3])
+    assert "# Title\n\n[TOC]\n\n## One\nWords." in got[0]
+    assert "# Title\n\n[TOC]\n\n## One" in got[1], "a title is never pushed down"
+    assert "Words.\n\n[TOC]" in got[2]
+
+
+@node
 def test_a_caption_goes_under_its_table_parted_from_it_and_a_blank_line_is_taken() -> None:
     got = _js(
         "[R.blockAt('| a |\\n|---|\\n| 1 |\\n\\nmore', 2, 'Table: x ^t'), R.blockAt('a\\n\\nb', 2, '[TOC]'), R.blockAt('', 0, '[Index]')]"

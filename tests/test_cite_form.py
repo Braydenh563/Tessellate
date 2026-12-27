@@ -95,6 +95,8 @@ def test_what_a_tester_who_had_never_seen_the_form_ran_into() -> None:
     assert "open.left = !answer" in form and "(!source && open.left)" in form
     commands = (JS / "documents-commands.js").read_text(encoding="utf-8")
     assert 'label: "Cite a source"' in commands
+    #: A document with no source yet starts in the style chosen last, else APA; what a look-up says stands in the form.
+    assert "docCite.lastStyle(Engine.styleOf(text).id)" in form and "refuse(it.url, error.message)" in form and "toast(" not in form
 
 
 # --- a pasted entry, a DOI and what a look-up brings (L-documents-9600, L-documents-9601) ---
