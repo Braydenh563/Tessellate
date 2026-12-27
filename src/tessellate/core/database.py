@@ -1453,6 +1453,9 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     excerpt: Mapped[str] = mapped_column(SealedTitle(400), default="")
     page_text: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="page_text")
     picture: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="picture")
+    #: What the page says of itself (`webclip.FACTS`: author, day, site, journal and place in it) as JSON, "" until a
+    #: fetch finds any: citing the link fills itself in from them (L-documents-9600).
+    facts: Mapped[str] = mapped_column(SealedText(), default="", server_default="")
     has_icon: Mapped[bool] = column_property(func.length(func.coalesce(favicon, "")) > 0)
     has_picture: Mapped[bool] = column_property(func.length(func.coalesce(picture, "")) > 0)
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
@@ -1886,6 +1889,7 @@ from tessellate.core.database_models_jobs import ActivityRun, DurableJob, JobRun
 from tessellate.core.database_models_promises import PromiseMark  # noqa: E402
 from tessellate.core.database_models_goals import GoalLink, GoalNote  # noqa: E402
 from tessellate.core.database_models_review import ReviewCard  # noqa: E402
+from tessellate.core.database_models_styles import CitationStyle  # noqa: E402
 from tessellate.core.database_models_more import (  # noqa: E402  (moved whole)
     AuditLog,
     BinnedReading,
@@ -1907,7 +1911,7 @@ from tessellate.core.database_contacts import Contact, ContactInteraction, Conta
 __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "ContactRelation", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
            "PageRead", "PromiseMark", "UserPreference", "WhiteboardNode", "plain_reason",
            # Imported by other modules (some inside functions), so listed here as exports.
-           "DocumentVector", "ENTITY_KINDS", "GoalLink", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS", "ReviewCard",
+           "DocumentVector", "ENTITY_KINDS", "GoalLink", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS", "CitationStyle", "ReviewCard",
            "UNCATEGORISED", "UNCOUNTED", "WRITTEN_MODELS", "logged_thread", "writes", "writes_total"]  # fmt: skip
 
 
@@ -1922,7 +1926,7 @@ _SEALED_COLUMNS.update(
         AskTurn: ("question", "answer", "when_phrase", "match_info", "grounding"),
         Reminder: ("text", "description", "location", "people"),
         Goal: ("title", "history"), GoalItem: ("text",),
-        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture"),
+        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture", "facts"),
         PageRead: ("text", "caption", "regions"),
         BinnedReading: ("text", "caption", "regions", "label"),
         Recording: ("title", "segments", "markers", *FILED),

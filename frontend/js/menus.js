@@ -1524,7 +1524,7 @@
     const id = `${input.closest("[aria-labelledby]").getAttribute("aria-labelledby")}-why`;
     const why = document.getElementById(id) || Object.assign(document.createElement("p"), { className: "status error", id });
     why.setAttribute("role", "alert");
-    why.textContent = input.value.trim() ? input.validationMessage : "Type a name first. A blank name is not saved.";
+    why.textContent = input.value.trim() || input.validity.customError ? input.validationMessage : "Type a name first. A blank name is not saved.";
     input.after(why);
     input.setAttribute("aria-describedby", why.id);
     input.addEventListener("input", () => (input.setCustomValidity(""), why.remove(), input.removeAttribute("aria-describedby")), { once: true });

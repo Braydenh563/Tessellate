@@ -43,7 +43,7 @@ const MD = "# Plan\n\nSome **bold** and *slanted* words with [a link](https://ex
   });
   ok("Download as Word writes a .docx in the browser", r.saved && /\.docx$/.test(r.name) && r.bytes > 2000, J({ name: r.name, bytes: r.bytes, ms: r.exportMs }));
   ok("the heading, emphasis, lists, table and link survive into Word", r.tags && r.tags.length === 6, J(r.tags));
-  ok("Mammoth reads it back to markdown the editor keeps", /^# Plan/m.test(r.md || "") && /\*\*bold\*\*/.test(r.md) && /\| \*\*A\*\* \| \*\*B\*\* \|/.test(r.md || "") && /^1\. first/m.test(r.md) && !/Copy/.test(r.md), J({ ms: r.importMs, title: r.title, md: (r.md || "").slice(0, 300) }));
+  ok("Mammoth reads it back to markdown the editor keeps", /^# Plan/m.test(r.md || "") && /\*\*bold\*\*/.test(r.md) && /\| A \| B \|/.test(r.md || "") && /^1\. first/m.test(r.md) && !/Copy/.test(r.md), J({ ms: r.importMs, title: r.title, md: (r.md || "").slice(0, 300) }));
   const tmp = require("os").tmpdir() + "/docs42d.docx";
   require("fs").writeFileSync(tmp, Buffer.from(r.b64 || "", "base64"));
   const xml = JSON.parse(require("child_process").execFileSync("python3", ["-c",

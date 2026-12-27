@@ -8,7 +8,9 @@
     {"tag": "noun", "text": "Backup files are kept for thirty days."},
     {"tag": "image", "text": "Some text.\n![alt text](cat.png)\n\nMore text."},
     {"tag": "image", "text": "Here is a picture. ![alt text](cat.png) And more words."},
-    {"tag": "image", "text": "Before it.\n\n![](cat.png)\n\nAfter it, with an embed ![[Another note]] beside."}
+    {"tag": "image", "text": "Before it.\n\n![](cat.png)\n\nAfter it, with an embed ![[Another note]] beside."},
+    {"tag": "source", "text": "Sleep helps [@stickgold-2005, p. 12] and [-@stickgold-2005] says so.\n\n[@stickgold-2005]: Stickgold, Robert (2005). \"Sleep-dependent memory consolidation\". In npj Science of Learning, 437(7063), 1272-1278."},
+    {"tag": "source", "text": "Table: Recall after a night of sleep ^tab-recall-after-a-night-wih"}
   ],
   "planted": [
     {"text": "The cat lost it's tail yesterday.", "expect": "it's"},

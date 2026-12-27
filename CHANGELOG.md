@@ -25,6 +25,34 @@ below). Versioning is `0.x` while the app stabilises.
 - **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
 - Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.
 - Capture a thought: the note box has the whole width again on a wide window (1,052 px at 1366, where it had 574 and shared its row with the formatting buttons).
+- Lists: a lettered or roman list inside a numbered one is drawn as a list, letters go on after z, and Word files keep a., i., 1) and a list that starts at 4, both ways.
+- Styles: a style has a line spacing, Single to Double as in Word, kept both ways in a Word file; Academic is set wider. Edit draws a document's older heading font, size and colour too.
+- Citing: sources cited with a space between them share one bracket, and Harvard puts the earliest first inside it.
+- Citing in an added style: a document with 240 citations is written again in under 10 ms after a change (it was 200 ms to 1.3 s).
+- Word files: a document in a citation style you added comes back with its citations and that style, and its footnotes are Word citations inside notes.
+- References menu: Styles, beside the contents that the headings feed.
+- References menu: its groups stand in two columns, so all fifteen commands fit a laptop screen and the button stays in view.
+- Documents: a heading or style colour chosen for white paper is drawn lighter on a dark page, in the same hue, so a Word file's dark brown headings can be read. Paper and Word keep the colour as chosen.
+- Citing: a document's first source starts in the style you chose last, APA 7 until then, where it always began as numbered notes.
+- Citing: what Look it up says stands under the address in the form; it was behind the form, dimmed.
+- Fixed: the spelling and grammar check leaves citations, the lines that name sources, and caption names alone; one press could break a citation's key.
+- Table of contents, asked for from the start of a line, goes over that line, not after the text under it. A new caption or list is drawn at once; it stood as raw code until the cursor left it.
+- Tables: Caption is in a table's own menu.
+- Word files look like an essay before Word updates them: Calibri, room between paragraphs, sources with a hanging indent beside a contents list, and a Contents heading with no dots leading nowhere.
+- Citing: Ursula K. Le Guin, Martin Luther King Jr. and Mary Smith III are filed under Le Guin, King and Smith, and "Johns, Adrian, Baron, Sabrina" is two people.
+- Citation style opens with the document's own style lit, so Enter keeps it; a page cited in numbered notes is raised with its number in Edit.
+- Fixed: Undo after adding a citation style also puts the document back to the style it had, and Redo brings the new one back.
+- Documents have Styles, as in Word: eight styles to apply or change, built-in and saved sets, drawn in Edit, Read, print, HTML and Word (from /, the palette or the ⋯ menu).
+- Word files: citations, sources, footnotes and endnotes, captions, cross-references, the contents, lists of figures and tables, and the index are Word's own fields, so its References tab updates them and changes the style.
+- A Word file added to the Library brings those fields in as citations, sources, captions, links and [TOC] lines you can edit, with its citation style and the look of its headings and other styles; one with tracked changes keeps them too.
+- Fixed: a document whose first line is its title had it twice in Word, and its properties no longer print on Word's first page.
+- Citing: paste a BibTeX or RIS entry, or a DOI, and the source form fills itself in; Look it up asks a page, or a DOI's record, for the title, authors and day (it needs web search on).
+- Saved links keep the author, day, site and journal their page names, so citing one fills the form in.
+- Documents: Download as Word is a row of its own in the ⋯ menu and in Find anything; it was three presses deep, under Print or export.
+- Fixed: sources cited side by side read 1, 2 (or 1–3) in Read, print and Word, where they ran together as "12".
+- Fixed: changing the citation style keeps a space before a bracket, writes a cited page inside its mark or note, and puts the sources in that style's order.
+- Fixed: the properties panel no longer opens by itself after the first citation, and going back to numbered notes leaves no empty block or heading behind.
+- Fixed: a plain text download numbers its notes, so each mark finds its line.
 - Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.
 - Settings: while it loads, the window is never taller than the screen, and the account facts keep their room as they are read again.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
@@ -160,6 +188,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: a Treemap box is a list, the most linked notes first, with every name it has room for, wrapped and not cut; nothing runs under the zoom buttons.
 - Graph: the Galaxy and the Brain come to rest clear of the key, and a map seen whole no longer keeps a column for the minimap it has hidden.
 - **Graph: the Matrix is easier to read.** Every row and column has its name, each category its own block, name and colour, and a small key says what the squares are. Point at a square, tap it or walk with the arrow keys: its row and column light up and it says who the two notes are and whether they are linked; Enter opens the link. Names stay in view when you zoom in, and a notebook too big for a row each shows how many links join two categories.
+- Fixed: a Word file's reference list has a hanging indent, as on screen.
+- Documents: References, Sources lists the sources of one document or of every document, with search, Edit, Cite here, Merge for the same source under two keys, Remove for an unused one, and an offer to correct an edited source in the other documents that have it.
+- Documents: a References menu in the toolbar (cite, contents, notes, captions, cross-reference and index), the same commands in the / menu and the palette.
+- Documents: the property notes: end heads the footnotes Endnotes, under your own Notes heading if it has one.
+- Documents: numbered figure and table captions, cross-references that jump, and [List of figures], [List of tables], [Index] and [Bibliography: ...], drawn in Edit, Read, print and HTML.
+- Documents: a download writes captions as "Figure 2: Words", a cross-reference as what it points at, the lists as plain lists, and leaves index marks out.
+- A document in an added citation style downloads as .md, .txt and .zip with that style's wording and list.
+- Add a citation style: any .csl file (IEEE, Nature, Vancouver, Chicago notes and the rest) in the citation style picker, run by citeproc-js (AGPL), kept in the notebook and in its backups; Remove with undo.
+- Citation styles are named with their edition (APA 7, Harvard (Cite Them Right 12), MLA 9, Chicago 18 author-date), and APA 6 is new. Checked against published examples: Harvard writes J.A. and italic et al., MLA keeps a DOI's https://, APA orders sources inside one pair of brackets alphabetically, writes "Article e0123" and says when an undated page was retrieved.
 - Boards and maps: the "created" notice takes the new name when you name the board or map.
 - Notes put on a board or map: the notice has Undo, and a note already there is said so, not moved.
 - Mind map on a phone: the topic's bar stays on the tool bar's line after Make them branches, instead of over a new branch.
@@ -486,8 +523,6 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
-## [Unreleased]
-
 - Mind map: double-clicking a short line asks for its label again; the grips at its ends no longer swallow it.
 - Mind map: a map small enough to fit opens in the middle of the screen instead of under the toolbar (L-mindmap-6402).
 - Mind map: a new map grows both ways from the centre, so a big one stays readable (to the right on a phone); maps you already have keep their layout (L-mindmap-6654).

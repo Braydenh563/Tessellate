@@ -159,6 +159,11 @@
      "source": "https://github.com/dolanmiu/docx"
     },
     {
+     "name": "citeproc-js",
+     "licence": "AGPL-3.0 or later",
+     "source": "https://github.com/juris-m/citeproc-js, https://github.com/citation-style-language/locales"
+    },
+    {
      "name": "Spelling second opinion",
      "licence": "nspell MIT, dictionaries and lists SCOWL",
      "source": "https://github.com/wooorm/nspell"
