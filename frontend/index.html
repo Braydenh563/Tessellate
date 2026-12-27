@@ -1669,6 +1669,18 @@
            online/offline listeners, so the feature could never show. -->
       <span id="offline-indicator" class="chip warning chip-interactive hidden" tabindex="0" role="status"
         title="No internet connection" aria-description="No internet connection: web search and any cloud model are unavailable. Your notes and local AI are unaffected."><i class="ph ph-wifi-slash ph-lead" aria-hidden="true"></i>Offline</span>
+      <!-- Off by default, unlike the STATUS_SLOTS group above (app.js): a
+           clock is not one of the bar's existing permanent landmarks, so it
+           does not appear for everyone the moment this shipped. It says what is, so it
+           ends the state zone. Asked for
+           directly: "allow the user to choose to show the current time in the
+           bottom status bar." Was a <span> that "starts nothing", now a real
+           <button>, since a later ask gave it something to start: a detail
+           popover with seconds, the date and the timezone, none of which fit
+           a glanced-at HH:MM. -->
+      <button id="status-clock" type="button" class="status-item status-clock hidden"
+        aria-haspopup="dialog" aria-expanded="false" aria-controls="status-clock-detail"
+        aria-label="Current time: click or hover for the date, seconds and timezone"></button>
     </span>
     <span class="status-zone" data-status-zone="tools">
       <button id="status-command" class="status-item" type="button" data-tuck="talk" data-tuck-keys="palette" data-status-slot="command"></button>
@@ -1676,7 +1688,7 @@
            and can access it. through the tools and features popup, the command
            pallate, settings, and maybe even the bottom status bar if toggled."
            The palette entry and the Help topic covered the first two; this is
-           the bar. On by default rather than opt-in like the clock beside it,
+           the bar. On by default rather than opt-in like the clock,
            because the whole point of the ask is discoverability, a control
            nobody switches on advertises nothing, and it joins STATUS_SLOTS so
            it can be hidden from Settings like every other slot here. -->
@@ -1713,17 +1725,6 @@
         aria-label="Other devices" title="Other devices on this network">
         <i class="ph ph-wifi-slash" aria-hidden="true"></i>
       </button>
-      <!-- Off by default, unlike the STATUS_SLOTS group above (app.js): a
-           clock is not one of the bar's existing permanent landmarks, so it
-           does not appear for everyone the moment this shipped. Asked for
-           directly: "allow the user to choose to show the current time in the
-           bottom status bar." Was a <span> that "starts nothing", now a real
-           <button>, since a later ask gave it something to start: a detail
-           popover with seconds, the date and the timezone, none of which fit
-           a glanced-at HH:MM. -->
-      <button id="status-clock" type="button" class="status-item status-clock hidden"
-        aria-haspopup="dialog" aria-expanded="false" aria-controls="status-clock-detail"
-        aria-label="Current time: click or hover for the date, seconds and timezone"></button>
       <!-- What only opens something is a row in here until it has news (`data-tuck`, status-bar.js). -->
       <span class="menu-wrap"><button id="status-more" type="button" class="ghost status-item icon-only kebab-opener"
         title="More in the status bar" aria-label="More in the status bar" aria-haspopup="menu"
