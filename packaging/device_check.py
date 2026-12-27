@@ -1180,7 +1180,8 @@ def check_companion_card() -> str:
     data = data_folder(desktop_companion=True, close_to_tray=False)
     env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
     u = user32()
-    python = str(ROOT / ".venv" / "Scripts" / "python.exe")
+    venv = ROOT / ".venv" / "Scripts" / "python.exe"  # made by the launcher checks, which a picked run may not hold
+    python = str(venv if venv.exists() else sys.executable)
     with (OUT / "companion-card.log").open("w") as log:
         subprocess.Popen([python, "-c", CARD_APP], cwd=ROOT, env=env, stdout=log, stderr=log)
         window = wait_for(main_window, 120, "a main window titled Tessellate")[0]

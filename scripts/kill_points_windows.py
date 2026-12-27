@@ -58,6 +58,12 @@ def child(spec: dict) -> None:
         #: `load` registers a hook for forks; Windows has no fork and no such call.
         os.register_at_fork = getattr(os, "register_at_fork", lambda **_: None)
         kill_points.load()
+        #: A thread of `load` may build the state again for its own throwaway folder, and the app opened for the job
+        #: then kept that one: an empty notebook, so `edit` found no note to change. A process of its own on Windows only.
+        from tessellate.core import deps
+
+        os.environ["TESSELLATE_DATA_DIR"] = str(folder)
+        deps.reset_app_state()
     kill_points._child = lambda work: (0, work())
     if job == "seed":
         kill_points.seed(folder)
@@ -66,7 +72,8 @@ def child(spec: dict) -> None:
     elif job == "look":
         answer = kill_points.look(folder)
         #: Files only: a folder is 0 bytes to Windows, so `backup-files` read as an empty backup after every kill.
-        answer["empty_backups"] = [n for n in answer["empty_backups"] if (folder / "backups" / n).is_file()]
+        #: Nor a `.partial`: the backup cut off before its first byte, never listed and swept at a later start.
+        answer["empty_backups"] = [n for n in answer["empty_backups"] if (folder / "backups" / n).is_file() and not n.endswith(".partial")]
     elif job == "reopen":
         answer = kill_points.reopen(folder)[1]
     else:
