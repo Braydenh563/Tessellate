@@ -984,10 +984,14 @@
     grid-column: 5;
   }
   :root[data-design="blend"] .reminder-form > .reminder-when > #reminder-due-readout {
-    grid-area: 3 / 3 / auto / 5;
+    grid-area: 3 / 3 / auto / 6;
+    max-width: calc(100% - 8rem);
+  }
+  :root[data-design="blend"] #reminder-presets-menu > summary > .ph-lead {
+    display: none;
   }
   :root[data-design="blend"] .reminder-form > .reminder-when > #reminder-presets-menu {
-    grid-area: 3 / 4 / auto / 6;
+    grid-area: 3 / 3 / auto / 6;
     justify-self: end;
   }
   :root[data-design="blend"] .reminder-form > .reminder-when > .stepper-reset {
@@ -995,10 +999,13 @@
   }
 }
 /* What the app says in passing is one line of ink: the words, what can be done about them, and the way to put it away. */
+/* What can be done stands beside the words while they keep a readable width, and goes under them when they would not. */
 :root[data-design="blend"] .toast.toast {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 0 0.25rem;
-  padding: 0.375rem 0.375rem 0.375rem 1rem;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  padding: 0.375rem calc(var(--target-min) + 0.5rem) 0.375rem 1rem;
   background: var(--ink);
   border: 0;
   border-radius: var(--radius-lg);
@@ -1006,17 +1013,17 @@
   color: var(--ground);
   font-size: var(--text-base);
 }
-:root[data-design="blend"] .toast.toast > .toast-actions {
-  grid-area: 1 / 2;
-  margin: 0;
+:root[data-design="blend"] .toast.toast > .toast-msg {
+  flex: 1 1 auto;
+  max-width: 100%;
 }
-/* How many more wait is a short count and keeps the line; two things to do have a line of their own. */
-:root[data-design="blend"] .toast.toast:has(> .toast-actions > button:not(.toast-more-open) + button:not(.toast-more-open)) > .toast-actions {
-  grid-area: 2 / 1 / auto / -1;
-  margin-left: calc(-1 * var(--space-2));
+:root[data-design="blend"] .toast.toast > .toast-actions {
+  margin: 0 0 0 calc(-1 * var(--space-2));
 }
 :root[data-design="blend"] .toast.toast > .toast-close {
-  grid-column: 3;
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
 }
 :root[data-design="blend"] .toast.toast button {
   color: var(--ground);
@@ -3620,8 +3627,6 @@
 
   :root[data-design="blend"] .blend-parts {
     right: calc(var(--line-end) + 0.5rem);
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
 }
@@ -16474,10 +16479,10 @@
 }
 :root[data-design="blend"] #meeting-stage .meeting-timer:not(#glide) {
   grid-area: time;
-  margin-top: -1rem;
   font-size: calc(var(--text-h1) * 1.5);
   font-weight: 400;
   line-height: 1.3;
+  margin: 1.5rem 0 0.75rem;
 }
 :root[data-design="blend"] #meeting-card[data-state="paused"] .meeting-timer:not(#glide),
 :root[data-design="blend"] #meeting-card[data-state="paused"] #meeting-wave:not(#glide) {
@@ -16765,7 +16770,6 @@
 }
 /* The cross is a small round press inside the notice, never a slab in its corner. */
 :root[data-design="blend"] .toast.toast > .toast-close:not(#glide) {
-  position: relative;
   width: var(--target-min);
   border-radius: 50%;
   background: none;
@@ -16798,7 +16802,53 @@
 :root[data-design="blend"] #tab-documents.doc-focus #doc-prose-panel:not(.hidden):not(#glide) {
   width: min(var(--doc-focus-prose-w), 100vw - var(--space-4) * 2);
 }
-/* The kinds of page to read stand under one another as in the Library: three side by side cut their own names. */
+/* --- A page beside its words: one surface, the picture on a darker ground, the words set as words ---------------------- */
+:root[data-design="blend"] .ocr-page:not(#glide) {
+  border: 0;
+  background: var(--rail-ground);
+}
+:root[data-design="blend"] .ocr-text:not(#glide) {
+  border: 0;
+  background: none;
+}
+:root[data-design="blend"] .ocr-text-head:not(#glide) {
+  border: 0;
+}
+:root[data-design="blend"] .ocr-region-text:not(#glide) {
+  font: 400 1.0625rem / 1.5 var(--own-words);
+}
+:root[data-design="blend"] .ocr-region[data-kind="heading"] > .ocr-region-text:not(#glide) {
+  font-weight: 600;
+}
+:root[data-design="blend"] .ocr-region.is-active:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: none;
+}
+/* What was found is outlined faintly, and plainly once it is the one in hand. */
+:root[data-design="blend"] #ocr-workspace .ocr-boxes > button.ocr-box:not(:hover, :focus-visible, .is-active) {
+  border-color: color-mix(in srgb, currentcolor 35%, transparent);
+  box-shadow: none;
+}
+:root[data-design="blend"] #ocr-workspace .ocr-regions-toggle:not(#glide),
+:root[data-design="blend"] #ocr-workspace .ocr-files-toggle:not(#glide) {
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] #ocr-workspace .ocr-regions-toggle[aria-pressed="true"]:not(#glide),
+:root[data-design="blend"] #ocr-workspace .ocr-files-toggle[aria-expanded="true"]:not(#glide),
+:root[data-design="blend"] #ocr-workspace .ocr-files-toggle:hover:not(#glide) {
+  color: var(--ink);
+}
+:root[data-design="blend"] #ocr-workspace .ocr-zoom:not(#glide) {
+  background: none;
+}
+:root[data-design="blend"] .ocr-dock.dock:not(#glide) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+/* The kinds stand under one another as in the Library: three side by side cut their own names. */
 @media (min-width: 600px) {
   :root[data-design="blend"] .ocr-rail-switch:not(#glide) {
     grid-auto-flow: row;
@@ -16810,6 +16860,323 @@
   :root[data-design="blend"] .ocr-rail-tab:not(#glide) {
     flex-direction: row;
     justify-content: space-between;
+    padding-inline: 0.75rem;
+    color: var(--muted);
+  }
+  :root[data-design="blend"] .ocr-rail-tab.is-active:not(#glide) {
+    background: none;
+    color: var(--ink);
+  }
+  :root[data-design="blend"] .ocr-rail:not(#glide) {
+    padding-right: 0;
+    scrollbar-width: none;
+  }
+  :root[data-design="blend"] .ocr-rail-item:not(#glide) {
+    padding: 0.5rem 0.75rem;
+    border: 0;
+  }
+  :root[data-design="blend"] .ocr-rail-item img {
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  :root[data-design="blend"] .ocr-rail-item.is-active:not(#glide) {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: var(--ink);
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] .ocr-card.is-two:not(#glide) {
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  :root[data-design="blend"] .is-two .ocr-head-top:not(#glide) {
+    padding: 0.75rem 1rem 0.75rem 0.75rem;
+  }
+  :root[data-design="blend"] .is-two .ocr-files-toggle:not(#glide) {
+    flex: none;
+    justify-content: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    margin: 0;
+    padding: 0;
+  }
+  :root[data-design="blend"] .is-two .ocr-files-toggle > .toolbar-word {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"] .is-two > .ocr-panes:not(#glide) {
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  :root[data-design="blend"] .is-two > .ocr-panes.is-files:not(#glide) {
+    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr);
+  }
+  :root[data-design="blend"] .is-two > .ocr-panes.is-words:not(#glide) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-design="blend"] .is-two > .ocr-panes.is-words.is-files:not(#glide) {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+  :root[data-design="blend"] .is-two .ocr-rail-column:not(#glide) {
+    padding: 0 0.5rem;
+  }
+  :root[data-design="blend"] .is-two .ocr-page:not(#glide) {
+    grid-area: 1 / -3 / 2 / -2;
+    padding: 1rem 1rem 4.5rem;
+    border-radius: 0 var(--radius-lg) 0 0;
+  }
+  :root[data-design="blend"] .is-two .ocr-panes:not(.is-files) > .ocr-page:not(#glide) {
+    border-radius: 0 var(--radius-lg) 0 0;
+  }
+  :root[data-design="blend"] .is-two .ocr-text:not(#glide) {
+    grid-area: 1 / -2 / 2 / -1;
+    padding: 0 1rem 1rem;
+  }
+  /* The picture's own tools, over its foot as a board's are. */
+  :root[data-design="blend"] .is-two .ocr-view-group:not(#glide) {
+    z-index: var(--layer-raised);
+    display: flex;
+    grid-area: 1 / -3 / 2 / -2;
+    align-items: center;
+    align-self: end;
+    justify-self: center;
+    gap: 0.25rem;
+    max-width: calc(100% - 1rem);
+    margin-bottom: 1rem;
+    padding: 0.25rem;
+    background: var(--ground);
+    border: 0;
+    border-radius: var(--radius-lg);
+  }
+  :root[data-design="blend"] .is-two .is-words > .ocr-view-group:not(#glide) {
+    display: none;
+  }
+  :root[data-design="blend"] .is-two .ocr-view-group button:not(#glide) {
+    min-width: var(--target-min);
+    height: var(--target-min);
+    margin: 0;
+    padding: 0 0.5rem;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+  :root[data-design="blend"] .is-two .ocr-view-group button:is(:hover, .active, [aria-pressed="true"]):not(#glide) {
+    color: var(--ink);
+  }
+  :root[data-design="blend"] .is-two .ocr-view-group .ph-lead {
+    display: none;
+  }
+  /* Which page it is stands lit in the rail and over the words; here are only the ways to the next. */
+  :root[data-design="blend"] .is-two #ocr-page-field {
+    display: none;
+  }
+  :root[data-design="blend"] .is-two .ocr-view-modes:not(#glide) {
+    flex-wrap: nowrap;
+    align-items: center;
+    height: var(--target-min);
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  :root[data-design="blend"] .is-two .ocr-dock.dock:not(#glide) {
+    flex: none;
+    padding: 0 0 0.5rem;
+  }
+  /* Words, not pictures: only what is done next is a filled button. */
+  :root[data-design="blend"] .is-two .ocr-dock:not(.is-tighter) .ph-lead,
+  :root[data-design="blend"] .is-two .ocr-dock .split-button .ph-lead,
+  :root[data-design="blend"] .is-two .ocr-dock.is-tight .ocr-word-more {
+    display: none;
+  }
+  :root[data-design="blend"] .is-two .ocr-dock:not(.is-tighter) #ocr-copy-all:not(#glide),
+  :root[data-design="blend"] .is-two .ocr-dock:not(.is-tighter) #ocr-to-chat:not(#glide) {
     padding-inline: 0.5rem;
+  }
+  :root[data-design="blend"] .is-two #ocr-read-split .ghost:not(#glide),
+  :root[data-design="blend"] .is-two .ocr-dock > .dock-actions > .ghost:not(#glide),
+  :root[data-design="blend"] .is-two .ocr-reader-summary:not(#glide) {
+    background: none;
+    border: 0;
+  }
+  :root[data-design="blend"] .is-two .ocr-dock > .dock-actions:not(#glide) {
+    flex: 1 0 auto;
+    gap: 0.25rem;
+    margin: 0;
+  }
+  :root[data-design="blend"] .is-two .ocr-dock #ocr-save-split:not(#glide),
+  :root[data-design="blend"] .is-two .ocr-dock #ocr-read-split:last-child:not(#glide) {
+    margin-left: auto;
+  }
+  /* One left edge down the side of the words. */
+  :root[data-design="blend"] .is-two .ocr-reader-summary:not(#glide) {
+    margin-left: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+  :root[data-design="blend"] .is-two .ocr-text-head:not(#glide),
+  :root[data-design="blend"] .is-two .ocr-regions:not(#glide) {
+    padding-inline: 0.75rem;
+  }
+  :root[data-design="blend"] .is-two .ocr-region:not(#glide) {
+    margin-inline: -0.375rem;
+  }
+  :root[data-design="blend"] .is-two #ocr-text-page-field .value-field-input:not(#glide) {
+    padding-left: 0;
+  }
+}
+/* --- The quick sketch: a sheet of paper on a desk ---------------------------------------------------------------------- */
+:root[data-design="blend"] .sp-title > .ph {
+  display: none;
+}
+:root[data-design="blend"] .sp-viewport:not(#glide) {
+  background: var(--rail-ground);
+  border-radius: var(--radius-lg);
+}
+:root[data-design="blend"] .sp-stage:not(#glide) {
+  outline: 1px solid var(--line);
+}
+:root[data-design="blend"] .sp-root .sp-well.active:not(#glide) {
+  border-color: transparent;
+}
+:root[data-design="blend"] .sp-swatch.active > .sp-dot:not(#glide) {
+  outline-color: var(--ink);
+}
+:root[data-design="blend"] .sp-size:not(#glide) {
+  background: none;
+  border-color: transparent;
+}
+:root[data-design="blend"] .sp-size input[type="range"]:not(#glide) {
+  accent-color: var(--ink);
+}
+/* The tool in hand is a tint, as on a board: black is kept for what is done next. */
+:root[data-design="blend"] #sketch-card :is(.sp-tool, .sp-mode).active:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+/* --- The diagram builder: the drawing has the room, and what stands round it is quiet ----------------------------------- */
+:root[data-design="blend"] .dgm-stage:not(#glide) {
+  /* A diagram carries its own ground, so its pane is that ground, told apart by a line. */
+  background: var(--modal-bg-opaque);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+:root[data-design="blend"] .dgm-stage > .dgm-picture:not(#glide) {
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .dgm-titlebar:not(#glide) {
+  padding-inline: 0;
+}
+:root[data-design="blend"] .dgm-titlebar > .muted:not(#glide) {
+  position: absolute;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+:root[data-design="blend"] .dgm-dock.dock:not(#glide) {
+  padding-inline: 0;
+}
+:root[data-design="blend"] .dgm-dialog .dgm-dirs:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-shelf-toggle:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-fold:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-known:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-keychip:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-rail:not(#glide) {
+  background: none;
+  border-color: transparent;
+}
+:root[data-design="blend"] .dgm-dialog .dgm-dirs:hover:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-shelf-toggle:hover:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-fold:hover:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-known:hover:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-keychip:hover:not(#glide),
+:root[data-design="blend"] .dgm-dialog .dgm-rail:hover:not(#glide) {
+  background: var(--btn-fill);
+}
+/* The shapes to pick from are drawn in ink: the diagram's own colour is on the diagram. */
+:root[data-design="blend"] .dgm-dialog .dgm-shape:not(#glide) {
+  background: none;
+  border-color: currentcolor;
+}
+:root[data-design="blend"] .dgm-dialog .dgm-shape[data-shape="hexagon"]:not(#glide) {
+  background: currentcolor;
+}
+:root[data-design="blend"] .dgm-dialog .dgm-shape[data-shape="hexagon"]:not(#glide)::after {
+  background: var(--modal-bg-opaque);
+}
+:root[data-design="blend"] .dgm-dialog .dgm-group-icon:not(#glide) {
+  color: inherit;
+}
+:root[data-design="blend"] .dgm-dialog :is(.dgm-shelf, .dgm-zoom).dock:not(#glide) {
+  background: var(--modal-bg-opaque);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+/* How it is shown: three words, the one in hand in ink. What each does is its own title. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] .dgm-views > button > .ph-lead,
+  :root[data-design="blend"] .dgm-dialog .space-dialog-actions > button > .ph-lead {
+    display: none;
+  }
+}
+:root[data-design="blend"] .dgm-views > button:not(.active, :hover):not(#glide) {
+  color: var(--muted);
+}
+/* --- Templates, suggestions, tidying: one list, one tint, no box to a row ------------------------------------------------ */
+:root[data-design="blend"] button.ghost.doc-template-choice[aria-checked="true"]:not(#glide) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+:root[data-design="blend"] .doc-template-choice[aria-checked="true"] > strong:not(#glide),
+:root[data-design="blend"] .doc-template-choice[aria-checked="true"] > .doc-template-check:not(#glide) {
+  color: var(--ink);
+}
+:root[data-design="blend"] .doc-template-preview:not(#glide) {
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+:root[data-design="blend"] .inbox-list > .link-suggestion:not(#glide) {
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+:root[data-design="blend"] .inbox-list > .link-suggestion:last-child:not(#glide) {
+  border-bottom: 0;
+}
+:root[data-design="blend"] .inbox-card .dialog-head > .graph-help-toggle:not(#glide) {
+  margin-left: 0.25rem;
+}
+:root[data-design="blend"] .tidy-count:not(#glide) {
+  color: var(--muted);
+}
+:root[data-design="blend"] .doc-prose-groups:not(#glide) {
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+/* --- A thumb's reach -----------------------------------------------------------------------------------------------------
+   The note picked on the map says so over whoever stands there: its Open was under the companion, who took the tap. And the
+   board's six tools touch, so that More keeps its whole word at 390. A note's page is a page: the recorder started from it
+   stands over it, with Stop in reach. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .sheet-overlay.sheet-page:not(#glide) {
+    z-index: var(--layer-sheet);
+  }
+  :root[data-design="blend"] #graph-card > .blend-graph-foot.has-note {
+    position: relative;
+    z-index: calc(var(--layer-dock) + 4);
+    background: var(--ground);
+  }
+  :root[data-design="blend"] #wb-tools-panel > #wb-tool-group.wb-tool-group:not(#glide) {
+    column-gap: 0;
+  }
+  :root[data-design="blend"] #wb-tools-panel > #wb-tools-opener {
+    flex: none;
   }
 }

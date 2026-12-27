@@ -177,4 +177,31 @@
     $("library-grid").querySelectorAll(".library-note:not([data-named]) > .library-card-top > .library-card-title").forEach(named);
   };
   Object.assign(blend.library, { counted });
+  //: **A page beside its words: each side holds its own tools.** What is done to the picture stands at its foot, what is done
+  //: to the words over them, and the files' button before the name. Narrower than two columns, the app's own one row is right.
+  blend.reader = () => {
+    const dock = $("ocr-dock");
+    if (!dock) return;
+    const two = blend.reader.two.matches;
+    const card = dock.closest(".ocr-card");
+    if (card.classList.contains("is-two") === two) return;
+    card.classList.toggle("is-two", two);
+    const view = card.querySelector(".ocr-view-group");
+    const top = card.querySelector(".ocr-head-top");
+    for (const el of view.children) el.classList.remove("is-folded");
+    delete dock.dataset.fitKey;
+    if (two) {
+      top.prepend($("ocr-files"));
+      view.append($("ocr-pager"));
+      $("ocr-page-pane").after(view);
+      card.querySelector(".ocr-text").prepend(dock);
+    } else {
+      view.prepend($("ocr-files"));
+      top.querySelector(".ocr-headline").after($("ocr-pager"));
+      dock.prepend(view);
+      $("ocr-help").after(dock);
+    }
+  };
+  blend.reader.two = window.matchMedia("(min-width: 1100px)");
+  blend.reader.two.addEventListener("change", () => blend.reader());
 })();

@@ -108,6 +108,7 @@
   "reminders-more-menu>More": ["reminders", "More for this page"],
   "graph-more-menu>More": ["graph", "More for this page"],
   "timeline-options-menu>More": ["timeline", "More for this page"],
+  "ocr-page-field": { "when": "Beside the words of a wide window, where the same field stands over what was read; everywhere else it is in the head." },
   "brand-logo": { "when": "The rail's own mark is the same drawing and goes to the Dashboard." },
   "lock-emblem": { "when": "The mark on a card that asks for the password once more; the opening and the lock screen show the notebook as tiles." },
   "notif-btn": ["dashboard", "Notifications"],

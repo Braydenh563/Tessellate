@@ -108,14 +108,17 @@
     if (!allEntries.length || !categoryMeta.size) return false;
     blend.wall.begun = true;
     if (activeCategory || draftsOnly || favouritesOnly || noteSearch || blend.note.id) return false;
-    const kept = prefs.get("notesSubject", null);
+    //: A note asked for from elsewhere brings its own subject: another one's list would not hold it ("No such note").
+    const asked = noteEngine.opened && allEntries.find((e) => e.id === noteEngine.opened.id);
+    if (asked && !noteListed(asked)) return false;
+    const kept = asked ? null : prefs.get("notesSubject", null);
     if (kept === "") return false;
-    const last = allEntries.filter(noteListed).reduce((a, b) => (!a || b.created_at > a.created_at ? b : a), null);
+    const last = asked || allEntries.filter(noteListed).reduce((a, b) => (!a || b.created_at > a.created_at ? b : a), null);
     const name = categoryMeta.has(kept) ? kept : last?.category;
     if (!name) return false;
     activeCategory = blend.room.of = name;
     //: Beside the wall there is a page, and it opens on the note last written there.
-    const first = blend.two.matches && allEntries.filter((e) => noteListed(e) && inCategory(e, name)).reduce((a, b) => (!a || b.created_at > a.created_at ? b : a), null);
+    const first = blend.two.matches && (asked || allEntries.filter((e) => noteListed(e) && inCategory(e, name)).reduce((a, b) => (!a || b.created_at > a.created_at ? b : a), null));
     if (first) blend.note.id = first.id;
     renderSidebar();
     renderEntries();
