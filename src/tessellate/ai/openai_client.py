@@ -940,7 +940,9 @@ class OpenAICompatClient(Provider):
 
     @staticmethod
     def _stream_delta(payload: dict) -> dict:
-        """The first choice's delta of one streamed frame; empty when it has none."""
+        """The first choice's delta of one streamed frame; empty when it has none. An error frame for a broken call raises."""
+        if "error" in payload and _garbled_call(str(payload["error"])):
+            raise SaidError(GARBLED_CALL_LINE)
         choices = payload.get("choices") or []
         return ((choices[0] or {}).get("delta") if choices else None) or {}
 
@@ -996,8 +998,6 @@ class OpenAICompatClient(Provider):
                 for payload in self._sse_payloads(response):
                     frames += 1
                     last = payload
-                    if "error" in payload and _garbled_call(str(payload["error"])):
-                        raise SaidError(GARBLED_CALL_LINE)
                     delta = self._stream_delta(payload)
                     text, reasoning = self._delta_text(delta)
                     if reasoning:
