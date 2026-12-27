@@ -373,10 +373,9 @@ function mdTocElement() {
   const head = document.createElement("p");
   head.className = "md-toc-head";
   setLabel(head, "ph:list-dashes Contents");
-  nav.appendChild(head);
   const list = document.createElement("ol");
   list.className = "md-toc-list";
-  nav.appendChild(list);
+  nav.append(head, list);
   return nav;
 }
 
@@ -394,7 +393,7 @@ function mdFillTocs(container) {
   );
   const levelOf = (h) => {
     const typed = /md-h(\d)/.exec(h.className);
-    return typed ? Number(typed[1]) : Number(h.tagName[1]) - 2;
+    return typed ? +typed[1] : h.tagName[1] - 2;
   };
   const top = headings.length ? Math.min(...headings.map(levelOf)) : 1;
   for (const toc of tocs) {

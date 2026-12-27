@@ -168,6 +168,16 @@ details.callout[open] > .callout-head::before { content: "\\25BE\\2002"; }
 .md-toc-depth-1 { padding-left: 1.2em; }
 .md-toc-depth-2 { padding-left: 2.4em; }
 .md-toc-depth-3 { padding-left: 3.6em; }
+.doc-caption { text-align: center; color: var(--muted); font-size: 0.9em; }
+.doc-caption-label { font-weight: 600; margin-right: 0.4em; }
+.md-footnotes.is-endnotes { border-top: 0; padding-top: 0; }
+.doc-endnotes-head { color: var(--ink); }
+.doc-xref.is-missing { font-style: italic; }
+.doc-ref-list { margin: 1.5em 0; }
+.doc-ref-head { margin: 0 0 0.4em; color: var(--muted); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.04em; }
+.doc-ref-rows, .doc-ref-rows ul { margin: 0; padding: 0; list-style: none; }
+.doc-ref-rows ul { padding-left: 1.2em; }
+.doc-index-letter { font-weight: 600; }
 .md-math-block { margin: 1.5em 0; text-align: center; overflow-x: auto; }
 .md-page-break { break-before: page; height: 0; overflow: hidden; }
 .md-page-break > span { display: none; }
@@ -388,7 +398,7 @@ main { max-width: none; margin: 0; }
     if (count < 2) return "";
     return "main { column-count: " + count + "; column-gap: 2em; }\n" +
       "main :is(h1, h2, h3, h4, h5, h6) { break-inside: avoid; break-after: avoid; }\n" +
-      "main > :is(.doc-preview-title, .doc-export-meta, .doc-props-read, table, pre, .doc-cols, .md-toc, .md-footnotes, .md-page-break) { column-span: all; }\n" +
+      "main > :is(.doc-preview-title, .doc-export-meta, .doc-props-read, table, pre, .doc-cols, .md-toc, .doc-ref-list, .md-footnotes, .md-page-break) { column-span: all; }\n" +
       "@media (max-width: 600px) { main { column-count: 1; } }\n";
   }
 

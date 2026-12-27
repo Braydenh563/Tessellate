@@ -1,0 +1,41 @@
+[
+ {
+  "name": "captions and references",
+  "text": "# Field notes\n\n## Birds ^birds\n\n![tiles](/media/a.png)\nFigure: Roof *tiles* ^fig-tiles\n\nTable: Costs ^tab-costs\n\nFigure: Owls\n\nSee [[#^fig-tiles]], [[#^tab-costs]] and [[#^birds]]; keep [[#^birds|these words]].\n\nGone: [[#^nothing]]. Code: `[[#^nothing]]`.\n\n```\nFigure: not one\n[[#^birds]]\n```",
+  "reads": {
+   "birds": "Birds",
+   "fig-tiles": "Figure 1",
+   "tab-costs": "Table 1"
+  },
+  "out": "# Field notes\n\n## Birds ^birds\n\n![tiles](/media/a.png)\nFigure 1: Roof *tiles*\n\nTable 1: Costs\n\nFigure 2: Owls\n\nSee Figure 1, Table 1 and Birds; keep [[#^birds|these words]].\n\nGone: Reference not found. Code: `[[#^nothing]]`.\n\n```\nFigure: not one\n[[#^birds]]\n```"
+ },
+ {
+  "name": "numbered lines",
+  "text": "3. Wash ^wash\n4. Dry\n   1. Hang ^hang\n5. Fold\n\nThen again.\n\n1. One\n2. Two\n   a. First\n   b. Second ^second\n\n- bullet ^dot\n\nThen [[#^wash]], [[#^hang]], [[#^second]] and [[#^dot]].",
+  "reads": {
+   "wash": "3",
+   "hang": "4.1",
+   "second": "2.b",
+   "dot": null
+  },
+  "out": "3. Wash ^wash\n4. Dry\n   1. Hang ^hang\n5. Fold\n\nThen again.\n\n1. One\n2. Two\n   a. First\n   b. Second ^second\n\n- bullet ^dot\n\nThen 3, 4.1, 2.b and [[#^dot]]."
+ },
+ {
+  "name": "index and lists",
+  "text": "[TOC]\n\n[List of figures]\n\n[List of tables]\n\n## Night\n\nAn owl %%index: birds, owls%% and a bat%%index: bats%% sat. %%a remark%%\n\n## Day\n\nWrens %%index: birds, wrens%% and owls %%index: Birds, owls%% again.\nFigure: The barn\n\n[Index]",
+  "reads": {},
+  "out": "- Night\n- Day\n\n- Figure 1: The barn\n\n\n## Night\n\nAn owl and a bat sat. %%a remark%%\n\n## Day\n\nWrens and owls again.\nFigure 1: The barn\n\n- bats: Night\n- birds\n  - owls: Night, Day\n  - wrens: Day"
+ },
+ {
+  "name": "a bibliography of two",
+  "text": "A [@b] and B [@a]; C [@c].\n\n[Bibliography: c, a, none]\n\n[@a]: Ito, Ren (2019). \"Rest\". Penguin.\n[@b]: Lee, Kim (2020). \"Naps\". Penguin.\n[@c]: Ada, Bo (2018). \"Sleep\". Penguin.",
+  "reads": {},
+  "out": "A [@b] and B [@a]; C [@c].\n\n- Ito, R. (2019). *Rest*. Penguin.\n- Ada, B. (2018). *Sleep*. Penguin.\n\n[@a]: Ito, Ren (2019). \"Rest\". Penguin.\n[@b]: Lee, Kim (2020). \"Naps\". Penguin.\n[@c]: Ada, Bo (2018). \"Sleep\". Penguin."
+ },
+ {
+  "name": "nothing to do",
+  "text": "Just words.\n\n- a\n- b\n",
+  "reads": {},
+  "out": "Just words.\n\n- a\n- b\n"
+ }
+]

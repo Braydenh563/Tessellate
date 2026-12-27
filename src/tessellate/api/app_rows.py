@@ -179,6 +179,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_board_library", "router", LOCKED, "/board-library /whiteboard"),
     Row("routes_board_convert", "router", LOCKED, "/whiteboard"),
     Row("routes_code_snippets", "router", LOCKED, "/code-snippets"),
+    Row("routes_citation_styles", "router", LOCKED, "/citation-styles /documents"),
     Row("routes_code_assist", "router", LOCKED, "/documents"),
     Row("routes_document_ask", "router", LOCKED, "/documents"),
     Row("routes_board_history", "router", LOCKED, "/whiteboard"),

@@ -7,6 +7,8 @@ the point this block used to sit. Data only: no behaviour
 from __future__ import annotations
 
 from tessellate.ai import screensaver_asks
+from tessellate.core.citations import NAMES as CITE_STYLES
+from tessellate.core.listing import listed
 
 from tessellate.ai.help_topics_more_gaps_late import GAPS_LATE_META, GAPS_LATE_TOPICS
 
@@ -396,7 +398,7 @@ GAPS_TOPICS.append({
 #: L-documents-9600, 9601: citing outgrew the footnotes' topic.
 GAPS_TOPICS.append({
     "id": "document-citing",
-    "keywords": ("cite a source", "citation", "references list", "reference list", "bibliography", "citation by key", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "bibtex", "ris", "doi", "zotero"),
+    "keywords": ("cite a source", "citation", "references list", "reference list", "bibliography", "citation by key", "citation style", "apa", "harvard", "apa 6", "apa 7", "mla", "chicago", "cite a page", "add a citation style", "csl", "bibtex", "ris", "doi", "zotero"),
     "body": (
         "Press Cite in the bar over the page, or type /cite. Pick a source used here, anything kept here, or a new one.\n"
         "## The source\n- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
@@ -404,14 +406,15 @@ GAPS_TOPICS.append({
         "- Paste a BibTeX or RIS entry in the search or the form, and the form is filled in.\n"
         "- With an address or a DOI, Look it up asks the web for the title, authors and day. It needs Settings, Web search.\n"
         "- In Edit, press a citation or its source to change it.\n"
-        "## Citation styles\n- Insert, Citation style (also in the form and in Properties) has Numbered notes, APA, Harvard, MLA or Chicago.\n"
+        f"## Citation styles\n- References, Citation style (also in the form and in Properties) has {listed(list(CITE_STYLES.values()), 'or')}.\n"
+        "- Its Add a style takes a .csl file (zotero.org/styles has them); Remove takes one out.\n"
         "- Another style rewrites every citation and puts the sources in its order: by name, or as first cited for numbers.\n"
         "- Sources cited side by side share one mark: 1, 2 or (Ito, 2019; Lee, 2020). A page stands inside it.\n"
         "- Print, Word and Markdown files are written in the same style. Word's References tab can edit them, and a .docx added in the Library brings them back.\n"
         "## As text\n- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
         "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
         "- Any other wording is kept and listed as typed. A cited key with no source reads key (no source yet).\n"
-        "- Citation by key puts [@key] at the cursor; References adds or refreshes a numbered list at the end."
+        "- Citation by key puts [@key] at the cursor; Bibliography adds or refreshes the list at the end."
     ),
     "badge": {"label": "Documents", "tab": "documents"},
 })

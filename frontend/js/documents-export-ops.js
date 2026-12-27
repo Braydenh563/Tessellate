@@ -23,8 +23,12 @@
     //: so the server answers 401 and the browser renders that error *in place of
     //: the app*: it navigates away instead of downloading.
     try {
+      //: An added citation style is run by the page, so its wording goes with the request, for the saved text.
+      const added = await window.docCite?.wording();
+      if (added && docDirty) await saveDocument({ silent: true });
       // `api()` (F5) throws the server's own sentence on a refusal.
-      const response = await saveFromApi(`/documents/${currentDoc.id}/${path}`, fallbackName);
+      const request = added ? { method: "POST", body: JSON.stringify(added), readOnly: true } : {};
+      const response = await saveFromApi(`/documents/${currentDoc.id}/${path}`, fallbackName, request);
       const assets = Number(response.headers.get("X-Assets") || 0);
       const note = response.headers.get("X-Reimport"); // why this zip would be turned away here (`document_bundle`)
       if (note) toast(`Saved. ${note}`);

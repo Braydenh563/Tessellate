@@ -159,6 +159,8 @@ CSS_FILES = [
     #: The ```graph and ```base blocks of a document (`LAZY_MODULES.docGraph`, `LAZY_MODULES.docBase`).
     CSS_DIR / "doc-graph-lazy.css",
     CSS_DIR / "doc-base-lazy.css",
+    #: A document's styles and their gallery (documents-styles.js, the library bundle).
+    CSS_DIR / "doc-styles-lazy.css",
     #: Editing one item in its own row (row-edit.js, the settingsControls bundle).
     CSS_DIR / "row-edit.css",
     #: The paper every print and its preview wear, and the print dialog (print-pages.js, print-dialog.js).

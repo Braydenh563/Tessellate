@@ -212,9 +212,11 @@
     return [
       row("footnote-renumber", "ph:list-numbers", "Renumber footnotes", "Numbers 1, 2, 3 in reading order, marks and texts together", "", ["footnote", "renumber", "number", "order", "fix"], "renumber"),
       row("cite-key", "ph:quotes", "Citation by key", "Pick or type a key; its source is written at the foot", "[@key]", ["cite", "citation", "key", "source", "bibliography"], "citekey"),
-      row("cite-style", "ph:student", "Citation style", `How sources are cited and listed: ${CiteEngine.STYLES.map((style) => style.name).join(", ")}`, "", ["citation", "style", "referencing", ...CiteEngine.STYLES.map((style) => style.id)], "citestyle"),
+      row("cite-style", "ph:student", "Citation style",
+        `How sources are cited and listed: ${[...CiteEngine.STYLES, ...(window.docCiteStyles?.list() || [])].map((one) => one.name || one.title).join(", ")}`,
+        "", ["citation", "style", "referencing", ...CiteEngine.STYLES.map((style) => style.id)], "citestyle"),
       { id: "styles", group: "Advanced", icon: "ph:paint-brush", label: "Styles", about: "Title, headings, body, quote, caption and code, and sets of them", keys: "", keywords: ["styles", "style", "heading", "font", "report", "academic", "word"], run: () => docStyles.open() },
-      row("references", "ph:books", "References", "The list of cited sources at the end, in the document's citation style", "## References", ["references", "bibliography", "sources", "citations", "works cited"], "references"),
+      row("references", "ph:books", "Bibliography", "The list of cited sources at the end, in the document's citation style", "## References", ["references", "bibliography", "sources", "citations", "works cited"], "references"),
       row("signature", "ph:signature", "Signature block", "A line to sign on, a name and today's date; add a picture with Image", "Signed:", ["signature", "sign", "signed", "name", "date", "letter"], "signature"),
     ];
   }

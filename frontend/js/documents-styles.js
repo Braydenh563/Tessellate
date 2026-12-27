@@ -581,7 +581,7 @@
     return paintSets;
   }
 
-  async function open() {
+  async function openGallery() {
     if (!currentDoc) return toast("Write something first, and the page becomes a document.", "info");
     if (docIsCodeFile()) return toast("A code file has no styles.", "info");
     const overlay = el("div", "modal-overlay confirm-overlay");
@@ -672,5 +672,5 @@
     list.querySelector(".doc-styles-pick").focus();
   }
 
-  window.docStyles = { STYLES, apply, css, word, plugin, open, fromWord, lineEdit, changed };
+  window.docStyles = { STYLES, apply, css, word, plugin, open: openGallery, fromWord, lineEdit, changed };
 })();

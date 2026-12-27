@@ -551,13 +551,10 @@ function mdTocEntries(text) {
   const entries = [];
   let fenced = false;
   for (const line of String(text || "").split("\n")) {
-    if (MD_CODE_FENCE.test(line)) {
-      fenced = !fenced;
-      continue;
-    }
-    if (fenced) continue;
-    const heading = /^(#{1,6})\s+(.*\S)\s*$/.exec(line);
-    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/\s+#+$/, "") });
+    if (MD_CODE_FENCE.test(line)) fenced = !fenced;
+    const heading = !fenced && /^(#{1,6})\s+(.*\S)/.exec(line);
+    //: A comment, an index mark and a block's `^id` are not the heading's words.
+    if (heading) entries.push({ level: heading[1].length, text: heading[2].replace(/%%.*?%%|(\s+(#+|\^[\w-]+))+$/g, "").trim() });
   }
   return entries;
 }
