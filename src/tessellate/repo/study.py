@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Document, Entry
+from tessellate.core.database import Document, Entry, including_binned
 
 
 #: What a study set is marked as; `entry.study_sets.KINDS` names them for people.
@@ -30,8 +30,6 @@ def record_of(properties: str | None) -> dict | None:
 
 def marked_rows(session: Session, *, live_only: bool = True):
     """Documents whose properties mention a study record; the caller keeps the ones that really are."""
-    from tessellate.entry.bin import including_binned  # noqa: PLC0415  # as `documents.get_any`: the bin reads this layer
-
     query = select(Document).where(Document.properties.like("%study%"))
     if live_only:
         return session.scalars(query.where(Document.deleted_at.is_(None))).all()

@@ -533,15 +533,6 @@ def vector_view(session: Session, backend_id: str) -> tuple[list[int], np.ndarra
     return ids, rows, live
 
 
-def _meaning_is_a_call_away() -> bool:
-    """Whether a query's vector comes over HTTP from Ollama. The built-in model takes 4 ms; a stalled server takes until
-    its timeout, ten minutes."""
-    try:
-        return importlib.import_module("tessellate.core.deps").get_embeddings().backend_id().startswith("ollama:")
-    except Exception:  # noqa: BLE001  # a bare-session script with no app state
-        return False
-
-
 def _backend_id() -> str | None:
     """The embedding backend's id, or None when there is no embedding at all.
 
@@ -1648,7 +1639,8 @@ def matches(session: Session, q: str, *, hybrid: bool = True) -> Matches:
     """Everything a search for `q` finds, unranked and unwritten: what the Library and the Timeline narrow their own
     rows by and Find counts by, so the same words find the same things in all three (L-general-10653). By meaning too
     (12 to 23 ms at 5,000 notes), unless that would hold a page's search on Ollama."""
-    hybrid = hybrid and not _meaning_is_a_call_away()
+    #: Ollama's vector comes over HTTP: the built-in model takes 4 ms, a stalled server until its timeout, ten minutes.
+    hybrid = hybrid and not (_backend_id() or "").startswith("ollama:")
     words, properties = filed_rows.take_properties(session, q.strip(), query_understanding.RESERVED)
     asked = query_understanding.typed(words)
     whole = functools.partial(_ranked_as, session, words, None, WHOLE, hybrid, None, WHOLE, properties=properties, rank=_unranked)

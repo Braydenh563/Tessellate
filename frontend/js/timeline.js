@@ -673,6 +673,12 @@ function timelineUnmoved(render) {
   return render === timelineRenders.n && timelineRenders.placed !== render && !timelineRenders.asked && timelineOpenKey === null;
 }
 
+//: A filter naming a category that is not in the new range would hide everything with no way to tell why. A search keeps it.
+timelineRenders.dropFilter = () => {
+  if (!timelineFilter || timelineQuery.words() || timelineFilterOnCalendar()) return;
+  if (!timelineRows.some((row) => timelineRowGroups(row).includes(timelineFilter))) timelineFilter = null;
+};
+
 async function renderTimeline() {
   const render = (timelineRenders.n += 1);
   const range = `${timelineBucketKey(new Date(), "day")}|${timelineQuery()}`;
@@ -680,7 +686,8 @@ async function renderTimeline() {
   //: they had, the row at the top of the view and the open one. A new range starts at today, and a search keeps what is drawn until its answer.
   const quiet = timelineRenders.quiet || (timelineRenders.range === range && timelineRows.length > 0);
   timelineRenders.quiet = false;
-  const url = `${timelineQuery()}&limit=${quiet && quiet !== "search" ? Math.min(TIMELINE_MOST, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
+  const again = quiet && quiet !== "search";
+  const url = `${timelineQuery()}&limit=${again ? Math.min(TIMELINE_MOST, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   const feed = $("timeline-feed");
   timelineRecall.hold(); //: the recall row's room is there under the placeholders, not opened when the rows come
   if (!quiet && !feed.closest(".hidden") && timelineViewMode() === "feed") showSkeletons(feed, 5); //: the view is applied with the data: a table is not drawn as feed rows
@@ -707,7 +714,7 @@ async function renderTimeline() {
   }
   surfaceRecovered($("timeline-empty"));
   timelineBodyEmpty(false);
-  const place = quiet && quiet !== "search" ? timelinePlace() : null;
+  const place = again ? timelinePlace() : null;
   timelineRenders.landed = render;
   timelineRenders.range = range;
   timelineDensity = body.density || {};
@@ -722,11 +729,7 @@ async function renderTimeline() {
   timelineRows.sort((a, b) => b.when - a.when);
   timelineById = new Map(timelineRows.map((row) => [row.key, row]));
   timelineOpenKey = null;
-  if (timelineFilter && !timelineQuery.words() && !timelineRows.some((row) => timelineRowGroups(row).includes(timelineFilter)) && !timelineFilterOnCalendar()) {
-    // A filter naming a category that is not in the new range would hide
-    // everything with no way to tell why.
-    timelineFilter = null;
-  }
+  timelineRenders.dropFilter();
   fillTimelineBandOptions();
   renderTimelineKinds();
   paintTimeline();

@@ -664,13 +664,20 @@ def typed(question: str, now: datetime | date | None = None, locale: str | None 
         in_month = understand(text[: (at := text.lower().find(month[0].lower()))] + "in " + text[at:], now, locale)
         if in_month.has_range and in_month.subject:
             asked = replace(in_month, unsure=not _SURE_AT_END.search(text))
-    if kind and not asked.time_only and _asks_beyond_kind(asked):
-        #: A meeting is a note tagged so, as the Library's Meetings chip reads it.
-        narrowed = {"kind": ["note"], "tag": [*asked.filters["tag"], "meeting"]} if kind == "meeting" else {"kind": [kind]}
-        asked = replace(asked, kind_said=said, filters={**asked.filters, **narrowed})
+    if kind:
+        asked = _to_its_kind(asked, kind, said)
     if asked.only_leaves_out:
         asked = replace(asked, notices=[*asked.notices, "Add a word to look for: a minus sign only leaves things out."])
     return asked
+
+
+def _to_its_kind(asked: Understood, kind: str, said: str) -> Understood:
+    """The reading narrowed to the kind said at the front, where more than the kind is asked for."""
+    if asked.time_only or not _asks_beyond_kind(asked):
+        return asked
+    #: A meeting is a note tagged so, as the Library's Meetings chip reads it.
+    narrowed = {"kind": ["note"], "tag": [*asked.filters["tag"], "meeting"]} if kind == "meeting" else {"kind": [kind]}
+    return replace(asked, kind_said=said, filters={**asked.filters, **narrowed})
 
 
 def _asks_beyond_kind(asked: Understood) -> bool:

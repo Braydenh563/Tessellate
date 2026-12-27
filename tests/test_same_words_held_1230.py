@@ -1,11 +1,12 @@
-"""What a review of the one search found (L-general-10653): long and spaced-out words, words that only leave things out,
+"""Source text: which of two overlapping calendar reads paints last is a race inside one lazy file, read here as its order.
+
+What a review of the one search found (L-general-10653): long and spaced-out words, words that only leave things out,
 a set made from a note now private, and an answer that comes late."""
 
 from __future__ import annotations
 
 import json
 import re
-import time
 from pathlib import Path
 
 import pytest
@@ -13,11 +14,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from tests._app_js import app_js_text
+from tests._clock import SUITE_NOW, cpu_now
 from tests.test_same_words_same_things_10653 import library, notebook  # noqa: F401
 
 from tessellate.api import bounds
 from tessellate.core import deps
-from tessellate.core.database_base import utcnow
 from tessellate.core.database import AuditLog, Document, Entry
 from tessellate.search import query
 
@@ -53,9 +54,9 @@ def test_the_record_of_what_was_done_holds_a_long_searchs_words(notebook):  # no
 @pytest.mark.parametrize("words", ["notes{}about", "in{}the", "the last{}x"])
 def test_a_long_gap_between_words_costs_nothing_to_read(words, gap):
     """A stretch such as "in the last week" was looked for from every space of the gap: 9,000 took 15 seconds."""
-    began = time.process_time()
+    began = cpu_now()
     query.typed(words.format(gap * 9000))
-    assert time.process_time() - began < 1
+    assert cpu_now() - began < 1
 
 
 def test_a_gap_changes_nothing_that_is_read():
@@ -98,13 +99,12 @@ def test_a_filter_nobody_can_answer_is_said_on_every_page(notebook):  # noqa: F8
 
 
 def _set_from_a_private_note(when: str) -> None:
-    now = utcnow()
     with deps.get_db().session() as s:
         note = Entry(content="The zircon answer", is_private=True)
         s.add(note)
         s.flush()
         made = Document(title="Cards", content="Q: zircon?\nA: zircon", properties=json.dumps({"study": {"kind": "deck", "notes": [note.id]}}))
-        setattr(made, when, now)
+        setattr(made, when, SUITE_NOW)
         s.add(made)
         s.commit()
 

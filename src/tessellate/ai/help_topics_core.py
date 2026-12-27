@@ -375,7 +375,7 @@ HELP_TOPICS: list[dict] = [
         "id": "timeline",
         "keywords": ("timeline", "search the timeline", "search a month", "find a week"),
         "body": (
-            "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the finest grouping that reads well.\n"
+            "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the grouping.\n"
             "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has Add.\n"
             "- It shows as a feed, a sortable table, or a calendar of a month, a week or a day.\n"
             "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off until you pick them).\n"

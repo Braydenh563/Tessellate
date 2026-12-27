@@ -20,7 +20,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from tessellate.core import deps, file_drop, transcript
-from tessellate.core.database import INCLUDE_BINNED, Recording, utcnow
+from tessellate.core.database import Recording, including_binned, utcnow
 
 #: A meeting or a lecture, several hours of opus; the voice route's ceiling.
 MAX_RECORDING_BYTES = 300 * 1024 * 1024
@@ -211,20 +211,13 @@ def recover_stale(session: Session) -> list[Recording]:
 
 
 def _binned(session: Session) -> list[Recording]:
-    old = session.info.get(INCLUDE_BINNED)
-    session.info[INCLUDE_BINNED] = True
-    try:
+    with including_binned(session):
         return (
             session.query(Recording)
             .filter(Recording.deleted_at.is_not(None))
             .order_by(Recording.deleted_at.desc())
             .all()
         )
-    finally:
-        if old is None:
-            session.info.pop(INCLUDE_BINNED, None)
-        else:
-            session.info[INCLUDE_BINNED] = old
 
 
 def binned(session: Session) -> list[Recording]:

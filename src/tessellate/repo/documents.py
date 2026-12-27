@@ -32,6 +32,7 @@ from tessellate.core.database import (
     DocumentLink,
     DocumentRevision,
     like_escape,
+    including_binned,
     utcnow,
 )
 from tessellate.entry import private_files, private_words
@@ -64,8 +65,6 @@ def get(session: Session, document_id: int) -> Document:
 
 def get_any(session: Session, document_id: int) -> Document:
     """The document, binned or not: the bin's purge reads this."""
-    from tessellate.entry.bin import including_binned
-
     with including_binned(session):
         document = session.get(Document, document_id)
     if document is None:
@@ -110,8 +109,6 @@ def would_cycle(session: Session, document_id: int, parent_id: int) -> bool:
     """Whether putting `document_id` under `parent_id` makes a loop: the
     parent is the document itself or one of its own sub-pages. Read through
     the bin too, so a binned middle page cannot hide a loop until restored."""
-    from tessellate.entry.bin import including_binned
-
     seen: set[int] = set()
     with including_binned(session):
         current: int | None = parent_id
@@ -127,8 +124,6 @@ def would_cycle(session: Session, document_id: int, parent_id: int) -> bool:
 def subtree(session: Session, document_id: int) -> list[Document]:
     """Every document under this one, at any depth, binned ones included
     (the caller filters): what binning, restoring and purging a parent reach."""
-    from tessellate.entry.bin import including_binned
-
     found: list[Document] = []
     frontier, seen = [document_id], {document_id}
     with including_binned(session):
@@ -335,8 +330,6 @@ def created_days(session: Session, in_range: Callable) -> list[datetime]:
 
 def titled(session: Session, name: str, *, deleted: bool = False) -> list[Document]:
     """Non-private documents called `name` (casefolded), live or in the bin."""
-    from tessellate.entry.bin import including_binned
-
     where = Document.deleted_at.is_not(None) if deleted else Document.deleted_at.is_(None)
     query = (
         select(Document)
