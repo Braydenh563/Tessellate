@@ -81,7 +81,7 @@ def test_the_unit_is_asked_for_afterwards():
 
 @pytest.mark.parametrize(("said", "plain"), [
     ("who's doing the payments bug", "who owns the payments bug"), ("who is responsible for the payments bug?", "who owns the payments bug"),
-    ("what date is mums party", "when is mums party"), ("how much do i pay for council tax", "how much is my council tax"),
+    ("what date is mums party", "when is mum's party"), ("how much do i pay for council tax", "how much is my council tax"),
     ("what day is 4 march", "what day is 4 march"), ("who is doing it", "who is doing it"),
 ])
 def test_another_way_to_ask_whose_when_and_how_much(said, plain):

@@ -254,7 +254,7 @@ def test_not_caught(question):
 
 def test_an_archived_note_is_not_read():
     notes = [{**NOTES[8], "archived": True}]
-    assert ask("who owes me money", notes=notes) == ""
+    assert ask("who owes me money", notes=notes) == "No note says anyone owes you money."  # said since L-chat-8402; what is archived is not told
 
 
 def test_the_turn_reaches_it(client):
