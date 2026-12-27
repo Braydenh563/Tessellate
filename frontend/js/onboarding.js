@@ -441,5 +441,6 @@
       toast(`${error.message} Set it in Settings, Import & export.`, "info");
     }
   }
-  Object.assign(window, { closeOnboarding, firstRun, firstRunTurn, maybeShowConsoleViewIntro, openOnboarding, welcomeFace, welcomeFoot });
+  Object.assign(firstRun, { face: welcomeFace, foot: welcomeFoot });
+  Object.assign(window, { closeOnboarding, firstRun, firstRunTurn, maybeShowConsoleViewIntro, openOnboarding });
 })();

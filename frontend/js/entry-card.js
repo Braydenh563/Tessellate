@@ -1538,5 +1538,6 @@
   }
   entryItem.dropRepeatedTitle = dropRepeatedTitle;
 
+  entryItem.heldMark = heldCategoryMark;
   Object.assign(window, { entryItem });
 })();

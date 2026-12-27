@@ -211,7 +211,7 @@
   flex: 1 0 100%;
 }
 /* Too narrow for the two doors on one line: the answer stays under its own question. */
-@container first-steps (max-width: 499.98px) {
+@container first-steps (max-width: 599.98px) {
   .first-steps-foot > .linklike {
     order: 2;
   }

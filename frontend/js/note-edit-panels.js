@@ -297,8 +297,9 @@
     categorySelect.addEventListener("change", () => { noteFormDirty = true; });
     //: **The category is its chip** (INBOX 606), opening a menu of the categories. The select is the value
     //: `resolveCategoryChoice` reads, never in the page.
-    const categoryChip = chip("", "category note-edit-category", (event) => {
+    const categoryChip = chip("", "category note-edit-category", async (event) => {
       event.stopPropagation();
+      const offered = await renderEditForm.offered(entry, categorySelect, categoryChip);
       const box = categoryChip.getBoundingClientRect();
       const items = [...categorySelect.options].map((option) => ({
         group: option.value === "__new__" ? "new" : "pick",
@@ -320,10 +321,10 @@
           categorySelect.dispatchEvent(new Event("change"));
         },
       }));
-      openMenuAtPoint(items, "Category", box.left, box.bottom + 4);
+      openMenuAtPoint([...offered, ...items], "Category", box.left, box.bottom + 4);
     });
     categoryChip.setAttribute("aria-haspopup", "menu");
-    const drawCategoryChip = () => {
+    const drawCategoryChip = (picked) => {
       const name = categorySelect.value;
       const label = categorySelect.selectedOptions[0]?.textContent || "Let Atlas decide";
       categoryChip.replaceChildren(
@@ -331,9 +332,12 @@
         Object.assign(document.createElement("i"), { className: "ph ph-caret-down" })
       );
       categoryChip.setAttribute("aria-label", `Category: ${label}`);
+      categoryChip.classList.remove("review", "held-mark");
       if (name) paintCategoryDot(categoryChip, name);
+      //: The words its card in the list has, while the note still waits and nothing is picked here.
+      if (!picked && name === entry.category) entryItem.heldMark(entry, categoryChip);
     };
-    drawCategoryChip();
+    drawCategoryChip(null);
     categorySelect.addEventListener("change", drawCategoryChip);
     const fields = () => ({ id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private, base: entry.content_hash });
     //: The form on the note's text as it is now, with nothing of the old one left for a redraw or the next save to bring back.
@@ -608,6 +612,20 @@ ${textarea.value}`));
       categorySelect.value = draft.category;
     }
     return categorySelect;
+  };
+  //: The categories its card offers (`filingChoiceChips`), first in the form's own menu for a note that still waits. One
+  //: that is new is an option from its pick on, and is made by the save.
+  renderEditForm.offered = async (entry, select, mark) => {
+    if (!entry.filing_choices && !mark.matches(".held-mark")) return [];
+    const { categories = [], new: made } = (await filingChoiceChips.of(entry)) || {};
+    const pick = (name) => () => {
+      renderEditForm.pickCategory(select, name);
+      select.dispatchEvent(new Event("change"));
+    };
+    return [
+      ...categories.map((c) => ({ group: "offer", lead: () => categoryMark(c.name), label: `File in ${c.name}`, title: c.why, run: pick(c.name) })),
+      ...(made && ![...select.options].some((o) => o.value === made.name) ? [{ group: "offer", label: `ph:folder-plus New: ${made.name}`, title: made.why, run: pick(made.name) }] : []),
+    ];
   };
   //: The attachment cards' host of the edit form, split from `renderEditForm`.
   //: The margin reader's switch and column, split from `renderEditForm`.

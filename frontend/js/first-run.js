@@ -293,8 +293,8 @@
 
   async function firstStepsWelcome(card, hello) {
     if (!(await ensureModule("onboarding"))) return;
-    hello.firstChild.append(welcomeFace(56));
-    card.append(await welcomeFoot());
+    hello.firstChild.append(firstRun.face(56));
+    card.append(await firstRun.foot());
   }
 
   async function renderFirstSteps(host) {
