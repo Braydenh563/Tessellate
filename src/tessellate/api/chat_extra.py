@@ -22,6 +22,7 @@ from tessellate.api.chat_loaders import _wall
 from tessellate.core import deps, first_line
 from tessellate.core.config import user_now, week_first_day
 from tessellate.core.database import Entry
+from tessellate.entry import manager_text, private_space
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
@@ -400,10 +401,21 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     return said
 
 
-def _told_rows(session: Session, probes: tuple[str, ...]) -> list[dict]:
-    """The notes in sight holding one of `probes`: no draft, archived, private or binned one."""
-    found = chat_pool_repo.notes_holding(session, _visible(Entry.is_draft.is_(False), Entry.archived_at.is_(None)), probes)
+def _told_rows(session: Session, probes: tuple[str, ...], only: set[int] | None = None) -> list[dict]:
+    """The notes in sight holding one of `probes` (of `only`, when given): no draft, archived, private or binned one. Inside
+    an open private space its own sealed notes too, which hold no probe until read."""
+    kept = [Entry.is_draft.is_(False), Entry.archived_at.is_(None), *([] if only is None else [Entry.id.in_(only)])]
+    found = chat_pool_repo.notes_holding(session, _visible(*kept), probes)
+    if here := private_space.sealed_here(session):
+        sealed = chat_pool_repo.notes_holding(session, (*here, *kept))
+        found += [(i, manager_text.readable(text), *rest) for i, text, *rest in sealed]
     return [{"id": i, "content": text, "created_at": _wall(made), "edited_at": _wall(changed), "brought": brought} for i, text, made, changed, brought in found if made]
+
+
+def _cited_tells(session: Session, ask: told_when.Ask, cited: set[int]) -> bool:
+    """Whether a note an answer cites tells it as done, read without the rest."""
+    rows = _told_rows(session, told_when.probes(ask), cited)
+    return any(t is not None and t.level == told_days.TELLS for t in (told_when.told(ask, r) for r in rows))
 
 
 def _told(session: Session, ask: told_when.Ask, since: date | None, until: date | None, now: datetime) -> tuple[str, list[dict]] | None:
@@ -424,6 +436,9 @@ def told_when_events(session: Session, question: str, now: datetime, as_of: bool
     if as_of or (ask := told_when.read(undated(question, asked) or question)) is None:
         return None
     try:
+        #: Decided before the notebook is read: a dated answer on a note that tells it stands. "The last time" may be newer.
+        if instead_of and not ask.last and told_days.dated(instead_of[0]) and _cited_tells(session, ask, instead_of[1]):
+            return None
         said = _told(session, ask, asked.since, asked.until, now)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the notes could not be read for when a thing was")

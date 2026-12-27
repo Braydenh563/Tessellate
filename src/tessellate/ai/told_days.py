@@ -157,7 +157,16 @@ _DAY_SAID = lazy_compile(rf"\b(?:{'|'.join((*WEEKDAYS, *MONTHS))}|\d{{4}}|today|
 _TO_COME = lazy_compile(r", in (?:about )?\w+ (?:days?|weeks?|months?|years?)\b", re.I)
 
 
+#: A reader's own "not in your notes", which quotes the nearest one: a "today" there is the note's, and dates nothing.
+_SAYS_NOT = "Your notes do not say"
+
+
+def dated(said: str) -> bool:
+    """Whether an older reader's answer says when: a day of its own, none still to come."""
+    return not said.startswith(_SAYS_NOT) and _TO_COME.search(said) is None and _DAY_SAID.search(said) is not None
+
+
 def leaves_open(said: str, cited: set[int], telling: set[int]) -> bool:
     """Whether an older reader's answer leaves out when it was: it gives a day still to come, states none, or stands on
     other notes than the ones that tell it as done."""
-    return bool(_TO_COME.search(said)) or bool(telling) and (not _DAY_SAID.search(said) or not cited & telling)
+    return bool(_TO_COME.search(said)) or bool(telling) and (not dated(said) or not cited & telling)

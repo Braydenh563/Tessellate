@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import datetime
 
-from tessellate.ai import factgraph, promises_deeds, promises_read, study, variants
+from tessellate.ai import factgraph, promises_deeds, promises_read, realise, study, variants
 from tessellate.ai.told_days import HALF, NAMED, NEAR, ON_THE_DAY, TELLS, Told, as_told, chosen, say, sentences, still_open
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 from tessellate.core.lazyre import lazy_compile
@@ -80,6 +81,8 @@ _MOVED_THERE = lazy_compile(
 _SOMEBODY = frozenset("he she they his her their you mum mom dad sister brother son daughter friend friends neighbour neighbours door parents who".split())
 _BETWEEN = {*"have has had just got then also all both today yesterday now already we i morning afternoon evening".split(), *map(str.lower, WEEKDAYS)}
 _WHOSE = lazy_compile(r"'s$|^(?:his|her|their|your)$", re.I)
+#: An apostrophe that owns nothing: "today's dog walk", "here's the van".
+_NO_OWNER = frozenset("today's yesterday's tonight's it's that's here's there's let's what's".split())
 #: The most notes read word by word: a dog walked daily for years is counted, not read whole.
 _READ = 300
 
@@ -96,6 +99,7 @@ class Ask:
     began: bool = False
     whose: bool = True  #: "the wedding" may be anybody's; "my wedding" and "Gran" are one person's
     typed: tuple[str, ...] = ()  #: the question's own words, which a note may spell as they do
+    who: tuple[str, ...] = ()  #: somebody asked about ("my dad break his wrist"): my own wrist is no part of it
     counted: bool = False  #: "how many days since the exam": a day the note states is counted by the calculator
 
 
@@ -164,7 +168,8 @@ def read(question: str) -> Ask | None:
         ask = ask and replace(ask, last="last" in words, began=_key("start") in ask.acts or "first" in words,
                               counted=bool(asked["since"]) and said.startswith(("the ", "my ", "our ")))
     head = next((i for i, w in enumerate(words) if ask and _key(w) in ask.thing), 0)
-    return ask and replace(ask, typed=tuple(words), whose=words[head - 1:head] not in (["the"], ["a"], ["an"]))
+    #: "How long have I had the dog" is my dog, article or none: Sam's is another.
+    return ask and replace(ask, typed=tuple(words), whose=bool(ask.mine and ask.ends) or words[head - 1:head] not in (["the"], ["a"], ["an"]))
 
 
 def alone(asked: str, widened: str) -> str:
@@ -180,12 +185,22 @@ def _done(words: list[str], aux: str = "") -> Ask | None:
     if at is None and aux == "did":  # "the tomatoes ripen"
         at = next((i for i in range(len(words) - 1, 0, -1) if words[i] not in _SMALL), None)
     if at is None:
-        return _made(frozenset(), words) if mine or _is_named(words) else None
+        ask = _made(frozenset(), words) if mine or _is_named(words) else None
+        return ask and replace(ask, who=_who(ask, words, []))
     #: "Have a haircut" says no more than "a haircut", and "go to a wedding" than "a wedding".
     acts = frozenset() if _only_been(words[at], words) else _family(words[at] + (" born" if "baby" in words else ""))
     ask = _made(acts, words[:at] + words[at + 1:])
     ends = next((ended for began, ended in _HELD.values() if ask and _family(began.split()[0]) & ask.acts), "")
-    return ask and replace(ask, ends=_family(ends), mine=mine)
+    return ask and replace(ask, ends=_family(ends), mine=mine, who=_who(ask, words, [] if mine else words[:at]))
+
+
+def _who(ask: Ask, words: list[str], doer: list[str]) -> tuple[str, ...]:
+    """The people or owners the question names beside the thing: "my dad" before the verb, "my sister's" anywhere. "The
+    kitchen tap" is one thing."""
+    if words[:1] in (["the"], ["a"], ["an"]):
+        doer = []
+    named = (_key(w) for w in (*doer, *(w for w in words if w.endswith("'s"))))
+    return tuple(dict.fromkeys(k for k in named if k in ask.thing[:-1]))
 
 
 def _is_named(words: list[str]) -> bool:
@@ -256,7 +271,7 @@ def _fit(ask: Ask, sentence: str, box: str = "") -> tuple[int, int] | None:
     the thing. `box`: "x" for a to-do ticked, " " for one that is not."""
     words = _words(sentence)
     held = {*map(_key, words)} | _TICKED[box.lower() == "x"]
-    named = _names_it(ask, sentence, words, held)
+    named = _names_it(ask, sentence, words, held) and not _is_anothers_own(ask, words)
     ended = 2 if ask.ends & held and (named or not ask.thing) else 0
     if not (named or ended):
         return None
@@ -305,9 +320,13 @@ def _as_done(ask: Ask, sentence: str, words: list[str], clause: str) -> bool:
     return any(map(_past, said)) and not _TALLY.search(clause)
 
 
+#: "We got a dog three days ago": a count of days is when, no other thing's name.
+_SPAN = lazy_compile(rf"\b(?:\d+|{'|'.join(realise.NUMBERS[2:])}|a|one|few|couple of|several) (?=(?:days?|weeks?|months?|years?)\b)", re.I)
+
+
 def _part_of(ask: Ask, sentence: str) -> bool:
     """Whether the thing's name only opens another's: "the wedding photos", "house plants", "the dog walker"."""
-    pairs = [(m[1], m[2]) for m in re.finditer(r"(?=\b([\w']+) ([\w']+))", sentence)
+    pairs = [(m[1], m[2]) for m in re.finditer(r"(?=\b([\w']+) ([\w']+))", _SPAN.sub("this ", sentence))
              if _key(m[1]) in (ask.thing[-1:] or ask.acts) and (ask.thing or not _past(m[1]))]
     mine = {*ask.thing, *ask.acts}
     return any(not (after.lower() in _AFTER or after.lower() in _BETWEEN or _key(after) in mine or _past(after) or after.endswith("ly") or not after.islower()
@@ -329,6 +348,14 @@ def _anothers(ask: Ask, words: list[str], clause: list[str]) -> bool:
     return any(w[:1].isupper() and w.lower() not in _SMALL for w in named)
 
 
+def _is_anothers_own(ask: Ask, words: list[str]) -> bool:
+    """Whether a thing I have had is only spoken of as somebody else's: "Sam's dog died" is no end of my dog."""
+    if not (ask.mine and ask.ends and ask.thing):
+        return False
+    before = [words[i - 1].lower() if i else "" for i, w in enumerate(words) if _key(w) == ask.thing[0]]
+    return bool(before) and all(_WHOSE.search(b) and b not in _NO_OWNER for b in before)
+
+
 def _is_owned(ask: Ask, words: list[str]) -> bool:
     """Whether the thing is somebody's ("Ollie's mum"), or something else is the thing's ("Femi's boss")."""
     keys = [_key(w) for w in words]
@@ -343,13 +370,24 @@ def _is_owned(ask: Ask, words: list[str]) -> bool:
     return not {_key(w) for w in owned} & {*ask.thing} - {keys[at]}
 
 
+def _speaks_of(ask: Ask, text: str) -> Iterator[bool]:
+    """Whether each person asked about is in `text`."""
+    held = {*map(_key, _words(text[:40_000]))}
+    return (who in held for who in ask.who)
+
+
 def told(ask: Ask, note: dict) -> Told | None:
     """The note's best words on it, or None."""
     lines = list(sentences(str(note["content"] or "")))
     #: A log's first dated line ("Running log", then "3 October: 5 km") is where "when did I start running" begins.
     log = ask.began and bool(lines) and lines[0][1] and _fit(ask, lines[0][2]) is not None
+    if ask.who and not all(_speaks_of(ask, str(note["content"]))):
+        return None
+    #: Of somebody else's doing, a sentence that neither names them nor points ("she") is mine or anybody's.
+    topped = bool(lines) and lines[0][1] and all(_speaks_of(ask, lines[0][2]))
     ranked = [(*fit, ON_THE_DAY.search(s) is not None, not heading, -i) for i, (_, heading, s, box) in enumerate(lines)
-              if (fit := (TELLS, 0) if log and _STATED.match(s) else _fit(ask, s, box))]
+              if (not ask.who or topped or _POINTS.search(s) or all(_speaks_of(ask, s)))
+              and (fit := (TELLS, 0) if log and _STATED.match(s) else _fit(ask, s, box))]
     if not ranked:
         return None
     level, turn, _, _, back = max(ranked)

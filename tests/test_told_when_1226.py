@@ -16,7 +16,7 @@ import pytest
 
 from tessellate.ai import told_when
 from tessellate.api import chat_extra
-from tessellate.core import vault
+from tessellate.core import crypto, database, vault
 from tessellate.core.calendar_words import day_said
 from tessellate.core.database import Entry
 from tessellate.entry import manager
@@ -307,17 +307,40 @@ def test_a_note_of_another_space_gives_nothing(client, keep):
     assert "Zanzibar" in there
 
 
-def test_a_locked_private_space_gives_nothing(client, keep):
+def _sealed(client, session, space: str, text: str, day: str = "2026-06-03") -> Entry:
+    """A note written inside a private space: its text is encrypted where it lies."""
+    made = client.post("/entries", json={"content": text}, headers={"X-Workspace-ID": space})
+    assert made.status_code in (200, 201), made.text
+    with database.impersonate_workspace(session, space):
+        entry = session.get(Entry, made.json()["id"])
+        assert crypto.is_encrypted(entry.content) and entry.is_private
+        entry.created_at = entry.updated_at = datetime.fromisoformat(f"{day}T10:00")
+        session.commit()
+    return entry
+
+
+def _signed_in(client) -> str:
     token = client.post("/auth/setup", json={"password": PASSWORD}).json()["token"]
     client.headers.update({"X-Auth-Token": token})
-    with vault.acting_for(token):
+    return token
+
+
+def _streamed(client, question: str, space: str = "default") -> str:
+    """Everything the page is sent: the answer and its sources."""
+    return client.post("/chat/stream", json={"question": question, "notes_only": True}, headers={"X-Workspace-ID": space}).text
+
+
+def test_a_private_space_answers_inside_it_and_gives_nothing_locked(client, session, keep, caplog):
+    with vault.acting_for(_signed_in(client)):
         space = _private_space(client)
-        keep("We moved house today. Zanzibar crates everywhere.", workspace_id=space)
-        ask = lambda **h: client.post("/chat/stream", json={"question": "when did we move house", "notes_only": True}, headers=h).text  # noqa: E731
-        assert "Zanzibar" in ask(**{"X-Workspace-ID": space})
-        locked = client.post("/private-spaces/lock")
-        assert locked.status_code == 200
-        assert "Zanzibar" not in ask() + ask(**{"X-Workspace-ID": space})
+        _sealed(client, session, space, "We got a dog today. Zanzibar crates everywhere.")
+        inside = _streamed(client, "how long have we had the dog", space)
+        assert "You wrote that 206 days ago" in inside and "Zanzibar" in inside, inside
+        assert "Zanzibar" not in _streamed(client, "how long have we had the dog")
+        assert client.post("/private-spaces/lock").status_code == 200
+        for question in ("how long have we had the dog", "when did we get the dog"):
+            assert "Zanzibar" not in _streamed(client, question) + _streamed(client, question, space)
+    assert "Zanzibar" not in caplog.text
 
 
 def test_a_week_named_in_the_question_is_the_notes_of_that_week(client, keep):
@@ -337,14 +360,59 @@ def test_a_later_note_out_of_sight_is_neither_shown_nor_counted(session, keep):
     assert all_of_them.strip().endswith("Two more notes mention it."), all_of_them
 
 
-def test_a_beside_note_of_a_locked_private_space_is_not_shown(client, keep):
-    token = client.post("/auth/setup", json={"password": PASSWORD}).json()["token"]
-    client.headers.update({"X-Auth-Token": token})
-    with vault.acting_for(token):
+def test_a_beside_note_of_a_locked_private_space_is_not_shown(client, session, keep):
+    with vault.acting_for(_signed_in(client)):
         space = _private_space(client)
-        keep("Walked the dog today."), keep("Too icy to walk the dog, Zanzibar shut.", "2026-12-20", workspace_id=space)
-        locked = client.post("/private-spaces/lock")
-        assert locked.status_code == 200
-        for headers in ({}, {"X-Workspace-ID": space}):
-            said = client.post("/chat/stream", json={"question": "when did I last walk the dog", "notes_only": True}, headers=headers).text
+        keep("Walked the dog today.")
+        _sealed(client, session, space, "Too icy to walk the dog, Zanzibar shut.", "2026-12-20")
+        assert client.post("/private-spaces/lock").status_code == 200
+        for headers in ("default", space):
+            said = _streamed(client, "when did I last walk the dog", headers)
             assert "Zanzibar" not in said and "more note" not in said, said
+
+
+@pytest.mark.parametrize("question, text", [
+    ("how long have we had the dog", "We got a dog today."),
+    ("how long have we had the bike", "Bought a bike today."),
+    ("how long have I had the car", "Picked up the car yesterday."),
+    ("how long have we had the dog", "We got a dog this week."),
+    ("how long have we had the dog", "We got a dog three days ago."),
+    ("how long have I known Priya", "Met Priya today at the allotment."),
+    ("how long have we lived in Leeds", "Moved to Leeds today."),
+])
+def test_a_note_that_says_today_still_tells_how_long(client, keep, question, text):
+    keep(text)
+    keep("Soup and the crossword.", "2026-07-01")
+    answer = _chat(client, question)
+    assert f"“{text}”" in answer and "206 days ago" in answer and "do not say" not in answer, answer
+
+
+@pytest.mark.parametrize("question", ["how long have I had the dog", "when did we get the dog"])
+def test_anothers_thing_is_not_listed_as_mine(client, keep, question):
+    keep("We got a dog today.")
+    keep("Sam's dog died this morning.", "2026-07-01")
+    answer = _chat(client, question)
+    assert "Sam" not in answer and "got a dog" in answer, answer
+
+
+@pytest.mark.parametrize("question, mine", [
+    ("when did my dad break his wrist", "I broke my wrist today."),
+    ("when did my sister have surgery", "Had surgery today."),
+    ("when was my sister's surgery", "Had surgery today."),
+    ("when did my dad break his wrist", "I broke my wrist today. Dad drove me."),
+])
+def test_somebody_elses_doing_is_not_told_by_mine(client, keep, question, mine):
+    keep(mine)
+    answer = _chat(client, question)
+    assert "nearest" not in answer and "ote of " not in answer, answer
+
+
+def test_a_dated_answer_reads_no_more_than_the_notes_it_cites(client, keep, monkeypatch):
+    keep("We got a dog today.")
+    searched: list = []
+    real = chat_extra._told_rows
+    monkeypatch.setattr(chat_extra, "_told_rows", lambda session, probes, only=None: searched.append(only) or real(session, probes, only))
+    assert "3 June" in _chat(client, "when did we get the dog")
+    assert searched and all(searched), searched
+
+

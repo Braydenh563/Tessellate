@@ -328,24 +328,28 @@ CHAT_NOTES = 5
 CHAT_SCAN = 400
 
 
+def sealed_here(session: Session) -> tuple:
+    """The clauses of the sealed notes a chat may read: those of the private space it is inside, while that is open.
+    Empty anywhere else, or locked."""
+    from tessellate.core import private_turn, vault
+
+    space = session.info.get("workspace_id")
+    if not session.info.get(private_turn.IN_PRIVATE_SPACE) or vault.key() is None or not space:
+        return ()
+    return (Entry.workspace_id == space, Entry.is_private.is_(True), Entry.is_board.is_(False), Entry.is_deleted.is_(False))
+
+
 def chat_notes(session: Session, question: str, have: set[int] = frozenset()) -> list[Entry]:  # type: ignore[assignment]
     """A private space's own notes for a chat opened inside it, while it is
     open (INBOX 1727): sealed notes are in no index, so they are matched here
     by the question's words, best first. Anywhere else, or locked, nothing."""
-    from tessellate.core import private_turn, vault
     from tessellate.search.query import search_terms
 
-    space = session.info.get("workspace_id")
-    if not session.info.get(private_turn.IN_PRIVATE_SPACE) or vault.key() is None or not space:
+    if not (here := sealed_here(session)):
         return []
     from tessellate.entry import manager_text
 
-    rows = session.scalars(
-        select(Entry)
-        .where(Entry.workspace_id == space, Entry.is_private.is_(True), Entry.is_board.is_(False), Entry.is_deleted.is_(False))
-        .order_by(Entry.id.desc())
-        .limit(CHAT_SCAN)
-    ).all()
+    rows = session.scalars(select(Entry).where(*here).order_by(Entry.id.desc()).limit(CHAT_SCAN)).all()
     terms = search_terms(question)
     scored = []
     for entry in rows:

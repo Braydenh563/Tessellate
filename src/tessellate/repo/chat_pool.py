@@ -183,12 +183,13 @@ def newest_notes_with_category(session: Session, filters: tuple, limit: int) -> 
     )
 
 
-def notes_holding(session: Session, filters: tuple, probes: Iterable[str]) -> list[tuple]:
+def notes_holding(session: Session, filters: tuple, probes: Iterable[str] = ()) -> list[tuple]:
     """(id, content, written, last changed, brought in from elsewhere) of every note passing these filters whose text
-    holds one of `probes`: however old, since "when did we move house" is asked years after."""
+    holds one of `probes`: however old, since "when did we move house" is asked years after. No probes: every one, for
+    sealed text, which holds none."""
     brought = or_(Entry.source_path != "", Entry.source_url.is_not(None), Entry.source_title.is_not(None), Entry.origin_document_id.is_not(None))
-    holds = or_(*(Entry.content.like(f"%{like_escape(p)}%", escape=LIKE_ESCAPE) for p in probes))
-    return list(session.execute(select(Entry.id, Entry.content, Entry.created_at, Entry.edited_at, brought).where(*filters, holds)).all())
+    holds = [Entry.content.like(f"%{like_escape(p)}%", escape=LIKE_ESCAPE) for p in probes]
+    return list(session.execute(select(Entry.id, Entry.content, Entry.created_at, Entry.edited_at, brought).where(*filters, *([or_(*holds)] if holds else []))).all())
 
 
 def open_box_notes_outside(session: Session, filters: tuple, seen_ids: list[int]) -> list[tuple]:

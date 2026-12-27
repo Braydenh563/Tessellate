@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Chat: with no AI model, "how long have I been off sugar" and "when did I call the bank" quote the note that tells it, with the day you wrote it, where the answer used to find nothing or name the wrong note. A thing past is no longer said as still to come, "last week" in an old note is counted once, and "Made risotto" is no longer read as a plan to make it.
+- Chat: "how long have we had the dog" quotes a note that says "today" or "yesterday"; another's dog and another person's doing are not answered as yours; a private space's sealed notes answer inside it while it is open.
 - Notices place themselves clear of the page's bars again: every one had been failing to, silently.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
