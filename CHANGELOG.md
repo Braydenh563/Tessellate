@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The Notes sidebar ends with Bin, one press to what you have binned.
 - Find names a note that has no title by its first words, without [[link]] brackets, and says "matched the first line" instead of "matched the title".
 - On a phone, Save changes keeps the notes list where you were, on the note you edited; it jumped to the top.
 - A toast that rises under a still pointer, or where a finger last tapped, no longer stays for minutes; it holds only when the pointer moves onto it or presses it.
