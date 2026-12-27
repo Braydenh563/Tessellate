@@ -164,9 +164,10 @@ def test_an_error_on_a_phone_is_moved_never_hidden():
     said = _node(body + run)
     assert said == {"phone": ["is-yielding"], "desk": ["is-yielding"]}
     css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    touch = css[css.index("#toast-box.is-yielding:has(> .error) {"):]
+    #: An Undo is moved with it since 2026-12-26: it too was gone where nothing hovers.
+    touch = css[css.index("#toast-box.is-yielding:has(> .error, .toast-action) {"):]
     assert "top: calc(" in touch[:200]
-    assert re.search(r"is-yielding:has\(> \.error\) > \.toast\.toast \{\s*opacity: 1;", touch)
+    assert re.search(r"is-yielding:has\(> \.error, \.toast-action\) > \.toast\.toast \{\s*opacity: 1;", touch)
 
 
 def test_a_button_the_app_focused_after_a_tap_does_not_hide_the_undo():

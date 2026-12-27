@@ -578,11 +578,12 @@ def test_a_persona_name_is_bounded_and_trimmed(client):
 
 def test_a_stray_trailing_backslash_never_reaches_a_chat_title():
     from tessellate.api import routes_conversations as rc
+    from tessellate.core import first_line
 
-    assert rc._question_title("what is there about a gaming mouse?\\") == "what is there about a gaming mouse?"
-    assert rc._question_title("  two\n lines  ") == "two lines"
+    assert first_line.question_title("what is there about a gaming mouse?\\") == "what is there about a gaming mouse?"
+    assert first_line.question_title("  two\n lines  ") == "two lines"
     assert rc._clean_title("Gaming mouse\\") == "Gaming mouse"
-    assert len(rc._question_title("word " * 40)) <= 60
+    assert len(first_line.question_title("word " * 40)) <= 60
 
 
 def test_a_reply_keeps_who_wrote_it_and_why_for_a_reload(client):

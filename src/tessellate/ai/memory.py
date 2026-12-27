@@ -114,6 +114,16 @@ def core_in_prompt(session: Session) -> list:
     return kept
 
 
+def told(session: Session, question: str, profile: str = "") -> list[str]:
+    """What the model is told of the person beside their notes: the profile, the standing rows and the recalled ones."""
+    core = [] if private_turn.active() or adapt.ignoring() else [(row.content or "").strip() for row in core_in_prompt(session)]
+    return [text for text in (profile.strip(), *core, recalled_for(session, question).removeprefix(_RECALLED).strip()) if text]
+
+
+#: Ahead of the recalled facts in the prompt.
+_RECALLED = "Remembered from before, use only if it applies: "
+
+
 def recalled_for(session: Session, question: str) -> str:
     """The recall-tier facts that share a word with the question, best first, inside `RECALL_BUDGET_CHARS` ("" for none).
 
@@ -143,7 +153,7 @@ def recalled_for(session: Session, question: str) -> str:
             continue
         kept.append((row.content or "").strip())
         spent += len(row.content)
-    return "Remembered from before, use only if it applies: " + " | ".join(kept) + "\n\n" if kept else ""
+    return _RECALLED + " | ".join(kept) + "\n\n" if kept else ""
 
 
 def _words(text: str) -> set:

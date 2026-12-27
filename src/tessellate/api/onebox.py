@@ -20,7 +20,7 @@ from dataclasses import replace
 
 from tessellate.ai import acts, app_howto, capability, help_chat, intent, question_source, setting_asks
 from tessellate.ai.question_source import APP, BOTH, NEITHER, NOTES
-from tessellate.api import chat_held
+from tessellate.api import chat_general, chat_held
 from tessellate.api.chat_meta import meta_event
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.core import deps
@@ -97,8 +97,8 @@ def _the_guides(req: _StreamRequest) -> bool:
     if req.choice.used != APP or setting_asks.names_one(req.question) or not _app_topics(req):
         return False
     #: "Can you search the web" is answered from what is switched on here, which Chat hands its model as a fact, first
-    #: question or fifth.
-    if capability.asks(req.question):
+    #: question or fifth. The example asked for after the whole tour is Chat's own too (L-chat-3654).
+    if capability.asks(req.question) or chat_general.is_own_example(req.body):
         return False
     #: "Notebook stats" is a listing said by its name, which Chat's own readers draw with a model up or not.
     if not req.choice.sure and not question_source.ASKS.match(req.question):

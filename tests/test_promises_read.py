@@ -305,3 +305,24 @@ def test_a_rule_that_waits_for_a_word_misses_nothing_without_it(monkeypatch):
     slow = tuple((side, pattern, how, "", False) for side, pattern, how, _cue, _opens in promises_read._MAKES)
     monkeypatch.setattr(promises_read, "_MAKES", slow)
     assert quick == [promises_read.read_note(text, WRITTEN) for text in said]
+
+
+@pytest.mark.parametrize(
+    "said,what,due",
+    [
+        ("I told @Ines Varga I will send her the paper samples by Tuesday.", "Send the paper samples", "2026-12-29"),
+        ("I owe @Ines Varga the envelope order.", "The envelope order", "None"),
+        ("I will send @Ines Varga the ribbon list by Wednesday.", "Send the ribbon list", "2026-12-30"),
+        ("- [ ] I will send @Ines Varga the ribbon list by Wednesday.", "Send the ribbon list", "2026-12-30"),
+    ],
+)
+def test_a_person_named_with_an_at_is_owed_the_same_l8508(said, what, due):
+    [line] = promises_read.read_note(said, datetime(2026, 12, 26, 20, 0), frozenset({"ines varga"}))
+    assert (line.side, line.who, line.what, str(line.due)) == ("mine", "Ines Varga", what, due)
+    assert "@Ines Varga" in line.quote, "it is quoted as it was written"
+
+
+def test_a_notes_properties_are_not_read_as_what_somebody_said_l8509():
+    block = "---\ntype: meeting\ndate: 2026-12-29 10:00\nattendees: [Ines Varga]\ntodo: I'll send Ines the ribbon list\n---\n"
+    [line] = promises_read.read_note(f"{block}# Paper\n- [ ] I'll send Ines the envelope order\n", WRITTEN)
+    assert (line.what, line.at) == ("Send the envelope order", 7), "and its line is still counted from the note's top"

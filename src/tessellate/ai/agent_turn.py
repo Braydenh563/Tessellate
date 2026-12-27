@@ -10,14 +10,15 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
+from tessellate.ai import own_facts
+from tessellate.ai import context, fence, figure_match, followup_context, general_ask, librarian, memory, recognise, relevance, think_limit, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
@@ -38,7 +39,7 @@ from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError, ToolsUnsupportedError
 
 
-def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", named: set | None = None) -> str:
+def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", named: set | None = None, question: str = "") -> str:
     """The `My notes:` block of the agent user message, trimmed to the budget and honest about what was cut.
 
     `named` holds the ids the last answer already named on a follow-up that needs no new retrieval; those go in short (L-chat-825)."""
@@ -73,7 +74,7 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", na
         f"{' (attached by me)' if note.get('attached') else ''}"
         f"{' (pinned by me)' if note.get('pinned') else ''}"
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
-        f"{librarian._match_info_hint(note.get('match_info'))} "
+        f"{librarian._match_info_hint(note.get('match_info'))}{librarian.asked_hint(question, note)} "
         f"{render(note)}"
         for i, note in enumerate(notes, start=1)
     )
@@ -121,7 +122,6 @@ def build_agent_messages(
     style_hint = librarian.STYLE_HINTS.get(style, librarian.STYLE_HINTS["friendly"])
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     persona = (persona_prompt or librarian.DEFAULT_PERSONA).strip()
-    now_hint = librarian.clock_hint()
     # **The clock goes last, and that ordering is the whole point.** A
     # prefix cache (Ollama's, llama.cpp's, every backend that has one) keeps
     # the tokens *before the first difference* and re-reads everything after
@@ -142,7 +142,7 @@ def build_agent_messages(
             "role": "system",
             "content": f"{persona} {AGENT_GROUNDING} "
             f"{tools_guide(budget.window_tokens if budget else None)} "
-            f"{style_hint}{profile_hint}{librarian.length_hint(mode)}{now_hint}",
+            f"{style_hint}{profile_hint}{librarian.length_hint(mode)}{librarian.clock_hint()}",
         }
     ]
     past = librarian.history_messages(history)
@@ -150,7 +150,7 @@ def build_agent_messages(
         past = context.fit_history(past, budget.history_chars)
     messages.extend(past)
 
-    body = _notes_section(notes, budget, followup_context.named_ids(question, notes, history))
+    body = _notes_section(notes, budget, followup_context.named_ids(question, notes, history), question)
     user_message = {
         "role": "user",
         "content": f"{librarian._app_help(question)}{body}My request: {question}",
@@ -348,6 +348,10 @@ class _TurnPlan:
     composition_tokens: dict[str, int]
     granted: int
     ceiling: int
+    #: The prompt already holds the whole note the question names: round one is asked for the answer (`_in_the_prompt`).
+    held: bool = False
+    #: The ids of the notes the prompt holds whole; one cut short is still to be read.
+    sent_ids: frozenset[int] = frozenset()
 
 
 def _narrow_keeps(name: str, question: str, keep_pref: bool) -> bool:
@@ -674,6 +678,8 @@ def _prepare_turn(
         composition_tokens=composition_tokens,
         granted=granted,
         ceiling=ceiling,
+        held=_answers_first(question, notes, allowed_tools, clipped, tier),
+        sent_ids=_ids_sent(notes, clipped),
     )
 
 
@@ -734,6 +740,8 @@ class _TurnState:
     waiting_labels: list[str] = field(default_factory=list)
     #: What the model said before each call or nudge: an answer that is replaced keeps it (`turn_claims`).
     prose: list[str] = field(default_factory=list)
+    #: What the app asked the model for between rounds: a small one reads it out (`turn_claims.own_words`).
+    nudges: list[str] = field(default_factory=list)
     #: Signatures of the cards already waiting this turn: the same call again reuses its card (L-chat-360).
     waiting_calls: set = field(default_factory=set)
     #: Has this turn read something from outside the notebook (a page, a
@@ -764,6 +772,11 @@ class _TurnState:
     #: E66: the question, and the registry's card for every note an "all"
     #: delete names (worked out at the first delete; {} when there is none).
     asked: str = ""
+    #: What the turn began with, to hold an answer about the person against (`own_facts`): the notes sent and what they
+    #: have said of themselves. None for a turn whose answer is not judged: a skill's step, or one with a picture.
+    read: list[figure_match.Read] | None = None
+    #: The tools' replies as read things, and how many messages they were read from.
+    _from_tools: tuple[int, Sequence[figure_match.Read]] = field(default=(0, ()))
     #: What the person typed in the chat's earlier turns: their own words too (`agent_outbound.carried`).
     earlier: tuple[str, ...] = ()
     #: The person's own typed message, trimmed: the confirm card's "Because you asked" quotes this and
@@ -773,6 +786,14 @@ class _TurnState:
     #: L-chat-274: the registry's card for the sentence when it reads it exactly (worked out at the
     #: first write call; {} when it does not), and whether it has been parked.
     act_card: dict | None = None
+
+    def at_hand(self) -> list[figure_match.Read] | None:
+        """All that was read so far, the tools' replies too; None for a turn that is not judged."""
+        if self.read is None or self.did_write:
+            return None
+        if self._from_tools[0] != len(self.messages):
+            self._from_tools = (len(self.messages), own_facts.from_tools(self.messages))
+        return [*self.read, *self._from_tools[1]]
 
     def read_outside(self) -> None:
         """Outside text is in the turn from here on, and in every later step of its run."""
@@ -858,6 +879,16 @@ _IMPERATIVE = re.compile(
 )
 
 
+#: The same, with verbs that are as often about words as about notes ("change this sentence", "make a joke"): one starts a
+#: sentence, and the thing it acts on is the notebook's.
+_ON_THE_NOTEBOOK = re.compile(
+    r"(?:^|[.!;,]\s+|\b(?:so|and|then)\s+)(?:please\s+|now\s+|can you\s+)?"
+    r"(?:make|delete|remove|throw\s+(?:away|out)|bin|trash|archive|restore|change|replace|swap|update|edit|combine|merge|join)\b"
+    r"[^.?!:;]*\b(?:notes?|reminders?|tags?|categor(?:y|ies)|tasks?|documents?|boards?)\b",
+    re.IGNORECASE,
+)
+
+
 def _requires_a_call(question: str, plan: "_TurnPlan") -> bool:
     """Whether the first round of a small model's turn must be a tool call.
 
@@ -875,7 +906,7 @@ def _requires_a_call(question: str, plan: "_TurnPlan") -> bool:
     #: A web ask (L-chat-826) or a named move (L-chat-1904), even as a question: both were answered in prose.
     if toolwords.named_tools(text) & {t["function"]["name"] for t in plan.offered}:
         return True
-    if text.endswith("?") or not _IMPERATIVE.match(text):
+    if text.endswith("?") or not (_IMPERATIVE.match(text) or _ON_THE_NOTEBOOK.search(text)):
         return False
     offered = {t["function"]["name"] for t in plan.offered}
     return bool(offered & _WRITE_TOOLS)
@@ -895,6 +926,38 @@ _INFORMATION_QUESTION = re.compile(
     r"(?:i|you|we|there|my|it|this|that|these|those|the|any)\b)",
     re.IGNORECASE,
 )
+
+
+def _sent_whole(notes: list[dict]) -> list[dict]:
+    """The notes that went out with nothing cut, once the messages are built."""
+    return [n for n in notes if n.get("sent") == len(str(n.get("content") or "")) and not n.get("briefed")]
+
+
+def _ids_sent(notes: list[dict], clipped) -> frozenset[int]:  # noqa: ANN001
+    """The notes the model has whole: no document's id, which is another table's, and none where the request was cut."""
+    return frozenset() if clipped else frozenset(n["id"] for n in _sent_whole(notes) if n.get("kind", "note") == "note")
+
+
+def _in_the_prompt(question: str, notes: list[dict]) -> bool:
+    """Whether the notes sent with the question already hold what it asks for: a small model is then asked to answer
+    before it is given tools (L-chat-7452). "What do my notes say about running"
+    with both running notes in the prompt took three rounds on a 2B model, the first word at 94 s, to read them again.
+    Every word asked about must stand in one note that went out whole, so a cut one, one the budget left out, and "my
+    sister's phone number" with a note on the sister and one on the plumber's number keep the tools; so does a stretch of
+    time, which other notes may fill, and another job (reminders, tags, a count, the web). Read once the messages are built, and a miss still gets its tools (`agent._nudge_look`)."""
+    text = (question or "").strip()
+    if not _INFORMATION_QUESTION.match(text) or toolwords.named_tools(text):
+        return False
+    focus = tools.focus_for(text)
+    if focus is None or set(focus) - set(tools.focus_for("") or ()):
+        return False
+    asked = general_ask.subject_stems(text)
+    return bool(asked) and recognise.without_windows(text) == text and any(asked <= relevance.words_of(n) for n in _sent_whole(notes))
+
+
+def _answers_first(question: str, notes: list[dict], allowed_tools: list[str] | None, clipped, tier) -> bool:  # noqa: ANN001
+    """A small model's own turn, sent whole, whose prompt holds what is asked."""
+    return allowed_tools is None and not clipped and tier.narrow_toolbox and _in_the_prompt(question, notes)
 
 
 #: The writes that change the category tree rather than a note.
@@ -1127,7 +1190,7 @@ def _wrap_up_round(
     # reads the stop, not prose, to mark the step stalled.
     state.messages.append({"role": "user", "content": WRAP_UP_NUDGE})
     try:
-        for piece in ollama.chat_tools_stream(agent_model, state.messages, [], mode=mode):
+        for piece in think_limit.enough(lambda how: ollama.chat_tools_stream(agent_model, state.messages, [], mode=how), mode, agent_model):
             if "content_delta" in piece:
                 wrapped += piece["content_delta"]
                 yield {"type": "answer", "delta": piece["content_delta"]}
@@ -1140,7 +1203,7 @@ def _wrap_up_round(
         logging.getLogger("tessellate.agent").info("wrap-up round failed: %s", exc)
     if card.drawn:
         yield from card.end_round(TURN_ROW_WRAP_UP)
-    yield from _check_sources(wrapped, state.messages, show_plan)
+    yield from _check_sources(wrapped, state.messages, show_plan, state.asked, None if state.did_write else state.read)
     if waiting := turn_claims.waiting_answer(state, wrapped):
         yield {"type": "answer_final", "text": waiting}
         return waiting

@@ -360,7 +360,8 @@
     const due = !reminder.done && was > now ? was : Math.ceil((now + 60000) / 3600000) * 3600000;
     const end = reminder.end_at ? new Date(new Date(reminder.end_at).getTime() + (due - was)).toISOString() : null;
     const keep = ["entry_id", "document_id", "priority", "recurring", "repeat_zone", "alert_minutes", "description", "location", "people", "importance", "kind"];
-    const body = { text: reminder.text, due_at: new Date(due).toISOString(), end_at: end };
+    //: `like`: the days a repeat leaves out and the day of the month it means are the server's to copy.
+    const body = { text: reminder.text, due_at: new Date(due).toISOString(), end_at: end, like: reminder.id };
     for (const key of keep) if (reminder[key] != null) body[key] = reminder[key];
     try {
       const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify(body) });

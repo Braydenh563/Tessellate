@@ -56,6 +56,8 @@ def _whole(text: str, book: Book, said: list[str]) -> list[tuple[str, dict, str]
     """The things whose whole title stands in the question, those of the kind named first."""
     low = " ".join(text.split())
     found = [(kind, row, title) for title, kind, row in _titles(book) if title in low and re.search(rf"(?<!\w){re.escape(title)}(?:'s|s')?(?!\w)", low)]
+    #: A chat is named by its first question, so asking that again is no question about the chat unless it says so.
+    found = [f for f in found if f[0] != "chat" or "chat" in said]
     longest = max((len(t) for _, _, t in found), default=0)
     found = [f for f in found if len(f[2]) >= longest - 5]
     return sorted(found, key=lambda f: said.index(f[0]) if f[0] in said else len(said))
@@ -101,6 +103,8 @@ def _asked_of(words: _Words, kind: str, fields: dict[str, Field]) -> list[str] |
     if fields.keys() & {"due_at", "target_date"} and words.take(r"(?:is |are )?(?:overdue|late|past due)"):
         return ["late"]
     out = _by_shape(words, fields)
+    if out and kind == "chat":
+        words.take(r"start(?:ed)?")  # the app's own word for when a chat was made; a note's "started" is what it tells of
     called: dict[str, Field] = {name: f for f in reversed(list(fields.values())) for name in f.called}
     own = set(KINDS[kind].called)
     named = {w for w in called if w not in own}

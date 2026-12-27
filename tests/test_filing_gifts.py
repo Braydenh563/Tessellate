@@ -83,3 +83,14 @@ def test_the_card_is_given_at_most_two_guesses_and_a_new_one(client, session):
     names = {c["name"] for c in client.get("/categories").json()}
     assert "Gifts" not in names and before <= names  # offered, never made by itself
     assert NOTES.writable(session, held.id).content.startswith("Wrapping")
+
+
+def test_a_list_of_groceries_with_no_heading_is_shopping(session):
+    """"Milk, eggs, bread" is most people's first list and was offered "Cooking" (free roam, 2026-12-26)."""
+    for text in ("Milk, eggs, bread", "oat milk\nbananas\nbin bags\nwashing powder", "- eggs\n- butter\n- flour", "Bread, milk and cheese"):
+        call = lexical_filing.filing_call(session, text)
+        assert call.proposal is not None and call.proposal.name == "Shopping", text
+        assert "shopping" not in call.proposal.phrases, "the offer quotes a word the note has"
+    #: A recipe's amounts, a sentence, and a list of anything else are not one.
+    for text in ("200g flour, 2 eggs, 100ml milk", "Eggs were good today, bread less so, milk was off by noon", "Ana, Ben, Chloe", "red, green, blue"):
+        assert _proposed(session, text) != "Shopping", text

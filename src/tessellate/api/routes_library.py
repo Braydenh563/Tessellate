@@ -41,7 +41,7 @@ from tessellate.entry import meetings
 from tessellate.entry.manager import note_is_sealed, shown_tags
 from tessellate.entry.manager_text import display_title
 from tessellate.api import bounds, library_found
-from tessellate.entry import study_sets
+from tessellate.entry import private_answers, study_sets
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url, title_and_preview
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
@@ -179,7 +179,7 @@ def _chats(session: Session, q: str = "") -> list[dict]:
                 "kind": "chat",
                 "turn": turn,
                 "id": chat.id,
-                "title": chat.title or "Untitled chat",
+                "title": private_answers.title_of(chat) or "Untitled chat",
                 # The first question, because you remember what you asked far
                 # more often than what the chat ended up being called, the
                 # same reasoning the conversation list already used.
@@ -400,7 +400,7 @@ def _shelved_chats(session: Session) -> list[dict]:
                 "kind": "shelved",
                 "subtype": "chat",
                 "id": chat.id,
-                "title": chat.title or "Untitled chat",
+                "title": private_answers.title_of(chat) or "Untitled chat",
                 "preview": _clip(first_question),
                 "updated_at": chat.archived_at.isoformat(),
                 "last_at": _last_at(chat, messages),
