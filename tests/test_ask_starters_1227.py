@@ -92,6 +92,13 @@ def test_three_suggestions_ask_three_different_things(client):
     assert len(client.get("/chat/suggestions").json()) == 4  # Chat's cards
 
 
+def test_one_question_in_other_words_takes_one_place_the_latest(client):
+    _asked(client, "where is the spare key?", "shopping list, where did I put it?", "where did I put the spare key", "where is my shopping list")
+    assert client.get("/chat/recent").json() == ["where is my shopping list", "where did I put the spare key"]
+    _asked(client, "who has the spare key?")  # another question about the same thing keeps its own place
+    assert client.get("/chat/recent").json()[0] == "who has the spare key?" and len(client.get("/chat/recent").json()) == 3
+
+
 def test_a_first_question_does_not_say_what_else(client):
     for n in range(2):
         client.post("/entries", json={"content": f"note {n}", "tags": ["boat"], "category": "Jokes"})

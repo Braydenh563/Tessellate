@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 25 | 0 | 0 | 21 | 25 |
 | timeline | 0 | 9 | 0 | 0 | 3 | 9 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 54 | 8 | 0 | 18 | 62 |
-| all | 0 | 117 | 15 | 1 | 98 | 132 |
+| general | 0 | 59 | 8 | 0 | 18 | 67 |
+| all | 0 | 122 | 15 | 1 | 98 | 137 |
 
 ## Dispatch
 
@@ -162,6 +162,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12900** `general` open, L: Windows start: the first half minute is starved by the start-up jobs; plain files take 3 to 5 s and the Dashboard's reads 13 s. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; clearing old private copies ran 54 s and started over once, housekeeping 3 minutes, warming the insight reads 115 s for 46 notes, the first health check timed out at 1 s
 - [ ] **L-general-12901** `general` open, M: Every press on a large screen paints 100 to 250 ms late, light and dark 350 to 500 ms, Reset 400 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; 2560x1504 at twice the scale; scripts are short, the time is after the handlers; forced layout 150 to 280 ms in toggleTheme and reset-ask.js
 - [ ] **L-general-12902** `general` open, M: The desktop companion draws late: a frame every 49 ms at best, up to 182 ms, and single pictures of 20 to 104 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; overlay runner, draw part
+- [ ] **L-general-12853** `general` open, S: Ask again offers a long question as two halves nobody typed: log the line as typed, once. From blind tester, w-setbars, 2026-12-27. Evidence: `POST /chat/stream` with one long question logs `queried` twice (`_stream_prepare` in `chat_service.py`): "What have I written about the spare key" and "where did I leave it, because ..."
+- [ ] **L-general-12854** `general` open, S: Ask History panel stops 50px short of the page's right edge. From blind tester, w-setbars, 2026-12-27. Evidence: 1366 wide: the panel's right edge is at 1368 of 1418, the lists above it end at 1418
+- [ ] **L-general-12855** `general` open, S: An Ask that fails offline leaves an empty companion card instead of saying what happened. From blind tester, w-setbars, 2026-12-27. Evidence: Ask with the server stopped: the companion's card opens empty with only a retry icon
+- [ ] **L-general-12856** `general` open, S: At the largest corner radius the Your notes panel is cut flat at its foot. From blind tester, w-setbars, 2026-12-27. Evidence: Appearance, corner radius 22, Notes: the Your notes panel ends in a straight edge at the foot
+- [ ] **L-general-12857** `general` open, S: Ask with no model misses a plainly written note on two ordinary wordings. From blind tester, w-setbars, 2026-12-27. Evidence: no model, 7 notes: "Is the spare key anywhere in my notes?" gives an unrelated answer; "Where did I put the spare key" finds nothing though a note says where; one answer counts 7 notes, another 5
 - [ ] **L-general-14000** `general` open, M: Slow-pattern sweep: the untainted superlinear regex terms left across src. From w-codeql2 2026-12-27. Evidence: CodeQL 2.27.7 SuperlinearBackTracking over all of src, not only tainted input: 764 terms in 256 files after the twelve files CodeQL named were cleared; no alert is raised for them. Start with those that read note text or a question; some are linear as used (match, bounded input)
 - [ ] **L-general-12400** `general` open, S: Import files with a vault zip: the preview names each note by its file, the saved note is named by its first words. From w-importback-1227. Evidence: blind test; dir_import.note_from_vault_file keeps text unchanged on purpose. Recommend: a zip holding [[links]] goes through the vault reader, which titles it
 - [ ] **L-general-12401** `general` open, S: A note card drops its file's name from the first words: 'Loose thought.' from Loose.md reads 'thought.'. From w-importback-1227. Evidence: blind test, Bin card at 1440; open note shows full text

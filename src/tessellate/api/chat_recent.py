@@ -76,6 +76,7 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
     rows = chat_pool_repo.ask_log(session, ("queried", "forgot", "cleared", "remembered"), ASK_SURFACE, 100)
     questions: list[str] = []
     passed: set[str] = set()
+    meant: set[tuple] = set()
     #: A `remembered` row is Undo of a `forgot` or `cleared` one (INBOX 898):
     #: it names that row's id, and walking back, the row it names no longer counts.
     lifted: set[str] = set()
@@ -93,8 +94,11 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
             #: One question however it was typed, as it was last: "What do I need" and "what do I need" stood side by side.
             passed.add(_asked_key(row.detail))
             #: Read before it is counted, so small talk does not use up a question's place ("yeah", "why"; L-general-12852).
-            if ask_again.worth_asking_again(row.detail):
+            #: Asked in other words since, it is the same question: "where is the spare key" took all three places.
+            means = ask_again.same_ask(row.detail)
+            if ask_again.worth_asking_again(row.detail) and means not in meant:
                 questions.append(row.detail)
+                meant |= {means} - {None}
         if len(questions) == limit:
             break
     return questions
@@ -104,7 +108,7 @@ def _asked_key(question: str) -> str:
     """One spelling of a question, for comparing the two suggestion rows.
 
     Case, spacing and the mark at its end: "where is the key" and "Where is the key?" stood side by side. Which wordings mean
-    the same is `ask_again.meaning_of`'s, used between the two rows and never to drop one of the person's own."""
+    the same is `ask_again.meaning_of`'s."""
     return " ".join(question.split()).casefold().rstrip(" ?.!") or question
 
 

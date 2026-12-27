@@ -185,6 +185,8 @@
 :root:not([data-glass="off"]):not([data-contrast="on"])
   :where(#status-bar):is(.card:not(.card .card), .glass, header#top-bar, #status-bar) {
   background-image: var(--glass-face);
+  /* Frosted's grain is a tile: the sheen it takes the place of is drawn once, so it showed in one corner of each card. */
+  background-repeat: repeat;
 }
 :root:not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before,
 :root:not([data-glass="off"]):not([data-contrast="on"]) .library-view-section > .card::before,

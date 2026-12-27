@@ -1245,6 +1245,8 @@ summary .fold-now {
     box-shadow: 0 0 0 var(--ring-room) var(--bar-ground), 0 var(--space-2) 0 var(--ring-room) var(--bar-ground);
   }
   #settings-nav > .settings-search-field:focus-within { background: linear-gradient(var(--input-bg) 0 0), var(--bar-ground); }
+  /* The field's ground reaches this far below it, and took the top off the count's words. */
+  #settings-nav > .settings-search-field + .settings-search-count { margin-top: calc(var(--space-2) + var(--ring-room)); }
   /* A page starts where its head sticks, so the first scroll does not shift the row up by the room it had above. */
   #settings-modal .modal-content > .settings-section:not(.page-staying) { margin-top: 0; padding-top: 0; }
 }
