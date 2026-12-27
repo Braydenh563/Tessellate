@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
-| chat | 0 | 18 | 4 | 1 | 21 | 22 |
+| chat | 0 | 17 | 4 | 1 | 21 | 21 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 4 | 0 | 19 | 11 |
 | general | 0 | 56 | 6 | 0 | 21 | 62 |
-| all | 0 | 127 | 16 | 1 | 107 | 143 |
+| all | 0 | 126 | 16 | 1 | 107 | 142 |
 
 ## Dispatch
 
@@ -58,7 +58,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-8500** `graph` open, L: The galaxy and brain views are improved, stand in a group of their own apart from the working layouts, and have more views like them. From owner 2026-12-26. Evidence: INBOX 1999, 16:20Z
 
 ## chat
-- [ ] **L-chat-7739** `chat` open, S: A chat turn that runs out of time says the model is not running, and calls it Ollama. From w-realmodel-1226, Qwen2.5-7B on llama-server under load, 2026-12-26. Evidence: core/deadline.py gives POST /chat 60 s. Past it the reply is librarian.OFFLINE_MESSAGE ('Ollama doesn't seem to be running') or 'Hello. The AI model isn't running', though the server was up, answering another turn, and was not Ollama. BUSY_MESSAGE exists for this; offline_message() only asks ollama_client.is_quiet, which a passed deadline does not set. OFFLINE_MESSAGE also names Ollama whatever the provider. The page streams, so this reaches API callers of /chat.
 - [ ] **L-chat-7453** `chat` open, S: A small model can still invent notes when asked for an example of what it can do. From w-chatquality 2026-12-26. Evidence: 2B model, 'what can you do?' then 'show me an example': nothing is searched and the prompt gives it real asks (chat_general.example_facts), but the answer still described Work and Health notes that do not exist. Try a larger model first, then an app-written example
 - [ ] **L-chat-7452** `chat` open, M: Agent mode reads the notes again with tools when the right ones are already in the prompt. From w-chatquality 2026-12-26. Evidence: 2B model, 24 notes, 'what do my notes say about running', Agent mode: 3 model rounds, prompt 1,755 to 3,235 tokens, first word at 94.5 s. The two right notes were already in the prompt before the first round
 - [ ] **L-chat-7451** `chat` open, S: tests/test_stats_door_peek_1213.py::test_a_document_peek_says_which_date_it_reads is red on the hub's base. From w-chatquality 2026-12-26. Evidence: Red on bd96037d before this work: the test looks for 'made: doc?.created_at' in kindPeekSource and the source no longer says it

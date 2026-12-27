@@ -14,9 +14,10 @@ from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_
 from tessellate.ai.general_ask import NOT_FROM_NOTES
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
+from tessellate.core import deadline
 
 OFFLINE_MESSAGE = (
-    "The AI answer isn't available right now (Ollama doesn't seem to be "
+    "The AI answer isn't available right now (the model server doesn't seem to be "
     "running), but here are the notes that match your question."
 )
 #: What a route says when the model call failed and the provider's own error
@@ -32,10 +33,13 @@ BUSY_MESSAGE = (
 
 
 def offline_message(ollama) -> str:  # noqa: ANN001
-    """OFFLINE_MESSAGE for a refused or missing server, BUSY_MESSAGE for a quiet one."""
+    """OFFLINE_MESSAGE for a refused or missing server; BUSY_MESSAGE for a quiet one, or a route past its
+    deadline, whose probe is refused by the cut itself (L-chat-7739)."""
     from tessellate.ai import ollama_client
 
-    return BUSY_MESSAGE if ollama_client.is_quiet(getattr(ollama, "base_url", "")) else OFFLINE_MESSAGE
+    stop = deadline.current()
+    late = stop is not None and stop.is_set()
+    return BUSY_MESSAGE if late or ollama_client.is_quiet(getattr(ollama, "base_url", "")) else OFFLINE_MESSAGE
 
 
 NO_RESULTS_MESSAGE = "I couldn't find any saved notes matching that question."
@@ -1013,12 +1017,13 @@ def answer(
         )
         return reply["content"].strip(), reply["thinking"]
     except OllamaError:
-        return OFFLINE_MESSAGE, None
+        return offline_message(ollama), None
 
 
 # Said without the model, when Ollama isn't up. A greeting shouldn't produce an
 # error message: the assistant can still say hello.
 OFFLINE_SMALLTALK = "Hello. The AI model isn't running, but your notes are all still here."
+BUSY_SMALLTALK = "Hello. The AI model did not answer in time, but your notes are all still here."
 
 #: What the Notes tab's Ask box says instead of chatting back (§35A).
 #:
@@ -1049,6 +1054,14 @@ OFFLINE_ABOUT_APP = (
     "summarising notes, and setting reminders. The AI model isn't running "
     "right now, so start it to ask me anything."
 )
+BUSY_ABOUT_APP = OFFLINE_ABOUT_APP.partition(" The AI model")[0] + " The AI model did not answer in time, so ask me again in a moment."
+
+
+def _unanswered(intent: str, ollama) -> str:  # noqa: ANN001
+    busy = offline_message(ollama) == BUSY_MESSAGE
+    if intent == "about_app":
+        return BUSY_ABOUT_APP if busy else OFFLINE_ABOUT_APP
+    return BUSY_SMALLTALK if busy else OFFLINE_SMALLTALK
 
 
 def converse(
@@ -1075,7 +1088,7 @@ def converse(
     this?" with a photo attached used to drop the photo entirely here, since
     this path never accepted images at all before now)."""
     if not ollama.is_running():
-        return (OFFLINE_ABOUT_APP if intent == "about_app" else OFFLINE_SMALLTALK), None
+        return _unanswered(intent, ollama), None
     model = model_override or model_manager.chat_model()
     full_question = f"{question}\n\n{image_context}" if image_context else question
     try:
@@ -1096,7 +1109,7 @@ def converse(
         text = reply["content"].strip()
         return (f"{text}\n\n{NOT_FROM_NOTES}" if text and intent == "general" else text), reply["thinking"]
     except OllamaError:
-        return (OFFLINE_ABOUT_APP if intent == "about_app" else OFFLINE_SMALLTALK), None
+        return _unanswered(intent, ollama), None
 
 
 # --- AI writing help -----------------------------------------------------
