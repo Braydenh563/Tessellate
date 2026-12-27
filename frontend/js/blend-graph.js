@@ -616,6 +616,7 @@
   let wire = () => {
     wire = () => {};
     $("graph-zoom").before(ground);
+    $("graph-empty").append(blend.land.bare(480, 280, () => blend.one.open()));
     card.append(side);
     paired.addEventListener("change", aside);
     document.querySelector(".graph-legend-row").classList.remove("legend-collapsed"); // the scene's words went with it

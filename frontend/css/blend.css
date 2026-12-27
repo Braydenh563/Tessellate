@@ -1345,6 +1345,7 @@
 }
 :root[data-design="blend"] .blend-today {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
@@ -1487,6 +1488,65 @@
   border-radius: var(--radius-lg);
   font-family: var(--ui-font);
   touch-action: manipulation;
+}
+/* Nothing written yet: the land in outline, fainter the further out, and the tile the first note takes. */
+.blend-bare > polygon {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.45;
+}
+.blend-bare > .is-2 {
+  stroke-opacity: 0.34;
+}
+.blend-bare > .is-3 {
+  stroke-opacity: 0.22;
+}
+.blend-bare > .is-4 {
+  stroke-opacity: 0.12;
+}
+.blend-bare > .is-first {
+  fill: var(--ink);
+  stroke: none;
+  cursor: pointer;
+}
+.blend-bare > path {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.blend-floor.is-bare .blend-views.blend-views {
+  display: none;
+}
+/* A question the app asks once stands at the foot of the page, under a line: over it, it lay behind the one box. */
+:root[data-design="blend"] body > .update-bar.notice:not(#glide) {
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.5rem clamp(1.25rem, 5vw, 4rem);
+  background: var(--ground);
+  border: 0 solid var(--line);
+  border-bottom-width: 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] body > .update-bar.notice:not(#glide) {
+    order: 9;
+    border-width: 1px 0 0;
+  }
+}
+:root[data-design="blend"] .update-bar.notice > span:not(.update-bar-text) {
+  flex: none;
+}
+:root[data-design="blend"] #update-ask.notice > .update-bar-text {
+  flex: 1 1 12rem;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #update-ask.notice > button:not(.icon-only) {
+    order: 1;
+    margin: 0;
+  }
 }
 .blend-tile {
   fill: var(--tile-old);
@@ -3875,6 +3935,42 @@
 :root[data-design="blend"] .empty-state > :where(.row):is(p, button, .row) {
   margin-inline: 0;
   justify-content: flex-start;
+}
+
+:root[data-design="blend"] #graph-card #graph-empty.empty-state:not(.hidden) {
+  display: block;
+  overflow: auto;
+  max-width: none;
+  margin: 0;
+  padding: 1.5rem var(--page-gutter);
+  place-content: normal;
+}
+:root[data-design="blend"] #graph-empty > .graph-empty-variant:not(.hidden) {
+  display: block;
+  max-width: 34rem;
+}
+:root[data-design="blend"] #graph-empty .empty-title {
+  font: 600 1.25rem / 1.3 var(--ui-font);
+}
+:root[data-design="blend"] #graph-empty .empty-actions {
+  justify-content: flex-start;
+  margin-top: 0.75rem;
+}
+:root[data-design="blend"] #timeline-empty.empty-state:not(.hidden) {
+  flex: none;
+  margin-block: 1.5rem;
+}
+:root[data-design="blend"] #graph-empty > .emblem {
+  display: none;
+}
+:root[data-design="blend"] #graph-empty > .blend-bare {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem auto 0;
+}
+:root[data-design="blend"] .timeline-body.is-empty.is-empty:not(#glide) {
+  display: none;
 }
 
 /* In the column of rows it is a row's width in, and a row's size. */

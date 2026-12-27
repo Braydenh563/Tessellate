@@ -1,4 +1,4 @@
-# The blend: start here (2026-12-27, 12:30Z)
+# The blend: start here (2026-12-27, resting for the weekly limit until 2 January 07:00Z)
 
 One design for the whole app behind `data-design="blend"` (`?design=blend`, back with `?design=now`). The ordinary look is untouched and stays the default until the owner has seen before and after pictures.
 **The owner, 07:40Z today: "please go ahead with the new design. push to finish everything left open"** (L-ui-modernisation-12053): finish every page, land it, then make it the look, with the old one a press away.
@@ -38,6 +38,7 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 | Settings | built (`blend-settings.js`), all 21 pages seen at 1366, 820 and 390: "Find a setting" heads the list at every desktop width and its results take the list's place; values stand at the right from 820; a skill's facts and a log's words have a line of their own below 1100; links are ink; a package's notice is one plain strip; arrows walk the list and the results, Enter opens on the thing itself; least contrast 5.61 (Logs), 6.29 elsewhere, sideways 0 | links inside a sentence are 29 to 42 tall by touch, the sentence's own line; "Light" and "Dark" are 39 and 35 wide by touch |
 | Document | built (`blend-doc.js`; `src/check/css/doc.css` is only where its styles began), split view stacked below 1100, a base as a table, a board or a month at three widths | resolved remarks by touch |
 | Loading, opening, perches | built: `blend-wait.js` draws each page's own shape while it comes (and keeps the last one it saw), lists wait as lines of words, library faces as faces; splash and lock are the three tiles in the subject colours, light and dark; the companion hangs from the one box, or stands on the foot bar or Chat's box, whole at 1366, 820 and 390 (`nameMarkBuddyLedges`) | motion between pages, first run |
+| A notebook with nothing in it, first run | built (`blend.land.bare`): the Dashboard and the Graph show the land as outlines with one tile to write on; the Timeline's empty words stand at its top; the update question stands at the page's foot, at the top on a phone; seen at 1366, 820 and 390 in light, 1366 in dark | at 1366 by 768 the line under the Dashboard's land stands tight over the update question; Notes' reading side is blank |
 | Glass, animated backgrounds | not begun, last | |
 
 ## Document: how it is made
@@ -47,6 +48,18 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 - Remarks and the notes you once wrote stand beside the words from 1100, in one line over the foot below that. `prefs.docPage()` tells older files where the words stand; `blend` itself is a `const` and is not on `window`.
 - The one box offers "Add to the end of this page" (`blend.one.here.documents`).
 - Measured with `src/check/measure.js` at 390, 700, 820, 1024, 1366, 1920 and 844x390, light and dark: contrast at least 5.8, no sideways scroll, targets 44 by touch and 32 else; the edge drags the width and a double press puts it back; 26 stops by Tab all wear the ring.
+
+## Next, first thing
+
+The hub branch has 40 and more commits this one lacks; merging it conflicts in `status-late.js` and `timeline-calendar.js`. It was not begun, so that nothing is left half merged. Do it first, `scripts/merge_lost.py`, restart the server, then look at every page, "the same words in Find, the Library and the Timeline" and the calendar's head above all. Then `blend-parity.js` at 1366, 820 and 390.
+
+Seen on the way and still to look at:
+- Dashboard: at 820 by 1180 its left half is empty and the dots stand tight against the one box; the Reminders part's "Due:" rows start 6px left.
+- Notes: the "+ Title" line starts 7px in; compact rows, cards and gallery (only list and cards are offered: check nothing is lost); a note open at 390 after crossing shows a stray focus ring on its subject and a dash at the right of its head.
+- Chat: the context meter at 820 and Ask with a model on; the picker's pictures, files and documents; the answer's "…" (13 rows, cut at the foot at 768 high); starters in two columns when empty; the toast at 820.
+- Phone: Timeline's "…" mixes choices and actions; the list as a sheet; several reminders at once; Edit layout; the graph's saved views and scene tour; the "1 running" strip.
+- Windows unseen: a note's colour picker, print, import sheet, quick access, contact editor, clock at 390, New category's "+" and "Automatic", Meeting notes' Record band.
+- Motion between pages; the graph's loading as tiles; reduced motion; the launcher shows the old mark, then the tiles; `perchall.js` in the ordinary look; the edge on glass panels (L-general-12851); menus by keyboard.
 
 ## Order of what is left
 

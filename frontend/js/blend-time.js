@@ -385,7 +385,7 @@
     const feed = $("timeline-feed");
     const body = feed.closest(".timeline-body");
     body.append(side);
-    body.after(page);
+    body.before(page); //: before it: the app reads what stands over its empty words (`timelineBodyEmpty`)
     //: The whole notebook, a page at a time: nothing older is left out until asked for.
     if ($("timeline-days").value === "365") $("timeline-days").value = "0";
     const marking = { write: mark };

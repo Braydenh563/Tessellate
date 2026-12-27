@@ -968,6 +968,12 @@ blend.floor = (host, { notes, due }, hero) => {
   const W = host.clientWidth;
   const H = host.clientHeight - says.offsetHeight - 12;
   if (!W || H < 40) return;
+  host.classList.toggle("is-bare", !notes.length);
+  if (!notes.length) {
+    says.firstChild.textContent = "Each note becomes a tile here.";
+    host.querySelector(":scope > svg")?.remove();
+    return host.prepend(blend.land.bare(W, H, () => blend.one.open()));
+  }
   const land = blend.land(notes, W, H, { hero });
   const { tiles, per } = land;
   const svg = blend.svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, tabindex: 0, role: "application", "aria-label": `${nounCount(notes.length, "note")} as tiles. Arrow keys move, Enter opens.` });
@@ -987,7 +993,7 @@ blend.floor = (host, { notes, due }, hero) => {
   blend.land.write(svg, blend.land.names(land, { W, H, clear: dots, size: W < 500 ? 15 : blend.land.is.name }), blend.subject);
   const words = says.firstChild;
   const each = per === 1 ? "a tile each" : `${per} to a tile`;
-  const rest = () => (words.textContent = notes.length ? `${nounCount(notes.length, "note")}, ${each}. Strong colour is new${dots.length ? ", a dot is due" : ""}.` : "Each note becomes a tile here.");
+  const rest = () => (words.textContent = `${nounCount(notes.length, "note")}, ${each}. Strong colour is new${dots.length ? ", a dot is due" : ""}.`);
   let picked = null;
   //: Said aloud while the arrows walk the tiles, and never for a pointer passing over them.
   words.ariaLive = "off";

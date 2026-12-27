@@ -71,7 +71,8 @@ async function walk(page, [tab, ...words]) {
     //: What stands open from the walk before is not pressed shut.
     const there = await page.evaluate(([w, last, next]) => {
       const hit = window.parity.find(w);
-      if (hit && !last && !window.parity.find(next)) (hit.focus(), hit.click());
+      const open = hit?.getAttribute("aria-expanded") === "true" || hit?.closest("summary")?.parentElement.open;
+      if (hit && !last && !(open && window.parity.find(next))) (hit.focus(), hit.click());
       return Boolean(hit);
     }, [word, i === words.length - 1, words[i + 1]]);
     if (!there) return word;
@@ -94,15 +95,24 @@ async function walk(page, [tab, ...words]) {
     console.log(`NO HOME   ${key}   ${label}`);
   }
   const { page, browser } = await open(true);
+  //: Between the two a page has some of each, so either way there will do, for what the ordinary look shows at that width.
+  const tablet = !phone && W < 1100;
   const ways = { ...moved, ...(phone ? moved.phone : {}) };
-  const paths = Object.entries(ways).filter(([key, to]) => Array.isArray(to) && key.includes(process.env.ONLY || ""));
+  const owed = (key) => [...lost.keys()].some((k) => k === key || k.startsWith(`${key}>`));
+  const paths = Object.entries(ways).filter(([key, to]) => Array.isArray(to) && key.includes(process.env.ONLY || "") && (!tablet || owed(key)));
   for (const [key, to] of paths) {
-    const stop = await walk(page, to).catch((e) => (console.log(`at ${key}`), Promise.reject(e)));
+    const other = tablet && moved.phone[key];
+    if (other && !Array.isArray(other)) continue;
+    let stop = "";
+    for (const way of [to, other].filter(Boolean)) {
+      stop = await walk(page, way).catch((e) => (console.log(`at ${key}`), Promise.reject(e)));
+      if (!stop) break;
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(2500);
+    }
     if (!stop) continue;
     bad += 1;
     console.log(`NOT THERE ${key}   ${to.join(" > ")}   (stopped at "${stop}")`);
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(2500);
   }
   await browser.close();
   console.log(`${W}: ${lost.size} controls moved or hidden, ${paths.length} paths walked, ${bad} wrong`);

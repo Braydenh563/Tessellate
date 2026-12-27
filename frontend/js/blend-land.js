@@ -195,6 +195,21 @@ blend.land.draw = (svg, land, now = Date.now()) => {
   const hero = land.tiles.find((t) => t.hero);
   if (hero) blend.svg("polygon", { points: blend.land.hex(hero.x, hero.y, r - 1.2), class: "blend-hero" }, svg);
 };
+//: A notebook with nothing in it: the land as it waits, in outline, and the one tile your first note takes.
+blend.land.bare = (W, H, write) => {
+  const rings = 4;
+  const r = Math.max(8, Math.min(34, W / ((2 * rings + 1) * 1.7321), H / (3 * rings + 2)));
+  const svg = blend.svg("svg", { class: "blend-bare", viewBox: `0 0 ${W} ${H}`, width: W, height: H, "aria-hidden": "true" });
+  for (let k = -rings; k <= rings; k += 1) {
+    for (let q = Math.max(-rings, -k - rings); q <= Math.min(rings, rings - k); q += 1) {
+      const far = Math.max(Math.abs(q), Math.abs(k), Math.abs(q + k));
+      const [x, y] = [W / 2 + (q + k / 2) * 1.7321 * r, H / 2 + k * 1.5 * r];
+      const tile = blend.svg("polygon", { points: blend.land.hex(x, y, r - 1.2), class: far ? `is-${far}` : "is-first" }, svg);
+      if (!far) tile.addEventListener("click", write), blend.svg("path", { d: `M${x - r / 3} ${y}h${(2 * r) / 3}M${x} ${y - r / 3}v${(2 * r) / 3}` }, svg);
+    }
+  }
+  return svg;
+};
 blend.land.write = (svg, names, open) => {
   for (const n of names) {
     const word = blend.svg("text", { class: "blend-patch-name", "font-size": n.size }, svg);
