@@ -79,6 +79,14 @@ def _exists(connection, name: str, kind: str = "table") -> bool:  # noqa: ANN001
     return bool(_run(connection, "SELECT count(*) FROM sqlite_master WHERE type = ? AND name = ?", (kind, name)).fetchone()[0])
 
 
+def left_empty(connection) -> bool:  # noqa: ANN001
+    """Whether nothing is indexed in a notebook that has notes to find: a start of an earlier version
+    ended between making the table and filling it (L-general-6552)."""
+    if _run(connection, "SELECT EXISTS (SELECT 1 FROM search_docs)").fetchone()[0]:
+        return False
+    return bool(_run(connection, "SELECT EXISTS (SELECT 1 FROM entries WHERE NOT is_deleted AND NOT is_private)").fetchone()[0])
+
+
 #: Take every index row of entry `OLD.id` out, with the text it was indexed with.
 _LEAVE = (
     "INSERT INTO search_index (search_index, rowid, title, body, tags) "
