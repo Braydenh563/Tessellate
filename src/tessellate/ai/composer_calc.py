@@ -251,6 +251,22 @@ def _countdown(text: str, today: date, mood: compose.Mood) -> Reply | None:
     return _computed(line, f"the days from today to {found.group('d').strip()}")
 
 
+#: "When is Christmas", "what day is Easter this year": the holiday's own day, not a note to be asked for.
+_WHEN_DAY = lazy_compile(rf"{_LEAD}(?:when(?:'s|’s|\s+is)|what\s+(?:day|date)\s+is)\s+(?P<d>[a-z' ’]{{4,24}}?)(?:\s+(?:this|next)\s+year)?\W*$", re.I)
+
+
+def _holiday(text: str, today: date) -> Reply | None:
+    found = _WHEN_DAY.match(text)
+    if not found:
+        return None
+    said = found["d"].strip()
+    days = (recognise.holiday_day(said.lower(), year) for year in (today.year, today.year + 1))
+    day = next((d for d in days if d and d >= today), None)
+    if day is None:
+        return None
+    return _computed(f"{said[0].upper()}{said[1:]} is on {_long(day)}.", f"the day of {said}")
+
+
 def _since(text: str, today: date, mood: compose.Mood) -> Reply | None:
     asked = recognise_questions.since_question(text)
     if not asked:
@@ -425,4 +441,4 @@ def answer(ctx: Ctx) -> Reply | None:
     if found:
         return _priced(found, up=True)
     return (_word_count(ctx, text) or _day_question(text, today) or _between(text, today) or _countdown(text, today, ctx.mood)
-            or _since(text, today, ctx.mood) or _offset_question(text, today) or _define(ctx, text))
+            or _since(text, today, ctx.mood) or _holiday(text, today) or _offset_question(text, today) or _define(ctx, text))

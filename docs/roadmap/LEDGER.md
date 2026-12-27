@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
-| chat | 0 | 17 | 4 | 1 | 21 | 21 |
+| chat | 0 | 18 | 4 | 1 | 21 | 22 |
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 8 | 0 | 0 | 3 | 8 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 49 | 8 | 0 | 18 | 57 |
-| all | 0 | 105 | 15 | 1 | 98 | 120 |
+| all | 0 | 106 | 15 | 1 | 98 | 121 |
 
 ## Dispatch
 
@@ -75,6 +75,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7402** `chat` open, M: Answer trends and vague gaps over the tables. From composer worker, 2026-12-26. Evidence: 'are my notes getting longer', 'how do my goals compare', 'what are my notes missing', 'who do i have more details for', 'longest title' are not read; '3 random notes' gives one Also unread 2026-12-26: writing more or less each month, which goal is furthest along, what is incomplete; "longest title" is answered by words.
 - [ ] **L-chat-7963** `chat` partly, M: Saying it is done ticks it: a told deed offers Mark it done?, tick off X finds promises too. From hub B 2026-12-26 (owner: comply to absolutely any request); named L-chat-7913 in the brief, a number another branch's range holds. Evidence: ai/told_facts.py, ai/task_acts.py read_complete: 'I called the vet' with that plan open only offers a note; 'tick off send Priya the budget' says no open task. Built 2026-12-26: the offer, the tick everywhere, Undo (ai/told_done.py, ai/open_jobs.py, ai/open_needs.py). Still missing, from a blind test: (1) taking it back in plain words ("actually no, I haven't renewed it yet, put it back", "I haven't returned the books after all") does not reopen a job marked done; (2) a plan or promise marked done shows no mark on its note, only a tick box does; (3) "how much did I spend?" after a question about a person takes that question as its subject ("no amounts spent on about ... eat the noodles"), and so does "what do I still need to pack?"; (4) a job with no verb gets "Remind me to tent tomorrow"; (5) "undo that" after another turn undoes the older act without saying which
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
+- [ ] **L-chat-14150** `chat` open, M: No-model overviews: 'note has James Clear: ...', 'The other is Read twelve books.' for a goal, 'what has happened with the garden' tells one of six notes, a miss on 'my dog' says 'mention dog'. From w-reds6 probe 2026-12-27. Evidence: seeded _composer_book on b04bad7dd: composer_digest_lines.py:723 and :1599; 30 overview asks, 4 read badly
 
 ## whiteboard
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored

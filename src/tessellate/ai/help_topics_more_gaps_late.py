@@ -182,6 +182,7 @@ GAPS_LATE_TOPICS.append(
         "keywords": (
             "caption", "captions", "number figures", "number the tables", "list of figures", "list of tables", "cross-reference",
             "cross reference", "index of a document", "mark for the index", "reference not found", "endnotes",
+            "add a caption", "number the figures", "number figures", "table numbers", "number the tables",
         ),
         "body": (
             "A document numbers its figures and tables. All of this is under References, beside Formatting, and in the / menu, with Styles for how headings and text look.\n"

@@ -467,13 +467,19 @@ def _overview_bullets(out: _Answer, views: list[NoteView], stems: set[str], text
         if i or not first:
             out.t("line")
         out.t("bullet")
+        colon = 0
         if view.written and asks_time(getattr(out, "question", "")):
             day = out.day(view.written)
             out.m(day[:1].upper() + day[1:]).t("colon")
+            colon = len(out.parts)
         elif view.titled or not view.written:
             #: The card carries the day (INBOX 1441): a titled note is named.
             out.name(view, cap=True).t("colon")
+            colon = len(out.parts)
         _overview_line(out, units, stems)
+        #: A note that is only its name has nothing to say after it: no "**Tax things**: " left hanging.
+        if colon and not "".join(str(part[1] if isinstance(part, tuple) else part) for part in out.parts[colon:]).strip(" ."):
+            del out.parts[colon - 1:]
     return len(views)
 
 

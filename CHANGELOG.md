@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model: "when is Christmas" gives the day, "recap my career notes" no longer reads "recap" as part of the subject, a note that is only its title no longer leaves a colon hanging in a list, and "how do I add a caption" or "how do table numbers work" reach the Guide.
+
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
