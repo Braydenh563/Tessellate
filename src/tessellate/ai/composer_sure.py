@@ -76,12 +76,13 @@ def _of_harm(text: str) -> bool:
 
 
 @functools.lru_cache(maxsize=1)
-def _exact() -> dict[tuple[frozenset[str], str, bool], dict]:
-    table: dict[tuple[frozenset[str], str, bool], dict] = {}
+def _exact() -> dict[int, dict]:
+    """What an asking turns on, its sort and whether it is of harm, as their hash, -> its card."""
+    table: dict[int, dict] = {}
     for name in ("facts", "advice", "explain"):
         for card in composer_known.cards(name):
             for ask in card.get("ask", ()):
-                table.setdefault((_turns_on(ask), _kind(ask), _of_harm(ask)), card)
+                table.setdefault(hash((_turns_on(ask), _kind(ask), _of_harm(ask))), card)
     return table
 
 
@@ -91,8 +92,8 @@ def exact(question: str) -> dict | None:
     if not wanted:
         return None
     beside = "yes or no" if kind == "what happens" else "named"
-    named = next((c for h in (harm, not harm) if (c := _exact().get((wanted, beside, h)))), None)
-    held = _exact().get((wanted, kind, harm)) or _exact().get((wanted, kind, not harm))
+    named = next((c for h in (harm, not harm) if (c := _exact().get(hash((wanted, beside, h))))), None)
+    held = _exact().get(hash((wanted, kind, harm))) or _exact().get(hash((wanted, kind, not harm)))
     return held or (named if named and _asked_alike(named, "can it" if beside == "yes or no" else "", kind) else None)
 
 
@@ -127,22 +128,22 @@ def written_for(question: str, card: dict) -> bool:
 
 
 @functools.lru_cache(maxsize=1)
-def _lines() -> dict[str, dict]:
-    """A line of an answer -> the card it is from."""
-    table: dict[str, dict] = {}
+def _lines() -> dict[int, dict]:
+    """A line of an answer, as its hash, -> the card it is from."""
+    table: dict[int, dict] = {}
     for name in ("advice", "explain", "facts", "compare", "proscons"):
         for card in composer_known.cards(name):
             for text in (card.get("answer"), card.get("simple")):
                 for line in (text or "").splitlines():
                     if len(line) > 12 and card.get("ask"):
-                        table.setdefault(line.strip(), card)
+                        table.setdefault(hash(line.strip()), card)
     return table
 
 
 def card_of(text: str) -> dict | None:
     """The card an answer was put together from."""
     lines = _lines()
-    return next((lines[line.strip()] for line in text.splitlines() if line.strip() in lines), None)
+    return next((lines[key] for line in text.splitlines() if (key := hash(line.strip())) in lines), None)
 
 
 def _named_elsewhere(question: str, card: dict) -> bool:

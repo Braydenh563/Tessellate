@@ -137,7 +137,7 @@ def _standing(word: str, book: _Notebook) -> float | None:
     """What it costs to leave `word` as typed: None when nothing else is meant (a name, a unit, the notebook's own
     word), 0 for a word people write, more for one only a list has, most for none."""
     common = _after("").get(word, 0.0)
-    if word in _names() or (common < _ANYBODYS and book.holds(word)):
+    if word in names() or (common < _ANYBODYS and book.holds(word)):
         return None
     if common or book.holds(word):
         return 0.0
@@ -275,7 +275,7 @@ def _named(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
     """The notebook's own words, the days and the months one slip from a word typed with a capital, which is a name:
     only by a slip past its first letter, and never one that is a name or a word as it stands. A letter for another that
     is not beside it is another name ("Bronwyn", "Marian"), not a slip."""
-    if len(word) < 4 or word in _names() or not _standing(word, book):
+    if len(word) < 4 or word in names() or not _standing(word, book):
         return []
     return _name_and(word, book) + [((made,), cost) for made, cost in _one_slip(word) if made[0] == word[0] and _hand_slip(word, made) and (made in _calendar() or (len(word) > 4 and book.holds(made)))]
 
@@ -301,7 +301,7 @@ def _titled(word: str, before: str, after: str, book: _Notebook) -> list[tuple[t
 
 
 def _a_name(word: str, book: _Notebook) -> bool:
-    return book.holds(word) or word in _names() or word in _calendar()
+    return book.holds(word) or word in names() or word in _calendar()
 
 
 def _after_i(word: str, before: str) -> bool:
@@ -318,7 +318,7 @@ def _joined(core: str, before: str, book: _Notebook) -> tuple[str, str] | None:
         return None
     a, b = core[:at].lower(), core[at:].lower()
     if core[0] == "I" and at == 1:
-        two = _after_i(b, before) and core.lower() not in _after("") and core.lower() not in _names()
+        two = _after_i(b, before) and core.lower() not in _after("") and core.lower() not in names()
     elif core[at:] == "I":
         two = len(a) > 1 and core[:at].islower()
     else:
@@ -331,7 +331,7 @@ _FIRST_NAMES = frozenset("amy axel brody callum colton easton gabriella greyson 
 
 
 @lru_cache(maxsize=1)
-def _names() -> frozenset:
+def names() -> frozenset:
     """Words nearly always written with a capital."""
     return frozenset(table("word_pairs.json")["names"].split(" ")) | _FIRST_NAMES
 
@@ -343,13 +343,13 @@ _SAINT = lazy_compile(r"\bst\.? (?:(?:john|george|paul|peter|mary|james|andrew|p
 def names_in(text: str) -> frozenset:
     """The names in `text`, which no reader respells: "theo" is not "the". Three small letters may be a slip ("lit")."""
     words = (token.strip("?!.,:;()'\"").removesuffix("'s") for token in text.split())
-    return _names() & {_plain(w) for w in words if len(w) > 3 or w[:1].isupper() or w in _FIRST_NAMES} | ({"st"} if _SAINT.search(text) else set())
+    return names() & {_plain(w) for w in words if len(w) > 3 or w[:1].isupper() or w in _FIRST_NAMES} | ({"st"} if _SAINT.search(text) else set())
 
 
 def _halves(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
     """`word` as two words with the space missed."""
     every, listed = _after(""), spelling._recognised()
-    if word in _names():
+    if word in names():
         return []
 
     def good(part: str) -> bool:

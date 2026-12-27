@@ -90,7 +90,7 @@ def near(name: str, articles: bool = True) -> str:
     if len(said) < _NEAR_LENGTH or len(said) > 60 or said in variants.english():  # a "statin" is no slip for satin
         return ""
     shelf = _articles() if articles else _words()
-    found = process.extractOne(said, [k for k in shelf.places if abs(len(k) - len(said)) < 3 and k[:1] == said[:1]], scorer=fuzz.ratio, score_cutoff=_NEAR_SCORE)
+    found = process.extractOne(said, [k for k in shelf.keys() if abs(len(k) - len(said)) < 3 and k[:1] == said[:1]], scorer=fuzz.ratio, score_cutoff=_NEAR_SCORE)
     return found[0] if found else ""
 
 

@@ -264,14 +264,14 @@ def mend() -> None:
     """The checked-in reference with the sentences the rules above leave out taken out, for a changed rule and no dump at hand."""
     held = shelf.Shelf(DATA / "reference.shelf")
     rows = []
-    for name in held.places:
+    for name in held.keys():
         title, text = held.get(name)
         kept = " ".join(_sound(_BREAK.split(text), title))
         if len(kept) > 30:
             rows.append((name, [title, kept]))
     names = {name for name, _row in rows}
     held.about["also"] = {said: name for said, name in held.about["also"].items() if name in names}
-    print("reference", shelf.write(DATA / "reference.shelf", rows, held.about), f"{len(rows)} of {len(held.places)}")
+    print("reference", shelf.write(DATA / "reference.shelf", rows, held.about), f"{len(rows)} of {len(held.keys())}")
 
 
 def main() -> None:

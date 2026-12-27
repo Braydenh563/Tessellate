@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import json
 import difflib
+import functools
 import re
 import threading
 import sys
@@ -1013,7 +1014,7 @@ def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=
         low = core.lower()
         if low in vocabulary or low in known or not _may_be_a_command(core, i):
             continue
-        pool = vocabulary if real_to is None or not spelling.is_word(low) else vocabulary & real_to
+        pool = vocabulary if real_to is None or not spelling.is_word(low) else _shared(vocabulary, frozenset(real_to))
         for word in one_slip_from(low, pool):
             #: A word that is a title, tag or name of the notebook's own is not the command word (INBOX 1745).
             if typo_context.prefers(low, word):
@@ -1028,6 +1029,12 @@ def _may_be_a_command(core: str, at: int) -> bool:
     """Whether a slip of a command's word is looked for in the word at `at`. Two letters are near many words, so only
     the first of a line is read, when nobody writes it ("ad bread to my list", not "no need to")."""
     return core.isalpha() and len(core) >= (3 if at or line_reading.written(core.lower()) else 2) and core.lower() not in _HOW_MANY and not (at and core[0].isupper())
+
+
+@functools.lru_cache(maxsize=16)
+def _shared(vocabulary: frozenset[str], real_to: frozenset[str]) -> frozenset[str]:
+    """One object for one pair: `_one_slip` keeps its pool, and a new set each question was a copy of it each."""
+    return vocabulary & real_to
 
 
 def one_slip_from(low: str, pool) -> list[str]:  # noqa: ANN001

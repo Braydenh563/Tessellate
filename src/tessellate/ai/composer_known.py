@@ -11,9 +11,11 @@ from __future__ import annotations
 import functools
 import json
 import re
+import sys
+from array import array
 from pathlib import Path
 
-from tessellate.ai import common_words, composer_words_alike as likeness
+from tessellate.ai import common_words, composer_words_alike as likeness, line_reading
 from tessellate.core import text_memo
 
 _DATA = Path(__file__).parent / "data"
@@ -35,12 +37,15 @@ def _singular(word: str) -> str:
     return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")) else word
 
 
-@text_memo.lru(4096)
-def plain(text: str) -> str:
+def _said(text: str) -> str:
     """The words that carry the subject, in order."""
     words = re.sub(r"[^\w\s'+#-]", " ", text.lower().replace("’", "'")).split()
     kept = [_SAME.get(w, w) for w in words if w not in _SMALL]
     return " ".join(_singular(w.replace("'s", "").replace("'", "")) for w in kept if w)
+
+
+#: Memoised for what is typed; an index reads every card through `_said`, which would only push the typed ones out.
+plain = text_memo.lru(4096)(_said)
 
 
 @functools.lru_cache(maxsize=16)
@@ -78,7 +83,7 @@ def _index(name: str) -> dict[str, dict]:
     table: dict[str, dict] = {}
     for card in cards(name):
         for key in card["ask"] if "ask" in card else ():
-            if said := plain(key):
+            if said := _said(key):
                 table.setdefault(said, card)
     return table
 
@@ -111,15 +116,18 @@ def _worded(text: str) -> tuple[str, ...]:
 def written(name: str, text: str) -> dict | None:
     """The card one of whose askings is this text word for word, but for an article or "my": "what do I need to do today" is
     never "what to do today"."""
-    return _written(name).get(_worded(text))
+    words = _worded(text)
+    card = _written(name).get(hash(words))
+    return card if card and any(_worded(asking) == words for asking in card["ask"]) else None
 
 
 @functools.lru_cache(maxsize=4)
-def _written(name: str) -> dict[tuple[str, ...], dict]:
-    table: dict[tuple[str, ...], dict] = {}
+def _written(name: str) -> dict[int, dict]:
+    """An asking's words, as their hash, -> its card: the words themselves are in the card already."""
+    table: dict[int, dict] = {}
     for card in cards(name):
         for asking in card.get("ask", ()):
-            table.setdefault(_worded(asking), card)
+            table.setdefault(hash(_worded(asking)), card)
     return table
 
 
@@ -157,9 +165,9 @@ def _slipped(name: str, said: list[str]) -> dict | None:
 ASKING = frozenset("how why when where which who can could should would do get make good better best well way tip advice help need want explain tell teach know understand handle deal new more keep stop start on in at with from by if so when me like".split())
 
 
-@functools.lru_cache(maxsize=16)
-def _keyed(name: str) -> tuple[tuple[frozenset, dict], ...]:
-    return tuple((frozenset(w for k in card["keys"] for w in plain(k).split()), card) for card in cards(name) if card.get("keys"))
+def _keys(card: dict) -> frozenset[str]:
+    """The words a card cannot do without."""
+    return frozenset(w for k in card.get("keys", ()) for w in plain(k).split())
 
 
 #: Endings that are words too: "friend" is in "friendship", where "butter" is not in "buttermilk".
@@ -175,13 +183,13 @@ def _met(key: str, word: str) -> bool:
 
 
 @functools.lru_cache(maxsize=16)
-def _by_key(name: str) -> dict[str, tuple[tuple[frozenset, dict], ...]]:
-    """key -> the cards that need it: a card is looked at only when one of its keys is said."""
-    table: dict[str, list] = {}
-    for row in _keyed(name):
-        for key in row[0]:
-            table.setdefault(key, []).append(row)
-    return {key: tuple(rows) for key, rows in table.items()}
+def _by_key(name: str) -> dict[str, array]:
+    """key -> the places of the cards that need it: a card is looked at only when one of its keys is said."""
+    table: dict[str, array] = {}
+    for at, card in enumerate(cards(name)):
+        for key in {w for k in card.get("keys", ()) for w in _said(k).split()}:
+            table.setdefault(sys.intern(key), array("H")).append(at)
+    return table
 
 
 def _said_by(index: dict, words: frozenset) -> dict[str, set[str]]:
@@ -198,8 +206,10 @@ def _by_keys(name: str, words: frozenset, over: int = 1) -> dict | None:
     """The card whose every key is in the request, the fullest match first, with at most `over` words of the subject left."""
     index = _by_key(name)
     met = _said_by(index, words)
-    fits = []
-    for keys, card in {id(row): row for key in met for row in index[key]}.values():
+    fits, held = [], cards(name)
+    for at in dict.fromkeys(at for key in met for at in index[key]):
+        card = held[at]
+        keys = _keys(card)
         if keys <= met.keys() and (left := len(words - ASKING - set().union(*(met[key] for key in keys)))) <= over - (len(keys) == 1):
             fits.append((len(keys), -left, card))
     best = max((fit[:2] for fit in fits), default=None)
@@ -231,27 +241,36 @@ def _stem(word: str) -> str:
     return word
 
 
+def _told(ask: str, asking: set[str]) -> frozenset[str]:
+    """An asking's telling words, each in one form."""
+    return frozenset(map(_stem, _said(ask).split())) - asking
+
+
 @functools.lru_cache(maxsize=16)
-def _phrases(name: str) -> dict[str, tuple[tuple[frozenset, int], ...]]:
-    """word -> the askings that hold it, each with its card's place."""
-    table: dict[str, list] = {}
+def _phrases(name: str) -> dict[str, array]:
+    """word -> the places of the cards with an asking that holds it."""
+    table: dict[str, array] = {}
     asking = {_stem(w) for w in ASKING}
     for at, card in enumerate(cards(name)):
-        for ask in {plain(a) for a in card.get("ask", ())}:
-            held = frozenset(map(_stem, ask.split())) - asking
-            for word in held if len(held) > 1 else ():
-                table.setdefault(word, []).append((held, at))
-    return {word: tuple(rows) for word, rows in table.items()}
+        held = (_told(ask, asking) for ask in card.get("ask", ()))
+        for word in {w for words in held if len(words) > 1 for w in words}:
+            table.setdefault(sys.intern(word), array("H")).append(at)
+    return table
 
 
 def _by_words(name: str, words: frozenset) -> dict | None:
     """The card with an asking whose every word is said, in whatever form, with at most one more word that is about the same
     size of subject ("get red wine out of my carpet"). Two cards that fit as well as each other are no answer."""
-    said = words - {_stem(w) for w in ASKING}
-    index = _phrases(name)
-    fits = {(len(held), at) for word in said for held, at in index.get(word, ()) if held <= said and len(said - held) <= (len(held) > 1 and len(said) > 2) and not any(w == "not" or w[0].isdigit() for w in said - held)}  # a figure left over is a sum to work out
+    asking = {_stem(w) for w in ASKING}
+    said = words - asking
+    index, cards_ = _phrases(name), cards(name)
+    fits = set()
+    for at in {at for word in said for at in index.get(word, ())}:
+        for held in (_told(ask, asking) for ask in cards_[at].get("ask", ())):
+            if len(held) > 1 and held <= said and len(said - held) <= (len(said) > 2) and not any(w == "not" or w[0].isdigit() for w in said - held):  # a figure left over is a sum to work out
+                fits.add((len(held), at))
     top = {at for size, at in fits if size == max(s for s, _ in fits)}
-    return cards(name)[top.pop()] if len(top) == 1 else None
+    return cards_[top.pop()] if len(top) == 1 else None
 
 
 #: The cards a question put in other words can be answered from.
@@ -337,7 +356,7 @@ def _only_touches(question: str, fit: likeness.Fit) -> bool:
     if len(told) > 2:
         return False
     askings = _askings()[1]
-    asking = [w for w in askings.words[fit.at] if not likeness.is_small(w)]
+    asking = [w for w in askings.words(fit.at) if not likeness.is_small(w)]
     return fit.held < _MOSTLY or bool(asking) and not askings.says(told, max(asking, key=askings.weight))
 
 
@@ -368,7 +387,7 @@ def _told_at_length(question: str, fit: likeness.Fit, card: dict) -> bool:
         return False
     askings = _askings()[1]
     of = max((w for w in likeness.split(question) if not likeness.is_small(w)), key=askings.weight, default="")
-    return of not in _left_over(fit, card) and sum(not likeness.is_small(w) for w in askings.words[fit.at]) > 1
+    return of not in _left_over(fit, card) and sum(not likeness.is_small(w) for w in askings.words(fit.at)) > 1
 
 
 def _left_over(fit: likeness.Fit, card: dict) -> list[str]:
@@ -394,7 +413,7 @@ _TO_DO = re.compile(r"^(?:how (?:to|do i|do you|can i|can you|should i)|can (?:i
 def _too_little(question: str, telling: list[str]) -> bool:
     """"I love you", "thanks", "the leak": one word that tells is no question, unless a card is written for it (`written`).
     Nor is a person's name: "who is Sam" is not the card on "Sam and I"."""
-    return len(telling) < 2 and (all(w in common_words.WORDS or w in likeness.names() for w in telling) or bool(re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)))
+    return len(telling) < 2 and (all(w in common_words.WORDS or w in line_reading.names() for w in telling) or bool(re.search(rf"\b(?:the|that|this) {re.escape(telling[0])}\b", question)))
 
 
 def _nearest(question: str) -> tuple[dict, bool, bool] | None:
@@ -429,7 +448,7 @@ def clearly(question: str) -> tuple[dict, bool, bool] | None:
 
 def names_in(text: str) -> bool:
     """A person's name is said ("tom burnt the dinner"), so it may be a story of theirs."""
-    return any(w in likeness.names() and w not in common_words.WORDS and w not in _asked_words() for w in re.findall(r"[a-z]+", text.lower()))
+    return any(w in line_reading.names() and w not in common_words.WORDS and w not in _asked_words() for w in re.findall(r"[a-z]+", text.lower()))
 
 
 @functools.lru_cache(maxsize=1)

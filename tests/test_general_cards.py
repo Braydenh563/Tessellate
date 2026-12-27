@@ -2,9 +2,12 @@
 
 import json
 import re
+import tracemalloc
 from pathlib import Path
 
 import pytest
+
+from tessellate.ai import composer_known, composer_words_alike as likeness
 
 DATA = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai" / "data"
 PROSE = ("general_explain.json", "general_advice.json")
@@ -118,3 +121,19 @@ def test_lists_are_well_shaped():
         first = row["names"][0]
         assert row["one"] and row["items"] and isinstance(row["whole"], bool), first
         assert len(set(row["items"])) == len(row["items"]), first
+
+
+def test_the_askings_are_compared_without_a_copy_of_their_words():
+    """The card indexes are a fixed cost of the first question: the askings keep their text and one row each, not their words."""
+    likeness._table(), composer_known.cards("advice"), composer_known.cards("explain"), composer_known.cards("facts")
+    traced = tracemalloc.is_tracing()
+    if not traced:
+        tracemalloc.start()
+    try:
+        before = tracemalloc.get_traced_memory()[0]
+        held = composer_known._askings.__wrapped__()  # noqa: SLF001
+        grown = tracemalloc.get_traced_memory()[0] - before
+    finally:
+        if not traced:
+            tracemalloc.stop()
+    assert len(held[1].texts) > 10_000 and grown < 6_000_000, grown

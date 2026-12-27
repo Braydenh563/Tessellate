@@ -10,19 +10,21 @@ What the table cannot tell apart is told apart here: opposites ("hottest", "cold
 
 from __future__ import annotations
 
+import bisect
 import functools
 import math
 import re
 import struct
 import zlib
+from array import array
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from tessellate.ai import common_words
+from tessellate.ai import common_words, line_reading
 from tessellate.core import text_memo
-from tessellate.data import DATA_DIR, table
+from tessellate.data import DATA_DIR
 from tessellate.core.lazyre import kept_rx
 
 if TYPE_CHECKING:
@@ -53,19 +55,27 @@ def warm_table() -> None:
 
 
 @functools.lru_cache(maxsize=1)
-def _table() -> tuple[dict[str, int], np.ndarray]:
+def _table() -> tuple[list[str], array, np.ndarray]:
     """The words and their rows; none when the file is missing or damaged, and then nothing is alike."""
     import numpy as np
 
     try:
         held = (DATA_DIR / "likeness.bin").read_bytes()
         if not held.startswith(MAGIC):
-            return {}, np.zeros((0, 64), np.int8)
+            return [], array("I"), np.zeros((0, 64), np.int8)
         size = struct.unpack(">I", held[6:10])[0]
         words = zlib.decompress(held[10 : 10 + size]).decode().split("\n")
-        return {word: at for at, word in enumerate(words)}, np.frombuffer(held[10 + size :], np.int8).reshape(len(words), -1)
+        order = array("I", sorted(range(len(words)), key=words.__getitem__))
+        return [words[at] for at in order], order, np.frombuffer(held, np.int8, offset=10 + size).reshape(len(words), -1)
     except (OSError, ValueError, struct.error, zlib.error):
-        return {}, np.zeros((0, 64), np.int8)
+        return [], array("I"), np.zeros((0, 64), np.int8)
+
+
+def _place(word: str) -> int:
+    """The word's row, or -1 when the table does not hold it."""
+    words, rows, _ = _table()
+    at = bisect.bisect_left(words, word)
+    return rows[at] if at < len(words) and words[at] == word else -1
 
 
 @functools.lru_cache(maxsize=1)
@@ -76,34 +86,34 @@ def _longest() -> int:
 def _pieces(word: str) -> list[int]:
     """The rows a word is made of: its own, or those of the parts it falls into. A part is never longer than the
     table's longest, so a pasted run of one letter costs its length and not its square."""
-    index, _ = _table()
     out, at = [], 0
     while at < len(word):
-        end = next((e for e in range(min(len(word), at + _longest()), at, -1) if ("##" if at else "") + word[at:e] in index), 0)
-        if not end:
+        for end in range(min(len(word), at + _longest()), at, -1):
+            if (found := _place(("##" if at else "") + word[at:end])) >= 0:
+                break
+        else:
             return out
-        out.append(index[("##" if at else "") + word[at:end]])
+        out.append(found)
         at = end
     return out
 
 
-@text_memo.lru(16384)
-def _row(word: str) -> np.ndarray:
+def _made_row(word: str) -> np.ndarray:
     import numpy as np
 
-    _, rows = _table()
+    rows = _table()[2]
     made = rows[_pieces(word)].astype(np.float32).sum(0)
     size = float(np.linalg.norm(made))
     return made / size if size else made
 
 
+#: Memoised for the words of questions; the askings' rows are built once from `_made_row` and keep none.
+_row = text_memo.lru(2048)(_made_row)
+
+
 def split(text: str) -> tuple[str, ...]:
     return tuple(_ALSO.get(w, w) for w in re.findall(r"[a-z]+(?:\+\+|#)?|\d+(?:\.\d+)?", text.lower().replace("’", "").replace("'", "")))
 
-
-@functools.lru_cache(maxsize=1)
-def names() -> frozenset[str]:
-    return frozenset(table("word_pairs.json")["names"].split())
 
 
 @text_memo.lru(16384)
@@ -117,7 +127,7 @@ def _stem(word: str) -> str:
 
 def is_fixed(word: str) -> bool:
     """A word only itself stands for: a figure, a name, a direction, "longest"."""
-    return word[0].isdigit() or word in _FIXED or len(word) > 5 and word.endswith("est") or word in names() and word not in common_words.WORDS
+    return word[0].isdigit() or word in _FIXED or len(word) > 5 and word.endswith("est") or word in line_reading.names() and word not in common_words.WORDS
 
 
 def is_small(word: str) -> bool:
@@ -143,28 +153,40 @@ class Askings:
     def __init__(self, texts: Iterable[str], group: Iterable[int]) -> None:
         self.texts = list(texts)
         self.group = list(group)
-        self.words = [split(text) for text in self.texts]
         self.wants = [wants(text) for text in self.texts]
+        #: Each asking is split as it is needed and not kept: a list of them all cost more room than everything built from it.
         of: dict[int, set[str]] = {}
-        for at, words in zip(self.group, self.words):
-            of.setdefault(at, set()).update(map(_stem, words))
+        for at, text in zip(self.group, self.texts):
+            of.setdefault(at, set()).update(map(_stem, split(text)))
         self.count = Counter(word for words in of.values() for word in words)
         self.size = len(of)
+        del of
         self.rows = self._all_rows()
 
+    def words(self, at: int) -> tuple[str, ...]:
+        return split(self.texts[at])
+
     def _all_rows(self) -> np.ndarray:
-        """Every asking's row at once: a quarter of a second one at a time, a tenth of that together."""
+        """Every asking's row, a few hundred added up at a time: the whole lot at once took many times its own room."""
         import numpy as np
 
-        if not self.words or not _table()[0]:
-            return np.zeros((0, 64), np.float32)
+        if not self.texts or not _table()[0]:
+            return np.zeros((0, 64), np.float16)
         place: dict[str, int] = {}
-        for word in (w for words in self.words for w in words):
-            place.setdefault(word, len(place))
-        table_ = np.stack([self.weight(word) * _row(word) for word in place])
-        made = np.zeros((len(self.words), table_.shape[1]), np.float32)
-        np.add.at(made, [at for at, words in enumerate(self.words) for _ in words], table_[[place[w] for words in self.words for w in words]])
-        return made / np.maximum(np.linalg.norm(made, axis=1, keepdims=True), 1e-6)
+        for text in self.texts:
+            for word in split(text):
+                place.setdefault(word, len(place))
+        table_ = np.empty((len(place), 64), np.float32)
+        for word, at in place.items():
+            table_[at] = self.weight(word) * _made_row(word)
+        #: Half precision: the order of the near ones holds to the fourth place, at half the room.
+        out = np.empty((len(self.texts), 64), np.float16)
+        for start in range(0, len(self.texts), 512):
+            said = [split(text) for text in self.texts[start : start + 512]]
+            made = np.zeros((len(said), 64), np.float32)
+            np.add.at(made, [at for at, words in enumerate(said) for _ in words], table_[[place[w] for words in said for w in words]])
+            out[start : start + len(said)] = made / np.maximum(np.linalg.norm(made, axis=1, keepdims=True), 1e-6)
+        return out
 
     def weight(self, word: str) -> float:
         """A word that few askings use says more."""
@@ -208,7 +230,7 @@ class Askings:
 
     def widened(self, question: str, fit: Fit) -> Fit:
         """A fit read against every asking of its group together: one names the noise, another the night."""
-        together = tuple(word for at, group in enumerate(self.group) if group == self.group[fit.at] for word in self.words[at])
+        together = tuple(word for at, group in enumerate(self.group) if group == self.group[fit.at] for word in self.words(at))
         said, missing = self._held(split(question), together)
         return replace(fit, score=fit.score + 0.35 * (said - fit.said), said=said, missing=missing)
 
@@ -225,8 +247,9 @@ class Askings:
         wanted = wants(question)
         best: dict[int, Fit] = {}
         for at in np.argpartition(-near, min(_CLOSER_LOOK, len(near) - 1))[:_CLOSER_LOOK]:
-            said, missing = self._held(words, self.words[at])
-            held, _ = self._held(self.words[at], words)
+            theirs = self.words(at)
+            said, missing = self._held(words, theirs)
+            held, _ = self._held(theirs, words)
             other = bool(wanted and self.wants[at] and wanted != self.wants[at])
             score = 0.45 * float(near[at]) + 0.35 * said + 0.2 * held - 0.12 * other
             if score > (best[self.group[at]].score if self.group[at] in best else -1.0):
