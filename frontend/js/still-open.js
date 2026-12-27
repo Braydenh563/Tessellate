@@ -244,7 +244,7 @@
     const who = row.person?.replace(/^The /, "the ");
     if (who) line.append(part("span", "", row.side === "theirs" ? `Waiting on ${who}` : `Promised to ${who}`));
     const when = whenWords(row);
-    if (when) line.append(part("span", row.late && row.group !== "later" ? "is-late" : "", when));
+    if (when) line.append(part("span", row.late && row.group !== "later" ? "open-when is-late" : "open-when", when));
     if (!when && !row.person && row.kind === "reminder") line.append(part("span", "", "Reminder"));
     if (row.note_title && row.note_title !== row.what) line.append(part("span", "open-note", row.note_title));
     return line;

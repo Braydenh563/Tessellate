@@ -290,7 +290,7 @@
     //: unfold; a shallower one, or a width the record cannot answer, is the full `fitDock`.
     plan(dock, width) {
       const was = dockFits.records.get(dock);
-      if (dock.dataset?.bar) return "none"; // its controls are in the page's bar (blend.js `blend.bar`)
+      if (dock.dataset?.bar) return "none"; // blend.js `blend.bar` holds its controls
       if (!was || !dock.offsetParent) return "full";
       //: The fit depends on the width alone, so the width a full fit just settled is answered, not fitted again
       //: (L-general-535: the Graph dock was fitted twice at 684px, 67 and 71ms at 4x, an echo of its own fold).
@@ -349,8 +349,7 @@
     //: nothing (36ms of style on a Notes press at 4x, INBOX 1534). This runs in
     //: the observer's report, where the layout is clean.
     if (!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)) return Object.assign(dockFits.note(dock, width, 0, false), { level: 0, at: width });
-    foldDockArrange(dock, false);
-    foldDockActions(dock, false);
+    fitDock.open(dock);
     let level = 0;
     if (dockFits.note(dock, width, 0, dockTight(dock)).t[0] >= width) {
       dockFits.step(dock, 1);
@@ -365,11 +364,11 @@
     record.at = width;
   }
 
-  //: Everything a dock had folded away, out again and in its own places, whatever its width.
+  //: All a dock folded away, out again.
   fitDock.open = (dock) => {
     foldDockArrange(dock, false);
     foldDockActions(dock, false);
-    dockFits.records.delete(dock);
+    return dockFits.records;
   };
 
   function initDockFolding() {

@@ -880,7 +880,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  min-height: 2.75rem;
+  padding-block: 0.75rem;
   color: var(--muted);
   font-size: var(--text-sm);
   line-height: 1.4;
@@ -1191,7 +1191,7 @@
 }
 /* The open one: the head of its field. */
 :root[data-design="blend"] #browse.blend-wall #category-list#category-list > li.is-open {
-  min-height: 3rem;
+  min-height: var(--control-h-row);
   margin-top: 0.25rem;
   padding-top: 0.5rem;
   background: var(--field);
@@ -1721,10 +1721,6 @@
     padding: 0;
     overflow: hidden;
   }
-
-  
-
-  
 
   
 
@@ -2794,12 +2790,10 @@
   :root[data-design="blend"] {
   }
   :root[data-design="blend"] #tab-library,
-  :root[data-design="blend"] #tab-reminders,
   :root[data-design="blend"] #tab-timeline,
   :root[data-design="blend"] #tab-graph {
     padding: 0;
   }
-  :root[data-design="blend"] :is(#library-view-documents, .library-view-section, #reminder-list-card, #tab-timeline > .card) .dock:first-child,
   :root[data-design="blend"] .library-view-section > .dock,
   :root[data-design="blend"] #graph-card .graph-overlay > .dock {
     position: sticky;
@@ -2826,16 +2820,7 @@
     margin: 0;
     padding: 0;
   }
-  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline) .dock-search {
-    width: 11rem;
-    min-width: 8rem;
-    flex: 0 1 11rem;
-  }
-  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline, #tab-graph) .dock .dock-group,
-  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline, #tab-graph) .dock .dock-actions,
-  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline, #tab-graph) .dock .seg {
-    flex-wrap: nowrap;
-  }
+
   /* The words say it; the picture beside each said it again. */
   :root[data-design="blend"] #tab-timeline .doc-dock-menu-btn > i:first-child,
   :root[data-design="blend"] #graph-card .doc-dock-menu-btn > i:first-child,
@@ -2867,23 +2852,9 @@
     padding-right: calc(var(--line-end) - 0.5rem);
   }
   /* Reminders: the form and the month are the column; the list is the page. */
-  :root[data-design="blend"] #tab-reminders:not(.hidden) {
-    gap: 0;
-  }
-  :root[data-design="blend"] .reminders-rail {
-    height: 100dvh;
-    padding: 0.75rem 1rem;
-    border-right: 1px solid var(--line);
-  }
-  :root[data-design="blend"] #tab-reminders .card {
-    padding: 0;
-  }
-  :root[data-design="blend"] #tab-reminders #reminder-list-card {
-    padding: 0 1.25rem 3rem 1.75rem;
-  }
-  :root[data-design="blend"] #reminder-groups {
-    max-width: 52rem;
-  }
+
+  
+
   
 }
 /* A thing in the Library is its name and when, under its own picture where it has one. */
@@ -2915,13 +2886,7 @@
 :root[data-design="blend"] .library-card-icon {
   color: var(--muted);
 }
-:root[data-design="blend"] #tab-reminders .notif-blocked {
-  max-width: 52rem;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--muted);
-}
+
 :root[data-design="blend"] .library-card-when {
   margin: 0;
   padding: 0;
@@ -2932,22 +2897,7 @@
 }
 
 /* A reminder's quick changes come over the end of its row, so its words have the row until you reach for them. */
-@media (min-width: 600px) {
-  :root[data-design="blend"] #reminder-list-card .entry-list > li {
-    position: relative;
-  }
-  :root[data-design="blend"] #reminder-list-card .reminder-main {
-    padding-right: 2.75rem;
-  }
-  :root[data-design="blend"] #reminder-list-card .entry-list > li .entry-actions {
-    position: absolute;
-    inset: 0.25rem 0 auto auto;
-    flex-wrap: nowrap;
-    width: auto;
-    background: var(--ground);
-  }
-  
-}
+
 /* A view is a word at every width, never a picture to be learned. */
 :root[data-design="blend"] #timeline-view-seg i {
   display: none;
@@ -3316,9 +3266,7 @@
   :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category {
     flex: 0 0 5.5rem;
   }
-  :root[data-design="blend"] #tab-reminders:not(.hidden) {
-    grid-template-columns: 20rem minmax(0, 1fr);
-  }
+  
 }
 @media (min-width: 1100px) {
   :root[data-design="blend"] .blend-line > .blend-title {
@@ -3359,10 +3307,7 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
-  
-  :root[data-design="blend"] :is(#tab-library, #tab-reminders, #tab-timeline, #tab-graph) .dock {
-    padding-right: 0;
-  }
+
   :root[data-design="blend"] #tab-chat > .layout,
   :root[data-design="blend"] #chat-sidebar,
   :root[data-design="blend"] #chat-main,
@@ -3451,9 +3396,7 @@
     display: none;
   }
   /* The line says where you are; the page does not say it again. */
-  :root[data-design="blend"] #tab-reminders .dock-identity > h2 {
-    display: none;
-  }
+  
   :root[data-design="blend"] #timeline-count {
     display: none;
   }
@@ -5247,9 +5190,7 @@
   :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > .dock-actions {
     margin-left: auto;
   }
-  :root[data-design="blend"] #reminder-list-card .dock > .dock-actions {
-    margin-left: auto;
-  }
+  
   :root[data-design="blend"] #graph-card .dock-find {
     margin-right: auto;
   }
@@ -5334,12 +5275,7 @@
     padding: 0 var(--line-end) 0 2rem;
   }
 }
-@media (min-width: 600px) {
-  :root[data-design="blend"] #reminder-month {
-    flex: none;
-    height: auto;
-  }
-}
+
 /* On a very wide window the app keeps an answer's sources in a column of their own, so the answer does not repeat them. */
 :root[data-design="blend"] #tab-chat > .layout.has-aside .blend-sources {
   display: none;
@@ -5431,9 +5367,7 @@
 :root[data-design="blend"] .blend-source-acts > .blend-more {
   margin: 0;
 }
-@media (max-width: 819.98px) {
-  
-}
+
 @media (max-width: 599.98px) {
   /* Every row has its rule. */
   :root[data-design="blend"] #library-view-documents .library-list > .library-card.library-card.library-card {
@@ -5964,7 +5898,6 @@
 
 @media (max-width: 819.98px) {
 
-  
   :root[data-design="blend"] .blend-room > .blend-room-says {
     margin-bottom: 1rem;
     font-size: var(--text-lg);
@@ -6273,16 +6206,7 @@
   }
 }
 /* A small calendar's chosen day is a chosen place, in ink; what is on a day is said quietly. */
-:root[data-design="blend"] :is(#tab-reminders, #tab-timeline) .timeline-monthday.ghost.small[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--ground);
-}
-:root[data-design="blend"] #tab-reminders .timeline-monthday.is-written::after {
-  background: var(--muted);
-}
-:root[data-design="blend"] :is(#tab-reminders, #tab-timeline) .timeline-monthday.ghost.small[aria-pressed="true"]::after {
-  background: var(--ground);
-}
+
 /* The Library in a narrow window: the find field gives way, never the menu after it, and a row's words stand under
    its name, clear of its menu. */
 :root[data-design="blend"] #tab-library .dock > .dock-find {
@@ -6806,7 +6730,6 @@
   :root[data-design="blend"] #top-bar > .header-cluster-nav {
     margin-left: clamp(-0.9rem, (100vw - 22.4rem) * 99, 0rem);
   }
-  :root[data-design="blend"] #tab-reminders .notif-blocked.notif-blocked,
   :root[data-design="blend"] #tab-timeline .timeline-daystrip-head.timeline-daystrip-head {
     flex-wrap: nowrap;
   }
@@ -6817,13 +6740,7 @@
   :root[data-design="blend"] #timeline-days-earlier {
     margin-left: -0.75rem;
   }
-  :root[data-design="blend"] #tab-reminders .notif-blocked > .notif-say {
-    flex: 1 1 0;
-    min-width: 5.5rem;
-  }
-  :root[data-design="blend"] #tab-reminders .notif-blocked > .notif-how {
-    padding-inline: 0.6rem;
-  }
+
   :root[data-design="blend"] #top-bar .header-controls {
     gap: 0;
   }
@@ -7401,14 +7318,7 @@
   font-weight: 600;
   line-height: 1.3;
 }
-@media (min-width: 1100px) {
-  :root[data-design="blend"] :is(#tab-timeline, #tab-reminders, #tab-library) .dock .dock-search.dock-search {
-    flex: 1 1 11rem;
-    width: auto;
-    min-width: 11rem;
-    max-width: 22rem;
-  }
-}
+
 @media (min-width: 600px) {
   /* The place you are in is said by its tile; heavier letters only pushed the word against the tile's edge. */
   :root[data-design="blend"] #top-bar #tab-bar > button[role="tab"].active .tab-label {
@@ -7420,14 +7330,7 @@
     font-size: 1rem;
     white-space: normal;
   }
-  :root[data-design="blend"] #tab-reminders .dock .dock-search.dock-search {
-    flex: 1 1 11rem;
-    width: auto;
-    max-width: 22rem;
-  }
-  :root[data-design="blend"] #tab-reminders#tab-reminders .dock.dock > .dock-actions {
-    margin-left: auto;
-  }
+
   
   :root[data-design="blend"] #dash-customise .dock-word {
     position: absolute;
@@ -7575,9 +7478,7 @@
     width: auto;
     max-width: calc(100% - 1rem);
   }
-  :root[data-design="blend"] #tab-reminders .notice {
-    margin-bottom: 1rem;
-  }
+  
   :root[data-design="blend"] .note-page-list .entry-meta > :where(span):first-child,
   :root[data-design="blend"] .note-page-list .entry-meta > :where(button):first-child,
   :root[data-design="blend"] .note-page-list .entry-meta > :where(a):first-child,
@@ -8338,16 +8239,11 @@
     display: block;
   }
   :root[data-design="blend"] #tab-library:not(#glide),
-  :root[data-design="blend"] #tab-reminders:not(#glide),
   :root[data-design="blend"] #tab-timeline:not(#glide),
   :root[data-design="blend"] #tab-graph:not(#glide) {
     padding-top: var(--bar);
   }
-  :root[data-design="blend"] :where(#graph-card):is(#graph-card, #tab-timeline > .card, .reminders-rail):not(#glide),
-  :root[data-design="blend"] :where(#tab-timeline > .card):is(#graph-card, #tab-timeline > .card, .reminders-rail):not(#glide),
-  :root[data-design="blend"] :where(.reminders-rail):is(#graph-card, #tab-timeline > .card, .reminders-rail):not(#glide) {
-    height: calc(100dvh - var(--bar));
-  }
+  
 }
 :root[data-design="blend"] body[data-tab="library"] > .blend-line > .blend-title {
   display: none;
@@ -8501,7 +8397,6 @@
   }
 }
 @media (min-width: 600px) {
-  :root[data-design="blend"] .blend-here > [data-of="reminders"] > h2,
   :root[data-design="blend"] .timeline-daystrip-name,
   :root[data-design="blend"] #timeline-options-menu .timeline-options-word,
   :root[data-design="blend"] #timeline-options-menu .dock-menu-caret {
@@ -8538,10 +8433,7 @@
   :root[data-design="blend"] .blend-here .select-opener:not(#glide):hover {
     background: color-mix(in srgb, var(--ink) 7%, transparent);
   }
-  :root[data-design="blend"] :where(.library-view-section):is(.library-view-section, #reminder-list-card):not(#glide),
-  :root[data-design="blend"] :where(#reminder-list-card):is(.library-view-section, #reminder-list-card):not(#glide) {
-    padding-top: 0.75rem;
-  }
+  
 }
 @media (min-width: 1100px) {
   /* The map's own search and what it shows stand on it, at the corner every page looks through itself from. */
@@ -8944,11 +8836,7 @@
   :root[data-design="blend"] #top-bar > .blend-here button {
     margin-left: -0.75rem;
   }
-  :root[data-design="blend"] :where(#tab-library .library-view-section > .card.card):is(#tab-library .library-view-section > .card.card, #tab-reminders .card.card, #tab-timeline > .card.card):not(#glide),
-  :root[data-design="blend"] :where(#tab-reminders .card.card):is(#tab-library .library-view-section > .card.card, #tab-reminders .card.card, #tab-timeline > .card.card):not(#glide),
-  :root[data-design="blend"] :where(#tab-timeline > .card.card):is(#tab-library .library-view-section > .card.card, #tab-reminders .card.card, #tab-timeline > .card.card):not(#glide) {
-    padding-inline: 0;
-  }
+  
   /* A row that sets something: its name at the left, what it is set to at the right, one line. */
   :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(.dock-arrange):is(.dock-arrange, .dock-menu-section:has(> .select-shell)):not(#glide),
   :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(.dock-menu-section:has(> .select-shell)):is(.dock-arrange, .dock-menu-section:has(> .select-shell)):not(#glide) {
@@ -9010,8 +8898,7 @@
     order: 0;
   }
   /* The ways to see a page are words on one line, the chosen one underlined, whichever page it is. */
-  :root[data-design="blend"] #timeline-view-seg:not(#glide):not(#glide),
-  :root[data-design="blend"] #reminder-filter:not(#glide):not(#glide) {
+  :root[data-design="blend"] #timeline-view-seg:not(#glide):not(#glide) {
     display: flex;
     flex: 1 0 100%;
     gap: 1.5rem;
@@ -9022,17 +8909,7 @@
     border: 0;
     border-bottom: 1px solid var(--line);
   }
-  :root[data-design="blend"] :is(#timeline-view-seg, #reminder-filter) > button:not(#glide):not(#glide) {
-    flex: none;
-    width: auto;
-    padding: 0;
-    background: none;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    box-shadow: none;
-    color: var(--muted);
-    font-size: var(--text-base);
-  }
+  
   /* **One line under the name**: the ways to see the page in words, and what orders it at the other edge. Looking through
      the page is the sign beside "...", and its field takes a line of its own only while it is wanted. */
   :root[data-design="blend"] .tab-page .dock[data-bar]:not([data-bar="notes"], #glide) {
@@ -9104,10 +8981,7 @@
   }
 }
 @media (max-width: 599.98px) {
-  :root[data-design="blend"] :is(#timeline-view-seg, #reminder-filter) > button.active:not(#glide):not(#glide) {
-    background: none !important;
-  }
-  
+
   /* A chosen row's grey runs to both edges, so its words keep the page's margin and are never tight in their box. */
   
   :root[data-design="blend"] #graph-card .graph-overlay:not(#glide) {
@@ -9537,4 +9411,461 @@
 }
 :root[data-design="blend"] #ask #ask-history-list > li:not(#glide):hover {
   background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+/* --- Reminders --------------------------------------------------------------------------------------------------------
+   What is coming, by the day it is due: near things large, far things small, the time in a column of its own, and the
+   months at the side. The lists are one line of words; adding one is the box, or the sheet New reminder opens. */
+:root[data-design="blend"] .blend-words {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+:root[data-design="blend"] .blend-words > button:not(#glide):not(#glide) {
+  width: auto;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0 0.625rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+:root[data-design="blend"] .blend-words > button:first-child:not(#glide):not(#glide) {
+  margin-left: -0.625rem;
+}
+:root[data-design="blend"] .blend-words > button:not(#glide):not(#glide):is(:hover, [aria-pressed="true"]) {
+  color: var(--ink);
+}
+:root[data-design="blend"] .blend-words > button[aria-pressed="true"]:not(#glide):not(#glide) {
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-words > button > small {
+  margin-left: 0.375rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+/* Everything at once is a row of the page's menu; while it is chosen, the line says so. */
+:root[data-design="blend"] .blend-words > [data-list="all"]:not([aria-pressed="true"]),
+:root[data-design="blend"] #tab-reminders > .reminders-views.reminders-views,
+:root[data-design="blend"] #reminder-list-card .dock > .dock-arrange:not(#glide):not(#glide),
+:root[data-design="blend"] .blend-aside,
+:root[data-design="blend"] .reminder-group-head:not([data-kept]) > .group-count,
+:root[data-design="blend"] #reminder-groups .row-quick.row-quick,
+:root[data-design="blend"] .blend-here > :is([data-of="still-open"], [data-of="reminders"]) > h2,
+:root[data-design="blend"] body[data-tab="reminders"] > .blend-line > .blend-title {
+  display: none;
+}
+:root[data-design="blend"] #tab-reminders:not(.hidden):not(#glide) {
+  display: block;
+  padding: 0 var(--page-gutter) 6rem;
+}
+:root[data-design="blend"] #tab-reminders > .card.card:not(.hidden):not(#glide) {
+  display: block;
+  width: auto;
+  max-width: 44rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+/* Notifications off: one quiet line, its way out beside it. */
+:root[data-design="blend"] #tab-reminders .notif-blocked:not(.hidden):not(#glide) {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] #tab-reminders .notif-blocked > button:not(.icon-only):not(#glide) {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  text-underline-offset: 0.25em;
+}
+:root[data-design="blend"] :is(.reminder-group-head, .open-head):not(#glide) {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 2.5rem 0 0.5rem;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 1.3;
+}
+:root[data-design="blend"] #reminder-groups > .reminder-group-head:first-child,
+:root[data-design="blend"] #still-open .open-group:first-child > .open-head {
+  margin-top: 0;
+}
+:root[data-design="blend"] #still-open .open-head > i,
+:root[data-design="blend"] #still-open .open-head > .open-count {
+  display: none;
+}
+:root[data-design="blend"] #reminder-groups .entry-list {
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #reminder-groups .entry-list > li:not(#glide) {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+:root[data-design="blend"] #reminder-groups .entry-list > li:not(.is-editing) > .entry-meta:not(#glide) {
+  display: grid;
+  grid-template-columns: 6.5rem 1.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 1rem;
+  padding: 0.5rem 0;
+}
+:root[data-design="blend"] .blend-at {
+  color: var(--muted);
+  font-size: var(--text-base);
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+:root[data-design="blend"] #reminder-groups .overdue .blend-at {
+  color: var(--ink);
+  font-weight: 600;
+}
+:root[data-design="blend"] .reminder-facts > .entry-date.is-told {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The name in its own hand, larger the nearer it is; what it hangs on beside it, or under it where there is no room. */
+:root[data-design="blend"] #reminder-groups .reminder-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+}
+:root[data-design="blend"] #reminder-groups .reminder-text {
+  font-family: var(--own-words);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+:root[data-design="blend"] #reminder-groups .reminder-facts {
+  position: relative; /* holds the whole date, kept for a screen reader, inside the row */
+  gap: 0 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5rem;
+}
+:root[data-design="blend"] #reminder-groups :is([data-group="Overdue"], [data-group="Today"], [data-group="Tomorrow"]) .reminder-text {
+  flex: 1 0 100%;
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+}
+:root[data-design="blend"] #reminder-groups :is([data-group="Overdue"], [data-group="Today"], [data-group="Tomorrow"]) .blend-at {
+  line-height: 1.75rem;
+}
+:root[data-design="blend"] #reminder-groups :is([data-group="Later"], [data-group="Done"], [data-group="Done recently"]) .reminder-text {
+  font-size: 1rem;
+  font-weight: 400;
+}
+:root[data-design="blend"] #reminder-groups li.priority-high .reminder-facts > .chip-priority {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* The box to tick wears its note's subject. */
+:root[data-design="blend"] #reminder-groups .entry-meta > input[type="checkbox"]:not(#glide) {
+  margin: calc((1.5rem - var(--target-min)) / 2) calc((1.5rem - var(--target-min)) / 2);
+}
+:root[data-design="blend"] #reminder-groups :is([data-group="Overdue"], [data-group="Today"], [data-group="Tomorrow"]) .entry-meta > input[type="checkbox"]:not(#glide) {
+  margin-top: calc((1.75rem - var(--target-min)) / 2);
+}
+:root[data-design="blend"] #reminder-groups .entry-meta > input[type="checkbox"]:not(#glide)::before {
+  border: 1.5px solid var(--subject, var(--muted));
+  background: color-mix(in oklab, var(--subject, var(--muted)) 12%, var(--ground));
+}
+:root[data-design="blend"] #reminder-groups .entry-meta > input[type="checkbox"]:not(#glide):is(:hover, :focus-visible)::before {
+  background: color-mix(in oklab, var(--subject, var(--muted)) 30%, var(--ground));
+}
+:root[data-design="blend"] #reminder-groups .entry-meta > input[type="checkbox"]:not(#glide):checked::before {
+  background: var(--subject, var(--muted));
+}
+:root[data-design="blend"] #reminder-groups .entry-actions.entry-actions:not(#glide) {
+  margin: calc((1.5rem - var(--target-min)) / 2) 0 0;
+}
+/* The months: words for days, one black square for today, a small hexagon for each thing due. */
+:root[data-design="blend"] #reminder-month:not(.hidden):not(#glide) {
+  display: block;
+}
+:root[data-design="blend"] #reminder-month > .timeline-monthpop-head {
+  justify-content: flex-start;
+  gap: 0;
+  min-height: var(--target-min);
+}
+:root[data-design="blend"] #reminder-month > .timeline-monthpop-head > .timeline-monthpop-title {
+  order: -1;
+  flex: 1;
+  padding-left: 0.625rem;
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] #reminder-month > .timeline-monthpop-grid ~ .timeline-monthpop-head {
+  margin-top: 1.5rem;
+}
+:root[data-design="blend"] #reminder-month > .timeline-monthpop-grid ~ .timeline-monthpop-head > button {
+  display: none;
+}
+:root[data-design="blend"] #reminder-month > .timeline-monthpop-grid {
+  gap: 0;
+}
+:root[data-design="blend"] #reminder-month .timeline-monthday.ghost.small:not(#glide) {
+  min-height: var(--control-h-rail);
+  padding: 0 0 0.25rem;
+  border: 0;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+:root[data-design="blend"] #reminder-month .timeline-monthday:not(#glide)::after {
+  content: none;
+}
+:root[data-design="blend"] #reminder-month .timeline-monthday.is-past:not(#glide) {
+  color: var(--muted);
+}
+:root[data-design="blend"] #reminder-month .timeline-monthday.is-today:not(#glide) {
+  color: var(--ground);
+  font-weight: 600;
+}
+:root[data-design="blend"] #reminder-month .timeline-monthday.is-today:not(#glide)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.25rem 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+}
+:root[data-design="blend"] #reminder-month .timeline-monthday[aria-pressed="true"]:not(#glide) {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+:root[data-design="blend"] #reminder-month .timeline-monthday {
+  isolation: isolate;
+}
+:root[data-design="blend"] .blend-dots {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.1875rem;
+}
+:root[data-design="blend"] .blend-dots > i {
+  width: 0.4375rem;
+  aspect-ratio: 0.88;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--subject, var(--muted));
+}
+:root[data-design="blend"] .timeline-monthday.is-noted > .blend-dots > i {
+  background: var(--line);
+}
+/* What only a note names keeps the calendar's mark where the others have a box to tick. */
+:root[data-design="blend"] #dates-ahead .entry-meta > .date-ahead-mark {
+  grid-column: 2;
+  justify-self: center;
+  line-height: 1.5rem;
+}
+:root[data-design="blend"] :is(#dates-ahead .entry-actions > button.ghost.small, #still-open .list-add > button, #still-open .open-look):not(.icon-only):not(#glide) {
+  padding-inline: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Still open: the same rows, with no hour to stand by: the day they are due is at the end of the line. */
+:root[data-design="blend"] #still-open .open-groups:not(#glide) {
+  display: block;
+  margin: 0;
+}
+:root[data-design="blend"] #still-open .open-row:not(#glide) {
+  position: relative;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border: 0;
+}
+:root[data-design="blend"] #still-open .open-body {
+  position: relative; /* a swipe moves it, so it is what the day hangs from on every screen */
+}
+:root[data-design="blend"] #still-open .open-row > .task-check {
+  margin: calc((1.5rem - var(--target-min)) / 2);
+}
+:root[data-design="blend"] #still-open .open-row .task-check-box {
+  border: 1.5px solid var(--subject, var(--muted));
+  background: color-mix(in oklab, var(--subject, var(--muted)) 12%, var(--ground));
+}
+:root[data-design="blend"] #still-open .open-row > .row-quick {
+  display: none;
+}
+:root[data-design="blend"] #still-open .open-row > .menu-wrap {
+  margin: calc((1.5rem - var(--target-min)) / 2) 0 0;
+}
+:root[data-design="blend"] #still-open .open-what:not(#glide) {
+  min-height: 0;
+  padding: 0 9rem 0 0;
+  font-family: var(--own-words);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+:root[data-design="blend"] #still-open .open-facts:not(#glide) {
+  gap: 0 0.75rem;
+  margin: 0;
+  line-height: 1.5rem;
+}
+:root[data-design="blend"] #still-open .open-facts > *::after {
+  content: none;
+}
+:root[data-design="blend"] #still-open .open-note::before {
+  content: "from ";
+}
+:root[data-design="blend"] #still-open .open-when {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] #still-open .open-when.is-late {
+  color: var(--ink);
+  font-weight: 600;
+}
+:root[data-design="blend"] #still-open .open-nothing {
+  padding: 0.5rem 0;
+}
+/* A phone: the box, the words, and when at the end, with what else can be done under it. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #tab-reminders > .blend-words {
+    margin-bottom: 1rem;
+  }
+  :root[data-design="blend"] #reminder-groups .entry-list > li:not(.is-editing) > .entry-meta:not(#glide) {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    gap: 0 0.875rem;
+    padding: 0.375rem 0;
+  }
+  :root[data-design="blend"] #reminder-groups .entry-meta > :is(input[type="checkbox"], .date-ahead-mark):not(#glide) {
+    grid-area: 1 / 1 / 3;
+    justify-self: center;
+  }
+  :root[data-design="blend"] #reminder-groups .entry-list .reminder-main:not(#glide) {
+    display: flex;
+    grid-area: 1 / 2 / 3;
+  }
+  :root[data-design="blend"] #reminder-groups .entry-meta > .blend-at {
+    grid-area: 1 / 3;
+    font-size: var(--text-sm);
+  }
+  :root[data-design="blend"] #reminder-groups .entry-meta > .entry-actions.entry-actions:not(#glide) {
+    grid-area: 2 / 3;
+    justify-self: end;
+    margin: -0.625rem -0.8125rem -0.625rem 0;
+  }
+  :root[data-design="blend"] #reminder-groups :is([data-group="Overdue"], [data-group="Today"], [data-group="Tomorrow"]) .reminder-text {
+    font-size: 1.25rem;
+  }
+  :root[data-design="blend"] #still-open .open-row:not(#glide) {
+    gap: 0.875rem;
+    padding: 0.375rem 0;
+  }
+  :root[data-design="blend"] #still-open .open-what:not(#glide) {
+    padding: 0;
+  }
+  :root[data-design="blend"] #still-open .open-row:has(.open-when) .open-what:not(#glide) {
+    padding-right: 5rem;
+  }
+  :root[data-design="blend"] #still-open .open-when {
+    right: -2.8125rem;
+    font-size: var(--text-sm);
+  }
+  :root[data-design="blend"] #still-open .open-row > .menu-wrap {
+    margin: 0.875rem -0.8125rem -0.5rem 0;
+  }
+}
+:root[data-design="blend"] .reminder-day:not(#glide) {
+  margin-top: 1.5rem;
+  padding: 0 0 0 0.625rem;
+  border: 0;
+}
+:root[data-design="blend"] .reminder-day > h3 {
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] .reminder-day-acts {
+  gap: 0 1.25rem;
+}
+:root[data-design="blend"] .reminder-day-acts > button:not(#glide) {
+  padding-inline: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+:root[data-design="blend"] .reminder-day-words {
+  font-family: var(--own-words);
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] body[data-tab="reminders"] > .blend-line.blend-line {
+    padding-left: 2rem;
+    border-bottom: 0;
+  }
+  :root[data-design="blend"] #tab-reminders:not(.hidden):not(#glide) {
+    padding-top: calc(var(--bar) + 1rem);
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] body[data-tab="reminders"] > .blend-line.blend-line {
+    padding-left: 4rem;
+  }
+  :root[data-design="blend"] #tab-reminders.is-still-open > .blend-aside {
+    display: block;
+    grid-area: 1 / 2;
+    align-self: start;
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  :root[data-design="blend"] #tab-reminders:not(.hidden):not(#glide) {
+    display: grid;
+    grid-template: 1fr / minmax(0, 44rem) 16.25rem;
+    justify-content: space-between;
+    gap: 3rem;
+    max-width: 84rem;
+    margin: 0;
+    padding: calc(var(--bar) + 1rem) 2rem 4rem 4rem;
+  }
+  :root[data-design="blend"] #tab-reminders > .card.card:not(.hidden):not(#glide) {
+    grid-area: 1 / 1;
+  }
+  :root[data-design="blend"] #tab-reminders > .reminders-rail:not(#glide) {
+    grid-area: 1 / 2;
+    top: 0;
+    height: auto;
+    max-height: calc(100dvh - var(--bar) - 1rem);
+    padding: 0;
+    border: 0;
+  }
+  :root[data-design="blend"] .reminders-rail > #reminder-compose:not(#glide) {
+    display: none;
+  }
 }

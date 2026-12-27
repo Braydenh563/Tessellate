@@ -1026,18 +1026,6 @@ async function loadReminders() {
     none.className = "muted";
     none.textContent = loadReminders.none(q);
     groupsBox.appendChild(none);
-    if (q) {
-      const clear = document.createElement("button");
-      clear.type = "button";
-      clear.className = "link-button";
-      clear.textContent = "Clear search";
-      clear.addEventListener("click", () => {
-        $("reminder-search").value = "";
-        $("reminder-search").focus();
-        loadReminders();
-      });
-      none.append(" ", clear);
-    }
   }
 
   if (!wantDone && !q && openRows.length <= REMINDERS_SHORT) groups["Done recently"] = donePage.rows;

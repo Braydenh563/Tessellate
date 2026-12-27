@@ -235,8 +235,7 @@ const LOOK = {
   if (CSS.supports("background", page)) _r.style.setProperty("--page", page);
 })();
 
-//: **The blended design, for comparing only** (design/blend/system.md): `?design=blend` or `?design=now` chooses, and the
-//: choice is kept. Its sheet and script are fetched only here; when one look is agreed the other goes, and this block too.
+//: **The blended design** (design/blend/system.md): `?design=blend` or `?design=now` chooses, and the choice is kept.
 (function () {
   const asked = /[?&]design=(blend|now)(?:&|$)/.exec(location.search)?.[1];
   //: Kept through `prefs`, which loads at the end of the body; this boot reads the address itself.
@@ -251,9 +250,9 @@ const LOOK = {
     sheet.href = `${href}?${version}`;
     document.head.appendChild(sheet);
   }
-  for (const src of ["/js/blend.js", "/js/blend-land.js", "/js/blend-wall.js", "/js/blend-library.js"]) {
+  for (const src of ["", "-land", "-wall", "-library", "-days"]) {
     const script = document.createElement("script");
-    script.src = `${src}?${version}`;
+    script.src = `/js/blend${src}.js?${version}`;
     script.async = false; // in this order, and neither holds the page up
     document.head.appendChild(script);
   }

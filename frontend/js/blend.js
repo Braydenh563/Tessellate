@@ -235,7 +235,7 @@ blend.bar = (line) => {
   const take = (dock, tab) => {
     const key = dock.dataset.dockName;
     //: Whatever a narrow bar had folded away comes out first, so the same things are always in the same places.
-    fitDock.open(dock);
+    fitDock.open(dock).delete(dock);
     dock.dataset.bar = key;
     const part = (name) => dock.querySelector(`:scope > .${name}`);
     const help = dock.querySelector(".graph-help-toggle");
@@ -255,7 +255,8 @@ blend.bar = (line) => {
     if (phone && tab === "graph") $("graph-search").placeholder = "Search graph";
     //: The line names the part of Notes already, so its bar gives its menu alone, at every width.
     const part_of = phone || tab === "notes";
-    const views = phone && ["timeline", "reminders", "library"].includes(tab) ? null : part("dock-arrange");
+    //: Which of the lists is one line of words of the design's own (blend-days.js).
+    const views = tab === "reminders" ? null : phone && ["timeline", "library"].includes(tab) ? null : part("dock-arrange");
     const words = part_of ? set(here, key, part("dock-nav")) : set(here, key, ...[...(part("dock-identity")?.children || [])].filter((n) => n !== help), ...(!views ? [] : [...views.children].filter((n) => n !== more && n.id !== "graph-people-group" && !n.querySelector?.("#graph-people-group"))));
     const kept = ["timeline-jump-today", "graph-options-toggle"];
     const rest = [...(part("dock-actions")?.children || [])].filter((n) => n !== more && n !== help && !kept.includes(n.id) && !n.matches(".dock-fab-slot"));
@@ -322,7 +323,7 @@ blend.bar = (line) => {
       const phone = !blend.wide.matches;
       const section = document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
       if (section === "ask") blend.ask();
-      const page = { notes: (phone || section === "ask") && `#${section}`, library: `#${kind}`, reminders: "#reminder-list-card", timeline: "#tab-timeline", graph: "#graph-card" }[tab];
+      const page = { notes: (phone || section === "ask") && `#${section}`, library: `#${kind}`, reminders: tab === "reminders" && blend.reminders.page(), timeline: "#tab-timeline", graph: "#graph-card" }[tab];
       const dock = page ? [...document.querySelectorAll(`${page} .dock[data-dock-name]`)].find((d) => !d.closest("#wb-canvas-view")) : null;
       //: A page of the Library is chosen before it is shown: measured, and set, once it is.
       if (dock && !dock.dataset.bar && !dock.parentElement.offsetWidth) return void (line.dataset.of = "", show(""), setTimeout(() => dock.parentElement.offsetWidth && blend.shell.place(), 60));
@@ -335,6 +336,7 @@ blend.bar = (line) => {
       if (tab === "dashboard" && !tools.querySelector('[data-of="dashboard"]')) set(tools, "dashboard", $("dash-more"), $("dash-customise"), $("dash-help-toggle"));
       blend.tucks();
       show(dock?.dataset.bar || tab);
+      if (tab === "reminders") blend.reminders.place(here);
       //: One word for looking through a page, and the page's own name after it.
       const box = phone && dock?.querySelector(".dock-search input");
       look.dock = dock;
@@ -349,6 +351,10 @@ blend.quick = (row, rule) => {
   rule();
   for (const item of document.querySelectorAll("#dash-quicklinks .menu-item")) row(item.querySelector("i")?.className || "", item.textContent.trim().replace("quick access", "this list"), item);
 };
+//: A question asked before is a row of its own, not a chip; the Library's list of places is beside its side pane too, so
+//: that pair needs a wider window.
+window.blendAsked = 120;
+window.blendPair = "(min-width: 1100px)";
 blend.shell = () => {
   if (blend.shell.on) return;
   blend.shell.on = true;
@@ -368,6 +374,11 @@ blend.shell = () => {
   const busy = blend.el("div", "blend-busy");
   const foot = blend.el("div", "blend-foot");
   //: Where a page has nothing of its own to make, the button writes; your Quick access is behind the box's plus.
+  //: A day's page nobody wrote in: its date is not the title of the next note.
+  $("notes-subtabs")?.addEventListener("click", ({ target }) => {
+    const named = $("entry-title");
+    if (target.closest('[aria-controls="capture"]') && !$("entry-content")?.value.trim() && /^\d{4}-\d\d-\d\d$/.test(named?.value || "")) named.value = "";
+  });
   const own = blend.button("pencil-simple", "Write", () => blend.one.open(), "blend-new");
   main.append(own);
   const more = blend.button("dots-three", "More", () => blend.more(more));
@@ -403,6 +414,10 @@ blend.shell = () => {
     document.documentElement.toggleAttribute("data-boxless", blend.own.includes(section) || tab === "chat" || (tab === "library" && document.documentElement.hasAttribute("data-board")));
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
     part.draw();
+    //: The box and its button say what this page makes.
+    const says = BLEND_SAYS[tab] || BLEND_SAYS.any;
+    find.querySelector("span").textContent = find.ariaLabel = says;
+    if (BLEND_SAYS[tab] && node) node.classList.add("is-adder");
     if (!blend.wide.matches) return;
     (tab === "library" ? line : parts).prepend(part);
     bar.place(tab);
@@ -531,6 +546,7 @@ blend.sheet = (list, close) => {
   put("lock", "Lock", "lock-btn", lockNow);
   put("power", "Quit Tessellate", "", quitApp);
 };
+const BLEND_SAYS = { any: "Write, find or ask", reminders: "Remind me to", timeline: "Find in time" };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
 //: These have a main button of their own beside what they make, so the line's stands back.
 blend.own = ["capture", "writing-room", "ask"];
@@ -758,6 +774,7 @@ blend.one.dress = () => {
   acts.append(more);
   const light = (name) => {
     card.dataset.lit = kind = name;
+    field.placeholder = name === "remind" ? BLEND_SAYS.reminders : BLEND_SAYS.any;
     for (const b of acts.querySelectorAll("[data-does]")) b.classList.toggle("is-lit", b.dataset.does === name), b.dataset.does === name ? b.setAttribute("aria-keyshortcuts", "Enter") : b.removeAttribute("aria-keyshortcuts");
   };
   const guess = (text, day) => {
@@ -769,7 +786,7 @@ blend.one.dress = () => {
   const typed = () => {
     const text = field.value.trim();
     if (!text) chosen = blend.one.starts || "";
-    card.classList.toggle("is-empty", !text);
+    card.classList.toggle("is-empty", !text && !["remind", "ask"].includes(chosen));
     light(guess(text));
     kind === "note" ? prefs.set("boxDraft", field.value) : prefs.remove("boxDraft");
     clearTimeout(read);
@@ -1839,6 +1856,8 @@ blend.chat = () => {
   const list = $("chat-messages");
   if (!list || blend.chat.on) return;
   blend.chat.on = true;
+  //: "Go to the latest" is offered for a real way down only: a quarter of a window is one turn of the wheel.
+  list.slack = innerHeight / 4;
   blend.asking();
   document.querySelector('.phone-sidebar-opener[aria-controls="chat-sidebar"]')?.append(blend.el("span", "blend-chats", "Your chats"));
   let soon = 0;
@@ -2024,6 +2043,7 @@ blend.people = () => blend.person($("library-view-contacts"));
 const blendStart = () => {
   if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
   return whenScriptsLoaded().then(() => {
+    blend.days();
     blend.arrive();
     blend.watch(document.body, { attributes: true, attributeFilter: ["data-tab"] }, () => blend.arrive());
     blend.keys();
