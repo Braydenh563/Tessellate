@@ -538,9 +538,16 @@
   function undoKept(result, status, moved) {
     const at = `/import/reports/${encodeURIComponent(result.report)}`;
     //: With no status line of its own (a file dropped on the page), the notice says it.
+    //: The pane's own line for this import too, where the press was in the report or was Ctrl+Z (L-general-10605).
     const say = (words) => {
-      if (status) status.textContent = words;
-      else if (words) toast(words);
+      const lines = new Set(document.querySelectorAll(`[data-import-line="${CSS.escape(String(result.report))}"]`));
+      if (status) lines.add(status);
+      for (const line of lines) {
+        const see = line.querySelector(".import-report-open");
+        line.textContent = words;
+        if (see) line.append(" ", see);
+      }
+      if (!lines.size && words) toast(words);
     };
     const counted = (done, words) => words.map(([kind, one]) => [done[kind]?.length ?? done[kind], one]).filter(([n]) => n).map(([n, one]) => nounCount(n, one));
     const also = [["documents", "document"], ["media", "file"], ["recordings", "recording"], ["bookmarks", "link"], ["chats", "chat"], ["reminders", "reminder"]];

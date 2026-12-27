@@ -335,6 +335,7 @@
     if (body.source === "memorymap") body.imported -= body.boards?.length || 0; // counted with its notes; said apart, as a vault's are
     status.textContent = line(body);
     if (body.imported >= 50) window.atlasOn?.("haul");
+    status.dataset.importLine = body.report || "";
     if (body.report) status.append(" ", importReportButton(body.report));
     if ((ids.length || body.undoable) && (await ensureModule("settingsData"))) undoImport(body, status);
     refreshEntries([...ids, ...(body.mended || [])]).catch(() => {});
@@ -344,6 +345,7 @@
   async function importFromApp(spec) {
     const input = $(spec.input);
     const status = $("import-app-status");
+    $(spec.button).closest(".setting-row").after(status); // said at the app chosen, not nine rows below it
     const picked = [...input.files];
     const nothing = `${spec.none || `No ${spec.label} notes`} in what you chose.`;
     input.value = "";
@@ -377,6 +379,7 @@
         status.textContent = nothing;
         return;
       }
+      status.textContent = ""; // read: "300 of 300 files" is not said on under the preview
       const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, moreHere: seen.more_here, loose: seen.loose, looseNames: seen.loose_names, refused: seen.refused, choices });
       if (chosen === null) {
         drop();
