@@ -142,7 +142,8 @@ def test_a_row_is_two_tab_stops_and_its_buttons_say_which_reminder():
 
 def test_escape_keeps_what_was_typed_in_the_edit_form():
     edit = script_file_text("reminder-edit.js")
-    assert "close(written() !== asOpened)" in edit
+    assert "close(changed(wrap))" in edit
+    assert "const changed = (form) => JSON.stringify(read(form)) !== JSON.stringify(form.was);" in edit
     assert re.search(r'smallButton\("Cancel", "", \(\) => close\(false\)\)', edit)
 
 
