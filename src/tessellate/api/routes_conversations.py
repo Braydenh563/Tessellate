@@ -941,15 +941,15 @@ def replace_last_turn(
     place, instead of appending a duplicate below it (user request)."""
     conversation = _existing(session, conversation_id)
     messages = json.loads(conversation.messages)
-    replaced = []
-    if len(messages) >= 2:
-        messages, replaced = messages[:-2], messages[-2:]  # drop the last user+assistant pair
-    if private_answers.unreadable(session, replaced):
-        #: Shut since it was asked: the new answer is kept and the held one is not written over, so it goes after.
-        messages, replaced = [*messages, *replaced], []
+    #: The pair that asked this, not simply the last one: another window may have asked more since this one was
+    #: drawn, and its turns are not this answer's to write over. None asking it, or its answer shut since (a private
+    #: one this request cannot read): the new answer goes after.
+    asked = next((i for i in range(len(messages) - 2, -1, -2) if messages[i].get("content") == body.question), None)
+    if asked is None or private_answers.unreadable(session, messages[asked : asked + 2]):
+        asked = len(messages)
     fresh = _turn_messages(body)
-    private_answers.carry(session, replaced, fresh[-1])
-    messages.extend(fresh)
+    private_answers.carry(session, messages[asked : asked + 2], fresh[-1])
+    messages[asked : asked + 2] = fresh
     conversation.messages = json.dumps(messages)
     conversation.updated_at = utcnow()
     session.commit()

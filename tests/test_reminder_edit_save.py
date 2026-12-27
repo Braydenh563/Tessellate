@@ -10,7 +10,10 @@ fields.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from datetime import datetime, timedelta
 
 from tests._app_js import JS_DIR
@@ -106,7 +109,7 @@ def test_the_action_row_sits_one_gap_under_the_fields():
 def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
     """A saved edit was undoable by Ctrl+Z only; it now offers the Undo toast too. The form is built by the shipped code,
     its words changed, Save pressed and then Undo."""
-    names = ("buildSelect", "editField", "addAbout", "backToEdit", "repeatSelect", "alertChoice", "reminderEditForm", "reminderPutUndoably")
+    names = ("buildSelect", "editField", "addAbout", "backToEdit", "repeatSelect", "alertChoice", "reminderKeepChanged", "reminderEditForm", "reminderPutUndoably")
     stands = """
     const made = [], puts = [], steps = [], toasts = [], settled = [];
     const node = (tag) => {
@@ -140,3 +143,15 @@ def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():
     assert puts[1][1]["text"] == "Water the plants" and puts[1][1]["restore"] is True
     assert steps == ["Edited a reminder"] and settled == ["Edited a reminder"]
 
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_save_sends_only_what_was_changed_in_the_form():
+    """A form opened before another window saved this reminder wrote every field back over that save."""
+    assert "reminderKeepChanged(before, after)" in _form()
+    keep = re.search(r"  function reminderKeepChanged\(.*?\n  }\n", (JS_DIR / "reminder-edit.js").read_text(encoding="utf-8"), re.S).group(0)
+    script = (
+        'const before = { text: "Old", priority: "normal", people: [] }, after = { text: "Old", priority: "high", people: [] };\n'
+        f"{keep}\nreminderKeepChanged(before, after);\nconsole.log(JSON.stringify([before, after]));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == [{"priority": "normal"}, {"priority": "high"}]
