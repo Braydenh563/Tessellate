@@ -20,7 +20,7 @@ from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
-CONSUMERS = ["answer-kit.js", "dashboard.js", "writing-desk.js", "help-chat.js", "documents-suggest.js", "settings-log.js", "agent-activity.js"]
+CONSUMERS = ["answer-kit.js", "dashboard.js", "writing-desk.js", "help-chat.js", "documents-suggest.js", "settings-log.js", "agent-activity.js", "dashboard-activity.js"]
 
 HARNESS = r"""
 const src = process.argv[1];
