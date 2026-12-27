@@ -15705,7 +15705,8 @@ header#top-bar[data-scrolled="1"],
   #improve-card > .space-dialog-actions,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
-  .dgm-dock:has(> .dgm-addsplit) .dgm-more {
+  .dgm-dock:has(> .dgm-addsplit) .dgm-more,
+  .sheet-card > .confirm-actions {
     container-type: scroll-state;
   }
   @container scroll-state(stuck: top) or scroll-state(stuck: bottom) or scroll-state(stuck: inline-end) {
@@ -15718,7 +15719,8 @@ header#top-bar[data-scrolled="1"],
     #improve-card > .space-dialog-actions::before,
     .timeline-table thead th::before,
     .doc-prose-panel > .doc-prose-head::before,
-    .dgm-dock:has(> .dgm-addsplit) .dgm-more::before {
+    .dgm-dock:has(> .dgm-addsplit) .dgm-more::before,
+    .sheet-card > .confirm-actions::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -15729,6 +15731,10 @@ header#top-bar[data-scrolled="1"],
     /* Over the page's own margins as well: a strip of tile showed above it and beside it. */
     .dash-editbar::before {
       inset: calc(-1 * var(--page-top)) calc(-1 * var(--page-gutter)) 0;
+    }
+    /* Over the card's own padding too, or the next row showed under and beside a sheet's foot. */
+    .sheet-card > .confirm-actions::before {
+      inset: 0 calc(-1 * var(--card-pad-x)) calc(-1 * var(--card-pad-y));
     }
     .contents-heading:is(:hover, :focus-visible)::before {
       background-image: linear-gradient(var(--row-hover-bg), var(--row-hover-bg));
@@ -15746,7 +15752,8 @@ header#top-bar[data-scrolled="1"],
   #improve-card > .space-dialog-actions,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
-  .dgm-dock:has(> .dgm-addsplit) .dgm-more {
+  .dgm-dock:has(> .dgm-addsplit) .dgm-more,
+  .sheet-card > .confirm-actions {
     background: var(--card);
   }
 }
