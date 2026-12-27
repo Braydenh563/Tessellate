@@ -62,6 +62,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Code blocks: Wrap lines, Run and Copy stand a step apart, so a thumb meets one of them.
 - A board card whose note starts with a picture shows its words under it; a canvas keeps group and line colours.
 - A folder this notebook exported is recognised by From Obsidian, and a page changed outside the app updates its note (its old words stay in History, and Undo puts them back).
+- Find anything: a count that stopped at the search's depth says so ("200+ results"), and equal matches list the newest written first.
+- Fixed: opening an attached file from Find anything or the Library shows it; it did nothing and kept asking.
+- Back after opening a board from somewhere else returns there, not to the list of boards.
+- Timeline search looks through everything in the range, not only the rows already loaded.
+- Search boxes: the grey completion stays after what you typed when the box moves, and matched words are marked in the app's colour.
 - Settings: while it loads, the window is never taller than the screen, and the account facts keep their room as they are read again.
 - On a phone the tour of Settings shows all its cards again; the companion's was passed over.
 - Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
