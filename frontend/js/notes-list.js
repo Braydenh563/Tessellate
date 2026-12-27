@@ -1372,6 +1372,11 @@ function wikiForms(entry, needleLength) {
 //: The same trick for the imported-vault path: a file stem is derived from
 //: `source_path` with a split, a pop and a regex, which was also being redone
 //: per link per note.
+//: `[[Reading/Lighting]]`: Obsidian writes the folder when two files share a name.
+function wikiPathEnds(entry, needle) {
+  return `/${entry.source_path.replace(/^[a-z]+:/, "").replace(/\.(md|markdown)$/i, "").toLowerCase()}`.endsWith(`/${needle}`);
+}
+
 function wikiStem(entry) {
   const path = entry.source_path || "";
   if (entry._wikiStemSrc !== path) {
@@ -1436,7 +1441,7 @@ function resolveWikiTarget(name) {
   //: rule as `find_by_wiki_name` in entry/manager.py, which is what makes the
   //: link the backend stores and the link this pane draws point at one note.
   const vaultNote = entries.find(
-    (e) => !e.is_private && e.source_path && wikiStem(e) === needle
+    (e) => !e.is_private && e.source_path && (wikiStem(e) === needle || (needle.includes("/") && wikiPathEnds(e, needle)))
   );
   if (vaultNote) return { kind: "note", entry: vaultNote };
   //: **A board is a link target, and it is not a note.** MINDMAP_PLAN.md §5
@@ -1459,7 +1464,7 @@ function resolveWikiTarget(name) {
   //: this used to resolve against a list that will not have the board in it.
   //: `mapBoardIndexCache` is `/whiteboard/boards`, which is the list of
   //: boards by definition, and it is already loaded for the map chips.
-  const board = mapBoardTitled(needle);
+  const board = mapBoardTitled(needle.replace(/\.canvas$/, "")); // Obsidian names a canvas by its file
   if (board) return { kind: "board", entry: board };
   //: **Two ways a note's opening words can be written, and both resolve.** The
   //: `[[` picker inserts the note's first line *verbatim*, `# ` and all, so

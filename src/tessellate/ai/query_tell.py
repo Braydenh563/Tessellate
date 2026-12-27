@@ -37,7 +37,7 @@ def _titles(book: Book) -> list[tuple[str, str, dict]]:
     def made() -> list[tuple[str, str, dict]]:
         out = []
         for key in KINDS:
-            if key in ("tag", "category", "space"):
+            if key in ("tag", "category", "space", "revision"):  # a revision wears its note's title
                 continue
             for row in book.rows(key):
                 title = str(row["_title"]).lower().strip(" .?!")

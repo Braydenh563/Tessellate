@@ -38,6 +38,7 @@ FROZEN_STICKY_CARD_GROUND: set[str] = set()
 #: The sticky elements the recipe makes bare at rest (heads stick to the top,
 #: the two feet to the bottom).
 BARE_STICKY = {
+    ".sheet-card > .confirm-actions",
     "#sidebar > .sidebar-head",
     ".dash-editbar",
     ".contents-heading",

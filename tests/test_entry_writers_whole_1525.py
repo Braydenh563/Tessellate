@@ -39,6 +39,7 @@ ALLOWED = {
     #: Library > Files: the PUT and its Undo carry a file's name, never a note's text.
     "media-acts.js:mediaRename": "the bodies are {filename} or {original_name} of one file",
     "whiteboard-commands.js:wbNoteFromStickies": _NEW,
+    "note-edit-kept.js:bringBackKept": _NEW + ": the note the kept words belonged to is gone for good",
     "quick-note.js:flushNoteOutbox": "sends edits the editor queued from the whole text while offline",
     "quick-note.js:createNoteSafely": "the create path every new note goes through; its callers pass fresh text",
     "documents-prose.js:docSelectionToNote": "its POST makes a new note from the selection (nothing to lose); the Add to note path reads the note whole first",
@@ -67,7 +68,6 @@ ALLOWED = {
     "chat-edit.js:chatTooLong": _NEW,
     "editor-inline-ai.js:makeWikiTarget": _NEW,
     "gesture-kit.js:saveThought": _NEW,
-    "note-edit-kept.js:bringBackKept": _NEW,  # the note is gone for good: the kept words are all there is
     "graph-canvas-card.js:gcWriteUnresolved": _NEW,
     "graph-minimap.js:saveGraphNewNote": _NEW,
     "library-ocr-actions.js:<top>": _NEW,

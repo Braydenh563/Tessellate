@@ -70,7 +70,7 @@ def test_the_branch_line_key_is_read_from_the_command_table():
     assert '{ cmd: "branch-line" }' in frontend_text("whiteboard-help-sheet.js")
     assert 'WB_COMMAND_BY_ID.get("branch-line").keys' in frontend_text("whiteboard-map-strip.js")
     help_text = (ROOT / "src/tessellate/ai/help_topics_core_tail.py").read_text(encoding="utf-8")
-    assert f"{chord} opens Branch line" in help_text
+    assert f"Branch line ({chord})" in help_text
 
 
 def test_a_menus_own_keys_are_not_the_boards():

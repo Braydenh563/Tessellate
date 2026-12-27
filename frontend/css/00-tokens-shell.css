@@ -640,6 +640,8 @@ select optgroup {
      spacing setting is the bug that rule exists to prevent. The *gap* between
      rows is spacing and does scale. */
   --row-h: 2.6rem;
+  /* A two-line list row, a name over its facts (DESIGN_RECIPES.md, the row scale). */
+  --row-h-2: 3.5rem;
   --row-gap: var(--space-2);
   /* The dot on a feed's spine. One token because two things have to agree
      about it: the marker's own box, and where the spine is drawn so that it

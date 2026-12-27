@@ -114,3 +114,26 @@ def test_the_owners_two_asks_draw_the_same_rows_model_or_none(ask):
     cards = [layout for layout in _layouts(said) if layout["kind"] == "cards"]
     assert len(cards) == 1 and _ids(cards[0])[:3] == [32, 12, 17] and len(_ids(cards[0])) == 12
     assert "Your twelve newest notes" in text and len(said["done"]) == 1
+
+
+def _listing(fake_ollama, ai_client, *calls):
+    fake_ollama.calls(*calls)
+    return _chat(ai_client, "what have I been writing lately?")
+
+
+def test_a_model_that_lists_the_newest_notes_gets_the_same_cards(seeded, fake_ollama, fake_embeddings, ai_client, request):
+    """L-chat-7741: `list_notes` answered in prose alone while `read_records` drew cards."""
+    said = _listing(fake_ollama, ai_client, ("list_notes", {"limit": 12, "offset": 0}))
+    without = _layouts(_chat(request.getfixturevalue("client"), "can you show me " + NEWEST))  # asked for after: it turns the model off
+    assert [layout["kind"] for layout in _layouts(said)] == ["cards"]
+    assert _ids(_layouts(said)[0]) == _ids(without[0])
+
+
+def test_a_list_read_on_the_way_to_something_else_draws_no_cards(seeded, fake_ollama, fake_embeddings, ai_client):
+    said = _listing(fake_ollama, ai_client, ("list_notes", {"limit": 12}), ("count_notes", {}))
+    assert [e["tool"] for e in said["tool"]] == ["list_notes", "count_notes"]
+    assert _layouts(said) == []
+
+
+def test_a_later_page_of_the_walk_draws_no_cards(seeded, fake_ollama, fake_embeddings, ai_client):
+    assert _layouts(_listing(fake_ollama, ai_client, ("list_notes", {"limit": 5, "offset": 5}))) == []

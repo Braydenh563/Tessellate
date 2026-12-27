@@ -1596,8 +1596,8 @@ summary .fold-now {
 }
 /* A link inside a sentence is the sentence's line, as in a help paragraph. */
 #settings-modal #privacy-your-data .linklike {
-  display: inline;
   min-height: 0;
+  padding-block: 0;
 }
 /* A finger needs the whole target, so on touch the sentence's lines open up to it and the two never overlap. */
 @media (pointer: coarse) {

@@ -433,7 +433,7 @@
       wbPushUndo({ action: "create", kind, id: res.id });
       return res;
     } catch (err) {
-      if (!(err instanceof TypeError)) throw err;
+      if (!away(err)) throw err;
       const item = { ...body, id: `pending-${key}`, created_at: new Date().toISOString(), ...(note && body.entry_id == null ? { note } : {}) };
       jobs.push({ create: true, kind, key, item, boardId: body.board_id ?? null });
       say();
@@ -483,9 +483,11 @@
       item.data = typeof item.data === "string" ? item.data.split(url).join(stored) : JSON.parse(JSON.stringify(item.data).split(url).join(stored));
     }
   }
+  //: No answer, or a lock (a restart ends the session): neither is a refusal, so what was to be sent waits.
+  const away = (err) => err.isLockout || err instanceof TypeError;
   //: A save that failed for want of the server: kept (one per item, the latest state wins). True when held.
   function hold(err, kind, item) {
-    if (!(err instanceof TypeError) || !item) return false;
+    if (!away(err) || !item) return false;
     if (!jobs.some((j) => j.item === item)) jobs.push({ kind, item, boardId: item.board_id ?? window.currentBoardId ?? null });
     say();
     return true;
@@ -574,7 +576,7 @@
         await sendOne(job);
         if (!job.dropped) sent.landed++;
       } catch (err) {
-        if (err instanceof TypeError) return; // still away: the next sign of the server sends the rest
+        if (away(err)) return; // still away, or locked: the next sign of the server sends the rest
         recordBrowserLog("WARN", [`[Whiteboard] a change kept while offline was refused: ${err.message}`]);
         toast(voiceLine("failed", "save a change made while offline", err.message), true);
         const list = WB_KIND_INFO[job.kind].list;
@@ -593,6 +595,7 @@
     return sent.pending;
   }
   window.addEventListener("online", flush);
+  document.addEventListener("typed-words-back", flush); // unlocked: what the lock held back goes now
   const createSketch = (body) => create("sketch", body);
   const outbox = { create, createSketch, keepFile, upload, check, hold, pending, drop, keep, flush, get size() { return live().length; } };
 

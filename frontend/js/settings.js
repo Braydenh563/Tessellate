@@ -337,35 +337,38 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     //: had answered, so on a slow computer the page moved under a press already begun and the press was lost
     //: (Account, Forget PIN on a Mac; 1.5 s late here with that answer held 1.5 s).
     await openSettingsModal.drawnFor(section, models);
-    requestAnimationFrame(() => {
-      const found = $(scrollToId);
-      if (!found) return;
-      //: A deep link into a folded group opens the fold first (a closed
-      //: `details.settings-fold` has no box, so the jump below would be
-      //: skipped and the link would land on the section's top).
-      for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
-      window.toolGroupOpen?.(found);
-      // **Scroll to what the user can see.** `enhanceSelect` replaces every
-      // `<select>` with an opener button and keeps the native one as a 1x1
-      // transparent box, so a deep link scrolled to nothing visible and flashed
-      // an invisible element. `.select-shell` wraps both: it is the target; a
-      // select never enhanced has no shell and is its own target.
-      const target = found.closest(".select-shell") || found;
-      // No layout box (a setting gated on a missing backend is hidden outright):
-      // the section still opens, where the explanation lives; scroll and flash are skipped.
-      if (!target.getClientRects().length) return;
-      //: **The ring is `flashRevealed`'s now** (app.js), the one every
-      //: catalogue row lands with. This used to add `flash` alone, which
-      //: draws only on an element that already carries `flash-target`: the
-      //: one caller whose group did (Search relevance) got a ring, and a deep
-      //: link to anything else scrolled and drew nothing. Measured while
-      //: making the Tools and features rows land on their settings.
-      flashRevealed(target);
-      // The helper takes the ring off again (a static outline under reduced motion would stay).
-    });
+    requestAnimationFrame(() => settingLandOn(scrollToId));
   }
   await models;
 }
+//: The jump of a deep link, once its section is on screen.
+function settingLandOn(id) {
+  const found = $(id);
+  if (!found) return;
+  //: A deep link into a folded group opens the fold first (a closed
+  //: `details.settings-fold` has no box, so the jump below would be
+  //: skipped and the link would land on the section's top).
+  for (let fold = found.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+  window.toolGroupOpen?.(found);
+  // **Scroll to what the user can see.** `enhanceSelect` replaces every
+  // `<select>` with an opener button and keeps the native one as a 1x1
+  // transparent box, so a deep link scrolled to nothing visible and flashed
+  // an invisible element. `.select-shell` wraps both: it is the target; a
+  // select never enhanced has no shell and is its own target.
+  const target = found.closest(".select-shell") || found;
+  // No layout box (a setting gated on a missing backend is hidden outright):
+  // the section still opens, where the explanation lives; scroll and flash are skipped.
+  if (!target.getClientRects().length) return;
+  //: **The ring is `flashRevealed`'s now** (app.js), the one every
+  //: catalogue row lands with. This used to add `flash` alone, which
+  //: draws only on an element that already carries `flash-target`: the
+  //: one caller whose group did (Search relevance) got a ring, and a deep
+  //: link to anything else scrolled and drew nothing. Measured while
+  //: making the Tools and features rows land on their settings.
+  flashRevealed(target);
+  // The helper takes the ring off again (a static outline under reduced motion would stay).
+}
+
 //: What a link's landing waits for: the Models pane is drawn by the models' answer, any other by its own reads.
 openSettingsModal.drawnFor = (section, models) => (section === "models" ? models : openSettingsModal.drawn);
 openSettingsModal.models = async () => {

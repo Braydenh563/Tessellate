@@ -172,6 +172,8 @@ const SURFACES = [
         // `.seg` group, whose own buttons are what a finger lands on.
         .filter((e) => !e.closest('.dock-native-hidden, .select-native-hidden, .visually-hidden, .sr-only, .fold-echo[open] > summary'))
         .filter((e) => !e.classList.contains('seg'))
+        //: A lone first section's head is clipped on purpose (`fold-echo`) until a keyboard reaches it.
+        .filter((e) => !e.matches('details.fold-echo[open] > summary:not(:focus-visible)'))
         .filter((e) => !e.closest('.dock-menu-list'));
 
       const name = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : '.' + [...e.classList].slice(0, 2).join('.')}`;

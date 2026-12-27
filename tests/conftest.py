@@ -197,7 +197,8 @@ def pytest_collection_modifyitems(config, items):
 def pytest_configure(config):
     _one_scan(config)
     #: The workers read the command line again, not the option changed here, so they are told through the environment.
-    if os.environ.get("PYTEST_XDIST_WORKER"):
+    #: By `workerinput`, not the environment: a pytest that a test starts inherits a worker's name and is not one.
+    if hasattr(config, "workerinput"):
         config.option.loadgroup = config.option.loadgroup or "TESSELLATE_LOADGROUP" in os.environ
     elif getattr(config.option, "dist", "no") == "load":
         config.option.dist = "loadgroup"
@@ -475,19 +476,31 @@ def session(app_state):
     s.close()
 
 
+def _started_app():
+    """`create_app()`, with the Tidy badge's warm-up over: it reads the notebook on its own thread, and a test that
+    counts scans or lists what runs would pass or fail on which came first."""
+    from tessellate.api.app import create_app
+    from tessellate.core import jobs
+
+    app = create_app()
+    for job in jobs._seated("thread"):
+        if job.name == "tidy-warmup" and job.thread is not None:
+            job.thread.join(10)
+    return app
+
+
 @pytest.fixture()
 def client(app_state):
     """TestClient with ALL AI unavailable, proves capture and keyword
     search work with zero AI, and keeps results identical whether or not
     the developer happens to have Ollama running."""
-    from tessellate.api.app import create_app
     from tests.fakes import FakeEmbeddingService, FakeOllama
 
     deps.override_ai(
         ollama=FakeOllama(running=False),
         embeddings=FakeEmbeddingService(available=False),
     )
-    return TestClient(create_app())
+    return TestClient(_started_app())
 
 
 @pytest.fixture()
@@ -515,9 +528,7 @@ def ai_client(app_state, fake_ollama, fake_embeddings):
     The categories the fake model names exist already: since L-general-600 a name the notebook
     lacks is a chip, never a write, so a test of "the model files it" starts from a notebook
     that has the category."""
-    from tessellate.api.app import create_app
-
-    client = TestClient(create_app())
+    client = TestClient(_started_app())
     for name in ("Dad Jokes", "Shopping", "Sport Results", "Misc"):
         client.post("/categories", json={"name": name})
     return client
@@ -886,3 +897,12 @@ def open_vault(session):
     session.commit()
     yield
     vault.close()
+
+
+def pytest_runtest_logfinish(nodeid, location):
+    """Drop what each model remembers about the finished test's engine (tests/test_engine_memory.py): a long worker
+    held every engine it had opened, 908 MB against 660 MB over 1,600 tests."""
+    from tessellate.core.database import Base
+
+    for mapper in Base.registry.mappers:
+        mapper.__dict__.pop("_compiled_cache", None)

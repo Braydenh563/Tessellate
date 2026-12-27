@@ -52,7 +52,7 @@ HELP_TOPICS: list[dict] = [
             "- Or type into \"Capture a thought\" and Save.\n"
             "- Save as draft keeps it unfiled under Drafts. After saving, Write another takes you back to the box.\n"
             "- A local AI files it into a category and suggests tags; you can re-file or edit anytime.\n"
-            "- Earlier notes like this one, under Save: up to three as you write (or a count by Save).\n- Press one to read it; Link writes its name at the end.\n"
+            "- Earlier notes like this one, under Save: up to three as you write (or a count by Save).\n- Press to read (Back closes); Link writes its name at the end.\n"
             "## Add more to a note\n- Add pictures and files (any the chat takes) by paperclip, paste or drop. They wait as removable chips until you save.\n"
             "- There is also Draw for a sketch, a colour, tags and a reminder bell.\n"
             "- Use a template, dictate with the microphone icon or sketch with the palette icon.\n"
@@ -589,7 +589,7 @@ HELP_TOPICS: list[dict] = [
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
             "- Its close button hides it until the next start of the app.\n"
             "- Under {name:modelServer}, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
-            "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
+            "- Or press Hide these notices, the eye beside Connect a model; Show them again is in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -616,8 +616,8 @@ HELP_TOPICS: list[dict] = [
             "- Export full backup saves everything in one file, sealed with a password if you like.\n"
             "- Under Backups, Back up now copies at once, Restore puts one back, Look inside searches it and takes one thing out.\n"
             "- Restore from a file reads a full backup.\n"
-            "- Export notebook folder saves each note as markdown with attachments and a .json of every field.\n"
-            "- It also saves documents, boards, pictures, recordings and bookmarks; From a Tessellate folder reads it back.\n"
+            "- Export notebook folder saves each note as markdown with its attachments. Unzipped, Obsidian opens it as a vault: titles, links and boards work.\n"
+            "- It also saves documents, boards, pictures, recordings and bookmarks.\n- From a Tessellate folder reads it back. A note you changed in the files comes in beside the one here.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
             "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
             "- The five add up to less than the folder, which also holds the search index, logs and working files."
@@ -928,7 +928,7 @@ HELP_TOPICS: list[dict] = [
         "id": "command-palette",
         "keywords": ("command palette", "jump anywhere", "quick actions", "jump to", "answer in the palette"),
         "body": (
-            "{keys:palette} opens the box that finds things and runs commands, the same one as Find anything ({keys:findAnything}).\n"
+            "{keys:palette} opens the command palette, the box that finds things and runs commands: the same one as Find anything ({keys:findAnything}).\n"
             "## Run something\n- Your notebook comes first. Commands sit under Do, or start with > to see only them.\n"
             "- A command or place typed by its full name is first.\n"
             "- Words match by meaning too (\"trash\" finds the bin), and a word a letter out offers the nearest.\n"

@@ -218,7 +218,8 @@
   //: it stands as tall as its boxes, or down to the foot of the window.
   function standTall(page, tall) {
     if (page.matches(".tab-page, .settings-section")) return;
-    page.style.minBlockSize = `${Math.round(tall || Math.max(0, innerHeight - page.getBoundingClientRect().top - 2 * prefs.rootPx()))}px`;
+    const most = parseFloat(getComputedStyle(page).maxHeight) || Infinity; // a least height beats a greatest one: Settings stood 1095px on an 860px screen
+    page.style.minBlockSize = `${Math.round(Math.min(most, tall || Math.max(0, innerHeight - page.getBoundingClientRect().top - 2 * prefs.rootPx())))}px`;
   }
   function drawLive(ph, page, spec, heights) {
     spec.live.forEach((part, i) => (page.querySelector(part).style.minHeight = heights[i] ? `${heights[i]}px` : ""));

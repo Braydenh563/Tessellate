@@ -1097,14 +1097,18 @@ def _reconcile_stamp() -> int:
     return zlib.crc32(f"{__version__}|{INDEX_SHAPE}|{sources}|{','.join(_LATE_SOURCES)}".encode())
 
 
+_STAMP_TABLE = "CREATE TABLE IF NOT EXISTS index_stamp (v INTEGER NOT NULL)"
+
+
 def reconciled(connection) -> bool:  # noqa: ANN001
     """True when the start repairs have run here for this release: they put right what an older one wrote."""
-    connection.exec_driver_sql("CREATE TABLE IF NOT EXISTS index_stamp (v INTEGER NOT NULL)")
+    connection.exec_driver_sql(_STAMP_TABLE)
     return connection.exec_driver_sql("SELECT v FROM index_stamp").scalar() == _reconcile_stamp()
 
 
 def stamp_reconciled(session: Session) -> None:
     connection = session.connection()
+    connection.exec_driver_sql(_STAMP_TABLE)
     connection.exec_driver_sql("DELETE FROM index_stamp")
     connection.exec_driver_sql("INSERT INTO index_stamp VALUES (?)", (_reconcile_stamp(),))
 

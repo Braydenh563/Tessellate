@@ -93,6 +93,7 @@
   min-height: var(--target-min);
   padding: calc((var(--target-min) - 1.4em) / 2) 0;
   border: 0;
+  border-radius: var(--radius-sm);
   background: none;
   box-shadow: none;
   color: var(--ink);

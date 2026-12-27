@@ -26,7 +26,7 @@ CARD = (ROOT / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8")
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 
-def _run(words_shown: int, whole_words: int) -> list[str]:
+def _run(words_shown: int, whole_words: int, tall: int = 60) -> list[str]:
     block = re.search(r"^const noteClampFit = new ResizeObserver\(.*?^\}\);", CARDS, re.S | re.M)
     # noteWholeMayFit lives inside the observer's callback (the global-name ratchet), so the block carries it.
     assert block and "  function noteWholeMayFit(target) {" in block.group(0)
@@ -38,7 +38,7 @@ globalThis.ResizeObserver = class {{ constructor(fn) {{ callback = fn; }} unobse
 globalThis.getComputedStyle = () => ({{ lineHeight: "20px", getPropertyValue: () => "4" }});
 {block.group(0)}
 callback([{{ target: {{
-  isConnected: true, clientHeight: 60, scrollHeight: 60, wholeWords: {whole_words},
+  isConnected: true, clientHeight: 60, scrollHeight: {tall}, wholeWords: {whole_words},
   textContent: Array({words_shown}).fill("word").join(" "),
   classList: {{ contains: () => true }},
   unclip() {{ log.push("unclip"); }},
@@ -63,10 +63,16 @@ def test_a_whole_note_that_fits_still_loses_its_toggle():
     assert _run(55, 0) == ["unclip"]
 
 
+def test_a_tick_box_making_its_line_taller_is_not_a_hidden_line():
+    # An imported packing list stood 91 px in an 88 px clamp with every word in view, and offered Show more.
+    assert _run(8, 0, tall=63) == ["unclip"]
+    assert _run(8, 0, tall=80) == []
+
+
 def test_the_card_hands_every_long_note_to_the_measurement():
     body = CARD
     assert "if (!entry.content_truncated) noteClampFit.observe(content);" not in body
     assert "content.wholeWords = entry.content_truncated ? entry.word_count : 0; noteClampFit.observe(content);" in body
     # The whole text, once read, is measured again, and so is a card folded back.
-    assert body.count("noteClampRefit(content)") == 2
+    assert body.count("noteClampRefit(content);") == 2
     assert "clipped = false; content.wholeWords = 0;" in body

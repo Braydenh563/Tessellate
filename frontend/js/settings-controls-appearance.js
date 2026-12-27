@@ -40,6 +40,16 @@
     appName.refresh();
   });
 
+  //: **The press is answered, then the page is restyled** (L-general-8555): every size is in rem, so these
+  //: restyle all of it (about a second at 4x CPU, 2,000 notes), and the choice just made waited behind that.
+  //: A task after the frame, not the next frame's callback: a restyle forced inside one cost 1.7 times as much.
+  function applyAfterPress() {
+    afterFrames(() => setTimeout(() => {
+      applyAppearance();
+      renderAppearance();
+    }), 1);
+  }
+
   // Wave O: expanded appearance controls.
   onSurface("settings-appearance", () => {
     for (const b of document.querySelectorAll("#theme-seg button")) {
@@ -51,28 +61,25 @@
     for (const b of document.querySelectorAll("#fontsize-seg button")) {
       b.addEventListener("click", () => {
         prefs.set("fontsize", b.dataset.fontsize);
-        applyAppearance();
-        renderAppearance();
+        for (const other of b.parentElement.querySelectorAll("button")) setActiveChoice(other, other === b);
+        applyAfterPress();
       });
     }
   });
   wire("font-seg").addEventListener("change", (e) => {
     prefs.set("font", e.target.value);
-    applyAppearance();
-    renderAppearance();
+    applyAfterPress();
   });
   wire("density-seg").addEventListener("change", (e) => {
     //: Auto is no choice at all: the window's height decides.
     if (e.target.value === "auto") prefs.remove("density");
     else prefs.set("density", e.target.value);
-    applyAppearance();
-    renderAppearance();
+    applyAfterPress();
   });
   for (const key of ["read-leading", "read-measure", "note-font", "code-font"]) {
     wire(key).addEventListener("change", (e) => {
       prefs.set(key, e.target.value);
-      applyAppearance();
-      renderAppearance();
+      applyAfterPress();
     });
   }
   wire("perf-mode").addEventListener("change", (e) => {

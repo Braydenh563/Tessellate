@@ -2512,6 +2512,11 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
     margin-inline: calc(-1 * var(--ring-room));
     padding-inline: var(--ring-room);
   }
+  .action-menu.menu-nested,
+  .wb-board-menu.menu-nested {
+    margin-left: var(--nest-x);
+    margin-top: var(--nest-y);
+  }
   .action-menu.menu-nested > :not(.menu-group-open),
   .wb-board-menu.menu-nested > :not(.menu-group-open),
   .menu-group-open > .menu-item:first-child {
@@ -3302,13 +3307,11 @@ html {
   gap: var(--space-3);
   padding: var(--space-1) var(--space-3) var(--space-1);
 }
-/* The matched words (INBOX 76): one line, cut with an ellipsis, never a
-   second row. */
+/* The matched words (INBOX 76) wrap: one cut line hid them on a phone (L-ui-modernisation-9806). */
 .citation-peek-terms {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 /* The facts wrap rather than lose their end: "Document · made 21 Oct ·
    edited 9 No" was cut, and the button beside them broke onto two lines
