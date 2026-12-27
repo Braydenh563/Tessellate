@@ -371,7 +371,7 @@ const OVERLAY_SELECTOR = ".modal-overlay, .lightbox, .lock-overlay[aria-modal], 
 function syncScrollLock() {
   window.liftOpenedDialogs?.(); // status-late.js
   const anyOpen = [...document.querySelectorAll(OVERLAY_SELECTOR)].some(
-    (el) => !el.classList.contains("hidden") && el.isConnected
+    (el) => !el.classList.contains("hidden")
   );
   document.documentElement.classList.toggle("modal-open", anyOpen);
 }

@@ -9525,10 +9525,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .dock .dock-identity h2:where(:not(.dock-chip)) {
   flex: 0 0 auto;
   min-width: max-content;
-}
-/* A counted title (`nounCount.dock`) holds the width of its longest count, so a search does not push its own box along. */
-.dock .dock-identity h2:where(.dock-counted) {
-  min-width: var(--dock-count-w);
+  /* A counted title (`nounCount.dock`) also holds the width of its longest count, set on the element. */
   font-variant-numeric: tabular-nums;
 }
 
