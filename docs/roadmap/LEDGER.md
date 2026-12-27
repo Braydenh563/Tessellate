@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 18 | 4 | 1 | 23 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 4 | 2 |
 | world-class | 0 | 2 | 3 | 0 | 18 | 5 |
-| general | 0 | 37 | 9 | 0 | 19 | 46 |
-| all | 0 | 97 | 20 | 4 | 104 | 117 |
+| general | 0 | 38 | 9 | 0 | 20 | 47 |
+| all | 0 | 98 | 20 | 4 | 105 | 118 |
 
 ## Dispatch
 
@@ -185,6 +185,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10052** `general` open, S: Reminders' Done tab says nothing of a repeat ticked and rolled on. From blind test 2026-12-27. Evidence: tick a weekly reminder, open Done: 'Nothing completed yet.'
 - [ ] **L-general-10053** `general` open, S: The note editor offers no reminder chip for a line that repeats ('bins go out every Tuesday'). From blind test 2026-12-27. Evidence: ai/offers.py _reminders reads date and datetime spans only
 - [ ] **L-general-8516** `general` open, S: Find puts a note above Everything about a name typed in full. From hub 19, 2026-12-27. Evidence: Find, typed 'Sam': the note 'Sam likes hiking and red wine' is first and chosen, 'Everything about Sam' second; landing 9 says it leads
+- [ ] **L-general-10451** `general` open, S: test_a_start_leaves_nothing_behind fails under load and passes alone. From w-small7-1226 2026-12-27. Evidence: tests/test_screensaver_1222.py run whole: (165, 0) nodes left once; PART=rest alone gives [0, 0]; four browsers at once on four cores
 
 ## Owner calls
 
@@ -335,6 +336,7 @@ A minute or less each; the installer checks are L-general-4525. Report by row id
 - [ ] **L-general-7842** `general` blocked-hardware, S: Windows check: desktop companion shows from the tray (B63). From L-general-692 item 17. Evidence: Tick tray 'Show desktop companion', wait 10 s: expect the figure; if missing or a square card, send the 'overlay:' lines from Settings, Logs
 - [ ] **L-world-class-7805** `world-class` blocked-hardware, S: Check tablets and the Windows rasteriser on real displays. From w-linuxdesk 2026-12-26, from L-world-class-1017. Evidence: On a real tablet (iPad or Android, over LAN): open Notes, a document with line numbers and the header's buttons, portrait and landscape. Expect every control at least 44px to the finger, numbers level with their lines, nothing cut off. On a Windows display at 125% and 150%: the same numbers and the Quit glyph stay sharp.
 - [ ] **L-graph-6550** `graph` blocked-hardware, S: Galaxy and Brain: measure frames a second on a real graphics card and on a phone. From worker w-graph3d-1226, 2026-12-26. Evidence: Software WebGL at 2,000 notes: 56 ms a frame, about 3.4 ms of it the app's script, 3 draw calls
+- [ ] **L-general-10450** `general` blocked-hardware, M: Notes tab press at 2,000 notes is over 100 ms only at 2560x1440 with software drawing: needs a trace with a graphics card. From w-small7-1226 2026-12-27. Evidence: 2,000 notes: scratchpad/ui-sweeps/lagbudget.js (1440x900) passes, Notes warm 72 ms in three runs; at 2560x1440 software drawing the press is 96 to 112 ms (120 to 144 after scrolling), main thread about 50 ms (style 19, layout 9, paint 13 over 2,311 elements), the rest compositor draws of 28 to 45 ms; content-visibility on the rows did not help (112); hiding the list gives 72
 
 ## Plan session briefs
 - [ ] **L-general-8552** `general` open, S: Graph at 2,000 notes: the first fit names none of the ten best-connected notes, and three layouts draw under the minimap. From w-lagrest-1226, 2026-12-26. Evidence: scratchpad/ui-sweeps/graphlabels.js on 1,888 notes: 0 of the 10 best-connected notes named at the fit; graphfitlayouts.js: force, arc and tessellation draw under the minimap at 1280x800, arc also at 2560x1440. The same numbers on c9440ff7, before this branch 2026-12-26 (w-speedthree-1226): nothing draws under the minimap now, at 1280x800 and 2560x1440. Hub names at the first fit still 0 of 10: all 8 places beside each cover a dot and cross 9 lines or more, and INBOX 693 keeps labels off both; the phone's plate (L-graph-68) on desktop named 6. Kept as the rule says.
