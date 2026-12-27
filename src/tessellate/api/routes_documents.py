@@ -30,7 +30,7 @@ from tessellate.api.edit_conflicts import refuse_if_stale
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
-from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
+from tessellate.core import activity, cited_sources, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
 from tessellate.core.config import user_now
 from tessellate.core.database import (
     utcnow,
@@ -575,6 +575,28 @@ def documents_outline(session: Session = Depends(get_session)) -> list[dict]:
             }
         )
     return out
+
+
+#: The most source lines `GET /documents/sources` answers with; `more` says some were left out.
+SOURCES_MAX = 2000
+
+
+@router.get("/sources")
+def documents_sources(session: Session = Depends(get_session)) -> dict:
+    """The sources every live document defines, newest document first, for the sources manager.
+
+    The documents are the ones the other lists read (`document_repo.live`), less
+    a saved set that may not be shown while a note is private.
+    """
+    rows = document_repo.live(session, limit=CONTENTS_READ_MAX)
+    held = study_repo.held_ids(session, {d.id for d in rows})
+    found = [
+        {"document_id": d.id, "title": d.title, **source}
+        for d in rows
+        if d.id not in held
+        for source in cited_sources.sources_in(d.content or "")
+    ]
+    return {"sources": found[:SOURCES_MAX], "more": len(found) > SOURCES_MAX or len(rows) >= CONTENTS_READ_MAX}
 
 
 @router.post("", status_code=201)
@@ -1146,13 +1168,18 @@ def export_markdown(document_id: int, session: Session = Depends(get_session)) -
     it is a syntax error, and a download that will not parse is worse than one
     without a heading.
     """
-    document = _existing(session, document_id)
+    return markdown_file(_existing(session, document_id))
+
+
+def markdown_file(document: Document, content: str | None = None) -> Response:
+    """`export.md`'s file; `content` stands for the document's own where an added citation style has worded it."""
+    content = document.content if content is None else content
     kind = filetypes.get(document.file_type)
     if kind.ext == "md":
-        body = docexport.markdown_download(document.content, document.title)
+        body = docexport.markdown_download(content, document.title)
         media_type = "text/markdown; charset=utf-8"
     else:
-        body = document.content
+        body = content
         # text/plain for everything else: the browser is being asked to save
         # the file, not to run or render it, and a specific type here buys
         # nothing while inviting a helpful handler to open it.
@@ -1165,11 +1192,15 @@ def export_markdown(document_id: int, session: Session = Depends(get_session)) -
 @router.get("/{document_id}/export.txt")
 def export_text(document_id: int, session: Session = Depends(get_session)) -> Response:
     """The words without the markdown marks, as a download (L-documents-316). A code file is its own text."""
-    document = _existing(session, document_id)
+    return text_file(_existing(session, document_id))
+
+
+def text_file(document: Document, content: str | None = None) -> Response:
+    content = document.content if content is None else content
     if filetypes.get(document.file_type).ext == "md":
-        body = docexport.to_plain_text(docexport.markdown_download(document.content, document.title))
+        body = docexport.to_plain_text(docexport.markdown_download(content, document.title))
     else:
-        body = document.content
+        body = content
     headers = attachment_headers(document_files.export_name(document.title, "txt"))
     return Response(content=body, media_type="text/plain; charset=utf-8", headers=headers)
 
@@ -1190,9 +1221,12 @@ def export_bundle(
     Markdown only. A .py or .json document has no image links to carry and a
     zip of one file is a worse download than the file.
     """
+    return bundle_file(_existing(session, document_id))
+
+
+def bundle_file(document: Document, shown: str | None = None) -> Response:
     from tessellate.core.media_gc import referenced_names
 
-    document = _existing(session, document_id)
     kind = filetypes.get(document.file_type)
     if kind.ext != "md":
         raise HTTPException(
@@ -1202,7 +1236,7 @@ def export_bundle(
         )
     media_dir = deps.get_config().data_dir / "media"
     names = referenced_names(document.content or "")
-    data, carried = docexport.bundle(document.title, document.content or "", media_dir, names)
+    data, carried = docexport.bundle(document.title, document.content or "", media_dir, names, shown)
     said = document_bundle.too_big_to_import(data, MAX_IMPORT_BYTES)
     return Response(
         content=data,

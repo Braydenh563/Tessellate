@@ -46,6 +46,8 @@ class Bookmarks(Kind):
     def record(self, row: Bookmark) -> dict[str, Any]:
         return {"url": row.url, **{k: getattr(row, k) or "" for k in _WORDS}, "tags": bookmarks.tag_list(row.tags),
                 "pinned": bool(row.pinned), "is_read": bool(row.is_read), "icon": row.icon or "", "color": row.color or "",
+                #: Only when its page said something, for the same reason as the bin below.
+                **({"facts": bookmarks.facts_of(row)} if row.facts else {}),
                 #: Only when it is in the bin, so a live row reads as it did to a version with no bin for these.
                 **({"deleted_at": iso(row.deleted_at)} if row.deleted_at else {})}
 
@@ -61,6 +63,7 @@ class Bookmarks(Kind):
                 "tags": bookmarks.clean_tags(tags if isinstance(tags, list) else []),
                 "pinned": line.get("pinned") is True, "is_read": line.get("is_read") is True,
                 "icon": _look(bookmarks.clean_icon, line.get("icon")), "color": _look(bookmarks.clean_color, line.get("color")),
+                "facts": bookmarks.clean_facts(line.get("facts")),
                 "deleted_at": clock.naive_utc(when(line.get("deleted_at")))}
 
     def changing(self, row: Bookmark, values: dict[str, Any]) -> dict[str, Any]:

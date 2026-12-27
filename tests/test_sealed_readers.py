@@ -88,7 +88,7 @@ HANDS_ON = {
     "api/routes_board_library.py::_process_pasted_images": "media_process skips a sealed file",
     "api/routes_conversations.py::_process_committed_media": "media_process skips a sealed file",
     "api/routes_documents.py::_process_committed_media": "media_process skips a sealed file",
-    "api/routes_documents.py::export_bundle": "docexport.bundle reads through sealed_files",
+    "api/routes_documents.py::bundle_file": "docexport.bundle reads through sealed_files",
     "entry/capture.py::process_committed_media": "media_process skips a sealed file",
     "api/routes_files_exports.py::_describe_media_document": "_extracted_text opens the file with unsealed",
     "api/routes_files.py::_already_attached": "_same_bytes reads both files through sealed_files",

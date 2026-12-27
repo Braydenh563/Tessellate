@@ -59,7 +59,7 @@ from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
 from tessellate.core.atomic_io import atomic_write_text
-from tessellate.core import filetypes, html_markdown, parse_guard, pdfpages, textdecode, zipread
+from tessellate.core import docrefs, filetypes, html_markdown, parse_guard, pdfpages, textdecode, zipread
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.
@@ -219,6 +219,10 @@ _DOCX_SAFE_LINK = re.compile(r"^(https?://|mailto:)", re.IGNORECASE)
 #: Faces that mean "this is code": a run in one is inline code, a paragraph
 #: of nothing else is a line of a code block.
 _DOCX_MONO = {"consolas", "courier new", "courier", "menlo", "monaco", "cascadia code", "cascadia mono", "source code pro", "lucida console"}
+#: The styles that mean code whatever face they are set in: ours ("Code", "Code js"), Word's and pandoc's
+#: (`DOC_WORD_STYLE_MAP` in documents-word.js is the browser's half).
+_DOCX_CODE_BLOCK = re.compile(r"(?:Code|Source ?Code|HTML ?Preformatted)(?:[ _-]?(?!Char)([a-z]{1,8}))?")
+_DOCX_CODE_RUNS = {"CodeChar", "VerbatimChar", "HTMLCode"}
 
 
 def _docx_part(archive: zipfile.ZipFile, name: str, parse) -> object | None:
@@ -231,17 +235,22 @@ def _docx_part(archive: zipfile.ZipFile, name: str, parse) -> object | None:
         return None
 
 
+def _docx_level_kind(level) -> str:
+    """One `w:lvl` as `_docx_list_kinds` names it: its number format, and whether its text ends in a bracket."""
+    fmt, said = level.find(f"{_W}numFmt"), level.find(f"{_W}lvlText")
+    value = fmt.get(f"{_W}val") or "" if fmt is not None else "bullet"
+    decimal = "1)" if said is not None and (said.get(f"{_W}val") or "").endswith(")") else "number"
+    drawn = {"bullet": "bullet", "none": "bullet", "Letter": "a.", "Roman": "i."}
+    return drawn.get(value) or drawn.get(value[5:]) or decimal
+
+
 def _docx_list_kinds(numbering) -> dict[tuple[str, int], str]:
-    """(numId, level) to "bullet" or "number", from `word/numbering.xml`."""
+    """(numId, level) to "bullet", "number", or how the page writes it: "a." letters, "i." roman, "1)"; from `word/numbering.xml`."""
     if numbering is None:
         return {}
     abstract: dict[str, dict[int, str]] = {}
     for node in numbering.iter(f"{_W}abstractNum"):
-        levels = {}
-        for level in node.iter(f"{_W}lvl"):
-            fmt = level.find(f"{_W}numFmt")
-            value = fmt.get(f"{_W}val") if fmt is not None else "bullet"
-            levels[int(level.get(f"{_W}ilvl") or 0)] = "bullet" if value in ("bullet", "none") else "number"
+        levels = {int(level.get(f"{_W}ilvl") or 0): _docx_level_kind(level) for level in node.iter(f"{_W}lvl")}
         abstract[node.get(f"{_W}abstractNumId") or ""] = levels
     kinds: dict[tuple[str, int], str] = {}
     for node in numbering.iter(f"{_W}num"):
@@ -298,7 +307,8 @@ def _docx_is_mono(run) -> bool:  # noqa: ANN001
     props = run.find(f"{_W}rPr")
     fonts = props.find(f"{_W}rFonts") if props is not None else None
     face = (fonts.get(f"{_W}ascii") or fonts.get(f"{_W}hAnsi") or "") if fonts is not None else ""
-    return face.lower() in _DOCX_MONO
+    style = props.find(f"{_W}rStyle") if props is not None else None
+    return face.lower() in _DOCX_MONO or (style is not None and style.get(f"{_W}val") in _DOCX_CODE_RUNS)
 
 
 def _docx_flag(props, name: str) -> bool:  # noqa: ANN001
@@ -398,10 +408,10 @@ def _docx_list_item(body: str, style: str, num, kinds: dict) -> str:  # noqa: AN
     else:
         trailing = re.search(r"(\d)$", style)
         level = int(trailing.group(1)) - 1 if trailing else 0
-    marker = "1." if kind == "number" else "-"
+    marker = {"number": "1.", "bullet": "-"}.get(kind, kind)
     #: The box characters the exporter writes for a task list.
     body = re.sub(r"^☑\s*", "[x] ", re.sub(r"^☐\s*", "[ ] ", body))
-    return f"{'   ' * level if kind == 'number' else '  ' * level}{marker} {body}"
+    return f"{'  ' * level if kind == 'bullet' else '   ' * level}{marker} {body}"
 
 
 def _docx_style_and_numbering(node):  # noqa: ANN001, ANN202
@@ -432,6 +442,9 @@ def _docx_paragraph(node, kinds: dict, links: dict[str, str]) -> tuple[str, str]
     #: Every run, empty ones too: a blank line inside a code block is a
     #: paragraph holding one empty run in the code face.
     runs = list(node.iter(f"{_W}r"))
+    coded = _DOCX_CODE_BLOCK.fullmatch(style)
+    if coded:
+        return "".join(_docx_run_text(run, False, raw=True) for run in runs), f"code {coded[1] or ''}".strip()
     if runs and all(_docx_is_mono(run) for run in runs) and num is None and not style.startswith(("Heading", "List")):
         #: Every run in a code face: a line of a code block, as it was.
         return "".join(_docx_run_text(run, False, raw=True) for run in runs), "code"
@@ -477,6 +490,7 @@ class _DocxLines:
     def __init__(self) -> None:
         self.lines: list[str] = []
         self.in_code = False
+        self.counts: dict[int, tuple[str, int]] = {}
 
     def _gap(self) -> None:
         if self.lines and self.lines[-1] != "":
@@ -491,10 +505,10 @@ class _DocxLines:
         self._gap()
         self.lines.extend(rows + [""])
 
-    def code(self, text: str) -> None:
+    def code(self, text: str, lang: str = "") -> None:
         if not self.in_code:
             self._gap()
-            self.lines.append("```")
+            self.lines.append(f"```{lang}")
             self.in_code = True
         self.lines.append(text)
 
@@ -504,10 +518,21 @@ class _DocxLines:
         self._gap()
 
     def list_item(self, text: str) -> None:
+        #: A letter is a list only as a run, so each says its own; an item further out starts those under it again.
+        indent = len(text) - len(text.lstrip())
+        if not self.lines or not re.match(r"\s*(-|\w+[.)]) ", self.lines[-1]):
+            self.counts = {}
+        kind = re.match(r"\s*([ai])\. ", text)
+        before = self.counts.get(indent, ("", 0))
+        name = kind.group(1) if kind else ""
+        count = before[1] + 1 if before[0] == name else 1
+        self.counts = {depth: at for depth, at in self.counts.items() if depth < indent} | {indent: (name, count)}
+        if kind:
+            text = f"{text[:indent]}{docrefs.nth(name, count)}. {text[kind.end():]}"
         self.lines.append(text)
 
     def prose(self, text: str) -> None:
-        if self.lines and self.lines[-1] != "" and re.match(r"\s*(-|1\.) ", self.lines[-1]):
+        if self.lines and self.lines[-1] != "" and re.match(r"\s*(-|1[.)]|[a-z]+\.) ", self.lines[-1]):
             self.lines.append("")
         self.lines.extend([text, ""])
 
@@ -551,12 +576,12 @@ def docx_to_markdown(path: Path) -> str:
         if block.tag not in (f"{_W}tbl", f"{_W}p"):
             continue
         text, kind = _docx_paragraph(block, kinds, links) if block.tag == f"{_W}p" else ("", "table")
-        if kind != "code":
+        if not kind.startswith("code"):
             out.leave_code()
         if kind == "table":
             out.table(_docx_table(block, links))
-        elif kind == "code":
-            out.code(text)
+        elif kind.startswith("code"):
+            out.code(text, kind[5:])
         elif kind == "blank":
             out.blank()
         elif kind == "list":

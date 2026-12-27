@@ -217,7 +217,7 @@ def opening_name(content: str | None) -> str:
     return HEADING_MARK.sub("", first).strip()
 
 
-def link_name(session: Session, entry_id: int, content: str) -> str | None:
+def name_to_link(session: Session, entry_id: int, content: str) -> str | None:
     """What to write between `[[` and `]]` to link this note: its opening words, or None when they name another note or cannot be
     written there."""
     name = opening_name(content)

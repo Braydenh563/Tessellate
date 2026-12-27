@@ -12957,7 +12957,8 @@ input[type="color"].wb-mixed {
     display: none;
   }
 
-#doc-format-show > span {
+#doc-format-show > span,
+  #doc-toolbar-refs .doc-refs-label {
     display: none;
   }
   #doc-ai,
@@ -16796,7 +16797,9 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   break-inside: avoid;
   break-after: avoid;
 }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .doc-cite-list, .md-page-break) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(
+  .doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols,
+  .md-toc, .doc-ref-list, .md-footnotes, .doc-cite-list, .md-page-break) {
   column-span: all;
 }
 
@@ -18179,6 +18182,27 @@ button.library-image-text:is(:hover, :focus-visible) {
   text-indent: calc(var(--space-6) * -1);
   overflow-wrap: anywhere;
 }
+/* The citation style picker's foot: each added style with its Remove. */
+.doc-cite-added {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-block-size: 30vh;
+  overflow-y: auto;
+}
+.doc-cite-added > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.doc-cite-added span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
 .doc-cite a {
   color: inherit;
   text-decoration-line: underline;
@@ -18203,6 +18227,10 @@ button.library-image-text:is(:hover, :focus-visible) {
 .cite-field.is-wide {
   grid-column: 1 / -1;
 }
+.cite-look {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
 .cite-field input {
   width: 100%;
   margin: 0;
@@ -18224,7 +18252,11 @@ button.library-image-text:is(:hover, :focus-visible) {
   overflow-wrap: anywhere;
 }
 
-/* On a phone Cite is its marks alone, a square like AI edit's wand beside it (L-documents-9604). */
+/* On a phone Cite is its marks alone, a square like AI edit's wand beside it (L-documents-9604), and References is a row of
+   the ⋯ menu. Where References shows, Cite is its first row and not a second button. */
+@media (min-width: 600px) {
+  #tab-documents #doc-cite { display: none; }
+}
 @media (max-width: 599.98px) {
   #tab-documents #doc-cite {
     flex: none;
@@ -18235,3 +18267,137 @@ button.library-image-text:is(:hover, :focus-visible) {
   #tab-documents #doc-cite > span { display: none; }
   #tab-documents #doc-cite > .ph-lead { margin: 0; }
 }
+/* References (documents-refs-view.js): a caption under or over what it names, a reference that reads where it points,
+   and the lists of figures, tables and the index in the quiet panel the contents use. */
+.doc-caption,
+.cm-md-caption {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.doc-caption-label {
+  font-weight: 600;
+  margin-inline-end: 0.4em;
+}
+.cm-md-caption .doc-caption-label {
+  margin-inline-end: 0;
+}
+.doc-xref,
+.doc-ref-link {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.doc-xref.is-missing {
+  color: var(--muted);
+  font-style: italic;
+  text-decoration-style: dotted;
+}
+.doc-ref-list {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--inner);
+}
+.doc-ref-head {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+  color: var(--muted);
+}
+.doc-ref-rows,
+.doc-ref-rows ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.doc-ref-rows li {
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+.doc-ref-rows ul {
+  padding-inline-start: var(--space-5);
+}
+.doc-ref-rows .doc-ref-link {
+  display: inline-block;
+  padding-block: var(--space-1);
+}
+.doc-index-letter {
+  font-weight: 600;
+  color: var(--muted);
+}
+.doc-ref-none {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.md-footnotes.is-endnotes {
+  border-top: 0;
+  padding-top: 0;
+}
+.doc-endnotes-head {
+  color: var(--ink);
+}
+.doc-ref-at {
+  scroll-margin-block: var(--space-9);
+}
+@media (pointer: coarse) {
+  .doc-ref-rows .doc-ref-link {
+    min-height: var(--target-min);
+    align-content: center;
+  }
+}
+.doc-ref-group {
+  margin: 0 0 var(--space-1);
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+/* Groups side by side, as on Word's tab: in one column fifteen rows ran past a laptop's foot and covered the button. */
+.doc-dock-menu-list.doc-refs-list {
+  display: block;
+  inline-size: min(31rem, calc(100vw - var(--space-8)));
+  columns: 2;
+  column-gap: var(--space-2);
+}
+.doc-refs-list > [role="group"] { break-inside: avoid; padding-block-start: var(--space-2); }
+.doc-refs-list .doc-dock-menu-item { inline-size: 100%; }
+/* A worded button, not the square the ⋯ beside it is. */
+#doc-toolbar-refs > summary {
+  width: auto;
+  white-space: nowrap;
+}
+@container docdock (max-width: 819.98px) {
+  #doc-toolbar-refs > summary {
+    width: max(var(--control-h), var(--target-min));
+    justify-content: center;
+    padding-inline: 0;
+  }
+  #doc-toolbar-refs .doc-toolbar-menu-caret {
+    display: none;
+  }
+  #doc-toolbar-refs .ph-lead {
+    margin: 0;
+  }
+}
+@media (max-width: 599.98px) {
+  #doc-toolbar-refs {
+    display: none;
+  }
+}
+
+/* The sources manager: hairline rows, the list scrolling inside the card (documents-sources.js). */
+.card.space-dialog.doc-sources-card { inline-size: min(40rem, 100%); }
+.doc-sources-list { list-style: none; margin: 0; padding: 0; max-block-size: min(28rem, 50vh); overflow-y: auto; }
+.doc-source-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-block-end: 1px solid var(--divider); }
+.doc-source-row:last-child { border-block-end: 0; }
+.doc-source-words { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.doc-source-words p { margin: 0; }
+.doc-source-about { font-size: var(--text-sm); }
+.doc-source-words .chip { margin-block-start: var(--space-1); margin-inline-end: var(--space-1); }
