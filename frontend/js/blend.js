@@ -1897,6 +1897,21 @@ blend.person = (host) => {
   body.prepend(about);
   if (!part.querySelector(":scope > :not(.contact-section-head)")) part.remove();
 };
+//: **The agent is Chat's smaller self**: what it can do is read first, what it said stands over that, and the box is at the
+//: foot with everything that goes with a message inside it. The page's own parts, in another order.
+blend.agent = () => {
+  const card = $("command-palette-overlay").querySelector(".command-palette-card");
+  const bar = card.querySelector(".command-palette-bar");
+  const intro = $("command-palette-intro");
+  const send = $("command-palette-send");
+  const title = blend.el("p", "blend-agent-asks", "What should I do?");
+  intro.prepend(title);
+  title.after($("command-palette-offline"));
+  bar.append($("command-palette-attach"), $("command-palette-use-note-label"), $("command-palette-status"), $("command-palette-clear"), $("command-palette-menu"), $("command-palette-stop"), send);
+  send.classList.remove("icon-only", "icon-primary");
+  setLabel(send, "Send");
+  card.append(intro, $("command-palette-results"), $("command-palette-attachments"), bar);
+};
 blend.people = () => blend.person($("library-view-contacts"));
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 blend.start = () => {
@@ -1904,6 +1919,9 @@ blend.start = () => {
   if (typeof whenScriptsLoaded !== "function" || !blend.days || !blend.wait) return setTimeout(blend.start, 30);
   return whenScriptsLoaded().then(() => {
     blend.days();
+    prefs.countTiles = blend.land.counts;
+    prefs.noteShown = () => document.body.dataset.tab === "notes" && !$("browse").classList.contains("hidden") && blend.note.id;
+    onSurface("palette", blend.agent);
     pageArrives.shape = blend.wait;
     enhanceSelect.sheet = blend.choices;
     blend.arrive();

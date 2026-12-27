@@ -17160,6 +17160,296 @@
   padding: 0;
   border: 0;
 }
+/* --- Counts over time ----------------------------------------------------------------------------------------------------
+   Drawn by blend-land.js: a day a tile, the stronger the more, its number on it. */
+:root[data-design="blend"] .blend-counts:not(#glide) {
+  margin-block: 0.75rem 0;
+}
+:root[data-design="blend"] .blend-count {
+  fill: var(--accent);
+}
+:root[data-design="blend"] .blend-count-n,
+:root[data-design="blend"] .blend-counts-head,
+:root[data-design="blend"] .blend-counts-when {
+  fill: var(--ink);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+:root[data-design="blend"] .blend-count-n,
+:root[data-design="blend"] .blend-counts-head {
+  text-anchor: middle;
+}
+:root[data-design="blend"] .blend-counts-head,
+:root[data-design="blend"] .blend-counts-when {
+  fill: var(--muted);
+}
+:root[data-design="blend"] .blend-counts ~ .ask-chart-chips,
+:root[data-design="blend"] .blend-counts ~ .ask-chart-each {
+  display: none;
+}
+/* --- The agent ------------------------------------------------------------------------------------------------------------
+   Chat's smaller self: the question in the reading face, what it can do as lines, one box at the foot (blend.agent). */
+:root[data-design="blend"] .command-palette-card:not(#glide) {
+  background: var(--modal-bg-opaque);
+  border: 0;
+  border-radius: var(--radius);
+}
+:root[data-design="blend"] .blend-agent-asks:not(#glide) {
+  margin: 0 0 0.5rem;
+  font: 500 var(--text-h1) / 1.3 var(--own-words);
+  color: var(--ink);
+}
+:root[data-design="blend"] .command-palette-intro:not(#glide) {
+  padding-block: 0.25rem 1rem;
+}
+:root[data-design="blend"] .command-palette-intro > .muted:not(#glide) {
+  max-width: 28rem;
+  margin: 0 0 1rem;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+:root[data-design="blend"] .command-palette-examples:not(#glide) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+:root[data-design="blend"] .command-palette-examples > .starter-verb:not(#glide) {
+  position: absolute;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] .command-palette-examples > .starter:not(#glide) {
+  gap: 0.75rem;
+  width: calc(100% + 1.25rem);
+  max-width: none;
+  min-height: var(--control-h-body);
+  margin: 0 -0.625rem;
+  padding: 0.375rem 0.625rem;
+  border: 0;
+  color: var(--ink);
+  font: 400 1.0625rem / 1.4 var(--own-words);
+}
+:root[data-design="blend"] .command-palette-examples > .starter:not(#glide):hover {
+  background: var(--rail-ground);
+}
+:root[data-design="blend"] .command-palette-examples > .starter > .ph:not(#glide) {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+:root[data-design="blend"] .command-palette-examples > .starter-kinds:not(#glide) {
+  gap: 0.25rem;
+  margin: 0.75rem -0.625rem 0.25rem;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .starter-kinds > button:not(#glide) {
+  min-height: var(--control-h-body);
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--muted);
+}
+:root[data-design="blend"] .starter-kinds.starter-kinds {
+  --glide-fill: var(--rail-ground);
+  --glide-radius: var(--radius-md);
+}
+:root[data-design="blend"] .starter-kinds.starter-kinds > button.active:not(#glide) {
+  background: var(--rail-ground);
+  color: var(--ink);
+}
+:root[data-design="blend"] .starter-kinds > button:not(#glide)::after {
+  display: none;
+}
+/* Three lines of room whichever kind is chosen: the box under them keeps its place. */
+:root[data-design="blend"] #agent-starter-list {
+  align-content: start;
+  min-height: calc(3 * var(--control-h-body));
+}
+:root[data-design="blend"] .command-palette-bar:not(#glide) {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0.75rem 0.75rem;
+  padding: 0.375rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+:root[data-design="blend"] .command-palette-bar > .command-palette-input:not(#glide) {
+  flex: 1 0 100%;
+  min-height: var(--control-h-body);
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  font: 400 1.0625rem / 1.5 var(--own-words);
+}
+:root[data-design="blend"] .command-palette-input::placeholder {
+  color: var(--muted);
+  font-family: var(--ui-font);
+}
+:root[data-design="blend"] .command-palette-bar > .ghost:not(#glide) {
+  flex: none;
+  width: var(--control-h-body);
+  height: var(--control-h-body);
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+:root[data-design="blend"] #command-palette-use-note-label:not(.hidden, #glide) {
+  display: flex;
+  flex: 1 1 0;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: var(--control-h-body);
+  margin: 0;
+  padding: 0 0.375rem;
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] #command-palette-use-note-text,
+:root[data-design="blend"] #command-palette-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] #command-palette-status:not(:empty) {
+  flex: 0 1 auto;
+  padding: 0 0.375rem;
+}
+:root[data-design="blend"] #command-palette-clear {
+  margin-left: auto;
+}
+:root[data-design="blend"] #command-palette-menu {
+  display: flex;
+  margin-left: auto;
+}
+:root[data-design="blend"] .command-palette-bar > #command-palette-stop:not(.hidden, #glide),
+:root[data-design="blend"] .command-palette-bar > #command-palette-send:not(#glide) {
+  flex: none;
+  width: auto;
+  height: var(--control-h-body);
+  margin: 0;
+  padding: 0 1rem;
+  background: var(--ink);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--ground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+:root[data-design="blend"] .command-palette-results:not(:empty, #glide) {
+  gap: 0;
+  padding-block: 0.25rem 1rem;
+}
+/* What you asked is a slip of paper; what it said stands on the card itself, as in Chat. */
+:root[data-design="blend"] .command-palette-results > .msg.user:not(#glide) {
+  align-self: flex-end;
+  max-width: 82%;
+  margin-top: 1rem;
+  padding: 0.625rem 1rem;
+  background: var(--rail-ground);
+  border: 0;
+  border-radius: var(--radius-choice) var(--radius-choice) 3px;
+  color: var(--ink);
+  font: 400 1.0625rem / 1.5 var(--own-words);
+}
+:root[data-design="blend"] .command-palette-results > .msg.user > .msg-user-mark {
+  display: none;
+}
+:root[data-design="blend"] .command-palette-results > .msg.assistant:not(#glide) {
+  align-self: stretch;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .command-palette-results .bubble-answer:not(#glide) {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+:root[data-design="blend"] .command-palette-results .bubble-answer a:not(#glide) {
+  color: inherit;
+  font-family: var(--own-words);
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+/* A table here is read, not worked on: it wraps to the card, and its tools come with the pointer or the full view. */
+:root[data-design="blend"] .command-palette-results .md-table-block:not(#glide) {
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .command-palette-results .md-table:not(#glide) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .command-palette-results .md-table td:not(#glide),
+:root[data-design="blend"] .command-palette-results .md-table th:not(#glide) {
+  padding-inline: 0 0.75rem;
+  white-space: normal;
+}
+:root[data-design="blend"] .command-palette-results .md-table tr:last-child > td:not(#glide) {
+  border: 0;
+}
+:root[data-design="blend"] .command-palette-results .answer-foot-bar:not(#glide) {
+  gap: 0 1.25rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+:root[data-design="blend"] .command-palette-results .answer-foot-chip:not(#glide) {
+  flex: none;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] .command-palette-results .answer-foot-chip > i:first-child {
+  display: none;
+}
+:root[data-design="blend"] .command-palette-bar > #command-palette-stop:not(.hidden, #glide) {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+:root[data-design="blend"] .command-palette-attachments:not(#glide) {
+  padding: 0 0.75rem 0.5rem;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="agent"] .command-palette-attachments:not(#glide) {
+  padding-inline: 0;
+}
+/* The corner that sizes the card lies beside the box's end, not in a line of its own. */
+:root[data-design="blend"] .command-palette-card > button.panel-grip:not(#glide) {
+  margin-top: -1.125rem;
+}
+/* Room for a list to be read in: what is above it is the question, not the page behind. */
+:root[data-design="blend"] .sheet-overlay[data-sheet="agent"] > .sheet-card:not(#glide) {
+  max-height: calc(88dvh - var(--keyboard-inset));
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="agent"] .command-palette-bar:not(#glide) {
+  margin: 0;
+}
+:root[data-design="blend"] .sheet-overlay[data-sheet="agent"] .command-palette-results:not(:empty, #glide) {
+  max-height: none;
+  padding-inline: 0;
+}
+/* A line's ground reaches past its words, so the part it scrolls in does too. */
+:root[data-design="blend"] .sheet-overlay[data-sheet="agent"] .command-palette-intro:not(#glide) {
+  margin-inline: -0.625rem;
+  padding-inline: 0.625rem;
+}
 /* --- A thumb's reach -----------------------------------------------------------------------------------------------------
    The note picked on the map says so over whoever stands there: its Open was under the companion, who took the tap. And the
    board's six tools touch, so that More keeps its whole word at 390. A note's page is a page: the recorder started from it

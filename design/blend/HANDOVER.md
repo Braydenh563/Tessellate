@@ -1,4 +1,4 @@
-# The blend: start here (2026-12-27, resting for the weekly limit until 2 January 07:00Z)
+# The blend: start here (2026-12-27, every page and window is built)
 
 One design for the whole app behind `data-design="blend"` (`?design=blend`, back with `?design=now`). The ordinary look is untouched and stays the default until the owner has seen before and after pictures.
 **The owner, 07:40Z today: "please go ahead with the new design. push to finish everything left open"** (L-ui-modernisation-12053): finish every page, land it, then make it the look, with the old one a press away.
@@ -39,7 +39,9 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 | Document | built (`blend-doc.js`; `src/check/css/doc.css` is only where its styles began), split view stacked below 1100, a base as a table, a board or a month at three widths | resolved remarks by touch |
 | Loading, opening, perches | built: `blend-wait.js` draws each page's own shape while it comes (and keeps the last one it saw), lists wait as lines of words, library faces as faces; splash and lock are the three tiles in the subject colours, light and dark; the companion hangs from the one box, or stands on the foot bar or Chat's box, whole at 1366, 820 and 390 (`nameMarkBuddyLedges`) | motion between pages, first run |
 | A notebook with nothing in it, first run | built (`blend.land.bare`): the Dashboard and the Graph show the land as outlines with one tile to write on; the Timeline's empty words stand at its top; the update question stands at the page's foot, at the top on a phone; seen at 1366, 820 and 390 in light, 1366 in dark | at 1366 by 768 the line under the Dashboard's land stands tight over the update question; Notes' reading side is blank |
-| Glass, animated backgrounds | not begun, last | |
+| Glass, animated backgrounds | built (`system.md`, last part): the picture under one sheet, glass only on what floats | nothing known |
+| Popup agent | built (`blend.agent` in blend.js): Chat's smaller self, box at the foot, a sheet up to 88% of a phone; least contrast 6.52 dark, 7.11 light, Tab goes box, attach, this note, send | the "Use this note" line on a phone's note page |
+| Statistics | built (`blend.land.counts` through `prefs.countTiles`): counts over days, weeks, hours are tiles in weeks, arrows walk them; number on the strongest tile 4.87 dark, 7.77 light | nothing known |
 
 ## Document: how it is made
 
@@ -51,23 +53,21 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 
 ## Next, first thing
 
-The hub branch has 40 and more commits this one lacks; merging it conflicts in `status-late.js` and `timeline-calendar.js`. It was not begun, so that nothing is left half merged. Do it first, `scripts/merge_lost.py`, restart the server, then look at every page, "the same words in Find, the Library and the Timeline" and the calendar's head above all. Then `blend-parity.js` at 1366, 820 and 390.
+The hub merges this branch into PR 399; the switch stays off until the owner says otherwise (L-ui-modernisation-12053). After each hub merge: `scripts/merge_lost.py`, `blend-parity.js` at 1366, 820 and 390, and a look at whatever the hub built since. A blind reader's two open points are ledger rows.
 
 Seen on the way and still to look at:
-- Notes: a note open at 390 after crossing shows a stray focus ring on its subject and a dash at the right of its head.
-- Chat: Ask with a model on, and its context meter at 820 (needs a model).
-- Phone: several reminders at once; Edit layout; the graph's saved views and scene tour; the "1 running" strip.
-- Word in and out was not seen.
-- Before and after pictures (1440 and 390, both themes), then a blind reader; the new look stays off until the owner has seen them.
+- Chat and Ask with a real model on, and the context meter at 820.
+- "Filed by you under Work" while the subject menu says "Let Atlas decide"; "To fit in 7" on the calendar says little.
+
+Done 2026-12-27 (to the end): the popup agent; counts as tiles; the reading (OCR) workspace as two columns; quick sketch, diagram builder, templates and suggestions; the People list; a board that begins at the top; focus mode's findings; a code block's output; one round cross on a notice; the recorder over its page; a note asked for from elsewhere opens in its own subject; the README's pictures and the site's, in this look. Parity at 390: 99 controls, three timed out in the long walk and are there when walked alone, 0 wrong.
 
 Done 2026-12-27 (last part): the recorder redrawn; a minimised panel's pill stands on the rail under its own name (it could not be reached before); the import's list, its Undo and its ticks; notices stand over open panels and are as wide as their words on a phone; every row that scrolls sideways has the app's arrows; bars that stick stand over a riding companion. `DESIGN=blend` makes `readmeshots.js` take the README's pictures in this look.
 
 Done 2026-12-27 (second half): side lists have whole rounded rows (Settings' slides); arrows on strips cut off at an edge, on touch too; Styles with one pencil a row; Styles and Print as sheets on a phone; a meeting as a page; portrait tablet's Dashboard; the screensaver's scenes; the companion's builder; the clock, New space and Quick note; Reminders' box, time and title on one line. Parity: 1366 and 820, 0 wrong; 390 named one (`manage-categories-foot`), which is there when pressed by hand (Notes, "...", Manage subjects): run it again on the final head. The copies in `src/check/css` are older than `blend.css`: `blend.css` is the source now, do not run `sb.py` or `db.py`.
 
-## Order of what is left
+## What is left
 
-1. Done: Document. 2. Merge `claude/hub-1219-ledger` (at every step boundary, then `scripts/merge_lost.py`) and look at every page: the last merge changed 151 frontend files; since then each page has only had a glance at 1366 in light, which showed no damage. 3. The table's right hand column, the Library first (Notes and the Dashboard are done). 4. Phone frame leftovers, toasts over the phone box and Settings' foot. 5. Homes and blend styling for the hubs' new things: References menu, Styles, Sources, Word in and out, movable panels and the minimised pill, Meetings page, locked spaces, companion studio, new screensavers. 6. Motion, perches, skeletons per layout, splash and lock as one family. 7. Glass, then backgrounds. 8. Fresh pictures in `pics` and `blend.json`, a reader who has never seen it, the 30 second test. 9. `system.md` into `docs/DESIGN.md` with its tests when it lands.
-Write into `system.md` as you go: Ask's, Chat's, Settings' and Document's rules, and "one kind of menu everywhere".
+`system.md` into `docs/DESIGN.md` with its tests when the look becomes the app's own; then the old look's rules can go.
 
 ## Parity
 

@@ -203,6 +203,9 @@ words, with where it came from.
 - **A row that scrolls sideways** goes through `blend.slides(row)`: the app's `edge-fade scroll-row`, with arrows to press, on touch as well.
 - **A panel put aside** is a pill in `.blend-busy` on the rail, under the panel's own name.
 - **The recorder** has one line for time and level, one button for what comes next, and no border round its parts.
+- **Counts over time** are tiles in rows of a week, darker the more there is, the number on each: no row of thin bars. Few counts (ten days or fewer) stay bars.
+- **The agent** is Chat's smaller self: the question, what it can do as lines, the box at the foot with attach, this note, "…" and Send inside it. An answer stands on the card with no box round it.
+- **Two panes over one thing** (a picture and its words) are two columns from 820 and one under the other below it, no frame round either.
 - **A bar that sticks** takes `--layer-stuck`, never a number.
 
 ## 13. What a picture must pass
