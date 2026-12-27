@@ -70,7 +70,8 @@ def test_what_takes_nothing_back(other):
 @pytest.mark.parametrize("question", ["When is the vet visit?", "Is there a day set for the vet visit?"])
 def test_chat_answers_the_day_taken_back(client, question):
     for note in (VET, MOVED, "Vet visit is back on 6 January after all"):
-        assert client.post("/entries", json={"content": note}).status_code == 201
+        made = client.post("/entries", json={"content": note})
+        assert made.status_code == 201
     said = ask(client, question)
     assert "6 January" in said and "**Wednesday 13 January" not in said and not said.startswith("13")
 
@@ -150,7 +151,8 @@ def test_a_week_leaves_out_what_was_moved_or_called_off(client):
         "Dentist on 8 August at 14:30", "Dentist moved to 12 August", "Lunch with Rosalind on 3 August at 12:30",
         "Lunch with Rosalind on Monday is called off", "Rehearsal on 2 August", "Rehearsal moved to 4 August",
     ):
-        assert client.post("/entries", json={"content": note}).status_code == 201
+        made = client.post("/entries", json={"content": note})
+        assert made.status_code == 201
     said = ask(client, "what am I doing this week?")
     assert "4 August" in said and "Lunch" not in said and "2 August" not in said
     assert "8 August" not in ask(client, "what's on next week?")
@@ -158,7 +160,8 @@ def test_a_week_leaves_out_what_was_moved_or_called_off(client):
 
 def test_the_latest_on_a_person_is_the_payment_not_the_debt(client):
     for note in ("I owe Priyanka $45 for dinner", "Paid Priyanka the $45 today"):
-        assert client.post("/entries", json={"content": note}).status_code == 201
+        made = client.post("/entries", json={"content": note})
+        assert made.status_code == 201
     assert "You owe" not in ask(client, "what's the latest with Priyanka?")
 
 
@@ -174,5 +177,6 @@ def test_a_date_set_is_when_it_is_and_a_private_note_is_not_answered_with_anothe
 
 def test_still_on_the_old_day_is_answered_with_the_new_one(client):
     for note in ("Dentist on 8 August at 14:30", "Dentist moved to 12 August"):
-        assert client.post("/entries", json={"content": note}).status_code == 201
+        made = client.post("/entries", json={"content": note})
+        assert made.status_code == 201
     assert ask(client, "Is the dentist still on 8 August?").startswith("**Wednesday 12 August")
