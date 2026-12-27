@@ -312,8 +312,7 @@ async function refreshBackgroundTasks() {
     return;
   }
   const body = await apiJson("/tasks", { silent: true }).catch(() => null);
-  //: The housekeeping of every start is Settings' to list: it held "1 running" on the bar for minutes after an unlock.
-  backgroundTasks = (body?.tasks || []).filter((task) => task.kind !== "job-pass" || task.origin !== "start-up");
+  backgroundTasks = body?.tasks || [];
   document.dispatchEvent(new Event("mm-tasks")); // the media chips (MediaBusy, lightbox.js) repaint
   //: While anything runs, the slot keeps its own beat (INBOX 805, B77): on
   //: the status loop alone it waited behind `/models/status`, which a busy

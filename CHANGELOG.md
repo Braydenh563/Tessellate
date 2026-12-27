@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Fixed: chat. "What are my most common tags" draws the ranking panel again, with no second table, no "nothing matched" line and no "in the app?" chip. "What is my rent" leads with the rent that holds today and names the coming one, and each part of a two-part message is cited. A note with no title gets the chip "Open your note of 3 October", which opens it.
+- A start-up step that fails is now listed (Activity, and Settings, Background jobs) as a failed Housekeeping run; it was recorded as finished.
 - Fixed: the start's own housekeeping is no longer in the running bar (it stays in Settings, Background jobs), and Chat keeps its first starter on a short phone screen.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
