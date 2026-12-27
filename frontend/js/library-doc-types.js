@@ -16,7 +16,11 @@ nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
   const idle = !of && dock !== "library" && !asked;
   for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
-  title.textContent = n < of ? `${n} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
+  const [found, whole] = [n.toLocaleString(), of.toLocaleString()];
+  title.textContent = n < of ? `${found} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
+  //: The figures "5,059 of 5,059 items" has more than this: room held beside the title, so the search box does not move
+  //: as the count grows under the typing (L-ui-modernisation-10650).
+  title.parentElement.dataset.spare = n < of ? whole.slice(0, whole.length - found.length) : n ? `${whole} of ` : "";
   if (n < of) announce(title.textContent, { settle: 600, once: true });
 };
 
@@ -287,8 +291,6 @@ function renderIncrementally(container, items, buildItem, options = {}) {
 let libraryItems = [];
 let libraryCounts = {};
 let libraryOverview = {};
-//: What the Everything chip counts, kept so a search can say "12 of 238" (L-ui-modernisation-356).
-let libraryEverything = 0;
 let libraryKind = "all";
 
 //: The Library kinds stored as documents: renamed, deleted and restored by
@@ -500,12 +502,16 @@ function libraryDockCount(shown, query) {
   //: An empty bin is headed by its name: "Items in the bin" read as though there were some.
   const many = kind.key === "all" ? "items" : (whole || kind.key !== "archived") && kind.many || kind.label.toLowerCase();
   const one = kind.key === "all" ? "item" : kind.one || many.replace(/s$/, "");
-  nounCount.dock("library", query ? shown : whole, one, many, whole);
+  //: A search counts all it found, not the newest page of it that the cards are ("200 of 4,900" for 4,300).
+  nounCount.dock("library", query ? Math.max(shown, libraryDockCount.of(kind.key, renderLibrary.found(query))) : whole, one, many, whole);
 }
 
-libraryDockCount.of = function (key) {
-  if (key === "all") return libraryEverything;
-  return libraryCounts[key] || 0;
+libraryDockCount.of = function (key, counts = libraryCounts) {
+  if (key !== "all") return counts?.[key] || 0;
+  //: Not every item: what `renderLibrary` keeps out of the mixed list is not counted in it, or the chip disagrees with
+  //: what pressing it shows (activity alone would be 93% of a real notebook).
+  const out = ["meeting", "activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
+  return Object.entries(counts || {}).reduce((sum, [kind, n]) => sum + (out.includes(kind) ? 0 : n), 0);
 };
 
 function renderLibraryOverview() {
@@ -533,15 +539,12 @@ function renderLibraryFilters() {
   if (!box) return;
   const refocus = nounCount.keepChip(box);
   box.replaceChildren();
-  // Not `libraryItems.length`: activity is unconditionally excluded from
-  // the "Everything" view itself (see renderLibrary()'s own comment on
-  // why: it would be 93%+ log on a real notebook), so a count that
-  // included it disagreed with what pressing the chip actually shows.
-  const out = ["meeting", "activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
-  const everything = Object.entries(libraryCounts).reduce((sum, [key, n]) => sum + (out.includes(key) ? 0 : n), 0);
-  libraryEverything = everything;
+  //: While something is searched for, the chips count what it found: "Notes 158", and a kind with none steps aside.
+  const query = ($("library-search")?.value || "").trim();
+  const counts = renderLibrary.found(query.toLowerCase()) || libraryCounts;
+  const everything = libraryDockCount.of("all", counts);
   for (const kind of LIBRARY_KINDS) {
-    const count = libraryDockCount.of(kind.key);
+    const count = libraryDockCount.of(kind.key, counts);
     const button = document.createElement("button");
     button.type = "button";
     button.className =
@@ -568,7 +571,7 @@ function renderLibraryFilters() {
     // every time: and with five of them that is most of the toolbar.
     const badge = document.createElement("span");
     badge.className = "library-chip-count";
-    badge.textContent = count;
+    badge.textContent = count.toLocaleString();
     //: A new notebook has nothing made but already has log lines, so "Everything 0"
     //: sat beside "Activity 2" (first-run walk row 14). The record's count says
     //: nothing until there is something it is a record of.
@@ -599,8 +602,11 @@ function renderLibraryFilters() {
     });
     box.appendChild(button);
   }
+  const beside = thingKind.beside(query, renderLibrary.failed(query) ? { retry: runLibrarySearch }
+    : libraryServerQuery === query ? refreshLibraryServerSearch.said : null);
+  box.append(...beside);
   //: One chip is no choice: an empty notebook showed "Everything 0" alone over the empty state.
-  box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
+  box.classList.toggle("hidden", !beside.length && !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
   refocus();
 }
 

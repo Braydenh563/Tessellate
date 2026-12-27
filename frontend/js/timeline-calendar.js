@@ -113,10 +113,11 @@
   //: as the UTC instants of the local days' edges (rows are stored in UTC).
   function timelineCalUrl(first, last) {
     const utc = (key, time) => new Date(`${key}T${time}`).toISOString().slice(0, 19);
+    const words = timelineQuery.words();
     const kinds = timelineCal.only ? [timelineCal.only] : timelineKindChoice();
     const kind = kinds.length < TIMELINE_KINDS.length || kinds.includes("photo") ? `&kind=${kinds.join(",")}` : "";
     return `/timeline?scale=day&group=${$("timeline-group").value}&start=${utc(first, "00:00:00")}`
-      + `&end=${utc(last, "23:59:59")}&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}`;
+      + `&end=${utc(last, "23:59:59")}&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}${words && `&q=${encodeURIComponent(words)}`}`;
   }
 
   async function timelineCalFetch(url, pages) {
@@ -128,6 +129,8 @@
     for (let page = 0; page < pages; page += 1) {
       const body = await apiJson(cursor ? `${url}&cursor=${encodeURIComponent(cursor)}` : url);
       rows.push(...(body.rows || []).map(timelineRow));
+      //: What the words found past these days, said in the head as the feed says it.
+      if (!page) timelineCal.beside = (past) => thingKind.beside(timelineQuery.words(), body, body.everywhere - body.total + past);
       coming = [...coming, ...(body.coming || [])];
       cursor = body.next_cursor;
       more = Boolean(cursor);
@@ -205,8 +208,8 @@
   }
 
   //: The view's paint, from `paintTimeline`. A period not yet read is read
-  //: once; a search, a filter or a change of span is a repaint of what is
-  //: here. `renders` drops an answer that arrives after a later paint.
+  //: once, and again for other words; a filter or a change of span is a repaint
+  //: of what is here. `renders` drops an answer that arrives after a later paint.
   async function paintTimelineCalendar() {
     const box = $("timeline-calendar");
     const span = timelineCalSpan();
@@ -216,6 +219,7 @@
     const until = span === "agenda" ? timelineDayShift(last, 14) : span === "day" ? timelineDayShift(last, 1) : last;
     const url = timelineCalUrl(first, until);
     const render = ++timelineCal.renders;
+    if (url !== timelineCal.url) timelineCal.beside = null;
     const pressed = document.activeElement?.closest?.("#timeline-calendar [data-cal-act]");
     if (pressed) box.dataset.refocusAct = pressed.dataset.calAct;
     if (url !== timelineCal.url) {
@@ -272,8 +276,6 @@
     //: Writes, then reads, then the trim (INBOX 1446): cells have fixed
     //: heights, so the trim moves nothing the reads below measure.
     feed.classList.toggle("hidden", span !== "agenda");
-    timelineCountLine.write(`${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`);
-    $("timeline-count").dataset.kinds = timelineKindsText(rows);
     let trim = null;
     const drawn = `${span}:${first}`;
     //: Where the hours stood: a repaint of the same days keeps it (L-general-4717: adding threw the Day view to midnight).
@@ -288,6 +290,9 @@
       timelineCalMount(box, head, grid);
       trim = timelineCalFit(grid);
     }
+    //: Last: a phone's list is the feed's own painter, which counts the days under the picked one ("7 of 102").
+    timelineCountLine.write(`${shown.toLocaleString()}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`);
+    $("timeline-count").dataset.kinds = timelineKindsText(rows);
     //: The hour rows open on the working day the first time a week is drawn,
     //: not at midnight; a repaint keeps where the reader scrolled to.
     const pane = box.querySelector(".timeline-cal-hours");
@@ -389,7 +394,9 @@
     back.dataset.calAct = "earlier";
     on.dataset.calAct = "later";
     //: Both steps before the title: after it, the later one moved with the date's length.
-    head.prepend(back, on, title);
+    //: A phone's month and a day are read past their end (`until`): what lies there is not in the count beside this.
+    const past = timelineCal.rows.filter((row) => row.when >= timelineCalDate(timelineDayShift(timelineBucketKey(to, "day"), 1))).length;
+    head.prepend(back, on, title, ...(timelineCal.beside?.(past) || []));
     if (seg && seg.parentNode !== head) head.appendChild(seg);
     //: A phone has two spans, the month and the year, and one button between them: a strip took a row of its own.
     if (phone) {

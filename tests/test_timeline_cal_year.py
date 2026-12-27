@@ -143,7 +143,8 @@ def test_a_filter_the_feed_does_not_hold_is_kept_while_the_calendar_shows_it() -
     load = text[text.index("timelineOpenKey = null;\n  if (timelineFilter") :]
     assert "&& !timelineFilterOnCalendar()) {" in load[:300]
     options = _fn(text, "fillTimelineBandOptions")
-    assert "if (timelineFilterOnCalendar()) select.appendChild(new Option(timelineFilter, timelineFilter));" in options
+    # Under a search too (2026-12-27): the rows are the search's own now, so a filter they lack is still the one chosen.
+    assert "if (timelineQuery.words() || timelineFilterOnCalendar()) select.appendChild(new Option(timelineFilter, timelineFilter));" in options
     assert "fillTimelineBandOptions();" in _fn(text, "timelineShowOnly")
 
 

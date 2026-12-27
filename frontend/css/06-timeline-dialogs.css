@@ -3608,9 +3608,10 @@ aside[data-resizable="1"] {
   .dock[data-dock-name="timeline"] #timeline-count span {
     display: none;
   }
-  /* The switch beside it leaves 81px: "346 items" at the title's size is 88. */
+  /* The switch beside it leaves 82px: "12,726 items" at the title's size, in figures of one width, is 93. */
   .dock[data-dock-name="timeline"] #timeline-count > strong {
-    font-size: var(--text-lg);
+    font-size: var(--text-md);
+    font-variant-numeric: normal;
   }
   .dock[data-dock-name="timeline"] .dock-find > .dock-search {
     order: 1;

@@ -48,6 +48,7 @@ import sys
 import threading
 from dataclasses import dataclass, field, replace
 from collections.abc import Callable
+from datetime import date
 from typing import TYPE_CHECKING
 
 from sqlalchemy import or_, select, text
@@ -824,6 +825,22 @@ def _session_space(session: Session):  # noqa: ANN202
     return sealed or None
 
 
+def _days_clause(since: date | None, until: date | None, params: dict, said: bool) -> list[str]:
+    """The rows of a stretch of days, by the day each was made. ISO dates sort as text, which is why the column holds
+    them that way; a row with no date is kept, since dropping it would be filtering on an absence. When the days were
+    `said` ("the plan from last week", not `created:`), a document edited in them is in them too: it is worked on for
+    weeks, and its lists go by the last edit."""
+    if since is None and until is None:
+        return []
+    params["since"] = since.isoformat() if since else ""
+    params["until"] = until.isoformat() if until else "9999-12-31"
+    edited = (
+        " OR (source IN ('documents', 'diagrams', 'code_files')"
+        " AND ref_id IN (SELECT id FROM documents WHERE date(updated_at) BETWEEN :since AND :until))"
+    ) if said else ""
+    return [f"AND (written = '' OR written BETWEEN :since AND :until{edited})"]
+
+
 def _narrow(
     sql: list[str],
     params: dict,
@@ -850,15 +867,7 @@ def _narrow(
         sql.append("AND kind IN (" + ", ".join(f":{name}" for name in names) + ")")
         params.update(names)
     sql.extend(_space_clause(space, params))
-    # ISO dates sort as text, which is the whole reason the column holds them
-    # that way; a row with no date is kept, the same choice `search_manager`
-    # makes, since dropping it would be filtering on an absence.
-    if since is not None:
-        sql.append("AND (written = '' OR written >= :since)")
-        params["since"] = since.isoformat()
-    if until is not None:
-        sql.append("AND (written = '' OR written <= :until)")
-        params["until"] = until.isoformat()
+    sql.extend(_days_clause(since, until, params, bool(asked and asked.when_phrase)))
     for index, flag in enumerate(flags):
         sql.append(f"AND instr(' ' || flags || ' ', :flag{index}) > 0")
         params[f"flag{index}"] = f" {flag} "
@@ -973,6 +982,14 @@ def _mentions(row: dict, words: list[str]) -> bool:
     return any(word.lower() in haystack for word in words)
 
 
+def _spelled(terms: list[str], asked) -> tuple[list[str], list[str], list[str]]:  # noqa: ANN001
+    """The words and the phrases a MATCH can hold, and those it cannot: an unsegmented script's are matched as substrings
+    beside it (notes audit 1031 N2)."""
+    phrases = [phrase for phrase in asked.phrases if not cjk.has(phrase)]
+    substrings = [term for term in terms if cjk.has(term)] + [p.strip() for p in asked.phrases if cjk.has(p)]
+    return [term for term in terms if not cjk.has(term)], phrases, substrings
+
+
 def _keyword_pass(
     session: Session,
     terms: list[str],
@@ -982,11 +999,7 @@ def _keyword_pass(
     depth: int,
     modes: tuple[str, ...] = ("all", "prefix", "any"),
 ) -> list[dict]:
-    #: Words of an unsegmented script cannot be tokenised, so they are matched
-    #: as substrings beside the MATCH for the rest (notes audit 1031 N2).
-    plain = [term for term in terms if not cjk.has(term)]
-    phrases = [phrase for phrase in asked.phrases if not cjk.has(phrase)]
-    substrings = [term for term in terms if cjk.has(term)] + [p.strip() for p in asked.phrases if cjk.has(p)]
+    plain, phrases, substrings = _spelled(terms, asked)
     wanted_is, _has = _flag_filters(asked)
     scored = asked if asked.texts else replace(asked, texts=True)
     for mode in (("any",) if getattr(asked, "any_word", False) else modes):  # `a OR b` is any word, not a fallback
@@ -1293,6 +1306,11 @@ def _by_tag_count(rows: list, asked) -> list:  # noqa: ANN001
 INSIDE_MIN_LEN = 4
 
 
+def _reads_inside(terms: list[str], asked) -> bool:  # noqa: ANN001
+    """Whether words nothing holds may be looked for inside the titles' words."""
+    return bool(terms) and not asked.phrases and all(len(term) >= INSIDE_MIN_LEN and term.isalpha() for term in terms)
+
+
 @name_terms.asked
 def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, wanted_kinds: list, space, hybrid: bool, limit: int, depth: int, strict: bool = False) -> tuple:  # noqa: ANN001
     """The rows the words (or, with none, the filters) select, and the terms
@@ -1318,7 +1336,7 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         return _keyword_pass(session, terms, asked, wanted_kinds, space, depth, ("prefix",)), terms
     rows, terms = _by_words(session, terms, asked, wanted_kinds, space, depth)
     rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid, sys.modules[__name__])
-    if not rows and terms and not asked.phrases and all(len(term) >= INSIDE_MIN_LEN and term.isalpha() for term in terms):
+    if not rows and _reads_inside(terms, asked):
         rows = _candidate_rows(session, "", "", [], replace(asked, inside=tuple(terms)), wanted_kinds, space, False, limit, depth)[0]
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
@@ -1503,6 +1521,13 @@ def _read_as_typed(q: str, read: Callable[..., tuple]) -> tuple:
     return [*called, *found[0]], found[1], found[2]
 
 
+def _without_held(session: Session, rows: list[dict]) -> list[dict]:
+    """`rows` less a saved quiz or deck made from a note now private (L-chat-3668)."""
+    documents = {row["ref_id"] for row in rows if row["kind"] == "document"}
+    held = study_repo.held_ids(session, documents) if documents else set()
+    return [row for row in rows if row["kind"] != "document" or row["ref_id"] not in held] if held else rows
+
+
 def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int, asked, properties: list = (), rank=None) -> tuple[list[Scored], list, bool]:  # noqa: ANN001
     """`_ranked` for one reading of the query."""
     subject, terms = _plan_terms(q, asked)
@@ -1521,16 +1546,9 @@ def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: b
     #: Indexed, not unpacked, and no local for the limit flag: CodeQL read names set
     #: before these calls as possibly unset at the returns (alerts 2648 to 2656).
     candidates = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
-    rows = _filter_rows(session, candidates[0], asked) if candidates[0] else candidates[0]
+    rows = _without_held(session, _filter_rows(session, candidates[0], asked)) if candidates[0] else []
     if not rows:
         return [], candidates[1], _reads_by_limit(terms, asked)
-    #: A saved quiz or deck made from a note now private shows none of it (L-chat-3668).
-    documents = {row["ref_id"] for row in rows if row["kind"] == "document"}
-    if documents:
-        held = study_repo.held_ids(session, documents)
-        rows = [row for row in rows if row["kind"] != "document" or row["ref_id"] not in held]
-        if not rows:
-            return [], candidates[1], _reads_by_limit(terms, asked)
     return (rank or _rank_rows)(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], _reads_by_limit(terms, asked)
 
 
@@ -1602,6 +1620,8 @@ class Matches:
     #: Whether anything was asked for: an empty box, or "the", narrows nothing.
     asked: bool
     understood: object = None
+    #: Whether the words as typed found nothing and a slip in them was put right.
+    respelled: bool = False
 
     @functools.cached_property
     def by_source(self) -> dict[str, set[int]]:
@@ -1629,7 +1649,8 @@ def matches(session: Session, q: str, *, hybrid: bool = True) -> Matches:
 
     found = _read_as_typed(words, read)
     keys = frozenset((one.row["kind"], one.row["source"], int(one.row["ref_id"])) for one in found[0])
-    return Matches(keys, tuple(found[1]), bool(keys) or _asks_for_something(_plan_terms(words, asked)[1], asked), asked)
+    typed = _plan_terms(words, asked)[1]
+    return Matches(keys, tuple(found[1]), bool(keys) or _asks_for_something(typed, asked), asked, bool(keys) and len(typed) == len(found[1]) and typed != list(found[1]))
 
 
 def _unranked(session: Session, rows: list, *how) -> list[Scored]:  # noqa: ANN002
@@ -1770,12 +1791,7 @@ def _meaning_rows(session: Session, nearest: list[int], wanted: list[str], space
         + ")"
     ]
     sql.extend(_space_clause(space, params))
-    if asked.since is not None:
-        sql.append("AND (written = '' OR written >= :since)")
-        params["since"] = asked.since.isoformat()
-    if asked.until is not None:
-        sql.append("AND (written = '' OR written <= :until)")
-        params["until"] = asked.until.isoformat()
+    sql.extend(_days_clause(asked.since, asked.until, params, bool(asked.when_phrase)))
     return [dict(row) | {"by_meaning": True} for row in session.execute(text(" ".join(sql)), params).mappings().all()]
 
 

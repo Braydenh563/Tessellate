@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import day_digest
 from tessellate.core import cjk, clock, note_words
-from tessellate.core.database import Entry, EntryDate, Goal, Reminder, utcnow
+from tessellate.core.database import Attachment, Document, Entry, EntryDate, Goal, MediaUpload, Reminder, utcnow
 from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
@@ -43,7 +43,6 @@ from tessellate.api.found_words import FoundWords
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo import uploads as uploads_repo
-from tessellate.repo.documents import Document
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.entry import manager_purge
@@ -473,6 +472,13 @@ def _add_goal_density(goal_days: list[tuple], density: dict) -> None:
         density[day.isoformat()] = density.get(day.isoformat(), 0) + 1
 
 
+def _notes_or_boards(query, kinds):  # noqa: ANN001, ANN202
+    """A board is an `Entry` with `is_board` set, so "notes only" and "boards only" are one query with a flag."""
+    if ("note" in kinds) == ("board" in kinds):
+        return query
+    return query.where(Entry.is_board.is_("board" in kinds))
+
+
 @router.get("")
 def timeline(
     # Days by default: a month bucket puts a whole month of notes in one
@@ -520,13 +526,7 @@ def timeline(
     _check_params(scale, group, limit)
 
     words = FoundWords(session, q)
-    query = words.among(timeline_repo.visible_notes(), Entry)  # private text stays out of a view
-    #: A board is an `Entry` with `is_board` set, so "notes only" and "boards
-    #: only" are one query with a flag rather than two code paths.
-    if "note" in kinds and "board" not in kinds:
-        query = query.where(Entry.is_board == False)  # noqa: E712
-    elif "board" in kinds and "note" not in kinds:
-        query = query.where(Entry.is_board == True)  # noqa: E712
+    query = _notes_or_boards(words.among(timeline_repo.visible_notes(), Entry), kinds)  # private text stays out of a view
     since, until = _window(start, end, days)
 
     shift = f"{tz:+d} minutes"
@@ -568,12 +568,10 @@ def timeline(
 
     found = _source_pages(session, kinds, query, in_range, marks, limit, stands)
     later_found = timeline_days.page(later, session, marks, limit)
-    goals_found: list = []
-    goal_days: list = []
-    if "goal" in kinds:
-        goal_days = [row for row in _goal_days_in(session, since, until, on, today_here) if words.holds(Goal, row[0].id)]
-        goals_found = _goal_page(goal_days, marks, limit)
-        found = (*found, goals_found)
+    goal_days = _goal_days_in(session, since, until, on, today_here) if "goal" in kinds else []
+    goal_days = [row for row in goal_days if words.holds(Goal, row[0].id)]
+    goals_found = _goal_page(goal_days, marks, limit)
+    found = (*found, goals_found)
     photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here, words))
     found = (*found, photos_found, later_found)
     entries_found, documents_found, reminders_found = found[:3]
@@ -581,8 +579,7 @@ def timeline(
     if not cursor:
         coming = [row for row in _coming(session, scale, kinds, also, (since, until, tz)) if words.holds(Reminder, row["id"])]
         _add_source_density(session, kinds, in_range, density)
-        if "goal" in kinds:
-            _add_goal_density(goal_days, density)
+        _add_goal_density(goal_days, density)
         timeline_photos.density(session, kinds, (since, until, on, today_here, words), density)
 
     placed = _placed_rows(session, entries_found, later_found, documents_found, reminders_found, scale)
@@ -616,6 +613,8 @@ def timeline(
         "total": None if cursor else sum(density.values()),
         #: How many things of every kind and day hold the words, for "all in Find"; null when none were asked for.
         "everywhere": words.everywhere,
+        "corrected": words.corrected,
+        "elsewhere": words.elsewhere(Entry, Document, Reminder, Goal, *((Attachment, MediaUpload) if "photo" in kinds else ())),
         #: The calendar's own rows, with the first page (`timeline_repeats`).
         "coming": coming,
         "next_cursor": next_cursor,

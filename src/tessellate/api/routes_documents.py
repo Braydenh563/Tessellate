@@ -11,7 +11,6 @@ import json
 import logging
 import re
 import tempfile
-from datetime import datetime, time, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -19,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFi
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 
-from tessellate.api import document_bundle, document_files, paging
+from tessellate.api import document_bundle, document_files, found_words, paging
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.downloads import attachment_headers
 from tessellate.core.safe_filename import safe_filename
@@ -31,7 +30,6 @@ from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
 from tessellate.core import activity, cited_sources, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
-from tessellate.core.config import user_now
 from tessellate.core.database import (
     utcnow,
     like_escape,
@@ -492,44 +490,24 @@ def list_documents(
     be reached before is unreachable now; only the size of one response is
     bounded.
 
-    `q`, when given, is the gap that client-side filtering can't close on
-    its own: `_summary()` never sends document *content* to the browser (a
-    document can run to thousands of words, unlike a note), so there was no
-    way to search what a document actually says, only its title, despite
-    the AI already being able to (`ai/tools/documents.py`'s `_list_documents`
-    has searched title *and* content this way since it was written; this
-    mirrors that filter rather than inventing a second one). Plain
-    case-insensitive substring matching, not semantic search, whether
-    documents get embeddings at all is a separate, larger decision.
+    `q` is read as Find, the Library and the Timeline read it (`found_words`): the title and the whole text, which
+    `_summary()` never sends to the browser, and "harbor last week" is a stretch of days.
     """
     offset = paging.start(cursor, offset)
     # Archived documents are kept, but out of the way, reachable via the
     # Library's Shelved filter (routes_library._shelved), not this list.
-    term = q.strip()
-    since = until = None
-    #: **A window in the search is a window** (CHAT_PLAN section 2, the
-    #: documents row): "harbor last week" is the documents about the harbor
-    #: edited in the last week, read by the notes search's own reader
-    #: (`search.query.understand`, through the one recogniser), so a phrase
-    #: means one stretch of days in every search box.
-    if term:
-        from tessellate.search import query as search_query
-
-        understood = search_query.understand(term, user_now(deps.get_config()))
-        if understood.since is not None:
-            since = datetime.combine(understood.since, time.min)
-            if understood.until is not None:
-                until = datetime.combine(understood.until + timedelta(days=1), time.min)
-            term = understood.subject if not understood.time_only else ""
+    words = found_words.FoundWords(session, q)
+    #: A search for a mark alone ("%") holds no word to look up, so it is looked for as typed.
+    sign = q.strip() if not any(c.isalnum() for c in q) else ""
     # Counted over the same filters as the page, never over the whole table:
     # with `q` given, "how many are there" means how many match, or a caller
     # paging a search would loop past the end of its own results.
-    rows, total = document_repo.page(session, term=term, since=since, until=until, limit=limit, offset=offset)
+    rows, total = document_repo.page(session, narrowed=lambda rows: words.among(rows, Document), sign=sign, limit=limit, offset=offset)
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     #: A saved set from a note now private shows none of its questions, and a search cannot probe them.
     held = study_repo.held_ids(session, {d.id for d in rows})
-    rows = [d for d in rows if not (term and d.id in held)]
+    rows = [d for d in rows if not (q.strip() and d.id in held)]
     filed = library_meta.shown(session, rows)
     sketches = uploads_repo.sketches_shown(session, (d.content or "" for d in rows))
     return [_summary(d, sketches) | docmeta.with_filed(d.content or "", filed[d.id]) | ({"preview": ""} if d.id in held else {}) for d in rows]

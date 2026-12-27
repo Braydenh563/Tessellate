@@ -85,6 +85,7 @@ function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
         + """
 // The keyed fade (L462) passes each card through; it is not what is tested.
 renderLibrary.log = (items) => items;
+renderLibrary.matching = () => libraryItems;
 renderLibrary.empty = () => {};
 renderLibrary.rows = { begin() {}, row(key, side, make) { return make(); }, end() {} };
 function libraryKeyOf(item) { return `${item.kind}:${item.id}`; }

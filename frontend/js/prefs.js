@@ -193,6 +193,17 @@ clockOptions.day = (when, options) => {
   const far = (options.day || options.month) && when.getFullYear() !== new Date().getFullYear();
   return when.toLocaleString(undefined, { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) });
 };
+//: One date a note names, as exact as its words were: a clock with its day, and a week, a month or a year as that and not as
+//: a day in it (audit 1031 N8: "month of Nov 30" read as a date).
+clockOptions.named = ({ at, precision, time }) => {
+  const day = new Date(`${at}T00:00:00`);
+  if (precision === "year") return String(day.getFullYear());
+  if (precision === "month") return clockOptions.day(day, { month: "short" });
+  const said = clockOptions.day(day, { day: "numeric", month: "short" });
+  if (precision === "week") return `week of ${said}`;
+  if (precision !== "minute" || !/^\d{2}:\d{2}$/.test(time || "")) return said;
+  return `${said}, ${new Date(`${at}T${time}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}`;
+};
 
 //: `clockOptions.day` for a list that writes hundreds of dates: the two
 //: formatters are built once.

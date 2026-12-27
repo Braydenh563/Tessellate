@@ -32,8 +32,12 @@ from tessellate.core import cjk, docexport, filetypes, question_seal
 from tessellate.core.database import (
     UNCATEGORISED,
     Attachment,
+    Bookmark,
     Conversation,
+    Document,
     Entry,
+    MediaUpload,
+    Recording,
 )
 from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
@@ -904,9 +908,12 @@ def library(
         "counts": counts,
         "overview": overview,
         "truncated": truncated,
-        #: A search's own counts beside the notebook's, and how many things of every kind Find has for the same words.
+        #: A search's own counts beside the notebook's, how many things of every kind Find has for the same words, and
+        #: the ones this page has no place for (a reminder, a goal).
         "found": _found_per_kind(session, words, items),
         "everywhere": words.everywhere,
+        "corrected": words.corrected,
+        "elsewhere": words.elsewhere(Entry, Document, Conversation, Attachment, MediaUpload, Recording, Bookmark),
     }
 
 

@@ -948,6 +948,10 @@ body.scroll-top-visible #library-view-skills {
 #tab-library .library-filters > * {
     flex: 0 0 auto;
   }
+/* A phone's row holds two of its chips: what a search has besides them stands second, not past the edge. */
+#tab-library .library-filters > .library-chip:not([data-kind="all"]) {
+  order: 1;
+}
 }
 
 /* Moved here by the other branch (L-world-class-364 and the lazy moves since): first, so they cascade as they did from the boot sheet that held them before this file. */

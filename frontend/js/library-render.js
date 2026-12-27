@@ -9,7 +9,7 @@ function renderLibrary(options) {
   const grid = $("library-grid");
   if (!grid) return;
   const query = ($("library-search")?.value || "").trim().toLowerCase();
-  let items = libraryItems;
+  let items = renderLibrary.matching(query);
   // "meeting" isn't a real kind (item.kind is still "note"), a meeting note
   // is a real, finished note, unlike a draft, so it stays reachable from
   // "Everything" too and doesn't get its own excluded bucket there. The chip
@@ -41,45 +41,25 @@ function renderLibrary(options) {
     // view is exactly where an archived note would clutter the notebook it was archived to get out of.
     items = items.filter((i) => i.kind !== "shelved");
   }
-  if (query) {
-    // Title *and* preview, as the conversation search reads message text: you remember what a thing was about.
-    const heldWords = libraryPhrase.q === query ? libraryPhrase.words : null;
-    const wordMatch = (i) =>
-      i.serverMatch === query ||
-      (i.kind === "note" && Boolean(heldWords?.has(i.id))) ||
-      (i.title || "").toLowerCase().includes(query) ||
-      (i.preview || "").toLowerCase().includes(query);
-    // With Semantic on, a note also matches if the meaning search returned it,
-    // even when it shares no words with the query. Everything else is
-    // unchanged: see `librarySemanticIds`.
-    const phrase = libraryPhrase.q === query && libraryPhrase.ids;
-    const rest = libraryPhrase.rest;
-    const restMatch = (i) => !rest || Boolean(heldWords?.has(i.id)) || (i.title || "").toLowerCase().includes(rest) || (i.preview || "").toLowerCase().includes(rest);
-    items = phrase
-      ? items.filter((i) => i.kind === "note" && libraryPhrase.ids.has(i.id) && restMatch(i))
-      : librarySemanticIds
-        ? items.filter((i) => (i.kind === "note" && librarySemanticIds.has(i.id)) || wordMatch(i))
-        : items.filter(wordMatch);
-  }
   items = librarySorted(items);
   toggleLibrarySelection.keep(librarySelection, items, libraryKeyOf);
   libraryDockCount(items.length, query);
+  const all = items;
   //: The count after a load or a filter, said once to a screen reader (audit 1028 S92).
   if (prefs.get("activeTab", null) === "library") announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true });
 
   // The server sends the newest page of a big kind; say so under the grid
-  // rather than let 200 cards pass for all of them. A search reaches the
-  // rest, so the line only shows while there is no search.
+  // rather than let 200 cards pass for all of them.
+  const whole = query ? renderLibrary.found(query) : libraryTruncated;
+  const shown = (k) => (query ? all : libraryBaseItems).filter((i) => i.kind === k).length;
+  //: A search's own kinds when it found more than a page of them (the meetings are among the notes).
+  const cut = Object.keys(whole).filter((k) => (libraryKind === "all" || libraryKind === k) && (!query || (k in libraryTruncated && whole[k] > shown(k))));
   const cutNote = $("library-truncated");
   if (cutNote) {
-    const cut = Object.keys(libraryTruncated).filter((k) => libraryKind === "all" || libraryKind === k);
-    const shown = (k) => libraryBaseItems.filter((i) => i.kind === k).length;
-    cutNote.classList.toggle("hidden", Boolean(query) || !cut.length);
-    cutNote.textContent = cut.length
-      ? `Showing ${cut
-          .map((k) => `${shown(k)} of ${libraryTruncated[k]} ${LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k}`)
-          .join(", ")}. Search to reach the rest.`
-      : "";
+    const name = (k) => LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k;
+    const said = cut.map((k) => `${shown(k).toLocaleString()} of ${whole[k].toLocaleString()} ${name(k)}`).join(", ");
+    cutNote.classList.toggle("hidden", !cut.length);
+    cutNote.textContent = cut.length ? `Showing ${said}. ${query ? "Add a word to narrow it." : "Search to reach the rest."}` : "";
   }
 
   // Sliced after filtering/sorting and before the render loop, as renderLibraryDocuments() does.
@@ -94,8 +74,7 @@ function renderLibrary(options) {
     items = items.slice(start, start + pageSize);
     pageBar?.classList.remove("hidden");
     //: The pages count what came back, not the notebook: when the server cut a kind the line says so (L-ui-modernisation-431).
-    const cutKinds = !query && Object.keys(libraryTruncated).some((k) => libraryKind === "all" || libraryKind === k);
-    $("library-page-status").textContent = `Page ${libraryCurrentPage} of ${totalPages}${cutKinds ? ", newest only" : ""}`;
+    $("library-page-status").textContent = `Page ${libraryCurrentPage} of ${totalPages}${cut.length ? ", newest only" : ""}`;
     $("library-page-prev").disabled = libraryCurrentPage <= 1;
     $("library-page-next").disabled = libraryCurrentPage >= totalPages;
   }
@@ -162,12 +141,43 @@ function renderLibrary(options) {
   }
 }
 
+//: The items the words in the box keep, of every kind: the grid draws them and the chips count them.
+renderLibrary.matching = (query) => {
+  if (!query) return libraryItems;
+  const heldWords = libraryPhrase.q === query ? libraryPhrase.words : null;
+  const holds = (i, words) =>
+    (i.kind === "note" && Boolean(heldWords?.has(i.id))) || `${i.title || ""}\n${i.preview || ""}`.toLowerCase().includes(words);
+  if (libraryPhrase.q === query && libraryPhrase.ids) {
+    return libraryItems.filter((i) => i.kind === "note" && libraryPhrase.ids.has(i.id) && (!libraryPhrase.rest || holds(i, libraryPhrase.rest)));
+  }
+  //: The server's answer is the whole of it, as Find has it. Only while there is none are the cards' own words read here.
+  const answered = libraryServerQuery.toLowerCase() === query;
+  //: With Semantic on, a note also matches if the meaning search returned it (`librarySemanticIds`).
+  return libraryItems.filter((i) => (i.kind === "note" && librarySemanticIds?.has(i.id)) || (answered ? i.serverMatch === query : holds(i, query)));
+};
+
+//: How many of each kind that is: the server's own count, past the page it sent, or a tally when a phrase or Semantic chose.
+renderLibrary.found = (query) => {
+  if (!query) return null;
+  const said = refreshLibraryServerSearch.said;
+  const plain = !librarySemanticIds && !(libraryPhrase.q === query && libraryPhrase.ids) && libraryServerQuery.toLowerCase() === query;
+  if (plain) return said?.found || libraryCounts; // no `found`: the words ask for nothing, so everything is here
+  const tally = {};
+  for (const item of renderLibrary.matching(query)) {
+    tally[item.kind] = (tally[item.kind] || 0) + 1;
+    if (item.kind === "note" && item.tags?.includes("meeting")) tally.meeting = (tally.meeting || 0) + 1;
+  }
+  return tally;
+};
+
 //: The server did not answer this search: that is not a search that found nothing.
 renderLibrary.failed = (query) => Boolean(query) && refreshLibraryServerSearch.failed === $("library-search").value.trim();
 
 renderLibrary.nothing = (query, bin, madeAnything) => {
   if (renderLibrary.failed(query)) return "The search did not finish";
-  if (query) return `Nothing matches “${$("library-search").value.trim()}”`;
+  //: Named when Find holds some: "Nothing matches" beside "5 reminders in Find" were two answers.
+  const elsewhere = Object.values(refreshLibraryServerSearch.said?.elsewhere || {}).some(Boolean);
+  if (query) return `Nothing ${elsewhere ? "in the Library " : ""}matches “${$("library-search").value.trim()}”`;
   if (bin) return "The bin is empty";
   if (!madeAnything) return "Nothing here yet";
   const kindName = libraryKind === "all" ? "" : LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;

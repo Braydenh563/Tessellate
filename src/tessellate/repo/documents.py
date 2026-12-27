@@ -19,7 +19,7 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
 
@@ -141,25 +141,16 @@ def subtree(session: Session, document_id: int) -> list[Document]:
     return found
 
 
-def page(
-    session: Session, *, term: str, since: datetime | None, until: datetime | None, limit: int, offset: int
-) -> tuple[list[Document], int]:
-    """A page of the live (unshelved) documents, newest edit first, and how
-    many match in all. `term` is a case-insensitive substring of the title or
-    the text; `since` and `until` bound the last edit (until exclusive). The
-    count reads the same filters as the page, so a caller paging a search
-    never loops past the end of its own results."""
-    filters = [Document.archived_at.is_(None)]
-    if since is not None:
-        filters.append(Document.updated_at >= since)
-        if until is not None:
-            filters.append(Document.updated_at < until)
-    if term:
-        like = f"%{like_escape(term)}%"
-        filters.append(Document.title.ilike(like, escape=LIKE_ESCAPE) | Document.content.ilike(like, escape=LIKE_ESCAPE))
-    total = session.scalar(select(func.count(Document.id)).where(*filters)) or 0
-    rows = session.scalars(select(Document).where(*filters).order_by(*_NEWEST).limit(limit).offset(offset))
-    return list(rows), total
+def page(session: Session, *, narrowed: Callable[[Select], Select], sign: str, limit: int, offset: int) -> tuple[list[Document], int]:
+    """A page of the live (unshelved) documents, newest edit first, and how many there are in all. `narrowed` leaves the
+    rows a search found, and `sign` is a mark looked for as typed. The count reads the same filters as the page, so a
+    caller paging a search never loops past the end of its own results."""
+    rows = narrowed(select(Document).where(Document.archived_at.is_(None)))
+    if sign:
+        like = f"%{like_escape(sign)}%"
+        rows = rows.where(Document.title.ilike(like, escape=LIKE_ESCAPE) | Document.content.ilike(like, escape=LIKE_ESCAPE))
+    total = session.scalar(select(func.count()).select_from(rows.with_only_columns(Document.id).subquery())) or 0
+    return list(session.scalars(rows.order_by(*_NEWEST).limit(limit).offset(offset))), total
 
 
 def live(session: Session, *, limit: int, file_type: str | None = None) -> list[Document]:

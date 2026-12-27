@@ -4,12 +4,15 @@ WORLD_CLASS B4). See `repo/__init__.py` for the rules every repository keeps.
 
 from __future__ import annotations
 
-from sqlalchemy import delete, func, select
+from datetime import date, datetime, time
+
+from sqlalchemy import case, delete, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entity, EntityMention, Entry, EntryDate
 from tessellate.entry import contact_people, name_sources
 from tessellate.entry.contact_people import open_notes
+from tessellate.repo.timeline import LOOSE
 
 #: A note naming more people than this says nothing about any one pair (the graph's co-mention lines, a contact's links).
 COMENTION_NOTE_CAP = 12
@@ -92,12 +95,18 @@ def notes_by_ids(session: Session, ids: list[int]) -> dict[int, Entry]:
     return {e.id: e for e in session.scalars(select(Entry).where(Entry.id.in_(ids)))} if ids else {}
 
 
-def dates_in(session: Session, note_ids: list[int], limit: int) -> list[EntryDate]:
+def dates_in(session: Session, note_ids: list[int], limit: int, today: date) -> tuple[list[EntryDate], int]:
+    """The dates these notes name, and how many there are: what is coming, the soonest first, then what has been, the
+    latest first, and "last week" and its like after the days ("before Monday" from years ago stood first)."""
     if not note_ids:
-        return []
-    return list(
-        session.scalars(select(EntryDate).where(EntryDate.entry_id.in_(note_ids)).order_by(EntryDate.at).limit(limit))
-    )
+        return [], 0
+    named = select(EntryDate).where(EntryDate.entry_id.in_(note_ids))
+    start = datetime.combine(today, time.min)
+    coming = func.coalesce(EntryDate.until, EntryDate.at) >= start
+    soonest = case((coming, EntryDate.at))
+    order = (EntryDate.precision.in_(LOOSE), coming.desc(), soonest, EntryDate.at.desc(), EntryDate.id)
+    total = session.scalar(select(func.count()).select_from(named.subquery())) or 0
+    return list(session.scalars(named.order_by(*order).limit(limit))), total
 
 
 def all_mentions(session: Session) -> list[tuple[int, int]]:

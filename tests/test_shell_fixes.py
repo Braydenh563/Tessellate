@@ -65,7 +65,7 @@ def _extract(path: str, *heads: str) -> str:
 def test_timeline_count_line_pluralises_and_marks_a_page():
     body = _extract("timeline.js", "function timelineUnitText(", "function timelineKindsText(", "function timelineCountLine(")
     script = (
-        "let timelineNextCursor = null;\nconst timelineRenders = { total: null };\n"
+        "let timelineNextCursor = null;\nconst timelineRenders = { total: null };\nconst timelineQuery = { words: () => '' };\n"
         + body
         + """
 const out = [];
@@ -91,8 +91,9 @@ console.log(JSON.stringify(out));
         "1+ items · 1 year",
         # The months of a part say nothing of the range's, and growing they moved the search (L-general-4809).
         # And the range's own count, not how much of it is read: "100 of 1200" read as a filter left on (blind test, 2026-12-27).
-        "1200 items",
-        "2 of 100 items (1200 in the range)",
+        # A thousand and more is written with its comma, as the Library writes it (2026-12-27).
+        "1,200 items",
+        "2 of 100 items (1,200 in the range)",
         "3 items · 2 days",
     ]
 

@@ -540,17 +540,16 @@ onSurface("library", () => $("skills-add-new")?.addEventListener("click", async 
 // The Library (§4, §36F). Filter and sort are first-class here rather than an
 // afterthought, so they are wired like controls: every change re-renders from
 // the list already in memory, with no round trip.
-//: A search in a notebook bigger than one page asks the server, which
-//: matches before it cuts; the kinds it did not cut stay filtered here, as
-//: they always were. Each match is flagged so the local word filter, which
-//: sees only a clipped preview, does not drop it again.
+//: **What the words find is the server's answer**, for every kind: Find's own reading of them, so the same words find
+//: the same things here and there (L-general-10653). Each match is flagged for `renderLibrary.matching`; the rest stay
+//: behind them, for a phrase ("pinned") or the meaning search, which keep notes that do not hold the words.
+//: `said`: the counts that came with it.
 async function refreshLibraryServerSearch() {
   const query = ($("library-search")?.value || "").trim();
-  //: The kinds the box's own text cannot read are asked of the server too (L-general-178).
-  const kinds = [...new Set([...Object.keys(libraryTruncated), "board", "map", "file", "image", "recording", "link", "contact"])];
   if (!query) {
     if (libraryServerQuery) libraryItems = libraryBaseItems;
     libraryServerQuery = "";
+    refreshLibraryServerSearch.said = null;
     return;
   }
   if (query === libraryServerQuery) return;
@@ -558,11 +557,11 @@ async function refreshLibraryServerSearch() {
   refreshLibraryServerSearch.failed = body ? "" : query;
   // A later keystroke has already moved on; its own call will land.
   if (!body || ($("library-search")?.value || "").trim() !== query) return;
-  const matches = (body.items || [])
-    .filter((i) => kinds.includes(i.kind))
-    .map((i) => ({ ...i, serverMatch: query.toLowerCase() }));
-  libraryItems = libraryBaseItems.filter((i) => !kinds.includes(i.kind)).concat(matches);
+  const matches = body.items.map((i) => ({ ...i, serverMatch: query.toLowerCase() }));
+  const found = new Set(matches.map(libraryKeyOf));
+  libraryItems = matches.concat(libraryBaseItems.filter((i) => !found.has(libraryKeyOf(i))));
   libraryServerQuery = query;
+  refreshLibraryServerSearch.said = { found: body.found, elsewhere: body.elsewhere, corrected: body.corrected };
 }
 
 //: **A phrase in the search is a filter** (CHAT_PLAN section 2, the
@@ -592,6 +591,7 @@ async function refreshLibraryPhrase() {
 async function runLibrarySearch() {
   await Promise.all([refreshLibrarySemantic(), refreshLibraryServerSearch(), refreshLibraryPhrase()]);
   libraryCurrentPage = 1; // a new search can move an item off whatever page it was on
+  renderLibraryFilters();
   renderLibrary();
 }
 onSurface("library", () => {

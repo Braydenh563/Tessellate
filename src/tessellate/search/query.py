@@ -29,6 +29,7 @@ and a third in a question was worse than one that understood none.
 from __future__ import annotations
 
 import re
+from calendar import monthrange
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 
@@ -430,7 +431,7 @@ def _take_negated(text: str) -> tuple[str, dict[str, list[str]]]:
 def _date_operator_span(value: str, today: date, locale: str | None) -> tuple[date, date] | None:
     """The first and last day a `before:` or `after:` value names.
 
-    An ISO date is one day; anything else goes to the same reader the rest of
+    An ISO date is one day, and `2026-09` or `2026` all of it; anything else goes to the same reader the rest of
     the search box uses (`recognise.span`: `tuesday`, `yesterday`, `march`,
     `"last week"`), so a spoken bound means what the phrase means anywhere
     else (owner decision Q25). What neither reads is None, and stays in the
@@ -438,9 +439,17 @@ def _date_operator_span(value: str, today: date, locale: str | None) -> tuple[da
     """
     when = _parse_date_operator(value)
     if when is not None:
-        return when, when
+        return when, _end_of(value, when)
     got = recognise.span(value, today, locale=locale)
     return (got[0], got[1]) if got else None
+
+
+def _end_of(value: str, first: date) -> date:
+    """The last day of what `_parse_date_operator` read: a day, a month (`2026-09`) or a year (`2026`)."""
+    parts = value.strip().count("-") + 1
+    if parts == 1:
+        return date(first.year, 12, 31)
+    return first.replace(day=monthrange(first.year, first.month)[1]) if parts == 2 else first
 
 
 def _parse_date_operator(value: str) -> date | None:
@@ -499,7 +508,8 @@ def _parse_operators(
             elif name in _ON:
                 since, until = first, last
             else:
-                since = last + timedelta(days=1) if name == "after" else first
+                #: `after:2026-01` is from the second of January, as it always was; `after:march` is past March.
+                since = (_parse_date_operator(value) or last) + timedelta(days=1) if name == "after" else first
             return " "
         key = _OPERATOR_NAMES[name]
         for value_part in _split_values(value):

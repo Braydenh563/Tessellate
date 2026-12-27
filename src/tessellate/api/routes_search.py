@@ -15,7 +15,6 @@ this file knowing any of them exist.
 """
 from __future__ import annotations
 
-import re
 from collections import Counter
 from functools import partial
 
@@ -23,7 +22,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import typed_line
+from tessellate.api import found_words, typed_line
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
 from tessellate.search import engine, filed_rows, literal
@@ -81,11 +80,11 @@ def _with_typo_fix(session: Session, q: str, hits: list, ctx: dict, want: int, h
     where it was typed. Only when the query found nothing, and only to a
     word the notes actually hold, so a word that exists is never "fixed".
     The engine corrects a typo itself now (ARCH-07), so the hits can already
-    be the corrected query's; the line still says so. `_corrected_query`
+    be the corrected query's; the line still says so. `corrected_query`
     only changes a word the notes do not hold, so a real word never shows
     as "corrected".
     """
-    retry = _corrected_query(session, q) if q.strip() else ""
+    retry = found_words.corrected_query(session, q) if q.strip() else ""
     #: The whole line's reading first, the composer's own (L-chat-3247): it splits "carservice" and reads "ykoto", which
     #: no one word near it does. Only for words that found nothing as typed, so a real word or half of one stands.
     read = _near_name(session, q, retry) if retry and (not hits or retry.lower() != q.lower()) else ""
@@ -125,6 +124,12 @@ def _of_the_kind_said(asked: search_query.Understood, hits: list) -> bool:
     return bool(asked.kind_said) and all(hit.kind in asked.filters["kind"] for hit in hits)
 
 
+def _kinds_asked(kind: str) -> tuple[list[str], list[str]]:
+    """The kinds a search names, and those of them the index holds."""
+    asked = [part.strip() for part in kind.split(",") if part.strip()]
+    return asked, [part for part in asked if part in search_index.KINDS]
+
+
 @router.get("")
 def search(
     q: str = Query(default="", description="The query, operators included"),
@@ -156,8 +161,7 @@ def search(
     #: Its ask and distinctive words, not the whole paste (audit 1031 AI9, INBOX 1528): a 20,000-character query took
     #: 2,233 ms to search, and the finder's box can be pasted into.
     q = search_manager.clip_query(session, q)
-    asked = [part.strip() for part in kind.split(",") if part.strip()]
-    kinds = [part for part in asked if part in search_index.KINDS]
+    asked, kinds = _kinds_asked(kind)
     #: The kinds the index does not hold (spaces, saved searches, templates, study sets, meetings): read when asked
     #: (L-general-183). A filter naming only those leaves the index out.
     ctx = _scope_of(entry_id, space)
@@ -323,41 +327,6 @@ def _with_categories(session: Session, hits: list) -> list[dict]:
     return hit_facts.decorate(session, rows)
 
 
-_PLAIN_WORD = re.compile(r"[^\W\d_][\w'-]*")
-
-
-def _corrected_query(session: Session, q: str) -> str:
-    """`q` with each plain word swapped for the nearest word in the notes.
-
-    Operators (`tag:x`, `-word`, quoted phrases) are left as typed: a filter
-    is a statement, not a guess, and correcting one would change what it
-    says. The correction itself is `search_manager._corrected_terms`, the
-    one Ask uses, so the three boxes agree on what a typo finds.
-    """
-    from tessellate.search import search_manager
-
-    if '"' in q:
-        return q
-    #: "Reminders about" names a kind; it is not a word to look for in the notes.
-    if lead := search_query.kind_lead(q):
-        return lead + _corrected_query(session, q[len(lead):])
-    tokens = q.split()
-    #: The words the search itself matches on: "last-writer-wins" is three, and read as one it was "corrected" to "last".
-    words = list(dict.fromkeys(word for token in tokens if _PLAIN_WORD.fullmatch(token) for word in search_query.search_terms(token)))
-    if not words:
-        return q
-    fixed = dict(zip(words, search_manager._corrected_terms(session, words), strict=True))  # noqa: SLF001
-    #: Only a word the notes did not hold is swapped, and the others keep their own spelling
-    #: ("Harbor" stays "Harbor"): the box said "corrected" for a query nothing had changed.
-    #: A short word with a capital is a name, one letter from dozens: "Theo" is not a note's "tho".
-    names = {token.lower() for token in tokens if len(token) < 5 and token[0].isupper()}
-    swapped = {word: other for word, other in fixed.items() if other != word and word not in names}
-    return " ".join(
-        re.sub(r"\w+", lambda m: swapped.get(m.group().lower(), m.group()), token) if _PLAIN_WORD.fullmatch(token) else token
-        for token in tokens
-    )
-
-
 def _ids_of(session: Session, q: str, near: bool) -> dict:
     """The notes that hold the words, and with `near` the words' reading when no note does."""
     ids = literal.match_ids(session, q)
@@ -379,12 +348,12 @@ def _as_notes_say(session: Session, typed: list[str], near: list[str], read: lis
 def _near_name(session: Session, q: str, corrected: str = "") -> str:
     """`q`, a name typed at an "@", a "[[" or a note picker, with its slips put right, or "" when it stands: the
     reading the composer and the search box have (`typed_line`), so no menu keeps a speller of its own.
-    `corrected` is `_corrected_query` of `q` where the caller has it: a mistyped search read the same word again twice."""
-    if not all(map(_PLAIN_WORD.fullmatch, q.split())):
+    `corrected` is `corrected_query` of `q` where the caller has it: a mistyped search read the same word again twice."""
+    if not all(map(found_words.PLAIN_WORD.fullmatch, q.split())):
         return ""
-    corrected = corrected or _corrected_query(session, q)
+    corrected = corrected or found_words.corrected_query(session, q)
     line = typed_line.read(q, session).line
-    read = corrected if line == q else _corrected_query(session, line)
+    read = corrected if line == q else found_words.corrected_query(session, line)
     read = _as_notes_say(session, q.split(), corrected.split(), read.split())
     return "" if read.lower() == q.lower() else read
 

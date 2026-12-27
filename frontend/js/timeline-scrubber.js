@@ -765,26 +765,16 @@
     $("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"));
     //: What is found is read from its first match, and an emptied box goes back to today: the list kept the place it
     //: stood at, so on a notebook with days ahead the newest matches were above the edge.
-    const paintSearched = () => {
-      paintTimeline();
-      if (timelineViewMode() === "calendar") return;
+    //: The words are the server's to read (`timelineQuery`), so a search is a load; what is drawn stays until it answers.
+    const paintSearched = async () => {
+      timelineRenders.quiet = "search";
+      const asked = timelineQuery();
+      await renderTimeline();
+      if (timelineViewMode() === "calendar" || timelineQuery() !== asked) return;
       if ($("timeline-search").value.trim()) $("timeline-scroll").scrollTop = 0;
       else timelineScrollToToday();
     };
-    //: A search reads the whole range, not the pages scrolled to so far (L-general-10654).
-    $("timeline-search").addEventListener("input", debounced(async () => {
-      paintSearched();
-      const box = $("timeline-search");
-      const asked = box.value;
-      while (asked.trim() && box.value === asked && timelineNextCursor) {
-        const held = timelineRows.length;
-        if (timelineRenders.pagingFor === timelineRenders.n) await new Promise((done) => setTimeout(done, 100));
-        else {
-          await timelineLoadMore(TIMELINE_PAGE);
-          if (timelineRows.length === held) break;
-        }
-      }
-    }));
+    $("timeline-search").addEventListener("input", debounced(paintSearched));
     $("timeline-clear-search")?.addEventListener("click", () => {
       $("timeline-search").value = "";
       paintSearched();

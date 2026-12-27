@@ -7243,6 +7243,10 @@ input[type="file"] {
   white-space: nowrap;
 }
 /* The largest words on the page after a person's own (DESIGN.md, "Page anatomy" 5). */
+.dock-identity,
+.dock-chip > strong {
+  font-variant-numeric: tabular-nums;
+}
 .dock-identity h2,
 .dock-chip > strong {
   color: var(--ink);
@@ -7255,6 +7259,22 @@ input[type="file"] {
   padding: 0;
   border: none;
   border-radius: 0;
+}
+/* Room for the longest the count can read ("5,059 of 5,059 items"), held where the title and the search box share one row:
+   the box moved right under the typing as "5,059 items" became "158 of 5,059 items" (`nounCount.dock` writes the figures
+   that are missing). It is the first thing given up when the row is short. */
+@media (min-width: 1024px) {
+  .dock:has(.dock-find) > .dock-identity[data-spare]::after {
+    content: attr(data-spare);
+    flex: 0 9999 auto;
+    min-width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+    font-size: var(--text-h3);
+    font-weight: 600;
+  }
 }
 /* A fact about what the dock names, standing with the title: a count, a
    readout, the state of the thing on screen. The zone's own rule ("never a

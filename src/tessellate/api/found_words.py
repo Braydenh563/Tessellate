@@ -7,15 +7,51 @@ The Library and the Timeline list their own kinds their own way; which rows hold
 from __future__ import annotations
 
 import json
+import re
+from collections import Counter
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from tessellate.search import engine, index_core, index_read, matched
+from tessellate.search import engine, index_core, index_read, matched, query, search_manager
+
 
 def _sources(model: type) -> list[str]:
     """Where the index keeps this table's rows: a document is in one of three, by its type."""
     return [source.name for source in index_core._BY_MODEL.get(model, ())]  # noqa: SLF001
+
+
+PLAIN_WORD = re.compile(r"[^\W\d_][\w'-]*")
+
+
+def corrected_query(session: Session, q: str) -> str:
+    """`q` with each plain word swapped for the nearest word in the notes.
+
+    Operators (`tag:x`, `-word`, quoted phrases) are left as typed: a filter
+    is a statement, not a guess, and correcting one would change what it
+    says. The correction itself is `search_manager._corrected_terms`, the
+    one Ask uses, so the three boxes agree on what a typo finds.
+    """
+    if '"' in q:
+        return q
+    #: "Reminders about" names a kind; it is not a word to look for in the notes.
+    if lead := query.kind_lead(q):
+        return lead + corrected_query(session, q[len(lead):])
+    tokens = q.split()
+    #: The words the search itself matches on: "last-writer-wins" is three, and read as one it was "corrected" to "last".
+    words = list(dict.fromkeys(word for token in tokens if PLAIN_WORD.fullmatch(token) for word in query.search_terms(token)))
+    if not words:
+        return q
+    fixed = dict(zip(words, search_manager._corrected_terms(session, words), strict=True))  # noqa: SLF001
+    #: Only a word the notes did not hold is swapped, and the others keep their own spelling
+    #: ("Harbor" stays "Harbor"): the box said "corrected" for a query nothing had changed.
+    #: A short word with a capital is a name, one letter from dozens: "Theo" is not a note's "tho".
+    names = {token.lower() for token in tokens if len(token) < 5 and token[0].isupper()}
+    swapped = {word: other for word, other in fixed.items() if other != word and word not in names}
+    return " ".join(
+        re.sub(r"\w+", lambda m: swapped.get(m.group().lower(), m.group()), token) if PLAIN_WORD.fullmatch(token) else token
+        for token in tokens
+    )
 
 
 class FoundWords:
@@ -23,6 +59,7 @@ class FoundWords:
 
     def __init__(self, session: Session, q: str) -> None:
         self.session = session
+        self.q = q.strip()
         self.matches = engine.matches(session, q) if q.strip() else None
         self.narrows = bool(self.matches and self.matches.asked)
         self.terms = list(self.matches.terms) if self.narrows else []
@@ -34,6 +71,20 @@ class FoundWords:
     def everywhere(self) -> int | None:
         """How many things of every kind hold the words: what Find lists."""
         return len(self.matches.keys) if self.narrows else None
+
+    @property
+    def corrected(self) -> str:
+        """The words these were found for when a slip was put right ("boilr" is "boiler"), as Find says it; else ""."""
+        read = corrected_query(self.session, self.q) if self.narrows and self.matches.respelled else ""
+        return "" if read.lower() == self.q.lower() else read
+
+    def elsewhere(self, *models: type) -> dict[str, int]:
+        """What holds the words and is not kept in these tables, by kind: what a page has no place for, so that it can
+        say Find has it."""
+        if not self.narrows:
+            return {}
+        here = {source for model in models for source in _sources(model)}
+        return dict(Counter(kind for kind, source, _ref in self.matches.keys if source not in here))
 
     def _held(self, model: type) -> tuple[frozenset[int], str]:
         """The ids found in this table, and the same as one bound value: an answer asks for a table several times."""

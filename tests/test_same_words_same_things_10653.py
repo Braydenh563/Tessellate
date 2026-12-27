@@ -147,6 +147,43 @@ def test_the_timeline_lists_what_find_finds(notebook, words):
     assert got["total"] == len(found)
 
 
+@pytest.mark.parametrize("words", WORDS)
+def test_the_documents_tab_lists_the_documents_find_finds(notebook, words):
+    """It looked for the words as one piece of text, so "boiler lit" found nothing."""
+    listed = notebook.get("/documents", params={"q": words})
+    assert {d["id"] for d in listed.json()} == {h["id"] for h in find(notebook, words)["hits"] if h["kind"] == "document"}
+    assert int(listed.headers["X-Total-Count"]) == len(listed.json())
+
+
+def test_the_documents_tab_finds_words_apart_and_a_day_by_its_title(notebook):
+    titles = lambda q: [d["title"] for d in notebook.get("/documents", params={"q": q}).json()]  # noqa: E731
+    assert titles("boiler lit") == ["House manual"]
+    with deps.get_db().session() as s:
+        s.add(Document(title="Friday 4 September 2026", content="", updated_at=NOW))
+        s.commit()
+    assert titles('"Friday 4 September 2026"') == ["Friday 4 September 2026"]
+
+
+@pytest.mark.parametrize("words", WORDS)
+def test_what_a_page_does_not_show_is_counted_and_adds_up_to_find(notebook, words):
+    """The Library has no place for a reminder and the Timeline none for a bookmark: each says so, and the two sums are
+    what Find found."""
+    found = find(notebook, words)["total"]
+    held = library(notebook, words)[1]
+    shown = sum(n for kind, n in held["found"].items() if kind != "activity")  # the log is not in the mixed list, nor in Find
+    assert shown + sum(held["elsewhere"].values()) == found
+    assert "note" not in held["elsewhere"] and "document" not in held["elsewhere"]
+    line = notebook.get("/timeline", params={"q": words, "days": 0, "limit": 300}).json()
+    assert line["everywhere"] == found and sum(line["elsewhere"].values()) <= found
+    assert not {"note", "document", "reminder"} & set(line["elsewhere"])
+
+
+def test_words_that_ask_nothing_leave_nothing_out(notebook):
+    assert library(notebook, "the")[1]["elsewhere"] == {}
+    line = notebook.get("/timeline", params={"q": "", "days": 0}).json()
+    assert line["elsewhere"] == {}
+
+
 @pytest.mark.parametrize("words", ["zebrafinch", "boiler"])
 def test_a_hidden_space_is_in_no_page_and_no_count(notebook, words):
     want = {"zebrafinch": (0, 0, 0), "boiler": (5, 4, 4)}[words]
@@ -160,6 +197,7 @@ def _nowhere_but(client, words, secret, want):
     made = sum(n for kind, n in shelf["found"].items() if kind != "activity")
     assert (found["total"], made, feed["total"]) == want
     assert (sum(found["found"].values()), shelf["everywhere"], feed["everywhere"]) == (want[0],) * 3
+    assert made + sum(shelf["elsewhere"].values()) == want[0] >= feed["total"] + sum(feed["elsewhere"].values())
 
 
 def test_a_locked_private_space_is_in_no_page_no_count_and_no_reading(client):
@@ -168,8 +206,10 @@ def test_a_locked_private_space_is_in_no_page_no_count_and_no_reading(client):
         space = _space(client)
         _unlock(client)
         for text in ("The boathouse boiler", "Boathouse keys"):
-            assert client.post("/entries", json={"content": text}, headers=_in(space)).status_code < 300
-        assert client.post("/entries", json={"content": "Boiler service"}, headers=_in("default")).status_code < 300
+            made = client.post("/entries", json={"content": text}, headers=_in(space))
+            assert made.status_code < 300
+        made = client.post("/entries", json={"content": "Boiler service"}, headers=_in("default"))
+        assert made.status_code < 300
         assert library(client, "boathouse")[1]["everywhere"] is not None
         _lock(client)
         for headers in ("all", "default"):
@@ -180,3 +220,43 @@ def test_a_locked_private_space_is_in_no_page_no_count_and_no_reading(client):
                 _nowhere_but(client, words, "xx" if words == "boathouse" or "keys" in words else "boathouse", (0, 0, 0))
     finally:
         spacelock.close_all()
+
+
+def test_a_document_edited_in_the_days_said_is_in_them_on_every_page(notebook, session):
+    """The Documents list goes by the last edit, so "last week" there meant edited; everywhere else it meant made."""
+    from tests._clock import SUITE_NOW
+
+    now = SUITE_NOW.replace(tzinfo=None)
+    monday = now - timedelta(days=now.weekday() + 7)
+    session.add_all([
+        Document(title="Jetty survey", content="the jetty", created_at=now - timedelta(days=90), updated_at=monday),
+        Document(title="Jetty lamps", content="the jetty", created_at=now - timedelta(days=90), updated_at=now - timedelta(days=60)),
+    ])
+    session.commit()
+    said = "jetty last week"
+    hits = notebook.get("/search", params={"q": said, "hybrid": False}).json()["hits"]
+    kept = notebook.get("/documents", params={"q": said}).json()
+    items = notebook.get("/library", params={"q": said}).json()["items"]
+    assert [hit["title"] for hit in hits] == [doc["title"] for doc in kept] == [item["title"] for item in items] == ["Jetty survey"]
+    made = notebook.get("/search", params={"q": f"jetty created:{monday:%Y-%m}", "hybrid": False}).json()
+    assert made["hits"] == [], "`created:` is the day it was made, whatever was said of edits"
+
+
+def test_a_month_or_a_year_named_by_number_is_all_of_it():
+    from datetime import date
+
+    from tessellate.search.query import understand
+
+    spans = {q: (asked.since, asked.until) for q in ("created:2026-09", "on:2024", "until:2026-02", "created:2026-09-04") for asked in [understand(q)]}
+    assert spans == {
+        "created:2026-09": (date(2026, 9, 1), date(2026, 9, 30)),
+        "on:2024": (date(2024, 1, 1), date(2024, 12, 31)),
+        "until:2026-02": (None, date(2026, 2, 28)),
+        "created:2026-09-04": (date(2026, 9, 4), date(2026, 9, 4)),
+    }
+
+
+def test_a_slip_is_read_the_same_way_and_said_on_every_page(notebook):
+    """Find said "showing results for boiler"; the Library and the Timeline showed the same things and no reason."""
+    assert find(notebook, "boilr")["corrected"] == library(notebook, "boilr")[1]["corrected"] == timeline(notebook, "boilr")[1]["corrected"] == "boiler"
+    assert library(notebook, "boiler")[1]["corrected"] == timeline(notebook, "zzqx")[1]["corrected"] == ""
