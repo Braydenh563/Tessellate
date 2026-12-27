@@ -54,13 +54,13 @@ Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Que
 The hub branch has 40 and more commits this one lacks; merging it conflicts in `status-late.js` and `timeline-calendar.js`. It was not begun, so that nothing is left half merged. Do it first, `scripts/merge_lost.py`, restart the server, then look at every page, "the same words in Find, the Library and the Timeline" and the calendar's head above all. Then `blend-parity.js` at 1366, 820 and 390.
 
 Seen on the way and still to look at:
-- Notes: the "+ Title" line starts 7px in; a note open at 390 after crossing shows a stray focus ring on its subject and a dash at the right of its head.
+- Notes: a note open at 390 after crossing shows a stray focus ring on its subject and a dash at the right of its head.
 - Chat: Ask with a model on, and its context meter at 820 (needs a model).
-- Phone: several reminders at once; Edit layout; the graph's saved views and scene tour; the "1 running" strip. The "..." menus at 390 were not measured (`dots.js` way: press each, compare its box with the window); at 1366x768 and 820x1180 all fit.
-- Colour picker: its content stands 6px from the window's edge, where every other window has 1.5rem.
-- Windows unseen: a minimised panel's pill, Word in and out, the import's Undo, Meeting notes' Record band.
-- A row marker that slides in Library, Chat and Documents as it does in Settings: their lists are drawn afresh or stand in two boxes, so they fade.
+- Phone: several reminders at once; Edit layout; the graph's saved views and scene tour; the "1 running" strip.
+- Word in and out was not seen.
 - Before and after pictures (1440 and 390, both themes), then a blind reader; the new look stays off until the owner has seen them.
+
+Done 2026-12-27 (last part): the recorder redrawn; a minimised panel's pill stands on the rail under its own name (it could not be reached before); the import's list, its Undo and its ticks; notices stand over open panels and are as wide as their words on a phone; every row that scrolls sideways has the app's arrows; bars that stick stand over a riding companion. `DESIGN=blend` makes `readmeshots.js` take the README's pictures in this look.
 
 Done 2026-12-27 (second half): side lists have whole rounded rows (Settings' slides); arrows on strips cut off at an edge, on touch too; Styles with one pencil a row; Styles and Print as sheets on a phone; a meeting as a page; portrait tablet's Dashboard; the screensaver's scenes; the companion's builder; the clock, New space and Quick note; Reminders' box, time and title on one line. Parity: 1366 and 820, 0 wrong; 390 named one (`manage-categories-foot`), which is there when pressed by hand (Notes, "...", Manage subjects): run it again on the final head. The copies in `src/check/css` are older than `blend.css`: `blend.css` is the source now, do not run `sb.py` or `db.py`.
 

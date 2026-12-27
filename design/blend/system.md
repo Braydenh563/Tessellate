@@ -196,6 +196,15 @@ words, with where it came from.
 - **What is read against a picture** (a path on the map) stands beside it or under it and the picture grows smaller. It
   never lies over the thing it explains.
 
+## 12d. Small parts that every page shares
+
+- **A tick** is 20px, ink on ground, one mark cut by `clip-path` in the middle of its box; the words beside it start on the same line everywhere. A list that scrolls keeps 6px at its sides, so a ring is never cut.
+- **A notice** stands over whatever is open. On a phone it is as wide as its words and in the middle; "+N more" stays on its line.
+- **A row that scrolls sideways** goes through `blend.slides(row)`: the app's `edge-fade scroll-row`, with arrows to press, on touch as well.
+- **A panel put aside** is a pill in `.blend-busy` on the rail, under the panel's own name.
+- **The recorder** has one line for time and level, one button for what comes next, and no border round its parts.
+- **A bar that sticks** takes `--layer-stuck`, never a number.
+
 ## 13. What a picture must pass
 
 Contrast 4.5 to 1 for all words. Targets 32 px, 44 on touch. No sideways scroll from 360 up. No new long task on a change

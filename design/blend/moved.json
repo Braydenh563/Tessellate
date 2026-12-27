@@ -161,6 +161,7 @@
   "doc-attach-bookmark": { "when": "In the page's …, under Files and links." },
   "doc-storage-toggle": { "when": "In the page's …: Where documents are kept." },
   "doc-bookmarks-wrap": { "when": "Only while there are none." },
+  "meeting-mic": { "when": "Only while it can be chosen: before a recording and after it is kept." },
   "doc-outline-empty": { "when": "Only words: a page with no headings shows no outline." },
   "doc-browse-all": { "when": "Documents, at the head of the side, is the same press." },
   "doc-sidebar": { "when": "Below 1100 it opens over the page from the head's own button." },
