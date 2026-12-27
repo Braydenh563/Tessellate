@@ -162,6 +162,7 @@ def search(
     #: so `more` is known without a count of the whole notebook.
     want = page * limit + 1
     index_off = bool(asked) and not kinds
+    session.info[engine.EMPTY_MATCHES] = set()
     #: One ranking gives the page and the count of all it could reach (L-general-797).
     hits, reach = (
         ([], lambda: 0)
@@ -209,7 +210,8 @@ def search(
             whole or (reach.by_kind() if more and page == 1 and hasattr(reach, "by_kind") else None),
         ),
     }
-    session.info.pop(hit_facts.SPACE_NAMES, None)  # read for this search only: a later rename in the session is seen
+    session.info.pop(hit_facts.SPACE_NAMES, None)  # both read for this search only: a later change is seen
+    session.info.pop(engine.EMPTY_MATCHES, None)
     return found
 
 

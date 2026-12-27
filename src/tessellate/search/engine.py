@@ -907,6 +907,11 @@ def _text_column(asked) -> str:  # noqa: ANN001
     return "body" if reads else "'' AS body"
 
 
+#: Where a request that reads the index more than once (its page, then its count) keeps the matches that came back empty,
+#: so that no stage is asked twice. Only a route that writes nothing sets it (`routes_search.search`).
+EMPTY_MATCHES = "search_empty_matches"
+
+
 def _candidates(
     session: Session,
     expression: str,
@@ -941,8 +946,14 @@ def _candidates(
     ]
     params: dict = {"expr": expression, "depth": depth}
     _narrow(sql, params, kinds, space, since, until, flags, tags, substrings, asked)
+    empty, asks = session.info.get(EMPTY_MATCHES), (*sql[1:], repr({**params, "depth": 0}))
+    if empty and asks in empty:
+        return []
     sql.append("ORDER BY score LIMIT :depth" if ranked else "LIMIT :depth")
-    return _as_dicts(session.execute(text(" ".join(sql)), params))
+    rows = _as_dicts(session.execute(text(" ".join(sql)), params))
+    if empty is not None and not rows:
+        empty.add(asks)
+    return rows
 
 
 def _filter_only(
