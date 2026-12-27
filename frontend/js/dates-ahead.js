@@ -74,6 +74,7 @@
     const note = chip(same ? "Open the note" : `Note: ${date.note_title}`, "link", open);
     note.title = `Open “${date.note_title}”`;
     facts.append(Object.assign(document.createElement("span"), { className: "entry-date", textContent: when(date) }), note);
+    if (date.doubt) facts.append(Object.assign(document.createElement("span"), { className: "entry-date", textContent: `A note says: “${date.doubt}”` }));
     main.append(words, facts);
     const actions = document.createElement("span");
     actions.className = "entry-actions";

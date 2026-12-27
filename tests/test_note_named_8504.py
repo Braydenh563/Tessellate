@@ -24,7 +24,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 BY_DAY = re.compile(r"\b(?:your|an?|the|older|earlier|one) (?:note|entry) (?:of|from) (?:\d{1,2} [A-Z][a-z]+|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d)", re.I)
 
 #: The notes are dated back from here, and the app reads the same instant.
-NOW = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 1, 12, 0, tzinfo=timezone.utc)
 
 NOTES = (
     (15, "Harlow\nLaunch is 2 February, with Priya and Sam."),

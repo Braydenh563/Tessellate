@@ -188,6 +188,20 @@ def _one(row, entry, now: datetime, start: int) -> tuple[dict | None, int]:  # n
     }, read_to
 
 
+def _as_left(item: dict, gone) -> bool:  # noqa: ANN001
+    """The day's words less what a later note took off it, and the unsure words beside it; False when nothing is left."""
+    if gone is None:
+        return True
+    left = gone.still(item["text"])
+    if left is None:
+        return False
+    if left != item["text"]:
+        item["text"] = item["remind"]["text"] = left[:1].upper() + left[1:]
+    if gone.doubt:
+        item["doubt"] = gone.doubt.rstrip(".")
+    return True
+
+
 def _repeat(said: dict, now: datetime) -> dict:
     """A turn that comes round again ("Rent is due on the 1st of every month"), listed on its next day."""
     entry, due = said["entry"], said["due"]
@@ -260,6 +274,7 @@ def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> l
     #: "Renew the insurance every year on 12 March" names a day as well: listed once, as the repeat.
     listed = {(said["entry"].id, said["due"].date()) for said in repeats} | _kept_promises(session)
     changed = moved_on.ledger(session)
+    gone = changed.gone_days(kept_back)
     #: A reminder carried over from the note that first named the day is this day's.
     held_by = {(entry.id, row.at.date()): (entry.id, *changed.moved_here(entry.id, row.at.date(), kept_back)) for row, entry in rows}
     notes = list(set().union(*held_by.values()))
@@ -271,7 +286,7 @@ def noted(session: Session, kept_back: set[str], with_repeats: bool = True) -> l
         day = row.at.date()
         place = (entry.id, row.phrase)
         item, read_to[place] = _one(row, entry, now, read_to.get(place, 0))
-        if item is None or item["key"] in kept_back or (entry.id, day) in listed:
+        if item is None or item["key"] in kept_back or (entry.id, day) in listed or not _as_left(item, gone.get(entry.id, {}).get(day)):
             continue
         if _is_set(day, row.phrase, held_by[entry.id, day], reminded, named):
             continue

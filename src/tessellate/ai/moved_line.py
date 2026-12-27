@@ -31,6 +31,7 @@ def _about_it(part: str, about: frozenset[str]) -> bool:
     return bool(things and about) and (about <= things or things <= about)
 
 
+_COMPANY = re.compile(r"\bwith [A-Z]")
 _TIME = re.compile(r"\bat \d{1,2}(?:[:.]\d\d)?\s*(?:[ap]m)?\b|\b\d{1,2}[:.]\d\d\b|\b\d{1,2}\s*[ap]m\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b", re.I)
 
 
@@ -38,7 +39,10 @@ def _two_things(parts: list[str], joints: list[str], others: list[str]) -> bool:
     """Whether the line plainly lists things: each with its own day or time, or a day and then "a, then b"."""
     if all(_DATE.search(part) or _TIME.search(part) for part in others):
         return True
-    return not _things(parts[0]) and bool(joints) and joints[0].startswith(":") and all("then" in j or ";" in j for j in joints[1:])
+    if _things(parts[0]) or not joints or not joints[0].startswith(":"):
+        return False
+    #: "30 December: pilates, brunch with Ana": the second has its own company, so it is its own thing.
+    return all("then" in j or ";" in j for j in joints[1:]) or all(_COMPANY.search(part) for part in others if part != parts[0])
 
 
 def _without(text: str, about: frozenset[str], whole: bool) -> str | None:

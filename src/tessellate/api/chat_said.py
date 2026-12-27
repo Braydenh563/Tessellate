@@ -23,6 +23,7 @@ from tessellate.ai import acts, composer_dialogue, task_acts
 from tessellate.ai import composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai import moved_on
+from tessellate.repo import notes as notes_repo
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import library_offers
 from tessellate.api.chat_ranking import STATS_BY
@@ -546,12 +547,19 @@ def _miss_events(req: _StreamRequest, ollama_running: bool, prepared: dict, line
     return [{"type": "answer", "delta": line}, *([cost] if cost else [])]
 
 
+_IS_IT_ON = re.compile(r"\s*(?:is|are)\b.+\b(?:on|happening|going ahead|cancell?ed|off)\W*$", re.I)
+
+
 def _current_notes(req: _StreamRequest, notes: list[dict]) -> tuple[list[dict], list]:
     """The notes with any a newer note on the asked subject supersedes left
     out, and those left out (O11, `ai/supersede.py`)."""
     from tessellate.ai import supersede
 
     current, older = supersede.current(req.question or "", notes)
+    #: A put-away note settles nothing about whether a thing is on.
+    if _IS_IT_ON.match(req.question or ""):
+        away = notes_repo.archived_among(req.session, [note.get("id") for note in current if note.get("id")])
+        current = [note for note in current if note.get("id") not in away]
     #: A note with a day that moved goes as a copy saying so, for the readers that list days; the rest go as they are.
     gone = moved_on.ledger(req.session).gone_days(set(library_offers.kept_back()))
     return [{**note, "gone_days": gone[note["id"]]} if note.get("id") in gone else note for note in current], older

@@ -147,9 +147,22 @@ def told(session: Session, question: str, now: datetime) -> tuple[str, list[move
     today, news = now.date(), bool(_LATEST.search(" ".join(question.split())))
     held = _held_of(session, kinds, asked, news)
     change = _the_one(held, question)
+    if change is None and not held and moved_on.DATE in kinds and (doubted := _in_doubt(session, asked, today)):
+        return doubted
     if change is None:
         return (_each(held, today), [f for c in _newest(held) for f in (c.now, c.was)]) if news else ("", [])
     return ("", []) if change.kind == moved_on.DATE and change.now.value.date() < today else _one(session, change, today)
+
+
+def _in_doubt(session: Session, asked: frozenset[str], today: date) -> tuple[str, list[moved_on.Fact]] | None:
+    """The day still ahead of what is asked, with the later words that may have moved it or called it off."""
+    no = set(library_offers.kept_back())
+    found = [c for c in moved_on.ledger(session).doubted if c.key not in no and c.was.value.date() >= today and _is_about(c, asked)]
+    if len({(c.was.note.id, c.was.value.date()) for c in found}) != 1:
+        return None
+    last = max(found, key=lambda c: (c.now.at, c.now.note.id))
+    was, now = last.was, last.now
+    return f"**{was.value:%A} {day_said(was.value.date(), today)}**: {_from(was, today)} (a note says: “{now.said.rstrip('.')}”)", [was, now]
 
 
 def _held_of(session: Session, kinds: tuple[str, ...], asked: frozenset[str], news: bool) -> list[moved_on.Change]:
