@@ -175,9 +175,8 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     ai_response, ai_thinking = _chat_reply(
         body, prepared, model_manager, ollama, mode, images, image_context, shared, conversational
     )
-    if answered and prepared["stats"] is None:
-        asked = SimpleNamespace(session=session, question=body.question, history=shared["history"], images_raw=images_raw, image_context=image_context)
-        ai_response = chat_turn.checked_whole(asked, prepared, ai_response)
+    asked = SimpleNamespace(session=session, question=body.question, history=shared["history"], images_raw=images_raw, image_context=image_context)
+    ai_response = chat_turn.checked_whole(asked, prepared, ai_response, by_model=answered)
     # Direct Q&A only: conversational replies aren't grounded in retrieved
     # notes at all (there may be none), and grounding one would attach a
     # note to a sentence that has nothing to do with it.

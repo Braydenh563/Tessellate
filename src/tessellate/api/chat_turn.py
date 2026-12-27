@@ -783,10 +783,10 @@ def words_checked(req, prepared: dict, text: str) -> dict:  # noqa: ANN001
     )
 
 
-def checked_whole(asked: SimpleNamespace, prepared: dict, text: str) -> str:
+def checked_whole(asked: SimpleNamespace, prepared: dict, text: str, by_model: bool) -> str:
     """An answer sent in one piece (`POST /chat`), held to what the streamed one is: a fact about the person that nothing
     read holds is replaced, one in doubt has its line, and a page the model made up is taken out."""
-    if not own_facts.is_asked_for(asked.question or ""):
+    if not by_model or prepared["stats"] is not None or not own_facts.is_asked_for(asked.question or ""):
         return text
     text = chat_general.without_made_up_links(asked, prepared, SimpleNamespace(answer_text=text, sent_kinds=()))
     verdict = chat_general.own_verdict(asked, prepared, text)
