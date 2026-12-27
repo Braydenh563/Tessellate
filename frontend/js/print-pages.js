@@ -23,22 +23,10 @@
   // PRINT-FORMATS-BEGIN
   const FORMATS = {
     "1": { label: "1, 2, 3", text: (n) => String(n) },
-    i: { label: "i, ii, iii", text: (n) => roman(n) },
-    a: { label: "a, b, c", text: (n) => letters(n) },
+    i: { label: "i, ii, iii", text: (n) => mdList.nth("i", n) },
+    a: { label: "a, b, c", text: (n) => mdList.nth("a", n) },
     of: { label: "Page 1 of 3", text: (n, all) => `Page ${n} of ${all}` },
   };
-  function roman(n) {
-    let left = n;
-    let out = "";
-    for (const [value, sign] of [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]])
-      for (; left >= value; left -= value) out += sign;
-    return out;
-  }
-  function letters(n) {
-    let out = "";
-    for (let left = n; left > 0; left = Math.floor((left - 1) / 26)) out = String.fromCharCode(97 + ((left - 1) % 26)) + out;
-    return out;
-  }
   // PRINT-FORMATS-END
 
   //: Export styles (L-documents-246): plain is the page as it reads on screen; report puts a rule under headings; academic sets
