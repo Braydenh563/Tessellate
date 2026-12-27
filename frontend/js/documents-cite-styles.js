@@ -313,7 +313,8 @@
   //: A file chosen in the picker: kept, run once to see that it can be, and taken back out when it cannot.
   //: `pages` puts the document it was picked for back to its own style, and on to this one again.
   async function add(file, pages) {
-    if (file.size > 1024 * 1024) return void toast("That file is larger than 1 MB. A citation style is far smaller.", "info");
+    const most = prefs.limits.style_file_mb;
+    if (file.size > most * 1024 * 1024) return void toast(`That file is larger than ${most} MB. A citation style is far smaller.`, "info");
     const csl = await file.text();
     let made;
     try {

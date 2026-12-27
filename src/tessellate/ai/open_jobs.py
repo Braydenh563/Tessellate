@@ -24,7 +24,8 @@ _PLAN_LEAD = re.compile(
     r"(?:(?:still|really|also|finally|just) )*(?P<job>\S.*)$",
     re.IGNORECASE,
 )
-_ENDS = re.compile(r"[\s.!;]+$")
+#: The look-behind lets a run start once: without it 40,000 tabs before a letter took 4.1 s.
+_ENDS = re.compile(r"(?<![\s.!;])[\s.!;]+$")
 
 
 def verb_and_words(text: str) -> tuple[str, frozenset[str]]:
