@@ -53,6 +53,7 @@ from tessellate.core.extras_translate_data import (
 from tessellate.core import bundled, bundled_extras, diskspace, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
 from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID
 from tessellate.core.extras_pip import _pip_reason
+from tessellate.core.paths import bundle_root
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     EXTRAS,
@@ -787,16 +788,34 @@ def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
         _state.step = f"{extra.label} removed: restart Tessellate to free it." if removed else f"{extra.label} was not installed, so there was nothing to remove."
 
 
+#: How long one removal waits, in all, for files something is only reading. Windows will not delete a file that is open,
+#: and the Settings card asks for `/extras` every second while a removal runs, which reads each package's METADATA: the
+#: removal met its own reader and said "restart" (the packaged-app check, 2026-12-27). A loaded library stays open and is
+#: still reported.
+_IN_USE_WAIT = 2.0
+
+
+def _unlink_when_free(path: Path, give_up: float) -> bool:
+    while True:
+        try:
+            path.unlink(missing_ok=True)
+            return True
+        except OSError:
+            if time.monotonic() >= give_up:
+                return False
+            time.sleep(0.05)
+
+
 def _delete_dist_files(dist, root: Path, stuck: list[str], touched_dirs: set[Path]) -> None:  # noqa: ANN001
     """Unlink what one wheel's RECORD lists (inside `root` only), then its `.dist-info` folder."""
+    give_up = time.monotonic() + _IN_USE_WAIT
     for entry in dist.files or []:
         path = Path(str(dist.locate_file(entry))).resolve()
         if root not in path.parents or not path.is_file():
             continue
-        try:
-            path.unlink()
+        if _unlink_when_free(path, give_up):
             touched_dirs.add(path.parent)
-        except OSError:
+        else:
             stuck.append(str(path.relative_to(root)))
     info_dir = getattr(dist, "_path", None)
     if info_dir is not None and root in Path(info_dir).resolve().parents:
@@ -947,13 +966,6 @@ def _run_uninstall(extra: Extra) -> None:
 _REQUIREMENT_EXTRAS_RE = re.compile(r"\[[^\]]*\]")
 
 
-def _bundle_root() -> Path:
-    """The repo root from source, the packaged app's bundle root when frozen (see `_requirements_path`)."""
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-    return Path(__file__).resolve().parents[3]
-
-
 def _requirements_path() -> Path:
     """`requirements.txt`, from a checkout or from the packaged app's bundle.
 
@@ -963,7 +975,7 @@ def _requirements_path() -> Path:
     pull a numpy or a tokenizers the rest of the app was never built against.
     Both specs bundle the file at the root, beside alembic.ini.
     """
-    return _bundle_root() / "requirements.txt"
+    return bundle_root() / "requirements.txt"
 
 
 #: Each pip extra's version bounds (L-world-class-320, SECURITY.md T23):
@@ -997,7 +1009,7 @@ EXTRA_BOUNDS = (
 def _lock_path(extra: Extra) -> Path:
     """The hashed lock `scripts/lock_extras.py` wrote for this extra (L-world-class-691), beside
     requirements.txt in a checkout and in the packaged bundle."""
-    return _bundle_root() / "requirements" / "extras" / f"{extra.id}.txt"
+    return bundle_root() / "requirements" / "extras" / f"{extra.id}.txt"
 
 
 def _constraints_copy(req_path: Path) -> Path | None:

@@ -110,14 +110,15 @@ def test_a_note_written_this_year_about_a_day_long_ago_sits_there_not_in_the_rec
     assert made["id"] in everything
 
 
-def test_a_note_naming_two_dates_sits_on_the_first_and_lists_the_other_as_also_on(client):
+def test_a_note_naming_two_dates_is_a_row_on_each_and_the_calendar_reads_it_once(client):
+    #: The second day was the calendar's alone (`also`); it is a row of the feed now (L-timeline-10050).
     made = _save(client, "Pay the deposit on 2031-02-03 and the balance on 2031-03-05.")
     window = "kind=note&start={}T00:00:00&end={}T23:59:59&limit=1000"
     first = client.get("/timeline?" + window.format("2031-02-03", "2031-02-03")).json()["rows"]
     row = next(r for r in first if r["id"] == made["id"])
     assert row["date"] == "2031-02-03" and row["also_on"] == ["2031-03-05"]
-    # The second date's window holds it only when the calendar asks for the also-on notes.
     plain = client.get("/timeline?" + window.format("2031-03-05", "2031-03-05")).json()["rows"]
-    assert made["id"] not in {r["id"] for r in plain}
+    assert [r["date"] for r in plain if r["id"] == made["id"]] == ["2031-03-05"]
+    # The calendar draws the other days itself, so its window holds the note's own row.
     asked = client.get("/timeline?" + window.format("2031-03-05", "2031-03-05") + "&also=true").json()["rows"]
-    assert made["id"] in {r["id"] for r in asked}
+    assert [r["date"] for r in asked if r["id"] == made["id"]] == ["2031-02-03"]

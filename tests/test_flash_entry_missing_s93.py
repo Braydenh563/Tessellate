@@ -31,7 +31,8 @@ const ctx = {
   notesCurrentPage: 1, expandedRows: new Set(), noteEngine: { jumpId: null },
   tabHistory: { stack: [], index: 0 },
   switchTab: () => log.push("switchTab"), showNotesSection: () => {}, noteLabel: () => "label",
-  recordTabVisit: (...args) => log.push(["visit", ...args]), $: () => null,
+  noteListScope: () => "All notes",
+  recordTabVisit: (...args) => log.push(["visit", ...args]), $: (id) => (id === "entry-list" ? { dataset: {} } : null),
   resolveNotePage: () => 0, renderSidebar: () => {},
   renderEntries: async () => (drawn === "false" ? false : true),
   // The list is windowed: only the rows it drew are in the page. Ids 1 to 50 are; the rest are not.
@@ -46,6 +47,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(source, ctx);
+vm.runInContext("flashEntry.inPlace = () => false", ctx); //: the whole draw (test_note_opened_in_place_10501 has the other)
 vm.runInContext(`flashEntry(${target}).then(() => __done())`, Object.assign(ctx, {
   __done: () => process.stdout.write(JSON.stringify({ log, jumpId: ctx.noteEngine.jumpId, last: ctx.lastOpenedEntryId, filters: [ctx.activeCategory, ctx.draftsOnly, ctx.favouritesOnly, ctx.noteSearch] })),
 }));
@@ -95,4 +97,5 @@ def test_a_note_that_is_in_the_page_is_flashed_and_announced():
 @needs_node
 def test_a_draw_that_gave_way_says_nothing():
     out = _run(77, drawn="false")
+    assert out["jumpId"] is None
     assert not any(isinstance(entry, list) and entry[0] in ("toast", "announce") for entry in out["log"])

@@ -663,7 +663,7 @@ PARTS = frozenset("entry_properties goal_items whiteboard_nodes whiteboard_sketc
 #: Tables no question reads as a kind of thing: the app's own records, copies of what a kind already says, and what the
 #: app worked out about a note. A new table fails `tests/test_query_kinds.py` until it is a kind, a part or named here.
 LEFT_OUT = frozenset(
-    "activity_runs ask_turns audit_log binned_readings board_libraries board_library_items board_library_marks chunk_vectors contact_interactions contact_notes contact_relations "
+    "activity_runs ask_turns audit_log binned_readings board_libraries board_library_items board_library_marks chunk_vectors citation_styles contact_interactions contact_notes contact_relations "
     "derived_facts document_ai_edits document_ask_turns document_bookmarks document_links document_revisions document_vectors embeddings embeddings_staged "
     "entry_bookmarks entry_categories entry_dates entry_opens goal_links goal_notes job_run_log job_runs jobs night_runs "
     "note_scores note_types page_reads promise_marks relation_types stays_home tensions user_preferences users vault web_pages".split()

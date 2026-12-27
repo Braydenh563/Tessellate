@@ -3695,10 +3695,14 @@ CONFIRM_HEAD_DIALOGS = {"dialogs.js": 1}
 #: Each dialog list's row and the step of the scale it stands on (L-ui-modernisation-6974).
 DIALOG_LIST_ROWS = {
     "04-chat-dock-appearance.css": [(".manage-cat-row", "--row-h"), (".manage-suggest-row", "--row-h"), (".note-picker-row", "--row-h-2")],
-    "07-whiteboard-misc.css": [(".sheet-list > .row", "--row-h")],
-    "01-forms-settings.css": [(".shortcut-list li", "--row-h")],
+    "07-whiteboard-misc.css": [(".sheet-list > .row", "--row-h"), (".finder-row", "--row-h")],
+    "01-forms-settings.css": [(".shortcut-list li", "--row-h"), ("#features-overlay .modal-nav button", "--row-h")],
     "utilities-lazy.css": [(".stats-overlay .cat-row", "--row-h")],
     "inbox-lazy.css": [(".link-suggestion", "--row-h-2")],
+    "chat-forks-lazy.css": [(".fork-tree .fork-row", "--row-h-2")],
+    "triage-lazy.css": [(".triage-list > .triage-row", "--row-h-2")],
+    "tidy-lazy.css": [(".tidy-history-row", "--row-h")],
+    "05-sidebars-themes.css": [(".doc-dictionary-list > .doc-dictionary-row", "--row-h")],
 }
 
 
@@ -3708,6 +3712,9 @@ def test_a_dialog_list_row_stands_on_the_row_scale() -> None:
         for selector, step in rows:
             body = re.search(r"^" + re.escape(selector) + r" \{([^}]*)\}", css, re.M)
             assert body and re.search(r"min-height: (max\()?var\(" + step + r"\)", body[1]), f"{name}: {selector} is not on {step}"
+    #: A set min-height drops a flex item's content floor: a search result shrank to 44px and lost its match line.
+    misc = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "flex-shrink: 0" in re.search(r"^\.finder-row \{([^}]*)\}", misc, re.M)[1]
     inbox = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
     phone = inbox[inbox.index("@media (max-width: 599.98px)") :]
     assert "min-height: calc(var(--row-h-2) + 1rem)" in phone and '"facts facts"' in phone, "a phone suggestion: reason under names and buttons"

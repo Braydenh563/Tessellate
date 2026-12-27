@@ -6,7 +6,9 @@ Found on Windows (run 51997984903): Export settings, pressed in the first second
 nothing, because settings-rows.js had been asked for and was not in yet.
 """
 
+import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,3 +44,21 @@ def test_the_rows_file_wires_as_it_loads():
     rows = (JS / "settings-rows.js").read_text(encoding="utf-8")
     watch = rows[rows.index("function settingRowsWatch") : rows.index("function wireSettingsFile")]
     assert "wireSettingsFile()" not in watch and "SURFACES.wire" not in watch
+
+
+def test_a_press_before_the_rows_are_in_throws_nothing():
+    """CI's companion sweeps on 2026-12-27: "paintSettingRow is not defined" on every press in the window's first second."""
+    source = (JS / "settings-controls-appearance.js").read_text(encoding="utf-8")
+    body = source[source.index("function noteOwnLooks") : source.index("//: On the page, not on a pane")]
+    script = f"""
+    const kept = {{ zoom: "1" }}, LOOK_KEYS = [], said = [];
+    const prefs = {{ get: (key, other) => kept[key] ?? other }}, ensureModule = async () => true;
+    const settingsPrefsSeen = {{ onDevice: (changes) => said.push(...changes) }};
+    {body}
+    noteOwnLooks({{ target: {{ closest: () => true }} }});
+    kept.zoom = "1.1";
+    setTimeout(() => console.log(JSON.stringify(said)), 20);
+    """
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == [{"key": "zoom", "old": "1", "new": "1.1"}]

@@ -94,6 +94,7 @@ def test_a_tracked_change_keeps_its_author_and_date_in_the_word_file(tmp_path) -
 const vm = require("vm"), fs = require("fs");
 global.window = global; global.self = global;
 vm.runInThisContext(fs.readFileSync({json.dumps(str(VENDOR / "docx/docx.min.js"))}, "utf8"));
+vm.runInThisContext(fs.readFileSync({json.dumps(str(JS / "documents-word-fields.js"))}, "utf8"));
 const D = global.docx;
 {region}
 {consts}

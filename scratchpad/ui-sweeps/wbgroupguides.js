@@ -12,15 +12,12 @@
 // this measures rather than believes either way: select two cards, drag them
 // until the group's own edge is within the snap distance of a third card's
 // edge, and count the guide lines actually in the document.
-const { boot } = require('./lib.js');
+const { boot, openBoardsTab } = require('./lib.js');
 (async () => {
   const { page, browser } = await boot({});
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)));
-  await page.click('[data-tab="library"]');
-  await page.waitForTimeout(800);
-  await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
-  await page.waitForTimeout(1500);
+  await openBoardsTab(page, ['initWhiteboard']);
   //: **Its own board, not the default one.** Read on a fresh data dir this
   //: check passed; on one with history in it, whatever card a previous run
   //: (or the app's own seed data) left under the pointer showed its grip in

@@ -218,7 +218,7 @@
     return kit;
   }
 
-  const SLICE = 12; // milliseconds of drawing in one turn
+  const SLICE = { up: 60, behind: 12 }; // milliseconds of drawing in one turn: behind the page somebody is at work
   const HANDED = 4; // pictures given to the card in one turn, at the most: what they cost it, the page's clock cannot see
   //: The place's pictures, a few to a frame, so the page never waits long for paint: `[name, width, height, draw, share]`.
   //: Painted again, the same, when the context comes back.
@@ -236,11 +236,18 @@
     if (run.behind) await turn();
     //: A turn is given up when its share is spent, not at every picture: Paper hills has 47 ms of drawing in 47 pictures, and
     //: at two frames each it took 1.5 s to appear (the owner, 2026-12-23: the places "take a long time to switch over").
-    let [until, handed] = [performance.now() + SLICE, 0];
+    const slice = run.behind ? SLICE.behind : SLICE.up;
+    let [until, handed] = [performance.now() + slice, 0];
+    //: A canvas keeps what is drawn on it and draws when the task is over, ten times as long as the calls took on Sky's
+    //: clouds (half a second at a quarter of the speed). So every piece is a task of its own, and its drawing is on the clock.
+    const { port1, port2 } = new MessageChannel();
+    run.ends.push(() => port1.close());
+    const over = () => new Promise((go) => { port1.onmessage = go; port2.postMessage(0); });
     const spent = async () => {
+      await over();
       if (performance.now() < until && handed < HANDED) return;
       await turn();
-      [until, handed] = [performance.now() + SLICE, 0];
+      [until, handed] = [performance.now() + slice, 0];
     };
     for (let i = 0; i < jobs.length; i += 1) {
       const [name, width, height, draw, { front = false, share = 1 } = {}] = jobs[i];

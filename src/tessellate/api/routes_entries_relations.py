@@ -706,7 +706,7 @@ def close_to_writing(body: WritingBody, session: Session = Depends(get_session))
     return [
         {
             "id": k.id, "title": k.title, "written": k.written, "reason": k.reason, "words": k.words,
-            "snippet": kindred.passage(k), "link": manager_wiki.link_name(session, k.id, k.content),
+            "snippet": kindred.passage(k), "link": manager_wiki.name_to_link(session, k.id, k.content),
         }
         for k in kin
     ]

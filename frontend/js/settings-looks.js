@@ -61,6 +61,7 @@
       theme: oneOf(["light", "dark", "system"]),
       palette: oneOf([...PALETTES.map((p) => p.id), "own"]),
       "palette-dark": oneOf([...PALETTES.map((p) => p.id), "own"]),
+      "palette-follow": oneOf(["day", "season"]),
       "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)(\/(tinted|deep))?$/.test(v) ? v : null),
       accent: oneOf(ACCENTS.map((a) => a.name)),
       "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
@@ -306,9 +307,14 @@
       return check;
     }
 
-    async function copyLook() {
+    //: The look showing now, as its one line.
+    function currentLine() {
       const { values, preset } = currentLookValues();
-      if (await copyToClipboard(lookText(values, preset))) toast(voiceLine("done", "Copied your look as one line of text"));
+      return lookText(values, preset);
+    }
+
+    async function copyLook() {
+      if (await copyToClipboard(currentLine())) toast(voiceLine("done", "Copied your look as one line of text"));
     }
 
     //: What a pasted line holds, said before it is applied.
@@ -349,7 +355,7 @@
     }
 
 
-    return { text: lookText, parse: parseLookText, copy: copyLook, paste: pasteLook, preview: previewLookText, apply: applyLookText };
+    return { text: lookText, current: currentLine, parse: parseLookText, copy: copyLook, paste: pasteLook, preview: previewLookText, apply: applyLookText };
   })();
   // LOOK FILE END
 
@@ -396,6 +402,7 @@
     }
     //: A look with a palette and no other for dark mode wears it in both.
     if (theme.values?.palette && !theme.values["palette-dark"]) prefs.remove("palette-dark");
+    if (theme.values?.palette && !theme.values["palette-follow"]) prefs.remove("palette-follow");
     if (theme.preset) prefs.set("themePreset", theme.preset);
     else prefs.remove("themePreset");
     // The same functions startup uses, so a restored look is applied by exactly

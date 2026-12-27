@@ -107,7 +107,8 @@
   //: The spans are what let the panel jump to a comment and resolve it without
   //: searching for its text again, which would find the wrong occurrence in a
   //: document that says the same thing twice.
-  function docCommentsParse(text) {
+  //: An index mark (`%%index: owls%%`, documents-refs.js) is not a remark: only `docCommentStrip` asks for those too.
+  function docCommentsParse(text, marks = false) {
     const body = typeof text === "string" ? text : "";
     if (!body) return [];
     const skip = docCommentSkipMask(body);
@@ -123,7 +124,7 @@
       const note = match[1].trim();
       //: `%%%%` is a typo, not an empty remark, and a comment with nothing in it
       //: would draw a row in the panel that says nothing at all.
-      if (!note) continue;
+      if (!note || (!marks && match[1].startsWith("index:"))) continue;
       //: Lines counted forward from where the last match left off rather than by
       //: splitting the document per comment: a 20,000-word document with forty
       //: comments in it would otherwise walk the whole text forty times.
@@ -189,7 +190,7 @@
   function docCommentStrip(text, gone = []) {
     const body = typeof text === "string" ? text : "";
     if (!body) return "";
-    const comments = docCommentsParse(body);
+    const comments = docCommentsParse(body, true);
     let out = body;
     //: Backwards, so every span is still at the offset it was parsed at.
     for (let index = comments.length - 1; index >= 0; index -= 1) {
