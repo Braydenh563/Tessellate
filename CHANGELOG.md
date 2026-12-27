@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- CI: the UI sweeps that time nothing run three at once, and test setup no longer waits a second for the previous test (L-general-7501).
+- **Windows Setup installs Tool calling without Ollama with no network.** The ticked box used to need a download at first start; its files now come inside Setup, checked against the same pins.
 - Notices place themselves clear of the page's bars again: every one had been failing to, silently.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.

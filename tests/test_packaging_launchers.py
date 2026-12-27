@@ -33,13 +33,14 @@ def test_neither_spec_bundles_a_launcher_script():
 
 
 def test_the_installer_copies_only_the_frozen_folder():
+    """And, since L-general-740, the Tools package's pinned files (no script among them: each is named by its sha256)."""
     iss = (ROOT / "packaging" / "windows" / "installer.iss").read_text(encoding="utf-8")
     files = re.search(r"^\[Files\]\n(.*?)^\[", iss, re.M | re.S).group(1)
     sources = re.findall(r'^Source: "([^"]+)"', files, re.M)
     assert sources, files
     for source in sources:
         assert not re.search(r"\.(bat|sh)\b", source), source
-        assert "dist" in source or source.startswith("{tmp}") or "install-extras" in source or "splash" in source, source
+        assert "dist" in source or source.startswith("{tmp}") or "install-extras" in source or "splash" in source or source.endswith("setup-extras\\*"), source
 
 
 def test_the_packaged_repair_is_the_exe_flag_not_a_script():
