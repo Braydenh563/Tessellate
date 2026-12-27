@@ -1037,6 +1037,8 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
             fit = _weekday_fits(ask, view, s)
             if value and fit >= 0:
                 held.append((score, bound, fit, -view.rank, view, s, value))
+    if asked := _the_owned_thing(ask):  # Jo's Tuesday lessons are no date for Jo's passport
+        held = [h for h in held if _score(h[4], h[5], asked)]
     if held and slot.plain:
         return False
     if held:

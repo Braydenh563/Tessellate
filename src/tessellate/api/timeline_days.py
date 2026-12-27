@@ -15,11 +15,12 @@ from sqlalchemy import Select
 from sqlalchemy.orm import Session
 
 from tessellate.core import task_line
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.repo import timeline as timeline_repo
 
 SOURCE = "mention"
 
-_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+")
 
 
 def naming_line(text: str, phrase: str) -> str:

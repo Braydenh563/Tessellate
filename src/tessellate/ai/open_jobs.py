@@ -24,7 +24,7 @@ _PLAN_LEAD = re.compile(
     r"(?:(?:still|really|also|finally|just) )*(?P<job>\S.*)$",
     re.IGNORECASE,
 )
-_ENDS = re.compile(r"[\s.!;]+$")
+_ENDS = re.compile(r"(?<![\s.!;])[\s.!;]+$")
 
 
 def verb_and_words(text: str) -> tuple[str, frozenset[str]]:

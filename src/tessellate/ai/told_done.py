@@ -17,6 +17,7 @@ from tessellate.ai import activity, open_jobs, promises, promises_deeds, promise
 from tessellate.ai.query_kinds import KINDS
 from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 INTENTS = frozenset({"told_done"})
 #: What one message is asked about at most.
@@ -142,7 +143,7 @@ def _told(text: str) -> list[str]:
 
     if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
         return []
-    kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", text or ""))
+    kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])" + NOT_ABBREVIATED + r"\s*", text or ""))
     #: "Stuff done today" asks what was done, as `activity` reads it.
     return [s for s in kept if s and not _ASKS.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= 40 and not _NOT_DONE.search(_GOES_ON.sub("", s))]
 
