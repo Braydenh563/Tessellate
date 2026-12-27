@@ -365,19 +365,19 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
 
 
 @router.get("/import/reports/{report_id}")
-def import_report_page(report_id: str) -> dict:
+def import_report_page(report_id: str, session: Session = Depends(get_session)) -> dict:
     """One import's report: the counts and every skipped item with its reason."""
     found = import_report.load(deps.get_config().data_dir, report_id)
     if found is None:
         raise HTTPException(status_code=404, detail="That import report is no longer kept.")
-    return found
+    return import_undo.standing(session, found)
 
 
 @router.get("/import/latest")
-def latest_import() -> dict:
+def latest_import(session: Session = Depends(get_session)) -> dict:
     """The newest report that can still be undone or brought back, for Settings after a reload."""
     found = import_report.load(deps.get_config().data_dir, import_report.latest(deps.get_config().data_dir))
-    return found if found and "made" in found and any(found["made"].values()) else {}
+    return import_undo.standing(session, found) if found and "made" in found and any(found["made"].values()) else {}
 
 
 @router.post("/import/reports/{report_id}/undo")

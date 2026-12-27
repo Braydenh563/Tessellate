@@ -69,3 +69,14 @@ def test_redo_gives_the_colours_back_too(client, session):
     client.post(f"/import/reports/{report}/undo")
     client.post(f"/import/reports/{report}/redo")
     assert _places(client) == before
+
+
+def test_restored_from_the_bin_the_report_offers_undo_again_not_a_redo_of_nothing(client, session):
+    report = _import(client)["report"]
+    client.post(f"/import/reports/{report}/undo")
+    assert client.get(f"/import/reports/{report}").json()["undone"]
+    for entry_id in _ids(session):
+        client.post(f"/entries/{entry_id}/restore")
+    assert "undone" not in client.get(f"/import/reports/{report}").json()
+    assert "undone" not in client.get("/import/latest").json()
+    assert len(client.post(f"/import/reports/{report}/undo").json()["notes"]) == len(VAULT)
