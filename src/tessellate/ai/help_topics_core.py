@@ -382,7 +382,7 @@ HELP_TOPICS: list[dict] = [
             "- A plain note has no icon; every other kind, and a note placed by a date it names or a meeting, does.\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
             "- Time range, On this day shows today's date in earlier months and years.\n"
-            "- Search takes days too: March 2026, 2025, invoices last month (the calendar's; \"the past month\" is 30 days).\n- A chip says which days; press it for all.\n"
+            "- Search takes days too: March 2026, invoices last month (\"the past month\" is 30 days).\n- A chip says which days; press it for all.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
             "- Press or drag the strip at the right edge to jump.\n"
             "- Options, Dates beside the strip hides its labels.\n"
