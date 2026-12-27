@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: with no model, "when did I cancel the gym" and "when did I last smoke" after "Quit smoking" are answered, and "Ran 5k" counts as running.
 - Chat: with no AI model, archived and draft notes are no longer quoted unless you ask for them; "did we move house in June" reads that month's note; a question about somebody else is not answered with your own doing; "did I fix the tap" says yes; a licence is found in either spelling.
 - Chat: with no AI model, "how long have I been off sugar" and "when did I call the bank" quote the note that tells it, with the day you wrote it, where the answer used to find nothing or name the wrong note. A thing past is no longer said as still to come, "last week" in an old note is counted once, and "Made risotto" is no longer read as a plan to make it.
 - Chat: with no model, "when did i get married" answers from your own note even when another person's is also written; something only planned, feared, cancelled or dreamt is no longer given a date; "since when have I ..." answers like "how long have I ..."; "how many months" answers in months; a quote for a boiler is not counted as getting one; a thing replaced is told of the one you still have.

@@ -309,7 +309,8 @@ def probes(ask: Ask) -> tuple[str, ...]:
     """The letters a note must hold one of to be worth reading: the thing's name as typed and in its other spellings, or
     each form of a doing with none."""
     keys = ask.thing[-1:] or sorted(ask.acts | ask.ends)
-    forms = [] if ask.thing else [form for form, lemma in promises_deeds.PAST.items() if _key(lemma) in keys]
+    #: An irregular past has none of its verb's letters: "Ran" is read for "running".
+    forms = [form for form, lemma in promises_deeds.PAST.items() if _key(lemma) in keys]
     forms += [form for w in ask.typed if _key(w) in keys for form in (w.removesuffix("'s"), *variants.forms(w))]
     forms += [word for _, verb, search in _AS_VERB if _key(verb) in keys for word in search]
     for key in keys:
@@ -483,7 +484,9 @@ def _anothers(ask: Ask, words: list[str], clause: list[str]) -> bool:
     #: "The lab ran over" is no run of ours.
     if before & _SOMEBODY or not ask.thing and len(before) > 1 and clause[0].lower() == "the":
         return True
-    return _named_before(clause[:len(before)])
+    #: "Quit smoking", "Finished painting": the word that opens on an "-ing" doing is a verb, whatever its capital.
+    opener = len(before) == 1 and clause[at[0]].lower().endswith("ing") and _past(clause[0])
+    return not opener and _named_before(clause[:len(before)])
 
 
 def _named_before(before: list[str]) -> bool:

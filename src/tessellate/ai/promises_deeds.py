@@ -6,6 +6,8 @@ own, so "watered the plants" settles "water the plants" and nothing else."""
 
 from __future__ import annotations
 
+import re
+
 from tessellate.ai import factgraph
 
 _KINDS = {
@@ -69,6 +71,10 @@ def base(verb: str) -> str:
     return " ".join(filter(None, (_HERE.get(first) or plain(first), rest)))
 
 
+#: "Cancelled", "travelled": the British doubled "l" of a verb of two syllables or more; "spelled" and "retold" keep theirs.
+_DOUBLE_L = re.compile(r"[aeiou][a-z]{1,3}elled$")
+
+
 def plain(word: str) -> str:
     """The plain form of one past form: "ran" is "run", "tied" is "tie"."""
     low = word.casefold()
@@ -80,6 +86,8 @@ def _undone(word: str) -> str:
         return word
     if word.endswith("ied"):
         return word[:-3] + "y"
+    if _DOUBLE_L.search(word) and not word.startswith(("re", "fore", "un", "out", "over", "mis")):
+        return word[:-3]
     #: "shared" is "share", "emailed" is "email", "dropped" is "drop", "watered" is "water".
     bare = word[:-2]
     for plain in (word[:-1], bare, bare[:-1] if bare[-1] == bare[-2] else bare):
