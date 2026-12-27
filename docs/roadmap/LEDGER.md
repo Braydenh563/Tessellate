@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 0 | 21 | 24 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 53 | 8 | 0 | 18 | 61 |
-| all | 0 | 109 | 15 | 1 | 98 | 124 |
+| general | 0 | 54 | 8 | 0 | 18 | 62 |
+| all | 0 | 110 | 15 | 1 | 98 | 125 |
 
 ## Dispatch
 
@@ -157,6 +157,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12900** `general` open, L: Windows start: the first half minute is starved by the start-up jobs; plain files take 3 to 5 s and the Dashboard's reads 13 s. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; clearing old private copies ran 54 s and started over once, housekeeping 3 minutes, warming the insight reads 115 s for 46 notes, the first health check timed out at 1 s
 - [ ] **L-general-12901** `general` open, M: Every press on a large screen paints 100 to 250 ms late, light and dark 350 to 500 ms, Reset 400 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; 2560x1504 at twice the scale; scripts are short, the time is after the handlers; forced layout 150 to 280 ms in toggleTheme and reset-ask.js
 - [ ] **L-general-12902** `general` open, M: The desktop companion draws late: a frame every 49 ms at best, up to 182 ms, and single pictures of 20 to 104 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; overlay runner, draw part
+- [ ] **L-general-14150** `general` open, M: Library list bundle is over its boot byte limit: move what the first draw does not need into a bundle fetched on use (do not raise the limit or strip comments), then check each moved action by mouse and keyboard. From hub B 2026-12-27, red test. Evidence: tests/test_library_ocr_defer_2053.py::test_library_list_boot_bytes_dropped: libraryList bundle 577,514 bytes raw, limit 566,024; candidates library-create-skills.js, library-skills-docs.js, library-link-groups.js, library-contents-more.js, pattern in frontend/js/lazy-entries.js
 - [ ] **L-general-12853** `general` open, S: Ask again offers a long question as two halves nobody typed: log the line as typed, once. From blind tester, w-setbars, 2026-12-27. Evidence: `POST /chat/stream` with one long question logs `queried` twice (`_stream_prepare` in `chat_service.py`): "What have I written about the spare key" and "where did I leave it, because ..."
 - [ ] **L-general-12854** `general` open, S: Ask History panel stops 50px short of the page's right edge. From blind tester, w-setbars, 2026-12-27. Evidence: 1366 wide: the panel's right edge is at 1368 of 1418, the lists above it end at 1418
 - [ ] **L-general-12855** `general` open, S: An Ask that fails offline leaves an empty companion card instead of saying what happened. From blind tester, w-setbars, 2026-12-27. Evidence: Ask with the server stopped: the companion's card opens empty with only a retry icon
