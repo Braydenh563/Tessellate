@@ -10,6 +10,7 @@ core/security.py, which runs alongside the CSP from the same module.
 
 from __future__ import annotations
 
+import functools
 import gzip
 import hashlib
 import hmac
@@ -392,12 +393,22 @@ class RevalidatedStatic(StaticFiles):
         return response
 
     async def _found(self, path: str, scope):
-        return self._at_hand(path, scope) or await super().get_response(path, scope)
+        response = self._at_hand(path, scope)
+        if response is None:
+            response = await super().get_response(path, scope)
+            if isinstance(response, FileResponse):
+                self._where[path] = str(response.path)
+        return response
+
+    @functools.cached_property
+    def _where(self) -> dict[str, str]:
+        """The file each path was answered with, so one that is not in memory is not looked up twice."""
+        return {}
 
     def _at_hand(self, path: str, scope):
         """The answer for a file whose compressed bytes are in memory: looked up here, not on a worker thread, since each
         hand-over waits for the interpreter behind whatever else is running (`core/gcpace.py`). None for any other."""
-        if scope["method"] not in ("GET", "HEAD"):
+        if scope["method"] not in ("GET", "HEAD") or self._where.get(path) not in self._gzip_cache:
             return None
         try:
             full, stat = self.lookup_path(path)

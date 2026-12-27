@@ -15,7 +15,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import afterunlock, backup, backup_records, filecheck, jobs, txguard
+from tessellate.core import afterunlock, backup, backup_records, filecheck, log_emptier, txguard
 from tessellate.core.backup_read import open_file
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
@@ -105,54 +105,6 @@ def clear_copies(engine) -> None:  # noqa: ANN001  # SQLAlchemy Engine
             pass
 
 
-def empty_log(connection) -> bool:  # noqa: ANN001  # a DB-API connection, pooled or not
-    """Put what the write-ahead log holds into the file and empty it; False when somebody was reading or writing.
-    Never `TRUNCATE` with a wait: it takes the write lock first and then waits for every reader, so each save in the app
-    waited out the longest read with it (2.8 s of a 3 s timeout beside one open read, and the app's is 15 s;
-    L-general-12900)."""
-    connection.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchall()  # the long part, which holds nobody up
-    patience = connection.execute("PRAGMA busy_timeout").fetchone()[0]
-    connection.execute("PRAGMA busy_timeout=0")
-    try:
-        return not connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
-    finally:
-        connection.execute(f"PRAGMA busy_timeout={int(patience)}")
-
-
-def empty_log_soon(engine) -> None:  # noqa: ANN001  # SQLAlchemy Engine
-    """`empty_log` now, or by a job as soon as nobody is in the way."""
-    emptied = False
-    try:
-        with closing(engine.raw_connection()) as connection:
-            emptied = empty_log(connection)
-    except Exception:  # noqa: BLE001  # the job tries again
-        logging.getLogger(__name__).warning("could not empty the write-ahead log", exc_info=True)
-    if not emptied:
-        jobs.enqueue("empty-log", empty_log_when_free, engine, dedupe_key="empty-log")
-
-
-#: The seconds between two tries to empty the log, doubled up to the second, and how long it is tried for.
-LOG_PAUSES = (0.05, 2.0)
-LOG_TRIED_FOR = 60.0
-
-
-def empty_log_when_free(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
-    """`empty_log` until it is done, as a job: the log can still hold a private note's words from before its seal. One
-    that is never free is emptied when the app closes, or at the next start after a crash (`database_manager`)."""
-    pause, until = LOG_PAUSES[0], time.monotonic() + LOG_TRIED_FOR
-    while True:
-        with closing(engine.raw_connection()) as connection:
-            if empty_log(connection):
-                return True
-        if jobs.stop_requested():
-            return False
-        if time.monotonic() > until:
-            logging.getLogger(__name__).warning("the write-ahead log was in use for %d s: it is emptied when the app closes", LOG_TRIED_FOR)
-            return False
-        time.sleep(pause)
-        pause = min(pause * 2, LOG_PAUSES[1])
-
-
 def rewrite_due(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     """Whether this notebook is from before every connection zeroed what it freed."""
     with engine.connect() as connection:
@@ -202,7 +154,7 @@ def _rewrite(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
         else:
             log.warning("old copies of text are still in the database file: it was in use, so the next start tries again")
             return False
-        empty_log_soon(engine)
+        log_emptier.soon(engine)
     except Exception as exc:
         #: A full or failing disk is not met again for a week; "database is locked" passes by itself.
         if isinstance(exc, OSError) or any(words in str(exc) for words in ("disk is full", "disk I/O error")):

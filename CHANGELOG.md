@@ -10,7 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - The desktop companion moves smoothly while the app is busy: a picture of it that took 72 thousandths of a second beside other work takes 9.
 - A resting face on the dashboard no longer keeps the page at work: its breathing and blinking take about a quarter of the time they did, so presses are not queued behind them.
 - Light and dark, high contrast, a first look at Appearance and the first document you open answer sooner: a press does its own work first, and the art, the list of recent changes and the rest follow it.
-- The first half minute after a start: files, pages and saves no longer wait on the app's own work. The housekeeping and the first readings of your notes finish in seconds instead of minutes, and clearing old copies of private text no longer holds up a save, stops at once when you write, and always finishes emptying the log.
+- The first half minute after a start: files, pages and saves no longer wait on the app's own work. The housekeeping and the first readings of your notes finish in seconds instead of minutes, and clearing old copies of private text no longer holds up a save and stops at once when you write. What a private note said before is also cleared from the notebook's log file while the app runs, when you quit, or at the next start if something still had the notebook open.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.
 - Speed: the reminder list no longer reads every name and promise mark on each load, only after one changes.

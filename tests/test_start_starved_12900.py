@@ -25,7 +25,7 @@ import pytest
 from tessellate.api import routes_auth, routes_auth_lan
 from tessellate.api.app import RevalidatedStatic
 from tessellate.api.app_guards import RequestPulse
-from tessellate.core import afterunlock, backup_tidy, concurrency, deps, gcpace, jobs, lantrust
+from tessellate.core import afterunlock, backup_tidy, concurrency, deps, gcpace, lantrust, log_emptier
 from tests._live_server import server
 
 
@@ -125,7 +125,7 @@ def test_emptying_the_log_does_not_wait_for_a_reader(reader):
     def empty():
         with deps.get_db().engine.connect() as connection:
             connection.exec_driver_sql("PRAGMA busy_timeout=600000")
-            answers.append(backup_tidy.empty_log(connection.connection))
+            answers.append(log_emptier.empty_log(connection.connection))
             answers.append(connection.exec_driver_sql("PRAGMA busy_timeout").scalar())
             connection.exec_driver_sql(f"PRAGMA busy_timeout={concurrency.WRITE_WAIT_MS}")
 
@@ -139,14 +139,14 @@ def test_emptying_the_log_does_not_wait_for_a_reader(reader):
 def test_the_wait_for_a_lock_is_as_it_was_after(app_state):
     with deps.get_db().engine.connect() as connection:
         asked = connection.exec_driver_sql("PRAGMA busy_timeout").scalar()
-        assert backup_tidy.empty_log(connection.connection) is True
+        assert log_emptier.empty_log(connection.connection) is True
         assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar() == asked > 0
 
 
 @pytest.mark.usefixtures("open_vault")
 def test_private_words_leave_the_log_as_soon_as_the_reader_does(client, monkeypatch):
     """It was tried once, held the lock for 15 s, and was then left for the next seal or the app's end."""
-    monkeypatch.setattr(backup_tidy, "LOG_PAUSES", (0.01, 0.02))
+    monkeypatch.setattr(log_emptier, "PAUSES", (0.01, 0.02))
     monkeypatch.setattr(backup_tidy, "SPLITS_CLEARED_FROM", (3, 0, 0))  # no rewrite: the log alone is looked at
     note = client.post("/entries", json={"content": "The safe is behind the quokkatown painting."}).json()
     connection = sqlite3.connect(_database(), isolation_level=None)
@@ -160,7 +160,7 @@ def test_private_words_leave_the_log_as_soon_as_the_reader_does(client, monkeypa
     finally:
         connection.close()
     until = time.monotonic() + 20
-    while (b"quokkatown" in _log_bytes() or jobs.in_flight("empty-log")) and time.monotonic() < until:
+    while (b"quokkatown" in _log_bytes() or log_emptier.owed()) and time.monotonic() < until:
         time.sleep(0.02)
     assert b"quokkatown" not in _log_bytes()
 
@@ -252,6 +252,18 @@ def test_a_file_in_memory_is_answered_without_a_worker_thread(tmp_path, monkeypa
     assert (again.status_code, again.body) == (first.status_code, first.body) and again.headers["etag"] == first.headers["etag"]
     asked = {**scope, "headers": [*scope["headers"], (b"if-none-match", first.headers["etag"].encode())]}
     assert asyncio.run(files.get_response("js/words.js", asked)).status_code == 304
+
+
+def test_a_file_not_in_memory_is_looked_up_once(tmp_path, monkeypatch):
+    """The first look is on the event loop: a slow disk or a virus check there holds up every other answer."""
+    (tmp_path / "dot.png").write_bytes(b"\x89PNG" * 40)
+    files = RevalidatedStatic(directory=tmp_path)
+    looks, real = [], files.lookup_path
+    monkeypatch.setattr(files, "lookup_path", lambda path: looks.append(path) or real(path))
+    scope = {"type": "http", "method": "GET", "path": "/dot.png", "headers": [(b"accept-encoding", b"gzip")]}
+    for _ in range(2):
+        assert asyncio.run(files.get_response("dot.png", scope)).status_code == 200
+    assert looks == ["dot.png", "dot.png"]
 
 
 #: The app as `python -m tessellate` serves it, with four pieces of launch work that never pause at it.
