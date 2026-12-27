@@ -115,7 +115,7 @@ let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
 //: The note limit, said before Save (L-ui-modernisation-331); on `captureNeedsWords` so the shared scope gains no name.
 captureNeedsWords.overLimit = (text, show = (m) => { $("save-status").textContent = m; $("save-status").classList.add("error"); }) => {
   const over = text.length - 500000; // MAX_NOTE_CONTENT, entry/schemas.py
-  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
+  if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it.`);
   return over > 0;
 };
 function captureNeedsWords() {
@@ -227,7 +227,6 @@ function holdPictureTokens(text) {
   return tail && "[picture 9.9]".startsWith(tail[0].toLowerCase().replace(/\d+/g, "9")) ? clean.slice(0, tail.index) : clean;
 }
 const FIGURES_MAX = 3;
-const PICTURE_ASK = /\b(picture|photo|image|screenshot|sketch|drawing|diagram|whiteboard|scan|show me|look(s|ed)? like)/i;
 
 //: **The answer, kept** (CHAT_PLAN B12): a note, a document, or a mind map of the notes it cites, from the ⋯ beside
 //: Copy; each goes on the undo stack. Built on first use in ask-compose.js (lazy).

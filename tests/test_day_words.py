@@ -100,9 +100,27 @@ def test_the_formatter_names_the_year_only_when_it_is_another_one():
     assert year in far and year in listed_far and str(int(year) - 4) not in here + listed_here and not none, got
 
 
+def _relative():
+    return "\n".join(_cut("shell-reminders.js", f"function {name}(", "\n}") for name in ("relativeWhen", "relativeDays", "relativeSpan"))
+
+
+@needs_node
+def test_a_day_away_is_counted_in_days_and_not_in_hours():
+    """Saturday 23:00: ten on Monday morning is two days on, though only 35 hours."""
+    got = _run(f"""
+        const parseServerTime = (iso) => new Date(iso);
+        {_relative()}
+        const now = new Date(2026, 11, 26, 23, 0).getTime();
+        Date.now = () => now;
+        const at = (day, hour) => relativeWhen(new Date(2026, 11, day, hour).toISOString());
+        console.log(JSON.stringify([at(27, 10), at(27, 23), at(28, 10), at(29, 9), at(25, 9), at(24, 23), at(33, 9)]));
+    """)
+    assert got == ["in 11 hours", "tomorrow", "in 2 days", "in 3 days", "yesterday", "2 days ago", "in 1 week"]
+
+
 @needs_node
 def test_years_are_said_in_years():
-    body = _cut("shell-reminders.js", "function relativeWhen(iso)", "\n}")
+    body = _relative()
     got = _run(f"""
         const parseServerTime = (iso) => new Date(iso);
         {body}

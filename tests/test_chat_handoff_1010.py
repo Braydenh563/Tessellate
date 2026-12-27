@@ -44,6 +44,7 @@ def test_every_failure_leaves_the_composed_answer(ai_client, fake_ollama, sessio
         final = _final(out)
         #: L-chat-482 says a subjectless note line back with its "you" ("Ran 5 km" is "You ran 5 km"); either is the composed answer.
         #: Without the full stop: the answer kept is the no-model one (32d0d6cecb), which may go on ", written today.".
+        #: "When are ..." is answered with the when alone, so that row holds "Wednesdays at 5pm": the hour is the half that may not be lost.
         said_as = (row["composed"], composer_subject.give_subject(row["composed"]))
         assert any(said.rstrip(".") in final for said in said_as), (failure, final)
         assert (MODEL_UNBACKED_NOTE if failure == "unsupported" else MODEL_STOPPED_NOTE) in final, (failure, final)

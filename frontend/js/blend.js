@@ -609,28 +609,6 @@ blend.more = (opener) => blend.menu(opener, (put, rule) => {
   row("power", "Quit Tessellate", "quit-btn");
 }, "Hold Alt to see every key");
 
-// --- Find ----------------------------------------------------------------------------------------------------------------
-//: **Read it before you open it**: beside the results, the row you are on says its own words, not its row again.
-blend.peek = async (pane, thing) => {
-  const mine = (blend.peek.on = {});
-  if (thing?.kind === "image" && thing.thumb) return pane.append(Object.assign(blend.el("img", "blend-peek-picture"), { src: thing.thumb, alt: "" }));
-  if (!["note", "meeting", "document"].includes(thing?.kind)) return;
-  const note = thing.kind === "document" ? null : (await blend.read()).byId.get(Number(thing.id));
-  const text = note ? note.text : (await apiJson(`/${thing.kind === "document" ? "documents" : "entries"}/${thing.id}`, { silent: true }).catch(() => null))?.content;
-  if (blend.peek.on !== mine || !text) return;
-  const about = pane.querySelector(".rich-picker-preview-about") || pane.appendChild(blend.el("p", "rich-picker-preview-about"));
-  if (note) {
-    const subject = blend.el("b", "", note.subject);
-    subject.style.setProperty("--subject", categoryDotColour(note.subject));
-    about.replaceChildren(subject, ` ${note.at.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}`);
-  }
-  //: Its lines as lines: a heading is a heading, and what the app keeps at the top of a file is not something it says.
-  const lines = text.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n").map((l) => l.trim()).filter((l) => /[\p{L}\p{N}]/u.test(l));
-  const plain = (l) => l.replace(/^([#>\-*]+|\d+[.)])\s+(\[[ xX]\]\s*)?/, "").replace(/\[\[|\]\]|[*_`]/g, "");
-  if (lines.length && plain(lines[0]) === (note?.name || thing.title)) lines.shift();
-  about.after(blend.el("div", "blend-peek", ...lines.slice(0, 14).map((l) => blend.el(/^#+\s/.test(l) ? "b" : "p", "", plain(l).slice(0, 320)))));
-};
-
 // --- Hold Alt ------------------------------------------------------------------------------------------------------------
 //: **The keyboard, learned in place.** Hold Alt and every control in view wears its letter; Alt and the letter presses it.
 //: The rail's letters never move. A quick Alt, and any combination that is not a letter on show, stay the browser's.
@@ -731,10 +709,16 @@ blend.offerNoteUndo = (id, text) => {
 //: **The one box**, in one place on every screen: what you type is found while you type it, and four words under it say
 //: what else can be done with it. The lit word is what Enter does, so nothing has to be learnt: a question asks, a day or
 //: "remind me" reminds, a long line is kept, a short one finds. A press on another word wins until the box is empty.
-//: It is Find or do anything (app-palette.js) with a field that takes more than a line and these words; none of that is made twice.
+//: It is the app's one Find box (search.js) with a field that takes more than a line and these words; none of that is made twice.
+//: It is dressed as it is first built, before the box's own files ask for the field.
 blend.one = () => {
-  const card = $("palette-card");
-  const old = $("palette-input");
+  const box = SURFACES.get("finder");
+  if (!box.done) box.after.unshift(blend.one.dress);
+};
+blend.one.dress = () => {
+  const overlay = $("finder-overlay");
+  const card = overlay.querySelector(".finder-card");
+  const old = $("finder-input");
   const field = blend.el("textarea", old.className);
   for (const a of old.attributes) if (a.name !== "type") field.setAttribute(a.name, a.value);
   field.rows = 1;
@@ -752,9 +736,9 @@ blend.one = () => {
   const run = async (name) => {
     const text = field.value.trim();
     if (!text) return field.focus();
-    if (name === "find") return $("palette-list").querySelector("li[data-index]")?.click();
+    if (name === "find") return finderState.enter();
     prefs.remove("boxDraft");
-    closePalette();
+    closeFinder(true);
     try {
       await does[name][1](text);
     } catch (error) {
@@ -804,23 +788,33 @@ blend.one = () => {
   field.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") rowed = true;
     else if (e.key !== "Enter") rowed = false;
-    if (e.key !== "Enter" || e.isComposing) return;
+    if (e.key !== "Enter" || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.shiftKey) return e.stopImmediatePropagation();
     if (rowed || kind === "find" || field.value.startsWith(">")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     run(kind);
   });
-  card.querySelector(".palette-head").after(says, acts);
-  blend.watch($("palette-overlay"), { attributes: true, attributeFilter: ["class"] }, () => {
-    const open = !$("palette-overlay").classList.contains("hidden");
+  card.querySelector(".finder-head").after(says, acts);
+  //: The line about the results keeps what is done with a search: sort it, save it, read how it works.
+  card.querySelector(".finder-countline").append($("finder-save"), card.querySelector('[data-help-for="finder-help"]'));
+  //: A note in the results wears its subject.
+  blend.watch($("finder-results"), { childList: true }, () => {
+    for (const row of $("finder-results").querySelectorAll('.finder-row[data-obj^="note:"]:not([style])')) {
+      const note = allEntries.find((e) => `note:${e.id}` === row.dataset.obj);
+      row.style.setProperty("--subject", categoryDotColour(note?.category || ""));
+    }
+  });
+  const shown = () => {
+    const open = !overlay.classList.contains("hidden");
     $("blend-find")?.setAttribute("aria-expanded", String(open));
     if (!open) return void (chosen = blend.one.starts = "", rowed = false);
     chosen = blend.one.starts || "";
     const draft = prefs.get("boxDraft", "");
     if (draft && !field.value) (field.value = draft), field.select(), field.dispatchEvent(new Event("input"));
     typed();
-  });
+  };
+  blend.watch(overlay, { attributes: true, attributeFilter: ["class"] }, shown);
 };
 //: Opened to do one thing (Write, a reminder), it says so from the first letter.
 blend.one.open = (starts = "note") => {
@@ -2025,7 +2019,6 @@ const blendStart = () => {
     blend.arrive();
     blend.watch(document.body, { attributes: true, attributeFilter: ["data-tab"] }, () => blend.arrive());
     blend.keys();
-    $("palette-preview").addEventListener("palette:lit", (e) => blend.peek(e.currentTarget, e.detail));
     blend.watch($("entry-list"), { childList: true, subtree: true }, blend.rows);
     blend.watch($("entry-list"), { attributes: true, attributeFilter: ["class"], subtree: true }, blend.reached);
     $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);

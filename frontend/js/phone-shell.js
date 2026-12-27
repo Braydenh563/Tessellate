@@ -1257,8 +1257,9 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: **One Escape, one sheet.** A sheet can open over a sheet (a ⋯ action
     //: sheet over the note page, INBOX 392), and every sheet's listener is
     //: on the document, so one Escape closed both. Only the topmost answers.
-    //: Nor one minimised to its pill: hidden, it closed on the page's Escape and left the pill behind.
-    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving, [data-panel-min])");
+    //: Not a hidden one (moved to the body's end by `liftOpenedDialogs`, it swallowed every Escape), nor one minimised
+    //: to its pill, which closed on the page's Escape and left the pill behind.
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving, .hidden, [data-panel-min])");
     if (sheets[sheets.length - 1] !== overlay || [...document.querySelectorAll(".confirm-overlay, .icon-picker")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
     //: A dialog over this sheet (Connect to… over the Blocks list) takes the Escape too.
     //: A ⋯ menu open over the sheet takes its own Escape (an entity page's).

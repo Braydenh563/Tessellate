@@ -615,7 +615,7 @@
   //: Synchronous, for `paletteMatches`; the reading arrives on its own and
   //: redraws the palette.
   function quickAddPaletteRow(query) {
-    const field = $("palette-input");
+    const field = $("finder-input");
     const state = qaFields.get(field);
     if (!state?.reading || state.text !== query) return null;
     const slots = qaSlotsOf(state);
@@ -727,16 +727,8 @@
     //: The reader's first answer loads its tables (over 4 s cold); asked now, a few seconds after boot, so the
     //: first word typed is not the one that waits.
     qaPrewarm();
-    const palette = $("palette-input");
-    if (palette) {
-      quickAddAttach(palette, "palette", {
-        //: Under the head row: beside the input the chips drew over its words.
-        after: palette.closest(".palette-head"),
-        onSlots: () => {
-          if (!$("palette-overlay").classList.contains("hidden") && typeof renderPalette === "function") renderPalette(palette.value);
-        },
-      });
-    }
+    //: The Find box's field is built on its first opening (L-world-class-530).
+    onSurface("finder", () => quickAddAttach($("finder-input"), "palette", { after: $("finder-input").closest(".finder-head"), onSlots: () => typeof finderState !== "undefined" && finderState.refresh?.() }));
   })();
 
   // --- The note editor's offers (CHAT_PLAN section 2, the note editor row) ---
@@ -777,6 +769,8 @@
     const why = document.createElement("span");
     why.className = "qa-ask muted hidden";
     row.appendChild(why);
+    //: The box keeps the focus: losing it folded the composer's bar, the row moved from under the press and nothing happened.
+    row.addEventListener("mousedown", (event) => event.preventDefault());
     (opts.after || field).after(row);
     state = { field, opts, row, why, seq: 0, timer: 0, done: new Set(), text: "" };
     noteOfferFields.set(field, state);
@@ -800,6 +794,7 @@
     state.seq++;
     state.text = "";
     state.done.clear();
+    noteRings.made.length = 0;
     noteOffersDraw(state, []);
   }
 
@@ -917,10 +912,12 @@
     }
     if (offer.kind === "reminder") {
       try {
-        const reminder = await apiJson("/reminders", {
+        const making = apiJson("/reminders", {
           method: "POST",
           body: JSON.stringify({ text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, priority: "normal", recurring: "none" }),
         });
+        if (!state.opts.entryId) noteRings.made.push(making);
+        const reminder = await making;
         loadReminders();
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));
         pushBinPairUndo("Reminder set", `/reminders/${reminder.id}`, `/reminders/${reminder.id}/restore`, true, loadReminders);
@@ -931,6 +928,15 @@
     }
   }
 
+  //: Reminders made from a note not yet saved. The save (capture-save.js) sends their ids and each is given the note, so an
+  //: edit, a tick or the list of dates finds it there; a box emptied without a save lets them be.
+  const noteRings = {
+    made: [],
+    async ids() {
+      return (await Promise.allSettled(noteRings.made)).filter((one) => one.status === "fulfilled").map((one) => one.value.id);
+    },
+  };
+
   onSurface("notes", () => {
     const box = $("entry-content");
     const offers = noteOffersAttach(box, { after: box.closest(".note-composer") || box.parentElement, category: $("entry-category"), title: $("entry-title") });
@@ -940,5 +946,5 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The per-field state, read by the quickadd.js sweep (L532); a property, not a new global.
   quickAddAttach.fields = qaFields;
-  Object.assign(window, { magicAddReminder, noteOffersAttach, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
+  Object.assign(window, { magicAddReminder, noteOffersAttach, noteRings, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
 })();

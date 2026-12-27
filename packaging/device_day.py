@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -48,6 +49,23 @@ def write(page, ask, words: str = NOTE) -> dict:  # noqa: ANN001
     page.fill("[data-cc=body]", words)
     page.click("[data-cc=save]")
     return until(lambda: next((e for e in ask("/entries") if words in e["content"]), None), 30, "the note in the notebook")
+
+
+def first_questions(page) -> list[str]:  # noqa: ANN001
+    """What a first start asks, each answered with its quiet button (User view, Not now, Don't check), until 12 s pass without another."""
+    asked: list[str] = []
+    box = page.locator(".confirm-overlay")
+    while len(asked) < 6:
+        try:
+            box.first.wait_for(state="visible", timeout=30_000 if not asked else 12_000)
+        except Exception as wrong:  # noqa: BLE001  Playwright's own TimeoutError, not imported here
+            if "Timeout" not in str(wrong):
+                raise
+            break
+        asked.append(box.first.inner_text().strip().split("\n")[0])
+        box.first.get_by_role("button", name=re.compile("^(User view|Not now|Don.t check)$")).click()
+        box.first.wait_for(state="hidden", timeout=10_000)
+    return asked
 
 
 def search(page, typed: str, found: str) -> None:  # noqa: ANN001

@@ -1056,10 +1056,11 @@ function toastYield(target = document.activeElement) {
   box.classList.remove("is-yielding");
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
+  //: An Undo in a phone's sheet goes to the top of the window instead of fading (status-late.js).
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
     return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
-  }));
+  }) && !globalThis.toastLifts?.(box, area));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
 document.addEventListener("pointerdown", (e) => (toastYield.pressed = e.target), true);
@@ -1238,11 +1239,14 @@ function voiceLine(key, what = "", why = "") {
   return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
 
-//: What an import cut off, said once for every caller of `POST /documents/import` (the route sets
-//: `truncated` and `kept_chars` when a file is longer than it keeps), else how an old encoding was read.
-toast.importCut = function (document_) {
-  if (!document_ || !document_.truncated) return document_?.encoding_note || "";
-  return `${toastName(document_.title)} is longer than ${Number(document_.kept_chars || 0).toLocaleString("en")} characters, so only the first part is kept.`;
+//: Every import: says what was cut, or that the words are already held (L-general-8512).
+toast.importFile = async (path, init) => {
+  const made = await apiJson(path, init);
+  const cut = made.truncated ? `${toastName(made.title)} cut to ${made.kept_chars?.toLocaleString("en")} characters.` : made.encoding_note;
+  cut && toast(cut, "info");
+  const was = made.already_here;
+  was && toastAction(`Already in Documents: ${toastName(was.title)}`, "Open", () => openDocumentFromNote(made.id));
+  return made;
 };
 
 //: A plain toast's life (UI_MODERNISATION decision 21: the transient channel,

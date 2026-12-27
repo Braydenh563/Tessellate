@@ -12,11 +12,12 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
+
 from tests._app_js import with_pieces
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = with_pieces("whiteboard-map.js")
@@ -67,7 +68,7 @@ def test_parts_are_made_on_first_use_in_their_old_slot(tmp_path):
     script = tmp_path / "run.js"
     script.write_text(SCRIPT, encoding="utf-8")
     env = {**os.environ, "PLAYWRIGHT_BROWSERS_PATH": os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")}
-    done = subprocess.run(
+    done = browser_run(
         ["node", str(script), PW, SNIPPET], capture_output=True, text=True, timeout=90, env=env, check=True
     )
     got = json.loads(done.stdout.strip().splitlines()[-1])
