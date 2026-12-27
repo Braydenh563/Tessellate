@@ -1069,12 +1069,8 @@ def _slot_line(slot: Slot, value: str, view, s, today: date) -> str:  # noqa: AN
     return f"Your notes say {value}, in {composer_lists._title(view)}: {said}"  # noqa: SLF001
 
 
-def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
-    """The sentence of the notes that names the subject AND holds the slot's
-    value; else the plain statement that none does, with the nearest note."""
-    stems = _subject_stems(ask.subject)
-    if not stems:
-        return False
+def _held_and_near(slot: Slot, ask: Ask, views: list, stems: list[str]) -> tuple[list, list]:
+    """The sentences that say the asked words with a value the slot reads, and every one that says the words."""
     held, near = [], []
     for view in views:
         for s in view.sentences:
@@ -1091,6 +1087,16 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
     if held and (owned := _the_owned_thing(ask)):
         #: "Tuesdays" of Jo's swimming lessons is no date of Jo's passport: the line shares whose it is and nothing asked of it.
         held = [h for h in held if _score(h[4], h[5], owned)]
+    return held, near
+
+
+def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
+    """The sentence of the notes that names the subject AND holds the slot's
+    value; else the plain statement that none does, with the nearest note."""
+    stems = _subject_stems(ask.subject)
+    if not stems:
+        return False
+    held, near = _held_and_near(slot, ask, views, stems)
     if held and slot.plain:
         return False
     if held:
