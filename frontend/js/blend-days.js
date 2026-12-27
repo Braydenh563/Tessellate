@@ -157,7 +157,7 @@
         document.dispatchEvent(new CustomEvent("rows:select", { detail: li }));
       }, true);
       read();
-      loadReminders();
+      if (authToken()) loadReminders();
     });
 
     const aside = blend.el("p", "blend-aside", "Loose ends from all your notes. Tick one here and its note says so too.");
