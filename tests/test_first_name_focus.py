@@ -1,4 +1,4 @@
-"""Saving the first-steps name hands focus on, unless the person has moved on (ledger 14050).
+"""Saving the first-steps name hands focus on, unless the person has moved on.
 
 The redraw came about 100 ms after Alt+N and pulled focus out of the quick note."""
 

@@ -1,4 +1,4 @@
-"""The Files list offers the reader only for what it can show (ledger 14052).
+"""The Files list offers the reader only for what it can show.
 
 A zip offered "Read this", and the reader it opened could only answer 415."""
 

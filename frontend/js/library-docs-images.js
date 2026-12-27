@@ -699,7 +699,7 @@ function ocrIsPdf(image) {
 
 //: A file the reader can open (the Read this offer and the reader's rail): a picture, a PDF, or a text-ish file
 //: (`GET /files/{id}/text` also converts .docx). A workbook, a zip or any other binary cannot be shown, and
-//: offering it opened a reader that could only refuse (ledger 14052).
+//: offering it opened a reader that could only refuse.
 const OCR_TEXT_SUFFIXES = /\.(txt|md|markdown|csv|tsv|json|ya?ml|log|py|js|ts|html?|css|sql|sh|ini|toml|docx|rtf)$/i;
 
 function ocrIsTextFile(row) {

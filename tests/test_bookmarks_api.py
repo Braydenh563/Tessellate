@@ -148,7 +148,7 @@ def test_a_normalised_duplicate_is_still_caught(client):
     ["example.com/docs", "https://example.com/docs/", "HTTPS://Example.COM/docs", "http://example.com/docs", "https://www.example.com/docs", "https://example.com/docs#part", "https://example.com/docs?utm_source=x"],
 )
 def test_the_same_page_typed_another_way_is_a_duplicate(client, second):
-    """Ledger 14051: a missing https://, a trailing slash, www or the host's case made a second bookmark with no warning."""
+    """Audit: a missing https://, a trailing slash, www or the host's case made a second bookmark with no warning."""
     first = client.post("/bookmarks", json={"url": "https://example.com/docs"}).json()
     assert client.post("/bookmarks", json={"url": second}).json().get("duplicate_of") == first["id"]
 
