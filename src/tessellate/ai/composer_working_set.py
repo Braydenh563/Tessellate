@@ -315,6 +315,8 @@ def answer(ctx: Ctx) -> Reply | None:
     items = _said_rows(listed)
     if len(items) < 2:
         before = [t for t in reversed(ctx.history) if not _PICKED.match(str(t.get("answer") or ""))]
-        return _only(next(filter(None, map(_said_rows, before)), []), asked)
+        shown = next(filter(_said_rows, before), {})
+        #: "Here are your eight newest notes": the notes themselves are what "the oldest" is of, not that line.
+        return None if not shown or _notes_shown(ctx, shown) else _only(_said_rows(shown), asked)
     turn = _Turn(ctx, listed, items, ctx.now.date())
     return next((said for shape, reader in _ASKS if (found := shape.match(asked)) and (said := reader(turn, found))), None)

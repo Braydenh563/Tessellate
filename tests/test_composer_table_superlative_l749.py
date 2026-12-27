@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.ai import cite_marks
+
 from tests._clock import pin_clock
 from tests._seed_chat8 import NOW, seed
 from tests.test_chat_quiz_route_l283 import _chat
@@ -19,7 +21,7 @@ def test_the_column_the_word_names_is_ranked(client, session, monkeypatch, ask, 
     pin_clock(monkeypatch, NOW)
     seed(session)
     said = _chat(client, ask)["text"]
-    assert said.startswith(lead), said
+    assert cite_marks.plain(said).startswith(lead), said
     assert "8200" not in said, said
 
 

@@ -9,6 +9,8 @@ from datetime import datetime
 
 import pytest
 
+from tessellate.ai import cite_marks
+
 from tessellate.entry import manager
 from tests._clock import pin_clock
 
@@ -197,5 +199,5 @@ def test_a_synonym_still_answers_when_no_note_writes_the_word(ask9):
 
 def test_what_do_i_need_to_read_is_named_by_its_note(ask9):
     text = ask9("what do I need to read")
-    assert text.startswith("Three to read, from your Reading note:"), text
+    assert cite_marks.plain(text).startswith("Three to read, from your Reading note:"), text
     assert "- [ ] Piranesi" in text and "and Piranesi" not in text and "Three three" not in text, text

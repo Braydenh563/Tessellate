@@ -893,8 +893,8 @@ def _follow_other(text: str, previous: str, last: dict, turns: list[dict]) -> An
         return _NOT_THIS
     listed, picked = _frame_of(turns[-2]) if len(turns) >= 2 else {}, _frame_of(last).get("note_ids") or []
     left = [i for i in listed.get("note_ids") or [] if isinstance(i, int) and i not in picked[:1]]
-    if not left and last.get("objects"):
-        return _NOT_THIS
+    if not left and len(last.get("objects") or []) > 1:
+        return _NOT_THIS  # `reading.follow` picks the other of the notes it named; of one note there is no other
     if not left:
         #: No list was picked from: "the other one" is the question before again, quoting what it did not
         #: (L-chat-249: it was searched as the bare words and answered with any note).

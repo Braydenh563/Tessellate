@@ -37,7 +37,7 @@ _WHERE = re.compile(
 _PER = re.compile(rf"{ASK_LEAD}(?:how much|what)(?:'s| is| was| does| would| will)? {IT}(?: be| cost| come to| work out (?:to|at|as))?\s+(?P<per>[a-z ]+?){_END}", re.I)
 _VERB = re.compile(rf"{ASK_LEAD}what (?:does|did|do|will|has|have) (?P<who>it|that|this|she|he|they) (?P<verb>[a-z]+?)(?:s|ed)?(?: (?P<obj>me|us)(?: (?:to do|for))?)?{_END}", re.I)
 #: "How much will it cost", "for how long": the framed note's own price or length (L-chat-1906).
-_COST = re.compile(rf"{ASK_LEAD}(?:how much(?: (?:is|was|(?:will|does|would|did) {IT} (?:cost(?: me)?|be)|(?:is|was) {IT}|(?:do|did|will) (?:i|we) (?:pay|owe|lend|spend)))?|what (?:does|will|did) {IT} cost){_END}", re.I)
+_COST = re.compile(rf"{ASK_LEAD}(?:how much(?: (?:is|was|(?:will|does|would|did) {IT} (?:cost(?: me)?|be)|(?:is|was) (?:it|this|this one|that one)|(?:do|did|will) (?:i|we) (?:pay|owe|lend|spend)))?|what (?:does|will|did) {IT} cost){_END}", re.I)
 _LONG = re.compile(rf"{ASK_LEAD}(?:for )?how long(?: for| is {IT}(?: for)?| (?:does|will|did|do) (?:{IT}|they) (?:be|last|go for|run for|take)| (?:am i|are we|will i be|will we be) (?:away|gone|there)(?: for)?)?{_END}", re.I)
 #: "What days", "which days is it on": the weekdays the note repeats on, else the day it names.
 _DAYS = re.compile(rf"{ASK_LEAD}(?:on )?(?:what|which) days(?: (?:is|are|was) (?:{IT}|they)(?: on)?)?{_END}", re.I)
@@ -75,13 +75,18 @@ class Ask:
     low: bool = False
 
 
+def _company(said: str, after: re.Match) -> str:
+    """What the preposition's words are to be: the company on the way, somebody's name, or anything."""
+    return "going" if after["going"] else "who" if re.search(r"\bwhom?\b", said, re.I) else ""
+
+
 def read(question: str, now: datetime) -> Ask | None:
     """The ask of a follow-up that names no thing of its own; None for any other sentence."""
     said = " ".join((question or "").split())
     if plain := next((kind for kind, shape in (("where", _WHERE), ("cost", _COST), ("long", _LONG), ("days", _DAYS)) if shape.match(said)), None):
         return Ask(plain)
     if after := _AFTER.match(said):
-        return Ask("after", (after["to"] or after["then"]).lower(), who="who" if re.search(r"\bwhom?\b", said, re.I) else "")
+        return Ask("after", (after["to"] or after["then"]).lower(), who=_company(said, after))
     if (per := _PER.match(said)) and (period := _period(per["per"], now)):
         return Ask("per", period)
     if which := _WHICH.match(said):
@@ -314,8 +319,12 @@ def _days(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -
 # --- who to, what for, where from ---------------------------------------------------------------------
 
 
+_GOES = re.compile(r"\b(?:go(?:ing|es)?|went|travel\w*|fl(?:y|ying|ies|ew)|driv\w+|com(?:e|es|ing)|tak(?:e|es|ing)|joining|trip|holiday|tickets?)\b", re.I)
+
+
 def _after(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -> str | None:
-    return _first_sentence(notes, subject, lambda s: after(ask.focus, s, now, who=bool(ask.who)))
+    #: "Who am I going with" after the dentist is of the trip: "check-up with Dr Patel" is no company on the way.
+    return _first_sentence(notes, subject, lambda s: after(ask.focus, s, now, who=bool(ask.who)) if ask.who != "going" or _GOES.search(s) else "")
 
 
 def after(word: str, sentence: str, now: datetime, who: bool = True) -> str:

@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.ai import cite_marks
+
 from tessellate.ai import personal, question_noise, reading
 from tessellate.ai import composer_smalltalk
 from tessellate.entry import manager
@@ -68,7 +70,7 @@ def test_from_your_notes_composes_even_with_a_model_running(ai_client, fake_olla
     assert len(out["grounding"]) == 1
     rows = out["grounding"][0]["sentences"]
     assert out["grounding"][0]["exact"] is True
-    assert rows and all(row["sentence"] in out["text"] for row in rows)
+    assert rows and all(row["sentence"] in cite_marks.plain(out["text"]) for row in rows)
     assert out["grounding"][0]["support"]["low"] is False
 
 
@@ -229,7 +231,7 @@ def test_through_the_route_a_typed_request_lists_with_its_links(client, session)
     manager.create_entry(session, "# Harbor launch\n\nShip the app on the 14th.", tags=["harbor"])
     session.commit()
     tags = _answer(client, "shwo me evry tag i hav plz")
-    assert tags.startswith("You have two tags") and "](#/notes?tag=harbor)" in tags, tags  # each opens its own notes
+    assert tags.startswith("You have 2 tags") and "](#/notes?tag=harbor)" in tags, tags  # each opens its own notes
     notes = _answer(client, "shwo all my notes")
     assert re.search(r"\]\(#/notes/\d+\)", notes), notes
 

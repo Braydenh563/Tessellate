@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.ai import cite_marks
+
 from tests import _seed_1030 as seed_1030
 
 
@@ -36,7 +38,7 @@ def ask(client, session, monkeypatch):
 ])
 def test_the_open_note_answers_questions_that_point_at_it(ask, open_id, question, lead):
     said, _ = ask(question, open_id=open_id)
-    assert said.startswith(lead), said
+    assert cite_marks.plain(said).startswith(lead), said
 
 
 def _turn(question, said, label):
