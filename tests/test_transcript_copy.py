@@ -16,7 +16,7 @@ def test_every_line_has_its_own_copy_button_and_the_menu_copies_runs_and_all() -
     assert 'smallButton("ph:copy", "Copy this line"' in JS
     for label in ("Copy picked lines", "Copy picked lines with times", "Copy all", "Copy all with times"):
         assert f'"ph:copy {label}"' in JS or f'"ph:clock {label}"' in JS
-    assert "event.shiftKey" in JS and '"Copy the transcript"' in JS
+    assert "event.shiftKey" in JS and '"The transcript\'s lines"' in JS
 
 
 def test_the_copy_button_shows_on_hover_and_focus_and_always_without_hover() -> None:

@@ -2,8 +2,7 @@
 
 ROADMAP.md item 20a: `MediaUpload` (added for the Library gallery) tracks
 every file `/media/upload` has ever produced, but nothing before this
-checked a row against whether any live note, document, whiteboard image
-object or saved chat turn still points at it, pasting over an image in a
+checked a row against whether anything in the notebook still points at it, pasting over an image in a
 note, or deleting the note entirely, leaves the file on disk with only a
 manual, one-at-a-time `DELETE /media/{id}` to ever find it again.
 
@@ -22,22 +21,24 @@ from __future__ import annotations
 import importlib
 import json
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import PurePath
 
-from sqlalchemy import Text, or_, select, type_coerce
+from sqlalchemy import JSON, String, Text, func, or_, select, type_coerce
 from sqlalchemy.orm import Session
 
 from tessellate.core import file_drop, picture_kinds, reading_bin, undo_bin
 from tessellate.core.database import (
     Attachment,
+    Base,
     BoardLibraryItem,
     Conversation,
     Document,
-    DocumentRevision,
     Entry,
-    EntryRevision,
     MediaUpload,
+    PackedText,
     WhiteboardObject,
+    impersonate_workspace,
 )
 from tessellate.entry import manager_text, private_board
 
@@ -89,66 +90,56 @@ def _locked_board_data(session: Session) -> bool:
     return session.scalar(select(Entry.id).where(sealed.startswith(crypto.PREFIX, autoescape=True)).limit(1)) is not None
 
 
+#: Tables whose words are not a use of a picture: the uploads' own rows and what was read out of them, pages of the
+#: web, and the logs of what was done. **A table left out here is read**, so one added later is covered by being added.
+_NOT_USES = frozenset(
+    {"media_uploads", "page_reads", "binned_readings", "web_pages", "audit_log", "job_runs", "job_run_log", "activity_runs", "jobs"}
+)
+
+
+def _worded(column) -> bool:  # noqa: ANN001
+    """Whether a column holds text long enough to name an upload (an address is over forty characters)."""
+    kind = getattr(column.type, "impl", column.type)
+    return isinstance(kind, String | JSON) and (getattr(column.type, "length", None) or 40) >= 40
+
+
+def _stored_words(session: Session) -> Iterator[str | bytes]:
+    """Every text in the notebook that could name an upload, as it is stored. Read off the tables, which no space and
+    no bin filters: a note moved to another space leaves its picture's row behind, and a binned document comes back."""
+    for name, table in Base.metadata.tables.items():
+        columns = [] if name in _NOT_USES else [type_coerce(c, Text) for c in table.columns if _worded(c)]
+        for column in columns:
+            #: An older version is packed (`PackedText`): bytes, which LIKE cannot look into.
+            found = select(column).where(or_(_could_name_a_file(column), func.typeof(column) == "blob"))
+            yield from session.execute(found).scalars()
+
+
 def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
-    """Every filename this pass can actually see referenced, plus whether a
-    locked private note forced it to skip a check.
+    """Every filename the notebook's own words mention, plus whether something sealed could not be read.
+
+    Every text column of every table, not a list of the places that show a picture today: a list was short each time a
+    new place could hold one (a topic's picture, a board's background, an older version, a binned document, a contact's
+    or a reminder's words), and each time the clean-up deleted a file in use.
     """
     from tessellate.core import crypto, vault
 
     referenced: set[str] = set()
-    skipped_private = _locked_board_data(session)
-
-    #: **Every object on every board, not only the ones whose kind is
-    #: `image`.** An image object was the only thing on a board that could
-    #: point at an upload when this was written, and it stopped being true the
-    #: moment a mind map topic could carry a picture (MINDMAP_PLAN.md §12.1
-    #: item 2's fourth, `data.image`): a filter on `kind` would have left every
-    #: picture topic's upload counted as an orphan, and "clean up orphaned
-    #: media" would then delete the file out from under a topic that is drawing
-    #: it. `referenced_names` reads the `data` blob as text and takes the
-    #: `/media/...` names out of it, so it does not care which key holds one,
-    #: and a kind added later is covered by having been added.
-    for obj in session.scalars(select(WhiteboardObject).where(_could_name_a_file(WhiteboardObject.data))):
-        referenced.update(referenced_names(obj.data))
-
-    #: A board's background image lives in its settings (WHITEBOARD_PLAN
-    #: decision 24, FEAT-06): before this, setting one made the upload an
-    #: orphan, and "clean up orphaned media" deleted it.
-    #: A binned note counts (L-ui-modernisation-74): the bin restores it with its pictures.
-    for entry in session.scalars(select(Entry).where(_could_name_a_file(private_board.SETTINGS_COLUMN))):
-        referenced.update(referenced_names(private_board.settings_text(entry) or ""))
-
-    #: A picture saved in the board library (decision 25), the bin's too: an
-    #: item there can be restored or placed, and its picture has to be there.
-    for item in session.scalars(select(BoardLibraryItem)):
-        referenced.update(referenced_names(json.dumps(item.payload or {})))
-
-    for entry in session.scalars(select(Entry).where(_could_name_a_file(Entry.content))):
-        if entry.is_private and crypto.is_encrypted(entry.content) and vault.key() is None:
-            skipped_private = True
-            continue
-        referenced.update(referenced_names(manager_text.readable_content(entry)))
-
-    #: An older version of a note or document can be restored, picture and all
-    #: (L-ui-modernisation-74), so what a revision shows is in use too. Read as stored:
-    #: a sealed column reads "" while locked, which would pass for "no picture".
-    for column in (Document.content, DocumentRevision.content, EntryRevision.content):
-        raw = type_coerce(column, Text)
-        for (stored,) in session.execute(select(raw).where(_could_name_a_file(raw))):
-            if crypto.is_encrypted(stored):
-                key = vault.key()
-                if key is None:
-                    skipped_private = True
-                    continue
-                try:
-                    stored = crypto.decrypt(key, stored)
-                except crypto.DecryptionError:
-                    #: One revision sealed under another key aborted the whole
-                    #: cleanup; unreadable is treated as locked: skipped, and said.
-                    skipped_private = True
-                    continue
-            referenced.update(referenced_names(stored))
-
+    skipped_private = False
+    key = vault.key()
+    unpack = PackedText().process_result_value
+    for stored in _stored_words(session):
+        words = unpack(stored, None)
+        if crypto.is_encrypted(words):
+            #: Unreadable is not "no picture": locked, or sealed under another key, the pass says it could not look.
+            try:
+                words = unpack(crypto.decrypt(key, words), None) if key is not None else None
+            except crypto.DecryptionError:
+                words = None
+            if words is None:
+                skipped_private = True
+                continue
+        if isinstance(words, str):
+            referenced.update(referenced_names(words))
     return referenced, skipped_private
 
 
@@ -166,9 +157,11 @@ def chat_ids(session: Session) -> set[int]:
     conversation someone can open and read again.
     """
     ids: set[int] = set()
-    for conversation in session.scalars(select(Conversation)):
+    with impersonate_workspace(session, "all"):  # a chat may have moved to another space since
+        chats = list(session.scalars(select(Conversation.messages)))
+    for stored in chats:
         try:
-            messages = json.loads(conversation.messages)
+            messages = json.loads(stored)
         except ValueError:
             continue
         for message in messages:
@@ -326,8 +319,7 @@ def _describe_places(session: Session, used: dict[str, dict[tuple, dict]]) -> No
 
 
 def find_orphaned_media(session: Session) -> tuple[list[MediaUpload], bool]:
-    """Uploads no live note, document, whiteboard object or saved chat turn
-    still points at.
+    """Uploads of this space that nothing in the notebook, in any space or in the bin, still points at.
 
     Returns `(orphans, skipped_private)`. When `skipped_private` is True,
     at least one private note's content could not be checked (vault
@@ -341,6 +333,12 @@ def find_orphaned_media(session: Session) -> tuple[list[MediaUpload], bool]:
         u for u in uploads if u.filename not in referenced and u.id not in referenced_ids
     ]
     return orphans, skipped_private
+
+
+def in_use(session: Session, upload: MediaUpload) -> bool:
+    """Whether anything still points at this upload, or something sealed might."""
+    referenced, unread = _referenced_filenames(session)
+    return unread or upload.filename in referenced or upload.id in chat_ids(session)
 
 
 def to_bin(session: Session, media_dir, upload: MediaUpload) -> None:  # noqa: ANN001

@@ -164,7 +164,7 @@
     mark.setAttribute("aria-hidden", "true");
     const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
     const also = c.also_called?.length ? `Also called ${c.also_called.join(", ")}` : "";
-    const about = [also, c.description || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
+    const about = [also, c.description?.trim().replace(/\s*\n\s*/g, " · ") || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
     //: Every row is a name over one line, in the order it is missed: when you last spoke, who they are, how to reach them.
     const says = [contactSortSays(c), c.interactions ? `Last contact ${contactWhen(c.last_at)}` : "", c.company, about, c.first_detail?.value].filter(Boolean).join(" · ");
     if (says) who.append(cell("muted contacts-row-sub", says));
@@ -692,12 +692,17 @@
             if (payload.is_private && !(await ensureVaultOpen())) return;
           }
           if (!(await same.mayKeep())) return;
-          const done = await contactCall(editing ? `/contacts/${seed.id}` : "/contacts", editing ? "PATCH" : "POST", payload, null);
+          //: A change sends only what this form changed (edit-merge.js): Chat or another window may have written since it opened.
+          const saved = editing ? await saveContact(seed, payload) : null;
+          if (editing && !saved) return;
+          const done = saved ? saved.made : await contactCall("/contacts", "POST", payload, null);
           if (!done) return;
           dirty = false;
           close();
+          if (saved) await renderContacts();
           openContact(done.id);
-          offerContactUndo(editing, seed, payload, done.id);
+          if (saved && !Object.keys(saved.after).length) return;
+          offerContactUndo(editing, saved?.before, saved?.after || payload, done.id);
           offerWikiRename(null, done, `/contacts/${done.id}`);
         };
         body.append(
@@ -716,20 +721,27 @@
     });
   }
 
-  /** Undo and redo for the editor's save: a change puts the old words back, a new one is unmade. */
-  function offerContactUndo(editing, seed, payload, id) {
-    const send = async (path, method, body) => {
-      const made = await apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
-      renderContacts();
-      return made;
+  /** `payload`'s changes to `seed`, kept: `editMerge.save`'s answer, or null with the reason said. */
+  const saveContact = (seed, payload) => editMerge.save(`/contacts/${seed.id}`, "PATCH", seed, payload, ContactPage.fieldNames).then((saved) => {
+    if (saved) window.mentionStale?.();
+    return saved;
+  }, (error) => void toast(error.message, true));
+
+  /** Undo and redo for the editor's save: a change puts back the words it changed and no others, a new one is unmade. */
+  function offerContactUndo(editing, before, after, id) {
+    const turn = async (from, to) => {
+      await editMerge.turn(`/contacts/${id}`, "PATCH", from, to);
+      await redrawContact(id);
     };
-    const before = { name: seed.name, description: seed.description, details: seed.details, fields: seed.fields, birthday: seed.birthday };
     offerUndo(editing ? "Changed contact" : "Kept contact", editing ? "Contact saved." : "Contact kept.", async () => {
-      await send(`/contacts/${id}${editing ? "" : "?unmade=true"}`, editing ? "PATCH" : "DELETE", editing ? before : null);
-      if (!editing) contactClose?.();
+      if (editing) return turn(after, before);
+      await apiJson(`/contacts/${id}?unmade=true`, { method: "DELETE" });
+      renderContacts();
+      contactClose?.();
     }, async () => {
-      const made = await send(editing ? `/contacts/${id}` : "/contacts", editing ? "PATCH" : "POST", payload);
-      id = made.id;
+      if (editing) return turn(before, after);
+      id = (await apiJson("/contacts", { method: "POST", body: JSON.stringify(after) })).id;
+      renderContacts();
     });
   }
 

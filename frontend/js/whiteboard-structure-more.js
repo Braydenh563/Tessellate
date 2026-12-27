@@ -352,7 +352,7 @@
   async function editSelected() {
     const entries = taggable();
     if (!entries.length) return toast("Select a shape, a connector or an object to tag.", "info");
-    const answer = await promptDialog("Tags (separate with commas)", unionOf(entries).join(", "), { confirmLabel: "Save" });
+    const answer = await promptDialog("Tags (separate with commas)", unionOf(entries).join(", "), { confirmLabel: "Save", leave: null });
     if (answer == null) return;
     await editTags({ replace: parseTags(answer) });
   }

@@ -12,11 +12,11 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import backup_tidy, media_gc
+from tessellate.core import backup_tidy
 from tessellate.core.database import (
-    Attachment, Bookmark, Category, Contact, Conversation, Document, Goal, GoalItem, MediaUpload, Recording, Reminder, Space, impersonate_workspace,
+    Attachment, Bookmark, Contact, Conversation, Document, Goal, GoalItem, MediaUpload, Recording, Reminder, Space, impersonate_workspace,
 )
-from tessellate.entry import manager, manager_private, moving, points_kept, private_space
+from tessellate.entry import manager_private, moving, moving_pictures, points_kept, private_space
 
 KINDS = {
     "document": Document, "media": MediaUpload, "attachment": Attachment, "recording": Recording,
@@ -55,14 +55,6 @@ def _pages_under(session: Session, documents: list[Document]) -> list[Document]:
     return found
 
 
-def _pictures_of(session: Session, documents: list[Document]) -> list[MediaUpload]:
-    """The uploads only these documents show. One something else uses too stays where it is."""
-    ids = {d.id for d in documents}
-    used, _ = media_gc.usage_map(session)
-    names = [name for name, uses in used.items() if uses and all(u["kind"] == "document" and u["id"] in ids for u in uses)]
-    return list(session.scalars(select(MediaUpload).where(MediaUpload.filename.in_(names)))) if names else []
-
-
 def _with_it(session: Session, kind: str, rows: list) -> list:
     """The rows and what goes with them: a document's pages, its own pictures and its reminders."""
     if kind == "goal" and rows:  # a step's reminder is the step's words: it goes where its goal goes
@@ -74,28 +66,7 @@ def _with_it(session: Session, kind: str, rows: list) -> list:
     with impersonate_workspace(session, "all"):
         documents = rows + _pages_under(session, rows)
         due = session.scalars(select(Reminder).where(Reminder.document_id.in_([d.id for d in documents])))
-        return [*documents, *_pictures_of(session, documents), *due]
-
-
-def _names(session: Session, rows: list) -> dict[int, str]:
-    ids = {row.category_id for row in rows if getattr(row, "category_id", None) is not None}
-    if not ids:
-        return {}
-    with impersonate_workspace(session, "all"):
-        return dict(session.execute(select(Category.id, Category.name).where(Category.id.in_(ids))).all())
-
-
-def _put(session: Session, rows: list, space_id: str | None) -> None:
-    """The rows in the space; a category goes by its name, made there when the space has none of it."""
-    names = _names(session, rows)
-    with impersonate_workspace(session, space_id or ""):
-        for row in rows:
-            name = names.get(getattr(row, "category_id", None))
-            if name:
-                row.category_id = manager.get_or_create_category(session, name, space_id).id
-            #: Only a goal can be in no space: what goes with it goes to the default one.
-            row.workspace_id = space_id or (None if isinstance(row, Goal) else "default")
-        session.flush()
+        return [*documents, *moving_pictures.pictures_of(session, {("document", d.id) for d in documents}), *due]
 
 
 def _through_the_door(session: Session, rows: list, left_private: set[int], into_private: bool, keep_private: bool) -> None:
@@ -115,16 +86,12 @@ def _through_the_door(session: Session, rows: list, left_private: set[int], into
     private_space.unseal_rows(session, [row for row in leaving if not isinstance(row, Document)])
 
 
-def _home(row) -> str:  # noqa: ANN001
-    return row.workspace_id or ("" if isinstance(row, Goal) else "default")  # a goal may be in no space
-
-
 def _where_they_were(rows: list) -> dict[str, dict[str, str]]:
     """`{kind: {id: space}}`, which is what Undo sends back."""
     kinds = {model: name for name, model in KINDS.items()}
     before: dict[str, dict[str, str]] = {}
     for row in rows:
-        before.setdefault(kinds[type(row)], {})[str(row.id)] = _home(row)
+        before.setdefault(kinds[type(row)], {})[str(row.id)] = moving_pictures.home(row)
     return before
 
 
@@ -134,11 +101,11 @@ def to_space(session: Session, space_id: str | None, kind: str, ids: list[int], 
     if space_id is not None and session.get(Space, space_id) is None:
         raise LookupError("That space could not be found.")
     seen = _seen(session, kind, ids)
-    asked = [row for row in seen if _home(row) != (space_id or "")]
+    asked = [row for row in seen if moving_pictures.home(row) != (space_id or "")]
     held = len(set(ids)) - len(seen)
     if not asked:
         return {"moved": 0, "from": {}, "held": held}
-    rows = [row for row in _with_it(session, kind, asked) if _home(row) != (space_id or "")]
+    rows = [row for row in _with_it(session, kind, asked) if moving_pictures.home(row) != (space_id or "")]
     before = _where_they_were(rows)
     said = f"{len(asked)} {kind}(s) to " + (f"the space {space_id}" if space_id else "no space")
     _move(session, rows, space_id, said, keep_private)
@@ -153,7 +120,7 @@ def _move(session: Session, rows: list, space_id: str | None, said: str, keep_pr
     people = [row for row in rows if isinstance(row, Contact)]
     with impersonate_workspace(session, ""):
         points = [(row, points_kept.going(session, row, into)) for row in people]
-    _put(session, rows, space_id)
+    moving_pictures.put(session, rows, space_id)
     if into:
         backup_tidy.owe_scrub(session.connection())
     with impersonate_workspace(session, ""):

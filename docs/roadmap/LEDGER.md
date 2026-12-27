@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 21 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 61 | 8 | 0 | 18 | 69 |
-| all | 0 | 116 | 15 | 1 | 98 | 131 |
+| general | 0 | 72 | 8 | 0 | 18 | 80 |
+| all | 0 | 127 | 15 | 1 | 98 | 142 |
 
 ## Dispatch
 
@@ -158,6 +158,17 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-12900** `general` open, L: Windows start: the first half minute is starved by the start-up jobs; plain files take 3 to 5 s and the Dashboard's reads 13 s. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; clearing old private copies ran 54 s and started over once, housekeeping 3 minutes, warming the insight reads 115 s for 46 notes, the first health check timed out at 1 s
 - [ ] **L-general-12901** `general` open, M: Every press on a large screen paints 100 to 250 ms late, light and dark 350 to 500 ms, Reset 400 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; 2560x1504 at twice the scale; scripts are short, the time is after the handlers; forced layout 150 to 280 ms in toggleTheme and reset-ask.js
 - [ ] **L-general-12902** `general` open, M: The desktop companion draws late: a frame every 49 ms at best, up to 182 ms, and single pictures of 20 to 104 ms. From owner, 2026-12-27. Evidence: INBOX 1999, 07:43Z; overlay runner, draw part
+- [ ] **L-general-12800** `general` open, S: Ctrl+Z does nothing while a contact's or an entity's page is open as a sheet, though its toast offers Undo. From free roam Opus 11, 2026-12-27. Evidence: read: `behindModal` in settings-wiring.js, pinned by test_ocr_ctrl_z_543.py and test_diagram_dgmlive2_1108.py
+- [ ] **L-general-12801** `general` open, S: A meeting note's Undo puts the whole text back without asking whether the note changed since; the note's other writers go through the guarded put. From free roam Opus 11, 2026-12-27. Evidence: read: meetings.js near line 384
+- [ ] **L-general-12802** `general` open, S: Undo of restoring an older version of a note, and of merging two skills, writes over a change made since. From free roam Opus 11, 2026-12-27. Evidence: read: note-history.js:98 and skills.js:813
+- [ ] **L-general-12803** `general` open, S: A quick sketch whose note could not be saved uploads its picture again on the next try, so the first upload is left in Files. From free roam Opus 11, 2026-12-27. Evidence: read: `saveSketch` in sketch-host.js
+- [ ] **L-general-12804** `general` open, M: A note moved into or out of a private space leaves its picture's Files card in the old space (the picture itself is sealed and opened with the note). From free roam Opus 11, 2026-12-27. Evidence: read: `bring_pictures` in entry/moving_things.py returns early for a private space
+- [ ] **L-general-12805** `general` open, S: Recordings on a phone: giving lines to a speaker takes two trips through the same menu, and Open recorder (x234 to 377, y730 to 774) covers a transcript's copy button until you scroll. From free roam Opus 11's blind tester, 2026-12-27. Evidence: seen at 390 by 844, touch
+- [ ] **L-general-12806** `general` open, S: The writing room's Save as note stays off with words only in Your thoughts and does not say why. From free roam Opus 11's blind tester, 2026-12-27. Evidence: seen at 1366 and 390
+- [ ] **L-general-12807** `general` open, S: After a goal is finished nothing on its steps or in Reminders says their reminders are quiet, and Reopen brings them back without a word. From free roam Opus 11's blind tester, 2026-12-27. Evidence: seen at 1366, Goals and Reminders, all three views
+- [ ] **L-general-12808** `general` open, S: A date field in a dialog opens with its time buttons below the fold (365 of 591 px shown), and shows the dialog's whole question as its own face. From free roam Opus 11's blind tester, 2026-12-27. Evidence: measured at 1366 by 800, a goal step's Remind me
+- [ ] **L-general-12809** `general` open, S: Move to space sits under Share and export in a note's menu, where a new person looks under Manage first; a card does not show its space after the move. From free roam Opus 11's blind tester, 2026-12-27. Evidence: seen at 1366
+- [ ] **L-general-12810** `general` open, S: A contact with a very long description has its mark at mid-height and its buttons pushed down the page. From free roam Opus 11's blind tester, 2026-12-27. Evidence: seen at 1366
 - [ ] **L-general-14050** `general` open, M: The notebook folder should carry contacts (vcf) and goals and lists, and Import should read them back. From free roam 16. Evidence: src/tessellate/entry/folder_files.py:67 contacts and goals in LEFT_OUT; /export/folder zip from 5 notes held no contacts.vcf or goals file
 - [ ] **L-general-14051** `general` open, S: Quick note pressed right after unlock keeps every letter typed. From free-roam-16. Evidence: Alt+N within 3 s of unlock: first letter typed is lost while the quick note module loads
 - [ ] **L-general-14052** `general` open, S: The reminder toast says 1 h 30 min, not a rounded hour. From free-roam-16. Evidence: reminder 'in 90 minutes' toasts 'in 1 hour'

@@ -260,7 +260,7 @@
       button.classList.add("hidden");
       return;
     }
-    line.textContent = `${nounCount(total, "file", "files")} no note, document, board or chat points at, counting the bin and older versions.`;
+    line.textContent = `${nounCount(total, "file", "files")} nothing here points at, counting every space, the bin and older versions.`;
     button.classList.remove("hidden");
     button.onclick = async () => {
       if (!(await confirmDialog(`Delete ${nounCount(total, "file", "files")} nothing uses?\n\n${GO_TO_BIN.promise(total)}`))) return;
