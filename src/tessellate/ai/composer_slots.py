@@ -573,6 +573,9 @@ def _say_taste(out, view, said: list, today: date) -> None:  # noqa: ANN001
         composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
 
 
+_PARTICLES = frozenset("up off out in down away back".split())
+
+
 def _of_the_days(rest: str, views: list, today: date) -> tuple[str, list]:
     """"Did we move house in June" is asked of June's notes: the days leave the thing's name when a note written then holds
     it, and only those notes are read (L-chat-9655). Else both stay: the note may say the day itself."""
@@ -590,6 +593,9 @@ def _of_the_days(rest: str, views: list, today: date) -> tuple[str, list]:
 def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     rest, views = _of_the_days(rest, views, today)
     words = rest.split()
+    #: "Pick up my glasses", "drop off the parcel": the particle is the doing's, no part of the thing's name.
+    if len(words) > 3 and words[1] in _PARTICLES:
+        del words[1]
     if len(words) < 2:
         return False
     verb = _verb_forms(words[0])

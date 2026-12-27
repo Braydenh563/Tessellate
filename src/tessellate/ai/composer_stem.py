@@ -82,8 +82,9 @@ def _stem_plain(word: str) -> str:
 def _suffix_fits(w: str, suffix: str, least: int) -> bool:
     """`w` ends in `suffix` and keeps a stem of `least` letters (or is a
     "baked", "liked", "named": a three-letter stem that lost a silent "e";
-    it ends in a consonant; "ahead" and "bread" do not qualify)."""
-    short_ed = suffix == "ed" and len(w) == 5 and w[2] not in "aeiou" + "y" and w[-3] not in _VOWELS and _one_syllable_cvc(w[:-2])
+    it ends in a consonant; "ahead" and "bread" do not qualify). An "x" is
+    never doubled and takes no "e", so "fixed", "mixed" and "boxed" are "fix"."""
+    short_ed = suffix == "ed" and len(w) == 5 and w[2] not in "aeiou" + "y" and w[-3] not in _VOWELS and (w[2] == "x" or _one_syllable_cvc(w[:-2]))
     return w.endswith(suffix) and (len(w) - len(suffix) >= least or short_ed)
 
 
