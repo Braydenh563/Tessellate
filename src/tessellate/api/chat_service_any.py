@@ -188,13 +188,17 @@ _LIFTED = frozenset({"yesno", "explain", "open", "digest:fact", "fact", "topic",
 _NEITHER = re.compile(r"No notes mention .+ and none mention ")
 
 
+#: "What books do i want to read", "do i have any allergies": theirs, so no card stands in.
+_OF_THEIR_OWN = re.compile(r"^(?:(?:what|which) \w+ (?:do|did) i|do i have)\b", re.I)
+
+
 def beside_the_point(req, result: dict, missed: bool, today, seed: str) -> list[dict] | None:  # noqa: ANN001
     """A general question the notes were read for and do not hold: said plainly, or the nearest card there is, with a press that
     searches the notes, in place of a note that only shares a word ("chicken"). Read after the notebook's own readers, never before."""
     question = req.body.question or req.question or ""
     exact = personal.never_the_apps(question)
     words = composer_general.looked_for(question, exact)
-    if len(words) < 2 - exact or _attached(req.body) or _counts_their_own(question, exact) or _own_choice(req.session, question):
+    if len(words) < 2 - exact or _attached(req.body) or _counts_their_own(question, exact) or _OF_THEIR_OWN.match(question) or _own_choice(req.session, question):
         return None
     held = {w for w in words if _saying(req.session, w, 1)}
     if not missed and (_asks_of_a_name(req.session, question) or not _off_the_point(result, words, held, exact)):
@@ -413,7 +417,7 @@ def _unless_theirs(req, general: composer_general.General, question: str, held: 
     if _claimed(req.session, general, question, now):
         return None
     about, mentioned = _own_notes(req.session, general)
-    if about or general.kind in ("advice", "list") and _own_choice(req.session, question) or _own_quote(req.session, question):
+    if about or _OF_THEIR_OWN.match(question) or general.kind in ("advice", "list") and _own_choice(req.session, question) or _own_quote(req.session, question):
         return None
     if general.kind == "advice" and (due := said_where.to_do(question, now, False)):  # "I need to renew my passport" is to be done, and here is how
         return _said(f"{general.text}\n\n{due[0]['delta']}", general.asks)

@@ -25,6 +25,7 @@ _WHO_RX = {name: re.compile(rf"\b(?:{said})\b", re.I) for name, said in _WHO.ite
 _KIND_RX = {name: re.compile(rf"\b(?:{said})\b", re.I) for name, said in {
     "an electric one": "electric|evs?", "a hybrid": "hybrids?", "a diesel": "diesel", "a motorbike": "motor ?bikes?|motorcycles?",
     "an e-bike": "e[- ]?bikes?",
+    "a bicycle": "bicycles?|(?<!e[- ])(?<!motor )(?<!e)(?<!motor)bikes?",
 }.items()}
 _WARS = ((re.compile(r"\b(?:world war (?:1|i|one)|first world war|ww1|wwi)\b", re.I), "the First World War"),
          (re.compile(r"\b(?:world war (?:2|ii|two)|second world war|ww2|wwii)\b", re.I), "the Second World War"))
