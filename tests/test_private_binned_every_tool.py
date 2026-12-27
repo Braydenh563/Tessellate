@@ -145,3 +145,10 @@ def test_a_no_model_answer_says_nothing_of_what_is_hidden(notebook):
         if said != before.get(q, said) or MARK in said.lower():
             told[q] = (before.get(q, ""), said)
     assert not told, "\n".join(f"{k}: {a[:200]} || {b[:200]}" for k, (a, b) in told.items())
+
+
+def test_every_record_sources_leaves_reads_the_query_as_it_is():
+    """`join` went out of `Query` with the one reader, and the money source still asked for it: the reader failed."""
+    from tessellate.ai import composer_money_records, composer_records
+
+    assert composer_money_records.SOURCE.leaves(composer_records.Query(agg="sum")) is True

@@ -268,7 +268,7 @@ def _rows(fetch: Fetch, _today: date) -> list[dict]:
 def _leaves(q: Query) -> bool:
     """A total or an average alone ("total spending", "total cost of the dentist") is `composer_money`'s, read off
     the sentences; the engine takes it with a group, a filter, a sort or a table."""
-    return bool(q.agg) and not (q.group or q.where or q.sort or q.limit or q.join or q.shape == "table" or q.columns)
+    return bool(q.agg) and not (q.group or q.where or q.sort or q.limit or q.shape == "table" or q.columns)
 
 
 SOURCE = Source(
