@@ -188,7 +188,10 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
     text = "\n\n".join(filter(None, (said.text, composer_kinds.beside_a_bare_kind(session, question, now.date()))))
-    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+    #: A whole tag or category list is drawn as well as named: a count each is a chart.
+    plan = said.plan
+    drawn = None if plan.conds or plan.agg or plan.group or for_model or plan.kind not in ("tag", "category") else composer_talk.drawing(session, plan.kind, now.date())
+    return [{"type": "answer", "delta": text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *([drawn] if drawn else []), *asks]
 
 
 #: The questions the counts by day answer better than a table does.
