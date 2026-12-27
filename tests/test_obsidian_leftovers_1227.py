@@ -75,24 +75,29 @@ def test_undo_takes_back_all_the_import_made_and_nothing_else_and_redo_brings_it
     session.expire_all()
     before = {c.name for c in session.query(Category)}
     assert "Trips" in before and session.query(MediaUpload).count() == 1
-    assert client.get("/import/latest").json()["id"] == report
+    got = client.get("/import/latest")
+    assert got.json()["id"] == report
 
     done = client.post(f"/import/reports/{report}/undo").json()
     session.expire_all()
     assert len(done["notes"]) == 4 and session.query(MediaUpload).count() == 0
     assert {c.name for c in session.query(Category)} == before - {"Trips"}
     assert [e.id for e in session.query(Entry).filter(Entry.is_deleted.is_(False))] == [mine["id"]]
-    assert client.post(f"/import/reports/{report}/undo").json()["already"] is True
+    got = client.post(f"/import/reports/{report}/undo")
+    assert got.json()["already"] is True
 
-    assert client.post(f"/import/reports/{report}/redo").json() == {"notes": 4, "media": 1, "updated": 0}
+    got = client.post(f"/import/reports/{report}/redo")
+    assert got.json() == {"notes": 4, "media": 1, "updated": 0}
     session.expire_all()
     beach = _notes(session)["Trips/Beach day.md"]
     assert not beach.is_deleted and session.get(Category, beach.category_id).name == "Trips"
-    assert client.post(f"/import/reports/{report}/undo").json()["notes"], "and it can be undone again"
+    got = client.post(f"/import/reports/{report}/undo")
+    assert got.json()["notes"], "and it can be undone again"
 
 
 def test_a_report_that_is_not_there_cannot_be_undone(client):
-    assert client.post("/import/reports/20260101-000000000000-obsidian/undo").status_code == 404
+    got = client.post("/import/reports/20260101-000000000000-obsidian/undo")
+    assert got.status_code == 404
 
 
 def test_the_preview_names_the_loose_files_and_the_ones_that_will_be_refused(client):
@@ -112,9 +117,11 @@ def test_an_exported_folder_picked_as_a_vault_is_known_and_an_added_page_comes_i
     folder = _exported(client) | {"out/Added later.md": b"Water on Friday.\n"}
     rows = _send(client, folder, dry_run=1).json()["notes"]
     assert [row["already"] for row in rows if row["title"] == "Garden"] == [True]
-    assert _send(client, folder).json()["imported"] == 1
+    got = _send(client, folder)
+    assert got.json()["imported"] == 1
     assert session.query(Entry).count() == 2
-    assert _send(client, folder).json()["imported"] == 0  # the added page is known the second time
+    got = _send(client, folder)
+    assert got.json()["imported"] == 0  # the added page is known the second time
 
 
 def test_a_page_edited_outside_updates_its_note_keeps_the_old_words_and_undoes(client, session):
@@ -141,7 +148,8 @@ def test_with_the_switch_off_an_edited_page_comes_in_beside(client, session):
     folder = _exported(client)
     page = next(name for name in folder if name.endswith("/Garden.md"))
     folder[page] = folder[page].replace(b"the beans", b"the peas")
-    assert _send(client, folder, source="memorymap", update=0).json()["imported"] == 1
+    got = _send(client, folder, source="memorymap", update=0)
+    assert got.json()["imported"] == 1
 
 
 def test_the_folder_is_known_when_it_was_sent_in_parts(client, session):

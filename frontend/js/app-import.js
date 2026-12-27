@@ -472,7 +472,7 @@
     const said = document.createElement("span");
     said.className = "muted small";
     said.setAttribute("role", "status");
-    const kept = undoKept(report.id, "", said);
+    const kept = undoKept(report.id, said);
     let undone = !!report.undone;
     const button = smallButton("", "", async () => {
       button.disabled = true;
@@ -487,7 +487,7 @@
     });
     const say = () => {
       setLabel(button, undone ? "ph:arrow-clockwise Bring this import back" : "ph:arrow-counter-clockwise Undo this import");
-      button.title = undone ? "Restore what this import made" : "Move what this import made to the bin and take its files out of the Library";
+      button.title = undone ? "Restore what this import made" : "Bin the notes and files it brought in";
     };
     say();
     row.append(button, said);

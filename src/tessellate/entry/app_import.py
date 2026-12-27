@@ -712,6 +712,23 @@ def _scrub_if_sealed(session, made: list) -> None:  # noqa: ANN001
         manager_private.scrub_private_leftovers(session)
 
 
+def _filed(session, entry, note: Imported, kept: str) -> None:  # noqa: ANN001
+    """How the new note's category was come by, or that it still waits for one."""
+    from tessellate.entry import manager
+
+    if note.category:
+        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
+    elif kept:
+        #: L-general-803: filed where it was kept, and said so; not the person's
+        #: choice here, so a move by hand is a correction like any other.
+        entry.filing_state = manager.WORDS_FILED
+    elif not note.left_out_of_folders and not _sealed_space(session):
+        #: L-general-612: no category from the app, so the filer settles it in the
+        #: background (`routes_import` queues it). A private space's note is never
+        #: sent to the filer (as `capture._filing_for`).
+        entry.filing_state = "pending"
+
+
 def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
     from tessellate.entry import manager, manager_private
 
@@ -726,17 +743,7 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
         dates=False,
     )
     entry.source_path = key
-    if note.category:
-        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
-    elif kept:
-        #: L-general-803: filed where it was kept, and said so; not the person's
-        #: choice here, so a move by hand is a correction like any other.
-        entry.filing_state = manager.WORDS_FILED
-    elif not note.left_out_of_folders and not _sealed_space(session):
-        #: L-general-612: no category from the app, so the filer settles it in the
-        #: background (`routes_import` queues it). A private space's note is never
-        #: sent to the filer (as `capture._filing_for`).
-        entry.filing_state = "pending"
+    _filed(session, entry, note, kept)
     created = note.created or written_on(note.title, note.body)
     if created is not None:
         entry.created_at = created

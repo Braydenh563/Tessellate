@@ -518,7 +518,7 @@
 
   //: An app's import keeps a report of what it made, so the server takes it back and brings it again: the same step then
   //: works after a reload (the report sheet, and Settings' line for the last import).
-  function undoKept(report, label, status) {
+  function undoKept(report, status) {
     const send = (step) => apiJson(`/import/reports/${encodeURIComponent(report)}/${step}`, { method: "POST" });
     const drawn = () => {
       loadEntries().catch(() => {});
@@ -537,15 +537,17 @@
       drawn();
       if (status) status.textContent = done.notes || !done.updated ? `Brought back ${nounCount(done.notes, "item")}.` : `${nounCount(done.updated, "note")} updated again.`;
     };
-    return { back, again, label };
+    //: Offered through the one undo contract (the toast, the bar, Ctrl+Z); the report's sheet shows the same pair.
+    const offer = (what, message) => offerUndo(what, message, back, again);
+    return { back, again, offer };
   }
 
   function undoImport(result, status) {
     if (result.report) {
-      const kept = undoKept(result.report, "", status);
+      const kept = undoKept(result.report, status);
       const made = (result.ids || []).length;
       const what = !made && result.updated ? `Updated ${nounCount(result.updated, "note")}` : `Imported ${notesAndBoards(made - (result.boards?.length || 0), result.boards?.length || 0)}`;
-      offerUndo(what, !made && result.updated ? what : importSummary(result), kept.back, kept.again);
+      kept.offer(what, !made && result.updated ? what : importSummary(result));
       return;
     }
     const ids = result.ids || [];

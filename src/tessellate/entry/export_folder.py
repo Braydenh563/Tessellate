@@ -1053,6 +1053,19 @@ def _update(session, entry_id: int, content: str) -> int | None:  # noqa: ANN001
     return revision.id
 
 
+def _tell(progress: Progress, done: int, total: int) -> None:
+    if progress.step is not None and (done % progress.every == 0 or done == total):
+        progress.step(done, total)
+
+
+def _met(session, found: int, note, edited: set, updated: list) -> int:  # noqa: ANN001
+    """A note already here: its changed page written into it, or counted as here (1)."""
+    if note.key in edited and (revision := _update(session, found, note.body)):
+        updated.append((found, revision))
+        return 0
+    return 1
+
+
 def _write_first(landing: folder_files.Landing, result, existing: dict, uploads_dir: Path) -> dict[int, int]:  # noqa: ANN001
     """What comes before the notes: the pictures they show, and the files a note already here is missing."""
     folder_files.room_for(result.extra, result.notes)
@@ -1091,7 +1104,7 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     stopped = False
     spaces: dict = {}
     landing = folder_files.Landing(session, spaces, said)
-    edited = _edited_here(existing, result.notes) if update else {}
+    edited = _edited_here(existing, result.notes if update else [])
     updated: list[tuple[int, int]] = []
     mended = _write_first(landing, result, existing, uploads_dir)
     for done, note in enumerate(result.notes, 1):
@@ -1102,10 +1115,7 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
         found = existing.get(_fingerprint(note.created, note.body))
         if found is not None:
             idmap[old] = found
-            if note.key in edited and (revision := _update(session, found, note.body)):
-                updated.append((found, revision))
-            else:
-                merged += 1
+            merged += _met(session, found, note, edited, updated)
         else:
             entry = _make_entry(session, note.record, said, spaces)
             idmap[old] = entry.id
@@ -1113,8 +1123,7 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
             made.append((entry, note.record))
             if done % progress.every == 0:
                 session.commit()
-        if progress.step is not None and (done % progress.every == 0 or done == len(result.notes)):
-            progress.step(done, len(result.notes))
+        _tell(progress, done, len(result.notes))
     _second_pass(session, made, idmap, said)
     documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
     folder_refs.point(landing, made, result.notes, idmap, same=known is not None)

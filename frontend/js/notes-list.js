@@ -722,6 +722,18 @@ function attachmentFacts(meta, ext, spec) {
   attachmentMetaCache.get(stored[1]).then((row) => row && write(row.size, row.created_at));
 }
 
+//: The picture on an attachment card's tile, dropped when it cannot be read.
+function attachmentThumb(spec, tile, url) {
+  const img = document.createElement("img");
+  img.className = "att-card-thumb";
+  img.alt = "";
+  img.loading = "lazy";
+  img.addEventListener("load", () => tile.classList.add("has-thumb"));
+  img.addEventListener("error", () => img.remove());
+  Promise.resolve(spec.thumb ? spec.thumb() : mediaSrc(url)).then((src) => (img.src = src), () => img.remove());
+  tile.append(img);
+}
+
 function attachmentCard(spec) {
   const url = spec.url || "";
   const label = spec.name && spec.name !== url ? spec.name : url.split("/").pop();
@@ -747,16 +759,7 @@ function attachmentCard(spec) {
   const glyph = document.createElement("i");
   glyph.className = `ph ${attachmentIconClass(url, label) || "ph-file"}`;
   tile.append(glyph);
-  if (kind === "image" && url && !spec.shownAbove) {
-    const img = document.createElement("img");
-    img.className = "att-card-thumb";
-    img.alt = "";
-    img.loading = "lazy";
-    img.addEventListener("load", () => tile.classList.add("has-thumb"));
-    img.addEventListener("error", () => img.remove());
-    Promise.resolve(spec.thumb ? spec.thumb() : mediaSrc(url)).then((src) => (img.src = src), () => img.remove());
-    tile.append(img);
-  }
+  if (kind === "image" && url && !spec.shownAbove) attachmentThumb(spec, tile, url);
   const text = document.createElement("span");
   text.className = "att-card-text";
   const nameEl = document.createElement("span");
