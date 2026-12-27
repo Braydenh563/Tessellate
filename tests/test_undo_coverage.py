@@ -675,6 +675,7 @@ EXEMPT: dict[str, str] = {
     "notifications.js:exportsFolder": "job: opens the exports folder in the computer's own file manager; writes nothing",
     "app-reset.js:quitApp": "auth: sign-in, recovery or lock; no user data",
     "capture-ask-late.js:readNotesNow": "job: starts or stops work or a model; deletes no user data",
+    "quickadd.js:noteOffersAsk": "read: sends the words being written to be read (offers, earlier notes); keeps nothing",
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
     "reminder-notify.js:openSystemSettings": "settings: opens the system's own settings window; the app changes nothing",
     "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",

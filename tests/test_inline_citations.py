@@ -20,6 +20,7 @@ import re
 
 import pytest
 from tests._app_js import app_js_text, frontend_text
+from tests._js_run import function, run
 
 @pytest.fixture(scope="module")
 def app_js() -> str:
@@ -179,10 +180,27 @@ def test_placing_the_markers_twice_draws_them_once(app_js):
     assert 'querySelectorAll(".answer-citation")) old.remove()' in body
 
 
-def test_the_chips_are_numbered_to_match_the_markers(app_js):
-    #: The chips became the listed sources (L-chat-8500), numbered from the same map as the marks.
-    rows = app_js.split("function addRows(")[1].split("function soften(")[0]
-    assert "state.numberFor.get(" in rows and "sourceRow(state, key, g, next)" in rows, "the list is the key to the markers"
+def test_the_chips_are_numbered_to_match_the_markers():
+    #: The chips became the listed sources (L-chat-8500), numbered from the same map as the marks. `addRows` and
+    #: `sourceRow` run in node: the number printed on each row, in the order the rows are listed.
+    stands = """
+    const node = (tag, className, textContent = "") => ({
+      className, textContent, dataset: {}, kids: [], append(...k) { this.kids.push(...k); }, addEventListener() {},
+    });
+    const sourceNode = node, sourceDay = () => "", noteNamePlain = () => "A note";
+    const Kit = { citeKey, isItemRow: () => false };
+    let drawn = 0;
+    """
+    source = "\n".join([function("answer-cite.js", "citeKey"), function("answer-sources.js", "sourceRow"), function("answer-sources.js", "addRows")])
+    listed = run(source, stands, """
+    const listed = [];
+    const state = { numberFor: new Map([["note:5", 2], ["note:9", 1], ["document:5", 4]]), rows: new Map(), snapshots: new Map(), list: { append: (li) => listed.push(li) } };
+    const note = (note_id, kind = "note") => ({ note_id, kind, title: "" });
+    addRows(state, [note(3), note(5, "document"), note(5), note(9), note(5)]);
+    return listed.map((li) => [li.dataset.cite, li.kids[0].kids.find((k) => k.className === "answer-source-number").textContent]);
+    """)
+    #: The marks' own numbers in their order; the one never marked takes the next free number.
+    assert listed == [["note:9", "1"], ["note:5", "2"], ["document:5", "4"], ["note:3", "5"]]
 
 
 #: **Every live renderer is stopped before its box is written to again.**

@@ -24,6 +24,9 @@
         entryItem.dropRepeatedTitle(li, title);
         list.append(li);
         body.append(list);
+        //: A name that is the first words is said once, as on the phone's note page (phone-gestures.js).
+        const words = li.querySelector(".entry-content")?.textContent.replace(/\s+/g, " ").trim() || "";
+        open.card.classList.toggle("is-title-said", words.startsWith(title.slice(0, 40)));
       },
       go: (id, passage) => (passage ? openNoteAtPassage(id, passage) : flashEntry(id)),
     },
@@ -100,6 +103,7 @@
     sub.textContent = [what.word, ...what.facts(thing)].filter(Boolean).join(" · ");
     window.panelId?.kit.panelAdopt(card); // its Minimise names what is in it
     body.replaceChildren();
+    card.classList.remove("is-title-said");
     what.draw(thing, title, body);
     body.scrollTop = 0;
     foot.replaceChildren(smallButton(`${what.glyph} ${what.where}`, `Leave this page and ${what.where.toLowerCase().replace("notes", "Notes")}`, () => {

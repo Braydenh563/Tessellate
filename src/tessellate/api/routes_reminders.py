@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import bounds, library_offers, moved_out, paging, typed_line
 from tessellate.entry import reminder_events
-from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule, repeat_zone
+from tessellate.api.reminder_calendar import google_once, ics_response, ics_time, link_zone, repeat_rule
 from tessellate.entry.reminder_detail_schemas import DetailIn
 from tessellate.entry.schemas import not_blank
 from tessellate.api.this_computer import this_computer_only
@@ -174,6 +174,7 @@ def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None, st
         #: How the repeat and the alert read back, from the reader that read them.
         "repeat_words": _repeat_words(reminder.recurring, reminder.repeat_zone),
         "repeat_zone": reminder.repeat_zone,
+        "google_once": google_once(reminder),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
         **reminder_events.fields(reminder),
         #: A later note moved or called off the day it was set for; null for most.
@@ -393,13 +394,11 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "text": reminder.text,
         "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    zone = ics_zones.series_zone(reminder.repeat_zone, repeat_zone())
+    zone = link_zone(reminder)
     #: A link's times are moments unless the person's zone is named, and then its rule's last day is one too.
-    #: A kept zone Google has no name for (a fixed offset, a file's own) cannot carry the repeat's days.
-    unnamed = reminder.repeat_zone and getattr(zone, "key", None) is None
-    if not unnamed and (rule := repeat_rule(reminder, zone or timezone.utc)):
+    if not google_once(reminder) and (rule := repeat_rule(reminder, zone or timezone.utc)):
         google["recur"] = f"RRULE:{rule}"
-        if zone and zone is not timezone.utc:  # the person's clock and its zone, so the rule's days are theirs
+        if zone and zone is not timezone.utc:  # that clock and its zone, so the rule's days are its own
             first, last = (clock.aware_utc(at).astimezone(zone) for at in (reminder.due_at, end))
             google |= {"dates": f"{first:%Y%m%dT%H%M%S}/{last:%Y%m%dT%H%M%S}", "ctz": zone.key}
     outlook = {

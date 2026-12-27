@@ -73,6 +73,12 @@ MOTION.query.addEventListener?.("change", () => {
 const LOOK = {
   sheet: null,
   text: null,
+  //: Page material's rule as last worn, laid before the first paint (look-reach.js writes it, then empties this sheet).
+  lay(css) {
+    if (!css) return;
+    (LOOK.cloth = new CSSStyleSheet()).replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, LOOK.cloth];
+  },
   //: The flat looks' themes, spread into the table below.
   themes: {
     fjord: { palette: "fjord", glass: "off", radius: "10" },
@@ -87,13 +93,14 @@ const LOOK = {
     newsprint: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
     seaglass: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
     aurora: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
+    //: One look per kind of glass.
+    ice: { palette: "ocean", glass: "on", "glass-opacity": "70", "glass-blur": "24", "glass-controls": "on", radius: "16" },
+    smoke: { palette: "carbon", glass: "on", "glass-opacity": "100", "glass-blur": "14", "glass-controls": "on", radius: "8" },
+    dew: { palette: "sage", glass: "on", "glass-opacity": "5", "glass-blur": "0", "glass-controls": "on", radius: "22" },
+    opal: { palette: "plum", glass: "on", "glass-opacity": "35", "glass-blur": "8", "glass-controls": "on", radius: "20" },
   },
   //: Looks whose rules are not boot CSS: the lazy sheet's, and your own.
   lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,
-  //: Palettes, themes and graph scenes added since the last release that were not yet chosen to stay: each is listed once
-  //: "Show new looks" is on in Settings, and always while it is the one in use.
-  fresh: { palette: (id) => LOOK.lazy.test(id) && id !== "own", scene: (id) => ["islands", "city", "spiral", "ocean"].includes(id) },
-  offered: (kind, id, worn) => id === worn || !LOOK.fresh[kind](id) || prefs.get("looks-new", null) === "on",
   wear(palette, css) {
     const flat = LOOK.lazy.test(palette) || /^(utilitarian|paper|mono)$/.test(palette);
     const root = document.documentElement.dataset;
@@ -103,7 +110,8 @@ const LOOK = {
     else delete root.palette;
     if (!css || !css.includes(`="${palette}"]`)) return;
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
-    LOOK.sheet.replaceSync(css);
+    //: `turn` is in the key of every colour kept from the page (`currentAccentHex.worn`): your own palette changes under one name.
+    if (LOOK.css !== css) LOOK.sheet.replaceSync((LOOK.css = css)), (LOOK.turn = (LOOK.turn || 0) + 1);
   },
   //: The mark in a lazy look (phone-shell.js `emblemArt`): every tone is the accent's own chroma at a mid lightness
   //: near its own, since a turned hue at indigo's saturation read as neon on the greens.
@@ -121,7 +129,7 @@ const LOOK = {
   //: lazy sheet's or your own made from its seed, kept for the next first paint and worn now.
   async show(id) {
     LOOK.id = id;
-    const kept = prefs.get("lookCss", "");
+    const kept = (id === "own" && LOOK.own?.css(appearancePref("palette-own"))) || prefs.get("lookCss", "");
     if (!LOOK.lazy.test(id)) return LOOK.wear(id, kept);
     if (kept.includes(`="${id}"]`)) LOOK.wear(id, kept);
     let css = "";
@@ -138,8 +146,9 @@ const LOOK = {
       return;
     }
     if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
+    if (css === kept) return;
     LOOK.wear(id, css);
-    if (bgArtOn()) startBgArt();
+    scheduleThemeArt(), renderBrandLogo(), LOOK.drawn?.();
   },
 };
 
@@ -196,8 +205,9 @@ const LOOK = {
       : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
   _r.dataset.pageWash = pref("page-wash", "on");
-  const palette = pref("palette", "default");
-  LOOK.wear(palette, pref("lookCss", ""));
+  const palette = () => (_r.dataset.mode === "dark" && pref("palette-dark", "")) || pref("palette", "default");
+  LOOK.wear(palette(), pref("lookCss", ""));
+  LOOK.lay(pref("materialCss", ""));
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
   //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.

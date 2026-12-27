@@ -251,7 +251,7 @@
   function gcAddMapLabels(s, labelled, drawn) {
     const already = new Set(labelled.map((node) => node.id));
     const byId = new Map(drawn.map((node) => [node.id, node]));
-    for (const group of s.tree.clusters || []) {
+    for (const group of s.tree?.clusters || []) {
       const held = group.ids.map((id) => byId.get(id)).filter((node) => node && !node._dim);
       if (!held.length) continue;
       const cx = held.reduce((a, node) => a + node.x, 0) / held.length;
@@ -278,7 +278,11 @@
   const gcKeepsPlate = (s, node, spot) => spot.over || gcPlateAlpha(s, node) === 1;
 
   //: A name's plate stands this much over its text, in screen px: a tree at its smallest whole fit has 14 px a row.
-  const gcNamePad = (s) => (s.layoutKind === "tree" ? 1 : 2);
+  //: The views that are lists of names, every one of them asked for a place.
+  const GC_LISTS = new Set(["tree", "treemap"]);
+  const gcNamePad = (s) => (GC_LISTS.has(s.layoutKind) ? 1 : 2);
+  //: Half the height of a name `size` px large, on as many lines as its seat gives it.
+  const gcNameTall = (seat, size) => ((seat?.lines || 1) * size * 1.2 - size * 0.2) / 2;
 
   //: Where each name of `list` stands this frame, and the plates under them all: one fill per strength,
   //: before any of their words (119 fills on a tree of 2,000 notes were half a millisecond, L-graph-2702). Returns
@@ -311,23 +315,29 @@
   //: Paints the labels, each at its own lit-ness (see GC_FADE_MS): the ones
   //: placed this frame fade toward full, the ones placed last frame and not now
   //: fade out where they were (held as an offset from their dot, so a settling
-  //: layout carries them), and a label that changed place or words leaves a
-  //: ghost of its old self fading out. The collision pass only ever sees this
+  //: layout carries them). **A name is drawn once**: one that changes its side leaves the old one before it shows at
+  //: the new (a second copy fading over it read as doubled names while the map settled, L-general-9600), and one whose
+  //: words were cut to another length just changes them. The collision pass only ever sees this
   //: frame's labels: a name on its way out holds no space. Says whether
   //: anything is still mid-fade.
   function gcDrawLabels(ctx, s, placed, fadeStep, k, beforePaint = null) {
     const lit = s.labelLit || new Map();
-    if (!s.labelGhosts) s.labelGhosts = [];
     const next = new Map();
     let fading = false;
     const draws = [];
+    const leaving = [];
     for (const item of placed) {
       const node = s.byId.get(item.id);
       if (!node) continue;
       const spot = GC.gcNameSpot(node, item);
       if (node._labelSpot && node._labelA > 0 && node._labelSpot.key !== spot.key) {
-        s.labelGhosts.push({ node, spot: node._labelSpot, a: node._labelA });
-        node._labelA = 0;
+        node._labelA = gcFadeToward(node._labelA, 0, fadeStep);
+        if (node._labelA > 0) {
+          fading = true;
+          next.set(node.id, node);
+          leaving.push({ node, spot: node._labelSpot, a: node._labelA });
+          continue;
+        }
       }
       node._labelSpot = spot;
       node._labelA = gcFadeToward(node._labelA || 0, 1, fadeStep);
@@ -335,7 +345,6 @@
       next.set(node.id, node);
       draws.push({ node, spot: node._labelSpot, a: node._labelA, x: item.x, y: item.y });
     }
-    const leaving = [];
     for (const [id, node] of lit) {
       if (next.has(id) || !node._labelSpot || !Number.isFinite(node.x)) continue;
       node._labelA = gcFadeToward(node._labelA || 0, 0, fadeStep);
@@ -344,13 +353,6 @@
       next.set(id, node);
       leaving.push({ node, spot: node._labelSpot, a: node._labelA });
     }
-    s.labelGhosts = (s.labelGhosts || []).filter((ghost) => {
-      ghost.a = gcFadeToward(ghost.a, 0, fadeStep);
-      if (ghost.a <= 0 || !Number.isFinite(ghost.node.x)) return false;
-      fading = true;
-      leaving.push(ghost);
-      return true;
-    });
     s.labelLit = next;
     if (fading && beforePaint) beforePaint();
     if (!draws.length && !leaving.length) return fading;
@@ -372,10 +374,14 @@
     const say = (text, x, y, stroke, angle = 0) => {
       const [c, n] = [Math.cos(angle) * r, Math.sin(angle) * r];
       ctx.setTransform(c, n, -n, c, world.a * x + world.c * y + world.e, world.b * x + world.d * y + world.f);
-      if (stroke) {
-        ctx.lineWidth = 3;
-        ctx.strokeText(text, 0, 0);
-      } else ctx.fillText(text, 0, 0);
+      if (stroke) ctx.lineWidth = 3;
+      //: A Treemap's name may stand on two or three lines (`gcTreemapSeat`).
+      const lines = text.split("\n");
+      lines.forEach((line, i) => {
+        const at = (i - (lines.length - 1) / 2) * fontPx * 1.2;
+        if (stroke) ctx.strokeText(line, 0, at);
+        else ctx.fillText(line, 0, at);
+      });
     };
     //: **A name stands on a plate, not a halo** (INBOX 493: "labels in white
     //: over the lines"). The 3px card-coloured stroke around each glyph left
@@ -535,18 +541,29 @@
 
   //: A tree's names: shorter on a phone, and for a note with replies, so the line to them shows past it.
   function gcTreeCut(node, s) {
+    //: A category's stands before its notes' trunk (`treeWrap.layout`): cut to that room (`gcLabelText`), never left out.
+    if (s.layoutKind === "tree" && node.isGroup && node.nameRoom) return GC_LABEL_FULL;
     if (s.layoutKind === "tree" && s.dims?.w < GC_LABEL_NARROW_W) return GC_LABEL_NARROW_CUT;
-    //: A category's stands before its notes' trunk (`treeWrap.layout`): cut to that room, never left out.
-    if (s.layoutKind === "tree" && node.isGroup && node.nameRoom && node.depth === 1) {
-      const text = String(node.preview || "");
-      const room = node.nameRoom * s.transform.k - 24;
-      const width = gcLabelWidth(text, 12);
-      return width <= room ? Math.max(30, text.length) : Math.max(6, Math.floor((text.length * room) / width) - 1);
-    }
     return s.layoutKind === "tree" && node.isLeaf === false && !node.isGroup ? 20 : 30;
   }
 
-  function gcLabelText(node, s = gcTab, room = 0) {
+  //: The views that already show a note's category: its box, its branch or its cell.
+  const GC_FILED = new Set(["tree", "radial", "treemap", "tessellation"]);
+
+  //: `text` cut until it takes no more than `px` on screen.
+  function gcCutToPx(text, px) {
+    let out = text;
+    for (let n = text.length - 1; n >= 4 && gcLabelWidth(out, 12) > px; n--) out = gcLabelCut(text, n);
+    return out;
+  }
+
+  //: A tree's name has the way to the next column (`treeWrap.layout`), at any zoom; any other, what it was `asked` for.
+  function gcTreeReach(node, s, asked) {
+    return s.layoutKind === "tree" && node.nameRoom ? [true, Math.max(24, Math.floor(node.nameRoom * s.transform.k - 24))] : [false, asked];
+  }
+
+  function gcLabelText(node, s = gcTab, asked = 0) {
+    const [reach, room] = gcTreeReach(node, s, asked);
     //: A hub (four links or more) has the room of its own halo and is the name
     //: the map is read by, so it keeps ten characters more than the crowd.
     const hub = (s.adj.get(node.id) || { size: 0 }).size >= 4;
@@ -577,15 +594,18 @@
     if (kept && kept.s === s && kept.dup === s.dupTitles && kept.text === text && kept.cut0 === cut0 && kept.room === room && kept.pointed === pointed) return kept.out;
     const made = () => {
       const limit = s.tree || !(room > 0) ? cut0 : gcLabelRoomCut(text, cut0, room);
-      const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
+      const whole = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
+      const fitted = (tail) => (reach ? gcCutToPx(whole, room - gcLabelWidth(tail, 12)) : whole);
+      const cut = fitted("");
       //: A title another note shares says where this one is filed, or, filed
       //: together, when it was written (INBOX 1300 C41).
       if (!s.dupTitles || !s.dupTitles.has(text)) return pointed ? cut : gcLabelTail(text, cut, limit, s);
       //: Looked up in the set the render built, not found by a walk of every note per name (L-graph-49).
       const twin = s.dupTwinKeys ? s.dupTwinKeys.has(`${text}\u0000${node.category || ""}`) : false;
+      if (!twin && GC_FILED.has(s.layoutKind)) return cut; //: said once, by where it stands
       const at = Date.parse(node.created_at || "");
       const where = twin && Number.isFinite(at) ? clockOptions.day(new Date(at), { month: "short", day: "numeric" }) : node.category || "Unfiled";
-      return `${cut} (${where})`;
+      return `${fitted(` (${where})`)} (${where})`;
     };
     const out = made();
     node._labelKept = { s, dup: s.dupTitles, text, cut0, room, pointed, out };
@@ -763,5 +783,5 @@
     return { own, coversDisc, nearerOther };
   }
 
-  Object.assign(GC, { gcDotGrid, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcAddEveryLabel, gcAddMapLabels, gcLabelText, gcNamePad, gcLabelCut, gcLabelWidth, gcLinkSpark });
+  Object.assign(GC, { GC_LISTS, gcNameTall, gcDotGrid, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcAddEveryLabel, gcAddMapLabels, gcLabelText, gcNamePad, gcLabelCut, gcLabelWidth, gcLinkSpark });
 })();

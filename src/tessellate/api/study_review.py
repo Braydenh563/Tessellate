@@ -11,7 +11,7 @@ model or none (CHAT_PLAN decision 75). A set made from a note since made private
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -57,27 +57,12 @@ def passed(record: dict) -> bool:
     return bool(answered) and float(record.get("score") or 0) / answered >= PASS
 
 
-def _day_of(raw: object) -> date | None:
-    try:
-        return date.fromisoformat(str(raw or "")[:10])
-    except ValueError:
-        return None
-
-
-def due_day(record: dict, made: datetime | None) -> date | None:
-    """When a set is next due: its review record's day, else the day after it was made."""
-    kept = _day_of((record.get("review") or {}).get("due"))
-    if kept:
-        return kept
-    return made.date() + timedelta(days=1) if made else None
-
-
 def _sets(session: Session) -> list[tuple[date, str, str, str]]:
     """(due day, kind, name, the line that starts it) for each saved set that may be named, oldest due first."""
     out, shown = [], repo.open_sources(session)
     for doc in repo.marked_rows(session):
         record = repo.record_of(doc.properties)
-        day = due_day(record, doc.created_at) if record else None
+        day = repo.due_day(record, doc.created_at) if record else None
         if not record or not day or doc.is_private or not shown(doc):
             continue
         name = doc.title.split(": ", 1)[-1]

@@ -69,6 +69,7 @@ def _stage(file: str, *names: str) -> str:
 
 
 def test_a_private_turn_writes_nothing_and_says_so_to_the_server():
+    """The turn's checkpoint, save, stream and request run in node with every way out of the page trapped."""
     #: Every door out of the page records itself: the server and the browser's stores.
     traps = """
     const out = [];

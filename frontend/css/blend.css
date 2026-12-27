@@ -2171,25 +2171,6 @@
 /* A row being written in wears `is-editing` or `is-writing`; the gallery's list wears `is-gallery`. The element and the id
    inside `:not` never match: they keep these rules' weight where it was. */
 
-/* Whose note it is: the subject's own name in its own colour, under the date. A stripe down the row's side would say it
-   to nobody who does not know the colours by heart. */
-
-/* A subject's colour as ink: the same hue, dark or light enough to read. */
-:root[data-design="blend"] :where(.chip.category):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
-:root[data-design="blend"] :where(.blend-gloss):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
-:root[data-design="blend"] :where(.blend-due):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
-:root[data-design="blend"] :where(.blend-where):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
-:root[data-design="blend"] :where(.has-subject):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject) {
-  --subject-ink: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.47) c h);
-}
-:root[data-design="blend"][data-mode="dark"] :where(.chip.category):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
-:root[data-design="blend"][data-mode="dark"] :where(.blend-gloss):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
-:root[data-design="blend"][data-mode="dark"] :where(.blend-due):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
-:root[data-design="blend"][data-mode="dark"] :where(.blend-where):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject),
-:root[data-design="blend"][data-mode="dark"] :where(.has-subject):is(.chip.category, .blend-gloss, .blend-due, .blend-where, .has-subject) {
-  --subject-ink: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) c h);
-}
-
 /* --- phone ---------------------------------------------------------------------------------------------------------- */
 @media (max-width: 599.98px) {
   :root[data-design="blend"] .tab-page {
@@ -5006,11 +4987,15 @@
 }
 
 /* === a subject's room: everything about it, where its notes are listed =============================================== */
+/* A subject's colour as ink: the same hue, dark or light enough to read. */
 :root[data-design="blend"] .blend-room > h2 {
   margin: 0.25rem 0 0.9rem;
-  color: var(--subject-ink);
+  color: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.47) c h);
   font: 600 3rem / 1 var(--own-words);
   letter-spacing: -0.02em;
+}
+:root[data-design="blend"][data-mode="dark"] .blend-room > h2 {
+  color: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) c h);
 }
 :root[data-design="blend"] .blend-room-strip {
   width: fit-content;
@@ -9416,8 +9401,11 @@
   font-weight: 400;
 }
 :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category:not(#glide):hover {
-  color: var(--subject-ink, var(--ink));
+  color: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.47) c h);
   cursor: pointer;
+}
+:root[data-design="blend"][data-mode="dark"] #timeline-feed .timeline-row-meta > .chip.category:not(#glide):hover {
+  color: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) c h);
 }
 :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category > i,
 :root[data-design="blend"] #timeline-feed .timeline-row:not([data-open]) .timeline-row-meta > :not(.category),

@@ -94,6 +94,7 @@ def test_cut_names_with_one_prefix_are_told_apart_by_their_tails() -> None:
         "const GC_LABEL_ALL_MAX = 99999; const GC_LABEL_ZOOM = 1;\n"
         + _function(CANVAS, "gcLabelCut")
         + _function(CANVAS, "gcLabelTail")
+        + _function(CANVAS, "gcTreeReach")
         + _function(CANVAS, "gcLabelText")
         + """
 const mk = (id, preview) => ({ id, preview, category: "Work" });

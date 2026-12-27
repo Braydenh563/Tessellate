@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+import mimetypes
 import os
 import sqlite3
 import sys
@@ -160,6 +161,15 @@ def from_newer_version(db_path: Path) -> bool:
     return bool(row and ours) and not any(row[0] in text for text in ours)
 
 
+def _has_someone_in_it(connection) -> bool:  # noqa: ANN001
+    """Whether a password was set or a note written here: a database just built has neither."""
+    return any(
+        connection.exec_driver_sql(f'SELECT EXISTS (SELECT 1 FROM "{table}")').scalar()  # noqa: S608  # the two names below
+        for table in ("users", "entries")
+        if connection.exec_driver_sql("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).scalar()
+    )
+
+
 def _ensure_alembic_baseline(db_path: Path) -> None:
     """Make Alembic aware of this exact database, without ever running DDL
     against one that doesn't need it.
@@ -171,12 +181,14 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
     or *drop* is actually needed, which those two never could do (`core/
     database.py`'s own module docstring has said so from the start). So:
 
-    - No `alembic_version` table yet (every database before this function
-      existed, plus every fresh one `create_all()` just built) → **stamp**
-      to the baseline revision. Stamping records "this database is already
-      at revision X" without executing revision X's `upgrade()`, correct
-      here specifically because the schema already matches it by
-      construction, not because stamping is generally safe to reach for.
+    - No `alembic_version` row and nothing in it (a fresh one `create_all()`
+      just built) → **stamp** to head. Stamping records "this database is
+      already at revision X" without executing its `upgrade()`, correct
+      here because the schema already matches it by construction.
+    - No row, but a person's notebook (one from before this function
+      existed, v0.1.0) → stamp to the *baseline* and upgrade from there.
+      Its columns match too, but several revisions mend what the rows hold
+      (a private note's words in the log), and head would say they had run.
     - `alembic_version` already exists → a previous startup already
       stamped or migrated this database, so **upgrade** to head. A no-op
       when nothing newer than what's stamped has been added; applies any
@@ -226,6 +238,7 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
                 # Heads, not the one revision: more than one row made
                 # get_current_revision() raise and left Alembic off.
                 current = tuple(MigrationContext.configure(connection).get_current_heads())
+                lived_in = not current and _has_someone_in_it(connection)
         finally:
             probe_engine.dispose()
 
@@ -254,7 +267,7 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
         saved_root_level = root_logger.level
         saved_alembic_level = logging.getLogger("alembic").level
         try:
-            if not current:
+            if not current and not lived_in:
                 command.stamp(cfg, "head")
             else:
                 from alembic.script import ScriptDirectory
@@ -262,6 +275,9 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
                 from tessellate.core import startup_status
 
                 script = ScriptDirectory.from_config(cfg)
+                if lived_in:
+                    current = (script.get_base(),)
+                    command.stamp(cfg, current[0])
                 current = _settle_version_rows(script, db_path, current)
                 if current:
                     _safety_copy_before_migrating(cfg, current, db_path)
@@ -341,13 +357,13 @@ class DatabaseManager(IndexesMixin):
         stamped = self._schema_is_stamped()
         if not stamped:
             self._add_missing_columns()
-        self._rebuild_categories_unique_constraint()
         database_ids.make_ids_permanent(self.engine, Base.metadata)
-        if not stamped:
-            self._stamp_schema()
         self._backfill_inherited_workspaces()
+        self._name_file_types()
         self._drop_orphan_links()
-        self._ensure_fts5()
+        self._ensure_fts5(refill=not stamped)
+        if not stamped:  # last: a start cut off before the word index was mended does it again
+            self._stamp_schema()
         self._ensure_indexes()
         self._ensure_readings_view()
         # See _ensure_alembic_baseline's own docstring for why this is
@@ -399,30 +415,34 @@ class DatabaseManager(IndexesMixin):
         the cycle rather than break it.
         """
         search_index = importlib.import_module("tessellate.search.index")
+        index_store = importlib.import_module("tessellate.search.index_store")
 
-        with self.engine.begin() as connection:
-            created = search_index.ensure_table(connection)
+        #: Made and filled in one transaction. The empty table was saved first, so a start that ended in
+        #: between left the next one a table it took for a filled one, and no old note was ever found.
+        with self.session() as session:
+            connection = session.connection()
+            empty = index_store.left_empty(connection)
+            if empty:  # any other start only reads here, so a busy or read-only notebook opens
+                txguard.begin_write(connection)
+            empty = search_index.ensure_table(connection) or empty
             #: Every start: a notebook from before has it off.
             for table in ("search_index", "entries_fts"):
-                importlib.import_module("tessellate.search.index_store").secure_delete(connection, table)
+                index_store.secure_delete(connection, table)
+            if empty:
+                #: Only then: every write after this keeps itself in step (the module's `after_flush` hook).
+                search_index.rebuild(session)
+                search_index.stamp_reconciled(session)
             #: The repairs for older rows run once per release, and again after a crash (`index.reconciled`).
-            if search_index.reconciled(connection) and not (created or self._crashed):
-                return
-        if not created:
-            #: One catch-up read holds the start: a private note's file must not be findable even for a moment.
-            #: The rest wait for `catch_up_search_index` (L-general-7503).
-            with self.session() as session:
-                if search_index.reconcile_private_files(session):
-                    session.commit()
-            self.search_behind = True
-            return
-        # Only on the one startup that creates the table: every write after
-        # this keeps itself in step (see the module's `after_flush` hook), so
-        # this is a migration, not a recurring cost.
-        with self.session() as session:
-            search_index.rebuild(session)
-            search_index.stamp_reconciled(session)
+            done = empty or (search_index.reconciled(connection) and not self._crashed)
             session.commit()
+        if done:
+            return
+        #: One catch-up read holds the start: a private note's file must not be findable even for a moment.
+        #: The rest wait for `catch_up_search_index` (L-general-7503).
+        with self.session() as session:
+            if search_index.reconcile_private_files(session):
+                session.commit()
+        self.search_behind = True
 
     def catch_up_search_index(self) -> None:
         """What a notebook indexed by an older version lacks: boards and maps as they are held now, kinds since split
@@ -453,96 +473,6 @@ class DatabaseManager(IndexesMixin):
                 ]
                 session.add_all(defaults)
                 session.commit()
-
-    def _rebuild_categories_unique_constraint(self) -> None:
-        """Move `categories.name`'s UNIQUE from the column to (space, name).
-
-        `create_all` never touches an existing table and `_add_missing_columns`
-        only ever *adds* columns, so an existing database keeps whatever
-        constraints it was built with, and the one this replaces made a
-        second space unusable. `get_or_create_category` looks a name up under
-        the current space's filter; in another space it finds nothing, tries
-        to insert, and hits a UNIQUE that spans every space at once.
-        Reproduced as a **500 on `POST /entries`** the first time a note in a
-        new space wanted a category name the default space already had, 
-        which for ordinary names ("Work", "Ideas", "Uni") is immediately.
-
-        SQLite cannot drop a constraint, so this is the standard rebuild:
-        make the table with the right shape, copy every row, swap the names.
-        Guarded on actually finding the old single-column unique index, so it
-        runs exactly once per database and is a no-op on a fresh one (where
-        `create_all` has already built the correct shape) and on every
-        startup after the first.
-
-        Never allowed to stop the app from starting, the same rule
-        `_ensure_alembic_baseline` follows: a database that somehow cannot be
-        rebuilt still opens, with the old constraint and the old limitation,
-        rather than not opening at all.
-        """
-        try:
-            with self.engine.begin() as connection:
-                tables = {
-                    row[0]
-                    for row in connection.exec_driver_sql(
-                        "SELECT name FROM sqlite_master WHERE type='table'"
-                    ).fetchall()
-                }
-                if "categories" not in tables:
-                    return
-                stale = None
-                for index in connection.exec_driver_sql(
-                    "PRAGMA index_list('categories')"
-                ).fetchall():
-                    name, unique = index[1], index[2]
-                    if not unique:
-                        continue
-                    columns = [
-                        row[2]
-                        for row in connection.exec_driver_sql(
-                            f"PRAGMA index_info('{name}')"
-                        ).fetchall()
-                    ]
-                    if columns == ["name"]:
-                        stale = name
-                        break
-                if stale is None:
-                    return  # already the composite constraint, or never had one
-
-                _logger.info("rebuilding categories to scope its unique name per space")
-                connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
-                connection.exec_driver_sql(
-                    'CREATE TABLE "categories_rebuilt" ('
-                    " id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
-                    " name VARCHAR(100) NOT NULL,"
-                    " description TEXT,"
-                    " colour VARCHAR(16),"
-                    " icon VARCHAR(40),"
-                    " created_at DATETIME,"
-                    " workspace_id VARCHAR DEFAULT 'default' NOT NULL,"
-                    " CONSTRAINT uq_categories_workspace_name UNIQUE (workspace_id, name)"
-                    ")"
-                )
-                connection.exec_driver_sql(
-                    'INSERT INTO "categories_rebuilt" '
-                    " (id, name, description, colour, icon, created_at, workspace_id)"
-                    " SELECT id, name, description, colour, icon, created_at,"
-                    "        COALESCE(workspace_id, 'default') FROM categories"
-                )
-                connection.exec_driver_sql('DROP TABLE "categories"')
-                connection.exec_driver_sql(
-                    'ALTER TABLE "categories_rebuilt" RENAME TO "categories"'
-                )
-                connection.exec_driver_sql(
-                    "CREATE INDEX IF NOT EXISTS ix_categories_workspace_id"
-                    " ON categories (workspace_id)"
-                )
-                connection.exec_driver_sql("PRAGMA foreign_keys=ON")
-        except Exception:
-            _logger.warning(
-                "couldn't rebuild the categories table; spaces will still share "
-                "one category namespace on this database",
-                exc_info=True,
-            )
 
     def _backfill_inherited_workspaces(self) -> None:
         """Give a newly-scoped child row the space its parent note is in.
@@ -598,6 +528,15 @@ class DatabaseManager(IndexesMixin):
                     f"              AND p.workspace_id <> 'default')"
                 )
 
+    def _name_file_types(self) -> None:
+        """Files imported before 2026-12-27 were kept with no type, so an imported picture was never treated as one: not
+        drawn in its note, not read, not captioned. The name says it; the stored one, as a private file's own is sealed."""
+        with self.engine.begin() as connection:
+            rows = connection.exec_driver_sql("SELECT id, stored_name FROM attachments WHERE mime = 'application/octet-stream'").all()
+            typed = [(mime, row_id) for row_id, name in rows if (mime := mimetypes.guess_type(name)[0]) and mime != "application/octet-stream"]
+            if typed:
+                connection.exec_driver_sql("UPDATE attachments SET mime = ? WHERE id = ?", typed)
+
     def _drop_orphan_links(self) -> None:
         """Remove link rows whose source or target note no longer exists.
 
@@ -622,8 +561,10 @@ class DatabaseManager(IndexesMixin):
 
     @staticmethod
     def _model_signature() -> str:
-        """Every model table's column names and types, in a fixed order."""
-        return ";".join(
+        """Every model table's column names and types, in a fixed order. The number goes up when a start
+        could have stamped a database that still lacked a column, so each is looked at once more: 2, for
+        the `categories` rebuild that dropped the newer ones (L-general-6552)."""
+        return "2|" + ";".join(
             f"{table.name}({','.join(f'{column.name} {column.type}' for column in table.columns)})"
             for table in sorted(Base.metadata.tables.values(), key=lambda t: t.name)
         )

@@ -96,7 +96,8 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
-from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first
+from tessellate.core.calendar_words import (ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT,
+    WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first, without_link_names)
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [
@@ -435,7 +436,9 @@ _NO_DATE = lazy_compile(
 
 
 def _without_no_date(text: str) -> str:
-    """`text` with each such day blanked to a word of the same length, so every offset stays."""
+    """`text` with each such day, and each link's name (`without_link_names`), blanked to a word of the same
+    length, so every offset stays."""
+    text = without_link_names(text)
     if not ("9999" in text or "000" in text):
         return text
     return _NO_DATE.sub(lambda m: "x" * len(m[0]), text)
@@ -966,8 +969,9 @@ _SOURCES: dict[str, object] = {
     "phone": r"(?<![\w+])(?:\+\d{8,15}(?![\w])|(?:\+\d{1,3}[ .-]?)?(?:\(\d{1,5}\)[ .-]?)?\d{2,8}(?:[ .-]\d{2,8}){0,4}(?![\w]))",
     "tag": r"(?<![\w&#/])#([a-z][\w-]{0,40})",
     "at_person": r"(?<![\w.@])@([a-z][\w-]{0,30})",
-    "person": r"\b(?:(?i:with|call|ring|meet|email|text|ask|tell|phone|message|thank)|(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\.?)\s+(?!(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\b)([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b",
-    "place": r"\b(?i:in|to|at|from|near|visit|visiting)\s+(?:the\s+)?([A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})",
+    #: On one line: "# Site visit" above "Met Tom Hadley" is a heading and a sentence, never a visit to "Met Tom Hadley".
+    "person": r"\b(?:(?i:with|call|ring|meet|email|text|ask|tell|phone|message|thank)|(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\.?)[^\S\n]+(?!(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\b)([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b",
+    "place": r"\b(?i:in|to|at|from|near|visit|visiting)[^\S\n]+(?:the[^\S\n]+)?([A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})",
     "nth_in_month": _NTH_IN_MONTH,
     #: An early alert: "1 day before", "an hour before", "the day before".
     "alert": (

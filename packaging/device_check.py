@@ -43,7 +43,8 @@ WINDOWS = sys.platform == "win32"
 
 
 def say(text: str) -> None:
-    print(text, flush=True)
+    #: A Windows runner's console is cp1252: one "↵" in a page's text ended the whole run with its results unsaid.
+    print(text.encode(sys.stdout.encoding or "utf-8", "replace").decode(sys.stdout.encoding or "utf-8"), flush=True)
 
 
 def need(ok: object, words: str) -> None:
@@ -2078,6 +2079,178 @@ def check_installed_needle() -> str:
     return f"Needle, ticked in Setup, was in {took:.0f} s after the first sign-in, and runs the tools with no model server"
 
 
+def menu_of(user, icon: int):  # noqa: ANN001, ANN201
+    """The tray icon's own menu, opened as a right click opens it: (its handle, {words: (place, item)})."""
+    user.SetCursorPos(500, 500)
+    user.PostMessageW(icon, 0x0400 + 11, 0, 0x0205)  # pystray's WM_NOTIFY with WM_RBUTTONUP, what the shell sends it
+    menu = wait_for(lambda: [w for w in windows_of() if class_of(w[0]) == "#32768"], 20, "the tray's menu")[0][0]
+    hmenu = ctypes.c_void_p(user.SendMessageW(menu, 0x01E1, 0, 0))  # MN_GETHMENU
+    items = {}
+    for place in range(user.GetMenuItemCount(hmenu)):
+        words = ctypes.create_unicode_buffer(128)
+        user.GetMenuStringW(hmenu, place, words, 128, 0x400)
+        box = ctypes.wintypes.RECT()
+        user.GetMenuItemRect(None, hmenu, place, ctypes.byref(box))
+        items[words.value] = (place, ((box.left + box.right) // 2, (box.top + box.bottom) // 2))
+    return hmenu, items
+
+
+def check_installed_tray_companion() -> str:
+    """The installed app's tray "Show desktop companion", pressed in the real menu: the figure comes, see-through, and goes (L-general-7842)."""
+    port = 8801
+    u = user32()
+    u.SendMessageW.restype = ctypes.c_void_p
+    u.GetMenuItemCount.argtypes = [ctypes.c_void_p]
+    u.GetMenuState.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint]
+    u.GetMenuStringW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_int, ctypes.c_uint]
+    u.GetMenuItemRect.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p]
+    words = "Show desktop companion"
+
+    def figure():  # noqa: ANN202
+        return [w for w in windows_of(title="Tessellate companion") if class_of(w[0]) == "TessellateOverlayWindow" and w[3][2] - w[3][0] > 40]
+
+    with driven(fresh(), port, app=exe_in_setup()) as (window, _, ask):
+        icon = wait_for(
+            lambda: [w for w in windows_of(window[1], hidden=True) if class_of(w[0]).endswith("SystemTrayIcon")], 30, "the tray icon's window"
+        )[0][0]
+        hmenu, items = menu_of(u, icon)
+        need(words in items, f"the tray menu holds {list(items)}")
+        need(not u.GetMenuState(hmenu, items[words][0], 0x400) & 0x8, "ticked before anyone ticked it")
+        click(*items[words][1])
+        time.sleep(1)
+        u.ShowWindow(window[0], 6)  # minimised: the companion is due
+        began = time.time()
+        said = lambda: re.findall(r'desk companion[^"]*', json.dumps(ask("/logs?limit=500")))  # noqa: E731
+        try:
+            up = wait_for(figure, 30, "the figure")[0]
+        except AssertionError as none:
+            raise AssertionError(f"{none}; Logs: {said()[-6:]}") from None
+        took = time.time() - began
+        time.sleep(5)
+        box = figure()[0][3]
+        shot("tray-companion", (box[0] - 40, box[1] - 40, box[2] + 40, box[3] + 40))
+        seen = grab(box)
+        u.ShowWindow(up[0], 0)
+        time.sleep(0.5)
+        bare = grab(box)
+        u.ShowWindow(up[0], 8)
+        need(drawn_box(seen, bare), "the figure's window draws nothing")
+        wide, tall = seen.size
+        corners = [(2, 2), (wide - 3, 2), (2, tall - 3), (wide - 3, tall - 3)]
+        solid = [p for p in corners if max(abs(a - b) for a, b in zip(seen.getpixel(p), bare.getpixel(p), strict=True)) > 12]
+        need(not solid, f"a square card, not a see-through figure: solid at {solid} of {wide}x{tall}")
+        need(not [line for line in said() if "using the card window" in line], f"the card stood in for the figure: {said()[-6:]}")
+        hmenu, items = menu_of(u, icon)
+        need(u.GetMenuState(hmenu, items[words][0], 0x400) & 0x8, "the menu does not show the tick")
+        click(*items[words][1])
+        wait_for(lambda: not figure(), 15, "the figure gone after unticking")
+    return f"ticked in the tray's menu: the see-through figure ({wide}x{tall}) came {took:.0f} s after minimising, and left when unticked"
+
+
+ENGLISH = "The harvest supper is on Saturday evening."
+ENGLISH_HEARD = ("harvest", "supper", "saturday")
+GREEK = "Η συνάντηση είναι το Σάββατο"
+
+
+def printed(words: str, turn: int = 0) -> str:
+    """A photo of a printed line, as base64 PNG, turned `turn` degrees."""
+    import base64
+    import io
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    face = ImageFont.truetype("arial.ttf", 48)
+    page = Image.new("RGB", (1300, 320), "white")
+    ImageDraw.Draw(page).text((60, 120), words, font=face, fill="black")
+    out = io.BytesIO()
+    page.rotate(turn, expand=True, fillcolor="white").save(out, "PNG")
+    return base64.b64encode(out.getvalue()).decode()
+
+
+#: The Library's Upload, from the app's own page.
+UPLOAD = """async ([png, name]) => {
+  const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
+  const form = new FormData();
+  form.append("file", new Blob([bytes], {type: "image/png"}), name);
+  form.append("direct", "true");
+  return apiJson("/media/upload", {method: "POST", headers: authHeaders(), body: form});
+}"""
+
+
+def peak_memory(act) -> tuple[object, int]:  # noqa: ANN001
+    """`act()`, and the most memory in MB the app's processes held while it ran."""
+    most, over = [0], threading.Event()
+
+    def watch() -> None:
+        while not over.is_set():
+            said = powershell("(Get-Process Tessellate -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum").strip()
+            most[0] = max(most[0], int(said or 0) // 1_000_000)
+            over.wait(0.2)
+
+    watcher = threading.Thread(target=watch)
+    watcher.start()
+    try:
+        return act(), most[0]
+    finally:
+        over.set()
+        watcher.join()
+
+
+def check_installed_ocr() -> str:
+    """The installed app reads a photo with the reader it came with, cut off from the network, upright and on its side;
+    turns it off and on; then takes the Greek pack, cancelled once, and reads Greek (L-general-4668)."""
+    exe, port, rule = exe_in_setup(), 8802, "tessellate-check-no-network"
+    powershell(f"New-NetFirewallRule -DisplayName {rule} -Direction Outbound -Action Block -Program '{exe}'")
+    need(rule in powershell(f"Get-NetFirewallRule -DisplayName {rule} | Format-List DisplayName"), "the firewall rule was not made")
+    setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+    try:
+        with driven(fresh(), port, app=exe) as (_, page, ask):
+            row = lambda extra: next(e for e in ask("/extras?sizes=false")["extras"] if e["id"] == extra)  # noqa: E731
+            need(row("rapidocr")["installed"] and row("rapidocr").get("bundled"), f"RapidOCR does not come with the app: {row('rapidocr')}")
+            need(not ask("/ocr-readers?settled=true")["tesseract"], "Tesseract is here, so this proves nothing about RapidOCR")
+
+            def read(words: str, name: str, turn: int = 0, seconds: int = 120) -> tuple[str, dict]:
+                sent = page.evaluate(UPLOAD, [printed(words, turn), name])
+                meta = "/media/meta/" + sent["url"].rsplit("/", 1)[-1]
+                wait_for(lambda: ask(meta)["ocr_text"], seconds, f"words read off {name}")
+                return ask(meta)["ocr_text"], ask(meta)
+
+            (upright, shown), memory = peak_memory(lambda: read(ENGLISH, "page.png"))
+            need(all(w in upright.lower() for w in ENGLISH_HEARD), f"read {upright!r}")
+            turned, _ = read(ENGLISH, "turned.png", 90)
+            need(all(w in turned.lower() for w in ENGLISH_HEARD), f"on its side it read {turned!r}")
+            ask("/extras/rapidocr/bundled", {"on": False})
+            need(not row("rapidocr")["installed"], "turned off, it still says it is here")
+            try:
+                ask(f"/media/{shown['id']}/ocr", {})
+                need(False, "turned off, it still read")
+            except AssertionError as refused:
+                need("answered 4" in str(refused), str(refused))
+            ask("/extras/rapidocr/bundled", {"on": True})
+            again = ask(f"/media/{shown['id']}/ocr", {}, seconds=120)["ocr_text"]
+            need("supper" in again.lower(), f"turned on again it read {again!r}")
+            powershell(f"Remove-NetFirewallRule -DisplayName {rule}")
+            pack = "ocr-lang-greek"
+            ask(f"/extras/{pack}/install", {})
+            cancelled = ask("/tasks/cancel", {"kind": "extra", "name": pack})["stopped"]  # what the row's Cancel sends
+            wait_for(lambda: not row(pack)["installing"], 120, "the cancelled download to stop")
+            left = row(pack)["installed"]
+            if not left:
+                ask(f"/extras/{pack}/install", {})
+                wait_for(lambda: row(pack)["installed"], 600, f"the Greek pack ({row(pack)['step']})")
+            greek, _ = read(GREEK, "greek.png")
+            need("Σάββατο".casefold() in greek.casefold(), f"the Greek page read {greek!r}")
+            newer = ask("/extras/rapidocr/newer", seconds=120)
+            wrong = device_day.wrong(ask)
+    finally:
+        powershell(f"Remove-NetFirewallRule -DisplayName {rule} -ErrorAction SilentlyContinue")
+    how = "cancelled and installed again" if cancelled and not left else "installed (done before Cancel reached it)"
+    return (
+        f"no way out of the app: read {upright!r}, the same on its side, off and on; at most {memory} MB while reading; "
+        f"Greek {how}, read {greek!r}; newer version: {newer}; Setup is {setup.stat().st_size // 1_000_000} MB; errors in Logs: {wrong}"
+    )
+
+
 def check_public_network() -> str:
     """Windows calls this network public: other devices are kept out, and Settings says why (L-world-class-975)."""
     was = powershell("(Get-NetConnectionProfile | Select-Object -First 1).NetworkCategory").strip()
@@ -2399,15 +2572,21 @@ def check_fullscreen() -> str:
             hwnd = windows_of(title="Fit check")[0][0]
             toggle = window_fit.fullscreen_toggle(window)
             for name, maximise in (("maximised", True), ("small", False)):
-                u.ShowWindow(hwnd, 3 if maximise else 9)
+                u.ShowWindow(hwnd, 9)
                 time.sleep(1)
+                small = rect_of(hwnd)
+                if maximise:
+                    u.ShowWindow(hwnd, 3)
+                    time.sleep(1)
                 before = rect_of(hwnd)
-                toggle()
-                time.sleep(2)
+                way_in = rects_while(hwnd, toggle)
                 full = rect_of(hwnd)
-                way_back = rects_while(hwnd, toggle)
-                result[name] = (before, full, rect_of(hwnd), bool(u.IsZoomed(hwnd)), way_back)
                 shot(f"fullscreen-{name}-{system_dpi()}")
+                way_back = rects_while(hwnd, toggle)
+                zoomed = bool(u.IsZoomed(hwnd))
+                u.ShowWindow(hwnd, 9)  # the title bar's restore
+                time.sleep(1)
+                result[name] = (before, full, way_in, way_back, zoomed, small, rect_of(hwnd))
         except Exception as exc:  # noqa: BLE001 - reported below
             result["error"] = repr(exc)
         finally:
@@ -2415,12 +2594,13 @@ def check_fullscreen() -> str:
 
     webview.start(run)
     need("error" not in result and len(result) == 2, f"{result}")
-    for name, (before, full, after, zoomed, way_back) in result.items():
+    for name, (before, full, way_in, way_back, zoomed, small, restored) in result.items():
         need(full != before, f"{name}: full screen did not change the window")
-        need(after == before, f"{name}: {before} came back as {after}")
-        need(zoomed == (name == "maximised"), f"{name}: maximised reads {zoomed}")
+        need(way_in == [before, full], f"{name}: entering full screen went through {way_in}, more than one move")
         need(way_back == [full, before], f"{name}: leaving full screen went through {way_back}, a second jump")
-    return f"at {system_dpi()} dpi, one move back: {({k: v[:4] for k, v in result.items()})}"
+        need(zoomed == (name == "maximised"), f"{name}: maximised reads {zoomed}")
+        need(restored == small, f"{name}: restore gave {restored}, the window before was {small}")
+    return f"at {system_dpi()} dpi, one move each way: {({k: v[:2] for k, v in result.items()})}"
 
 
 def check_tray_maximised() -> str:

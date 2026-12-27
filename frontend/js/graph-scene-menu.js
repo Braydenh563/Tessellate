@@ -85,11 +85,7 @@
   const picker = document.getElementById("graph-layout");
   const flat = () => (graphLayout.scenes.includes(picker.value) ? null : picker.value);
   let before = flat() || "force";
-  const seen = () => {
-    //: The menu reads its options as it opens: a new scene is off it until it is asked for (`LOOK.offered`).
-    for (const option of picker.options) if (graphLayout.scenes.includes(option.value)) option.hidden = !LOOK.offered("scene", option.value, picker.value);
-    return (before = flat() || before);
-  };
+  const seen = () => (before = flat() || before);
   picker.addEventListener("change", seen);
 
   //: Handed the group's label once its rows stand after it: they move into a box of their own that the label names.

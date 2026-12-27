@@ -49,7 +49,9 @@ const advance = (ms) => {
   }
   clock = end;
 };
+const afterFrames = (fn) => setTimeout(fn, 1); // the next frame, 1 ms away here
 const listeners = {};
+let asks = 0;
 const anim = (name, iterations, state = "running") => ({
   name, playState: state, calls: [],
   effect: { getComputedTiming: () => ({ iterations }) },
@@ -59,9 +61,13 @@ const anim = (name, iterations, state = "running") => ({
 });
 const loops = [anim("shimmer", Infinity), anim("skirt", Infinity), anim("blink", 1), anim("rested", Infinity, "paused")];
 let shown = true;
+const figure = {
+  getAnimations: (o) => ((asks += 1), o?.subtree ? loops : []),
+  querySelectorAll: (q) => (q === ".atl-figure-box" ? ["box"] : []),
+};
 const document = {
   addEventListener: (type, fn, opts) => { (listeners[type] ||= []).push({ fn, capture: opts === true || !!opts?.capture }); },
-  getElementById: (id) => (id === "nm-buddy" && shown ? { getAnimations: (o) => (o?.subtree ? loops : []), querySelectorAll: (q) => (q === ".atl-figure-box" ? ["box"] : []) } : null),
+  getElementById: (id) => (id === "nm-buddy" && shown ? figure : null),
 };
 const woke = [];
 const atlasRigWake = (box) => woke.push(box);
@@ -99,7 +105,7 @@ advance(atlasTailCalm.scroll.quiet + 1);
 process.stdout.write(JSON.stringify({{ before, held, on, after: {_states()}, off: atlasTailCalm.scroll.on, wokeHeld, woke, rigHeld, rigAfter: atlasRigFrame.held }}));
 """
     )
-    # Collected after the input's own task (the rest's wake runs first), never in the event.
+    # Collected after the input's own frame (the rest's wake runs first), never in the event.
     assert got["before"]["shimmer"] == "running:"
     assert got["on"] is True
     assert got["held"] == {"shimmer": "paused:pause", "skirt": "paused:pause", "blink": "running:", "rested": "paused:"}
@@ -109,6 +115,21 @@ process.stdout.write(JSON.stringify({{ before, held, on, after: {_states()}, off
     # The tail's and the rig's frames, stopped while held, are woken once at the end.
     assert got["wokeHeld"] == 0 and got["woke"] == ["box"]
     assert got["rigHeld"] is True and got["rigAfter"] is False
+
+
+@needs_node
+def test_the_loops_are_asked_for_after_the_wheels_own_frame() -> None:
+    """`getAnimations` settles the page's style: before the frame it paid for all the scroll had written (the owner's lag
+    log, 2026-12-26: a timer of 100 ms, 97 of them forced layout, with nothing pressed)."""
+    got = _run(
+        """
+fire("wheel"); fire("wheel"); advance(0);
+const early = asks;
+advance(1); fire("wheel"); advance(5);
+process.stdout.write(JSON.stringify({ early, asks, on: atlasTailCalm.scroll.on }));
+"""
+    )
+    assert got == {"early": 0, "asks": 1, "on": True}
 
 
 @needs_node

@@ -67,7 +67,7 @@
     if (label) label.title = off ? `${cause} Answers use your notes only.` : ASK_AI_ON_TITLE;
     //: The Ask notice says the same sentence as the other surfaces (L-chat-777: one builder, no product
     //: name or address in the words); the exact cause waits in the action's hover text.
-    const action = document.querySelector("#ask-offline .ai-offline-split > button, #ask-offline > button");
+    const action = document.querySelector("#ask-offline > button");
     if (action && off && !action.title.includes(cause)) action.title = `${cause} ${action.title}`;
   }
 
@@ -600,6 +600,7 @@
   //: answer from the next turn on; Confirm pins them, said as the person's
   //: own word with the day. Each is a learned row, so the undo is its Delete.
   function citationVerdictRow(source, content) {
+    if (source.cited === false) return null; //: a note shown beside the writing (capture-close.js): no answer's line to judge
     const text = String(content || "");
     const parts = (source.parts || []).length
       ? source.parts

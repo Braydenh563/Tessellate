@@ -503,7 +503,8 @@ async function loadLibrary() {
 function libraryDockCount(shown, query) {
   const kind = LIBRARY_KINDS.find((k) => k.key === libraryKind);
   const whole = libraryDockCount.of(kind.key);
-  const many = kind.key === "all" ? "items" : kind.many || kind.label.toLowerCase();
+  //: An empty bin is headed by its name: "Items in the bin" read as though there were some.
+  const many = kind.key === "all" ? "items" : (whole || kind.key !== "archived") && kind.many || kind.label.toLowerCase();
   const one = kind.key === "all" ? "item" : kind.one || many.replace(/s$/, "");
   nounCount.dock("library", query ? shown : whole, one, many, whole);
 }

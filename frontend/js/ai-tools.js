@@ -307,19 +307,6 @@ async function applyFeatureModel(key, name, step = true) {
   }
 }
 
-//: The menu row every surface uses to reach the picker above. One label, one
-//: place, so the three surfaces cannot drift apart in wording.
-function featureModelMenuItem(key) {
-  return {
-    label: "ph:cube Model for this feature",
-    //: A static title on purpose. These menus are built once and the model
-    //: can change under them, so the state is named by the sheet, which is
-    //: built at the moment it opens, rather than by a row that would go stale.
-    title: "Pick the model this feature runs on",
-    run: () => openFeatureModelSheet(key),
-  };
-}
-
 //: **The model picker inside a surface.** The owner, 2026-09-23: "I want to be
 //: able to change the model I use within the features themselves using a model
 //: dropdown which pairs with the feature-specific model selections in
@@ -505,6 +492,7 @@ const MIRRORED_UI_EXTRAS = [
   "avatar-motion",
   "avatar-follow",
   "avatar-buddy",
+  "avatar-buddy-custom",
   "atlas-style",
   "assistant-avatar",
   "atlas-look",
@@ -517,7 +505,6 @@ const MIRRORED_UI_EXTRAS = [
   "tourDone",
   "activeTab",
   "graph-layout",
-  "looks-new",
   "graph-colour",
   "graph-view-names",
   "graph-size",
@@ -579,11 +566,14 @@ let uiStateOnServer = null;
 
 //: The payload, built from `localStorage`, in `mirroredUiKeys()` order so two
 //: of these are comparable as strings.
+//: A value past what the notebook holds (`UI_VALUE_MAX`, routes_settings.py) is left out, never cut: half a character or half a
+//: stylesheet on the second browser is worse than none.
+const UI_VALUE_MAX = 4000;
 function uiStatePayload() {
   const state = {};
   for (const key of mirroredUiKeys()) {
     const value = prefs.get(key, null);
-    if (value != null) state[key] = String(value).slice(0, 400);
+    if (value != null && String(value).length <= UI_VALUE_MAX) state[key] = String(value);
   }
   return state;
 }
@@ -595,7 +585,7 @@ function uiStatePayload() {
 function uiStateFingerprint(state) {
   const out = {};
   for (const key of mirroredUiKeys()) {
-    if (state[key] != null) out[key] = String(state[key]).slice(0, 400);
+    if (state[key] != null) out[key] = String(state[key]);
   }
   return JSON.stringify(out);
 }
@@ -754,9 +744,12 @@ function applyRestoredLook() {
   tabBarOrder.apply();
   applyAppearance();
   applyThemeChoice(appearancePref("theme"), false);
-  applyPalette(appearancePref("palette"), false);
+  applyPalette(activePalette(), false);
   renderBrandLogo();
   if (bgArtOn()) startBgArt();
+  //: The companion too, your own character's parts with it (L-general-8500).
+  window.nameMarkBuddyCustomReset?.();
+  window.syncNameMarkBuddy?.();
 }
 
 //: **Live sync between two open windows** (OPEN ledger 286). A change in one
@@ -803,9 +796,9 @@ window.addEventListener("storage", lookFromOtherWindow);
 // Which manual overrides are currently sitting on top of the theme. Shown in
 // the UI so "why isn't the theme's colour showing?" has a visible answer.
 const OVERRIDABLE_KEYS = [
-  "theme", "palette", "palette-own", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
-  "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
-  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
+  "theme", "palette", "palette-dark", "palette-own", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
+  "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash", "page-material",
+  "glass-sheen-strength", "bg-style", "bg-motion", "bg-lean", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
   "read-leading", "read-measure", "note-font", "code-font",
 ];
 
@@ -821,7 +814,8 @@ const LOOK_KEYS = [...OVERRIDABLE_KEYS, "bgArt"].filter((key) => !DEVICE_ONLY_KE
 
 function applyPalette(id, remember = true) {
   // "default" means "no palette overrides": the attribute is left off (`LOOK.put`).
-  if (remember) prefs.set("palette", id || "default");
+  //: A palette chosen is worn in both modes, until dark mode is given its own again.
+  if (remember) prefs.set("palette", id || "default"), prefs.remove("palette-dark");
   LOOK.show(id || "default");
   // The generative background paints from the accent, so it has to be rebuilt, 
   // and so does the dashboard constellation, for the same reason.
