@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tests: the Windows read-only day attaches the small disk read-only; a deny rule let a write through, so nothing was checked.
 - Windows: a maximised window that was minimised no longer reopens flagged maximised at its small size.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.
 - Chat with no model: "files" or "images" typed alone says again what else the Library holds, with counts.

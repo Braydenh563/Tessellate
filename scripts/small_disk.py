@@ -13,9 +13,6 @@ import sys
 import time
 from pathlib import Path
 
-#: Everyone, by its number: the name differs with the system's language.
-EVERYONE = "*S-1-1-0"
-
 
 def _ran(*command: str) -> bool:
     return subprocess.run(command, capture_output=True, check=False).returncode == 0
@@ -54,12 +51,15 @@ def umount(place: Path) -> None:
 
 
 def writable(place: Path, on: bool) -> bool:
-    """Turn the disk read-only, or back. Windows refuses the writes with a deny rule on the whole folder."""
+    """Turn the disk read-only, or back. Windows attaches the image again read-only: a deny rule let a write through."""
     if os.name != "nt":
         return _ran("mount", "-o", f"remount,{'rw' if on else 'ro'}", str(place))
-    if on:
-        return _ran("icacls", str(place), "/remove:d", EVERYONE, "/T", "/C")
-    return _ran("icacls", str(place), "/deny", f"{EVERYONE}:(OI)(CI)(WD,AD,WEA,WA,DE,DC)", "/T", "/C")
+    pick = f'select vdisk file="{_image(place)}"'
+    _diskpart(pick, "detach vdisk")
+    attached = _diskpart(pick, "attach vdisk" if on else "attach vdisk readonly")
+    #: The mount point is remembered with the volume; if it did not come back, this puts it there.
+    _diskpart(pick, "select partition 1", f'assign mount="{place}"')
+    return attached
 
 
 if __name__ == "__main__":
