@@ -51,7 +51,7 @@
       open.onupgradeneeded = () => open.result.createObjectStore("held", { keyPath: "id" });
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
-        const tx = open.result.transaction("held", mode);
+        const tx = open.result.transaction("held", mode, { durability: "strict" }); // on the disk before it is called kept: a power cut
         const request = act(tx.objectStore("held"));
         tx.oncomplete = () => { open.result.close(); resolve(request?.result); };
         tx.onerror = tx.onabort = () => { open.result.close(); reject(tx.error); };
@@ -75,7 +75,7 @@
       if (!text || !crypto.subtle) return null;
       return crypto.subtle.importKey("raw", toBytes(text), "AES-GCM", false, ["encrypt", "decrypt"]);
     };
-    const held = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
+    const held = { needed: told.needed, use: told.use, notebook: told.notebook, vault: await open(told.vault), space: await open(told.space), older: [] };
     //: From before the vault was given a new key: they open what was sealed with them, and seal nothing.
     for (const one of told.older || []) held.older.push({ vault: await open(one.vault), space: await open(one.space) });
     //: Ready before a lock, for then the key is gone: `tab`, the keys as the library in place of the browser's reads them.
@@ -309,6 +309,34 @@
     }
   }
 
+  // --- a board's changes ------------------------------------------------------------
+
+  //: What waits for the app on a board (whiteboard-instances.js) rests in the same store: a sealed row a change, and
+  //: one a picture it names. Each is one window's, by the name (`by`) that window holds a lock on while it is open.
+  const BOARD_SLOTS = ["board", "board-file"];
+  const rows = {
+    by,
+    read: async (slot) => (await run("readonly", (store) => store.getAll(IDBKeyRange.bound(`${slot}:`, `${slot}:\uffff`)))) || [],
+    //: One transaction: all of it, or none.
+    write: (put, gone = []) => run("readwrite", (store) => {
+      for (const id of gone) store.delete(id);
+      for (const row of put) store.put(row);
+    }),
+    //: `then` once the window of that name is gone, and in one window alone. Over plain http there are no locks: at once.
+    freed: (name, then) => (navigator.locks?.request ? navigator.locks.request(`held-files-${name}`, then) : Promise.resolve().then(then)),
+    locks: Boolean(navigator.locks?.request),
+    notebook: () => ring?.notebook ?? null,
+    needed: () => Boolean(ring?.needed),
+    has: (lock) => Boolean(ring && (ring.needed === false || sealer(lock))),
+  };
+  //: Something waits and no board has been opened: the boards' own code sends it, whatever page is open.
+  async function boardBack() {
+    if (window.wbInstances) return;
+    if (sessionStorage.getItem("wb-outbox")) return void ensureModule("boards"); // a page from before kept them on its tab
+    const names = new Set((await rows.read("board")).map((row) => row.by));
+    for (const name of names) if (name !== by) rows.freed(name, () => {}).then(() => ensureModule("boards"));
+  }
+
   // --- a box that uploads at once --------------------------------------------------
 
   //: Send a file that goes up the moment it is put in, holding it until it is there: a reload, a crash or a server
@@ -421,13 +449,14 @@
         await sweep();
       }
       retry();
+      boardBack().catch(() => {});
       onSurface("notes", () => settleCapture(shutLast));
     })().finally(() => { restoring = null; }));
   }
 
   //: A picture whose words were deleted leaves a row nothing names; a day is long enough to undo that.
   async function sweep() {
-    const rows = (await inTurn(() => run("readonly", (store) => store.getAll()))) || [];
+    const rows = ((await inTurn(() => run("readonly", (store) => store.getAll()))) || []).filter((row) => !BOARD_SLOTS.includes(row.slot));
     if (!rows.length) return prefs.remove(WAITING);
     if (window.keepWords?.waiting?.("captureDraft")) return;
     const box = [document.getElementById("entry-content")?.value, window.keepWords?.read?.("captureDraft"), prefs.get("captureDraft", "")].join(" ");
@@ -488,7 +517,7 @@
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
-  Object.assign(heldFilesKeep, { sealer, here: lockHere, onlyHere: () => stranded.size > 0 });
+  Object.assign(heldFilesKeep, { sealer, rows, waiting: () => prefs.set(WAITING, "1"), here: lockHere, onlyHere: () => stranded.size > 0 });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

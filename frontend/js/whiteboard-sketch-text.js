@@ -775,7 +775,7 @@
     if (wbInstances.outbox.waiting(sketch)) return; // its create, still waiting, carries this (L-whiteboard-109)
     const space = window.activeSpaceId?.();
     try {
-      wbInstances.outbox.check(sketch.data); // a fill picture still on this tab: held with it (L-whiteboard-118)
+      wbInstances.outbox.check(sketch.data); // a fill picture not sent yet: held with it (L-whiteboard-118)
       const saved = await apiJson(`/whiteboard/sketches/${sketch.id}`, {
         method: "PUT",
         body: JSON.stringify({

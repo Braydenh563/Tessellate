@@ -503,29 +503,41 @@
     row.y = siblings.length ? below(siblings) + wbMapGapBreadth() : parent.y;
   }
 
+  //: A provisional topic the server refused, taken back off the canvas with its Undo step.
+  function wbMapTopicOff(row) {
+    wbState.objects = (wbState.objects || []).filter((o) => o !== row);
+    const step = wbStacks.undo.find((e) => e.action === "create" && e.id === row.id);
+    if (step) wbDropUndoEntry(step);
+    wbScheduleRender();
+    return false;
+  }
+
   //: The provisional topic made real: POST it where the tidy put it, swap its
   //: id for the server's everywhere it is held (the row, its element, the
   //: selection, the Undo stacks), then write what the POST could not carry
   //: (its place among its siblings, the text typed so far) and the tidy's
   //: moves. Resolves true once it has its id, false when the server refused
-  //: it, in which case the topic is taken back off the canvas.
+  //: it, in which case the topic is taken back off the canvas. With no server
+  //: it is kept like any board item (the outbox) and has a waiting one's id.
   async function wbMapAdoptProvisional(row, { expand = null, origin = null, order = null } = {}) {
     const tempId = row.id;
+    const { outbox } = wbInstances, key = outbox.newKey();
     let made;
     try {
+      outbox.check({ parent_id: row.parent_id }); // under a topic still waiting: it waits too
       made = await apiJson(`/whiteboard/boards/${row.board_id}/nodes`, {
         method: "POST",
-        body: JSON.stringify({ kind: "topic", parent_id: row.parent_id, text: WB_MAP_NEW_TOPIC, x: row.x, y: row.y, width: row.width || undefined, height: row.height || undefined }),
+        body: JSON.stringify({
+          client_key: key, kind: "topic", parent_id: row.parent_id, text: WB_MAP_NEW_TOPIC,
+          x: row.x, y: row.y, width: row.width || undefined, height: row.height || undefined,
+        }),
       });
     } catch (err) {
       delete row._creating;
-      wbState.objects = (wbState.objects || []).filter((o) => o !== row);
-      const step = wbStacks.undo.find((e) => e.action === "create" && e.id === tempId);
-      if (step) wbDropUndoEntry(step);
-      toast(err.message || voiceLine("failed", "add that topic"), true);
-      wbScheduleRender();
-      return false;
+      if (api.later(err)) made = { id: outbox.keepTopic(row, key) };
+      else toast(err.message || voiceLine("failed", "add that topic"), true);
     }
+    if (!made) return wbMapTopicOff(row);
     row.id = made.id;
     const el = wbInstances.query(`.wb-object[data-id="${tempId}"]`);
     if (el) el.dataset.id = String(made.id);

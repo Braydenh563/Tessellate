@@ -410,8 +410,7 @@ window.addEventListener("pointercancel", () => { wbBulkBarBounds = null; }, true
 //: drag that begins the gesture, because only it knows what it changed.
 let wbGesture = null;
 //: A card, box or shape in the pointer is written only on release, so the page asks before a reload or a close takes it (L-world-class-97). A listener here, not a call in navigation.js: that file is boot, and this one loads lazily.
-//: So is a board change still on this tab (the outbox, L-general-6552).
-window.addEventListener("beforeunload", (event) => ((wbGesture?.move && !wbGesture.cancelled) || window.wbInstances?.outbox.size) && event.preventDefault());
+window.addEventListener("beforeunload", (event) => wbGesture?.move && !wbGesture.cancelled && event.preventDefault());
 
 
 window.addEventListener("pointerdown", (e) => { wbTrash.down = [e.clientX, e.clientY]; }, true);

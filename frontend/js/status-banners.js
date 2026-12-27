@@ -107,11 +107,6 @@ function noteServerDown() {
   scheduleServerDownRetry();
 }
 
-//: Board changes the last page left waiting (whiteboard-instances.js `carry`): the boards' own code sends them, whatever page is open.
-for (const [where, name] of [[window, "app-started"], [document, "tab-words-changed"]]) {
-  where.addEventListener(name, () => !window.wbInstances && sessionStorage.getItem("wb-outbox") && ensureModule("boards"));
-}
-
 //: Cheap to call on every successful request, not just from the retry poll:
 //: an ordinary request succeeding is the fastest possible sign the server is
 //: back, no reason to make someone wait out the backoff for it.
@@ -128,7 +123,7 @@ function noteServerUp() {
     serverDownNote = null;
   }
   flushNoteOutbox(); // notes kept on this device while it was gone
-  window.wbInstances?.outbox.flush(); // board writes kept on this tab (L-whiteboard-109)
+  window.wbInstances?.outbox.flush(); // board writes kept on this device (L-whiteboard-109)
   //: The pill read "Can't reach Tessellate" until its own next poll, half a minute or more.
   refreshModelStatus();
   //: A surface that failed while the server was gone reads again on screen now, as "Try again" would (L-ui-modernisation-420).

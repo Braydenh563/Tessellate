@@ -56,6 +56,7 @@
     wbPushUndo(entry);
     try {
       await apiJson(`/whiteboard/sketches/${d.id}`, { method: "DELETE" });
+      wbInstances.outbox.forget("sketch", [d.id]);
       wbState.sketches = wbState.sketches.filter((s) => s.id !== d.id);
       wbForgetLinks(links);
       await wbFmtState.linkEdge?.afterDelete(edgeEnds);
@@ -77,6 +78,7 @@
     wbPushUndo(entry);
     try {
       await apiJson(`/whiteboard/nodes/${d.id}`, { method: "DELETE" });
+      wbInstances.outbox.forget("node", [d.id]);
       wbState.nodes = wbState.nodes.filter((n) => n.id !== d.id);
       wbForgetLinks(links);
       wbScheduleRender();
@@ -123,6 +125,7 @@
           ? res.deleted.map((row) => row.id)
           : [d.id]
       );
+      wbInstances.outbox.forget("object", [...gone]);
       wbState.objects = wbState.objects.filter((o) => !gone.has(o.id));
       wbScheduleRender();
     } catch (e) {
@@ -177,6 +180,7 @@
     const nodes = new Set(res.nodes || []);
     const sketches = new Set([...(res.sketches || []), ...(res.links || []).map((link) => link.id)]);
     const objects = new Set((res.deleted || []).map((row) => row.id));
+    for (const [kind, ids] of Object.entries({ node: nodes, sketch: sketches, object: objects })) wbInstances.outbox.forget(kind, [...ids]);
     wbState.nodes = wbState.nodes.filter((n) => !nodes.has(n.id));
     wbState.sketches = wbState.sketches.filter((s) => !sketches.has(s.id));
     wbState.objects = (wbState.objects || []).filter((o) => !objects.has(o.id));
@@ -567,7 +571,7 @@
     };
     const sentText = JSON.stringify(body.data), space = window.activeSpaceId?.();
     try {
-      wbInstances.outbox.check(body); // a picture still on this tab: held with it (L-whiteboard-118)
+      wbInstances.outbox.check(body); // a picture not sent yet: held with it (L-whiteboard-118)
       const saved = await apiJson(`/whiteboard/objects/${d.id}`, {
         method: "PUT",
         body: JSON.stringify(body),

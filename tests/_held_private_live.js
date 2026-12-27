@@ -110,13 +110,14 @@ print(json.dumps(sorted(set(found))))
   await page.evaluate(([id, s]) => noteEditOutboxAdd(id, { content: "SECRET-note-edit" }, true, new TypeError("away"), s), [secretNote.id, shed]);
   await page.evaluate((s) => noteOutboxAdd({ content: "SECRET-note-new" }, null, new TypeError("away"), s), shed);
   await wait(1500);
-  const rest = () => page.evaluate(() => {
-    const board = JSON.parse(sessionStorage.getItem("wb-outbox") || "[]");
+  const rest = () => page.evaluate(async () => {
+    const board = await heldFilesKeep.rows.read("board");
     const notes = JSON.parse(localStorage.getItem("noteOutbox") || "[]");
     const readable = [];
     for (const store of [localStorage, sessionStorage]) {
       for (let i = 0; i < store.length; i++) if (store.getItem(store.key(i)).includes("SECRET")) readable.push(store.key(i));
     }
+    if (JSON.stringify(board).includes("SECRET")) readable.push("heldFiles");
     return {
       board: board.map((row) => row.sealed.scope).sort(),
       notes: notes.map((row) => (row.sealed ? row.sealed.scope : "plain")).sort(),

@@ -72,7 +72,6 @@
   const TAB_KEEPS = [
     "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
     "shelvesOfferDismissed", "update-ask-hidden", "doc-focus", "doc-focus-tools", "doc-focus-sidebar", "sealed-typed",
-    "wb-outbox", // board changes waiting for the app, sealed as they are written (whiteboard-instances.js `writeCopy`)
     "chat-open", // the open chat's number, never a private one's
   ];
   //: Things gathered by hand, sealed with the typed words and handed back.

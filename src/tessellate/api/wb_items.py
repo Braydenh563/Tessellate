@@ -8,7 +8,9 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 from __future__ import annotations
 
 import json
+import threading
 
+from contextlib import nullcontext
 from datetime import timedelta
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -51,6 +53,16 @@ def _made_by_key(db: Session, model: type, key: str | None):
     return whiteboard_repo.made_by_key(db, model, key) if key else None
 
 
+#: One create by key at a time: a slow answer and its resend, or the same change out of two windows, arrive together,
+#: and each would find no row under the key yet.
+_KEYED = threading.Lock()
+
+
+def one_by_key(key: str | None):
+    """What a create holds from its look for `key` to its commit; nothing without a key."""
+    return _KEYED if key else nullcontext()
+
+
 def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
     """A card's thread (decision 17), written only when the body names it: a
     PUT that leaves it out keeps what is stored, and an empty list is none."""
@@ -63,12 +75,13 @@ def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
 def create_node(
     node_in: WhiteboardNodeIn, db: Session = Depends(get_session)
 ) -> WhiteboardNode:
-    made = _made_by_key(db, WhiteboardNode, node_in.client_key)
-    if made is not None:
-        return made  # as it stands: a move made since the first send is not undone by the resend
-    node = _add_node(db, node_in)
-    node.client_key = node_in.client_key
-    db.commit()
+    with one_by_key(node_in.client_key):
+        made = _made_by_key(db, WhiteboardNode, node_in.client_key)
+        if made is not None:
+            return made  # as it stands: a move made since the first send is not undone by the resend
+        node = _add_node(db, node_in)
+        node.client_key = node_in.client_key
+        db.commit()
     db.refresh(node)
     return node
 
@@ -193,11 +206,12 @@ def create_sketch(
     sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
 ) -> WhiteboardSketch:
     #: A resend from the board outbox (L-whiteboard-109) answers with the sketch its key already made.
-    made = _made_by_key(db, WhiteboardSketch, sketch_in.client_key)
-    if made is not None:
-        return made
-    sketch = _add_sketch(db, sketch_in)
-    db.commit()
+    with one_by_key(sketch_in.client_key):
+        made = _made_by_key(db, WhiteboardSketch, sketch_in.client_key)
+        if made is not None:
+            return made
+        sketch = _add_sketch(db, sketch_in)
+        db.commit()
     db.refresh(sketch)
     return sketch
 
@@ -292,12 +306,13 @@ def _require_diagram_row(db: Session, body: WhiteboardObjectBase) -> None:
 def create_object(
     body: WhiteboardObjectIn, db: Session = Depends(get_session)
 ) -> WhiteboardObjectOut:
-    made = _made_by_key(db, WhiteboardObject, body.client_key)
-    if made is not None:
-        return _object_to_out(made)
-    obj = _add_object(db, body)
-    obj.client_key = body.client_key
-    db.commit()
+    with one_by_key(body.client_key):
+        made = _made_by_key(db, WhiteboardObject, body.client_key)
+        if made is not None:
+            return _object_to_out(made)
+        obj = _add_object(db, body)
+        obj.client_key = body.client_key
+        db.commit()
     db.refresh(obj)
     _process_image(db, obj)
     return _object_to_out(obj)

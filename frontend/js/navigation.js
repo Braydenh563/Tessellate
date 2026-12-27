@@ -1875,7 +1875,7 @@ window.addEventListener("beforeunload", (event) => {
   //: A private chat is gone with its tab (chat-private.js), and words in a Settings row's editor (row-edit.js) with a reload.
   const gone = chatConv.private && chatConv.turns.length;
   if (lockedByHand && !recordingLive()) return; //: Lock sealed the words, then loads the page afresh (`lockNow`)
-  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !window.wbInstances?.outbox.size && !gone && !document.querySelector(".row-editor.is-dirty")) return;
+  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !window.wbInstances?.outbox.unsafe && !gone && !document.querySelector(".row-editor.is-dirty")) return;
   event.preventDefault();
   event.returnValue = "";
 });

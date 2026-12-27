@@ -207,7 +207,7 @@ say([text.includes("secret") || text.includes("the bytes"), back.images[0].file.
         ("quick-note-files.js", 'heldFilesKeep("quick", '),
         ("attach-accept.js", 'heldFilesKeep("uploads", '),
         ("documents-md-actions.js", 'heldFilesKeep("uploads", '),
-        ("whiteboard-instances.js", "heldFilesKeep.hold("),
+        ("whiteboard-instances.js", "heldFilesKeep.pack({ files: [kept.file] }"),
         ("palette.js", 'heldFilesKeep("agent", '),
         #: A lazy file: the page's own hand-back can be over before it loads, so it asks as well.
         ("palette.js", 'if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);'),

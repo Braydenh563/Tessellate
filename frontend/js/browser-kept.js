@@ -63,6 +63,9 @@
     if (button) button.disabled = !any;
   }
 
+  //: Board changes waiting for the app (whiteboard-instances.js); null when the browser won't say.
+  const boardsHeld = async () => ((await ensureModule("heldFiles")) ? window.heldFilesKeep.rows.read("board").then((rows) => rows.length, () => null) : null);
+
   async function renderBrowserKept() {
     const [diagrams, steps] = await Promise.all([count(DIAGRAMS), count(STEPS)]);
     paint("clear-diagrams", diagrams ? `${nounCount(diagrams, "diagram")} kept so ${diagrams === 1 ? "it opens" : "they open"} at once. Drawn again when needed.` : "No diagram is kept here.", diagrams);
@@ -70,9 +73,10 @@
     const places = heldPlaces().length;
     paint("clear-places", places ? "The open tab, sorting, widths and folded groups." : "Every page opens as it does the first time.", places);
     const drafts = draftsHeld();
-    const waiting = (prefs.json("noteOutbox", []) || []).length;
+    const boards = await boardsHeld();
+    const waiting = (prefs.json("noteOutbox", []) || []).length + boards;
     const parts = [drafts && nounCount(drafts, "draft"), waiting && `${nounCount(waiting, "item")} waiting to be sent`].filter(Boolean);
-    paint("kept-drafts", parts.length ? `${parts.join(" and ")}. Only saving or emptying them where you wrote them clears them.` : "Nothing unsaved is kept here.");
+    paint("kept-drafts", parts.length ? `${parts.join(" and ")}. Only saving or emptying them where you wrote them clears them.` : boards === null ? "Could not read what is kept for the boards. Reload to try again." : "Nothing unsaved is kept here.");
   }
 
   SURFACES.wire("clear-diagrams", "click", async () => {

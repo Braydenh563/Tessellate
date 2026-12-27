@@ -41,7 +41,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import browser_keys, crypto, spacelock, vault
+from tessellate.core import browser_keys, crypto, spacelock, sync_state, vault
 from tessellate.core.atomic_io import loads_stored
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import impersonate_workspace
@@ -235,13 +235,16 @@ def file_key(
     False only where there is no vault, so nothing can be private; with one shut, no key is given.
     `older`: the ones from before the vault was given a new key, to open what was sealed with them."""
     dek = vault.key()
+    #: With sign-in off what waits is not sealed, so nothing else says which notebook it is of (two can share an address).
+    notebook = sync_state.device_id(config.data_dir)
     if dek is None:
-        return {"needed": vault.exists(session), "use": None, "vault": None, "space": None}
+        return {"needed": vault.exists(session), "use": None, "vault": None, "space": None, "notebook": notebook}
     inside = private_space.is_private_space(session, session.info.get("workspace_id"))
     shut = not spacelock.opened(x_auth_token)
     older = [{**one, "space": None if shut else one["space"]} for one in browser_keys.older(config.data_dir, dek)]
     return {
         "needed": True,
+        "notebook": notebook,
         "use": "space" if inside else "vault",
         "vault": browser_keys.made_from(dek, "vault"),
         "space": None if shut else browser_keys.made_from(dek, "space"),

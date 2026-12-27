@@ -315,7 +315,8 @@ api.refuse = async (response, path, fetchOptions, silent, write) => {
   //: conflict's 409 carries the text another window saved,
   //: `editConflictPrompt`) can read it rather than parse a message.
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
-  if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
+  //: Not for a change sent to the space it was made in, which need not be the one on screen (the board outbox).
+  if (detail.code === "unknown_space" && !new Headers(fetchOptions.headers).has("X-Held-For")) setActiveSpace(SPACE_ALL);
   if (response.status < 500) toast.refused.add(errMsg);
   throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail, write });
 };
