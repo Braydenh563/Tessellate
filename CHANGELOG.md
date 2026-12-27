@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Documents, Live view: Up from the first line, Ctrl+A and Backspace stop at the words; properties no longer open as raw front matter.
 - A table's column handles no longer stand over the sentence straight above it.
+- A bracket of several sources, `[@a; @b]` (Pandoc), is read as one citation, on the page and in the file.
 - The word suggestion list closes when the caret leaves it (a click, arrows, Home, moving between table cells).
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
 - Asking which key opens the command palette answers with the one key.

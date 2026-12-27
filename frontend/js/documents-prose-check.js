@@ -139,7 +139,7 @@
     //: **A source is a record, not prose** (a tester's citation became `[@stick gold-2005]` at one press of the tick): its line
     //: at the foot, a citation's key and place, and the name a caption or a line is pointed at by.
     /^\[@[^\]\s]{1,40}\]:.*$/gm,
-    /\[-?@[^\]\n]{1,101}\]/g,
+    /\[-?@[^\]\n]{1,300}\]/g,
     /(?<=[ \t])\^[A-Za-z0-9][A-Za-z0-9-]{0,31}(?=[ \t]*$)/gm,
   ];
   //: **The words of a link** are the writer's label for an address, a name or a
