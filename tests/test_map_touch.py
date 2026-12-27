@@ -1,0 +1,45 @@
+"""Source text: one rule (no gesture reads a raw touch event) is only reachable by a real finger.
+
+Mind maps by finger: where a gesture's pointer is, and what follows from it."""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+JS = ROOT / "frontend" / "js"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_point_of_a_finger_gesture_is_the_finger() -> None:
+    """A d3 drag event from a finger wraps a TouchEvent, which has no clientX (two phone
+    topics could not be linked: "non-finite" from d3.pointer). The mouse event is itself."""
+    source = (JS / "whiteboard-drag.js").read_text(encoding="utf-8")
+    helper = re.search(r"  function wbEventPoint\(event\) \{.*?\n  \}\n", source, re.S)
+    assert helper, "wbEventPoint is gone"
+    script = helper.group(0) + r"""
+const finger = { clientX: 12, clientY: 34 };
+const ended = { sourceEvent: { sourceEvent: { changedTouches: [finger], touches: [] } } };
+const moving = { sourceEvent: { changedTouches: [finger], touches: [finger] } };
+const mouse = { sourceEvent: { clientX: 5, clientY: 6 } };
+console.log(JSON.stringify([wbEventPoint(ended), wbEventPoint(moving), wbEventPoint(mouse)].map((p) => [p.clientX, p.clientY])));
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert run.stdout.strip() == "[[12,34],[12,34],[5,6]]", run.stderr
+
+
+def test_no_board_gesture_reads_a_raw_touch_event() -> None:
+    """Source text: the fault is a read that only a real finger reaches, so what is pinned is
+    that every gesture reads its point through `wbEventPoint`, not the event itself."""
+    raw = re.compile(r"d3\.pointer\(event\b|sourceEvent\.(client|page)[XY]|const source = event\.sourceEvent;")
+    hits = [
+        f"{path.name}:{number}"
+        for path in sorted(JS.glob("whiteboard*.js"))
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if raw.search(line)
+    ]
+    assert not hits, hits

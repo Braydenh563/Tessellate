@@ -740,7 +740,7 @@
     const rect = wbCanvasOriginRect();
     const screenCx = boardCx * transform.k + transform.x + rect.left;
     const screenCy = boardCy * transform.k + transform.y + rect.top;
-    return wbAngleFromCenterDeg(screenCx, screenCy, sourceEvent.clientX, sourceEvent.clientY, shiftSnap);
+    return wbAngleFromCenterDeg(screenCx, screenCy, wbEventPoint(sourceEvent).clientX, wbEventPoint(sourceEvent).clientY, shiftSnap);
   }
 
   //: A shape's drawn group, path and hit path, for a drag to write to.

@@ -178,6 +178,14 @@
     }
   }
 
+  //: Where a gesture's pointer is. A finger's d3 event carries a TouchEvent, which has no
+  //: `clientX`: `d3.pointer` and a raw read both gave NaN, so no touch could link or re-hang a topic.
+  function wbEventPoint(event) {
+    let source = event;
+    while (source?.sourceEvent) source = source.sourceEvent;
+    return source?.changedTouches?.[0] || source?.touches?.[0] || source;
+  }
+
   function dragStart(event, d) {
     // Eraser/delete don't move cards: a swipe meant to erase a run of cards
     // must not also drag the first one it touches out from under the pointer.
@@ -188,7 +196,7 @@
       // specific corner stays pinned there through a later resize, `null`
       // (nothing near enough) is the free/floating case, resolved fresh every
       // render in `wbLinkEndpoints` instead of frozen at drag-start.
-      const [startX, startY] = d3.pointer(event, wbInstances.layer("wb-zoom-group"));
+      const [startX, startY] = d3.pointer(wbEventPoint(event), wbInstances.layer("wb-zoom-group"));
       d.linkSourceAnchor = wbNearestAnchor(d._linkKind || "node", d, startX, startY);
       wbLinkDragActive = true;
       wbShowAnchorHints(d._linkKind || "node", d, d.linkSourceAnchor);
@@ -254,7 +262,7 @@
       wbLinkDragActive = false;
       wbClearAnchorHints();
 
-      const [mx, my] = d3.pointer(event, wbInstances.layer("wb-zoom-group"));
+      const [mx, my] = d3.pointer(wbEventPoint(event), wbInstances.layer("wb-zoom-group"));
 
       const sourceKind = d._linkKind || "node";
       const hit = wbLinkCandidateAt(mx, my, sourceKind, d.id);
@@ -368,5 +376,6 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbObjectPaintKey, wbLinkSketchIndex, wbParsedLink, wbLinkedSketchesFor, wbUpdateLinkedSketches, dragStart, dragEndNode });
+  Object.assign(window, { wbObjectPaintKey, wbLinkSketchIndex, wbParsedLink, wbLinkedSketchesFor, wbUpdateLinkedSketches,
+    dragStart, dragEndNode, wbEventPoint });
 })();
