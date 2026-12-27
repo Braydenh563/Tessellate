@@ -120,7 +120,7 @@ HELP_TOPICS: list[dict] = [
             "## Run one\n- Built-in skills ship with the app; add your own in Settings, Skills (New skill).\n"
             "- A skill uses the AI's tools, so it does the work, not just describes it.\n"
             "- Start a Chat message with dry run: and Atlas says what it would change, without changing it.\n"
-            "- A finished run ends with Run again: the last run's inputs reopen, and OK starts it.\n"
+            "- A step that asks you something waits for your reply; a finished run ends with Run again.\n"
             "- Untick a wrong tag or link, then Confirm.\n"
             "- A skill can also be a Markdown file saved in the skills folder that Settings, Skills names; it is listed without a restart.\n"
             "- A skill another program saved is marked From and its name in the Library.\n"
