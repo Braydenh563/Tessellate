@@ -134,9 +134,8 @@ def _busy() -> int:
 
 def stirring() -> bool:
     """A request is being answered, or one arrived within the last `CALM_SECONDS` (`LOCKED_CALM_SECONDS` before the
-    first unlock). Never while a restore holds the pool: it is itself a request being answered, so the launch work it
-    waits for waited for it in turn, 12 s a step, and a backup put back soon after a start was refused."""
-    if jobs.pool().is_held():
+    first unlock). Never while a request waits for the running jobs to end: to stand aside then is to hold it up."""
+    if jobs.wanted_idle():
         return False
     if pulse["waiting"] > 0 or _busy():
         return True
@@ -163,7 +162,8 @@ def turn() -> Iterator[None]:
 class Turns:
     """Launch work in small pieces that a page never waits behind: call `rest` between them. It sleeps a moment after
     every few milliseconds of work, which lets a request in, and then while the app is `stirring`. One
-    thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran."""
+    thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran. A stopped job ends
+    here (`jobs.JobStopped`)."""
 
     WORK, REST, LONGEST = 0.005, 0.002, 1.0
 
@@ -171,6 +171,7 @@ class Turns:
         self._since = time.monotonic()
 
     def rest(self) -> None:
+        jobs.check_stop()
         now = time.monotonic()
         if now - self._since < self.WORK:
             return

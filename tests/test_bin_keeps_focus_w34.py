@@ -46,8 +46,8 @@ const entryListItems = () => rows;
 const uiTiming = () => ({ duration: 0, easing: 'linear' });
 const noteWindow = { fill: (li) => li };
 const api = async () => {};
-// The toast asks how many reminders the note leaves set: none here.
-const apiJson = async () => ({ counts: {} });
+// The toast says how many reminders the note leaves set (item-words.js): none here.
+const remindersStay = async () => "";
 const pushUndo = () => ({});
 const settleUndoFromToast = () => {};
 const toastAction = () => {};

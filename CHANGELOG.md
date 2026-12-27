@@ -10,6 +10,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
 - Restoring a backup soon after a start works: the start-up work it waits for no longer waits for it in turn, which ended
   in "A background job is still running".
+- Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
+- Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
+- Chat: "what are my most common tags" has its cards again, each with its share of the notes and its newest one, above the list of notes.
+- Chat: an answer about something that changed cites both notes, and a changed mind reads "You changed your mind: ...".
+- The clock in the status bar, when turned on, stands with the bar's other facts rather than among its buttons.
+- Chat: "tell me about courses & study" over many notes is again the counted overview of how the semester went; by theme it had become a list of lines. A person in many notes is still told by theme.
+- Chat: "how do I delete a note" answers that it goes to the bin, where Restore brings it back; it had answered "Bin ends the Notes sidebar."
+- Still open: the number on its Dashboard tab follows a job done anywhere, on a card or in Chat; it waited until the tab was opened again.
+- Timeline: a day picked in the month under the month name now moves the list to that day, clear of the sticky month heading; before, only the strip of days moved.
+- Keyboard: the focus ring is whole on a clock widget's Start, the first row of the chat list and the Library's kind chips on a phone; an edge was cut off it.
+- Boards: a shape drawn while a board was still loading left the screen until the next open; it stays now, and a new board is asked for once instead of twice.
+- Searching "last month" or "last year" means the calendar's month or year, as Chat already counts them; "the past month" is still the last 30 days.
+- On a phone, a notice such as "3 reminders are due" waits while the search page is open, instead of standing on the first results; an error or an Undo still shows at once.
 - A code editor file that cannot load no longer makes the app say the server is down and refuse to save; the plain text box works as intended.
 - Find anything and the other full-screen search panels stop the bars under them drawing glass, so they no longer blur behind the panel.
 - The timeline no longer cuts an entry at "Dr." or another abbreviation, and a very long run of punctuation in a plan no longer stalls a reply.
@@ -52,6 +65,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: the Windows kill and companion-card checks read the notebook under test and find Python in a picked run; a `map-zoom` device check times the mind map there.
 - Setup: the packages you picked begin installing at start-up even while you are using the app.
 - Tests: the Windows reliability checks now fill and lock a real small disk, remove their own log, run without fork, and keep their output when stopped.
+- Timeline: a past year opens on its newest month with something in it, a year typed alone in the search is that year, and Today leaves a past range.
+- Timeline on a phone: a day pressed in Year opens on that day, days a note only names have their dot, and the day page button no longer pushes the days down.
+- Timeline: the kinds button keeps its width, Today leaves the calendar's head in view, a search that cannot reach the app says so, and the month picker's arrow keys reach days ahead.
 - A notice that comes while you are looking at the background alone waits, and has its whole time once you are back; it was gone before you could read it.
 - The chat's "Composer" badge no longer opens its card, and takes the keyboard with it, because an answer scrolled it under a mouse at rest; a mouse that moves over it still opens it, and what you are typing keeps the keyboard.
 - Chat: "tick the first one" ticks the first promise of the list just shown, instead of asking which one.
@@ -62,6 +78,8 @@ below). Versioning is `0.x` while the app stabilises.
 - A note's Earlier versions no longer repeat the newest change as an empty row; the "Now" card says when it was made and by whom.
 - A reminder typed as "Dinner 7pm sat" is called Dinner, and "report due end of month" keeps its small letters.
 - The "Tessellate is not running" page opens your notebook again by itself once Tessellate starts; no need to press Retry.
+- Quick find's command rows are a full 44px under a finger (were 36.9px).
+- A crowded status bar shrinks Guide to its compass before anything is cut off (Redo lost 23px at 600px while the agent worked).
 - The graph's Trace no longer calls a five-step route the shortest beside a three-step one: the first route is the strongest, and says why.
 - The Dashboard no longer raises an error when it is resized while it is still loading.
 - A person's page: the Contact button shows its whole word instead of running under the menu beside it.

@@ -3618,6 +3618,19 @@ aside[data-resizable="1"] {
 /* The Timeline's dock on a phone is two rows (DESIGN.md, "Page anatomy"): the title with its `?`, the feed, table and
    calendar switch (L-general-4722: Calendar was inside Options); then the search, Kinds and Options, their icons
    alone, and Today. */
+/* The kinds button keeps one width whatever it says (L-timeline-13101). */
+.dock[data-dock-name="timeline"] #timeline-kinds-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.dock[data-dock-name="timeline"] #timeline-kinds-label::after {
+  content: attr(data-widest);
+  visibility: hidden;
+  height: 0;
+}
+
 @media (max-width: 599.98px) {
   .dock[data-dock-name="timeline"] .dock-find,
   .dock[data-dock-name="timeline"] .dock-arrange,
@@ -3648,6 +3661,7 @@ aside[data-resizable="1"] {
   }
   .dock[data-dock-name="timeline"] #timeline-kinds-label {
     position: absolute;
+    display: block;
     clip-path: inset(50%);
   }
   .dock[data-dock-name="timeline"] :is(.timeline-options-word, .dock-menu > summary > .dock-menu-caret) {
@@ -3664,14 +3678,17 @@ aside[data-resizable="1"] {
    rule (40%, `phonechrome.js`), and 4.8px less puts it at 335. */
 @media (max-width: 599.98px) {
   .timeline-daystrip {
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-2) var(--space-1);
+    justify-content: space-between;
     margin-bottom: var(--space-2);
   }
   /* The day's page is offered once a day is pressed: at rest the head's one row is full. */
   .timeline-day-page:not(.is-picked) {
     display: none;
   }
+  /* After the days, so pressing a day never moves the strip under the finger (L-timeline-13105). */
   .timeline-day-page {
+    order: 2;
     flex: 1 1 100%;
   }
   /* Room to scroll the last row clear of the floating Today button. */
@@ -3679,8 +3696,11 @@ aside[data-resizable="1"] {
     padding-bottom: calc(var(--target-min) + var(--space-5));
   }
   .timeline-daystrip-head {
+    display: contents;
+  }
+  .timeline-days {
+    order: 1;
     flex: 1 1 100%;
-    justify-content: space-between;
   }
   /* Four items in 330px: the month gives up some of its fixed width (the
      later arrow still stays put while it changes) so the year menu stays in

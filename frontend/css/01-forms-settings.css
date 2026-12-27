@@ -3214,6 +3214,9 @@ body.notebook-locked #toast-box {
   pointer-events: auto;
 }
 /* Over the focused control it would hide (status.js, WCAG 2.4.11). */
+#toast-box > .toast.is-waiting {
+  display: none;
+}
 #toast-box.is-yielding > .toast.toast {
   opacity: 0.12;
   pointer-events: none;

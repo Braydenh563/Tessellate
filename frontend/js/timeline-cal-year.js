@@ -53,7 +53,10 @@
       if (look.group === "category") cell.style.setProperty("--swatch", categoryDotColour(lead || "Uncategorised"));
     }
     cell.classList.toggle("is-today", key === look.today);
-    if (look.phone) return cell;
+    if (look.phone) {
+      cell.dataset.day = key;
+      return cell;
+    }
     const holiday = timelineCal.holidays[key];
     const extra = [holiday && `${holiday}, a public holiday`, ...(timelineCal.birthdays[key] || []).map(birthdayWords)].filter(Boolean);
     cell.classList.add("timeline-cal-stop");
@@ -67,9 +70,22 @@
 
   const birthdayWords = (b) => birthdays.who(b);
 
-  function openMonth(first) {
+  //: A phone's whole month is the target (its days are under 24px): the day the finger landed on is the one opened.
+  function pressedDay(event) {
+    const grid = event?.target.closest("section")?.querySelector(".timeline-cal-yeargrid");
+    const box = grid?.getBoundingClientRect();
+    if (!box || !event.clientY || event.clientY < box.top || event.clientY > box.bottom) return null;
+    const away = (cell) => {
+      const at = cell.getBoundingClientRect();
+      return Math.hypot(event.clientX - at.x - at.width / 2, event.clientY - at.y - at.height / 2);
+    };
+    return [...grid.querySelectorAll("[data-day]")].sort((a, b) => away(a) - away(b))[0]?.dataset.day;
+  }
+
+  function openMonth(first, event) {
     timelineCal.stepped = false;
-    timelineCal.focus = timelineCal.focus.slice(0, 7) === first.slice(0, 7) ? timelineCal.focus : first;
+    const kept = timelineCal.focus.slice(0, 7) === first.slice(0, 7) ? timelineCal.focus : first;
+    timelineCal.focus = pressedDay(event) || kept;
     timelineCal.parts.span("month");
   }
 
@@ -83,7 +99,7 @@
     const words = `${MONTH.format(start)} ${start.getFullYear()}`;
     const lead = rows.length ? leading(rows, look.group, look.only, look.order) : "";
     const how = look.weeks ? ", week by week" : "";
-    const name = smallButton(MONTH.format(start), `Open ${words}${how}: ${facts(rows.length, lead)}`, () => openMonth(first));
+    const name = smallButton(MONTH.format(start), `Open ${words}${how}: ${facts(rows.length, lead)}`, (event) => openMonth(first, event));
     name.classList.add("timeline-cal-yearname");
     name.setAttribute("aria-label", name.title);
     const grid = document.createElement("div");
