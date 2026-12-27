@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Phone: a tapped note link goes to its note at once. The jump waited for the next press, so Back landed with the note you came from off screen.
 - A note with no title read beside the page shows its first words once, not as the heading and again as the text.
 - An empty bin is headed Bin, not "Items in the bin".
 - A note one line longer than its card shows that line instead of a Show more button taller than it, so a list of four keeps its fourth item.

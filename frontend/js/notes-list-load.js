@@ -104,12 +104,17 @@ renderEntries.afterHeld = function (appendOnly, held) {
   const state = { appendOnly };
   state.done = new Promise((resolve) => {
     const kinds = ["pointerup", "pointercancel", "keyup", "click"];
-    const look = () => setTimeout(() => {
+    const draw = () => {
       if (held()) return;
+      clearInterval(timer);
       for (const kind of kinds) document.removeEventListener(kind, look, true);
       renderEntries.afterHeld.owed = null;
       resolve(renderEntries(state.appendOnly));
-    }, 0);
+    };
+    const look = () => setTimeout(draw, 0);
+    //: A finger's tap leaves the button `:active` through its click, and nothing fires when that ends
+    //: (L-general-10301: a tapped note link's jump waited for the next press, so it drew under the Back).
+    const timer = setInterval(draw, 200);
     for (const kind of kinds) document.addEventListener(kind, look, true);
   });
   renderEntries.afterHeld.owed = state;
