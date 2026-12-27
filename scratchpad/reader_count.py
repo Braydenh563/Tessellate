@@ -36,6 +36,10 @@ VERDICT = {
     "src/tessellate/ai/composer_money.py": "not a reader: `_SUM` is a mask inside `_IN` that finds where a figure stands in 'sold the bike for £80', to tell money that came in from money paid; no word becomes a value, recognise reads the amounts",
     "src/tessellate/ai/librarian.py": "not a reader: `_NAMES_DAYS` is a mask that tells whether small talk names a day to come, so the prompt states the week ahead; no word becomes a date, window or quantity",
     "src/tessellate/ai/composer_overview.py": "not a reader: `_A_TIME` is a mask that keeps 'my week' from being the subject of a summary; no word becomes a value, recognise reads the window",
+    "frontend/js/entry-card.js": "not a reader: a mask that cuts a meeting point's own bracket, `(10 min)`, off the card's line; no word becomes a value",
+    "frontend/js/contact-brief.js": "not a reader: a mask over the day the page has just written itself, so `Today` stands without `on` in a sentence; no word becomes a value",
+    "src/tessellate/ai/ask_meals.py": "not a reader: `tonight`, `today`, `tomorrow` in `_END` are a mask that lets a meal question end in a day word; no word becomes a value",
+    "src/tessellate/ai/told_done.py": "not a reader: its day words are masks that cut `today`, `yesterday` off what the person says they did; no word becomes a value",
     "src/tessellate/ai/general_ask.py": "not a reader: `_NEAR_NOW` is a mask that hands a question about a day near now to the notes; no word becomes a value",
     "src/tessellate/ai/composer_offers.py": "not a reader: `today`, `tonight` are masks that cut a day word off a name or an offered question; no word becomes a value, recognise reads the day of a changed reminder",
     "src/tessellate/ai/composer_stands_alone.py": "not a reader: `_ALL_TO_DO` is a mask that tells a question about everything to do (\"what's due today\") from one on the last answer; no word becomes a value, recognise reads the day",
@@ -110,6 +114,7 @@ VERDICT = {
     "src/tessellate/ai/composer_story.py": "not a reader: `_LEAD` is a mask that strips the time lead a per-note line starts with because the paragraph says its own, and `_QUOTED_RELATIVE` a mask that spots a quote saying today or tonight so the plain lines pin the day; recognise reads every window",
     "src/tessellate/ai/parity_acts.py": "not a reader: `_REMINDERS` and `_REMINDERS_FROM` are a mask that cuts the time part off 'make reminders from the Harbor note for tomorrow'; the cut words go to when unread",
     "src/tessellate/ai/study.py": "not a reader: `_WHEN` is a mask-like cue that ranks a sentence with a day, month or clock time above a bare number; it turns no word into a value, recognise reads the window",
+    "frontend/js/graph-3d-places.js": "not a reader: TURNS, the names written on the stair's steps for a week (Monday to Sunday); nothing typed is read by it",
     "frontend/js/clock-panel.js": "not a reader: CLOCK_DAYS, the seven day buttons of an alarm's repeat; nothing typed is read by it",
     "frontend/js/onboarding.js": "not a reader: the week_start options (monday, saturday, sunday) of a setting, as in routes_settings",
     # 2026-11-14 (verify-d): tables the ratchet found, judged.

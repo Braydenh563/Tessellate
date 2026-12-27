@@ -8,7 +8,7 @@ import json
 import pytest
 
 from tessellate.ai import told_done
-from tessellate.core.database import Entry, Reminder
+from tessellate.core.database import Reminder
 from tessellate.entry import manager
 
 LAUNCH = "# Harbor launch plan\n\n- [ ] Launch email\n- [ ] Store listing copy"
