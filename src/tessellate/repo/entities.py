@@ -142,10 +142,10 @@ def mention_names(session: Session) -> list[tuple[str, int]]:
     ]
 
 
-def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[int, dict[int, str]]:
-    """`{entity id: {note id: its space}}` over the open notes that name each, for a list that counts them. An
+def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[tuple[int, str], set[int]]:
+    """`{(entity id, space): the ids of the open notes there that name it}`, for a list that counts them. An
     archived note is in no count (L-general-526)."""
-    out: dict[int, dict[int, str]] = {}
+    out: dict[tuple[int, str], set[int]] = {}
     if entity_ids:
         rows = session.execute(
             select(EntityMention.entity_id, Entry.id, Entry.workspace_id)
@@ -153,7 +153,7 @@ def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[int, dict[
             .where(EntityMention.entity_id.in_(entity_ids), Entry.is_deleted.is_(False), Entry.archived_at.is_(None), open_notes(session))
         )
         for entity_id, note_id, space in rows:
-            out.setdefault(entity_id, {})[note_id] = space
+            out.setdefault((entity_id, space), set()).add(note_id)
     return out
 
 

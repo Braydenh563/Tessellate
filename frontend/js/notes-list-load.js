@@ -58,7 +58,12 @@ const ENTRIES_PAGE_SIZE = 200;
 //: before anything drew, and the 46 rows a window keeps are all a first paint shows. The rest waits for an
 //: idle moment (`notesListIdle`), so the tab's first frames are the list's alone.
 const ENTRIES_FIRST_PAGE = 50;
-const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 0)));
+const notesListIdle = async () => {
+  //: Nor beside a page still on its way: a thousand notes are half a second of the server's time, and the dashboard's own
+  //: reads shared it (a day's digest 1,300 ms for 110, so the page sat on its cap at every start of a big notebook).
+  if (entriesEarly.lifted && pageArrives.live.size) await new Promise((up) => pageArrives.after(up));
+  return new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 0)));
+};
 
 //: **A note's filter words, folded once** (L-ui-modernisation-336): each keystroke lowercased every
 //: note's text, tags and categories again. Kept per row object and rebuilt when what it was folded

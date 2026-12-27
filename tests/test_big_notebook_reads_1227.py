@@ -8,7 +8,7 @@ import pytest
 
 from tessellate.ai import ask_claim, ask_finished, meetings_today, stats_book
 from tessellate.ai.stats_period import Period
-from tessellate.core.database import Entity, EntityMention, Entry
+from tessellate.core.database import Entity, EntityMention, Entry, Reminder
 from tessellate.entry import people
 from tessellate.repo import entities as entities_repo
 from tessellate.repo import references
@@ -123,3 +123,34 @@ def test_a_fact_is_read_once_however_many_it_is_held_against_l10761(monkeypatch)
     changes = moved_on.changes(notes)
     assert any(c.kind == moved_on.AMOUNT for c in changes)
     assert len(calls) <= len(notes), len(calls)
+
+
+def test_a_page_of_reminders_reads_what_they_are_about_once_l8553(session, write):
+    """Each row asked for its note twice, 400 queries for a page of 200. The count is the same for three as for thirty."""
+    from tessellate.api import routes_reminders
+    from tests.test_scale_query_counts import _count_queries
+
+    session.info[routes_reminders.PRIVATE_SPACES] = frozenset()  # as a request's own session has it (core/deps.py)
+
+    def page(rows: int) -> tuple[int, list[dict]]:
+        for i in range(rows):
+            session.add(Reminder(text=f"Ring about it {i}", due_at=datetime(2026, 1, 1) + timedelta(days=i + 1), entry_id=write(f"The roof, part {rows} {i}.")))
+        session.commit()
+        session.expunge_all()
+        out: list[dict] = []
+        asked = _count_queries(session, lambda: out.extend(_listed(routes_reminders, session)))
+        return asked, out
+
+    few, _ = page(3)
+    many, rows = page(30)
+    assert many <= few, (few, many)
+    assert len(rows) == 33 and all(row["target_kind"] == "note" and row["entry_preview"].startswith("The roof") for row in rows)
+
+
+def _listed(routes, session) -> list[dict]:
+    from fastapi import Response
+
+    return routes.list_reminders(
+        Response(), limit=200, offset=0, cursor=None, entry_id=None, document_id=None, include_done=False,
+        only_done=False, due_within_days=None, q=None, newest=False, session=session,
+    )

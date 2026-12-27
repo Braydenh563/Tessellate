@@ -1684,8 +1684,8 @@ function mountWidgetBody(widget, body) {
   };
   //: Each widget's fill starts in its own task (L701): behind a microtask, every render queued in a loop slice ran
   //: in that slice's continuation (56 ms at 4x on 500 notes).
-  const drawn = mountWidgetBody.yield()
-    .then(() => widget.render(body))
+  const drawn = (widget.colours ? renderDashboard.coloured() : Promise.resolve())
+    .then(() => mountWidgetBody.yield().then(() => widget.render(body)))
     .then(() => {
       //: A widget whose file never arrived draws nothing and throws nothing (its stand-in only says so in a toast).
       if (!body.querySelector(":scope > :not(.skeleton)") && !body.textContent.trim()) throw new Error("nothing drawn");

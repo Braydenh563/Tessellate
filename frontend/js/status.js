@@ -640,7 +640,7 @@ async function checkDueReminders() {
   //: reminder-notify.js, lazy, so a hidden tab's notification goes through
   //: the service worker with Done and Snooze on it.
   lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders(fresh));
-  loadReminders().catch(() => {});
+  if (!loadReminders.unseen()) loadReminders().catch(() => {}); // it moves to Overdue; nothing was written, so nothing else to read
 }
 
 //: **Once per page, however many unlocks** (audit 2026-10-05, FE-08). Every

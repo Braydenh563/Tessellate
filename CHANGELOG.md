@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The dashboard of a big notebook comes up in under half the time (0.8 s at 5,000 notes, from 1.9): the rest of the notes load once it is on screen, the hidden Reminders page is no longer drawn under it, and its sky is drawn once, in its final colours.
+- Reminders answer about five times sooner on a long list, and each row's ⋯ menu is built when it is pressed.
+- A long Reminders page opens in a quarter of the time: only the rows near the screen are laid out. The Library's dates cost it half its first drawing no more.
 - Faster with thousands of notes (5,000 measured): "Is the project finished?" answers in 0.4 s after a change, from 3.6; "What do I know about" in 0.8, from 2.9; after a change, Still open takes 0.16 s from 0.43, link suggestions 0.09 from 0.18 and the dashboard's statistics 0.18 from 0.24.
 - Unlocking a big notebook works the processor for about half as long afterwards (19 s at 5,000 notes, from 36), and finding what later notes changed is three times quicker.
 - Map of meaning is ready in about half the time (0.45 s at 5,000 notes, from 1.0).

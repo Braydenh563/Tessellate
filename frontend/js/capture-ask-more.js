@@ -437,7 +437,7 @@ function openNoteAtPassage(id, from) {
 }
 
 async function flashReminder(id, keepFilter = false) {
-  switchTab("reminders");
+  await switchTab("reminders"); // on screen first: a list nobody sees is not drawn (`loadReminders`)
   loadReminders.view?.("list");
   // The change that brought us here (setting or completing a reminder) may
   // not match whatever filter was last active, "open" is the default, and
