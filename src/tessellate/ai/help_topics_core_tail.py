@@ -1093,7 +1093,7 @@ TAIL_TOPICS.extend(
                 "- Ctrl+; , Ctrl+Shift+; , Ctrl+' , Alt+= and Ctrl+Shift+' open emoji, icon, symbol, equation and calculator.\n"
                 "- Tab and Shift+Tab indent and outdent, and Esc then Tab leaves the editor. Alt+Up and Alt+Down move the block.\n"
                 "- Ctrl+/ comments the selection (Enter ends the remark). Ctrl+Alt+E adds a footnote.\n"
-                "- Typing / opens the blocks menu. Cite picks a source.\n"
+                "- Typing / opens the blocks menu. Cite: see Citing sources.\n"
                 "## Find and move around\n- Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces. F3 or Ctrl+G next, Shift+Enter previous.\n"
                 "- Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every document.\n"
                 "- The sidebar's Outline lists the headings, and they fold.\n"
@@ -1123,7 +1123,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "The arrow beside the List and Numbered buttons picks the style: dots, circles, squares or dashes, and 1., 1), a. or i.\n"
-                "## Lists\n- The marker is kept in the text, so every view and the export read it.\n"
+                "## Lists\n- The marker is kept in the text, so every view, every export and a Word file, out and back, keeps it.\n"
                 "- Enter at the end of an a., i. or dash item starts the next one.\n"
                 "- Tab on a numbered item nests it (1., a., i.).\n"
                 "- A bullet pasted from elsewhere becomes a list item.\n"
@@ -1390,7 +1390,7 @@ TAIL_TOPICS.extend(
                 "- An accessibility check flags a skipped heading level, an image with no description, or link text like \"click here\".\n"
                 "- Suggest changes makes tracked changes, accepted or rejected one at a time or all at once.\n"
                 "- There is also Read aloud (Esc stops), autocorrect and word suggestions (Tab accepts).\n"
-                "## Word and other files\n- Word export keeps headings, emphasis, links, lists, tables, code, pictures, task boxes and [TOC].\n"
+                "## Word and other files\n- Download as Word, in the ⋯ menu, saves a .docx in one press. It keeps headings, emphasis, links, lists, tables, code, pictures, task boxes and [TOC].\n"
                 "- Footnotes, formulas, diagrams, callouts, columns and suggested changes export as Word's own or as pictures.\n"
                 "- A .docx added in the Library is read with headings, lists, tables, code, pictures and tracked changes as suggestions.\n"
                 "- Other downloads are .md, .html, a .zip with images, and print or save as PDF."

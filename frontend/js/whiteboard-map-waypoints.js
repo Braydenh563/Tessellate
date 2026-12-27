@@ -229,7 +229,7 @@
       if (event.button !== 0 || window.currentTool !== "select" || event.target.closest?.(".wb-map-edge-handle, .wb-map-edge-end, .wb-map-edge-label")) return;
       const { clientX: x, clientY: y } = event;
       document.addEventListener("pointerup", (up) => {
-        if (Math.hypot(up.clientX - x, up.clientY - y) < 5) setTimeout(() => selectWbItem("object", childId), 0);
+        if (Math.hypot(up.clientX - x, up.clientY - y) < 5) wbMapCache.defer(() => selectWbItem("object", childId));
       }, { capture: true, once: true });
     });
     //: **Double-click a line to say what it means** (the conventions pass:

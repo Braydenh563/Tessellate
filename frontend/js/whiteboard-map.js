@@ -369,6 +369,7 @@ function wbMapStructureText(cls, x, y, anchor, words, colour) {
 function wbRenderMapStructure() {
   const zoomGroup = wbInstances.layer("wb-zoom-group");
   if (!zoomGroup) return;
+  wbMarkZoomFar.again();
   const marked = wbIsMap() && (wbState.objects || []).some((o) => o.data?.boundary || o.data?.summary || o.data?.topic_sticky);
   if (!marked) {
     zoomGroup.querySelector(":scope > .wb-map-boundaries")?.remove();

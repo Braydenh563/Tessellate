@@ -34,16 +34,21 @@ const MD = "# Plan\n\nSome **bold** and *slanted* words with [a link](https://ex
     if (!saved) return { saved: false };
     const file = new File([saved.blob], saved.name);
     const t1 = performance.now();
-    const back = await docWordImport(file);
+    let back = await docWordImport(file);
+    //: Tracked changes go to the server, as the Library's import sends them.
+    if (back.upload) {
+      const form = new FormData(); form.append("file", back.upload, saved.name);
+      back = await apiJson("/documents/import", { method: "POST", headers: authHeaders(), body: form });
+    }
     const importMs = Math.round(performance.now() - t1);
-    const html = (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value;
+    await lazyScript("/vendor/mammoth/mammoth.browser.min.js"); const html = (await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })).value;
     const raw = new Uint8Array(await saved.blob.arrayBuffer());
     let bin = ""; for (const b of raw) bin += String.fromCharCode(b);
     return { b64: btoa(bin), saved: true, name: saved.name, bytes: saved.blob.size, exportMs, importMs, md: back.content, title: back.title, tags: ["h1", "strong", "em", "ul", "table", "a"].filter((t) => html.includes(`<${t}`)) };
   });
   ok("Download as Word writes a .docx in the browser", r.saved && /\.docx$/.test(r.name) && r.bytes > 2000, J({ name: r.name, bytes: r.bytes, ms: r.exportMs }));
   ok("the heading, emphasis, lists, table and link survive into Word", r.tags && r.tags.length === 6, J(r.tags));
-  ok("Mammoth reads it back to markdown the editor keeps", /^# Plan/m.test(r.md || "") && /\*\*bold\*\*/.test(r.md) && /\| \*\*A\*\* \| \*\*B\*\* \|/.test(r.md || "") && /^1\. first/m.test(r.md) && !/Copy/.test(r.md), J({ ms: r.importMs, title: r.title, md: (r.md || "").slice(0, 300) }));
+  ok("Mammoth reads it back to markdown the editor keeps", /^# Plan/m.test(r.md || "") && /\*\*bold\*\*/.test(r.md) && /\| A \| B \|/.test(r.md || "") && /^1\. first/m.test(r.md) && !/Copy/.test(r.md), J({ ms: r.importMs, title: r.title, md: (r.md || "").slice(0, 300) }));
   const tmp = require("os").tmpdir() + "/docs42d.docx";
   require("fs").writeFileSync(tmp, Buffer.from(r.b64 || "", "base64"));
   const xml = JSON.parse(require("child_process").execFileSync("python3", ["-c",

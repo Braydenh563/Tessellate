@@ -97,7 +97,7 @@
 
   //: The name of a category being made; each pause in typing asks what icon it would get.
   function nameField(onName) {
-    const input = Object.assign(document.createElement("input"), { type: "text", maxLength: 100, placeholder: "Category name" });
+    const input = Object.assign(document.createElement("input"), { type: "text", placeholder: "Category name" });
     input.setAttribute("aria-label", "Category name");
     let waiting = 0;
     input.addEventListener("input", () => {
@@ -156,8 +156,9 @@
           });
           const save = async () => {
             const typed = input?.value.trim();
-            if (making && !typed) {
-              toast("Name the new category first.", "info");
+            const problem = making && (typed ? categoryNameProblem(typed) : "Name the new category first.");
+            if (problem) {
+              toast(problem, "info");
               input.focus();
               return;
             }
