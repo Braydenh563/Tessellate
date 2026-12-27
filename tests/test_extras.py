@@ -787,7 +787,6 @@ def test_the_installer_page_runs_the_apps_own_installer():
     assert "pending-extras.txt" in iss and "GetSelectedExtras('')" in iss
     assert "waituntilterminated runasoriginaluser; Check: HasSelectedExtras" not in iss
     assert "install-extras.ps1" not in iss
-    import re
 
     #: Every id the page can hand over, whether a box sends one or several
     #: ("documents,pdfpages," since Brief 42), is a real extra.
@@ -964,7 +963,7 @@ def test_pip_started_after_a_stop_is_terminated_at_once(client, monkeypatch):
 
 
 def test_the_setup_pick_starts_before_the_housekeeping(app_state, monkeypatch):
-    """Each step can wait 12 s for a calm moment, so a later place was minutes late (L-general-10743)."""
+    """Each step can wait 12 s for a calm moment, so a later place was minutes late (L-general-11803)."""
     from tessellate.api import app as app_module
 
     ran = []

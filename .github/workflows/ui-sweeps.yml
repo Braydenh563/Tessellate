@@ -15,15 +15,48 @@ on:
       - "scratchpad/ui-sweeps/deepflows*.js"
   workflow_dispatch:
 
-concurrency:
-  group: ui-flows-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
 jobs:
+  # The `paths` filter above reads the whole pull request's diff, so once a pull
+  # request touched a flow every later push queued all six legs, about 100 runner
+  # minutes each (L-general-11800). This job asks what the push itself touched.
+  # A skipped push is covered by `gh workflow run ui-sweeps.yml --ref <branch>`
+  # before the merge (docs/WORKING.md) and by the run on main after it.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.push.outputs.run }}
+    steps:
+      - name: Did this push touch a flow's files?
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ github.event.action }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          run=true
+          # Only a later push is narrowed. A compare that fails (a rewritten
+          # branch) or is cut off at 300 files runs the flows.
+          if [ "$ACTION" = synchronize ] &&
+             files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$AFTER" --jq '.files[].filename') &&
+             [ "$(printf '%s\n' "$files" | wc -l)" -lt 300 ] &&
+             ! printf '%s\n' "$files" | grep -qE '^(\.github/workflows/ui-sweeps\.yml|scratchpad/ui-sweeps/deepflows[^/]*\.js)$'; then
+            run=false
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   flows:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    # On the job, not the workflow: a skipped push must not cancel the run of
+    # the push before it.
+    concurrency:
+      group: ui-flows-${{ github.ref }}-${{ matrix.leg }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 50
     # One leg per job: the deep flows alone take about 20 minutes and the stable sweeps about 45
