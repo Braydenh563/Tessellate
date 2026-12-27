@@ -3303,11 +3303,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy.nmb-act-map .atl-figure .nmp-map { opacity: 1; }
 
-/* A facepalm is the chin hand brought up over the eyes, not the arm thrown
-   up past the head (-150 degrees put the hand above it). */
-#nm-buddy.nmb-act-facepalm .atl-figure .nmb-arm-r { opacity: 0; }
+/* A facepalm is the forearm laid over both eyes (`atlasRigFrame.reaches`), which are shut under it. */
+#nm-buddy.nmb-act-facepalm .atl-figure .nmb-arm-r { transform: rotate(-118deg); }
 
-#nm-buddy.nmb-act-facepalm .atl-figure .atl-chin-hand { opacity: 1; translate: 1px -6px; }
+#nm-buddy.nmb-act-facepalm .nm-atlas { --atl-open: 0; --atl-doze: 1; --atl-tilt: 6deg; --atl-head-y: 1px; }
 
 .nm-atlas .atl-juggle-arc { opacity: 0.45; stroke-dasharray: 0.8 1.6; }
 
