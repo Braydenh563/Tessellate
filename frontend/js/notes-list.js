@@ -114,37 +114,6 @@ function restoreNoteControl(held) {
   });
 }
 
-//: Every "edit this note" goes through here, so a form with changes is
-//: never swapped for another note's without asking.
-async function openNoteEditor(id, { focusTags = false } = {}) {
-  const prevEditing = appState.get("note");
-  const formWasOpen = prevEditing !== null;
-  if (prevEditing !== id) {
-    if (formWasOpen && !(await noteFormMayClose({ opening: true }))) return false;
-    noteFormDirty = false;
-    noteFormDraft = null;
-    //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
-    //: nobody has opened yet stays, and its note's form restores it (L-general-461).
-    if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
-  }
-  setEditingNote(id);
-  //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
-  notePageClose?.();
-  //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
-  if (focusTags) focusTagsAfterRender = id;
-  else focusBodyAfterRender = id;
-  //: The swap (notes-list-late.js) comes with the cards it swaps.
-  if (!globalThis.entryItem || !swapNoteRows(prevEditing, id)) await renderEntries();
-  //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
-  //: Asked by class, not by `offsetParent`: that laid the redrawn list out at once (83 of a 285ms step at 4x, L-general-3212).
-  if (noteRowFor(id)?.closest(".hidden, details:not([open])") !== null) {
-    await refreshEntries([id]);
-    await flashEntry(id);
-  }
-  requestAnimationFrame(() => scrollEditingEntryIntoView(id));
-  return true;
-}
-
 //: Said before the server would cut it (L-general-10303): every box that names a category asks here.
 function categoryNameProblem(name) {
   const max = prefs.limits.category_name_max;
@@ -730,6 +699,18 @@ function attachmentFacts(meta, ext, spec) {
   attachmentMetaCache.get(stored[1]).then((row) => row && write(row.size, row.created_at));
 }
 
+//: The picture on an attachment card's tile, dropped when it cannot be read.
+function attachmentThumb(spec, tile, url) {
+  const img = document.createElement("img");
+  img.className = "att-card-thumb";
+  img.alt = "";
+  img.loading = "lazy";
+  img.addEventListener("load", () => tile.classList.add("has-thumb"));
+  img.addEventListener("error", () => img.remove());
+  Promise.resolve(spec.thumb ? spec.thumb() : mediaSrc(url)).then((src) => (img.src = src), () => img.remove());
+  tile.append(img);
+}
+
 function attachmentCard(spec) {
   const url = spec.url || "";
   const label = spec.name && spec.name !== url ? spec.name : url.split("/").pop();
@@ -755,16 +736,7 @@ function attachmentCard(spec) {
   const glyph = document.createElement("i");
   glyph.className = `ph ${attachmentIconClass(url, label) || "ph-file"}`;
   tile.append(glyph);
-  if (kind === "image" && url) {
-    const img = document.createElement("img");
-    img.className = "att-card-thumb";
-    img.alt = "";
-    img.loading = "lazy";
-    img.addEventListener("load", () => tile.classList.add("has-thumb"));
-    img.addEventListener("error", () => img.remove());
-    Promise.resolve(spec.thumb ? spec.thumb() : mediaSrc(url)).then((src) => (img.src = src), () => img.remove());
-    tile.append(img);
-  }
+  if (kind === "image" && url && !spec.shownAbove) attachmentThumb(spec, tile, url);
   const text = document.createElement("span");
   text.className = "att-card-text";
   const nameEl = document.createElement("span");
@@ -1733,8 +1705,9 @@ function notesScroller(list) {
 }
 onViewportResize({ write: () => (notesScroller.kept = null) });
 
-//: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873).
-const NOTE_WINDOW = { first: 12, run: 50 };
+//: Built on a first draw; unbuilt rows go in runs of `run` (L-world-class-873), and the ones a scroll reaches land
+//: `batch` at once (L-general-10950).
+const NOTE_WINDOW = { first: 12, run: 50, batch: 6 };
 //: **Read before the list is emptied** (`resetNoteList`): on a phone `innerWidth` lays the page out, and a layout
 //: of an emptied list clamps the scroll to 0, so Save changes threw the reader to the top (a tester, 390px).
 noteWindow.screenful = () => (noteWindow.first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first));
@@ -1772,6 +1745,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     guess: notesViewMode === "rows" ? 50 : 132,
     keyOf: (item) => item[0].id,
     run: NOTE_WINDOW.run,
+    batch: NOTE_WINDOW.batch,
     //: Cards sit `--space-3` apart (01-forms-settings.css); rows touch.
     gap: notesViewMode === "rows" ? "" : "var(--space-3)",
     tag: (li, item) => { li.dataset.id = item[0].id; },
@@ -1783,7 +1757,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
       li.setAttribute("aria-setsize", noteWindow.items.length);
       return li;
     },
-    stays: (li) => li.contains(document.activeElement) || Number(li.dataset.id) === appState.get("note")
+    stays: (li) => li.contains(document.activeElement) || [appState.get("note"), noteEngine.jumpId].includes(Number(li.dataset.id))
       || li.matches(':has(textarea, details[open], [contenteditable="true"], .action-menu:not(.hidden))'),
     lead: true,
     //: Every row the window builds or folds back is placed again in the Cards gallery (notes-list-view-late.js).

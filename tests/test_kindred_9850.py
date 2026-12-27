@@ -131,15 +131,15 @@ def test_the_space_is_the_one_every_search_reads(client):
     mine = client.post("/entries", json={"content": NOTES["ferry"]}, headers=there).json()["id"]
     ask = {"content": "Ferryman: the daughter pays"}
 
-    def close(space):
+    def nearest(space):
         return [r["id"] for r in client.post("/entries/close", json=ask, headers={"X-Workspace-Id": space}).json()]
 
-    assert close(work) == [mine]
-    assert close("all") == [mine]
-    assert close("default") == []
+    assert nearest(work) == [mine]
+    assert nearest("all") == [mine]
+    assert nearest("default") == []
     hidden = client.put(f"/spaces/{work}", json={"hidden_from_all": True})
     assert hidden.status_code == 200
-    assert close("all") == []
+    assert nearest("all") == []
 
 
 def test_a_note_already_linked_in_the_writing_is_not_offered(client, book):
@@ -156,10 +156,10 @@ def test_the_link_names_only_the_note_it_is_for(client, session):
 
     long = "Ferryman: the daughter should recognise him and it is worse if she does and says nothing at all"
     note = client.post("/entries", json={"content": long}).json()["id"]
-    name = manager_wiki.link_name(session, note, long)
+    name = manager_wiki.name_to_link(session, note, long)
     assert name and len(name) <= manager_wiki.LINK_NAME_CHARS and long.startswith(name)
     assert manager_wiki.find_by_wiki_name(session, name).id == note
     twin = client.post("/entries", json={"content": long}).json()["id"]
     session.expire_all()
-    assert [manager_wiki.link_name(session, i, long) is None for i in (note, twin)].count(True) == 1
-    assert manager_wiki.link_name(session, note, "A [draft] of it") is None
+    assert [manager_wiki.name_to_link(session, i, long) is None for i in (note, twin)].count(True) == 1
+    assert manager_wiki.name_to_link(session, note, "A [draft] of it") is None

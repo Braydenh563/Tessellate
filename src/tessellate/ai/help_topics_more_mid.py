@@ -103,7 +103,7 @@ MID_TOPICS.extend(
                 "## Notes waiting\n- This covers Capture, Save as draft, Quick note and the dashboard's Quick capture.\n"
                 "- It waits at the top of the list as Waiting to save. A notice above Capture counts them, with Try again.\n"
                 "- A note sent twice is still saved once.\n- A private note waits encrypted, and so does what is typed for one before it is saved. While private notes are locked, it shows as Private note.\n"
-                "## Unfinished edits\n- An edit left unsaved in a note's form is kept on this device too. After a reload, Open them carries on.\n"
+                "## Unfinished edits\n- An edit left unsaved in a note's form is kept on this device too. After a reload, Open them carries on.\n- A reminder's half-typed change is open again when you come back to Reminders.\n- Two windows with unsaved words in one document each keep their own. Opening the document offers both.\n"
                 "- A private note's edit is kept sealed with the notebook instead.\n"
                 "- A document's last words are kept the same way, and Put them back returns them.\n"
                 "## On a board\n- Drawings, shapes, cards, new note cards, text boxes, pictures and moves made while the server is away stay put.\n"

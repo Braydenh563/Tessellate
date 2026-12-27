@@ -30,6 +30,7 @@ import traceback
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # a test loads this file by its path
 import device_day  # noqa: E402
@@ -157,6 +158,8 @@ def data_folder(**prefs: object) -> Path:
 
 def powershell(script: str) -> str:
     done = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, errors="replace", timeout=60)
+    if done.stderr.strip():
+        say(f"powershell: {done.stderr.strip()[:600]}")
     return done.stdout
 
 
@@ -1147,13 +1150,38 @@ main()
 """
 
 
+def blank_card(hwnd: int, port: int) -> str:
+    """Why the card may show nothing: drawn late or never, under another window or not, and what the app said of it."""
+    u = user32()
+    began, late = time.monotonic(), None
+    while late is None and time.monotonic() - began < 30:
+        up = grab(rect_of(hwnd))
+        u.ShowWindow(hwnd, 0)
+        time.sleep(0.5)
+        bare = grab(rect_of(hwnd))
+        u.ShowWindow(hwnd, 8)
+        time.sleep(2)
+        if drawn_box(up, bare):
+            late = f"drawn {time.monotonic() - began:.0f} s later"
+    ex, middle = u.GetWindowLongW(hwnd, -20) & 0xFFFFFFFF, rect_of(hwnd)
+    point = ctypes.wintypes.POINT((middle[0] + middle[2]) // 2, (middle[1] + middle[3]) // 2)
+    over = ctypes.create_unicode_buffer(80)
+    u.GetWindowTextW(u.GetAncestor(u.WindowFromPoint(point), 2), over, 80)
+    logged = [line for line in json.dumps(signed_in(port)("/logs?limit=500")).split("}, {") if "desk companion" in line]
+    return (
+        f"the card draws nothing ({late or 'nor in the next 30 s'}; topmost {bool(ex & 8)}; "
+        f"window over its middle {over.value!r}; {logged[-3:]})"
+    )
+
+
 def check_companion_card() -> str:
     """The fallback card in the real app: see-through, no taskbar button, and the log says why it is used (L-general-2760)."""
     port = 8778
     data = data_folder(desktop_companion=True, close_to_tray=False)
     env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
     u = user32()
-    python = str(ROOT / ".venv" / "Scripts" / "python.exe")
+    venv = ROOT / ".venv" / "Scripts" / "python.exe"  # made by the launcher checks, which a picked run may not hold
+    python = str(venv if venv.exists() else sys.executable)
     with (OUT / "companion-card.log").open("w") as log:
         subprocess.Popen([python, "-c", CARD_APP], cwd=ROOT, env=env, stdout=log, stderr=log)
         window = wait_for(main_window, 120, "a main window titled Tessellate")[0]
@@ -1171,7 +1199,8 @@ def check_companion_card() -> str:
         time.sleep(0.5)
         bare = grab(box)
         u.ShowWindow(card[0], 8)  # shown again, without the focus
-        need(drawn_box(up, bare), "the card draws nothing")
+        if not drawn_box(up, bare):
+            need(False, blank_card(card[0], port))
         w, h = up.size
         spots = [(2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)]
         solid = [p for p in spots if max(abs(a - b) for a, b in zip(up.getpixel(p), bare.getpixel(p), strict=True)) > 12]
@@ -1593,12 +1622,21 @@ def check_companion_late() -> str:
     with driven(data, port, "late") as (window, _, ask):
         user32().ShowWindow(window[0], 6)
         wait_for(figure_up, 90, "the late figure")
+
+        def ready() -> list:
+            """The "overlay: ready" lines so far, each with the look it drew."""
+            return re.findall(r"overlay: ready, look=[^,\"]*", json.dumps(ask("/logs?limit=500")))
+
+        # Frames drawn during the late start restart the figure, and that start is late too: waited for, not read at once.
+        try:
+            wait_for(lambda: any("look=c-" in line for line in ready()), 60, "the late figure in your own companion's look")
+        except AssertionError as error:
+            raise AssertionError(f"{error}; ready lines: {ready()}") from None
         time.sleep(5)
         card_away()
         said = json.dumps(ask("/logs?limit=500"))
         need("still waiting for it" in said, "the start was not late, so this proves nothing")
         need("setup failed" not in said, "the late window failed to set up")
-        need(re.search(r"overlay: ready, look=c-", said), "the late figure is not your own companion")
         shot("companion-late")
     return "a start 12 s late: the figure came in your own companion's look, one window, no card left"
 
@@ -1717,7 +1755,7 @@ def check_reminder_toast() -> str:
 def installed(extras: list[str], setup: Path | None = None) -> Path:
     """Setup (this build's, or `setup`) run silently, with these packages ticked: the folder the app is in."""
     setup = setup or max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
-    folder = Path(tempfile.mkdtemp()) / "Tessellate"
+    folder = Path(tempfile.mkdtemp()).resolve() / "Tessellate"  # long names: the firewall refuses the runner's 8.3 temp path
     done = subprocess.run(
         [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}", f"/EXTRAS={','.join(extras)}"], timeout=600,
     )
@@ -1913,8 +1951,13 @@ def served(data: Path, port: int, name: str):  # noqa: ANN201
             wait_for(lambda: health(port), 90, "the server answering /health")
             yield signed_in(port)
         finally:
-            kill_tree(proc)
-            wait_for(lambda: not health(port), 30, "the server stopping")
+            stopped(proc, port)
+
+
+def stopped(proc: subprocess.Popen, port: int) -> None:
+    """End the server and wait until its port no longer answers."""
+    kill_tree(proc)
+    wait_for(lambda: not health(port), 30, "the server stopping")
 
 
 def check_served_packages() -> str:
@@ -2039,6 +2082,28 @@ def check_day() -> str:
     return day(None, 8790)
 
 
+def check_updater_old_installer() -> str:
+    """The newest published installer with its real signature, on this machine: taken as itself, refused under a newer number
+    (L-general-3820)."""
+    from tessellate.core import update_verify
+
+    folder = Path(tempfile.mkdtemp())
+    repo = os.environ.get("GITHUB_REPOSITORY", "braydenh563/tessellate")
+    name = "Tessellate-Setup-*-windows-x86_64.exe"
+    subprocess.run(["gh", "release", "download", "--repo", repo, *(x for end in ("", ".sig", ".manifest") for x in ("--pattern", name + end)),
+                    "--dir", str(folder)], check=True, timeout=300)
+    old = next(folder.glob("*.exe"))
+    was = old.name.split("-")[2]
+    sig, manifest = (p.read_bytes() if (p := old.with_name(old.name + end)).exists() else None for end in (".sig", ".manifest"))
+    say_of = lambda offered: update_verify.refusal(old, offered=offered, digest=None, signature=sig, manifest=manifest, installed="0.0.0")  # noqa: E731
+    need(say_of(was) is None, f"the published {was} is refused as itself: {say_of(was)}")
+    major, minor, patch = was.split("-")[0].split(".")
+    newer = f"{major}.{minor}.{int(patch) + 1}"  # below OLD_FORM_ENDS, so the old form is what answers
+    refused = say_of(newer)
+    need(refused, f"the published {was} offered as {newer} would run")
+    return f"the published {was} ({'manifest' if manifest else 'old signature'}) is accepted as itself; offered as {newer}: {refused!r}"
+
+
 def check_pin() -> str:
     return pin(None, 8791)
 
@@ -2079,11 +2144,32 @@ def check_installed_needle() -> str:
     return f"Needle, ticked in Setup, was in {took:.0f} s after the first sign-in, and runs the tools with no model server"
 
 
-def menu_of(user, icon: int):  # noqa: ANN001, ANN201
+def check_installed_needle_offline() -> str:
+    """The same with no network for the app, on a new computer's data folder: Setup carries Needle's files (L-general-740)."""
+    dead = "http://127.0.0.1:9"  # nothing listens: every fetch through it fails
+    with mock.patch.dict(os.environ, {"HTTP_PROXY": dead, "HTTPS_PROXY": dead, "NO_PROXY": "127.0.0.1,localhost"}), no_notes_yet():
+        try:
+            urllib.request.build_opener().open("https://github.com", timeout=20)
+        except OSError:
+            return f"With no network: {check_installed_needle()}"
+        raise AssertionError("the network was not off, so this run proves nothing")
+
+
+def open_menu(user) -> int:  # noqa: ANN001
+    """The popup menu on screen now, or 0. Asked for by class: the window list does not promise to hold menus."""
+    hwnd = user.FindWindowExW(None, None, "#32768", None)
+    while hwnd and not user.IsWindowVisible(hwnd):
+        hwnd = user.FindWindowExW(None, hwnd, "#32768", None)
+    return hwnd or 0
+
+
+def menu_of(user, icons: list[int]):  # noqa: ANN001, ANN201
     """The tray icon's own menu, opened as a right click opens it: (its handle, {words: (place, item)})."""
     user.SetCursorPos(500, 500)
-    user.PostMessageW(icon, 0x0400 + 11, 0, 0x0205)  # pystray's WM_NOTIFY with WM_RBUTTONUP, what the shell sends it
-    menu = wait_for(lambda: [w for w in windows_of() if class_of(w[0]) == "#32768"], 20, "the tray's menu")[0][0]
+    # pystray makes two windows of one class (the icon's and the menu's owner) and only the icon's listens: send to both.
+    for icon in icons:
+        user.PostMessageW(icon, 0x0400 + 11, 0, 0x0205)  # pystray's WM_NOTIFY with WM_RBUTTONUP, what the shell sends it
+    menu = wait_for(lambda: open_menu(user), 20, "the tray's menu")
     hmenu = ctypes.c_void_p(user.SendMessageW(menu, 0x01E1, 0, 0))  # MN_GETHMENU
     items = {}
     for place in range(user.GetMenuItemCount(hmenu)):
@@ -2100,6 +2186,9 @@ def check_installed_tray_companion() -> str:
     port = 8801
     u = user32()
     u.SendMessageW.restype = ctypes.c_void_p
+    u.FindWindowExW.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p]
+    u.FindWindowExW.restype = ctypes.c_void_p
+    u.IsWindowVisible.argtypes = [ctypes.c_void_p]
     u.GetMenuItemCount.argtypes = [ctypes.c_void_p]
     u.GetMenuState.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint]
     u.GetMenuStringW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_int, ctypes.c_uint]
@@ -2110,10 +2199,10 @@ def check_installed_tray_companion() -> str:
         return [w for w in windows_of(title="Tessellate companion") if class_of(w[0]) == "TessellateOverlayWindow" and w[3][2] - w[3][0] > 40]
 
     with driven(fresh(), port, app=exe_in_setup()) as (window, _, ask):
-        icon = wait_for(
-            lambda: [w for w in windows_of(window[1], hidden=True) if class_of(w[0]).endswith("SystemTrayIcon")], 30, "the tray icon's window"
-        )[0][0]
-        hmenu, items = menu_of(u, icon)
+        icons = wait_for(
+            lambda: [w[0] for w in windows_of(window[1], hidden=True) if class_of(w[0]).endswith("SystemTrayIcon")], 30, "the tray icon's window"
+        )
+        hmenu, items = menu_of(u, icons)
         need(words in items, f"the tray menu holds {list(items)}")
         need(not u.GetMenuState(hmenu, items[words][0], 0x400) & 0x8, "ticked before anyone ticked it")
         click(*items[words][1])
@@ -2140,11 +2229,157 @@ def check_installed_tray_companion() -> str:
         solid = [p for p in corners if max(abs(a - b) for a, b in zip(seen.getpixel(p), bare.getpixel(p), strict=True)) > 12]
         need(not solid, f"a square card, not a see-through figure: solid at {solid} of {wide}x{tall}")
         need(not [line for line in said() if "using the card window" in line], f"the card stood in for the figure: {said()[-6:]}")
-        hmenu, items = menu_of(u, icon)
+        hmenu, items = menu_of(u, icons)
         need(u.GetMenuState(hmenu, items[words][0], 0x400) & 0x8, "the menu does not show the tick")
         click(*items[words][1])
         wait_for(lambda: not figure(), 15, "the figure gone after unticking")
     return f"ticked in the tray's menu: the see-through figure ({wide}x{tall}) came {took:.0f} s after minimising, and left when unticked"
+
+
+def tap(*keys: int) -> None:
+    """These virtual keys down in order and up again, as a hand presses them."""
+    u = user32()
+    for vk in keys:
+        u.keybd_event(vk, 0, 0, 0)
+    for vk in reversed(keys):
+        u.keybd_event(vk, 0, 2, 0)
+    time.sleep(0.1)
+
+
+def type_words(words: str) -> None:
+    for letter in words:
+        tap(0x20 if letter == " " else ord(letter.upper()))
+
+
+def check_installed_capture() -> str:
+    """Quick capture in the installed app (L-general-711): the shortcut over another app, Enter, Escape keeping the words,
+    the tray's New note opening the same window, and the tray's Quit ending the app."""
+    from tessellate.core import hotkey
+
+    port, u = 8803, user32()
+    u.GetForegroundWindow.restype = ctypes.c_void_p
+    u.SendMessageW.restype = ctypes.c_void_p
+    u.FindWindowExW.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p]
+    u.FindWindowExW.restype = ctypes.c_void_p
+    u.IsWindowVisible.argtypes = [ctypes.c_void_p]
+    u.GetMenuItemCount.argtypes = [ctypes.c_void_p]
+    u.GetMenuStringW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_int, ctypes.c_uint]
+    u.GetMenuItemRect.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p]
+
+    def capture():  # noqa: ANN202
+        return [w[0] for w in windows_of(title="Quick note")]
+
+    def opened(how: str) -> None:
+        hwnd = wait_for(capture, 20, f"the Quick note window from {how}")[0]
+        wait_for(lambda: u.GetForegroundWindow() == hwnd, 10, f"the keyboard in the window opened from {how}")
+        time.sleep(1.5)  # the page puts the caret in its box
+
+    def gone(how: str) -> None:
+        wait_for(lambda: not capture(), 15, f"the window put away after {how}")
+
+    with driven(fresh(), port, app=exe_in_setup()) as (window, _, ask):
+        combo = ask("/preferences")["quick_capture_hotkey"]
+        mods, key, _text = hotkey.parse(combo)
+        keys = [vk for bit, vk in ((2, 0x11), (1, 0x12), (4, 0x10), (8, 0x5B)) if mods & bit] + [key]
+        icons = wait_for(
+            lambda: [w[0] for w in windows_of(window[1], hidden=True) if class_of(w[0]).endswith("SystemTrayIcon")], 30, "the tray icon's window"
+        )
+        time.sleep(12)  # the shortcut waits for the app to answer, and the window is made 8 s after that
+        u.ShowWindow(window[0], 6)
+        other = subprocess.Popen(["notepad.exe"])
+        try:
+            note = wait_for(lambda: [w for w in windows_of() if "Notepad" in w[2]], 20, "Notepad over the app")[0]
+            time.sleep(1)
+            # The runner's console covers it, and a background process may not bring a window forward: topmost, then a click.
+            u.SetWindowPos(ctypes.wintypes.HWND(note[0]), ctypes.wintypes.HWND(-1), 0, 0, 0, 0, 0x0003)
+            click(note[3][0] + 100, note[3][1] + 12)
+            wait_for(lambda: u.GetForegroundWindow() == note[0], 10, "the keyboard in Notepad, not the app")
+            tap(*keys)
+            opened(f"{combo} over Notepad")
+            shot("capture-window")
+            type_words("harvest supper")
+            tap(0x1B)
+            gone("Escape")
+            tap(*keys)
+            opened("the shortcut again")
+            type_words(" saturday")
+            tap(0x0D)
+            wait_for(lambda: any("harvest supper saturday" in e["content"].lower() for e in ask("/entries")), 20,
+                     f"the note saved with the words Escape kept, notes: {[e['content'] for e in ask('/entries')]}")
+            gone("Enter")
+        finally:
+            other.kill()
+        hmenu, items = menu_of(u, icons)
+        click(*items["New note"][1])
+        opened("the tray's New note")
+        tap(0x1B)
+        gone("Escape")
+        hmenu, items = menu_of(u, icons)
+        click(*items["Quit"][1])
+        wait_for(lambda: not health(port) and not app_pids(), 30, "the app ended by the tray's Quit")
+    return f"{combo} over Notepad opened Quick note with the keyboard; Escape kept the words; Enter saved and it went; the tray's New note opened it; Quit ended the app"
+
+
+def check_installed_snap() -> str:
+    """Win+Up, Win+Left, Win+Right and a drag to the edge in the installed app: flush to the work area (L-general-547)."""
+    u = user32()
+    dwm = ctypes.WinDLL("dwmapi")
+    work = ctypes.wintypes.RECT()
+    u.SystemParametersInfoW(0x30, 0, ctypes.byref(work), 0)  # SPI_GETWORKAREA
+    half = (work.right - work.left) // 2
+
+    with driven(fresh(), 8804, app=exe_in_setup()) as (window, _, ask):
+        hwnd = window[0]
+
+        def drawn() -> tuple[int, int, int, int]:
+            r = ctypes.wintypes.RECT()
+            dwm.DwmGetWindowAttribute(ctypes.wintypes.HWND(hwnd), 9, ctypes.byref(r), ctypes.sizeof(r))  # what is seen, no shadow
+            return r.left, r.top, r.right, r.bottom
+
+        def flush(side: str, how: str) -> None:
+            x = work.left if side == "left" else work.right - half
+            want = (x, work.top, x + half, work.bottom)
+            end = time.time() + 8
+            while time.time() < end and any(abs(a - b) > 2 for a, b in zip(drawn(), want, strict=True)):
+                time.sleep(0.5)
+            shot(f"snap-{how.replace('+', '-').replace(' ', '-')}")
+            need(all(abs(a - b) <= 2 for a, b in zip(drawn(), want, strict=True)), f"after {how} the window is {drawn()}, the {side} half is {want}")
+            time.sleep(1)  # Snap Assist comes a moment after the snap, and holds the keyboard until it is gone
+
+            def ours() -> bool:
+                if u.GetForegroundWindow() == hwnd:
+                    return True
+                tap(0x1B)
+                return False
+
+            wait_for(ours, 10, f"Snap Assist closing after {how}")
+
+        u.GetForegroundWindow.restype = ctypes.c_void_p
+        u.SetForegroundWindow(hwnd)
+        time.sleep(3)
+        first = drawn()
+        click(first[0] + 200, first[1] + 12)  # its title bar: a background process is refused the foreground
+        wait_for(lambda: u.GetForegroundWindow() == hwnd, 10, "the keyboard in the app's window")
+        tap(0x5B, 0x26)
+        wait_for(lambda: u.IsZoomed(hwnd), 8, f"Win+Up maximising the window ({drawn()})")
+        tap(0x5B, 0x28)
+        wait_for(lambda: not u.IsZoomed(hwnd), 8, "Win+Down restoring it")
+        time.sleep(1)
+        tap(0x5B, 0x25)
+        flush("left", "Win+Left")
+        left = drawn()
+        tap(0x5B, 0x27)  # from the left half, Right restores
+        wait_for(lambda: drawn() != left, 8, f"Win+Right leaving the left half ({left})")
+        time.sleep(1)
+        tap(0x5B, 0x27)
+        flush("right", "Win+Right")
+        box = drawn()
+        drag((box[0] + 200, box[1] + 15), (work.left - box[0] - 200, (work.bottom // 2) - box[1] - 15))
+        flush("left", "a drag to the edge")
+        said = re.findall(r'app window:[^"]*', json.dumps(ask("/logs?limit=500")))
+        need(said, "the log holds no 'app window:' line, so it says nothing about resizing")
+        need(not [x for x in said if "set again" in x], f"the app set the window's size again: {said[-3:]}")
+    return f"opened at {first}; Win+Up maximised; Win+Left, Win+Right and a drag to the edge were flush with half of {half * 2}x{work.bottom - work.top}"
 
 
 ENGLISH = "The harvest supper is on Saturday evening."
@@ -2196,6 +2431,32 @@ def peak_memory(act) -> tuple[object, int]:  # noqa: ANN001
         watcher.join()
 
 
+@contextlib.contextmanager
+def no_tesseract():  # noqa: ANN201
+    """Every Tesseract the app would find moved aside while this holds, so only the app's reader can read.
+
+    One at a time, asked as the app asks (PATH, then where its installers put it): a runner has the program and,
+    on PATH, a second launcher for it.
+    """
+    from tessellate.core import ocr
+
+    def next_one():  # noqa: ANN202
+        ocr._probe_windows_tesseract.cache_clear()
+        return shutil.which("tesseract") or ocr._probe_windows_tesseract()
+
+    moved: list[tuple[Path, Path]] = []
+    try:
+        while (found := next_one()) is not None:
+            need(len(moved) < 6, f"Tesseract is still found at {found} after moving {[str(f) for _, f in moved]}")
+            aside = Path(f"{found}.aside")
+            Path(found).rename(aside)
+            moved.append((aside, Path(found)))
+        yield
+    finally:
+        for aside, exe in reversed(moved):
+            aside.rename(exe)
+
+
 def check_installed_ocr() -> str:
     """The installed app reads a photo with the reader it came with, cut off from the network, upright and on its side;
     turns it off and on; then takes the Greek pack, cancelled once, and reads Greek (L-general-4668)."""
@@ -2204,10 +2465,11 @@ def check_installed_ocr() -> str:
     need(rule in powershell(f"Get-NetFirewallRule -DisplayName {rule} | Format-List DisplayName"), "the firewall rule was not made")
     setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
     try:
-        with driven(fresh(), port, app=exe) as (_, page, ask):
+        with no_tesseract(), driven(fresh(), port, app=exe) as (_, page, ask):
             row = lambda extra: next(e for e in ask("/extras?sizes=false")["extras"] if e["id"] == extra)  # noqa: E731
             need(row("rapidocr")["installed"] and row("rapidocr").get("bundled"), f"RapidOCR does not come with the app: {row('rapidocr')}")
-            need(not ask("/ocr-readers?settled=true")["tesseract"], "Tesseract is here, so this proves nothing about RapidOCR")
+            readers = ask("/ocr-readers?settled=true")
+            need(not readers["engine"]["tesseract"], f"Tesseract is here, so this proves nothing about RapidOCR: {readers['engine']}")
 
             def read(words: str, name: str, turn: int = 0, seconds: int = 120) -> tuple[str, dict]:
                 sent = page.evaluate(UPLOAD, [printed(words, turn), name])
@@ -2370,6 +2632,37 @@ def check_overlay() -> str:
         runner.stop()
         for p in pads:
             kill_tree(p)
+
+
+def check_overlay_interval() -> str:
+    """Walking for over a minute, the timer's frame gaps read 16.7 ms in the log's own line (L-general-7840)."""
+    import logging
+
+    log = OUT / "overlay-interval.log"
+    logging.basicConfig(filename=str(log), level=logging.INFO, force=True)
+    from tessellate.core.overlay import win32
+    from tessellate.core.overlay.runner import OverlayRunner
+
+    u = user32()
+    runner = OverlayRunner(w=win32.load(), on_died=lambda: None, reduced=False)
+    try:
+        need(runner.start(30), "the overlay did not start")
+        runner.show()
+        time.sleep(2)
+        need(runner.command("come"), "Come here was refused")
+        # It follows the pointer: moved side to side, it keeps walking past the log's minute.
+        ends = (80, u.GetSystemMetrics(0) - 80)
+        for turn in range(30):
+            u.SetCursorPos(ends[turn % 2], u.GetSystemMetrics(1) - 80)
+            time.sleep(2.5)
+    finally:
+        runner.stop()
+    lines = re.findall(r"overlay: frame interval over (\d+) frame wakes: p50 ([\d.]+) ms, p95 ([\d.]+) ms", log.read_text(errors="replace"))
+    need(lines, "no 'overlay: frame interval' line in the log after 75 s of following")
+    wakes, p50, p95 = max(lines, key=lambda row: int(row[0]))
+    said = f"{wakes} frame wakes, p50 {p50} ms, p95 {p95} ms"
+    need(abs(float(p50) - 16.7) <= 1 and float(p95) <= 19.7, said)
+    return said
 
 
 def check_overlay_bubble() -> str:
@@ -2997,8 +3290,93 @@ def press_install(page, base: str) -> str:  # noqa: ANN001
     raise AssertionError("SearXNG installed and answered no question with a result")
 
 
+@functools.cache
+def reliability_tree() -> Path:
+    """The reliability work before it lands: `RELIABLE_REF`'s tree in a folder of its own, this run's kill points beside it."""
+    ref = os.environ.get("RELIABLE_REF", "claude/w-reliable3-1226")
+    tree = Path(tempfile.mkdtemp()) / "reliable"
+    subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", ref], cwd=ROOT, check=True)
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tree), "FETCH_HEAD"], cwd=ROOT, check=True)
+    for name in ("kill_points_windows.py", "bad_days.py", "bad_days_browser.js", "small_disk.py", "no_message_box.py"):
+        shutil.copy(ROOT / "scripts" / name, tree / "scripts")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pytest"], check=True)
+    return tree
+
+
+def script_check(command: list[str], name: str) -> str:
+    """One bad-day run in that tree, its whole output kept beside the report."""
+    tree = reliability_tree()
+    log = OUT / f"{name}.log"
+    #: Straight to the file: a run stopped by its limit still leaves what it said, the stuck test's stack included.
+    with log.open("wb") as out:
+        done = subprocess.run(command, cwd=tree, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
+                              env={**os.environ, "PYTHONPATH": os.pathsep.join([str(tree / "src"), str(tree / "scripts")]), "PYTHON": sys.executable, "PYTHONUTF8": "1",
+                                   "PYTHONUNBUFFERED": "1", "NODE_PATH": str(tree / "node_modules")})
+    said = log.read_text(encoding="utf-8", errors="replace").strip()
+    say(said[-4000:])
+    need(done.returncode == 0, f"{name} ended {done.returncode}: {said[-600:]}")
+    #: A day whose small disk would not mount checked nothing, and ends 0 all the same.
+    left_out = [line.strip() for line in said.splitlines() if "skipped:" in line]
+    need(not left_out, f"{name} left a day out: {'; '.join(left_out)}")
+    return said.splitlines()[-1] if said else f"{name} passed"
+
+
+def check_reliable_lock() -> str:
+    """Two copies' save lock, the start check and a backup from a newer version, on this system's own files."""
+    tests = [f"tests/test_{n}.py" for n in ("save_lock_two_copies_1226", "start_check_1222", "newer_backup_1227")]
+    return script_check([sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider", "-p", "no_message_box", "-o", "faulthandler_timeout=120", *tests], "reliable-lock")
+
+
+def check_reliable_days() -> str:
+    """Every bad day, the small disks made by `small_disk.py`. Windows has no SIGKILL: ending a process is the same call as SIGTERM."""
+    shim = ("import runpy, signal, sys; signal.SIGKILL = getattr(signal, 'SIGKILL', signal.SIGTERM); "
+            "sys.path.insert(0, 'scripts'); sys.argv[0] = 'scripts/bad_days.py'; runpy.run_path(sys.argv[0], run_name='__main__')")
+    return script_check([sys.executable, "-c", shim, "full_disk", "read_only", "two_copies", "held_by_another", "torn_files", "clock_and_zone"], "reliable-days")
+
+
+def check_reliable_kills() -> str:
+    return script_check([sys.executable, "scripts/kill_points_windows.py"], "reliable-kills")
+
+
+def check_reliable_browser() -> str:
+    """All the days of `bad_days_browser.js`, in Chromium."""
+    tree = reliability_tree()
+    for command in (["npm", "install", "--no-save", "--no-package-lock", "playwright"], ["npx", "playwright", "install", "chromium"]):
+        subprocess.run([shutil.which(command[0]), *command[1:]], cwd=tree, check=True)
+    return script_check([shutil.which("node"), "scripts/bad_days_browser.js"], "reliable-browser")
+
+
+def check_map_zoom() -> str:
+    """A two-sided 500-topic mind map's pan and zoom frames in Chromium on this system (L-mindmap-11350)."""
+    node_dir = Path(tempfile.mkdtemp())
+    for command in (["npm", "install", "--no-save", "--no-package-lock", "playwright"], ["npx", "playwright", "install", "chromium"]):
+        subprocess.run([shutil.which(command[0]), *command[1:]], cwd=node_dir, check=True)
+    port, data = 8786, data_folder()
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), TESSELLATE_DATA_DIR=str(data), TESSELLATE_NO_AUTO_INSTALL="1", HF_HUB_OFFLINE="1")
+    log = OUT / "map-zoom.log"
+    with (OUT / "map-zoom-server.log").open("w") as served:
+        app = subprocess.Popen([sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)],
+                               cwd=ROOT, env=env, stdout=served, stderr=served)
+        try:
+            wait_for(lambda: health(port), 90, "the server answering /health")
+            with log.open("wb") as out:
+                subprocess.run([shutil.which("node"), "scratchpad/ui-sweeps/mapperf.js"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
+                               env=dict(env, BASE=f"http://127.0.0.1:{port}", SIZES="500", HALF="1", STEPS="1", NODE_PATH=str(node_dir / "node_modules"),
+                                        SCRATCH=str(node_dir)))
+        finally:
+            app.kill()
+    said = log.read_text(encoding="utf-8", errors="replace")
+    say(said[-4000:])
+    frames = [line for line in said.splitlines() if "zoom med/worst" in line or line.strip().startswith("500 |")]
+    need("checks passed" in said and frames, f"mapperf did not finish: {said[-600:]}")
+    return f"measured: {frames[-1].strip()}; {said.strip().splitlines()[-1]}"
+
+
 def main() -> int:
     global OUT
+    # A runner's console is cp1252: one Greek letter in a result line ended the run with the check unreported.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="out")
     parser.add_argument("checks", nargs="+")

@@ -174,3 +174,30 @@ GAPS_LATE_TOPICS.append(
 GAPS_LATE_META["web-page"] = {
     "title": "Notes as a web page anyone can open", "path": "Settings, Import & export, Web page", "target": "export-web",
 }
+
+#: Captions, cross-references, lists and the index (documents-refs.js): Word's References tab.
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "document-references",
+        "keywords": (
+            "caption", "captions", "number figures", "number the tables", "list of figures", "list of tables", "cross-reference",
+            "cross reference", "index of a document", "mark for the index", "reference not found", "endnotes",
+        ),
+        "body": (
+            "A document numbers its figures and tables. All of this is under References, beside Formatting, and in the / menu, with Styles for how headings and text look.\n"
+            "## Captions\n- A line reading Figure: Words or Table: Words shows as Figure 2: Words, counted down the page.\n"
+            "- It is under References and in a table's own menu. End it with ^a-name to point at it. The name is hidden until you are on the line.\n"
+            "## Cross-references\n- [[#^a-name]] reads Figure 2, the heading's words or the number of a list line, and jumps there.\n"
+            "- [[#^a-name|your words]] keeps your words. Reference not found means the line it named is gone.\n"
+            "## Endnotes\n- The property notes: end heads the footnotes Endnotes, at the end of the document.\n"
+            "- Your own Notes or Endnotes heading, with nothing under it, takes them instead.\n"
+            "## Lists and index\n- [List of figures], [List of tables] and [Index] on a line of their own draw there.\n"
+            "- [Bibliography: key1, key2] lists those sources only, in the document's citation style.\n"
+            "- %%index: owls%% marks a place for the index, and %%index: birds, owls%% a sub-entry. Marks never show.\n"
+            "## Sources\n- References, Sources lists the sources of this document or of every one, and where each is cited.\n"
+            "- Edit, Cite here, Remove one never cited, or Merge the same source under two keys."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    }
+)
+GAPS_LATE_META["document-references"] = {"title": "Captions, cross-references and an index", "path": "A document"}

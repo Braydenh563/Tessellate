@@ -295,11 +295,15 @@ function layoutTreemap(nodes, width, height, info) {
   //: links, capped at 12 so one hub cannot take the page; no `info` weighs
   //: every note 1, which is the plain count.
   const weightOf = (note) => 1 + Math.min((info && info.degree && info.degree.get(note.id)) || 0, 12);
+  //: **A box of two notes is still a box with names**: no category is given less than `least` of the page (Shed, 2
+  //: of 413, was a 22 px sliver with neither a heading nor a name).
+  const weights = new Map([...byCategory].map(([category, notes]) => [category, notes.reduce((n, note) => n + weightOf(note), 0)]));
+  const least = 0.025 * [...weights.values()].reduce((a, b) => a + b, 0);
   const root = d3
     .hierarchy({
       children: [...byCategory].map(([category, notes]) => ({ category, children: notes.map((note) => ({ note })) })),
     })
-    .sum((d) => (d.note ? weightOf(d.note) : 0))
+    .sum((d) => (d.note ? weightOf(d.note) * Math.max(1, least / weights.get(d.note.category)) : 0))
     .sort((a, b) => b.value - a.value);
   //: A category header is one line (18) when the name fits the rectangle's
   //: width and two (32) when it must wrap at a space or end on a whole word and
@@ -629,6 +633,24 @@ function arcFrame(nodes, links, width, height, vertical) {
   return { scale, riseBy, step, box, tx: vertical ? acrossT : alongT, ty: vertical ? alongT : acrossT };
 }
 
+//: A layout laid out for the room there is, or one that sets its own camera (a Matrix); false when it is neither.
+function frameByLayout(svg, zoomBehavior, nodes, width, height, instant) {
+  if (gcTab.tree?.fill) {
+    GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant);
+    return true;
+  }
+  const cam = gcTab.tree?.camera?.(gcTab, nodes === gcTab.tree.frame ? null : nodes);
+  if (!cam) return false;
+  //: Its own words say there are more rows (graph-matrix.js), so no toast does.
+  GraphCanvasKit.gcSayPart(false);
+  graphZoomFloor(svg, zoomBehavior, cam.whole);
+  if (!graphMinimapFinite(cam.x, cam.y, cam.k)) return true;
+  const to = d3.zoomIdentity.translate(cam.x, cam.y).scale(cam.k);
+  if (instant) svg.interrupt().call(zoomBehavior.transform, to);
+  else graphGlide(svg, zoomBehavior, "transform", [to], 700);
+  return true;
+}
+
 // A tall tree does not want to be squeezed into the panel: zoomed to fit, 29
 // rows of text become illegible. Fit the *width*, never magnify past 1:1, and
 // start at the top, the panel pans, and a readable tree you scroll beats a
@@ -641,7 +663,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
     gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
   }
   if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
-  if (own && gcTab.tree?.fill) return GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant); //: laid out for the room there is
+  if (own && frameByLayout(svg, zoomBehavior, nodes, width, height, instant)) return;
   //: A map seen whole hides the minimap (`graph-minimap-redundant`), so its corner is free: the column kept for it put a
   //: Tree 80 px right of centre (the owner, 2026-12-26: "quite to the right").
   const whole = nodes.length > 0 && nodes.every((n) => n.corner);

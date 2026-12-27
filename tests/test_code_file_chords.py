@@ -95,7 +95,7 @@ def test_a_code_files_exports_are_its_source_not_an_empty_page():
     sync = source[source.index("function docSyncExportRows(") :].split("\n  }\n")[0].split("\n}\n")[0]
     # Print is no longer refused for a code file: it prints a listing
     # (tests/test_code_editor_leftovers.py), so its row stays.
-    assert '["doc-export-zip", "doc-map-headings"]' in sync
+    assert '"doc-map-headings"' in sync and '$("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md")' in sync
 
 
 def test_an_export_name_keeps_a_code_files_extension():

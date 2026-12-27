@@ -80,6 +80,7 @@ def test_a_file_in_use_is_named_and_the_run_fails(tmp_path, monkeypatch):
         return real(self, *a, **k)
 
     monkeypatch.setattr(Path, "unlink", unlink)
+    monkeypatch.setattr(extras, "_IN_USE_WAIT", 0.0)
     extras._remove_from_frozen_target(_extra("pdfpages"), target)
     st = extras._state
     assert st.log == ["Removed pdfpages", "In use: " + str(Path("pdfpages") / "b.py")]
@@ -88,6 +89,25 @@ def test_a_file_in_use_is_named_and_the_run_fails(tmp_path, monkeypatch):
         "Some of PDF pages is still in use. Restart Tessellate and remove it again: Windows keeps files that are open."
     )
     assert (target / "pdfpages" / "b.py").exists() and not (target / "pdfpages" / "a.py").exists()
+
+
+def test_a_file_only_being_read_is_waited_for(tmp_path, monkeypatch):
+    """The Settings card's own poll reads METADATA while the removal runs: Windows refuses that delete for a moment."""
+    target = tmp_path / "site"
+    target.mkdir()
+    _dist(target, "pdfpages", ["pdfpages/a.py"])
+    real, refused = Path.unlink, []
+
+    def unlink(self, *a, **k):
+        if self.name == "METADATA" and len(refused) < 3:
+            refused.append(self)
+            raise PermissionError("open")
+        return real(self, *a, **k)
+
+    monkeypatch.setattr(Path, "unlink", unlink)
+    extras._remove_from_frozen_target(_extra("pdfpages"), target)
+    assert len(refused) == 3 and extras._state.outcome == "completed"
+    assert list(target.iterdir()) == []
 
 
 def test_nothing_installed_says_so(tmp_path):

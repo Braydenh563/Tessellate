@@ -86,7 +86,8 @@ def test_enter_on_the_graph_does_what_a_click_does_there() -> None:
     const graphNodeById = () => node, graphKeyboardZoomPan = () => false, graphPopupShows = () => false;
     const graphNodeScreenPoint = () => ({{ clientX: 1, clientY: 2 }});
     const openGraphPopup = () => calls.push("note popup");
-    const GraphCanvasKit = {{ gcClickNode: (event, hit) => calls.push("click " + hit.id) }};
+    const GraphCanvasKit = {{ gcShowOnly: () => false, gcClickNode: (event, hit) => calls.push("click " + hit.id) }};
+    {_function("graph-render.js", "graphEnterNode")}
     {_function("graph-render.js", "initGraphKeyboard")}
     initGraphKeyboard();
     on.keydown({{ key: "Enter", target: null, preventDefault() {{}} }});
@@ -100,7 +101,8 @@ def _focus_map(kept: str, came_from: str) -> list:
     const lit = [], on = {{}};
     const box = {{ dataset: {{}}, setAttribute() {{}}, addEventListener: (type, run) => {{ on[type] = run; }}, matches: () => true }};
     const document = {{ getElementById: () => box }};
-    const graphNodesRef = [{{ id: 1 }}, {{ id: 2 }}], graphKeyboardId = {kept};
+    const graphNodesRef = [{{ id: 1 }}, {{ id: 2 }}], graphKeyboardId = {kept}, gcTab = {{}};
+    {_function("graph-render.js", "graphFirstNode")}
     const graphNodeById = (id) => graphNodesRef.find((n) => n.id === id), focusGraphNode = (n) => lit.push(n.id);
     {_function("graph-render.js", "initGraphKeyboard")}
     initGraphKeyboard();
@@ -198,8 +200,9 @@ def test_a_rename_asks_for_room_only_when_the_topics_height_changed() -> None:
     body = source[start : source.index("\n};\n", start) + 4]
     got = _node(f"""
     let pressed = false, asked = 0, release = null;
-    const wbBuildMapNode = {{}}, text = {{}}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
-    const wbMapInlineText = (el, words) => {{ el.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}}, wbTextLinks = () => {{}};
+    const box = {{ offsetWidth: 120, offsetHeight: 44 }}, text = {{ closest: () => box }};
+    const wbBuildMapNode = {{}}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
+    const wbMapInlineText = (el, words) => {{ box.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}}, wbTextLinks = () => {{}};
     const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn) => fn() }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
     const document = {{ querySelector: () => (pressed ? {{}} : null) }}, setTimeout = (fn) => {{ release = fn; }};
     {body}

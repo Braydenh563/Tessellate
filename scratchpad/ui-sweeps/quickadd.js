@@ -27,7 +27,6 @@ async function openSurface(page, surface) {
     if (s === 'reminder') { await switchTab('reminders'); openReminderCompose(); }
     if (s === 'note') await openQuickNote();
     if (s === 'meeting') await openNewMeeting();
-    if (s === 'timeline') await switchTab('timeline');
     if (s === 'palette') await openPalette();
     await ensureModule('quickAdd');
   }, surface);
@@ -95,7 +94,8 @@ async function score(page) {
   const rows = [];
   //: First letters compared without case: the reader writes "Pay rent".
   const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
-  for (const row of FIX.phrases) {
+  //: The Timeline reads its own box (`timelineSearch`): tests/test_timeline_when_words_11150.py.
+  for (const row of FIX.phrases.filter((one) => one.surface !== 'timeline')) {
     //: Back to the set's "now" for every phrase, so "in 20 minutes" is read
     //: from the same minute however long the run has taken.
     await page.clock.setSystemTime(new Date(FIX.now));
@@ -186,7 +186,7 @@ async function score(page) {
 }
 
 async function layout(page) {
-  const SAMPLE = { reminder: 'call mum tomorrow at 6pm every week', note: 'remind me to call the plumber tomorrow at 10am #house #work', meeting: 'Kickoff with Priya and Sam on 22 october at 9:30am', timeline: 'harbor last week', palette: 'remind me friday 9 dentist' };
+  const SAMPLE = { reminder: 'call mum tomorrow at 6pm every week', note: 'remind me to call the plumber tomorrow at 10am #house #work', meeting: 'Kickoff with Priya and Sam on 22 october at 9:30am', palette: 'remind me friday 9 dentist' };
   const out = [];
   for (const surface of Object.keys(SAMPLE)) {
     await openSurface(page, surface);

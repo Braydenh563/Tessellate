@@ -96,7 +96,9 @@ def test_every_width_can_reach_the_year_and_come_back():
     assert 'const TIMELINE_CAL_SPANS = ["year", "month", "week", "day"];' in CALENDAR
     assert 'if (timelineCal.span === "year") return "year";' in _fn(CALENDAR, "timelineCalSpan")
     head = _fn(CALENDAR, "timelineCalHead")
-    assert "Show the ${other}" in head, "a phone has no strip: one button between the month and the year"
+    # Intent moved (L-timeline-11156): a phone has a week too, so the one button became one menu of the three.
+    assert "phone ? timelineCalSpanPick(span)" in head
+    assert 'of ["week", "month", "year"]' in _fn(CALENDAR, "timelineCalSpanPick")
     assert 'unit === "year" ? 12 : 1' in _fn(CALENDAR, "timelineCalMove")
 
 
@@ -128,7 +130,7 @@ def test_t_on_a_calendar_day_does_not_also_open_the_chord_guide():
 
 
 def test_the_graphs_part_of_the_map_notice_leaves_with_the_graph():
-    assert re.search(r'toast\("Showing part of the map\.[^"]*", "info"\)', _js("graph-render.js"))
+    assert re.search(r'toast\("Showing part of the map\.[^"]*", "info"', _js("graph-canvas-pane.js"))
 
 
 def test_an_open_board_stands_in_from_both_edges_alike():

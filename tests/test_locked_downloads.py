@@ -39,4 +39,4 @@ def test_the_download_helper_exists_and_sends_the_header() -> None:
     assert "await saveFromApi(path, fallbackName)" in body
     start = app.index("async function saveFromApi(")
     body = app[start : app.index("\n}\n", start)]
-    assert "await api(path)" in body and "saveFile(" in body
+    assert "await api(path, request)" in body and "saveFile(" in body

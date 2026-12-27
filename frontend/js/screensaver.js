@@ -208,17 +208,19 @@
     kit.stages = [...new Set([kit.back, kit.front])];
     if (run.behind) for (const stage of kit.stages) stage.toning?.();
     kit.tint = tintFor(rec);
+    //: Before the first measuring: a canvas was made at one size and thrown away for another in the same task.
+    kit.pace = pacer(kit, run.small ? 1 : 1.5);
     kit.measure = () => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
       kit.unit = h / 1000;
-      for (const stage of kit.stages) stage.size(w, h, (kit.pace?.share || 1) * (kit.pace?.full || 1));
+      for (const stage of kit.stages) stage.size(w, h, kit.pace.share * kit.pace.full);
       kit.size = kit.back.view;
     };
     kit.measure();
     return kit;
   }
 
-  const SLICE = 12; // milliseconds of drawing in one turn
+  const SLICE = { up: 60, behind: 12 }; // milliseconds of drawing in one turn: behind the page somebody is at work
   const HANDED = 4; // pictures given to the card in one turn, at the most: what they cost it, the page's clock cannot see
   //: The place's pictures, a few to a frame, so the page never waits long for paint: `[name, width, height, draw, share]`.
   //: Painted again, the same, when the context comes back.
@@ -236,12 +238,23 @@
     if (run.behind) await turn();
     //: A turn is given up when its share is spent, not at every picture: Paper hills has 47 ms of drawing in 47 pictures, and
     //: at two frames each it took 1.5 s to appear (the owner, 2026-12-23: the places "take a long time to switch over").
-    let [until, handed] = [performance.now() + SLICE, 0];
+    const slice = run.behind ? SLICE.behind : SLICE.up;
+    let [until, handed] = [performance.now() + slice, 0];
+    //: A canvas keeps what is drawn on it and draws when the task is over, ten times as long as the calls took on Sky's
+    //: clouds (half a second at a quarter of the speed). So every piece is a task of its own, and its drawing is on the clock.
+    const { port1, port2 } = new MessageChannel();
+    run.ends.push(() => port1.close());
+    const over = () => new Promise((go) => { port1.onmessage = go; port2.postMessage(0); });
     const spent = async () => {
+      await over();
       if (performance.now() < until && handed < HANDED) return;
       await turn();
-      [until, handed] = [performance.now() + SLICE, 0];
+      [until, handed] = [performance.now() + slice, 0];
     };
+    for (const stage of kit.stages) {
+      await stage.grained?.(() => spent().then(() => run.on));
+      if (!run.on) return false;
+    }
     for (let i = 0; i < jobs.length; i += 1) {
       const [name, width, height, draw, { front = false, share = 1 } = {}] = jobs[i];
       const at = cloth(width, height, fine * share);
@@ -367,9 +380,7 @@
     kit.wide = Math.max(place.wide || 0, kit.size[0]);
     place.camera ??= camera;
     if (place.world !== false) kit.world = screensaverPaint.world(rec, kit.seed, place.world || {});
-    kit.pace = pacer(kit, run.small ? 1 : 1.5);
     if (kit.world && screensaverScene.hold) kit.world.hold(...screensaverScene.hold);
-    kit.measure();
     kit.world?.step(0, 0, kit.size, place.line);
     if (!(await painted(kit))) return;
     if (rec.who !== "none" && place.spots) kit.guest = screensaverPaint.guest(kit);

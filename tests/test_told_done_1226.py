@@ -241,3 +241,8 @@ def test_an_order_and_a_whole_list_are_not_one_job_told_as_done(said):
 @pytest.mark.parametrize("said", ["the tax form is complete", "I completed the tax form", "completed the tax form"])
 def test_a_thing_completed_still_is(said):
     assert len(told_done.deeds(said)) == 1
+
+
+def test_a_doctors_stop_ends_no_sentence():
+    """"I called Dr. Osei" was cut after "Dr.", so what was done was a call to nobody."""
+    assert [sorted(d.words) for d in told_done.deeds("I called Dr. Osei. I booked the vet.")] == [sorted(d.words) for d in told_done.deeds("I called Dr Osei. I booked the vet.")]

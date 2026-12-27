@@ -24,6 +24,7 @@ uploads/
 # The models the installers carry, fetched by packaging/fetch_bundled.py and
 # checked against their pins: never committed.
 /bundled-models/
+/setup-extras/
 
 # Tooling caches
 .pytest_cache/

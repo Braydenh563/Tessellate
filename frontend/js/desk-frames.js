@@ -73,13 +73,22 @@ function deskFramesSheet() {
   return sheet;
 }
 
+//: What a still picture is drawn from: every computed property but the custom ones (each is already
+//: resolved into the property that uses it) and the animation and transition ones (the copy is a frozen
+//: moment, and the picture has no keyframes). On Windows 48 frames took 27 to 30 s, most of it here
+//: (L-general-10350): 672 names, 192 of them custom, read for each of 65 elements in each frame.
+function deskFramesProps() {
+  if (!deskFrames.props) deskFrames.props = [...getComputedStyle(document.documentElement)].filter((p) => !/^(--|animation|transition)/.test(p));
+  return deskFrames.props;
+}
+
 //: A frame's text of a pseudo-element, when it draws one.
 function deskFramesPseudo(el, which) {
   const cs = getComputedStyle(el, which);
   const content = cs.content;
   if (!content || content === "none" || content === "normal") return null;
   const box = document.createElement("span");
-  for (const prop of cs) box.style.setProperty(prop, cs.getPropertyValue(prop));
+  for (const prop of deskFramesProps()) box.style.setProperty(prop, cs.getPropertyValue(prop));
   box.style.setProperty("display", cs.display === "inline" ? "inline-block" : cs.display);
   const quoted = /^"(.*)"$/.exec(content);
   if (quoted) box.textContent = quoted[1];
@@ -105,9 +114,7 @@ function deskFramesBare(el, host) {
     if (svg) home = home.querySelector("svg") || home.appendChild(document.createElementNS(el.namespaceURI, "svg"));
     const node = home.appendChild(document.createElementNS(el.namespaceURI, el.localName));
     const cs = getComputedStyle(node);
-    const values = new Map();
-    for (const prop of cs) values.set(prop, cs.getPropertyValue(prop));
-    bare.set(key, values);
+    bare.set(key, deskFramesProps().map((prop) => cs.getPropertyValue(prop)));
   }
   return bare.get(key);
 }
@@ -123,17 +130,19 @@ function deskFramesBake(el, withPseudo = true, parent = null, host = null) {
   copy.removeAttribute("style");
   copy.removeAttribute("id");
   const bare = parent && host ? deskFramesBare(el, host) : null;
-  for (const prop of cs) {
-    const value = cs.getPropertyValue(prop);
-    if (bare && bare.get(prop) === value && parent.getPropertyValue(prop) === value) continue;
-    copy.style.setProperty(prop, value);
+  const props = deskFramesProps();
+  const mine = new Array(props.length);
+  for (let i = 0; i < props.length; i += 1) {
+    const value = (mine[i] = cs.getPropertyValue(props[i]));
+    if (bare && bare[i] === value && parent[i] === value) continue;
+    copy.style.setProperty(props[i], value);
   }
   if (withPseudo && el.namespaceURI === "http://www.w3.org/1999/xhtml") {
     const before = deskFramesPseudo(el, "::before");
     if (before) copy.appendChild(before);
   }
   for (const child of el.childNodes) {
-    if (child.nodeType === 1) copy.appendChild(deskFramesBake(child, withPseudo, cs, host));
+    if (child.nodeType === 1) copy.appendChild(deskFramesBake(child, withPseudo, mine, host));
     else if (child.nodeType === 3) copy.appendChild(child.cloneNode());
   }
   if (withPseudo && el.namespaceURI === "http://www.w3.org/1999/xhtml") {
@@ -203,9 +212,18 @@ function deskFramesPose(clone, frame) {
   for (const a of clone.getAnimations({ subtree: true })) if (a.transitionProperty) a.finish();
 }
 
+//: The part of one picture's wait that no earlier one has counted: the waits overlap (`DESK_FRAMES_IN_FLIGHT`), so
+//: their plain sum was several times the time that passed.
+function deskFramesWaited(job, asked, came) {
+  const part = Math.max(0, came - Math.max(asked, job.waitedTo || 0));
+  job.waitedTo = Math.max(came, job.waitedTo || 0);
+  return part;
+}
+
 //: The posed clone as one transparent PNG (base64) of the capture box.
-async function deskFramesShot(clone) {
+async function deskFramesShot(clone, ms = [], job = {}) {
   const { width, height } = DESK_FRAME_BOX;
+  const began = performance.now();
   const baked = deskFramesBake(clone, true, null, clone.parentNode);
   baked.style.setProperty("position", "absolute", "important");
   const wrap = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
@@ -220,14 +238,18 @@ async function deskFramesShot(clone) {
   image.decoding = "sync";
   const loaded = new Promise((ok, no) => { image.onload = ok; image.onerror = () => no(new Error("the figure would not draw")); });
   image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const asked = performance.now();
   await loaded;
+  const came = performance.now();
   const canvas = document.createElement("canvas");
   canvas.width = width * DESK_FRAME_SCALE;
   canvas.height = height * DESK_FRAME_SCALE;
   const ctx = canvas.getContext("2d");
   ctx.scale(DESK_FRAME_SCALE, DESK_FRAME_SCALE);
   ctx.drawImage(image, 0, 0);
-  return canvas.toDataURL("image/png").split(",")[1];
+  const png = canvas.toDataURL("image/png").split(",")[1];
+  ms.push(Math.round(asked - began), Math.round(deskFramesWaited(job, asked, came)), Math.round(performance.now() - came));
+  return png;
 }
 
 //: Start a capture of `names` (all of them when omitted). The answer is a count, or "busy".
@@ -235,7 +257,7 @@ function deskFramesStart(names) {
   if (deskFrames.job && !deskFrames.job.done) return "busy";
   const want = Array.isArray(names) && names.length ? DESK_FRAME_SPECS.filter((f) => names.includes(f.name)) : DESK_FRAME_SPECS.slice();
   const { host, clone } = deskFramesBuild();
-  deskFrames.job = { host, clone, queue: want, done: false, results: [], error: "", busy: false };
+  deskFrames.job = { host, clone, queue: want, done: false, results: [], error: "", drawing: 0, filling: false };
   return String(want.length);
 }
 
@@ -247,22 +269,48 @@ function deskFramesEnd(job) {
 //: Frames one poll takes at most: about 50 KB of PNG each, so an answer stays well under a few hundred KB.
 const DESK_FRAMES_PER_POLL = 8;
 
-//: Pose and draw the queued frames one after another; each answer waits in `job.results` for a poll.
+//: Frames being drawn at once at most. A picture's load waits on the window, and in a minimised one that wait is
+//: long (Windows runner, 2026-12-27: 48 frames in 30 to 35 s, one after another): here the waits overlap.
+const DESK_FRAMES_IN_FLIGHT = 8;
+
+//: Another task for one more frame, so a click is answered between two: a message, which a hidden window does not
+//: hold back the way it holds a timer.
+function deskFramesLater(run) {
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => { port1.close(); run(); };
+  port2.postMessage(null);
+}
+
+function deskFramesFill(job) {
+  if (job.filling || job.done || !job.queue.length || job.drawing >= DESK_FRAMES_IN_FLIGHT) return;
+  job.filling = true;
+  deskFramesLater(() => {
+    job.filling = false;
+    if (!job.done && job.queue.length) deskFramesDraw(job);
+  });
+}
+
+//: Pose and draw the next queued frame; its answer waits in `job.results` for a poll. Posing and baking are one
+//: task, so the next frame's pose never reaches this one's picture.
 function deskFramesDraw(job) {
   const frame = job.queue.shift();
-  job.busy = true;
+  job.drawing += 1;
   const fail = (e) => {
+    job.drawing -= 1;
+    if (job.error) return;
     deskFramesEnd(job);
-    job.busy = false;
     job.error = JSON.stringify({ error: `${frame.name}: ${e && e.message ? e.message : e}` });
   };
   try {
     deskFramesPose(job.clone, frame);
-    deskFramesShot(job.clone).then((png) => {
-      job.busy = false;
-      job.results.push(JSON.stringify({ name: frame.name, png, width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE }));
-      if (!job.done && job.queue.length) deskFramesDraw(job);
+    const ms = [];
+    deskFramesShot(job.clone, ms, job).then((png) => {
+      job.drawing -= 1;
+      const size = { width: DESK_FRAME_BOX.width * DESK_FRAME_SCALE, height: DESK_FRAME_BOX.height * DESK_FRAME_SCALE };
+      job.results.push(JSON.stringify({ name: frame.name, png, ...size, ms }));
+      deskFramesFill(job);
     }, fail);
+    deskFramesFill(job);
   } catch (e) {
     fail(e);
   }
@@ -279,7 +327,7 @@ function deskFramesNext() {
   if (!job) return JSON.stringify({ error: "not started" });
   if (job.results.length) return "[" + job.results.splice(0, DESK_FRAMES_PER_POLL).join(",") + "]";
   if (job.error) return job.error;
-  if (job.busy) return "wait";
+  if (job.drawing || job.filling) return "wait";
   if (job.done) return JSON.stringify({ done: true });
   if (!job.queue.length) {
     deskFramesEnd(job);

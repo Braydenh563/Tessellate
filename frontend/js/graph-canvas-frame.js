@@ -248,7 +248,7 @@
     const tess = Boolean(s.tree && s.tree.tess);
     const inView = tess
       ? (n) => gcTess.inView(n, view)
-      : (n) => n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
+      : (n) => !(over && s.tree?.under?.(n)) && n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
@@ -774,12 +774,42 @@
     if (room < size * 3) return false; // four letters: nothing to read, and no text to measure
     let lines = [node._labelText];
     if (node._labelWidth > room) {
-      lines = gcWrapName(node._labelText, room, Math.min(3, Math.floor((node.cell?.h || 0) / (size * 1.2))), size);
+      const most = Math.min(3, Math.floor((node.cell?.h || 0) / (size * 1.2)));
+      lines = gcWrapName(node._labelText, room, most, size);
+      const told = lines && gcTellApart(s, node, lines, room, size);
+      if (told) lines = gcWrapName(told, room, most, size) || lines;
       if (!lines) return false;
       node._labelText = lines.join("\n");
       node._labelWidth = Math.max(...lines.map((line) => GC.gcLabelWidth(line, size)));
     }
     return { x, left: x - padX, align: "left", lines: lines.length };
+  }
+
+  //: **Names cut alike drop what they share** ("Design notes 1..." eighty times): the part that differs is what is
+  //: left, or null where the cut already tells this note from its box's others.
+  function gcTellApart(s, node, lines, room, size) {
+    const last = lines.at(-1);
+    if (!last.endsWith("…")) return null;
+    if (s.namesFor !== s.nodes) {
+      s.namesFor = s.nodes;
+      s.namesBy = new Map();
+      for (const n of s.nodes) {
+        if (!n.preview) continue;
+        if (!s.namesBy.has(n.category)) s.namesBy.set(n.category, []);
+        s.namesBy.get(n.category).push(n.preview);
+      }
+    }
+    const kept = lines.join(" ").slice(0, -1);
+    const alike = (s.namesBy.get(node.category) || []).filter((name) => name !== node.preview && name.startsWith(kept));
+    if (!alike.length) return null;
+    let same = 0;
+    while (same < node.preview.length && alike.every((name) => name[same] === node.preview[same])) same += 1;
+    const from = node.preview.lastIndexOf(" ", same) + 1;
+    if (from <= 0 || from >= node.preview.length) return null;
+    const told = `…${node.preview.slice(from)}`;
+    //: The first word stays where the line has room for both: "Design …41" says more than "…41".
+    const whole = `${node.preview.split(" ")[0]} ${told}`;
+    return node.preview.indexOf(" ") + 1 < from && GC.gcLabelWidth(whole, size) <= room ? whole : told;
   }
 
   //: `text` on up to `most` lines of `room`, broken at its spaces, the last one cut; null when that leaves a scrap.

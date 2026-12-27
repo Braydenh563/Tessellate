@@ -54,6 +54,7 @@
   function timelineCalAddOpen(key, hour) {
     if (document.querySelector('[data-sheet="calendar-add"]')) return;
     timelineCal.focus = key;
+    timelineCal.stepped = false;
     const bar = document.activeElement?.closest?.("#timeline-add");
     openSheet({
       //: The Day field says the day, and can change it: a date up here was cut on a phone and then untrue.

@@ -201,6 +201,8 @@
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
     //: On the shared observer (`observeSize`, prefs.js), whose jobs are `{read, write}` pairs: reads
     //: for every box first, then writes, so a resize never forces a layout between two panes.
+    //: Written in rem, which the dock and the row are sized in: a new text size moves neither number, and a write restyles
+    //: everything in the pane (L-general-8555: 1,800 elements, 200 ms of a press at 4x CPU).
     let watched = null;
     const stick = {
       read: () => {
@@ -212,11 +214,12 @@
         //: A dock that scrolls away (a phone's actions line) takes no room above the stuck row.
         const dockH = dock && getComputedStyle(dock).position === "sticky" ? dock.offsetHeight : 0;
         //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
-        return [dockH, dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
+        const rem = (px) => `${+(px / prefs.rootPx()).toFixed(3)}rem`;
+        return [rem(dockH), rem(dockH + nav.offsetHeight), tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
       },
       write: ([dockH, stickH, shown]) => {
         tabs().forEach((tab, i) => { tab.hidden = !shown[i]; });
-        observeSize.vars(box, { "--pane-dock-h": `${dockH}px`, "--pane-stick-h": `${stickH}px` });
+        observeSize.vars(box, { "--pane-dock-h": dockH, "--pane-stick-h": stickH });
       },
     };
     observeSize(nav, stick);
@@ -245,7 +248,7 @@
       if (!scroller) return;
       const top = scroller.scrollTop;
       //: In the panel the row stands over the scroller, not in it.
-      const stuck = scroller.contains(nav) ? parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0 : 0;
+      const stuck = scroller.contains(nav) ? (parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0) * prefs.rootPx() : 0;
       const line = scroller.getBoundingClientRect().top + stuck + 16;
       const foot = top > 0 && top + scroller.clientHeight >= scroller.scrollHeight - 2;
       const reached = shown.filter((tab) => aim(tab).getBoundingClientRect().top <= line);

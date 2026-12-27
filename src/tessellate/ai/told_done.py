@@ -15,8 +15,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import activity, open_jobs, promises, promises_deeds, promises_read
 from tessellate.ai.query_kinds import KINDS
+from tessellate.core import lazyre
 from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 INTENTS = frozenset({"told_done"})
 #: What one message is asked about at most.
@@ -42,7 +44,7 @@ _IS_DONE = re.compile(rf"^(?:{_DONE_WORDS})$", re.I)
 _ENDS_DONE = re.compile(r"[\s,:-]+(?:(?:and |it's |that's )*(?:all )?done|at last|finally|already|too|as well|just now|today|this morning|this afternoon|tonight|yesterday|last night|earlier)$", re.I)
 #: What a sentence goes on to say about the deed is no part of what it was.
 _GOES_ON = re.compile(r"(?:,| -| –)? (?:and|but|so|because|since|which|who|where|while|then) (?:(?:it|she|he|they|there|we|i|is|was|will|now)\b|(?:the|that|my|his|her) [^,.;]*?\b(?:is|was|are|were|has|had|said|will|went|came|looks?|looked|seems?|works?)\b).*$", re.I)
-_NEXT = re.compile(r"\s*(?:[.;!\n]+|,(?: and)?|\band\b|&|\bthen\b)\s*", re.I)
+_NEXT = lazyre.lazy_compile(r"\s*(?:[.;!\n]+" + NOT_ABBREVIATED + r"|,(?: and)?|\band\b|&|\bthen\b)\s*", re.I)
 #: Past forms `promises_deeds` has no kind for, in the plain form a job is put in.
 _WENT = {"went": "go", "been": "go", "saw": "see", "seen": "see", "had": "have", "met": "meet", "ran": "run", "ate": "eat", "swam": "swim", "began": "begin", "chose": "choose", "sold": "sell", "caught": "catch",
          "finished": "do", "completed": "do", "sorted": "do", "handled": "do"}
@@ -136,13 +138,17 @@ def _of_sentence(sentence: str) -> tuple[Deed | None, list[Deed]]:
     return (_deed(sentence) if own < 2 else None), split
 
 
+#: "I called Dr. Osei" is one sentence.
+_STOP = lazyre.lazy_compile(r"(?<=[.!?;\n])" + NOT_ABBREVIATED + r"\s*")
+
+
 def _told(text: str) -> list[str]:
     """The sentences that say something of the past, without what opens them. "Mark buy milk done" asks for the tick."""
     from tessellate.ai import task_acts
 
     if task_acts.read_complete(text or "") or task_acts.read_uncomplete(text or ""):
         return []
-    kept = (_LEAD.sub("", s.strip()) for s in re.split(r"(?<=[.!?;\n])\s*", text or ""))
+    kept = (_LEAD.sub("", s.strip()) for s in _STOP.split(text or ""))
     #: "Stuff done today" asks what was done, as `activity` reads it.
     return [s for s in kept if s and not _ASKS.match(s) and not activity.GENERIC_DOING.match(s) and not _asks_for_a_set(s) and len(s.split()) <= 40 and not _NOT_DONE.search(_GOES_ON.sub("", s))]
 
@@ -199,10 +205,14 @@ def matches(session: Session, text: str, title, done: bool = False) -> tuple[lis
 
 def _theirs(session: Session, text: str, done: bool) -> list[dict]:
     """What somebody promised and the message says they have done: "Priya sent me the budget"."""
+    said = list(dict.fromkeys(p for s in _told(text) for p in (s, *_NEXT.split(s)) if p))
+    #: A question says nothing was done, and the ledger is read again after every save (1 s at 5,000 notes).
+    if not said:
+        return []
     found = []
     for job in open_jobs.of_promises(session, done, side=promises.THEIRS):
         who = job["who"].casefold()
-        for sentence in dict.fromkeys(p for s in _told(text) for p in (s, *_NEXT.split(s)) if p):
+        for sentence in said:
             rest = sentence[len(who):] if sentence.casefold().startswith(f"{who} ") else ""
             deed = _MINE.match(f"i{rest}") if rest else None
             if deed and (verb := _verb(deed["verb"])) and (made := _made(*promises_deeds.longest(f"{verb} {deed['rest'].strip()}"), sentence)) and settled(made, job):

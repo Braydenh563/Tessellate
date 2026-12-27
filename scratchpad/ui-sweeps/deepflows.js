@@ -22,16 +22,14 @@
 //   ask         no model: the graceful answer and the way to connect one
 //   notifications  the bell, remove one, mark one read, close
 //   settings    press every switch (by its row), reload, read back, put back
-//   palette     Ctrl+K opens the search box, a command runs from it
+//   palette     Ctrl+K: the one Find box runs a command, a note's title leads, Escape
 //   tabs        every tab by its button (the phone bar and its More sheet)
 //   dashboard   every widget draws, no properties block printed as words
 //   picker      the [[ picker in Capture lists the note being named first
 //   select      Select mode: tick two notes (a tap does not open a page), batch Tags
 //   views       every Library view, the Create sheet, Timeline and Reminders modes
 //   find        Find anything (the status bar, or the top bar's More on a phone)
-// A phone opens the command palette from the tab bar's More sheet ("Commands");
-// the palette flow opens it by its function at 390, so the flow covers the palette
-// itself and not the way in.
+// The palette flow opens the box by its function at 390, so it covers the box and not the way in.
 //
 // What fails a flow, besides the flow's own assertions:
 //   - a `pageerror` or a `console.error` while it ran;
