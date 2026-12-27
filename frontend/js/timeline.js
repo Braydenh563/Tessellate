@@ -128,7 +128,7 @@ TIMELINE_ROW_FULL_DATE.span = function timelineSpanLabel(from, until) {
 //: A note standing on a day it names says so with the line that names it: its opening words are no reason to be there.
 timelineRow.names = (entry) => {
   const line = stripMarkdownPreview(entry.names || "").replace(/\s+/g, " ").trim();
-  const task = /^\s*[-*+]\s+\[([ xX])\]/.exec(entry.names || "");
+  const task = mdList.task(entry.names || "");
   return line && `${!task ? "Names this day" : task[1] === " " ? "To do by this day" : "Done, for this day"}: ${line}`;
 };
 timelineRow.snippet = function timelineSnippet(entry, rest, title) {

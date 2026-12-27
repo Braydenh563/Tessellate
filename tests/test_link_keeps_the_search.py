@@ -34,7 +34,7 @@ const recordTabVisit = (tab, section, title, {{ refine }} = {{}}) => {{
   else tabHistory.stack[++tabHistory.index] = {{ tab, section }};
 }};
 const noteLabel = () => "", switchTab = () => {{}}, showNotesSection = () => {{}}, renderSidebar = () => {{}};
-const resolveNotePage = () => 1, expandedRows = new Set(), noteEngine = {{}};
+const resolveNotePage = () => 1, expandedRows = new Set(), noteEngine = {{}}, noteListScope = () => "";
 const renderEntries = async () => false;
 {opens}
 const type = (words) => {{ noteSearch = box.value = words; }};

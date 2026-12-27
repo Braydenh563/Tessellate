@@ -86,6 +86,7 @@ def test_the_router_opens_a_library_item_as_its_card_does():
     const openCitationPeek = { restore: (k, id) => did.push(["restore", k, id]), openAddress: (a) => did.push(["open", a]) };
     const openHistoryEntry = (e) => did.push(["history", e.section]), openUpload = (id) => did.push(["upload", id]);
     const openLibraryItem = (item) => did.push(["item", item.id]), itemGone = (w) => () => did.push(["gone", w]);
+    const openLightbox = () => did.push(["lightbox"]), mediaSrc = (path) => path;
     """
     seen = run(source, stands, """
     const out = [];
