@@ -313,7 +313,7 @@
     //: Any other move ends a flight where it is (`nameMarkBuddyThrow`).
     nmb.flight?.stop();
     const fromKind = nmb.perch;
-    const [x, y] = nameMarkBuddyInWindow(spot);
+    const [x, y] = nameMarkBuddyInWindow({ ...spot, x: nmb.wide.within(spot.x) });
     nameMarkBuddyShowMoved(buddy, x, y);
     //: **Never a teleport** (the owner: "let the companions appear smoothly
     //: not just appear suddenly in different locations"): a move that starts

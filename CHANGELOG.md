@@ -51,7 +51,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
-- Notes, Capture: at window widths of 1100px and up the writing box took a 260px strip on the right of the card; it has the whole width again.
 - The Library page reads its counts of notes, documents and study sets in one go, so it opens with one read less; the Guide names "The day beside the feed" as Options does.
 - Timeline: an empty day says "Nothing for today yet", where it said "Nothing written today" above notes written today (they sit under the day they name).
 - Capture: after Save, the offers made from the note ("Remind me Sunday at 09:00") leave with it, where they stayed under the empty box.
@@ -249,10 +248,6 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
-- A job that ends in a failure ("Couldn't read that page") is announced as an alert to a screen reader, as other failures are, and stays nine seconds like them.
-- **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
-- A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
-- Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 ## [Unreleased]
 
 - Mind map: double-clicking a short line asks for its label again; the grips at its ends no longer swallow it.
@@ -504,8 +499,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Library images show their name at rest; when it was added and where it is used come on hover or focus, and in the ⋯.
 - An empty Library page starts near the top, keeps its one filled button in the bar at the top, and dims search, sort and filter until there is something to find.
 - Library, All and Contents are calmer: cards are one height a row, the filter chips are plain words until chosen, a run of the same time is said once, Contents uses two text sizes on one left edge a column, and its rail has air and whole focus rings.
-- The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
-- The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Graph: picking a layout while the map is still moving no longer breaks the minimap's lines for a moment.
 - Graph: a map of thousands of notes pauses less while it first settles, because the names are prepared a few at a time.
 - Graph: the map's top bar is the head of its card like every other page's, and its `?` follows the count of notes. On a phone it stays in the `⋯` menu.

@@ -307,7 +307,8 @@ async function seen(out) {
     await page.fill('#screensaver-wait', typed); await page.locator('#screensaver-wait').blur(); await wait(page, 200);
     out.waits.push([typed, await page.inputValue('#screensaver-wait'), await page.evaluate(() => [...document.querySelectorAll('.toast, #toast')].some((t) => t.textContent.includes('1 to 60 minutes')))]);
   }
-  await page.focus('#screensaver-reset'); await page.keyboard.press('Enter'); await wait(page, 500);
+  await page.focus('#screensaver-reset'); await page.keyboard.press('Enter'); // which asks what to keep since 2026-12-26
+  await page.focus('.confirm-overlay button.danger'); await page.keyboard.press('Enter'); await wait(page, 500);
   out.focus = await page.evaluate(() => document.activeElement?.id);
   await browser.close();
 }

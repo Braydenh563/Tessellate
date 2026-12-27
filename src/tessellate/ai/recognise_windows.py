@@ -1416,7 +1416,7 @@ _TIME_WORDS = frozenset(
     {*_MONTHS, *WEEKDAY_NUMBERS}
     | set("spring summer autumn fall winter day days week weeks weekend month months year years fortnight fortnights".split())
     | set("quarter hour hours morning afternoon evening night tonight today yesterday tomorrow recently lately late eod".split())
-    | set("christmas easter thanksgiving juneteenth matariki diwali birthday".split())
+    | set("christmas xmas halloween hallowe fawkes easter thanksgiving juneteenth matariki diwali birthday".split())
 )
 _LETTERS = re.compile(r"[a-z]+")
 _DAY_FIGURE = re.compile(r"\d(?:st|nd|rd|th|\d{3})")
