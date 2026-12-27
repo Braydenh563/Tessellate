@@ -141,6 +141,15 @@ def test_two_things_with_one_verb_are_two_acts(client):
     assert "Not done yet" in line and "packing list" in line
 
 
+@pytest.mark.parametrize("sentence, second", [("tag the dentist note as urgent and pin it", "pin it"), ("tag the dentist note urgent, then favourite it", None)])
+def test_a_second_act_that_says_it_is_still_a_second_act(client, sentence, second):
+    """"I could not tell which note to tag": the whole sentence was read as one (audit 1222)."""
+    note(client, "# Dentist\n\nMill Road.")
+    line, act = ask(client, sentence.replace(", then", " and then"))
+    assert act and act["steps"][0]["arguments"]["add"] == ["urgent"], line
+    assert "Not done yet" in line and (second or "favourite it") in line
+
+
 def test_a_tag_named_before_a_note_comes_off_it(client):
     one = note(client, "# Harbor project\n\nLaunch.", "work")
     note(client, "# Harbor retro\n\nMet.", "work")

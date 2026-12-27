@@ -261,6 +261,11 @@
 .reminder-day > h3 {
   font-size: var(--text-md);
 }
+.reminder-day-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .reminder-day-row.ghost.small {
   display: grid;
   grid-template-columns: 5rem minmax(0, 1fr);

@@ -145,8 +145,7 @@ wbMapCrossLinkLook.built = function (parsed, source, target, index, colors, layo
   const sideOf = (f) => (!f ? null : f.y <= 0 ? "top" : f.y >= 1 ? "bottom" : f.x <= 0 ? "left" : f.x >= 1 ? "right" : null);
   const ghost = {
     ...target,
-    _cross: true,
-    data: { edge_style: style, edge_line: style === "curve" ? "tapered" : "even", edge_from: sideOf(parsed.sourceAnchor), edge_to: sideOf(parsed.targetAnchor) },
+    data: { edge_style: style, edge_from: sideOf(parsed.sourceAnchor), edge_to: sideOf(parsed.targetAnchor) },
   };
   const line = wbMapEdgePathD(source, ghost, layout);
   const round = wbMapLevelLooks.calm() && !ghost.data.edge_from && !ghost.data.edge_to
@@ -454,7 +453,7 @@ function wbMapRadialNode() {
 const WB_MAP_STYLE_KEYS = [
   "color", "bold", "italic", "font_size", "align", "icon", "link", "edge_label",
   "edge_label_dx", "edge_label_dy", "edge_label_size", "edge_label_bold", "edge_label_color", "edge_label_chip",
-  "shape", "core", "spine", "fill", "effect", "edge_style", "edge_line", "branch_line", "edge_dashed", "edge_width", "edge_arrow",
+  "shape", "core", "spine", "fill", "effect", "edge_style", "edge_dashed", "edge_width", "edge_arrow",
   //: The waypoint on the line (§12.1 item 5's third) belongs with the other
   //: four for the same reason: it is written from the line itself onto the
   //: node, and a branch copied without it comes out drawn differently from the
@@ -653,9 +652,10 @@ async function wbMapLabelEdge(id) {
 async function wbMapResetToBranch(id) {
   const node = (wbState.objects || []).find((o) => o.id === id);
   if (!node) return;
-  const patch = {};
-  for (const key of WB_MAP_STYLE_KEYS) patch[key] = null;
-  await wbMapSetNodeStyle(node, patch);
+  const own = WB_MAP_STYLE_KEYS.filter((key) => node.data?.[key] != null);
+  const may = await wbResetSelectedStyle.ask(own);
+  if (!may) return;
+  await wbMapSetNodeStyle(node, Object.fromEntries(own.filter(may).map((key) => [key, null])));
   renderWhiteboardNow();
   //: What it goes back to depends on whether the map says anything (§13e):
   //: on a themed map a reset topic follows the map, and a toast that said
@@ -673,7 +673,7 @@ async function wbMapResetToBranch(id) {
 //: icon or bent its line would be pasting content.
 const WB_MAP_PASTE_STYLE_KEYS = [
   "color", "bold", "italic", "font_size", "align", "shape", "spine", "fill", "effect",
-  "edge_style", "edge_line", "branch_line", "edge_dashed", "edge_width", "edge_arrow",
+  "edge_style", "edge_dashed", "edge_width", "edge_arrow",
 ];
 
 //: A topic's look as a patch: every key, `null` where it says nothing, so a
@@ -776,10 +776,6 @@ async function wbMapPinOnDrag(d, origin = null) {
   for (const entry of origin?.values?.() || []) if (entry.kind === "object") moved.add(entry.item.id);
   wbRenderMapEdges({ only: moved, plusesOnly: true });
 }
-
-//: Room for what hangs off a topic's edge too (its resize grip, a folded branch's
-//: count): at 12 both lay across the box (L-mindmap-8502).
-const WB_MAP_BOUNDARY_PAD = 20;
 
 const WB_MAP_BRACE_GAP = 10;
 

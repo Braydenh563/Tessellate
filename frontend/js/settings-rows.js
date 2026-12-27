@@ -129,6 +129,7 @@
   //: group's data attribute. Zoom, the accent and the palette are left out:
   //: each already has its own reset beside it.
   const LOOK_ROWS = [
+    { key: "theme", id: "theme-seg", seg: "themeChoice" },
     { key: "fontsize", id: "fontsize-seg", seg: "fontsize" },
     { key: "font", id: "font-seg" },
     { key: "density", id: "density-seg", ui: "auto" },
@@ -146,6 +147,7 @@
     { key: "progress-motion", id: "progress-motion" },
     { key: "show-thinking-words", id: "pref-show-thinking-words", on: "on", off: "off" },
     { key: "perf", id: "perf-mode" },
+    { key: "looks-new", id: "looks-new-toggle", on: "on", base: "off" },
     { key: "glass", id: "glass-toggle", on: "on", off: "off" },
     { key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },
     { key: "page-wash", id: "page-wash-toggle", on: "on", off: "off" },
@@ -552,43 +554,18 @@
     resetSettingRows([row], `Reset ${name}`, `Back to default: ${name}.`);
   }
 
-  //: **A pane's reset names what it will put back, each one to untick** (L-general-6355; Appearance's `askResetSections`).
-  function askSettingRows(rows) {
-    return new Promise((resolve) => {
-      const make = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
-      const overlay = make("div", "modal-overlay confirm-overlay");
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute("aria-labelledby", "reset-rows-name");
-      const title = make("h3", "confirm-title", "Reset settings");
-      title.id = "reset-rows-name";
-      const list = make("div", "reset-sections");
-      const { close, open } = dialogLife(overlay, (answer) => resolve(answer || null));
-      const boxes = rows.map((row) => {
-        const label = make("label", "checkbox-label");
-        const box = Object.assign(make("input", ""), { type: "checkbox", checked: true });
-        label.append(box, make("span", "", settingRowName(row, settingRowEl(row))));
-        list.append(label);
-        return box;
-      });
-      const ticked = () => rows.filter((_, at) => boxes[at].checked);
-      const go = smallButton("Reset", "Reset the ticked settings", () => close(ticked()), false);
-      go.classList.add("danger");
-      list.addEventListener("change", () => { go.disabled = !ticked().length; });
-      const cancel = smallButton("Cancel", "Cancel", () => close(null));
-      const actions = make("div", "row confirm-actions");
-      actions.append(cancel, go);
-      const card = make("div", "card modal-card confirm-card");
-      card.append(title, make("p", "muted", "Untick anything you want to keep."), list, actions);
-      overlay.append(card);
-      open(confirmDialog.host());
-      cancel.focus();
-    });
-  }
-
+  //: The header's button: with more than one changed setting they are listed, and any of them can be kept
+  //: (L-general-6355, L-ui-modernisation-6553). One has nothing to keep, so it goes at once.
   async function resetSettingSection(pane) {
     let rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
-    if (rows.length > 1) rows = await askSettingRows(rows);
+    if (rows.length > 1) {
+      const items = rows.map((row) => {
+        const words = settingDefaultWords(row);
+        return { key: row.id, label: settingRowName(row, settingRowEl(row)), detail: words ? `Back to ${words}` : "" };
+      });
+      const picked = await askReset("Reset changed settings", items);
+      rows = picked && rows.filter((row) => picked.includes(row.id));
+    }
     if (!rows?.length) return;
     if (rows.length === 1) return resetSettingRow(rows[0]);
     resetSettingRows(rows, `Reset ${rows.length} settings`, `${rows.length} settings are back to their defaults.`);
@@ -835,6 +812,7 @@
   SURFACES.wire("sync-reset", "click", syncReset);
   SURFACES.wire("sync-folder-open", "click", () => openFolderSync());
 
+  paintSettingRow.looks = LOOK_ROWS; //: the looks and their controls, for the change toast (settings-controls-appearance.js)
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });
   //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
   paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, DEVICE_ROWS, OWN_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };

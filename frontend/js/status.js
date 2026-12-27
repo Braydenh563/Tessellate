@@ -1227,7 +1227,7 @@ function whenText(value = new Date()) {
 whenText.format = clockOptions.formatter({ dateStyle: "medium", timeStyle: "short" });
 
 function toastName(text, fallback = "it", limit = 48) {
-  const flat = wikiLinks.unpictured(String(text || "")).replace(/\s+/g, " ").trim();
+  const flat = wikiLinks.embedsNamed(wikiLinks.unpictured(String(text || ""))).replace(/\s+/g, " ").trim();
   if (!flat) return fallback;
   return `“${flat.length > limit ? `${flat.slice(0, limit - 1).trimEnd()}…` : flat}”`;
 }
@@ -1323,14 +1323,6 @@ window.addEventListener("unhandledrejection", ({ reason: error }) => {
 //: What a notice was `about` has worked since, or is no longer so: it goes (L-general-3232).
 toast.over = (about) => {
   for (const note of document.querySelectorAll(".toast")) if (note.about === about) dismissToast(note);
-};
-//: A notice that names a thing keeps up with its rename (`about` as above, L-whiteboard-9602).
-toast.renamed = (about, name) => {
-  for (const note of document.querySelectorAll(".toast")) {
-    if (note.about !== about) continue;
-    const words = note.querySelector(".toast-msg");
-    words.textContent = note.toastText = words.textContent.replace(/“.*”/, () => `“${name}”`);
-  }
 };
 toast.life = (isError, action) => (isError ? 9000 : action ? 8000 : TOAST_LIFE_MS);
 //: A fault leads with its glyph, so it is not told apart by a coloured edge alone, and is said at once as the app's
@@ -1545,18 +1537,11 @@ function offerUndo(label, message, undo, redo, opts = {}) {
 }
 
 //: The notice for an entry something else put on the stack (`pushEntriesPutUndo`): its Undo is that entry.
-offerUndo.shown = (action, message) => {
-  const { label, run } = offerUndo.button(action);
-  return toastAction(message, label, run);
-};
-//: The same Undo as a second button (`also`), where the first says where the thing went.
-offerUndo.button = (action) => ({
-  label: "Undo",
-  run: async () => {
+offerUndo.shown = (action, message) =>
+  toastAction(message, "Undo", async () => {
     settleUndoFromToast(action);
     await action.undo().catch((error) => toast(error.message, true));
-  },
-});
+  });
 
 // A few call sites also offer an immediate toast "Undo" button alongside the
 // global stack (Wave J's pattern, from before this stack existed). If that

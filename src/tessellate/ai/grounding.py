@@ -372,7 +372,7 @@ def split_sentences(text: str) -> list[str]:
 
 
 def _word_set(text: str) -> set[str]:
-    return set(_meaningful_terms(text))
+    return set(_meaningful_terms(text, prose=True))
 
 
 #: A passage holding at least this share of a sentence's meaningful words

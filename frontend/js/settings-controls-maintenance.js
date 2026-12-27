@@ -316,6 +316,7 @@
     for (const card of document.querySelectorAll("#theme-presets > .theme-card")) {
       const cell = document.createElement("span");
       cell.className = "theme-card-cell";
+      cell.classList.toggle("hidden", card.classList.contains("hidden"));
       card.before(cell);
       cell.append(card, themeEyeButton(card.dataset.preset, card.querySelector(".theme-card-name")?.textContent || ""));
     }
@@ -359,7 +360,7 @@
   })();
   wire("theme-surprise").addEventListener("click", () => {
     const active = activeThemePreset();
-    const names = Object.keys(THEME_PRESETS).filter((n) => n !== active);
+    const names = offeredThemes().filter((n) => n !== active);
     const pick = names[Math.floor(Math.random() * names.length)];
     applyThemePreset(pick, true);
     renderAppearance();

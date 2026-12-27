@@ -60,3 +60,5 @@ def sentences(text: str) -> list[str]:
 def ends_at(text: str, at: int) -> bool:
     """Whether a sentence of `text` ends just before `at`."""
     return _END.match(text, at) is not None
+#: What a line opens with before its words: a quote, a heading, a bullet or a number, a tick box (`box`: what is in it).
+LINE_MARK = re.compile(r"^\s*(?:>\s*)*(?:#{1,6}\s+|(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>.)\]\s*)?)?")

@@ -236,6 +236,11 @@
         backgroundRepeat: "no-repeat",
         backgroundPosition: "0 0",
       },
+      //: A right-to-left line indents from the right (L-documents-7840), so its guides do too.
+      ".cm-indent-lines:dir(rtl)": {
+        backgroundImage: "repeating-linear-gradient(to left, var(--border) 0 1px, transparent 1px var(--doc-indent-step))",
+        backgroundPosition: "100% 0",
+      },
       ".cm-indent-spaces": { "--doc-indent-step": "2em" },
       ".cm-indent-tabs": { "--doc-indent-step": "calc(var(--doc-tabs, 2) * var(--doc-space-w, 0.25em))" },
       ...Object.fromEntries(
@@ -425,11 +430,12 @@
       ".cm-md-align-center": { textAlign: "center" },
       ".cm-md-align-right": { textAlign: "right" },
       ".cm-md-align-justify": { textAlign: "justify" },
-      ".cm-md-li": { paddingLeft: "1.6em", textIndent: "-1.6em" },
-      ".cm-md-li-1": { paddingLeft: "3.2em", textIndent: "-1.6em", ...docListGuides(1) },
-      ".cm-md-li-2": { paddingLeft: "4.8em", textIndent: "-1.6em", ...docListGuides(2) },
-      ".cm-md-li-3": { paddingLeft: "6.4em", textIndent: "-1.6em", ...docListGuides(3) },
-      ".cm-md-li-4": { paddingLeft: "8em", textIndent: "-1.6em", ...docListGuides(4) },
+      ".cm-md-li": { paddingInlineStart: "1.6em", textIndent: "-1.6em" },
+      ".cm-md-li-1": { paddingInlineStart: "3.2em", textIndent: "-1.6em", ...docListGuides(1) },
+      ".cm-md-li-2": { paddingInlineStart: "4.8em", textIndent: "-1.6em", ...docListGuides(2) },
+      ".cm-md-li-3": { paddingInlineStart: "6.4em", textIndent: "-1.6em", ...docListGuides(3) },
+      ".cm-md-li-4": { paddingInlineStart: "8em", textIndent: "-1.6em", ...docListGuides(4) },
+      ...Object.fromEntries([1, 2, 3, 4].map((depth) => [`.cm-md-li-${depth}:dir(rtl)`, docListGuides(depth, true)])),
       ".cm-md-task-done": {
         color: "var(--muted)",
         textDecoration: "line-through",
@@ -458,28 +464,28 @@
       //: now draws the same bar, inset and ink, where before it drew the
       //: browser's own 40px indent and nothing else.
       ".cm-md-quote": {
-        borderLeft: "3px solid color-mix(in srgb, var(--muted) 70%, transparent)",
-        paddingLeft: "var(--space-5)",
+        borderInlineStart: "3px solid color-mix(in srgb, var(--muted) 70%, transparent)",
+        paddingInlineStart: "var(--space-5)",
         color: "var(--muted)",
       },
       //: The kind's own ink (`--callout-accent`, set per kind in
       //: 05-sidebars-themes.css for this class and the rendered `.callout`
       //: alike), so a warning is amber in the Live view as it is in Read.
       ".cm-md-callout": {
-        borderLeft: "3px solid var(--callout-accent)",
-        paddingLeft: "0.75em",
+        borderInlineStart: "3px solid var(--callout-accent)",
+        paddingInlineStart: "0.75em",
         backgroundColor: "color-mix(in srgb, var(--callout-accent) 8%, transparent)",
       },
       //: The box the rendered callout has: room above its title and under its last line, and its corners.
       ".cm-md-callout-head": { paddingTop: "var(--space-3)", borderStartEndRadius: "var(--radius-md)", borderStartStartRadius: "var(--radius-sm)", fontWeight: "600" },
       ".cm-md-callout-end": { paddingBottom: "var(--space-3)", borderEndEndRadius: "var(--radius-md)", borderEndStartRadius: "var(--radius-sm)" },
       ".cm-md-callout-toggle": {
-        borderLeftColor: "var(--border)",
+        borderInlineStartColor: "var(--border)",
         backgroundColor: "transparent",
       },
       //: A list in a quote or a callout hangs inside the bar: the box's own inset, then the depth's.
       ...Object.fromEntries([["quote", "var(--space-5)"], ["callout", "0.75em"]].flatMap(([box, inset]) =>
-        [0, 1, 2, 3, 4].map((depth) => [`.cm-md-${box}.cm-md-li-${depth}`, { paddingLeft: `calc(${inset} + ${(depth + 1) * 1.6}em)` }]))),
+        [0, 1, 2, 3, 4].map((depth) => [`.cm-md-${box}.cm-md-li-${depth}`, { paddingInlineStart: `calc(${inset} + ${(depth + 1) * 1.6}em)` }]))),
       //: A quote's attribution line, set small and muted like the rendered
       //: figure's caption.
       ".cm-md-quote-cite": { fontSize: "0.88em", fontStyle: "normal" },
@@ -746,6 +752,12 @@
         padding: "var(--space-3) var(--space-5)",
         margin: "0 calc(var(--space-5) * -1)",
       },
+      //: A citation in its style, and its source at the foot set as the list sets it (documents-cite.js): quiet until pointed at.
+      ".cm-md-cite-source": { cursor: "pointer", textDecoration: "underline dotted var(--muted)", textUnderlineOffset: "0.2em" },
+      ".cm-md-cite-source:hover": { color: "var(--accent-text)", textDecorationStyle: "solid" },
+      ".cm-md-cite.is-numbers .cm-md-cite-source": { verticalAlign: "super", fontSize: "0.72em", color: "var(--accent-text)", fontWeight: "600", textDecoration: "none", padding: "var(--space-3) var(--space-5)", margin: "0 calc(var(--space-5) * -1)" },
+      ".cm-md-cite.is-entry": { display: "inline-block", boxSizing: "border-box", width: "100%", paddingInlineStart: "var(--space-6)", textIndent: "calc(var(--space-6) * -1)" },
+      ".cm-md-cite.is-entry .cm-md-cite-source": { textDecoration: "none" },
       //: The toggle's chevron sits with the callout's own label, in the same
       //: muted ink, because it is part of the same control.
       ".cm-md-callout-fold": { fontSize: "0.9em", opacity: "0.8" },

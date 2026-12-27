@@ -34,6 +34,38 @@
   });
 
 
+  //: **A line written right to left is laid out that way** (L-documents-7840): `dir="auto"` on the lines holding such a
+  //: letter, so every other line's DOM is untouched, and CodeMirror told to read each line's direction for the caret.
+  const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC\u{10800}-\u{10FFF}\u{1E800}-\u{1EFFF}]/u;
+  let docDirectionCache = null;
+  function docLineDirections(CM) {
+    if (docDirectionCache) return docDirectionCache;
+    const { Decoration, EditorView, ViewPlugin } = CM.view;
+    const auto = Decoration.line({ attributes: { dir: "auto" } });
+    const build = (view) => {
+      const ranges = [];
+      for (const { from, to } of view.visibleRanges) {
+        for (let pos = from; pos <= to; ) {
+          const line = view.state.doc.lineAt(pos);
+          if (RTL_LETTER.test(line.text)) ranges.push(auto.range(line.from));
+          pos = line.to + 1;
+        }
+      }
+      return Decoration.set(ranges);
+    };
+    return (docDirectionCache = [
+      EditorView.perLineTextDirection.of(true),
+      ViewPlugin.fromClass(
+        class {
+          constructor(view) { this.decorations = build(view); }
+          update(update) { if (update.docChanged || update.viewportChanged) this.decorations = build(update.view); }
+        },
+        { decorations: (plugin) => plugin.decorations }
+      ),
+    ]);
+  }
+  Kit.lineDirections = docLineDirections;
+
   const sameOrigin = (url) => {
     const clean = String(url || "").trim();
     if (!clean || clean.startsWith("//")) return null;
@@ -131,7 +163,7 @@
         if (name === "Link") {
           const text = doc.sliceString(node.from, node.to);
           const close = text.lastIndexOf("](");
-          if (close <= 0) return false;
+          if (close <= 1) return false; // `[](address)` has no words to draw, and an empty mark stops the whole view
           const url = text.slice(close + 2, text.length - 1);
           ranges.push(
             Decoration.mark({
@@ -693,11 +725,8 @@
     //: Scanned rather than taken from the tree because the lezer markdown
     //: grammar here has no footnote extension: `[^1]` parses as ordinary
     //: text, which is also why nothing was drawing it before this.
-    //: A citation `[@key]` is the same shape, drawn as its key when the document defines it (`docPairInput.citeKeys`).
-    let citeKeys = null;
-    scan(/\[([\^@])([^\][\s]{1,40})\](:?)/g, (match, from, to) => {
-      if (match[1] === "@" && !(citeKeys ||= docPairInput.citeKeys(docStr(doc))).includes(match[2])) return;
-      match = [match[0], match[2], match[3]];
+    //: A citation `[@key]` is drawn by `docCite.live`.
+    scan(/\[\^([^\][\s]{1,40})\](:?)/g, (match, from, to) => {
       const line = doc.lineAt(from);
       const definition = match[2] === ":" && line.from === from;
       const idFrom = from + 2;
@@ -1157,6 +1186,7 @@
   for (const visible of view.visibleRanges) {
     docLiveTreePass(c, d, visible);
     docLiveScanPass(c, d, visible);
+    docCite.live(c, d, visible);
   }
   docLiveTablesPass(c, d);
   docLiveRhythmPass(c, d);
@@ -1246,7 +1276,8 @@
     const inside = (sel, r) => sel.ranges.every((range) => range.from >= r.from && range.to <= r.to);
     if (!inside(startState.selection, old) || !inside(state.selection, region)) return null;
     for (let n = first; n <= last; n += 1) if (docTableRowLike(doc.line(n).text)) return null;
-    if (doc.sliceString(region.from, region.to).includes("$$")) return null;
+    //: Drawn from more than their own lines: display maths, and a citation, whose words come from every source (`docCite`).
+    if (/\$\$|\[-?@/.test(doc.sliceString(region.from, region.to) + startState.doc.sliceString(old.from, old.to))) return null;
     if (doc.length > 3 && doc.sliceString(0, 4) === "---\n") {
       const fm = docFrontmatterParse(doc.sliceString(0, region.from));
       if (!fm || fm.to >= region.from) return null;
@@ -1308,6 +1339,13 @@
       docGoToFootnote(note.dataset.docFootnote);
       return true;
     }
+    const cited = target.closest("[data-doc-cite]");
+    if (cited) {
+      event.preventDefault();
+      event.stopPropagation();
+      docCite.edit(cited.dataset.docCite);
+      return true;
+    }
     const link = target.closest("[data-doc-href]");
     if (link && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
@@ -1329,7 +1367,7 @@
     const { Decoration, ViewPlugin, EditorView, WidgetType } = CM.view;
     const { syntaxTree } = CM.language;
     const hidden = Decoration.replace({});
-    const W = { ...Kit.docLiveWidgets(CM), DocRunWidget: docRunWidget(CM.view) };
+    const W = { ...Kit.docLiveWidgets(CM), ...docCite.widgets(CM), DocRunWidget: docRunWidget(CM.view) };
     const d = { Decoration, EditorView, syntaxTree, hidden, ...W };
 
 

@@ -247,8 +247,15 @@
   }
 
   async function learnedBulk(action) {
-    const ids = [...learnedSelected.keys()];
+    let ids = [...learnedSelected.keys()];
     if (!ids.length) return;
+    if (action === "reset") {
+      //: Only an edited one has anything to lose; each can be kept.
+      const items = [...learnedSelected].filter(([, fact]) => fact.edited_by_user).map(([id, fact]) => ({ key: String(id), label: fact.text.slice(0, 90) }));
+      const keep = await askReset("Reset your edits", items, { note: "Untick any edit you want to keep.", same: "None of these were edited." });
+      if (!keep) return;
+      ids = ids.filter((id) => keep.includes(String(id)));
+    }
     if (action === "delete") {
       const ok = await confirmDialog(
         `Forget ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched.`,
@@ -257,7 +264,7 @@
       if (!ok) return;
     }
     try {
-      const picked = [...learnedSelected.values()];
+      const picked = ids.map((id) => learnedSelected.get(id));
       const reply = await apiJson("/learned/bulk", {
         method: "POST",
         body: JSON.stringify({ ids, action }),
@@ -661,11 +668,66 @@
     row.replaceChildren(`${nounCount(marks, "answer mark")} kept on this device. `, clear);
   }
 
+  //: **What "Not this" hid from the margin** (L-ui-modernisation-9500). margin-reader.js keeps it in this device's
+  //: preferences, by place ("note:4", "document:2"); a key is a note's id or `date:<when>`. Listed here with the way back.
+  const HIDDEN_KEY = "margin-not-this";
+
+  function setHidden(place, key, hidden) {
+    const kept = prefs.json(HIDDEN_KEY, {});
+    const keys = (kept[place] || []).filter((one) => one !== key);
+    if (hidden) keys.push(key);
+    const { [place]: _was, ...rest } = kept;
+    prefs.setJSON(HIDDEN_KEY, keys.length ? { ...rest, [place]: keys } : rest);
+    document.dispatchEvent(new CustomEvent("margin-hidden-changed"));
+    return renderLearnedHidden();
+  }
+
+  async function renderLearnedHidden() {
+    const list = $("learned-hidden-list");
+    if (!list) return;
+    const rows = Object.entries(prefs.json(HIDDEN_KEY, {})).reverse().flatMap(([place, keys]) => keys.map((key) => ({ place, key })));
+    $("learned-hidden").classList.toggle("hidden", !rows.length);
+    if (!rows.length) return list.replaceChildren();
+    const ids = [...new Set(rows.flatMap(({ place, key }) => [key, place.startsWith("note:") ? Number(place.slice(5)) : null]).filter(Number.isInteger))];
+    const [notes, documents] = await Promise.all([
+      apiJson(`/entries?ids=${ids.slice(0, 200).join(",")}&preview=200&light=true`, { silent: true }).catch(() => []),
+      rows.some(({ place }) => place.startsWith("document:")) ? apiJson("/documents?limit=500", { silent: true }).catch(() => []) : [],
+    ]);
+    const noteName = (id) => noteNamePlain(notes.find((note) => note.id === id)?.content, 60) || "a note that is archived or in the bin";
+    const placeName = (place) => {
+      const [kind, id] = place.split(":");
+      if (kind === "note") return noteName(Number(id));
+      return documents.find((doc) => doc.id === Number(id))?.title || "a document";
+    };
+    list.replaceChildren(...rows.map(({ place, key }) => {
+      const what = Number.isInteger(key) ? noteName(key) : `The date ${String(key).replace(/^date:/, "")}`;
+      const row = document.createElement("div");
+      row.className = "setting-row is-act";
+      const words = document.createElement("div");
+      words.className = "setting-label";
+      const named = document.createElement("span");
+      named.textContent = what;
+      const beside = document.createElement("small");
+      beside.className = "muted";
+      beside.textContent = `Beside ${placeName(place)}`;
+      words.append(named, beside);
+      const show = smallButton("ph:eye Show again", `Show ${what} in the margin again`, async () => {
+        await setHidden(place, key, false);
+        offerUndo("Show a hidden margin note", "It shows in the margin again.", () => setHidden(place, key, true), () => setHidden(place, key, false));
+      });
+      show.classList.add("setting-control");
+      show.setAttribute("aria-label", `Show again: ${what}`);
+      row.append(words, show);
+      return row;
+    }));
+  }
+
   async function renderLearned() {
     //: The list first, so the switches' "N things kept" line has a number.
     await renderLearnedList();
     await renderLearnedSwitches();
     await renderLearnedFromYou();
+    await renderLearnedHidden();
   }
 
 

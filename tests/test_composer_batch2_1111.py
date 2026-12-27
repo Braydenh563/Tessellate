@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import pytest
 
+from tests._offer_reply import taken
 import tests._seed_bt_1109 as bt
 import tests._seed_r9_1109 as r9
 from tessellate.ai import composer, composer_recall, composer_story
@@ -104,7 +105,8 @@ def test_the_latest_notes_written_at_one_moment_keep_the_searchs_order(session):
 
 def test_books_count_the_same_way_however_it_is_asked(go):
     said = [go(q)[0] for q in ("what do I know about books", "what do I have on books", "tell me about books")]
-    assert all(text.startswith("You have three notes about books") for text in said), [t[:50] for t in said]
+    #: One answer however it is asked; the count that opened it was a stock line (L-chat-8503).
+    assert len(set(said)) == 1 and "Book club meets" in said[0] and "“Book club" not in said[0], said
 
 
 # --- B23: a bare yes takes up a note or checklist offer, the offer being the proposal ---------
@@ -115,9 +117,9 @@ CHECKLIST_ANSWER = (
 
 
 def test_a_yes_to_the_checklist_offer_is_a_checklist_note_of_those_lines():
-    from tessellate.ai import composer_talk, task_acts
+    from tessellate.ai import task_acts
 
-    said = composer_talk.accepted_offer("yes", [{"question": "what do I need to read", "answer": CHECKLIST_ANSWER}])
+    said = taken("yes", [{"question": "what do I need to read", "answer": CHECKLIST_ANSWER}])
     assert said, said
     act = task_acts.read_checklist_note(said)
     assert act and act["intent"] == "new_note", (said, act)
@@ -125,19 +127,17 @@ def test_a_yes_to_the_checklist_offer_is_a_checklist_note_of_those_lines():
 
 
 def test_a_yes_to_a_pick_or_a_new_list_offer_is_the_note_the_button_makes():
-    from tessellate.ai import commands, composer_talk
+    from tessellate.ai import commands
 
-    pick = composer_talk.accepted_offer("sure", [{"question": "q", "answer": "The first suits you better.\n\nNote the first as your pick?"}])
+    pick = taken("sure", [{"question": "q", "answer": "The first suits you better.\n\nNote the first as your pick?"}])
     assert pick and (got := commands.read(pick, r9.NOW)) and got["intent"] == "new_note" and "My pick: the first" in got["content"], (pick, got)
-    start = composer_talk.accepted_offer("yes please", [{"question": "q", "answer": "Two films.\n\nStart a list of films to watch next?"}])
+    start = taken("yes please", [{"question": "q", "answer": "Two films.\n\nStart a list of films to watch next?"}])
     assert start and (got := commands.read(start, r9.NOW)) and got["intent"] == "new_note" and "Films to watch next" in got["content"] and "- [ ]" in got["content"], (start, got)
 
 
 def test_a_yes_with_no_offer_behind_it_builds_nothing():
-    from tessellate.ai import composer_talk
-
-    assert composer_talk.accepted_offer("yes", [{"question": "q", "answer": "Three to read.\n\nThat is all."}]) is None
-    assert composer_talk.accepted_offer("yes but not those", [{"question": "q", "answer": CHECKLIST_ANSWER}]) is None
+    assert taken("yes", [{"question": "q", "answer": "Three to read.\n\nThat is all."}]) is None
+    assert taken("yes but not those", [{"question": "q", "answer": CHECKLIST_ANSWER}]) is None
 
 
 def test_a_yes_to_the_checklist_offer_saves_the_note_with_undo(client, session, monkeypatch):

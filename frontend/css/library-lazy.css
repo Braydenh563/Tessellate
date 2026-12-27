@@ -5061,16 +5061,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   gap: 2px;
 }
 
-/* Which lines a pick is for, and the way back: the row's whole width, no name column. */
-.wb-map-strip-menu .wb-map-line-for > :first-child {
-  grid-column: 1 / -1;
-  white-space: nowrap;
-}
-.wb-map-strip-menu #wb-map-line-reset {
-  justify-self: start;
-  min-height: var(--target-min);
-}
-
 .wb-map-strip-menu .wb-menu-row.has-map-pick-grid {
   align-items: start;
   row-gap: var(--space-2);
@@ -5104,11 +5094,11 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    column inside the 21rem door: below the tablet band and under touch the
    name goes over its previews instead, and the previews still never wrap. */
 @media (max-width: 819.98px), (pointer: coarse) {
-  .wb-map-strip-menu .wb-menu-row.has-map-picks:not(.has-map-pick-few) {
+  .wb-map-strip-menu .wb-menu-row.has-map-picks {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
   }
-  .wb-map-strip-menu .wb-menu-row:not(.has-map-pick-few) > .wb-map-picks {
+  .wb-map-strip-menu .wb-menu-row > .wb-map-picks {
     grid-row: 2;
   }
   .wb-map-strip-menu .wb-map-icon-more {
@@ -5600,7 +5590,7 @@ textarea.has-gutter {
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-.wb-map-strip-menu .wb-menu-row.has-map-picks:not(.has-map-pick-few) > :not(:first-child) {
+.wb-map-strip-menu .wb-menu-row.has-map-picks > :not(:first-child) {
     grid-column: 1;
   }
 }
@@ -9161,63 +9151,7 @@ Every other embed in this editor draws an *object* through the renderer
    "this connection is softer", while a cross-link is not part of the tree at
    all. Two dash patterns is how the two stay distinguishable. */
 .wb-map-edge.wb-map-edge-dashed {
-  stroke-dasharray: 9 8;
-}
-
-/* The other line styles (L-mindmap-8501). Dots are round caps on a dash of no
-   length; the double line and the pen's are paths of their own, drawn thin.
-   An even main branch is half as thick again, and a gap grows
-   with the line, or the round caps of a thick one would close it. */
-.wb-map-edge.wb-map-edge-main {
-  stroke-width: 4.5;
-}
-
-.wb-map-edge.wb-map-edge-main.wb-map-edge-thin {
-  stroke-width: 2.5;
-}
-
-.wb-map-edge.wb-map-edge-main.wb-map-edge-thick {
-  stroke-width: 7;
-}
-
-.wb-map-edge.wb-map-edge-dashed.wb-map-edge-thick {
-  stroke-dasharray: 11 12;
-}
-
-.wb-map-edge.wb-map-edge-dotted {
-  stroke-dasharray: 0.01 8;
-  stroke-width: 4;
-}
-
-.wb-map-edge.wb-map-edge-dotted.wb-map-edge-thin {
-  stroke-width: 2.6;
-}
-
-.wb-map-edge.wb-map-edge-dotted.wb-map-edge-thick {
-  stroke-dasharray: 0.01 11;
-  stroke-width: 6;
-}
-
-.wb-map-edge.wb-map-edge-double {
-  stroke-width: 1.6;
-}
-
-/* One line where Double is two, so it is drawn with a heavier pen: at Double's
-   weight, Thick was thinner than another style's normal (3px). */
-.wb-map-edge.wb-map-edge-hand {
-  stroke-width: 2.2;
-}
-
-.wb-map-edge.wb-map-edge-double.wb-map-edge-thick {
-  stroke-width: 2.6;
-}
-
-.wb-map-edge.wb-map-edge-hand.wb-map-edge-thick {
-  stroke-width: 4;
-}
-
-.wb-map-edge.wb-map-edge-thin:is(.wb-map-edge-double, .wb-map-edge-hand) {
-  stroke-width: 1;
+  stroke-dasharray: 3 4;
 }
 
 /* The Files row's reading, opened in place (see buildFileReadingSummary).
@@ -16921,7 +16855,7 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   break-inside: avoid;
   break-after: avoid;
 }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .md-page-break) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .doc-cite-list, .md-page-break) {
   column-span: all;
 }
 
@@ -18288,4 +18222,63 @@ button.library-image-text:is(:hover, :focus-visible) {
   #library-view-whiteboard:has(#wb-map-strip:not(.hidden)) #wb-tool-group {
     visibility: hidden;
   }
+}
+
+/* A document's sources, set as every style sets them: the first line out, the rest in, so a name is found by running
+   an eye down the edge (documents-cite.js). A citation reads as part of its sentence until it is pointed at. */
+#doc-preview > .doc-cite-list,
+.doc-cite-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.doc-cite-list > li {
+  margin-block-end: var(--space-3);
+  padding-inline-start: var(--space-6);
+  text-indent: calc(var(--space-6) * -1);
+  overflow-wrap: anywhere;
+}
+.doc-cite a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+.doc-cite a:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+  text-decoration-style: solid;
+}
+
+/* The source form (documents-cite-form.js): its fields two by two, the long ones across, and how it will read under them. */
+.cite-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+.cite-field {
+  min-width: 0;
+}
+.cite-field.is-wide {
+  grid-column: 1 / -1;
+}
+.cite-field input {
+  width: 100%;
+  margin: 0;
+}
+.cite-preview {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.cite-preview-head {
+  justify-content: space-between;
+  align-items: center;
+}
+.cite-preview-head .capture-field-label {
+  margin: 0;
+}
+.cite-preview p {
+  margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
 }

@@ -32,6 +32,7 @@ import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 
+from tessellate.core import clock
 from tessellate.core.listing import listed, numbered
 from tessellate.core.lazyre import lazy_compile, outside
 from datetime import date, datetime
@@ -171,7 +172,23 @@ def _shift_words(text: str) -> str:
     for pattern, said in _PHRASE_RES:
         text = pattern.sub(said, text)
     text = _WE_TWO.sub(lambda m: f"{m.group(1)}the two of you", text)
-    return _WORD_RE.sub(lambda m: _case_like(m.group(1), _WORDS[m.group(1).lower()]), text)
+    return _WORD_RE.sub(lambda m: m.group(1) if _in_title(m) else _case_like(m.group(1), _WORDS[m.group(1).lower()]), text)
+
+
+#: After "We" or "My" at a sentence's start: "We Are What", "My Life in France". One capital alone is a name ("My Mum").
+_TITLE_NEXT = lazy_compile(r" [A-Z][\w']* (?:(?:in|of|the|a|and|to|for|on) )?[A-Z]")
+
+
+def _in_title(match: re.Match) -> bool:
+    """Whether a capitalised "We" or "My" belongs to a title with no quote marks ("Why We Sleep" was said back as
+    "Why You Sleep"): mid-sentence, where nobody writes the word with a capital, or opening a run of capitals."""
+    word = match.group(1)
+    if word == "I" or not word.istitle():
+        return False
+    before = match.string[: match.start()].rstrip(" \t*_[(#>-")
+    if before and before[-1] not in ".!?:;\n":
+        return True
+    return bool(_TITLE_NEXT.match(match.string, match.end()))
 
 
 def shift_person(text: str, quoted: bool = False) -> str:
@@ -573,10 +590,19 @@ def bullets(items: list[str]) -> str:
 
 def say_day(day: date, today: date | None = None, *, weekday: bool = True, short: bool = False) -> str:
     """The one way an answer says a day: "Wednesday 9 December" ("Wed 9 Dec" short), the year
-    only when it is not `today`'s, in the person's date order (L-chat-335)."""
+    only when it is not `today`'s (the clock's when not given), in the person's date order (L-chat-335, L-general-8501)."""
     said = f"{day:%a} {day.day} {day:%b}" if short else f"{day:%A} {day.day} {day:%B}"
     said = said if weekday else said.split(" ", 1)[1]
-    return localised_days(said + (f" {day.year}" if today is not None and day.year != today.year else ""))
+    return localised_days(said + (f" {day.year}" if day.year != (today or clock.today()).year else ""))
+
+
+def about_span(days: int) -> str:
+    """"about 3 months", "about 4 years": a long stretch of days in the unit a person would use."""
+    months = round(days / 30)
+    if months < 12:
+        return f"about {months} month{'' if months == 1 else 's'}"
+    years = round(days / 365)
+    return f"about {years} year{'' if years == 1 else 's'}"
 
 
 def capped(lines: list[str], cap: int) -> list[str]:

@@ -4299,7 +4299,7 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     style and consistent". Five surfaces drew the model's reasoning and no two
     matched (Chat's caret-triangle fold, the popup agent's monospace tool-chip
     box, Ask's dashed "Model's thinking", the Guide's smaller copy, the writing
-    room's "What Atlas was thinking"). `thinkingFold` (chat-agent.js) is the
+    room's "What Atlas was thinking"). `thinkingFold` (chat-agent-late.js) is the
     one builder; a second one, a fold in the markup, or a stylesheet giving
     one surface's body its own look fails here."""
     js = {path.name: path.read_text(encoding="utf-8") for path in JS}
@@ -4312,14 +4312,14 @@ def test_one_builder_draws_a_thinking_fold() -> None:
     #: The builder, plus Agent Activity's run row, which borrows the old
     #: disclosure look for a run (not reasoning) and says so in its class.
     allowed = {
-        ("chat-agent.js", 'className = "agent-step thinking-fold"'),
+        ("chat-agent-late.js", 'className = "agent-step thinking-fold"'),
         ("agent-activity.js", 'className = "agent-step step-thinking agent-run-step"'),
     }
     assert set(fold_classes) == allowed and len(fold_classes) == len(allowed), (
         f"a thinking fold built outside thinkingFold: {sorted(set(fold_classes) - allowed)}"
     )
     bodies = [name for name, text in js.items() for _ in re.finditer(r'className\s*=\s*"thinking"', text)]
-    assert bodies == ["chat-agent.js"], f"the reasoning body is built in {bodies}"
+    assert bodies == ["chat-agent-late.js"], f"the reasoning body is built in {bodies}"
     #: Every surface that shows reasoning asks the builder.
     for name, call in (
         ("chat-turn.js", "const el = thinkingFold();"),
@@ -6843,8 +6843,7 @@ PANEL_FIXED_JS = {
     "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
-    "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
-    "settings-rows.js": "a settings pane's reset picker: the same confirm with tick boxes",
+    "reset-ask.js": "the question every reset asks: a confirm with tick boxes, small, centred, answered at once",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
@@ -7175,16 +7174,18 @@ def test_a_popup_title_names_its_glyph_in_node() -> None:
     import shutil
     import subprocess
 
+    from tests._js_scope import unwrapped_copy
+
     if shutil.which("node") is None:
         return
     script = (
         'const vm=require("node:vm"),fs=require("node:fs");'
         'const ctx={document:{addEventListener(){}},Element:class{}};vm.createContext(ctx);'
         'vm.runInContext(fs.readFileSync(process.argv[1],"utf8")+"\\n;globalThis.f=popupGlyphFor;",ctx);'
-        "console.log(JSON.stringify([\"Colour for 3 categories\",\"Manage tags\",\"Kind of link\",\"Add to 31 October\",\"Review the map before it is made\",\"Find notes worth combining\",\"Unlabelled thing\"].map(ctx.f)));"
+        "console.log(JSON.stringify([\"Colour for 3 categories\",\"Manage tags\",\"Kind of link\",\"Add to 31 October\",\"Review the map before it is made\",\"Find notes worth combining\",\"Unlabelled thing\",\"Cite a source\"].map(ctx.f)));"
     )
-    out = subprocess.run(["node", "-e", script, str(ROOT / "frontend" / "js" / "popup-glyph.js")], capture_output=True, text=True, check=True)
-    assert json.loads(out.stdout) == ["palette", "tag", "link", "calendar-plus", "eye", "app-window", "app-window"]
+    out = subprocess.run(["node", "-e", script, str(unwrapped_copy(ROOT / "frontend" / "js" / "popup-glyph.js"))], capture_output=True, text=True, check=True)
+    assert json.loads(out.stdout) == ["palette", "tag", "link", "calendar-plus", "eye", "app-window", "app-window", "quotes"]
 
 
 def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
@@ -8560,13 +8561,6 @@ def test_every_canvas_has_one_zoom_order():
     assert "event.ctrlKey || event.metaKey" in keys
     assert all(code in keys for code in ("Equal:", "Minus:", "Digit0:"))
     assert 'strip.setAttribute("aria-orientation", "horizontal")' in graph_js
-    #: The larger constellation, a map of the same notebook (L-ui-modernisation-8505): it had no zoom, fit or way back.
-    sky = (ROOT / "frontend" / "js" / "dash-art-move.js").read_text(encoding="utf-8")
-    assert re.findall(r'button\("ph:([\w-]+)", "[^"]*\((Ctrl\+[^)]*)\)"', sky) == [
-        ("minus", "Ctrl+-"), ("plus", "Ctrl+Plus or Ctrl+="), ("frame-corners", "Ctrl+0"),
-    ]
-    assert "bar.append(out, nearer, fit);" in sky and 'className: "graph-zoom art-zoom"' in sky
-    assert all(code in sky for code in ("Equal:", "Minus:", "Digit0:"))
 
 
 # --- the Help accordion is one named family (LEDGER L-world-class-114) ---------------

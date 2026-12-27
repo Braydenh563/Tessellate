@@ -739,27 +739,31 @@ function wbMapLayoutPositions(index, layout) {
 //: `onlyStacked` (a board opening, L-mindmap-45): a map built through the nodes route stacks a deep or wide map on
 //: itself, so it is tidied only when two topics overlap; one the person laid out is left as it is.
 //: A map the server built and nobody has opened is that ladder too: it names both sides and has nothing on the left
-//: (`wbMapUnsided`), so it is laid out now, rightward when the first screen to show it is a phone's.
+//: (`wbMapTidyFresh.unsided`), so it is laid out now, rightward when the first screen to show it is a phone's. Every topic still
+//: stands on the ladder's own grid then: a map laid out, then emptied on its left, is somebody's and stays as it is.
 
 //: **What a new map grows like** (L-mindmap-6654): both ways, or to the right on a phone, where 30 topics both ways
 //: put 6 in view and rightward put 30.
-function wbNewMapLayout() {
+wbMapTidyFresh.layout = function wbNewMapLayout() {
   return window.innerWidth <= WB_MAP_PHONE_MAX_WIDTH ? "tree-right" : "tree-both";
-}
+};
 
-function wbMapUnsided() {
+wbMapTidyFresh.unsided = function wbMapUnsided() {
   const topics = (wbState.objects || []).filter((o) => WB_MAP_KINDS.has(o.kind));
-  const ids = new Set(topics.map((o) => o.id));
-  return topics.some((root) => {
-    if (ids.has(root.parent_id)) return false;
-    const kids = topics.filter((o) => o.parent_id === root.id);
-    return kids.length > 1 && kids.every((o) => o.x > root.x);
-  });
-}
+  const byId = new Map(topics.map((o) => [o.id, o]));
+  const { col, row } = wbMapTidyFresh.ladder;
+  const onLadder = (o) => {
+    const parent = byId.get(o.parent_id);
+    return !parent || (o.x - parent.x === col && (o.y - parent.y) % row === 0 && !o.data?.pinned);
+  };
+  return topics.every(onLadder) && topics.some((root) => !byId.has(root.parent_id) && topics.filter((o) => o.parent_id === root.id).length > 1);
+};
+//: `MAP_COL` and `MAP_ROW` of entry/board_tree.py, held to them by test_map_new_layout_6654.py.
+wbMapTidyFresh.ladder = { col: 320, row: 170 };
 
 async function wbMapTidyFresh({ onlyStacked = false } = {}) {
   if (!wbIsMap() || wbMapLayout() === "free") return;
-  const unsided = onlyStacked && wbMapLayout() === "tree-both" && wbMapUnsided();
+  const unsided = onlyStacked && wbMapLayout() === "tree-both" && wbMapTidyFresh.unsided();
   if (onlyStacked && !unsided) {
     const boxes = (wbState.objects || []).filter((o) => WB_MAP_KINDS.has(o.kind)).map((o) => wbItemBBox("object", o)).filter(Boolean).sort((p, q) => p.minX - q.minX);
     const stacked = boxes.some((p, i) => boxes.slice(i + 1).some((q) => q.minX < p.maxX - 2 && q.minY < p.maxY - 2 && q.maxY > p.minY + 2));
@@ -770,7 +774,7 @@ async function wbMapTidyFresh({ onlyStacked = false } = {}) {
   //: nobody took.
   wbStacks.depth += 1;
   try {
-    if (unsided && wbNewMapLayout() === "tree-right") await wbMapSetLayout("tree-right", { quiet: true });
+    if (unsided && wbMapTidyFresh.layout() === "tree-right") await wbMapSetLayout("tree-right", { quiet: true });
     else await wbMapTidy({ quiet: true });
   } finally {
     wbStacks.depth -= 1;

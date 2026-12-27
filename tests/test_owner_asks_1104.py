@@ -12,13 +12,13 @@ from tests import _owner_asks
 from tests._clock import pin_clock
 
 #: Measured 2026-12-21 when the corpus landed: 20 of 31 (28 owner asks, 3 starter chips); 21 with
-#: L-chat-738's ordinal over the items an answer said; 26 after L-chat-1893, 1660, 1661 (w-composer26); 30 after L-chat-1894 (best score, follow up, study, exams, newest).
-FLOOR = 30
+#: L-chat-738's ordinal over the items an answer said; 26 after L-chat-1893, 1660, 1661 (w-composer26); 30 after L-chat-1894 (best score,
+#: follow up, study, exams, newest); 31 with study for accounting read through the notes' unit code ACC2100 (L-chat-741).
+FLOOR = 31
 
 #: Each ask measured wrong when the corpus landed, with the LEDGER row that fixes it (L-chat-1105). A
 #: fix removes its line here and raises FLOOR in the same commit; strict, so a fix cannot go unnoticed.
 MISSES = {
-    "what do I need to study for accounting": "L-chat-1904",
 }
 
 

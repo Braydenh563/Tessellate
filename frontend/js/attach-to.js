@@ -104,7 +104,12 @@
             const step = await pushMadeUndo(`Put a note on “${title}”`, ["/whiteboard/nodes", "POST", card], made, (node) => `/whiteboard/nodes/${node.id}`, () => refreshEntries([entry.id]));
             inlineAction = null;
             await refreshEntries([entry.id]);
-            toastAction(`Put on \u201c${title}\u201d.`, "Open it", open, { ...opens, also: offerUndo.button(step) });
+            //: Beside "Open it": the step's own Undo, taken off the stack when pressed, as `offerUndo` does.
+            const undo = async () => {
+              settleUndoFromToast(step);
+              await step.undo().catch((error) => toast(error.message, true));
+            };
+            toastAction(`Put on \u201c${title}\u201d.`, "Open it", open, { ...opens, also: { label: "Undo", run: undo } });
           } catch (error) {
             toast(error.message, true);
           }

@@ -17,9 +17,9 @@ def test_a_named_board_is_named_in_its_notice():
 const made = {{ about: "board-made", querySelector: () => words }};
 const other = {{ about: "greeting", querySelector: () => {{ throw new Error("not mine"); }} }};
 const document = {{ querySelectorAll: () => [other, made] }};
-const toast = {{}};"""
-    said = run(function("status.js", "toast.renamed"), stands,
-               'toast.renamed("board-made", "The “big” $& shed"); return [words.textContent, made.toastText];')
+const wbBoardPutStep = {{}};"""
+    said = run(function("whiteboard-textedit.js", "wbBoardPutStep.renamed"), stands,
+               'wbBoardPutStep.renamed("The “big” $& shed"); return [words.textContent, made.toastText];')
     assert said == ["Mind map “The “big” $& shed” created. Tab adds a branch."] * 2
 
 
@@ -28,7 +28,7 @@ def test_the_created_notices_are_the_ones_renamed():
     assert boards.count('about: "board-made"') == 2
     step = frontend_text("whiteboard-textedit.js")
     step = step[step.index("function wbBoardPutStep(") :].split("return wbPushCall", 1)[0]
-    assert 'if (after.title) toast.renamed("board-made", after.title);' in step
+    assert "if (after.title) wbBoardPutStep.renamed(after.title);" in step
 
 
 def test_put_on_offers_the_undo_that_is_on_the_stack():
@@ -36,6 +36,6 @@ def test_put_on_offers_the_undo_that_is_on_the_stack():
     put = attach[attach.index("const card = { entry_id: entry.id") - 800 :].split("} catch (error)", 1)[0]
     #: The stack's own entry, awaited: the undo bundle's stand-in answers with a promise.
     assert "const step = await pushMadeUndo(" in put
-    assert "also: offerUndo.button(step)" in put
+    assert "settleUndoFromToast(step);" in put and 'also: { label: "Undo", run: undo }' in put
     #: A note already there is not written again: its Undo would delete the card that was.
     assert put.index("nodes.some((node) => node.entry_id === entry.id)") < put.index('apiJson("/whiteboard/nodes"')

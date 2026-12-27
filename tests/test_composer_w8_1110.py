@@ -156,7 +156,8 @@ def test_a_title_less_note_is_cited_by_its_first_words_not_its_day(btask):
 
 def test_the_bare_marcus_note_is_counted_for_who_is_marcus(btask):
     text = btask("who is Marcus")
-    assert "Marcus comes up in four notes" in text and "Marcus Lee, chair of the garden committee" in text, text
+    #: Intent unchanged (the bare note is one of the four told); the count went with the stock lines (L-chat-8503).
+    assert text.count("Marcus") == 4 and text.startswith("Marcus Lee, ") and "Marcus Lee, chair of the garden committee" in text, text
 
 
 # --- B18 a bare day and month follows the locale the request carried ----------------------------------------

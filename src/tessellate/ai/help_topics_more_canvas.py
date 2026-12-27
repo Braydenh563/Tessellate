@@ -44,7 +44,7 @@ CANVAS_TOPICS: list[dict] = [
             "scenes", "islands view", "city view", "spiral view", "ocean view", "notes as a city", "forgotten notes", "which notes have i left alone",
         ),
         "body": (
-            "The scenes show your notes in 3D: Galaxy, Brain, Islands, City, Spiral and Ocean, under Scenes in Layout on the Graph tab, each a small picture of your own notes.\n"
+            "The scenes show your notes in 3D: Galaxy and Brain, under Scenes in Layout on the Graph tab, each a small picture of your own notes. Islands, City, Spiral and Ocean join them once Show new looks is on in Settings, Appearance.\n"
             "## Galaxy\n- The best-connected notes are near the centre and the rest go round them on orbits.\n"
             "- Orbits, in Options, puts the newest notes in the middle instead.\n"
             "## Brain\n- Each category has its own part of the brain, as big as its share of your notes.\n"
@@ -575,6 +575,7 @@ CANVAS_TOPICS: list[dict] = [
             "- On a board, double-click a diagram object.\n"
             "- In Chat or Ask, a reply's diagram has Open as a diagram and a ... menu under it.\n"
             "- Type ![[name]] in a note or a document to draw that diagram there, with a line that opens it.\n"
+            "- A note that holds only an embed is listed by the name of what it embeds.\n"
             "- /diagram and a board's Insert list your diagrams, then New diagram: an empty builder whose Done embeds that file.\n"
             "## Save and copy\n- That menu, a Live diagram's corner menu and the editor's ... menu have Save as (SVG, PNG) and Copy as (Picture, Mermaid, SVG).\n"
             "- A diagram's Library card menu has the same pictures.\n"

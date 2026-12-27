@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import and_, func, or_, select
 from tessellate.core import deps, mcp_scope
 from tessellate.entry import link_wording, manager, manager_links, paths
-from tessellate.ai import note_rank, note_recency
+from tessellate.ai import done_jobs, note_rank, note_recency
 from tessellate.repo import memberships
 from tessellate.search import search_manager
 from tessellate.entry.properties import strip as strip_properties
@@ -54,8 +54,9 @@ def _search_notes(session: Session, args: dict) -> dict:
     )
     notes = []
     entries = _in_ask_order(found, str(args["query"]))[:limit]
+    marked = done_jobs.Marked(session)
     for entry in entries:
-        summary = _note_summary(session, entry)
+        summary = _note_summary(session, entry, marked=marked)
         if entry.id in found.connected_ids:
             # **Why this note is here.** It did not match the search, it is connected to something that did.
             # Without saying so the model reports it as a result, a quiet fabrication: the user asked about X
@@ -567,8 +568,8 @@ def _list_notes(session: Session, args: dict) -> dict:
 
     rows, total, has_more = page_of_notes(session, filters, tag, offset, limit)
     dates_by_id = manager.entry_dates_bulk(session, [e.id for e in rows])
-    also_by_id = memberships.also_in_bulk(session, rows)
-    notes = [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows]
+    also_by_id, marked = memberships.also_in_bulk(session, rows), done_jobs.Marked(session)
+    notes = [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, []), marked=marked) for e in rows]
     span = span_facts(session, base, tag, args.get("since"), list(zip(notes, rows)), total)
     until = str(args.get("until") or "").strip()
     described = describe_filters(category, tag, " ".join(filter(None, [span.get("span", ""), f"until {until}" if until else ""])))
@@ -923,11 +924,11 @@ def _summarize_notes(session: Session, args: dict) -> dict:
         rows = [e for e in rows if manager.category_name_for(session, e) == str(wanted)]
         period = f"{period}, {wanted}"
     dates_by_id = manager.entry_dates_bulk(session, [e.id for e in rows])
-    also_by_id = memberships.also_in_bulk(session, rows)
+    also_by_id, marked = memberships.also_in_bulk(session, rows), done_jobs.Marked(session)
     result = {
         "period": period,
         "count": len(rows),
-        "notes": [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows],
+        "notes": [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, []), marked=marked) for e in rows],
         "how_to_read_more": _READ_MORE,
         "label": "ph:note-pencil Gathered notes to summarise",
     }

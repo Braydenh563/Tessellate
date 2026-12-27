@@ -6,11 +6,11 @@ nothing runs in the cloud.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import bounds, library_offers, paging, typed_line
+from tessellate.api import bounds, library_offers, moved_out, paging, typed_line
 from tessellate.entry import reminder_events
 from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule, repeat_zone
 from tessellate.entry.reminder_detail_schemas import DetailIn
@@ -120,7 +120,7 @@ def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
     return {"text": PRIVATE_REMINDER, "target_title": None} if reminder.workspace_id in private else None
 
 
-def _to_out(session: Session, reminder) -> dict:
+def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) -> dict:
     entry_preview = None
     #: About a private note: the lock screen's list (INBOX 1553) leaves such a reminder out.
     private = False
@@ -163,6 +163,8 @@ def _to_out(session: Session, reminder) -> dict:
         "repeat_words": _repeat_words(reminder.recurring),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
         **reminder_events.fields(reminder),
+        #: A later note moved or called off the day it was set for; null for most.
+        "moved": (moved_out.for_reminders(session, [reminder]) if moved is None else moved).get(reminder.id),
     }
 
 
@@ -506,7 +508,8 @@ def list_reminders(
     )
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
-    return [_to_out(session, r) for r in rows]
+    moved = moved_out.for_reminders(session, rows)
+    return [_to_out(session, r, moved) for r in rows]
 
 
 @router.post("", status_code=201)
@@ -547,6 +550,8 @@ class WhenBody(BaseModel):
     tz_offset_minutes: int | None = Field(default=None, ge=-840, le=840)
     #: The field takes no day after today (the Statistics page's dates): "1 june" is the last one, not the next.
     past: bool = False
+    #: The day the field holds: a clock typed alone ("7am") is that day's.
+    day: date | None = None
 
 
 @router.post("/when")
@@ -557,7 +562,7 @@ def read_when(body: WhenBody) -> dict:
     decision 5): `ai/when` reads it with no model, on the person's clock, and
     nothing is made. 422 when the words are not a time.
     """
-    from tessellate.ai import reminder_parser, when
+    from tessellate.ai import recognise_reminders, reminder_parser, when
 
     zone = timezone(timedelta(minutes=body.tz_offset_minutes or 0))
     #: The slips first: "tomorow 3pm" as typed is 3pm today.
@@ -573,6 +578,9 @@ def read_when(body: WhenBody) -> dict:
         raise HTTPException(status_code=422, detail="I couldn't read a date or time from that.")
     if at.tzinfo is not None:
         at = at.astimezone(zone)
+    if body.day and at.date() != body.day and recognise_reminders.clock_only(said, now):
+        on_it = datetime.combine(body.day, at.timetz())
+        at = on_it if on_it > now else at
     return {"date": at.strftime("%Y-%m-%d"), "time": at.strftime("%H:%M")}
 
 

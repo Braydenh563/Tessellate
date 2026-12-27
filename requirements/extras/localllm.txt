@@ -6,17 +6,22 @@ jinja2==3.1.6 \
     --hash=sha256:0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d \
     --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
     # via llama-cpp-python
-llama-cpp-python==0.3.36 \
+llama-cpp-python==0.3.36 ; sys_platform != 'darwin' \
     --hash=sha256:ae5e88a2cf464e5a2dde7c8898c2d5c71cc24d03cac6396bf7509456bde0b9fb \
-    --hash=sha256:1bec5e1d9fc7c4919aaece647bbd3e1a7f36ac8fd2714c8cda7e6991a544557b \
     --hash=sha256:c8a3e98093e950d7a770f794842e36f2db82b2933e8762ed7b5ffd435011e8e4 \
     --hash=sha256:410bdf3cf66478f55de0ad51dd6ab241424591bdd36aff086b000d155ac182c6 \
     --hash=sha256:1b7ba90f51316b590c22face58bc5902c7b8774e567f93c000a38149e25ed113 \
     --hash=sha256:cd36015cf5ccc1f9aae7411aa8f7d976930cb336b90edcabc935c62d838f1278 \
     --hash=sha256:832db0699007f1be95a7e41ef12e88926b02ba836461e36a36372db2760c1a2e
     # via
-    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
-    #   -r /tmp/tmprsv_t1no/localllm.in
+    #   -c /tmp/memorymap-pip-constraints-eb63dlwx.txt
+    #   -r /tmp/tmpy76aht7e/localllm.in
+llama-cpp-python==0.3.38 ; sys_platform == 'darwin' \
+    --hash=sha256:1b239fcfd73288435d09f30a1c46488132cfa65a14c0d3fb71dc51daf355e197 \
+    --hash=sha256:0570c9736b5e2a239b651da18687238eeba7fc2369dcdfd8cbb009dc1321e23f
+    # via
+    #   -c /tmp/memorymap-pip-constraints-eb63dlwx.txt
+    #   -r /tmp/tmpy76aht7e/localllm.in
 markupsafe==3.0.4 \
     --hash=sha256:007e1ffd9bf65bb6ee96df7b258fc632a4868dd5566037986c64781f35a36e98 \
     --hash=sha256:02fa4acbc6a3fc5c693c34d4dd8c1130b7fe99cc915181b0ddd6f72aeb296002 \
@@ -244,7 +249,7 @@ numpy==2.4.6 ; python_full_version < '3.12' \
     --hash=sha256:f407cb6b8e9d6d8c626bc73c945db1706035af8fd632295547bf1c9e46d092d6 \
     --hash=sha256:f74a575920ab21fe304421a3fc28793d82e299cae9eccb37084e9fc7f3617c20
     # via
-    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -c /tmp/memorymap-pip-constraints-eb63dlwx.txt
     #   llama-cpp-python
 numpy==2.5.5 ; python_full_version >= '3.12' \
     --hash=sha256:08f1b9abf1707fa89c125aaa17e78389c063fb20ce37a141b47821e996f4a1db \
@@ -314,7 +319,7 @@ numpy==2.5.5 ; python_full_version >= '3.12' \
     --hash=sha256:fd47c92e0d1e53f9498b1a30305072434fbae6b5a305cbcab514f959e9ce0fab \
     --hash=sha256:ff5c1ab54a637c0adcdbb69ad10e5c4f1c4dedba69c0d1de383249b70c36908f
     # via
-    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -c /tmp/memorymap-pip-constraints-eb63dlwx.txt
     #   llama-cpp-python
 typing-extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \

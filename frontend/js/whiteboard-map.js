@@ -394,10 +394,13 @@ function wbRenderMapStructure() {
       //: A lasso'd set (`boundary_set`) is the union of those topics; else the branch.
       const box = Array.isArray(node.data?.boundary_set) ? wbMapLazy.setBox(index, hidden, node.data.boundary_set) : wbMapBranchBox(index, hidden, node.id);
       if (box) {
-        const x = box.minX - WB_MAP_BOUNDARY_PAD;
-        const y = box.minY - WB_MAP_BOUNDARY_PAD;
-        const w = box.maxX - box.minX + WB_MAP_BOUNDARY_PAD * 2;
-        const h = box.maxY - box.minY + WB_MAP_BOUNDARY_PAD * 2;
+        //: Room for what hangs off a topic's edge too (its resize grip, a folded branch's
+        //: count): at 12 both lay across the box (L-mindmap-8502).
+        const pad = 20;
+        const x = box.minX - pad;
+        const y = box.minY - pad;
+        const w = box.maxX - box.minX + pad * 2;
+        const h = box.maxY - box.minY + pad * 2;
         const path = document.createElementNS(NS, "path");
         path.setAttribute("class", `wb-map-boundary wb-map-boundary-${style}`);
         path.setAttribute("data-topic", String(node.id));

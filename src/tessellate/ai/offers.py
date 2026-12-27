@@ -325,7 +325,7 @@ def date_chip(text: str, *, now: datetime, locale: str | None = None) -> dict | 
             continue
         value = span.value
         day = value.date() if isinstance(value, datetime) else value
-        short = realise.localised_days(f"{day:%a} {day.day} {day:%b}") + (f", {value:%H:%M}" if isinstance(value, datetime) else "")
+        short = realise.say_day(day, now.date(), short=True) + (f", {value:%H:%M}" if isinstance(value, datetime) else "")
         offer = next(_reminders(text, [span], now, quoted), None)
         return {"said": span.text, "short": short, "read_as": span.read_as, "start": span.start, "end": span.end,
                 "reminder": offer["value"] if offer else None}
