@@ -106,6 +106,7 @@ function updateDueReadout() {
     const days = Math.round(minutes / (60 * 24));
     relative = `in ${nounCount(days, "day")}`;
   }
-  setLabel(readout, `ph:alarm ${relative}: ${pretty}`);
+  //: The new look has the day and the time in the two fields right above it.
+  setLabel(readout, `ph:alarm ${relative}${document.documentElement.dataset.design ? "" : `: ${pretty}`}`);
   readout.classList.toggle("error", minutes < 0);
 }

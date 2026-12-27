@@ -1,7 +1,8 @@
-# The blend: start here (2026-12-27, 06:10Z)
+# The blend: start here (2026-12-27, 09:40Z)
 
 One design for the whole app behind `data-design="blend"` (`?design=blend`, back with `?design=now`). The ordinary look is untouched and stays the default until the owner has seen before and after pictures.
-Branch `claude/w-design-blend-1226`, the only push target, no pull request. Questions go to the hub, never to the owner. The owner's words outrank everything here.
+**The owner, 07:40Z today: "please go ahead with the new design. push to finish everything left open"** (L-ui-modernisation-12053): finish every page, land it, then make it the look, with the old one a press away.
+Branch `claude/w-design-blend2-1227`, the only push target, no pull request. Questions go to the hub, never to the owner. The owner's words outrank everything here.
 
 **Read in this order:** this file, `system.md` (the rules every page obeys), `spec/combined.md`, the approved drawings in `spec/pages/*.webp` (look at the page's drawing before touching the page), `homes.txt` (where every feature goes), `cuts.md`.
 
@@ -26,12 +27,12 @@ Branch `claude/w-design-blend-1226`, the only push target, no pull request. Ques
 | Dashboard | built, done at every width: the day's line stays over the page from 1100 and stands under its name below that; half and half from 820; the parts below fill their columns; Sky has its own words; Edit layout shows the parts, the constellation and Quick access again (all three could not be reached in this look); least contrast 6.29 light, 7.17 dark, sideways 0; a tile is named under the picture for a pointer and said aloud for the arrows | the scroll to top button lies over a row's last words on a phone |
 | Notes | built (`blend-wall.js`), done at every width: 600 to 819 is the wall whole, a note and its writing page over it from the rail; the "…" is 11 rows, the seldom ones folded (`blend.fold`); choosing makes room for its boxes and the bar stands over the page; least contrast 5.30, dark and light, sideways 0 | the group "Connections beside the note" wears Select's sign |
 | Library | built (`blend-library.js`), done at every width: every list is one recipe of row, every card one of tile; Select is in the "…" at every width and by touch; a filter that is on stays on the line with its number (with it on, the shelves give way to the list it filters); Files offers Upload; least contrast 6.29 light, 7.17 dark, sideways 0 | subjects are in the Images filter and in Contents, as in the ordinary look |
-| Reminders | built (`blend-days.js`), done at every width: Clock is in the "…"; the edit form and the sheet are one column of names and answers; a press on a row picks it while choosing; least contrast 6.29, sideways 0, light and dark | events with a place and people |
+| Reminders | built (`blend-days.js`), done at every width: the whole form is one press from the one box ("Set the time, repeat and alert"), its words are a box of several lines, what they say fills When, Repeat and Alert, and "Keep without a date" stands at its foot; Clock is in the "…"; the edit form and the sheet are one column of names and answers; a press on a row picks it while choosing; least contrast 6.29, sideways 0, light and dark | events with a place and people |
 | Windows, forms, messages | built (`system.md` 12c), 20 windows seen at 1366, 4 at 390 | note's colour picker, print, first run, import sheet, quick access |
 | Timeline | built (`blend-days.js`, `blend-time.js`), done at every width: the river is named Trends, since Calendar has a Year of its own; a phone's names take a second line before they lose their end; now is ink in the calendar too; on a tablet a day's words have its whole width; arrows walk the rows, Enter opens, Escape closes; least contrast 6.29 light, 6.17 dark, sideways 0 | a calendar's chips are 24 tall (spaced, the app's own), Month is offered from 1024 as in the ordinary look |
 | Graph, every view and trace | built (`blend-land.js`, `blend-ways.js`, `blend-graph.js`), done at every width: one count of notes and links in every view; its loading picture leaves as soon as the tiles stand (6.6 s before, 0.4 to 0.6 s now); several notes chosen are a column of words at the side, or two lines at the foot; a path is read beside the map, or under it below 820, never over it; the small map is on the margin; 3,000 notes: middle frame 17 ms, 95th 33 ms; least contrast 6.29 light, 7.17 dark, sideways 0 | saved views, the tour of a scene on a phone; its loading picture is still the old one (step 7) |
 | Ask | built (`blend-ask.js`) | 820, 1024, 1920, with a model on, 844x390 |
-| Chat | built (`blend-chat.js`) | attachments, folders, web panel, Select; an eye icon on the offline line since the last hub merge |
+| Chat | built (`blend-chat.js`); its foot note stands in the box's own width, its dots beside the one box; by touch a chat's dots are always there | attachments, folders, web panel, Select |
 | Settings | built (`blend-settings.js`) | contrast and target numbers, keyboard walk |
 | Document | built (`blend-doc.js`, source of its styles `src/check/css/doc.css`) | split view and an open base at 820; resolved remarks by touch |
 | Motion, perches, skeletons, splash | not begun | drawings `spec/pages/loading-*`, `start-desktop` |
@@ -52,7 +53,7 @@ Write into `system.md` as you go: Ask's, Chat's, Settings' and Document's rules,
 
 ## Parity
 
-`homes.json` and `homes.txt` hold 152 features with a home each (195 rows: 93 stay, 69 move, 25 redrawn, 8 new). `src/check/parity.js w` compares controls by hand. **There is no repo test yet**: wanted is a static test that every control `blend.css` hides, and every `featureCatalog` name, has a row in `homes.json`, and a browser sweep. Not yet in the homes list, though each has a place: Timeline's day strip, streak, recall, year and density controls; Graph's legend strip, stats and phone zoom; Ask's length, as of and search mode; Chat's mode, persona and turn count (no place found for the count); Settings' head strip; Document's bar and foot.
+`homes.json` and `homes.txt` hold 152 features with a home each (195 rows: 93 stay, 69 move, 25 redrawn, 8 new). `src/check/parity.js w` compares controls by hand. Tests that name the frontend but are not in the lint set were red here until 09:30Z: run every test file that greps the frontend before landing. **There is no repo test yet**: wanted is a static test that every control `blend.css` hides, and every `featureCatalog` name, has a row in `homes.json`, and a browser sweep. Not yet in the homes list, though each has a place: Timeline's day strip, streak, recall, year and density controls; Graph's legend strip, stats and phone zoom; Ask's length, as of and search mode; Chat's mode, persona and turn count (no place found for the count); Settings' head strip; Document's bar and foot.
 
 ## Run it, picture it
 

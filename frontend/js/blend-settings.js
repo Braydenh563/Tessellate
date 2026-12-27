@@ -108,7 +108,7 @@
   const done = () => {
     if (!field.value) return;
     field.value = "";
-    filterSettings("");
+    field.dispatchEvent(new Event("input"));
     modal.removeAttribute("data-find");
   };
   //: A result taken is the end of the search.

@@ -397,7 +397,7 @@ blend.shell = () => {
   title.ariaLevel = "1";
   //: **The one box** (blend.one): a press anywhere on it opens it; the button at its end is what this page makes.
   blend.one();
-  const find = blend.button("magnifying-glass", "Write, find or ask", () => blend.one.open(document.body.dataset.tab === "reminders" ? "remind" : ""), "blend-find");
+  const find = blend.button("magnifying-glass", "Write, find or ask", () => blend.one.open(""), "blend-find");
   find.id = "blend-find";
   find.title = `Write, find or ask (${chordLabel(shortcuts.palette.keys)})`;
   find.setAttribute("aria-haspopup", "dialog");
@@ -572,7 +572,7 @@ blend.sheet = (list, close) => {
   put("lock", "Lock", "lock-btn", lockNow);
   put("power", "Quit Tessellate", "", quitApp);
 };
-blend.says = { any: "Write, find or ask", reminders: "Remind me to", timeline: "Find in time", graph: "Find in the graph" };
+blend.says = { any: "Write, find or ask", timeline: "Find in time", graph: "Find in the graph" };
 blend.main = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
 //: The Library's pages whose things can be chosen.
 blend.ticked = ["library", "library-docs", "library-boards", "library-media", "library-links"];
@@ -810,14 +810,25 @@ blend.one.dress = () => {
     b.addEventListener("click", () => run(name));
     acts.append(b);
   }
+  const here = blend.el("button", "blend-one-here");
+  here.type = "button";
   const more = blend.button("plus", "Something else", () => blend.menu(more, blend.quick), "blend-one-more");
   more.setAttribute("aria-haspopup", "menu");
   more.title = more.ariaLabel = "Something else that can be new";
   acts.append(more);
   const light = (name) => {
     card.dataset.lit = kind = name;
-    field.placeholder = name === "remind" ? blend.says.reminders : blend.says.any;
+    field.placeholder = name === "remind" ? "Remind me to" : blend.says.any;
     for (const b of acts.querySelectorAll("[data-does]")) b.classList.toggle("is-lit", b.dataset.does === name), b.dataset.does === name ? b.setAttribute("aria-keyshortcuts", "Enter") : b.removeAttribute("aria-keyshortcuts");
+    offer();
+  };
+  //: Under the words, the one more thing this page can do with them. A reminder's is its whole form, with the words in it.
+  const offer = () => {
+    const text = field.value.trim();
+    const [word, act, icon = "funnel-simple"] = kind === "remind" ? ["Set the time, repeat and alert", blend.one.fill, "alarm"] : blend.one.here[document.body.dataset.tab] || [];
+    //: A filter is for a word or two; what only adds (it has its own icon) takes a sentence as well.
+    here.hidden = !act || !text || !(["find", "remind"].includes(kind) || (icon === "plus" && kind === "note")) || text.startsWith(">");
+    if (act) here.replaceChildren(blend.el("i", `ph ph-${icon}`), word), (here.act = act);
   };
   const guess = (text, day) => {
     if (chosen) return chosen;
@@ -830,10 +841,6 @@ blend.one.dress = () => {
     if (!text) chosen = blend.one.starts || "";
     card.classList.toggle("is-empty", !text && !["remind", "ask"].includes(chosen));
     light(guess(text));
-    const [word, act, icon = "funnel-simple"] = blend.one.here[document.body.dataset.tab] || [];
-    //: A filter is for a word or two; what only adds (it has its own icon) takes a sentence as well.
-    here.hidden = !act || !text || !(kind === "find" || (icon === "plus" && kind === "note")) || text.startsWith(">");
-    if (act) here.replaceChildren(blend.el("i", `ph ph-${icon}`), word), (here.act = act);
     kind === "note" ? prefs.set("boxDraft", field.value) : prefs.remove("boxDraft");
     clearTimeout(read);
     read = text.includes(" ") && !text.startsWith(">") && setTimeout(dated, 200);
@@ -864,8 +871,6 @@ blend.one.dress = () => {
     e.stopImmediatePropagation();
     read ? Promise.race([dated(), new Promise((done) => setTimeout(done, 900))]).then(() => run(kind)) : run(kind);
   });
-  const here = blend.el("button", "blend-one-here");
-  here.type = "button";
   here.addEventListener("click", () => {
     const text = field.value.trim();
     closeFinder(true);
@@ -904,7 +909,9 @@ blend.one.open = (starts = "note") => {
 };
 blend.one.again = () => ((blend.data = null), blend.dashboard(), loadEntries().then(() => renderDashboard({ refresh: true })));
 blend.one.keep = async (text) => {
-  const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: text, defer_filing: true }) });
+  //: With the app out of reach it is kept on this device, as a quick note is.
+  const { saved: made } = await createNoteSafely({ content: text });
+  if (!made) return toast("Saved on this device. It goes into your notebook as soon as the app answers.");
   blend.floor.fresh = made.id;
   blend.offerNoteUndo(made.id, text);
   blend.one.again();
@@ -912,6 +919,15 @@ blend.one.keep = async (text) => {
 blend.one.remind = async (text) => {
   toast(reminderMadeUndo.says(await reminderMadeUndo.make(text)));
   blend.one.again();
+};
+//: The whole form, with the words in it: they are read there as they were here.
+blend.one.fill = async (text) => {
+  await switchTab("reminders");
+  await lazyScript("/js/shell-reminders-late.js");
+  await openReminderCompose();
+  const field = $("reminder-text");
+  field.value = text;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
 };
 blend.one.ask = async (text) => {
   switchTab("chat");
@@ -1234,7 +1250,7 @@ blend.day = (entry) => {
 blend.where = (entry) => {
   const where = blend.el("button", "blend-where", blend.el("i", "blend-hex"), entry.category || "Unfiled");
   where.type = "button";
-  where.title = `Show ${entry.category || "unfiled"} notes`;
+  where.title = "Show its notes";
   where.style.setProperty("--subject", categoryDotColour(entry.category || ""));
   where.addEventListener("click", () => blend.subject(entry.category));
   return where;

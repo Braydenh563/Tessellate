@@ -175,6 +175,18 @@
   height: max(var(--control-h-body), var(--target-min));
   padding-block: 0;
 }
+/* One line here (`wrap="off"`), like the fields under it; it is a textarea because a list pasted into it is a reminder
+   a line. */
+.reminder-form .field > #reminder-text {
+  display: block;
+  height: max(var(--control-h-body), var(--target-min));
+  min-height: 0;
+  padding-block: 0;
+  overflow: hidden;
+  resize: none;
+  line-height: calc(max(var(--control-h-body), var(--target-min)) - 2px);
+  white-space-collapse: collapse;
+}
 /* The date's face starts after its icon, where every other field's value starts. */
 :is(.reminder-form, .reminder-edit) .date-field > .select-opener {
   justify-content: flex-start;

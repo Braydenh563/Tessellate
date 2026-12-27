@@ -29,7 +29,7 @@
       <summary class="fold-summary"><span class="is-closed-word">More options</span><span class="is-open-word">Back to one sentence</span></summary>
       <div class="reminder-form">
         <label class="field"><span>Reminder</span>
-          <input id="reminder-text" data-autocorrect data-mention type="text" maxlength="500" aria-label="Reminder text"></label>
+          <textarea id="reminder-text" data-autocorrect data-mention rows="1" wrap="off" maxlength="1000" aria-label="Reminder text"></textarea></label>
         <!-- Two plain fields, not one datetime-local (six segments to tab through). #reminder-due stays the
   single hidden source of truth, so every caller (presets, steppers, a note's Remind) works unchanged.
   Presets land near the time, the steppers settle it, the readout says what that adds up to. -->

@@ -99,11 +99,44 @@ blend.days = () => {
       const named = new Map(notes.map((n) => [n.name, n.subject]));
       for (const row of $("still-open-groups").querySelectorAll(".open-row")) colour(row, named.get((row.querySelector(".open-note") || row.querySelector(".open-what")).textContent.trim()));
     }));
-    //: Beside a box that says what this page is for, its button is one word.
-    const add = $("reminders-new");
-    const word = add.querySelector(".ph-text") || add;
-    word.textContent = "Add";
-    add.ariaLabel = add.title = "Add a reminder";
+    //: **One form.** The sentence is its first field, and every setting is under it: the box reads a day out of the words
+    //: and several lines as several reminders, so there is no short way to go back to (`quickAddAttach`, quickadd.js).
+    $("reminder-more").open = true;
+    const words_ = $("reminder-text");
+    words_.placeholder = $("reminder-magic").placeholder;
+    $("reminder-people").placeholder = "Names, with commas";
+    const problem = $("reminder-form-error");
+    const keep = blend.el("button", "ghost small blend-undated", "Keep without a date");
+    keep.type = "button";
+    keep.addEventListener("click", async () => {
+      await ensureModule("quickAdd");
+      await quickLines.keep(words_, problem, words_.value.trim());
+      problem.classList.toggle("hidden", !problem.textContent);
+      if (!words_.value) reminderComposeSheetClose?.();
+    });
+    keep.title = "Add it to the Inbox in Notes, Tasks";
+    keep.disabled = true;
+    words_.addEventListener("input", () => (keep.disabled = !words_.value.trim()));
+    //: The words fill in more than the day: how often, and how long before. What was set by hand stays as it was set.
+    const follow = (select, value, word) => {
+      const none = select.options[0].value;
+      if (![none, select.dataset.read].includes(select.value)) return;
+      const next = String(value || none);
+      if (![...select.options].some((o) => o.value === next)) select.add(new Option(word, next));
+      select.value = select.dataset.read = next;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    ensureModule("quickAdd").then(() => {
+      const due = quickAddAttach.edit.dueFromWords;
+      quickAddAttach.edit.dueFromWords = (slots) => {
+        due(slots);
+        follow($("reminder-recurring"), slots?.recurring, "As written");
+        follow($("reminder-alert"), slots?.alert, `${slots?.alert} minutes before`);
+      };
+    });
+    const foot = blend.el("div", "blend-end");
+    $("reminder-add").before(foot);
+    foot.append(keep, $("reminder-add"));
     //: They come after the list does, all at once.
     blend.watch($("reminder-groups"), { childList: true }, () => {
       const box = $("dates-ahead");

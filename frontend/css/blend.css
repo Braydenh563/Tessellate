@@ -812,16 +812,26 @@
     padding-left: 10rem;
   }
 }
-/* The act that ends the form is in sight from its first line. */
-:root[data-design="blend"] .reminder-form > #reminder-add.ghost:not(#glide) {
+/* The act that ends the form is in sight from its first line, and what scrolls under it goes out of sight. */
+:root[data-design="blend"] .reminder-form > .blend-end {
+  grid-column: 1 / -1;
   position: sticky;
-  bottom: 0;
+  bottom: -0.375rem;
   z-index: var(--layer-stuck);
-  justify-self: end;
-  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.375rem;
+  background: var(--modal-bg-opaque);
+}
+:root[data-design="blend"] .reminder-form > .blend-end > #reminder-add.ghost:not(#glide) {
   background: var(--ink);
   color: var(--ground);
-  box-shadow: 0 0 0 0.375rem var(--modal-bg-opaque);
+}
+:root[data-design="blend"] .reminder-form:has(> .qa-chips > .qa-chip:is([data-kind^="date"], [data-kind="recurrence"])[aria-pressed="true"]) > .blend-end > .blend-undated,
+:root[data-design="blend"] .reminder-form > .blend-end > .blend-undated:disabled {
+  display: none;
 }
 @media (max-width: 599.98px) {
   :root[data-design="blend"] :is(.reminder-form, .reminder-edit) > .field.field {
@@ -829,26 +839,130 @@
     gap: 0 0.5rem;
   }
 }
-/* When, in one block: the day and the time, what nudges them, and what they come to. */
+/* **A new reminder**: a page's worth of room for the words, in your own letters, and under them what they are set to. */
+:root[data-design="blend"] #reminder-more > summary,
+:root[data-design="blend"] .reminder-form .stepper > .stepper-unit,
+:root[data-design="blend"] .reminder-form > .field:has(> #reminder-text) > span,
+:root[data-design="blend"] .reminder-form > .qa-chips > :is(.qa-chip-add, .qa-chip-edit),
+:root[data-design="blend"] #reminder-add > i {
+  display: none;
+}
+:root[data-design="blend"] .reminder-form.reminder-form.reminder-form {
+  margin: 0;
+}
+:root[data-design="blend"] .reminder-form > .field.field:has(> #reminder-text) {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+:root[data-design="blend"] .reminder-form > .field.field > #reminder-text {
+  field-sizing: content;
+  height: auto;
+  min-height: 4lh;
+  max-height: 8lh;
+  padding: 0.625rem 0.75rem;
+  overflow: hidden auto;
+  font: 400 1.25rem / 1.4 var(--own-words);
+  white-space: pre-wrap;
+}
+/* What was read in the words: a press leaves it as words. To change it, there is a field for each under it. */
+:root[data-design="blend"] .reminder-form > .qa-chips {
+  margin: -0.25rem 0 0.75rem;
+}
+/* A day and a time, each with what nudges it at its own ends. */
+:root[data-design="blend"] .reminder-form > .reminder-when {
+  grid-template-columns: 7.25rem auto minmax(0, 1.5fr) auto 0.375rem auto minmax(0, 1fr) auto;
+  gap: 0.375rem 0;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when > #reminder-when-label {
+  grid-area: 1 / 1;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when :is(.stepper-pair, .stepper) {
+  display: contents;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when > .date-field > .select-opener {
+  border-radius: 0;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when > .date-field:has(> #reminder-date) {
+  grid-area: 1 / 3;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when > .date-field:has(> #reminder-time) {
+  grid-area: 1 / 7;
+}
+:root[data-design="blend"] .reminder-form .stepper > .stepper-btn.stepper-btn:not(#glide) {
+  grid-row: 1;
+  width: var(--control-h-body);
+  min-width: var(--target-min);
+  height: 100%;
+  background: var(--input-bg);
+  border-radius: 0;
+}
+:root[data-design="blend"] .reminder-form .stepper > .stepper-btn.stepper-btn:first-child:not(#glide) {
+  border-radius: var(--radius-choice) 0 0 var(--radius-choice);
+}
+:root[data-design="blend"] .reminder-form .stepper > .stepper-btn.stepper-btn:last-child:not(#glide) {
+  border-radius: 0 var(--radius-choice) var(--radius-choice) 0;
+}
+:root[data-design="blend"] #reminder-due-day-down {
+  grid-column: 2;
+}
+:root[data-design="blend"] #reminder-due-day-up {
+  grid-column: 4;
+}
+:root[data-design="blend"] #reminder-due-nudge-down {
+  grid-column: 6;
+}
+:root[data-design="blend"] #reminder-due-nudge-up {
+  grid-column: 8;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when > #reminder-due-readout {
+  grid-area: 2 / 2 / auto / 7;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when > #reminder-presets-menu {
+  grid-area: 2 / 7 / auto / 9;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when > .stepper-reset {
+  grid-area: 3 / 2 / auto / 9;
+}
+:root[data-design="blend"] .reminder-form > .reminder-when,
+:root[data-design="blend"] .reminder-form > .field:has(> .select-shell > #reminder-importance) {
+  margin-bottom: 0.75rem;
+}
 @media (min-width: 600px) {
+  :root[data-design="blend"] .reminder-form > .reminder-when > .date-field > .select-opener > i {
+    display: none;
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .reminder-compose-card.reminder-compose-card {
+    max-height: 94dvh;
+  }
   :root[data-design="blend"] .reminder-form > .reminder-when {
-    grid-template-columns: 6.5rem repeat(2, minmax(0, 1fr));
-    gap: 0.375rem 0.75rem;
+    grid-template-columns: 5.5rem 0.5rem auto minmax(0, 1fr) auto;
   }
-  :root[data-design="blend"] .reminder-form > .reminder-when > .stepper-pair {
-    grid-column: 2 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  :root[data-design="blend"] .reminder-form > .reminder-when > .date-field:has(> #reminder-date) {
+    grid-area: 1 / 4;
   }
-  :root[data-design="blend"] .reminder-form > .reminder-when > :is(.stepper-reset, #reminder-due-readout) {
-    grid-column: 2 / -1;
-    grid-row: 3;
+  :root[data-design="blend"] .reminder-form > .reminder-when > .date-field:has(> #reminder-time) {
+    grid-area: 2 / 4;
   }
-  :root[data-design="blend"] .reminder-form > .reminder-when > .stepper-reset {
-    grid-row: 4;
+  :root[data-design="blend"] .reminder-form .stepper > :is(#reminder-due-nudge-down, #reminder-due-nudge-up):not(#glide):not(#glide) {
+    grid-row: 2;
+  }
+  :root[data-design="blend"] .reminder-form .stepper > :is(#reminder-due-day-down, #reminder-due-nudge-down) {
+    grid-column: 3;
+  }
+  :root[data-design="blend"] .reminder-form .stepper > :is(#reminder-due-day-up, #reminder-due-nudge-up) {
+    grid-column: 5;
+  }
+  :root[data-design="blend"] .reminder-form > .reminder-when > #reminder-due-readout {
+    grid-area: 3 / 3 / auto / 5;
   }
   :root[data-design="blend"] .reminder-form > .reminder-when > #reminder-presets-menu {
-    grid-column: 2 / -1;
-    grid-row: 3;
+    grid-area: 3 / 4 / auto / 6;
+    justify-self: end;
+  }
+  :root[data-design="blend"] .reminder-form > .reminder-when > .stepper-reset {
+    grid-area: 4 / 3 / auto / 6;
   }
 }
 /* What the app says in passing is one line of ink: the words, what can be done about them, and the way to put it away. */
@@ -1320,13 +1434,13 @@
 /* Every step is worked out from the subject's own colour, so a colour you choose works here at once, in both lights. */
 .blend-subject,
 .blend-said {
-  --tile-new: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76) h);
-  --tile-old: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37) h);
+  --tile-new: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76 * clamp(0, (c - 0.02) * 100, 1)) h);
+  --tile-old: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37 * clamp(0, (c - 0.02) * 100, 1)) h);
 }
 :root[data-mode="dark"] .blend-subject,
 :root[data-mode="dark"] .blend-said {
-  --tile-new: oklch(from var(--subject) 0.56 calc(min(c, 0.13) * 0.76) h);
-  --tile-old: oklch(from var(--subject) 0.375 calc(min(c, 0.13) * 0.42) h);
+  --tile-new: oklch(from var(--subject) 0.56 calc(min(c, 0.13) * 0.76 * clamp(0, (c - 0.02) * 100, 1)) h);
+  --tile-old: oklch(from var(--subject) 0.375 calc(min(c, 0.13) * 0.42 * clamp(0, (c - 0.02) * 100, 1)) h);
 }
 :root[data-design="blend"] .blend-floor {
   position: relative;
@@ -1670,11 +1784,12 @@
 /* --- Notes: the wall of subjects, the page, and what you already know (blend-wall.js) --------------------------------- */
 /* Rail and wall are one grey ground, flush to the top; the page is paper. Only the open subject takes colour. */
 .has-subject {
-  --field: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76) h);
+  /* A subject with no colour of its own (a grey) keeps none: its hue is lost on the way, and none reads as pink. */
+  --field: oklch(from var(--subject) 0.78 calc(min(c, 0.13) * 0.76 * clamp(0, (c - 0.02) * 100, 1)) h);
   --mark: var(--subject);
 }
 :root[data-mode="dark"] .has-subject {
-  --field: oklch(from var(--subject) 0.42 calc(min(c, 0.13) * 0.52) h);
+  --field: oklch(from var(--subject) 0.42 calc(min(c, 0.13) * 0.52 * clamp(0, (c - 0.02) * 100, 1)) h);
   --mark: oklch(from var(--subject) max(l, 0.7) c h);
 }
 :root[data-design="blend"] .blend-field:not(.has-subject) {
@@ -1884,6 +1999,13 @@
   font-size: var(--text-sm);
   font-weight: 400;
 }
+:root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.is-way > .sidebar-nest-toggle {
+  margin-left: -0.75rem;
+}
+/* The last of an odd number of them has the rest of its line. */
+:root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.category-bin-row.is-way {
+  flex-grow: 1;
+}
 :root[data-design="blend"] #browse.blend-wall.is-every > #category-list#category-list > li.is-way:is(:hover, .active) {
   color: var(--ink);
 }
@@ -2046,10 +2168,6 @@
   position: static;
   font-size: var(--text-sm);
 }
-/* A row cut by the foot of the field fades there, so there is more to see and not a broken row. */
-:root[data-design="blend"] .blend-field[data-scrolls] {
-  mask: linear-gradient(to top, transparent, #000 1.5rem) bottom / 100% 1.5rem no-repeat, linear-gradient(#000, #000) top / 100% calc(100% - 1.5rem) no-repeat;
-}
 :root[data-design="blend"] #browse.blend-wall:not(.is-cards) #entry-list#entry-list > li[data-id]:not(.is-editing, .is-writing):is([aria-posinset="1"], [aria-posinset="2"], [aria-posinset="3"], .is-open-note, .blend-field.is-finding li) {
   padding-block: 0.75rem;
 }
@@ -2149,12 +2267,12 @@
 }
 :root[data-design="blend"] #browse.blend-wall.is-cards :where(li.is-open.has-subject):is(li.is-open.has-subject, .blend-field.has-subject),
 :root[data-design="blend"] #browse.blend-wall.is-cards :where(.blend-field.has-subject):is(li.is-open.has-subject, .blend-field.has-subject) {
-  --field: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37) h);
+  --field: oklch(from var(--subject) 0.912 calc(min(c, 0.13) * 0.37 * clamp(0, (c - 0.02) * 100, 1)) h);
   --mark: var(--subject);
 }
 :root[data-design="blend"][data-mode="dark"] #browse.blend-wall.is-cards :where(li.is-open.has-subject):is(li.is-open.has-subject, .blend-field.has-subject),
 :root[data-design="blend"][data-mode="dark"] #browse.blend-wall.is-cards :where(.blend-field.has-subject):is(li.is-open.has-subject, .blend-field.has-subject) {
-  --field: oklch(from var(--subject) 0.3 calc(min(c, 0.13) * 0.34) h);
+  --field: oklch(from var(--subject) 0.3 calc(min(c, 0.13) * 0.34 * clamp(0, (c - 0.02) * 100, 1)) h);
   --mark: oklch(from var(--subject) max(l, 0.7) c h);
 }
 /* The one box stands on the field there, so it is paper. */
@@ -2293,6 +2411,9 @@
     margin: 0;
     padding-bottom: 1rem;
     border-radius: 0;
+  }
+  :root[data-design="blend"] .blend-field > .empty-state {
+    padding-inline: 1.25rem;
   }
   :root[data-design="blend"] .blend-field-head {
     position: static;
@@ -3667,6 +3788,15 @@
 :root[data-design="blend"] .empty-state > :where(.row):is(p, button, .row) {
   margin-inline: 0;
   justify-content: flex-start;
+}
+
+/* In the column of rows it is a row's width in, and a row's size. */
+:root[data-design="blend"] .blend-field > .empty-state {
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+:root[data-design="blend"] .blend-field > .empty-state > .empty-title {
+  font-size: var(--text-base);
 }
 
 /* Capture is the page you would open: the same measure, the same voice, and what you already know beside it. */
@@ -6804,13 +6934,10 @@
   overflow: hidden;
   background: var(--field);
   border-radius: var(--radius-lg);
-  transition: filter var(--ui-fast) var(--ease-out);
+  transition: background-color var(--ui-fast) var(--ease-out);
 }
 .blend-face:hover > .blend-face-ground {
-  filter: brightness(0.97);
-}
-:root[data-mode="dark"] .blend-face:hover > .blend-face-ground {
-  filter: brightness(1.12);
+  background-color: color-mix(in oklab, var(--field), var(--ink) 7%);
 }
 .blend-leaf {
   position: absolute;
@@ -11378,6 +11505,7 @@
   gap: 0.75rem;
   min-width: 0;
   padding: 0;
+  mask: none;
 }
 :root[data-design="blend"] #conversation-list .conv-name:not(#glide) {
   flex: 1 1 auto;
@@ -11413,6 +11541,26 @@
 }
 :root[data-design="blend"] #conversation-list > li:is(:hover, :focus-within) .conv-meta:not(#glide) {
   visibility: hidden;
+}
+/* A finger does not point: the dots are there, and take the time's place where a row is a column wide. */
+@media (hover: none) {
+  :root[data-design="blend"] #conversation-list > li[data-at] > .conv-title:not(#glide):not(#glide) {
+    align-items: center;
+    padding-right: 2rem;
+  }
+  :root[data-design="blend"] #conversation-list > li > .entry-actions:not(#glide):not(#glide) {
+    right: 0.25rem;
+    color: var(--muted);
+    opacity: 1;
+  }
+  :root[data-design="blend"] #conversation-list > li:is(:hover, :focus-within) .conv-meta:not(#glide):not(#glide) {
+    visibility: visible;
+  }
+}
+@media (hover: none) and (min-width: 600px) {
+  :root[data-design="blend"] #conversation-list .conv-meta:not(#glide) {
+    display: none;
+  }
 }
 :root[data-design="blend"] #conversation-list > .conv-divider {
   display: none;
@@ -12142,26 +12290,35 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  width: max-content;
-  max-width: 100%;
-  gap: 0.25rem 0.75rem;
+  width: 100%;
+  gap: 0 0.75rem;
   min-height: 0;
   margin: 0;
-  padding: 0 0.625rem;
+  padding: 0 1rem;
   background: none;
   border: 0;
   color: var(--muted);
   font-size: var(--text-sm);
 }
 :root[data-design="blend"] .is-new > .chat-dock:has(> #chat-offline:not(.hidden)):not(#glide) {
-  margin-bottom: 2.75rem;
+  margin-bottom: 4.5rem;
+}
+@media (hover: none) {
+  :root[data-design="blend"] .blend-starts > button:not(#glide) {
+    min-height: var(--target-min);
+  }
+}
+@container chat-page (width < 44rem) {
+  :root[data-design="blend"] .is-new > .chat-dock:has(> #chat-offline:not(.hidden)):not(#glide) {
+    margin-bottom: 6rem;
+  }
 }
 :root[data-design="blend"] #chat-offline > i,
 :root[data-design="blend"] #chat-offline::before {
   display: none;
 }
 :root[data-design="blend"] #chat-offline.ai-offline-note > .ai-offline-text:not(#glide) {
-  flex: 0 1 auto;
+  flex: 1 0 100%;
   max-width: none;
 }
 :root[data-design="blend"] #chat-offline :where(.split-button):is(.split-button, button):not(#glide),
@@ -12184,6 +12341,14 @@
     min-height: var(--bar);
     margin: 0;
     padding: 4.25rem 2rem 0 2.5rem;
+  }
+  /* A chat not begun has only its dots there, and they fit beside the box. */
+  :root[data-design="blend"] #chat-main.is-new > .chat-toolbar > .dock-actions:not(#glide) {
+    position: absolute;
+    top: 2.75rem;
+    right: calc(var(--line-end) + 0.25rem);
+    margin: 0;
+    translate: 0 -50%;
   }
   :root[data-design="blend"] body[data-tab="chat"] > .blend-line.blend-line {
     background: none;
@@ -12275,9 +12440,6 @@
   }
 }
 @media (min-width: 1100px) {
-  :root[data-design="blend"] .chat-dock > #chat-offline:not(.hidden, #glide) {
-    max-width: calc(100vw - 30.5rem);
-  }
   :root[data-design="blend"] #chat-messages#chat-messages:not(#glide),
   :root[data-design="blend"] #chat-main > .chat-toolbar.chat-toolbar:not(#glide) {
     padding-left: 4rem;
@@ -13483,6 +13645,13 @@
   gap: 1.5rem;
   height: calc(2 * var(--control-h-row));
   padding: 0 calc(var(--line-end, 22rem) + 1.5rem) 0 4rem;
+  container: doc-line / inline-size;
+}
+/* Where both do not fit, the count stays: that it is kept is said only by what is not. */
+@container doc-line (width < 24rem) {
+  :root[data-design="blend"] #doc-statusbar .doc-dock-status.is-kept {
+    display: none;
+  }
 }
 :root[data-design="blend"] .blend-doc-line > .doc-view-cluster:not(#glide),
 :root[data-design="blend"] .blend-doc-line .seg:not([hidden]):not(#glide) {
@@ -14466,7 +14635,7 @@
   :root[data-design="blend"] body[data-tab="documents"] .blend-title:not(#glide) {
     display: none;
   }
-  :root[data-design="blend"] body:not([data-tab="documents"]) :is(.blend-title ~ .blend-doc-out, .blend-title ~ .blend-doc-more):not(#glide) {
+  :root[data-design="blend"] body:not([data-tab="documents"]) :is(.blend-title ~ .blend-doc-out, .blend-title ~ .blend-doc-more):not(#glide):not(#glide):not(#glide) {
     display: none;
   }
   :root[data-design="blend"] .blend-title ~ .blend-doc-out:not(#glide):not(#glide) {
@@ -14504,6 +14673,23 @@
 :root[data-design="blend"] #tab-documents #doc-preview .read-fold:not(#glide) {
   background: none;
   color: var(--muted);
+}
+@media (hover: hover) {
+  :root[data-design="blend"] #tab-documents #doc-preview .read-fold:not(#glide) {
+    justify-content: flex-start;
+  }
+}
+@media (hover: none) {
+  :root[data-design="blend"] #tab-documents #doc-preview .read-fold:not(#glide) {
+    justify-content: flex-end;
+  }
+}
+/* Read and Write start on the same line. */
+:root[data-design="blend"] #tab-documents #doc-preview > :is(:first-child, .doc-preview-title + *, .blend-doc-head + *) {
+  margin-top: 0;
+}
+:root[data-design="blend"] #tab-documents #doc-preview .wiki-link:not(#glide) {
+  font-weight: inherit;
 }
 
 @media (max-width: 599.98px) {
@@ -14547,6 +14733,15 @@
   }
   :root[data-design="blend"] #tab-documents .doc-main > #doc-statusbar:not(#glide) {
     padding: 0 1.25rem;
+  }
+  :root[data-design="blend"] .blend-doc-head > #doc-statusbar:not(#glide):not(#glide) {
+    min-height: 0;
+  }
+  :root[data-design="blend"] #tab-documents.doc-is-code .blend-doc-head > .blend-doc-line {
+    margin-top: 0.75rem;
+  }
+  :root[data-design="blend"] #doc-phone-bar > .doc-code-key:not(#glide):not(:active) {
+    background: none;
   }
   :root[data-design="blend"] #doc-statusbar > :is(#doc-counts, #doc-caret, .doc-type-slot, #doc-problems-chip, #doc-py-chip, #doc-word-goal):not(#glide):not(#glide) {
     display: none;
