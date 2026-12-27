@@ -15,10 +15,11 @@ from __future__ import annotations
 
 import importlib
 
-from sqlalchemy import event, func, select, update
+from sqlalchemy import func, select, update
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
+from tessellate.core.session_events import on_session
 from tessellate.core import chat_folders, database, deps, event_words, vault
 from tessellate.core.database import (
     private_step_reminders,
@@ -444,7 +445,7 @@ def _in_a_private_goal(session: Session, step) -> bool:  # noqa: ANN001
     return bool(session.connection().execute(select(goals.c.is_private).where(goals.c.id == step.goal_id)).scalar())
 
 
-@event.listens_for(Session, "before_flush")
+@on_session("before_flush")
 def _seal_new_step_reminders(session, flush_context, instances):  # noqa: ANN001, ANN202
     """Whichever route links a reminder to a private goal's step, or makes a goal with steps private: the
     reminder is sealed in the same write."""

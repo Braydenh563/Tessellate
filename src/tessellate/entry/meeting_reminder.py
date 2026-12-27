@@ -13,7 +13,6 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock, config, deps
 from tessellate.core.database import Entry, Reminder
-from tessellate.core.session_events import on_session
 from tessellate.entry import meeting_people, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.bin import including_binned
@@ -89,7 +88,7 @@ def follow(rows: list, before: str, after: str) -> set[int]:
     return {reminder.id}
 
 
-def _rest(session: Session, entry: Entry) -> None:
+def rest(session: Session, entry: Entry) -> None:
     """The meeting's own reminder into the bin with its note, and back with it: only the one that went with it, by the
     time they share, so one binned by hand stays there."""
     moved = inspect(entry).attrs.deleted_at.history.deleted
@@ -105,14 +104,6 @@ def _rest(session: Session, entry: Entry) -> None:
             reminder.deleted_at = entry.deleted_at
         elif not entry.is_deleted and reminder.deleted_at == went:
             reminder.deleted_at = None
-
-
-#: Every way a note goes to the bin or comes back (its own route, a tool, an undo, a sync) is a flush of `is_deleted`.
-@on_session("before_flush")
-def _rest_with_its_note(session, flush_context, instances) -> None:  # noqa: ANN001
-    for entry in [row for row in session.dirty if isinstance(row, Entry)]:
-        if inspect(entry).attrs.is_deleted.history.has_changes():
-            _rest(session, entry)
 
 
 def about(session: Session, reminder) -> str:  # noqa: ANN001

@@ -18,10 +18,11 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from sqlalchemy import String, event, inspect, select, text, update
+from sqlalchemy import String, inspect, select, text, update
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.attributes import flag_modified
 
+from tessellate.core.session_events import on_session
 from tessellate.core import crypto, vault
 from tessellate.core.database import (
     AskTurn,
@@ -746,7 +747,7 @@ def _renamed(chat: Conversation) -> None:
         chat.sealed_title = ""
 
 
-@event.listens_for(Session, "before_flush")
+@on_session("before_flush")
 def _on_flush(session, flush_context, instances):  # noqa: ANN001, ANN202
     """Whichever route writes a chat or a question (asked again, followed up, restored, synced, imported), it is
     looked through for what is private now, before it reaches the disk."""
