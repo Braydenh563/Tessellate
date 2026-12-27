@@ -97,7 +97,8 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
-from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first, without_link_names
+from tessellate.core.calendar_words import (ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT,
+    WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first, without_link_names)
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [

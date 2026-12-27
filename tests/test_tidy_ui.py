@@ -266,8 +266,11 @@ def test_desktop_sheets_open_at_one_height():
 
 
 def test_the_palette_says_each_thing_once():
-    """Source text: the pane carries the sentence and the row the key (L-ui-modernisation-6974, 9); measured."""
+    """Source text: a row says its sentence and key, and no pane beside the list says them again (L-ui-modernisation-6974, 9).
+
+    The pane went when the palette and Find anything became one box; this keeps a second telling from coming back."""
     front = Path(__file__).resolve().parent.parent / "frontend"
-    css = (front / "css" / "02-chat-graph.css").read_text()
-    assert "#palette-list .rich-picker-about:not(:has(*)) {\n  display: none;" in css
-    assert 'richPickerPreview(pane, { ...parts, keys: "" });' in _read("app-palette.js")
+    assert "palette-preview" not in "".join(p.read_text(encoding="utf-8") for p in sorted((front / "css").glob("*.css")))
+    assert "palette-preview" not in (front / "index.html").read_text(encoding="utf-8")
+    for name in ("app-palette.js", "find-box.js"):
+        assert "richPickerPreview(" not in _read(name), name
