@@ -189,6 +189,8 @@
   function nmFacewear(ctx, kind) {
     const rows = NM_FACEWEAR[kind];
     if (!rows) return false;
+    //: These rims are drawn at a face's own height: a frog's eyes are up on its head, and a pair hung under its mouth. It wears round ones on them.
+    if (ctx.creature?.eyesUp && /^(halfmoon|aviators|cateye)$/.test(kind)) return false;
     if (kind !== "eyemask") nmArt(ctx, ctx.make("g", { class: "nm-eyewear" }, ctx.head), rows, ctx.paint);
     return true;
   }

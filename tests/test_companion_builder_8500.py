@@ -200,6 +200,27 @@ def test_words_change_only_the_parts_they_name(tmp_path: Path):
     assert got["tone"] == {k: v for k, v in picked.items() if k != "hairtone"}
 
 
+def test_a_figure_said_whole_starts_afresh(tmp_path: Path):
+    """A blind tester's cat kept the wizard hat, beard and cloak of the dragon before it."""
+    said = {
+        "a cosy cat with round glasses and a scarf, small": True, "red panda with an umbrella": True,
+        "make it a dragon": False, "turn her into a fox": False, "a cat instead": False, "blue eyes": False, "a wizard hat": False,
+    }
+    script = f"""const all = {json.dumps(list(said))};
+    console.log(JSON.stringify(all.map((text) => AvatarKit.nameMarkIsNew(text, AvatarKit.nameMarkFromWords(text).style))));"""
+    assert run(script, tmp_path) == list(said.values())
+    studio = (ROOT / "frontend" / "js" / "companion-studio.js").read_text(encoding="utf-8")
+    assert "const under = fresh ? {} : read();" in studio and "nameMarkPutOn(under, style)" in studio
+
+
+def test_something_of_a_colour_is_held(tmp_path: Path):
+    """"Holding something pink" gave nothing pink, and turned a cat pink."""
+    got = run("""const put = (text) => AvatarKit.nameMarkPutOn({}, AvatarKit.nameMarkFromWords(text).style);
+    console.log(JSON.stringify([put("a dragon wizard in a purple robe holding something pink"), put("a cat with something red")]));""", tmp_path)
+    assert got[0]["handtone"] == "pink" and got[0]["outfittone"] == "purple" and "hand" not in got[0]
+    assert got[1] == {"kind": "cat", "handtone": "red", "hand": "balloon"}
+
+
 def test_every_saying_names_a_part_there_is(tmp_path: Path):
     """A saying that points at a part that was renamed would do nothing when typed."""
     got = run("""
@@ -285,6 +306,15 @@ console.log(JSON.stringify([at(plain, 100), at(umbrella, 390), at(hat, -5), nmb.
     assert json.loads(done.stdout) == [[100, 0], [390 - 64 - 24, 1], [1, 1], 0, 82]
     assert "nmb.wide?.boxes(x, y, pose, legs)" in shape, "the placement asks for it"
     assert "nmb.wide.within(spot.x)" in (ROOT / "frontend/js/avatars-travel.js").read_text(encoding="utf-8"), "a move stays in the window"
+
+
+def test_a_frog_wears_its_glasses_on_its_eyes(tmp_path: Path):
+    """A frog's eyes are up on its head: the wizard's half-moons hung under its mouth."""
+    got = run("""const K = AvatarKit; const at = (kind) => {
+      const html = K.nameMarkTryOn({ kind, costume: "oldwizard" }, () => K.drawCharacter("Marisol", 64, "figure").html());
+      return html.slice(html.indexOf("nm-eyewear")).match(/cy="(-?[\\d.]+)"|d="M[\\d.]+ (-?[\\d.]+)/).slice(1).find(Boolean); };
+    console.log(JSON.stringify([+at("frog"), +at("cat")]));""", tmp_path)
+    assert got[0] < 10 < got[1]
 
 
 def test_the_menu_edits_your_own_character():

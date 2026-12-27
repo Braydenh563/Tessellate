@@ -17,7 +17,8 @@
   display: grid;
   place-items: end center;
   width: 13rem;
-  padding: calc(var(--space-6) * 2.5) var(--space-5) var(--space-3);
+  /* Headroom for the tallest there is, a frog in a wizard's hat (measured, 28px over at 2.5). */
+  padding: calc(var(--space-6) * 4.25) var(--space-5) var(--space-3);
   border-radius: var(--radius-lg);
   background: var(--surface-3);
   overflow: hidden;
@@ -44,7 +45,7 @@
 
 /* Room for a tall hat, as on the stage above. */
 .look-follow-figure {
-  padding: var(--space-6) var(--space-5) 0;
+  padding: calc(var(--space-6) * 2.25) var(--space-5) 0;
 }
 
 .look-note:empty {

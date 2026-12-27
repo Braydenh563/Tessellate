@@ -1067,19 +1067,25 @@
     return `${added.length ? "Added" : "Removed"} ${nameOf(item)} ${added.length ? "to" : "from"} ${where}`;
   }
 
+  //: The control of a stored key: `pref-<key>` in the form, or a look's own list, whose id is its key ("Avatar buddy: default to custom").
+  function settingControl(key) {
+    if (typeof document === "undefined") return null;
+    const own = document.getElementById(key);
+    return document.getElementById(`pref-${String(key).replace(/_/g, "-")}`) || (own?.localName === "select" ? own : null);
+  }
+
   //: The words the settings form shows for a stored key (`pref-<key>` with dashes), when it is a short one-liner;
   //: "" otherwise, and the key's own words stand in (L-general-91: a toast named "Before includes day").
   function settingLabelFor(key) {
-    const input = typeof document === "undefined" ? null : document.getElementById(`pref-${String(key).replace(/_/g, "-")}`);
+    const input = settingControl(key);
     const label = input && (input.closest("label") || document.querySelector(`label[for="${input.id}"]`));
-    const said = label ? label.textContent.replace(/\s+/g, " ").trim() : "";
+    const said = label ? label.textContent.replace(/\s+/g, " ").trim() : input?.getAttribute("aria-label") || "";
     return said && said.length <= 48 ? said : "";
   }
 
   //: A list's choice in its own words ("24 hour"), not the value it stores ("24").
   function settingChoiceShown(key, value) {
-    const list = typeof document === "undefined" ? null : document.getElementById(`pref-${String(key).replace(/_/g, "-")}`);
-    const choice = value != null && [...(list?.options || [])].find((option) => option.value === String(value));
+    const choice = value != null && [...(settingControl(key)?.options || [])].find((option) => option.value === String(value));
     if (!choice) return settingShown(value);
     return choice.textContent.includes("(default)") ? "default" : settingShown(choice.textContent.replace(/\s*\(.*/, "").trim());
   }

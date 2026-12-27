@@ -37,7 +37,13 @@
     }, Math.max(0, nmbContentLookAt + 300 - Date.now()));
   }
   if (globalThis.MutationObserver) {
-    const views = new MutationObserver((records) => {
+    //: Of what is put straight into the page's body or taken out (menus, toasts), only a notice is something to keep clear of
+    //: (`nameMarkBuddyStrips`): it is in no page.
+    const notice = (node) => node.classList?.contains("notice");
+    const beside = (r) => r.target === document.body && ![...r.addedNodes, ...r.removedNodes].some(notice);
+    const views = new MutationObserver((all) => {
+      const records = all.filter((r) => !beside(r));
+      if (!records.length) return;
       //: The tab's controls are measured again on the next look (`nmb.covers`),
       //: after a frame that has drawn this change (`nmb.afterClean`).
       nmb.covers = null;
@@ -65,6 +71,7 @@
     });
     const watch = () => {
       for (const page of document.querySelectorAll(".tab-page")) views.observe(page, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden"], attributeOldValue: true, characterData: true });
+      views.observe(document.body, { childList: true });
     };
     onDomReady(watch);
   }

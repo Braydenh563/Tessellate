@@ -128,10 +128,20 @@
   //: tab (the views observer below), another tab, or `NMB_COVERS_MAX_MS`, for
   //: whatever moves with none of those (a panel's own transition).
   const NMB_COVERS_MAX_MS = 15000;
+  //: **What stands between the bars and the page** (L-general-8500, a blind tester on a phone: it sat over "Don't check", and over
+  //: the close button of the same question). A notice under the top bar, the recording and captions docks and the find bar are in no page and
+  //: in neither bar, so their buttons were in no list it keeps clear of.
+  const NMB_STRIPS = ["recording-dock", "captions-dock", "global-find-bar"];
+  function nameMarkBuddyStrips() {
+    const out = NMB_STRIPS.map((id) => document.getElementById(id)).filter(Boolean);
+    for (let el = document.getElementById("top-bar")?.nextElementSibling; el?.classList.contains("notice"); el = el.nextElementSibling) out.push(el);
+    return out;
+  }
   function nameMarkBuddyControlBoxes(tab) {
     if (nmb.covers?.tab === tab && performance.now() - nmb.covers.at < NMB_COVERS_MAX_MS) return nmb.covers.boxes;
     const boxes = [];
     for (const id of [`tab-${tab}`, "top-bar", "status-bar", "phone-tab-dock"]) nameMarkBuddyControlsIn(document.getElementById(id), boxes);
+    for (const strip of nameMarkBuddyStrips()) nameMarkBuddyControlsIn(strip, boxes);
     if (tab === "chat") boxes.push(...nameMarkBuddyChatBoxes());
     nmb.covers = { tab, boxes, at: performance.now() };
     return boxes;

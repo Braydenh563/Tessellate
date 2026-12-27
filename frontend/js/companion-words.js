@@ -30,7 +30,7 @@
   };
   //: A colour said before one of these is that thing's colour; "clothes" and the like are the garment's without choosing one.
   const COLOUR_OF = { kind: "coat", outfit: "outfittone", hat: "hattone", hair: "hairtone", bottoms: "bottomtone", neck: "extratone", back: "extratone", hand: "handtone" };
-  const LOOSE = { outfittone: "clothes|outfit|top|clothing", hairtone: "hair|haired", eyetone: "eyes|eyed", bottomtone: "legs|bottoms", hattone: "headwear", skin: "skin|skinned" };
+  const LOOSE = { outfittone: "clothes|outfit|top|clothing", hairtone: "hair|haired", eyetone: "eyes|eyed", bottomtone: "legs|bottoms", hattone: "headwear", skin: "skin|skinned", handtone: "something" };
   const COLOURS = { black: "charcoal", gray: "grey", gold: "mustard", golden: "mustard", yellow: "mustard", navy: "blue", violet: "purple", beige: "sand", tan: "sand", turquoise: "teal", crimson: "red", scarlet: "red", white: "cream", silver: "grey", lime: "green", peach: "coral", burgundy: "wine", maroon: "wine", ginger: "orange" };
   const HAIR_COLOURS = { yellow: "blond", gold: "blond", golden: "blond", orange: "copper", grey: "silver", gray: "silver", charcoal: "black", wine: "red", violet: "purple" };
   const HAIR_ONLY = { blonde: "blond", blond: "blond", brunette: "brown", redhead: "copper", ginger: "copper" };
@@ -225,15 +225,22 @@
     return { style, said, ...(size && { size }), ...(whole && { whole }) };
   }
 
+  //: **Said whole, it is a new figure** (L-general-8500, a blind tester: "a cosy cat with round glasses and a scarf" kept the last one's
+  //: wizard hat, beard and cloak, and hid the scarf). Naming what it is starts afresh; "make it a dragon" or "turn her into a fox" changes this one.
+  const CHANGING = /\b(make|turn|change|swap|give|add|put|keep|now|instead|still|remove|take|into|same|him|her|it|them|me|its)\b/;
+  const nameMarkIsNew = (text, style) => Boolean(style.kind && style.kind !== "none") && !CHANGING.test(plainOf(text));
+
   //: **Onto a style that is there already**: only the parts the words name change. A costume is its own clothes, so it takes the place of the
   //: picked parts it brings; what it does not bring stays.
   function nameMarkPutOn(style, words) {
     const out = { ...style };
     for (const part of Object.keys(K.NM_COSTUMES[words.costume] || {})) delete out[part];
     Object.assign(out, words);
+    //: "Holding something pink" with empty hands is something to hold.
+    if (words.handtone && words.handtone !== "none" && !out.hand && !K.NM_COSTUMES[out.costume]?.hand) out.hand = "balloon";
     for (const part of Object.keys(out)) if (out[part] === "none" && /tone$|^(skin|costume)$/.test(part)) delete out[part];
     return out;
   }
 
-  Object.assign(K, { nameMarkFromWords, nameMarkPutOn, nameMarkSayings: sayings });
+  Object.assign(K, { nameMarkFromWords, nameMarkIsNew, nameMarkPutOn, nameMarkSayings: sayings });
 })();

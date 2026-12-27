@@ -284,7 +284,7 @@ FRONT_TOPICS: list[dict] = [
             "- Describe yourself takes plain words: \"a fox samurai with a lantern\", \"Thor with pink hair\". No model is needed.\n"
             "- Costumes holds heroes of myth, story and work. Naming a film, show or game picks one in its spirit, not a copy.\n"
             "- Shuffle dresses it in things that go together and keeps what you picked. In a costume it changes only the face, hair and build.\n"
-            "- Words change only the parts they name: \"no hat\" takes one off, \"a blue fox\" colours it. Undo goes back a step at a time.\n"
+            "- \"A cat with a scarf\" starts a new one; \"add a scarf\" or \"make it blue\" changes yours. Undo goes back a step at a time.\n"
             "- The dice beside a companion's name gives it a random one that suits what it is.\n"
             "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour; skin and hair take any colour (More colours).\n"
             "- Parts the figure cannot wear, such as hair on a fox, are left out. Your pick is kept for when it can.\n"

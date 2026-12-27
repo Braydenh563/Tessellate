@@ -6117,8 +6117,9 @@ select {
     flex: 0 0 100%;
     min-width: 0;
   }
-  /* A result picked puts the focus on its setting: the list steps aside for it, and is back when the field is. */
-  #settings-modal:has(.modal-content :focus) .settings-results {
+  /* A result picked puts the focus on its setting: the list steps aside for it, and is back when the field is.
+     A list opened from the page holds the focus outside the dialog: still in the page, or the results came back and pushed it from its button. */
+  #settings-modal:has(.modal-content :is(:focus, [aria-haspopup][aria-expanded="true"])) .settings-results {
     display: none;
   }
   /* A long title at 150% text takes a second line, so its ? stays on the page ("What it knows about you" ran 94px over at 390). */

@@ -197,7 +197,7 @@
  "settings-controls.js::refreshSearxngHost#0": 27,
  "settings-data.js::settingsHistoryApply#0": 30,
  "settings-find.js::helpApplySearch#0": 29,
- "settings-find.js::pane#0": 35,
+ "settings-find.js::pane#0": 34,
  "settings-health.js::renderHealthBlock#0": 37,
  "settings-models.js::buildModelCard#0": 34,
  "settings-models.js::renderSuggested#0": 33,

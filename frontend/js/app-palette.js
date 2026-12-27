@@ -292,9 +292,18 @@
     return [...paletteCommands(), ...chatPaletteRows(), ...notesPaletteCommands(lowered)].map((c) => (c.group ? c : { ...c, group: "Everywhere" }));
   }
 
+  //: Once an opening: the settings pages not in the page (`settingRowsReadAway`) are read, and the rows drawn again.
+  function paletteSettingsAhead() {
+    const box = $("finder-overlay");
+    if (!paletteGen.settings || !box || paletteGen.settingsRead === box.dataset.opened) return;
+    paletteGen.settingsRead = box.dataset.opened;
+    window.settingRowsReadAway(() => !box.classList.contains("hidden"), paletteRefresh);
+  }
+
   //: Everything typed text can reach: the hand-written rows and the three
   //: generated sets.
   function palettePool(base, lowered) {
+    paletteSettingsAhead();
     return [...base, ...paletteFeatureRows(base), ...paletteActRows(), ...paletteTypedActRows(lowered), ...paletteSettingRows(lowered)];
   }
 
@@ -306,12 +315,12 @@
 
   //: The meaning tables (meaning.js) arriving after the first keystroke.
   document.addEventListener("meaning-ready", () => {
-    paletteGen.memo.q = "";
     paletteRefresh();
   });
 
   //: Draw the open box again when a generated set arrives after the first draw.
   function paletteRefresh() {
+    paletteGen.memo.q = "";
     if (typeof finderState !== "undefined") finderState.refresh?.();
   }
 

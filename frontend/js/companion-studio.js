@@ -51,8 +51,10 @@
   //: What the words became, or that they became nothing: said under the box, and to a screen reader.
   function describe(input, note, { read, write, seed, size }) {
     const { style, said, whole, size: stands = "" } = AvatarKit.nameMarkFromWords(input.value);
+    const fresh = AvatarKit.nameMarkIsNew(input.value, style);
+    const under = fresh ? {} : read();
     //: A colour with no thing named ("make him blue"): a creature's own, or a person's clothes.
-    if (whole) style[AvatarKit.nameMarkTryOn({ ...read(), ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
+    if (whole) style[AvatarKit.nameMarkTryOn({ ...under, ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
     //: Your own figure has no size to set, so a size said of it changes nothing and is not said back.
     const sized = size ? stands : "";
     if (!Object.keys(style).length && !sized) {
@@ -60,9 +62,11 @@
       input.focus();
       return;
     }
-    write(AvatarKit.nameMarkPutOn(read(), style), sized);
+    const gone = fresh && Object.keys(read()).some((part) => !(part in style));
+    write(AvatarKit.nameMarkPutOn(under, style), sized);
     const told = said.filter((one) => size || one !== stands);
     note.textContent = told.length ? `Drawn: ${told.join(", ")}.` : "Drawn.";
+    if (gone) note.textContent += " Undo brings back the one before.";
   }
 
   //: **Undo**, a step at a time, for everything the studio and its Shuffle change (each is saved at once). A step holds only the parts it
