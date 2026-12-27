@@ -164,12 +164,11 @@
   async function harvest(sheets) {
     const found = { "|": {}, "|dark": {} };
     const fonts = {};
-    const pause = () => (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0)));
     let until = performance.now() + 6;
     const walk = async (rules) => {
       for (const rule of rules) {
         if (performance.now() > until) {
-          await pause();
+          await mountWidgetBody.yield();
           until = performance.now() + 6;
         }
         if (!rule.selectorText) {

@@ -767,8 +767,14 @@ async function ensureDocEditor() {
   if (docCmBroken) return null;
   const CM = await loadCodeMirror();
   if (!CM) return null;
+  //: Reading the library's code, building the editor and filling it are a frame each, or the first document opens in one long
+  //: one. A timer, not `scheduler.yield`, which goes on ahead of the frame; the page shows the same empty sheet throughout.
+  const frame = () => new Promise((resolve) => setTimeout(resolve, 0));
+  await frame();
   try {
-    return mountDocEditor(CM);
+    const view = docCmView || mountDocEditor(CM);
+    await frame();
+    return view;
   } catch (error) {
     docCmBroken = true;
     console.warn(
