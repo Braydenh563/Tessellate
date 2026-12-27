@@ -226,7 +226,8 @@ const on = { groups: arm.groups.length, copies: rig.hideCopies.length, shown: ar
 atlasRigFrame.hideHands(rig, "lr");
 const again = host.children.length;
 atlasRigFrame.hideHands(rig, "");
-console.log(JSON.stringify({ on, again, off: { groups: arm.groups.length, copies: rig.hideCopies, seen: arm.groups.map((g) => g.style.visibility !== "hidden") } }));""")
+console.log(JSON.stringify({ on, again,
+  off: { groups: arm.groups.length, copies: rig.hideCopies, seen: arm.groups.map((g) => g.style.visibility !== "hidden") } }));""")
     assert out["on"] == {"groups": 4, "copies": 2, "shown": "", "seen": [False, False, True, True]}
     assert out["again"] == 2, "a second call adds nothing"
     assert out["off"] == {"groups": 2, "copies": None, "seen": [True, True]}

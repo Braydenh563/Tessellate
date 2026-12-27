@@ -50,7 +50,7 @@
 
   //: What the words became, or that they became nothing: said under the box, and to a screen reader.
   function describe(input, note, { read, write, seed, size }) {
-    const { style, said, whole, size: stands } = AvatarKit.nameMarkFromWords(input.value);
+    const { style, said, whole, size: stands = "" } = AvatarKit.nameMarkFromWords(input.value);
     //: A colour with no thing named ("make him blue"): a creature's own, or a person's clothes.
     if (whole) style[AvatarKit.nameMarkTryOn({ ...read(), ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
     //: Your own figure has no size to set, so a size said of it changes nothing and is not said back.

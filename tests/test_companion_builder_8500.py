@@ -123,8 +123,15 @@ def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Pat
 def test_a_size_word_said_of_the_figure_is_its_size(words: str, size: str | None, tmp_path: Path):
     """A blind tester typed "a tiny cat" and nothing was said of the size (L-general-8500)."""
     got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
-    assert got["size"] == (size or ""), got
+    assert got.get("size", "") == (size or ""), got
     assert (size in got["said"]) == bool(size), got
+
+
+def test_a_colour_is_said_back_with_its_thing(tmp_path: Path):
+    """ "a pink umbrella" drew a pink one and answered "umbrella": nothing said the colour was heard."""
+    asks = ["a cat with a pink umbrella", "a blue fox", "red scarf and a green hat", "make the raincoat pink", "green eyes and red hair", "a wizard"]
+    got = run(f"console.log(JSON.stringify({json.dumps(asks)}.map((one) => AvatarKit.nameMarkFromWords(one).said)));", tmp_path)
+    assert got == [["cat", "pink umbrella"], ["blue fox"], ["red scarf", "green bucket hat"], ["pink raincoat"], ["green eyes", "red hair"], ["grey-bearded wizard"]], got
 
 
 @pytest.mark.parametrize(
@@ -136,7 +143,7 @@ def test_a_size_word_said_of_the_figure_is_its_size(words: str, size: str | None
         ("not a wizard but a chef", {"costume": "chef"}, ["not a wizard", "chef"]),
         ("wizard without a hat", {"costume": "oldwizard", "hat": "none"}, ["grey-bearded wizard", "no hat"]),
         ("a fox without a hat or glasses", {"kind": "fox", "hat": "none", "eyewear": "none"}, ["fox", "no hat", "no glasses"]),
-        ("no hat and a red scarf", {"hat": "none", "neck": "scarf", "extratone": "red"}, ["no hat", "scarf"]),
+        ("no hat and a red scarf", {"hat": "none", "neck": "scarf", "extratone": "red"}, ["no hat", "red scarf"]),
         ("not a fox, a cat", {"kind": "cat"}, ["not a fox", "cat"]),
         ("not a girl", {"look": "neutral"}, ["not a girl"]),
         ("she isn't wearing a hat", {"hat": "none"}, ["no hat"]),

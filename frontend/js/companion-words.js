@@ -152,17 +152,24 @@
     const [style, said] = [{}, sized];
     let colour = "";
     //: The colour's place in the last thing said, for "make the raincoat pink".
-    let last = "";
+    let last = null;
     let not = null;
     const off = {};
     const say = (word) => said.includes(word) || said.push(word);
+    //: The colour goes with its thing when it is said back ("pink umbrella"); hair and eyes say theirs with their own colour.
+    const paint = (slot, phrase) => {
+      const tone = colourFor(slot, colour);
+      keep(slot, tone);
+      const at = said.indexOf(phrase);
+      if (at >= 0 && tone && style[slot] === tone && slot !== "hairtone") said[at] = `${K.nmWord(tone)} ${phrase}`;
+    };
     const keep = (part, value) => {
       //: What is asked for wins over what was taken off before it: "not a fox, a cat".
       if ((style[part] && !off[part]) || !value) return;
       delete off[part];
       style[part] = value;
       const word = K.nmWord(value) + ({ hairtone: " hair", eyetone: " eyes", skin: " skin" }[part] || "");
-      if (/^(hair|eye)tone$|^(?!look$|.*tone$)/.test(part) && value !== "person") say(word);
+      if (/^(hair|eye)tone$|^(?!look$|coat$|.*tone$)/.test(part) && value !== "person") say(word);
     };
     const wear = (phrase) => {
       const bare = partIn(BARE, phrase);
@@ -170,8 +177,9 @@
       for (const [part, value] of sayings().get(phrase) || []) {
         const slot = part === "colour" ? value : COLOUR_OF[part];
         if (part !== "colour") keep(part, value);
-        if (colour && slot && value !== "person") keep(slot, colourFor(slot, colour));
-        last = slot && value !== "person" ? slot : last;
+        const thing = slot && value !== "person" ? [slot, part === "colour" ? "" : K.nmWord(value)] : null;
+        if (colour && thing) paint(...thing);
+        last = thing || last;
       }
     };
     const takeOff = (phrase, spoken) => {
@@ -202,12 +210,12 @@
       }
       at += 1;
     }
-    if (colour && !not && last) keep(last, colourFor(last, colour));
+    if (colour && !not && last) paint(...last);
     const whole = colour && !not && !last ? colourFor("coat", colour) : "";
     if (whole) say(whole);
     //: A kind said beside a costume wears it ("a fox knight"), and a person's words choose a person only when nothing else did.
     if (style.kind === "person" && K.NM_COSTUMES[style.costume]) delete style.kind;
-    return { style, said, size, ...(whole && { whole }) };
+    return { style, said, ...(size && { size }), ...(whole && { whole }) };
   }
 
   //: **Onto a style that is there already**: only the parts the words name change. A costume is its own clothes, so it takes the place of the

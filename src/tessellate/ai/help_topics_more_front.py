@@ -289,7 +289,7 @@ FRONT_TOPICS: list[dict] = [
             "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour; skin and hair take any colour (More colours).\n"
             "- Parts the figure cannot wear, such as hair on a fox, are left out. Your pick is kept for when it can.\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
-            "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
+            "- Faces follow the pointer turns eyes and heads toward your mouse or finger.\n"
             "- Face looks sets hair, brows and jaw: Neutral, Masculine or Feminine, never read from a name.\n"
             "- Dashboard mark swaps the dashboard's logo for a face.\n"
             "- Motion off stops the animation."
