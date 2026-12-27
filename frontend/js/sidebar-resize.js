@@ -232,6 +232,7 @@
   }
   function setSidebarSheet(aside, open) {
     aside.classList.toggle("sidebar-sheet-open", open);
+    document.body.toggleAttribute("data-sidebar-sheet", Boolean(document.querySelector(".sidebar-sheet-open")));
     syncSidebarInert();
     //: Over a phone's page it is a dialog: it says so, and the focus goes in, not left on the button it covers.
     const dialog = open && window.matchMedia(SIDEBAR_PHONE).matches;
