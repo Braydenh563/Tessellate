@@ -6,21 +6,14 @@
 (() => {
   //: **A bundle runs whole or not at all.** Its classic scripts name each other, so the ones that arrived when another
   //: did not (the server gone a moment after a load) ran in pieces and threw (`mdRunFormat is not defined`). With two
-  //: or more requests each is preloaded first, the tags then read those bytes, and one failure runs none:
+  //: or more requests each is fetched first, the tags then read those bytes, and one failure runs none:
   //: `ensureModule` answers false. A bundle sharing a waiting file waits on that gate too, which keeps the order.
   //: Here and not in lazy-entries.js, which is boot's; `early` only starts fetches (documents-warm.js).
   const early = new Set(["/js/documents-warm.js"]);
   const gates = new Map(); // file: its load, while its bundle's gate is shut
-  const preload = (url) =>
-    new Promise((resolve) => {
-      const el = document.createElement("link");
-      el.rel = "preload";
-      el.as = url.includes(".css") ? "style" : "script";
-      el.href = url;
-      el.onload = () => (el.remove(), resolve(true));
-      el.onerror = () => (el.remove(), resolve(false));
-      document.head.appendChild(el);
-    });
+  //: A `fetch` into the HTTP cache (the bundle is stamped and immutable), not a `<link rel="preload">`: Chromium keeps
+  //: a failed preload for the page's life, so every later open failed with no request until a reload (L-general-8515).
+  const preload = (url) => fetch(url).then((r) => r.ok && r.arrayBuffer().then(() => true)).catch(() => false);
   const gateFor = (files) => {
     const runs = new Map(lazyBundleRuns(files).flatMap((run) => run.js.map((f) => [f, run.url])));
     const urls = new Set(), shared = new Set();

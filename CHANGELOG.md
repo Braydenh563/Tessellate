@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A dropped connection while part of the app loads no longer leaves that screen dead until a reload: the next open loads what is missing.
 - A note shown inside another reads "Embedded: Shopping list" in the Library and list previews; every embed was called a diagram.
 - A category name over 40 characters is refused with its length said, where it was cut without a word.
 - The Connections column comes back when a panel beside the page closes; it stayed away until the next press, which then moved what was being pressed.

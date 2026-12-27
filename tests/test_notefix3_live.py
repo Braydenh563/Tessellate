@@ -1,7 +1,8 @@
-"""Two rows driven in one server (tests/_notefix3_live.js).
+"""Three rows driven in one server (tests/_notefix3_live.js).
 
 - L-general-10302: Open beside narrows the list until the Connections column has no room; closing it used to leave the
   column away until the next press, which then moved the card under the pointer.
+- L-general-8515: one dropped request left a code bundle unloadable until a reload.
 - L-general-10303: a category name over the cap was cut without a word."""
 
 from __future__ import annotations
@@ -25,3 +26,7 @@ def test_a_category_name_over_the_cap_is_said_not_cut(seen: dict) -> None:
     assert seen["fresh"]["open"] == 1 and "40 characters at most" in seen["fresh"]["said"], seen["fresh"]
     assert seen["asked"]["open"] == 1 and "40 characters at most" in seen["asked"]["said"], seen["asked"]
     assert seen["made"] == 0, seen
+
+
+def test_a_dropped_bundle_request_is_asked_again_on_the_next_open(seen: dict) -> None:
+    assert seen["drop"] == {"dropped": True, "then": "undefined", "again": "function"}, seen["drop"]

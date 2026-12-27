@@ -33,6 +33,25 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
   await page.waitForTimeout(300);
   out.asked = { open: await page.locator('.prompt-card').count(), said: await page.locator('.prompt-card').textContent() };
   out.made = await page.evaluate(async (long) => (await apiJson('/categories')).filter((c) => long.startsWith(c.name)).length, long);
-  console.log(JSON.stringify(out));
   await browser.close();
+  //: A file request dropped while the documents' code loads: the next open loads what is missing (L-general-8515).
+  const fresh = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  const tab = fresh.page;
+  let drop = true, dropped = 0;
+  await tab.route(/bundle\.js.*documents-surface/, (r) => (drop ? (dropped++, r.abort()) : r.fallback()));
+  await tab.evaluate(() => localStorage.removeItem('activeTab'));
+  await tab.reload({ waitUntil: 'domcontentloaded' });
+  await tab.waitForTimeout(2000);
+  if (await tab.locator('#lock-password').isVisible()) { await tab.fill('#lock-password', 'testpassword123'); await tab.click('#lock-submit'); await tab.waitForTimeout(1500); }
+  await tab.evaluate(() => switchTab('documents'));
+  await tab.waitForTimeout(2500);
+  const code = () => tab.evaluate(() => typeof setDocView);
+  out.drop = { dropped: dropped > 0, then: await code() };
+  drop = false;
+  await tab.evaluate(() => switchTab('notes'));
+  await tab.waitForTimeout(500);
+  await tab.evaluate(() => switchTab('documents'));
+  out.drop.again = await tab.waitForFunction(() => typeof setDocView === 'function', null, { timeout: 8000 }).then(() => 'function', code);
+  console.log(JSON.stringify(out));
+  await fresh.browser.close();
 })().catch((e) => { console.error(e.stack || e); process.exit(1); });
