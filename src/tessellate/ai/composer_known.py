@@ -173,15 +173,28 @@ def _met(key: str, word: str) -> bool:
     return word == key or len(key) > 3 and word.startswith(key) and not (len(key) < 6 and len(word) == len(key) + 1 and word[-1] not in "sdey") and word != f"{key}er"
 
 
-def _left(keys: frozenset, words: frozenset) -> int | None:
-    """How many words of the subject are over once every key is met; None when a key is not."""
-    met = {w for w in words if any(_met(k, w) for k in keys)}
-    return len(words - met - ASKING) if keys and all(any(_met(k, w) for w in met) for k in keys) else None
+@functools.lru_cache(maxsize=16)
+def _by_key(name: str) -> dict[str, tuple[tuple[frozenset, dict], ...]]:
+    """key -> the cards that need it: a card is looked at only when one of its keys is said."""
+    table: dict[str, list] = {}
+    for row in _keyed(name):
+        for key in row[0]:
+            table.setdefault(key, []).append(row)
+    return {key: tuple(rows) for key, rows in table.items()}
 
 
 def _by_keys(name: str, words: frozenset, over: int = 1) -> dict | None:
     """The card whose every key is in the request, the fullest match first, with at most `over` words of the subject left."""
-    fits = [(len(keys), -left, card) for keys, card in _keyed(name) if (left := _left(keys, words)) is not None and left <= over - (len(keys) == 1)]
+    index = _by_key(name)
+    met: dict[str, set[str]] = {}  # each key said, with the words that say it: a key is always a word's own beginning
+    for word in words:
+        for key in (word[:end] for end in range(1, len(word) + 1)):
+            if key in index and _met(key, word):
+                met.setdefault(key, set()).add(word)
+    fits = []
+    for keys, card in {id(row): row for key in met for row in index[key]}.values():
+        if keys <= met.keys() and (left := len(words - ASKING - set().union(*(met[key] for key in keys)))) <= over - (len(keys) == 1):
+            fits.append((len(keys), -left, card))
     best = max((fit[:2] for fit in fits), default=None)
     top = [fit[2] for fit in fits if fit[:2] == best]
     return top[0] if len(top) == 1 else None

@@ -173,3 +173,14 @@ def test_a_job_not_done_is_chased_politely(client):
 def test_the_nights_of_a_trip_named_only_in_its_title(client, ask):
     """`composer_span` counts a named place; asked through the app, since the worked reader leaves the place to it."""
     assert "6 nights" in _talk(client, ["Norway plan\nBergen 3 nights, Oslo 2 nights, Flam 1 night."], ask)
+
+
+def test_a_card_is_looked_up_by_what_was_said_not_by_going_through_them_all(monkeypatch):
+    """A long ask is read part by part; at every card's keys for every part it took three seconds."""
+    from tessellate.ai import composer_known
+
+    calls, met = [], composer_known._met
+    monkeypatch.setattr(composer_known, "_met", lambda key, word: calls.append(key) or met(key, word))
+    words = frozenset("my friend is coming over tonight and i remember some lentil thing written down somewhere how long does it take".split())
+    composer_known._by_keys("advice", words)
+    assert len(calls) < 200, len(calls)
