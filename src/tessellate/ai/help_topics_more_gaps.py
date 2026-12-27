@@ -7,6 +7,8 @@ the point this block used to sit. Data only: no behaviour
 from __future__ import annotations
 
 from tessellate.ai import screensaver_asks
+from tessellate.core.citations import NAMES as CITE_STYLES
+from tessellate.core.listing import listed
 
 from tessellate.ai.help_topics_more_gaps_late import GAPS_LATE_META, GAPS_LATE_TOPICS
 
@@ -380,12 +382,11 @@ GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "pat
 #: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
 GAPS_TOPICS.append({
     "id": "document-notes",
-    "keywords": ("footnote", "footnotes", "cite a source", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "reference list"),
+    "keywords": ("footnote", "footnotes", "cite a source", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "apa 6", "apa 7", "harvard", "mla", "chicago", "cite a page", "reference list"),
     "body": (
         "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Cite a source, Citation by key, Bibliography and Signature block, and the command palette has the same.\n"
         "## Footnotes\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
-        "- It renumbers numbered footnotes in reading order. Named ones such as [^note] and anything in code are left alone.\n"
-        "- Renumber footnotes does that on demand.\n"
+        "- Renumber footnotes puts numbered ones in reading order; named ones such as [^note] and code are left alone.\n"
         "## Citations\n- Press References, then Cite a source (Cite on a phone), or type /cite. Pick a source used here, anything kept here, or a new one.\n"
         "- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
         "- In Edit, press a citation or its source to change it. A clipped page fills in its author, day and site.\n"
@@ -394,9 +395,11 @@ GAPS_TOPICS.append({
         "- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
         "- Bibliography adds or refreshes a numbered ## References list at the end, in the order keys are first cited.\n"
         "- A cited key with no source reads key (no source yet).\n"
-        "## Citation styles\n- Insert, Citation style (also the citations row in Properties) has Numbered notes, APA, Harvard, MLA or Chicago.\n"
-        "- The style writes each citation in the sentence and the list at the end, in Read, print, Word and Markdown files.\n"
-        "- Choosing another style rewrites them all; what you typed stays as it is.\n"
+        f"## Citation styles\n- Insert, Citation style (also the citations row in Properties) has {listed(list(CITE_STYLES.values()), 'or')}.\n"
+        "- It sets each citation and the list, in Read, print, Word and Markdown files.\n"
+        "- That picker's Add a style takes a .csl file (zotero.org/styles has them); Remove takes one out.\n"
+        "- Downloads carry added styles too.\n"
+        "- What you typed stays as it is, whichever style.\n"
         "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
         "- Any other wording is kept and listed as typed.\n"
         "## Signature and printing\n- Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row.\n"

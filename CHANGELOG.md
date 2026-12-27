@@ -20,6 +20,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: the property notes: end heads the footnotes Endnotes, under your own Notes heading if it has one.
 - Documents: numbered figure and table captions, cross-references that jump, and [List of figures], [List of tables], [Index] and [Bibliography: ...], drawn in Edit, Read, print and HTML.
 - Documents: a download writes captions as "Figure 2: Words", a cross-reference as what it points at, the lists as plain lists, and leaves index marks out.
+- A document in an added citation style downloads as .md, .txt and .zip with that style's wording and list.
+- Add a citation style: any .csl file (IEEE, Nature, Vancouver, Chicago notes and the rest) in the citation style picker, run by citeproc-js (AGPL), kept in the notebook and in its backups; Remove with undo.
+- Citation styles are named with their edition (APA 7, Harvard (Cite Them Right 12), MLA 9, Chicago 18 author-date), and APA 6 is new. Checked against published examples: Harvard writes J.A. and italic et al., MLA keeps a DOI's https://, APA orders sources inside one pair of brackets alphabetically, writes "Article e0123" and says when an undated page was retrieved.
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.

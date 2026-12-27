@@ -18233,6 +18233,27 @@ button.library-image-text:is(:hover, :focus-visible) {
   text-indent: calc(var(--space-6) * -1);
   overflow-wrap: anywhere;
 }
+/* The citation style picker's foot: each added style with its Remove. */
+.doc-cite-added {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-block-size: 30vh;
+  overflow-y: auto;
+}
+.doc-cite-added > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.doc-cite-added span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
 .doc-cite a {
   color: inherit;
   text-decoration-line: underline;

@@ -141,7 +141,7 @@ PLAIN = {
     _APP: """goal_links.kind contact_relations.kind activity_runs.run_id activity_runs.kind activity_runs.icon activity_runs.state ask_turns.raw_result_ids
         ask_turns.search_mode ask_turns.connected_ids ask_turns.workspace_id audit_log.action audit_log.entity_type
         audit_log.actor binned_readings.kind binned_readings.field binned_readings.reader binned_readings.model
-        binned_readings.caption_model board_libraries.kind board_library_marks.key board_library_items.kind
+        binned_readings.caption_model board_libraries.kind citation_styles.slug board_library_marks.key board_library_items.kind
         bookmarks.icon bookmarks.color bookmarks.workspace_id categories.colour categories.icon categories.auto_icon categories.workspace_id
         chunk_vectors.digest chunk_vectors.model_version document_vectors.digest document_vectors.model_version conversations.workspace_id embeddings_staged.model_version
         embeddings.model_version entities.kind entities.model entity_mentions.found_by goals.kind goals.target_date goals.term goals.repeat
@@ -162,7 +162,7 @@ PLAIN = {
         whiteboard_nodes.workspace_id whiteboard_objects.kind whiteboard_objects.group_id whiteboard_objects.client_key
         whiteboard_objects.workspace_id whiteboard_sketches.group_id whiteboard_sketches.client_key
         whiteboard_sketches.workspace_id""",
-    _SHARED: """board_libraries.name goals.title goals.history goal_items.text
+    _SHARED: """board_libraries.name citation_styles.title citation_styles.csl goals.title goals.history goal_items.text
         note_types.name relation_types.name relation_types.inverse spaces.name users.username
         user_preferences.content web_pages.url web_pages.title web_pages.domain web_pages.text""",
     _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path",

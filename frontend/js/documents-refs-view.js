@@ -20,6 +20,9 @@
   };
 
   //: The entries for these sources only, worded and ordered by the citation plan of a text holding just them.
+  //: The entries of each `[Bibliography: a, b]` line in order, for a file whose style only the page can write.
+  const chosen = (text) => Refs.scan(text).lists.filter((one) => one.kind === "bibliography").map((one) => bibliography(text, one.keys));
+
   function bibliography(text, keys) {
     const wanted = new Set(keys);
     const lines = String(text).split("\n").filter((line) => wanted.has(/^\[@([^\]\s]{1,40})\]:/.exec(line)?.[1]));
@@ -341,5 +344,5 @@
   //: Whether a line of the rendered pieces is a block of its own (a caption, a list): `docRenderFlow` asks.
   const alone = (line) => ALONE.test(line);
 
-  Object.assign(window, { docRefs: Object.assign(window.docRefs || {}, { alone, bibliography, forPage, live, planOf, redraws, widgets }) });
+  Object.assign(window, { docRefs: Object.assign(window.docRefs || {}, { alone, bibliography, chosen, forPage, live, planOf, redraws, widgets }) });
 })();

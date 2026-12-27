@@ -203,6 +203,20 @@ def _bibliography(keys: list[str], lines: list[str], style: str) -> list[str]:
     return [f"- {entry}" for _, entry in planned.entries] if planned else []
 
 
+def with_lists(text: str, lists: list[list[str]]) -> str:
+    """Each `[Bibliography: ...]` line, in order, as the entries the page worked out in a style only it can write."""
+    if not lists:
+        return text
+    lines = text.split("\n")
+    given = iter(lists)
+    out: list[str] = []
+    for raw, hidden in zip(lines, _masked(lines), strict=True):
+        found = _LIST.match(hidden)
+        entries = next(given, None) if found and found.group(1).lower().startswith("bibliography:") else None
+        out.extend([raw] if entries is None else [f"- {' '.join(entry.split())}" for entry in entries])
+    return "\n".join(out)
+
+
 def _plain_list(listing: tuple[str, list[str]], found: _Found, lines: list[str], style: str) -> list[str]:
     name, keys = listing
     if name == "toc":
@@ -230,7 +244,8 @@ def written(text: str) -> str:
     style = citations.style_of(source)
     out: list[str] = []
     for index, raw in enumerate(lines):
-        if index in found.lists:
+        #: Chosen sources in an added style are the page's to word: with none given, the line stays as written.
+        if index in found.lists and (found.lists[index][0] != "bibliography" or style in citations.STYLES):
             out.extend(_plain_list(found.lists[index], found, lines, style))
             continue
         edits = [(m.start(), m.end(), "") for m in _GONE.finditer(hidden[index])]

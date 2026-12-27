@@ -18,7 +18,7 @@
    },
    "apa": {
     "marks": [
-     "(Smith & Lee, 2020b, p. 12; Ada et al., 2019)",
+     "(Ada et al., 2019; Smith & Lee, 2020b, p. 12)",
      "(2020a, pp. 4–6)",
      "(World Health Organization, 2021, ch. 2)"
     ],
@@ -29,16 +29,29 @@
      "World Health Organization. (2021, March 4). *Sleep and health?* <https://www.who.int/a_b>"
     ]
    },
+   "apa6": {
+    "marks": [
+     "(Ada, Cole, Émile, & Gray, 2019; Smith & Lee, 2020b, p. 12)",
+     "(2020a, pp. 4–6)",
+     "(World Health Organization, 2021, ch. 2)"
+    ],
+    "entries": [
+     "Ada, B., Cole, D., Émile, F., & Gray, H. (2019). Chapter one. In *The Big Book* (pp. 10–20).",
+     "Smith, J. A., & Lee, K. (2020a). *Another*. Penguin.",
+     "Smith, J. A., & Lee, K. (2020b). On tiling. *Nature*, *12*(3), 4–9. <https://doi.org/10.1/x>",
+     "World Health Organization. (2021, March 4). *Sleep and health?* Retrieved from <https://www.who.int/a_b>"
+    ]
+   },
    "harvard": {
     "marks": [
-     "(Smith and Lee, 2020b, p. 12; Ada et al., 2019)",
+     "(Smith and Lee, 2020b, p. 12; Ada *et al.*, 2019)",
      "(2020a, pp. 4–6)",
      "(World Health Organization, 2021, ch. 2)"
     ],
     "entries": [
      "Ada, B. *et al.* (2019) 'Chapter one', in *The Big Book*, pp. 10–20.",
-     "Smith, J. A. and Lee, K. (2020a) *Another*. Penguin.",
-     "Smith, J. A. and Lee, K. (2020b) 'On tiling', *Nature*, 12(3), pp. 4–9. Available at: <https://doi.org/10.1/x>.",
+     "Smith, J.A. and Lee, K. (2020a) *Another*. Penguin.",
+     "Smith, J.A. and Lee, K. (2020b) 'On tiling', *Nature*, 12(3), pp. 4–9. Available at: <https://doi.org/10.1/x>.",
      "World Health Organization (2021) *Sleep and health?* World Health Organization. Available at: <https://www.who.int/a_b> (Accessed: 26 December 2026)."
     ]
    },
@@ -51,7 +64,7 @@
     "entries": [
      "Ada, Bo, et al. \"Chapter one.\" *The Big Book*, 2019, pp. 10–20.",
      "Smith, Jane Ann, and Kim Lee. *Another*. Penguin, 2020.",
-     "Smith, Jane Ann, and Kim Lee. \"On tiling.\" *Nature*, vol. 12, no. 3, 2020, pp. 4–9, [doi.org/10.1/x](https://doi.org/10.1/x).",
+     "Smith, Jane Ann, and Kim Lee. \"On tiling.\" *Nature*, vol. 12, no. 3, 2020, pp. 4–9, [https://doi.org/10.1/x](https://doi.org/10.1/x).",
      "World Health Organization. \"Sleep and health?\" 4 Mar. 2021, [who.int/a_b](https://www.who.int/a_b)."
     ]
    },
@@ -82,7 +95,7 @@
      "(*Tiling notes*, n.d.)"
     ],
     "entries": [
-     "*The Long and winding road to here*. (n.d.). Some Site. <https://example.com/>",
+     "*The Long and winding road to here*. (n.d.). Some Site. Retrieved December 1, 2026, from <https://example.com/>",
      "Müller, J. (2018). Notes on tiling",
      "<https://www.example.org/p>",
      "[[Tiling notes]]"
@@ -97,7 +110,21 @@
     ],
     "entries": [
      "<https://www.example.org/p>",
-     "*The Long and winding road to here*. (n.d.). Some Site. <https://example.com/>",
+     "*The Long and winding road to here*. (n.d.). Some Site. Retrieved December 1, 2026, from <https://example.com/>",
+     "Müller, J. (2018). Notes on tiling",
+     "[[Tiling notes]]"
+    ]
+   },
+   "apa6": {
+    "marks": [
+     "(*The Long and winding*, n.d.)",
+     "(Müller, 2018, p. 7)",
+     "(*example.org*, n.d.)",
+     "(*Tiling notes*, n.d.)"
+    ],
+    "entries": [
+     "<https://www.example.org/p>",
+     "*The Long and winding road to here*. (n.d.). Some Site. Retrieved December 1, 2026, from <https://example.com/>",
      "Müller, J. (2018). Notes on tiling",
      "[[Tiling notes]]"
     ]
@@ -166,12 +193,20 @@
      "Okri, J. P. (2015, June). One: a life. *The Guardian*. <https://theguardian.com/one>"
     ]
    },
+   "apa6": {
+    "marks": [
+     "(Okri, 2015)"
+    ],
+    "entries": [
+     "Okri, J. P. (2015, June). One: a life. *The Guardian*. Retrieved from <https://theguardian.com/one>"
+    ]
+   },
    "harvard": {
     "marks": [
      "(Okri, 2015)"
     ],
     "entries": [
-     "Okri, J. P. (2015) 'One: a life', *The Guardian*. Available at: <https://theguardian.com/one>."
+     "Okri, J.P. (2015) 'One: a life', *The Guardian*. Available at: <https://theguardian.com/one>."
     ]
    },
    "mla": {
@@ -210,10 +245,17 @@
      "World Health Organization. (2021, March 4). *Sleep and health?* <https://www.who.int/a_b>"
     ]
    },
+   "apa6": {
+    "marks": [],
+    "entries": [
+     "Okri, J. P. (2015, June). One: a life. *The Guardian*. Retrieved from <https://theguardian.com/one>",
+     "World Health Organization. (2021, March 4). *Sleep and health?* Retrieved from <https://www.who.int/a_b>"
+    ]
+   },
    "harvard": {
     "marks": [],
     "entries": [
-     "Okri, J. P. (2015) 'One: a life', *The Guardian*. Available at: <https://theguardian.com/one>.",
+     "Okri, J.P. (2015) 'One: a life', *The Guardian*. Available at: <https://theguardian.com/one>.",
      "World Health Organization (2021) *Sleep and health?* World Health Organization. Available at: <https://www.who.int/a_b> (Accessed: 26 December 2026)."
     ]
    },
@@ -229,6 +271,79 @@
     "entries": [
      "Okri, J.P. 2015. \"One: a life.\" *The Guardian*. <https://theguardian.com/one>.",
      "World Health Organization. 2021. \"Sleep and health?\" World Health Organization. March 4. <https://www.who.int/a_b>."
+    ]
+   }
+  }
+ },
+ {
+  "name": "apa 7 published references",
+  "source": "APA Publication Manual, 7th ed., entries reproduced by Liberty University, 'Comprehensive APA-7 Reference List' (liberty.edu/casas/academic-success-center)",
+  "text": "[@k0] a [@k1] b [@k2] c [@k3] d [@k4] e [@k5] f [@k6]\n\n[@k0]: Burin, D.; Kilteni, K.; Rabuffetti, M.; Slater, M.; Pia, L. (2019). \"Body ownership increases the interference between observed and executed movements\". In PLOS ONE, 14(1), e0209899. <https://doi.org/10.1371/journal.pone.0209899>.\n[@k1]: Kalnay, E.; Kanimitsu, M.; Kistler, R.; Collins, W.; Deaven, D.; Gandin, L.; Iredell, M.; Saha, S.; White, G.; Whollen, J.; Zhu, Y.; Chelliah, M.; Ebisuzaki, W.; Higgins, W.; Janowiak, J.; Mo, K. C.; Ropelewski, C.; Wang, J.; Leetmaa, A.; Reynolds, R.; Joseph, D. (1996). \"The NCEP/NCAR 40-year reanalysis project\". In Bulletin of the American Meteorological Society, 77(3), 437-471. <http://doi.org/fg6rf9>.\n[@k2]: Bustillos, M. (2013-03-19). \"On video games and storytelling: An interview with Tom Bissell\". In The New Yorker. <https://www.newyorker.com/books/page-turner/on-video-games-and-storytelling-an-interview-with-tom-bissell>.\n[@k3]: Avramova, N. (2019-01-03). \"The secret to a long, happy, heathy life? Think age-positive\". CNN. <https://www.cnn.com/2019/01/03/health/respect-toward-elderly-leads-to-long-life-intl/index.html>.\n[@k4]: Centers for Disease Control and Prevention (2018-01-23). \"People at high risk of developing flu-related complications\". <https://www.cdc.gov/flu/about/disease/high_risk.htm>.\n[@k5]: U.S. Census Bureau (n.d.). \"U.S. and world population clock\". U.S. Department of Commerce. <https://www.census.gov/popclock/>. Accessed 2019-07-03.\n[@k6]: Benamer, S.; White, K. (2008). \"Trauma and attachment\". Routledge. <https://doi.org/10.4324/9780429484278>.",
+  "styles": {
+   "apa": {
+    "marks": [
+     "(Burin et al., 2019)",
+     "(Kalnay et al., 1996)",
+     "(Bustillos, 2013)",
+     "(Avramova, 2019)",
+     "(Centers for Disease Control and Prevention, 2018)",
+     "(U.S. Census Bureau, n.d.)",
+     "(Benamer & White, 2008)"
+    ],
+    "entries": [
+     "Avramova, N. (2019, January 3). *The secret to a long, happy, heathy life? Think age-positive*. CNN. <https://www.cnn.com/2019/01/03/health/respect-toward-elderly-leads-to-long-life-intl/index.html>",
+     "Benamer, S., & White, K. (2008). *Trauma and attachment*. Routledge. <https://doi.org/10.4324/9780429484278>",
+     "Burin, D., Kilteni, K., Rabuffetti, M., Slater, M., & Pia, L. (2019). Body ownership increases the interference between observed and executed movements. *PLOS ONE*, *14*(1), Article e0209899. <https://doi.org/10.1371/journal.pone.0209899>",
+     "Bustillos, M. (2013, March 19). On video games and storytelling: An interview with Tom Bissell. *The New Yorker*. <https://www.newyorker.com/books/page-turner/on-video-games-and-storytelling-an-interview-with-tom-bissell>",
+     "Centers for Disease Control and Prevention. (2018, January 23). *People at high risk of developing flu-related complications*. <https://www.cdc.gov/flu/about/disease/high_risk.htm>",
+     "Kalnay, E., Kanimitsu, M., Kistler, R., Collins, W., Deaven, D., Gandin, L., Iredell, M., Saha, S., White, G., Whollen, J., Zhu, Y., Chelliah, M., Ebisuzaki, W., Higgins, W., Janowiak, J., Mo, K. C., Ropelewski, C., Wang, J., Leetmaa, A., . . . Joseph, D. (1996). The NCEP/NCAR 40-year reanalysis project. *Bulletin of the American Meteorological Society*, *77*(3), 437–471. <https://doi.org/fg6rf9>",
+     "U.S. Census Bureau. (n.d.). *U.S. and world population clock*. U.S. Department of Commerce. Retrieved July 3, 2019, from <https://www.census.gov/popclock/>"
+    ]
+   }
+  }
+ },
+ {
+  "name": "apa 6 published references",
+  "source": "APA Publication Manual, 6th ed., examples as reproduced by the University of Michigan Shapiro Library: apps.lib.umich.edu/files/libraries/ugl/apastyle6th_final.pdf (the DOI is written as https://doi.org/, APA's 2017 update to 6th ed. guidance)",
+  "text": "[@k0] a [@k1] b [@k2] c [@k3] d [@k4] e [@k5] f [@k6]\n\n[@k0]: Mellers, B. A. (2000). \"Choice and the relative pleasure of consequences\". In Psychological Bulletin, 126, 910-924.\n[@k1]: Saywitz, K. J.; Mannarino, A. P.; Berliner, L.; Cohen, J. A. (2000). \"Treatment for sexually abused children and adolescents\". In American Psychologist, 55, 1040-1049.\n[@k2]: Ward, V. (2009). \"On Yoda, trouble, and transformation: The cultural context of therapy and supervision\". In Contemporary Family Therapy: An International Journal, 31(3), 171-176. <https://doi.org/10.1007/s10591-009-9093-7>.\n[@k3]: Cooper, A. A.; Humphreys, K. R. (2008). \"The uncertainty is killing me: self-triage decision making and information availability\". In E-Journal of Applied Psychology, 4(1), 1-6. <http://ojs.lib.swin.edu.au/index.php/ejap>.\n[@k4]: Shotton, M. A. (1989). \"Computer addiction? A study of computer dependency\". London, England: Taylor & Francis.\n[@k5]: O'Keefe, E. (n.d.). \"Egoism & the crisis in Western values\". <http://www.onlineorginals.com/showitem.asp?itemID=135>.\n[@k6]: Kever, J. (2009-12-16). \"New college graduates face a tough job market\". In Houston Chronicle. <http://www.chron.com>.",
+  "styles": {
+   "apa6": {
+    "marks": [
+     "(Mellers, 2000)",
+     "(Saywitz, Mannarino, Berliner, & Cohen, 2000)",
+     "(Ward, 2009)",
+     "(Cooper & Humphreys, 2008)",
+     "(Shotton, 1989)",
+     "(O'Keefe, n.d.)",
+     "(Kever, 2009)"
+    ],
+    "entries": [
+     "Cooper, A. A., & Humphreys, K. R. (2008). The uncertainty is killing me: self-triage decision making and information availability. *E-Journal of Applied Psychology*, *4*(1), 1–6. Retrieved from <http://ojs.lib.swin.edu.au/index.php/ejap>",
+     "Kever, J. (2009, December 16). New college graduates face a tough job market. *Houston Chronicle*. Retrieved from <http://www.chron.com>",
+     "Mellers, B. A. (2000). Choice and the relative pleasure of consequences. *Psychological Bulletin*, *126*, 910–924.",
+     "O'Keefe, E. (n.d.). *Egoism & the crisis in Western values*. Retrieved from <http://www.onlineorginals.com/showitem.asp?itemID=135>",
+     "Saywitz, K. J., Mannarino, A. P., Berliner, L., & Cohen, J. A. (2000). Treatment for sexually abused children and adolescents. *American Psychologist*, *55*, 1040–1049.",
+     "Shotton, M. A. (1989). *Computer addiction? A study of computer dependency*. London, England: Taylor & Francis.",
+     "Ward, V. (2009). On Yoda, trouble, and transformation: The cultural context of therapy and supervision. *Contemporary Family Therapy: An International Journal*, *31*(3), 171–176. <https://doi.org/10.1007/s10591-009-9093-7>"
+    ]
+   }
+  }
+ },
+ {
+  "name": "apa 6 first and later mentions",
+  "source": "APA Publication Manual, 6th ed., examples as reproduced by the University of Michigan Shapiro Library: apps.lib.umich.edu/files/libraries/ugl/apastyle6th_final.pdf, 'Citing References in Text' (Manual 6.12): three to five authors all named the first time, then et al.; six or more et al. from the first",
+  "text": "[@k0] then [@k0, p. 2] and [@k1] and [-@k0]\n\n[@k0]: Mack, A.; Behler, B.; Roberts, C.; Rimland, D. (2007). \"Students\". In Journal of Testing, 2, 1-3.\n[@k1]: Uno, A.; Duo, B.; Tre, C.; Qua, D.; Cin, E.; Sei, F. (2001). \"Six of us\". Press.",
+  "styles": {
+   "apa6": {
+    "marks": [
+     "(Mack, Behler, Roberts, & Rimland, 2007)",
+     "(Mack et al., 2007, p. 2)",
+     "(Uno et al., 2001)",
+     "(2007)"
+    ],
+    "entries": [
+     "Mack, A., Behler, B., Roberts, C., & Rimland, D. (2007). Students. *Journal of Testing*, *2*, 1–3.",
+     "Uno, A., Duo, B., Tre, C., Qua, D., Cin, E., & Sei, F. (2001). *Six of us*. Press."
     ]
    }
   }
