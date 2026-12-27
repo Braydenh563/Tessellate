@@ -81,11 +81,18 @@ def _named(found, today: date) -> str:  # noqa: ANN001
     return f"{'the ' + part['part'].lower().removeprefix('to') + ' of ' if part else ''}{day_said(day, today)}{clock}"
 
 
+def _not_yet_said(text: str, written: date, said: list[str]) -> list:
+    """"About four months ago", said here of a week gone by, counts from today: it is not read again from the note's day."""
+    told = [(at, at + len(words)) for words in said if (at := text.find(words)) >= 0]
+    return [f for f in from_its_day(text, written) if not any(start < f.end and f.start < end for start, end in told)]
+
+
 def pinned(text: str, written: date, today: date, say: Say | None = None, gone: list[str] | None = None) -> tuple[str, bool]:
     """`text` with each such day said as its date, and whether a plan for a day now gone was among them. `say` words a
-    gone day ("three weeks ago, on 5 December"); what it said is added to `gone`."""
+    gone day ("three weeks ago, on 5 December"); what it said is added to `gone`,
+    and what is there already stays as it is said."""
     planned = False
-    for found in from_its_day(text, written):
+    for found in _not_yet_said(text, written, gone or []):
         day = day_of(found)
         if written == today and (day == today or found.text.lower() != "yesterday"):
             continue  # today's "today" and "tomorrow" are still true (INBOX 1461)

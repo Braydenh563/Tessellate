@@ -125,6 +125,12 @@ def test_the_ask_is_found_in_messages_of_other_shapes(message, ask):
     assert asked_of(message) == ask
 
 
+@pytest.mark.parametrize("ask", ["Show me my notes per week", "What did I write about the garden", "When is the dentist"])
+@pytest.mark.parametrize("after", [", please", ", thanks", ", cheers", "? Thank you so much!", ", ok", "; well,"])
+def test_a_courtesy_after_the_ask_is_no_part_of_the_reading(ask, after):
+    assert asked_of(ask + after).startswith(ask)
+
+
 @pytest.mark.parametrize("message", WHOLE)
 def test_a_message_whose_background_is_part_of_the_ask_is_left_whole(message):
     assert asked_of(message) == message

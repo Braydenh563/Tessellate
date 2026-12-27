@@ -101,7 +101,7 @@ _CHOICE = re.compile(r"^(?!.*\b(?:i|we|he|she|they)\b).+ or \S", re.I)
 def _speaks_again(piece: str) -> bool:
     """After the ask somebody goes on telling: "my wife keeps asking", "trying to get organised", "saw it in a book"."""
     said = _bare(piece)
-    return bool(_SPEAKER.match(said) or _ONGOING.match(said) or _is_past(said.split()[0].lower()))
+    return bool(_SPEAKER.match(said) or _ONGOING.match(said) or said and _is_past(said.split()[0].lower()))
 
 
 def _kind(piece: str) -> str:

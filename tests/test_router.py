@@ -50,6 +50,8 @@ CASES = [
     ({"tab": "notes", "section": "capture"}, "#/notes/capture"),
     ({"tab": "notes", "section": "writing-room"}, "#/notes/writing-room"),
     ({"tab": "notes", "section": "note:12"}, "#/notes/12"),
+    ({"tab": "notes", "section": "tag:harbor"}, "#/notes?tag=harbor"),
+    ({"tab": "notes", "section": "tag:big plan/100%"}, "#/notes?tag=big%20plan%2F100%25"),
     ({"tab": "chat", "section": None}, "#/chat"),
     ({"tab": "chat", "section": "conv:45"}, "#/chat/45"),
     ({"tab": "documents", "section": "doc:7"}, "#/docs/7"),
@@ -329,3 +331,13 @@ def test_a_pasted_app_address_opens_in_this_window_and_other_links_keep_their_be
     opener = docs[docs.index("function docOpenLink(") :]
     opener = opener[: opener.index("\n  }\n")]
     assert "appAddressHash(clean)" in opener and "window.open(clean" in opener
+
+
+def test_a_tag_address_filters_the_notes_by_it():
+    """An answer that names a tag links to it ("#/notes?tag=big%20plan"): pressed, it did nothing."""
+    assert _run("""[routeEntry("#/notes?tag=50%"), routeEntry("#/notes?tag=")]""") == [{"tab": "notes", "section": "tag:50%"}, None]
+    said = run(function("notes-list-view.js", "filterNotesByTag"), "const out = []; const filterNotesBy = (v) => out.push(v);",
+               "filterNotesByTag('big plan'); filterNotesByTag('harbor'); return out;")
+    assert said == ['tag:"big plan"', "tag:harbor"]
+    section = app_js_text().split("openHistoryEntry.section = async (entry) => {", 1)[1]
+    assert 'filterNotesByTag(entry.section.slice("tag:".length))' in section.split('entry.tab === "library"', 1)[0]

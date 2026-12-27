@@ -432,9 +432,11 @@ def _top_tags(session: Session) -> StatAnswer:
         return StatAnswer("tags", "You have not tagged any notes yet.")
     top = counts.most_common(TOP_N)
     lead = [tag for tag, n in top if n == top[0][1]]
+    #: The next ones by name too: the words answer where no card is drawn.
+    then = f"Then {listed([f'{tag} ({n})' for tag, n in top[len(lead):][:4]])}. " if len(top) > len(lead) else ""
     return StatAnswer(
         "tags",
-        f"Your most-used tags: {stats_ranked.leads(lead, top[0][1], len(rows), 'tag')} That is across {_plural(len(counts), 'distinct tag')}.",
+        f"Your most-used tags: {stats_ranked.leads(lead, top[0][1], len(rows), 'tag')} {then}That is across {_plural(len(counts), 'distinct tag')}.",
         stats_ranked.ranked(session, "tag", top, len(rows)),
     )
 
