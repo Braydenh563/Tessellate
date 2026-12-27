@@ -249,7 +249,7 @@ def test_a_category_a_person_made_after_the_import_stays(client, session):
 
 def test_every_table_that_holds_a_thing_of_a_kind_is_read_or_named_as_the_apps_own():
     """A new table pointing at a note is a new way to do something with it: it is added to the check or said not to count."""
-    tables = {model.__tablename__: kind for kind, model in touched.KINDS.items()}
+    tables = {model.__tablename__: kind for kind, model in (touched.KINDS | touched.OTHERS).items()}
     unread = []
     for table in Base.metadata.sorted_tables:
         for column in table.columns:
@@ -265,7 +265,7 @@ def test_every_table_that_holds_a_thing_of_a_kind_is_read_or_named_as_the_apps_o
 def test_what_is_left_out_of_the_check_is_still_a_column():
     for table, columns in touched.LEFT_OUT.items():
         assert columns <= set(Base.metadata.tables[table].columns.keys()), table
-    for kind, model in touched.KINDS.items():
+    for kind, model in (touched.KINDS | touched.OTHERS).items():
         assert model.__tablename__ in Base.metadata.tables, kind
 
 
@@ -277,7 +277,8 @@ def test_a_report_with_no_marks_offers_no_undo(client):
     del report["made"]["marks"]
     import_report.keep(folder, report)
     assert _seen(client, done["report"]) is None
-    assert client.post(f"/import/reports/{done['report']}/undo").status_code == 404
+    nothing_left = client.post(f"/import/reports/{done['report']}/undo")
+    assert nothing_left.status_code == 404
 
 
 def test_a_chat_a_recording_and_a_card_on_another_board_count(client, session):

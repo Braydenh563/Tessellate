@@ -9,8 +9,9 @@ for the work done on it after, and the report says how many stay before the pres
 with it (`repo/imports.staying`): the file a note shows, its reminders, the page a sub-page is under. Bring back keeps to the same
 rule: a page written in after the Undo keeps those words.
 
-What went is written into the report as it goes, so an Undo the app was closed in the middle of is finished by the next
-press, and Redo brings back both halves.
+Undo is one change, all of it or none (`core/one_change.py`), and what went is written into the report with it; one the
+app was closed in the middle of is finished by the next press. Bring back brings back all of the import that is in the
+Bin, also what a person restored and deleted again: that press asks for the whole import.
 """
 
 from __future__ import annotations
@@ -24,8 +25,9 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import routes_bin, routes_entries_history, routes_files
 from tessellate.api.routes_bin import asked
-from tessellate.core import deps, file_bin, media_gc, undo_bin
+from tessellate.core import deps, file_bin, file_drop, media_gc, undo_bin
 from tessellate.core.database import Category, Conversation, Entry
+from tessellate.core.one_change import whole
 from tessellate.entry import import_report, manager, manager_categories, manager_text, touched
 from tessellate.entry.filing_check import WORDS_FILED
 from tessellate.entry.made_rows import MadeRows
@@ -167,39 +169,82 @@ def undo(session: Session, report_id: str) -> dict:
 
 
 def _undo(session: Session, report: dict, done: dict) -> None:
-    wanted, changed = report["made"], _changed(session, report)
-    #: Those a press the app was closed in the middle of had given their old words already: the Undo's work, not a person's.
-    back = _already_back(session, wanted["updated"]) if done["began"] else set()
-    changed["updated"] -= back
-    changed["notes"] -= back
-    done["began"] = True
-    stay = imports.staying(session, report["made"], changed)
-    going = [entry.id for entry in imports.live(session, "notes", wanted["notes"]) if entry.id not in stay["notes"]]
-    done["notes"] += going
-    done["kept"] = len(_counted(session, changed))
-    done["beside"] = 0
-    _keep(report)
-    given = {note for note, *_ in done["updated"]}
-    old_words = [pair for pair in wanted["updated"] if pair[0] not in changed["updated"] | changed["notes"] | given]
-    done["updated"] += _put_back(session, old_words, back)  # before the bin: one brought back from there and updated goes to it as it was
-    _keep(report)
-    manager.move_many(session, going, back=False)
+    """Notes past `MOVE_AT_ONCE` go in more than one change, so that a save beside it is not refused; the rest with the last."""
+    while not _undo_a_lot(session, report, done):
+        pass
+
+
+def _undo_a_lot(session: Session, report: dict, done: dict) -> bool:
+    """One change, all of it or none; whether it was the last. The report is written just before the change is saved, so
+    the app closed between the two leaves a report that says too much (`_really_done`), never one that says too little."""
+    wanted = report["made"]
+    with whole(session):
+        changed = _changed(session, report)
+        if done["began"]:
+            _really_done(session, wanted, done)
+            #: What had its old words given already is the Undo's work, not a person's.
+            back = _already_back(session, wanted["updated"])
+            changed["updated"] -= back
+            changed["notes"] -= back
+        else:
+            back = set()
+        done["began"] = True
+        stay = imports.staying(session, wanted, changed)
+        going = [entry.id for entry in imports.live(session, "notes", wanted["notes"]) if entry.id not in stay["notes"]]
+        some, last = going[: manager.MOVE_AT_ONCE], len(going) <= manager.MOVE_AT_ONCE
+        given = {note for note, *_ in done["updated"]}
+        old_words = [pair for pair in wanted["updated"] if pair[0] not in changed["updated"] | changed["notes"] | given]
+        done["updated"] += _put_back(session, old_words, back)  # before the bin: one brought back from there and updated goes to it as it was
+        done["notes"] += manager.move_many(session, some, back=False)
+        done["kept"], done["beside"] = len(_counted(session, changed)), 0
+        if last:
+            _bin_others(session, wanted, done, stay, changed)
+            _chats_out(session, wanted, done, stay["chats"])
+            _take_media(session, report, done, stay["media"])
+            done["categories"] += _drop_categories(session, wanted, done["notes"], changed["categories"])
+            done["left"] = touched.marks(session, _binned_ids(done))
+        _keep(report)
+    return last
+
+
+def _really_done(session: Session, wanted: dict, done: dict) -> None:
+    """What an Undo that was cut off wrote down and did: a change that was never saved left all of it here."""
+    for kind in ("notes", *imports.BINNED):
+        here = {row.id for row in imports.live(session, kind, done[kind])}
+        done[kind] = [row_id for row_id in done[kind] if row_id not in here]
+    stored = {row.filename for row in imports.by_id(session, "media", wanted["media"])}
+    done["media"] = [kept for kept in done["media"] if kept[2] not in stored]
+    done["categories"] = [kept for kept in done["categories"] if imports.category(session, kept["row"]["id"]) is None]
+    now = touched.words(session, [note for note, *_ in done["updated"]])
+    written = {note: said for note, _, said in wanted["updated"]}
+    done["updated"] = [kept for kept in done["updated"] if now.get(kept[0]) != written[kept[0]]]
+
+
+def _binned_ids(done: dict) -> dict[str, list[int]]:
+    return {kind: done[kind] for kind in ("notes", *imports.BINNED)}
+
+
+def _bin_others(session: Session, wanted: dict, done: dict, stay: dict[str, set[int]], changed: dict[str, set[int]]) -> None:
+    """The documents, links, reminders and recordings: a page's sub-pages go with it, and are written down as it is."""
     for kind, name in imports.BINNED.items():
-        for row in imports.live(session, kind, wanted[kind]):
-            if row.id in stay[kind]:
-                done["beside"] += row.id not in changed[kind]
-            elif asked(routes_bin.INTO[name], row.id, session=session) is not None:
-                done[kind].append(row.id)
+        here = [row.id for row in imports.live(session, kind, wanted[kind])]
+        done["beside"] += len({*here} & stay[kind] - changed[kind])
+        for row_id in here:
+            if row_id not in stay[kind]:
+                asked(routes_bin.INTO[name], row_id, session=session)
+        still = {row.id for row in imports.live(session, kind, here)}
+        done[kind] += [row_id for row_id in here if row_id not in still]
+
+
+def _chats_out(session: Session, wanted: dict, done: dict, stay: set[int]) -> None:
+    folder = deps.get_config().data_dir
     for row in imports.by_id(session, "chats", wanted["chats"]):
-        if row.id in stay["chats"]:
+        if row.id in stay:
             continue
-        done["chats"].append(undo_bin.stash(deps.get_config().data_dir, _CHAT, undo_bin.row_dict(row)))
+        done["chats"].append(undo_bin.stash(folder, _CHAT, undo_bin.row_dict(row)))
+        file_drop.unless_committed(session, undo_bin.folder_of(folder, done["chats"][-1]))
         manager.log_action(session, "deleted", "conversation", row.id)
         conversations.delete(session, row)
-    session.commit()
-    _keep(report)
-    _take_media(session, report, done, stay["media"])
-    done["categories"] += _drop_categories(session, wanted, done["notes"], changed["categories"])
 
 
 def _already_back(session: Session, updated: list) -> set[int]:
@@ -229,7 +274,6 @@ def _take_media(session: Session, report: dict, done: dict, stay: set[int]) -> N
         gone = asked(routes_files.delete_media, row.id, strip_references=False, session=session)
         if gone:
             done["media"].append([gone["undo_token"], under, stored])
-            _keep(report)
 
 
 def _put_back(session: Session, updated: list, back: Iterable[int] = ()) -> list:
@@ -274,22 +318,15 @@ def redo(session: Session, report_id: str) -> dict:
 
 
 def _redo(session: Session, report: dict, done: dict) -> dict:
-    data_dir, wanted = deps.get_config().data_dir, report["made"]
+    wanted = report["made"]
+    by_hand = _done_while_away(session, done)
     again = _categories_back(session, done["categories"])
     wanted["categories"] = [again.get(old, old) for old in wanted["categories"]]
-    media, moved = [], _binned_again(session, done["media"])
-    for token, under, *_ in done["media"]:
-        found = asked(routes_files.restore_media, routes_files.RestoreBody(token=moved.get(token, token)), session=session)
-        if found is None:
-            continue
-        media.append(found.id)
-        if under in again:
-            imports.refile_upload(session, found.id, again[under])
-    session.commit()
+    media = _media_back(session, done, again)
     pointed = imports.pointed_at(session, done["notes"])
     notes = manager.move_many(session, done["notes"], back=True)
-    others = {kind: [row_id for row_id in done[kind] if asked(content.restore, session, name, row_id) is not None] for kind, name in imports.BINNED.items()}
-    others["chats"] = [row_id for token in done["chats"] if (row_id := _chat_back(session, data_dir, token)) is not None]
+    others = {kind: _back_from_the_bin(session, kind, done[kind]) for kind in imports.BINNED}
+    others["chats"] = [row_id for token in done["chats"] if (row_id := _chat_back(session, deps.get_config().data_dir, token)) is not None]
     written = _written_since(session, done)
     updated = _put_back(session, [pair for pair in done["updated"] if pair[0] not in written])
     for note, version, said in updated:
@@ -297,9 +334,40 @@ def _redo(session: Session, report: dict, done: dict) -> dict:
     wanted["media"] = [row.id for row in imports.by_id(session, "media", [*wanted["media"], *media])]
     session.commit()
     _mark_again(session, wanted, {"notes": notes, "media": media, "categories": list(again.values())} | others)
-    for note in imports.pointed_at(session, notes) - pointed:  # a [[link]] typed to it while it was away
-        wanted["marks"]["notes"][str(note)] = _BY_HAND
+    by_hand["notes"] |= imports.pointed_at(session, notes) - pointed  # a [[link]] typed to it while it was away
+    for kind, ids in by_hand.items():
+        wanted["marks"][kind] |= {str(row_id): _BY_HAND for row_id in ids}
     return {"notes": len(notes), "media": len(media), "updated": len(updated), "kept": len(written)} | {kind: len(ids) for kind, ids in others.items()}
+
+
+def _done_while_away(session: Session, done: dict) -> dict[str, set[int]]:
+    """What a person did something with after the Undo: restored it by hand and wrote in it, whether it is here now or
+    in the Bin once more. A report from before 2026-12-27 does not say how the Undo left them."""
+    ids = _binned_ids(done)
+    return touched.since(session, ids, done["left"]) if "left" in done else {kind: set() for kind in ids}
+
+
+def _media_back(session: Session, done: dict, again: dict[int, int]) -> list[int]:
+    out, moved = [], _binned_again(session, done["media"])
+    for token, under, *_ in done["media"]:
+        found = asked(routes_files.restore_media, routes_files.RestoreBody(token=moved.get(token, token)), session=session)
+        if found is None:
+            continue
+        out.append(found.id)
+        if under in again:
+            imports.refile_upload(session, found.id, again[under])
+    session.commit()
+    return out
+
+
+def _back_from_the_bin(session: Session, kind: str, ids: list[int]) -> list[int]:
+    """Those that were in the bin and are here now: one restored by hand before is the person's, not brought back."""
+    here = {row.id for row in imports.live(session, kind, ids)}
+    for row_id in ids:
+        if row_id not in here:
+            asked(content.restore, session, imports.BINNED[kind], row_id)
+    session.flush()
+    return [row.id for row in imports.live(session, kind, ids) if row.id not in here]
 
 
 def _mark_again(session: Session, wanted: dict, back: dict[str, list[int]]) -> None:

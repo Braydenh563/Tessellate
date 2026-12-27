@@ -1095,24 +1095,14 @@ function appendInlineRun(element, text, terms, compact, options) {
           e.stopPropagation();
           openLightbox([{ filename: imageAlt || "Image", getUrl: () => mediaSrc(imageUrl), draw: window.imageLayout?.draw(img) }], 0);
         });
-        const dismissBtn = document.createElement("span");
-        dismissBtn.className = "unlink";
-        dismissBtn.title = "Remove image from note";
-        setLabel(dismissBtn, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
         // `match` is one `let` reused by every pass of the while loop and is
         // `null` by the time anyone clicks, so each button captures its own
         // text here ("the remove button doesn't work").
         const originalText = match[0];
-        dismissBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          wrapper.dispatchEvent(new CustomEvent("remove-inline-image", {
-            bubbles: true,
-            detail: { originalText }
-          }));
+        const dismissBtn = crossButton("Remove image from note", () => {
+          wrapper.dispatchEvent(new CustomEvent("remove-inline-image", { bubbles: true, detail: { originalText } }));
         });
-        makeUnlinkAccessible(dismissBtn);
-        wrapper.appendChild(img);
-        wrapper.appendChild(dismissBtn);
+        wrapper.append(img, dismissBtn);
         // Asked for directly: a deleted image left a broken-image glyph in
         // the note that referenced it, a closable "deleted" box instead.
         // Only dismisses the placeholder from this render; the note's own
@@ -1122,13 +1112,7 @@ function appendInlineRun(element, text, terms, compact, options) {
           if (await keptAsLockedPicture(img)) return; // sealed, not deleted (L-general-790)
           const placeholder = Object.assign(document.createElement("span"), { className: "entry-image-note" });
           placeholder.append(document.createTextNode(`${imageAlt || "Image"} deleted`));
-          const dismiss = document.createElement("span");
-          dismiss.className = "unlink";
-          dismiss.title = "Dismiss";
-          setLabel(dismiss, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
-          dismiss.addEventListener("click", (e) => { e.stopPropagation(); placeholder.remove(); });
-          makeUnlinkAccessible(dismiss);
-          placeholder.appendChild(dismiss);
+          placeholder.appendChild(crossButton("Dismiss", () => { placeholder.remove(); }));
           wrapper.replaceWith(placeholder);
         });
         appendPictureBox(element, wrapper);
@@ -1199,9 +1183,7 @@ function appendInlineRun(element, text, terms, compact, options) {
         highlightInto(a, readableUrl(bareUrl), terms);
         element.appendChild(a);
       } else {
-        const span = document.createElement("span");
-        highlightInto(span, bareUrl, terms);
-        element.appendChild(span);
+        highlightInto(element.appendChild(document.createElement("span")), bareUrl, terms);
       }
       continue;
     }
@@ -1215,38 +1197,9 @@ function appendInlineRun(element, text, terms, compact, options) {
       continue;
     }
     if (match.groups?.htmlmark) { const el = document.createElement(match.groups.htmlmark); highlightInto(el, match[match.length - 1], terms); element.appendChild(el); continue; }
-    const tag = code
-      ? "code"
-      : bold
-        ? "strong"
-        : strike
-          ? strikeTag
-          : mark
-            ? "mark"
-            : ink
-              ? "span"
-              : "em";
+    const tag = [[code, "code"], [bold, "strong"], [strike, strikeTag], [mark, "mark"], [ink, "span"], [true, "em"]].find(([on]) => on)[1];
     const node = document.createElement(tag);
-    // Distinguishes a `==highlight==` from highlightInto's own <mark> below
-    // (used for search-term matches), same tag, different meaning, so they
-    // need different styling or a highlighted note reads as "this matched
-    // your search" with no search active.
-    // `++red|text++`, a foreground colour, the counterpart to the highlight's
-    // background one. The colour is part of a class name, never an inline
-    // style: this app's CSP rejects inline styles outright (a whole batch of
-    // them was found doing nothing once), and a closed allowlist means every
-    // colour that can be typed has a theme-aware rule written for it.
-    if (ink) node.className = `text-ink text-ink-${inkColour}`;
-    if (mark) {
-      // `==text==` is the plain (yellow) highlight; `==green|text==` picks one
-      // of a small named set. An allowlist baked into the pattern itself, not
-      // a free-form colour: the value lands in a class name, and every colour
-      // that can appear here therefore has a stylesheet rule written for it
-      // (05-sidebars-themes.css) that is theme-aware in both light and dark.
-      node.className = markColour
-        ? `text-highlight text-highlight-${markColour}`
-        : "text-highlight";
-    }
+    if (mark || ink) node.className = markedClass(mark, markColour, inkColour);
     // A code span is literal by definition, so it is never searched-highlighted
     // into pieces: the rest still is, or filtering would stop marking any
     // word that happened to sit inside emphasis.
@@ -1255,6 +1208,27 @@ function appendInlineRun(element, text, terms, compact, options) {
     element.appendChild(node);
   }
   if (cursor < text.length) appendProse(text.slice(cursor));
+}
+
+//: The cross on a picture, or on the words left where one was.
+function crossButton(title, act) {
+  const cross = Object.assign(document.createElement("span"), { className: "unlink", title });
+  setLabel(cross, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
+  cross.addEventListener("click", (e) => {
+    e.stopPropagation();
+    act();
+  });
+  makeUnlinkAccessible(cross);
+  return cross;
+}
+
+//: `==text==` is the plain (yellow) highlight, `==green|text==` one of a small named set, and `++red|text++` a foreground
+//: colour. Its own class tells a highlight from highlightInto's <mark> (a search match): same tag, different meaning.
+//: A closed allowlist in the pattern, never a free colour or an inline style (the CSP refuses those): each colour that can
+//: be typed has a rule for light and dark (05-sidebars-themes.css).
+function markedClass(mark, colour, inkColour) {
+  if (!mark) return `text-ink text-ink-${inkColour}`;
+  return `text-highlight${colour ? ` text-highlight-${colour}` : ""}`;
 }
 
 //: `**[Read ten books](#/notes/goals/1)**`: a link inside a mark is still a link. Its brackets and address were

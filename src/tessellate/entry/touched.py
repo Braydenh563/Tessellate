@@ -19,11 +19,14 @@ from sqlalchemy import literal_column, select, table as named_table
 from tessellate.entry.made_rows import MadeRows
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Base, Bookmark, Category, Conversation, Document, Entry, MediaUpload, Recording, Reminder
+from tessellate.core.database import Attachment, Base, Bookmark, Category, Contact, Conversation, Document, Entry, Goal, MediaUpload, Recording, Reminder
 from tessellate.entry.manager import FILING_ACTOR
 
 KINDS: dict[str, type] = {"notes": Entry, "documents": Document, "media": MediaUpload, "recordings": Recording, "bookmarks": Bookmark,
                           "reminders": Reminder, "chats": Conversation, "categories": Category}
+#: What an import does not make by itself, and the Bin holds.
+OTHERS: dict[str, type] = {"goals": Goal, "contacts": Contact, "attachments": Attachment}
+_TABLES = KINDS | OTHERS
 _AT_ONCE = 500
 
 #: Set by the act of binning, and by any write at all: neither says what was done.
@@ -96,6 +99,9 @@ PARTS: dict[str, tuple[Part, ...]] = {
     "reminders": (Part("goal_items", "reminder_id", ("id",)), _goals("reminder")),
     "chats": (Part("conversations", "forked_from_id", ("id",)),),
     "categories": (),
+    "goals": (Part("goal_items", "goal_id"), Part("goal_notes", "goal_id"), Part("goal_links", "goal_id")),
+    "contacts": (Part("contact_interactions", "contact_id"), Part("contact_relations", "contact_id"), Part("contact_relations", "other_id")),
+    "attachments": (),
 }
 #: Read off a note's words, or kept for search: not something a person did.
 THE_APPS_OWN = frozenset({"chunk_vectors", "derived_facts", "document_vectors", "embeddings", "embeddings_staged", "entity_mentions", "entry_dates",
@@ -158,7 +164,7 @@ def made_by_filing(session: Session, notes: list[int]) -> set[int]:
 
 def _now(session: Session, kind: str, ids: list[int]) -> dict[int, str]:
     session.flush()
-    name = KINDS[kind].__tablename__
+    name = _TABLES[kind].__tablename__
     found = {row_id: [_said(values)] for row_id, values in _stored(session, name, "id", ids, _counted(name))}
     filer = _by_the_filer(session, ids) if kind == "notes" else set()
     for part in PARTS[kind]:

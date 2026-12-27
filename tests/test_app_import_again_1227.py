@@ -74,7 +74,8 @@ def test_bringing_the_first_back_as_well_makes_no_second_copy(client, session):
 def test_a_private_note_comes_back_private(client, session):
     first = _send(client, NOTES)
     mine = first["ids"][0]
-    assert client.post(f"/entries/{mine}/privacy", json={"private": True}).status_code == 200
+    sealed = client.post(f"/entries/{mine}/privacy", json={"private": True})
+    assert sealed.status_code == 200
     client.delete(f"/entries/{mine}")
     second = _send(client, NOTES)
     assert second["imported"] == 1 and mine in _live(session) and session.get(Entry, mine).is_private

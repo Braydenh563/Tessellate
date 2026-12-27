@@ -294,13 +294,23 @@ def _stored(rel: str, name: str, files: dict, skipped: list[str]) -> list[dict]:
     return [{**row, "member": name, "data": files[rel]} for row in landing]
 
 
+def _own_record(rel: str, name: str, files: dict) -> bool:
+    """Whether a `.json` is a file the Library keeps, with a record of its own beside it, not the record of another. With
+    `x.txt` there, `x.txt.json.json` can be a file somebody named that: only a record that says it is this one's counts."""
+    beside = files.get(f"{rel}.json")
+    if beside is None or rel[: -len(".json")] not in files:
+        return beside is not None
+    record = _json(beside) or {}
+    return record.get("filename") == name or _lands_as(record, name) is not None
+
+
 def _records_in(folder: str, files: dict, skipped: list[str]) -> list[dict]:
     """One record per stored file: a sidecar cannot choose where a file lands. It lands under the member's own name,
     or under the app's kind of name its record says it had."""
     out = []
     for rel in sorted(rel for rel in files if rel.startswith(folder)):
         name = rel[len(folder):]
-        if name.endswith(".json") and f"{rel}.json" not in files:  # with a record of its own it is a file
+        if name.endswith(".json") and not _own_record(rel, name, files):
             if rel[: -len(".json")] not in files:
                 skipped.append(f"{rel[:-len('.json')]}: missing from the folder")
             continue

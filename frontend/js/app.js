@@ -284,7 +284,7 @@ async function api(path, options = {}) {
     locked.isLockout = true;
     throw locked;
   }
-  if (!response.ok && (await api.refuse(response, path, fetchOptions, silent, write && !silent))) return api(path, { ...options, unlocked: true });
+  if (!response.ok) return api.refuse(response, path, fetchOptions, silent, write && !silent);
   //: A write that can leave a model running on a background thread gets the task poll looked at now, rather than up to ten seconds from now. Reported as *"notifications dont appear when generating image captions"*, and the cause is a cadence, not a missing notification. `refreshModelStatus` idles at 10s (120s behind a hidden tab), and `noticeTaskTransitions` can only announce a job it has actually *seen* in a `/tasks` payload. A caption is one model round-trip, often shorter than the gap between two idle polls, so it began and ended unobserved: no "Started" line, no status-bar job slot, nothing. The long jobs this panel was built for (a re-index, a model pull) never hit this because they outlive any poll interval.
   if (write && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
@@ -293,23 +293,23 @@ async function api(path, options = {}) {
 }
 api.retries = 0;
 api.epoch = 0;
-//: The refusal half of `api`: reads the server's detail, logs it, and throws. Or answers true, "send it again": the one
+//: The refusal half of `api`: reads the server's detail, logs it, and throws. Or sends it again: the one
 //: refusal a password mends (signed in without one, so private notes are locked) asks for it here, once for every way to
 //: write a private note. Nothing was written, so sending it again is safe; `unlocked` keeps it to one more turn.
 api.refuse = async (response, path, fetchOptions, silent, write) => {
-  const detail = await response.json().catch(() => ({}));
-  const rawMsg = typeof detail.detail === "string" ? detail.detail : JSON.stringify(detail.detail);
-  if (detail.code === "private_locked" && write && !fetchOptions.unlocked) {
+  const body = await response.json().catch(() => ({}));
+  const { detail, code, hint } = body;
+  if (code === "private_locked" && write && !fetchOptions.unlocked) {
     vaultOpen = false;
-    if (await ensureVaultOpen()) return true;
+    if (await ensureVaultOpen()) return api(path, { ...fetchOptions, unlocked: true });
   }
-  let errMsg = plainHttpError(response.status, detail.detail);
+  let errMsg = plainHttpError(response.status, detail);
   //: **Out of space is the one failure the person can act on, so the part that says how travels with it.** The server answers 507 with a `hint` naming the folder, the room left and roughly how much to free up (INBOX 266, item 6); every call site in this app toasts `error.message` and nothing has ever read `hint`, so the actionable half was being thrown away at this line. Appended here rather than at fifty call sites, which is the only version that cannot be forgotten by the next one.
-  if (response.status === 507 && detail.hint) errMsg += ` ${detail.hint}`;
+  if (response.status === 507 && hint) errMsg += ` ${hint}`;
   if (!silent) {
     // Log HTTP errors so they always appear in Settings, Logs for debugging.
     recordBrowserLog("ERROR", [
-      `[HTTP ${response.status}] ${fetchOptions.method || "GET"} ${path}: ${rawMsg}`
+      `[HTTP ${response.status}] ${fetchOptions.method || "GET"} ${path}: ${typeof detail === "string" ? detail : JSON.stringify(detail)}`
     ]);
   }
   //: The status and the structured detail travel on the error, so a
@@ -317,9 +317,9 @@ api.refuse = async (response, path, fetchOptions, silent, write) => {
   //: conflict's 409 carries the text another window saved,
   //: `editConflictPrompt`) can read it rather than parse a message.
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
-  if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
+  if (code === "unknown_space") setActiveSpace(SPACE_ALL);
   if (response.status < 500) toast.refused.add(errMsg);
-  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail, write });
+  throw Object.assign(new Error(errMsg), { status: response.status, detail, body, write });
 };
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
@@ -662,7 +662,7 @@ function startApp() {
   api("/models/warm-filing", { method: "POST", silent: true }).catch(() => {});
   // The notebook file's quick check at start: silent when it passed.
   watchBackups();
-  sayLeftImports();
+  lazyScript("/js/status-late.js").then(() => sayLeftImports());
 
   appFullscreen.ask();
 

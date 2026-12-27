@@ -128,6 +128,11 @@ def _write_loose(session: Session, extra: dict, skipped: list[str], folders: boo
 # --- canvases ------------------------------------------------------------------------
 
 
+def _file_shape(source: str, found: str | None, ids: dict, files: dict[str, object]) -> tuple[str, object]:
+    note = ids.get(app_import.source_key(source, found)) if found else None
+    return ("note", note) if note is not None else ("file", found if found in files else None)
+
+
 def _write_boards(session: Session, source: str, extra: dict, skipped: list[str], cut: set[int],
                   binned: vault_bin.BinnedFiles) -> list[int]:
     boards = extra.get("boards") or []
@@ -141,24 +146,19 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
     made: list[int] = []
 
     def file_shape(shape: dict) -> tuple[str, object]:
-        found = vault_import.find(shape["words"], names)
-        note = ids.get(app_import.source_key(source, found)) if found else None
-        return ("note", note) if note is not None else ("file", found if found in files else None)
+        return _file_shape(source, vault_import.find(shape["words"], names), ids, files)
 
     for board in boards:
         found = here.get(keys[board["key"]])
         if found is not None and found not in cut:
             continue
-        shown = [note for shape in board["shapes"] if shape["kind"] == "file" for what, note in (file_shape(shape),) if what == "note"]
+        shown = _notes_on(board, file_shape)
         back = vault_bin.board_back(session, waiting.rows(keys[board["key"]]), board, shown, binned)  # type: ignore[arg-type]
         if back is not None:
             session.commit()
             made.append(back.id)
             continue
-        if found is not None:
-            entry = imports.cleared_board(session, found)
-        else:
-            entry = board_repo.add_row(session, Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=keys[board["key"]]))
+        entry = _drawn(session, found, board, keys[board["key"]])
         rows = _hang(session, entry.id, board, file_shape, extra, skipped)
         for line in board["lines"]:
             _connect(session, entry.id, line, rows)
@@ -167,6 +167,18 @@ def _write_boards(session: Session, source: str, extra: dict, skipped: list[str]
         if found is None:
             made.append(entry.id)
     return made
+
+
+def _notes_on(board: dict, file_shape: Callable[[dict], tuple[str, object]]) -> list:
+    places = (file_shape(shape) for shape in board["shapes"] if shape["kind"] == "file")
+    return [note for what, note in places if what == "note"]
+
+
+def _drawn(session: Session, found: int | None, board: dict, key: str) -> Entry:
+    """The board to draw on: a new one, or the one an import that was cut off had begun, cleared."""
+    if found is not None:
+        return imports.cleared_board(session, found)
+    return board_repo.add_row(session, Entry(content=f"# {board['title'][:100]}", is_board=True, source_path=key))
 
 
 def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[dict], tuple[str, object]], extra: dict, skipped: list[str]) -> dict:

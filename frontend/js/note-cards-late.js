@@ -506,7 +506,7 @@ noteMetaFit.folds = (meta) => [...meta.querySelectorAll(meta.closest(".is-rows >
 //: The chip's number, and what it is a number of: `fold` from the last to the first.
 noteMetaFit.say = (more, fold) => {
   more.firstChild.textContent = `+${fold.length}`;
-  more.setAttribute("aria-label", nounCount(fold.length, ...(fold.some((el) => el.dataset.offer) ? ["more suggestion", "more suggestions"] : ["more tag", "more tags"])));
+  more.setAttribute("aria-label", fold.some((el) => el.dataset.offer) ? nounCount(fold.length, "more suggestion") : nounCount(fold.length, "more tag", "more tags"));
   more.title = fold.map((el) => (el.dataset.tag ? `#${el.dataset.tag}` : el.offerItem?.name || "")).reverse().join(" ");
 };
 noteMetaFit.observe = (meta) => {

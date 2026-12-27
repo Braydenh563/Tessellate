@@ -47,7 +47,8 @@ def test_a_file_of_any_kind_comes_back(session, tmp_path, name, data):  # noqa: 
     assert (_folder("media") / stored).read_bytes() == data
 
 
-@pytest.mark.parametrize("names", [("a.csv", "a.csv.json"), ("a.csv.json", "a.csv"), ("a.json.json", "a.json", "a.csv")])
+@pytest.mark.parametrize("names", [("a.csv", "a.csv.json"), ("a.csv.json", "a.csv"), ("a.json.json", "a.json", "a.csv"),
+                                   ("x.txt", "x.txt.json", "x.txt.json.json")])
 def test_a_file_named_like_another_ones_record_is_not_written_over(session, tmp_path, names):  # noqa: F811
     """`a.csv` has its record beside it as `a.csv.json`, which can be a file's own name too."""
     for at, name in enumerate(names, 1):

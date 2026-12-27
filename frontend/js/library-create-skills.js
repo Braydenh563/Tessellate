@@ -77,7 +77,7 @@ async function restoreBin() {
     count ? `Restored ${nounCount(count, "item")}.` : "",
     left ? `${nounCount(left, "item")} couldn't be restored.` : "",
     //: One would take the place of the text its file has now.
-    readings ? `${nounCount(readings, "reading")} ${readings === 1 ? "stays" : "stay"} in the bin: restore one from its ⋯ menu.` : "",
+    readings ? `${nounCount(readings, "reading")} ${readings === 1 ? "stays" : "stay"} in the bin: restore one from its own menu.` : "",
   ].filter(Boolean).join(" ");
   if (!count) {
     toast(said || "The bin is empty.", "info");
@@ -86,6 +86,7 @@ async function restoreBin() {
   const turn = (path) => async () => {
     last = await send(path, last.moved);
     await redraw();
+    if (last.kept) toast(`Kept ${nounCount(last.kept, "item")} you changed since.`, "info");
   };
   offerUndo(`Restored ${nounCount(count, "item")} from the bin`, said, turn("/bin/fill"), turn("/bin/restore-all"));
 }

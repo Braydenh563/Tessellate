@@ -558,6 +558,13 @@ class _Parts:
     files: dict = field(default_factory=dict)
 
 
+def _a_file(rel: str, bases: set[str]) -> str | None:
+    if rel.startswith(folder_files.ATTACHMENTS):
+        return "files"
+    #: Its record is beside it, so a `.md` here is a file the Library keeps, not a page.
+    return "kept" if rel.startswith(folder_files.MEDIA) and rel in bases else None
+
+
 def _place(rel: str, data: bytes, bases: set[str], groups: dict) -> bool:
     """File one member under its note, document or board. False when it is
     none of them."""
@@ -565,10 +572,8 @@ def _place(rel: str, data: bytes, bases: set[str], groups: dict) -> bool:
     if rel.startswith("boards/") and ext in (".json", vault_import.CANVAS):
         if ext == ".json":  # the canvas beside it is the same board for another app
             groups["boards"][base] = data
-    elif rel.startswith(folder_files.ATTACHMENTS):
-        groups["files"][rel] = data
-    elif rel.startswith(folder_files.MEDIA) and rel in bases:
-        groups["kept"][rel] = data  # its record is beside it, so a `.md` here is a file the Library keeps, not a page
+    elif (kept := _a_file(rel, bases)) is not None:
+        groups[kept][rel] = data
     elif rel.startswith("notes/") and posixpath.dirname(rel) in bases:
         #: Before the note test: an attached `.json` or `.md` is a file.
         groups["notes"].setdefault(posixpath.dirname(rel), _Parts()).files[posixpath.basename(rel)] = data
@@ -982,10 +987,12 @@ def _second_pass(session, made: list, idmap: dict, said: list[str]) -> None:  # 
         _keep_updated(entry, record)
 
 
-def _held_again(session, held: list, idmap: dict, fresh: set[int]) -> None:  # noqa: ANN001
+def _held_again(session, held: list, unpointed: set[int], idmap: dict, fresh: set[int]) -> None:  # noqa: ANN001
     """A note already here, or back from the bin, has its links but those to a note that had to be made again: those
     went for good with the one that was purged."""
     for entry, record in held:
+        if entry.id in unpointed:
+            continue
         lost = [link for link in record.get("links") or [] if idmap.get(link.get("target_entry_id")) in fresh]
         if lost:
             _hang_links(session, entry, {"links": lost}, idmap, [])
@@ -1150,6 +1157,21 @@ def _cut_off(session, notes: list, idmap: dict, unpointed: set[int]) -> list:  #
     return [(session.get(Entry, here), record) for here, record in kept if here in unpointed]
 
 
+def _halted(progress: Progress) -> bool:
+    return progress.stopped is not None and progress.stopped()
+
+
+def _out_of_the_bin(session, entry, record: dict, binned: set[int], back: list) -> bool:  # noqa: ANN001
+    """The note comes back with its reminders, unless it was in the bin in that notebook too."""
+    if entry.id not in binned or _binned_there(record):
+        return False
+    binned.discard(entry.id)
+    manager.restore_entry(session, entry)
+    _reminders_back(session, entry, record)
+    back.append(entry)
+    return True
+
+
 def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None,  # noqa: ANN001
           unpointed: set[int] = frozenset(), update: bool = False) -> dict:
     """Make the notes, boards and documents not already here. Returns the
@@ -1176,7 +1198,7 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
     updated: list[tuple[int, int]] = []
     mended = _write_first(landing, result, existing, uploads_dir)
     for done, note in enumerate(result.notes, 1):
-        stopped = progress.stopped is not None and progress.stopped()
+        stopped = _halted(progress)
         if stopped:
             break
         old = note.record.get("id")
@@ -1185,14 +1207,9 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
             idmap[old] = found
             entry = session.get(Entry, found)
             held.append((entry, note.record))
-            if found in binned and not _binned_there(note.record):
-                manager.restore_entry(session, entry)
-                _reminders_back(session, entry, note.record)
-                back.append(entry)
-                binned.discard(found)
-                _met(session, found, note, edited, updated)
-            else:
-                merged += _met(session, found, note, edited, updated)
+            returned = _out_of_the_bin(session, entry, note.record, binned, back)
+            met = _met(session, found, note, edited, updated)
+            merged += 0 if returned else met
         else:
             entry = _make_entry(session, note.record, said, spaces)
             idmap[old] = entry.id
@@ -1203,7 +1220,7 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None, 
         _tell(progress, done, len(result.notes))
     earlier = _cut_off(session, result.notes, idmap, unpointed)
     _second_pass(session, earlier + made, idmap, said)
-    _held_again(session, [pair for pair in held if pair[0].id not in unpointed], idmap, {entry.id for entry, _ in made})
+    _held_again(session, held, unpointed, idmap, {entry.id for entry, _ in made})
     documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
     folder_refs.point(landing, earlier + made, result.notes, idmap, same=known is not None)
     session.commit()

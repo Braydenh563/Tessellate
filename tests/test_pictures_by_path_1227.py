@@ -1,4 +1,6 @@
-"""A note's own file named by its path beside the note, as Obsidian and Notion write it (w-importundo, 2026-12-27).
+"""Source text: the drawing functions are lifted out of the page's scripts and run in node, as no browser runs in this suite.
+
+A note's own file named by its path beside the note, as Obsidian and Notion write it (w-importundo, 2026-12-27).
 
 Found driving an import: `![The gate](pics/gate.png)` showed those characters in the note, with the picture on a card
 under them, while `![[gate.png]]` drew it in place and then again as a card with its own thumb when written the other way.

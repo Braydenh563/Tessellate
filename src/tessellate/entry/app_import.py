@@ -823,6 +823,11 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     return {"notes": rows, "more": max(0, len(notes) - len(shown)), "more_here": more_here}
 
 
+def _tell(progress, done: int, total: int) -> None:  # noqa: ANN001
+    if progress.step is not None and done % progress.every == 0:
+        progress.step(done, total)
+
+
 def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
 
@@ -848,11 +853,10 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     waiting, back = import_bin.Waiting(session), []
     with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
         for done, (note, key) in enumerate(zip(notes, keys), 1):
-            if progress.stopped is not None and progress.stopped():
-                stopped = True
+            stopped = progress.stopped is not None and progress.stopped()
+            if stopped:
                 break
-            if progress.step is not None and done % progress.every == 0:
-                progress.step(done, len(notes))
+            _tell(progress, done, len(notes))
             if key in existing or key in seen:
                 already += 1
                 continue

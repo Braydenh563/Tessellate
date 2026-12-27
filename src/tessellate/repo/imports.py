@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
 
-from tessellate.core.database import Bookmark, Category, Conversation, Document, DocumentBookmark, DocumentLink, Entry, EntryBookmark, EntryLink
+from tessellate.core.database import Bookmark, Category, Conversation, Document, DocumentBookmark, DocumentLink, Entry, EntryBookmark, EntryCategory, EntryLink
 from tessellate.core.database import EntryRevision, Filed, MediaUpload, Recording, Reminder, Space, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry.bin import including_binned
 
@@ -72,7 +72,10 @@ def staying(session: Session, made: dict[str, list], changed: dict[str, set[int]
 
 
 def category_holds(session: Session, category_id: int) -> bool:
-    """Whether anything live is filed under it."""
+    """Whether anything live is filed under it, a note that is also in it included."""
+    if session.scalar(select(func.count()).select_from(EntryCategory).join(Entry, Entry.id == EntryCategory.entry_id)
+                      .where(EntryCategory.category_id == category_id, Entry.is_deleted.is_(False))):
+        return True
     if session.scalar(select(func.count()).select_from(Entry).where(Entry.category_id == category_id, Entry.is_deleted.is_(False))):
         return True
     return any(session.scalar(select(func.count()).select_from(model).where(model.category_id == category_id)) for model in Filed.__subclasses__())

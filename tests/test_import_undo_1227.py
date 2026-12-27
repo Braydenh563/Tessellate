@@ -211,7 +211,8 @@ def test_an_undo_cut_off_is_finished_by_the_next_press_and_redo_brings_all(clien
         patch.setattr(import_undo, "_take_media", dies)
         with pytest.raises(BaseException):  # noqa: B017, PT011
             client.post(f"/import/reports/{done['report']}/undo")
-    assert _live(session) == [] and session.query(MediaUpload).count() == 2
+    #: All of it or none since 2026-12-27: the notes used to be in the Bin already, and their files not.
+    assert _live(session) == sorted(done["ids"]) and session.query(MediaUpload).count() == 2
     seen = client.get(f"/import/reports/{done['report']}").json()
     assert seen["undo"]["undone"] is False, "the rest is still to go"
     _undo(client, done["report"])

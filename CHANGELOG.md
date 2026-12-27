@@ -8,6 +8,9 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Undoing an import, and bringing it back, never removes or writes over anything you did to it since: a favourite, a reminder, a link, a tag, a new category or new words all count, and the report says how many it kept.
+- What you restored from the Bin by hand and wrote in stays yours when you bring an import back: a second Undo leaves it. Your own note's "also in" category stays when the import that made the category is undone.
+- Undoing an import happens whole or not at all: one stopped half way no longer leaves files and pages in the Bin that bringing it back forgets.
+- Undo of Restore all leaves anything you changed since, with what belongs to it, and says how many.
 - Importing a folder again after its Undo brings its notes, documents, bookmarks, recordings and reminders back from the Bin. Before, it said "already here" and left them there.
 - The same for an Obsidian vault, any other app's export and plain Markdown files: the notes, boards and files themselves come back. Before, copies were made, and Restore all then gave you each of them twice.
 - A notebook folder brings back every file the Library keeps. It wrote a spreadsheet, a zip or a Word file out, then left it out on the way in, and took a kept Markdown file for a note.

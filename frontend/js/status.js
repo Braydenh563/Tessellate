@@ -84,7 +84,7 @@ function storedNotifications() {
 //: The import report a row leads to: its finished job and its Undo are one row, not two.
 function noticeReport(action) {
   const goes = action?.then || action;
-  return goes?.open === "report" ? goes.id : null;
+  return goes?.open === "report" && goes.id;
 }
 
 function recordNotification({ kind, title, detail = "", key = "", action = null, runId = "", reminderId = null, reminderDue = null, brief = null }) {
@@ -1430,19 +1430,12 @@ function watchBackups(wait = 120000) {
 //: answer carries it (`X-Low-Disk`), so the notice comes with the first save it is true of and goes with the last.
 function lowDisk(left) {
   const on = left != null;
-  if (on === lowDisk.on) return;
+  if (!on === !lowDisk.on) return;
   lowDisk.on = on;
   lazyScript("/js/status-late.js").then(() => sayLowDisk(on));
 }
-lowDisk.on = false;
 //: Only a write's answer says it: a read needs no room and carries no word of it.
 lowDisk.heard = (write, response) => write && lowDisk(response.headers.get("X-Low-Disk"));
-
-//: An import the last run was closed in the middle of: said, and watched to its end (app-import.js).
-async function sayLeftImports() {
-  const left = await apiJson("/import/left", { silent: true }).catch(() => []);
-  if (left.length && (await ensureModule("appImport"))) watchLeftImports(left);
-}
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so

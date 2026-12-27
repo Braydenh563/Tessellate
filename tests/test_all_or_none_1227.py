@@ -21,7 +21,8 @@ def _data() -> dict:
 def _fails(client, path: str, body: dict | None = None) -> None:
     """The act stops on a full disk: a 500 or the error itself, as the test client passes it on."""
     try:
-        assert client.post(path, json=body).status_code >= 500
+        refused = client.post(path, json=body)
+        assert refused.status_code >= 500
     except OSError:
         pass
 
@@ -116,7 +117,8 @@ def test_a_vault_that_locks_part_way_changes_no_note(client, session, open_vault
 def test_one_note_is_not_left_half_sealed_either(client, session, open_vault, monkeypatch):
     note = _note(client, "Bank words")
     monkeypatch.setattr(manager_private, "reminders_follow", lambda *_args: vault.close())
-    assert client.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 409
+    refused = client.post(f"/entries/{note}/privacy", json={"private": True})
+    assert refused.status_code == 409
     session.expire_all()
     assert session.get(Entry, note).content == "Bank words" and not session.get(Entry, note).is_private
 

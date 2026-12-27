@@ -1,4 +1,6 @@
-"""Signed in without a password, private notes are still locked, and the app says so and offers the way in.
+"""Source text: the functions are lifted out of the page's scripts and run in node, as no browser runs in this suite.
+
+Signed in without a password, private notes are still locked, and the app says so and offers the way in.
 
 Found by driving it: Settings, "Make all private", answered "Unlock the app first" in an app that was open,
 with nothing on the page to unlock.
@@ -42,7 +44,7 @@ def _refuse(*, code: str, write: bool = True, opens: bool = True, unlocked: bool
     """`api.refuse` alone in node, against one answer from the server."""
     body = app_js_text().split("api.refuse = async", 1)[1].split("\n};\n", 1)[0]
     script = f"""
-const api = {{}}; let vaultOpen = true; let asked = 0;
+const api = async (_path, options) => options.unlocked; let vaultOpen = true; let asked = 0;
 const toast = {{ refused: new Set() }}, recordBrowserLog = () => {{}}, setActiveSpace = () => {{}}, SPACE_ALL = "all";
 const plainHttpError = (_status, detail) => detail;
 const ensureVaultOpen = async () => {{ asked += 1; return vaultOpen || {json.dumps(opens)}; }};

@@ -33,6 +33,11 @@ def _out_of_bin(row: object) -> bool:
     return any(inspect(row).attrs[was].history.deleted)
 
 
+def _named(row) -> object:  # noqa: ANN001
+    """What the row is written down as: a revision with the note it is of."""
+    return [row.entry_id, row.id] if type(row) is EntryRevision else row.id
+
+
 class MadeRows:
     """`with MadeRows(session, journal) as made:` around the writing; `made.ids` is `{kind: [id, ...]}`, and
     `made.earlier` the part a cut-off run made."""
@@ -57,7 +62,7 @@ class MadeRows:
             self._file.close()
 
     def _seen(self, session, _context) -> None:  # noqa: ANN001
-        fresh = [(KINDS[type(row)], [row.entry_id, row.id] if type(row) is EntryRevision else row.id) for row in session.new if type(row) in KINDS]
+        fresh = [(KINDS[type(row)], _named(row)) for row in session.new if type(row) in KINDS]
         self.logged |= {row.id for row in session.new if type(row) is AuditLog}
         back = [row for row in session.dirty if type(row) in KINDS and _out_of_bin(row)]
         fresh += [(KINDS[type(row)], row.id) for row in back] + [(BACK, row.id) for row in back if type(row) is Entry]

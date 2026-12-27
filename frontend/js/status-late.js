@@ -268,6 +268,12 @@ function toastProgress(message) {
   };
 }
 
+//: An import the last run was closed in the middle of: said, and watched to its end (app-import.js).
+async function sayLeftImports() {
+  const left = await apiJson("/import/left", { silent: true }).catch(() => []);
+  if (left.length && (await ensureModule("appImport"))) watchLeftImports(left);
+}
+
 //: The words of `lowDisk` (status.js): the disk has filled up, or has room again.
 function sayLowDisk(on) {
   if (!on) {

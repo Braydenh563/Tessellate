@@ -15,7 +15,11 @@ from sqlalchemy.orm import Session
 
 @contextmanager
 def whole(session: Session) -> Iterator[None]:
-    """One transaction for everything inside; an exception undoes it all and goes on up."""
+    """One transaction for everything inside; an exception undoes it all and goes on up. It has the write lock from the
+    start, so what the block reads to decide by is still so when it writes."""
+    raw = session.connection().connection.driver_connection
+    if not raw.in_transaction:
+        raw.execute("BEGIN IMMEDIATE")
     session.commit = session.flush  # on this session only, and only until the block ends
     try:
         yield

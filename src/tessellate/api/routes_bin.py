@@ -18,7 +18,7 @@ from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.core.one_change import whole
 from tessellate.entry import bin as other_bin
-from tessellate.entry import kept_bin, manager
+from tessellate.entry import bin_since, kept_bin, manager
 from tessellate.repo import bookmarks, content
 from tessellate.repo import documents as document_repo
 from tessellate.repo import library as library_repo
@@ -62,14 +62,17 @@ class Lot(BaseModel):
 
     rows: dict[str, list[int]] = Field(default_factory=dict)
     files: list[tuple[str, str | int]] = Field(default_factory=list)
+    #: How a restore left each thing (`entry/bin_since.py`), so its Undo leaves what was done since; empty from an older page.
+    marks: dict[str, dict[str, str]] = Field(default_factory=dict)
 
 
 class LotOut(BaseModel):
-    """What moved, how many things that was, and how many are still in the bin."""
+    """What moved, how many things that was, how many are still in the bin, and how many an Undo left for being changed since."""
 
     moved: Lot
     count: int
     left: int = 0
+    kept: int = 0
     readings: int = 0
 
 
@@ -95,7 +98,9 @@ def held(session: Session = Depends(get_session)) -> Lot:
 def restore_all(only: Lot | None = None, session: Session = Depends(get_session)) -> LotOut:
     """Everything in the bin this page can see, or `only` what an Undo put back in. Notes first: a file of one goes back
     only to a note that is there."""
-    return _out(session, _all_or_none(session, only or _held(session), _restore))
+    moved = _all_or_none(session, only or _held(session), _restore)
+    moved.marks = bin_since.marks(session, moved.rows, moved.files)
+    return _out(session, moved)
 
 
 def _all_or_none(session: Session, lot: Lot, act: Callable[[Session, Lot], Lot]) -> Lot:
@@ -138,8 +143,12 @@ def _restore(session: Session, lot: Lot) -> Lot:
 @router.post("/bin/fill")
 def fill(lot: Lot, session: Session = Depends(get_session)) -> LotOut:
     """The Undo of `restore_all`: these things into the bin again. A page's own sub-pages go with it, in one moment, so
-    the parents go first."""
-    return _out(session, _all_or_none(session, lot, _fill))
+    the parents go first. What a person did something with since stays, and is counted."""
+    kept = 0
+    if lot.marks:
+        rows, files, kept = bin_since.split(session, lot.rows, lot.files, lot.marks)
+        lot = Lot(rows=rows, files=files)
+    return _out(session, _all_or_none(session, lot, _fill)).model_copy(update={"kept": kept})
 
 
 def _fill(session: Session, lot: Lot) -> Lot:
