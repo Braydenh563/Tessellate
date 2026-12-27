@@ -16,7 +16,7 @@
 //: A property, not a global (the scope ratchet).
 confirmDialog.verb = (message) => {
   const verbs = new Set(
-    "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock end restart revoke make reinstall switch".split(" ")
+    "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock end restart revoke reinstall switch".split(" ")
   );
   const words = String(message || "").trim().split(/\s+/).map((w) => w.replace(/[^A-Za-z]/g, "").toLowerCase());
   //: "Permanently delete 3 items?" is a delete.

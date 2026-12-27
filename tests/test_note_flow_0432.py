@@ -378,9 +378,9 @@ def test_the_selection_bar_does_what_one_notes_menu_does():
     skills = _read("skills.js")
     for name in ("batchFavourite", "batchArchive", "batchPublish"):
         assert f"function {name}(" in _read("batch-more.js"), name
-    assert "pushUndo(label, undo, redo)" in _function(skills, "batchEach")
+    assert "pushUndo(label, undo, redo)" in _function(skills, "batchMany")
     #: A refusal partway keeps the Undo for the notes already changed.
-    assert "done.push(id)" in _function(skills, "batchEach") and "could not be changed" in _function(skills, "batchEach")
+    assert "done.push(id)" in _function(skills, "batchEach") and "could not be changed" in _function(skills, "batchMany")
     assert "fillBatchMore();" in _function(skills, "enterSelectMode")
     assert 'id="batch-more-host"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 

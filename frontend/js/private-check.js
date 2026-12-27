@@ -61,7 +61,7 @@
   async function sealNow(notes) {
     if (!(await ensureVaultOpen())) return;
     const setAll = async (on) => {
-      for (const note of notes) await apiJson(`/entries/${note.id}/privacy`, { method: "POST", body: JSON.stringify({ private: on }) });
+      await apiJson("/entries/privacy-many", { method: "POST", body: JSON.stringify({ ids: notes.map((note) => note.id), private: on }) });
       await check();
     };
     await setAll(true);

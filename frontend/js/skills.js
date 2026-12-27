@@ -776,26 +776,35 @@ async function batchEach(labelFor, ids, forward, backward) {
   //: A note that refuses partway is left out, not the end of the act
   //: (review 5907752577): the notes already changed keep their Undo, and
   //: the toast says how many did not change. `labelFor` names the ids done.
-  const done = [];
-  for (const id of ids) {
-    try {
-      await forward(id);
-      done.push(id);
-    } catch (err) {
-      console.warn("batch: a note refused", id, err);
+  const each = (step) => async (some) => {
+    const done = [];
+    for (const id of some) {
+      try {
+        await step(id);
+        done.push(id);
+      } catch (err) {
+        console.warn("batch: a note refused", id, err);
+      }
     }
-  }
+    return done;
+  };
+  await batchMany(labelFor, ids, each(forward), each(backward));
+}
+
+//: The same act where one request takes every note (`/entries/privacy-many`): each step answers the ids it changed.
+async function batchMany(labelFor, ids, forward, backward) {
+  const done = await forward(ids);
   exitSelectMode();
   await refreshEntries(ids);
   const missed = ids.length - done.length;
   if (!done.length) return toast(`No note changed: ${nounCount(missed, "note")} refused.`, "info");
   const label = labelFor(done);
-  const each = async (step) => {
-    for (const id of done) await step(id).catch((err) => console.warn("batch: a note refused", id, err));
+  const again = (step) => async () => {
+    await step(done);
     await refreshEntries(ids);
   };
-  const undo = () => each(backward);
-  const redo = () => each(forward);
+  const undo = again(backward);
+  const redo = again(forward);
   const action = pushUndo(label, undo, redo);
   toastAction(`${label}.${missed ? ` ${nounCount(missed, "note")} could not be changed.` : ""}`, "Undo", async () => {
     settleUndoFromToast(action);

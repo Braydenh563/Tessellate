@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 15 | 2 | 0 | 21 | 17 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
-| general | 0 | 52 | 8 | 0 | 17 | 60 |
-| all | 0 | 95 | 17 | 1 | 97 | 112 |
+| general | 0 | 51 | 8 | 0 | 17 | 59 |
+| all | 0 | 94 | 17 | 1 | 97 | 111 |
 
 ## Dispatch
 
@@ -156,7 +156,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-10851** `general` open, S: A screensaver start's leftover nodes are over the limit when the computer is busy. From w-graphtime, L-general-10151. Evidence: test_a_start_leaves_nothing_behind: 103 nodes a start in one whole run at load average 14 (limit 40), 16 when PART=rest ran alone; the figure may not have dozed off in its 2 s
 - [ ] **L-general-10950** `general` open, M: Notes scrolls at 40 to 55 ms a frame at 4x CPU, glass or not. From hub A brief, w-speedsix-1227, 2026-12-27. Evidence: 4x CPU, 3,000 notes, 1440x900, headless: 50 ms a frame against 34 is not reproduced as a cost of glass on the page's own thread. Default glass 42 to 46 ms a frame, off 42 to 44; clear dark glass with sheen and background art 51 to 57 against 44, and the main thread does the same work: the extra is the graphics process drawing in software (2,550 ms against 670 over 200 frames), which a graphics card does. Sheen, shadow, chip clips and blur were each switched off alone, one at a time: all inside the noise. Fixed on the way: the arrow's search for form buttons and the look for open menus walked the whole page on every frame (script of 80 notches 1,710 to 1,410 ms). What a notch costs now, both looks: script 17, paint 11 to 18, layers 10, style 11, layout 9 ms. Left: each icon's nudge is a transform of its own (204 in view; without them the layer pass read 7.9 from 11.1 in one run, not repeated); a trace from the owner's PC with glass on
 - [ ] **L-general-10600** `general` open, L: Your own changes cannot be taken back after a reload or restart: an Earlier changes sheet from the event log. From free roam Opus 9, 2026-12-27. Evidence: status.js undoStack is in memory: after a reload, a lock or a quit the Undo button is dead, while AuditLog holds before and after of every edit. Draft of the server half, not wired or tested: git show abe92e4b:src/tessellate/core/events_mine.py (acts grouped, put back only when the note is still as the change left it). Doors: the undo history menu's last row, Ctrl+Z on an empty stack, the palette
-- [ ] **L-general-10601** `general` open, S: Undo of Make all notes private, and Seal private notes, send one request per note and can stop half done. From free roam Opus 9, 2026-12-27. Evidence: private-check.js sealNow and settings-controls.js make-all-private Undo call /entries/{id}/privacy once per note: a page closed part way leaves some private and some not, and says nothing. POST /entries/bin-many is the pattern
 - [ ] **L-general-10602** `general` open, M: The way back after sleep mid-edit and after Stop in the other bulk acts is not yet tried. From free roam Opus 9, 2026-12-27. Evidence: not probed: a computer that sleeps or locks in the middle of an edit, and Stop pressed part way in the other bulk acts (filing, tidy, merge, export)
 - [ ] **L-general-10550** `general` open, S: Obsidian import and folder export, after the leftovers: fresh blind tester at 1440 and 390, dark and light; re-drive the update preview at 2,000 notes; own-folder preview does not mark boards already here. From w-import-1227 report.
 

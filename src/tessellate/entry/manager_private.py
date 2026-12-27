@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import json
 import logging
+from collections.abc import Collection, Sequence
 
 from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.orm import Session
@@ -466,18 +467,25 @@ def make_all_private(session: Session) -> list[int] | None:
     """Seal every ordinary note in this notebook (INBOX 1695 d). None if the
     vault is locked; else the ids sealed, which the client's Undo opens again.
     A binned note is left alone."""
-    from tessellate.core import vault
+    return set_private_many(session, session.scalars(select(Entry.id).where(Entry.is_private.is_(False))).all(), True)
 
+
+def set_private_many(session: Session, ids: Sequence[int], private: bool, kept: Collection[int] = ()) -> list[int] | None:
+    """`set_private` over many notes: the ids changed, None if the vault is locked. One gone, in the bin or already so
+    is passed over, and so is one in a space of `kept` (the private ones, when notes are opened again). The caller commits."""
     if vault.key() is None:
         return None
-    rows = session.scalars(
-        select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False))
-    ).all()
+    rows: list[Entry] = []
+    for at in range(0, len(ids), 500):
+        some = Entry.id.in_(ids[at : at + 500])
+        rows += session.scalars(select(Entry).where(some, Entry.is_private.is_(not private), Entry.is_deleted.is_(False)).order_by(Entry.id))
+    if kept:
+        rows = [entry for entry in rows if entry.workspace_id not in kept]
     with private_tags.forgetting_once(session):
-        sealed = [entry for entry in rows if set_private(session, entry, True)]
-    for entry in sealed:
+        changed = [entry for entry in rows if set_private(session, entry, private)]
+    for entry in changed:
         reindex_properties(session, entry)
-    return [entry.id for entry in sealed]
+    return [entry.id for entry in changed]
 
 
 # --- [[wiki links]] ----------------------------------------------------------

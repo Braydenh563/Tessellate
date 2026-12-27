@@ -66,10 +66,11 @@ async function batchPrivate() {
   if (!ids.length) return toast(selectedIds.size ? "They are all private already." : "Tick some notes first.", "info");
   const ok = await confirmDialog(`Make ${batchNoun(ids)} private?\n\n` +
     `They are locked with your password, stop appearing in search and stop being given to Atlas.\n\n` +
-    `If you forget your password, only a recovery key opens them again.`);
+    `If you forget your password, only a recovery key opens them again.`, { confirmLabel: "Make private", danger: false });
   if (!ok || !(await ensureVaultOpen())) return;
-  const privacy = (on) => (id) => apiJson(`/entries/${id}/privacy`, { method: "POST", body: JSON.stringify({ private: on }) });
-  await batchEach((done) => `Made ${batchNoun(done)} private`, ids, privacy(true), privacy(false));
+  const privacy = (on) => async (some) =>
+    (await apiJson("/entries/privacy-many", { method: "POST", body: JSON.stringify({ ids: some.map(Number), private: on }) })).changed;
+  await batchMany((done) => `Made ${batchNoun(done)} private`, ids, privacy(true), privacy(false));
 }
 
 fillBatchMore.run = (host) => {

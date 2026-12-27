@@ -914,6 +914,20 @@ def make_all_private(body: MakeAllPrivateBody, session: Session = Depends(get_se
     return {"sealed": len(sealed), "ids": sealed}
 
 
+class PrivacyManyIn(PrivacyBody):
+    ids: list[int] = Field(max_length=20000)
+
+
+@router.post("/privacy-many")
+def set_privacy_many(body: PrivacyManyIn, session: Session = Depends(get_session)) -> dict:
+    """Many notes sealed, or opened again, in one change (L-general-10601). Sent one by one, a page closed part way
+    left some private and some not. `changed` leaves out those gone, in the bin, already so, or kept by a private space."""
+    changed = entry_service.set_privacy_many(session, body.ids, body.private)
+    if changed is None:
+        raise HTTPException(status_code=409, detail="Unlock the app first: the encryption key isn't loaded.")
+    return {"changed": changed}
+
+
 @router.post("/{entry_id}/privacy", response_model=EntryOut)
 def set_entry_privacy(
     entry_id: int, body: PrivacyBody, session: Session = Depends(get_session)
