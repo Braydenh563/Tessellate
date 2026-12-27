@@ -34,6 +34,7 @@ from tessellate.ai import (
     composer_reword_more,
     composer_small_asks,
     composer_story_sums,
+    composer_scope,
     composer_sure,
     composer_teach,
     composer_told,
@@ -738,17 +739,31 @@ def _read_plainly(question: str, today: datetime.date, seed: str) -> General | N
 
 def _if_it_stands(made: General | None, question: str, seed: str) -> General | None:
     near = made is not None and (made.kind == "near" or a_guess(made))
-    made = made if made is not None and composer_sure.stands(question, made.kind, made.text, made.loose, near) else _for_certain(question, seed)
+    if made is not None and not composer_sure.stands(question, made.kind, made.text, made.loose, near):
+        card = composer_sure.card_of(made.text)
+        made = _for_certain(question, seed, turned_down=True) or _not_for(question, card, seed)
+    elif made is None:
+        made = _for_certain(question, seed)
     return replace(made, text=composer_sure.turned(question, made.text)) if made is not None else None
 
 
-def _for_certain(question: str, seed: str) -> General | None:
+def _for_certain(question: str, seed: str, turned_down: bool = False) -> General | None:
     """What can still be said once an answer near the question is turned down: the card written for just this, or who can say."""
-    if not personal.must_be_exact(question):
+    if not (turned_down or personal.must_be_exact(question)):
         return None
-    if (card := composer_sure.exact(question)) is not None:
+    if (card := composer_sure.exact(question)) is not None and not composer_scope.beyond(question, card):
         return General(_credited(card["answer"]), "advice", read(question, seed).object)
     return General(composer_teach.OFFICE_NOW, "cannot", read(question, seed).object) if personal.of_an_office(question) else None
+
+
+def _not_for(question: str, card: dict | None, seed: str) -> General | None:
+    """"I don't know that for Japan": what is close is named as such, never passed off."""
+    other = composer_scope.beyond(question, card) if card else ""
+    if not other or other == "today":
+        return None
+    said = (f"I don't know that for {other}. The closest I have is written for something else (*{card['ask'][0]}*), so I won't pass it off as your answer. "
+            f"Turn on {WEB} and I'll look it up.")
+    return General(said, "cannot", read(question, seed).object)
 
 
 def _in_their_capitals(made: General, asked: str) -> General:

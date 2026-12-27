@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_known, composer_reference as reference
+from tessellate.ai import composer_known, composer_scope, composer_reference as reference
 from tessellate.ai.composer_request import Request, choose
 
 _MINE = r"\b(?:i|im|i'm|ive|i've)\b"
@@ -44,7 +44,14 @@ def urgent(text: str) -> str | None:
         return None
     if wanted == "stroke signs" and re.search(r"\b(?:seizure|fit)\b", said, re.I):
         wanted = "someone is having a seizure"
-    return next((c["answer"] for c in composer_known.cards("advice") if wanted in c["ask"]), None)
+    card = next((c for c in composer_known.cards("advice") if wanted in c["ask"]), None)
+    if card is None or not (other := composer_scope.beyond(said, card)):
+        return card and card["answer"]
+    #: CPR or choking steps for a grown-up can harm a baby or an animal: the card written for them, else only who to call.
+    if own := composer_known.written("facts", said.rstrip(" ?.!")):
+        return own["answer"]
+    who = "**Ring a vet now.**" if composer_scope.animal(other) else "**Call your emergency number now** (000, 999, 112 or 911) and do as the operator says."
+    return f"{who} The steps I have are not written for {other}, so I won't give them to you as if they were."
 
 
 # --- two sides -----------------------------------------------------------------

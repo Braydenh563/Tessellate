@@ -346,7 +346,7 @@ def _in_base(n: int, low: str, found: re.Match) -> str | None:
 #: (what is asked, the numbers it applies to, what says it), tried in this order.
 _FACTS = (
     (re.compile(r"\bprime factors?\b|\bprime factori[sz]ation\b|\bproduct of (?:its )?primes?\b"), lambda n: True, _prime_factors),
-    (re.compile(r"\bprime\b"), lambda n: True, _primality),
+    (re.compile(r"\bprime\b(?! ministers?\b)"), lambda n: True, _primality),
     (re.compile(r"\b(?:factors|divisors) of\b"), lambda n: 0 < n <= 10**9, _factors),
     (re.compile(r"\b(?:times tables?|multiplication table)\b"), lambda n: n <= 1000, _times_table),
     (re.compile(r"\b(?:roman numerals?)\b"), lambda n: 0 < n < 4000, _in_roman),

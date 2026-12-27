@@ -11,7 +11,7 @@ from __future__ import annotations
 import functools
 import re
 
-from tessellate.ai import composer_known, composer_words_alike as likeness
+from tessellate.ai import composer_known, composer_scope, composer_words_alike as likeness
 from tessellate.ai.personal import must_be_exact
 
 #: Words that say how it is asked and not of what: "are grapes bad for cats" is "can cats eat grapes".
@@ -30,8 +30,14 @@ _KINDS = ((_WHAT_HAPPENS, "what happens"), (re.compile(r"\bhow (?:much|many)\b|\
 _NO_CARD = frozenset({"maths", "draft", "urgent", "cannot", "feeling", "social", "game", "reword", "vague"})
 
 
+#: "World war one", "the First World War" and "WW1" are one war.
+_WAR_NAMED = re.compile(r"\b(?:world war (one|two|1|2|ii|i)|(first|second) world war|ww(1|2))\b")
+_WAR_NUMBER = {"one": 1, "1": 1, "i": 1, "first": 1, "two": 2, "2": 2, "ii": 2, "second": 2}
+
+
 def turns_on(text: str) -> list[str]:
     """The words a question of this sort turns on, as typed."""
+    text = _WAR_NAMED.sub(lambda m: f"world war {_WAR_NUMBER[m[1] or m[2] or m[3]]}", text.lower())
     words = re.findall(r"[a-z]+|\d+", _IN_THAT_TIME.sub("", text.lower().replace("’", "").replace("'", "")))
     return [w for w in words if w in _TURNING or not (likeness.is_small(w) or w in _THE_ASKING)]
 
@@ -154,23 +160,19 @@ def _no_measure(question: str, card: dict, text: str) -> bool:
     return bool(_OF_MEASURE.match(question)) and not _A_FIGURE.search(text) and all(_kind(ask) in ("what", "why", "named") for ask in card["ask"])
 
 
-def _whole(question: str, card: dict) -> bool:
-    """Whether the card's askings have every word the question turns on, and ask the same of it."""
-    held = frozenset().union(*map(_turns_on, card["ask"]))
-    return _turns_on(question) <= held and any(_kind(ask) in ("named", _kind(question)) for ask in card["ask"])
-
-
 def stands(question: str, kind: str, text: str, loose: bool, near: bool) -> bool:
     """Whether an answer may be given to this question; `near` when it is only a card close to the words."""
     if kind in _NO_CARD:
         return True
     card = card_of(text)
     if must_be_exact(question):
-        return not near and card is not None and written_for(question, card)  # `exact` finds it, and says it as the answer it is
+        return not near and card is not None and written_for(question, card) and not composer_scope.beyond(question, card)  # `exact` finds it
     if card is None:
         return True
+    if composer_scope.beyond(question, card):
+        return False
     if _no_measure(question, card, text):
         return False
     if near:
-        return _whole(question, card) and not _named_elsewhere(question, card)
+        return not _named_elsewhere(question, card)
     return not (loose and _named_elsewhere(question, card))
