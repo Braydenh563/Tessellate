@@ -1482,7 +1482,7 @@ blend.room.open = (projects, due) => {
     const box = blend.el("input", "");
     box.type = "checkbox";
     box.addEventListener("change", () => tick(box));
-    return blend.el("li", "", blend.el("label", "", box, blend.el("span", "", words)), where);
+    return blend.el("li", "", blend.el("label", "", box, blend.el("span", "blend-task-words", words)), where);
   };
   const rows = projects.flatMap((project) => project.tasks.filter((t) => !t.done).map((task) => {
     const where = blend.link({ id: project.entry_id, name: project.title });

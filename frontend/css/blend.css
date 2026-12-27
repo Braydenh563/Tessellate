@@ -344,7 +344,11 @@
     flex: none;
     min-width: 9.5rem;
   }
-  :root[data-design="blend"] .blend-main > * {
+  :root[data-design="blend"] .blend-main > :where(button),
+  :root[data-design="blend"] .blend-main > :where(div),
+  :root[data-design="blend"] .blend-main > :where(span),
+  :root[data-design="blend"] .blend-main > :where(a),
+  :root[data-design="blend"] .blend-main > :where(details) {
     display: none !important;
   }
   :root[data-design="blend"] .blend-main > .is-here {
@@ -556,7 +560,14 @@
   display: flex;
   align-items: center;
 }
-:root[data-design="blend"] #dash-hero > :not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] #dash-hero > :where(div):not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] #dash-hero > :where(button):not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] #dash-hero > :where(span):not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] #dash-hero > :where(p):not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] #dash-hero > :where(svg):not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] #dash-hero > :where(canvas):not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] #dash-hero > :where(img):not(.dash-clock, .dash-hero-text),
+:root[data-design="blend"] #dash-hero > :where(a):not(.dash-clock, .dash-hero-text),
 :root[data-design="blend"] .dash-hero-text > .dash-wordmark,
 :root[data-design="blend"] .dash-clock-time,
 :root[data-design="blend"] #dash-find,
@@ -1273,7 +1284,13 @@
   padding: 0;
   border: 0;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :not(.entry-date, .category) {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(span):not(.entry-date, .category),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(button):not(.entry-date, .category),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(a):not(.entry-date, .category),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(div):not(.entry-date, .category),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(i):not(.entry-date, .category),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(time):not(.entry-date, .category),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(small):not(.entry-date, .category) {
   display: none;
 }
 :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) .entry-date {
@@ -1431,7 +1448,12 @@
 :root[data-design="blend"] .sheet-card-page {
   background: var(--ground);
 }
-:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page > :first-child,
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page > :where(div):first-child,
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page > :where(header):first-child,
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page > :where(h2):first-child,
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page > :where(h3):first-child,
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page > :where(button):first-child,
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-card-page > :where(p):first-child,
 :root[data-design="blend"] .note-page-bar {
   background: var(--ground);
   border: 0;
@@ -1499,7 +1521,13 @@
 :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta {
   gap: 0;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > * {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(span),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(button),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(a),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(div),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(i),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(time),
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :where(small) {
   flex: 0 0 1.4rem;
 }
 :root[data-design="blend"] .blend-more {
@@ -1565,7 +1593,20 @@
     grid-template-columns: minmax(0, 1fr) 16rem;
     column-gap: 2.5rem;
   }
-  :root[data-design="blend"] .msg.assistant > * {
+  :root[data-design="blend"] .msg.assistant > :where(div),
+  :root[data-design="blend"] .msg.assistant > :where(section),
+  :root[data-design="blend"] .msg.assistant > :where(aside),
+  :root[data-design="blend"] .msg.assistant > :where(details),
+  :root[data-design="blend"] .msg.assistant > :where(p),
+  :root[data-design="blend"] .msg.assistant > :where(span),
+  :root[data-design="blend"] .msg.assistant > :where(button),
+  :root[data-design="blend"] .msg.assistant > :where(ul),
+  :root[data-design="blend"] .msg.assistant > :where(ol),
+  :root[data-design="blend"] .msg.assistant > :where(nav),
+  :root[data-design="blend"] .msg.assistant > :where(figure),
+  :root[data-design="blend"] .msg.assistant > :where(pre),
+  :root[data-design="blend"] .msg.assistant > :where(blockquote),
+  :root[data-design="blend"] .msg.assistant > :where(table) {
     grid-column: 1;
   }
   :root[data-design="blend"] .msg.assistant > .blend-sources {
@@ -1998,12 +2039,29 @@
   :root[data-design="blend"] #chat-sidebar {
     padding-inline: 0;
   }
-  :root[data-design="blend"] #chat-sidebar > :not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle) {
+  :root[data-design="blend"] #chat-sidebar > :where(div):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(button):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(ul):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(p):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(nav):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(section):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(span):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(input):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(a):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle),
+  :root[data-design="blend"] #chat-sidebar > :where(details):not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle) {
     margin-inline: 0.75rem;
     width: auto;
   }
 }
-:root[data-design="blend"] .timeline-scrubber-svg * {
+:root[data-design="blend"] .timeline-scrubber-svg :where(path),
+:root[data-design="blend"] .timeline-scrubber-svg :where(rect),
+:root[data-design="blend"] .timeline-scrubber-svg :where(line),
+:root[data-design="blend"] .timeline-scrubber-svg :where(circle),
+:root[data-design="blend"] .timeline-scrubber-svg :where(text),
+:root[data-design="blend"] .timeline-scrubber-svg :where(g),
+:root[data-design="blend"] .timeline-scrubber-svg :where(polyline),
+:root[data-design="blend"] .timeline-scrubber-svg :where(polygon),
+:root[data-design="blend"] .timeline-scrubber-svg :where(title) {
   fill: color-mix(in srgb, var(--ink) 28%, transparent);
   stroke: none;
 }
@@ -2199,7 +2257,11 @@
   :root[data-design="blend"] #reminder-groups {
     max-width: 52rem;
   }
-  :root[data-design="blend"] .blend-main > * {
+  :root[data-design="blend"] .blend-main > :where(button),
+  :root[data-design="blend"] .blend-main > :where(div),
+  :root[data-design="blend"] .blend-main > :where(span),
+  :root[data-design="blend"] .blend-main > :where(a),
+  :root[data-design="blend"] .blend-main > :where(details) {
     background: var(--accent);
     color: var(--on-accent);
     font-weight: 600;
@@ -2481,10 +2543,108 @@
   color: var(--ink);
 }
 /* The words a past note bears on, and the note itself, lit together. */
-::highlight(blend-said) {
+:where(p)::highlight(blend-said),
+:where(li)::highlight(blend-said),
+:where(span)::highlight(blend-said),
+:where(a)::highlight(blend-said),
+:where(strong)::highlight(blend-said),
+:where(em)::highlight(blend-said),
+:where(b)::highlight(blend-said),
+:where(i)::highlight(blend-said),
+:where(u)::highlight(blend-said),
+:where(s)::highlight(blend-said),
+:where(del)::highlight(blend-said),
+:where(ins)::highlight(blend-said),
+:where(mark)::highlight(blend-said),
+:where(code)::highlight(blend-said),
+:where(pre)::highlight(blend-said),
+:where(h1)::highlight(blend-said),
+:where(h2)::highlight(blend-said),
+:where(h3)::highlight(blend-said),
+:where(h4)::highlight(blend-said),
+:where(h5)::highlight(blend-said),
+:where(h6)::highlight(blend-said),
+:where(blockquote)::highlight(blend-said),
+:where(td)::highlight(blend-said),
+:where(th)::highlight(blend-said),
+:where(div)::highlight(blend-said),
+:where(sup)::highlight(blend-said),
+:where(sub)::highlight(blend-said),
+:where(kbd)::highlight(blend-said),
+:where(small)::highlight(blend-said),
+:where(dt)::highlight(blend-said),
+:where(dd)::highlight(blend-said),
+:where(summary)::highlight(blend-said),
+:where(caption)::highlight(blend-said),
+:where(button)::highlight(blend-said),
+:where(label)::highlight(blend-said),
+:where(figcaption)::highlight(blend-said),
+:where(q)::highlight(blend-said),
+:where(abbr)::highlight(blend-said),
+:where(samp)::highlight(blend-said),
+:where(var)::highlight(blend-said),
+:where(cite)::highlight(blend-said),
+:where(dfn)::highlight(blend-said),
+:where(time)::highlight(blend-said),
+:where(font)::highlight(blend-said),
+:where(text)::highlight(blend-said),
+:where(section)::highlight(blend-said),
+:where(aside)::highlight(blend-said),
+:where(details)::highlight(blend-said),
+:where(figure)::highlight(blend-said),
+:where(tspan)::highlight(blend-said) {
   text-decoration: underline 1.5px color-mix(in srgb, currentcolor 40%, transparent);
 }
-::highlight(blend-lit) {
+:where(p)::highlight(blend-lit),
+:where(li)::highlight(blend-lit),
+:where(span)::highlight(blend-lit),
+:where(a)::highlight(blend-lit),
+:where(strong)::highlight(blend-lit),
+:where(em)::highlight(blend-lit),
+:where(b)::highlight(blend-lit),
+:where(i)::highlight(blend-lit),
+:where(u)::highlight(blend-lit),
+:where(s)::highlight(blend-lit),
+:where(del)::highlight(blend-lit),
+:where(ins)::highlight(blend-lit),
+:where(mark)::highlight(blend-lit),
+:where(code)::highlight(blend-lit),
+:where(pre)::highlight(blend-lit),
+:where(h1)::highlight(blend-lit),
+:where(h2)::highlight(blend-lit),
+:where(h3)::highlight(blend-lit),
+:where(h4)::highlight(blend-lit),
+:where(h5)::highlight(blend-lit),
+:where(h6)::highlight(blend-lit),
+:where(blockquote)::highlight(blend-lit),
+:where(td)::highlight(blend-lit),
+:where(th)::highlight(blend-lit),
+:where(div)::highlight(blend-lit),
+:where(sup)::highlight(blend-lit),
+:where(sub)::highlight(blend-lit),
+:where(kbd)::highlight(blend-lit),
+:where(small)::highlight(blend-lit),
+:where(dt)::highlight(blend-lit),
+:where(dd)::highlight(blend-lit),
+:where(summary)::highlight(blend-lit),
+:where(caption)::highlight(blend-lit),
+:where(button)::highlight(blend-lit),
+:where(label)::highlight(blend-lit),
+:where(figcaption)::highlight(blend-lit),
+:where(q)::highlight(blend-lit),
+:where(abbr)::highlight(blend-lit),
+:where(samp)::highlight(blend-lit),
+:where(var)::highlight(blend-lit),
+:where(cite)::highlight(blend-lit),
+:where(dfn)::highlight(blend-lit),
+:where(time)::highlight(blend-lit),
+:where(font)::highlight(blend-lit),
+:where(text)::highlight(blend-lit),
+:where(section)::highlight(blend-lit),
+:where(aside)::highlight(blend-lit),
+:where(details)::highlight(blend-lit),
+:where(figure)::highlight(blend-lit),
+:where(tspan)::highlight(blend-lit) {
   background-color: color-mix(in srgb, var(--accent) 32%, transparent);
 }
 :root[data-design="blend"] .blend-gloss.is-lit > q {
@@ -2580,7 +2740,10 @@
     justify-content: center;
     width: 2.75rem;
   }
-  :root[data-design="blend"] .blend-find > :not(i) {
+  :root[data-design="blend"] .blend-find > :where(span):not(i),
+  :root[data-design="blend"] .blend-find > :where(kbd):not(i),
+  :root[data-design="blend"] .blend-find > :where(b):not(i),
+  :root[data-design="blend"] .blend-find > :where(small):not(i) {
     display: none;
   }
   :root[data-design="blend"] .blend-parts {
@@ -2658,7 +2821,17 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
-  :root[data-design="blend"] #tab-library > .blend-side > * {
+  :root[data-design="blend"] #tab-library > .blend-side > :where(div),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(nav),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(section),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(ul),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(button),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(details),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(label),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(input),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(span),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(p),
+  :root[data-design="blend"] #tab-library > .blend-side > :where(a) {
     display: flex;
     flex-flow: row nowrap;
     flex: none;
@@ -2738,7 +2911,10 @@
     color: var(--ink);
     font-size: 1.125rem;
   }
-  :root[data-design="blend"] #top-bar .blend-find > :not(i) {
+  :root[data-design="blend"] #top-bar .blend-find > :where(span):not(i),
+  :root[data-design="blend"] #top-bar .blend-find > :where(kbd):not(i),
+  :root[data-design="blend"] #top-bar .blend-find > :where(b):not(i),
+  :root[data-design="blend"] #top-bar .blend-find > :where(small):not(i) {
     display: none;
   }
   :root[data-design="blend"] .blend-line,
@@ -2861,7 +3037,36 @@
   :root[data-design="blend"] #settings-modal .modal-nav {
     padding: 2px 0.75rem 1.5rem;
   }
-  :root[data-design="blend"] #settings-modal .settings-section > * {
+  :root[data-design="blend"] #settings-modal .settings-section > :where(nav),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(p),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(div),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(details),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(section),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(button),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(label),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(input),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(select),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(textarea),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(h2),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(h3),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(h4),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(span),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(a),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(ul),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(ol),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(table),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(hr),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(form),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(fieldset),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(pre),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(dl),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(figure),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(canvas),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(img),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(aside),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(summary),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(article),
+  :root[data-design="blend"] #settings-modal .settings-section > :where(blockquote) {
     max-width: 46rem;
   }
   /* One place is chosen at a time: with Settings open it is Settings. */
@@ -2899,7 +3104,36 @@
     column-gap: 3rem;
     align-content: start;
   }
-  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > * {
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(nav),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(p),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(div),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(details),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(section),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(button),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(label),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(input),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(select),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(textarea),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(h2),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(h3),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(h4),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(span),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(a),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(ul),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(ol),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(table),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(hr),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(form),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(fieldset),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(pre),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(dl),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(figure),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(canvas),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(img),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(aside),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(summary),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(article),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .settings-section > :where(blockquote) {
     grid-column: 1;
     min-width: 0;
   }
@@ -2916,7 +3150,10 @@
     box-shadow: none;
     backdrop-filter: none;
   }
-  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .pane-tabs-bar > :not(.pane-tabs),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .pane-tabs-bar > :where(button):not(.pane-tabs),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .pane-tabs-bar > :where(div):not(.pane-tabs),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .pane-tabs-bar > :where(span):not(.pane-tabs),
+  :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .pane-tabs-bar > :where(a):not(.pane-tabs),
   :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .pane-tabs .ph {
     display: none;
   }
@@ -2943,7 +3180,7 @@
     font-size: var(--text-sm);
     font-weight: 400;
     text-align: left;
-    &::after {
+    &:where(button)::after {
       content: none;
     }
   }
@@ -2962,7 +3199,12 @@
   border-radius: 0;
   box-shadow: none;
 }
-:root[data-design="blend"] #library-skills-section .skills-col > * {
+:root[data-design="blend"] #library-skills-section .skills-col > :where(article),
+:root[data-design="blend"] #library-skills-section .skills-col > :where(div),
+:root[data-design="blend"] #library-skills-section .skills-col > :where(p),
+:root[data-design="blend"] #library-skills-section .skills-col > :where(button),
+:root[data-design="blend"] #library-skills-section .skills-col > :where(section),
+:root[data-design="blend"] #library-skills-section .skills-col > :where(li) {
   background: none;
   border: 0;
   border-top: 1px solid var(--line);
@@ -3002,7 +3244,21 @@
 :root[data-design="blend"] #doc-list > .doc-item.active {
   background: color-mix(in srgb, var(--ink) 13%, transparent);
 }
-:root[data-design="blend"] #doc-list > .doc-item.active * {
+:root[data-design="blend"] #doc-list > .doc-item.active :where(div),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(span),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(button),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(i),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(a),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(b),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(strong),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(small),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(mark),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(em),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(svg),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(path),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(kbd),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(input),
+:root[data-design="blend"] #doc-list > .doc-item.active :where(label) {
   color: var(--ink);
 }
 @media (min-width: 600px) {
@@ -3070,7 +3326,12 @@
   /* The chosen place is ink here as it is on the rail. */
   :root[data-design="blend"] #phone-tab-dock :where(#tab-bar > button.active):is(#tab-bar > button.active, .phone-tab-more.active),
   :root[data-design="blend"] #phone-tab-dock :where(.phone-tab-more.active):is(#tab-bar > button.active, .phone-tab-more.active),
-  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) * {
+  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(i),
+  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(span),
+  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(b),
+  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(small),
+  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(svg),
+  :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) :where(path) {
     color: var(--ink) !important;
   }
   :root[data-design="blend"] #phone-tab-dock :is(#tab-bar > button.active, .phone-tab-more.active) .tab-label {
@@ -3092,7 +3353,11 @@
 :root[data-design="blend"] #dash-submessage .dash-pattern-words {
   font-size: 0;
 }
-:root[data-design="blend"] #dash-submessage .dash-pattern-words > * {
+:root[data-design="blend"] #dash-submessage .dash-pattern-words > :where(a),
+:root[data-design="blend"] #dash-submessage .dash-pattern-words > :where(span),
+:root[data-design="blend"] #dash-submessage .dash-pattern-words > :where(strong),
+:root[data-design="blend"] #dash-submessage .dash-pattern-words > :where(b),
+:root[data-design="blend"] #dash-submessage .dash-pattern-words > :where(button) {
   font-size: var(--text-base);
 }
 :root[data-design="blend"] #dash-submessage > [data-bit="patterns"] {
@@ -3142,7 +3407,12 @@
     gap: 0 1.25rem;
     margin-bottom: 1rem !important;
   }
-  :root[data-design="blend"] #dash-submessage > * {
+  :root[data-design="blend"] #dash-submessage > :where(span),
+  :root[data-design="blend"] #dash-submessage > :where(a),
+  :root[data-design="blend"] #dash-submessage > :where(p),
+  :root[data-design="blend"] #dash-submessage > :where(div),
+  :root[data-design="blend"] #dash-submessage > :where(button),
+  :root[data-design="blend"] #dash-submessage > :where(b) {
     flex: none;
   }
 }
@@ -3169,7 +3439,39 @@
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root[data-design="blend"] * {
+  :root[data-design="blend"] :where(div),
+  :root[data-design="blend"] :where(header),
+  :root[data-design="blend"] :where(nav),
+  :root[data-design="blend"] :where(aside),
+  :root[data-design="blend"] :where(section),
+  :root[data-design="blend"] :where(article),
+  :root[data-design="blend"] :where(dialog),
+  :root[data-design="blend"] :where(details),
+  :root[data-design="blend"] :where(summary),
+  :root[data-design="blend"] :where(button),
+  :root[data-design="blend"] :where(span),
+  :root[data-design="blend"] :where(ul),
+  :root[data-design="blend"] :where(ol),
+  :root[data-design="blend"] :where(li),
+  :root[data-design="blend"] :where(menu),
+  :root[data-design="blend"] :where(form),
+  :root[data-design="blend"] :where(footer),
+  :root[data-design="blend"] :where(main),
+  :root[data-design="blend"] :where(label),
+  :root[data-design="blend"] :where(p),
+  :root[data-design="blend"] :where(a),
+  :root[data-design="blend"] :where(input),
+  :root[data-design="blend"] :where(select),
+  :root[data-design="blend"] :where(textarea),
+  :root[data-design="blend"] :where(canvas),
+  :root[data-design="blend"] :where(figure),
+  :root[data-design="blend"] :where(table),
+  :root[data-design="blend"] :where(h1),
+  :root[data-design="blend"] :where(h2),
+  :root[data-design="blend"] :where(h3),
+  :root[data-design="blend"] :where(i),
+  :root[data-design="blend"] :where(img),
+  :root[data-design="blend"] :where(svg) {
     backdrop-filter: none !important;
   }
 }
@@ -3180,7 +3482,11 @@
   }
 }
 /* An answer's foot: words, one after another, no rules between them; the next question is a link you press. */
-:root[data-design="blend"] .answer-foot-bar > * {
+:root[data-design="blend"] .answer-foot-bar > :where(button),
+:root[data-design="blend"] .answer-foot-bar > :where(div),
+:root[data-design="blend"] .answer-foot-bar > :where(span),
+:root[data-design="blend"] .answer-foot-bar > :where(details),
+:root[data-design="blend"] .answer-foot-bar > :where(a) {
   border: 0;
 }
 :root[data-design="blend"] .answer-foot-bar > .answer-foot-chip {
@@ -3425,7 +3731,17 @@
     justify-content: center;
     padding-top: 2.5rem;
   }
-  :root[data-design="blend"] #capture > * {
+  :root[data-design="blend"] #capture > :where(div),
+  :root[data-design="blend"] #capture > :where(p),
+  :root[data-design="blend"] #capture > :where(aside),
+  :root[data-design="blend"] #capture > :where(nav),
+  :root[data-design="blend"] #capture > :where(section),
+  :root[data-design="blend"] #capture > :where(form),
+  :root[data-design="blend"] #capture > :where(details),
+  :root[data-design="blend"] #capture > :where(span),
+  :root[data-design="blend"] #capture > :where(button),
+  :root[data-design="blend"] #capture > :where(label),
+  :root[data-design="blend"] #capture > :where(ul) {
     grid-column: 1;
   }
   :root[data-design="blend"] #capture > .dock {
@@ -3648,7 +3964,10 @@
   gap: 0.45rem;
   font: 400 1rem / 1.55 var(--own-words);
 }
-:root[data-design="blend"] #palette-card .blend-peek > * {
+:root[data-design="blend"] #palette-card .blend-peek > :where(b),
+:root[data-design="blend"] #palette-card .blend-peek > :where(p),
+:root[data-design="blend"] #palette-card .blend-peek > :where(div),
+:root[data-design="blend"] #palette-card .blend-peek > :where(span) {
   margin: 0;
 }
 :root[data-design="blend"] #palette-card .blend-peek > b {
@@ -3723,7 +4042,15 @@
   :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock {
     justify-content: flex-start;
   }
-  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :not(.dock-identity) {
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(div):not(.dock-identity),
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(span):not(.dock-identity),
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(button):not(.dock-identity),
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(details):not(.dock-identity),
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(nav):not(.dock-identity),
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(label):not(.dock-identity),
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(a):not(.dock-identity),
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(input):not(.dock-identity),
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :where(select):not(.dock-identity) {
     flex: 0 0 auto;
     margin: 0;
   }
@@ -3759,17 +4086,6 @@
 }
 :root[data-design="blend"] .questions-lead {
   margin: 0;
-}
-/* The words you type are yours in the live editor too. */
-:root[data-design="blend"] #capture .note-surface .cm-editor,
-:root[data-design="blend"] #capture .note-surface .cm-content {
-  background: none;
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-  font-family: var(--own-words);
-  font-size: 1.125rem;
-  line-height: 1.65;
 }
 :root[data-design="blend"] #capture .note-surface :where(.cm-content):is(.cm-content, .cm-line:not([class*="cm-md-"])),
 :root[data-design="blend"] #capture .note-surface :where(.cm-line:not([class*="cm-md-"])):is(.cm-content, .cm-line:not([class*="cm-md-"])) {
@@ -3808,13 +4124,20 @@
   height: 3px;
 }
 /* Find's foot is one quiet line inside the box. */
-:root[data-design="blend"] #palette-card > :last-child:not(.palette-body) {
+:root[data-design="blend"] #palette-card > :where(p):last-child:not(.palette-body),
+:root[data-design="blend"] #palette-card > :where(div):last-child:not(.palette-body),
+:root[data-design="blend"] #palette-card > :where(footer):last-child:not(.palette-body),
+:root[data-design="blend"] #palette-card > :where(span):last-child:not(.palette-body) {
   margin: 0;
   padding: 0.5rem 0.75rem;
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
-:root[data-design="blend"] #palette-card .palette-body > * + * {
+:root[data-design="blend"] #palette-card .palette-body > * + :where(div),
+:root[data-design="blend"] #palette-card .palette-body > * + :where(ul),
+:root[data-design="blend"] #palette-card .palette-body > * + :where(section),
+:root[data-design="blend"] #palette-card .palette-body > * + :where(aside),
+:root[data-design="blend"] #palette-card .palette-body > * + :where(p) {
   background: none;
   border: 0;
   border-left: 1px solid var(--line);
@@ -3840,7 +4163,12 @@
   text-align: left;
 }
 :root[data-design="blend"] .library-chip.active,
-:root[data-design="blend"] .library-chip.active * {
+:root[data-design="blend"] .library-chip.active :where(i),
+:root[data-design="blend"] .library-chip.active :where(span),
+:root[data-design="blend"] .library-chip.active :where(b),
+:root[data-design="blend"] .library-chip.active :where(small),
+:root[data-design="blend"] .library-chip.active :where(strong),
+:root[data-design="blend"] .library-chip.active :where(button) {
   color: var(--ink) !important;
 }
 :root[data-design="blend"] .library-chip > span:has(> i) {
@@ -4000,6 +4328,9 @@
 :root[data-design="blend"] .note-edit-surface :where(.cm-line:not([class*="cm-md-"])):is(.cm-content, .cm-line:not([class*="cm-md-"])) {
   padding-inline: 0;
 }
+/* The words you type are yours in the live editor too, on Capture and on a note's page. */
+:root[data-design="blend"] #capture .note-surface .cm-editor,
+:root[data-design="blend"] #capture .note-surface .cm-content,
 :root[data-design="blend"] .note-edit-surface :where(.cm-editor):is(.cm-editor, .cm-content, textarea),
 :root[data-design="blend"] .note-edit-surface :where(.cm-content):is(.cm-editor, .cm-content, textarea),
 :root[data-design="blend"] .note-edit-surface :where(textarea):is(.cm-editor, .cm-content, textarea) {
@@ -4036,7 +4367,22 @@
   gap: 0.75rem;
   align-items: center;
 }
-:root[data-design="blend"] .blend-page-list .inline-action > * {
+:root[data-design="blend"] .blend-page-list .inline-action > :where(div),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(span),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(p),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(button),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(label),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(input),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(select),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(ul),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(ol),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(a),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(details),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(small),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(strong),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(textarea),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(img),
+:root[data-design="blend"] .blend-page-list .inline-action > :where(h4) {
   flex: 1 1 100%;
   margin: 0;
 }
@@ -4088,7 +4434,15 @@
     width: auto;
     min-width: 0;
   }
-  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :not(.dock-find) {
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(div):not(.dock-find),
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(span):not(.dock-find),
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(button):not(.dock-find),
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(details):not(.dock-find),
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(nav):not(.dock-find),
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(label):not(.dock-find),
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(a):not(.dock-find),
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(input):not(.dock-find),
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :where(select):not(.dock-find) {
     flex: 0 0 auto;
     width: auto;
   }
@@ -4153,7 +4507,12 @@
 :root[data-design="blend"] .lock-overlay {
   background: var(--ground);
 }
-:root[data-design="blend"] .blend-floor-says > * {
+:root[data-design="blend"] .blend-floor-says > :where(p),
+:root[data-design="blend"] .blend-floor-says > :where(div),
+:root[data-design="blend"] .blend-floor-says > :where(span),
+:root[data-design="blend"] .blend-floor-says > :where(button),
+:root[data-design="blend"] .blend-floor-says > :where(a),
+:root[data-design="blend"] .blend-floor-says > :where(nav) {
   pointer-events: auto;
 }
 
@@ -4294,7 +4653,15 @@
     height: auto !important;
     padding: 0.4rem 0;
   }
-  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > * {
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(div),
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(span),
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(button),
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(details),
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(nav),
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(label),
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(a),
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(input),
+  :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > :where(select) {
     flex: 0 0 auto;
     width: auto;
     min-width: max-content;
@@ -4445,7 +4812,9 @@
 :root[data-design="blend"] #chat-aside .chat-sources-grid {
   padding: 0;
 }
-:root[data-design="blend"] #chat-aside .answer-related-chips > * {
+:root[data-design="blend"] #chat-aside .answer-related-chips > :where(button),
+:root[data-design="blend"] #chat-aside .answer-related-chips > :where(a),
+:root[data-design="blend"] #chat-aside .answer-related-chips > :where(span) {
   background: none;
   border: 0;
   padding-inline: 0;
@@ -4468,7 +4837,17 @@
   background: none;
   border: 0;
 }
-:root[data-design="blend"] #chat-aside .record-card > :not(.chat-source-index, .entry-title) {
+:root[data-design="blend"] #chat-aside .record-card > :where(div):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(span):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(p):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(button):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(img):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(ul):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(a):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(details):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(small):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(i):not(.chat-source-index, .entry-title),
+:root[data-design="blend"] #chat-aside .record-card > :where(label):not(.chat-source-index, .entry-title) {
   grid-column: 2;
 }
 /* What to ask next is offered, not urged: it reads in ink, and the accent stays with Send. */
@@ -4624,7 +5003,15 @@
 :root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.contact-born {
   flex-flow: column;
 
-  & > * {
+  & > :where(span),
+  & > :where(a),
+  & > :where(p),
+  & > :where(div),
+  & > :where(button),
+  & > :where(i),
+  & > :where(strong),
+  & > :where(time),
+  & > :where(input) {
     flex: none;
   }
 }
@@ -4660,7 +5047,14 @@
   font-weight: 400;
   line-height: 1.6875rem;
 }
-:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :not(strong) {
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :where(span):not(strong),
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :where(time):not(strong),
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :where(em):not(strong),
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :where(button):not(strong),
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :where(a):not(strong),
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :where(i):not(strong),
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :where(small):not(strong),
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :where(b):not(strong) {
   grid-area: 1 / 3;
   margin-block: -0.25rem;
 }
@@ -4960,7 +5354,12 @@
   margin: 0;
   accent-color: var(--muted);
 }
-:root[data-design="blend"] .blend-room-part li > :last-child {
+:root[data-design="blend"] .blend-room-part li > :where(label):last-child,
+:root[data-design="blend"] .blend-room-part li > :where(a):last-child,
+:root[data-design="blend"] .blend-room-part li > :where(button):last-child,
+:root[data-design="blend"] .blend-room-part li > :where(span):last-child,
+:root[data-design="blend"] .blend-room-part li > :where(div):last-child,
+:root[data-design="blend"] .blend-room-part li > :where(small):last-child {
   flex: none;
   max-width: 45%;
   overflow: hidden;
@@ -4983,7 +5382,7 @@
   color: var(--ink);
   text-decoration: underline;
 }
-:root[data-design="blend"] .blend-room-part li:has(:checked) > label > span {
+:root[data-design="blend"] .blend-room-part li:has(:checked) > label > span.blend-task-words {
   color: var(--muted);
   text-decoration: line-through;
 }
@@ -5084,7 +5483,18 @@
     color: var(--muted);
     font-size: var(--text-sm);
   }
-  :root[data-design="blend"] details.blend-room-part[open] > :last-child {
+  :root[data-design="blend"] details.blend-room-part[open] > :where(ul):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(ol):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(div):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(p):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(section):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(a):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(span):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(table):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(blockquote):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(button):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(dl):last-child,
+  :root[data-design="blend"] details.blend-room-part[open] > :where(figure):last-child {
     margin-bottom: 1rem;
   }
 }
@@ -5137,7 +5547,23 @@
 :root[data-design="blend"] .entity-card .entity-section[hidden] {
   display: none;
 }
-:root[data-design="blend"] .entity-card .entity-section > * {
+:root[data-design="blend"] .entity-card .entity-section > :where(h3),
+:root[data-design="blend"] .entity-card .entity-section > :where(h4),
+:root[data-design="blend"] .entity-card .entity-section > :where(div),
+:root[data-design="blend"] .entity-card .entity-section > :where(p),
+:root[data-design="blend"] .entity-card .entity-section > :where(ul),
+:root[data-design="blend"] .entity-card .entity-section > :where(ol),
+:root[data-design="blend"] .entity-card .entity-section > :where(button),
+:root[data-design="blend"] .entity-card .entity-section > :where(span),
+:root[data-design="blend"] .entity-card .entity-section > :where(a),
+:root[data-design="blend"] .entity-card .entity-section > :where(details),
+:root[data-design="blend"] .entity-card .entity-section > :where(label),
+:root[data-design="blend"] .entity-card .entity-section > :where(input),
+:root[data-design="blend"] .entity-card .entity-section > :where(textarea),
+:root[data-design="blend"] .entity-card .entity-section > :where(form),
+:root[data-design="blend"] .entity-card .entity-section > :where(section),
+:root[data-design="blend"] .entity-card .entity-section > :where(dl),
+:root[data-design="blend"] .entity-card .entity-section > :where(select) {
   grid-column: 2;
 }
 :root[data-design="blend"] .entity-card .entity-section > .entity-section-title {
@@ -5178,7 +5604,23 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0.4rem;
   }
-  :root[data-design="blend"] .entity-card .entity-section > *,
+  :root[data-design="blend"] .entity-card .entity-section > :where(h3),
+  :root[data-design="blend"] .entity-card .entity-section > :where(h4),
+  :root[data-design="blend"] .entity-card .entity-section > :where(div),
+  :root[data-design="blend"] .entity-card .entity-section > :where(p),
+  :root[data-design="blend"] .entity-card .entity-section > :where(ul),
+  :root[data-design="blend"] .entity-card .entity-section > :where(ol),
+  :root[data-design="blend"] .entity-card .entity-section > :where(button),
+  :root[data-design="blend"] .entity-card .entity-section > :where(span),
+  :root[data-design="blend"] .entity-card .entity-section > :where(a),
+  :root[data-design="blend"] .entity-card .entity-section > :where(details),
+  :root[data-design="blend"] .entity-card .entity-section > :where(label),
+  :root[data-design="blend"] .entity-card .entity-section > :where(input),
+  :root[data-design="blend"] .entity-card .entity-section > :where(textarea),
+  :root[data-design="blend"] .entity-card .entity-section > :where(form),
+  :root[data-design="blend"] .entity-card .entity-section > :where(section),
+  :root[data-design="blend"] .entity-card .entity-section > :where(dl),
+  :root[data-design="blend"] .entity-card .entity-section > :where(select),
   :root[data-design="blend"] .entity-card .entity-section > .entity-section-title {
     grid-area: auto;
   }
@@ -5224,7 +5666,10 @@
   :root[data-design="blend"] #top-bar > .space-switcher,
   :root[data-design="blend"] #top-bar > .header-controls,
   :root[data-design="blend"] #top-bar > .blend-busy,
-  :root[data-design="blend"] #top-bar .blend-foot > * {
+  :root[data-design="blend"] #top-bar .blend-foot > :where(span),
+  :root[data-design="blend"] #top-bar .blend-foot > :where(button),
+  :root[data-design="blend"] #top-bar .blend-foot > :where(a),
+  :root[data-design="blend"] #top-bar .blend-foot > :where(div) {
     order: 3;
   }
   :root[data-design="blend"] #top-bar .blend-foot > button:last-child {
@@ -5425,13 +5870,31 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  :root[data-design="blend"] #library-grid.library-list .library-card .library-card-meta > :not(.library-card-when),
-  :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-meta > :not(.doc-list-when, .doc-list-preview, .doc-list-title) {
+  :root[data-design="blend"] #library-grid.library-list .library-card .library-card-meta > :where(span):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card .library-card-meta > :where(a):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card .library-card-meta > :where(button):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card .library-card-meta > :where(div):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card .library-card-meta > :where(i):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card .library-card-meta > :where(small):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card .library-card-meta > :where(time):not(.library-card-when),
+  :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-meta > :where(span):not(.doc-list-when, .doc-list-preview, .doc-list-title),
+  :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-meta > :where(a):not(.doc-list-when, .doc-list-preview, .doc-list-title),
+  :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-meta > :where(button):not(.doc-list-when, .doc-list-preview, .doc-list-title),
+  :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-meta > :where(div):not(.doc-list-when, .doc-list-preview, .doc-list-title),
+  :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-meta > :where(i):not(.doc-list-when, .doc-list-preview, .doc-list-title),
+  :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-meta > :where(small):not(.doc-list-when, .doc-list-preview, .doc-list-title),
+  :root[data-design="blend"] #library-docs-list:not(.library-docs-cards) .doc-list-meta > :where(time):not(.doc-list-when, .doc-list-preview, .doc-list-title) {
     grid-area: 2 / 3;
     justify-self: end;
     margin: 0;
   }
-  :root[data-design="blend"] #library-grid.library-list .library-card-bare .library-card-meta > :not(.library-card-when) {
+  :root[data-design="blend"] #library-grid.library-list .library-card-bare .library-card-meta > :where(span):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card-bare .library-card-meta > :where(a):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card-bare .library-card-meta > :where(button):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card-bare .library-card-meta > :where(div):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card-bare .library-card-meta > :where(i):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card-bare .library-card-meta > :where(small):not(.library-card-when),
+  :root[data-design="blend"] #library-grid.library-list .library-card-bare .library-card-meta > :where(time):not(.library-card-when) {
     grid-area: 2 / 2;
     justify-self: start;
   }
@@ -6067,7 +6530,10 @@
     gap: clamp(0px, 100vw - 22.5rem, 0.5rem);
     padding-inline: clamp(0.25rem, 100vw - 21.75rem, 0.75rem);
   }
-  :root[data-design="blend"] #top-bar :is(.space-switcher-caret, .header-cluster-end > :empty) {
+  :root[data-design="blend"] #top-bar :where(.space-switcher-caret):is(.space-switcher-caret, .header-cluster-end > :empty),
+  :root[data-design="blend"] #top-bar .header-cluster-end > :where(div):empty,
+  :root[data-design="blend"] #top-bar .header-cluster-end > :where(span):empty,
+  :root[data-design="blend"] #top-bar .header-cluster-end > :where(button):empty {
     display: none;
   }
   :root[data-design="blend"] #top-bar > .header-cluster-nav {
@@ -6369,7 +6835,11 @@
   :root[data-design="blend"] #top-bar > .blend-make.hidden {
     display: none;
   }
-  :root[data-design="blend"] #top-bar > .blend-make > :not(.ph) {
+  :root[data-design="blend"] #top-bar > .blend-make > :where(span):not(.ph),
+  :root[data-design="blend"] #top-bar > .blend-make > :where(kbd):not(.ph),
+  :root[data-design="blend"] #top-bar > .blend-make > :where(b):not(.ph),
+  :root[data-design="blend"] #top-bar > .blend-make > :where(i):not(.ph),
+  :root[data-design="blend"] #top-bar > .blend-make > :where(small):not(.ph) {
     display: none;
   }
   :root[data-design="blend"] :where(.dock-fab.dock-fab.dock-fab):is(.dock-fab.dock-fab.dock-fab, #top-bar > .blend-make),
@@ -6406,7 +6876,9 @@
     border-radius: inherit;
     font-size: 0;
   }
-  :root[data-design="blend"] .dock-fab.split-button > :not(.split-button-main) {
+  :root[data-design="blend"] .dock-fab.split-button > :where(span):not(.split-button-main),
+  :root[data-design="blend"] .dock-fab.split-button > :where(div):not(.split-button-main),
+  :root[data-design="blend"] .dock-fab.split-button > :where(button):not(.split-button-main) {
     display: none;
   }
   :root[data-design="blend"] #notes-new-note.dock-fab.bar-in-sight {
@@ -6622,7 +7094,12 @@
   :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) :is(#batch-cancel, #timeline-batch-done, [id$="clear-selection"], [id^="row-select-clear"]).ghost {
     order: 0;
   }
-  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end > *,
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end > :where(span),
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end > :where(button),
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end > :where(div),
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end > :where(a),
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end > :where(label),
+  :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end > :where(details),
   :root[data-design="blend"] .library-contextbar.selectbar:not(#glide):not(#glide) > .library-contextbar-end .menu-wrap {
     order: 2;
     flex: 1 1 auto;
@@ -7046,7 +7523,13 @@
   :root[data-design="blend"] #tab-reminders .notice {
     margin-bottom: 1rem;
   }
-  :root[data-design="blend"] .note-page-list .entry-meta > :first-child {
+  :root[data-design="blend"] .note-page-list .entry-meta > :where(span):first-child,
+  :root[data-design="blend"] .note-page-list .entry-meta > :where(button):first-child,
+  :root[data-design="blend"] .note-page-list .entry-meta > :where(a):first-child,
+  :root[data-design="blend"] .note-page-list .entry-meta > :where(div):first-child,
+  :root[data-design="blend"] .note-page-list .entry-meta > :where(i):first-child,
+  :root[data-design="blend"] .note-page-list .entry-meta > :where(time):first-child,
+  :root[data-design="blend"] .note-page-list .entry-meta > :where(small):first-child {
     margin-left: 0;
   }
 }
@@ -7161,7 +7644,7 @@
   }
 }
 /* What was written since yesterday is named once: the two titles and the count of the rest stand under Recently added. */
-:root[data-design="blend"] #dash-grid:has(> [data-widget="recent-notes"]) .digest-day-lines > li:not(:first-child) {
+:root[data-design="blend"] #dash-grid:has(> [data-widget="recent-notes"]) .digest-day-lines > li.digest-day-line:not(:first-child) {
   display: none;
 }
 /* The part of the year in view is the bright edge; nothing lies over the dates. */
@@ -7729,7 +8212,15 @@
     min-height: 0;
     padding: 0.75rem 0 0;
   }
-  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :not(.dock-find) {
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(div):not(.dock-find),
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(span):not(.dock-find),
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(button):not(.dock-find),
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(details):not(.dock-find),
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(nav):not(.dock-find),
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(label):not(.dock-find),
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(a):not(.dock-find),
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(input):not(.dock-find),
+  :root[data-design="blend"] #graph-card .graph-overlay > .dock > :where(select):not(.dock-find) {
     display: none;
   }
   :root[data-design="blend"] #graph-card .dock-find {
@@ -7776,7 +8267,11 @@
   :root[data-design="blend"] .blend-here > [data-of="graph"] > .dock-chip {
     display: none;
   }
-  :root[data-design="blend"] .blend-main > * {
+  :root[data-design="blend"] .blend-main > :where(button),
+  :root[data-design="blend"] .blend-main > :where(div),
+  :root[data-design="blend"] .blend-main > :where(span),
+  :root[data-design="blend"] .blend-main > :where(a),
+  :root[data-design="blend"] .blend-main > :where(details) {
     min-width: 0;
   }
   /* Two short lines, each whole: what looks through it, then where you are in time. */
@@ -7900,7 +8395,11 @@
   :root[data-design="blend"] #top-bar .blend-tools {
     margin: 0;
   }
-  :root[data-design="blend"] #top-bar .blend-tools :is(details, .menu-wrap) > :first-child:not(#glide) {
+  :root[data-design="blend"] #top-bar .blend-tools :is(details, .menu-wrap) > :where(button):first-child:not(#glide),
+  :root[data-design="blend"] #top-bar .blend-tools :is(details, .menu-wrap) > :where(summary):first-child:not(#glide),
+  :root[data-design="blend"] #top-bar .blend-tools :is(details, .menu-wrap) > :where(span):first-child:not(#glide),
+  :root[data-design="blend"] #top-bar .blend-tools :is(details, .menu-wrap) > :where(a):first-child:not(#glide),
+  :root[data-design="blend"] #top-bar .blend-tools :is(details, .menu-wrap) > :where(div):first-child:not(#glide) {
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -7913,7 +8412,10 @@
     color: var(--ink);
     font-size: 1.25rem;
   }
-  :root[data-design="blend"] #top-bar .blend-tools :is(summary, .kebab-opener) > :not(.ph-dots-three) {
+  :root[data-design="blend"] #top-bar .blend-tools :is(summary, .kebab-opener) > :where(i):not(.ph-dots-three),
+  :root[data-design="blend"] #top-bar .blend-tools :is(summary, .kebab-opener) > :where(span):not(.ph-dots-three),
+  :root[data-design="blend"] #top-bar .blend-tools :is(summary, .kebab-opener) > :where(b):not(.ph-dots-three),
+  :root[data-design="blend"] #top-bar .blend-tools :is(summary, .kebab-opener) > :where(small):not(.ph-dots-three) {
     display: none;
   }
   :root[data-design="blend"] #top-bar .blend-find.blend-find {
@@ -7942,9 +8444,25 @@
   }
   /* The rows the head has taken over. */
   :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar]:not([data-bar="notes"], [data-bar="tasks"]),
-  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(div):not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(span):not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(button):not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(details):not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(nav):not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(label):not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(a):not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(input):not(.dock-find),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :where(select):not(.dock-find),
   :root[data-design="blend"] #chat-main#chat-main:has(.chat-empty) > .chat-toolbar,
-  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(div):not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(span):not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(button):not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(details):not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(nav):not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(label):not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(a):not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(input):not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :where(select):not(.dock-identity),
   :root[data-design="blend"] #chat-main#chat-main .chat-title-line,
   :root[data-design="blend"] #capture-bar:not(.is-open) {
     display: none;
@@ -8138,7 +8656,24 @@
   :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) .checkbox-label:not(#glide) {
     padding-inline: 0;
   }
-  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > *:not(.blend-menu-head):not(#glide) {
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(button):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(label):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(div):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(a):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(span):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(p):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(hr):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(details):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(select):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(input):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(fieldset):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(section):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(summary):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(nav):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(ul):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(h3):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(h4):not(.blend-menu-head):not(#glide),
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :where(small):not(.blend-menu-head):not(#glide) {
     margin-inline: 0;
     order: 0;
   }
@@ -8288,11 +8823,29 @@
   margin-inline: auto;
   padding-block: 0;
 }
-:root[data-design="blend"] #ask > :not(#chat-results, .hidden) {
+:root[data-design="blend"] #ask > :where(div):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(p):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(button):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(section):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(details):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(span):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(nav):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(ul):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(form):not(#chat-results, .hidden),
+:root[data-design="blend"] #ask > :where(aside):not(#chat-results, .hidden) {
   width: 100%;
   max-width: 46rem;
 }
-:root[data-design="blend"] #ask:not(.is-answered) > * {
+:root[data-design="blend"] #ask:not(.is-answered) > :where(div),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(p),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(button),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(section),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(details),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(span),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(nav),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(ul),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(form),
+:root[data-design="blend"] #ask:not(.is-answered) > :where(aside) {
   margin-inline: auto;
 }
 :root[data-design="blend"] #ask .blend-asked {
