@@ -166,6 +166,25 @@ def test_every_search_box_calls_the_layer():
         assert holding and all("/js/meaning.js" in bundle for bundle in holding), box_file
 
 
+class _Letters:
+    """An embedder by letter counts: "bin" is near "Open the bin"."""
+
+    def is_ready(self) -> bool:
+        return True
+
+    def embed_many(self, texts):  # noqa: ANN001, ANN201
+        import numpy as np
+
+        out = []
+        for text in texts:
+            row = np.zeros(26, dtype="float32")
+            for ch in text.lower():
+                if "a" <= ch <= "z":
+                    row[ord(ch) - 97] += 1
+            out.append(row)
+        return out
+
+
 def test_close_in_meaning_says_when_no_model_is_on(client, monkeypatch):
     from tessellate.core import deps
 
