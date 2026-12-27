@@ -367,8 +367,7 @@ def scrub_private_leftovers(session: Session) -> None:
     database, every backup and the export zip. This merges both FTS tables
     (`optimize`); every connection has `secure_delete` on
     (`database_manager`), so the freed pages are zeroed. Then it truncates the WAL, whose old frames still hold the plaintext pages.
-    The checkpoint is best effort: a reader holding a snapshot can stop it
-    from finishing, and the next one takes it the rest of the way.
+    A reader holding a snapshot can stop that: a job then tries until it is done, and nobody's save waits for it.
     Most SQLite versions still leave a row's old copy on a page it moved off: a job then rewrites the
     file (`backup_tidy.clear_copies`), so the person who pressed Private does not wait for it.
     """
@@ -385,13 +384,7 @@ def scrub_private_leftovers(session: Session) -> None:
         session.rollback()
         logger.warning("could not clear a private note's old words now; the next start does", exc_info=True)
         return
-    raw = session.get_bind().raw_connection()
-    try:
-        raw.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    except Exception:  # noqa: BLE001  # best effort, see the docstring
-        logging.getLogger("tessellate.entries").warning("could not checkpoint after making a note private", exc_info=True)
-    finally:
-        raw.close()
+    backup_tidy.empty_log_soon(session.get_bind())
     if backup_tidy.copies_owed(session.get_bind()):
         jobs.enqueue("clear-copies", backup_tidy.clear_copies, session.get_bind(), dedupe_key="clear-copies")
 

@@ -10,11 +10,12 @@ import shutil
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import afterunlock, backup, backup_records, filecheck, txguard
+from tessellate.core import afterunlock, backup, backup_records, filecheck, jobs, txguard
 from tessellate.core.backup_read import open_file
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
@@ -36,10 +37,11 @@ PAUSE = 5.0
 LOOK_EVERY = 20_000
 
 
-def _giving_way(*connections: sqlite3.Connection) -> None:
+def _giving_way(connection: sqlite3.Connection, moved: Callable[[], bool]) -> None:
     """The copy's work stops while a request waits for its answer (the owner's lag log, 2026-12-26: the first page's
     `/insights/day` 2,999 ms and `/statistics` 3,059 beside it, one disk between them). `LONGEST_HOLD` seconds of
-    standing aside in all, so a busy page only puts the end off. Not for the swap: that holds the write lock."""
+    standing aside in all, so a busy page only puts the end off. Not for the swap: that holds the write lock.
+    And it stops at the first save (`moved`): the copy is thrown away then, so finishing it was work for nothing."""
     left = afterunlock.LONGEST_HOLD
 
     def look() -> int:
@@ -48,10 +50,9 @@ def _giving_way(*connections: sqlite3.Connection) -> None:
             began = time.monotonic()
             time.sleep(afterunlock.Turns.REST)
             left -= time.monotonic() - began
-        return 0
+        return moved()
 
-    for connection in connections:
-        connection.set_progress_handler(look, LOOK_EVERY)
+    connection.set_progress_handler(look, LOOK_EVERY)
 
 
 #: One rewrite at a time: a start's and a seal's would share the copy's name.
@@ -99,8 +100,57 @@ def copies_owed(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
 
 def clear_copies(engine) -> None:  # noqa: ANN001  # SQLAlchemy Engine
     """The rewrite after a seal, run as a job; again for a note sealed while it worked."""
-    while copies_owed(engine) and rewrite_old_pages(engine):
-        pass
+    with afterunlock.turn():  # else the launch's other work saves something under the copy, which starts it over
+        while copies_owed(engine) and rewrite_old_pages(engine):
+            pass
+
+
+def empty_log(connection) -> bool:  # noqa: ANN001  # a DB-API connection, pooled or not
+    """Put what the write-ahead log holds into the file and empty it; False when somebody was reading or writing.
+    Never `TRUNCATE` with a wait: it takes the write lock first and then waits for every reader, so each save in the app
+    waited out the longest read with it (2.8 s of a 3 s timeout beside one open read, and the app's is 15 s;
+    L-general-12900)."""
+    connection.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchall()  # the long part, which holds nobody up
+    patience = connection.execute("PRAGMA busy_timeout").fetchone()[0]
+    connection.execute("PRAGMA busy_timeout=0")
+    try:
+        return not connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
+    finally:
+        connection.execute(f"PRAGMA busy_timeout={int(patience)}")
+
+
+def empty_log_soon(engine) -> None:  # noqa: ANN001  # SQLAlchemy Engine
+    """`empty_log` now, or by a job as soon as nobody is in the way."""
+    emptied = False
+    try:
+        with closing(engine.raw_connection()) as connection:
+            emptied = empty_log(connection)
+    except Exception:  # noqa: BLE001  # the job tries again
+        logging.getLogger(__name__).warning("could not empty the write-ahead log", exc_info=True)
+    if not emptied:
+        jobs.enqueue("empty-log", empty_log_when_free, engine, dedupe_key="empty-log")
+
+
+#: The seconds between two tries to empty the log, doubled up to the second, and how long it is tried for.
+LOG_PAUSES = (0.05, 2.0)
+LOG_TRIED_FOR = 60.0
+
+
+def empty_log_when_free(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
+    """`empty_log` until it is done, as a job: the log can still hold a private note's words from before its seal. One
+    that is never free is emptied when the app closes, or at the next start after a crash (`database_manager`)."""
+    pause, until = LOG_PAUSES[0], time.monotonic() + LOG_TRIED_FOR
+    while True:
+        with closing(engine.raw_connection()) as connection:
+            if empty_log(connection):
+                return True
+        if jobs.stop_requested():
+            return False
+        if time.monotonic() > until:
+            logging.getLogger(__name__).warning("the write-ahead log was in use for %d s: it is emptied when the app closes", LOG_TRIED_FOR)
+            return False
+        time.sleep(pause)
+        pause = min(pause * 2, LOG_PAUSES[1])
 
 
 def rewrite_due(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
@@ -141,7 +191,9 @@ def _rewrite(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     fresh = database.with_name(f"{database.name}.partial")
     try:
         for attempt in range(TRIES):
-            time.sleep(PAUSE if attempt else 0)
+            if attempt:
+                time.sleep(PAUSE)
+                afterunlock.hold_for_calm()
             try:
                 _swap_in_a_clean_copy(database, fresh, refill=old)
                 break
@@ -150,6 +202,7 @@ def _rewrite(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
         else:
             log.warning("old copies of text are still in the database file: it was in use, so the next start tries again")
             return False
+        empty_log_soon(engine)
     except Exception as exc:
         #: A full or failing disk is not met again for a week; "database is locked" passes by itself.
         if isinstance(exc, OSError) or any(words in str(exc) for words in ("disk is full", "disk I/O error")):
@@ -181,41 +234,53 @@ def _swap_in_a_clean_copy(database: Path, fresh: Path, refill: bool = True) -> N
         #: Moves when any other connection commits; read before the copy, so no save falls between.
         version = "PRAGMA data_version"
         taken = watch.execute(version).fetchone()
-        _giving_way(live)
-        live.execute("VACUUM INTO ?", (str(fresh),))
-        with closing(_open(fresh)) as copy:
-            _giving_way(copy)
-            copy.execute("PRAGMA journal_mode=OFF")  # a copy that fails is thrown away
-            copy.execute("PRAGMA synchronous=OFF")
-            copy.execute("PRAGMA temp_store=FILE")
-            copy.execute("BEGIN")
-            #: Both indexes emptied and refilled: what a delete left in them before `secure-delete`.
-            if refill:
-                importlib.import_module("tessellate.search.index_store").repopulate(copy)
-            copy.execute(f"PRAGMA application_id = {REWRITTEN}")
-            copy.execute("COMMIT")
-            backup.optimize_fts(copy)
-            damage, _index = filecheck.check(copy)
-            if damage:
-                raise sqlite3.DatabaseError(f"the rewritten copy did not pass its check: {damage[0]}")
-            if _held(copy) != _held(live):
-                if watch.execute(version).fetchone() != taken:
-                    raise _WrittenMeanwhile
-                raise sqlite3.DatabaseError("the rewritten copy does not hold what the notebook does")
 
-            def unchanged(_status: int, left: int, _pages: int) -> None:
-                #: Nothing left: it is committed, and the change `watch` sees is this one.
-                if left and watch.execute(version).fetchone() != taken:
-                    raise _WrittenMeanwhile
+        def moved() -> bool:
+            return watch.execute(version).fetchone() != taken
 
-            for connection in (live, copy):
-                connection.set_progress_handler(None, 0)
-            #: The first step takes the write lock and the last one commits, so there are always two:
-            #: `unchanged` then looks while nobody else can write, and raising rolls it all back.
-            pages = copy.execute("PRAGMA page_count").fetchone()[0]
-            copy.backup(live, pages=max(1, min(1024, pages // 2)), progress=unchanged)
-        live.execute("PRAGMA wal_checkpoint(PASSIVE)")  # lets writers in; what is left for the next is short
-        live.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        _giving_way(live, moved)
+        try:
+            live.execute("VACUUM INTO ?", (str(fresh),))
+            _refresh(live, fresh, refill, moved)
+        except sqlite3.OperationalError as exc:
+            if "interrupted" in str(exc) and moved():
+                raise _WrittenMeanwhile from exc
+            raise
+
+
+def _refresh(live: sqlite3.Connection, fresh: Path, refill: bool, moved: Callable[[], bool]) -> None:
+    """The copy filled, checked and put back in the notebook's place."""
+    with closing(_open(fresh)) as copy:
+        _giving_way(copy, moved)
+        copy.execute("PRAGMA journal_mode=OFF")  # a copy that fails is thrown away
+        copy.execute("PRAGMA synchronous=OFF")
+        copy.execute("PRAGMA temp_store=FILE")
+        copy.execute("BEGIN")
+        #: Both indexes emptied and refilled: what a delete left in them before `secure-delete`.
+        if refill:
+            importlib.import_module("tessellate.search.index_store").repopulate(copy)
+        copy.execute(f"PRAGMA application_id = {REWRITTEN}")
+        copy.execute("COMMIT")
+        backup.optimize_fts(copy)
+        damage, _index = filecheck.check(copy)
+        if damage:
+            raise sqlite3.DatabaseError(f"the rewritten copy did not pass its check: {damage[0]}")
+        if _held(copy) != _held(live):
+            if moved():
+                raise _WrittenMeanwhile
+            raise sqlite3.DatabaseError("the rewritten copy does not hold what the notebook does")
+
+        def unchanged(_status: int, left: int, _pages: int) -> None:
+            #: Nothing left: it is committed, and the change `watch` sees is this one.
+            if left and moved():
+                raise _WrittenMeanwhile
+
+        for connection in (live, copy):
+            connection.set_progress_handler(None, 0)
+        #: The first step takes the write lock and the last one commits, so there are always two:
+        #: `unchanged` then looks while nobody else can write, and raising rolls it all back.
+        pages = copy.execute("PRAGMA page_count").fetchone()[0]
+        copy.backup(live, pages=max(1, min(1024, pages // 2)), progress=unchanged)
 
 
 def only_elsewhere(data_dir: Path) -> list[dict]:
