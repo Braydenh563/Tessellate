@@ -1,7 +1,7 @@
 // board-embed.js: what a `![[board]]` card in a note draws (`boardEmbedFill`):
 // the board's preview, or the tombstone once a forced look has not found it.
 // Moved out of markdown.js on 2026-11-14 for the boot gzip budget
-// (tests/test_static_compression.py); `boardEmbedElement` (markdown.js) waits
+// (tests/test_static_compression.py); `boardEmbedElement` (notes-list-late.js) waits
 // for the bundle `boardEmbed` (lazy-entries.js) before its first fill.
 
 function boardEmbedFill(box, ref, final) {

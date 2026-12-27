@@ -713,6 +713,36 @@ def listing(session: Session, state: str = "open", person: str = "", *, limit: i
     }
 
 
+def done_by_a_note(book: Ledger, text: str, entry_id: int | None, made: datetime) -> Promise | None:
+    """The promise a later note settled that a reminder's words ask for again: "pay her", on the note the debt is in,
+    or one naming the person ("pay Priyanka back"), which must be older than the settling. None while a matching one
+    is still owed. A wrong tick offered costs more than one missed, so every other word has to be the promise's."""
+    low = text.casefold()
+    verb, rest = promises_deeds.longest(low)
+    words = read.words_of(rest)
+    found: Promise | None = None
+    for promise in book.promises:
+        linked = entry_id is not None and any(s.entry_id == entry_id for s in promise.said)
+        if promise.dropped or not _asked_for(book, promise, low, words, linked, entry_id):
+            continue
+        if not promise.settled_by:
+            if "" in promise.deeds or any(promises_deeds.settles(verb, deed) for deed in promise.deeds):
+                return None
+        elif promise.evidence and promises_deeds.settles(promise.evidence.line.deed, verb) and (linked or promise.settled_at >= made):
+            found = promise
+    return found
+
+
+def _asked_for(book: Ledger, promise: Promise, low: str, words: frozenset[str], linked: bool, entry_id: int | None) -> bool:
+    """Whether a reminder's words (`low`) are about this promise: its note or its person, and no word that is not its own."""
+    names = [name.casefold() for key in promise.everyone for name in book.people.called(key)]
+    named = [name for name in names if re.search(rf"\b{re.escape(name)}\b", low)]
+    if not (linked or (named and entry_id is None)):
+        return False
+    rest = words.difference(*map(read.words_of, named))
+    return not rest or any(rest <= s.line.words for s in promise.said)
+
+
 def mark_guess(session: Session, copies: list[Said], state: str) -> None:
     """How a guess turned out: an outcome, "dropped" (none, or not worth asking), or "clear", which takes the word back.
     Every note that says it is marked, so binning the first does not ask it again. One marked by hand is a guess by its

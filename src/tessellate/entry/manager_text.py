@@ -383,7 +383,7 @@ def _picture_words(alt: str) -> str:
     return " ".join(caption) or name.strip()
 
 
-#: `![[Title]]`: a diagram written into a document (documents-mermaid.js). Not a block embed (`#^id`) and not a file (`.png`).
+#: `![[Title]]`: another note, document, board or diagram shown in place. Not a block embed (`#^id`) and not a file (`.png`).
 _EMBED = re.compile(r"!\[\[([^\]\n|#]{1,300})\]\]")
 
 

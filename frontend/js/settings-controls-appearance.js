@@ -243,7 +243,8 @@
   //: press on a row, for the same toast and Undo every other look has.
   function noteOwnLooks(event) {
     if (!event.target.closest?.(":is(.setting-row, .setting-check)")) return;
-    const rows = paintSettingRow.looks.map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
+    //: The rows' file is fetched after the window shows: a press before it is in is compared on the names below alone.
+    const rows = (globalThis.paintSettingRow?.looks || []).map((row) => row.key).filter((key) => !LOOK_KEYS.includes(key));
     const keys = [...new Set([...rows, "zoom", "avatar-buddy-size", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-actions"])];
     const before = keys.map((key) => prefs.get(key, null));
     const look = Object.fromEntries(LOOK_KEYS.map((key) => [key, prefs.get(key, null)]));

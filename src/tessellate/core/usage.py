@@ -117,18 +117,24 @@ def _offer_state(data_dir: Path) -> dict:
         return {}
 
 
+def offer_due(data_dir: Path, today: date | None = None) -> bool:
+    """Whether an offer could be made at all today, which needs none of the page's names."""
+    day = today or clock.today()
+    if not _older_than_window(read(data_dir), day):
+        return False
+    on = _offer_state(data_dir).get("on")
+    return not on or (day - date.fromisoformat(on)).days >= OFFER_EVERY_DAYS
+
+
 def weekly_offer(data_dir: Path, known: list[str], today: date | None = None) -> str | None:
     """The one unused feature to offer this week (CHAT_PLAN section 9 row 5), or
     None: not within seven days of the last offer, not while the ledger is
     younger than the ninety-day window (a new notebook has "used" nothing), and
     never one already offered until every unused one has been. Names only."""
     day = today or clock.today()
-    ledger = read(data_dir)
-    if not _older_than_window(ledger, day):
+    if not offer_due(data_dir, day):
         return None
     state = _offer_state(data_dir)
-    if state.get("on") and (day - date.fromisoformat(state["on"])).days < OFFER_EVERY_DAYS:
-        return None
     unused = sorted(n for n in summary(data_dir, known, day)["unused"])
     if not unused:
         return None
