@@ -585,7 +585,7 @@
     const bases = docHeadingsApply.BASES;
     for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) {
       if (style.font) head.style.fontFamily = DOC_HEADING_FONTS[style.font];
-      if (style.color) head.style.color = style.color;
+      if (style.color) for (const said of [style.color, docStyles.onPage(style.color)]) head.style.setProperty("color", said);
       if (style.size) head.style.fontSize = +(bases[head.className.match(/md-h(\d)/)[1]] * DOC_HEADING_SCALES[style.size]).toFixed(3) + "em";
     }
   };
@@ -596,7 +596,7 @@
     const heads = `${scope} .cm-line[class*="cm-md-h"]`;
     const rules = [];
     if (style.font) rules.push(`${heads} { font-family: ${DOC_HEADING_FONTS[style.font]}; }`);
-    if (style.color) rules.push(`${heads}, ${heads} span { color: ${style.color}; }`);
+    if (style.color) rules.push(`${heads}, ${heads} span { ${docStyles.inColour(style.color)} }`);
     for (const [level, em] of style.size ? Object.entries(docHeadingsApply.BASES) : []) {
       rules.push(`${scope} .cm-line.cm-md-h${level} { font-size: ${+(em * DOC_HEADING_SCALES[style.size]).toFixed(3)}em; }`);
     }
@@ -608,7 +608,7 @@
     const rules = [];
     const heads = "main :is(h1, h2, h3, h4, h5, h6)";
     if (style.font) rules.push(heads + " { font-family: " + DOC_HEADING_FONTS[style.font] + "; }");
-    if (style.color) rules.push(heads + " { color: " + style.color + "; }");
+    if (style.color) rules.push(heads + " { " + docStyles.inColour(style.color) + " }");
     if (style.size) {
       [2, 1.5, 1.17, 1, 0.83, 0.67].forEach((rem, i) => rules.push("main h" + (i + 1) + " { font-size: " + +(rem * DOC_HEADING_SCALES[style.size]).toFixed(3) + "rem; }"));
     }

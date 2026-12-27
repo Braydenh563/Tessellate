@@ -14,6 +14,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Word files: a document in a citation style you added comes back with its citations and that style, and its footnotes are Word citations inside notes.
 - References menu: Styles, beside the contents that the headings feed.
 - References menu: its groups stand in two columns, so all fifteen commands fit a laptop screen and the button stays in view.
+- Documents: a heading or style colour chosen for white paper is drawn lighter on a dark page, in the same hue, so a Word file's dark brown headings can be read. Paper and Word keep the colour as chosen.
 - Fixed: Undo after adding a citation style also puts the document back to the style it had, and Redo brings the new one back.
 - Documents have Styles, as in Word: eight styles to apply or change, built-in and saved sets, drawn in Edit, Read, print, HTML and Word (from /, the palette or the ⋯ menu).
 - Word files: citations, sources, footnotes and endnotes, captions, cross-references, the contents, lists of figures and tables, and the index are Word's own fields, so its References tab updates them and changes the style.

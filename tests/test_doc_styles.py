@@ -228,7 +228,9 @@ def test_line_spacing_is_words_own_measure() -> None:
 
 def test_the_older_heading_properties_are_drawn_in_edit() -> None:
     got = _node("""return docColumnsField.liveHeadings('---\\nheading-font: serif\\nheading-size: large\\nheading-color: "#c00000"\\n---\\n', ".it");""")
-    assert "Georgia" in got and ".it .cm-line.cm-md-h1 { font-size: 2.16em; }" in got and "span { color: #c00000; }" in got
+    assert "Georgia" in got and ".it .cm-line.cm-md-h1 { font-size: 2.16em; }" in got and "span { color: #c00000; " in got
+    #: Chosen for white paper, so a dark page draws the same hue lighter; the plain colour stands first for an older browser.
+    assert "color: light-dark(#c00000, oklch(from #c00000 max(l, 0.76)" in got
 
 
 def test_every_surface_asks_the_styles_file() -> None:

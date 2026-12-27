@@ -77,12 +77,17 @@
     return out;
   }
 
+  //: A document's colour is chosen for white paper: on a dark page the same hue, light enough to read (Word's dark brown was
+  //: 2.4 to 1 there). Written after the plain colour, which a browser without `light-dark` keeps; paper and Word have it as is.
+  const onPage = (hex) => `light-dark(${hex}, oklch(from ${hex} max(l, 0.76) min(c, 0.14) h))`;
+  const inColour = (hex) => `color: ${hex}; color: ${onPage(hex)};`;
+
   //: CSS declarations for a look, as `[property, value]`; `fonts` are the app's serif, sans and mono stacks.
   function declarations(spec, fonts) {
     const out = [];
     if (spec.font) out.push(["font-family", fonts[spec.font]]);
     if (spec.size) out.push(["font-size", `${spec.size}pt`]);
-    if (spec.color) out.push(["color", spec.color]);
+    if (spec.color) out.push(["color", spec.color], ["color", onPage(spec.color)]);
     if (spec.weight) out.push(["font-weight", spec.weight === "bold" ? "700" : "400"]);
     if (spec.italic) out.push(["font-style", "italic"]);
     if (spec.align) out.push(["text-align", spec.align]);
@@ -114,7 +119,7 @@
   function liveSheet(looks, scope, fonts) {
     //: The colour reaches the spans the highlighter draws inside a line.
     const selectors = LIVE_SELECTORS.map(([id, selector]) => [id, `${scope} ${selector}`]);
-    const colours = selectors.filter(([id]) => looks[id]?.color).map(([id, selector]) => `${selector} span { color: ${looks[id].color}; }`);
+    const colours = selectors.filter(([id]) => looks[id]?.color).map(([id, selector]) => `${selector} span { ${inColour(looks[id].color)} }`);
     return [sheet(looks, selectors, fonts), ...colours].filter(Boolean).join("\n");
   }
 
@@ -696,5 +701,5 @@
     list.querySelector(".doc-styles-pick").focus();
   }
 
-  window.docStyles = { STYLES, apply, css, word, plugin, open: openGallery, fromWord, lineEdit, changed };
+  window.docStyles = { STYLES, apply, css, word, plugin, open: openGallery, fromWord, lineEdit, changed, onPage, inColour };
 })();
