@@ -31,7 +31,7 @@ QUIT_WAIT = 2.0
 _lock = threading.Lock()
 #: How often each notebook's log was asked for. A try answers only what was asked before it began.
 _owed: dict[str, int] = {}
-_working = False
+_working = threading.Event()
 _wake = threading.Event()
 #: Taken by a try while it has the file open, and by whatever needs it closed.
 _file_free = threading.Lock()
