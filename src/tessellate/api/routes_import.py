@@ -22,6 +22,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, BinaryIO, Callable, Coroutine, Iterable, Iterator
 
+import contextlib
 import json
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
@@ -230,6 +231,9 @@ def _refuse_open_private_while_locked(source: str, notes: list) -> None:
 DROPPED_LABEL = "dropped files"
 
 
+_IMPORT_LOCK = threading.Lock()
+
+
 @router.post("/import/app", status_code=201)
 def import_app(
     response: Response,
@@ -254,11 +258,14 @@ def import_app(
     `loose=0` leaves a vault's files no note points at where they are;
     `update=0` brings an edited page of this notebook's own folder in beside its note."""
     left_out = _excluded(exclude)
+    #: One import writes at a time: two windows sending the same vault would each find nothing already here.
+    turn = contextlib.nullcontext() if dry_run else _IMPORT_LOCK
     label = DROPPED_LABEL if dropped else None
     if not batch:
         source = app_import.own_source(source, ((upload.filename or "", upload.file) for upload in files))
         received = _received(files, source)
-        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped, update=update)
+        with turn:
+            return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped, update=update)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
@@ -268,7 +275,8 @@ def import_app(
     peek.close()
     staged = _staged_files(folder, names)
     try:
-        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped, update=update)
+        with turn:
+            return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped, update=update)
     finally:
         staged.close()  # closes the one file still open if the read stopped part way
         if not dry_run:

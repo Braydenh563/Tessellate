@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Two windows importing the same files at once make one copy, not two.
 - The Bin has Restore all, and on a phone the Restore button keeps its word. The documents-package notice says it is about PDF, Word and slide files.
 - Import preview: a note already here cannot be ticked (the same file never becomes two notes), so the button counts what will happen.
 - Links written as [[names]] in an imported vault now count in the Graph, not only on the note.
