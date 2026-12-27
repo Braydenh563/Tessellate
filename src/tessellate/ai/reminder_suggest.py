@@ -330,7 +330,8 @@ def _fact_words(sentence: str, now: datetime) -> str:
         (x.start, x.end, x.text) for x in recognise.recognise(sentence, now=now, tense="future") if x.kind in ("date", "datetime")]
     #: "is coming thursday": the recogniser takes "coming thursday" as the date, but "coming" is the fact's verb.
     cut = phrases[0][0] + (len("coming") if phrases[0][2].lower().startswith("coming ") else 0) if phrases else len(sentence)
-    return _tidy(reminder_parser.worded(sentence[:cut]))
+    #: "My exam is on 24 November" is "My exam".
+    return re.sub(r"\s+(?:is|are)$", "", _tidy(reminder_parser.worded(sentence[:cut])), flags=re.IGNORECASE)
 
 
 def _read(sentence: str, now: datetime) -> dict | None:

@@ -666,6 +666,7 @@
     //: A weekly one and a single one read the same without this.
     const repeats = (one) => (one.repeat_words ? `, repeats ${one.repeat_words}` : "");
     const offer = chip(`ph:alarm Make this a reminder: ${found.text}, ${relativeWhen(found.due_at)}${repeats(found)}${found.guess ? " (a guess)" : ""}`, "", async () => {
+      const held = offer === document.activeElement;
       offer.classList.add("hidden");
       try {
         const made = await apiJson("/reminders", {
@@ -680,10 +681,13 @@
         });
         reminderMadeUndo(made);
         loadReminders();
-        row.replaceChildren(Object.assign(document.createElement("span"), {
-          className: "muted", textContent: `Reminder set: ${relativeWhen(made.due_at)}${repeats(made)}.${made.duplicate ? " You already had one at that time, so there are now two." : ""}` }));
+        const receipt = Object.assign(document.createElement("span"), {
+          className: "muted", tabIndex: -1, textContent: `Reminder set: ${relativeWhen(made.due_at)}${repeats(made)}.${made.duplicate ? " You already had one at that time, so there are now two." : ""}` });
+        row.replaceChildren(receipt);
+        if (held) receipt.focus();
       } catch (error) {
         offer.classList.remove("hidden");
+        if (held) offer.focus();
         toast(error.message || voiceLine("failed", "make that reminder"), true);
       }
     });

@@ -61,7 +61,8 @@ def test_a_merge_moves_them_to_the_note_that_is_kept(client):
     merged = client.post("/duplicates/merge", json={"ids": [keep, fold], "use_ai": False})
     assert merged.status_code == 200
     assert _open(client) == [held]
-    assert [r["entry_id"] for r in client.get("/reminders").json()] == [keep]
+    answer = client.get("/reminders")
+    assert [r["entry_id"] for r in answer.json()] == [keep]
 
 
 @pytest.mark.parametrize("path", ["/entries/{}/purge", "/recycle-bin/empty"])
@@ -84,7 +85,8 @@ def test_a_merge_undone_moves_them_back(client):
     client.post(f"/entries/{fold}/restore")
     back = client.post("/duplicates/reminders", json={"moves": merged["moved_reminders"]})
     assert back.status_code == 200
-    assert [r["entry_id"] for r in client.get("/reminders").json() if r["id"] == one] == [fold]
+    answer = client.get("/reminders")
+    assert [r["entry_id"] for r in answer.json() if r["id"] == one] == [fold]
 
 
 def test_tidys_merge_undone_moves_them_back(client, session):
@@ -93,7 +95,8 @@ def test_tidys_merge_undone_moves_them_back(client, session):
     done = tidy.merge_pair(session, keep, fold)
     tidy.undo(session, done["undo_id"])
     session.commit()
-    assert [r["entry_id"] for r in client.get("/reminders").json() if r["id"] == one] == [fold]
+    answer = client.get("/reminders")
+    assert [r["entry_id"] for r in answer.json() if r["id"] == one] == [fold]
 
 
 def test_deleting_the_note_for_good_says_its_reminders_stay(client):

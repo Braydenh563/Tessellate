@@ -411,7 +411,8 @@ def test_a_reminder_said_in_chat_is_not_answered_with_not_sure(said):
 
 
 def test_a_gone_reminder_has_no_contacts_and_no_404(client):
-    assert client.get("/reminders/9999/brief/contacts").json() == {"contacts": []}
+    answer = client.get("/reminders/9999/brief/contacts")
+    assert answer.json() == {"contacts": []}
 
 
 def test_a_taken_offer_gives_its_place_to_the_next(client):
@@ -431,7 +432,8 @@ def test_a_reminder_restored_alone_lets_go_of_its_binned_note(client):
     made = client.post("/reminders", json={"text": "Call the plumber", "due_at": "2027-03-01T09:00:00+00:00", "entry_id": note}).json()["id"]
     client.delete(f"/reminders/{made}")
     client.delete(f"/entries/{note}")
-    assert client.post(f"/reminders/{made}/restore").json()["entry_id"] is None
+    answer = client.post(f"/reminders/{made}/restore")
+    assert answer.json()["entry_id"] is None
 
 
 def test_a_ticked_repeat_is_in_what_i_have_done(client):
@@ -442,7 +444,8 @@ def test_a_ticked_repeat_is_in_what_i_have_done(client):
     from tessellate.core import deps
 
     made = client.post("/reminders", json={"text": "Water the plants", "due_at": "2027-03-01T09:00:00+00:00", "recurring": "weekly"}).json()["id"]
-    assert client.post(f"/reminders/{made}/complete").status_code == 200
+    answer = client.post(f"/reminders/{made}/complete")
+    assert answer.status_code == 200
     session = deps.get_db().session()
     events = activity._events(session, date(2020, 1, 1), date(2035, 1, 1), None)
     session.close()
@@ -536,3 +539,7 @@ def test_a_repeat_for_a_stretch_ends_with_it(said, last):
 @pytest.mark.parametrize("said", ["water plants every day", "review this week's notes every friday"])
 def test_a_repeat_with_no_stretch_has_no_end(said):
     assert "UNTIL" not in reminder_suggest.suggest(said, REVIEW_NOW)["recurring"]
+
+
+def test_a_dated_fact_does_not_end_on_is():
+    assert reminder_suggest.suggest("my exam is on 24 november at 9am", REVIEW_NOW)["text"] == "My exam"

@@ -825,10 +825,14 @@
   }
 
   function noteOffersDraw(state, offers) {
+    //: A redraw takes the focused chip with it: the one now in its place gets the focus.
+    const at = [...state.row.querySelectorAll(".note-offer")].indexOf(document.activeElement);
     for (const old of state.row.querySelectorAll(".note-offer")) old.remove();
     let filingWhy = "";
     for (const offer of offers) {
-      const el = chip(`${NOTE_OFFER_ICONS[offer.kind] || "ph:sparkle"} ${offer.label}`, "tag qa-chip note-offer", () => noteOfferTake(state, offer, el));
+      //: Two repeats on the same day read alike, so each also says which job it is.
+      const alike = offer.kind === "reminder" && offers.some((other) => other !== offer && other.label === offer.label);
+      const el = chip(`${NOTE_OFFER_ICONS[offer.kind] || "ph:sparkle"} ${offer.label}${alike ? `: ${offer.value.text}` : ""}`, "tag qa-chip note-offer", () => noteOfferTake(state, offer, el));
       el.title = offer.reason;
       el.dataset.kind = offer.kind;
       state.row.insertBefore(el, state.why);
@@ -840,6 +844,7 @@
     state.why.classList.toggle("hidden", !filingWhy);
     state.row.classList.toggle("hidden", !offers.length);
     state.row.dataset.drawnAt = String(performance.now());
+    if (at >= 0) noteOfferFocus(state, at);
   }
 
   //: Words put back through the rich editor when one is mounted over the box
@@ -873,9 +878,17 @@
     timelineCalendarCall("timelineCalendarOn", timelineBucketKey(new Date(dueAt), "day"));
   }
 
+  function noteOfferFocus(state, at) {
+    const chips = state.row.querySelectorAll(".note-offer");
+    (chips[Math.min(at, chips.length - 1)] || state.field).focus();
+  }
+
   async function noteOfferTake(state, offer, el) {
+    const at = [...state.row.querySelectorAll(".note-offer")].indexOf(el);
+    const held = el === document.activeElement;
     state.done.add(noteOfferKey(offer));
     el.remove();
+    if (held) noteOfferFocus(state, at);
     if (!state.row.querySelector(".note-offer")) state.row.classList.add("hidden");
     if (offer.kind === "sum" || offer.kind === "link") {
       noteOfferReplace(state.field, offer);
@@ -916,8 +929,9 @@
       } catch (error) {
         //: Put back to press again (L-general-10806): offline it was taken off the row with nothing made.
         state.done.delete(noteOfferKey(offer));
-        state.row.insertBefore(el, state.why);
+        state.row.insertBefore(el, state.row.querySelectorAll(".note-offer")[at] || state.why);
         state.row.classList.remove("hidden");
+        if (held) el.focus();
         toast(`The reminder was not set: ${error.message}`, true);
       }
     }
