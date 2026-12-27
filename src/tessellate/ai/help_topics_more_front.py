@@ -138,7 +138,7 @@ FRONT_TOPICS: list[dict] = [
             "companion tilts its head", "companion double take", "companion shakes itself",
             "companion winces", "atlas looks around", "atlas hums", "companion mood time of day",
             "companion stretch at dusk", "companion morning wave", "atlas breathing",
-            "stop the companion reacting",
+            "stop the companion reacting", "companion cheers a reminder", "companion after a backup",
         ),
         "body": (
             "Now and then the corner companion reacts to what you do.\n"
@@ -149,6 +149,9 @@ FRONT_TOPICS: list[dict] = [
             "- The desktop companion does the same on your desk.\n"
             "- It looks at a popup landing on it before moving, and cheers each round note count, such as 100.\n"
             "- Catch it in the air with a click while it falls and it clutches, then relaxes once it lands.\n"
+            "## Your work\n- It cheers a reminder you tick, and waves at a note brought back from the bin.\n"
+            "- A link, a backup, a new board and a new document each get their own face and sign.\n"
+            "- After a long wait for an answer it stretches.\n"
             "## Atlas and mood\n- Atlas breathes quicker after a walk or carry and blinks slower when sleepy.\n"
             "- Its eyes step as it looks, and its tail and wisps swing after a landing.\n"
             "- Atlas looks around, hums, takes a settling breath and a second look, each at most once in three minutes.\n"

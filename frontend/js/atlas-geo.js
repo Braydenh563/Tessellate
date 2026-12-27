@@ -400,6 +400,13 @@ const ATLAS_GEO = {
 //: widest at the cheekbones and tapering softly to the chin.
 const ATLAS_HEAD_PATH = "M31 38.4C25.4 38.4 19.6 33.8 18.8 25.6C18.6 16.4 23.6 8 31 8C38.4 8 43.4 16.4 43.2 25.6C42.4 33.8 36.6 38.4 31 38.4Z";
 
+//: The icon's tail: a short curl from under the right shoulder, star at the tip.
+const ATLAS_MINI_TAIL = atlasStem([[42, 47, 49, 46, 54, 40.5, 50.4, 36.2], [50.4, 36.2, 48, 33.6, 46.4, 32, 48.4, 29.4]],
+  (t) => 5.6 - 4.4 * t, { samples: 12 });
+
+//: The head's gloss: a thin crescent that follows the left temple, clear of the hairline and the brow.
+const ATLAS_BROW_SHEEN = "M20.7 22.4Q20.9 17.4 24 14.2Q24.9 13.5 25.2 14.3Q22.7 17.6 21.9 22.3Q21.3 23.7 20.7 22.4Z";
+
 const ATLAS_HEAD_EDGE = "M19.4 31C17.6 20.6 23 8 31 8C39 8 44.4 20.6 42.6 31";
 
 //: The left ear: a wisp of flame that leaves the crown's shoulder, leans
@@ -550,7 +557,13 @@ function atlasTorsoEdge(d) {
 
 //: Thinking, a hand at the chin (the reference sheet): the right arm bent
 //: up, drawn over the face in the head's own group.
-const ATLAS_CHIN_HAND = atlasStem([[37.8, 42, 45.6, 45.4, 43.4, 36.8, 36, 37.2]], atlasLimbWidth(4.8, 1.3), { samples: 14 });
+//: The elbow drops outside the ribs, the fist sits under the chin and one finger lies along the jaw:
+//: a stub straight from the shoulder read as a lump on the chest.
+const ATLAS_CHIN_HAND = [
+  atlasStem([[38.2, 42.6, 44, 43.8, 49.4, 47.6, 47.4, 49.8], [47.4, 49.8, 45.4, 51.8, 43.6, 43.4, 39.6, 37.6]], atlasLimbWidth(4.4, 3), { samples: 14 }),
+  atlasStem([[41, 38.8, 39.8, 37.4, 38, 36.8, 35.8, 37.4]], atlasLimbWidth(4.4, 3.4), { samples: 8 }),
+  atlasStem([[40.6, 37.4, 42, 35.2, 42.6, 33, 42.2, 30.6]], atlasLimbWidth(2.6, 1.9), { samples: 8 }),
+].join("");
 
 //: **A jointed arm** (INBOX 564, the owner: "fix how the arms connect to
 //: the atlas bodies and how they are used in transitions"). An arm is two

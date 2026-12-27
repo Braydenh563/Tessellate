@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.entry import boards
 from tessellate.entry.boards import BOARDS_PAGE_SIZE, BOARDS_PAGE_SIZE_MAX, BoardRename
 from tessellate.entry.manager_text import extract_title
-from tessellate.core import deps, events
+from tessellate.core import companion_events, deps, events
 from tessellate.core.deps import get_session
 from tessellate.api import paging
 from tessellate.core.board_model import BOARD_TYPES
@@ -233,6 +233,7 @@ def create_board(body: BoardCreate, db: Session = Depends(get_session)) -> Board
     )
     db.commit()
     db.refresh(entry)
+    companion_events.record("board_made")
     return BoardOut(
         id=entry.id,
         title=name,

@@ -218,9 +218,6 @@ function atlasEye(parent, id, [cx, cy, side], tiny, lashes) {
     atlasMake("circle", { class: "atl-catch", cx: cx - 1.9, cy: cy - 2.4, r: 1.5 }, iris);
     atlasMake("circle", { class: "atl-catch", cx: cx - 2.9, cy: cy + 0.4, r: 0.65 }, iris);
     atlasMake("circle", { class: "atl-catch", cx: cx + 2.1, cy: cy + 2, r: 0.5 }, iris);
-    const heart = atlasGroup(pupil, "atl-heart-eye");
-    atlasHeart(heart, cx, cy + 0.5, 3.6, "atl-heart");
-    atlasMake("circle", { class: "atl-catch", cx: cx - 1.4, cy: cy - 1.2, r: 0.7 }, heart);
     //: The upper lid is the head's own skin sliding down over the white,
     //: with a lash line on its edge; the lower lid rises for a squint.
     const lid = atlasGroup(inner, "atl-lid", [cx, cy]);
@@ -231,7 +228,9 @@ function atlasEye(parent, id, [cx, cy, side], tiny, lashes) {
     //: keeps it under 30% of the eye (the CSS, `--atl-lid`) and squints
     //: from below (`--atl-low`); only a blink passes through the middle.
     const low = atlasGroup(inner, "atl-lid-low", [cx, cy]);
-    atlasMake("path", { class: "atl-skin", d: `M${cx - 7} ${cy + 12}H${cx + 7}V${cy + 3.8}Q${cx} ${cy + 2.8} ${cx - 7} ${cy + 3.8}Z` }, low);
+    //: Its edge is an arch, and carries the line up with it: a cheek pushing up is what tells a smile from a tired eye.
+    atlasMake("path", { class: "atl-skin", d: `M${cx - 7} ${cy + 12}H${cx + 7}V${cy + 5.4}Q${cx} ${cy + 2.2} ${cx - 7} ${cy + 5.4}Z` }, low);
+    atlasMake("path", { class: "atl-liner atl-liner-lift", d: `M${cx - 7} ${cy + 5.4}Q${cx} ${cy + 2.2} ${cx + 7} ${cy + 5.4}` }, low);
     atlasMake("path", { class: "atl-liner", d: shape.upper }, blink);
     atlasMake("path", { class: "atl-liner atl-liner-low", d: shape.lower }, blink);
     if (lashes) {
@@ -240,6 +239,10 @@ function atlasEye(parent, id, [cx, cy, side], tiny, lashes) {
       atlasMake("path", { class: "atl-lashes", d: `M${ox} ${cy - 0.8}l${-1.6 * side} -0.9${more}` }, blink);
     }
   }
+  //: Love's heart is the whole eye, over no white and under no lid: as an iris it read as a bloodshot eye.
+  const heart = atlasGroup(eye, "atl-heart-eye", [cx, cy]);
+  atlasHeart(heart, cx, cy + 0.5, tiny ? 4.9 : 4.3, "atl-heart");
+  atlasMake("ellipse", { class: "atl-catch", cx: cx - 2.2, cy: cy - 1.8, rx: 1.2, ry: 0.8, transform: `rotate(-32 ${cx - 2.2} ${cy - 1.8})` }, heart);
   const w = tiny ? 2.6 : 1.8;
   atlasMake("path", { class: "atl-e-happy atl-stroke", "stroke-width": w, d: `M${cx - 4.6} ${cy + 1.2}Q${cx} ${cy - 5} ${cx + 4.6} ${cy + 1.2}` }, eye);
   atlasMake("path", { class: "atl-e-shut atl-stroke", "stroke-width": w, d: `M${cx - 4.8} ${cy - 0.4}Q${cx} ${cy + 3.6} ${cx + 4.8} ${cy - 0.4}M${cx - 4.8 * side} ${cy - 0.4}l${-1.3 * side} -1` }, eye);
@@ -428,6 +431,12 @@ function atlasMiniCap(parent, spec) {
 function atlasMiniShoulders(parent, look) {
   const spec = ATLAS_LOOKS[look] || ATLAS_LOOKS.masculine;
   const g = atlasMake("g", { class: "atl-shoulders", transform: "translate(31 36) scale(1.3) translate(-31 -36)" }, parent);
+  //: His night-sky tail curls up behind the shoulder, with its star: without it the bust is a pale peg.
+  const tail = atlasMake("g", { class: "atl-mini-tail" }, parent);
+  atlasMake("path", { class: "atl-edge", d: ATLAS_MINI_TAIL }, tail);
+  atlasMake("path", { class: "atl-tail-galaxy", d: ATLAS_MINI_TAIL }, tail);
+  atlasSpark(tail, 48.6, 28.6, 3.4, "atl-glint");
+  parent.insertBefore(tail, g);
   const torso = spec.torsoNow || ATLAS_TORSO_PATH;
   const arms = (spec.armPaths || ATLAS_LIMBS.arms).map(([, d]) => d).join("");
   for (const cls of ["atl-edge", "atl-skin"]) {
@@ -435,6 +444,7 @@ function atlasMiniShoulders(parent, look) {
     atlasMake("path", { class: cls, d: torso }, g);
   }
   atlasMake("path", { class: "atl-overlay atl-rim-body", d: torso }, g);
+  atlasMake("ellipse", { class: "atl-chest-glow", cx: 31, cy: 42, rx: 3.4, ry: 2.6 }, g);
   return g;
 }
 

@@ -24,7 +24,7 @@ from urllib.parse import quote, urlencode
 from tessellate.ai import adapt_answers_use, dates_ahead, recognise as rec
 from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, clock, deps, ics_import, ics_zones, netbind, reminder_feed, reminder_token, ring_times, textdecode
+from tessellate.core import activity, clock, companion_events, deps, ics_import, ics_zones, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, paper_private, private_step_reminders, utcnow
 from tessellate.core.deps import get_session
@@ -739,6 +739,8 @@ def update_reminder(
     session: Session = Depends(get_session),
 ) -> dict:
     reminder = reminders.update(session, reminder_id, body, tz_offset_minutes)
+    if body.done:
+        companion_events.record("reminder_done")
     return _to_out(session, reminder)
 
 
@@ -766,6 +768,7 @@ def complete_reminder(
         })
     was = reminder.due_at.isoformat()
     reminders.complete(session, reminder, tz_offset_minutes)
+    companion_events.record("reminder_done")
     return {**_to_out(session, reminder), "was_due_at": was}
 
 

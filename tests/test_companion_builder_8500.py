@@ -35,7 +35,8 @@ const draw = (style, seed = "Marisol", mode = "figure", size = 64) => { K.st.nam
 
 def test_every_part_draws_something_of_its_own_and_has_a_name(tmp_path: Path):
     got = run(DRAW + """
-    const beside = { coat: { kind: "fox" }, bottomtone: { bottoms: "trousers" }, hattone: { hat: "bucket" }, extratone: { neck: "scarf" }, sleeves: { outfit: "stripes" }, eyetone: { eyes: "round" } };
+    const beside = { coat: { kind: "fox" }, bottomtone: { bottoms: "trousers" }, hattone: { hat: "bucket" },
+      extratone: { neck: "scarf" }, handtone: { hand: "umbrella" }, sleeves: { outfit: "stripes" }, eyetone: { eyes: "round" } };
     const bare = { outfit: "tee", hair: "none", hat: "none", eyewear: "none", hand: "none", beard: "none", marks: "none", mood: "none", skin: "peach" };
     const out = {};
     for (const [key, label, options] of PROFILE_LOOK_PARTS) {
@@ -104,6 +105,8 @@ def test_a_shuffle_keeps_what_was_picked_and_what_the_name_says(tmp_path: Path):
         ("blue fox", {"kind": "fox", "coat": "blue"}),
         ("make the raincoat pink", {"outfit": "raincoat", "outfittone": "pink"}),
         ("I would really love a cat", {"kind": "cat"}),
+        ("a frog with a pink umbrella", {"kind": "frog", "hand": "umbrella", "handtone": "pink"}),
+        ("a chubby panda in a big hat", {"kind": "panda", "build": "round", "hat": "bucket"}),
         ("quarterly budget", {}),
         ("", {}),
     ],
@@ -111,6 +114,17 @@ def test_a_shuffle_keeps_what_was_picked_and_what_the_name_says(tmp_path: Path):
 def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Path):
     got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
     assert got["style"] == parts, got
+
+
+@pytest.mark.parametrize(
+    ("words", "size"),
+    [("a tiny cat", "small"), ("make it bigger", "large"), ("a big red dog", "large"), ("a fox with a big scarf", None), ("a small bag and a hat", None), ("not too big", None)],
+)
+def test_a_size_word_said_of_the_figure_is_its_size(words: str, size: str | None, tmp_path: Path):
+    """A blind tester typed "a tiny cat" and nothing was said of the size (L-general-8500)."""
+    got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
+    assert got["size"] == (size or ""), got
+    assert (size in got["said"]) == bool(size), got
 
 
 @pytest.mark.parametrize(

@@ -27,6 +27,7 @@ class Node {
   querySelectorAll() { return []; }
   querySelector() { return null; }
   closest() { return null; }
+  get children() { return this.kids; }
   get firstChild() { return this.kids[0] || null; }
   get lastChild() { return this.kids[this.kids.length - 1] || null; }
   get previousSibling() { return this.parentNode?.kids[this.parentNode.kids.indexOf(this) - 1] || null; }

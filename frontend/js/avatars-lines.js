@@ -362,6 +362,7 @@
     newPart("neck", "Neck", "Extras"),
     newPart("back", "On the back", "Extras"),
     ["hand", "Holding", () => K.nmHandKinds(), "Extras"],
+    newPart("handtone", "Held thing's colour", "Extras"),
     newPart("extratone", "Second colour", "Extras"),
   ];
 

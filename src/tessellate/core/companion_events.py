@@ -1,9 +1,9 @@
 """What the notebook did, as kinds and times only, for the desk companion to react to (W31, compalive-1109).
 
-The in-app companion answers nine things the page sees: the graph laid out, a long note opened, a note binned, a private
+The in-app companion answers what the page sees: the graph laid out, a long note opened, a note binned, a private
 note opened, a remark said, a reminder due, a search that found something, a search that found nothing, and the note count
-passing a round number (P7, Brief 88 N10). The desk companion
-(`core/overlay`) runs in this process and cannot see the page, so the server notes the same nine here as it serves them
+passing a round number (P7, Brief 88 N10); and the things the person did there (`DEEDS`). The desk companion
+(`core/overlay`) runs in this process and cannot see the page, so the server notes the same here as it serves them
 and the overlay reads what is new on its existing screen poll (`screenwatch.ScreenWatch`, every 2 s, never on a fall tick).
 
 Nothing but a kind and a time is kept: no title, no text, no note id, no query. A private note is only ever the generic
@@ -17,8 +17,10 @@ import time
 from collections import deque
 from typing import Callable
 
+#: Things the person did, answered on the desk as in the page (`NMB_DEEDS`, avatars-work.js, holds the same names).
+DEEDS = frozenset({"reminder_done", "notes_linked", "backup_made", "brought_back", "board_made", "document_made"})
 #: The kinds the ring will hold; anything else is refused, so a caller cannot leak text by passing it as a kind.
-KINDS = frozenset({"graph_laid", "long_note", "note_binned", "private_note", "remark", "reminder_bell", "search_found", "search_nothing", "note_milestone"})
+KINDS = frozenset({"graph_laid", "long_note", "note_binned", "private_note", "remark", "reminder_bell", "search_found", "search_nothing", "note_milestone"}) | DEEDS
 #: How many are kept; an overlay that polls every 2 s never falls behind it.
 RING = 64
 #: Seconds before the same kind is noted again (the server is called more often than a person would see a reaction).
@@ -32,6 +34,7 @@ GAP: dict[str, float] = {
     "search_found": 5.0,
     "search_nothing": 5.0,
     "note_milestone": 3600.0,
+    **dict.fromkeys(DEEDS, 3.0),
 }
 #: The note counts that are cheered (the app's `NMB_MILESTONES`, avatars.js): these, then every thousand.
 MILESTONES = (10, 25, 50, 100, 250, 500)

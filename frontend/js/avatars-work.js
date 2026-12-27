@@ -36,7 +36,29 @@
     ["POST", /^\/(?:media|files)\/[^/]+\/(?:caption|page-caption)$/, "look"],
     ["POST", /^\/(?:chat|help\/ask|drafts\/compose)\/stream$/, "think", "stream"],
   ];
+  //: **Things you do that it notices** (L-general-8500): the method, the address, the reaction (`NMB_REACTIONS`; the
+  //: desk's names, `companion_events.DEEDS`), the face Atlas wears for it wherever he is drawn, and, where one address
+  //: does many things, what the request must say. Only an answer that worked counts.
+  const NMB_DEEDS = [
+    ["PUT", /^\/reminders\/[^/]+$/, "reminder_done", "proud", /"done":\s*true/],
+    ["POST", /^\/reminders\/[^/]+\/complete$/, "reminder_done", "proud"],
+    ["POST", /^\/entries\/[^/]+\/links$/, "notes_linked", "love"],
+    ["POST", /^\/backups$/, "backup_made", "grateful"],
+    ["POST", /^\/(?:entries|documents)\/[^/]+\/restore$/, "brought_back", "delighted"],
+    ["POST", /^\/whiteboard\/boards$/, "board_made", "curious"],
+    ["POST", /^\/documents$/, "document_made", "happy"],
+  ];
+  function nameMarkBuddyDeed(method, path, body) {
+    return NMB_DEEDS.find(([m, pattern, , , says]) => m === method && pattern.test(path) && (!says || (typeof body === "string" && says.test(body)))) || null;
+  }
+  function nameMarkBuddyDid([, , kind, face]) {
+    if (typeof setAtlasMood === "function") setAtlasMood(face, 2600, { quiet: true, backEaseMs: 1200 });
+    nameMarkBuddyReact(kind);
+  }
+  //: A chat answer that took this long to think through and write is worth a stretch after (`long_answer`).
+  const NMB_LONG_WORK_MS = 20000;
   const nmbWork = new Map();
+  const nmbWorkFrom = new Map();
   let nmbWorkSeq = 0;
   //: **A filing is held only while something asks after it** (L-ui-modernisation-390). Its end is a later answer to
   //: the filing poll, and nothing promises one: most saves (selection.js, entry-menu.js, media.js and others) never
@@ -56,9 +78,22 @@
     for (const [m, pattern, kind, how] of NMB_WORK) if (m === method && pattern.test(path)) return { kind, how: how || "" };
     return null;
   }
+  //: A piece of work begun or ended: how long it has gone on, or -1 when it was not held (its end came twice).
+  function nameMarkBuddyTimed(id, kind, phase) {
+    const from = nmbWorkFrom.get(id) ?? Date.now();
+    if (phase === "start") {
+      nmbWorkFrom.set(id, from);
+      nmbWork.set(id, kind);
+      return Date.now() - from;
+    }
+    nmbWorkFrom.delete(id);
+    return nmbWork.delete(id) ? Date.now() - from : -1;
+  }
+  //: A long think that ended well is stretched off instead of nodded at.
+  const nameMarkBuddyLongDone = (kind, phase, took) => phase === "done" && kind === "think" && took >= NMB_LONG_WORK_MS && nameMarkBuddyReact("long_answer");
   function nameMarkBuddyWork(id, kind, phase) {
-    if (phase === "start") nmbWork.set(id, kind);
-    else if (!nmbWork.delete(id)) return;
+    const took = nameMarkBuddyTimed(id, kind, phase);
+    if (took < 0) return;
     const buddy = document.getElementById("nm-buddy");
     const atlas = !!buddy && isAtlasSeed(buddy.dataset.seed || "");
     if (nmbWork.size) {
@@ -86,6 +121,7 @@
     nameMarkBuddyCue("rest");
     if (nmb.workAct && nmb.act === nmb.workAct) nameMarkBuddyAct("");
     nmb.workAct = "";
+    if (nameMarkBuddyLongDone(kind, phase, took)) return;
     if (phase === "done") nameMarkBuddyCue(kind === "file" ? "carry" : "nod");
     else if (phase === "failed") nameMarkBuddyCue("shrug");
   }
@@ -103,6 +139,13 @@
       const filing = method === "GET" && /^\/entries\/[^/]+\/filing$/.test(path);
       const saving = method === "POST" && path === "/entries";
       const work = filing || saving ? null : nameMarkBuddyWorkFor(method, path);
+      const deed = work || filing || saving ? null : nameMarkBuddyDeed(method, path, init?.body);
+      if (deed) {
+        return send(input, init).then((response) => {
+          if (response.ok) nameMarkBuddyDid(deed);
+          return response;
+        });
+      }
       if (!work && !filing && !saving) return send(input, init);
       const id = work ? `w${(nmbWorkSeq += 1)}` : "";
       if (work) nameMarkBuddyWork(id, work.kind, "start");
