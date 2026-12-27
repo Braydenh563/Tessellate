@@ -42,7 +42,7 @@ def _function(name: str) -> str:
     return PALETTE[start : PALETTE.index("\n}\n", start) + 3]
 
 
-def _ranked(query: str, rows: list[dict]) -> list[str]:
+def _ranked(query: str, rows: list[dict], *, whole: bool = False) -> list:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
@@ -56,7 +56,7 @@ def _ranked(query: str, rows: list[dict]) -> list[str]:
         + "".join(_function(f) for f in ("paletteText", "paletteName", "paletteTarget", "paletteWords", "paletteHolds", "paletteStarts", "paletteNamed", "paletteScore", "paletteVocab",
                                           "paletteTier", "paletteWhy", "paletteRanked"))
         + f"\nconst rows = {json.dumps(rows)};\n"
-        f"console.log(JSON.stringify(paletteRanked(rows, {json.dumps(query)}).map((r) => r.label)));\n"
+        f"console.log(JSON.stringify(paletteRanked(rows, {json.dumps(query)}).map((r) => {json.dumps(whole)} ? ({{ label: r.label, named: r.named }}) : r.label)));\n"
     )
     out = subprocess.run([node, "-"], input=script, capture_output=True, text=True)
     assert out.returncode == 0, out.stderr[-600:]

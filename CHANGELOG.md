@@ -35,6 +35,13 @@ below). Versioning is `0.x` while the app stabilises.
 - A skill that asks you something waits for your answer before its next step; reply in the message box, or carry on without one. "Interview me about an idea" used to run all its steps with nobody answering.
 - Loading placeholders on Reminders and Settings stand where the rows come: a notice shown once and a late heading no longer push them down.
 - On a phone the companion tucks behind the bottom tabs instead of hanging over the greeting.
+- Adding a note's cards to review offers Review on the same notice, and the note's name under a card sits on the question's left edge.
+- The Meetings list, with meetings in it, has a Start a meeting button beside Add a note.
+- Binning a note with a reminder says the reminder stays set, and "Open its note" from it opens the binned note with Restore instead of "No such note".
+- The sidebar's Meetings, when empty, says "No meetings yet" and starts one, not "No notes match your filter".
+- A person's or thing's page wears its own kind's icon in its title.
+- Review cards from the keyboard (Space shows the answer, 1 to 4 grade it), the count goes down as you go, and each card's note name opens the note.
+- Find anything: two words or more from the start of a command's name run that command on Enter; "review due" opened a note that mentioned a review, above Review due cards.
 - Undoing an import leaves a note alone when you have edited it since, and says how many stayed; it used to put the old words back over yours.
 - A zip picked under From Obsidian is told apart from its index, not by reading the whole vault into memory; a file missing from an exported folder is named by the place it should be in.
 - Fixed: closing or restarting the app can no longer leave it running in the background; after 10 seconds it ends and notes in Logs where it was stuck.

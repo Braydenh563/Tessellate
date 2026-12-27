@@ -406,11 +406,14 @@ async function flashEntry(id, { terms = [], from = 0, search = "" } = {}) {
   renderNotesRail();
   whenRowStill(id, (card) => {
     arrived();
+    //: In the bin, not gone: its read-only page offers Restore. Not a note at all (audit 1031 N48): back to the list.
     if (!card) {
-      //: Not a note after all (audit 1031 N48): the address goes back to the list rather than naming a dead id, and the last "Showing note" line leaves the live region.
-      recordTabVisit("notes", "browse", "", { refine: true });
-      announce("");
-      return toast("No such note.");
+      return apiJson(`/entries/${id}?deleted=true`, { silent: true }).catch(() => null).then((gone) => {
+        if (gone?.deleted_at) return ensureModule("libraryList").then(() => openBinnedNote(id));
+        recordTabVisit("notes", "browse", "", { refine: true });
+        announce("");
+        return toast("No such note.");
+      });
     }
     //: A long way is a jump, not a glide: the Notes list is windowed
     //: (notes-list.js), and every row built on the way draws at its own
