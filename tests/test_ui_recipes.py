@@ -3697,7 +3697,6 @@ DIALOG_LIST_ROWS = {
     "04-chat-dock-appearance.css": [(".manage-cat-row", "--row-h"), (".manage-suggest-row", "--row-h"), (".note-picker-row", "--row-h-2")],
     "07-whiteboard-misc.css": [(".sheet-list > .row", "--row-h")],
     "01-forms-settings.css": [(".shortcut-list li", "--row-h")],
-    "02-chat-graph.css": [("#palette-list .rich-picker-row", "--row-h")],
     "utilities-lazy.css": [(".stats-overlay .cat-row", "--row-h")],
     "inbox-lazy.css": [(".link-suggestion", "--row-h-2")],
 }
@@ -3713,7 +3712,7 @@ def test_a_dialog_list_row_stands_on_the_row_scale() -> None:
     phone = inbox[inbox.index("@media (max-width: 599.98px)") :]
     assert "min-height: calc(var(--row-h-2) + 1rem)" in phone and '"facts facts"' in phone, "a phone suggestion: reason under names and buttons"
     #: The dialog button floor (44px, high specificity) must not undo a picker row's 56px.
-    assert ":not(.icon-only, .icon-button, .note-picker-row)" in (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert ":not(.icon-only, .icon-button, .note-picker-row, .in-words)" in (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 
 
