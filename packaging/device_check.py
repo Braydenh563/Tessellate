@@ -2560,7 +2560,6 @@ def check_llama_server() -> str:
 def check_overlay() -> str:
     """The desk companion's real window: it starts, finds windows to stand on, and survives twenty toggles."""
     import logging
-    from collections import Counter
 
     logging.basicConfig(filename=str(OUT / "overlay.log"), level=logging.INFO, force=True)
     from tessellate.core.overlay import host, win32
@@ -2584,7 +2583,7 @@ def check_overlay() -> str:
         mine = u.FindWindowW(host.CLASS_NAME, None)
         need(mine, "no overlay window")
         mons = [m[0] for m in win32.monitors(w)]
-        tally: Counter = Counter()
+        tally: collections.Counter = collections.Counter()
         found = win32.windows(w, os.getpid(), mine, mons, tally)
         stand = [i for i in found if i.perch]
         say(f"window scan: {len(found)} listed, {len(stand)} standable, {dict(tally)}")

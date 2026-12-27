@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: a mind map makes a topic's add buttons when it is pointed at, focused or selected; a 500-topic map opens in about 860 ms of CPU, from 970.
+- Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
 - Tests: the Windows read-only day attaches the small disk read-only; a deny rule let a write through, so nothing was checked.
 - Windows: a maximised window that was minimised no longer reopens flagged maximised at its small size.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.

@@ -203,7 +203,7 @@ def test_a_rename_asks_for_room_only_when_the_topics_height_changed() -> None:
     const box = {{ offsetWidth: 120, offsetHeight: 44 }}, text = {{ closest: () => box }};
     const wbBuildMapNode = {{}}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
     const wbMapInlineText = (el, words) => {{ box.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}}, wbTextLinks = () => {{}};
-    const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn) => fn() }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
+    const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn, frames) => (frames > 1 ? (release = fn) : fn()) }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
     const document = {{ querySelector: () => (pressed ? {{}} : null) }}, setTimeout = (fn) => {{ release = fn; }};
     {body}
     const live = {{ id: 2, data: {{ content: "Short" }} }};
