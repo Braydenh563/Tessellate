@@ -10,6 +10,7 @@ code is 1 when any failed. Run by .github/workflows/device-checks.yml.
 from __future__ import annotations
 
 import argparse
+import collections
 import contextlib
 import ctypes
 import ctypes.wintypes
@@ -3332,6 +3333,24 @@ def check_reliable_browser() -> str:
     return script_check([shutil.which("node"), "scripts/bad_days_browser.js"], "reliable-browser")
 
 
+def trace_summary(events: list[dict], top: int = 10) -> str:
+    """The renderer main thread's costliest trace events by self time, in ms."""
+    mains = {(e["pid"], e["tid"]) for e in events if e.get("name") == "thread_name" and e["args"].get("name") == "CrRendererMain"}
+    spans = sorted((e for e in events if e.get("ph") == "X" and (e["pid"], e["tid"]) in mains), key=lambda e: (e["pid"], e["tid"], e["ts"], -e.get("dur", 0)))
+    spent: collections.Counter = collections.Counter()
+    stack: list[tuple[tuple, float, str]] = []
+    for e in spans:
+        thread = (e["pid"], e["tid"])
+        while stack and (stack[-1][0] != thread or stack[-1][1] <= e["ts"]):
+            stack.pop()
+        ms = e.get("tdur", e.get("dur", 0)) / 1000
+        if stack:
+            spent[stack[-1][2]] -= ms
+        spent[e["name"]] += ms
+        stack.append((thread, e["ts"] + e.get("dur", 0), e["name"]))
+    return ", ".join(f"{name} {ms:.0f}" for name, ms in spent.most_common(top))
+
+
 def check_map_zoom() -> str:
     """A two-sided 500-topic mind map's pan and zoom frames in Chromium on this system (L-mindmap-11350)."""
     node_dir = Path(tempfile.mkdtemp())
@@ -3349,8 +3368,16 @@ def check_map_zoom() -> str:
                 subprocess.run([shutil.which("node"), "scratchpad/ui-sweeps/mapperf.js"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
                                env=dict(env, BASE=f"http://127.0.0.1:{port}", SIZES="500", HALF="1", STEPS="1", NODE_PATH=str(node_dir / "node_modules"),
                                         SCRATCH=str(node_dir)))
+            #: A second open under a timeline trace (which slows it, so not the measured one): where the time goes here.
+            trace = OUT / "map-open-trace.json"
+            with (OUT / "map-open-trace.log").open("wb") as out:
+                subprocess.run([shutil.which("node"), "scratchpad/ui-sweeps/mapperf.js"], cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
+                               env=dict(env, BASE=f"http://127.0.0.1:{port}", SIZES="500", HALF="1", STEPS="1", TRACE_OF="open", PAN_TRACE=str(trace),
+                                        NODE_PATH=str(node_dir / "node_modules"), SCRATCH=str(node_dir)))
         finally:
             app.kill()
+    if trace.exists():
+        say("open, main-thread self time: " + trace_summary(json.loads(trace.read_text(encoding="utf-8"))["traceEvents"]))
     said = log.read_text(encoding="utf-8", errors="replace")
     say(said[-4000:])
     frames = [line for line in said.splitlines() if "zoom med/worst" in line or line.strip().startswith("500 |")]
