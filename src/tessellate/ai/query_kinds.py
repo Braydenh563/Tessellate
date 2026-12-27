@@ -242,8 +242,16 @@ def _names(raw: object) -> list[str]:
 
 # --- the rows of each kind
 def _categories(book: Book) -> dict[int, str]:
-    """Each category by its name; the row a note not filed yet is given is the lack of one."""
-    return book.once("categories", lambda: dict(book.session.execute(select(Category.id, Category.name).where(Category.name != UNCATEGORISED)).all()))  # type: ignore[return-value]
+    """Each category by its name; the row a note not filed yet is given is the lack of one. One that only unread
+    notes use is as private as they are; one that holds nothing is named."""
+
+    def make() -> dict[int, str]:
+        filed = select(Entry.__table__.c.category_id).distinct()
+        unread = set(book.session.scalars(filed)) - set(book.session.scalars(filed.where(*_visible(book, Entry))))
+        found = book.session.execute(select(Category.id, Category.name).where(Category.name != UNCATEGORISED)).all()
+        return {ident: name for ident, name in found if ident not in unread}
+
+    return book.once("categories", make)  # type: ignore[return-value]
 
 
 def _private_spaces(book: Book) -> frozenset[str]:

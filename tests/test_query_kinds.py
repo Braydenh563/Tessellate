@@ -332,3 +332,18 @@ def test_an_age_is_said_as_an_age(book):
 def test_due_by_a_day_holds_every_day_up_to_it(book):
     due = {r["id"] for r in query_answer.answer("reminders due by friday", book, nb.NOW).found.rows}
     assert {r["id"] for r in query_kinds.book(book, nb.NOW).rows("reminder") if not r["done"] and r["due_at"].date().isoformat() <= "2026-10-16"} == due and due
+
+
+def test_a_category_only_a_private_note_uses_is_neither_counted_nor_named(book, unlocked_vault):
+    from tessellate.core.database import Category
+
+    before = [query_answer.answer(q, book, nb.NOW).text for q in ("how many categories", "list my categories")]
+    hidden, empty = Category(name=f"{SECRET}cat"), Category(name="Spare")
+    book.add(hidden)
+    book.flush()
+    book.add(Entry(content=f"{SECRET} words", is_private=True, category_id=hidden.id, created_at=nb.NOW))
+    book.commit()
+    assert [query_answer.answer(q, book, nb.NOW).text for q in ("how many categories", "list my categories")] == before
+    book.add(empty)
+    book.commit()
+    assert "Spare" in query_answer.answer("list my categories", book, nb.NOW).text

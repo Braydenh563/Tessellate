@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A category that only private notes use is no longer counted or named outside its private space.
 - "Skip the first 2 reminders" leaves out the first two, with no count asked for too, and says so when nothing is left.
 - A reminder on a private note or document, or in a private space, is no longer counted or mentioned by digests, slash commands, tools or Statistics; inside its own open private space its words are read (L-chat-7400).
 - Chat and Statistics tables: a private thing is neither counted nor said outside its own open private space, and is read inside it.
