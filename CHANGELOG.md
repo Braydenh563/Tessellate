@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "who leads the other one" after a list names the other, or asks which; "what did beta testers complain about" finds "Complaints from beta".
 - Chat: "show me IT notes" finds them, and a refusal or one quoted note is no list for "total them" or "which is newest".
 - Chat: money lent is told as lent ("You lent Tom £40 for lunch"), with a sum across loans, today's alone when asked, and less what came back ("She paid back £25", "He gave it back"); "owes me nothing else" is no debt, "another £10" is £10, and "lend" is no longer read as "lent".
 - Chat: a date or price that only another note gives, joined by who is in both, is never led with: the thing's own note comes first and the other is named as another.

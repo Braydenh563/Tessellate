@@ -615,9 +615,19 @@ def _say_lead(out: _Out, lead: Fact, rest: list[Fact], facts: list[Fact], today:
     return [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
 
 
+def _said_that(cue, question: str, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
+    """For "what did beta testers complain about", the lines that hold the complaint and a word of who: the note headed
+    by the testers' own words only counts them."""
+    if not _SAID_ASK.match(clean(question)):
+        return facts
+    who = {w for w in _subject(question) if not cue.match(w)}
+    said = [f for f in facts if cue.search(f.sentence.text) and any(re.search(rf"\b{re.escape(w)}", f.sentence.text, re.I) for w in who)]
+    return said or facts
+
+
 def _single(out: _Out, kind: str, question: str, members, facts, today: date) -> None:
     cue = _single_cue(kind, clean(question))
-    lead = _best(facts, question, cue)
+    lead = _best(_said_that(cue, question, facts), question, cue)
     if lead is None or _no_price(out, cue, question, members):
         return
     lead = _property_lead(out, question, members, facts, lead)
@@ -1428,6 +1438,12 @@ def _pick_members(asked: str, views: list, wants_context: bool, kind: str = "") 
         members = [v for v in views if _context_note(v) or any(composer._holds(st, v.words) for st in composer._words(asked))]
         return sorted(members, key=lambda v: v.rank)
     members = _members(asked, views, either=kind == "overview")
+    if _SAID_ASK.match(asked):
+        #: "Complaints from beta" answers what the beta testers complained about, though it never says "testers".
+        cue = _single_cue(kind, asked)
+        who = [composer._stem(w) for w in _subject(asked) if not cue.match(w)]  # noqa: SLF001
+        members += [v for v in views if v not in members and any(composer._holds(w, v.words) for w in who)  # noqa: SLF001
+                    and any(cue.search(x.text) for x in v.sentences)]
     #: Decision 64: a topic asked about whole is the notes filed under it when two or more are. Ranked by
     #: how many of its words each holds, "social skill notes" kept the one guide holding both of five notes
     #: in Social Connections, and one member is a single note's fact answer (the owner, 2026-12-07).

@@ -40,3 +40,14 @@ def test_the_other_one_of_a_list_is_asked_about_or_named(notebook):  # noqa: F81
     assert cold.startswith("Which one do you mean: Harlow or Orchid?"), cold
     picked = notebook([])("what are my projects", "who leads Harlow", "who leads the other one")[2]
     assert "Jan leads it" in picked and "running club" not in picked, picked
+
+
+@pytest.mark.parametrize("ask", ["what did beta testers complain about", "what did the testers complain about", "what have beta testers complained about"])
+def test_who_complained_is_answered_by_the_complaint(notebook, ask):  # noqa: F811
+    got = notebook([(9, "Complaints from beta testers: sync is slow and the dark theme flickers"), (2, "Beta testers: 14 signed up")])(ask)[0]
+    assert "sync is slow" in got and got.find("sync is slow") < (got.find("14 signed") % 10_000), got
+
+
+def test_who_complained_needs_only_one_word_of_who(notebook):  # noqa: F811
+    got = notebook([(9, "Complaints from beta: sync is slow"), (2, "Beta testers: 14 signed up")])("what did beta testers complain about")[0]
+    assert got.index("sync is slow") < (got.find("14 signed") % 10_000), got
