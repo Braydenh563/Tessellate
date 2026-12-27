@@ -188,6 +188,8 @@ def _chats(session: Session, q: str = "") -> list[dict]:
                 # more often than what the chat ended up being called, the
                 # same reasoning the conversation list already used.
                 "preview": _clip(first_question),
+                # What it was told: a tile named by the question shows the answer, not the question twice.
+                "answer": _clip(next((str(m.get("content", "")) for m in messages if m.get("role") == "assistant"), "")),
                 "updated_at": chat.updated_at.isoformat(),
                 "last_at": _last_at(chat, messages),
                 "detail": f"{turns} turn{'' if turns == 1 else 's'}",

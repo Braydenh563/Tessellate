@@ -16,7 +16,8 @@
     return face("", blend.el("span", `blend-leaf${code ? " is-code" : ""}`, blend.el("span", "", said || "Nothing written yet")));
   };
   const signed = (icon) => (item, name) => face("", blend.el("span", "blend-leaf is-signed", blend.el("i", `ph ph-${icon}`), blend.el("span", "", words(item, name) || item.detail || "")));
-  const asked = (item, name) => face("", blend.el("span", "blend-leaf is-asked", blend.el("span", "", words(item, name) || name)));
+  //: A chat is named by what was asked, so its tile holds what was answered.
+  const asked = (item, name) => face("", blend.el("span", "blend-leaf is-asked", blend.el("span", "", item.answer || words(item, name) || name)));
   //: What was thrown away is grey, and only the sign of what it was.
   const binned = (item) => signed({ reminder: "alarm", document: "file-text", board: "chalkboard", chat: "chat-circle", image: "image", file: "paperclip" }[item.subtype] || "note")({ detail: " " }, "");
   const picture = (item) => {
@@ -159,6 +160,9 @@
   };
   //: How many there are of each kind stands beside its name, as in every other list of the app.
   const counted = () => {
+    $("library-filters").closest(".blend-side")?.classList.toggle("has-kind", libraryKind !== "all" && $("library-subtab-all").classList.contains("active"));
+    //: A kind chosen from another page (Chat's All in Library) is named as one pressed here is.
+    if (counted.kind !== libraryKind) (counted.kind = libraryKind), blend.shell.place?.();
     const chips = $("library-filters");
     const many = (kind) => Number(chips.querySelector(`[data-kind="${kind}"] > .library-chip-count`)?.textContent.replace(/\D/g, "") || 0);
     for (const [kinds, , part] of SHELVES) if (part) $(`library-subtab-${part}`).dataset.count = kinds.reduce((n, kind) => n + many(kind), 0) || "";

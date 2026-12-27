@@ -401,7 +401,7 @@ const LIBRARY_VIEW_KEY = "libraryView";
 
 //: A phone with no saved choice takes rows on every tab (a card is one to a screen's width there, L-whiteboard-102).
 //: Every Rows/Cards switch is a `button[data-library-view]`; they share the one stored choice.
-//: The blend starts everything as cards, on its shelves (blend-library.js), at every width.
+//: The blend starts everything as cards (blend-library.js).
 function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
   const narrow = !saved && !document.documentElement.dataset.design && window.matchMedia("(max-width: 600px)").matches;
