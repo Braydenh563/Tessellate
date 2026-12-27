@@ -125,9 +125,12 @@
       const room = { left: ins.left + edge, top: Math.max(ins.top, S.key.under()) + 26, right: w - ins.right - edge, bottom: h - ins.bottom - 26 };
       const pitch = this.righted ?? this.move?.to.pitch ?? this.cam.pitch;
       this.righted = null;
-      const whole = S.fit({ ...this.cam, pitch }, { w, h, cx: w / 2, cy: h / 2 }, this.outline(), room);
-      whole.cx += this.aside(whole, room.right, pitch);
+      //: Fitted at the angle the camera lands on: a fit during the opening turn measured the one it was passing, and the
+      //: Galaxy came to rest 33 px into the legend.
       const turned = this.move?.to.yaw;
+      const angle = { yaw: turned ?? this.cam.yaw, pitch };
+      const whole = S.fit({ ...this.cam, ...angle }, { w, h, cx: w / 2, cy: h / 2 }, this.outline(), room);
+      whole.cx += this.aside(whole, room.right, angle);
       const to = { ...(turned !== undefined && { yaw: turned }), pitch, dist: whole.dist, x: 0, y: 0, z: 0, ox: whole.cx - w / 2, oy: whole.cy - h / 2 };
       this.cam.fit = whole.dist;
       if (some && some.length < s.nodes.length) Object.assign(to, this.near(some));
@@ -146,10 +149,10 @@
       GC.gcReveal(s);
     }
     //: How far right a fitted scene moves so that none of its notes is under the key in the corner, as far as there is room.
-    aside(whole, right, pitch) {
+    aside(whole, right, angle) {
       const key = S.key.box();
       if (!key) return 0;
-      const eye = S.lens({ ...this.cam, pitch, x: 0, y: 0, z: 0, dist: whole.dist }, { ...s.dims, cx: whole.cx, cy: whole.cy });
+      const eye = S.lens({ ...this.cam, ...angle, x: 0, y: 0, z: 0, dist: whole.dist }, { ...s.dims, cx: whole.cx, cy: whole.cy });
       const out = [0, 0, 0];
       const all = this.outline();
       let [by, end] = [0, 0];

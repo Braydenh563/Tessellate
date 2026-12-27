@@ -66,7 +66,7 @@ def test_every_joined_star_is_a_line_but_the_strokes_are_one_per_colour_step():
         """
 const dots = [];
 for (let i = 0; i < 80; i++) dots.push({ x: i, y: i, vis: 1, lit: 1, hue: i % 2 ? 120 : 200, links: i > 1 ? [dots[i - 2]] : [] });
-artDrawLines(ctx, dots, 1, false);
+artDrawLines(ctx, dots, 1, { dark: false, zoom: 1 });
 process.stdout.write(JSON.stringify({ stroke: calls.stroke, segments: calls.segments }));
 """
     )
@@ -79,7 +79,7 @@ def test_a_hidden_line_layer_draws_nothing_and_stars_are_one_fill_per_colour_ste
     out = _node(
         """
 const a = { x: 0, y: 0, vis: 1, lit: 1, hue: 10 };
-artDrawLines(ctx, [a, { x: 5, y: 5, vis: 1, lit: 1, hue: 10, links: [a] }], 0, true);
+artDrawLines(ctx, [a, { x: 5, y: 5, vis: 1, lit: 1, hue: 10, links: [a] }], 0, { dark: true, zoom: 1 });
 const none = calls.stroke;
 const dots = [];
 for (let i = 0; i < 100; i++) dots.push({ x: i, y: i, vis: 1, lit: 1, hue: (i % 4) * 90, phase: i * 0.1, drawSize: 3 });
@@ -94,7 +94,7 @@ process.stdout.write(JSON.stringify({ none, fills: calls.fill, arcs: calls.segme
 
 def test_the_scene_draws_through_the_batches_and_no_colour_is_built_per_shape():
     scene = SOURCE[SOURCE.index("const scene = (t, settled = false, onto = ") : SOURCE.index("p.regenerate = ")]
-    assert "artDrawLines(ctx, particles, lines, dark)" in scene
+    assert "artDrawLines(ctx, particles, lines, {" in scene
     assert "artDrawStars(ctx, leaving.concat(particles), t, dark)" in scene
     assert "createRadialGradient" not in scene and "ctx.arc(" not in scene and "ctx.stroke()" not in scene, "a shape drawn on its own is the cost this removed"
 

@@ -36,7 +36,7 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 #: Loads the lazy file alone (it only defines things at load) and runs one job from argv.
 RUNNER = r"""
 const fs = require("fs"), vm = require("vm");
-const ctx = { noteWindow: { heights: new Map(), items: null, list: null }, notesViewMode: "cards" };
+const ctx = { windowRows: {}, noteWindow: { heights: new Map(), items: null, list: null }, notesViewMode: "cards" };
 vm.runInNewContext(fs.readFileSync(process.argv[1], "utf8"), ctx);
 const m = ctx.noteWindow.masonry;
 const job = JSON.parse(process.argv[2]);

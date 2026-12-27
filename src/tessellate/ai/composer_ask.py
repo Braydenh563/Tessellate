@@ -460,7 +460,8 @@ def _holds(stem: str, words: set[str]) -> bool:
 SYNONYM_WEIGHT = 0.7
 
 
-@text_memo.lru(1 << 14)
+#: Room for every sentence of 5,000 notes (some 33,000): a question reads them in order, so a smaller table is never hit.
+@text_memo.by_text(1 << 16)
 def _words_of(text: str) -> tuple[str, ...]:
     return tuple(_stem(w) for w in query_understanding.search_terms(text))
 

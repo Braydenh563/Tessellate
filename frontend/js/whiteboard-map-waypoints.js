@@ -222,6 +222,16 @@
     //: for itself, plus the one thing the hand-rolled version could not do,
     //: swallowing the click the lift synthesises.
     wireLongPress(hit, (event, point) => wbOpenMapLinkOrMenu(childId, point.x, point.y));
+    //: **A press on a line selects the topic it leads to**, which lifts its grips over every topic
+    //: (L-mindmap-8503): a bend grip left behind a topic could not be pressed from the line itself.
+    //: On the release, not a `click`: the canvas takes the pointer on the press, so a click never reached the line.
+    hit.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || window.currentTool !== "select" || event.target.closest?.(".wb-map-edge-handle, .wb-map-edge-end, .wb-map-edge-label")) return;
+      const { clientX: x, clientY: y } = event;
+      document.addEventListener("pointerup", (up) => {
+        if (Math.hypot(up.clientX - x, up.clientY - y) < 5) setTimeout(() => selectWbItem("object", childId), 0);
+      }, { capture: true, once: true });
+    });
     //: **Double-click a line to say what it means** (the conventions pass:
     //: Miro, tldraw and XMind all label a connector this way). The label
     //: itself already answered a double-click; a line with no label yet had
@@ -443,13 +453,29 @@
 //: from, so on a short line the grips lay over them and a tap on the + took hold of the line instead.
 wbSyncMapEdgeHandles.under = (id) => {
   const host = wbInstances.query("#wb-overlay-zoom-group > .wb-map-edge-grips");
-  const buttons = host ? wbInstances.query(`.wb-map-node[data-id="${id}"] .wb-map-actions`)?.children : null;
-  if (!buttons) return;
-  const taken = Array.from(buttons, (button) => button.getBoundingClientRect());
+  const column = host ? wbInstances.query(`.wb-map-node[data-id="${id}"] .wb-map-actions`) : null;
+  if (!column) return;
+  wbSyncMapEdgeHandles.stepAside(column, host._wbHandle?.getBoundingClientRect());
+  const taken = Array.from(column.children, (button) => button.getBoundingClientRect());
   const grips = Array.from(host.children, (grip) => [grip, grip.getBoundingClientRect()]);
   for (const [grip, g] of grips) {
     grip.classList.toggle("is-under", taken.some((r) => g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top));
   }
+};
+//: **The bend grip keeps its place and the buttons step aside for it** (L-mindmap-8503): up or down, whichever is
+//: nearer, at most a button and a half.
+wbSyncMapEdgeHandles.stepAside = (column, grip) => {
+  const box = column.getBoundingClientRect();
+  const zoom = d3.zoomTransform(wbInstances.container()).k || 1;
+  const was = (parseFloat(column.style.marginTop) || 0) * zoom;
+  const top = box.top - was, bottom = box.bottom - was;
+  let to = 0;
+  if (grip?.width && column.parentElement.dataset.flow !== "down" && grip.left < box.right && grip.right > box.left && grip.top < bottom && grip.bottom > top) {
+    const up = grip.top - 2 - bottom, down = grip.bottom + 2 - top;
+    const near = -up <= down ? up : down;
+    if (Math.abs(near) <= box.height * 0.75) to = near;
+  }
+  if (Math.abs(to - was) >= 0.5) column.style.marginTop = to ? `${to / zoom}px` : "";
 };
 function wbSyncMapEdgeHandles() {
   const group = wbInstances.query("#wb-zoom-group .wb-map-edges");

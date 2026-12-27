@@ -271,7 +271,7 @@ def test_asleep_the_rings_dim_the_nebula_draws_in_and_the_pose_says_so():
     assert float(re.search(r"--atl-halo-o:\s*([\d.]+)", nap).group(1)) <= 0.25  # the rings' own opacity token
     orbits = re.search(r"#nm-buddy\.nmb-act-blanket \.atl-orbits \{([^}]*)\}", LAZY).group(1)
     assert 0 < float(re.search(r"opacity:\s*([\d.]+)", orbits).group(1)) <= 0.35  # the planets with them: a halo, not gone
-    neb = re.search(r"#nm-buddy\.nmb-act-blanket :is\(\.atl-lw-neb, \.atl-lw-neb-front\) \{([^}]*)\}", LAZY).group(1)
+    neb = re.search(r"#nm-buddy\.nmb-act-blanket \.atl-lw-neb,\s*#nm-buddy\.nmb-act-blanket \.atl-lw-neb-front \{([^}]*)\}", LAZY).group(1)
     assert float(re.search(r"scale:\s*([\d.]+)", neb).group(1)) < 0.7
     # The tail is the lower body's calm "lie" one (a curl), not the idle sway, flick and loop.
     motion = raw_whole(JS / "atlas-motion.js")

@@ -42,10 +42,10 @@ def test_every_item_in_the_pill_is_one_height() -> None:
 
 
 def test_no_seams_inside_the_pill() -> None:
-    """A hairline drawn as an inset shadow on a round button is an arc; the items are spaced instead."""
+    """A hairline drawn as an inset shadow on a round button is an arc; the items are spaced instead, by a token: 2px left two buttons touching on a phone (gaps.js)."""
     bare = _bare(THEMES)
     assert ".code-actions > * + .code-copy" not in bare and ".code-actions > * + .menu-wrap" not in bare
-    assert "gap: 2px" in _rule(THEMES, ".code-actions")
+    assert "gap: var(--space-1)" in _rule(THEMES, ".code-actions")
 
 
 def test_the_pressed_toggle_is_the_recipe_soft_fill() -> None:

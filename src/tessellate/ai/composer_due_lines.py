@@ -52,8 +52,11 @@ def _head(text: str) -> str:
 
 def _same_thing(reminder, note) -> bool:  # noqa: ANN001
     """A reminder and a note line on one day with one head noun are one due thing (L-chat-336)."""
+    #: The day first: every reminder is asked against every dated line, and few pairs share one.
+    if reminder.day != note.day:
+        return False
     head = _head(reminder.text)
-    return bool(head) and reminder.day == note.day and head in {_head(note.text), _head(note.title)}
+    return bool(head) and head in {_head(note.text), _head(note.title)}
 
 
 def _by_time(e) -> tuple:  # noqa: ANN001

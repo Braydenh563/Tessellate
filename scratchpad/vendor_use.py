@@ -53,6 +53,7 @@ LIBRARY_KEYS = {
     "English word list": "wordlist",
     "Spelling second opinion": "spelling",
     "Python standard library table": "pystdlib",
+    "Natural Earth": "naturalearth",
     "Atkinson Hyperlegible": "atkinson",
     "Lexend": "lexend",
     "Literata": "literata",
@@ -901,6 +902,21 @@ def pystdlib_report() -> Report:
     )
 
 
+#: What the two pictures made of Natural Earth hold, and whether the scene reads it (screensaver-orbit.js).
+_ORBIT = ("frontend/js/screensaver-orbit.js",)
+NATURAL_EARTH_CAPABILITIES = (
+    ("the land's colours", _ORBIT, r"texture(Lod)?\(ground,"),
+    ("the coast", _ORBIT, r"rough = textureLod\(masks,"),
+    ("the lights of towns", _ORBIT, r"town = textureLod\(masks,"),
+    ("the shallows", _ORBIT, r"shelf = textureLod\(masks,"),
+)
+
+
+def natural_earth_report() -> Report:
+    notes = [f"{(VENDOR / 'natural-earth' / name).stat().st_size} bytes in {name}" for name in ("ground.webp", "masks.webp")]
+    return _capability_report("naturalearth", "Natural Earth", NATURAL_EARTH_CAPABILITIES, notes)
+
+
 PYPKG_CAPABILITIES = {
     "holidays": (
         ("named holidays by country and year", ("src/tessellate/ai/recognise_holidays.py",), r"country_holidays\(.*get_named"),
@@ -1124,7 +1140,7 @@ def d3_report(scripts: dict[str, str]) -> Report:
 def p5_report(scripts: dict[str, str]) -> Report:
     #: The app draws nothing with p5 itself since 2026-12-22 (the constellation is plain canvas): it is there for a
     #: person's own sketch, so what counts is what the code editor offers in one (`DOC_P5_NAMES`).
-    table = re.search(r"const DOC_P5_NAMES = \[(.*?)^\];", scripts["documents-code-check.js"], re.M | re.S)
+    table = re.search(r"const DOC_P5_NAMES = \[(.*?)^ *\];", scripts["documents-code-check.js"], re.M | re.S)
     used = set(re.findall(r'\["(\w+)", "', table[1])) if table else set()
     available = list(P5_FUNCTIONS) + [f"class:{n}" for n in P5_CLASSES]
     called = [n for n in available if n in used]
@@ -1214,6 +1230,7 @@ def collect() -> dict[str, Report]:
         wordlist_report(),
         spelling_report(),
         pystdlib_report(),
+        natural_earth_report(),
         face_report("atkinson", "Atkinson Hyperlegible"),
         face_report("lexend", "Lexend"),
         face_report("literata", "Literata"),

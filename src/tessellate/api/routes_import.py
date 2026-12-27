@@ -31,15 +31,15 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.formparsers import MultiPartException
 
-from tessellate.api import library_clip
-from tessellate.core import activity, deps, jobruns
+from tessellate.api import library_clip, vault_whole
+from tessellate.core import activity, deps, jobruns, limits
 from tessellate.core.atomic_io import atomic_write_text
 from tessellate.core.deps import get_session
 from tessellate.entry import app_import, dir_import, export_folder, filing_background, import_report, importer, manager, provenance
 from tessellate.entry.cleantext import import_path
 
 #: Files in one request: a vault picked as a folder is many files.
-MAX_FILES = 5000
+MAX_FILES = limits.IMPORT_FILES
 #: Notes embedded and committed per call after an import (was one commit per note, L508).
 EMBED_BATCH_NOTES = 100
 #: **Files sent in parts** (L-world-class-891): a 5,000-file vault was one
@@ -172,6 +172,11 @@ def _progress(run: jobruns.Run, job: activity.Job) -> export_folder.Progress:
     return export_folder.Progress(stopped=lambda: job.stopped, step=step)
 
 
+def _boards(made: list) -> list[int]:
+    """A notebook folder's boards, which come in with its notes and are counted in `imported` with them."""
+    return [entry.id for entry in made if entry.is_board]
+
+
 def _summary(written: dict, label: str) -> str:
     made = written["imported"]
     return f"imported {made} note{'' if made == 1 else 's'} from {label}" + (
@@ -234,6 +239,7 @@ def import_app(
     batch: str = Query(""),
     dropped: bool = Query(False),
     folders: bool = Query(True),
+    loose: bool = Query(True),
     exclude: str = Form(""),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -243,19 +249,20 @@ def import_app(
     and the embeddings are stored and committed in batches (L508). With
     `batch` the files are the ones its parts staged; the import (not the
     preview) clears them. `folders=0` leaves the folders the notes were kept in
-    out of it: they are filed by their words instead (L-general-4632)."""
+    out of it: they are filed by their words instead (L-general-4632).
+    `loose=0` leaves a vault's files no note points at where they are."""
     left_out = _excluded(exclude)
     label = DROPPED_LABEL if dropped else None
     if not batch:
         received = _received(files, source)
-        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders)
+        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders, loose=loose and not dropped)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
     names = [name for name, _ in _batch_list(folder)]
     staged = _staged_files(folder, names)
     try:
-        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders)
+        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders, loose=loose and not dropped)
     finally:
         staged.close()  # closes the one file still open if the read stopped part way
         if not dry_run:
@@ -286,7 +293,7 @@ def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryI
 
 
 def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
-            session: Session, count: int, label: str | None = None, folders: bool = True) -> dict:
+            session: Session, count: int, label: str | None = None, folders: bool = True, loose: bool = True) -> dict:
     label = label or provenance.APP_LABELS[source]
     t0 = time.perf_counter()
     try:
@@ -295,8 +302,10 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     if dry_run:
         response.status_code = 200  # nothing was made
-        return {"source": source, "label": label, "found": len(read.notes), "skipped": read.skipped[:50],
-                **_worded(app_import.preview(session, source, read.notes))}
+        seen = _worded(app_import.preview(session, source, read.notes)) | vault_whole.preview(session, source, read.extra)
+        seen["notes"] += seen.pop("rows")
+        return {"source": source, "label": label, "found": len(read.notes) + seen["boards"], "skipped": read.skipped[:50], **seen}
+    vault_whole.leave_out(read.extra, left_out)
     read.notes = [note if folders else replace(note, hint=None) for note in read.notes if note.key not in left_out]
     _refuse_open_private_while_locked(source, read.notes)
     with jobruns.job_run("import", title=_importing(label), origin="you") as run, activity.track(
@@ -311,6 +320,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
                 session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else ""
             )
         made = written.pop("entries")
+        vault_whole.write(session, source, read.extra, read.skipped, written, loose=loose, folders=folders)
+        written["boards"] = _boards(made) + (written.get("boards") or [])
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
                 break
@@ -332,7 +343,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
     written.pop("idmap", None)
     written.pop("said", None)
     return {**written, "skipped": read.skipped[:50], "source": source, "found": len(read.notes),
-            "report": job.report, "counts": report["counts"]}
+            "report": job.report, "counts": report["counts"] | report["beside"]}
 
 
 @router.get("/import/reports/{report_id}")

@@ -348,14 +348,15 @@
   //: it cannot move the text. The marker of level `k` sits at `k * 1.6em` (the
   //: hanging indent in the theme), so the guide for level `j` is at that plus
   //: 0.3em, under the bullet's middle.
-  function docListGuides(depth) {
+  function docListGuides(depth, fromRight = false) {
     const tone = "color-mix(in srgb, var(--muted) 35%, transparent)";
     const ink = `linear-gradient(${tone}, ${tone})`;
     const layers = [];
     const places = [];
     for (let j = 0; j < depth; j += 1) {
       layers.push(ink);
-      places.push(`${(j * 1.6 + 0.3).toFixed(2)}em 0`);
+      const step = `${(j * 1.6 + 0.3).toFixed(2)}em`;
+      places.push(fromRight ? `right ${step} top 0` : `${step} 0`);
     }
     return {
       backgroundImage: layers.join(", "),

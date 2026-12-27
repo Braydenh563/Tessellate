@@ -133,6 +133,7 @@
 
     //: The popover's three moves on a plain field. execCommand keeps the field's own undo.
     const host = {
+      el: input,
       text: () => input.value,
       replace: (option, finding) => {
         input.focus();

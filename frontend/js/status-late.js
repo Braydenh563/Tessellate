@@ -243,3 +243,76 @@ async function toggleNotificationMute() {
   renderNotifMuteToggle();
   renderNotificationBadge();
 }
+
+//: **A toast that stays until the work it is announcing finishes.**
+//:
+//: Reported of OCR: *"if i close the lightbox as I am generating ocr, then it
+//: stops and I have to restart it again. also ocr generation is slow and i
+//: dont even know if it is working."* The second half is this function's job.
+//: Every other toast in the app is a six-second notice about something that
+//: already happened; a job that takes thirty seconds needs the opposite, a
+//: notice that persists *while* it happens and then reports what it found.
+//:
+//: Returns a handle rather than a node: the caller finishes the job, and
+//: finishing it is one call rather than a DOM edit at each of its exits.
+function toastProgress(message) {
+  const box = toastHost();
+  const note = document.createElement("div");
+  note.className = "toast";
+  const text = document.createElement("span");
+  text.className = "toast-msg";
+  setLabel(text, `ph:spin ${message}`);
+  note.append(text);
+  toastMark(note, null, { text: String(message) });
+  toastStack(box, () => box.appendChild(note));
+  return {
+    say(next) {
+      setLabel(text, `ph:spin ${toast.oneStop(next)}`);
+    },
+    //: What it was waiting for is on the screen, and says so itself.
+    drop: () => dismissToast(note),
+    //: `done` swaps the spinner for the outcome and starts the ordinary
+    //: six-second life every other toast has, so a finished job does not
+    //: leave a permanent line on screen.
+    //: Its action is the toast recipe's button and is kept in the bell like
+    //: any other (INBOX 584: a bare link here read "this file.Show it").
+    done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
+      finalMessage = toast.oneStop(finalMessage);
+      //: A new element for a failure: an alert is heard on arrival, not when added later.
+      const words = isError ? text.cloneNode() : text;
+      toast.words(words, finalMessage, isError);
+      text.replaceWith(words);
+      note.classList.toggle("error", Boolean(isError));
+      if (actionLabel && onAction) {
+        note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
+      }
+      note.toastLife = toast.life(isError, onAction);
+      note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife);
+      note.appendChild(toastCloseButton(note, note.toastTimer));
+    },
+  };
+}
+
+//: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
+//: 25e) in one sentence that says what to do. Shared by the boot notice and
+//: Settings, Import & export, so both say the same thing.
+function integrityWords() {
+  return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
+}
+
+//: What the check at start found, said once; `watchBackups` (status.js) loads this to say it.
+watchBackups.say = (check) => {
+  //: Once for each start that mended it, not once a page: `at` names the start.
+  if (check?.index_mended && prefs.get("indexMendedAt") !== check.at) {
+    prefs.set("indexMendedAt", check.at);
+    toast(check.index_mended);
+  }
+  //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
+  const words = check?.ok === false ? integrityWords() : check?.stale_backup;
+  if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
+  watchBackups.said = words;
+  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
+    go: { settings: "data", focus: "backup-now" },
+    sticky: true,
+  });
+};

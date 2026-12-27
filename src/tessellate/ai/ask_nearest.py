@@ -111,12 +111,15 @@ def elsewhere(session: Session, question: str, cited: list[int], words: ask_clai
     note holds every word of the question and the cited ones together do not, or none of them says the name typed or the
     thing asked for and another note does. None when the answer stands."""
     asked = " ".join((question or "").split())
-    said = _said_by_note(session, words)
-    if not cited or not set(cited) <= set(said) or re.search(r"\bnotes?\b", asked, re.I):
+    if not cited or re.search(r"\bnotes?\b", asked, re.I):
         return None
-    terms, held = _things(asked, words), set().union(*(said[i] for i in cited))
+    quoted = _said_by_note(session, words, cited)
+    if not set(cited) <= set(quoted):
+        return None
+    terms, held = _things(asked, words), set().union(*quoted.values())
     if _all_held(terms, held):
         return None
+    said = _said_by_note(session, words)
     if len(terms) > 1 and any(_all_held(terms, s) for s in said.values()):
         return {"everything": True}
     must = _missed(_owed(asked), held, said, words)

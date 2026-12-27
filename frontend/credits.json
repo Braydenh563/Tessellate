@@ -199,6 +199,11 @@
      "source": "https://wordlist.aspell.net"
     },
     {
+     "name": "Natural Earth",
+     "licence": "public domain",
+     "source": "https://www.naturalearthdata.com"
+    },
+    {
      "name": "Python standard library table",
      "licence": "PSF License Agreement",
      "source": "https://docs.python.org/3/license.html"
