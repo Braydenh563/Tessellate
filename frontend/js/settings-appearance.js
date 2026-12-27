@@ -408,7 +408,7 @@
     const { preset = "", palette, saved } = card?.dataset || {};
     const values = !card || preset ? null : saved ? savedValues(saved) : { palette: palette || "own" };
     settingsLook.themePreview = preset;
-    settingsLook.held = card ? { "palette-dark": "", ...values } : {};
+    settingsLook.held = card ? { "palette-dark": "", "palette-follow": "", ...values } : {};
     applyAppearance();
     applyThemeChoice(appearancePref("theme"), false);
     applyPalette(activePalette(), false);
@@ -533,6 +533,7 @@
     $("custom-css").value = prefs.get("custom-css", null) || "";
     renderPaletteGrid();
     renderDarkPalette();
+    renderFollow();
     renderLookNow();
     _segActive("theme-seg", "themeChoice", effectiveTheme());
     _segActive("fontsize-seg", "fontsize", appearancePref("fontsize"));
@@ -573,6 +574,29 @@
         if (select.value) prefs.set("palette-dark", select.value);
         else prefs.remove("palette-dark");
         applyPalette(activePalette(), false);
+        renderAppearance();
+      });
+    };
+  }
+
+  //: The clock or the season choosing the palette, and said: what is worn now and what comes next.
+  function renderFollow() {
+    const select = $("palette-follow");
+    const kind = appearancePref("palette-follow");
+    const named = (id) => PALETTES.find((p) => p.id === id).name;
+    const next = followNext(kind, new Date(), LOOK.south());
+    select.value = kind;
+    $("palette-dark").disabled = Boolean(next);
+    say("palette-follow-says", next ? `${named(activePalette())} now, ${named(next.id)} from ${next.at}.` : "The palette can follow the clock or the season.");
+    select.onchange = () => {
+      const what = select.selectedOptions[0].text.toLowerCase();
+      settingsLook.lookFile.changeWithUndo("Changing colours", select.value ? `Colours change ${what}.` : "Colours stay as chosen.", () => {
+        if (select.value) prefs.set("palette-follow", select.value);
+        else prefs.remove("palette-follow");
+        applyResolvedMode();
+        applyPalette(activePalette(), false);
+        applyEffectiveAccent();
+        followTurn();
         renderAppearance();
       });
     };
@@ -644,7 +668,7 @@
   //: the reader unticks. The screensaver goes through its own reset, and the bar's slots and clock are the notebook's.
   const RESET_KEYS = {
     themes: () => ["themePreset"],
-    colour: () => ["palette", "palette-dark", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg", "page-material"],
+    colour: () => ["palette", "palette-dark", "palette-follow", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg", "page-material"],
     type: () => ["fontsize", "font", "note-font", "code-font", "density", "read-leading", "read-measure", "radius", "zoom"],
     glass: () => ["glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-sheen-strength", "glass-controls"],
     effects: () => ["perf", "motion", "ui-motion", "reply-motion", "progress-motion", "contrast", "page-wash"],
