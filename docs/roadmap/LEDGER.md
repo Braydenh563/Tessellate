@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 7 | 0 |
 | chat | 0 | 18 | 4 | 1 | 21 | 22 |
-| whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
+| whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 1 | 0 | 0 | 7 | 1 |
-| ui-modernisation | 0 | 15 | 2 | 0 | 21 | 17 |
+| ui-modernisation | 0 | 14 | 2 | 0 | 21 | 16 |
 | timeline | 0 | 4 | 0 | 0 | 3 | 4 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 43 | 8 | 0 | 17 | 51 |
-| all | 0 | 86 | 17 | 1 | 97 | 103 |
+| all | 0 | 84 | 17 | 1 | 97 | 101 |
 
 ## Dispatch
 
@@ -80,7 +80,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## whiteboard
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored
 - [ ] **L-whiteboard-159** `whiteboard` open, L: Windows laptop: open a board with a sticky note and pinch to about 300%: the text is sharp a second after you stop. From BACKLOG audit 2026-12-19, BL-whiteboard-parke-3, area whiteboard, impact 2. Evidence: emulated 2026-12-26, not checked on a device: pinch, touch drag, clipboard, rail flyout and model wording passed 2026-12-23. Runner: a Windows check in the app's window that opens a board with a sticky note, pinches to about 300% with injected touch and asserts a crop taken one second later matches the same view drawn afresh, within a pixel-difference bound.
-- [ ] **L-whiteboard-10650** `whiteboard` open, M: After a reload on a board, the first Back does nothing. From w-roam-sonnet12-1227 fresh tester. Evidence: open a board from Find, reload, Back: hash stays #/library/board/<id>, history.length 5 to 6
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row. Needs: the owner's Windows PC: record typing in a note with bold text and a link.
@@ -106,7 +105,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8510** `ui-modernisation` open, M: Library and every wide list: short eye travel at 1366 to 2560, the view switch in plain sight, and better views than List and Cards where they earn it (a preview beside the list, a gallery by kind). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'when notes like that stretch all the way across th epage it is a lot of eye movement'; 'with the library layout if there are better view options or methods feel free please'. Blend at 1366: title x 370, time x 1300; the List and Cards switch is only behind the more menu
 - [ ] **L-ui-modernisation-8511** `ui-modernisation` open, M: Nothing lost in the new design: a test that every control, menu row, tab and panel of today's look is reachable in the blend, run after every merge. From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'all the new features and things that all the other sessions and free roam agents do will need to be incorporated into the new designs. I want no features lost'
 - [ ] **L-ui-modernisation-519** `ui-modernisation` open, S: Windows laptop: narrow the window below 600 px, tap each bottom bar tab, then scroll a long sidebar: its top rows fade with the scroll. From BACKLOG audit 2026-12-19, BL-device-and-owner-52, area mobile, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: bar taps work. Runner: check_webview_touch with the window narrowed below 600 px asserts a finger tap on each bottom bar tab opens it (the row fade exists only from 820 px up, frontend/css/glass-bars-lazy.css:208, so that half of the row is stale).
-- [ ] **L-ui-modernisation-10650** `ui-modernisation` open, M: Library search box jumps right while typing. From w-roam-sonnet12-1227 fresh tester. Evidence: #library-search x 210 to 264 at 1440 when the heading becomes '115 of 2,965 items'
 
 ## timeline
 - [ ] **L-timeline-10850** `timeline` open, S: Timeline calendar: '+6 more' on a day switches to the Feed instead of opening that day, and Month to Week keeps the day number, so January opens on an empty week. From blind test of L-timeline-10050. Evidence: tests in the running app, 1280x800

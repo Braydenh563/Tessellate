@@ -9526,6 +9526,11 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   flex: 0 0 auto;
   min-width: max-content;
 }
+/* A counted title (`nounCount.dock`) holds the width of its longest count, so a search does not push its own box along. */
+.dock .dock-identity h2:where([style*="--dock-count-w"]) {
+  min-width: var(--dock-count-w);
+  font-variant-numeric: tabular-nums;
+}
 
 /* The one filled control per bar keeps its fill, and the radius everything
    else in the row now uses. */

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Back works after a reload: the first press did nothing and the next could show the wrong page. The Back button names where it goes, and Forward returns.
+- The Library's search box stays where it is while you type; it jumped right as the heading changed to "17 of 31 items".
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.
