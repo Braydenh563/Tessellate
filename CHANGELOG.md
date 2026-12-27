@@ -15,6 +15,27 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: a deadline a note writes on its own line is said once, not the day and then the same line again.
 - Chat: days counted from a holiday or a date ("the week after Christmas eve", "two days before 9 January") are read as those days, and a count of overdue reminders is checked against the reminders.
 - Ask: a sentence that only leads into the list under it is no longer counted as having no source.
+- On a phone the tour of Settings shows all its cards again; the companion's was passed over.
+- Chat: "complete all overdue reminders" asks to tick them; it was read as a thing you said you had done.
+- Chat: "I finished everything on my list" is held against the list itself again.
+- A note with no title read beside the page shows its first words once, not as the heading and again as the text.
+- An empty bin is headed Bin, not "Items in the bin".
+- A note one line longer than its card shows that line instead of a Show more button taller than it, so a list of four keeps its fourth item.
+- Following a link no longer loses your search: it stays when the note opened is one of its results, and Back brings it back when it is not.
+- The question about checking for updates is a notice under the top bar, not a dialog: it no longer covers a restored draft or stops a start.
+- A note with no category says nothing could file it yet and offers Move to a category, not "another" one.
+- The Notes sidebar ends with Bin, one press to what you have binned.
+- Find names a note that has no title by its first words, without [[link]] brackets, and says "matched the first line" instead of "matched the title".
+- On a phone, Save changes keeps the notes list where you were, on the note you edited; it jumped to the top.
+- A toast that rises under a still pointer, or where a finger last tapped, no longer stays for minutes; it holds only when the pointer moves onto it or presses it.
+- A sheet's Cancel and Create stay at its foot; on a phone New category's started below the screen.
+- On a phone the line that confirms a save (or asks for words first) is scrolled into view; after a long note it sat below the screen.
+- A day written inside a [[link]] or a web address is no longer read as a day the note mentions, and no reminder is offered for it. Notes already saved are read again.
+- **New: a first start covers nothing.** The welcome (Atlas, where your notes are kept, the recovery key, bringing a notebook in) is part of the First steps card, so New note can be pressed at once; Replay the welcome still shows it as a card. The name is asked once.
+- On a phone the notes list is a fifth shorter for the same notes: no empty lines between a card's facts
+- A note that is only a list of groceries ("Milk, eggs, bread") is offered Shopping, not Cooking
+- On a phone an open note shows what it is joined to under its text; pressing one opens it, and Back returns. A note with no title says its first words once.
+- The note editor says "Needs a category" as its card does, with the same offers first in its menu; a joined note's name is cut at a word.
 - Notices place themselves clear of the page's bars again: every one had been failing to, silently.
 - Chat: "what did I write about revision?" (or flashcards, or entities) finds the notes on that subject; it listed the app's own records of that name.
 - Notices: placing one no longer throws, so on a phone a notice keeps a dialog's Close clear and a faded notice keeps its time.
@@ -65,15 +86,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
 - Editing a note that another window has binned: Save now offers Restore and save instead of only saying to restore it first.
 - Unsaved edits of a note that was binned or cleared since are no longer stranded: the notice offers Restore and open, or Save as a new note.
-- A toast that rises under a still pointer, or where a finger last tapped, no longer stays for minutes; it holds only when the pointer moves onto it or presses it.
-- A sheet's Cancel and Create stay at its foot; on a phone New category's started below the screen.
-- On a phone the line that confirms a save (or asks for words first) is scrolled into view; after a long note it sat below the screen.
-- A day written inside a [[link]] or a web address is no longer read as a day the note mentions, and no reminder is offered for it. Notes already saved are read again.
-- **New: a first start covers nothing.** The welcome (Atlas, where your notes are kept, the recovery key, bringing a notebook in) is part of the First steps card, so New note can be pressed at once; Replay the welcome still shows it as a card. The name is asked once.
-- On a phone the notes list is a fifth shorter for the same notes: no empty lines between a card's facts
-- A note that is only a list of groceries ("Milk, eggs, bread") is offered Shopping, not Cooking
-- On a phone an open note shows what it is joined to under its text; pressing one opens it, and Back returns. A note with no title says its first words once.
-- The note editor says "Needs a category" as its card does, with the same offers first in its menu; a joined note's name is cut at a word.
 - **Fixed: a notebook from an old release opens whole.** One from v0.1.0 answered an error for every list of notes; one from v0.3.2 to v0.7.0 had each note in the word index twice; a first start that ended while the search index was filling left old notes out of search for good. Notebooks already left so are mended by the next start.
 - **Fixed: a note made private in v0.3.2 or before** left its words readable in the notebook file's change log. They are sealed the next time you unlock.
 - A small file of the app's own that a crash or a disk left torn (its opening settings, an undo record, a saved key) no longer stops a setting from being saved or answers a bare error.
@@ -369,6 +381,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map: a topic's menu says less, 9 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and Look is one row. The Look commands are also on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
 ## [Unreleased]
 
+- An empty bin is headed Bin, not "Items in the bin".
 - Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
 - Agent mode with a small model looks for more notes only when there is one it has not read: "when is the dentist" went on for two minutes after its answer, and showed its own reasoning in the reply.
 - "How much did I pay Sam" says who was paid; a reply that denies or talks round a sum your notes hold is replaced by the app's own line.

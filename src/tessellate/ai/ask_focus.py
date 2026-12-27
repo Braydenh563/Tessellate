@@ -167,10 +167,10 @@ def _cited(note_id: int, content: str) -> str:
 
 def led(value: str, sentence: str, note_id: int, content: str) -> str:
     """The value asked for, then the sentence it stands in. A label and its value ("Deadline: Monday 18 January for the
-    launch") say nothing the value has not: the line alone is the answer, never the same words twice."""
+    launch") say nothing the value has not: the value alone is the answer, and what it is of was asked."""
     label, colon, rest = sentence.strip().rstrip(".").partition(":")
     if colon and len(label.split()) <= 4 and rest.strip().lower() == value.strip().rstrip(".").lower():
-        return f"{realise.opening(label)}: {rest.strip()}, {_cited(note_id, content)}."
+        return f"{realise.opening(rest.strip())}, {_cited(note_id, content)}."
     return f"{value}: {quoted(sentence)}, {_cited(note_id, content)}."
 
 
