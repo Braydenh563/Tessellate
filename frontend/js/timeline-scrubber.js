@@ -761,6 +761,8 @@
     $("timeline-search").addEventListener("input", debounced(async () => {
       const box = $("timeline-search");
       const asked = box.value;
+      //: New words, newest match first: the old words' offset lands in an unrelated month.
+      $("timeline-scroll").scrollTop = 0;
       while (asked.trim() && box.value === asked && timelineNextCursor) {
         const held = timelineRows.length;
         if (timelineRenders.pagingFor === timelineRenders.n) await new Promise((done) => setTimeout(done, 100));
