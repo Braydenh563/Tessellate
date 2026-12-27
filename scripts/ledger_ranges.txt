@@ -91,3 +91,5 @@ claude/w-design-blend2-1227 11050
 claude/w-reds-1226 11100
 claude/w-reliable2-1226 11150
 claude/w-harness4-1226 10900
+claude/w-composer6-1226 11200
+claude/w-moved-1226 11250
