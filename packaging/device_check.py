@@ -2235,8 +2235,10 @@ def check_installed_capture() -> str:
         u.ShowWindow(window[0], 6)
         other = subprocess.Popen(["notepad.exe"])
         try:
-            wait_for(lambda: [w for w in windows_of() if "Notepad" in w[2]], 20, "Notepad over the app")
+            note = wait_for(lambda: [w for w in windows_of() if "Notepad" in w[2]], 20, "Notepad over the app")[0]
             time.sleep(1)
+            click(note[3][0] + 100, note[3][1] + 12)
+            wait_for(lambda: u.GetForegroundWindow() == note[0], 10, "the keyboard in Notepad, not the app")
             tap(*keys)
             opened(f"{combo} over Notepad")
             shot("capture-window")
@@ -2290,9 +2292,12 @@ def check_installed_snap() -> str:
             tap(0x1B)  # Snap Assist, if it is offering the other windows
             time.sleep(1)
 
+        u.GetForegroundWindow.restype = ctypes.c_void_p
         u.SetForegroundWindow(hwnd)
         time.sleep(3)
         first = drawn()
+        click(first[0] + 200, first[1] + 12)  # its title bar: a background process is refused the foreground
+        wait_for(lambda: u.GetForegroundWindow() == hwnd, 10, "the keyboard in the app's window")
         tap(0x5B, 0x26)
         wait_for(lambda: u.IsZoomed(hwnd), 8, f"Win+Up maximising the window ({drawn()})")
         tap(0x5B, 0x28)
@@ -2307,8 +2312,9 @@ def check_installed_snap() -> str:
         box = drawn()
         drag((box[0] + 200, box[1] + 15), (work.left - box[0] - 200, (work.bottom // 2) - box[1] - 15))
         flush("left", "a drag to the edge")
-        said = [x for x in re.findall(r'app window:[^"]*', json.dumps(ask("/logs?limit=500"))) if "set again" in x]
-        need(not said, f"the app resized a snapped window: {said[-3:]}")
+        said = re.findall(r'app window:[^"]*', json.dumps(ask("/logs?limit=500")))
+        need(said, "the log holds no 'app window:' line, so it says nothing about resizing")
+        need(not [x for x in said if "set again" in x], f"the app set the window's size again: {said[-3:]}")
     return f"opened at {first}; Win+Up maximised; Win+Left, Win+Right and a drag to the edge were flush with half of {half * 2}x{work.bottom - work.top}"
 
 
