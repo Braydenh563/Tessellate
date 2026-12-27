@@ -447,6 +447,9 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
     if dropped:
         logging.getLogger(__name__).warning("A restored backup's settings were dropped: %s", ", ".join(sorted(dropped)))
     config.merge_preferences(kept)
+    for key in backup_bundle.ONE_TIME_READS:
+        if key not in kept:
+            config.unset_preference(key)
     session = deps.get_db().session()
     try:
         manager.log_action(session, "restored", "data", detail="full backup file")

@@ -37,6 +37,7 @@ const requestAnimationFrame = (fn) => fn();
 const scrollEditingEntryIntoView = () => order.push('scroll');
 const renderEntries = () => order.push('render');
 const swapNoteRows = () => false; // the row swap is a fast path; these cases are the full redraw
+const $ = () => ({{ classList: {{ contains: () => false }} }}); // Notes is the tab on screen
 let shown = {{ closest: () => null }};
 const noteRowFor = () => shown;
 const refreshEntries = async (ids) => order.push(`fetch ${{ids}}`);

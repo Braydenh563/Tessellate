@@ -58,6 +58,16 @@ def test_a_zip_cannot_bring_a_program_a_token_or_the_network(client):
     assert config.get_preference("adapt_to_me") is False, "the person's own settings still come back"
 
 
+def test_notes_from_before_a_one_time_read_are_read_again(client):
+    """The marker said "done" of this computer's old notes, so the links of the restored ones were never joined."""
+    config = deps.get_config()
+    config.set_preference("links_joined_version", 1)
+    _restore(client, _with_settings(client.get("/export/backup").content, {"links_joined_version": 1}))
+    assert config.get_preference("links_joined_version") == 1, "a backup whose notes were read is not read again"
+    _restore(client, _with_settings(client.get("/export/backup").content, {"adapt_to_me": True}))
+    assert config.get_preference("links_joined_version", 0) == 0
+
+
 def test_a_tool_token_taken_back_stays_taken_back(client):
     """Your own older backup held the token's hash, so restoring it let the tool in again."""
     _, token = mcp_clients.create("Old tool", writes=True)

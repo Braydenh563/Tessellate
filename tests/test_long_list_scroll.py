@@ -69,7 +69,7 @@ def test_the_timeline_pages_into_the_shared_window_and_counts_from_the_data():
     # Built rows are fewer than loaded rows, so the count is the data's.
     assert 'querySelectorAll(".timeline-row")' not in body
     # The count is the array's length, handed to the one writer of the line (it was a set's size over the same rows).
-    assert "timelineCountLine.show(shownRows.length" in body
+    assert "timelineCountLine.show(timelineRows.length" in body
     assert "windowRows(" in function_body(source, "newTimelineWindow")
     # The Notes list and the Timeline share the one window (S16, S53).
     assert "windowRows(" in function_body(frontend_text("notes-list.js"), "renderWindowed")
@@ -81,7 +81,8 @@ def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
     assert "timelineRowByKey(key)" in function_body(source, "focusTimelineRow")
     # The keydown handler is the named timelineRowKeys (timeline-scrubber.js, 346603aa).
     assert '$("timeline-scroll").addEventListener("keydown", timelineRowKeys)' in source
-    assert "timelineRowEls()" in function_body(source, "timelineRowKeys")
+    # Unbuilt rows (shells) are in the walk; a gap's button is a stop of it too since L-timeline-11158.
+    assert '".timeline-row, .row-shell, .timeline-gap"' in function_body(source, "timelineRowKeys")
     # Leaving the feed (table, calendar) stops the window's observer.
     assert "timelineWindow.win?.stop()" in function_body(source, "paintTimeline")
 

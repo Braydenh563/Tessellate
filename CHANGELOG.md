@@ -8,8 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Find anything keeps what you type in the first moment after Ctrl+K; the first letters were lost the first time it opened.
-- Restoring a backup soon after a start works: the start-up work it waits for no longer waits for it in turn, which ended
-  in "A background job is still running".
+- Restoring a full backup from an older version now joins the links in its notes that were waiting, at the next start; they stayed off the graph.
 - Restoring a backup soon after a start no longer fails with "A background job is still running": the start-up work and the restore each waited for the other.
 - Chat: "when does Jo's passport expire" says that no note gives it; with no such note it had shown Jo's swimming lessons.
 - Chat: "what are my most common tags" has its cards again, each with its share of the notes and its newest one, above the list of notes.
