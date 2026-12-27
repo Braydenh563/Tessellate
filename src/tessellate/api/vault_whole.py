@@ -25,7 +25,6 @@ from tessellate.repo import uploads as uploads_repo
 
 #: Why a loose file is not in the notebook when the person left the switch off.
 LEFT = "no note points at it, so it stayed in the folder"
-_LINE_COLOUR = "#888888"
 #: How many loose files the preview names.
 NAMED = 8
 
@@ -171,7 +170,9 @@ def _hang(session: Session, board_id: int, board: dict, file_shape: Callable[[di
             data = {"content": shape["words"]}
         else:
             kind, data = "text", {"content": shape["words"], "md": True}
-        if shape["colour"] and kind == "text":
+        if shape["colour"] and kind == "frame":
+            data["border_color"] = shape["colour"]
+        elif shape["colour"] and kind == "text":
             data |= {"bg": shape["colour"], "bg_alpha": 0.15, "border_color": shape["colour"]}
         row = WhiteboardObject(board_id=board_id, kind=kind, data=json.dumps(data), z=z, **place)
         session.add(row)
@@ -211,7 +212,7 @@ def _connect(session: Session, board_id: int, line: dict, rows: dict) -> None:
     if line["from"] not in rows or line["to"] not in rows:
         return
     (from_kind, start), (to_kind, end) = rows[line["from"]], rows[line["to"]]
-    data = {"type": "link-straight", "color": line["colour"] or _LINE_COLOUR, "width": 2, "sourceId": start.id, "sourceKind": from_kind,
+    data = {"type": "link-straight", "color": line["colour"] or vault_import.LINE_COLOUR, "width": 2, "sourceId": start.id, "sourceKind": from_kind,
             "targetId": end.id, "targetKind": to_kind, **_anchors(line, start, end)}
     data |= {cap: "arrow" for cap, on in (("startCap", line["from_arrow"]), ("endCap", line["to_arrow"])) if on}
     if line["label"]:

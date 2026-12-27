@@ -4,6 +4,7 @@ by its file, the top of the vault stays unfiled, and a preview reads a link to a
 from __future__ import annotations
 
 import io
+import json
 import zipfile
 
 from tessellate.core.database import Category, Entry, EntryRevision, MediaUpload
@@ -163,3 +164,15 @@ def test_the_preview_counts_what_is_already_here_past_its_rows(client, session):
     notes = app_import.read("obsidian", files, parse_frontmatter=dir_import.parse_frontmatter).notes
     app_import.write(session, "obsidian", notes)
     assert app_import.preview(session, "obsidian", notes, limit=1)["more_here"] == 2
+
+
+def test_a_canvas_group_and_line_keep_their_colours_out_again(client):
+    """L-whiteboard-10200."""
+    canvas = {"nodes": [{"id": "g", "type": "group", "label": "G", "x": 0, "y": 0, "width": 400, "height": 300, "color": "5"},
+                        {"id": "a", "type": "text", "text": "A", "x": 20, "y": 40, "width": 100, "height": 60},
+                        {"id": "b", "type": "text", "text": "B", "x": 200, "y": 40, "width": 100, "height": 60}],
+              "edges": [{"id": "e", "fromNode": "a", "toNode": "b", "color": "4"}, {"id": "f", "fromNode": "b", "toNode": "a"}]}
+    _send(client, {"v/Board.canvas": json.dumps(canvas).encode()})
+    out = next(json.loads(data) for name, data in _exported(client).items() if name.endswith(".canvas"))
+    assert [n.get("color") for n in out["nodes"] if n["type"] == "group"] == ["5"]
+    assert sorted(e.get("color", "") for e in out["edges"]) == ["", "4"]

@@ -21,6 +21,8 @@ CANVAS = ".canvas"
 _NO_NAME = re.compile(r"untitled(?: \d+)?", re.IGNORECASE)
 #: The format's six preset colours, by number, as this app's own sticky papers and lines read them.
 PRESETS = {"1": "#e03131", "2": "#e8590c", "3": "#f2c037", "4": "#2f9e44", "5": "#1098ad", "6": "#7048e8"}
+#: What a canvas line with no colour is drawn in here, so it goes out with none.
+LINE_COLOUR = "#888888"
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 #: The middle of each side of a box, as a connector's anchor.
 SIDES = {"left": (0.0, 0.5), "right": (1.0, 0.5), "top": (0.5, 0.0), "bottom": (0.5, 1.0)}

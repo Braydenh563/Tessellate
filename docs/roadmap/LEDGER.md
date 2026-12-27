@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 7 | 1 |
 | chat | 0 | 18 | 4 | 1 | 21 | 22 |
-| whiteboard | 0 | 4 | 0 | 0 | 2 | 4 |
+| whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 0 | 0 | 0 | 7 | 0 |
 | ui-modernisation | 0 | 17 | 3 | 0 | 21 | 20 |
 | timeline | 0 | 3 | 0 | 0 | 3 | 3 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 37 | 9 | 0 | 16 | 46 |
-| all | 0 | 86 | 19 | 1 | 96 | 105 |
+| all | 0 | 85 | 19 | 1 | 96 | 104 |
 
 ## Dispatch
 
@@ -79,7 +79,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8507** `chat` open, S: A one-line note's answer says the same sentence six times. From hub 19, 2026-12-27. Evidence: notebook of six one-line notes, 'What does Sam like?' with no model: the same six words show as the answer, inside 'from your ... note', on the card, as source 1, as its quote and in the Next chip
 
 ## whiteboard
-- [ ] **L-whiteboard-10200** `whiteboard` open, S: A canvas group's and line's colours are lost on the way in or out. From blind-tester-roam8-1227. Evidence: src/tessellate/entry/vault_export.py canvas(): group colour 5 and an edge colour 4 were gone from the exported canvas
 - [ ] **L-whiteboard-10201** `whiteboard` open, S: A note card on a board whose note starts with a picture shows no title. From blind-tester-roam8-1227. Evidence: frontend/js/whiteboard.js draw card: at 300x300 a note with a picture shows the picture and no title
 - [ ] **L-whiteboard-10100** `whiteboard` open, M: Board changes waiting for the server are lost if the window is closed or crashes. From w-roam-sonnet11-1227. Evidence: whiteboard-instances.js jobs array, never stored
 - [ ] **L-whiteboard-159** `whiteboard` open, L: Windows laptop: open a board with a sticky note and pinch to about 300%: the text is sharp a second after you stop. From BACKLOG audit 2026-12-19, BL-whiteboard-parke-3, area whiteboard, impact 2. Evidence: emulated 2026-12-26, not checked on a device: pinch, touch drag, clipboard, rail flyout and model wording passed 2026-12-23. Runner: a Windows check in the app's window that opens a board with a sticky note, pinches to about 300% with injected touch and asserts a crop taken one second later matches the same view drawn afresh, within a pixel-difference bound.

@@ -295,7 +295,9 @@ def _line(i: int, sketch: dict) -> dict:
     start, end = (f"{ends[side][0]}-{ends[side][1]}" if side in ends else "" for side in ("source", "target"))
     said = {"fromSide": _side(data.get("sourceAnchor")), "toSide": _side(data.get("targetAnchor")), "label": _words(data, "label")}
     return {"id": f"line-{i}", "fromNode": start, "toNode": end, "fromEnd": _cap(data.get("startCap")), "toEnd": _cap(data.get("endCap")),
-            **{key: value for key, value in said.items() if value}}
+            **{key: value for key, value in said.items() if value},
+            #: The colour a canvas line came in with, or was given; the importer's own default is no colour.
+            **(_colour(data) if data.get("color") != vault_import.LINE_COLOUR else {})}
 
 
 def _edges(drawn: dict, there: set[str]) -> list[dict]:

@@ -126,9 +126,10 @@ def test_the_folder_as_a_vault_brings_every_file(client, session):
     body = client.post("/import/app?source=obsidian", files=_sent(folder)).json()
     held = _held(session)
     assert [held[title] for title in ("One", "Two", "Three", "Four")] == [[PLAN], [PLAN], [PLAN], [OTHER]]
-    assert sorted(held["Words"]) == sorted([PLAN, OTHER])
-    assert len(body["boards"]) == 1
-    assert {row.original_name for row in session.query(MediaUpload)} == {"plan.png"}, "the board's picture"
+    #: From Obsidian reads this notebook's own folder as itself (L-general-10203): the pictures a note's words
+    #: show come back as the Library's uploads, under their own names, as in the app's own way back.
+    assert body["source"] == "memorymap" and len(body["boards"]) == 1
+    assert {row.original_name for row in session.query(MediaUpload)} == {"plan.png", "the sink.png"}
 
 
 def test_a_folder_written_before_still_brings_its_files(client, session):
