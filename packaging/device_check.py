@@ -3257,11 +3257,12 @@ def press_install(page, base: str) -> str:  # noqa: ANN001
 @functools.cache
 def reliability_tree() -> Path:
     """The reliability work before it lands: `RELIABLE_REF`'s tree in a folder of its own, this run's kill points beside it."""
-    ref = os.environ.get("RELIABLE_REF", "claude/w-reliable-1226")
+    ref = os.environ.get("RELIABLE_REF", "claude/w-reliable2-1226")
     tree = Path(tempfile.mkdtemp()) / "reliable"
     subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", ref], cwd=ROOT, check=True)
     subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tree), "FETCH_HEAD"], cwd=ROOT, check=True)
-    shutil.copy(ROOT / "scripts/kill_points_windows.py", tree / "scripts")
+    for name in ("kill_points_windows.py", "bad_days.py", "bad_days_browser.js", "small_disk.py"):
+        shutil.copy(ROOT / "scripts" / name, tree / "scripts")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pytest"], check=True)
     return tree
 
@@ -3269,26 +3270,29 @@ def reliability_tree() -> Path:
 def script_check(command: list[str], name: str) -> str:
     """One bad-day run in that tree, its whole output kept beside the report."""
     tree = reliability_tree()
-    done = subprocess.run(command, cwd=tree, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1200,
-                          env={**os.environ, "PYTHONPATH": str(tree / "src"), "PYTHON": sys.executable, "PYTHONUTF8": "1",
-                               "NODE_PATH": str(tree / "node_modules")}, check=False)
-    (OUT / f"{name}.log").write_text(done.stdout + done.stderr, encoding="utf-8")
-    say(done.stdout[-4000:])
-    need(done.returncode == 0, f"{name} ended {done.returncode}: {(done.stdout + done.stderr).strip()[-600:]}")
-    return done.stdout.strip().splitlines()[-1] if done.stdout.strip() else f"{name} passed"
+    log = OUT / f"{name}.log"
+    #: Straight to the file: a run stopped by its limit still leaves what it said, the stuck test's stack included.
+    with log.open("wb") as out:
+        done = subprocess.run(command, cwd=tree, stdout=out, stderr=subprocess.STDOUT, timeout=1200, check=False,
+                              env={**os.environ, "PYTHONPATH": str(tree / "src"), "PYTHON": sys.executable, "PYTHONUTF8": "1",
+                                   "PYTHONUNBUFFERED": "1", "NODE_PATH": str(tree / "node_modules")})
+    said = log.read_text(encoding="utf-8", errors="replace").strip()
+    say(said[-4000:])
+    need(done.returncode == 0, f"{name} ended {done.returncode}: {said[-600:]}")
+    return said.splitlines()[-1] if said else f"{name} passed"
 
 
 def check_reliable_lock() -> str:
     """Two copies' save lock, the start check and a backup from a newer version, on this system's own files."""
     tests = [f"tests/test_{n}.py" for n in ("save_lock_two_copies_1226", "start_check_1222", "newer_backup_1227")]
-    return script_check([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *tests], "reliable-lock")
+    return script_check([sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider", "-o", "faulthandler_timeout=120", *tests], "reliable-lock")
 
 
 def check_reliable_days() -> str:
-    """The bad days that need no Linux mount. Windows has no SIGKILL: ending a process is the same call as SIGTERM."""
+    """Every bad day, the small disks made by `small_disk.py`. Windows has no SIGKILL: ending a process is the same call as SIGTERM."""
     shim = ("import runpy, signal, sys; signal.SIGKILL = getattr(signal, 'SIGKILL', signal.SIGTERM); "
-            "sys.argv[0] = 'scripts/bad_days.py'; runpy.run_path(sys.argv[0], run_name='__main__')")
-    return script_check([sys.executable, "-c", shim, "two_copies", "held_by_another", "torn_files", "clock_and_zone"], "reliable-days")
+            "sys.path.insert(0, 'scripts'); sys.argv[0] = 'scripts/bad_days.py'; runpy.run_path(sys.argv[0], run_name='__main__')")
+    return script_check([sys.executable, "-c", shim, "full_disk", "read_only", "two_copies", "held_by_another", "torn_files", "clock_and_zone"], "reliable-days")
 
 
 def check_reliable_kills() -> str:

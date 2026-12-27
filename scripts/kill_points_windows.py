@@ -55,6 +55,8 @@ def child(spec: dict) -> None:
     #: The warm-up's throwaway folder may still be written to as it is removed.
     tempfile.TemporaryDirectory = functools.partial(tempfile.TemporaryDirectory, ignore_cleanup_errors=True)
     if job != "look":
+        #: `load` registers a hook for forks; Windows has no fork and no such call.
+        os.register_at_fork = getattr(os, "register_at_fork", lambda **_: None)
         kill_points.load()
     kill_points._child = lambda work: (0, work())
     if job == "seed":
