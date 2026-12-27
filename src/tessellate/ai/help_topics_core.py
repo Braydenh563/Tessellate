@@ -37,6 +37,7 @@ HELP_TOPICS: list[dict] = [
             "generate title",
             "generate a title",
             "title from its words",
+            "earlier notes", "notes like this one",
             "draft",
             "tag",
             "category",
@@ -51,6 +52,7 @@ HELP_TOPICS: list[dict] = [
             "- Or type into \"Capture a thought\" and Save.\n"
             "- Save as draft keeps it unfiled under Drafts. After saving, Write another takes you back to the box.\n"
             "- A local AI files it into a category and suggests tags; you can re-file or edit anytime.\n"
+            "- Earlier notes like this one, under Save: up to three as you write (or a count by Save).\n- Press one to read it; Link writes its name at the end.\n"
             "## Add more to a note\n- Add pictures and files (any the chat takes) by paperclip, paste or drop. They wait as removable chips until you save.\n"
             "- There is also Draw for a sketch, a colour, tags and a reminder bell.\n"
             "- Use a template, dictate with the microphone icon or sketch with the palette icon.\n"

@@ -321,17 +321,6 @@ function swapNoteRows(...ids) {
   return true;
 }
 
-//: A `[[Note#Heading]]`'s heading, brought into view once open.
-function wikiShowHeading({ kind, entry, heading }) {
-  const same = (text) => text.trim().toLowerCase() === heading.toLowerCase();
-  if (kind === "note") return [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => same(h.textContent))?.scrollIntoView({ block: "center" });
-  const lines = window.docText().split("\n");
-  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && same(line.replace(/^#+\s+/, "")));
-  if (at < 0) return;
-  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
-  window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
-}
-
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.
 // Appends to `parent`; does not clear it.
 function renderNoteInline(element, text, terms) {
@@ -392,9 +381,9 @@ function renderNoteInline(element, text, terms) {
         return;
       }
       if (event.button) return;
-      if (target && target.kind === "note") flashEntry(target.entry.id).then(() => target.heading && wikiShowHeading(target));
+      if (target && target.kind === "note") flashEntry(target.entry.id).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
-      else if (target && target.kind === "document") openDocument(target.doc.id).then(() => target.heading && wikiShowHeading(target));
+      else if (target && target.kind === "document") openDocument(target.doc.id).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target) openMention(name);
       // Nothing by that name yet, offer to make it rather than dead-ending.
       // A link you typed on purpose is the clearest possible statement that
@@ -545,3 +534,14 @@ function appendMissingLinkChip(element, name) {
   const locked = offerToCreateWikiTarget.unread();
   element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
 }
+
+//: A `[[Note#Heading]]`'s heading, brought into view once open. Here with its one caller, which keeps it out of boot.
+wikiLinks.showHeading = ({ kind, entry, heading }) => {
+  const same = (text) => text.trim().toLowerCase() === heading.toLowerCase();
+  if (kind === "note") return [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => same(h.textContent))?.scrollIntoView({ block: "center" });
+  const lines = window.docText().split("\n");
+  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && same(line.replace(/^#+\s+/, "")));
+  if (at < 0) return;
+  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
+  window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
+};

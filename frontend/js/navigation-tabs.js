@@ -207,6 +207,7 @@ async function switchTab(name) {
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
   if (from === "documents" && name !== "documents") window.docViewSize?.release(); //: the full screen the editor took is given back on leaving it (L-documents-258)
   recordTabVisit(name, switchTab.sectionOnScreen(name));
+  setTimeout(switchTab.nameNotesStep);
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
@@ -345,6 +346,17 @@ switchTab.leaveGraph = () => {
 switchTab.sectionOnScreen = (name) => {
   const shown = (id) => document.getElementById(id) && !document.getElementById(id).classList.contains("hidden");
   return name === "library" && window.currentBoardId && shown("wb-canvas-view") && shown("library-view-whiteboard") ? `board:${window.currentBoardId}` : null;
+};
+
+//: A Notes arrival is recorded with no sub-tab, so that `switchTab(..); showNotesSection(..)` is one step. Left so, a
+//: note opened from the form replaced it (`refine`), and Back went past the draft to the Dashboard. Once both have run,
+//: the step is named for the sub-tab on screen.
+switchTab.nameNotesStep = () => {
+  const step = tabHistory.stack[tabHistory.index];
+  if (tabHistory.navigating || step?.tab !== "notes" || step.section != null) return;
+  step.section = activeNotesSection();
+  paintTabHistory();
+  routerOnVisit(step, false);
 };
 
 //: One skeleton piece, for a page's outline (page-outline.js) and the dashboard's own grid.

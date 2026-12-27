@@ -4074,6 +4074,12 @@ button.is-on {
 :is(.notes-subtabs, .library-subtabs) > button {
   min-width: var(--target-min);
 }
+/* Beside the Connections column at 1280 the eight Notes tabs ran 15px past their room and "Promises" was cut. */
+@media (min-width: 600px) and (pointer: coarse) {
+  #notes-subtabs > button {
+    padding-inline: var(--space-2);
+  }
+}
 /* A sub-menu bar's hover is a grey underline, no box (Phase 12 decision 2,
    the owner's Teams reference); the chosen tab's line is the accent. */
 .tabs-line > button:not(.active):not([aria-selected="true"]):is(:hover, :focus-visible) {

@@ -295,8 +295,7 @@
           method: "POST",
           body: JSON.stringify({ target_id: other.id }),
         });
-        pushLinkCreateUndo(entry.id, other.id, made, { target_id: other.id });
-        toast(voiceLine("done", "Linked"));
+        offerUndo.shown(await pushLinkCreateUndo(entry.id, other.id, made, { target_id: other.id }), voiceLine("done", "Linked"));
         wrap.remove();
         onLinked?.();
       } catch (error) {
@@ -406,10 +405,10 @@
       body: JSON.stringify({ target_id: target }),
     })
       .then((updated) => {
-        toast(voiceLine("done", "Linked"));
         let liveLinkId = updated.links.find((l) => l.entry_id === target)?.link_id;
-        pushUndo(
+        offerUndo(
           "Linked two notes",
+          voiceLine("done", "Linked"),
           async () => {
             if (liveLinkId == null) return;
             await api(`/entries/${source}/links/${liveLinkId}`, { method: "DELETE" });

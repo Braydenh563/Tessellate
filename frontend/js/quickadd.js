@@ -811,6 +811,13 @@
     return text.length <= NOTE_OFFER_WINDOW ? text : text.slice(from, from + NOTE_OFFER_WINDOW);
   }
 
+  //: Words still being written, sent to be read and kept nowhere (a POST, as a note does not fit in an address). The
+  //: earlier notes under Save (capture-close.js) ask through it too.
+  function noteOffersAsk(path, words, options) {
+    return apiJson(path, { method: "POST", body: JSON.stringify(words), ...options });
+  }
+  noteOffersAttach.ask = noteOffersAsk;
+
   async function noteOffersFetch(state) {
     const text = state.field.value;
     if (text === state.text) return;
@@ -823,15 +830,12 @@
     let offers = [];
     try {
       const select = state.opts.category;
-      const result = await apiJson("/read/offers", {
-        method: "POST",
-        body: JSON.stringify({
-          content: noteOfferWindow(state.field, text),
-          entry_id: state.opts.entryId || null,
-          category: select && select.value && select.value !== "__new__" ? select.value : null,
-          title: state.opts.title?.value || "",
-          tz_offset_minutes: -new Date().getTimezoneOffset(),
-        }),
+      const result = await noteOffersAsk("/read/offers", {
+        content: noteOfferWindow(state.field, text),
+        entry_id: state.opts.entryId || null,
+        category: select && select.value && select.value !== "__new__" ? select.value : null,
+        title: state.opts.title?.value || "",
+        tz_offset_minutes: -new Date().getTimezoneOffset(),
       });
       offers = result.offers || [];
     } catch {

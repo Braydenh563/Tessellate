@@ -502,6 +502,7 @@ onSurface("notes", () => {
   }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
   $("capture").addEventListener("focusin", () => lazyScript("/js/capture-guess.js"), { once: true }); //: the Guessed chips
+  $("entry-content").addEventListener("input", () => ensureModule("captureClose"), { once: true }); //: earlier notes like this one
   $("entry-content").addEventListener("input", () => {
     scheduleCaptureTagSuggestions();
   });
