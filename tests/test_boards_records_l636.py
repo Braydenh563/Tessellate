@@ -42,7 +42,7 @@ def test_a_month_keeps_the_boards_made_in_it(say):
 
 
 @pytest.mark.parametrize(("question", "said"), [
-    ("how many mind maps do I have", "You have 1 mind map."), ("how many boards do I have", "You have 3 boards: 2 whiteboards and 1 mind map."),
+    ("how many mind maps do I have", "You have 1 mind map."), ("how many boards do I have", "You have 2 boards and 1 mind map."),
     ("how many whiteboards do I have", "You have 2 whiteboards."),
 ])
 def test_a_count_says_the_kind_asked(say, question, said):

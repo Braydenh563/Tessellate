@@ -609,7 +609,7 @@ _KINDS = [
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS), parts=(Part("code file", "code files", ("code files", "code file", "scripts", "script"), "code", True),)),
     Kind("board", Entry, "board", "boards", ("boards", "board"), _boards, size="things", holds="things", shows=("type", "things", "created_at"),
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _of("cards", "cards", "card"), _of("things:number", "items", "item", "things on it", "things"), _of("type:text", "kind", "type")),
-         parts=(Part("mind map", "mind maps", ("mind maps", "mind map", "mindmaps", "mindmap", "maps", "map"), "map", True), Part("whiteboard", "whiteboards", ("whiteboards", "whiteboard"), "map", False))),
+         parts=(Part("mind map", "mind maps", ("mind maps", "mind map", "mindmaps", "mindmap", "maps", "map"), "map", True), Part("board", "boards", ("whiteboards", "whiteboard"), "map", False))),
     Kind("file", Attachment, "file", "files", ("files", "file", "attachments", "attachment", "uploads"), _files, size="size", shows=("size", "note"),
          worked=(_NOTE, _TAGS, _CATEGORY, _SPACE), parts=(Part("image", "images", _TYPED, "mime", "image"), Part("PDF", "PDFs", ("pdfs", "pdf", "pdf files"), "mime", "PDF"),
                                                       Part("video", "videos", ("videos", "video"), "mime", "video"))),

@@ -237,7 +237,7 @@ class _Teller:
         return self.listing(), self.found.total
 
     def count(self) -> str:
-        n, plan, rows = int(self.found.value or 0), self.plan, self.found.rows
+        n, plan = int(self.found.value or 0), self.plan
         if plan.kind == "document" and (split := self.code_apart(n)):
             return split
         lead = f"{self.have(n)}."
@@ -245,10 +245,13 @@ class _Teller:
             return f"{lead}{opened}"
         if plan.kind != "reminder" and plan.conds and n and not self.written():
             return f"{lead} {self.a_few(n)}"
-        maps = 0 if plan.part else sum(bool(r.get("map")) for r in rows)  # only a board has one
-        if 0 < maps < n:
-            return f"{lead[:-1]}: {_number(n - maps)} whiteboard{'' if n - maps == 1 else 's'} and {_number(maps)} mind map{'' if maps == 1 else 's'}."
-        return lead
+        return self.maps_apart(n) or lead
+
+    def maps_apart(self, n: int) -> str:
+        """ "You have 2 boards and 1 mind map": each by its own name, in Chat and in Statistics alike."""
+        maps = 0 if self.plan.part else sum(bool(r.get("map")) for r in self.found.rows)  # only a board has one
+        both = f"{_number(n - maps)} {self.noun(n - maps)} and {_number(maps)} mind map{'' if maps == 1 else 's'}"
+        return f"You have {self.scope(n).replace(self.noun(n), both, 1)}." if 0 < maps < n else ""
 
     def a_few(self, n: int) -> str:
         those = {1: "It is", 2: "They are", 3: "They are"}.get(n, "The newest are" if self.plan.kind == "note" else "Among them are")

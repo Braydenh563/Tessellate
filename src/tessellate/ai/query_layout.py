@@ -33,7 +33,7 @@ _NEW, _OLD = "newest|latest|most recent", "oldest|earliest"
 _MUCH, _LITTLE = "most|highest|biggest|largest|longest", "fewest|least|lowest|smallest|shortest"
 _VERB = r"(?:(?:and )?(?:sort(?:ed)?|order(?:ed)?|ranked?|arranged?|listed)(?: them)? )?"
 
-_TABLE = re.compile(r"\b(?:(?:and )?(?:show|put|draw|lay|give) (?:it|them|me|that) )?(?:as|in|into) (?:a |an )?(?:table|grid|spreadsheet)(?: form(?:at)?| view)?\b"
+_TABLE = re.compile(r"\btabulate\b|\b(?:(?:and )?(?:show|put|draw|lay|give) (?:it|them|me|that) )?(?:as|in|into) (?:a |an )?(?:table|grid|spreadsheet)(?: form(?:at)?| view)?\b"
                     r"|(?:(?:make|draw|build|create|give|show|list)(?: me)? )?\b(?:a |the )?(?:table|grid) (?:of|with|showing)\b")
 #: "with their status", "with when I made them", ": name, due date, status": what each row shows, where a table is asked for.
 _LEAD = r"(?:(?:with|showing|including|having) (?:the |their |its |a |an )?|, |: |\| )(?:columns? (?:for |of )?)?"
