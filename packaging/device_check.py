@@ -2040,6 +2040,28 @@ def check_day() -> str:
     return day(None, 8790)
 
 
+def check_updater_old_installer() -> str:
+    """The newest published installer with its real signature, on this machine: taken as itself, refused under a newer number
+    (L-general-3820)."""
+    from tessellate.core import update_verify
+
+    folder = Path(tempfile.mkdtemp())
+    repo = os.environ.get("GITHUB_REPOSITORY", "braydenh563/tessellate")
+    name = "Tessellate-Setup-*-windows-x86_64.exe"
+    subprocess.run(["gh", "release", "download", "--repo", repo, *(x for end in ("", ".sig", ".manifest") for x in ("--pattern", name + end)),
+                    "--dir", str(folder)], check=True, timeout=300)
+    old = next(folder.glob("*.exe"))
+    was = old.name.split("-")[2]
+    sig, manifest = (p.read_bytes() if (p := old.with_name(old.name + end)).exists() else None for end in (".sig", ".manifest"))
+    say_of = lambda offered: update_verify.refusal(old, offered=offered, digest=None, signature=sig, manifest=manifest, installed="0.0.0")  # noqa: E731
+    need(say_of(was) is None, f"the published {was} is refused as itself: {say_of(was)}")
+    major, minor, patch = was.split("-")[0].split(".")
+    newer = f"{major}.{minor}.{int(patch) + 1}"  # below OLD_FORM_ENDS, so the old form is what answers
+    refused = say_of(newer)
+    need(refused, f"the published {was} offered as {newer} would run")
+    return f"the published {was} ({'manifest' if manifest else 'old signature'}) is accepted as itself; offered as {newer}: {refused!r}"
+
+
 def check_pin() -> str:
     return pin(None, 8791)
 
