@@ -9,9 +9,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Tests: the Windows read-only day now turns the small disk's volume read-only and closes its log files.
 - Desk companion: the log says how long the card took to draw its first frame, so a slow start can be told from a blank window.
+- Fixed: asking for your most used tags or categories with no model draws the ranked cards again.
+- Fixed: a follow-on chip no longer reads "Open the your note of 2 December note".
+- Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
 - Speed: a mind map makes a topic's add buttons when it is pointed at, focused or selected; a 500-topic map opens in about 860 ms of CPU, from 970.
 - Tests: three red checks left by the last merge are green again (a rename stub, a late card, an inner import).
-- Tests: the Windows read-only day attaches the small disk read-only; a deny rule let a write through, so nothing was checked.
+- Tests: the Windows read-only day asks the disk itself to be read-only, and says so when it will not turn; that day has not passed on Windows yet.
 - Windows: a maximised window that was minimised no longer reopens flagged maximised at its small size.
 - Fixed: one part of the app failing to load no longer refuses your saves as if the server were gone.
 - Privacy: words looked up on the web no longer reach the log or the support bundle inside an address.

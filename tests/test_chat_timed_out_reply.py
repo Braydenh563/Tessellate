@@ -21,6 +21,9 @@ class _Model:
     def chat(self, *_args, **_kwargs):
         raise OllamaError("The model call was stopped.")
 
+    #: A reply with a thinking cap is read as a stream (`think_limit.enough`).
+    chat_stream = chat
+
 
 class _Manager:
     def chat_model(self):
@@ -29,9 +32,9 @@ class _Manager:
 
 @pytest.fixture
 def out_of_time():
-    stop = deadline.StopEvent()
+    stop = deadline.Deadline()
     token = deadline._current.set(stop)  # what `deadline.guard` binds for the route
-    stop.set()
+    stop.run_out(1.0)  # as `deadline.guard`'s clock does
     yield
     deadline._current.reset(token)
 
@@ -39,7 +42,8 @@ def out_of_time():
 @pytest.mark.parametrize("running", [True, False])  # after the cut the probe is refused too
 def test_a_greeting_past_its_deadline_does_not_say_the_model_is_off(out_of_time, running):
     said, _ = librarian.converse("hello", "greeting", _Manager(), _Model(running))
-    assert "did not answer in time" in said and "isn't running" not in said
+    #: A server that still answers its probe was cut mid-reply ("ran out"); one that does not is busy (L-chat-7739).
+    assert ("seconds for this answer ran out" if running else "did not answer in time") in said and "isn't running" not in said
 
 
 def test_the_lead_over_the_notes_is_the_busy_one(out_of_time):
