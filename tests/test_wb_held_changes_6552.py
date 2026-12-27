@@ -64,7 +64,7 @@ function page(state = {}) {
   const kind = (base) => ({ list: base + "s", base: "/whiteboard/" + base + "s", payload: (d) => ({ data: d.data, kind: d.kind, board_id: d.board_id, x: d.x, y: d.y }) });
   const blob = () => [...store.values()].map((row) => JSON.stringify(row)).join(" ");
   const ctx = {
-    console, Buffer, URL: { createObjectURL: (f) => `blob:${p.by}/${f.name}`, revokeObjectURL() {} }, structuredClone, JSON,
+    console, Buffer, TypeError, URL: { createObjectURL: (f) => `blob:${p.by}/${f.name}`, revokeObjectURL() {} }, structuredClone, JSON,
     setTimeout: (f, ms) => (ms > 1000 ? 0 : setTimeout(f, ms || 0)), clearTimeout,
     window: { addEventListener: hear, currentBoardId: null, heldFilesKeep: keep },
     document: { addEventListener: hear, dispatchEvent: (e) => p.fire(e.type, e), querySelectorAll: () => [],
@@ -138,6 +138,17 @@ await one.make("made at home"); one.move(7, "moved at home", 50); await rest();
 one.space = "work"; one.away = false; await one.outbox.flush(); await rest();
 say(server.calls.map((c) => [c.method, c.space]))""")
     assert got == [["POST", "home"], ["PUT", "home"]]
+
+
+def test_private_words_held_through_an_outage_never_go_to_an_ordinary_space() -> None:
+    """The leak itself: made in a private space with the app away, another space open when it came back. The code before
+    15ce430f sends both to "home", whose rows are stored readable."""
+    got = _page("""
+const one = page({ away: true, space: "shed" }); one.ctx.plural = (n, noun) => `${n} ${noun}`; await rest();
+await one.make("osprey nest"); one.move(7, "osprey eggs", 50); await rest();
+one.space = "home"; one.fire("spacechange"); one.away = false; await one.outbox.flush(); await rest(); await rest();
+say(server.calls.map((c) => [c.method, c.space, c.body.data.content]))""")
+    assert got == [["POST", "shed", "osprey nest"], ["PUT", "shed", "osprey eggs"]]
 
 
 def test_a_held_change_keeps_its_space_through_a_reload() -> None:
