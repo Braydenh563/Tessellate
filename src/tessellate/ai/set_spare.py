@@ -29,6 +29,9 @@ _FIELD_SAID = lazy_compile(r"#|\b(?:tag(?:ged|s)?|label(?:l?ed|s)?|categor(?:y|i
 #: "The one that mentions snacks": what the note says, asked for in those words.
 _SAYS = lazy_compile(r"\b(?:about|mention(?:s|ing)?|that says?|saying|containing?|with the words?)\b", re.IGNORECASE)
 _WORD = lazy_compile(r"[^\W_]+")
+_QUOTED = lazy_compile(r"[\"“][^\"“”]*[\"”]")
+#: A part that is a name in quotes and nothing that narrows it ("the “wifi” one").
+_QUOTED_NAME = lazy_compile(r"^(?:(?:the|my|our|a|an|that|those|these|one|notes?|ones?|called|named|titled)\s+)*[\"“](?P<name>[^\"“”]+)[\"”](?:\s+(?:notes?|ones?|entry|entries))?$", re.IGNORECASE)
 #: Words that name no note by themselves.
 #: "The second newest" is one note along, which no reader here counts to.
 _ONE_ALONG = lazy_compile(r"\b\w*(?:nd|rd|th)[ -](?:to )?(?:newest|oldest|latest|last|longest|shortest|most recent)\b|\blast but \w+\b|\bpenultimate\b", re.IGNORECASE)
@@ -140,7 +143,7 @@ def from_the_top(phrase: str) -> str:
 def named_not(plan: Plan, phrase: str, book: query_kinds.Book) -> set[int]:
     """The notes "that aren't about travel" names: said without a field, so a tag or a title of that name counts."""
     words = [c for c in plan.conds if c.op in ("silent", "not") and (c.op == "silent" or c.key in _FIELDS and not _FIELD_SAID.search(phrase))]
-    values = [v for c in words for v in _values(c)]
+    values = [v for c in words for v in cond_values(c)]
     return set().union(*(m for v in values for m in meanings(v, book))) if values else set()
 
 
@@ -154,7 +157,7 @@ class Reader:
         out = Spared()
         whole = _bare(but).casefold()
         titled = {r["id"] for r in self.book.rows("note") if whole and str(r.get("title") or "").strip().casefold() == whole}
-        parts = [but] if titled else [p.replace("\0", " and ") for p in _AND.split(_BETWEEN.sub("\\1\0", but)) if p and p.strip()]
+        parts = [but] if titled else _parts(but)
         for part in parts:
             part = _AGAIN.sub("", part.strip())
             found = (titled | set().union(*meanings(_bare(part), self.book)), "") if titled else self._read_part(part, only, out)
@@ -166,7 +169,18 @@ class Reader:
             out.said += [one for one in self._label(part, ids, label) if one not in out.said]
         return out
 
+    def _quoted(self, part: str) -> tuple[set[int], str] | None:
+        """Notes titled exactly so, else every note the name may mean; none asks."""
+        name = _QUOTED_NAME.match(part)["name"].strip()
+        ids = {r["id"] for r in self.book.rows("note") if str(r.get("title") or "").strip().casefold() == name.casefold()}
+        ids = ids or set().union(*meanings(name, self.book))
+        return (ids, "") if ids else None
+
     def _read_part(self, part: str, only: bool, out: Spared) -> tuple[set[int], str] | None:
+        if _QUOTED_NAME.match(part):
+            return self._quoted(part)
+        if _QUOTED.search(part) and not _FIELD_SAID.search(_QUOTED.sub(" ", part)):
+            return None  # quotes with more said about them: not read for certain
         found = None if self._unread(part) else self._part(part, only, out)
         #: "A garden note" is one of several and never which, unless there is just one.
         return None if found and len(found[0]) > 1 and re.match(r"an?\s", part, re.I) else found
@@ -221,7 +235,7 @@ class Reader:
         return (ids, "") if ids else None
 
     def _means(self, words: list[Cond], name: str, more: bool) -> list[set[int]]:
-        named = [v for c in words for v in _values(c)] if more else [name]
+        named = [v for c in words for v in cond_values(c)] if more else [name]
         return [m for v in named for m in meanings(v, self.book)]
 
     def _differ(self, means: list[set[int]]) -> bool:
@@ -251,5 +265,21 @@ class Reader:
         return ids, f"the {name} ({listed(_titles(ids, self.rows))})" if 0 < len(ids) <= 3 else f"the {name}"
 
 
-def _values(cond: Cond) -> list[str]:
+def _parts(but: str) -> list[str]:
+    """What is left out, part by part; "and" inside quotes or "between ... and" joins no parts."""
+    held: list[str] = []
+
+    def hide(found: re.Match) -> str:
+        held.append(found[0])
+        return f"\x01{len(held) - 1}\x01"
+
+    split = _AND.split(_BETWEEN.sub("\\1\0", _QUOTED.sub(hide, but)))
+    return [re.sub("\x01(\\d+)\x01", lambda m: held[int(m[1])], p.replace("\0", " and ")) for p in split if p and p.strip()]
+
+
+def not_one(name: str) -> str:
+    return f"“{name}” is a tag, a category or a word in some titles, and they are not the same notes, so nothing is planned. Say which, like “tagged {name}”."
+
+
+def cond_values(cond: Cond) -> list[str]:
     return [str(v) for v in cond.value] if isinstance(cond.value, (tuple, list, set)) else [str(cond.value)]

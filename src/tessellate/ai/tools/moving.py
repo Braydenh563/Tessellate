@@ -18,7 +18,7 @@ from tessellate.core.listing import numbered
 from tessellate.entry import manager, moving, saved_words
 from tessellate.repo import library_meta
 
-from ._common import ToolError
+from ._common import ToolError, drop_if_empty, missing_category, put_stamp, stamp, stamped
 
 #: Notes one call may move. A whole category is a `merge_categories`; this is
 #: for a chosen handful, and a bigger list is a sign the ids were guessed.
@@ -68,7 +68,13 @@ def _categories_back(session: Session, rows: list) -> int:
     groups: dict[tuple[str, bool], list[int]] = {}
     for row in rows:
         groups.setdefault((str(row.get("category") or manager.UNCATEGORISED), bool(row.get("user_filed"))), []).append(int(row["id"]))
-    return sum(len(moving.to_category(session, _live_notes(session, note_ids), name, filed)) for (name, filed), note_ids in groups.items())
+    found = {int(row["id"]): entry.edited_at for row in rows if (entry := session.get(Entry, int(row["id"])))}
+    count = sum(len(moving.to_category(session, _live_notes(session, note_ids), name, filed)) for (name, filed), note_ids in groups.items())
+    for row in rows:
+        if entry := session.get(Entry, int(row["id"])):
+            put_stamp(entry, row.get("stamp"), found[entry.id])
+    session.commit()
+    return count
 
 
 def _spaces_back(session: Session, spaces: dict) -> int:
@@ -94,6 +100,8 @@ def _put_back(session: Session, args: dict) -> dict | None:
         return None
     count = _categories_back(session, categories) if isinstance(categories, list) else 0
     count += _spaces_back(session, spaces) if isinstance(spaces, dict) else 0
+    if args.get("drop_category"):
+        drop_if_empty(session, str(args["drop_category"]))
     return {"restored": count, "label": f"ph:arrow-u-up-left Put {numbered(count, 'note')} back"}
 
 
@@ -114,6 +122,12 @@ def _titled(previous: list[dict], entries: list) -> list[dict]:
     return [{**row, "title": titles.get(row["id"], "")} for row in previous]
 
 
+def _stamps(previous: list[dict], entries: list, stamps: dict) -> list[dict]:
+    """The undo's rows with what each note's stamp was before the move."""
+    now = {e.id: e for e in entries}
+    return [{**row, "stamp": stamped(stamps[row["id"]], now[row["id"]])} for row in previous]
+
+
 def _move_notes(session: Session, args: dict) -> dict:
     """Move notes into a category (by name, made when new) or into a space."""
     restored = _put_back(session, args)
@@ -126,6 +140,8 @@ def _move_notes(session: Session, args: dict) -> dict:
         raise ToolError("Say where they go: either a category or a space, not both.")
     entries = _live_notes(session, ids, bool(args.get("include_binned")))
     if category:
+        made = missing_category(session, category)
+        stamps = {e.id: stamp(e) for e in entries}
         try:
             previous = moving.to_category(session, entries, category)
         except ValueError as exc:
@@ -138,7 +154,8 @@ def _move_notes(session: Session, args: dict) -> dict:
             "category": category,
             "ids": [row["id"] for row in previous],
             "label": f"ph:folder Moved {numbered(len(previous), 'note')} to “{category}”",
-            "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": _titled(previous, entries)}},
+            "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": _titled(_stamps(previous, entries, stamps), entries),
+                                                         **({"drop_category": category} if made else {})}},
         }
     target = _find_space(session, space)
     try:

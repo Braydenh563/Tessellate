@@ -64,7 +64,9 @@ _DROPS = (r"(?:,\s*not|,?\s+(?:except(?:ing)?|excluding|leaving out|leave out|bu
           rf"|(?:,\s*(?:and\s+|but\s+)?|\s+and\s+)(?:{_KEEP})|\s+(?:{_KEEP})(?=\s+(?:the|my|any|those|anything)\b)"
           #: "But don't move the insurance one", "but never the hiring plan", "and do not touch Bread".
           rf"|(?:,?\s+(?:and|but|just)|,|\s+-)\s+(?:please\s+)?(?:never|do not|don'?t)(?!\s+(?:have|has|mention|say|contain|include|use)\b)(?:\s+(?:{_ANY_ACT}))?"
-          r"|\s+unless|\s+without(?=\s+the\s+(?!tags?\b|categor|words?\b|labels?\b))"
+          r"|\s+unless"
+          #: "Without the gym log" leaves a note out; "without the travel tag" is a condition on the notes.
+          r"|\s+without(?=\s+the\s+(?!(?:[\w'-]+\s+){0,3}?(?:tags?|labels?|words?|categor\w+)\b))"
           #: "All notes bar travel", and not "notes about the bar opening".
           r"|(?:(?<=\bnotes)|(?<=\bones)|(?<=\ball)|(?<=everything)),?\s+(?:bar|minus))")
 EXCEPT = lazy_compile(rf"(?:{_DROPS}|,?\s+but(?!\s+(?:only|just|an?\s+title|before|after|since|until|till|older|newer|longer|shorter|earlier|later|over|under|more|less)\b))(?:\s+for)?\s+(?P<but>\S.*)$", re.IGNORECASE)
@@ -95,6 +97,7 @@ _ONLY_IF = lazy_compile(rf"\s*,?\s+(?:but |and )?(?:only |just )?(?:if|when|wher
 
 def _conditions(text: str) -> str:
     """A condition on the notes said as the notes it is of."""
+    text = re.sub(r"\bwithout (?:the (?:(?:tag|label) ([\w-]+)\b|([\w-]+) (?:tag|label)\b))", lambda m: f"not tagged {m[1] or m[2]}", text, flags=re.I)
     text = re.sub(rf",?\s+(?:unless|(?:but |and )?not (?:if|when|where)) {_THEY}", " except the ones ", text, flags=re.I)
     return re.sub(r"\bthe ones (?=(?:mention|say|have|has|contain)s?\b)", "the ones that ", _ONLY_IF.sub(" but only the ones ", text))
 
@@ -110,8 +113,8 @@ def _fold(text: str) -> str:
 
 def is_a_set(phrase: str) -> bool:
     """Whether the words name notes as a set ("my notes from January"), or the one that leads one ("my longest note")."""
-    if re.search(r"[\"“”]", phrase):
-        return False  # a title in quotes is one note
+    if re.search(r"[\"“”]", EXCEPT.sub("", ONLY.sub("", phrase))):
+        return False  # a title in quotes is one note; in what is left out it names what stays
     if EVERYTHING.match(phrase):
         return not _OTHER_THINGS.search(phrase)
     if THE_ONE.match(phrase):
@@ -125,7 +128,9 @@ def is_a_set(phrase: str) -> bool:
 def _is_titled(phrase: str) -> bool:
     """"The reading logs": words in the plural that may be what some titles share, which only the notes can say."""
     found = TITLED.match(EXCEPT.sub("", ONLY.sub("", phrase)))
-    return bool(found) and not _OTHER_THINGS.search(phrase) and not _NOT_THE_NOTES & set(found.group("what").lower().split())
+    if not found or found.group("what").lower() in ("notes", "entries", "ones", "stuff"):
+        return False  # the bare noun is no name: "called notes" once took the notes titled so
+    return not _OTHER_THINGS.search(phrase) and not _NOT_THE_NOTES & set(found.group("what").lower().split())
 
 
 def _to_place(said: dict) -> dict | None:
@@ -138,7 +143,10 @@ def _to_place(said: dict) -> dict | None:
 def _which_tags(said: dict) -> dict | None:
     """The tags named, or every tag; None when none is."""
     tags = _tags(next((said[k] for k in ("tags", "tags2", "tags3") if said.get(k)), ""))
-    return {"tags": tags or ["every tag"], "every_tag": not tags} if tags or said.get("every") else None
+    if not tags and not said.get("every"):
+        return None
+    #: A bare "untag X" says no tag: where X is notes tagged so, that tag is the one meant (`table_sets`).
+    return {"tags": tags or ["every tag"], "every_tag": not tags, "bare": str(said.get("every") or "").lower().startswith("un")}
 
 
 _NEEDS = {"move": _to_place, "tag": _which_tags, "untag": _which_tags}

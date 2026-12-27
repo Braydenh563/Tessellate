@@ -55,7 +55,10 @@ def _read_untag(text: str) -> dict | None:
     from tessellate.ai.commands_text import _tags
 
     tags = _tags(next(g for g in found.group("after", "before", "hash", "bare") if g))
-    return {"intent": "untag", "set": "tagged", "tags": tags, "about": ""} if tags else None
+    #: "Remove all tags from my notes" is every tag off (`set_words`), and no tag called "all".
+    if not tags or {t.casefold() for t in tags} & {"all", "every", "any"}:
+        return None
+    return {"intent": "untag", "set": "tagged", "tags": tags, "about": ""}
 
 
 def _read_reminders(text: str) -> dict | None:

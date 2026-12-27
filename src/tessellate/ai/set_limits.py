@@ -36,6 +36,8 @@ def first(text: str, names: Iterable[str] = ()) -> str:
     """The words from the first limit on, or "" when there is none; a limit inside one of `names` is part of the name."""
     said = _plain(text)
     for name in names:
+        #: A title with quotes in it (“"Never let me go" poster”) is said without them.
+        name = " ".join(re.sub(r'["“”]', " ", str(name or "")).split())
         if name and LIMIT.search(name):
             said = re.sub(re.escape(name), lambda m: "·" * len(m[0]), said, flags=re.IGNORECASE)
     found = LIMIT.search(said)

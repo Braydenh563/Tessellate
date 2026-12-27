@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent, outside_reminder_clauses
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, drop_if_empty, missing_category, outside_agent, outside_reminder_clauses, put_stamp, stamp, stamped
 from tessellate.core.database import Reminder
 from sqlalchemy.orm import Session
 from tessellate.core import deps
@@ -78,6 +78,9 @@ def _edit_note(session: Session, args: dict) -> dict:
     entry = _require_note(session, args)
     _refuse_stale(entry, args)
     undo = _undo_edit(session, entry)  # before the write, or it undoes nothing
+    before, found = stamp(entry), entry.edited_at
+    wanted = str(args.get("category") or "")
+    made = wanted if wanted and missing_category(session, wanted) else ""
     content = args.get("content")
     content_changed = content is not None and str(content) != entry.content
     before_category = manager.category_name_for(session, entry)
@@ -91,6 +94,11 @@ def _edit_note(session: Session, args: dict) -> dict:
     )
     if content_changed:
         _refresh_embedding(session, entry)
+    put_stamp(entry, args.get("stamp"), found)
+    session.commit()
+    if args.get("drop_category"):
+        drop_if_empty(session, str(args["drop_category"]))
+    undo["arguments"].update(stamp=stamped(before, entry), **({"drop_category": made} if made else {}))
     result = _note_summary(session, entry)
     #: What changed, and the category it is still in when that did not
     #: (Qwen2.5-3B, 2026-10-05: "Move the plumber note to Home" sent the
@@ -158,10 +166,16 @@ def _tagged_said(count: int, added: list, removed: set) -> str:
     return f"Tagged {noun} {tags}." if tags else f"Took {gone or 'the tags'} off {noun}."
 
 
-def _tags_back(note_id: int, held: list[str], tags: list[str]) -> dict:
+def _in_order(tags: list[str], order: object) -> list[str]:
+    """`tags` as `order` had them, those it never had after."""
+    at = {str(t).casefold(): i for i, t in enumerate(order or ())}
+    return sorted(tags, key=lambda t: at.get(t.casefold(), len(at)))
+
+
+def _tags_back(note_id: int, held: list[str], tags: list[str], back_to: dict) -> dict:
     """The Undo of one note's tag change: only what this call changed, so a tag added or taken off since stays so."""
     was, now = {t.casefold() for t in held}, {t.casefold() for t in tags}
-    back = {"note_id": note_id, "add": [t for t in held if t.casefold() not in now], "remove": [t for t in tags if t.casefold() not in was]}
+    back = {"note_id": note_id, "add": [t for t in held if t.casefold() not in now], "remove": [t for t in tags if t.casefold() not in was], "order": held, "stamp": back_to}
     return {"tool": "tag_note", "arguments": back}
 
 
@@ -200,13 +214,16 @@ def _tag_note(session: Session, args: dict) -> dict:
             continue
 
         held = manager.entry_tags(entry)
-        tags = tagnames.retagged(held, add_tags, remove_tags)
+        tags = _in_order(tagnames.retagged(held, add_tags, remove_tags), args.get("order"))
+        before, found = stamp(entry), entry.edited_at
         manager.update_entry(session, entry, tags=tags)
+        put_stamp(entry, args.get("stamp"), found)
+        session.commit()
 
         tagged.append(entry.id)
         if tags != held:
             changed.append(entry.id)
-            undos.append(_tags_back(entry.id, held, tags))
+            undos.append(_tags_back(entry.id, held, tags, stamped(before, entry)))
 
     if not tagged:
         raise ToolError("No valid notes found to tag.")

@@ -185,6 +185,14 @@ def _has(row: dict, tags: list[str]) -> set[str]:
     return held & {t.casefold() for t in tags}
 
 
+def _only_the_named_tags(parsed: dict, asked: Plan) -> dict:
+    """"Untag everything tagged work" takes work off, and no other tag the notes have."""
+    if not (parsed.get("bare") and parsed.get("every_tag")):
+        return parsed
+    tags = [v for c in asked.conds if c.key == "tags" and c.op in ("is", "any") for v in set_spare.cond_values(c)]
+    return {**parsed, "every_tag": False, "tags": tags} if tags else parsed
+
+
 def _still_to_tag(parsed: dict, rows: list[dict]) -> tuple[list[dict], str]:
     tags = parsed.get("tags") or []
     if parsed["intent"] == "untag":
@@ -335,11 +343,38 @@ def plan(session: Session, parsed: dict, helpers: dict, now: datetime) -> dict |
     if left := _unread(parsed, named, book):
         return {"line": set_limits.asks(left)}
     #: "All but the last of the reading logs": the set is said inside what is left out of it.
+    if parsed.get("counted") and not (leaving or archived) and (got := _by_count(session, parsed, book, helpers, named)):
+        return got
     titled = parsed.get("titled") or bool(leaving) and not parsed["phrase"].startswith(named) and not set_words.is_a_set(named)
     called = _titled(named, book) if titled else None
     if titled:
         return _over(session, parsed, called[0], book, helpers, named, leaving, archived=archived, only=only, called=called[1:]) if called else None
     return _by_fields(session, parsed, book, helpers, (named, leaving, only), archived=archived)
+
+
+_COUNTED_NAME = lazy_compile(rf"^{set_words.ALL_OF}(?:these\s+|those\s+)?(?P<name>(?:[\w'-]+\s+){{0,2}}?[\w'-]+)\s+(?:notes|entries|ones)$", re.IGNORECASE)
+
+
+def _by_count(session: Session, parsed: dict, book: query_kinds.Book, helpers: dict, named: str) -> dict | None:
+    """"The 2 gym notes": planned where one reading of the name (tag, category, title) is that many and none is more;
+    else asked. None where the name is not one of notes there are, or says more than a name."""
+    found = _COUNTED_NAME.match(named)
+    asked = _planned(named, book)
+    if not found or asked is not None and not _by_words(asked, named):
+        return None
+    means = {frozenset(ids) for ids in set_spare.meanings(found["name"], book)}
+    if not means:
+        return None
+    said, number = parsed["counted"]
+    most = max(means, key=len)
+    exact = [ids for ids in means if len(ids) == number]
+    if len(exact) == 1 and len(most) == number:
+        return _over(session, parsed, Plan("note"), book, helpers, named, "", archived=False, called=(f"under “{found['name']}”", set(exact[0])))
+    every = frozenset().union(*means)
+    if len(every) == number:
+        return {"line": set_spare.not_one(found["name"])}
+    titles = [str(r.get("title") or r.get("_title") or "") for r in book.rows("note") if r["id"] in every]
+    return {"line": set_limits.wrong_count(said, number, titles)}
 
 
 def _set_and_rest(session: Session, named: str, leaving: str, book: query_kinds.Book, helpers: dict) -> tuple[Plan | None, str, str]:
@@ -371,6 +406,7 @@ def _over(session: Session, parsed: dict, asked: Plan, book: query_kinds.Book, h
           *, archived: bool, only: bool = False, called: tuple[str, set[int]] | None = None) -> dict:
     """The card over the notes `asked` finds (of the ones `called` that), less the ones left out, or `only` those."""
     rows = [r for r in query_run.run(asked, book).rows if not called or r["id"] in called[1]]
+    parsed = _only_the_named_tags(parsed, asked)
     rows, but, asks = _less(session, rows, asked, book, helpers, (named, leaving, only))
     if asks:
         return {"line": asks}
@@ -393,7 +429,7 @@ def _not_told(spared: set_spare.Spared, leaving: str, only: bool) -> str:
     if spared.unread or only and not spared.ids:
         return f"I found no note {'called' if only else 'to leave out by'} “{spared.unread or leaving}”, so nothing is planned. Say its title, or leave that part off."
     if spared.several:
-        return f"“{spared.several}” is a tag, a category or a word in some titles, and they are not the same notes, so nothing is planned. Say which, like “tagged {spared.several}”."
+        return set_spare.not_one(spared.several)
     return ""
 
 

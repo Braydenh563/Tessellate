@@ -27,9 +27,10 @@ from tessellate.ai import done_jobs
 from tessellate.ai.provider import DEFAULT_CONTEXT_TOKENS
 from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
+from tessellate.repo import categories as categories_repo
 from tessellate.repo import memberships
 from tessellate.core.config import days_from_today, user_now
-from tessellate.core.database import EmbeddingRecord, Entry
+from tessellate.core.database import Category, EmbeddingRecord, Entry
 from tessellate.entry import manager
 from tessellate.entry import manager_text
 
@@ -395,6 +396,39 @@ def _note_summary(
             for d in dates
         ]
     return summary
+
+
+def stamp(entry: Entry) -> dict:
+    """What a write moves besides what it was asked to: when the note was last edited, and whether a person filed it."""
+    return {"edited_at": entry.edited_at.isoformat() if entry.edited_at else None, "user_filed": bool(entry.user_filed)}
+
+
+def stamped(back: dict, entry: Entry) -> dict:
+    """An Undo's arguments with the stamp from before the write (`back`) and the time the write left."""
+    back["left"] = entry.edited_at.isoformat() if entry.edited_at else None
+    return back
+
+
+def put_stamp(entry: Entry, back: object, found: datetime | None) -> None:
+    """Give the note its stamp back, unless it was edited again since (`found`: when, before this Undo wrote)."""
+    if isinstance(back, dict) and back.get("left") == (found.isoformat() if found else None):
+        entry.edited_at = datetime.fromisoformat(back["edited_at"]) if back.get("edited_at") else None
+        entry.user_filed = bool(back.get("user_filed"))
+
+
+def missing_category(session: Session, name: str) -> bool:
+    return not any(c.name.casefold() == name.casefold() for c in session.scalars(select(Category)))
+
+
+def drop_if_empty(session: Session, name: str) -> None:
+    """A category the undone act made goes again, when nothing is filed in it since."""
+    row = next((c for c in session.scalars(select(Category)) if c.name.casefold() == name.casefold()), None)
+    if row is None or session.scalars(select(Entry.id).where(Entry.category_id == row.id).limit(1)).first() is not None:
+        return
+    if any(categories_repo.library_ids_in(session, row.id).values()):
+        return
+    session.delete(row)
+    session.commit()
 
 
 def _undo_edit(session: Session, entry: Entry) -> dict:

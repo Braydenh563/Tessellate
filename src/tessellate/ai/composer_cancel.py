@@ -70,6 +70,9 @@ def nothing_reply(question: str, history: list[dict]) -> list[dict] | None:
 
     low = " ".join(re.sub(r"[,.;:!?]+", " ", str(question or "").lower().replace("’", "'")).split())
     #: The bare word asks for the control itself: the keys answer it (composer_help._undo_lead, round 2 E7).
+    #: "Put it back" may mean the note just binned, by hand too: the bin answers it (`object_acts`), empty or not.
+    if re.search(r"\bput (?:it|them|that|those)(?: all)? back\b", low):
+        return None
     if low == "undo" or Dialogue.from_history(history).pending_act or consent_store.latest_undo() or consent_store.undo_log():
         return None
     if not (says_cancel(question) and re.search(r"\b(?:cancel|undo)\b", low)) and not _UNDO.match(low):
