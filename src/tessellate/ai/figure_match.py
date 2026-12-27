@@ -71,6 +71,7 @@ _GOES_ON = lazy_compile(
     r"\b(?:next|due|until|till|again|will|every|each|yearly|annual(?:ly)?|monthly|weekly|daily|booked|scheduled|planned|moved|expires?|renew\w*|runs? out|ends?|is|are|in \d+|(?:every|once|twice) an?|an? year)\b",
     re.IGNORECASE,
 )
+_NEXT = lazy_compile(r"\b(?:next|upcoming|coming up|due (?:again|for))\b", re.IGNORECASE)
 _OF_THE_DAY = lazy_compile(r" ?(?:o'?clock|in the (?:morning|(?P<late>afternoon|evening))|at night)\b", re.IGNORECASE)
 _LISTED = lazy_compile(r"\s*(?:,|&|\+|;|\band\b)\s*", re.IGNORECASE)
 _BULLET = lazy_compile(r"(?m)^\s*(?:[-*•]|\d+[.)])\s+\S")
@@ -157,7 +158,11 @@ def _as_hour(number: Figure, text: str) -> Figure:
     return number._replace(kind=TIME, value=(int(hour) + (12 if late else 0)) * 60, said=text[number.start : said.end()], end=said.end())
 
 
-def _is_over(text: str) -> bool:
+def asks_next(question: str) -> bool:
+    return bool(_NEXT.search(question))
+
+
+def is_over(text: str) -> bool:
     return bool(_WAS_DONE.search(text) and not _GOES_ON.search(text))
 
 
@@ -220,7 +225,7 @@ class Held:
         self.hours |= _values(_numbers(text))
         self.years |= set(map(int, _WITH_YEAR.findall(text)))
         self.squeezed += re.sub(r"[\s\-().,]", "", text) + " "
-        self._take_times([] if self.to_come and _is_over(text) else days, found)
+        self._take_times([] if self.to_come and is_over(text) else days, found)
         measured = recognise.measures(text)
         self.measures |= {(m[0], m[1]) for m in measured}
         return self._worked(text, [m[1] for m in measured if m[0] == "money"])

@@ -15,7 +15,8 @@ import re
 from datetime import date
 
 from tessellate.ai.composer_sides import heading_name
-from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph, composer_versus, question_noise, recognise_questions, utilities, when as when_words
+from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph
+from tessellate.ai import figure_match, composer_versus, question_noise, recognise_questions, utilities, when as when_words
 from tessellate.ai.composer_named_days import _days_named
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
@@ -64,6 +65,10 @@ def _opening(out: _Answer, s: Sentence, shape: str, question: str) -> None:
         #: No date in the sentence: the day the note was written is the one
         #: date the app knows, and it is said as that and nothing more.
         out.t("wrote_on_a").m(out.day(view.written)).t("wrote_on_b")
+        return
+    if shape == "when" and figure_match.asks_next(question) and figure_match.is_over(s.text):
+        #: "serviced in March" says when the last one was: never offered as the date of the next.
+        out.t("none_to_come")
         return
     #: A sentence said back in the reader's words is the answer itself: "You wrote: " before it pasted it raw (L-chat-482).
     options = ("",) if shape != "yesno" and out._shifted(s, s.text) else _opener_options(out, s, shape, view)  # noqa: SLF001

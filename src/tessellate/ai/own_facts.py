@@ -33,7 +33,6 @@ _FACT = lazy_compile(
     re.IGNORECASE,
 )
 _WHEN = lazy_compile(r"\b(?:when|what (?:time|day|date))\b", re.IGNORECASE)
-_NEXT = lazy_compile(r"\b(?:next|upcoming|coming up|due (?:again|for))\b", re.IGNORECASE)
 _HOW_MUCH = lazy_compile(r"\bhow (?:much|many|tall|big|heavy|(?P<timed>old|long|far|often))\b", re.IGNORECASE)
 _WHO = lazy_compile(r"\bwh(?:o|ose)\b", re.IGNORECASE)
 _PAST = lazy_compile(r"\b(?:did|was|were|had|last|have (?:i|we))\b", re.IGNORECASE)
@@ -233,7 +232,7 @@ class Against:
 
     def __init__(self, question: str, reads: list[figure_match.Read], now: datetime):
         self.reads, self.now = reads, now
-        self.held, self.asked = figure_match.Held(reads, now, bool(_NEXT.search(question))), figure_match.Held([question], now)
+        self.held, self.asked = figure_match.Held(reads, now, figure_match.asks_next(question)), figure_match.Held([question], now)
         self.words, self.asked_words = source_check.Sources([r.text for r in reads]), source_check.Sources([question])
 
     def claims(self, answer: str) -> list[Claim]:

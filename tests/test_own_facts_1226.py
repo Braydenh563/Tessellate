@@ -4,12 +4,13 @@ and "June 26, 2027" in Agent, with no warning under either."""
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import datetime
 
 import pytest
 
 from tessellate.ai import held_words, own_facts, question_need
 from tessellate.ai.figure_match import Read
+from tests._clock import pin_clock
 from tests.test_chat_general_1226 import SURFACES, _events, _said, notebook  # noqa: F401  # the fixture
 
 NOW = datetime(2026, 12, 26, 12)
@@ -63,8 +64,9 @@ def test_an_honest_or_a_read_answer_stands(question, answer, read):
 
 
 @pytest.mark.parametrize("surface", ["chat", "agent"])
-def test_the_app_puts_its_own_line_in_place_of_it(notebook, fake_ollama, surface):  # noqa: F811
-    fake_ollama.librarian_reply = f"Your passport is due for renewal on {date.today():%-d %B %Y}."
+def test_the_app_puts_its_own_line_in_place_of_it(notebook, fake_ollama, monkeypatch, surface):  # noqa: F811
+    pin_clock(monkeypatch, NOW)
+    fake_ollama.librarian_reply = f"Your passport is due for renewal on {NOW:%-d %B %Y}."
     said = _said(_events(notebook, "when is my passport due for renewal", **SURFACES[surface]))
     assert "is due for renewal" not in said
     assert "couldn't find any" in said
@@ -411,3 +413,22 @@ def test_an_answer_sent_in_one_piece_is_held_to_the_same(ai_client, fake_ollama,
 def test_only_someone_has_a_phone_number(asked, read_as):
     """"How do I call a web api with curl" was looked up as the phone number of "a web api with curl", and refused."""
     assert question_need.reach_as_number(asked) == (read_as or asked)
+
+
+@pytest.mark.parametrize("question", ["when is the next boiler service due", "when is the next boiler service"])
+def test_the_last_one_is_not_offered_as_the_date_of_the_next(client, question):
+    client.post("/entries", json={"content": BOILER, "category": "Home"})
+    said = client.post("/chat", json={"question": question, "composer_only": True}).json()["ai_response"]
+    assert "no next date" in said and "serviced in March" in said and "The date you noted" not in said
+
+
+def test_a_question_asked_before_is_not_read_as_the_name_of_that_chat(client):
+    """A chat is named by its first question, so the same one asked again answered with the day that chat was started."""
+    client.post("/entries", json={"content": BOILER, "category": "Home"})
+    client.post("/conversations", json={"question": "when is the next boiler service", "answer": "In March."})
+    said = client.post("/chat", json={"question": "when is the next boiler service due", "composer_only": True}).json()["ai_response"]
+    assert "was started" not in said and "serviced in March" in said
+    client.post("/conversations", json={"question": "Lisbon plans", "answer": "Two days."})
+    for asked in ("when was the Lisbon plans chat started", "when did I start the chat Lisbon plans", "when was the chat called Lisbon plans made"):
+        said = client.post("/chat", json={"question": asked, "composer_only": True}).json()["ai_response"]
+        assert "**Lisbon plans**" in said and "was started" in said, asked

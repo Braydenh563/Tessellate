@@ -59,6 +59,7 @@ PHRASES: dict[str, str] = {
     "open_put": "Your notes put it this way: ",
     "open_figure": "The number you noted: ",
     "open_date": "The date you noted: ",
+    "none_to_come": "Your notes give no next date, only this: ",
     "wrote_on_a": "On ",
     "wrote_on_b": " you wrote: ",
     "closest_a": "The closest your notes come is this: ",
