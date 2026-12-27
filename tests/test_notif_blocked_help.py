@@ -255,10 +255,10 @@ def test_a_system_that_refuses_is_a_503(client, monkeypatch):
 def test_another_device_cannot_open_it_and_is_not_offered_it(client, monkeypatch):
     """The guard is `this_computer_only` (tests/test_this_computer_only.py lists
     the route); health is what keeps the button off a phone."""
-    from tessellate.api import routes_maintenance
+    from tessellate.api import app as app_module
 
     #: This module's own `sys` alone: the whole process told it is Windows breaks `shutil.which` on Python 3.13.
-    monkeypatch.setattr(routes_maintenance, "sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(app_module, "sys", SimpleNamespace(platform="win32"))
     assert client.get("/health").json()["notification_settings"] is True
     theirs = client.get("/health", headers={"x-forwarded-for": "10.0.0.9"}).json()
     assert theirs["notification_settings"] is False
