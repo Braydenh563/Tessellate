@@ -533,6 +533,7 @@ Measured on 20 fixed jobs with a real 1.5B, five runs a side: 15, 13, 14, 16, 16
 20, 18 on cda37044 (18.4); tokens a run 41.5k, then 29.7k; one wasted call a run, the missing note's own. From 0 of 5 to 5: pin the
 invoice note, throw away both notes, a missing note and what to do instead; one note made from two went 0 to 3. Still short: the seed swap
 under a category that is not there (2 and 2), "Pen y Pas" (5 to 3: it says it will search and does not), both trips tagged (3 to 4).
+After the merge with hub B (3df5d5a8, two runs): 18 and 17, 32.4k and 32.2k tokens; the misses are the same kinds.
 Times are not compared: the first side shared the machine. A temperature of 0.2 passed no more and wasted two rounds: not kept.
 A 0.5B is offered no tools (L-chat-8440): a question on a note took 15.8 s with them, 3.8 s without.
 
