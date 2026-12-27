@@ -300,3 +300,13 @@ async function remindersStay(ids, gone = false) {
   const unlinked = gone ? `, no longer linked to ${ids.length === 1 ? "the" : "a"} note` : "";
   return ` ${ids.length === 1 ? "Its" : "Their"} ${open === 1 ? "reminder stays" : `${open} reminders stay`} set${unlinked}.`;
 }
+
+//: Every import: says what was cut, or that the words are already held (L-general-8512).
+toast.importFile = async (path, init) => {
+  const made = await apiJson(path, init);
+  const cut = made.truncated ? `${toastName(made.title)} cut to ${made.kept_chars?.toLocaleString("en")} characters.` : made.encoding_note;
+  cut && toast(cut, "info");
+  const was = made.already_here;
+  was && toastAction(`Already in Documents: ${toastName(was.title)}`, "Open", () => openDocumentFromNote(made.id));
+  return made;
+};

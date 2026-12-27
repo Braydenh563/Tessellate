@@ -10,14 +10,16 @@ from __future__ import annotations
 import hashlib
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_entries_history, routes_files, routes_reminders
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry, EntryRevision, MediaUpload
+from tessellate.core.database import Entry
 from tessellate.entry import import_report, manager, manager_categories
 from tessellate.entry.bin import including_binned
+from tessellate.repo import categories as categories_repo
+from tessellate.repo import notes as notes_repo
+from tessellate.repo import uploads as uploads_repo
 
 _AT_ONCE = 500
 
@@ -29,12 +31,12 @@ def made(written: dict, categories_before: set[int], session: Session) -> dict:
 
 
 def category_ids(session: Session) -> set[int]:
-    return set(session.scalars(select(Category.id)))
+    return {category.id for category in categories_repo.all_rows(session)}
 
 
 def _entries(session: Session, ids: list[int]) -> list[Entry]:
     with including_binned(session):
-        return [e for at in range(0, len(ids), _AT_ONCE) for e in session.scalars(select(Entry).where(Entry.id.in_(ids[at : at + _AT_ONCE])))]
+        return [e for at in range(0, len(ids), _AT_ONCE) for e in notes_repo.by_ids(session, ids[at : at + _AT_ONCE])]
 
 
 def _report(report_id: str) -> dict:
@@ -66,7 +68,7 @@ def undo(session: Session, report_id: str) -> dict:
         manager.soft_delete_entry(session, entry)
     tokens, rung = [], []
     for media_id in wanted["media"]:
-        row = session.get(MediaUpload, media_id)
+        row = uploads_repo.get(session, media_id)
         under = row.category_id if row else None
         try:
             tokens.append([routes_files.delete_media(media_id, strip_references=False, session=session)["undo_token"], under])
@@ -87,7 +89,7 @@ def undo(session: Session, report_id: str) -> dict:
 
 def _marked(session: Session, rewritten: list) -> list:
     """Each note written over, the version that holds its words before, and a mark of its words now, so a later edit shows."""
-    return [[entry_id, revision_id, _mark(session.get(Entry, entry_id))] for entry_id, revision_id in rewritten]
+    return [[entry_id, revision_id, _mark(notes_repo.find(session, entry_id))] for entry_id, revision_id in rewritten]
 
 
 def _mark(entry: Entry | None) -> str:
@@ -99,14 +101,14 @@ def _put_back(session: Session, rewritten: list) -> tuple[list, list[int]]:
     left alone because they were edited since. By their words: edits in one sitting do not each save a version."""
     out, kept = [], []
     for entry_id, revision_id, mark in rewritten:
-        if _mark(session.get(Entry, entry_id)) != mark:
+        if _mark(notes_repo.find(session, entry_id)) != mark:
             kept.append(entry_id)
             continue
         try:
             routes_entries_history.restore_revision(entry_id, revision_id, session=session)
         except HTTPException:
             continue
-        out.append([entry_id, session.scalar(select(func.max(EntryRevision.id)).where(EntryRevision.entry_id == entry_id))])
+        out.append([entry_id, notes_repo.latest_revision_id(session, entry_id)])
     return _marked(session, out), kept
 
 
@@ -114,13 +116,13 @@ def _drop_categories(session: Session, ids: list[int]) -> list[dict]:
     """Each one the import made that now holds no live note, with the binned notes that were in it, for redo."""
     out = []
     for category_id in ids:
-        category = session.get(Category, category_id)
+        category = categories_repo.find(session, category_id)
         if category is None or category.name == manager.UNCATEGORISED:
             continue
-        if session.scalar(select(func.count()).select_from(Entry).where(Entry.category_id == category_id, Entry.is_deleted.is_(False))):
+        if categories_repo.live_note_count(session, category_id):
             continue
         with including_binned(session):
-            held = list(session.scalars(select(Entry.id).where(Entry.category_id == category_id)))
+            held = categories_repo.note_ids(session, category_id)
         out.append({"was": category_id, "name": category.name, "space": category.workspace_id, "place": category.colour_place, "notes": held})
         manager_categories.delete_category(session, category_id, remember_binned=True)
     return out
@@ -146,7 +148,7 @@ def redo(session: Session, report_id: str) -> dict:
         except HTTPException:
             continue
         if under in again:
-            session.get(MediaUpload, media[-1]).category_id = again[under]
+            uploads_repo.get(session, media[-1]).category_id = again[under]
     notes = [entry for entry in _entries(session, done["notes"]) if entry.is_deleted]
     for entry in notes:
         manager.restore_entry(session, entry)

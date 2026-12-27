@@ -33,7 +33,7 @@ def test_a_task_box_is_written_as_its_glyph():
 
 def test_a_footnote_is_a_word_footnote_and_its_section_is_not_written_twice():
     assert "new D.FootnoteReferenceRun(id)" in WORD
-    assert "footnotes: ctx.footnotes," in WORD
+    assert '[ctx.atEnd ? "endnotes" : "footnotes"]: ctx.footnotes,' in WORD
     assert 'el.classList.contains("md-footnotes")) continue' in WORD
 
 

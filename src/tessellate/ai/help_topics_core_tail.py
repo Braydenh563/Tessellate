@@ -1905,9 +1905,9 @@ TAIL_TOPICS.extend(
                 "- A day's page is at the top of its day, and each note is a chip with its title.\n"
                 "## Open a day\n- Press a day, or its +n more, to open it.\n"
                 "- There, +n more unfolds the rest and Show in feed leaves for the feed.\n"
-                "- On a phone the month has a dot under each day that holds something. Press one to see it.\n- Contacts' birthdays show each year; press one for the person.\n"
+                "- On a phone the month has dots under each day that holds something, up to three. Press one to see it.\n- Contacts' birthdays show each year; press one for the person.\n"
                 "- Public holidays for your browser's region are named in each day.\n"
-                "## A year in colour\n- Year colours each day by its main category, deeper the more it holds.\n- Press a category for only its days, a month or a day to open it.\n- On a phone the button beside the month shows the year.\n"
+                "## A year in colour\n- Year colours each day by its main category, deeper the more it holds.\n- Press a category for only its days, a month or a day to open it.\n- On a phone the menu beside the month picks a week, a month or a year.\n"
                 "## Filter and group\n- Pick the grouping: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
@@ -1915,10 +1915,10 @@ TAIL_TOPICS.extend(
                 "## Rows and strips\n- Arrow keys, Home and End walk the rows, Enter opens a row and Esc closes it.\n"
                 "- Notes of one name (Kiln log 3) get a strip between them that says what changed.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
-                "- The density strip beside the feed shows how much you wrote: press or drag.\n"
+                "- The strip beside the feed shows how much you wrote.\n"
                 "- On a wide window The day beside the feed, in Options, shows or hides it.\n"
                 "- Above the feed, the calendar strip shows the last seven days and any ahead, with a dot under each day that has a page.\n"
-                "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
+                "- Press a day to see it in the list. The button beside the month is its page.\n- Arrows move a week, and the month opens a calendar."
             ),
             "badge": {"label": "Timeline", "tab": "timeline"},
         },

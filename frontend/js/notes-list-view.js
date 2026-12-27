@@ -670,7 +670,7 @@ async function loadCategories() {
   //: A read that failed keeps the categories already known: an empty map took every name out of the sidebar.
   const rows = await apiJson("/categories", { silent: true }).catch(() => null);
   loadCategories.failed = !rows;
-  if (!rows) return;
+  if (!rows) return loadCategories.landed?.();
   const was = categoryMeta;
   //: In All spaces two spaces can each have a "Work"; the server lists the
   //: bigger first, and the first is kept (INBOX 432: the empty one used to
@@ -687,7 +687,10 @@ async function loadCategories() {
     for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
     document.dispatchEvent(new Event("categorycolours"));
   }
+  loadCategories.landed?.();
 }
+//: Settles once the categories have been read, or could not be: what paints their colours waits for it.
+loadCategories.first = new Promise((resolve) => { loadCategories.landed = resolve; });
 
 
 function renderSidebar() {
