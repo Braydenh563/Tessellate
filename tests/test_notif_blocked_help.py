@@ -16,11 +16,11 @@ import json
 import re
 import shutil
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
-from tests._app_js import JS_DIR
-from tests._app_js import frontend_text
+from tests._app_js import JS_DIR, frontend_text
 from tests._surface_assets import surface_text
 
 STATUS = frontend_text("status.js")
