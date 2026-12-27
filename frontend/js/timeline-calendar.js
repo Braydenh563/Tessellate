@@ -55,6 +55,10 @@
     //: a removable chip and never stored.
     only: null,
     drag: null,
+    //: The period was stepped to, not a day in it chosen: see `timelineCalLand`.
+    stepped: false,
+    //: The day whose all-day row "+n more" opened, in the Day view.
+    unfolded: "",
     //: A press on a day waits this long for a second one (a double click adds).
     pickTimer: 0,
     painted: "",
@@ -385,11 +389,17 @@
     name.classList.add("timeline-cal-titlebtn");
     name.dataset.calAct = "title";
     title.replaceChildren(name);
+    //: The day's way to the feed, in words: "+n more" used to be one, and left the calendar unasked.
+    const feed = span === "day" && smallButton("ph:list-bullets Show in feed", "This day in the feed, with what is around it", () => timelineCalOpenDay(timelineCal.focus));
+    if (feed) {
+      feed.classList.add("timeline-cal-tofeed");
+      feed.dataset.calAct = "feed";
+    }
     //: Today is the dock's own button (and T), not a second one here.
     back.dataset.calAct = "earlier";
     on.dataset.calAct = "later";
     //: Both steps before the title: after it, the later one moved with the date's length.
-    head.prepend(back, on, title);
+    head.prepend(back, on, title, ...(feed ? [feed] : []));
     if (seg && seg.parentNode !== head) head.appendChild(seg);
     //: A phone has two spans, the month and the year, and one button between them: a strip took a row of its own.
     if (phone) {
@@ -507,7 +517,7 @@
       cell.classList.add("timeline-cal-stop", `timeline-cal-${place}cell`);
       cell.setAttribute("role", "group");
       cell.tabIndex = stop ? 0 : -1;
-      cell.setAttribute("aria-label", `${timelineCalDayLabel(key, day)}, press Enter to open the day`);
+      cell.setAttribute("aria-label", `${timelineCalDayLabel(key, day)}, press Enter to open the day${timelineCalSpan() === "day" ? " in the feed" : ""}`);
       cell.appendChild(timelineCalCellHead(key, day, stop, place === "month"));
     }
     const all = day ? day.items : [];
@@ -515,8 +525,19 @@
     return hourly ? cell : timelineCalFill(cell, key, day, all, place, stop);
   }
 
-  function timelineCalMore(key, count, stop) {
-    const more = smallButton(`+${count} more`, `Everything on ${TIMELINE_CAL_LONG.format(timelineCalDate(key))}, in the feed`, () => timelineCalOpenDay(key));
+  //: The rest of a day opens that day, never another view (L-timeline-10850: it left for the feed). On the day itself
+  //: the all-day row grows to hold them; only more at one hour than the lanes hold is the feed's to list.
+  function timelineCalMore(key, count, stop, place) {
+    const here = timelineCalSpan() === "day";
+    const unfold = here && place === "allday";
+    const day = TIMELINE_CAL_LONG.format(timelineCalDate(key));
+    const hint = unfold ? "Show all of them" : here ? `Everything on ${day}, in the feed` : `Everything on ${day}`;
+    const more = smallButton(`+${count} more`, hint, () => {
+      if (!unfold) return timelineCalPick(key);
+      timelineCal.unfolded = key;
+      $("timeline-calendar").dataset.refocus = "1";
+      return paintTimelineCalendar();
+    });
     more.classList.add("timeline-cal-more");
     more.tabIndex = stop ? 0 : -1;
     return more;
@@ -530,10 +551,13 @@
     const shown = place === "allday" ? items.filter((row) => !timelineCalTimed(row)) : items;
     const notes = day ? day.dots : [];
     for (const row of shown) cell.appendChild(timelineCalItem(row, stop));
-    for (const row of notes.slice(0, TIMELINE_CAL_NOTE_CHIPS)) cell.appendChild(timelineCalItem(row, stop));
-    const more = timelineCalMore(key, 0, stop);
+    const open = place === "allday" && timelineCal.unfolded === key && timelineCalSpan() === "day";
+    cell.classList.toggle("is-unfolded", open);
+    const most = open ? notes.length : TIMELINE_CAL_NOTE_CHIPS;
+    for (const row of notes.slice(0, most)) cell.appendChild(timelineCalItem(row, stop));
+    const more = timelineCalMore(key, 0, stop, place);
     more.hidden = true;
-    more.dataset.extra = String(Math.max(0, notes.length - TIMELINE_CAL_NOTE_CHIPS));
+    more.dataset.extra = String(Math.max(0, notes.length - most));
     cell.appendChild(more);
     cell.dataset.count = String(day ? day.rows.length : 0);
     return cell;
@@ -547,7 +571,7 @@
     //: Three passes, not one per cell (INBOX 1446): show all, measure all,
     //: trim all. Cells have fixed heights (`--cal-month-cell`, `--cal-allday`).
     const cells = [];
-    for (const cell of root.querySelectorAll(".timeline-cal-monthcell, .timeline-cal-alldaycell")) {
+    for (const cell of root.querySelectorAll(".timeline-cal-monthcell, .timeline-cal-alldaycell:not(.is-unfolded)")) {
       const chips = [...cell.querySelectorAll(":scope > .timeline-cal-item")];
       const more = cell.querySelector(":scope > .timeline-cal-more");
       const head = cell.querySelector(":scope > .timeline-cal-cellhead");
@@ -620,7 +644,7 @@
     dots.type = "button";
     dots.className = "timeline-cal-dots";
     dots.tabIndex = stop ? 0 : -1;
-    const label = `${count} written on ${TIMELINE_CAL_SHORT.format(timelineCalDate(key))}: open the day in the feed`;
+    const label = `${count} written on ${TIMELINE_CAL_SHORT.format(timelineCalDate(key))}: open the day${timelineCalSpan() === "day" ? " in the feed" : ""}`;
     dots.title = label;
     dots.setAttribute("aria-label", label);
     for (let i = 0; i < Math.min(count, TIMELINE_CAL_DOTS); i += 1) {
@@ -634,7 +658,7 @@
       more.textContent = String(count);
       dots.appendChild(more);
     }
-    dots.addEventListener("click", () => timelineCalOpenDay(key));
+    dots.addEventListener("click", () => timelineCalPick(key));
     return dots;
   }
 
@@ -678,7 +702,21 @@
     return item;
   }
 
+  //: Where a closer look at a period that was stepped to opens: today when it is in it, else its first day that holds
+  //: something. The day number kept from the last month opened January on an empty week (L-timeline-10850).
+  function timelineCalLand() {
+    const from = timelineCalSpan();
+    const [first, last] = timelineCalRange(from === "agenda" ? "month" : from, timelineCal.focus);
+    const today = timelineBucketKey(new Date(), "day");
+    if (today >= first && today <= last) return today;
+    const held = [...timelineCalDays(timelineVisibleRows(timelineCal.rows)).keys()].filter((key) => key >= first && key <= last);
+    return held.sort()[0] || first;
+  }
+
   function timelineCalSetSpan(span) {
+    //: Only a closer look: from a week out to its month and back is the same week.
+    if (timelineCal.stepped && TIMELINE_CAL_SPANS.indexOf(span) > TIMELINE_CAL_SPANS.indexOf(timelineCal.span)) timelineCal.focus = timelineCalLand();
+    timelineCal.stepped = false;
     timelineCal.span = span;
     try { prefs.set(TIMELINE_CAL_SPAN_STORE, span); } catch { /* a private window */ }
     $("timeline-calendar").dataset.refocus = "1";
@@ -700,11 +738,12 @@
   //: from the Day view the day in the feed (decision 20).
   function timelineCalPick(key) {
     timelineCal.focus = key;
+    timelineCal.stepped = false;
     if (timelineCalSpan() === "day") return timelineCalOpenDay(key);
     return timelineCalSetSpan("day");
   }
 
-  //: A day's "+n" and its dots: the day in the feed (decision 18).
+  //: A day in the feed: the Day view's own button and Enter (decision 20).
   //: The feed is scrolled to the day when its range holds it; otherwise the
   //: range becomes that one day, said in the Options menu like any custom range.
   function timelineCalOpenDay(key) {
@@ -741,6 +780,7 @@
       date.setDate(date.getDate() + delta * (unit === "week" ? 7 : 1));
     }
     timelineCal.focus = timelineBucketKey(date, "day");
+    timelineCal.stepped = unit !== "day";
     //: A phone's month opens on today, or on its first day.
     const today = timelineBucketKey(new Date(), "day");
     if (timelineCalSpan() === "agenda") timelineCal.focus = timelineCal.focus.slice(0, 7) === today.slice(0, 7) ? today : `${timelineCal.focus.slice(0, 7)}-01`;
@@ -748,6 +788,7 @@
   }
 
   function timelineCalendarToday() {
+    timelineCal.stepped = false;
     timelineCal.focus = timelineBucketKey(new Date(), "day");
     $("timeline-calendar").dataset.refocus = "1";
     timelineCal.painted = ""; // the hours go back to now, also when today is the day drawn
@@ -775,6 +816,7 @@
     timelineCal.url = "";
     timelineCal.only = null;
     timelineCal.focus = key;
+    timelineCal.stepped = false;
     timelineCalNearer();
     $("timeline-calendar").dataset.refocus = "1";
     prefs.set("timeline-view", "calendar");
@@ -787,6 +829,7 @@
   function timelineCalendarReminders() {
     timelineCal.only = "reminder";
     timelineCal.focus = timelineBucketKey(new Date(), "day");
+    timelineCal.stepped = false;
     timelineCalNearer();
     prefs.set("timeline-view", "calendar");
     syncTimelineViewSeg();
@@ -811,6 +854,7 @@
       timelineCal.focus = key;
       $("timeline-calendar").dataset.refocus = "1";
       timelineCalMove(event.key === "PageUp" ? -1 : 1, "month");
+      timelineCal.stepped = false; // the ring is on that day, so it is chosen
     } else if (event.key === "t" || event.key === "T") timelineCalendarToday();
     else if (event.key === "Enter" || event.key === " ") timelineCalPick(key);
     else if (event.key === "n" || event.key === "N") timelineCalAdd(key);
@@ -843,6 +887,7 @@
 
   function timelineCalFocus(key) {
     timelineCal.focus = key;
+    timelineCal.stepped = false;
     const box = $("timeline-calendar");
     const target = box.querySelector(`.timeline-cal-stop[data-cal-day="${key}"]`);
     if (!target) {
@@ -1004,7 +1049,8 @@
         //: A press on a day's own ground opens the day (the owner, 2026-10-11:
         //: "I cant click on or interact with calender dates"), held for a double
         //: click's length so the second press adds rather than landing in the Day view the first one drew.
-        if (cell.classList.contains("timeline-cal-stop") && event.detail === 1) {
+        //: On the day itself there is no day to open: its ground stays put, and the head's button leaves for the feed.
+        if (cell.classList.contains("timeline-cal-stop") && event.detail === 1 && timelineCalSpan() !== "day") {
           timelineCal.pickTimer = setTimeout(() => timelineCalPick(cell.dataset.calDay), TIMELINE_CAL_DOUBLE_MS);
         }
         return undefined;

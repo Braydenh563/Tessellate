@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 6 | 0 | 0 | 2 | 6 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 15 | 2 | 0 | 21 | 17 |
-| timeline | 0 | 2 | 0 | 0 | 3 | 2 |
+| timeline | 0 | 1 | 0 | 0 | 3 | 1 |
 | world-class | 0 | 2 | 3 | 0 | 17 | 5 |
 | general | 0 | 51 | 9 | 0 | 16 | 60 |
-| all | 0 | 100 | 18 | 1 | 96 | 118 |
+| all | 0 | 99 | 18 | 1 | 96 | 117 |
 
 ## Dispatch
 
@@ -117,7 +117,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-519** `ui-modernisation` open, S: Windows laptop: narrow the window below 600 px, tap each bottom bar tab, then scroll a long sidebar: its top rows fade with the scroll. From BACKLOG audit 2026-12-19, BL-device-and-owner-52, area mobile, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Chromium touch 390: bar taps work. Runner: check_webview_touch with the window narrowed below 600 px asserts a finger tap on each bottom bar tab opens it (the row fade exists only from 820 px up, frontend/css/glass-bars-lazy.css:208, so that half of the row is stale).
 
 ## timeline
-- [ ] **L-timeline-10850** `timeline` open, S: Timeline calendar: '+6 more' on a day switches to the Feed instead of opening that day, and Month to Week keeps the day number, so January opens on an empty week. From blind test of L-timeline-10050. Evidence: tests in the running app, 1280x800
 - [ ] **L-timeline-28** `timeline` open, S: Windows laptop: with the app in the background, let a reminder one minute ahead come due: the notification shows Done and Snooze, and Snooze works (macOS: no owner device). From BACKLOG audit 2026-12-19, BL-timeline-parked--5, area timeline, impact 2. Evidence: emulated 2026-12-26, not checked on a device: Notification stubbed only. Runner: check_reminder_toast also presses "Snooze 10 minutes" on a banner with the window minimised and asserts the reminder is not done and due 10 minutes on (HISTORY L-world-class-1011 records run 52004265627 doing it once; the check as written presses only Done).
 
 ## world-class

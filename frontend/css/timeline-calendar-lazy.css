@@ -584,6 +584,14 @@
 .timeline-cal-weekwrap.is-day .timeline-cal-alldaycell {
   max-height: calc(var(--cal-allday) * 1.8);
 }
+/* "+n more" pressed there: all of them, to half the window before it scrolls, so the hours stay in reach. */
+.timeline-cal-weekwrap.is-day .timeline-cal-alldaycell.is-unfolded {
+  max-height: 50dvh;
+  overflow-y: auto;
+}
+.timeline-cal-alldaycell.is-unfolded .timeline-cal-item {
+  flex: none;
+}
 .timeline-cal-cell.timeline-cal-hourcell {
   height: var(--cal-hour);
   padding-block: 0;

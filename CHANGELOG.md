@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Timeline calendar: "+6 more" on a day opens that day instead of leaving for the Feed; the Day view shows the rest in place and has a **Show in feed** button.
+- Timeline calendar: a month or year you step to opens its week or day on today, or on the first day that holds something, not on last month's day number.
 - Word files with tracked changes keep their code blocks, with the language and the indents, when they are brought in.
 - Fixed: pressing "Add a note" for the next note while the last one was still saving opened a card that the finishing save then closed.
 - Timeline search: the list starts at its first match (it kept its old place, so the newest matches could sit above the edge), and an emptied box goes back to today.
