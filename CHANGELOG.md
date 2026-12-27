@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Phones: a notice no longer covers a sheet's rows or the search's first results; it stands above the sheet, or at the foot of the search.
+- Reminders: typing clears the add error; a chip's time follows the 12/24-hour setting and a chip switched off is dashed, not struck through; Done in the bell names the reminder, marks the row read and adds no second "Done." row.
+- Graph: a Tree now names some notes of every category (413 notes: the last three had none) and a Treemap gives small categories a box with a heading; names cut alike keep the end that differs ("...12: layout..."); Matrix column names are no longer cut with room above.
 - Settings and Notes: hiding the "Check for updates automatically?" line keeps it hidden after the app locks; it came back at every unlock.
 - A sheet's buttons at its foot stand over a companion sitting on it, so they can be pressed.
 - The chat's help card says again what your notes answer without a model.

@@ -123,6 +123,14 @@
     const head = rect(sheet.querySelector(".sheet-head"));
     const row = rect(sheet.querySelector(".is-just")) || focused();
     const { left, height } = box.getBoundingClientRect();
+    //: A sheet that leaves room above itself: the notice stands there, on the page behind, over none of its rows.
+    const clear = sheet.getBoundingClientRect().top - GAP - height;
+    if (clear >= GAP) {
+      box.dataset.placed = "head";
+      box.style.top = `${clear}px`;
+      box.style.bottom = "auto";
+      return true;
+    }
     const foot = innerHeight - GAP;
     const spot = [left, foot - height, innerWidth - left, foot];
     const at = top(spot, [head, row].filter(Boolean), [head ? head[3] : GAP, foot]) ?? spot[1];
@@ -133,6 +141,16 @@
     box.dataset.placed = low ? "foot" : "head";
     box.style.top = low ? "auto" : `${at}px`;
     box.style.bottom = low ? `${innerHeight - at - height}px` : "auto";
+    return true;
+  }
+
+  //: **The phone search fills the window, so a notice stands at its foot**, over the last rows: at the top it lay on
+  //: Sort and the first result, the ones being looked for.
+  function overFinder(box) {
+    if (innerWidth >= 600 || !document.querySelector("#finder-overlay:not(.hidden)")) return false;
+    box.dataset.placed = "foot";
+    box.style.top = "auto";
+    box.style.bottom = `${GAP}px`;
     return true;
   }
 
@@ -154,7 +172,7 @@
     //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
     if (!box || (box.matches?.(":hover") && matchMedia("(hover: hover)").matches)) return;
     release(box);
-    if (box.childElementCount && overSheet(box)) {
+    if (box.childElementCount && (overFinder(box) || overSheet(box))) {
       window.toastYield?.();
       return hold(box);
     }
