@@ -576,7 +576,9 @@ class SnapWatch:
         form, rect = self.form, self.net["rect"]
 
         def apply() -> None:
-            form.Bounds = rect(*bounds)
+            #: Asked again on the window's thread: a maximise made since would keep its flag and take this size.
+            if _is_normal(getattr(form, "WindowState", 0)):
+                form.Bounds = rect(*bounds)
 
         self.note_call("restored size")
         self._invoke(apply)
