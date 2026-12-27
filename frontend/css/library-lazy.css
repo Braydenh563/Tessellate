@@ -15200,6 +15200,34 @@ textarea.field-lines,
   left: calc(100% + var(--space-1) + var(--space-1) * var(--wb-inv-zoom));
   transform-origin: 0 50%;
 }
+/* **The calm look's levels are closer than the offsets above were measured on** (56 board pixels, not 76, decision
+   49): the + and link pair fell on the neighbouring topic from half zoom down. Its topics have no edge bar or border
+   to clear, so the pair stands 2 board pixels off. Below half zoom the gap is narrower than the 20px +: a topic with
+   no children takes it on its open far side, and one with children lets it lie 6px over its own edge. */
+:is(#whiteboard-container, .wb-embed) .wb-map-node[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: calc(100% + 2px);
+}
+:is(#whiteboard-container, .wb-embed) .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% + 2px);
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: calc(100% - 6px * var(--wb-inv-zoom));
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% - 6px * var(--wb-inv-zoom));
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  right: auto;
+  left: calc(100% + 2px * var(--wb-inv-zoom));
+  transform-origin: 0 50%;
+}
+:is(#whiteboard-container, .wb-embed)[data-wb-zoom-far] .wb-map-node-mirrored.wb-map-leaf[data-look=calm]:not([data-flow=down]) > .wb-map-actions {
+  left: auto;
+  right: calc(100% + 2px * var(--wb-inv-zoom));
+  transform-origin: 100% 50%;
+}
 
 /* **The tools sheet names its tiles** (U21): the icon over its word, the word
    from the button's own name (whiteboard.js, `wbOpenToolsSheet`). A tile
