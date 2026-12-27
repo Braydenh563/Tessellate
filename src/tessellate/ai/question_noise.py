@@ -1013,9 +1013,14 @@ def one_slip_from(low: str, pool) -> list[str]:  # noqa: ANN001
     changes at most two letters of the set, so the weighted distance is
     measured only for words that pass that (13 ms a question without it,
     measured on five ordinary questions)."""
+    return list(_one_slip(low, pool if isinstance(pool, frozenset) else frozenset(pool)))
+
+
+@text_memo.lru(2048)
+def _one_slip(low: str, pool: frozenset[str]) -> tuple[str, ...]:
     letters = set(low)
     near = [v for v in pool if abs(len(v) - len(low)) <= 1 and len(letters ^ set(v)) <= 2]
-    return [word for gap, word in sorted((distance(low, v), v) for v in near) if gap <= 1.0]
+    return tuple(word for gap, word in sorted((distance(low, v), v) for v in near) if gap <= 1.0)
 
 
 #: The Guide reads a question through this (`act_registry.repair`).

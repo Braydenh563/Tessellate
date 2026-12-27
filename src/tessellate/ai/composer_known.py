@@ -88,6 +88,7 @@ def asked_exactly(name: str, words: str) -> bool:
     return plain(words) in _index(name)
 
 
+@text_memo.lru(2048)
 def find(name: str, *asked: str, over: int = 1) -> dict | None:
     """The card any of `asked` names: its words exactly, then without a trailing "work" or "form", then one slip off."""
     index = _index(name)
@@ -376,6 +377,7 @@ def _left_over(fit: likeness.Fit, card: dict) -> list[str]:
     return [w for w in fit.missing if w not in said]
 
 
+@text_memo.lru(256)
 def nearest(question: str) -> tuple[dict, bool, bool] | None:
     """The card nearest to a question, whether it is the question in other words, and whether it holds every word that tells;
     None when nothing is near."""
