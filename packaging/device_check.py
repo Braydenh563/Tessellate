@@ -3304,6 +3304,9 @@ def check_reliable_browser() -> str:
 
 def main() -> int:
     global OUT
+    # A runner's console is cp1252: one Greek letter in a result line ended the run with the check unreported.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="out")
     parser.add_argument("checks", nargs="+")

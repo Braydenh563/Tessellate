@@ -81,3 +81,4 @@ claude/w-proven-1226 10200
 claude/w-small7-1226 10450
 claude/w-win9-1226 10550
 claude/w-win10-1226 10700
+claude/w-win12-1226 10840
