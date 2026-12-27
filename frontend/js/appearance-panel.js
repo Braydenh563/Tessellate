@@ -160,13 +160,12 @@
     APPEARANCE_PANEL.strip = APPEARANCE_PANEL.body.querySelector(":scope > .pane-tabs-bar");
     APPEARANCE_PANEL.body.before(APPEARANCE_PANEL.strip);
     const themes = appearanceTab("themes");
-    let count = themes.querySelector(".pop-count");
-    if (!count) {
-      count = document.createElement("span");
+    if (!themes.querySelector(".pop-count")) {
+      const count = document.createElement("span");
       count.className = "pop-count";
+      count.textContent = String(Object.keys(THEME_PRESETS).length);
       themes.appendChild(count);
     }
-    count.textContent = String(offeredThemes().length);
     //: The settings search reads the body as the Appearance section (settings-find.js), afresh each time.
     APPEARANCE_PANEL.body.dataset.rowsAs = "appearance";
     window.settingRowsDrop?.(APPEARANCE_PANEL.body);

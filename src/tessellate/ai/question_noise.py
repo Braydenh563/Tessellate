@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import difflib
 import re
+import threading
 import sys
 from pathlib import Path
 
@@ -689,6 +690,27 @@ def repair(text: str, report: list | None = None, known=frozenset(), fixed: list
     if fixed is not None:
         fixed.extend(slips)
     return put
+
+
+class _Standing:
+    """What a repair is made against outside a turn: nobody's line being read, no words given with it. `at` is its number."""
+
+    parts: tuple = ()
+    at = 0
+    lock = threading.Lock()
+
+
+def standing() -> int | None:
+    """A number that is the same while a line would be repaired the same way, for a reader that keeps many of them;
+    None in a turn, whose own words are read with the line."""
+    if typo_context.CTX.get() or typo_context.GIVEN.get():
+        return None
+    with _Standing.lock:
+        parts = (own_words.current(), spelling._topic_source)
+        if len(_Standing.parts) != 2 or parts[1] is not _Standing.parts[1] or parts[0] != _Standing.parts[0]:
+            _Standing.at += 1
+        _Standing.parts = parts
+        return _Standing.at
 
 
 class _Same:

@@ -239,8 +239,8 @@ function formPrimaryButtons() {
 //: all of which are attributes or inline style on <html>, or with a resize.
 const spacingPxCache = new Map();
 onViewportResize({ write: () => spacingPxCache.clear() });
-//: Only the attributes that can move a spacing token: `data-scrolling` is set on <html> by every scroll gesture, and
-//: an unfiltered observer emptied the cache then, so each gesture paid a probe layout (L-general-163).
+//: Only the attributes that can move a spacing token: any other flag set on <html> would empty the cache for a probe
+//: layout (L-general-163).
 new MutationObserver(() => spacingPxCache.clear()).observe(document.documentElement, {
   attributes: true,
   attributeFilter: ["style", "class", "data-density", "data-font", "data-simple", "data-mode", "data-chrome", "data-perf"],
@@ -421,7 +421,7 @@ let overlayReturnFocus = null;
 // picked up by the same observer watching <body> for added nodes.
 // `.lightbox` is the same idea under a different class (it's built at runtime
 // rather than living in index.html), so it locks the page too.
-const OVERLAY_SELECTOR = ".modal-overlay, .lightbox";
+const OVERLAY_SELECTOR = ".modal-overlay, .lightbox, #palette-overlay, #sketch-overlay, #improve-overlay";
 
 function syncScrollLock() {
   window.liftOpenedDialogs?.(); // status-late.js
@@ -462,6 +462,7 @@ onSurface("graph", () => {
     //: then shadows, so the re-frame asked for here would be lost.
     await ensureModule("graph");
     setGraphPhysicsEnabled(event.target.value);
+    gcTab.fitWhole = false; // Fit pressed on the last shape said nothing of this one (`graphFitWhole`)
     // A different layout is a different shape (a radial ring is nothing like
     // a force-directed cloud): re-frame for it, unlike the filter/slider
     // changes that intentionally leave the camera alone.

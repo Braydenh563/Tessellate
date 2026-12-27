@@ -44,6 +44,32 @@ const say = (k, v) => { out.push(`${k}: ${JSON.stringify(v)}`); };
   say('rest overflow', await fit('rest'));
   await page.screenshot({ path: (process.env.SCRATCH || '/tmp') + '/desk-rest.png' });
 
+  //: A wide figure is drawn smaller, never cut: no paint on the resting window's outermost column or its top row.
+  for (const kind of ['cat', 'crab', 'octopus', 'shark', 'sheep', 'snake']) {
+    await page.evaluate((k) => { prefs.set('avatar-buddy', 'custom'); prefs.set('avatar-buddy-custom', JSON.stringify({ name: 'Pip', style: { kind: k } })); }, kind);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1200);
+    const shot = (await page.screenshot()).toString('base64');
+    say(`rest ${kind} [scale, painted edge pixels]`, await page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      const at = (x, y) => d.slice((y * c.width + x) * 4, (y * c.width + x) * 4 + 3);
+      const paper = at(0, 0);
+      let cut = 0;
+      const look = (x, y) => (cut += at(x, y).some((v, i) => Math.abs(v - paper[i]) > 24) ? 1 : 0);
+      for (let y = 0; y < c.height; y += 1) look(0, y), look(c.width - 1, y);
+      for (let x = 0; x < c.width; x += 1) look(x, 0);
+      return [getComputedStyle(document.querySelector('#desk-figure')).scale, cut];
+    }, shot));
+  }
+  await page.evaluate(() => { prefs.set('avatar-buddy', 'off'); });
+  await open(token);
+
   await page.click('#desk-pet');
   await page.waitForTimeout(400);
   say('menu state/size', await page.evaluate(() => [document.body.dataset.state, document.body.dataset.size, document.body.dataset.locked]));

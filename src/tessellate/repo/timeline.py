@@ -7,6 +7,7 @@ are the statements. See `repo/__init__.py` for the rules every repository keeps.
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import NamedTuple
 
 from sqlalchemy import Select, String, func, or_, select
 from sqlalchemy.orm import Session, aliased
@@ -45,11 +46,27 @@ def plans_saying(session: Session, words: tuple[str, ...], since: datetime) -> l
                                 .order_by(Entry.id.desc())))
 
 
-def dates_from(session: Session, since_wall: datetime) -> list[tuple[EntryDate, Entry]]:
+class NamedDay(NamedTuple):
+    """A day a note names, by its phrase."""
+
+    phrase: str
+    at: datetime
+    until: datetime | None
+    precision: str
+
+
+class Naming(NamedTuple):
+    """The note that names it."""
+
+    id: int
+    content: str
+
+
+def dates_from(session: Session, since_wall: datetime) -> list[tuple[NamedDay, Naming]]:
     """Every day a note of your own names on or after `since_wall`, soonest first: a week or a year is too loose to be
     a day."""
     query = (
-        select(EntryDate, Entry)
+        select(EntryDate.phrase, EntryDate.at, EntryDate.until, EntryDate.precision, Entry.id, Entry.content)
         .join(Entry, Entry.id == EntryDate.entry_id)
         .where(
             EntryDate.at >= since_wall,
@@ -58,7 +75,7 @@ def dates_from(session: Session, since_wall: datetime) -> list[tuple[EntryDate, 
         )
         .order_by(EntryDate.at, EntryDate.id)
     )
-    return [(row[0], row[1]) for row in session.execute(query)]
+    return [(NamedDay(*row[:4]), Naming(*row[4:])) for row in session.execute(query)]
 
 
 def days_named(session: Session, entry_ids: list[int]) -> set[tuple[int, date]]:

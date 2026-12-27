@@ -486,6 +486,7 @@ libraryActions.chat = (item, reload) => {
       }
     ),
     makeMenuItem("ph:pencil-simple Rename", "Rename this chat", async () => {
+      if (!(await lazyScript("/js/sheets-selects-late.js"))) return;
       const next = await promptTitle("Rename this chat", item.title);
       if (!next) return;
       const renamed = await apiJson(`/conversations/${item.id}`, {
@@ -559,12 +560,11 @@ async function linkNoteFromLibrary(item) {
   }
   try {
     const made = await apiJson(`/entries/${item.id}/links`, { method: "POST", body: JSON.stringify({ target_id: other.id }) });
-    pushLinkCreateUndo(item.id, other.id, made, { target_id: other.id });
+    offerUndo.shown(await pushLinkCreateUndo(item.id, other.id, made, { target_id: other.id }), voiceLine("done", "Linked"));
   } catch (error) {
     toast(error.message, true);
     return;
   }
-  toast(voiceLine("done", "Linked"));
   refreshEntries([item.id, other.id]);
 }
 

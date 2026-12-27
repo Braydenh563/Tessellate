@@ -9,7 +9,7 @@ from tests._app_js import frontend_text
 def test_frametree_drops_a_pending_balance_first():
     layout = frontend_text("graph-layout.js")
     body = layout[layout.index("function frameTree(") :]
-    assert "if (own) gcTab.fitCheck = 0;" in body.split("\n", 8)[-1] + body[:900]
+    assert body.index("gcTab.fitCheck = 0;") < body.index("gcFrameArc(") < body.index("gcFitInsets(")
 
 
 def test_the_balance_measures_where_tree_dots_are_going():

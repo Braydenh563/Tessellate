@@ -17,6 +17,19 @@ function openSelectionMenuFromKeyboard() {
 }
 
 function runShortcut(id, keys) {
+  //: **A menu over a note's edit box is still that note** (L-documents-9300): a writing check or an autocorrect menu holds
+  //: the focus, so Ctrl+F missed the editor's own keys and searched the page. `data-note-finds` marks the boxes with a Find.
+  function findInMenuEditor() {
+    const menu = document.activeElement?.closest?.(".action-menu");
+    const opener = menu && (menu._escapedOpener || menu.parentElement?.querySelector("[aria-haspopup]"));
+    const box = opener?._returnFocusTo?.closest?.("[data-note-finds]");
+    const view = box && window.CM6?.view.EditorView.findFromDOM(box);
+    if (!view) return false;
+    closeActionMenus();
+    window.CM6.search.openSearchPanel(view);
+    return true;
+  }
+
   const actions = {
     //: Handed to editor.js, which owns the menu and knows which surfaces have
     //: one. It answers false when nothing editable has focus, and then this
@@ -85,6 +98,7 @@ function runShortcut(id, keys) {
     // one below, scoped to whichever tab-page is currently visible.
     //: Settings open in front of Documents is Settings' own search (`openGlobalFind` sends it there), never the editor behind it.
     find: () => {
+      if (findInMenuEditor()) return;
       if (prefs.get("activeTab", null) === "documents" && $("settings-modal")?.classList.contains("hidden")) toggleDocFindBar(true);
       else openGlobalFind();
     },

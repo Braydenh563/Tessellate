@@ -163,7 +163,7 @@ sentence.
 
 <p align="center">
   <img src="docs/screenshots/settings.png" alt="Settings open on Appearance, with a grid of themes to pick from" width="850">
-  <br><sub><b>Settings</b>: twenty-seven themes and your own accent</sub>
+  <br><sub><b>Settings</b>: thirty-one themes and your own accent</sub>
 </p>
 
 <p align="center">

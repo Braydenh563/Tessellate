@@ -502,6 +502,7 @@ onSurface("notes", () => {
   }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
   $("capture").addEventListener("focusin", () => lazyScript("/js/capture-guess.js"), { once: true }); //: the Guessed chips
+  $("entry-content").addEventListener("input", () => ensureModule("captureClose"), { once: true }); //: earlier notes like this one
   $("entry-content").addEventListener("input", () => {
     scheduleCaptureTagSuggestions();
   });
@@ -555,8 +556,7 @@ typingBurst.skips = (id, e) => {
   //: Ctrl+F likewise: a note's edit box opens its own find (L-world-class-127).
   if (id === "find" && e.defaultPrevented) return true;
   //: Ctrl+Shift+O inside a code editor is VS Code's go to symbol, answered at the target (L-documents-299).
-  if (id === "newChat" && e.defaultPrevented) return true;
-  return false;
+  return id === "newChat" && e.defaultPrevented;
 };
 
 //: **Caps Lock never changes a chord** (L-documents-3254): under it a shifted letter comes in lower case, and the
@@ -1217,46 +1217,28 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
   const overlay = activeOverlay();
   if (!overlay) return;
-  // `[tabindex]` and `[contenteditable]` were missing, and both are real
-  // omissions rather than tidiness: an element made focusable with
-  // `tabIndex = 0` is focusable to the browser and invisible to this filter,
-  // so Tab would step onto it and the trap would not know where it was, the
-  // graph canvas (`graph.js` sets `tabIndex = 0` on `#graph-box`) is exactly
-  // that shape. `tabindex="-1"` is excluded on purpose: it means
-  // programmatically focusable but *not* in the tab order, so including it
-  // would invent stops the user never asked for.
-  //: Shown is `getClientRects().length`, not `offsetParent`: an SVG has no
-  //: `offsetParent`, so a hidden one passed the old test, and when it was
-  //: the first stop the wrap's `focus()` landed nowhere and Tab from the last
-  //: button stayed on it (audit 1031 Z15, the welcome's hidden emblem). A
-  //: fixed-position control had the opposite fault: it was always dropped.
-  //: Only the two ends are needed, so the shown test runs from each end until it finds one, not on every control:
-  //: it was 602 reads per Tab with Settings open, the first laying the page out inside the key (INBOX 1716,
-  //: `settings-wiring.js #document.onkeydown 183ms (forced layout 179ms)`).
-  const stops = overlay.querySelectorAll(
+  //: `[tabindex]` and `[contenteditable]` count (the graph canvas); `tabindex="-1"` is not a Tab stop.
+  //: Shown is by boxes or `checkVisibility`, not `offsetParent`, which an SVG and a fixed control lack (audit 1031 Z15).
+  //: Only the two ends are tested: every control was 602 layout reads a Tab (INBOX 1716).
+  const stops = [...overlay.querySelectorAll(
     'button, [href], input, select, textarea, [contenteditable=""], ' +
       '[contenteditable="true"], [tabindex]:not([tabindex="-1"])'
-  );
+  )];
   //: `checkVisibility` needs style, not layout; `getClientRects` is the fallback for an older engine.
-  const shown = (el) => !el.disabled && (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0);
-  let first = null;
-  for (let i = 0; i < stops.length && !first; i += 1) if (shown(stops[i])) first = stops[i];
+  const shown = (el) => !el.disabled && (el.checkVisibility?.() ?? el.getClientRects().length > 0);
+  const first = stops.find(shown);
   if (!first) return;
-  let last = first;
-  for (let i = stops.length - 1; i >= 0; i -= 1) {
-    if (shown(stops[i])) {
-      last = stops[i];
-      break;
-    }
-  }
-  const outside = !overlay.contains(document.activeElement);
-  if (e.shiftKey && (document.activeElement === first || outside)) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && (document.activeElement === last || outside)) {
-    e.preventDefault();
-    first.focus();
-  }
+  const last = stops.findLast(shown);
+  //: A notice's buttons, outside the window, are the ring's last stops: the wrap left Undo to the pointer.
+  const notes = [...document.querySelectorAll("#toast-box button")].filter(shown);
+  const at = document.activeElement;
+  const out = !notes.includes(at) && !overlay.contains(at);
+  const to = e.shiftKey
+    ? (at === first || out ? notes.at(-1) || last : at === notes[0] && last)
+    : at === last ? notes[0] || first : (out || at === notes.at(-1)) && first;
+  if (!to) return;
+  e.preventDefault();
+  to.focus();
 });
 
 // --- Wave F wiring ------------------------------------------------------------------
@@ -1296,7 +1278,7 @@ async function loadForgottenOrder() {
   try {
     const body = await apiJson("/resurface/all?limit=500", { silent: true, cacheMs: 60000 });
     forgottenOrder = new Map((body.items || []).map((item, index) => [item.id, index]));
-  } catch (error) {
+  } catch {
     forgottenOrder = new Map();
   }
 }

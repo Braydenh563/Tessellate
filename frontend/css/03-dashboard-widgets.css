@@ -590,7 +590,6 @@ header#top-bar select,
 :root[data-glass="off"] .notes-subtabs,
 :root[data-glass="off"] .library-subtabs,
 :root[data-glass="off"] .graph-zoom,
-:root[data-glass="off"] .scroll-top,
 :root[data-glass="off"] .toast,
 /* Found by tests/test_ui_recipes.py the day it was written: nineteen
    surfaces that blurred on their own and stayed glassy with the setting
@@ -600,9 +599,6 @@ header#top-bar select,
 :root[data-glass="off"] #global-find-bar,
 :root[data-glass="off"] #status-clock-detail,
 :root[data-glass="off"] .answer,
-:root[data-glass="off"] .modal-overlay,
-:root[data-glass="off"] #sketch-overlay,
-:root[data-glass="off"] #improve-overlay,
 :root[data-glass="off"] .help-popover,
 :root[data-glass="off"] .chat-dock-more-panel,
 :root[data-glass="off"] .graph-popup,
@@ -613,7 +609,6 @@ header#top-bar select,
 :root[data-glass="off"] .wb-object-text,
 :root[data-glass="off"] .wb-topbar,
 :root[data-glass="off"] .wb-context,
-:root[data-glass="off"] dialog::backdrop,
 :root[data-glass="off"] .chord-guide,
 /* The phone's bottom bar is the box around the tab strip now, and the box
    is what carries the ground and the blur (10-responsive.css, Phase 11). */
@@ -2858,25 +2853,35 @@ button.answer-figure-open {
    under half a pixel on the 24px bottom-bar mark, so after the landing the
    mark read as frozen (owner, 2026-10-12: "the animated logos keep perma
    freezing ... after a loop or two"). 6% is about 1.5px there and 4.5px on
-   the 76px lock screen: seen, not pulling the eye. */
+   the 76px lock screen: seen, not pulling the eye.
+   In steps of 70ms, each under half a pixel of a 2x screen: a smooth loop has the window put together again at every
+   refresh, blurred glass included, for as long as it is open, and every press waits behind that. The stops are
+   --ease-in-out each way, spelt out because a stepped loop has no curve of its own. The bottom bar's mark, 24px and on
+   every tab, takes half as many for the same step. */
 @keyframes emblem-breathe {
-  0%,
-  100% {
-    transform: none;
-  }
-  50% {
-    transform: translateY(-6%) rotate(-2deg);
-  }
+  0%, 100% { transform: none; }
+  10% { transform: translateY(-0.804%) rotate(-0.268deg); }
+  20% { transform: translateY(-3.684%) rotate(-1.228deg); }
+  30% { transform: translateY(-5.256%) rotate(-1.752deg); }
+  40% { transform: translateY(-5.85%) rotate(-1.95deg); }
+  50% { transform: translateY(-6%) rotate(-2deg); }
+  60% { transform: translateY(-5.196%) rotate(-1.732deg); }
+  70% { transform: translateY(-2.316%) rotate(-0.772deg); }
+  80% { transform: translateY(-0.744%) rotate(-0.248deg); }
+  90% { transform: translateY(-0.15%) rotate(-0.05deg); }
 }
 
 @keyframes emblem-shadow-breathe {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
+  0%, 100% { opacity: 1; }
+  10% { opacity: 0.933; }
+  20% { opacity: 0.693; }
+  30% { opacity: 0.562; }
+  40% { opacity: 0.512; }
+  50% { opacity: 0.5; }
+  60% { opacity: 0.567; }
+  70% { opacity: 0.807; }
+  80% { opacity: 0.938; }
+  90% { opacity: 0.988; }
 }
 
 /* While the AI works (`syncEmblemBusy`): each cell lifts and resettles in
@@ -2899,11 +2904,15 @@ button.answer-figure-open {
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art:not(.is-still) .emblem-float {
-  animation: emblem-breathe 7s var(--ease-in-out) infinite;
+  animation: emblem-breathe 7s steps(10) infinite;
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art:not(.is-still) .emblem-shadow-breathe {
-  animation: emblem-shadow-breathe 7s var(--ease-in-out) infinite;
+  animation: emblem-shadow-breathe 7s steps(10) infinite;
+}
+
+:root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-mark .emblem-art:not(.is-still) :is(.emblem-float, .emblem-shadow-breathe) {
+  animation-timing-function: steps(5);
 }
 
 :root:not([data-motion="reduced"]):not([data-ui-motion="off"]) .emblem-art.is-arriving:not(.is-still) .emblem-cell-c {
@@ -3694,8 +3703,8 @@ button.answer-figure-open {
      see that rule's comment. */
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
   --control-h: 1.875rem;
 }
 

@@ -6,7 +6,7 @@ offered as a note. The yes that keeps it is `ai/composer_offers.py`'s."""
 
 from __future__ import annotations
 
-from tessellate.ai import acts, composer, composer_frame, composer_smalltalk, open_jobs, told_done, told_facts, told_halves, told_need, told_off, told_undone
+from tessellate.ai import activity, acts, composer, composer_frame, composer_smalltalk, open_jobs, told_done, told_facts, told_halves, told_need, told_off, told_undone
 from tessellate.core import deps
 from tessellate.core.config import user_now
 
@@ -15,8 +15,11 @@ def unlisted_events(req) -> list[dict] | None:  # noqa: ANN001
     """A thing done that no open job is about, said before the notes are searched for its words; one that changes what a
     note says ("the boiler is fixed") is `events`' to answer."""
     said = req.question or ""
-    if not told_done.ends_a_job(said) or any(c.note_id for c in told_facts.changes(req.session, said, user_now(deps.get_config()).replace(tzinfo=None))):
+    now = user_now(deps.get_config())
+    if not told_done.ends_a_job(said) or any(c.note_id for c in told_facts.changes(req.session, said, now.replace(tzinfo=None))):
         return None
+    if activity.read(said, now.date()):
+        return None  # "stuff done today" asks for the day's list, whatever word it ends on
     return _offered(told_done.NONE_OPEN, [told_done.SAVE])
 
 

@@ -5,8 +5,7 @@ from __future__ import annotations
 import io
 import zipfile
 from sqlalchemy.orm import Session
-from tessellate.core import paths
-from tessellate.entry import folder_files, manager, note_file
+from tessellate.entry import folder_files, manager, note_file, vault_export
 from tessellate.entry.export_rows import export_rows
 
 
@@ -41,12 +40,16 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
         wanted = set(ids)
         entries = [entry for entry in entries if entry.id in wanted]
     taken: set[str] = set()
-    for entry, category, words, text in note_file.markdown_files(session, entries):
-        folder = "_recycle-bin" if entry.is_deleted else paths.slug(category)
-        name = "private" if entry.is_private else paths.slug(words, 30)  # a name shows with the vault locked
+    names = manager.bulk_category_names(session, entries)
+    named = vault_export.Files(session, [
+        vault_export.note_row(entry, vault_export.BIN_FOLDER if entry.is_deleted else vault_export.folder_path(names.get(entry.category_id, manager.UNCATEGORISED)))
+        for entry in entries])
+    for entry, _category, _words, text in note_file.markdown_files(session, entries):
+        base = named.base["note", entry.id]
+        text = vault_export.linked(text, named.named)
         if files:
-            text = folder_files.take_note_files(session, entry, text, archive, taken)
-        archive.writestr(f"{prefix}{folder}/{entry.id}-{name}.md", text)
+            text = folder_files.take_note_files(session, entry, text, archive, taken, base)
+        archive.writestr(f"{prefix}{base}.md", text)
     detail = "markdown" if ids is None else f"markdown, {len(entries)} selected"
     manager.log_action(session, "exported", "data", detail=detail)
     session.commit()

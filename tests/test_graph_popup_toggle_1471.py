@@ -38,6 +38,7 @@ def test_a_click_on_the_open_note_closes_before_it_would_reopen() -> None:
 def test_enter_and_space_toggle_the_same_way() -> None:
     # The category-focus branch also tests Enter/Space (with Escape); the note toggle is the bare form.
     start = GRAPH.index('if (event.key === "Enter" || event.key === " ") {')
-    block = GRAPH[start : start + 400]
+    assert "graphEnterNode(current);" in GRAPH[start : start + 120]
+    block = GRAPH[GRAPH.index("function graphEnterNode(") :][:900]
     assert "graphPopupShows(current)" in block and "closeGraphPopup(true)" in block
     assert "gcClickNode(" in block, "opening is the click's own (`openGraphPopup` for a note)"

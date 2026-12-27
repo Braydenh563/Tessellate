@@ -51,6 +51,7 @@ def build(*, source: str, label: str, files: int, read, written: dict, seconds: 
             "merged": written.get("already", 0),
             "documents": written.get("documents", 0),
         },
+        "beside": {"attached": written.get("attachments", 0), "library": written.get("library", 0), "boards": len(written.get("boards") or [])},
         "skipped": skipped,
         "notes": [_item(line) for line in (written.get("said") or [])[:MAX_ITEMS]],
     }

@@ -312,11 +312,10 @@ def _interior_phrase(label: str) -> str | None:
 
 
 def _links_to(content: str | None, wanted: str) -> bool:
-    """Whether some text has a `[[wiki link]]` whose target is `wanted` (casefolded)."""
-    return any(
-        manager_text.wiki_target(match.group(1)).casefold() == wanted
-        for match in manager_text.WIKI_LINK.finditer(content or "")
-    )
+    """Whether some text has a `[[wiki link]]` whose target is `wanted` (casefolded), or a part of it: a link to
+    `[[Site visit#Wiring]]` is a link to Site visit, and the note linked that way said nothing linked to it."""
+    targets = (manager_text.wiki_target(match.group(1)).casefold() for match in manager_text.WIKI_LINK.finditer(content or ""))
+    return any(wanted in (target, target.split("#")[0].strip()) for target in targets)
 
 
 def _reference_rows(session: Session, entry: Entry) -> list[dict]:
